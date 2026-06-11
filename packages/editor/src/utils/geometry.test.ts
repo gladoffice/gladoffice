@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest'
+import {
+  aabbOf,
+  angleFrom,
+  normalizeDeg,
+  pointInRotatedRect,
+  rectCorners,
+  resizeRotatedRect,
+  rotatePoint,
+  unionRects,
+} from './geometry'
+
+describe('rotatePoint', () => {
+  it('rotates 90° clockwise around a center', () => {
+    const p = rotatePoint({ x: 10, y: 0 }, { x: 0, y: 0 }, 90)
+    expect(p.x).toBeCloseTo(0)
+    expect(p.y).toBeCloseTo(10)
+  })
+
+  it('is reversible', () => {
+    const p = rotatePoint({ x: 3, y: 7 }, { x: 5, y: 5 }, 33)
+    const back = rotatePoint(p, { x: 5, y: 5 }, -33)
+    expect(back.x).toBeCloseTo(3)
+    expect(back.y).toBeCloseTo(7)
+  })
+})
+
+describe('aabbOf', () => {
+  it('returns the rect itself when unrotated', () => {
+    const r = { x: 1, y: 2, width: 30, height: 40, rotation: 0 }
+    expect(aabbOf(r)).toEqual({ x: 1, y: 2, width: 30, height: 40 })
+  })
+
+  it('expands for a 45° square', () => {
+    const r = { x: 0, y: 0, width: 100, height: 100, rotation: 45 }
+    const box = aabbOf(r)
+    const diag = 100 * Math.SQRT2
+    expect(box.width).toBeCloseTo(diag, 5)
+    expect(box.height).toBeCloseTo(diag, 5)
+    // still centered on the same point
+    expect(box.x + box.width / 2).toBeCloseTo(50)
+    expect(box.y + box.height / 2).toBeCloseTo(50)
+  })
+})
+
+describe('resizeRotatedRect', () => {
+  it('keeps the opposite corner anchored (unrotated)', () => {
+    const start = { x: 10, y: 10, width: 100, height: 50, rotation: 0 }
+    const next = resizeRotatedRect(start, 'se', { x: 160, y: 90 })
+    expect(next.x).toBe(10)
+    expect(next.y).toBe(10)
+    expect(next.width).toBe(150)
+    expect(next.height).toBe(80)
+  })
+
+  it('keeps the anchor fixed in page space when rotated', () => {
+    const start = { x: 100, y: 100, width: 80, height: 60, rotation: 30 }
+    const anchorBefore = rectCorners(start)[0] // nw corner in page space (anchor for se drag)
+    const next = resizeRotatedRect(start, 'se', { x: 260, y: 240 })
+    const anchorAfter = rectCorners({ ...next, rotation: 30 })[0]
+    expect(anchorAfter.x).toBeCloseTo(anchorBefore.x, 4)
+    expect(anchorAfter.y).toBeCloseTo(anchorBefore.y, 4)
+  })
+
+  it('preserves aspect when requested', () => {
+    const start = { x: 0, y: 0, width: 200, height: 100, rotation: 0 }
+    const next = resizeRotatedRect(start, 'se', { x: 300, y: 110 }, { keepAspect: true })
+    expect(next.width / next.height).toBeCloseTo(2)
+  })
+
+  it('enforces minimum size', () => {
+    const start = { x: 0, y: 0, width: 100, height: 100, rotation: 0 }
+    const next = resizeRotatedRect(start, 'se', { x: -500, y: -500 })
+    expect(next.width).toBeGreaterThanOrEqual(4)
+    expect(next.height).toBeGreaterThanOrEqual(4)
+  })
+})
+
+describe('pointInRotatedRect', () => {
+  it('hits the rotated, not the axis-aligned, area', () => {
+    const r = { x: 0, y: 0, width: 100, height: 20, rotation: 90 }
+    // page-space center stays at (50,10); rotated long axis is now vertical
+    expect(pointInRotatedRect({ x: 50, y: 10 }, r)).toBe(true)
+    expect(pointInRotatedRect({ x: 95, y: 10 }, r)).toBe(false)
+    expect(pointInRotatedRect({ x: 50, y: 55 }, r)).toBe(true)
+  })
+})
+
+describe('angleFrom / normalizeDeg', () => {
+  it('0° points up, clockwise positive', () => {
+    expect(angleFrom({ x: 0, y: 0 }, { x: 0, y: -10 })).toBeCloseTo(0)
+    expect(angleFrom({ x: 0, y: 0 }, { x: 10, y: 0 })).toBeCloseTo(90)
+    expect(angleFrom({ x: 0, y: 0 }, { x: 0, y: 10 })).toBeCloseTo(180)
+  })
+
+  it('normalizes negatives', () => {
+    expect(normalizeDeg(-90)).toBe(270)
+    expect(normalizeDeg(725)).toBe(5)
+  })
+})
+
+describe('unionRects', () => {
+  it('wraps all rects', () => {
+    const u = unionRects([
+      { x: 0, y: 0, width: 10, height: 10 },
+      { x: 50, y: 20, width: 10, height: 5 },
+    ])
+    expect(u).toEqual({ x: 0, y: 0, width: 60, height: 25 })
+  })
+})
