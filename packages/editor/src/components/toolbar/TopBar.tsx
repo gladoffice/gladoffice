@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowLeft, Download, Redo2, Undo2 } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
 import { useEditorConfig } from '../config'
@@ -24,10 +24,18 @@ export function TopBar() {
   const [draft, setDraft] = useState<string | null>(null)
   const [resizeOpen, setResizeOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
+  // Escape blurs synchronously while setDraft(null) is still queued — this ref
+  // makes the blur-commit see the cancellation immediately
+  const cancelled = useRef(false)
 
   const shown = draft ?? name
 
   const commitName = () => {
+    if (cancelled.current) {
+      cancelled.current = false
+      setDraft(null)
+      return
+    }
     if (draft === null) return
     const next = draft.trim()
     if (next && next !== name) renameDoc(next)
@@ -69,7 +77,7 @@ export function TopBar() {
         onKeyDown={(e) => {
           if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
           if (e.key === 'Escape') {
-            setDraft(null)
+            cancelled.current = true
             ;(e.target as HTMLInputElement).blur()
           }
         }}
