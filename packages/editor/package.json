@@ -1,0 +1,57 @@
+{
+  "name": "artboard",
+  "version": "0.1.0",
+  "description": "Artboard — an open-source design editor (Canva alternative) as an embeddable React component",
+  "license": "Apache-2.0",
+  "homepage": "https://artboard.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/artboard/artboard.git",
+    "directory": "packages/editor"
+  },
+  "keywords": [
+    "design",
+    "editor",
+    "canva",
+    "graphics",
+    "poster",
+    "react",
+    "canvas",
+    "templates"
+  ],
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.17.0",
+    "modern-screenshot": "^4.7.0",
+    "react-colorful": "^5.7.0",
+    "zundo": "^2.3.0",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^29.1.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}

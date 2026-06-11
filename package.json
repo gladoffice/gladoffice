@@ -1,0 +1,16 @@
+{
+  "name": "artboard-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Artboard — open-source design editor (Canva alternative)",
+  "scripts": {
+    "dev": "pnpm --filter @artboard/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "desktop:dev": "pnpm --filter @artboard/desktop dev",
+    "desktop:build": "pnpm --filter @artboard/desktop build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
