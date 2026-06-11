@@ -28,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "Graphics",
+    "category": "Graphics and Design",
     "shortDescription": "Free open-source design editor",
     "longDescription": "Artboard is a free, open-source design editor for posters, presentations, social posts and more. Every Google font, a rich template library, fully offline.",
     "icon": [
