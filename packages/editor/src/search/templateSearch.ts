@@ -1,0 +1,98 @@
+import MiniSearch from 'minisearch'
+import type { TemplateMeta } from '../types'
+
+/**
+ * One search engine for everywhere templates are searched (web gallery and the
+ * editor's Templates panel).
+ *
+ * - Indexes name + tags + category + description across EVERY locale at once,
+ *   so a French user typing "anniversaire", a Chinese user typing "海报" and an
+ *   English user typing "poster" all hit the same template.
+ * - Deterministic, fully client-side, no AI: prefix + fuzzy term matching with
+ *   field boosts.
+ * - CJK-aware tokenization: Chinese/Japanese/Korean text carries no spaces, so
+ *   we index unigrams + bigrams for CJK runs ("音乐海报" → 音 乐 海 报 音乐
+ *   乐海 海报) and plain words for everything else. Queries tokenize the same
+ *   way, which makes substring-style CJK search behave naturally.
+ */
+
+const CJK_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
+
+function cjkTokens(run: string): string[] {
+  const tokens: string[] = []
+  for (let i = 0; i < run.length; i++) {
+    tokens.push(run[i])
+    if (i + 1 < run.length) tokens.push(run.slice(i, i + 2))
+  }
+  return tokens
+}
+
+export function tokenize(text: string): string[] {
+  const tokens: string[] = []
+  // split into CJK runs and non-CJK runs
+  for (const part of text.split(/([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/)) {
+    if (!part) continue
+    if (CJK_RE.test(part)) {
+      tokens.push(...cjkTokens(part))
+    } else {
+      tokens.push(...part.toLowerCase().split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/).filter(Boolean))
+    }
+  }
+  return tokens
+}
+
+interface IndexedTemplate {
+  id: string
+  names: string
+  tagsText: string
+  category: string
+  descriptions: string
+}
+
+function toIndexed(meta: TemplateMeta): IndexedTemplate {
+  const names = [meta.name]
+  const tags = [...meta.tags]
+  const descriptions = [meta.description ?? '']
+  for (const loc of Object.values(meta.i18n ?? {})) {
+    if (loc.name) names.push(loc.name)
+    if (loc.tags) tags.push(...loc.tags)
+    if (loc.description) descriptions.push(loc.description)
+  }
+  return {
+    id: meta.id,
+    names: names.join(' '),
+    tagsText: tags.join(' '),
+    category: meta.category.replace(/-/g, ' '),
+    descriptions: descriptions.join(' '),
+  }
+}
+
+export interface TemplateSearch {
+  /** ranked ids for a free-text query (all locales, fuzzy, prefix, CJK-aware) */
+  search: (query: string) => string[]
+}
+
+export function buildTemplateSearch(metas: TemplateMeta[]): TemplateSearch {
+  const mini = new MiniSearch<IndexedTemplate>({
+    fields: ['names', 'tagsText', 'category', 'descriptions'],
+    storeFields: ['id'],
+    tokenize,
+    searchOptions: {
+      boost: { names: 3, tagsText: 2.2, category: 2 },
+      prefix: true,
+      // fuzzy typo-tolerance only helps alphabetic terms; single CJK chars
+      // must match exactly or everything matches everything
+      fuzzy: (term) => (CJK_RE.test(term) ? false : 0.2),
+      combineWith: 'AND',
+    },
+  })
+  mini.addAll(metas.map(toIndexed))
+
+  return {
+    search: (query: string) => {
+      const q = query.trim()
+      if (!q) return []
+      return mini.search(q).map((r) => r.id as string)
+    },
+  }
+}

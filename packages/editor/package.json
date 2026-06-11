@@ -60,6 +60,7 @@
     "immer": "^11.1.8",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.17.0",
+    "minisearch": "^7.2.0",
     "modern-screenshot": "^4.7.0",
     "react-colorful": "^5.7.0",
     "zustand": "^5.0.14"

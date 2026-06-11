@@ -19,6 +19,7 @@ for (const fname of readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
     height: t.height,
     palette: t.palette,
     description: t.description,
+    i18n: t.i18n,
   })
 }
 

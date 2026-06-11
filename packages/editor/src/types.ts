@@ -174,6 +174,13 @@ export interface ArtboardDocument {
   updatedAt: number
 }
 
+/** Localized template metadata (searchable in every locale) */
+export interface TemplateI18nEntry {
+  name?: string
+  tags?: string[]
+  description?: string
+}
+
 /** Template = document content + catalog metadata */
 export interface TemplateMeta {
   id: string
@@ -186,6 +193,8 @@ export interface TemplateMeta {
   palette: string[]
   /** premium-feeling short description shown in gallery */
   description?: string
+  /** translations keyed by locale (e.g. 'zh', 'fr') */
+  i18n?: Record<string, TemplateI18nEntry>
 }
 
 export interface Template extends TemplateMeta {

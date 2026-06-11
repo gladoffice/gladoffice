@@ -84,9 +84,18 @@ function checkElement(file, el, W, H, path) {
         err(file, `${where}: lineHeight out of range`)
       if (typeof el.letterSpacing !== 'number') err(file, `${where}: letterSpacing must be number`)
       checkColor(file, el.color, where)
-      // crude overflow check: textWidth estimate
-      const longest = Math.max(...el.text.split('\n').map((l) => l.length))
-      const estWidth = longest * el.fontSize * 0.62 * (1 + (el.letterSpacing || 0))
+      // crude overflow check: per-script width estimate (CJK glyphs are full-width,
+      // Arabic is cursive-compact; latin averages ~0.62em)
+      const lineWidth = (line) => {
+        let w = 0
+        for (const ch of line) {
+          if (/[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/.test(ch)) w += 1.0
+          else if (/[؀-ۿ]/.test(ch)) w += 0.5
+          else w += 0.62
+        }
+        return w * el.fontSize * (1 + (el.letterSpacing || 0))
+      }
+      const estWidth = Math.max(...el.text.split('\n').map(lineWidth))
       if (estWidth > el.width * 1.45)
         err(file, `${where}: text likely overflows its box (est ${Math.round(estWidth)}px vs ${el.width}px wide)`)
       break
@@ -147,6 +156,22 @@ for (const fname of readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
     err(fname, 'bad dimensions')
   if (!Array.isArray(t.palette) || t.palette.length < 2) err(fname, 'palette of >=2 colors required')
   else t.palette.forEach((c) => checkColor(fname, c, 'palette'))
+  // localized metadata (zh + fr required so search works in every UI language)
+  if (typeof t.i18n !== 'object' || t.i18n === null) {
+    err(fname, 'i18n object with zh and fr entries required')
+  } else {
+    for (const loc of ['zh', 'fr']) {
+      const entry = t.i18n[loc]
+      if (!entry) {
+        err(fname, `i18n.${loc} missing`)
+        continue
+      }
+      if (typeof entry.name !== 'string' || entry.name.length < 2)
+        err(fname, `i18n.${loc}.name required`)
+      if (!Array.isArray(entry.tags) || entry.tags.length < 3)
+        err(fname, `i18n.${loc}.tags needs >=3 entries`)
+    }
+  }
   if (!Array.isArray(t.pages) || !t.pages.length) {
     err(fname, 'pages required')
     continue
