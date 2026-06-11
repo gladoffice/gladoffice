@@ -1,0 +1,25 @@
+/** Canonical template categories — every template uses exactly one */
+export const TEMPLATE_CATEGORIES = [
+  { id: 'social-post', label: 'Social Post', width: 1080, height: 1080 },
+  { id: 'social-story', label: 'Story', width: 1080, height: 1920 },
+  { id: 'presentation', label: 'Presentation', width: 1920, height: 1080 },
+  { id: 'poster', label: 'Poster', width: 1296, height: 1728 },
+  { id: 'flyer', label: 'Flyer', width: 794, height: 1123 },
+  { id: 'business-card', label: 'Business Card', width: 525, height: 300 },
+  { id: 'resume', label: 'Resume', width: 816, height: 1056 },
+  { id: 'letterhead', label: 'Letterhead', width: 816, height: 1056 },
+  { id: 'invitation', label: 'Invitation', width: 1000, height: 1400 },
+  { id: 'certificate', label: 'Certificate', width: 1123, height: 794 },
+  { id: 'menu', label: 'Menu', width: 794, height: 1123 },
+  { id: 'newsletter', label: 'Newsletter', width: 816, height: 1056 },
+  { id: 'youtube-thumbnail', label: 'YouTube Thumbnail', width: 1280, height: 720 },
+  { id: 'banner', label: 'Banner', width: 1500, height: 500 },
+  { id: 'card', label: 'Card', width: 1400, height: 1000 },
+  { id: 'infographic', label: 'Infographic', width: 800, height: 2000 },
+  { id: 'logo', label: 'Logo', width: 500, height: 500 },
+  { id: 'quote', label: 'Quote', width: 1080, height: 1080 },
+  { id: 'announcement', label: 'Announcement', width: 1080, height: 1350 },
+  { id: 'planner', label: 'Planner & Schedule', width: 816, height: 1056 },
+] as const
+
+export type TemplateCategoryId = (typeof TEMPLATE_CATEGORIES)[number]['id']

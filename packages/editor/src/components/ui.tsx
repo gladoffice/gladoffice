@@ -64,9 +64,13 @@ export function Popover({
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement
+      // clicks inside ANY popover panel (including nested ones rendered
+      // through portals) must not close this popover
       if (
-        !panelRef.current?.contains(e.target as Node) &&
-        !anchorRef.current?.contains(e.target as Node)
+        !panelRef.current?.contains(t) &&
+        !anchorRef.current?.contains(t) &&
+        !t.closest?.('[data-oab-popover]')
       ) {
         close()
       }
@@ -103,6 +107,7 @@ export function Popover({
           <PopoverContext.Provider value={{ close }}>
             <div
               ref={panelRef}
+              data-oab-popover
               className="oab-pop fixed z-[80] rounded-xl border border-ink-100 bg-white shadow-[0_12px_40px_-8px_rgba(31,35,45,0.3)]"
               style={{ left: pos.left, top: pos.top, width }}
               onPointerDown={(e) => e.stopPropagation()}

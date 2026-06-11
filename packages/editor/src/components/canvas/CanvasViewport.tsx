@@ -430,10 +430,15 @@ export function CanvasViewport() {
           }
         }
       }
-      // internal clipboard wins for plain ctrl+v handled by keyboard hook
+      // priority: image file (handled above) > internal clipboard > plain text
+      if (store.paste()) {
+        e.preventDefault()
+        return
+      }
       const text = e.clipboardData?.getData('text/plain')
-      if (text && !useEditor.getState().selection.length) {
+      if (text) {
         store.addElements([createText({ text, x: 120, y: 120, width: 420 })])
+        e.preventDefault()
       }
     }
     document.addEventListener('paste', onPaste)

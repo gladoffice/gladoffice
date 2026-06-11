@@ -1,0 +1,177 @@
+import { useEffect } from 'react'
+import { useEditor } from '../../store/editorStore'
+import { createText } from '../../utils/factory'
+import { ensurePreviewFont } from '../../fonts/loader'
+
+/** Text presets + curated font pairings. */
+
+const DRAG_MIME = 'application/x-artboard'
+
+interface TextPreset {
+  id: string
+  label: string
+  text: string
+  fontSize: number
+  fontWeight: number
+  previewClass: string
+}
+
+const TEXT_PRESETS: TextPreset[] = [
+  {
+    id: 'heading',
+    label: 'Add a heading',
+    text: 'Add a heading',
+    fontSize: 64,
+    fontWeight: 700,
+    previewClass: 'text-2xl font-bold text-ink-900',
+  },
+  {
+    id: 'subheading',
+    label: 'Add a subheading',
+    text: 'Add a subheading',
+    fontSize: 36,
+    fontWeight: 600,
+    previewClass: 'text-lg font-semibold text-ink-800',
+  },
+  {
+    id: 'body',
+    label: 'Add a little body text',
+    text: 'Add a little body text',
+    fontSize: 18,
+    fontWeight: 400,
+    previewClass: 'text-sm text-ink-700',
+  },
+]
+
+interface FontCombo {
+  heading: string
+  headingWeight: number
+  body: string
+}
+
+const FONT_COMBOS: FontCombo[] = [
+  { heading: 'Playfair Display', headingWeight: 700, body: 'Inter' },
+  { heading: 'Bebas Neue', headingWeight: 400, body: 'Open Sans' },
+  { heading: 'Space Grotesk', headingWeight: 700, body: 'Work Sans' },
+  { heading: 'Abril Fatface', headingWeight: 400, body: 'Lato' },
+  { heading: 'DM Serif Display', headingWeight: 400, body: 'Sora' },
+  { heading: 'Caveat', headingWeight: 700, body: 'Montserrat' },
+]
+
+export function TextPanel() {
+  const addElements = useEditor((s) => s.addElements)
+
+  useEffect(() => {
+    for (const combo of FONT_COMBOS) {
+      ensurePreviewFont(combo.heading)
+      ensurePreviewFont(combo.body)
+    }
+  }, [])
+
+  const presetProps = (preset: TextPreset) => {
+    const { doc } = useEditor.getState()
+    const width = Math.round(Math.min(600, doc.width * 0.7))
+    const height = Math.round(preset.fontSize * 1.25)
+    return {
+      text: preset.text,
+      fontSize: preset.fontSize,
+      fontWeight: preset.fontWeight,
+      width,
+      height,
+      x: Math.round((doc.width - width) / 2),
+      y: Math.round((doc.height - height) / 2),
+    }
+  }
+
+  const addPreset = (preset: TextPreset) => {
+    addElements([createText(presetProps(preset))])
+  }
+
+  const addCombo = (combo: FontCombo) => {
+    const { doc } = useEditor.getState()
+    const width = Math.round(Math.min(600, doc.width * 0.7))
+    const x = Math.round((doc.width - width) / 2)
+    const headingH = Math.round(48 * 1.15)
+    const bodyH = Math.round(20 * 1.4)
+    const gap = 14
+    const y0 = Math.round((doc.height - (headingH + gap + bodyH)) / 2)
+    addElements([
+      createText({
+        text: 'Add a heading',
+        fontFamily: combo.heading,
+        fontSize: 48,
+        fontWeight: combo.headingWeight,
+        lineHeight: 1.15,
+        align: 'center',
+        width,
+        height: headingH,
+        x,
+        y: y0,
+      }),
+      createText({
+        text: 'Add a supporting line of body text',
+        fontFamily: combo.body,
+        fontSize: 20,
+        fontWeight: 400,
+        lineHeight: 1.4,
+        align: 'center',
+        width,
+        height: bodyH,
+        x,
+        y: y0 + headingH + gap,
+      }),
+    ])
+  }
+
+  return (
+    <div className="flex flex-col gap-2 p-3">
+      {TEXT_PRESETS.map((preset) => (
+        <button
+          key={preset.id}
+          type="button"
+          title={preset.label}
+          draggable
+          onDragStart={(e) => {
+            e.dataTransfer.setData(
+              DRAG_MIME,
+              JSON.stringify({ kind: 'text', props: presetProps(preset) }),
+            )
+            e.dataTransfer.effectAllowed = 'copy'
+          }}
+          onClick={() => addPreset(preset)}
+          className="rounded-xl border border-ink-200 p-3 text-left transition-colors hover:border-brand-400 hover:bg-brand-50/40"
+        >
+          <span className={preset.previewClass}>{preset.label}</span>
+        </button>
+      ))}
+
+      <div className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+        Font combinations
+      </div>
+      <div className="flex flex-col gap-2">
+        {FONT_COMBOS.map((combo) => (
+          <button
+            key={`${combo.heading}-${combo.body}`}
+            type="button"
+            title={`${combo.heading} + ${combo.body}`}
+            onClick={() => addCombo(combo)}
+            className="rounded-xl border border-ink-200 p-3 text-left transition-colors hover:border-brand-400 hover:bg-brand-50/40"
+          >
+            <div
+              className="truncate text-lg leading-snug text-ink-900"
+              style={{ fontFamily: `'${combo.heading}', sans-serif`, fontWeight: combo.headingWeight }}
+            >
+              {combo.heading}
+            </div>
+            <div
+              className="mt-0.5 truncate text-xs text-ink-500"
+              style={{ fontFamily: `'${combo.body}', sans-serif` }}
+            >
+              {combo.body}
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

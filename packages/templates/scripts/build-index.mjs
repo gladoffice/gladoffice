@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+/** Regenerates src/index.json (template metadata catalog) from templates/*.json */
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const templatesDir = join(here, '..', 'templates')
+
+const metas = []
+for (const fname of readdirSync(templatesDir).filter((f) => f.endsWith('.json')).sort()) {
+  const t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
+  metas.push({
+    id: t.id,
+    name: t.name,
+    category: t.category,
+    tags: t.tags,
+    width: t.width,
+    height: t.height,
+    palette: t.palette,
+    description: t.description,
+  })
+}
+
+writeFileSync(join(here, '..', 'src', 'index.json'), JSON.stringify(metas, null, 1))
+console.log(`✓ indexed ${metas.length} templates`)

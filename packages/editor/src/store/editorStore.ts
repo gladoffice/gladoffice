@@ -78,7 +78,8 @@ export interface EditorStore {
   // clipboard
   copySelection: () => void
   cutSelection: () => void
-  paste: () => void
+  /** returns false when the internal clipboard is empty */
+  paste: () => boolean
 
   // pages
   setPageIndex: (i: number) => void
@@ -519,10 +520,11 @@ export const useEditor = create<EditorStore>()((set, get) => {
     },
 
     paste: () => {
-      if (!clipboard.length) return
+      if (!clipboard.length) return false
       pasteCount++
       const copies = clipboard.map((e) => cloneElement(e, 16 * pasteCount))
       get().addElements(copies)
+      return true
     },
 
     setPageIndex: (i) => {
