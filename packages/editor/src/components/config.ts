@@ -1,0 +1,22 @@
+import { createContext, useContext } from 'react'
+import type { ArtboardDocument, Template, TemplateMeta } from '../types'
+
+/**
+ * Host-app integration. The editor is embeddable: the host provides templates,
+ * persistence and navigation; everything else is self-contained.
+ */
+export interface EditorConfig {
+  /** template catalog shown in the Templates panel (metadata only) */
+  templates?: TemplateMeta[]
+  /** resolve full template content on demand */
+  loadTemplate?: (id: string) => Promise<Template>
+  /** called by autosave and ctrl+s */
+  onSave?: (doc: ArtboardDocument) => void | Promise<void>
+  /** back/home navigation from the top bar; hidden when absent */
+  onBack?: () => void
+  /** open a saved .oab file (desktop apps can override with a native dialog) */
+  onOpenFile?: () => void
+}
+
+export const EditorConfigContext = createContext<EditorConfig>({})
+export const useEditorConfig = () => useContext(EditorConfigContext)
