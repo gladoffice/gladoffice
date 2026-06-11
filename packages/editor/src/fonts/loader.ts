@@ -1,0 +1,79 @@
+import type { ArtboardDocument, CanvasElement } from '../types'
+
+/**
+ * Lazy Google Fonts loading. We inject <link> tags against the CSS2 API and
+ * remember what we've asked for. Weights are loaded in fixed buckets so a
+ * family is fetched at most twice (regular set + full set).
+ */
+
+const requested = new Set<string>()
+
+const WEIGHT_SET = [300, 400, 500, 600, 700, 800]
+
+function familyParam(family: string, weights: number[], italic: boolean): string {
+  const fam = family.replace(/ /g, '+')
+  if (italic) {
+    const tuples = [
+      ...weights.map((w) => `0,${w}`),
+      ...weights.map((w) => `1,${w}`),
+    ].join(';')
+    return `family=${fam}:ital,wght@${tuples}`
+  }
+  return `family=${fam}:wght@${weights.join(';')}`
+}
+
+function inject(href: string, id: string) {
+  if (document.getElementById(id)) return
+  const link = document.createElement('link')
+  link.id = id
+  link.rel = 'stylesheet'
+  link.href = href
+  document.head.appendChild(link)
+}
+
+/**
+ * Ensure a family is available. `available` (from the catalog) restricts the
+ * requested weights to ones the family actually has, avoiding 400 errors.
+ */
+export function ensureFont(
+  family: string,
+  available?: { weights: number[]; italic: boolean },
+): void {
+  if (!family || requested.has(family)) return
+  requested.add(family)
+  const weights = available
+    ? WEIGHT_SET.filter((w) => available.weights.includes(w))
+    : [400, 700]
+  const finalWeights = weights.length ? weights : available?.weights.slice(0, 3) ?? [400]
+  const italic = available?.italic ?? false
+  const href = `https://fonts.googleapis.com/css2?${familyParam(family, finalWeights, italic)}&display=swap`
+  inject(href, `oab-font-${family.replace(/ /g, '-')}`)
+}
+
+/** Tiny subset font used to preview a family name inside the font picker. */
+export function ensurePreviewFont(family: string): void {
+  const id = `oab-font-preview-${family.replace(/ /g, '-')}`
+  if (document.getElementById(id)) return
+  const fam = family.replace(/ /g, '+')
+  const text = encodeURIComponent(family + 'AaBbGg 0123')
+  inject(`https://fonts.googleapis.com/css2?family=${fam}&text=${text}&display=swap`, id)
+}
+
+/** Walk a document and request every font it uses. */
+export function ensureDocumentFonts(
+  doc: ArtboardDocument,
+  lookup?: (family: string) => { weights: number[]; italic: boolean } | undefined,
+): void {
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text') ensureFont(el.fontFamily, lookup?.(el.fontFamily))
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  doc.pages.forEach((p) => visit(p.elements))
+}
+
+/** Resolve when the browser has loaded (or failed) currently-pending fonts. */
+export function fontsSettled(): Promise<unknown> {
+  return document.fonts.ready.catch(() => undefined)
+}
