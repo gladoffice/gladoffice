@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { get, set } from 'idb-keyval'
 import { ImageUp, Trash2 } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
+import { useT } from '../../i18n'
 import { createImage } from '../../utils/factory'
 import { importImageFile } from '../../export/images'
 import { toast } from '../ui'
@@ -37,6 +38,7 @@ async function persistUploads(items: UploadItem[]): Promise<void> {
 }
 
 export function UploadsPanel() {
+  const t = useT()
   const addElements = useEditor((s) => s.addElements)
   const [items, setItems] = useState<UploadItem[]>([])
   const [dragOver, setDragOver] = useState(false)
@@ -60,7 +62,7 @@ export function UploadsPanel() {
         const { src, aspect } = await importImageFile(file)
         imported.push({ id: uid(), src, aspect, addedAt: Date.now() })
       } catch {
-        toast(`Could not import ${file.name}`)
+        toast(t('Could not import') + ' ' + file.name)
       }
     }
     if (!imported.length) return
@@ -115,7 +117,7 @@ export function UploadsPanel() {
       <div className="px-3 pt-1">
         <button
           type="button"
-          title="Upload images"
+          title={t('Upload images')}
           onClick={() => inputRef.current?.click()}
           className={`flex w-full flex-col items-center gap-1.5 rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
             dragOver
@@ -124,8 +126,8 @@ export function UploadsPanel() {
           }`}
         >
           <ImageUp size={16} />
-          <span className="text-xs font-semibold">Upload images</span>
-          <span className="text-[10px] text-ink-400">or drop files here</span>
+          <span className="text-xs font-semibold">{t('Upload images')}</span>
+          <span className="text-[10px] text-ink-400">{t('or drop files here')}</span>
         </button>
         <input
           ref={inputRef}
@@ -142,7 +144,7 @@ export function UploadsPanel() {
 
       {items.length === 0 ? (
         <div className="px-6 py-10 text-center text-xs text-ink-400">
-          Your uploaded images will appear here.
+          {t('Your uploaded images will appear here.')}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 p-3">
@@ -168,8 +170,8 @@ export function UploadsPanel() {
               />
               <button
                 type="button"
-                title="Remove upload"
-                aria-label="Remove upload"
+                title={t('Remove upload')}
+                aria-label={t('Remove upload')}
                 onClick={(e) => {
                   e.stopPropagation()
                   removeItem(item.id)

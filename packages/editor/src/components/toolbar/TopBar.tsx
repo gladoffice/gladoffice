@@ -3,6 +3,7 @@ import { ArrowLeft, Download, Redo2, Undo2 } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
 import { useEditorConfig } from '../config'
 import { IconBtn, ToolbarDivider, toast } from '../ui'
+import { useT } from '../../i18n'
 import { ExportDialog } from '../dialogs/ExportDialog'
 import { ResizeDialog } from '../dialogs/ResizeDialog'
 
@@ -11,6 +12,7 @@ import { ResizeDialog } from '../dialogs/ResizeDialog'
  * the resize/export entry points.
  */
 export function TopBar() {
+  const t = useT()
   const config = useEditorConfig()
   const name = useEditor((s) => s.doc.name)
   const canUndo = useEditor((s) => s.past.length > 0)
@@ -45,13 +47,13 @@ export function TopBar() {
   const manualSave = () => {
     void config.onSave?.(useEditor.getState().doc)
     markSaved()
-    toast('Saved')
+    toast(t('Saved'))
   }
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-white px-3">
       {config.onBack && (
-        <IconBtn label="Back to home" onClick={() => config.onBack?.()}>
+        <IconBtn label={t('Back to home')} onClick={() => config.onBack?.()}>
           <ArrowLeft size={16} />
         </IconBtn>
       )}
@@ -69,8 +71,8 @@ export function TopBar() {
       {/* document name — borderless inline rename */}
       <input
         value={shown}
-        title="Rename design"
-        aria-label="Design name"
+        title={t('Rename design')}
+        aria-label={t('Design name')}
         spellCheck={false}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commitName}
@@ -85,10 +87,10 @@ export function TopBar() {
         style={{ width: `${Math.min(28, Math.max(8, shown.length + 2))}ch` }}
       />
 
-      <IconBtn label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => undo()}>
+      <IconBtn label={t('Undo (Ctrl+Z)')} disabled={!canUndo} onClick={() => undo()}>
         <Undo2 size={16} />
       </IconBtn>
-      <IconBtn label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => redo()}>
+      <IconBtn label={t('Redo (Ctrl+Shift+Z)')} disabled={!canRedo} onClick={() => redo()}>
         <Redo2 size={16} />
       </IconBtn>
 
@@ -97,32 +99,32 @@ export function TopBar() {
         <button
           type="button"
           onClick={manualSave}
-          title={dirty ? 'You have unsaved changes — click to save now' : 'All changes saved — click to save again'}
+          title={dirty ? t('You have unsaved changes — click to save now') : t('All changes saved — click to save again')}
           className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
         >
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${dirty ? 'bg-amber-500' : 'bg-emerald-500'}`}
           />
-          {dirty ? 'Unsaved changes' : 'Saved'}
+          {dirty ? t('Unsaved changes') : t('Saved')}
         </button>
 
         <button
           type="button"
-          title="Resize design"
+          title={t('Resize design')}
           onClick={() => setResizeOpen(true)}
           className="h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
         >
-          Resize
+          {t('Resize')}
         </button>
 
         <button
           type="button"
-          title="Export design"
+          title={t('Export design')}
           onClick={() => setExportOpen(true)}
           className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
         >
           <Download size={14} />
-          Export
+          {t('Export')}
         </button>
       </div>
 

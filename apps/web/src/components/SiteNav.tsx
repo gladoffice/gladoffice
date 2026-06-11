@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { LOCALES, useLocale, useT, type Locale } from 'artboard'
 import { newBlankDoc, saveDoc } from '../lib/docs'
 
 export function Logo({ size = 28 }: { size?: number }) {
@@ -17,7 +18,40 @@ export function Logo({ size = 28 }: { size?: number }) {
   )
 }
 
+function LocaleSwitcher() {
+  const t = useT()
+  const [locale, setLocale] = useLocale()
+  return (
+    <label className="flex items-center gap-1 text-ink-500" title={t('Language')}>
+      <svg
+        viewBox="0 0 24 24"
+        className="h-4 w-4 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        aria-hidden
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18" />
+      </svg>
+      <select
+        value={locale}
+        onChange={(e) => setLocale(e.target.value as Locale)}
+        aria-label={t('Language')}
+        className="cursor-pointer bg-transparent text-sm font-medium text-ink-600 outline-none transition-colors hover:text-ink-900"
+      >
+        {LOCALES.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 export function SiteNav() {
+  const t = useT()
   const navigate = useNavigate()
 
   const startBlank = async () => {
@@ -37,7 +71,7 @@ export function SiteNav() {
         </Link>
         <nav className="flex items-center gap-5 text-sm font-medium text-ink-500">
           <Link to="/templates" className="transition-colors hover:text-ink-900">
-            Templates
+            {t('Templates')}
           </Link>
           <a
             href="https://github.com/artboard/artboard"
@@ -48,22 +82,26 @@ export function SiteNav() {
             GitHub
           </a>
         </nav>
-        <button
-          onClick={startBlank}
-          className="ml-auto rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
-        >
-          Start designing
-        </button>
+        <div className="ml-auto flex items-center gap-4">
+          <LocaleSwitcher />
+          <button
+            onClick={startBlank}
+            className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+          >
+            {t('Start designing')}
+          </button>
+        </div>
       </div>
     </header>
   )
 }
 
 export function SiteFooter() {
+  const t = useT()
   return (
     <footer className="mt-20 border-t border-ink-100 py-10 text-center text-sm text-ink-400">
       <p>
-        Artboard — free &amp; open-source design editor ·{' '}
+        Artboard — {t('free & open-source design editor')} ·{' '}
         <a
           className="font-medium text-ink-600 hover:text-brand-600"
           href="https://github.com/artboard/artboard"
@@ -81,9 +119,11 @@ export function SiteFooter() {
         >
           npm
         </a>{' '}
-        · MIT License
+        · {t('Apache-2.0 License')}
       </p>
-      <p className="mt-1.5 text-xs">No account. No cloud. No AI. Your designs stay on your device.</p>
+      <p className="mt-1.5 text-xs">
+        {t('No account. No cloud. No AI. Your designs stay on your device.')}
+      </p>
     </footer>
   )
 }

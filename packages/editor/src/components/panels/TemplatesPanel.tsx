@@ -3,6 +3,8 @@ import { Search } from 'lucide-react'
 import type { ArtboardDocument, CanvasElement, Page, Template, TemplateMeta } from '../../types'
 import { useEditor } from '../../store/editorStore'
 import { useEditorConfig } from '../config'
+import { localized, useLocale, useT } from '../../i18n'
+import { buildTemplateSearch } from '../../search/templateSearch'
 import { PageThumbnail } from '../canvas/renderers'
 import { toast } from '../ui'
 import { uid } from '../../utils/id'
@@ -112,6 +114,8 @@ function applyTemplate(template: Template) {
 // ───────────────────────────── card
 
 function TemplateCard({ meta }: { meta: TemplateMeta }) {
+  const t = useT()
+  const [locale] = useLocale()
   const { loadTemplate } = useEditorConfig()
   const { ref, visible } = useInView()
   const [template, setTemplate] = useState<Template | null>(
@@ -139,20 +143,22 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
   const onClick = async () => {
     if (!loadTemplate) return
     const hasContent = useEditor.getState().doc.pages.some((p) => p.elements.length > 0)
-    if (hasContent && !window.confirm('Replace the current design with this template?')) return
+    if (hasContent && !window.confirm(t('Replace the current design with this template?'))) return
     try {
       const full = template ?? (await fetchTemplate(meta.id, loadTemplate))
       applyTemplate(full)
     } catch {
-      toast('Could not load template')
+      toast(t('Could not load template'))
     }
   }
+
+  const loc = localized(meta, locale)
 
   return (
     <button
       ref={ref}
       type="button"
-      title={meta.description ?? meta.name}
+      title={loc.description ?? loc.name}
       onClick={() => void onClick()}
       className="group flex min-w-0 flex-col text-left"
     >
@@ -171,7 +177,7 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
           <div className="h-full w-full" style={{ background: placeholder }} />
         )}
       </div>
-      <div className="mt-1 truncate text-[11px] text-ink-500">{meta.name}</div>
+      <div className="mt-1 truncate text-[11px] text-ink-500">{loc.name}</div>
     </button>
   )
 }
@@ -179,25 +185,30 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
 // ───────────────────────────── panel
 
 export function TemplatesPanel() {
+  const t = useT()
   const { templates, loadTemplate } = useEditorConfig()
   const [query, setQuery] = useState('')
 
+  const engine = useMemo(
+    () => (templates?.length ? buildTemplateSearch(templates) : null),
+    [templates],
+  )
+
   const filtered = useMemo(() => {
     if (!templates) return []
-    const q = query.trim().toLowerCase()
-    if (!q) return templates
-    return templates.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.category.toLowerCase().includes(q) ||
-        t.tags.some((tag) => tag.toLowerCase().includes(q)),
-    )
-  }, [templates, query])
+    const q = query.trim()
+    if (!q || !engine) return templates
+    const byId = new Map(templates.map((meta) => [meta.id, meta]))
+    return engine
+      .search(q)
+      .map((id) => byId.get(id))
+      .filter((meta): meta is TemplateMeta => meta !== undefined)
+  }, [templates, engine, query])
 
   if (!templates?.length || !loadTemplate) {
     return (
       <div className="px-6 py-10 text-center text-xs text-ink-400">
-        No templates available.
+        {t('No templates available.')}
       </div>
     )
   }
@@ -211,14 +222,14 @@ export function TemplatesPanel() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search templates"
+            placeholder={t('Search templates')}
             className="w-full bg-transparent outline-none placeholder:text-ink-400"
           />
         </label>
       </div>
       {filtered.length === 0 ? (
         <div className="px-6 py-10 text-center text-xs text-ink-400">
-          No templates match “{query.trim()}”.
+          {t('No templates match')} “{query.trim()}”.
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 p-3">

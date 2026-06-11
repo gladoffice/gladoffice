@@ -3,10 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   PageThumbnail,
   parseOab,
+  useLocale,
+  useT,
   type ArtboardDocument,
   SIZE_PRESETS,
 } from 'artboard'
-import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX } from '@artboard/templates'
+import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'
 import { deleteDoc, listDocs, newBlankDoc, relativeTime, saveDoc } from '../lib/docs'
@@ -24,6 +26,8 @@ const QUICK_SIZES = [
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const t = useT()
+  const [locale] = useLocale()
   const [recent, setRecent] = useState<ArtboardDocument[]>([])
   const [query, setQuery] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -66,18 +70,19 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-16 text-center">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1 text-xs font-semibold text-ink-500">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Free · Open source · Works offline · No AI, no account
+            {t('Free · Open source · Works offline · No AI, no account')}
           </p>
           <h1 className="mx-auto max-w-3xl text-5xl font-extrabold leading-[1.06] tracking-tight text-ink-950 sm:text-6xl">
-            Design anything.
+            {t('Design anything.')}
             <br />
             <span className="bg-gradient-to-r from-brand-600 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-              Own everything.
+              {t('Own everything.')}
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-ink-500">
-            Posters, presentations, social posts, résumés and more — a beautiful editor with every
-            Google font and a growing library of templates. Your work never leaves your device.
+            {t(
+              'Posters, presentations, social posts, résumés and more — a beautiful editor with every Google font and a growing library of templates. Your work never leaves your device.',
+            )}
           </p>
 
           {/* search */}
@@ -95,14 +100,14 @@ export default function HomePage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search thousands of templates — “birthday”, “minimal resume”, “sale”…"
+              placeholder={t('Search thousands of templates — “birthday”, “minimal resume”, “sale”…')}
               className="w-full bg-transparent py-2 text-[15px] outline-none placeholder:text-ink-400"
             />
             <button
               type="submit"
               className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
             >
-              Search
+              {t('Search')}
             </button>
           </form>
 
@@ -117,7 +122,7 @@ export default function HomePage() {
                   className="rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-600 transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
                   title={`${p.width} × ${p.height}px`}
                 >
-                  {name}
+                  {t(name)}
                 </button>
               )
             })}
@@ -125,7 +130,7 @@ export default function HomePage() {
               onClick={() => fileRef.current?.click()}
               className="rounded-full border border-dashed border-ink-300 px-3.5 py-1.5 text-[13px] font-medium text-ink-500 hover:border-brand-400 hover:text-brand-700"
             >
-              Open .oab file…
+              {t('Open .oab file…')}
             </button>
             <input
               ref={fileRef}
@@ -146,7 +151,7 @@ export default function HomePage() {
       {recent.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-4">
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-xl font-bold text-ink-950">Recent designs</h2>
+            <h2 className="text-xl font-bold text-ink-950">{t('Recent designs')}</h2>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {recent.slice(0, 10).map((d) => (
@@ -162,9 +167,9 @@ export default function HomePage() {
                   <p className="px-0.5 text-[11px] text-ink-400">{relativeTime(d.updatedAt)}</p>
                 </button>
                 <button
-                  title="Delete design"
+                  title={t('Delete design')}
                   onClick={async () => {
-                    if (confirm(`Delete “${d.name}”?`)) {
+                    if (confirm(`${t('Delete')} “${d.name}”?`)) {
                       await deleteDoc(d.id)
                       setRecent(await listDocs())
                     }
@@ -183,7 +188,7 @@ export default function HomePage() {
 
       {/* categories */}
       <section className="mx-auto max-w-6xl px-4 pt-12">
-        <h2 className="mb-3 text-xl font-bold text-ink-950">Browse by category</h2>
+        <h2 className="mb-3 text-xl font-bold text-ink-950">{t('Browse by category')}</h2>
         <div className="flex flex-wrap gap-2">
           {TEMPLATE_CATEGORIES.map((c) => (
             <Link
@@ -191,7 +196,7 @@ export default function HomePage() {
               to={`/templates/${c.id}`}
               className="rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition-all hover:-translate-y-0.5 hover:border-brand-400 hover:text-brand-700 hover:shadow-sm"
             >
-              {c.label}
+              {categoryLabel(c.id, locale)}
             </Link>
           ))}
         </div>
@@ -200,9 +205,9 @@ export default function HomePage() {
       {/* featured templates */}
       <section className="mx-auto max-w-6xl px-4 pt-12">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-xl font-bold text-ink-950">Start from a template</h2>
+          <h2 className="text-xl font-bold text-ink-950">{t('Start from a template')}</h2>
           <Link to="/templates" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
-            Browse all {TEMPLATE_INDEX.length} →
+            {t('Browse all')} {TEMPLATE_INDEX.length} →
           </Link>
         </div>
         <div className="columns-2 gap-4 sm:columns-3 lg:columns-5 [&>*]:mb-4 [&>*]:break-inside-avoid">

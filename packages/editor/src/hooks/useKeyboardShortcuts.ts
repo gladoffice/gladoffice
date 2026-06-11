@@ -3,6 +3,7 @@ import { useEditor } from '../store/editorStore'
 import { createLine, createShape, createText } from '../utils/factory'
 import { useEditorConfig } from '../components/config'
 import { toast } from '../components/ui'
+import { tr } from '../i18n'
 
 function isTypingTarget(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null
@@ -34,7 +35,7 @@ export function useKeyboardShortcuts() {
         e.preventDefault()
         config.onSave?.(s.doc)
         s.markSaved()
-        toast('Saved')
+        toast(tr('Saved'))
         return
       }
 

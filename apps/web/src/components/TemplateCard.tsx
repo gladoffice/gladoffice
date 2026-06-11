@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageThumbnail, ensureDocumentFonts, fontAvailability, type Template, type TemplateMeta } from 'artboard'
-import { loadTemplate } from '@artboard/templates'
+import { PageThumbnail, ensureDocumentFonts, fontAvailability, localized, useLocale, useT, type Template, type TemplateMeta } from 'artboard'
+import { categoryLabel, loadTemplate } from '@artboard/templates'
 import { docFromTemplate, saveDoc } from '../lib/docs'
 
 const cache = new Map<string, Template>()
@@ -9,6 +9,9 @@ const cache = new Map<string, Template>()
 /** Lazy template preview card: palette placeholder until scrolled into view */
 export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?: number }) {
   const navigate = useNavigate()
+  const t = useT()
+  const [locale] = useLocale()
+  const loc = localized(meta, locale)
   const ref = useRef<HTMLButtonElement>(null)
   const [template, setTemplate] = useState<Template | null>(cache.get(meta.id) ?? null)
   const [busy, setBusy] = useState(false)
@@ -58,7 +61,7 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
       ref={ref}
       onClick={use}
       className="group block w-full text-left"
-      title={`${meta.name} — ${meta.category}`}
+      title={`${loc.name} — ${categoryLabel(meta.category, locale)}`}
     >
       <div
         className="relative w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg"
@@ -78,13 +81,13 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
         )}
         <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100">
           <span className="mb-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink-900 shadow">
-            {busy ? 'Opening…' : 'Use this template'}
+            {busy ? t('Opening…') : t('Use this template')}
           </span>
         </div>
       </div>
       <div className="mt-1.5 px-0.5">
-        <p className="truncate text-[13px] font-medium text-ink-800">{meta.name}</p>
-        <p className="text-[11px] capitalize text-ink-400">{meta.category.replace(/-/g, ' ')}</p>
+        <p className="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>
+        <p className="text-[11px] text-ink-400">{categoryLabel(meta.category, locale)}</p>
       </div>
     </button>
   )

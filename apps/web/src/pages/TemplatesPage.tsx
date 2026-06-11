@@ -1,27 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import MiniSearch from 'minisearch'
-import type { TemplateMeta } from 'artboard'
-import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX } from '@artboard/templates'
+import { buildTemplateSearch, useLocale, useT, type TemplateMeta } from 'artboard'
+import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'
 
 type Orientation = 'all' | 'portrait' | 'landscape' | 'square'
 
+const ORIENTATION_LABELS: Record<Orientation, string> = {
+  all: 'All',
+  portrait: 'Portrait',
+  landscape: 'Landscape',
+  square: 'Square',
+}
+
 /**
- * Non-AI template search: MiniSearch (prefix + fuzzy + field boosts) over
- * name/tags/category/description, combined with exact facet filters.
+ * Shared, non-AI template search engine (prefix + fuzzy + CJK-aware, indexes
+ * every locale at once) — built once over the whole catalog.
  */
-const mini = new MiniSearch<TemplateMeta & { tagsText: string }>({
-  fields: ['name', 'tagsText', 'category', 'description'],
-  storeFields: ['id'],
-  searchOptions: {
-    boost: { name: 3, tagsText: 2 },
-    prefix: true,
-    fuzzy: 0.2,
-  },
-})
-mini.addAll(TEMPLATE_INDEX.map((t) => ({ ...t, tagsText: t.tags.join(' ') })))
+const templateSearch = buildTemplateSearch(TEMPLATE_INDEX)
 
 const byId = new Map(TEMPLATE_INDEX.map((t) => [t.id, t]))
 
@@ -33,6 +30,8 @@ function orientationOf(t: TemplateMeta): Orientation {
 }
 
 export default function TemplatesPage() {
+  const t = useT()
+  const [locale] = useLocale()
   const { category } = useParams<{ category?: string }>()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') ?? '')
@@ -53,15 +52,15 @@ export default function TemplatesPage() {
   const results = useMemo(() => {
     let list: TemplateMeta[]
     if (query.trim()) {
-      list = mini
+      list = templateSearch
         .search(query)
-        .map((r) => byId.get(r.id as string))
-        .filter((t): t is TemplateMeta => !!t)
+        .map((id) => byId.get(id))
+        .filter((meta): meta is TemplateMeta => !!meta)
     } else {
       list = TEMPLATE_INDEX
     }
-    if (category) list = list.filter((t) => t.category === category)
-    if (orientation !== 'all') list = list.filter((t) => orientationOf(t) === orientation)
+    if (category) list = list.filter((meta) => meta.category === category)
+    if (orientation !== 'all') list = list.filter((meta) => orientationOf(meta) === orientation)
     return list
   }, [query, category, orientation])
 
@@ -74,16 +73,16 @@ export default function TemplatesPage() {
         {/* category sidebar */}
         <aside className="hidden w-48 shrink-0 lg:block">
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
-            Categories
+            {t('Categories')}
           </p>
           <nav className="flex flex-col gap-0.5">
-            <CategoryLink to="/templates" active={!category} label="All templates" />
+            <CategoryLink to="/templates" active={!category} label={t('All templates')} />
             {TEMPLATE_CATEGORIES.map((c) => (
               <CategoryLink
                 key={c.id}
                 to={`/templates/${c.id}`}
                 active={category === c.id}
-                label={c.label}
+                label={categoryLabel(c.id, locale)}
               />
             ))}
           </nav>
@@ -91,7 +90,9 @@ export default function TemplatesPage() {
 
         <main className="min-w-0 flex-1">
           <h1 className="text-2xl font-extrabold tracking-tight text-ink-950">
-            {activeCategory ? `${activeCategory.label} templates` : 'All templates'}
+            {activeCategory
+              ? `${t('Templates')} · ${categoryLabel(activeCategory.id, locale)}`
+              : t('All templates')}
           </h1>
 
           {/* search + filters */}
@@ -104,11 +105,11 @@ export default function TemplatesPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name, tag or style — fuzzy search, no AI"
+                placeholder={t('Search by name, tag or style — fuzzy search, no AI')}
                 className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
               />
               {query && (
-                <button onClick={() => setQuery('')} className="text-ink-400 hover:text-ink-700" title="Clear">
+                <button onClick={() => setQuery('')} className="text-ink-400 hover:text-ink-700" title={t('Clear')}>
                   ✕
                 </button>
               )}
@@ -118,11 +119,11 @@ export default function TemplatesPage() {
                 <button
                   key={o}
                   onClick={() => setOrientation(o)}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold capitalize ${
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold ${
                     orientation === o ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
                   }`}
                 >
-                  {o}
+                  {t(ORIENTATION_LABELS[o])}
                 </button>
               ))}
             </div>
@@ -130,26 +131,31 @@ export default function TemplatesPage() {
 
           {/* mobile categories */}
           <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
-            <ChipLink to="/templates" active={!category} label="All" />
+            <ChipLink to="/templates" active={!category} label={t('All')} />
             {TEMPLATE_CATEGORIES.map((c) => (
-              <ChipLink key={c.id} to={`/templates/${c.id}`} active={category === c.id} label={c.label} />
+              <ChipLink
+                key={c.id}
+                to={`/templates/${c.id}`}
+                active={category === c.id}
+                label={categoryLabel(c.id, locale)}
+              />
             ))}
           </div>
 
           <p className="mt-4 text-xs font-medium text-ink-400">
-            {results.length} template{results.length === 1 ? '' : 's'}
+            {results.length} {results.length === 1 ? t('template') : t('templates')}
           </p>
 
           {results.length ? (
             <div className="mt-3 columns-2 gap-4 sm:columns-3 xl:columns-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
-              {results.map((t) => (
-                <TemplateCard key={t.id} meta={t} />
+              {results.map((meta) => (
+                <TemplateCard key={meta.id} meta={meta} />
               ))}
             </div>
           ) : (
             <div className="mt-16 text-center text-ink-400">
-              <p className="text-lg font-semibold text-ink-600">No templates found</p>
-              <p className="mt-1 text-sm">Try a different keyword or category.</p>
+              <p className="text-lg font-semibold text-ink-600">{t('No templates found')}</p>
+              <p className="mt-1 text-sm">{t('Try a different keyword or category.')}</p>
             </div>
           )}
         </main>

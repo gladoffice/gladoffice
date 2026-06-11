@@ -1,4 +1,5 @@
 import rawCatalog from './catalog.json'
+import { cjkStyleOf, type CjkStyle } from './cjkStyles'
 
 export interface FontInfo {
   /** family name */
@@ -37,6 +38,37 @@ export const FONT_CATEGORIES = [
   { id: 'mono', label: 'Mono' },
 ] as const
 
+export interface ScriptFilter {
+  id: string
+  /** catalog subset names that satisfy this filter */
+  subsets: string[]
+  /** English label (natural i18n key — translate at render time) */
+  label: string
+}
+
+/** Writing-system filters; matched against FontInfo.s subsets. */
+export const SCRIPT_FILTERS: ScriptFilter[] = [
+  { id: 'all', subsets: [], label: 'All scripts' },
+  { id: 'latin', subsets: ['latin', 'latin-ext'], label: 'Latin' },
+  { id: 'cyrillic', subsets: ['cyrillic', 'cyrillic-ext'], label: 'Cyrillic' },
+  { id: 'greek', subsets: ['greek', 'greek-ext'], label: 'Greek' },
+  { id: 'arabic', subsets: ['arabic'], label: 'Arabic' },
+  { id: 'hebrew', subsets: ['hebrew'], label: 'Hebrew' },
+  { id: 'devanagari', subsets: ['devanagari'], label: 'Devanagari' },
+  { id: 'thai', subsets: ['thai'], label: 'Thai' },
+  { id: 'vietnamese', subsets: ['vietnamese'], label: 'Vietnamese' },
+  { id: 'chinese-simplified', subsets: ['chinese-simplified'], label: 'Chinese (Simplified)' },
+  // Hong Kong subsets use traditional characters
+  { id: 'chinese-traditional', subsets: ['chinese-traditional', 'chinese-hongkong'], label: 'Chinese (Traditional)' },
+  { id: 'japanese', subsets: ['japanese'], label: 'Japanese' },
+  { id: 'korean', subsets: ['korean'], label: 'Korean' },
+]
+
+/** Script filter ids whose fonts use the CJK style taxonomy. */
+export function isCjkScript(scriptId: string): boolean {
+  return scriptId.startsWith('chinese') || scriptId === 'japanese' || scriptId === 'korean'
+}
+
 /** Families that render CJK; surfaced when the query contains CJK characters */
 export function supportsCjk(info: FontInfo): boolean {
   return info.s.some(
@@ -45,15 +77,37 @@ export function supportsCjk(info: FontInfo): boolean {
   )
 }
 
+export interface SearchFontsOptions {
+  limit?: number
+  /** id from SCRIPT_FILTERS — filters by language subsets */
+  script?: string
+  /** CJK style (fonts/cjkStyles) — when set, the western category is ignored */
+  cjkStyle?: CjkStyle
+}
+
 export function searchFonts(
   query: string,
   category: string,
-  limit = 400,
+  opts: number | SearchFontsOptions = {},
 ): FontInfo[] {
+  // legacy call sites pass a plain numeric limit as the third argument
+  const o: SearchFontsOptions = typeof opts === 'number' ? { limit: opts } : opts
+  const limit = o.limit ?? 400
   const q = query.trim().toLowerCase()
   const hasCjkQuery = /[぀-ヿ㐀-鿿가-힯]/.test(query)
   let list = FONT_CATALOG
-  if (category !== 'all') list = list.filter((f) => f.c === category)
+  if (o.script && o.script !== 'all') {
+    const filter = SCRIPT_FILTERS.find((s) => s.id === o.script)
+    if (filter) {
+      list = list.filter((f) => f.s.some((s) => filter.subsets.includes(s)))
+    }
+  }
+  if (o.cjkStyle) {
+    const style = o.cjkStyle
+    list = list.filter((f) => cjkStyleOf(f.f) === style)
+  } else if (category !== 'all') {
+    list = list.filter((f) => f.c === category)
+  }
   if (hasCjkQuery) list = list.filter(supportsCjk)
   else if (q) list = list.filter((f) => f.f.toLowerCase().includes(q))
   return list.slice(0, limit)

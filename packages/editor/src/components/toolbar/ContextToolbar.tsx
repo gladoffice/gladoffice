@@ -43,6 +43,7 @@ import {
 import { useCurrentPage, useEditor, useSelectedElements } from '../../store/editorStore'
 import type { AlignOp, ReorderOp } from '../../store/editorStore'
 import { GestureSlider, IconBtn, NumberField, Popover, Segmented, ToolbarDivider, usePopover } from '../ui'
+import { useT } from '../../i18n'
 import { ColorPickerPopover } from '../pickers/ColorPickerPopover'
 import { FontPickerPopover } from '../pickers/FontPickerPopover'
 import { importImageFile } from '../../export/images'
@@ -84,11 +85,12 @@ export function ContextToolbar() {
 // ───────────────────────────────────────────── page (no selection)
 
 function PageControls() {
+  const t = useT()
   const page = useCurrentPage()
   const setPageBackground = useEditor((s) => s.setPageBackground)
   return (
     <>
-      <span className="shrink-0 text-xs font-semibold text-ink-400">Page</span>
+      <span className="shrink-0 text-xs font-semibold text-ink-400">{t('Page')}</span>
       <ColorPickerPopover
         label="Page background color"
         allowGradient
@@ -102,6 +104,7 @@ function PageControls() {
 // ───────────────────────────────────────────── selection dispatcher
 
 function SelectionControls({ els }: { els: CanvasElement[] }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
   const groupSelection = useEditor((s) => s.groupSelection)
   const ungroupSelection = useEditor((s) => s.ungroupSelection)
@@ -112,10 +115,10 @@ function SelectionControls({ els }: { els: CanvasElement[] }) {
     return (
       <>
         <span className="shrink-0 text-xs font-semibold text-ink-400">
-          Locked — unlock to edit
+          {t('Locked — unlock to edit')}
         </span>
         <div className="ml-auto">
-          <IconBtn label="Unlock" active onClick={() => updateElements(ids, { locked: false })}>
+          <IconBtn label={t('Unlock')} active onClick={() => updateElements(ids, { locked: false })}>
             <Lock size={15} />
           </IconBtn>
         </div>
@@ -141,23 +144,23 @@ function SelectionControls({ els }: { els: CanvasElement[] }) {
       {isGroup && (
         <button
           type="button"
-          title="Ungroup elements"
+          title={t('Ungroup elements')}
           className={GHOST_BTN}
           onClick={() => ungroupSelection()}
         >
           <Ungroup size={14} />
-          Ungroup
+          {t('Ungroup')}
         </button>
       )}
       {multi && (
         <button
           type="button"
-          title="Group elements"
+          title={t('Group elements')}
           className={GHOST_BTN}
           onClick={() => groupSelection()}
         >
           <Group size={14} />
-          Group
+          {t('Group')}
         </button>
       )}
 
@@ -177,11 +180,12 @@ const ALIGN_ICONS = {
 } as const
 
 function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
-  const t = els[0]
-  const AlignIcon = ALIGN_ICONS[t.align]
-  const bold = t.fontWeight >= 600
-  const uppercase = t.textTransform === 'uppercase'
+  const tx = els[0]
+  const AlignIcon = ALIGN_ICONS[tx.align]
+  const bold = tx.fontWeight >= 600
+  const uppercase = tx.textTransform === 'uppercase'
 
   const stepFontSize = (delta: number) =>
     updateElements(ids, (el) => {
@@ -191,30 +195,30 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
   return (
     <>
       <FontPickerPopover
-        value={t.fontFamily}
+        value={tx.fontFamily}
         onChange={(family) => updateElements(ids, { fontFamily: family })}
       />
 
       <div className="flex shrink-0 items-center gap-0.5">
-        <IconBtn label="Decrease font size" onClick={() => stepFontSize(-2)}>
+        <IconBtn label={t('Decrease font size')} onClick={() => stepFontSize(-2)}>
           <Minus size={14} />
         </IconBtn>
         <NumberField
           label=""
-          value={t.fontSize}
+          value={tx.fontSize}
           min={4}
           max={800}
           width={32}
           onCommit={(v) => updateElements(ids, { fontSize: v })}
         />
-        <IconBtn label="Increase font size" onClick={() => stepFontSize(2)}>
+        <IconBtn label={t('Increase font size')} onClick={() => stepFontSize(2)}>
           <Plus size={14} />
         </IconBtn>
       </div>
 
       <ColorPickerPopover
         label="Text color"
-        value={t.color}
+        value={tx.color}
         onChange={(fill) => {
           if (typeof fill === 'string') updateElements(ids, { color: fill }, { transient: true })
         }}
@@ -223,15 +227,15 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
       <ToolbarDivider />
 
       <IconBtn
-        label="Bold"
+        label={t('Bold')}
         active={bold}
         onClick={() => updateElements(ids, { fontWeight: bold ? 400 : 700 })}
       >
         <Bold size={15} />
       </IconBtn>
       <IconBtn
-        label="Italic"
-        active={t.italic}
+        label={t('Italic')}
+        active={tx.italic}
         onClick={() =>
           updateElements(ids, (el) => {
             if (el.type === 'text') el.italic = !el.italic
@@ -241,8 +245,8 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
         <Italic size={15} />
       </IconBtn>
       <IconBtn
-        label="Underline"
-        active={t.underline}
+        label={t('Underline')}
+        active={tx.underline}
         onClick={() =>
           updateElements(ids, (el) => {
             if (el.type === 'text') el.underline = !el.underline
@@ -252,8 +256,8 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
         <Underline size={15} />
       </IconBtn>
       <IconBtn
-        label="Strikethrough"
-        active={t.strike}
+        label={t('Strikethrough')}
+        active={tx.strike}
         onClick={() =>
           updateElements(ids, (el) => {
             if (el.type === 'text') el.strike = !el.strike
@@ -264,9 +268,9 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
       </IconBtn>
 
       <IconBtn
-        label={`Text align: ${t.align} (click to cycle)`}
+        label={`${t('Text align')}: ${t(tx.align)} ${t('(click to cycle)')}`}
         onClick={() => {
-          const next = ALIGN_ORDER[(ALIGN_ORDER.indexOf(t.align) + 1) % ALIGN_ORDER.length]
+          const next = ALIGN_ORDER[(ALIGN_ORDER.indexOf(tx.align) + 1) % ALIGN_ORDER.length]
           updateElements(ids, { align: next })
         }}
       >
@@ -276,16 +280,16 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
       <Popover
         width={236}
         trigger={(open) => (
-          <IconBtn label="Line height & letter spacing" active={open}>
+          <IconBtn label={t('Line height & letter spacing')} active={open}>
             <UnfoldVertical size={15} />
           </IconBtn>
         )}
       >
         <div className="p-3">
           <SliderRow
-            label="Line height"
-            display={t.lineHeight.toFixed(2)}
-            value={t.lineHeight}
+            label={t('Line height')}
+            display={tx.lineHeight.toFixed(2)}
+            value={tx.lineHeight}
             min={0.7}
             max={3}
             step={0.05}
@@ -300,9 +304,9 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
             }
           />
           <SliderRow
-            label="Letter spacing"
-            display={`${t.letterSpacing.toFixed(3)}em`}
-            value={t.letterSpacing}
+            label={t('Letter spacing')}
+            display={`${tx.letterSpacing.toFixed(3)}em`}
+            value={tx.letterSpacing}
             min={-0.05}
             max={0.5}
             step={0.005}
@@ -320,7 +324,7 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
       </Popover>
 
       <IconBtn
-        label="Uppercase"
+        label={t('Uppercase')}
         active={uppercase}
         onClick={() => updateElements(ids, { textTransform: uppercase ? 'none' : 'uppercase' })}
       >
@@ -333,6 +337,7 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
 // ───────────────────────────────────────────── shape
 
 function ShapeControls({ els, ids }: { els: ShapeElement[]; ids: string[] }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
   const s = els[0]
 
@@ -348,14 +353,14 @@ function ShapeControls({ els, ids }: { els: ShapeElement[]; ids: string[] }) {
       <Popover
         width={248}
         trigger={(open) => (
-          <IconBtn label="Border" active={open}>
+          <IconBtn label={t('Border')} active={open}>
             <Brush size={15} />
           </IconBtn>
         )}
       >
         <div className="flex flex-col gap-2.5 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-ink-500">Color</span>
+            <span className="text-xs font-medium text-ink-500">{t('Color')}</span>
             <ColorPickerPopover
               label="Border color"
               value={s.stroke ?? '#1f232d'}
@@ -372,7 +377,7 @@ function ShapeControls({ els, ids }: { els: ShapeElement[]; ids: string[] }) {
             />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-ink-500">Width</span>
+            <span className="text-xs font-medium text-ink-500">{t('Width')}</span>
             <NumberField
               value={s.strokeWidth}
               min={0}
@@ -383,9 +388,9 @@ function ShapeControls({ els, ids }: { els: ShapeElement[]; ids: string[] }) {
             />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-ink-500">Style</span>
+            <span className="text-xs font-medium text-ink-500">{t('Style')}</span>
             <Segmented
-              options={STROKE_STYLES}
+              options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
               value={s.strokeStyle ?? 'solid'}
               onChange={(v) => updateElements(ids, { strokeStyle: v })}
             />
@@ -418,6 +423,7 @@ const FILTER_ROWS: {
 ]
 
 function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
   const startCrop = useEditor((s) => s.startCrop)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -443,21 +449,21 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
       {single && img.src && (
         <button
           type="button"
-          title="Crop image"
+          title={t('Crop image')}
           className={GHOST_BTN}
           onClick={() => startCrop(img.id)}
         >
           <Crop size={14} />
-          Crop
+          {t('Crop')}
         </button>
       )}
 
       <Popover
         width={264}
         trigger={(open) => (
-          <button type="button" title="Image filters" className={`${GHOST_BTN} ${open ? 'ring-2 ring-brand-300' : ''}`}>
+          <button type="button" title={t('Image filters')} className={`${GHOST_BTN} ${open ? 'ring-2 ring-brand-300' : ''}`}>
             <SlidersHorizontal size={14} />
-            Filters
+            {t('Filters')}
           </button>
         )}
       >
@@ -465,7 +471,7 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
           {FILTER_ROWS.map((f) => (
             <SliderRow
               key={f.key}
-              label={f.label}
+              label={t(f.label)}
               display={`${img.filters[f.key]}${f.suffix ?? ''}`}
               value={img.filters[f.key]}
               min={f.min}
@@ -484,7 +490,7 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
           ))}
           <button
             type="button"
-            title="Reset all filters"
+            title={t('Reset all filters')}
             className="mt-1 w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50"
             onClick={() =>
               updateElements(ids, (el) => {
@@ -492,13 +498,13 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
               })
             }
           >
-            Reset
+            {t('Reset')}
           </button>
         </div>
       </Popover>
 
       <NumberField
-        label="Radius"
+        label={t('Radius')}
         value={typeof img.radius === 'number' ? img.radius : 0}
         min={0}
         max={200}
@@ -510,7 +516,7 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
         }
       />
       <IconBtn
-        label="Circle crop"
+        label={t('Circle crop')}
         active={isCircle}
         onClick={() =>
           updateElements(ids, (el) => {
@@ -525,12 +531,12 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
 
       <button
         type="button"
-        title="Replace image"
+        title={t('Replace image')}
         className={GHOST_BTN}
         onClick={() => fileRef.current?.click()}
       >
         <ImagePlus size={14} />
-        Replace
+        {t('Replace')}
       </button>
       <input
         ref={fileRef}
@@ -552,6 +558,7 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
 const LINE_CAPS: LineCap[] = ['none', 'arrow', 'triangle', 'circle', 'square', 'bar']
 
 function LineControls({ els, ids }: { els: LineElement[]; ids: string[] }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
   const l = els[0]
 
@@ -573,7 +580,7 @@ function LineControls({ els, ids }: { els: LineElement[]; ids: string[] }) {
         onCommit={(v) => updateElements(ids, { strokeWidth: v })}
       />
       <Segmented
-        options={STROKE_STYLES}
+        options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
         value={l.strokeStyle}
         onChange={(v) => updateElements(ids, { strokeStyle: v })}
       />
@@ -600,19 +607,20 @@ function CapPicker({
   value: LineCap
   onPick: (cap: LineCap) => void
 }) {
+  const t = useT()
   return (
     <Popover
       width={148}
       trigger={(open) => (
         <button
           type="button"
-          title={`${side} cap style`}
+          title={t(`${side} cap style`)}
           className={`flex h-8 shrink-0 items-center gap-1 rounded-lg border border-ink-200 px-2 text-xs font-medium text-ink-700 transition-colors hover:bg-ink-50 ${
             open ? 'ring-2 ring-brand-300' : ''
           }`}
         >
-          <span className="text-ink-400">{side}</span>
-          <span className="capitalize">{value}</span>
+          <span className="text-ink-400">{t(side)}</span>
+          <span className="capitalize">{t(value)}</span>
           <ChevronDown size={12} className="text-ink-400" />
         </button>
       )}
@@ -623,6 +631,7 @@ function CapPicker({
 }
 
 function CapList({ value, onPick }: { value: LineCap; onPick: (cap: LineCap) => void }) {
+  const t = useT()
   const { close } = usePopover()
   return (
     <div className="p-1">
@@ -630,7 +639,7 @@ function CapList({ value, onPick }: { value: LineCap; onPick: (cap: LineCap) => 
         <button
           key={cap}
           type="button"
-          title={`Cap: ${cap}`}
+          title={`${t('Cap')}: ${t(cap)}`}
           onClick={() => {
             onPick(cap)
             close()
@@ -639,7 +648,7 @@ function CapList({ value, onPick }: { value: LineCap; onPick: (cap: LineCap) => 
             cap === value ? 'font-semibold text-brand-600' : 'text-ink-700'
           }`}
         >
-          {cap}
+          {t(cap)}
           {cap === value && <Check size={12} className="shrink-0" />}
         </button>
       ))}
@@ -650,6 +659,7 @@ function CapList({ value, onPick }: { value: LineCap; onPick: (cap: LineCap) => 
 // ───────────────────────────────────────────── shared bits
 
 function FlipButtons({ ids, type }: { ids: string[]; type: 'shape' | 'image' }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
   const flip = (axis: 'flipH' | 'flipV') =>
     updateElements(ids, (el) => {
@@ -657,10 +667,10 @@ function FlipButtons({ ids, type }: { ids: string[]; type: 'shape' | 'image' }) 
     })
   return (
     <>
-      <IconBtn label="Flip horizontally" onClick={() => flip('flipH')}>
+      <IconBtn label={t('Flip horizontally')} onClick={() => flip('flipH')}>
         <FlipHorizontal2 size={15} />
       </IconBtn>
-      <IconBtn label="Flip vertically" onClick={() => flip('flipV')}>
+      <IconBtn label={t('Flip vertically')} onClick={() => flip('flipV')}>
         <FlipVertical2 size={15} />
       </IconBtn>
     </>
@@ -714,6 +724,7 @@ const ORDER_BUTTONS: { op: ReorderOp; label: string; Icon: typeof ChevronsUp }[]
 ]
 
 function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
+  const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
   const alignSelection = useEditor((s) => s.alignSelection)
   const distributeSelection = useEditor((s) => s.distributeSelection)
@@ -729,14 +740,14 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
         align="end"
         width={224}
         trigger={(open) => (
-          <IconBtn label="Opacity" active={open}>
+          <IconBtn label={t('Opacity')} active={open}>
             <Blend size={15} />
           </IconBtn>
         )}
       >
         <div className="p-3">
           <SliderRow
-            label="Opacity"
+            label={t('Opacity')}
             display={`${Math.round(first.opacity * 100)}%`}
             value={Math.round(first.opacity * 100)}
             min={0}
@@ -752,20 +763,20 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
         trigger={(open) => (
           <button
             type="button"
-            title="Position, alignment & layer order"
+            title={t('Position, alignment & layer order')}
             className={`${GHOST_BTN} ${open ? 'ring-2 ring-brand-300' : ''}`}
           >
-            Position
+            {t('Position')}
           </button>
         )}
       >
         <div className="p-3">
           <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-            {single ? 'Align to page' : 'Align'}
+            {single ? t('Align to page') : t('Align')}
           </div>
           <div className="grid grid-cols-6 gap-1">
             {ALIGN_BUTTONS.map(({ op, label, Icon }) => (
-              <IconBtn key={op} label={label} onClick={() => alignSelection(op)}>
+              <IconBtn key={op} label={t(label)} onClick={() => alignSelection(op)}>
                 <Icon size={15} />
               </IconBtn>
             ))}
@@ -775,31 +786,31 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               <button
                 type="button"
-                title="Distribute horizontally"
+                title={t('Distribute horizontally')}
                 className="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50"
                 onClick={() => distributeSelection('h')}
               >
                 <AlignHorizontalDistributeCenter size={13} />
-                Distribute H
+                {t('Distribute H')}
               </button>
               <button
                 type="button"
-                title="Distribute vertically"
+                title={t('Distribute vertically')}
                 className="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50"
                 onClick={() => distributeSelection('v')}
               >
                 <AlignVerticalDistributeCenter size={13} />
-                Distribute V
+                {t('Distribute V')}
               </button>
             </div>
           )}
 
           <div className="mb-1.5 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-            Layer order
+            {t('Layer order')}
           </div>
           <div className="flex gap-1">
             {ORDER_BUTTONS.map(({ op, label, Icon }) => (
-              <IconBtn key={op} label={label} onClick={() => reorderElements(ids, op)}>
+              <IconBtn key={op} label={t(label)} onClick={() => reorderElements(ids, op)}>
                 <Icon size={15} />
               </IconBtn>
             ))}
@@ -808,7 +819,7 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
           {single && (
             <>
               <div className="mb-1.5 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-                Transform
+                {t('Transform')}
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <NumberField
@@ -824,21 +835,21 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
                   onCommit={(v) => updateElements([first.id], { y: v })}
                 />
                 <NumberField
-                  label="W"
+                  label={t('W')}
                   value={first.width}
                   min={1}
                   width={56}
                   onCommit={(v) => updateElements([first.id], { width: v })}
                 />
                 <NumberField
-                  label="H"
+                  label={t('H')}
                   value={first.height}
                   min={1}
                   width={56}
                   onCommit={(v) => updateElements([first.id], { height: v })}
                 />
                 <NumberField
-                  label="Rotate"
+                  label={t('Rotate')}
                   value={first.rotation}
                   min={-360}
                   max={360}
@@ -854,13 +865,13 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
 
       <ToolbarDivider />
 
-      <IconBtn label="Lock" onClick={() => updateElements(ids, { locked: true })}>
+      <IconBtn label={t('Lock')} onClick={() => updateElements(ids, { locked: true })}>
         <LockOpen size={15} />
       </IconBtn>
-      <IconBtn label="Duplicate (Ctrl+D)" onClick={() => duplicateSelection()}>
+      <IconBtn label={t('Duplicate (Ctrl+D)')} onClick={() => duplicateSelection()}>
         <Copy size={15} />
       </IconBtn>
-      <IconBtn label="Delete" onClick={() => deleteElements(ids)}>
+      <IconBtn label={t('Delete')} onClick={() => deleteElements(ids)}>
         <Trash2 size={15} />
       </IconBtn>
     </div>

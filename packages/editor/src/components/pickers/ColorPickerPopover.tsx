@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { HexAlphaColorPicker, HexColorInput } from 'react-colorful'
 import { Popover } from '../ui'
+import { useT } from '../../i18n'
 import { useEditor } from '../../store/editorStore'
 import { documentColors, DEFAULT_SWATCHES } from '../../utils/color'
 import { fillToCss, isGradient } from '../../utils/fills'
@@ -25,6 +26,7 @@ export function ColorPickerPopover({
   label?: string
   trigger?: (open: boolean) => React.ReactNode
 }) {
+  const t = useT()
   return (
     <Popover
       width={252}
@@ -33,8 +35,8 @@ export function ColorPickerPopover({
         ((open) => (
           <button
             type="button"
-            title={label}
-            aria-label={label}
+            title={t(label)}
+            aria-label={t(label)}
             className={`h-7 w-7 shrink-0 cursor-pointer rounded-lg border border-ink-200 shadow-inner transition-transform hover:scale-105 ${
               open ? 'ring-2 ring-brand-400' : ''
             }`}
@@ -57,6 +59,7 @@ function PickerBody({
   onChange: (fill: Fill) => void
   allowGradient: boolean
 }) {
+  const t = useT()
   const beginGesture = useEditor((s) => s.beginGesture)
   const endGesture = useEditor((s) => s.endGesture)
   const doc = useEditor((s) => s.doc)
@@ -100,15 +103,15 @@ function PickerBody({
     >
       {allowGradient && (
         <div className="mb-3 flex rounded-lg bg-ink-100 p-0.5">
-          {(['solid', 'gradient'] as const).map((t) => (
+          {(['solid', 'gradient'] as const).map((mode) => (
             <button
-              key={t}
+              key={mode}
               className={`flex-1 rounded-md py-1 text-xs font-semibold capitalize ${
-                tab === t ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
+                tab === mode ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
               }`}
-              onClick={() => (t === 'gradient' ? switchToGradient() : (setTab('solid'), onChange(solidColor)))}
+              onClick={() => (mode === 'gradient' ? switchToGradient() : (setTab('solid'), onChange(solidColor)))}
             >
-              {t}
+              {t(mode)}
             </button>
           ))}
         </div>
@@ -133,7 +136,7 @@ function PickerBody({
             {'EyeDropper' in window && (
               <button
                 type="button"
-                title="Pick color from screen"
+                title={t('Pick color from screen')}
                 className="flex h-7 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-600 hover:bg-ink-50"
                 onClick={async () => {
                   try {
@@ -166,13 +169,13 @@ function PickerBody({
                 } shadow`}
                 style={{ background: s.color }}
                 onClick={() => setStopIndex(i)}
-                title={`Stop ${i + 1}`}
+                title={`${t('Stop')} ${i + 1}`}
               />
             ))}
             {gradient.stops.length < 4 && (
               <button
                 className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-ink-300 text-ink-400 hover:text-ink-700"
-                title="Add stop"
+                title={t('Add stop')}
                 onClick={() => {
                   const stops = [...gradient.stops, { color: solidColor, offset: 0.5 }].sort(
                     (a, b) => a.offset - b.offset,
@@ -186,7 +189,7 @@ function PickerBody({
             {gradient.stops.length > 2 && (
               <button
                 className="ml-auto flex h-6 w-6 items-center justify-center rounded-lg text-ink-400 hover:text-red-500"
-                title="Remove stop"
+                title={t('Remove stop')}
                 onClick={() => {
                   const stops = gradient.stops.filter((_, j) => j !== stopIndex)
                   setStopIndex(0)
@@ -207,7 +210,7 @@ function PickerBody({
           </div>
 
           <div className="mt-2 flex items-center gap-2 text-xs text-ink-500">
-            <span>Position</span>
+            <span>{t('Position')}</span>
             <input
               type="range"
               min={0}
@@ -224,7 +227,7 @@ function PickerBody({
           </div>
 
           <div className="mt-1 flex items-center gap-2 text-xs text-ink-500">
-            <span>Angle</span>
+            <span>{t('Angle')}</span>
             <input
               type="range"
               min={0}
@@ -242,7 +245,7 @@ function PickerBody({
                 updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })
               }
             >
-              Radial
+              {t('Radial')}
             </button>
           </div>
         </>
@@ -251,14 +254,14 @@ function PickerBody({
       {docColors.length > 0 && (
         <>
           <div className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-            Document colors
+            {t('Document colors')}
           </div>
           <SwatchRow colors={docColors} onPick={(c) => onChange(c)} />
         </>
       )}
 
       <div className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-        Default
+        {t('Default')}
       </div>
       <SwatchRow colors={DEFAULT_SWATCHES} onPick={(c) => onChange(c)} />
     </div>

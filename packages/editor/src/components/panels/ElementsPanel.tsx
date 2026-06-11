@@ -1,5 +1,6 @@
 import type { LineElement } from '../../types'
 import { useEditor } from '../../store/editorStore'
+import { useT } from '../../i18n'
 import { SHAPES, SHAPE_GROUPS } from '../../data/shapes'
 import { createLine, createShape } from '../../utils/factory'
 
@@ -69,6 +70,7 @@ function SectionLabel({ children }: { children: string }) {
 }
 
 export function ElementsPanel() {
+  const t = useT()
   const addElements = useEditor((s) => s.addElements)
 
   const addLine = (preset: LinePreset) => {
@@ -100,13 +102,13 @@ export function ElementsPanel() {
 
   return (
     <div className="pb-4">
-      <SectionLabel>Lines</SectionLabel>
+      <SectionLabel>{t('Lines')}</SectionLabel>
       <div className="grid grid-cols-4 gap-1 px-3">
         {LINE_PRESETS.map((preset) => (
           <button
             key={preset.id}
             type="button"
-            title={preset.name}
+            title={t(preset.name)}
             draggable
             onDragStart={(e) => {
               e.dataTransfer.setData(
@@ -128,13 +130,13 @@ export function ElementsPanel() {
         if (!shapes.length) return null
         return (
           <div key={group.id}>
-            <SectionLabel>{group.label}</SectionLabel>
+            <SectionLabel>{t(group.label)}</SectionLabel>
             <div className="grid grid-cols-4 gap-1 px-3">
               {shapes.map((def) => (
                 <button
                   key={def.id}
                   type="button"
-                  title={def.name}
+                  title={t(def.name)}
                   draggable
                   onDragStart={(e) => {
                     e.dataTransfer.setData(

@@ -1,6 +1,6 @@
 import { del, get, keys, set } from 'idb-keyval'
 import type { ArtboardDocument, Template } from 'artboard'
-import { createDocument } from 'artboard'
+import { createDocument, tr, useLocaleStore } from 'artboard'
 
 const PREFIX = 'oab:doc:'
 
@@ -56,14 +56,17 @@ export function newBlankDoc(width: number, height: number, name?: string): Artbo
   return createDocument({ width, height, name })
 }
 
+/** Locale-aware "x ago" label (reads the current locale; non-reactive). */
 export function relativeTime(ts: number): string {
+  const { locale } = useLocaleStore.getState()
   const diff = Date.now() - ts
   const m = Math.floor(diff / 60000)
-  if (m < 1) return 'just now'
-  if (m < 60) return `${m} min ago`
+  if (m < 1) return tr('just now')
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'always', style: 'narrow' })
+  if (m < 60) return rtf.format(-m, 'minute')
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
+  if (h < 24) return rtf.format(-h, 'hour')
   const d = Math.floor(h / 24)
-  if (d < 30) return `${d}d ago`
-  return new Date(ts).toLocaleDateString()
+  if (d < 30) return rtf.format(-d, 'day')
+  return new Date(ts).toLocaleDateString(locale)
 }

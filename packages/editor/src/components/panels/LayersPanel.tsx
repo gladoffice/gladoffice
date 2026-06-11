@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { CanvasElement } from '../../types'
 import { useCurrentPage, useEditor } from '../../store/editorStore'
+import { useT } from '../../i18n'
 import { shapeById } from '../../data/shapes'
 
 /** Layer list for the current page, topmost first. Drag to reorder. */
@@ -31,20 +32,21 @@ function layerIcon(el: CanvasElement) {
   }
 }
 
-function layerLabel(el: CanvasElement): string {
+function layerLabel(el: CanvasElement, t: (source: string) => string): string {
   if (el.name) return el.name
   if (el.type === 'text') {
-    const t = el.text.trim().replace(/\s+/g, ' ')
-    if (!t) return 'Text'
-    return t.length > 24 ? `${t.slice(0, 24)}…` : t
+    const text = el.text.trim().replace(/\s+/g, ' ')
+    if (!text) return t('Text')
+    return text.length > 24 ? `${text.slice(0, 24)}…` : text
   }
-  if (el.type === 'shape') return shapeById(el.shapeId).name
-  if (el.type === 'image') return 'Image'
-  if (el.type === 'line') return 'Line'
-  return 'Group'
+  if (el.type === 'shape') return t(shapeById(el.shapeId).name)
+  if (el.type === 'image') return t('Image')
+  if (el.type === 'line') return t('Line')
+  return t('Group')
 }
 
 export function LayersPanel() {
+  const t = useT()
   const page = useCurrentPage()
   const selection = useEditor((s) => s.selection)
   const select = useEditor((s) => s.select)
@@ -87,7 +89,7 @@ export function LayersPanel() {
   }
 
   if (!display.length) {
-    return <div className="px-6 py-10 text-center text-xs text-ink-400">No elements yet</div>
+    return <div className="px-6 py-10 text-center text-xs text-ink-400">{t('No elements yet')}</div>
   }
 
   const indicator = <div className="mx-2 -my-px h-0.5 rounded-full bg-brand-500" />
@@ -151,16 +153,16 @@ export function LayersPanel() {
                   onDoubleClick={(e) => {
                     e.stopPropagation()
                     setRenamingId(el.id)
-                    setDraft(el.name ?? layerLabel(el))
+                    setDraft(el.name ?? layerLabel(el, t))
                   }}
                 >
-                  {layerLabel(el)}
+                  {layerLabel(el, t)}
                 </span>
               )}
               <button
                 type="button"
-                title={el.hidden ? 'Show' : 'Hide'}
-                aria-label={el.hidden ? 'Show' : 'Hide'}
+                title={el.hidden ? t('Show') : t('Hide')}
+                aria-label={el.hidden ? t('Show') : t('Hide')}
                 onClick={(e) => {
                   e.stopPropagation()
                   updateElements([el.id], (target) => {
@@ -175,8 +177,8 @@ export function LayersPanel() {
               </button>
               <button
                 type="button"
-                title={el.locked ? 'Unlock' : 'Lock'}
-                aria-label={el.locked ? 'Unlock' : 'Lock'}
+                title={el.locked ? t('Unlock') : t('Lock')}
+                aria-label={el.locked ? t('Unlock') : t('Lock')}
                 onClick={(e) => {
                   e.stopPropagation()
                   updateElements([el.id], (target) => {

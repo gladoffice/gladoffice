@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Copy, Plus, Trash2 } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
+import { useT } from '../../i18n'
 import { PageThumbnail } from '../canvas/renderers'
 
 /** Bottom strip of page thumbnails: switch, duplicate, delete, reorder, add. */
 
 export function PagesBar() {
+  const t = useT()
   const doc = useEditor((s) => s.doc)
   const pageIndex = useEditor((s) => s.pageIndex)
   const setPageIndex = useEditor((s) => s.setPageIndex)
@@ -29,7 +31,7 @@ export function PagesBar() {
             <div
               role="button"
               tabIndex={0}
-              title={`Page ${i + 1}`}
+              title={t('Page') + ' ' + (i + 1)}
               draggable
               onDragStart={(e) => {
                 setDragFrom(i)
@@ -71,8 +73,8 @@ export function PagesBar() {
               <div className="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                 <button
                   type="button"
-                  title="Duplicate page"
-                  aria-label="Duplicate page"
+                  title={t('Duplicate page')}
+                  aria-label={t('Duplicate page')}
                   onClick={(e) => {
                     e.stopPropagation()
                     duplicatePage(i)
@@ -84,8 +86,8 @@ export function PagesBar() {
                 {doc.pages.length > 1 && (
                   <button
                     type="button"
-                    title="Delete page"
-                    aria-label="Delete page"
+                    title={t('Delete page')}
+                    aria-label={t('Delete page')}
                     onClick={(e) => {
                       e.stopPropagation()
                       deletePage(i)
@@ -107,8 +109,8 @@ export function PagesBar() {
       <div className="flex shrink-0 flex-col">
         <button
           type="button"
-          title="Add page"
-          aria-label="Add page"
+          title={t('Add page')}
+          aria-label={t('Add page')}
           onClick={() => addPage()}
           className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400 transition-colors hover:border-brand-400 hover:text-brand-600"
         >

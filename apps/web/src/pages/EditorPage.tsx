@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Artboard, type ArtboardDocument, type EditorConfig } from 'artboard'
+import { Artboard, useT, type ArtboardDocument, type EditorConfig } from 'artboard'
 import { TEMPLATE_INDEX, loadTemplate } from '@artboard/templates'
 import { getDoc, saveDoc } from '../lib/docs'
 
 export default function EditorPage() {
+  const t = useT()
   const { docId } = useParams<{ docId: string }>()
   const navigate = useNavigate()
   const [doc, setDoc] = useState<ArtboardDocument | null>(null)
@@ -38,12 +39,12 @@ export default function EditorPage() {
   if (missing) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-3 text-ink-600">
-        <p className="text-lg font-semibold">Design not found</p>
+        <p className="text-lg font-semibold">{t('Design not found')}</p>
         <button
           onClick={() => navigate('/')}
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
         >
-          Back to home
+          {t('Back to home')}
         </button>
       </div>
     )

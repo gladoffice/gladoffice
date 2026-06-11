@@ -1,5 +1,6 @@
 import React, { useMemo, useRef } from 'react'
 import { useEditor, findElement } from '../../store/editorStore'
+import { useT } from '../../i18n'
 import { cropGeometry } from './renderers'
 import { pagePlacement } from '../../utils/transform'
 import { startDrag } from '../../hooks/usePointerDrag'
@@ -12,6 +13,7 @@ export function CropOverlay({
 }: {
   toPagePoint: (x: number, y: number) => { x: number; y: number }
 }) {
+  const t = useT()
   const croppingId = useEditor((s) => s.croppingId)
   const zoom = useEditor((s) => s.zoom)
   const pan = useEditor((s) => s.pan)
@@ -150,13 +152,13 @@ export function CropOverlay({
           step={0.01}
           value={el.cropScale}
           onChange={(e) => setScale(parseFloat(e.target.value))}
-          title="Zoom"
+          title={t('Zoom')}
         />
         <button className="oab-btn-ghost" onClick={cancel}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button className="oab-btn-primary" onClick={done}>
-          Done
+          {t('Done')}
         </button>
       </div>
     </>

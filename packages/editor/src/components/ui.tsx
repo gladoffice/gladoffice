@@ -8,6 +8,7 @@ import React, {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useEditor } from '../store/editorStore'
+import { useT } from '../i18n'
 
 /* Shared chrome primitives. Tailwind for layout, tokens match apps/web theme. */
 
@@ -325,6 +326,7 @@ export function Modal({
   children: React.ReactNode
   width?: number
 }) {
+  const t = useT()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -351,7 +353,7 @@ export function Modal({
           <button
             onClick={onClose}
             className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             ✕
           </button>

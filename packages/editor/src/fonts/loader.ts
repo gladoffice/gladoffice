@@ -50,12 +50,16 @@ export function ensureFont(
   inject(href, `oab-font-${family.replace(/ /g, '-')}`)
 }
 
-/** Tiny subset font used to preview a family name inside the font picker. */
-export function ensurePreviewFont(family: string): void {
+/**
+ * Tiny subset font used to preview a family name inside the font picker.
+ * `extraText` adds representative glyphs to the subset (e.g. CJK samples so
+ * CJK families preview with actual CJK shapes, not just their Latin name).
+ */
+export function ensurePreviewFont(family: string, extraText?: string): void {
   const id = `oab-font-preview-${family.replace(/ /g, '-')}`
   if (document.getElementById(id)) return
   const fam = family.replace(/ /g, '+')
-  const text = encodeURIComponent(family + 'AaBbGg 0123')
+  const text = encodeURIComponent(family + 'AaBbGg 0123' + (extraText ?? ''))
   inject(`https://fonts.googleapis.com/css2?family=${fam}&text=${text}&display=swap`, id)
 }
 

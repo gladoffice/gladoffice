@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FileBox, FileImage, FileText, Image } from 'lucide-react'
 import { Modal, Segmented, toast } from '../ui'
+import { useT } from '../../i18n'
 import { useEditor } from '../../store/editorStore'
 import { rasterizePage } from '../../export/rasterize'
 import { exportPdf } from '../../export/pdf'
@@ -18,6 +19,7 @@ const FORMATS: { id: Format; title: string; caption: string; icon: typeof Image 
 ]
 
 export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT()
   const doc = useEditor((s) => s.doc)
   const pageIndex = useEditor((s) => s.pageIndex)
 
@@ -52,14 +54,14 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,
           scale: sc,
-          onProgress: (done, total) => setProgress(`Exporting page ${done}/${total}…`),
+          onProgress: (done, total) => setProgress(`${t('Exporting page')} ${done}/${total}…`),
         })
         downloadBlob(blob, `${name}.pdf`)
       } else {
         const ext = format === 'jpeg' ? '.jpg' : '.png'
         if (range === 'all' && multiPage) {
           for (let i = 0; i < doc.pages.length; i++) {
-            setProgress(`Exporting page ${i + 1}/${doc.pages.length}…`)
+            setProgress(`${t('Exporting page')} ${i + 1}/${doc.pages.length}…`)
             const blob = await rasterizePage(doc.pages[i], doc.width, doc.height, {
               scale: sc,
               format,
@@ -76,11 +78,11 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
           downloadBlob(blob, `${name}${ext}`)
         }
       }
-      toast('Exported')
+      toast(t('Exported'))
       onClose()
     } catch (err) {
       console.error(err)
-      toast('Export failed: ' + (err instanceof Error ? err.message : String(err)))
+      toast(t('Export failed') + ': ' + (err instanceof Error ? err.message : String(err)))
     } finally {
       setExporting(false)
       setProgress(null)
@@ -88,7 +90,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Export">
+    <Modal open={open} onClose={onClose} title={t('Export')}>
       <div className="grid grid-cols-2 gap-2">
         {FORMATS.map((f) => {
           const Icon = f.icon
@@ -97,7 +99,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
             <button
               key={f.id}
               type="button"
-              title={`Export as ${f.title}`}
+              title={t(`Export as ${f.title}`)}
               onClick={() => pickFormat(f.id)}
               className={`rounded-xl border p-3 text-left transition-colors ${
                 selected
@@ -107,9 +109,9 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
             >
               <div className="flex items-center gap-2">
                 <Icon size={15} className={selected ? 'text-brand-600' : 'text-ink-400'} />
-                <span className="text-[13px] font-semibold text-ink-900">{f.title}</span>
+                <span className="text-[13px] font-semibold text-ink-900">{t(f.title)}</span>
               </div>
-              <div className="mt-0.5 text-[11px] text-ink-400">{f.caption}</div>
+              <div className="mt-0.5 text-[11px] text-ink-400">{t(f.caption)}</div>
             </button>
           )
         })}
@@ -117,7 +119,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
 
       {format !== 'oab' && (
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-xs font-medium text-ink-700">Quality</span>
+          <span className="text-xs font-medium text-ink-700">{t('Quality')}</span>
           <Segmented<Scale>
             options={[
               { value: '1', label: '1x', title: `${doc.width} × ${doc.height}px` },
@@ -132,11 +134,11 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
 
       {format !== 'oab' && multiPage && (
         <div className="mt-3 flex items-center justify-between">
-          <span className="text-xs font-medium text-ink-700">Pages</span>
+          <span className="text-xs font-medium text-ink-700">{t('Pages')}</span>
           <Segmented<Range>
             options={[
-              { value: 'current', label: 'Current page' },
-              { value: 'all', label: `All (${doc.pages.length})` },
+              { value: 'current', label: t('Current page') },
+              { value: 'all', label: `${t('All')} (${doc.pages.length})` },
             ]}
             value={range}
             onChange={setRange}
@@ -150,7 +152,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
         onClick={handleExport}
         className="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-60"
       >
-        {exporting ? (progress ?? 'Exporting…') : 'Export'}
+        {exporting ? (progress ?? t('Exporting…')) : t('Export')}
       </button>
     </Modal>
   )

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useEditor } from '../../store/editorStore'
+import { useT } from '../../i18n'
 import { createText } from '../../utils/factory'
 import { ensurePreviewFont } from '../../fonts/loader'
 
@@ -59,6 +60,7 @@ const FONT_COMBOS: FontCombo[] = [
 ]
 
 export function TextPanel() {
+  const t = useT()
   const addElements = useEditor((s) => s.addElements)
 
   useEffect(() => {
@@ -73,7 +75,7 @@ export function TextPanel() {
     const width = Math.round(Math.min(600, doc.width * 0.7))
     const height = Math.round(preset.fontSize * 1.25)
     return {
-      text: preset.text,
+      text: t(preset.text),
       fontSize: preset.fontSize,
       fontWeight: preset.fontWeight,
       width,
@@ -97,7 +99,7 @@ export function TextPanel() {
     const y0 = Math.round((doc.height - (headingH + gap + bodyH)) / 2)
     addElements([
       createText({
-        text: 'Add a heading',
+        text: t('Add a heading'),
         fontFamily: combo.heading,
         fontSize: 48,
         fontWeight: combo.headingWeight,
@@ -109,7 +111,7 @@ export function TextPanel() {
         y: y0,
       }),
       createText({
-        text: 'Add a supporting line of body text',
+        text: t('Add a supporting line of body text'),
         fontFamily: combo.body,
         fontSize: 20,
         fontWeight: 400,
@@ -129,7 +131,7 @@ export function TextPanel() {
         <button
           key={preset.id}
           type="button"
-          title={preset.label}
+          title={t(preset.label)}
           draggable
           onDragStart={(e) => {
             e.dataTransfer.setData(
@@ -141,12 +143,12 @@ export function TextPanel() {
           onClick={() => addPreset(preset)}
           className="rounded-xl border border-ink-200 p-3 text-left transition-colors hover:border-brand-400 hover:bg-brand-50/40"
         >
-          <span className={preset.previewClass}>{preset.label}</span>
+          <span className={preset.previewClass}>{t(preset.label)}</span>
         </button>
       ))}
 
       <div className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-        Font combinations
+        {t('Font combinations')}
       </div>
       <div className="flex flex-col gap-2">
         {FONT_COMBOS.map((combo) => (
