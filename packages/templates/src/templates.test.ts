@@ -59,10 +59,12 @@ describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {
   })
 
   it('tolerates typos (fuzzy)', () => {
-    // search the first word of a known name with a swapped letter
-    const word = index[0].name.split(' ').find((w) => w.length >= 5)
+    // one-character typo in a known word (within fuzzy 0.2 for 5+ letters)
+    const word = index
+      .flatMap((t) => t.name.split(' '))
+      .find((w) => /^[A-Za-z]{6,}$/.test(w))
     if (!word) return
-    const typo = word.slice(0, 2) + word[3] + word[2] + word.slice(4)
+    const typo = word.slice(0, 2) + 'x' + word.slice(3)
     const hits = mini.search(typo)
     expect(hits.length).toBeGreaterThan(0)
   })
