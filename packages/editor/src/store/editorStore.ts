@@ -181,7 +181,8 @@ export const useEditor = create<EditorStore>()((set, get) => {
       fn(draft)
       if (!opts.noHistory) draft.updatedAt = Date.now()
     })
-    set({ doc: next, dirty: true })
+    // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
+    set({ doc: next, dirty: opts.noHistory ? get().dirty : true })
   }
 
   const currentPage = () => get().doc.pages[get().pageIndex]

@@ -124,6 +124,9 @@ importers:
         specifier: workspace:*
         version: link:../editor
     devDependencies:
+      minisearch:
+        specifier: ^7.2.0
+        version: 7.2.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

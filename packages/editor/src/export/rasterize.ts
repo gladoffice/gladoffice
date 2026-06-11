@@ -1,9 +1,13 @@
 import { createElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { domToBlob, domToDataUrl, type Options } from 'modern-screenshot'
+import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
 import { PageRenderer } from '../components/canvas/renderers'
+
+// modern-screenshot is only needed when the user actually exports —
+// loading it lazily keeps it out of the editor's initial bundle
+const screenshot = () => import('modern-screenshot')
 
 /**
  * Offscreen page rasterizer. Renders a page with the exact same
@@ -87,6 +91,7 @@ export async function rasterizePage(
   height: number,
   opts: RasterizeOptions = {},
 ): Promise<Blob> {
+  const { domToBlob } = await screenshot()
   return withRenderedPage(page, width, height, (node) => domToBlob(node, captureOptions(opts)))
 }
 
@@ -97,5 +102,6 @@ export async function rasterizePageToDataUrl(
   height: number,
   opts: RasterizeOptions = {},
 ): Promise<string> {
+  const { domToDataUrl } = await screenshot()
   return withRenderedPage(page, width, height, (node) => domToDataUrl(node, captureOptions(opts)))
 }

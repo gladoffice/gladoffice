@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf'
 import type { ArtboardDocument } from '../types'
 import { rasterizePageToDataUrl } from './rasterize'
 
@@ -16,6 +15,8 @@ export async function exportPdf(
     onProgress?: (done: number, total: number) => void
   } = {},
 ): Promise<Blob> {
+  // jspdf loads lazily — only users who export PDFs pay for it
+  const { jsPDF } = await import('jspdf')
   const orientation = doc.width >= doc.height ? 'landscape' : 'portrait'
   const pdf = new jsPDF({
     orientation,
