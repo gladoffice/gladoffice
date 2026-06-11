@@ -55,9 +55,26 @@ export function CanvasViewport() {
     s.setViewport(z, { x: (vw - width * z) / 2, y: (vh - height * z) / 2 })
   }, [])
 
+  const fitRequest = useEditor((s) => s.fitRequest)
+  const zoomRequest = useEditor((s) => s.zoomRequest)
+
   useEffect(() => {
     fit()
-  }, [doc.id, doc.width, doc.height, fit])
+  }, [doc.id, doc.width, doc.height, fit, fitRequest])
+
+  // zoom about the viewport center (status bar ± buttons)
+  useEffect(() => {
+    if (!zoomRequest.seq) return
+    const node = ref.current
+    if (!node) return
+    const s = useEditor.getState()
+    const cx = node.clientWidth / 2
+    const cy = node.clientHeight / 2
+    const nz = clamp(s.zoom * zoomRequest.factor, 0.1, 5)
+    const k = nz / s.zoom
+    s.setViewport(nz, { x: cx - (cx - s.pan.x) * k, y: cy - (cy - s.pan.y) * k })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoomRequest.seq])
 
   // re-fit when the panel drawer opens/closes and resizes the viewport
   useEffect(() => {

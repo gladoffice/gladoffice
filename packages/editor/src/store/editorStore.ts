@@ -88,7 +88,16 @@ export interface EditorStore {
   movePage: (from: number, to: number) => void
   setPageBackground: (fill: Fill, opts?: UpdateOpts) => void
 
+  /** explicit top-level z-order (topmost last), for the layers panel */
+  setElementOrder: (ids: string[]) => void
+
   // ui
+  /** monotonically increasing fit-to-screen request; viewport reacts */
+  fitRequest: number
+  requestFit: () => void
+  /** zoom about the viewport center; viewport reacts */
+  zoomRequest: { factor: number; seq: number }
+  requestZoom: (factor: number) => void
   setZoom: (zoom: number) => void
   setPan: (pan: { x: number; y: number }) => void
   setViewport: (zoom: number, pan: { x: number; y: number }) => void
@@ -572,6 +581,28 @@ export const useEditor = create<EditorStore>()((set, get) => {
         d.pages[get().pageIndex].background = fill
       }, opts),
 
+    setElementOrder: (ids) => {
+      mutate((d) => {
+        const page = d.pages[get().pageIndex]
+        const byId = new Map(page.elements.map((e) => [e.id, e]))
+        const next: CanvasElement[] = []
+        for (const id of ids) {
+          const el = byId.get(id)
+          if (el) {
+            next.push(el)
+            byId.delete(id)
+          }
+        }
+        // anything missing from ids keeps its place at the bottom
+        page.elements = [...byId.values(), ...next]
+      })
+    },
+
+    fitRequest: 0,
+    requestFit: () => set({ fitRequest: get().fitRequest + 1 }),
+    zoomRequest: { factor: 1, seq: 0 },
+    requestZoom: (factor) =>
+      set({ zoomRequest: { factor, seq: get().zoomRequest.seq + 1 } }),
     setZoom: (zoom) => set({ zoom: clamp(zoom, 0.1, 5) }),
     setPan: (pan) => set({ pan }),
     setViewport: (zoom, pan) => set({ zoom: clamp(zoom, 0.1, 5), pan }),
