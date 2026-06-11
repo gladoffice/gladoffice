@@ -33,6 +33,22 @@ export { PageRenderer, PageThumbnail } from './components/canvas/renderers'
 // fonts
 export { ensureFont, ensureDocumentFonts, ensurePreviewFont } from './fonts/loader'
 export { FONT_CATALOG, fontInfo, fontAvailability } from './fonts/catalog'
+export { CJK_STYLES, CJK_STYLE_LABELS, cjkStyleOf, type CjkStyle } from './fonts/cjkStyles'
+
+// i18n
+export {
+  LOCALES,
+  type Locale,
+  registerLocaleDict,
+  tr,
+  useT,
+  useLocale,
+  useLocaleStore,
+  localized,
+} from './i18n'
+
+// search (shared by the gallery and the editor's templates panel)
+export { buildTemplateSearch, tokenize, type TemplateSearch } from './search/templateSearch'
 
 // data
 export { SIZE_PRESETS } from './data/presets'

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import './i18n/dicts'
 import type { ArtboardDocument } from './types'
 import { useEditor } from './store/editorStore'
 import { EditorShell } from './components/EditorShell'
