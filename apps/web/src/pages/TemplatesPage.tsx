@@ -22,6 +22,11 @@ const templateSearch = buildTemplateSearch(TEMPLATE_INDEX)
 
 const byId = new Map(TEMPLATE_INDEX.map((t) => [t.id, t]))
 
+/** Distinct template authors (Claude models), most recent first */
+const AUTHORS = Array.from(
+  new Set(TEMPLATE_INDEX.map((t) => t.author).filter((a): a is string => !!a)),
+).sort((a, b) => b.localeCompare(a))
+
 function orientationOf(t: TemplateMeta): Orientation {
   const r = t.width / t.height
   if (r > 1.05) return 'landscape'
@@ -36,6 +41,7 @@ export default function TemplatesPage() {
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') ?? '')
   const [orientation, setOrientation] = useState<Orientation>('all')
+  const [author, setAuthor] = useState<string>('all')
 
   // keep the URL shareable
   useEffect(() => {
@@ -61,8 +67,9 @@ export default function TemplatesPage() {
     }
     if (category) list = list.filter((meta) => meta.category === category)
     if (orientation !== 'all') list = list.filter((meta) => orientationOf(meta) === orientation)
+    if (author !== 'all') list = list.filter((meta) => meta.author === author)
     return list
-  }, [query, category, orientation])
+  }, [query, category, orientation, author])
 
   const activeCategory = TEMPLATE_CATEGORIES.find((c) => c.id === category)
 
@@ -127,6 +134,29 @@ export default function TemplatesPage() {
                 </button>
               ))}
             </div>
+            {AUTHORS.length > 1 && (
+              <div className="flex rounded-xl bg-ink-100 p-0.5" title={t('Made with')}>
+                <button
+                  onClick={() => setAuthor('all')}
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                    author === 'all' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
+                  }`}
+                >
+                  {t('All')}
+                </button>
+                {AUTHORS.map((a) => (
+                  <button
+                    key={a}
+                    onClick={() => setAuthor(a)}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                      author === a ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
+                    }`}
+                  >
+                    {a}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* mobile categories */}

@@ -47,6 +47,7 @@ interface IndexedTemplate {
   tagsText: string
   category: string
   descriptions: string
+  author: string
 }
 
 function toIndexed(meta: TemplateMeta): IndexedTemplate {
@@ -64,6 +65,7 @@ function toIndexed(meta: TemplateMeta): IndexedTemplate {
     tagsText: tags.join(' '),
     category: meta.category.replace(/-/g, ' '),
     descriptions: descriptions.join(' '),
+    author: meta.author ?? '',
   }
 }
 
@@ -74,7 +76,7 @@ export interface TemplateSearch {
 
 export function buildTemplateSearch(metas: TemplateMeta[]): TemplateSearch {
   const mini = new MiniSearch<IndexedTemplate>({
-    fields: ['names', 'tagsText', 'category', 'descriptions'],
+    fields: ['names', 'tagsText', 'category', 'descriptions', 'author'],
     storeFields: ['id'],
     tokenize,
     searchOptions: {

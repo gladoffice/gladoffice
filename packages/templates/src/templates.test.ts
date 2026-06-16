@@ -42,6 +42,16 @@ describe('template catalog', () => {
       expect(data.pages.length, file).toBeGreaterThanOrEqual(1)
     }
   })
+
+  it('every template (and index entry) is stamped with an author', () => {
+    for (const { file, data } of templates) {
+      expect(typeof data.author, file).toBe('string')
+      expect(data.author.length, file).toBeGreaterThanOrEqual(2)
+    }
+    for (const meta of index) {
+      expect(typeof (meta as { author?: string }).author, meta.id).toBe('string')
+    }
+  })
 })
 
 describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {

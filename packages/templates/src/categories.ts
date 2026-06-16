@@ -20,6 +20,17 @@ export const TEMPLATE_CATEGORIES = [
   { id: 'quote', label: 'Quote', fr: 'Citation', zh: '语录', width: 1080, height: 1080 },
   { id: 'announcement', label: 'Announcement', fr: 'Annonce', zh: '公告', width: 1080, height: 1350 },
   { id: 'planner', label: 'Planner & Schedule', fr: 'Planning', zh: '计划表', width: 816, height: 1056 },
+  { id: 'calendar', label: 'Calendar', fr: 'Calendrier', zh: '日历', width: 1123, height: 794 },
+  { id: 'brochure', label: 'Brochure', fr: 'Brochure', zh: '宣传册', width: 1123, height: 794 },
+  { id: 'email', label: 'Email', fr: 'E-mail', zh: '电子邮件', width: 600, height: 1100 },
+  { id: 'video', label: 'Landscape Video', fr: 'Vidéo paysage', zh: '横版视频', width: 1920, height: 1080 },
+  { id: 'mobile-video', label: 'Mobile Video', fr: 'Vidéo mobile', zh: '竖版视频', width: 1080, height: 1920 },
+  { id: 'photo-collage', label: 'Photo Collage', fr: 'Pêle-mêle photo', zh: '照片拼贴', width: 1080, height: 1080 },
+  { id: 'doc', label: 'Doc', fr: 'Document', zh: '文档', width: 816, height: 1056 },
+  { id: 'whiteboard', label: 'Whiteboard', fr: 'Tableau blanc', zh: '白板', width: 1920, height: 1080 },
+  { id: 'website', label: 'Website', fr: 'Site web', zh: '网页', width: 1440, height: 1024 },
+  { id: 'worksheet', label: 'Worksheet & Sheet', fr: 'Fiche de travail', zh: '工作表', width: 816, height: 1056 },
+  { id: 'mobile-app', label: 'Mobile App', fr: 'Appli mobile', zh: '手机应用', width: 390, height: 844 },
 ] as const
 
 export type TemplateCategoryId = (typeof TEMPLATE_CATEGORIES)[number]['id']

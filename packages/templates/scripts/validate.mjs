@@ -136,7 +136,12 @@ function checkElement(file, el, W, H, path) {
   }
 }
 
-for (const fname of readdirSync(templatesDir).filter((f) => f.endsWith('.json'))) {
+// optional CLI args: validate only the named files (e.g. `validate.mjs poster-x.json`)
+const only = process.argv.slice(2).map((a) => a.split('/').pop().replace(/\.json$/, ''))
+const allFiles = readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
+const files = only.length ? allFiles.filter((f) => only.includes(f.replace(/\.json$/, ''))) : allFiles
+
+for (const fname of files) {
   fileCount++
   let t
   try {
@@ -151,6 +156,10 @@ for (const fname of readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
   seenIds.add(t.id)
   if (typeof t.name !== 'string' || t.name.length < 3) err(fname, 'name required')
   if (!CATEGORIES.has(t.category)) err(fname, `unknown category "${t.category}"`)
+  // author is auto-stamped by scripts/stamp-author.mjs; optional here so freshly
+  // generated files validate before stamping, but if present it must be a real string
+  if (t.author !== undefined && (typeof t.author !== 'string' || t.author.length < 2))
+    err(fname, 'author must be a non-empty string')
   if (!Array.isArray(t.tags) || t.tags.length < 3) err(fname, 'at least 3 tags required')
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     err(fname, 'bad dimensions')

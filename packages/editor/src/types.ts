@@ -193,6 +193,8 @@ export interface TemplateMeta {
   palette: string[]
   /** premium-feeling short description shown in gallery */
   description?: string
+  /** which Claude model authored this template (e.g. 'Fable 5', 'Opus 4.8') */
+  author?: string
   /** translations keyed by locale (e.g. 'zh', 'fr') */
   i18n?: Record<string, TemplateI18nEntry>
 }

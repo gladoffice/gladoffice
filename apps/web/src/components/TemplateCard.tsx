@@ -79,6 +79,16 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
             }}
           />
         )}
+        {meta.author && (
+          <span
+            className={`pointer-events-none absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none backdrop-blur-sm ${
+              /opus/i.test(meta.author) ? 'bg-brand-600/90 text-white' : 'bg-ink-900/65 text-white'
+            }`}
+            title={`${t('Made with')} ${meta.author}`}
+          >
+            {meta.author}
+          </span>
+        )}
         <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100">
           <span className="mb-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink-900 shadow">
             {busy ? t('Opening…') : t('Use this template')}
