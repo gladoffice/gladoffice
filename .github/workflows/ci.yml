@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,15 +18,32 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Lint + format (Biome)
+        run: pnpm lint
       - name: Typecheck
-        run: |
-          pnpm --filter artboard typecheck
-          pnpm --filter @artboard/web typecheck
-      - name: Unit tests
-        run: pnpm --filter artboard test && pnpm --filter @artboard/templates test
+        run: pnpm typecheck
       - name: Validate templates
-        run: cd packages/templates && node scripts/validate.mjs
+        run: pnpm validate
+      - name: Unit + component tests
+        run: pnpm -r test
       - name: Build web app
         run: pnpm --filter @artboard/web build
       - name: Build npm package
         run: pnpm --filter artboard build
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser
+        run: pnpm --filter @artboard/web exec playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: pnpm --filter @artboard/web test:e2e
