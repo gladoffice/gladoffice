@@ -48,8 +48,7 @@ function textStyles(el: TextElement): React.CSSProperties {
     fontWeight: el.fontWeight,
     fontStyle: el.italic ? 'italic' : 'normal',
     textDecoration:
-      [el.underline ? 'underline' : '', el.strike ? 'line-through' : ''].join(' ').trim() ||
-      'none',
+      [el.underline ? 'underline' : '', el.strike ? 'line-through' : ''].join(' ').trim() || 'none',
     textAlign: el.align,
     lineHeight: el.lineHeight,
     letterSpacing: `${el.letterSpacing}em`,
@@ -199,7 +198,9 @@ function ImageBody({ el }: { el: ImageElement }) {
     position: 'relative',
     border:
       el.borderWidth && el.borderColor ? `${el.borderWidth}px solid ${el.borderColor}` : undefined,
-    background: el.src ? undefined : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px',
+    background: el.src
+      ? undefined
+      : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px',
   }
 
   return (
@@ -269,8 +270,7 @@ function ShapeBody({ el }: { el: ShapeElement }) {
   const gradientId = useRef(`oabg-${++gradientCounter}`).current
   const gradient = isGradient(el.fill) ? el.fill : null
 
-  const dash =
-    el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : undefined
+  const dash = el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : undefined
 
   return (
     <svg
@@ -306,7 +306,7 @@ function ShapeBody({ el }: { el: ShapeElement }) {
         d={def.path}
         fill={gradient ? `url(#${gradientId})` : (el.fill as string)}
         fillRule={def.fillRule}
-        stroke={el.strokeWidth > 0 ? el.stroke ?? '#000' : 'none'}
+        stroke={el.strokeWidth > 0 ? (el.stroke ?? '#000') : 'none'}
         strokeWidth={el.strokeWidth}
         strokeDasharray={dash}
         vectorEffect="non-scaling-stroke"
@@ -359,10 +359,26 @@ function LineBody({ el }: { el: LineElement }) {
       case 'circle':
         return <circle cx={cx} cy={y} r={s * 0.4} fill={el.stroke} />
       case 'square':
-        return <rect x={cx - s * 0.4} y={y - s * 0.4} width={s * 0.8} height={s * 0.8} fill={el.stroke} />
+        return (
+          <rect
+            x={cx - s * 0.4}
+            y={y - s * 0.4}
+            width={s * 0.8}
+            height={s * 0.8}
+            fill={el.stroke}
+          />
+        )
       case 'bar':
         return (
-          <line x1={cx} y1={y - s * 0.5} x2={cx} y2={y + s * 0.5} stroke={el.stroke} strokeWidth={sw} strokeLinecap="round" />
+          <line
+            x1={cx}
+            y1={y - s * 0.5}
+            x2={cx}
+            y2={y + s * 0.5}
+            stroke={el.stroke}
+            strokeWidth={sw}
+            strokeLinecap="round"
+          />
         )
       default:
         return null
@@ -417,7 +433,12 @@ export function ElementNode({ el }: { el: CanvasElement }) {
     opacity: el.opacity,
   }
   return (
-    <div data-el-id={el.id} data-el-type={el.type} data-locked={el.locked || undefined} style={style}>
+    <div
+      data-el-id={el.id}
+      data-el-type={el.type}
+      data-locked={el.locked || undefined}
+      style={style}
+    >
       {el.type === 'text' && <TextBody el={el} />}
       {el.type === 'image' && <ImageBody el={el} />}
       {el.type === 'shape' && <ShapeBody el={el} />}

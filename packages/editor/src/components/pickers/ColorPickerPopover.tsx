@@ -68,7 +68,7 @@ function PickerBody({
   const [tab, setTab] = useState<'solid' | 'gradient'>(gradient ? 'gradient' : 'solid')
   const [stopIndex, setStopIndex] = useState(0)
 
-  const solidColor = gradient ? gradient.stops[0]?.color ?? '#5b6cf4' : (value as string)
+  const solidColor = gradient ? (gradient.stops[0]?.color ?? '#5b6cf4') : (value as string)
 
   const switchToGradient = () => {
     setTab('gradient')
@@ -109,7 +109,9 @@ function PickerBody({
               className={`flex-1 rounded-md py-1 text-xs font-semibold capitalize ${
                 tab === mode ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
               }`}
-              onClick={() => (mode === 'gradient' ? switchToGradient() : (setTab('solid'), onChange(solidColor)))}
+              onClick={() =>
+                mode === 'gradient' ? switchToGradient() : (setTab('solid'), onChange(solidColor))
+              }
             >
               {t(mode)}
             </button>
@@ -140,7 +142,6 @@ function PickerBody({
                 className="flex h-7 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-600 hover:bg-ink-50"
                 onClick={async () => {
                   try {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const result = await new (window as any).EyeDropper().open()
                     onChange(result.sRGBHex)
                   } catch {
@@ -219,7 +220,9 @@ function PickerBody({
               className="flex-1 accent-brand-600"
               onChange={(e) => {
                 const stops = gradient.stops.map((s, j) =>
-                  j === stopIndex ? { ...s, offset: clamp(parseInt(e.target.value) / 100, 0, 1) } : s,
+                  j === stopIndex
+                    ? { ...s, offset: clamp(parseInt(e.target.value) / 100, 0, 1) }
+                    : s,
                 )
                 updateGradient({ stops })
               }}
@@ -239,7 +242,9 @@ function PickerBody({
             />
             <button
               className={`rounded-md px-1.5 py-0.5 font-semibold ${
-                gradient.type === 'radial' ? 'bg-brand-50 text-brand-600' : 'bg-ink-100 text-ink-500'
+                gradient.type === 'radial'
+                  ? 'bg-brand-50 text-brand-600'
+                  : 'bg-ink-100 text-ink-500'
               }`}
               onClick={() =>
                 updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })

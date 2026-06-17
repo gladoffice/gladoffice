@@ -90,17 +90,27 @@ export default function HomePage() {
             className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-ink-200 bg-white p-2 shadow-[0_8px_30px_-12px_rgba(31,35,45,0.25)] focus-within:border-brand-400"
             onSubmit={(e) => {
               e.preventDefault()
-              navigate(query.trim() ? `/templates?q=${encodeURIComponent(query.trim())}` : '/templates')
+              navigate(
+                query.trim() ? `/templates?q=${encodeURIComponent(query.trim())}` : '/templates',
+              )
             }}
           >
-            <svg viewBox="0 0 24 24" className="ml-2 h-5 w-5 shrink-0 text-ink-400" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              viewBox="0 0 24 24"
+              className="ml-2 h-5 w-5 shrink-0 text-ink-400"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" strokeLinecap="round" />
             </svg>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('Search thousands of templates — “birthday”, “minimal resume”, “sale”…')}
+              placeholder={t(
+                'Search thousands of templates — “birthday”, “minimal resume”, “sale”…',
+              )}
               className="w-full bg-transparent py-2 text-[15px] outline-none placeholder:text-ink-400"
             />
             <button
@@ -156,14 +166,19 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {recent.slice(0, 10).map((d) => (
               <div key={d.id} className="group relative">
-                <button onClick={() => navigate(`/editor/${d.id}`)} className="block w-full text-left">
+                <button
+                  onClick={() => navigate(`/editor/${d.id}`)}
+                  className="block w-full text-left"
+                >
                   <div
                     className="w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all group-hover:-translate-y-0.5 group-hover:shadow-md"
                     style={{ aspectRatio: `${d.width} / ${d.height}`, maxHeight: 260 }}
                   >
                     <AutoThumb doc={d} />
                   </div>
-                  <p className="mt-1.5 truncate px-0.5 text-[13px] font-medium text-ink-800">{d.name}</p>
+                  <p className="mt-1.5 truncate px-0.5 text-[13px] font-medium text-ink-800">
+                    {d.name}
+                  </p>
                   <p className="px-0.5 text-[11px] text-ink-400">{relativeTime(d.updatedAt)}</p>
                 </button>
                 <button
@@ -176,7 +191,14 @@ export default function HomePage() {
                   }}
                   className="absolute right-2 top-2 hidden h-7 w-7 items-center justify-center rounded-lg bg-white/95 text-ink-500 shadow hover:text-red-500 group-hover:flex"
                 >
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
                     <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
                   </svg>
                 </button>
@@ -206,7 +228,10 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pt-12">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="text-xl font-bold text-ink-950">{t('Start from a template')}</h2>
-          <Link to="/templates" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+          <Link
+            to="/templates"
+            className="text-sm font-semibold text-brand-600 hover:text-brand-700"
+          >
             {t('Browse all')} {TEMPLATE_INDEX.length} →
           </Link>
         </div>

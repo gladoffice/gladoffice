@@ -42,7 +42,15 @@ import {
 } from 'lucide-react'
 import { useCurrentPage, useEditor, useSelectedElements } from '../../store/editorStore'
 import type { AlignOp, ReorderOp } from '../../store/editorStore'
-import { GestureSlider, IconBtn, NumberField, Popover, Segmented, ToolbarDivider, usePopover } from '../ui'
+import {
+  GestureSlider,
+  IconBtn,
+  NumberField,
+  Popover,
+  Segmented,
+  ToolbarDivider,
+  usePopover,
+} from '../ui'
 import { useT } from '../../i18n'
 import { ColorPickerPopover } from '../pickers/ColorPickerPopover'
 import { FontPickerPopover } from '../pickers/FontPickerPopover'
@@ -118,7 +126,11 @@ function SelectionControls({ els }: { els: CanvasElement[] }) {
           {t('Locked — unlock to edit')}
         </span>
         <div className="ml-auto">
-          <IconBtn label={t('Unlock')} active onClick={() => updateElements(ids, { locked: false })}>
+          <IconBtn
+            label={t('Unlock')}
+            active
+            onClick={() => updateElements(ids, { locked: false })}
+          >
             <Lock size={15} />
           </IconBtn>
         </div>
@@ -461,7 +473,11 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
       <Popover
         width={264}
         trigger={(open) => (
-          <button type="button" title={t('Image filters')} className={`${GHOST_BTN} ${open ? 'ring-2 ring-brand-300' : ''}`}>
+          <button
+            type="button"
+            title={t('Image filters')}
+            className={`${GHOST_BTN} ${open ? 'ring-2 ring-brand-300' : ''}`}
+          >
             <SlidersHorizontal size={14} />
             {t('Filters')}
           </button>

@@ -8,9 +8,18 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "desktop:dev": "pnpm --filter @artboard/desktop dev",
-    "desktop:build": "pnpm --filter @artboard/desktop build"
+    "desktop:build": "pnpm --filter @artboard/desktop build",
+    "format": "biome format --write .",
+    "lint": "biome check .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "validate": "pnpm --filter @artboard/templates validate",
+    "checkall": "pnpm run lint && pnpm run typecheck && pnpm run validate && pnpm run test"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.0",
+    "@types/node": "^25.9.3"
   }
 }

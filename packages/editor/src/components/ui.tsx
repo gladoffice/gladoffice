@@ -51,7 +51,8 @@ export function Popover({
       if (!a) return
       const pw = width ?? p?.width ?? 280
       const ph = p?.height ?? 320
-      let left = align === 'end' ? a.right - pw : align === 'center' ? a.left + a.width / 2 - pw / 2 : a.left
+      let left =
+        align === 'end' ? a.right - pw : align === 'center' ? a.left + a.width / 2 - pw / 2 : a.left
       left = Math.max(8, Math.min(left, window.innerWidth - pw - 8))
       let top = a.bottom + 8
       if (top + ph > window.innerHeight - 8) top = Math.max(8, a.top - ph - 8)
@@ -88,7 +89,6 @@ export function Popover({
       window.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('keydown', onKey, true)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   return (
@@ -271,7 +271,9 @@ export function Segmented<T extends string>({
           title={o.title}
           onClick={() => onChange(o.value)}
           className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-medium transition-colors ${
-            value === o.value ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800'
+            value === o.value
+              ? 'bg-white text-ink-900 shadow-sm'
+              : 'text-ink-500 hover:text-ink-800'
           }`}
         >
           {o.label}

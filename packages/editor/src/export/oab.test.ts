@@ -23,7 +23,13 @@ describe('.oab round trip', () => {
         name: 'x',
         width: 100,
         height: 100,
-        pages: [{ id: 'p', background: '#fff', elements: [{ type: 'video', x: 0, y: 0, width: 1, height: 1 }] }],
+        pages: [
+          {
+            id: 'p',
+            background: '#fff',
+            elements: [{ type: 'video', x: 0, y: 0, width: 1, height: 1 }],
+          },
+        ],
       }),
     ],
   ])('rejects %s', (_label, text) => {

@@ -147,12 +147,7 @@ export interface GroupElement extends ElementBase {
   children: CanvasElement[]
 }
 
-export type CanvasElement =
-  | TextElement
-  | ImageElement
-  | ShapeElement
-  | LineElement
-  | GroupElement
+export type CanvasElement = TextElement | ImageElement | ShapeElement | LineElement | GroupElement
 
 export type ElementType = CanvasElement['type']
 

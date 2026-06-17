@@ -87,10 +87,14 @@ export function useLocale(): [Locale, (l: Locale) => void] {
 }
 
 /** Localized field accessor for template metadata. */
-export function localized<T extends { name: string; description?: string; tags: string[]; i18n?: Record<string, { name?: string; tags?: string[]; description?: string }> }>(
-  meta: T,
-  locale: string,
-): { name: string; description?: string; tags: string[] } {
+export function localized<
+  T extends {
+    name: string
+    description?: string
+    tags: string[]
+    i18n?: Record<string, { name?: string; tags?: string[]; description?: string }>
+  },
+>(meta: T, locale: string): { name: string; description?: string; tags: string[] } {
   if (locale === 'en' || !meta.i18n?.[locale]) {
     return { name: meta.name, description: meta.description, tags: meta.tags }
   }

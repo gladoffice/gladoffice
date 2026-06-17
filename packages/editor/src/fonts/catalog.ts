@@ -59,7 +59,11 @@ export const SCRIPT_FILTERS: ScriptFilter[] = [
   { id: 'vietnamese', subsets: ['vietnamese'], label: 'Vietnamese' },
   { id: 'chinese-simplified', subsets: ['chinese-simplified'], label: 'Chinese (Simplified)' },
   // Hong Kong subsets use traditional characters
-  { id: 'chinese-traditional', subsets: ['chinese-traditional', 'chinese-hongkong'], label: 'Chinese (Traditional)' },
+  {
+    id: 'chinese-traditional',
+    subsets: ['chinese-traditional', 'chinese-hongkong'],
+    label: 'Chinese (Traditional)',
+  },
   { id: 'japanese', subsets: ['japanese'], label: 'Japanese' },
   { id: 'korean', subsets: ['korean'], label: 'Korean' },
 ]
@@ -71,10 +75,7 @@ export function isCjkScript(scriptId: string): boolean {
 
 /** Families that render CJK; surfaced when the query contains CJK characters */
 export function supportsCjk(info: FontInfo): boolean {
-  return info.s.some(
-    (s) =>
-      s.includes('chinese') || s === 'japanese' || s === 'korean',
-  )
+  return info.s.some((s) => s.includes('chinese') || s === 'japanese' || s === 'korean')
 }
 
 export interface SearchFontsOptions {
@@ -115,12 +116,46 @@ export function searchFonts(
 
 /** Sensible starting fonts shown before the user searches */
 export const FEATURED_FONTS = [
-  'Inter', 'Roboto', 'Open Sans', 'Montserrat', 'Poppins', 'Lato', 'Raleway',
-  'Playfair Display', 'Merriweather', 'Lora', 'DM Serif Display', 'Libre Baskerville',
-  'Oswald', 'Bebas Neue', 'Anton', 'Archivo Black', 'Abril Fatface', 'Alfa Slab One',
-  'Pacifico', 'Dancing Script', 'Caveat', 'Great Vibes', 'Satisfy', 'Lobster',
-  'Space Grotesk', 'Sora', 'Outfit', 'Manrope', 'Work Sans', 'Josefin Sans',
-  'Cormorant Garamond', 'EB Garamond', 'Crimson Text', 'Source Serif 4',
-  'JetBrains Mono', 'Space Mono', 'IBM Plex Mono',
-  'Noto Sans SC', 'Noto Serif SC', 'ZCOOL XiaoWei', 'Ma Shan Zheng', 'Zhi Mang Xing',
+  'Inter',
+  'Roboto',
+  'Open Sans',
+  'Montserrat',
+  'Poppins',
+  'Lato',
+  'Raleway',
+  'Playfair Display',
+  'Merriweather',
+  'Lora',
+  'DM Serif Display',
+  'Libre Baskerville',
+  'Oswald',
+  'Bebas Neue',
+  'Anton',
+  'Archivo Black',
+  'Abril Fatface',
+  'Alfa Slab One',
+  'Pacifico',
+  'Dancing Script',
+  'Caveat',
+  'Great Vibes',
+  'Satisfy',
+  'Lobster',
+  'Space Grotesk',
+  'Sora',
+  'Outfit',
+  'Manrope',
+  'Work Sans',
+  'Josefin Sans',
+  'Cormorant Garamond',
+  'EB Garamond',
+  'Crimson Text',
+  'Source Serif 4',
+  'JetBrains Mono',
+  'Space Mono',
+  'IBM Plex Mono',
+  'Noto Sans SC',
+  'Noto Serif SC',
+  'ZCOOL XiaoWei',
+  'Ma Shan Zheng',
+  'Zhi Mang Xing',
 ]

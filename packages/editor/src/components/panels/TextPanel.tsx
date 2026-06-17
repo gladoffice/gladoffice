@@ -161,7 +161,10 @@ export function TextPanel() {
           >
             <div
               className="truncate text-lg leading-snug text-ink-900"
-              style={{ fontFamily: `'${combo.heading}', sans-serif`, fontWeight: combo.headingWeight }}
+              style={{
+                fontFamily: `'${combo.heading}', sans-serif`,
+                fontWeight: combo.headingWeight,
+              }}
             >
               {combo.heading}
             </div>

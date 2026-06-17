@@ -4,9 +4,7 @@ const MAX_DIMENSION = 2048
  * Import an image file as a data URL (documents stay self-contained and
  * portable). Large images are downscaled to keep document size reasonable.
  */
-export async function importImageFile(
-  file: File | Blob,
-): Promise<{ src: string; aspect: number }> {
+export async function importImageFile(file: File | Blob): Promise<{ src: string; aspect: number }> {
   const bitmap = await createImageBitmap(file)
   const { width, height } = bitmap
   const aspect = width / height || 1

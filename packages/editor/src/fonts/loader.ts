@@ -13,10 +13,7 @@ const WEIGHT_SET = [300, 400, 500, 600, 700, 800]
 function familyParam(family: string, weights: number[], italic: boolean): string {
   const fam = family.replace(/ /g, '+')
   if (italic) {
-    const tuples = [
-      ...weights.map((w) => `0,${w}`),
-      ...weights.map((w) => `1,${w}`),
-    ].join(';')
+    const tuples = [...weights.map((w) => `0,${w}`), ...weights.map((w) => `1,${w}`)].join(';')
     return `family=${fam}:ital,wght@${tuples}`
   }
   return `family=${fam}:wght@${weights.join(';')}`
@@ -41,10 +38,8 @@ export function ensureFont(
 ): void {
   if (!family || requested.has(family)) return
   requested.add(family)
-  const weights = available
-    ? WEIGHT_SET.filter((w) => available.weights.includes(w))
-    : [400, 700]
-  const finalWeights = weights.length ? weights : available?.weights.slice(0, 3) ?? [400]
+  const weights = available ? WEIGHT_SET.filter((w) => available.weights.includes(w)) : [400, 700]
+  const finalWeights = weights.length ? weights : (available?.weights.slice(0, 3) ?? [400])
   const italic = available?.italic ?? false
   const href = `https://fonts.googleapis.com/css2?${familyParam(family, finalWeights, italic)}&display=swap`
   inject(href, `oab-font-${family.replace(/ /g, '-')}`)

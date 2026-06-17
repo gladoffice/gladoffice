@@ -99,7 +99,11 @@ export function TopBar() {
         <button
           type="button"
           onClick={manualSave}
-          title={dirty ? t('You have unsaved changes — click to save now') : t('All changes saved — click to save again')}
+          title={
+            dirty
+              ? t('You have unsaved changes — click to save now')
+              : t('All changes saved — click to save again')
+          }
           className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
         >
           <span

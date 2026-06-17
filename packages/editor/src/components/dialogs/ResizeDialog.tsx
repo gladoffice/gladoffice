@@ -23,7 +23,6 @@ export function ResizeDialog({ open, onClose }: { open: boolean; onClose: () => 
     setH(doc.height)
     setPresetName(null)
     setScaleContent(true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   const apply = () => {

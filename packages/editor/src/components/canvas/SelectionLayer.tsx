@@ -92,8 +92,7 @@ export function SelectionLayer({
     const el = singleEl
     const start = { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation }
     const startFont = el.type === 'text' ? el.fontSize : 0
-    const startChildren =
-      el.type === 'group' ? JSON.parse(JSON.stringify(el.children)) : null
+    const startChildren = el.type === 'group' ? JSON.parse(JSON.stringify(el.children)) : null
 
     startDrag(e.nativeEvent, {
       onStart: () => store.beginGesture(),
@@ -320,7 +319,11 @@ export function SelectionLayer({
   return (
     <>
       {placements.map(({ id, p }) => (
-        <div key={id} className="oab-selection-outline" style={frameStyle(toScreen(p), p.rotation)} />
+        <div
+          key={id}
+          className="oab-selection-outline"
+          style={frameStyle(toScreen(p), p.rotation)}
+        />
       ))}
       <div className="oab-selection-frame multi" style={frameStyle(s, 0)}>
         {renderHandles(['nw', 'ne', 'se', 'sw'], beginMultiResize)}

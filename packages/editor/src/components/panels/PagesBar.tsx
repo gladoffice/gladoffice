@@ -19,8 +19,7 @@ export function PagesBar() {
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState<number | null>(null)
 
-  const targetWidth =
-    doc.width >= doc.height ? 96 : Math.round((96 * doc.width * 1.2) / doc.height)
+  const targetWidth = doc.width >= doc.height ? 96 : Math.round((96 * doc.width * 1.2) / doc.height)
 
   return (
     <div className="oab-scroll flex shrink-0 items-end gap-2 overflow-x-auto border-t border-ink-100 bg-white px-3 py-2">
@@ -99,7 +98,9 @@ export function PagesBar() {
                 )}
               </div>
             </div>
-            <div className={`mt-1 text-center text-[10px] ${active ? 'font-semibold text-brand-600' : 'text-ink-400'}`}>
+            <div
+              className={`mt-1 text-center text-[10px] ${active ? 'font-semibold text-brand-600' : 'text-ink-400'}`}
+            >
               {i + 1}
             </div>
           </div>

@@ -11,7 +11,15 @@ export function Logo({ size = 28 }: { size?: number }) {
     >
       <svg viewBox="0 0 64 64" className="h-full w-full p-1">
         <circle cx="24" cy="26" r="9" fill="#ffd166" />
-        <rect x="34" y="32" width="18" height="18" rx="4" fill="#ff9ec6" transform="rotate(8 43 41)" />
+        <rect
+          x="34"
+          y="32"
+          width="18"
+          height="18"
+          rx="4"
+          fill="#ff9ec6"
+          transform="rotate(8 43 41)"
+        />
         <path d="M14 48 L26 36 L34 44 L24 52 Z" fill="#7ae0c3" />
       </svg>
     </span>

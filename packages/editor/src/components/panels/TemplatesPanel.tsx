@@ -138,7 +138,7 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
   const placeholder =
     meta.palette.length >= 2
       ? `linear-gradient(135deg, ${meta.palette.join(', ')})`
-      : meta.palette[0] ?? '#f1f3f8'
+      : (meta.palette[0] ?? '#f1f3f8')
 
   const onClick = async () => {
     if (!loadTemplate) return

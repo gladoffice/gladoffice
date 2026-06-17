@@ -52,7 +52,6 @@ export default function TemplatesPage() {
       else next.delete('q')
       setParams(next, { replace: true })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
   const results = useMemo(() => {
@@ -105,7 +104,13 @@ export default function TemplatesPage() {
           {/* search + filters */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <div className="flex min-w-60 flex-1 items-center gap-2 rounded-xl border border-ink-200 px-3 focus-within:border-brand-400">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-ink-400" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 text-ink-400"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" strokeLinecap="round" />
               </svg>
@@ -116,7 +121,11 @@ export default function TemplatesPage() {
                 className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
               />
               {query && (
-                <button onClick={() => setQuery('')} className="text-ink-400 hover:text-ink-700" title={t('Clear')}>
+                <button
+                  onClick={() => setQuery('')}
+                  className="text-ink-400 hover:text-ink-700"
+                  title={t('Clear')}
+                >
                   ✕
                 </button>
               )}

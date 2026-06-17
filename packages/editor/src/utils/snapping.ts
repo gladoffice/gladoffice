@@ -44,11 +44,7 @@ export function collectSnapCandidates(
  * Tests the box's left/center/right against vertical candidates and
  * top/middle/bottom against horizontal ones.
  */
-export function snapRect(
-  rect: Rect,
-  candidates: SnapCandidates,
-  threshold: number,
-): SnapResult {
+export function snapRect(rect: Rect, candidates: SnapCandidates, threshold: number): SnapResult {
   const edgesV = [rect.x, rect.x + rect.width / 2, rect.x + rect.width]
   const edgesH = [rect.y, rect.y + rect.height / 2, rect.y + rect.height]
 

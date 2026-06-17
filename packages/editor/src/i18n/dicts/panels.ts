@@ -5,32 +5,31 @@ import { registerLocaleDict } from '../index'
 
 registerLocaleDict('fr', {
   // PanelRail
-  'Templates': 'Modèles',
-  'Elements': 'Éléments',
-  'Text': 'Texte',
-  'Uploads': 'Imports',
-  'Layers': 'Calques',
+  Templates: 'Modèles',
+  Elements: 'Éléments',
+  Text: 'Texte',
+  Uploads: 'Imports',
+  Layers: 'Calques',
   'Close panel': 'Fermer le panneau',
 
   // TemplatesPanel
   'Search templates': 'Rechercher des modèles',
   'No templates available.': 'Aucun modèle disponible.',
   'No templates match': 'Aucun modèle ne correspond à',
-  'Replace the current design with this template?':
-    'Remplacer le design actuel par ce modèle ?',
+  'Replace the current design with this template?': 'Remplacer le design actuel par ce modèle ?',
   'Could not load template': 'Impossible de charger le modèle',
 
   // ElementsPanel — sections + line presets
-  'Lines': 'Lignes',
-  'Line': 'Ligne',
-  'Arrow': 'Flèche',
+  Lines: 'Lignes',
+  Line: 'Ligne',
+  Arrow: 'Flèche',
   'Double-ended arrow': 'Flèche double',
   'Dotted line': 'Ligne en pointillés',
   'Basic shapes': 'Formes de base',
-  'Arrows': 'Flèches',
+  Arrows: 'Flèches',
   'Stars & badges': 'Étoiles et badges',
   'Callouts & banners': 'Bulles et bannières',
-  'Organic': 'Formes organiques',
+  Organic: 'Formes organiques',
   'Icons & decor': 'Icônes et déco',
 
   // TextPanel
@@ -49,35 +48,35 @@ registerLocaleDict('fr', {
 
   // LayersPanel
   'No elements yet': 'Aucun élément pour l’instant',
-  'Image': 'Image',
-  'Group': 'Groupe',
-  'Show': 'Afficher',
-  'Hide': 'Masquer',
-  'Lock': 'Verrouiller',
-  'Unlock': 'Déverrouiller',
+  Image: 'Image',
+  Group: 'Groupe',
+  Show: 'Afficher',
+  Hide: 'Masquer',
+  Lock: 'Verrouiller',
+  Unlock: 'Déverrouiller',
 
   // PagesBar
-  'Page': 'Page',
+  Page: 'Page',
   'Duplicate page': 'Dupliquer la page',
   'Delete page': 'Supprimer la page',
   'Add page': 'Ajouter une page',
 
   // StatusBar
-  'Language': 'Langue',
+  Language: 'Langue',
   'Zoom out': 'Zoom arrière',
   'Zoom in': 'Zoom avant',
   'Reset zoom to 100%': 'Réinitialiser le zoom à 100 %',
   'Fit page to screen': 'Ajuster la page à l’écran',
-  'Fit': 'Ajuster',
+  Fit: 'Ajuster',
 })
 
 registerLocaleDict('zh', {
   // PanelRail
-  'Templates': '模板',
-  'Elements': '元素',
-  'Text': '文字',
-  'Uploads': '上传',
-  'Layers': '图层',
+  Templates: '模板',
+  Elements: '元素',
+  Text: '文字',
+  Uploads: '上传',
+  Layers: '图层',
   'Close panel': '关闭面板',
 
   // TemplatesPanel
@@ -88,16 +87,16 @@ registerLocaleDict('zh', {
   'Could not load template': '无法加载模板',
 
   // ElementsPanel — sections + line presets
-  'Lines': '线条',
-  'Line': '直线',
-  'Arrow': '箭头',
+  Lines: '线条',
+  Line: '直线',
+  Arrow: '箭头',
   'Double-ended arrow': '双向箭头',
   'Dotted line': '虚线',
   'Basic shapes': '基本形状',
-  'Arrows': '箭头',
+  Arrows: '箭头',
   'Stars & badges': '星形与徽章',
   'Callouts & banners': '标注与横幅',
-  'Organic': '有机形状',
+  Organic: '有机形状',
   'Icons & decor': '图标与装饰',
 
   // TextPanel
@@ -116,24 +115,24 @@ registerLocaleDict('zh', {
 
   // LayersPanel
   'No elements yet': '暂无元素',
-  'Image': '图片',
-  'Group': '组合',
-  'Show': '显示',
-  'Hide': '隐藏',
-  'Lock': '锁定',
-  'Unlock': '解锁',
+  Image: '图片',
+  Group: '组合',
+  Show: '显示',
+  Hide: '隐藏',
+  Lock: '锁定',
+  Unlock: '解锁',
 
   // PagesBar
-  'Page': '页面',
+  Page: '页面',
   'Duplicate page': '复制页面',
   'Delete page': '删除页面',
   'Add page': '添加页面',
 
   // StatusBar
-  'Language': '语言',
+  Language: '语言',
   'Zoom out': '缩小',
   'Zoom in': '放大',
   'Reset zoom to 100%': '重置缩放为 100%',
   'Fit page to screen': '适应屏幕',
-  'Fit': '适应',
+  Fit: '适应',
 })

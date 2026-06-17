@@ -13,7 +13,10 @@ const loaders = import.meta.glob('../templates/*.json') as Record<
 
 const byId = new Map<string, () => Promise<{ default: Template }>>()
 for (const [path, load] of Object.entries(loaders)) {
-  const id = path.split('/').pop()!.replace(/\.json$/, '')
+  const id = path
+    .split('/')
+    .pop()!
+    .replace(/\.json$/, '')
   byId.set(id, load)
 }
 

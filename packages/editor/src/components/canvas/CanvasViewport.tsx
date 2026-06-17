@@ -30,17 +30,14 @@ export function CanvasViewport() {
   const [panning, setPanning] = useState(false)
   const enteredGroup = useRef<string | null>(null)
 
-  const toPagePoint = useCallback(
-    (clientX: number, clientY: number) => {
-      const rect = ref.current!.getBoundingClientRect()
-      const s = useEditor.getState()
-      return {
-        x: (clientX - rect.left - s.pan.x) / s.zoom,
-        y: (clientY - rect.top - s.pan.y) / s.zoom,
-      }
-    },
-    [],
-  )
+  const toPagePoint = useCallback((clientX: number, clientY: number) => {
+    const rect = ref.current!.getBoundingClientRect()
+    const s = useEditor.getState()
+    return {
+      x: (clientX - rect.left - s.pan.x) / s.zoom,
+      y: (clientY - rect.top - s.pan.y) / s.zoom,
+    }
+  }, [])
 
   // ───────────────────────── fit & center on doc/page-size change
 
@@ -51,7 +48,11 @@ export function CanvasViewport() {
     const { width, height } = s.doc
     const vw = node.clientWidth
     const vh = node.clientHeight
-    const z = clamp(Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height), 0.05, 2)
+    const z = clamp(
+      Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height),
+      0.05,
+      2,
+    )
     s.setViewport(z, { x: (vw - width * z) / 2, y: (vh - height * z) / 2 })
   }, [])
 
@@ -73,7 +74,6 @@ export function CanvasViewport() {
     const nz = clamp(s.zoom * zoomRequest.factor, 0.1, 5)
     const k = nz / s.zoom
     s.setViewport(nz, { x: cx - (cx - s.pan.x) * k, y: cy - (cy - s.pan.y) * k })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomRequest.seq])
 
   // re-fit when the panel drawer opens/closes and resizes the viewport
@@ -379,12 +379,15 @@ export function CanvasViewport() {
             createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
           ])
         } else if (data.kind === 'text') {
-          store.addElements([
-            createText({ ...data.props, x: point.x - 150, y: point.y - 20 }),
-          ])
+          store.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
         } else if (data.kind === 'image') {
           store.addElements([
-            createImage({ src: data.src, naturalAspect: data.aspect, x: point.x - 200, y: point.y - 150 }),
+            createImage({
+              src: data.src,
+              naturalAspect: data.aspect,
+              x: point.x - 200,
+              y: point.y - 150,
+            }),
           ])
         }
         return
@@ -423,7 +426,14 @@ export function CanvasViewport() {
             const { src, aspect } = await importImageFile(file)
             const width = 480
             store.addElements([
-              createImage({ src, naturalAspect: aspect, width, height: width / aspect, x: 120, y: 120 }),
+              createImage({
+                src,
+                naturalAspect: aspect,
+                width,
+                height: width / aspect,
+                x: 120,
+                y: 120,
+              }),
             ])
             e.preventDefault()
             return
@@ -455,9 +465,13 @@ export function CanvasViewport() {
       onImageAspect: (id, aspect) =>
         useEditor
           .getState()
-          .updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, { noHistory: true }),
+          .updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
+            noHistory: true,
+          }),
       onTextInput: (id, text) =>
-        useEditor.getState().updateElements([id], { text } as Partial<CanvasElement>, { transient: true }),
+        useEditor
+          .getState()
+          .updateElements([id], { text } as Partial<CanvasElement>, { transient: true }),
     }),
     [editingTextId],
   )
@@ -502,8 +516,20 @@ export function CanvasViewport() {
             className="oab-snapline"
             style={
               line.orientation === 'v'
-                ? { left: line.position, top: 0, width: 0, height: doc.height, borderLeftWidth: 1.25 / zoom }
-                : { top: line.position, left: 0, height: 0, width: doc.width, borderTopWidth: 1.25 / zoom }
+                ? {
+                    left: line.position,
+                    top: 0,
+                    width: 0,
+                    height: doc.height,
+                    borderLeftWidth: 1.25 / zoom,
+                  }
+                : {
+                    top: line.position,
+                    left: 0,
+                    height: 0,
+                    width: doc.width,
+                    borderTopWidth: 1.25 / zoom,
+                  }
             }
           />
         ))}

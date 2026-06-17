@@ -97,9 +97,7 @@ function FontList({ value, onChange }: { value: string; onChange: (f: string) =>
     })
     if (query.trim() || category !== 'all' || script !== 'all') return results
     // no filter: surface a curated set first, then everything by popularity
-    const featured = FEATURED_FONTS.map((f) => fontInfo(f)).filter(
-      (f): f is FontInfo => !!f,
-    )
+    const featured = FEATURED_FONTS.map((f) => fontInfo(f)).filter((f): f is FontInfo => !!f)
     const featuredSet = new Set(featured.map((f) => f.f))
     return [...featured, ...results.filter((f) => !featuredSet.has(f.f))]
   }, [query, category, script, cjkStyle, cjkMode])

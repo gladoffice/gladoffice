@@ -46,10 +46,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
       const sc = parseInt(scale, 10)
 
       if (format === 'oab') {
-        downloadBlob(
-          new Blob([serializeDoc(doc)], { type: 'application/json' }),
-          `${name}.oab`,
-        )
+        downloadBlob(new Blob([serializeDoc(doc)], { type: 'application/json' }), `${name}.oab`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,
@@ -102,9 +99,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
               title={t(`Export as ${f.title}`)}
               onClick={() => pickFormat(f.id)}
               className={`rounded-xl border p-3 text-left transition-colors ${
-                selected
-                  ? 'border-brand-500 bg-brand-50/50'
-                  : 'border-ink-200 hover:border-ink-300'
+                selected ? 'border-brand-500 bg-brand-50/50' : 'border-ink-200 hover:border-ink-300'
               }`}
             >
               <div className="flex items-center gap-2">

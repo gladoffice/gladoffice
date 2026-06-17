@@ -8,7 +8,9 @@ const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
 
 const metas = []
-for (const fname of readdirSync(templatesDir).filter((f) => f.endsWith('.json')).sort()) {
+for (const fname of readdirSync(templatesDir)
+  .filter((f) => f.endsWith('.json'))
+  .sort()) {
   const t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
   metas.push({
     id: t.id,

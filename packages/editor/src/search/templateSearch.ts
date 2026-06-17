@@ -35,7 +35,12 @@ export function tokenize(text: string): string[] {
     if (CJK_RE.test(part)) {
       tokens.push(...cjkTokens(part))
     } else {
-      tokens.push(...part.toLowerCase().split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/).filter(Boolean))
+      tokens.push(
+        ...part
+          .toLowerCase()
+          .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/)
+          .filter(Boolean),
+      )
     }
   }
   return tokens

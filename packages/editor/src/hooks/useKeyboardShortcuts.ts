@@ -8,7 +8,12 @@ import { tr } from '../i18n'
 function isTypingTarget(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null
   if (!el) return false
-  return el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'
+  return (
+    el.isContentEditable ||
+    el.tagName === 'INPUT' ||
+    el.tagName === 'TEXTAREA' ||
+    el.tagName === 'SELECT'
+  )
 }
 
 /** Full Canva-style keyboard map. Mount once in the editor shell. */
@@ -45,7 +50,10 @@ export function useKeyboardShortcuts() {
         s.undo()
         return
       }
-      if ((mod && e.shiftKey && e.key.toLowerCase() === 'z') || (mod && e.key.toLowerCase() === 'y')) {
+      if (
+        (mod && e.shiftKey && e.key.toLowerCase() === 'z') ||
+        (mod && e.key.toLowerCase() === 'y')
+      ) {
         e.preventDefault()
         s.redo()
         return
@@ -152,17 +160,35 @@ export function useKeyboardShortcuts() {
         if (key === 't') {
           const width = Math.min(480, d.width * 0.6)
           s.addElements([
-            createText({ text: 'Add your text', fontSize: 32, x: cx - width / 2, y: cy - 24, width }),
+            createText({
+              text: 'Add your text',
+              fontSize: 32,
+              x: cx - width / 2,
+              y: cy - 24,
+              width,
+            }),
           ])
         } else if (key === 'r') {
           const size = Math.min(280, d.width * 0.4)
           s.addElements([
-            createShape({ shapeId: 'rect', x: cx - size / 2, y: cy - size / 2, width: size, height: size }),
+            createShape({
+              shapeId: 'rect',
+              x: cx - size / 2,
+              y: cy - size / 2,
+              width: size,
+              height: size,
+            }),
           ])
         } else if (key === 'c') {
           const size = Math.min(280, d.width * 0.4)
           s.addElements([
-            createShape({ shapeId: 'circle', x: cx - size / 2, y: cy - size / 2, width: size, height: size }),
+            createShape({
+              shapeId: 'circle',
+              x: cx - size / 2,
+              y: cy - size / 2,
+              width: size,
+              height: size,
+            }),
           ])
         } else if (key === 'l') {
           const width = Math.min(360, d.width * 0.5)
