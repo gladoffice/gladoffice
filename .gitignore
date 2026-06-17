@@ -8,3 +8,7 @@ build/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
 coverage/
+
+# Playwright
+test-results/
+playwright-report/

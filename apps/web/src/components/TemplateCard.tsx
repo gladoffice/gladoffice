@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageThumbnail, ensureDocumentFonts, fontAvailability, localized, useLocale, useT, type Template, type TemplateMeta } from 'artboard'
+import {
+  PageThumbnail,
+  ensureDocumentFonts,
+  fontAvailability,
+  localized,
+  useLocale,
+  useT,
+  type Template,
+  type TemplateMeta,
+} from 'artboard'
 import { categoryLabel, loadTemplate } from '@artboard/templates'
 import { docFromTemplate, saveDoc } from '../lib/docs'
 
@@ -60,6 +69,7 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
     <button
       ref={ref}
       onClick={use}
+      data-testid="template-card"
       className="group block w-full text-left"
       title={`${loc.name} — ${categoryLabel(meta.category, locale)}`}
     >
