@@ -3,11 +3,15 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import MiniSearch from 'minisearch'
+// shared with the CLI validator (scripts/validate.mjs) so rules never drift
+import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
 
-const files = readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
+const files = readdirSync(templatesDir)
+  .filter((f) => f.endsWith('.json'))
+  .sort()
 const templates = files.map((f) => ({
   file: f,
   data: JSON.parse(readFileSync(join(templatesDir, f), 'utf8')),
@@ -17,9 +21,25 @@ const index = JSON.parse(readFileSync(join(here, 'index.json'), 'utf8')) as {
   name: string
   tags: string[]
   category: string
+  author?: string
 }[]
 
+const catalog = loadCatalog()
+
+// ── one test case per template (every single template is exercised) ──────────
+describe('every template passes full schema + catalog + script-coverage validation', () => {
+  it.each(templates.map((t) => [t.file, t.data] as const))('%s', (file, data) => {
+    const errors = validateTemplate(data, file, catalog)
+    expect(errors, `${file}\n  - ${errors.join('\n  - ')}`).toEqual([])
+  })
+})
+
+// ── catalog-wide invariants ──────────────────────────────────────────────────
 describe('template catalog', () => {
+  it('has a healthy number of templates', () => {
+    expect(templates.length).toBeGreaterThan(50)
+  })
+
   it('index.json is in sync with template files', () => {
     const fileIds = new Set(files.map((f) => f.replace(/\.json$/, '')))
     const indexIds = new Set(index.map((m) => m.id))
@@ -29,17 +49,9 @@ describe('template catalog', () => {
   it('every template id matches its filename and is unique', () => {
     const seen = new Set<string>()
     for (const { file, data } of templates) {
-      expect(data.id).toBe(file.replace(/\.json$/, ''))
-      expect(seen.has(data.id)).toBe(false)
+      expect(data.id, file).toBe(file.replace(/\.json$/, ''))
+      expect(seen.has(data.id), `duplicate id ${data.id}`).toBe(false)
       seen.add(data.id)
-    }
-  })
-
-  it('every template has searchable metadata', () => {
-    for (const { file, data } of templates) {
-      expect(data.tags.length, file).toBeGreaterThanOrEqual(3)
-      expect(data.palette.length, file).toBeGreaterThanOrEqual(2)
-      expect(data.pages.length, file).toBeGreaterThanOrEqual(1)
     }
   })
 
@@ -49,11 +61,18 @@ describe('template catalog', () => {
       expect(data.author.length, file).toBeGreaterThanOrEqual(2)
     }
     for (const meta of index) {
-      expect(typeof (meta as { author?: string }).author, meta.id).toBe('string')
+      expect(typeof meta.author, meta.id).toBe('string')
+    }
+  })
+
+  it('every category referenced by a template is a known category', () => {
+    for (const { file, data } of templates) {
+      expect(catalog.CATEGORIES.has(data.category), `${file}: ${data.category}`).toBe(true)
     }
   })
 })
 
+// ── search behaviour (MiniSearch, mirrors TemplatesPage config) ──────────────
 describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {
   const mini = new MiniSearch({
     fields: ['name', 'tagsText', 'category', 'description'],
@@ -69,10 +88,7 @@ describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {
   })
 
   it('tolerates typos (fuzzy)', () => {
-    // one-character typo in a known word (within fuzzy 0.2 for 5+ letters)
-    const word = index
-      .flatMap((t) => t.name.split(' '))
-      .find((w) => /^[A-Za-z]{6,}$/.test(w))
+    const word = index.flatMap((t) => t.name.split(' ')).find((w) => /^[A-Za-z]{6,}$/.test(w))
     if (!word) return
     const typo = word.slice(0, 2) + 'x' + word.slice(3)
     const hits = mini.search(typo)
