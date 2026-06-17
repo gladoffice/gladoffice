@@ -201,3 +201,40 @@ describe('clipboard', () => {
     expect(els[1].x).toBe(66)
   })
 })
+
+describe('gesture history (lazy checkpoint)', () => {
+  it('a no-op gesture creates no history, preserves redo, and stays clean', () => {
+    const el = createShape({ x: 0 })
+    store().addElements([el])
+    store().updateElements([el.id], { x: 50 })
+    store().undo() // redo stack now holds the x:50 document
+    expect(store().future).toHaveLength(1)
+
+    const pastLen = store().past.length
+    store().markSaved()
+    store().beginGesture()
+    store().endGesture() // nothing changed during the gesture
+
+    expect(store().past).toHaveLength(pastLen) // no phantom undo step
+    expect(store().future).toHaveLength(1) // redo stack preserved
+    expect(store().dirty).toBe(false) // a clean doc is not falsely dirtied
+  })
+
+  it('a gesture that changes the doc records exactly one undo step', () => {
+    const el = createShape({ x: 0 })
+    store().addElements([el])
+    const before = store().doc
+    const pastLen = store().past.length
+
+    store().beginGesture()
+    store().updateElements([el.id], { x: 20 }, { transient: true })
+    store().updateElements([el.id], { x: 40 }, { transient: true })
+    store().endGesture()
+
+    expect(store().past).toHaveLength(pastLen + 1)
+    expect(store().past[store().past.length - 1]).toBe(before)
+    expect(store().dirty).toBe(true)
+    store().undo()
+    expect(store().doc).toBe(before)
+  })
+})

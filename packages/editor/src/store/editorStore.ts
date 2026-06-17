@@ -1,13 +1,7 @@
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { produce } from 'immer'
-import type {
-  ArtboardDocument,
-  CanvasElement,
-  Fill,
-  GroupElement,
-  Page,
-} from '../types'
+import type { ArtboardDocument, CanvasElement, Fill, GroupElement, Page } from '../types'
 import { createDocument, createPage, cloneElement } from '../utils/factory'
 import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
@@ -164,6 +158,10 @@ let clipboard: CanvasElement[] = []
 let pasteCount = 0
 
 export const useEditor = create<EditorStore>()((set, get) => {
+  /** snapshot taken at gesture start; the pre-gesture doc is committed to
+   * history in endGesture only if the gesture actually changed the document */
+  let gestureStartDoc: ArtboardDocument | null = null
+
   /** Push current doc onto past (unless mid-gesture), clear future */
   const checkpoint = () => {
     const { doc, past, inGesture } = get()
@@ -202,7 +200,8 @@ export const useEditor = create<EditorStore>()((set, get) => {
     dirty: false,
     inGesture: false,
 
-    loadDoc: (doc) =>
+    loadDoc: (doc) => {
+      gestureStartDoc = null
       set({
         doc,
         pageIndex: 0,
@@ -213,7 +212,9 @@ export const useEditor = create<EditorStore>()((set, get) => {
         future: [],
         dirty: false,
         snapLines: [],
-      }),
+        inGesture: false,
+      })
+    },
 
     newDoc: (width, height, name) => {
       get().loadDoc(createDocument({ width, height, name }))
@@ -279,12 +280,29 @@ export const useEditor = create<EditorStore>()((set, get) => {
 
     beginGesture: () => {
       if (get().inGesture) return
-      checkpoint()
+      // lazy: snapshot only; the history entry is committed in endGesture, and
+      // only if the document actually changed during the gesture
+      gestureStartDoc = get().doc
       set({ inGesture: true })
     },
 
     endGesture: () => {
-      set({ inGesture: false, snapLines: [], dirty: true })
+      const start = gestureStartDoc
+      gestureStartDoc = null
+      // a no-op gesture (no mutation) must NOT create a phantom undo step,
+      // wipe the redo stack, or flip the dirty flag
+      if (start && get().doc !== start) {
+        const { past } = get()
+        set({
+          past: [...past.slice(-(HISTORY_LIMIT - 1)), start],
+          future: [],
+          inGesture: false,
+          snapLines: [],
+          dirty: true,
+        })
+      } else {
+        set({ inGesture: false, snapLines: [] })
+      }
     },
 
     select: (ids, opts) => {
@@ -604,8 +622,7 @@ export const useEditor = create<EditorStore>()((set, get) => {
     fitRequest: 0,
     requestFit: () => set({ fitRequest: get().fitRequest + 1 }),
     zoomRequest: { factor: 1, seq: 0 },
-    requestZoom: (factor) =>
-      set({ zoomRequest: { factor, seq: get().zoomRequest.seq + 1 } }),
+    requestZoom: (factor) => set({ zoomRequest: { factor, seq: get().zoomRequest.seq + 1 } }),
     setZoom: (zoom) => set({ zoom: clamp(zoom, 0.1, 5) }),
     setPan: (pan) => set({ pan }),
     setViewport: (zoom, pan) => set({ zoom: clamp(zoom, 0.1, 5), pan }),
@@ -649,8 +666,6 @@ export const useSelectedElements = () =>
   useEditor(
     useShallow((s) => {
       const page = s.doc.pages[s.pageIndex]
-      return s.selection
-        .map((id) => findElement(page, id))
-        .filter((e): e is CanvasElement => !!e)
+      return s.selection.map((id) => findElement(page, id)).filter((e): e is CanvasElement => !!e)
     }),
   )
