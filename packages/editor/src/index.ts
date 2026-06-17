@@ -22,7 +22,15 @@ export type {
 } from './types'
 
 // factories & files
-export { createDocument, createPage, createText, createImage, createShape, createLine } from './utils/factory'
+export {
+  createDocument,
+  createPage,
+  docFromTemplate,
+  createText,
+  createImage,
+  createShape,
+  createLine,
+} from './utils/factory'
 export { serializeDoc, parseOab, downloadBlob, safeFileName } from './export/oab'
 export { rasterizePage } from './export/rasterize'
 export { exportPdf } from './export/pdf'

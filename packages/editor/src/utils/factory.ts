@@ -6,6 +6,7 @@ import type {
   Page,
   ShapeElement,
   TextElement,
+  Template,
 } from '../types'
 import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
@@ -30,6 +31,25 @@ export function createDocument(opts: {
 
 export function createPage(background: Page['background'] = '#ffffff'): Page {
   return { id: uid(), background, elements: [] }
+}
+
+/** Build a fresh, editable document from a template: pages are deep-cloned with
+ * new ids so edits never mutate the shared (module-cached) template data. */
+export function docFromTemplate(t: Template): ArtboardDocument {
+  const reId = (els: CanvasElement[]) => {
+    for (const el of els) {
+      el.id = uid()
+      if (el.type === 'group') reId(el.children)
+    }
+  }
+  const pages = (JSON.parse(JSON.stringify(t.pages)) as Page[]).map((p) => {
+    p.id = uid()
+    reId(p.elements)
+    return p
+  })
+  const doc = createDocument({ name: t.name, width: t.width, height: t.height })
+  doc.pages = pages
+  return doc
 }
 
 const baseDefaults = {

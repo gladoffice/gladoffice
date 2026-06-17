@@ -1,6 +1,9 @@
 import { del, get, keys, set } from 'idb-keyval'
-import type { ArtboardDocument, Template } from 'artboard'
+import type { ArtboardDocument } from 'artboard'
 import { createDocument, tr, useLocaleStore } from 'artboard'
+
+/** Build a fresh editable document from a template (deep-cloned, new ids). */
+export { docFromTemplate } from 'artboard'
 
 const PREFIX = 'oab:doc:'
 
@@ -8,9 +11,7 @@ export async function listDocs(): Promise<ArtboardDocument[]> {
   const allKeys = (await keys()) as string[]
   const docKeys = allKeys.filter((k) => typeof k === 'string' && k.startsWith(PREFIX))
   const docs = await Promise.all(docKeys.map((k) => get<ArtboardDocument>(k)))
-  return docs
-    .filter((d): d is ArtboardDocument => !!d)
-    .sort((a, b) => b.updatedAt - a.updatedAt)
+  return docs.filter((d): d is ArtboardDocument => !!d).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 export async function getDoc(id: string): Promise<ArtboardDocument | undefined> {
@@ -23,33 +24,6 @@ export async function saveDoc(doc: ArtboardDocument): Promise<void> {
 
 export async function deleteDoc(id: string): Promise<void> {
   await del(PREFIX + id)
-}
-
-let uidCounter = 0
-function freshId(): string {
-  return `${Date.now().toString(36)}${(uidCounter++).toString(36)}${Math.random()
-    .toString(36)
-    .slice(2, 8)}`
-}
-
-/** Deep-clone template pages with fresh ids and wrap in a new document */
-export function docFromTemplate(t: Template): ArtboardDocument {
-  const pages = JSON.parse(JSON.stringify(t.pages)) as Template['pages']
-  const reId = (els: { id: string; type?: string; children?: unknown }[]) => {
-    for (const el of els) {
-      el.id = freshId()
-      if (Array.isArray((el as { children?: unknown[] }).children)) {
-        reId((el as { children: { id: string }[] }).children)
-      }
-    }
-  }
-  for (const p of pages) {
-    p.id = freshId()
-    reId(p.elements)
-  }
-  const doc = createDocument({ name: t.name, width: t.width, height: t.height })
-  doc.pages = pages
-  return doc
 }
 
 export function newBlankDoc(width: number, height: number, name?: string): ArtboardDocument {
