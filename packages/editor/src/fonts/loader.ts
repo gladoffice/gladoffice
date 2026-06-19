@@ -24,6 +24,15 @@ function inject(href: string, id: string) {
   const link = document.createElement('link')
   link.id = id
   link.rel = 'stylesheet'
+  // Request the stylesheet with CORS. Google Fonts serves the CSS (and the
+  // gstatic font files it references) with `access-control-allow-origin: *`,
+  // so a CORS request still loads fine. The payoff is at export time:
+  // modern-screenshot embeds webfonts by reading `document.styleSheets[].cssRules`,
+  // and a stylesheet fetched without CORS is opaque — `.cssRules` throws a
+  // SecurityError, the sheet is skipped, and exports silently fall back to the
+  // default font. With `crossorigin` the rules are readable, so the @font-face
+  // declarations get inlined (as data URLs) into the exported image/PDF.
+  link.crossOrigin = 'anonymous'
   link.href = href
   document.head.appendChild(link)
 }
