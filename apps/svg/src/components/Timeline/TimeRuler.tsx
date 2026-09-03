@@ -8,20 +8,24 @@ interface TimeRulerProps {
   pixelsPerSecond: number
   scrollLeft: number
   viewportWidth: number
+  originOffset: number
 }
 
 function tickLabel(timeMs: number): string {
-  const seconds = timeMs / 1000
-  return `${Number(seconds.toFixed(seconds < 1 ? 2 : 1))}s`
+  const totalSeconds = timeMs / 1000
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds - minutes * 60
+  const value = Number.isInteger(seconds) ? String(seconds) : String(Number(seconds.toFixed(2)))
+  return `${minutes}:${value.padStart(2, '0')}`
 }
 
-export function TimeRuler({ duration, pixelsPerSecond, scrollLeft, viewportWidth }: TimeRulerProps) {
+export function TimeRuler({ duration, pixelsPerSecond, scrollLeft, viewportWidth, originOffset }: TimeRulerProps) {
   const pointerId = useRef<number | null>(null)
   const { minorMs, majorMs } = getTimelineTickSpacing(pixelsPerSecond)
-  const visibleStart = Math.max(0, (scrollLeft / pixelsPerSecond) * 1000 - minorMs * 2)
+  const visibleStart = Math.max(0, ((scrollLeft - originOffset) / pixelsPerSecond) * 1000 - minorMs * 2)
   const visibleEnd = Math.min(
     duration,
-    ((scrollLeft + viewportWidth) / pixelsPerSecond) * 1000 + minorMs * 2,
+    ((scrollLeft + viewportWidth - originOffset) / pixelsPerSecond) * 1000 + minorMs * 2,
   )
   const firstTick = Math.max(0, Math.floor(visibleStart / minorMs) * minorMs)
   const ticks: Array<{ time: number; major: boolean }> = []
@@ -32,7 +36,7 @@ export function TimeRuler({ duration, pixelsPerSecond, scrollLeft, viewportWidth
 
   const scrub = (event: ReactPointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect()
-    const time = ((event.clientX - bounds.left) / pixelsPerSecond) * 1000
+    const time = ((event.clientX - bounds.left - originOffset) / pixelsPerSecond) * 1000
     usePlaybackStore.getState().seek(Math.min(duration, Math.max(0, time)))
   }
 
@@ -63,14 +67,14 @@ export function TimeRuler({ duration, pixelsPerSecond, scrollLeft, viewportWidth
         <span
           className={`timeline-ruler-tick${tick.major ? ' is-major' : ''}`}
           key={tick.time}
-          style={{ left: tick.time * pixelsPerSecond / 1000 }}
+          style={{ left: originOffset + tick.time * pixelsPerSecond / 1000 }}
         >
           {tick.major && <span>{tickLabel(tick.time)}</span>}
         </span>
       ))}
       <span
         className="timeline-duration-mark"
-        style={{ left: duration * pixelsPerSecond / 1000 }}
+        style={{ left: originOffset + duration * pixelsPerSecond / 1000 }}
         aria-hidden="true"
       />
     </div>

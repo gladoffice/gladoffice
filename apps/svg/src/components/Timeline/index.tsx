@@ -18,20 +18,23 @@ import {
   SetKeyframeEasingCommand,
 } from '../../store/track-commands'
 import { EasingEditor } from '../EasingEditor'
-import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
+import { Icon } from '../Icons'
+import type { IconName } from '../Icons'
+import { findKeyframe, formatTimecode, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
 import { TimeRuler } from './TimeRuler'
 import { TransportBar } from './TransportBar'
 
-const LABEL_WIDTH = 190
-const RULER_HEIGHT = 28
-const ROW_HEIGHT = 27
+const LABEL_WIDTH = 264
+const RULER_HEIGHT = 24
+const ROW_HEIGHT = 30
+const TIME_ORIGIN = 12
 const MIN_PIXELS_PER_SECOND = 40
 const MAX_PIXELS_PER_SECOND = 1200
 const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
 
-const NODE_ICONS: Record<SceneNode['type'], string> = {
-  group: '◇', rect: '□', ellipse: '○', line: '╱', polygon: '⬠',
-  path: '⌁', text: 'T', image: '▧',
+const NODE_ICONS: Record<SceneNode['type'], IconName> = {
+  group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
+  path: 'path', text: 'text', image: 'image',
 }
 
 const PROPERTY_LABELS: Record<AnimTrack['property'], string> = {
@@ -112,6 +115,31 @@ function presetLabel(name: EasingPresetName): string {
   return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase())
 }
 
+function easingLabel(easing: Easing): string {
+  if (easing.kind === 'linear') return 'linear'
+  if (easing.kind === 'hold') return 'hold'
+  if (easing.kind === 'preset') return presetLabel(easing.name).toLowerCase()
+  return 'custom bezier'
+}
+
+function animationTimes(project: Project, node: SceneNode): number[] {
+  const nodeIds = new Set<NodeId>()
+  const visit = (id: NodeId, ancestors: Set<NodeId>) => {
+    if (ancestors.has(id)) return
+    const current = project.nodes[id]
+    if (!current) return
+    nodeIds.add(id)
+    if (current.type !== 'group') return
+    const nextAncestors = new Set(ancestors).add(id)
+    current.children.forEach((childId) => visit(childId, nextAncestors))
+  }
+  visit(node.id, new Set())
+  return [...new Set(project.tracks
+    .filter((track) => nodeIds.has(track.nodeId))
+    .flatMap((track) => track.keyframes.map((keyframe) => keyframe.time)))]
+    .sort((a, b) => a - b)
+}
+
 function normalizedBox(marquee: MarqueeState) {
   return {
     x: Math.min(marquee.start.x, marquee.current.x),
@@ -143,13 +171,14 @@ export function Timeline() {
   const contextMenuRef = useRef<HTMLDivElement>(null)
   const clipboard = useRef<KeyframeClipboardItem[]>([])
   const drag = useRef<DragState | null>(null)
-  const [pixelsPerSecond, setPixelsPerSecond] = useState(240)
+  const [pixelsPerSecond, setPixelsPerSecond] = useState(313.333)
   const [viewportWidth, setViewportWidth] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
   const [marquee, setMarquee] = useState<MarqueeState | null>(null)
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
   const [easingSubmenuOpen, setEasingSubmenuOpen] = useState(false)
   const [easingEditor, setEasingEditor] = useState<{ ids: string[]; x: number; y: number } | null>(null)
+  const [pointerFocused, setPointerFocused] = useState(false)
 
   const entries = useMemo(() => layerEntries(project), [project])
   const rows = useMemo<TimelineRow[]>(() => entries.flatMap(({ node, depth }) => {
@@ -163,10 +192,8 @@ export function Timeline() {
     ]
   }), [entries, expandedNodeIds, project.tracks])
   const timeViewportWidth = Math.max(0, viewportWidth - LABEL_WIDTH)
-  const timeWidth = Math.max(timeViewportWidth, project.duration * pixelsPerSecond / 1000)
-  const effectivePixelsPerSecond = project.duration > 0
-    ? Math.max(pixelsPerSecond, timeWidth * 1000 / project.duration)
-    : pixelsPerSecond
+  const timeWidth = Math.max(timeViewportWidth, TIME_ORIGIN + project.duration * pixelsPerSecond / 1000)
+  const effectivePixelsPerSecond = pixelsPerSecond
   const contentWidth = LABEL_WIDTH + timeWidth
   const contentHeight = RULER_HEIGHT + rows.length * ROW_HEIGHT
   const minorTickPixels = getTimelineTickSpacing(effectivePixelsPerSecond).minorMs
@@ -319,7 +346,7 @@ export function Timeline() {
       if (row.kind !== 'track') return
       for (const keyframe of row.track.keyframes) {
         const keyframeBox = {
-          x: keyframe.time * effectivePixelsPerSecond / 1000 - 6,
+          x: TIME_ORIGIN + keyframe.time * effectivePixelsPerSecond / 1000 - 6,
           y: rowIndex * ROW_HEIGHT + ROW_HEIGHT / 2 - 6,
           width: 12,
           height: 12,
@@ -379,17 +406,14 @@ export function Timeline() {
       event.preventDefault()
       const bounds = scroll.getBoundingClientRect()
       const pointerX = Math.max(0, event.clientX - bounds.left - LABEL_WIDTH)
-      const timeAtPointer = ((scroll.scrollLeft + pointerX) / effectivePixelsPerSecond) * 1000
+      const timeAtPointer = ((scroll.scrollLeft + pointerX - TIME_ORIGIN) / effectivePixelsPerSecond) * 1000
       const next = Math.min(
         MAX_PIXELS_PER_SECOND,
         Math.max(MIN_PIXELS_PER_SECOND, pixelsPerSecond * Math.exp(-event.deltaY * 0.002)),
       )
       setPixelsPerSecond(next)
       requestAnimationFrame(() => {
-        const nextEffective = project.duration > 0
-          ? Math.max(next, Math.max(0, scroll.clientWidth - LABEL_WIDTH) * 1000 / project.duration)
-          : next
-        scroll.scrollLeft = Math.max(0, timeAtPointer * nextEffective / 1000 - pointerX)
+        scroll.scrollLeft = Math.max(0, TIME_ORIGIN + timeAtPointer * next / 1000 - pointerX)
       })
       return
     }
@@ -403,13 +427,22 @@ export function Timeline() {
 
   return (
     <section
-      className="timeline-dock"
+      className={`timeline-dock${pointerFocused ? ' is-pointer-focused' : ''}`}
       ref={rootRef}
       aria-label="Timeline"
       tabIndex={0}
-      onKeyDown={handleTimelineKeyDown}
+      onKeyDown={(event) => {
+        setPointerFocused(false)
+        handleTimelineKeyDown(event)
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPointerFocused(false)
+      }}
       onPointerDownCapture={(event) => {
-        if (!isEditableTarget(event.target)) rootRef.current?.focus({ preventScroll: true })
+        if (!isEditableTarget(event.target)) {
+          setPointerFocused(true)
+          rootRef.current?.focus({ preventScroll: true })
+        }
       }}
     >
       <TransportBar />
@@ -426,6 +459,7 @@ export function Timeline() {
             width: contentWidth,
             minHeight: Math.max(contentHeight, 1),
             '--timeline-minor-px': `${minorTickPixels}px`,
+            '--timeline-origin': `${TIME_ORIGIN}px`,
           } as React.CSSProperties}
           onPointerDown={(event) => {
             if (event.button !== 0) return
@@ -467,6 +501,7 @@ export function Timeline() {
               pixelsPerSecond={effectivePixelsPerSecond}
               scrollLeft={scrollLeft}
               viewportWidth={timeViewportWidth}
+              originOffset={TIME_ORIGIN}
             />
           </div>
 
@@ -474,6 +509,7 @@ export function Timeline() {
             {rows.map((row) => {
               if (row.kind === 'layer') {
                 const tracks = project.tracks.filter((track) => track.nodeId === row.node.id)
+                const summaryTimes = animationTimes(project, row.node)
                 const expanded = expandedNodeIds.includes(row.node.id)
                 const selected = selectedNodeIds.includes(row.node.id)
                 return (
@@ -488,46 +524,90 @@ export function Timeline() {
                           className="timeline-disclosure"
                           type="button"
                           aria-label={`${expanded ? 'Collapse' : 'Expand'} ${row.node.name} animation tracks`}
+                          title={`${expanded ? 'Collapse' : 'Expand'} ${row.node.name} animation tracks`}
                           onClick={(event) => {
                             event.stopPropagation()
                             useTimelineStore.getState().toggleNode(row.node.id)
                           }}
                         >
-                          {expanded ? '⌄' : '›'}
+                          <Icon name={expanded ? 'chevronDown' : 'chevronRight'} />
                         </button>
                       ) : <span className="timeline-disclosure" />}
-                      <span className="timeline-layer-icon" aria-hidden="true">{NODE_ICONS[row.node.type]}</span>
+                      <span className="timeline-layer-icon" aria-hidden="true"><Icon name={NODE_ICONS[row.node.type]} /></span>
                       <span className="timeline-layer-name">{row.node.name}</span>
-                      {tracks.length > 0 && <span className="timeline-track-count">{tracks.length}</span>}
+                      {summaryTimes.length > 0 && (
+                        <span className="timeline-track-count" title={`${summaryTimes.length} keyframes`}>
+                          <span className="timeline-track-summary-diamond" aria-hidden="true" />
+                        </span>
+                      )}
                     </div>
-                    <div className="timeline-time-cell is-layer-time" />
+                    <div className={`timeline-time-cell is-layer-time${selected ? ' is-selected' : ''}`}>
+                      {summaryTimes.length > 1 && (
+                        <span
+                          className="timeline-summary-segment"
+                          style={{
+                            left: TIME_ORIGIN + summaryTimes[0] * effectivePixelsPerSecond / 1000,
+                            width: (summaryTimes.at(-1)! - summaryTimes[0]) * effectivePixelsPerSecond / 1000,
+                          }}
+                        />
+                      )}
+                      {summaryTimes.map((time) => (
+                        <span
+                          className="timeline-summary-keyframe"
+                          key={time}
+                          style={{ left: TIME_ORIGIN + time * effectivePixelsPerSecond / 1000 }}
+                        />
+                      ))}
+                      {summaryTimes.length === 0 && (project.tracks.length > 0 || row.node.id === entries.at(-1)?.node.id) && (
+                        <span className="timeline-empty-track">No keyframes yet. Use a property diamond or auto keyframe.</span>
+                      )}
+                    </div>
                   </div>
                 )
               }
 
+              const sortedKeyframes = [...row.track.keyframes].sort((a, b) => a.time - b.time)
+              const trackSelected = selectedNodeIds.includes(row.node.id)
               return (
                 <div className="timeline-row is-property" key={`track-${row.track.id}`}>
                   <div
-                    className="timeline-row-label"
+                    className={`timeline-row-label${trackSelected ? ' is-selected' : ''}`}
                     style={{ '--timeline-depth': row.depth } as React.CSSProperties}
                     onClick={(event) => selectLayer(row.node.id, event.shiftKey)}
                   >
                     <span className="timeline-property-diamond" aria-hidden="true" />
                     <span className="timeline-property-name">{PROPERTY_LABELS[row.track.property]}</span>
                   </div>
-                  <div className="timeline-time-cell">
+                  <div className={`timeline-time-cell${trackSelected ? ' is-selected' : ''}`}>
+                    {sortedKeyframes.slice(0, -1).map((keyframe, index) => {
+                        const next = sortedKeyframes[index + 1]
+                        if (!next) return null
+                        return (
+                          <span
+                            className={`timeline-keyframe-segment${keyframe.easing.kind === 'hold' ? ' is-hold' : ''}`}
+                            key={`segment-${keyframe.id}`}
+                            style={{
+                              left: TIME_ORIGIN + keyframe.time * effectivePixelsPerSecond / 1000,
+                              width: (next.time - keyframe.time) * effectivePixelsPerSecond / 1000,
+                            }}
+                          >
+                            <span className="timeline-easing-label">{easingLabel(keyframe.easing)}</span>
+                          </span>
+                        )
+                      })}
                     {row.track.keyframes.map((keyframe) => {
                       const selected = selectedKeyframeIds.includes(keyframe.id)
+                      const current = Math.abs(keyframe.time - currentTime) < 0.001
                       return (
                         <button
-                          className={`timeline-keyframe${selected ? ' is-selected' : ''}`}
+                          className={`timeline-keyframe${selected || current ? ' is-selected' : ''}${keyframe.easing.kind === 'hold' ? ' is-hold' : ''}`}
                           data-keyframe-id={keyframe.id}
                           type="button"
                           key={keyframe.id}
                           aria-label={`${PROPERTY_LABELS[row.track.property]} keyframe at ${keyframe.time} milliseconds`}
                           aria-pressed={selected}
                           title={`${PROPERTY_LABELS[row.track.property]} · ${Math.round(keyframe.time)} ms`}
-                          style={{ left: keyframe.time * effectivePixelsPerSecond / 1000 }}
+                          style={{ left: TIME_ORIGIN + keyframe.time * effectivePixelsPerSecond / 1000 }}
                           onPointerDown={(event) => beginKeyframeDrag(event, keyframe.id)}
                           onPointerMove={moveKeyframeDrag}
                           onPointerUp={endKeyframeDrag}
@@ -552,9 +632,11 @@ export function Timeline() {
 
           <div
             className="timeline-playhead"
-            style={{ left: LABEL_WIDTH + currentTime * effectivePixelsPerSecond / 1000 }}
+            style={{ left: LABEL_WIDTH + TIME_ORIGIN + currentTime * effectivePixelsPerSecond / 1000 }}
             aria-hidden="true"
-          />
+          >
+            <span>{formatTimecode(currentTime, project.fps)}</span>
+          </div>
           {marqueeBox && (
             <div
               className="timeline-marquee"
@@ -578,14 +660,20 @@ export function Timeline() {
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <button type="button" role="menuitem" onClick={() => deleteKeyframes(contextTargets)}>Delete</button>
+          <button className="is-danger" type="button" role="menuitem" onClick={() => deleteKeyframes(contextTargets)}>Delete</button>
           <div role="separator" />
           <div
             className="timeline-submenu-wrap"
             onPointerEnter={() => setEasingSubmenuOpen(true)}
           >
-            <button type="button" role="menuitem" onClick={() => setEasingSubmenuOpen(true)}>
-              <span>Easing</span><span>›</span>
+            <button
+              type="button"
+              role="menuitem"
+              aria-label="Choose keyframe easing"
+              title="Choose keyframe easing"
+              onClick={() => setEasingSubmenuOpen(true)}
+            >
+              <span>Easing</span><Icon name="chevronRight" />
             </button>
             {easingSubmenuOpen && (
               <div

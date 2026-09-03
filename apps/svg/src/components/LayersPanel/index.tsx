@@ -12,6 +12,8 @@ import {
 } from '../../store/editor-actions'
 import { useSelectionStore } from '../../store/selection'
 import { ReorderCommand } from '../../store/structure-commands'
+import { Icon } from '../Icons'
+import type { IconName } from '../Icons'
 
 interface ContextMenuState {
   x: number
@@ -24,9 +26,9 @@ interface DropTarget {
   position: 'before' | 'inside' | 'after'
 }
 
-const ICONS: Record<SceneNode['type'], string> = {
-  group: '◇', rect: '□', ellipse: '○', line: '╱', polygon: '⬠',
-  path: '⌁', text: 'T', image: '▧',
+const ICONS: Record<SceneNode['type'], IconName> = {
+  group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
+  path: 'path', text: 'text', image: 'image',
 }
 
 function destinationForDrop(project: Project, draggedId: NodeId, drop: DropTarget) {
@@ -152,6 +154,7 @@ export function LayersPanel() {
               className="layer-disclosure"
               type="button"
               aria-label={isCollapsed ? `Expand ${node.name}` : `Collapse ${node.name}`}
+              title={isCollapsed ? `Expand ${node.name}` : `Collapse ${node.name}`}
               onClick={(event) => {
                 event.stopPropagation()
                 setCollapsed((current) => {
@@ -162,10 +165,10 @@ export function LayersPanel() {
                 })
               }}
             >
-              {isCollapsed ? '›' : '⌄'}
+              <Icon name={isCollapsed ? 'chevronRight' : 'chevronDown'} />
             </button>
           ) : <span className="layer-disclosure" />}
-          <span className="layer-type-icon" aria-hidden="true">{ICONS[node.type]}</span>
+          <span className="layer-type-icon" aria-hidden="true"><Icon name={ICONS[node.type]} /></span>
           {renaming?.id === id ? (
             <input
               className="layer-name-input"
@@ -195,7 +198,7 @@ export function LayersPanel() {
               useDocumentStore.getState().execute(command)
             }}
           >
-            {node.visible ? '◉' : '○'}
+            <Icon name={node.visible ? 'eye' : 'eyeOff'} />
           </button>
           <button
             className={`layer-toggle${node.locked ? ' is-on' : ''}`}
@@ -209,7 +212,7 @@ export function LayersPanel() {
               useDocumentStore.getState().execute(command)
             }}
           >
-            {node.locked ? '◆' : '◇'}
+            <Icon name={node.locked ? 'lock' : 'unlock'} />
           </button>
         </div>
         {isGroup && !isCollapsed && [...node.children].reverse().map((childId) => renderRow(childId, depth + 1, nextAncestors))}
@@ -252,7 +255,7 @@ export function LayersPanel() {
           onContextMenu={(event) => event.preventDefault()}
         >
           <button type="button" role="menuitem" onClick={() => { duplicateSelection(); setContextMenu(null) }}>Duplicate</button>
-          <button type="button" role="menuitem" onClick={() => { deleteSelection(); setContextMenu(null) }}>Delete</button>
+          <button className="is-danger" type="button" role="menuitem" onClick={() => { deleteSelection(); setContextMenu(null) }}>Delete</button>
           <div role="separator" />
           <button type="button" role="menuitem" onClick={() => { groupSelection(); setContextMenu(null) }}>Group</button>
           <button

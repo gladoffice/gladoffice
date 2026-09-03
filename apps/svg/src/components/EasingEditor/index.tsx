@@ -4,6 +4,7 @@ import { EASING_PRESETS } from '../../engine/easing'
 import type { Easing, EasingPresetName, Vec2 } from '../../model/types'
 import { useDocumentStore } from '../../store/document'
 import { SetKeyframeEasingCommand } from '../../store/track-commands'
+import { Icon } from '../Icons'
 
 const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
 const GRAPH = { left: 16, top: 12, width: 188, height: 120, minY: -0.6, maxY: 1.6 }
@@ -132,7 +133,7 @@ export function EasingEditor({
           <strong>Custom easing</strong>
           <span>{keyframeIds.length} keyframe{keyframeIds.length === 1 ? '' : 's'}</span>
         </div>
-        <button type="button" aria-label="Close easing editor" onClick={onClose}>×</button>
+        <button type="button" aria-label="Close easing editor" title="Close easing editor" onClick={onClose}><Icon name="close" /></button>
       </header>
 
       <svg

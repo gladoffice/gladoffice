@@ -22,6 +22,7 @@ interface MenuAction {
   label: string
   shortcut?: string
   disabled?: boolean
+  danger?: boolean
   run(): void
 }
 
@@ -37,6 +38,7 @@ function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }
             <button
               type="button"
               role="menuitem"
+              className={action.danger ? 'is-danger' : undefined}
               disabled={action.disabled}
               key={action.label}
               onClick={() => {
@@ -93,7 +95,7 @@ export function MenuBar() {
     { label: 'Copy', shortcut: 'Ctrl+C', disabled: selectedIds.length === 0, run: copySelection },
     { label: 'Paste', shortcut: 'Ctrl+V', disabled: !hasClipboardContent(), run: pasteClipboard },
     { label: 'Duplicate', shortcut: 'Ctrl+D', disabled: selectedIds.length === 0, run: duplicateSelection },
-    { label: 'Delete', shortcut: 'Delete', disabled: selectedIds.length === 0, run: deleteSelection },
+    { label: 'Delete', shortcut: 'Delete', disabled: selectedIds.length === 0, danger: true, run: deleteSelection },
     'separator',
     { label: 'Group', shortcut: 'Ctrl+G', disabled: selectedIds.length === 0, run: groupSelection },
     { label: 'Ungroup', shortcut: 'Ctrl+Shift+G', disabled: !hasGroups, run: ungroupSelection },
@@ -101,59 +103,79 @@ export function MenuBar() {
 
   return (
     <header className="menu-bar">
-      <div className="app-title" aria-label="Application name">
-        <span className="app-mark" aria-hidden="true" />
-        <span>SVG Motion</span>
+      <div className="brand-cluster">
+        <div className="app-title" aria-label="Application name">
+          <svg className="app-mark" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1" y="1" width="18" height="18" rx="5" />
+            <path d="M6.5 5.5 14 10l-7.5 4.5Z" />
+          </svg>
+          <span>SVG Motion</span>
+        </div>
+        <nav className="menu-items" aria-label="Application menu" ref={menuRef}>
+          <div className="menu-wrap">
+            <button
+              className={`menu-button${openMenu === 'file' ? ' is-open' : ''}`}
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'file'}
+              onClick={() => setOpenMenu((value) => value === 'file' ? null : 'file')}
+            >
+              File
+            </button>
+            {openMenu === 'file' && <MenuPopover actions={fileActions} close={() => setOpenMenu(null)} />}
+          </div>
+          <div className="menu-wrap">
+            <button
+              className={`menu-button${openMenu === 'edit' ? ' is-open' : ''}`}
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'edit'}
+              onClick={() => setOpenMenu((value) => value === 'edit' ? null : 'edit')}
+            >
+              Edit
+            </button>
+            {openMenu === 'edit' && <MenuPopover actions={editActions} close={() => setOpenMenu(null)} />}
+          </div>
+          <button className="menu-button" type="button">View</button>
+          <button className="menu-button" type="button">Help</button>
+        </nav>
       </div>
-      <nav className="menu-items" aria-label="Application menu" ref={menuRef}>
-        <div className="menu-wrap">
-          <button
-            className={`menu-button${openMenu === 'file' ? ' is-open' : ''}`}
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={openMenu === 'file'}
-            onClick={() => setOpenMenu((value) => value === 'file' ? null : 'file')}
-          >
-            File
-          </button>
-          {openMenu === 'file' && <MenuPopover actions={fileActions} close={() => setOpenMenu(null)} />}
-        </div>
-        <div className="menu-wrap">
-          <button
-            className={`menu-button${openMenu === 'edit' ? ' is-open' : ''}`}
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={openMenu === 'edit'}
-            onClick={() => setOpenMenu((value) => value === 'edit' ? null : 'edit')}
-          >
-            Edit
-          </button>
-          {openMenu === 'edit' && <MenuPopover actions={editActions} close={() => setOpenMenu(null)} />}
-        </div>
-        <button className="menu-button" type="button">View</button>
-        <input
-          ref={projectInput}
-          type="file"
-          accept=".svgmotion.json,application/json"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) void openDocumentFile(file)
-            event.target.value = ''
-          }}
-        />
-        <input
-          ref={svgInput}
-          type="file"
-          accept=".svg,image/svg+xml"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) void openDocumentFile(file)
-            event.target.value = ''
-          }}
-        />
-      </nav>
+      <div className="document-name">
+        <strong>{project.name}</strong>
+        <span className="dirty-dot is-hidden" title="Unsaved changes" aria-hidden="true" />
+      </div>
+      <div className="topbar-actions">
+        <span className="language-chip">English</span>
+        <button
+          className="export-button"
+          type="button"
+          onClick={() => exportSvgFile(project, currentTime)}
+        >
+          Export…
+        </button>
+      </div>
+      <input
+        ref={projectInput}
+        type="file"
+        accept=".svgmotion.json,application/json"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) void openDocumentFile(file)
+          event.target.value = ''
+        }}
+      />
+      <input
+        ref={svgInput}
+        type="file"
+        accept=".svg,image/svg+xml"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) void openDocumentFile(file)
+          event.target.value = ''
+        }}
+      />
     </header>
   )
 }

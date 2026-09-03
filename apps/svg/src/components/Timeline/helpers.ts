@@ -13,11 +13,11 @@ const TICK_CANDIDATES_MS = [
 
 export function getTimelineTickSpacing(pixelsPerSecond: number): TickSpacing {
   const safePixelsPerSecond = Math.max(1, pixelsPerSecond)
-  const idealMajorMs = (72 / safePixelsPerSecond) * 1000
+  const idealMajorMs = (180 / safePixelsPerSecond) * 1000
   const majorMs = TICK_CANDIDATES_MS.find((candidate) => candidate >= idealMajorMs)
     ?? TICK_CANDIDATES_MS.at(-1)!
-  const fifth = majorMs / 5
-  const minorMs = (fifth / 1000) * safePixelsPerSecond >= 10 ? fifth : majorMs / 2
+  const quarter = majorMs / 4
+  const minorMs = (quarter / 1000) * safePixelsPerSecond >= 10 ? quarter : majorMs / 2
   return { minorMs, majorMs }
 }
 
@@ -55,11 +55,12 @@ export function snapKeyframeDelta(
 }
 
 export function formatTimecode(timeMs: number, fps: number): string {
-  const safeFps = Math.max(1, Math.round(fps))
-  const totalFrames = Math.max(0, Math.floor((timeMs / 1000) * safeFps + 1e-7))
-  const seconds = Math.floor(totalFrames / safeFps)
-  const frames = totalFrames % safeFps
-  return `${seconds}.${String(frames).padStart(2, '0')}`
+  void fps
+  const totalMilliseconds = Math.max(0, Math.floor(timeMs + 1e-7))
+  const minutes = Math.floor(totalMilliseconds / 60000)
+  const seconds = Math.floor(totalMilliseconds / 1000) % 60
+  const milliseconds = totalMilliseconds % 1000
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`
 }
 
 export function findKeyframe(project: Project, id: string): { track: AnimTrack; keyframe: Keyframe } | null {

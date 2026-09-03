@@ -5,6 +5,7 @@ import { penPath, useCanvasInteraction } from '../../hooks/useCanvasInteraction'
 import { useDocumentStore } from '../../store/document'
 import { useToolStore } from '../../store/tool'
 import { usePlaybackStore } from '../../store/playback'
+import { useTimelineStore } from '../../store/timeline'
 import {
   setViewportFitHandler,
   useViewportStore,
@@ -12,6 +13,7 @@ import {
 import { isSupportedDocumentFile, openDocumentFile } from '../../utils/file-operations'
 import { SceneDefs, renderNode } from './renderNode'
 import { SelectionOverlay } from './SelectionOverlay'
+import { Icon } from '../Icons'
 
 export function CanvasStage() {
   const project = useDocumentStore((state) => state.project)
@@ -21,6 +23,7 @@ export function CanvasStage() {
   const panY = useViewportStore((state) => state.panY)
   const zoomToFit = useViewportStore((state) => state.zoomToFit)
   const activeTool = useToolStore((state) => state.active)
+  const autoKey = useTimelineStore((state) => state.autoKey)
   const workspaceRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const dragDepth = useRef(0)
@@ -39,7 +42,7 @@ export function CanvasStage() {
       const workspace = workspaceRef.current
       if (!workspace || workspace.clientWidth === 0 || workspace.clientHeight === 0) return null
       const availableWidth = Math.max(100, workspace.clientWidth - 112)
-      const availableHeight = Math.max(100, workspace.clientHeight - 112)
+      const availableHeight = Math.max(100, workspace.clientHeight - 194)
       return {
         zoom: Math.min(1, availableWidth / project.width, availableHeight / project.height),
         panX: 0,
@@ -97,10 +100,6 @@ export function CanvasStage() {
 
   return (
     <main className="canvas-stage">
-      <header className="panel-header">
-        <span>Canvas</span>
-        <span className="panel-meta">{project.width} × {project.height}</span>
-      </header>
       <div
         ref={workspaceRef}
         className={`canvas-viewport${cursorClass}`}
@@ -137,6 +136,15 @@ export function CanvasStage() {
           if (file) void openDocumentFile(file)
         }}
       >
+        <div
+          className="artboard-label"
+          style={{
+            left: `calc(50% + ${panX - project.width * zoom / 2}px)`,
+            top: `calc(50% + ${panY - project.height * zoom / 2 - 20}px)`,
+          }}
+        >
+          Artboard · {project.width} × {project.height}
+        </div>
         <svg
           ref={svgRef}
           className="artboard"
@@ -289,20 +297,27 @@ export function CanvasStage() {
           </div>
         )}
 
+        {autoKey && <div className="auto-key-canvas-status">Auto keyframe on</div>}
+
+        <div className="canvas-hints" aria-label="Canvas keyboard shortcuts">
+          <span><kbd>Space</kbd> Play</span>
+          <span><kbd>,</kbd> <kbd>.</kbd> Step frame</span>
+        </div>
+
         <div
           className="zoom-controls"
           aria-label="Canvas zoom controls"
           onPointerDown={(event) => event.stopPropagation()}
         >
-          <button type="button" aria-label="Zoom out" onClick={() => zoomFromCenter(0.8)}>
-            −
+          <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomFromCenter(0.8)}>
+            <Icon name="zoomOut" />
           </button>
           <output aria-label="Zoom level">{Math.round(zoom * 100)}%</output>
-          <button type="button" aria-label="Zoom in" onClick={() => zoomFromCenter(1.25)}>
-            +
+          <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomFromCenter(1.25)}>
+            <Icon name="zoomIn" />
           </button>
           <span className="zoom-divider" aria-hidden="true" />
-          <button className="zoom-fit" type="button" onClick={zoomToFit}>Fit</button>
+          <button className="zoom-fit" type="button" title="Fit artboard" onClick={zoomToFit}>Fit</button>
         </div>
       </div>
     </main>

@@ -17,10 +17,13 @@ const HANDLES: Array<{ name: ScaleHandle; x: number; y: number; cursor: string }
 export function SelectionOverlay({ bbox, zoom }: { bbox: BBox | null; zoom: number }) {
   if (!bbox) return null
 
-  const handleSize = 9 / zoom
+  const handleSize = 11 / zoom
   const rotateOffset = 30 / zoom
   const centerX = bbox.x + bbox.width / 2
+  const centerY = bbox.y + bbox.height / 2
   const rotateY = bbox.y - rotateOffset
+  const anchorRadius = 5 / zoom
+  const anchorArm = 6.5 / zoom
 
   return (
     <g className="selection-overlay">
@@ -68,6 +71,13 @@ export function SelectionOverlay({ bbox, zoom }: { bbox: BBox | null; zoom: numb
           />
         )
       })}
+      <g className="selection-anchor" pointerEvents="none">
+        <circle cx={centerX} cy={centerY} r={anchorRadius} vectorEffect="non-scaling-stroke" />
+        <path
+          d={`M${centerX - anchorArm} ${centerY}H${centerX + anchorArm}M${centerX} ${centerY - anchorArm}V${centerY + anchorArm}`}
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
     </g>
   )
 }

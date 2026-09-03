@@ -24,7 +24,7 @@ function App() {
         <aside className="autosave-restore" role="status">
           <span><strong>Unsaved work found.</strong> Restore the last autosave?</span>
           <button type="button" className="is-primary" onClick={autosave.restore}>Restore</button>
-          <button type="button" onClick={autosave.discard}>Discard</button>
+          <button type="button" className="is-danger" onClick={autosave.discard}>Discard</button>
         </aside>
       )}
       <Toasts />

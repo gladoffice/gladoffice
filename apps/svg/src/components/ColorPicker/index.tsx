@@ -8,6 +8,7 @@ interface HSV { h: number; s: number; v: number }
 export interface ColorPickerProps {
   paint: Paint
   label: string
+  animated?: boolean
   onChange(paint: Paint, mergeKey: string): void
 }
 
@@ -216,7 +217,7 @@ function ColorControls({
   )
 }
 
-export function ColorPicker({ paint, label, onChange }: ColorPickerProps) {
+export function ColorPicker({ paint, label, animated = false, onChange }: ColorPickerProps) {
   const [open, setOpen] = useState(false)
   const [selectedStop, setSelectedStop] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -246,6 +247,11 @@ export function ColorPicker({ paint, label, onChange }: ColorPickerProps) {
     : gradient ? { ...parseColor(gradient.stops[stopIndex].color), a: gradient.stops[stopIndex].opacity } : parseColor('#4f8cff')
   const colorString = rgbaString({ ...activeColor, a: 1 })
   const gradientStops = useMemo(() => gradient?.stops ?? [], [gradient])
+  const paintLabel = paint.kind === 'none'
+    ? 'None'
+    : paint.kind === 'solid'
+      ? paint.color.replace(/^#/, '').toUpperCase()
+      : 'Linear gradient'
 
   const updateActiveColor = (color: string, alpha: number) => {
     if (paint.kind === 'solid') {
@@ -261,15 +267,16 @@ export function ColorPicker({ paint, label, onChange }: ColorPickerProps) {
   return (
     <div className="color-picker" ref={rootRef}>
       <button
-        className="paint-trigger"
+        className={`paint-trigger${animated ? ' is-animated' : ''}`}
         type="button"
         aria-label={`Edit ${label}`}
         aria-expanded={open}
+        title={`Edit ${label}`}
         onClick={() => setOpen((value) => !value)}
       >
         <span className={`paint-chip${paint.kind === 'none' ? ' is-none' : ''}`} style={{ background: paintPreview(paint) }} />
-        <span>{paint.kind === 'none' ? 'None' : paint.kind === 'solid' ? paint.color : 'Linear gradient'}</span>
-        <span aria-hidden="true">⌄</span>
+        <code className="paint-value">{paintLabel}</code>
+        {paint.kind !== 'none' && <span className="paint-opacity">{Math.round(activeColor.a * 100)}%</span>}
       </button>
       {open && (
         <div className="color-popover">
@@ -334,6 +341,7 @@ export function ColorPicker({ paint, label, onChange }: ColorPickerProps) {
                   + Stop
                 </button>
                 <button
+                  className="is-danger"
                   type="button"
                   disabled={gradient.stops.length <= 2}
                   onClick={() => {

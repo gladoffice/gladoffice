@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { Icon } from '../Icons'
 
 export type ToastTone = 'warning' | 'error' | 'info'
 
@@ -49,9 +50,9 @@ export function Toasts() {
     <aside className="toast-list" aria-label="Notifications">
       {messages.map((message) => (
         <div className={`toast is-${message.tone}`} role={message.tone === 'error' ? 'alert' : 'status'} key={message.id}>
-          <span className="toast-mark" aria-hidden="true">{message.tone === 'error' ? '!' : message.tone === 'warning' ? '△' : 'i'}</span>
+          <span className="toast-mark" aria-hidden="true"><Icon name={message.tone === 'error' ? 'error' : message.tone === 'warning' ? 'warning' : 'info'} /></span>
           <span>{message.message}</span>
-          <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(message.id)}>×</button>
+          <button type="button" aria-label="Dismiss notification" title="Dismiss notification" onClick={() => dismiss(message.id)}><Icon name="close" /></button>
         </div>
       ))}
     </aside>

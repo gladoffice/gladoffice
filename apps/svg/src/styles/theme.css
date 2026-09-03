@@ -1,11 +1,40 @@
 :root {
   color-scheme: dark;
-  --bg-0: #111319;
-  --bg-1: #171a21;
-  --bg-2: #20242d;
-  --text-0: #f2f4f8;
-  --text-1: #9ca5b4;
-  --accent: #4f8cff;
-  --border: #303643;
-}
 
+  --ui-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  --bg-0: #14171d;
+  --bg-1: #1b1f26;
+  --bg-2: #232830;
+  --bg-3: #2b313a;
+  --canvas: #0e1014;
+  --line: #2c323c;
+  --line-2: #3a414d;
+  --fg-0: #e6e9ef;
+  --fg-1: #9ba4b5;
+  --fg-2: #66707f;
+  --blue: #3d7df5;
+  --blue-soft: rgb(61 125 245 / 18%);
+  --amber: #f5b740;
+  --amber-soft: rgb(245 183 64 / 16%);
+  --red: #f04e4e;
+  --green: #3dcb8a;
+
+  --top-height: 42px;
+  --tool-rail-width: 44px;
+  --inspector-width: 296px;
+  --timeline-height: 292px;
+  --timeline-label-width: 264px;
+  --timeline-row-height: 30px;
+  --timeline-ruler-height: 24px;
+
+  /* Compatibility aliases for established component selectors. */
+  --text-0: var(--fg-0);
+  --text-1: var(--fg-1);
+  --text-2: var(--fg-2);
+  --border: var(--line);
+  --accent: var(--blue);
+  --danger: var(--red);
+  --success: var(--green);
+}

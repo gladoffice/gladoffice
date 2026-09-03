@@ -20,6 +20,8 @@ import { useSelectionStore } from '../../store/selection'
 import { useTimelineStore } from '../../store/timeline'
 import { SetKeyframeCommand } from '../../store/track-commands'
 import { ColorPicker } from '../ColorPicker'
+import { Icon } from '../Icons'
+import type { IconName } from '../Icons'
 
 type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'scaleX' | 'scaleY' | 'opacity'
 
@@ -32,16 +34,29 @@ interface FieldDefinition {
   animationProperty?: AnimatableProperty
 }
 
-const FIELDS: FieldDefinition[] = [
+const TRANSFORM_FIELDS: FieldDefinition[] = [
   { name: 'x', label: 'X', step: 1, animationProperty: 'x' },
   { name: 'y', label: 'Y', step: 1, animationProperty: 'y' },
   { name: 'width', label: 'W', step: 1, min: 0.01 },
   { name: 'height', label: 'H', step: 1, min: 0.01 },
-  { name: 'rotation', label: 'Rotation', step: 1, suffix: '°', animationProperty: 'rotation' },
-  { name: 'scaleX', label: 'Scale X', step: 0.01, animationProperty: 'scaleX' },
-  { name: 'scaleY', label: 'Scale Y', step: 0.01, animationProperty: 'scaleY' },
-  { name: 'opacity', label: 'Opacity', step: 1, min: 0, suffix: '%', animationProperty: 'opacity' },
+  { name: 'rotation', label: '∠', step: 1, suffix: '°', animationProperty: 'rotation' },
+  { name: 'scaleX', label: 'Sx', step: 0.01, animationProperty: 'scaleX' },
+  { name: 'scaleY', label: 'Sy', step: 0.01, animationProperty: 'scaleY' },
 ]
+
+const OPACITY_FIELD: FieldDefinition = {
+  name: 'opacity', label: 'Opacity', step: 1, min: 0, suffix: '%', animationProperty: 'opacity',
+}
+
+const NODE_ICONS: Record<SceneNode['type'], IconName> = {
+  group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
+  path: 'path', text: 'text', image: 'image',
+}
+
+const NODE_TYPE_LABELS: Record<SceneNode['type'], string> = {
+  group: 'Group', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', polygon: 'Polygon',
+  path: 'Path', text: 'Text', image: 'Image',
+}
 
 const DEFAULT_STROKE: Stroke = {
   paint: { kind: 'solid', color: '#4f8cff' },
@@ -112,15 +127,17 @@ function sharedString(values: string[]): string {
 
 interface KeyframeControl {
   active: boolean
+  animated: boolean
   disabled?: boolean
   property: AnimatableProperty
   onSet(): void
 }
 
-function KeyframeButton({ active, disabled, property, onSet }: KeyframeControl) {
+function KeyframeButton({ active, animated, disabled, property, onSet }: KeyframeControl) {
+  const stateClass = active ? ' is-on' : animated ? ' is-animated' : ' is-off'
   return (
     <button
-      className={`keyframe-toggle${active ? ' is-active' : ''}`}
+      className={`keyframe-toggle${stateClass}`}
       type="button"
       disabled={disabled}
       aria-label={`Set ${property} keyframe`}
@@ -128,7 +145,9 @@ function KeyframeButton({ active, disabled, property, onSet }: KeyframeControl) 
       title={disabled ? 'This animation property requires a solid paint' : `Set ${property} keyframe at the current time`}
       onClick={onSet}
     >
-      <span aria-hidden="true">◆</span>
+      <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+        <polygon points="5,.5 9.5,5 5,9.5 .5,5" />
+      </svg>
     </button>
   )
 }
@@ -156,7 +175,7 @@ function NumericProperty({
 }) {
   const mergeKey = useRef('')
   return (
-    <div className={`property-field${keyframe ? ' is-animatable' : ''}`}>
+    <div className={`property-field${keyframe ? ' is-animatable' : ''}${keyframe?.animated ? ' is-animated' : ''}`}>
       <span>{label}</span>
       <span className="property-input-wrap">
         <input
@@ -269,6 +288,11 @@ export function PropertiesPanel() {
       && track.keyframes.some((keyframe) => Math.abs(keyframe.time - currentTime) < 1e-6)
     ))
   ))
+  const hasAnimatedTrack = (property: AnimatableProperty) => nodes.some((node) => (
+    project.tracks.some((track) => (
+      track.nodeId === node.id && track.property === property && track.keyframes.length > 0
+    ))
+  ))
   const setKeyframes = (property: AnimatableProperty) => {
     for (const node of nodes) {
       const value = animationValue(node, property)
@@ -279,6 +303,7 @@ export function PropertiesPanel() {
   }
   const keyframeControl = (property: AnimatableProperty, disabled = false): KeyframeControl => ({
     active: hasKeyframe(property),
+    animated: hasAnimatedTrack(property),
     disabled,
     property,
     onSet: () => setKeyframes(property),
@@ -296,24 +321,25 @@ export function PropertiesPanel() {
   return (
     <div className="properties-panel">
       <div className="selection-summary">
+        <span className="selection-type-icon"><Icon name={nodes.length === 1 ? NODE_ICONS[first.type] : 'group'} /></span>
         <strong>{nodes.length === 1 ? first.name : `${nodes.length} objects`}</strong>
-        <span>{nodes.length === 1 ? first.type : 'Multiple selection'}</span>
+        <span>{nodes.length === 1 ? NODE_TYPE_LABELS[first.type] : 'Multiple selection'}</span>
       </div>
 
       {nodes.length >= 2 && (
         <section className="property-section" aria-labelledby="arrange-properties-heading">
           <h2 id="arrange-properties-heading">Align & distribute</h2>
           <div className="arrange-buttons">
-            <button type="button" title="Align left" onClick={() => align('left')}>┃←</button>
-            <button type="button" title="Align horizontal centers" onClick={() => align('centerX')}>┋</button>
-            <button type="button" title="Align right" onClick={() => align('right')}>→┃</button>
-            <button type="button" title="Align top" onClick={() => align('top')}>━↑</button>
-            <button type="button" title="Align vertical centers" onClick={() => align('centerY')}>┄</button>
-            <button type="button" title="Align bottom" onClick={() => align('bottom')}>↓━</button>
+            <button type="button" title="Align left" aria-label="Align left" onClick={() => align('left')}><Icon name="alignLeft" /></button>
+            <button type="button" title="Align horizontal centers" aria-label="Align horizontal centers" onClick={() => align('centerX')}><Icon name="alignCenterX" /></button>
+            <button type="button" title="Align right" aria-label="Align right" onClick={() => align('right')}><Icon name="alignRight" /></button>
+            <button type="button" title="Align top" aria-label="Align top" onClick={() => align('top')}><Icon name="alignTop" /></button>
+            <button type="button" title="Align vertical centers" aria-label="Align vertical centers" onClick={() => align('centerY')}><Icon name="alignCenterY" /></button>
+            <button type="button" title="Align bottom" aria-label="Align bottom" onClick={() => align('bottom')}><Icon name="alignBottom" /></button>
             {nodes.length >= 3 && (
               <>
-                <button type="button" title="Distribute horizontally" onClick={() => distribute('horizontal')}>↔</button>
-                <button type="button" title="Distribute vertically" onClick={() => distribute('vertical')}>↕</button>
+                <button type="button" title="Distribute horizontally" aria-label="Distribute horizontally" onClick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button>
+                <button type="button" title="Distribute vertically" aria-label="Distribute vertically" onClick={() => distribute('vertical')}><Icon name="distributeVertical" /></button>
               </>
             )}
           </div>
@@ -323,14 +349,13 @@ export function PropertiesPanel() {
       <section className="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">Transform</h2>
         <div className="property-grid">
-          {FIELDS.map((definition) => (
+          {TRANSFORM_FIELDS.map((definition) => (
             <NumericProperty
               key={definition.name}
               fieldKey={definition.name}
               label={definition.label}
               value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
               min={definition.min}
-              max={definition.name === 'opacity' ? 100 : undefined}
               step={definition.step}
               suffix={definition.suffix}
               keyframe={definition.animationProperty
@@ -342,12 +367,30 @@ export function PropertiesPanel() {
         </div>
       </section>
 
+      <section className="property-section" aria-labelledby="appearance-properties-heading">
+        <h2 id="appearance-properties-heading">Appearance</h2>
+        <div className="property-grid property-grid-single">
+          <NumericProperty
+            fieldKey={OPACITY_FIELD.name}
+            label={OPACITY_FIELD.label}
+            value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, OPACITY_FIELD.name)))}
+            min={OPACITY_FIELD.min}
+            max={100}
+            step={OPACITY_FIELD.step}
+            suffix={OPACITY_FIELD.suffix}
+            keyframe={keyframeControl('opacity')}
+            onChange={(value, mergeKey) => changeField('opacity', value, mergeKey)}
+          />
+        </div>
+      </section>
+
       <section className="property-section paint-section" aria-labelledby="fill-properties-heading">
         <h2 id="fill-properties-heading">Fill</h2>
         <div className="animatable-property-row">
           <ColorPicker
             label="fill"
             paint={first.fill}
+            animated={hasAnimatedTrack('fillColor')}
             onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
           />
           <KeyframeButton {...keyframeControl('fillColor', nodes.some((node) => node.fill.kind !== 'solid'))} />
@@ -361,9 +404,10 @@ export function PropertiesPanel() {
             className={`section-toggle${stroke ? ' is-on' : ''}`}
             type="button"
             aria-label={stroke ? 'Remove stroke' : 'Add stroke'}
+            title={stroke ? 'Remove stroke' : 'Add stroke'}
             onClick={() => executePatches({ stroke: stroke ? null : DEFAULT_STROKE }, stroke ? 'Remove stroke' : 'Add stroke')}
           >
-            {stroke ? 'On' : 'Off'}
+            <Icon name={stroke ? 'minus' : 'plus'} />
           </button>
         </div>
         {stroke && (
@@ -372,6 +416,7 @@ export function PropertiesPanel() {
               <ColorPicker
                 label="stroke"
                 paint={stroke.paint}
+                animated={hasAnimatedTrack('strokeColor')}
                 onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
               />
               <KeyframeButton {...keyframeControl('strokeColor', nodes.some((node) => node.stroke?.paint.kind !== 'solid'))} />
