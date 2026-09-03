@@ -7,6 +7,8 @@ const SHORTCUTS = [
   ['shortcuts.keys.escape', 'shortcuts.escape'],
   ['shortcuts.keys.undo', 'shortcuts.undo'],
   ['shortcuts.keys.redo', 'shortcuts.redo'],
+  ['shortcuts.keys.save', 'shortcuts.save'],
+  ['shortcuts.keys.saveAs', 'shortcuts.saveAs'],
   ['shortcuts.keys.copy', 'shortcuts.copy'],
   ['shortcuts.keys.paste', 'shortcuts.paste'],
   ['shortcuts.keys.duplicate', 'shortcuts.duplicate'],

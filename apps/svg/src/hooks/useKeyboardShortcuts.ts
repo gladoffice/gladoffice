@@ -11,6 +11,7 @@ import {
 import { useSelectionStore } from '../store/selection'
 import { usePlaybackStore } from '../store/playback'
 import { useToolStore } from '../store/tool'
+import { saveProject, saveProjectAs } from '../utils/file-operations'
 
 function isEditableTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement
@@ -34,6 +35,13 @@ export function useKeyboardShortcuts(): void {
         event.preventDefault()
         if (event.shiftKey) useDocumentStore.getState().redo()
         else useDocumentStore.getState().undo()
+        return
+      }
+      // Saving stays available while a text field has focus, like every editor.
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        if (event.shiftKey) void saveProjectAs()
+        else void saveProject()
         return
       }
       if (isEditableTarget(event.target)) return

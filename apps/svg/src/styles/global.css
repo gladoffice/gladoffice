@@ -3581,6 +3581,55 @@ textarea:focus-visible,
   background: #4b88f6;
 }
 
+.export-action-secondary.is-danger {
+  border-color: var(--line-2);
+  color: var(--red);
+}
+
+.export-action-secondary.is-danger:hover {
+  border-color: var(--red);
+  background: rgb(240 78 78 / 12%);
+}
+
+/* Unsaved-changes confirmation — the export dialog's surface, question sized */
+.confirm-dialog {
+  display: grid;
+  width: min(430px, calc(100vw - 48px));
+  gap: 8px;
+  padding: 18px 18px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  color: var(--fg-0);
+  background: var(--bg-1);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 42%);
+}
+
+.confirm-dialog h1 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.confirm-dialog p {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.confirm-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 16px;
+}
+
+.confirm-dialog-footer > div {
+  display: flex;
+  gap: 8px;
+}
+
 /* Polish states and supporting surfaces */
 .canvas-empty-state,
 .canvas-sample-hint {

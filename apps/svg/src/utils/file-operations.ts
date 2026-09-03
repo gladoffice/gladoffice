@@ -8,12 +8,36 @@ import { deserializeProject, serializeProject } from '../io/project-file'
 import { exportStaticSvg } from '../io/svg-export'
 import { importSvg } from '../io/svg-import'
 import { importLottie } from '../io/lottie-import'
+import { platform } from '../platform'
+import type { FileFilter, FileHandle } from '../platform/types'
 import { useDocumentStore } from '../store/document'
 import { usePlaybackStore } from '../store/playback'
 import { useSelectionStore } from '../store/selection'
 import { useTimelineStore } from '../store/timeline'
 
 export const PROJECT_FILE_EXTENSION = '.svgmotion.json'
+
+/** Filters are rebuilt per call so a language switch renames the dialog entries. */
+function projectFilters(): FileFilter[] {
+  return [{ name: t('file.filter.project'), extensions: ['svgmotion.json'] }]
+}
+
+function documentFilters(): FileFilter[] {
+  return [
+    { name: t('file.filter.documents'), extensions: ['svgmotion.json', 'svg', 'json'] },
+    ...projectFilters(),
+    { name: t('file.filter.svg'), extensions: ['svg'] },
+    { name: t('file.filter.lottie'), extensions: ['json'] },
+  ]
+}
+
+function svgFilters(): FileFilter[] {
+  return [{ name: t('file.filter.svg'), extensions: ['svg'] }]
+}
+
+function lottieFilters(): FileFilter[] {
+  return [{ name: t('file.filter.lottie'), extensions: ['json'] }]
+}
 
 function safeName(name: string): string {
   const cleaned = name.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ')
@@ -57,43 +81,82 @@ function resultWarnings(result: { warnings: string[]; warningMessages?: Translat
   return result.warningMessages ?? result.warnings
 }
 
+/** Loads any supported document text; returns true when it was a project file. */
+function loadDocumentText(fileName: string, text: string): boolean {
+  const lowerName = fileName.toLowerCase()
+  if (lowerName.endsWith(PROJECT_FILE_EXTENSION)) {
+    const result = deserializeProject(text)
+    replaceProject(result.project)
+    showToasts(resultWarnings(result), 'warning')
+    return true
+  }
+  if (lowerName.endsWith('.svg')) {
+    applySvgText(fileName, text)
+    return false
+  }
+  if (lowerName.endsWith('.json')) {
+    applyLottieText(fileName, text)
+    return false
+  }
+  showToast(msg('toast.chooseFile'), 'error')
+  return false
+}
+
+/** Drag-and-drop entry point: the browser already handed us the file. */
 export async function openDocumentFile(file: File): Promise<void> {
   try {
-    const text = await file.text()
-    const lowerName = file.name.toLowerCase()
-    const result = lowerName.endsWith(PROJECT_FILE_EXTENSION)
-      ? deserializeProject(text)
-      : lowerName.endsWith('.svg')
-        ? importSvg(text)
-        : lowerName.endsWith('.json')
-          ? importLottie(parseLottieText(text))
-          : null
-    if (!result) {
-      showToast(msg('toast.chooseFile'), 'error')
-      return
-    }
-    const project = lowerName.endsWith('.svg') && result.project.name === 'Imported SVG'
-      ? { ...result.project, name: file.name.replace(/\.svg$/i, '') || t('io.importedSvgName') }
-      : lowerName.endsWith('.json') && !lowerName.endsWith(PROJECT_FILE_EXTENSION)
-        && result.project.name === 'Imported Lottie'
-        ? { ...result.project, name: file.name.replace(/\.json$/i, '') || t('io.importedLottieName') }
-        : result.project
-    replaceProject(project)
-    showToasts(resultWarnings(result), 'warning')
+    loadDocumentText(file.name, await file.text())
   } catch {
     showToast(msg('toast.openFailed'), 'error')
   }
 }
 
-export async function importLottieFile(file: File): Promise<void> {
+function applySvgText(fileName: string, text: string): void {
+  const result = importSvg(text)
+  const project = result.project.name === 'Imported SVG'
+    ? { ...result.project, name: fileName.replace(/\.svg$/i, '') || t('io.importedSvgName') }
+    : result.project
+  replaceProject(project)
+  showToasts(resultWarnings(result), 'warning')
+}
+
+function applyLottieText(fileName: string, text: string): void {
+  const result = importLottie(parseLottieText(text))
+  const project = result.project.name === 'Imported Lottie'
+    ? { ...result.project, name: fileName.replace(/\.json$/i, '') || t('io.importedLottieName') }
+    : result.project
+  replaceProject(project)
+  showToasts(resultWarnings(result), 'warning')
+}
+
+/** File ▸ Open…: the host picks the file, so desktop saves can overwrite it. */
+export async function openDocument(): Promise<void> {
   try {
-    const text = await file.text()
-    const result = importLottie(parseLottieText(text))
-    const project = result.project.name === 'Imported Lottie'
-      ? { ...result.project, name: file.name.replace(/\.json$/i, '') || t('io.importedLottieName') }
-      : result.project
-    replaceProject(project)
-    showToasts(resultWarnings(result), 'warning')
+    const picked = await platform.openFile({ filters: documentFilters() })
+    if (!picked) return
+    if (loadDocumentText(picked.handle.name, picked.text)) {
+      useDocumentStore.getState().markSaved(picked.handle)
+    }
+  } catch {
+    showToast(msg('toast.openFailed'), 'error')
+  }
+}
+
+export async function importSvgDocument(): Promise<void> {
+  try {
+    const picked = await platform.openFile({ filters: svgFilters() })
+    if (!picked) return
+    applySvgText(picked.handle.name, picked.text)
+  } catch {
+    showToast(msg('toast.openFailed'), 'error')
+  }
+}
+
+export async function importLottieDocument(): Promise<void> {
+  try {
+    const picked = await platform.openFile({ filters: lottieFilters() })
+    if (!picked) return
+    applyLottieText(picked.handle.name, picked.text)
   } catch {
     showToast(msg('toast.importLottieFailed'), 'error')
   }
@@ -107,12 +170,48 @@ export function openSampleProject(): void {
   replaceProject(createIntroSample())
 }
 
-export function saveProjectFile(project: Project): void {
-  downloadText(
-    serializeProject(project),
-    `${safeName(project.name)}${PROJECT_FILE_EXTENSION}`,
-    'application/json',
-  )
+function suggestedProjectName(project: Project, fileName: string | null): string {
+  return fileName ?? `${safeName(project.name)}${PROJECT_FILE_EXTENSION}`
+}
+
+/** Ctrl+S: writes back to the known file, otherwise falls through to Save As. */
+export async function saveProject(): Promise<boolean> {
+  const state = useDocumentStore.getState()
+  if (state.filePath !== null) {
+    const handle: FileHandle = {
+      path: state.filePath,
+      name: suggestedProjectName(state.project, state.fileName),
+    }
+    try {
+      if (await platform.saveFile(handle, serializeProject(state.project))) {
+        useDocumentStore.getState().markSaved(handle)
+        showToast(msg('toast.saved', { name: handle.name }), 'info')
+        return true
+      }
+    } catch {
+      showToast(msg('toast.saveFailed'), 'error')
+      return false
+    }
+  }
+  return saveProjectAs()
+}
+
+export async function saveProjectAs(): Promise<boolean> {
+  const state = useDocumentStore.getState()
+  try {
+    const handle = await platform.saveFileAs({
+      suggestedName: suggestedProjectName(state.project, state.fileName),
+      filters: projectFilters(),
+      text: serializeProject(state.project),
+    })
+    if (!handle) return false
+    useDocumentStore.getState().markSaved(handle)
+    showToast(msg('toast.saved', { name: handle.name }), 'info')
+    return true
+  } catch {
+    showToast(msg('toast.saveFailed'), 'error')
+    return false
+  }
 }
 
 export function exportSvgFile(project: Project, timeMs?: number): void {

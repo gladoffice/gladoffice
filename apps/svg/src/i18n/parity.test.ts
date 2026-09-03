@@ -32,6 +32,8 @@ const SHARED_UNTRANSLATED = [
   'shortcuts.keys.escape',
   'shortcuts.keys.undo',
   'shortcuts.keys.redo',
+  'shortcuts.keys.save',
+  'shortcuts.keys.saveAs',
   'shortcuts.keys.copy',
   'shortcuts.keys.paste',
   'shortcuts.keys.duplicate',

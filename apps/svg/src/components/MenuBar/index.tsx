@@ -16,10 +16,12 @@ import { useSelectionStore } from '../../store/selection'
 import { usePlaybackStore } from '../../store/playback'
 import {
   createNewProject,
-  importLottieFile,
+  importLottieDocument,
+  importSvgDocument,
+  openDocument,
   openSampleProject,
-  openDocumentFile,
-  saveProjectFile,
+  saveProject,
+  saveProjectAs,
 } from '../../utils/file-operations'
 
 interface MenuAction {
@@ -70,10 +72,8 @@ export function MenuBar() {
   const [exportOpen, setExportOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const menuRef = useRef<HTMLElement>(null)
-  const projectInput = useRef<HTMLInputElement>(null)
-  const svgInput = useRef<HTMLInputElement>(null)
-  const lottieInput = useRef<HTMLInputElement>(null)
   const project = useDocumentStore((state) => state.project)
+  const dirty = useDocumentStore((state) => state.isDirty())
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const currentTime = usePlaybackStore((state) => state.currentTime)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
@@ -102,12 +102,14 @@ export function MenuBar() {
 
   const fileActions: MenuEntry[] = [
     { label: t('menu.file.new'), run: createNewProject },
-    { label: t('menu.file.openProject'), run: () => projectInput.current?.click() },
+    { label: t('menu.file.open'), run: () => void openDocument() },
     { label: t('menu.file.openSample'), run: openSampleProject },
-    { label: t('menu.file.saveProject'), run: () => saveProjectFile(project) },
     'separator',
-    { label: t('menu.file.importSvg'), run: () => svgInput.current?.click() },
-    { label: t('menu.file.importLottie'), run: () => lottieInput.current?.click() },
+    { label: t('menu.file.save'), shortcut: t('shortcuts.keys.save'), run: () => void saveProject() },
+    { label: t('menu.file.saveAs'), shortcut: t('shortcuts.keys.saveAs'), run: () => void saveProjectAs() },
+    'separator',
+    { label: t('menu.file.importSvg'), run: () => void importSvgDocument() },
+    { label: t('menu.file.importLottie'), run: () => void importLottieDocument() },
     { label: t('menu.file.export'), run: () => setExportOpen(true) },
   ]
 
@@ -207,7 +209,11 @@ export function MenuBar() {
         </div>
         <div className="document-name">
           <strong>{project.name}</strong>
-          <span className="dirty-dot is-hidden" title={t('app.unsavedChanges')} aria-hidden="true" />
+          <span
+            className={dirty ? 'dirty-dot' : 'dirty-dot is-hidden'}
+            title={t('app.unsavedChanges')}
+            aria-hidden={!dirty}
+          />
         </div>
         <div className="topbar-actions">
           <span className="language-chip">{t(`locale.${getLocale()}`)}</span>
@@ -219,39 +225,6 @@ export function MenuBar() {
             {t('menu.file.export')}
           </button>
         </div>
-        <input
-          ref={projectInput}
-          type="file"
-          accept=".svgmotion.json,application/json"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) void openDocumentFile(file)
-            event.target.value = ''
-          }}
-        />
-        <input
-          ref={svgInput}
-          type="file"
-          accept=".svg,image/svg+xml"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) void openDocumentFile(file)
-            event.target.value = ''
-          }}
-        />
-        <input
-          ref={lottieInput}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) void importLottieFile(file)
-            event.target.value = ''
-          }}
-        />
       </header>
       {exportOpen && (
         <ExportDialog

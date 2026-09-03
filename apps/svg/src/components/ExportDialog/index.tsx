@@ -5,6 +5,7 @@ import { exportLottie } from '../../io/lottie-export'
 import { serializeProject } from '../../io/project-file'
 import { exportStaticSvg } from '../../io/svg-export'
 import type { Project } from '../../model/types'
+import { platform } from '../../platform'
 
 type ExportFormat = 'animated-svg' | 'static-svg' | 'project-json' | 'lottie'
 
@@ -14,11 +15,11 @@ interface ExportDialogProps {
   onClose(): void
 }
 
-const FORMAT_DETAILS: Record<ExportFormat, { extension: string; mimeType: string }> = {
-  'animated-svg': { extension: '.svg', mimeType: 'image/svg+xml' },
-  'static-svg': { extension: '.svg', mimeType: 'image/svg+xml' },
-  'project-json': { extension: '.svgmotion.json', mimeType: 'application/json' },
-  lottie: { extension: '.json', mimeType: 'application/json' },
+const FORMAT_DETAILS: Record<ExportFormat, { extension: string; mimeType: string; labelKey: string }> = {
+  'animated-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.animatedSvg' },
+  'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
+  'project-json': { extension: '.svgmotion.json', mimeType: 'application/json', labelKey: 'export.projectJson' },
+  lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
 }
 
 function filenameStem(name: string): string {
@@ -254,12 +255,21 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
               className="export-action-primary"
               type="button"
               onClick={() => {
-                downloadText(
-                  contents,
-                  filenameWithExtension(filename, details.extension),
-                  details.mimeType,
-                )
-                setStatus(t('export.downloadStarted'))
+                const target = filenameWithExtension(filename, details.extension)
+                if (!platform.isDesktop) {
+                  downloadText(contents, target, details.mimeType)
+                  setStatus(t('export.downloadStarted'))
+                  return
+                }
+                // The desktop shell writes through a native save dialog instead.
+                void platform
+                  .saveFileAs({
+                    suggestedName: target,
+                    filters: [{ name: t(details.labelKey), extensions: [details.extension.replace(/^\./, '')] }],
+                    text: contents,
+                  })
+                  .then((handle) => setStatus(handle ? t('export.saved', { name: handle.name }) : ''))
+                  .catch(() => setStatus(t('export.saveFailed')))
               }}
             >
               {t('export.download')}

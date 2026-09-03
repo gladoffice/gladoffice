@@ -6,16 +6,23 @@ import { SidePanel } from './components/SidePanel'
 import { TimelineDock } from './components/TimelineDock'
 import { Toasts } from './components/Toasts'
 import { Toolbar } from './components/Toolbar'
+import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
 import { useAutosave } from './hooks/useAutosave'
+import { useCloseGuard } from './hooks/useCloseGuard'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { usePlayback } from './hooks/usePlayback'
+import { useWindowTitle } from './hooks/useWindowTitle'
 import { getLocale, subscribeLocale, t } from './i18n'
+import { useDocumentStore } from './store/document'
 
 function App() {
   const locale = useSyncExternalStore(subscribeLocale, getLocale, getLocale)
+  const documentName = useDocumentStore((state) => state.project.name)
   useKeyboardShortcuts()
   usePlayback()
+  useWindowTitle()
   const autosave = useAutosave()
+  const closeGuard = useCloseGuard()
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -40,6 +47,14 @@ function App() {
           <button type="button" className="is-primary" onClick={autosave.restore}>{t('autosave.restore')}</button>
           <button type="button" className="is-danger" onClick={autosave.discard}>{t('autosave.discard')}</button>
         </aside>
+      )}
+      {closeGuard.prompting && (
+        <UnsavedChangesDialog
+          documentName={documentName}
+          onSave={closeGuard.save}
+          onDiscard={closeGuard.discard}
+          onCancel={closeGuard.cancel}
+        />
       )}
       <Toasts />
     </div>
