@@ -226,6 +226,7 @@ export function penPath(anchors: PenAnchor[], closed = false): string {
 export function useCanvasInteraction(
   workspaceRef: RefObject<HTMLDivElement>,
   svgRef: RefObject<SVGSVGElement>,
+  displayProject: Project,
 ) {
   const project = useDocumentStore((state) => state.project)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
@@ -438,13 +439,13 @@ export function useCanvasInteraction(
     const currentSelection = useSelectionStore.getState().selectedIds
     const target = event.target instanceof Element ? event.target : null
     const handle = target?.closest('[data-transform-handle]')?.getAttribute('data-transform-handle') as TransformHandle | null
-    const selectionBox = unionBBoxes(currentSelection.map((id) => getNodeWorldBBox(currentProject, id)))
+    const selectionBox = unionBBoxes(currentSelection.map((id) => getNodeWorldBBox(displayProject, id)))
 
     if (handle && selectionBox) {
       event.preventDefault()
       event.stopPropagation()
       event.currentTarget.setPointerCapture(event.pointerId)
-      const nodes = snapshotsFor(currentProject, currentSelection)
+      const nodes = snapshotsFor(displayProject, currentSelection)
       if (handle === 'rotate') {
         const pivot = { x: selectionBox.x + selectionBox.width / 2, y: selectionBox.y + selectionBox.height / 2 }
         gesture.current = {
@@ -475,7 +476,7 @@ export function useCanvasInteraction(
       event.currentTarget.setPointerCapture(event.pointerId)
       gesture.current = {
         kind: 'move', pointerId: event.pointerId, start,
-        nodes: snapshotsFor(currentProject, nextSelection), mergeKey: nextMergeKey('move'),
+        nodes: snapshotsFor(displayProject, nextSelection), mergeKey: nextMergeKey('move'),
       }
       return
     }
@@ -484,7 +485,7 @@ export function useCanvasInteraction(
     event.currentTarget.setPointerCapture(event.pointerId)
     gesture.current = { kind: 'marquee', pointerId: event.pointerId, start, current: start, additive: event.shiftKey }
     setMarquee(normalizedBox(start, start))
-  }, [activeTool, finishPen, finishPolygon, panX, panY, setPolygon, spacePressed, toProjectPoint, zoom])
+  }, [activeTool, displayProject, finishPen, finishPolygon, panX, panY, setPolygon, spacePressed, toProjectPoint, zoom])
 
   const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     const current = gesture.current
@@ -573,10 +574,9 @@ export function useCanvasInteraction(
 
     if (current.kind === 'marquee') {
       const box = normalizedBox(current.start, current.current)
-      const currentProject = useDocumentStore.getState().project
       const threshold = 2 / useViewportStore.getState().zoom
       const matches = box.width >= threshold || box.height >= threshold
-        ? visibleUnlockedLeafIds(currentProject).filter((id) => boxesIntersect(box, getNodeWorldBBox(currentProject, id)))
+        ? visibleUnlockedLeafIds(displayProject).filter((id) => boxesIntersect(box, getNodeWorldBBox(displayProject, id)))
         : []
       useSelectionStore.getState().select(matches, current.additive)
       setMarquee(null)
@@ -618,7 +618,7 @@ export function useCanvasInteraction(
     if (current.kind === 'pan') setIsPanning(false)
     gesture.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
-  }, [addAndSelect, setPen, zoom])
+  }, [addAndSelect, displayProject, setPen, zoom])
 
   const onDoubleClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
     if (useToolStore.getState().active !== 'polygon' || polygonRef.current.length < 3) return
@@ -656,6 +656,6 @@ export function useCanvasInteraction(
     onDoubleClick,
     onWheel,
     zoomAtViewportPoint,
-    selectionBBox: unionBBoxes(selectedIds.map((id) => getNodeWorldBBox(project, id))),
+    selectionBBox: unionBBoxes(selectedIds.map((id) => getNodeWorldBBox(displayProject, id))),
   }
 }

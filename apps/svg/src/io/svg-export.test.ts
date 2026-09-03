@@ -64,4 +64,37 @@ describe('exportStaticSvg', () => {
     expect(imported.project.rootIds).toHaveLength(1)
     expect(shape(imported.project, imported.project.rootIds[0])).toEqual(shape(project, project.rootIds[0]))
   })
+
+  it('samples animation overrides at the requested time', () => {
+    const node = createRect({
+      id: 'animated', width: 40, height: 20,
+      transform: { x: 0, y: 5 },
+      fill: { kind: 'solid', color: '#000000' },
+    })
+    const project: Project = {
+      version: 1, id: 'animation', name: 'Animation', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [node.id]: node }, rootIds: [node.id],
+      tracks: [
+        {
+          id: 'x', nodeId: node.id, property: 'x',
+          keyframes: [
+            { id: 'x0', time: 0, value: 0, easing: { kind: 'linear' } },
+            { id: 'x1', time: 1000, value: 100, easing: { kind: 'linear' } },
+          ],
+        },
+        {
+          id: 'fill', nodeId: node.id, property: 'fillColor',
+          keyframes: [
+            { id: 'f0', time: 0, value: '#000000', easing: { kind: 'linear' } },
+            { id: 'f1', time: 1000, value: '#ffffff', easing: { kind: 'linear' } },
+          ],
+        },
+      ],
+    }
+
+    const svg = exportStaticSvg(project, 500)
+    expect(svg).toContain('transform="translate(50 5)')
+    expect(svg).toContain('fill="#808080"')
+  })
 })

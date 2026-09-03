@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { nodeWithOverrides } from '../../engine/apply'
+import { sampleProject } from '../../engine/sample'
 import { penPath, useCanvasInteraction } from '../../hooks/useCanvasInteraction'
 import { useDocumentStore } from '../../store/document'
 import { useToolStore } from '../../store/tool'
+import { usePlaybackStore } from '../../store/playback'
 import {
   setViewportFitHandler,
   useViewportStore,
@@ -12,6 +15,7 @@ import { SelectionOverlay } from './SelectionOverlay'
 
 export function CanvasStage() {
   const project = useDocumentStore((state) => state.project)
+  const currentTime = usePlaybackStore((state) => state.currentTime)
   const zoom = useViewportStore((state) => state.zoom)
   const panX = useViewportStore((state) => state.panX)
   const panY = useViewportStore((state) => state.panY)
@@ -21,7 +25,14 @@ export function CanvasStage() {
   const svgRef = useRef<SVGSVGElement>(null)
   const dragDepth = useRef(0)
   const [fileDragActive, setFileDragActive] = useState(false)
-  const interaction = useCanvasInteraction(workspaceRef, svgRef)
+  const sampledOverrides = useMemo(() => sampleProject(project, currentTime), [currentTime, project])
+  const sampledProject = useMemo(() => ({
+    ...project,
+    nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => (
+      [id, nodeWithOverrides(node, sampledOverrides.get(id))]
+    ))),
+  }), [project, sampledOverrides])
+  const interaction = useCanvasInteraction(workspaceRef, svgRef, sampledProject)
 
   useEffect(() => {
     const fit = () => {
@@ -137,7 +148,7 @@ export function CanvasStage() {
             height: project.height * zoom,
           }}
         >
-          <SceneDefs project={project} />
+          <SceneDefs project={sampledProject} />
           <defs>
             <clipPath id="canvas-artboard-clip">
               <rect width={project.width} height={project.height} />
@@ -150,7 +161,7 @@ export function CanvasStage() {
             fill={project.background}
           />
           <g clipPath="url(#canvas-artboard-clip)">
-            {project.rootIds.map((id) => renderNode(project, id))}
+            {project.rootIds.map((id) => renderNode(project, id, sampledOverrides))}
           </g>
           {interaction.shapeDraft && draftBox && (
             <g className="drawing-preview" pointerEvents="none">

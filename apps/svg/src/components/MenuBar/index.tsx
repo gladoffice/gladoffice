@@ -10,6 +10,7 @@ import {
   ungroupSelection,
 } from '../../store/editor-actions'
 import { useSelectionStore } from '../../store/selection'
+import { usePlaybackStore } from '../../store/playback'
 import {
   createNewProject,
   exportSvgFile,
@@ -58,6 +59,7 @@ export function MenuBar() {
   const svgInput = useRef<HTMLInputElement>(null)
   const project = useDocumentStore((state) => state.project)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
+  const currentTime = usePlaybackStore((state) => state.currentTime)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
 
   useEffect(() => {
@@ -75,7 +77,7 @@ export function MenuBar() {
     { label: 'Save Project', run: () => saveProjectFile(project) },
     'separator',
     { label: 'Import SVG…', run: () => svgInput.current?.click() },
-    { label: 'Export SVG', run: () => exportSvgFile(project) },
+    { label: 'Export SVG', run: () => exportSvgFile(project, currentTime) },
   ]
 
   const editActions: MenuEntry[] = [

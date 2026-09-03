@@ -1,4 +1,6 @@
 import type { ReactElement } from 'react'
+import { nodeWithOverrides } from '../../engine/apply'
+import type { Overrides } from '../../engine/sample'
 import type { Paint, Project, SceneNode, Stroke, Transform } from '../../model/types'
 
 function number(value: number): string {
@@ -88,10 +90,12 @@ function renderGeometry(node: Exclude<SceneNode, { type: 'group' }>): ReactEleme
 export function renderNode(
   project: Project,
   id: string,
+  overrides: ReadonlyMap<string, Overrides> = new Map(),
   ancestors: ReadonlySet<string> = new Set(),
 ): ReactElement | null {
-  const node = project.nodes[id]
-  if (!node || !node.visible || ancestors.has(id)) return null
+  const baseNode = project.nodes[id]
+  if (!baseNode || !baseNode.visible || ancestors.has(id)) return null
+  const node = nodeWithOverrides(baseNode, overrides.get(id))
   const nextAncestors = new Set(ancestors).add(id)
   const shared = {
     'data-node-id': node.id,
@@ -103,7 +107,7 @@ export function renderNode(
   if (node.type === 'group') {
     return (
       <g key={node.id} {...shared} opacity={node.opacity}>
-        {node.children.map((childId) => renderNode(project, childId, nextAncestors))}
+        {node.children.map((childId) => renderNode(project, childId, overrides, nextAncestors))}
       </g>
     )
   }

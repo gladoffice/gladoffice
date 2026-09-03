@@ -2,11 +2,20 @@ import { useRef } from 'react'
 import { alignNodes, distributeNodes } from '../../model/align'
 import type { AlignMode, DistributionAxis } from '../../model/align'
 import { getNodeWorldBBox } from '../../model/geometry'
-import type { Paint, Project, SceneNode, Stroke } from '../../model/types'
+import type {
+  AnimatableProperty,
+  KeyframeValue,
+  Paint,
+  Project,
+  SceneNode,
+  Stroke,
+} from '../../model/types'
 import { SetNodePropsCommand } from '../../store/commands'
 import type { Command, NodePropsPatch } from '../../store/commands'
 import { useDocumentStore } from '../../store/document'
+import { usePlaybackStore } from '../../store/playback'
 import { useSelectionStore } from '../../store/selection'
+import { SetKeyframeCommand } from '../../store/track-commands'
 import { ColorPicker } from '../ColorPicker'
 
 type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'scaleX' | 'scaleY' | 'opacity'
@@ -17,17 +26,18 @@ interface FieldDefinition {
   step: number
   min?: number
   suffix?: string
+  animationProperty?: AnimatableProperty
 }
 
 const FIELDS: FieldDefinition[] = [
-  { name: 'x', label: 'X', step: 1 },
-  { name: 'y', label: 'Y', step: 1 },
+  { name: 'x', label: 'X', step: 1, animationProperty: 'x' },
+  { name: 'y', label: 'Y', step: 1, animationProperty: 'y' },
   { name: 'width', label: 'W', step: 1, min: 0.01 },
   { name: 'height', label: 'H', step: 1, min: 0.01 },
-  { name: 'rotation', label: 'Rotation', step: 1, suffix: '°' },
-  { name: 'scaleX', label: 'Scale X', step: 0.01 },
-  { name: 'scaleY', label: 'Scale Y', step: 0.01 },
-  { name: 'opacity', label: 'Opacity', step: 1, min: 0, suffix: '%' },
+  { name: 'rotation', label: 'Rotation', step: 1, suffix: '°', animationProperty: 'rotation' },
+  { name: 'scaleX', label: 'Scale X', step: 0.01, animationProperty: 'scaleX' },
+  { name: 'scaleY', label: 'Scale Y', step: 0.01, animationProperty: 'scaleY' },
+  { name: 'opacity', label: 'Opacity', step: 1, min: 0, suffix: '%', animationProperty: 'opacity' },
 ]
 
 const DEFAULT_STROKE: Stroke = {
@@ -92,6 +102,34 @@ function sharedValue(values: number[]): number | '' {
   return values.every((value) => Math.abs(value - values[0]) < 0.0001) ? rounded(values[0]) : ''
 }
 
+function sharedString(values: string[]): string {
+  if (values.length === 0) return ''
+  return values.every((value) => value === values[0]) ? values[0] : ''
+}
+
+interface KeyframeControl {
+  active: boolean
+  disabled?: boolean
+  property: AnimatableProperty
+  onSet(): void
+}
+
+function KeyframeButton({ active, disabled, property, onSet }: KeyframeControl) {
+  return (
+    <button
+      className={`keyframe-toggle${active ? ' is-active' : ''}`}
+      type="button"
+      disabled={disabled}
+      aria-label={`Set ${property} keyframe`}
+      aria-pressed={active}
+      title={disabled ? 'This animation property requires a solid paint' : `Set ${property} keyframe at the current time`}
+      onClick={onSet}
+    >
+      <span aria-hidden="true">◆</span>
+    </button>
+  )
+}
+
 function NumericProperty({
   label,
   value,
@@ -101,6 +139,7 @@ function NumericProperty({
   max,
   suffix,
   fieldKey,
+  keyframe,
 }: {
   label: string
   value: number | ''
@@ -110,13 +149,15 @@ function NumericProperty({
   max?: number
   suffix?: string
   fieldKey: string
+  keyframe?: KeyframeControl
 }) {
   const mergeKey = useRef('')
   return (
-    <label className="property-field">
+    <div className={`property-field${keyframe ? ' is-animatable' : ''}`}>
       <span>{label}</span>
       <span className="property-input-wrap">
         <input
+          aria-label={label}
           type="number"
           inputMode="decimal"
           value={value}
@@ -135,7 +176,8 @@ function NumericProperty({
         />
         {suffix && <span className="property-suffix">{suffix}</span>}
       </span>
-    </label>
+      {keyframe && <KeyframeButton {...keyframe} />}
+    </div>
   )
 }
 
@@ -153,6 +195,7 @@ function sameType<T extends SceneNode['type']>(nodes: SceneNode[], type: T): nod
 
 export function PropertiesPanel() {
   const project = useDocumentStore((state) => state.project)
+  const currentTime = usePlaybackStore((state) => state.currentTime)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const nodes = selectedIds.flatMap((id) => project.nodes[id] ? [project.nodes[id]] : [])
 
@@ -185,6 +228,48 @@ export function PropertiesPanel() {
       mergeKey,
     )
   }
+  const animationValue = (node: SceneNode, property: AnimatableProperty): KeyframeValue | undefined => {
+    switch (property) {
+      case 'x':
+      case 'y':
+      case 'rotation':
+      case 'scaleX':
+      case 'scaleY':
+        return node.transform[property]
+      case 'opacity':
+        return node.opacity
+      case 'fillColor':
+        return node.fill.kind === 'solid' ? node.fill.color : undefined
+      case 'strokeColor':
+        return node.stroke?.paint.kind === 'solid' ? node.stroke.paint.color : undefined
+      case 'strokeWidth':
+        return node.stroke?.width
+      case 'dashOffset':
+        return node.stroke?.dashOffset
+      case 'pathD':
+        return node.type === 'path' ? node.d : undefined
+    }
+  }
+  const hasKeyframe = (property: AnimatableProperty) => nodes.some((node) => (
+    project.tracks.some((track) => (
+      track.nodeId === node.id
+      && track.property === property
+      && track.keyframes.some((keyframe) => Math.abs(keyframe.time - currentTime) < 1e-6)
+    ))
+  ))
+  const setKeyframes = (property: AnimatableProperty) => {
+    for (const node of nodes) {
+      const value = animationValue(node, property)
+      if (value === undefined) continue
+      useDocumentStore.getState().execute(SetKeyframeCommand(node.id, property, currentTime, value))
+    }
+  }
+  const keyframeControl = (property: AnimatableProperty, disabled = false): KeyframeControl => ({
+    active: hasKeyframe(property),
+    disabled,
+    property,
+    onSet: () => setKeyframes(property),
+  })
   const align = (mode: AlignMode) => {
     useDocumentStore.getState().execute(resultCommand(`Align ${mode}`, (current) => alignNodes(current, selectedIds, mode)))
   }
@@ -235,6 +320,9 @@ export function PropertiesPanel() {
               max={definition.name === 'opacity' ? 100 : undefined}
               step={definition.step}
               suffix={definition.suffix}
+              keyframe={definition.animationProperty
+                ? keyframeControl(definition.animationProperty)
+                : undefined}
               onChange={(value, mergeKey) => changeField(definition.name, value, mergeKey)}
             />
           ))}
@@ -243,11 +331,14 @@ export function PropertiesPanel() {
 
       <section className="property-section paint-section" aria-labelledby="fill-properties-heading">
         <h2 id="fill-properties-heading">Fill</h2>
-        <ColorPicker
-          label="fill"
-          paint={first.fill}
-          onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
-        />
+        <div className="animatable-property-row">
+          <ColorPicker
+            label="fill"
+            paint={first.fill}
+            onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
+          />
+          <KeyframeButton {...keyframeControl('fillColor', nodes.some((node) => node.fill.kind !== 'solid'))} />
+        </div>
       </section>
 
       <section className="property-section paint-section" aria-labelledby="stroke-properties-heading">
@@ -264,11 +355,14 @@ export function PropertiesPanel() {
         </div>
         {stroke && (
           <>
-            <ColorPicker
-              label="stroke"
-              paint={stroke.paint}
-              onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
-            />
+            <div className="animatable-property-row">
+              <ColorPicker
+                label="stroke"
+                paint={stroke.paint}
+                onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+              />
+              <KeyframeButton {...keyframeControl('strokeColor', nodes.some((node) => node.stroke?.paint.kind !== 'solid'))} />
+            </div>
             <div className="property-grid stroke-grid">
               <NumericProperty
                 fieldKey="stroke-width"
@@ -276,12 +370,14 @@ export function PropertiesPanel() {
                 value={stroke.width}
                 min={0}
                 step={0.5}
+                keyframe={keyframeControl('strokeWidth', nodes.some((node) => !node.stroke))}
                 onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, width: Math.max(0, value) }), 'Set stroke width', mergeKey)}
               />
               <NumericProperty
                 fieldKey="dash-offset"
                 label="Offset"
                 value={stroke.dashOffset}
+                keyframe={keyframeControl('dashOffset', nodes.some((node) => !node.stroke))}
                 onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, dashOffset: value }), 'Set dash offset', mergeKey)}
               />
             </div>
@@ -346,6 +442,24 @@ export function PropertiesPanel() {
         <section className="property-section shape-readout">
           <h2>Polygon</h2>
           <span>Point count</span><output>{nodes.length === 1 ? nodes[0].points.length : 'Mixed'}</output>
+        </section>
+      )}
+
+      {sameType(nodes, 'path') && (
+        <section className="property-section path-properties">
+          <h2>Path</h2>
+          <div className="animatable-property-row">
+            <label className="wide-property-field is-stacked path-data-field">
+              <span>Path d</span>
+              <textarea
+                value={sharedString(nodes.map((node) => node.d))}
+                placeholder={nodes.length > 1 ? 'Mixed' : undefined}
+                spellCheck={false}
+                onChange={(event) => executePatches({ d: event.target.value }, 'Set path data', 'property-path-data')}
+              />
+            </label>
+            <KeyframeButton {...keyframeControl('pathD')} />
+          </div>
         </section>
       )}
 

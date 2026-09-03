@@ -6,9 +6,11 @@ import { Toasts } from './components/Toasts'
 import { Toolbar } from './components/Toolbar'
 import { useAutosave } from './hooks/useAutosave'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { usePlayback } from './hooks/usePlayback'
 
 function App() {
   useKeyboardShortcuts()
+  usePlayback()
   const autosave = useAutosave()
 
   return (

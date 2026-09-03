@@ -1,3 +1,5 @@
+import { nodeWithOverrides } from '../engine/apply'
+import { sampleProject } from '../engine/sample'
 import type { Paint, Project, SceneNode, Transform } from '../model/types'
 
 function number(value: number): string {
@@ -151,9 +153,19 @@ function collectReachableNodes(project: Project): SceneNode[] {
   return result
 }
 
-/** Export the scene at its current static values. Task 5 may use timeMs for sampling. */
-export function exportStaticSvg(project: Project, _timeMs?: number): string {
-  const reachable = collectReachableNodes(project)
+export function exportStaticSvg(project: Project, timeMs?: number): string {
+  const sampledProject = timeMs === undefined
+    ? project
+    : (() => {
+        const overrides = sampleProject(project, timeMs)
+        return {
+          ...project,
+          nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => (
+            [id, nodeWithOverrides(node, overrides.get(id))]
+          ))),
+        }
+      })()
+  const reachable = collectReachableNodes(sampledProject)
   const gradientIds = new Map<string, string>()
   let gradientIndex = 0
   for (const node of reachable) {
@@ -167,7 +179,7 @@ export function exportStaticSvg(project: Project, _timeMs?: number): string {
     }
   }
 
-  const context: ExportContext = { project, gradientIds }
+  const context: ExportContext = { project: sampledProject, gradientIds }
   const definitions: string[] = []
   for (const node of reachable) {
     if (node.fill.kind === 'linear-gradient') {
@@ -179,12 +191,12 @@ export function exportStaticSvg(project: Project, _timeMs?: number): string {
   }
 
   const defs = definitions.length > 0 ? `<defs>${definitions.join('')}</defs>` : ''
-  const content = project.rootIds.map((id) => renderNode(id, context, new Set())).join('')
+  const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
   return `<svg${attributes({
     xmlns: 'http://www.w3.org/2000/svg',
     width: number(project.width),
     height: number(project.height),
     viewBox: `0 0 ${number(project.width)} ${number(project.height)}`,
-    'data-name': project.name,
+    'data-name': sampledProject.name,
   })}>${defs}${content}</svg>`
 }

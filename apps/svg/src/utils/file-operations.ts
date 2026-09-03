@@ -68,6 +68,6 @@ export function saveProjectFile(project: Project): void {
   )
 }
 
-export function exportSvgFile(project: Project): void {
-  downloadText(exportStaticSvg(project), `${safeName(project.name)}.svg`, 'image/svg+xml')
+export function exportSvgFile(project: Project, timeMs?: number): void {
+  downloadText(exportStaticSvg(project, timeMs), `${safeName(project.name)}.svg`, 'image/svg+xml')
 }
