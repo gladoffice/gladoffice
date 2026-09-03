@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { createGroup, createPath, createRect, createText } from '../model/factories'
+import type { Project, SceneNode } from '../model/types'
+import { importSvg } from './svg-import'
+import { exportStaticSvg } from './svg-export'
+
+function shape(project: Project, id: string): unknown {
+  const node = project.nodes[id]
+  if (!node) return null
+  const common = {
+    type: node.type,
+    name: node.name,
+    opacity: node.opacity,
+    transform: node.transform,
+    fill: node.fill,
+    stroke: node.stroke,
+  }
+  if (node.type === 'group') {
+    return { ...common, children: node.children.map((childId) => shape(project, childId)) }
+  }
+  const geometry = { ...node } as Record<string, unknown>
+  for (const key of ['id', 'name', 'visible', 'locked', 'opacity', 'transform', 'fill', 'stroke', 'type']) delete geometry[key]
+  return { ...common, geometry }
+}
+
+describe('exportStaticSvg', () => {
+  it('round-trips hierarchy, layer names, geometry, text, paths, and paint structure', () => {
+    const rect = createRect({
+      id: 'card', name: 'Card & panel', width: 120, height: 70, rx: 9,
+      transform: { x: 18, y: 24, rotation: 12, scaleX: 1.2, scaleY: 0.8, anchorX: 60, anchorY: 35 },
+      fill: {
+        kind: 'linear-gradient', from: { x: 0, y: 0 }, to: { x: 120, y: 70 },
+        stops: [
+          { offset: 0, color: '#ff0000', opacity: 1 },
+          { offset: 1, color: '#0000ff', opacity: 0.4 },
+        ],
+      },
+      stroke: { paint: { kind: 'solid', color: '#112233' }, width: 2, cap: 'round', join: 'bevel', dash: [6, 3], dashOffset: 1 },
+    })
+    const path = createPath({ id: 'path', name: 'Curve', d: 'M0 0 Q20 30 40 0', transform: { anchorX: 0, anchorY: 0 } })
+    const text = createText({
+      id: 'text', name: 'Greeting', text: '<Hello & goodbye>', fontFamily: 'Inter',
+      fontSize: 22, fontWeight: 600, textAnchor: 'middle', transform: { x: 80, y: 100 },
+    })
+    const group = createGroup({ id: 'group', name: 'Foreground', children: [rect.id, path.id, text.id] })
+    const nodes: Record<string, SceneNode> = {
+      [group.id]: group, [rect.id]: rect, [path.id]: path, [text.id]: text,
+    }
+    const project: Project = {
+      version: 1, id: 'project', name: 'Round trip', width: 240, height: 160,
+      background: '#ffffff', fps: 30, duration: 3000, nodes, rootIds: [group.id], tracks: [],
+    }
+
+    const svg = exportStaticSvg(project, 125)
+    expect(svg).toContain('<defs>')
+    expect(svg).toContain('data-name="Card &amp; panel"')
+    expect(svg).toContain('&lt;Hello &amp; goodbye&gt;')
+    expect(svg).toContain('translate(18 24) rotate(12 60 35)')
+
+    const imported = importSvg(svg)
+    expect(imported.warnings).toEqual([])
+    expect(imported.project.width).toBe(project.width)
+    expect(imported.project.height).toBe(project.height)
+    expect(imported.project.rootIds).toHaveLength(1)
+    expect(shape(imported.project, imported.project.rootIds[0])).toEqual(shape(project, project.rootIds[0]))
+  })
+})

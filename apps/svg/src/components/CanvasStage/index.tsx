@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { penPath, useCanvasInteraction } from '../../hooks/useCanvasInteraction'
 import { useDocumentStore } from '../../store/document'
 import { useToolStore } from '../../store/tool'
@@ -6,6 +6,7 @@ import {
   setViewportFitHandler,
   useViewportStore,
 } from '../../store/viewport'
+import { isSupportedDocumentFile, openDocumentFile } from '../../utils/file-operations'
 import { SceneDefs, renderNode } from './renderNode'
 import { SelectionOverlay } from './SelectionOverlay'
 
@@ -18,6 +19,8 @@ export function CanvasStage() {
   const activeTool = useToolStore((state) => state.active)
   const workspaceRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+  const dragDepth = useRef(0)
+  const [fileDragActive, setFileDragActive] = useState(false)
   const interaction = useCanvasInteraction(workspaceRef, svgRef)
 
   useEffect(() => {
@@ -97,6 +100,29 @@ export function CanvasStage() {
         onPointerCancel={interaction.onPointerCancel}
         onDoubleClick={interaction.onDoubleClick}
         onWheel={interaction.onWheel}
+        onDragEnter={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return
+          event.preventDefault()
+          dragDepth.current += 1
+          setFileDragActive(true)
+        }}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return
+          event.preventDefault()
+          event.dataTransfer.dropEffect = 'copy'
+        }}
+        onDragLeave={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return
+          dragDepth.current = Math.max(0, dragDepth.current - 1)
+          if (dragDepth.current === 0) setFileDragActive(false)
+        }}
+        onDrop={(event) => {
+          event.preventDefault()
+          dragDepth.current = 0
+          setFileDragActive(false)
+          const file = Array.from(event.dataTransfer.files).find(isSupportedDocumentFile)
+          if (file) void openDocumentFile(file)
+        }}
       >
         <svg
           ref={svgRef}
@@ -241,6 +267,13 @@ export function CanvasStage() {
               }
             }}
           />
+        )}
+
+        {fileDragActive && (
+          <div className="canvas-file-drop" role="status">
+            <strong>Open on canvas</strong>
+            <span>Drop an SVG or SVG Motion project</span>
+          </div>
         )}
 
         <div

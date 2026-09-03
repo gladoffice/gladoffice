@@ -10,31 +10,75 @@ import {
   ungroupSelection,
 } from '../../store/editor-actions'
 import { useSelectionStore } from '../../store/selection'
+import {
+  createNewProject,
+  exportSvgFile,
+  openDocumentFile,
+  saveProjectFile,
+} from '../../utils/file-operations'
 
 interface MenuAction {
   label: string
-  shortcut: string
+  shortcut?: string
   disabled?: boolean
   run(): void
 }
 
+type MenuEntry = MenuAction | 'separator'
+type OpenMenu = 'file' | 'edit' | null
+
+function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }) {
+  return (
+    <div className="menu-popover" role="menu">
+      {actions.map((action, index) => action === 'separator'
+        ? <div className="menu-separator" role="separator" key={`separator-${index}`} />
+        : (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={action.disabled}
+              key={action.label}
+              onClick={() => {
+                action.run()
+                close()
+              }}
+            >
+              <span>{action.label}</span>
+              {action.shortcut && <kbd>{action.shortcut}</kbd>}
+            </button>
+          ))}
+    </div>
+  )
+}
+
 export function MenuBar() {
-  const [open, setOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
+  const menuRef = useRef<HTMLElement>(null)
+  const projectInput = useRef<HTMLInputElement>(null)
+  const svgInput = useRef<HTMLInputElement>(null)
   const project = useDocumentStore((state) => state.project)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
 
   useEffect(() => {
-    if (!open) return
+    if (!openMenu) return
     const close = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setOpen(false)
+      if (!menuRef.current?.contains(event.target as Node)) setOpenMenu(null)
     }
     window.addEventListener('pointerdown', close)
     return () => window.removeEventListener('pointerdown', close)
-  }, [open])
+  }, [openMenu])
 
-  const actions: Array<MenuAction | 'separator'> = [
+  const fileActions: MenuEntry[] = [
+    { label: 'New', run: createNewProject },
+    { label: 'Open Project…', run: () => projectInput.current?.click() },
+    { label: 'Save Project', run: () => saveProjectFile(project) },
+    'separator',
+    { label: 'Import SVG…', run: () => svgInput.current?.click() },
+    { label: 'Export SVG', run: () => exportSvgFile(project) },
+  ]
+
+  const editActions: MenuEntry[] = [
     {
       label: 'Undo', shortcut: 'Ctrl+Z', disabled: !useDocumentStore.getState().canUndo(),
       run: () => useDocumentStore.getState().undo(),
@@ -59,41 +103,54 @@ export function MenuBar() {
         <span className="app-mark" aria-hidden="true" />
         <span>SVG Motion</span>
       </div>
-      <nav className="menu-items" aria-label="Application menu">
-        <button className="menu-button" type="button">File</button>
-        <div className="menu-wrap" ref={menuRef}>
+      <nav className="menu-items" aria-label="Application menu" ref={menuRef}>
+        <div className="menu-wrap">
           <button
-            className={`menu-button${open ? ' is-open' : ''}`}
+            className={`menu-button${openMenu === 'file' ? ' is-open' : ''}`}
             type="button"
             aria-haspopup="menu"
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
+            aria-expanded={openMenu === 'file'}
+            onClick={() => setOpenMenu((value) => value === 'file' ? null : 'file')}
+          >
+            File
+          </button>
+          {openMenu === 'file' && <MenuPopover actions={fileActions} close={() => setOpenMenu(null)} />}
+        </div>
+        <div className="menu-wrap">
+          <button
+            className={`menu-button${openMenu === 'edit' ? ' is-open' : ''}`}
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={openMenu === 'edit'}
+            onClick={() => setOpenMenu((value) => value === 'edit' ? null : 'edit')}
           >
             Edit
           </button>
-          {open && (
-            <div className="menu-popover" role="menu">
-              {actions.map((action, index) => action === 'separator'
-                ? <div className="menu-separator" role="separator" key={`separator-${index}`} />
-                : (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      disabled={action.disabled}
-                      key={action.label}
-                      onClick={() => {
-                        action.run()
-                        setOpen(false)
-                      }}
-                    >
-                      <span>{action.label}</span>
-                      <kbd>{action.shortcut}</kbd>
-                    </button>
-                  ))}
-            </div>
-          )}
+          {openMenu === 'edit' && <MenuPopover actions={editActions} close={() => setOpenMenu(null)} />}
         </div>
         <button className="menu-button" type="button">View</button>
+        <input
+          ref={projectInput}
+          type="file"
+          accept=".svgmotion.json,application/json"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) void openDocumentFile(file)
+            event.target.value = ''
+          }}
+        />
+        <input
+          ref={svgInput}
+          type="file"
+          accept=".svg,image/svg+xml"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) void openDocumentFile(file)
+            event.target.value = ''
+          }}
+        />
       </nav>
     </header>
   )
