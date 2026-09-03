@@ -57,6 +57,10 @@ describe('web platform', () => {
       await expect(webPlatform.saveFile({ path: null, name: 'demo.svgmotion.json' }, 'x')).resolves.toBe(false)
       await expect(webPlatform.saveFile({ path: 'fsa:99:gone.json', name: 'gone.json' }, 'x')).resolves.toBe(false)
     })
+
+    it('has no destination path to offer, which keeps video export desktop-only', async () => {
+      await expect(webPlatform.chooseSavePath({ suggestedName: 'demo.mp4', filters: SVG_FILTERS })).resolves.toBeNull()
+    })
   })
 
   describe('with the File System Access API', () => {

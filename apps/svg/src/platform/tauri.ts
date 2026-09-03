@@ -36,6 +36,11 @@ export const tauriPlatform: Platform = {
     return true
   },
 
+  async chooseSavePath({ suggestedName, filters }) {
+    const path = await save({ defaultPath: suggestedName, filters })
+    return typeof path === 'string' ? path : null
+  },
+
   setWindowTitle(title) {
     void getCurrentWindow().setTitle(title)
   },

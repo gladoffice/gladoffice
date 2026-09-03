@@ -2,6 +2,7 @@ import { webPlatform } from './web'
 import type { Platform } from './types'
 
 export type { FileFilter, FileHandle, Platform } from './types'
+export { browserRasterizer } from './rasterize'
 
 /** Tauri injects `__TAURI_INTERNALS__` into the webview before the app boots. */
 export function isTauriRuntime(): boolean {
@@ -26,6 +27,7 @@ function lazyDesktopPlatform(): Platform {
     openFile: (opts) => desktop().then((impl) => impl.openFile(opts)),
     saveFileAs: (opts) => desktop().then((impl) => impl.saveFileAs(opts)),
     saveFile: (handle, text) => desktop().then((impl) => impl.saveFile(handle, text)),
+    chooseSavePath: (opts) => desktop().then((impl) => impl.chooseSavePath(opts)),
     setWindowTitle(title) {
       void desktop().then((impl) => impl.setWindowTitle(title))
     },

@@ -3385,6 +3385,7 @@ textarea:focus-visible,
   display: flex;
   min-width: 0;
   flex-direction: column;
+  overflow-y: auto;
   gap: 16px;
   padding: 16px 14px;
   border-right: 1px solid var(--line);
@@ -3446,6 +3447,123 @@ textarea:focus-visible,
 .export-loop-option.is-disabled {
   cursor: not-allowed;
   opacity: 0.45;
+}
+
+/* Video tab (desktop only) */
+.export-video-field {
+  display: grid;
+  gap: 6px;
+  color: var(--fg-1);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.export-video-field small {
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.export-segmented {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--bg-2);
+}
+
+.export-segmented button {
+  min-height: 26px;
+  flex: 1;
+  border: 0;
+  border-left: 1px solid var(--line-2);
+  color: var(--fg-1);
+  background: transparent;
+  cursor: pointer;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.export-segmented button:first-child {
+  border-left: 0;
+}
+
+.export-segmented button:hover:not(:disabled) {
+  color: var(--fg-0);
+  background: var(--bg-3);
+}
+
+.export-segmented button.is-active {
+  color: #fff;
+  background: var(--blue);
+}
+
+.export-segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.export-video-background {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-video-background select {
+  min-width: 0;
+  height: 28px;
+  flex: 1;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--fg-0);
+  background: var(--bg-2);
+  font-size: 12px;
+}
+
+.export-video-background input[type="color"] {
+  width: 30px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--bg-2);
+  cursor: pointer;
+}
+
+.export-video-note {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.export-video-note.is-error {
+  color: var(--amber);
+}
+
+.export-video-progress {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+  color: var(--fg-1);
+  font-size: 11px;
+}
+
+.export-progress-track {
+  overflow: hidden;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-3);
+}
+
+.export-progress-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--blue);
+  transition: width 120ms linear;
 }
 
 .export-file-meta {

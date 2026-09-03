@@ -142,6 +142,12 @@ export const webPlatform: Platform = {
     }
   },
 
+  async chooseSavePath() {
+    // A browser download never exposes where the file lands, so callers that
+    // need a real path (video export) stay desktop-only.
+    return null
+  },
+
   setWindowTitle(title) {
     document.title = title
   },
