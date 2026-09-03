@@ -97,7 +97,7 @@ export function useKeyboardShortcuts(): void {
       const toolKey = event.key.toLowerCase()
       const shortcuts = {
         v: 'select', r: 'rect', e: 'ellipse', l: 'line',
-        p: 'pen', t: 'text', h: 'hand',
+        g: 'polygon', p: 'pen', t: 'text', h: 'hand',
       } as const
       const tool = shortcuts[toolKey as keyof typeof shortcuts]
       if (tool && !modifier && !event.altKey) useToolStore.getState().setTool(tool)

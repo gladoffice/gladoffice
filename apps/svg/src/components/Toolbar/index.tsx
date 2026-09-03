@@ -8,7 +8,7 @@ const tools = [
   { name: 'rect', label: 'Rectangle', icon: 'rect', shortcut: 'R' },
   { name: 'ellipse', label: 'Ellipse', icon: 'ellipse', shortcut: 'E' },
   { name: 'line', label: 'Line', icon: 'line', shortcut: 'L' },
-  { name: 'polygon', label: 'Polygon', icon: 'polygon', shortcut: '' },
+  { name: 'polygon', label: 'Polygon', icon: 'polygon', shortcut: 'G' },
   { name: 'pen', label: 'Pen', icon: 'pen', shortcut: 'P' },
   { name: 'text', label: 'Text', icon: 'text', shortcut: 'T' },
   { name: 'hand', label: 'Pan', icon: 'hand', shortcut: 'H' },

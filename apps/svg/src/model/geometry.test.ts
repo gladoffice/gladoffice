@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGroup, createRect } from './factories'
-import { getNodeWorldBBox } from './geometry'
+import { compensateTransformForAnchor, getNodeWorldBBox, matrixForTransform } from './geometry'
 import type { Project, SceneNode } from './types'
 
 function projectWith(nodes: SceneNode[], rootIds: string[]): Project {
@@ -95,5 +95,30 @@ describe('getNodeWorldBBox', () => {
       width: 0,
       height: 0,
     })
+  })
+})
+
+describe('compensateTransformForAnchor', () => {
+  it('preserves the transform matrix when the anchor changes', () => {
+    const transform = {
+      x: 35,
+      y: -12,
+      rotation: 37,
+      scaleX: 1.4,
+      scaleY: 0.65,
+      anchorX: 50,
+      anchorY: 30,
+    }
+    const before = matrixForTransform(transform)
+    const compensated = compensateTransformForAnchor(transform, 12, -8)
+    const after = matrixForTransform(compensated)
+
+    expect(compensated.anchorX).toBe(12)
+    expect(compensated.anchorY).toBe(-8)
+    expect(compensated.x).not.toBe(transform.x)
+    expect(compensated.y).not.toBe(transform.y)
+    for (const component of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
+      expect(after[component]).toBeCloseTo(before[component])
+    }
   })
 })

@@ -65,6 +65,21 @@ export function matrixForTransform(transform: Transform): Matrix {
   return multiplyMatrices(multiplyMatrices(translation(transform.x, transform.y), rotated), scaled)
 }
 
+export function compensateTransformForAnchor(
+  transform: Transform,
+  anchorX: number,
+  anchorY: number,
+): Transform {
+  const before = matrixForTransform(transform)
+  const anchored = { ...transform, anchorX, anchorY }
+  const after = matrixForTransform(anchored)
+  return {
+    ...anchored,
+    x: transform.x + before.e - after.e,
+    y: transform.y + before.f - after.f,
+  }
+}
+
 export function applyMatrix(matrix: Matrix, point: Vec2): Vec2 {
   return {
     x: matrix.a * point.x + matrix.c * point.y + matrix.e,

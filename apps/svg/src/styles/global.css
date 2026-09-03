@@ -1335,11 +1335,6 @@ input:focus-visible {
   font-size: 9px;
 }
 
-.timeline-corner span:last-child {
-  color: #646e7d;
-  font: 8px var(--ui-mono);
-}
-
 .timeline-ruler {
   position: relative;
   min-width: 0;
@@ -2482,7 +2477,45 @@ textarea:focus-visible,
 }
 
 .property-field > span:first-child {
-  overflow: hidden;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.anchor-property-field {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.anchor-input-pair {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 3px;
+  color: var(--fg-2);
+  font-size: 10.5px;
+}
+
+.anchor-input-pair input {
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.property-grid-wide-labels {
+  min-width: 268px;
+}
+
+.property-grid-wide-labels .property-field,
+.property-grid-wide-labels .property-field.is-animatable {
+  grid-template-columns: 48px minmax(0, 1fr) 16px;
+}
+
+.shape-property-section {
+  min-width: 296px;
+}
+
+.wide-property-field > span:first-child,
+.shape-readout > span {
+  min-width: max-content;
   white-space: nowrap;
 }
 
@@ -2967,11 +3000,6 @@ textarea:focus-visible,
   font-size: 12px;
 }
 
-.timeline-corner span:last-child {
-  color: var(--fg-2);
-  font: 10.5px var(--ui-mono);
-}
-
 .timeline-ruler {
   font-family: var(--ui-mono);
   font-size: 10.5px;
@@ -3179,15 +3207,6 @@ textarea:focus-visible,
   height: 14px;
   clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
   background: var(--amber);
-}
-
-.timeline-playhead > span {
-  position: absolute;
-  top: 2px;
-  left: 10px;
-  color: var(--amber);
-  font: 10px var(--ui-mono);
-  white-space: nowrap;
 }
 
 .timeline-marquee {

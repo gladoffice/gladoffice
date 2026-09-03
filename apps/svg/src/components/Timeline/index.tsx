@@ -20,7 +20,7 @@ import {
 import { EasingEditor } from '../EasingEditor'
 import { Icon } from '../Icons'
 import type { IconName } from '../Icons'
-import { findKeyframe, formatTimecode, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
+import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
 import { TimeRuler } from './TimeRuler'
 import { TransportBar } from './TransportBar'
 
@@ -494,7 +494,6 @@ export function Timeline() {
           <div className="timeline-header">
             <div className="timeline-corner">
               <span>Layers</span>
-              <span>{Math.round(effectivePixelsPerSecond)} px/s</span>
             </div>
             <TimeRuler
               duration={project.duration}
@@ -634,9 +633,7 @@ export function Timeline() {
             className="timeline-playhead"
             style={{ left: LABEL_WIDTH + TIME_ORIGIN + currentTime * effectivePixelsPerSecond / 1000 }}
             aria-hidden="true"
-          >
-            <span>{formatTimecode(currentTime, project.fps)}</span>
-          </div>
+          />
           {marqueeBox && (
             <div
               className="timeline-marquee"

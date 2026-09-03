@@ -3,7 +3,7 @@ import { nodeWithOverrides } from '../../engine/apply'
 import { sampleProject } from '../../engine/sample'
 import { alignNodes, distributeNodes } from '../../model/align'
 import type { AlignMode, DistributionAxis } from '../../model/align'
-import { getNodeWorldBBox } from '../../model/geometry'
+import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
 import type {
   AnimatableProperty,
   KeyframeValue,
@@ -203,6 +203,47 @@ function NumericProperty({
   )
 }
 
+function AnchorProperty({
+  x,
+  y,
+  onChange,
+}: {
+  x: number | ''
+  y: number | ''
+  onChange(axis: 'x' | 'y', value: number, mergeKey: string): void
+}) {
+  const mergeKeys = useRef({ x: '', y: '' })
+  const input = (axis: 'x' | 'y', value: number | '') => (
+    <input
+      aria-label={`Anchor ${axis.toUpperCase()}`}
+      type="number"
+      inputMode="decimal"
+      value={value}
+      step={1}
+      placeholder={value === '' ? 'Mixed' : undefined}
+      onFocus={() => { mergeKeys.current[axis] = nextMergeKey(`anchor-${axis}`) }}
+      onChange={(event) => {
+        if (event.target.value === '') return
+        const nextValue = Number(event.target.value)
+        if (!Number.isFinite(nextValue)) return
+        if (!mergeKeys.current[axis]) mergeKeys.current[axis] = nextMergeKey(`anchor-${axis}`)
+        onChange(axis, nextValue, mergeKeys.current[axis])
+      }}
+    />
+  )
+
+  return (
+    <div className="property-field anchor-property-field">
+      <span>Anchor</span>
+      <span className="anchor-input-pair">
+        {input('x', x)}
+        <span aria-hidden="true">×</span>
+        {input('y', y)}
+      </span>
+    </div>
+  )
+}
+
 function resultCommand(label: string, transform: (project: Project) => Project): Command {
   return {
     label,
@@ -249,6 +290,27 @@ export function PropertiesPanel() {
     executePatches(
       Object.fromEntries(nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value)])),
       `Set ${field}`,
+      mergeKey,
+    )
+  }
+  const changeAnchor = (axis: 'x' | 'y', value: number, mergeKey: string) => {
+    executePatches(
+      Object.fromEntries(nodes.map((node) => {
+        const compensated = compensateTransformForAnchor(
+          node.transform,
+          axis === 'x' ? value : node.transform.anchorX,
+          axis === 'y' ? value : node.transform.anchorY,
+        )
+        return [node.id, {
+          transform: {
+            x: compensated.x,
+            y: compensated.y,
+            anchorX: compensated.anchorX,
+            anchorY: compensated.anchorY,
+          },
+        }]
+      })),
+      `Set anchor ${axis.toUpperCase()}`,
       mergeKey,
     )
   }
@@ -349,7 +411,27 @@ export function PropertiesPanel() {
       <section className="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">Transform</h2>
         <div className="property-grid">
-          {TRANSFORM_FIELDS.map((definition) => (
+          {TRANSFORM_FIELDS.slice(0, 5).map((definition) => (
+            <NumericProperty
+              key={definition.name}
+              fieldKey={definition.name}
+              label={definition.label}
+              value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
+              min={definition.min}
+              step={definition.step}
+              suffix={definition.suffix}
+              keyframe={definition.animationProperty
+                ? keyframeControl(definition.animationProperty)
+                : undefined}
+              onChange={(value, mergeKey) => changeField(definition.name, value, mergeKey)}
+            />
+          ))}
+          <AnchorProperty
+            x={sharedValue(nodes.map((node) => node.transform.anchorX))}
+            y={sharedValue(nodes.map((node) => node.transform.anchorY))}
+            onChange={changeAnchor}
+          />
+          {TRANSFORM_FIELDS.slice(5).map((definition) => (
             <NumericProperty
               key={definition.name}
               fieldKey={definition.name}
@@ -421,7 +503,7 @@ export function PropertiesPanel() {
               />
               <KeyframeButton {...keyframeControl('strokeColor', nodes.some((node) => node.stroke?.paint.kind !== 'solid'))} />
             </div>
-            <div className="property-grid stroke-grid">
+            <div className="property-grid property-grid-wide-labels stroke-grid">
               <NumericProperty
                 fieldKey="stroke-width"
                 label="Width"
@@ -469,9 +551,9 @@ export function PropertiesPanel() {
       </section>
 
       {sameType(nodes, 'rect') && (
-        <section className="property-section">
+        <section className="property-section shape-property-section">
           <h2>Rectangle</h2>
-          <div className="property-grid">
+          <div className="property-grid property-grid-wide-labels">
             <NumericProperty
               fieldKey="rect-rx" label="Radius" value={sharedValue(nodes.map((node) => node.rx))} min={0}
               onChange={(value, mergeKey) => executePatches({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
@@ -481,9 +563,9 @@ export function PropertiesPanel() {
       )}
 
       {sameType(nodes, 'ellipse') && (
-        <section className="property-section">
+        <section className="property-section shape-property-section">
           <h2>Ellipse</h2>
-          <div className="property-grid">
+          <div className="property-grid property-grid-wide-labels">
             <NumericProperty
               fieldKey="ellipse-rx" label="Radius X" value={sharedValue(nodes.map((node) => node.rx))} min={0.01}
               onChange={(value, mergeKey) => executePatches({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
@@ -497,14 +579,14 @@ export function PropertiesPanel() {
       )}
 
       {sameType(nodes, 'polygon') && (
-        <section className="property-section shape-readout">
+        <section className="property-section shape-property-section shape-readout">
           <h2>Polygon</h2>
           <span>Point count</span><output>{nodes.length === 1 ? nodes[0].points.length : 'Mixed'}</output>
         </section>
       )}
 
       {sameType(nodes, 'path') && (
-        <section className="property-section path-properties">
+        <section className="property-section shape-property-section path-properties">
           <h2>Path</h2>
           <div className="animatable-property-row">
             <label className="wide-property-field is-stacked path-data-field">
@@ -522,7 +604,7 @@ export function PropertiesPanel() {
       )}
 
       {sameType(nodes, 'text') && (
-        <section className="property-section text-properties">
+        <section className="property-section shape-property-section text-properties">
           <h2>Text</h2>
           <label className="wide-property-field is-stacked">
             <span>Content</span>
@@ -536,7 +618,7 @@ export function PropertiesPanel() {
             <span>Font</span>
             <input value={nodes[0].fontFamily} onChange={(event) => executePatches({ fontFamily: event.target.value }, 'Set font family', 'property-font-family')} />
           </label>
-          <div className="property-grid">
+          <div className="property-grid property-grid-wide-labels">
             <NumericProperty
               fieldKey="font-size" label="Size" value={sharedValue(nodes.map((node) => node.fontSize))} min={1}
               onChange={(value, mergeKey) => executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
