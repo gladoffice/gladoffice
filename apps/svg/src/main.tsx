@@ -1,8 +1,11 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import { initLocale } from './i18n'
 import './styles/theme.css'
 import './styles/global.css'
+
+initLocale()
 
 const rootElement = document.getElementById('root')
 

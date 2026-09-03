@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ExportDialog } from '../ExportDialog'
 import { ShortcutsModal } from '../ShortcutsModal'
-import { getLocale, getRegisteredLocales, setLocale, t } from '../../i18n'
+import { chooseLocale, getLocale, getRegisteredLocales, t } from '../../i18n'
 import { useDocumentStore } from '../../store/document'
 import {
   copySelection,
@@ -134,7 +134,7 @@ export function MenuBar() {
     ...getRegisteredLocales().map((code): MenuAction => ({
       label: t(`locale.${code}`),
       disabled: code === getLocale(),
-      run: () => setLocale(code),
+      run: () => chooseLocale(code),
     })),
   ]
   const helpActions: MenuEntry[] = [{

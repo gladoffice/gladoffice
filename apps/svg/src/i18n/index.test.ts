@@ -1,5 +1,24 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { getLocale, registerLocale, setLocale, t } from '.'
+import {
+  LOCALE_STORAGE_KEY,
+  chooseLocale,
+  detectDefaultLocale,
+  getLocale,
+  registerLocale,
+  setLocale,
+  t,
+} from '.'
+
+function withBrowserLanguage(language: string, run: () => void): void {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'language')
+  Object.defineProperty(navigator, 'language', { value: language, configurable: true })
+  try {
+    run()
+  } finally {
+    if (original) Object.defineProperty(navigator, 'language', original)
+    else delete (navigator as { language?: string }).language
+  }
+}
 
 describe('i18n', () => {
   afterEach(() => setLocale('en'))
@@ -23,5 +42,37 @@ describe('i18n', () => {
     setLocale('en')
     expect(getLocale()).toBe('en')
     expect(t('menu.file')).toBe('File')
+  })
+})
+
+describe('default locale', () => {
+  afterEach(() => {
+    localStorage.removeItem(LOCALE_STORAGE_KEY)
+    setLocale('en')
+  })
+
+  it('follows the browser language', () => {
+    withBrowserLanguage('zh-CN', () => expect(detectDefaultLocale()).toBe('zh-CN'))
+    withBrowserLanguage('zh-Hant-TW', () => expect(detectDefaultLocale()).toBe('zh-CN'))
+    withBrowserLanguage('fr-CA', () => expect(detectDefaultLocale()).toBe('fr'))
+    withBrowserLanguage('en-GB', () => expect(detectDefaultLocale()).toBe('en'))
+    withBrowserLanguage('de-DE', () => expect(detectDefaultLocale()).toBe('en'))
+  })
+
+  it('prefers a stored choice over the browser language', () => {
+    localStorage.setItem(LOCALE_STORAGE_KEY, 'fr')
+    withBrowserLanguage('zh-CN', () => expect(detectDefaultLocale()).toBe('fr'))
+  })
+
+  it('ignores a stored locale that is not registered', () => {
+    localStorage.setItem(LOCALE_STORAGE_KEY, 'de')
+    withBrowserLanguage('fr-FR', () => expect(detectDefaultLocale()).toBe('fr'))
+  })
+
+  it('persists an explicit choice', () => {
+    chooseLocale('zh-CN')
+    expect(getLocale()).toBe('zh-CN')
+    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('zh-CN')
+    expect(t('menu.file')).toBe('文件')
   })
 })

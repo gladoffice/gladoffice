@@ -25,9 +25,11 @@ export const en = {
   'menu.edit.ungroup': 'Ungroup',
   'menu.view.language': 'Language',
   'menu.help.shortcuts': 'Keyboard Shortcuts',
+  // Language names stay in their own language in every locale, so the
+  // View → Language switcher always reads as English / Français / 简体中文.
   'locale.en': 'English',
-  'locale.fr': 'French',
-  'locale.zh-CN': 'Simplified Chinese',
+  'locale.fr': 'Français',
+  'locale.zh-CN': '简体中文',
 
   'toolbar.label': 'Drawing tools',
   'tool.select': 'Select',
