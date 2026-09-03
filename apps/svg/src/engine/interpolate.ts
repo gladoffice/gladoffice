@@ -138,6 +138,21 @@ function parsePath(path: string): PathSegment[] | null {
   return segments
 }
 
+export function arePathDataCompatible(paths: readonly string[]): boolean {
+  if (paths.length === 0) return false
+  const first = parsePath(paths[0])
+  if (!first) return false
+  return paths.slice(1).every((path) => {
+    const parsed = parsePath(path)
+    return parsed !== null
+      && parsed.length === first.length
+      && first.every((segment, index) => (
+        segment.command === parsed[index].command
+        && segment.values.length === parsed[index].values.length
+      ))
+  })
+}
+
 function interpolatePath(a: string, b: string, t: number): string {
   const left = parsePath(a)
   const right = parsePath(b)

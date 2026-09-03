@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ExportDialog } from '../ExportDialog'
 import { useDocumentStore } from '../../store/document'
 import {
   copySelection,
@@ -13,7 +14,6 @@ import { useSelectionStore } from '../../store/selection'
 import { usePlaybackStore } from '../../store/playback'
 import {
   createNewProject,
-  exportSvgFile,
   openDocumentFile,
   saveProjectFile,
 } from '../../utils/file-operations'
@@ -56,6 +56,7 @@ function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }
 
 export function MenuBar() {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
+  const [exportOpen, setExportOpen] = useState(false)
   const menuRef = useRef<HTMLElement>(null)
   const projectInput = useRef<HTMLInputElement>(null)
   const svgInput = useRef<HTMLInputElement>(null)
@@ -63,6 +64,7 @@ export function MenuBar() {
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const currentTime = usePlaybackStore((state) => state.currentTime)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
+  const closeExport = useCallback(() => setExportOpen(false), [])
 
   useEffect(() => {
     if (!openMenu) return
@@ -79,7 +81,7 @@ export function MenuBar() {
     { label: 'Save Project', run: () => saveProjectFile(project) },
     'separator',
     { label: 'Import SVG…', run: () => svgInput.current?.click() },
-    { label: 'Export SVG', run: () => exportSvgFile(project, currentTime) },
+    { label: 'Export…', run: () => setExportOpen(true) },
   ]
 
   const editActions: MenuEntry[] = [
@@ -102,80 +104,89 @@ export function MenuBar() {
   ]
 
   return (
-    <header className="menu-bar">
-      <div className="brand-cluster">
-        <div className="app-title" aria-label="Application name">
-          <svg className="app-mark" viewBox="0 0 20 20" aria-hidden="true">
-            <rect x="1" y="1" width="18" height="18" rx="5" />
-            <path d="M6.5 5.5 14 10l-7.5 4.5Z" />
-          </svg>
-          <span>SVG Motion</span>
+    <>
+      <header className="menu-bar">
+        <div className="brand-cluster">
+          <div className="app-title" aria-label="Application name">
+            <svg className="app-mark" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="1" y="1" width="18" height="18" rx="5" />
+              <path d="M6.5 5.5 14 10l-7.5 4.5Z" />
+            </svg>
+            <span>SVG Motion</span>
+          </div>
+          <nav className="menu-items" aria-label="Application menu" ref={menuRef}>
+            <div className="menu-wrap">
+              <button
+                className={`menu-button${openMenu === 'file' ? ' is-open' : ''}`}
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'file'}
+                onClick={() => setOpenMenu((value) => value === 'file' ? null : 'file')}
+              >
+                File
+              </button>
+              {openMenu === 'file' && <MenuPopover actions={fileActions} close={() => setOpenMenu(null)} />}
+            </div>
+            <div className="menu-wrap">
+              <button
+                className={`menu-button${openMenu === 'edit' ? ' is-open' : ''}`}
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'edit'}
+                onClick={() => setOpenMenu((value) => value === 'edit' ? null : 'edit')}
+              >
+                Edit
+              </button>
+              {openMenu === 'edit' && <MenuPopover actions={editActions} close={() => setOpenMenu(null)} />}
+            </div>
+            <button className="menu-button" type="button">View</button>
+            <button className="menu-button" type="button">Help</button>
+          </nav>
         </div>
-        <nav className="menu-items" aria-label="Application menu" ref={menuRef}>
-          <div className="menu-wrap">
-            <button
-              className={`menu-button${openMenu === 'file' ? ' is-open' : ''}`}
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={openMenu === 'file'}
-              onClick={() => setOpenMenu((value) => value === 'file' ? null : 'file')}
-            >
-              File
-            </button>
-            {openMenu === 'file' && <MenuPopover actions={fileActions} close={() => setOpenMenu(null)} />}
-          </div>
-          <div className="menu-wrap">
-            <button
-              className={`menu-button${openMenu === 'edit' ? ' is-open' : ''}`}
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={openMenu === 'edit'}
-              onClick={() => setOpenMenu((value) => value === 'edit' ? null : 'edit')}
-            >
-              Edit
-            </button>
-            {openMenu === 'edit' && <MenuPopover actions={editActions} close={() => setOpenMenu(null)} />}
-          </div>
-          <button className="menu-button" type="button">View</button>
-          <button className="menu-button" type="button">Help</button>
-        </nav>
-      </div>
-      <div className="document-name">
-        <strong>{project.name}</strong>
-        <span className="dirty-dot is-hidden" title="Unsaved changes" aria-hidden="true" />
-      </div>
-      <div className="topbar-actions">
-        <span className="language-chip">English</span>
-        <button
-          className="export-button"
-          type="button"
-          onClick={() => exportSvgFile(project, currentTime)}
-        >
-          Export…
-        </button>
-      </div>
-      <input
-        ref={projectInput}
-        type="file"
-        accept=".svgmotion.json,application/json"
-        hidden
-        onChange={(event) => {
-          const file = event.target.files?.[0]
-          if (file) void openDocumentFile(file)
-          event.target.value = ''
-        }}
-      />
-      <input
-        ref={svgInput}
-        type="file"
-        accept=".svg,image/svg+xml"
-        hidden
-        onChange={(event) => {
-          const file = event.target.files?.[0]
-          if (file) void openDocumentFile(file)
-          event.target.value = ''
-        }}
-      />
-    </header>
+        <div className="document-name">
+          <strong>{project.name}</strong>
+          <span className="dirty-dot is-hidden" title="Unsaved changes" aria-hidden="true" />
+        </div>
+        <div className="topbar-actions">
+          <span className="language-chip">English</span>
+          <button
+            className="export-button"
+            type="button"
+            onClick={() => setExportOpen(true)}
+          >
+            Export…
+          </button>
+        </div>
+        <input
+          ref={projectInput}
+          type="file"
+          accept=".svgmotion.json,application/json"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) void openDocumentFile(file)
+            event.target.value = ''
+          }}
+        />
+        <input
+          ref={svgInput}
+          type="file"
+          accept=".svg,image/svg+xml"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) void openDocumentFile(file)
+            event.target.value = ''
+          }}
+        />
+      </header>
+      {exportOpen && (
+        <ExportDialog
+          project={project}
+          currentTime={currentTime}
+          onClose={closeExport}
+        />
+      )}
+    </>
   )
 }
