@@ -8,6 +8,7 @@ import { useTimelineStore } from './timeline'
 
 export interface DocumentState {
   project: Project;
+  commandRevision: number;
   execute(cmd: Command): void;
   undo(): void; redo(): void;
   canUndo(): boolean; canRedo(): boolean;
@@ -26,6 +27,7 @@ let redoStack: HistoryEntry[] = []
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
   project: createDefaultProject(),
+  commandRevision: 0,
   execute(command) {
     const before = get().project
     const effectiveCommand = prepareAnimationAwareCommand(
@@ -51,7 +53,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       undoStack = [...undoStack, { command: effectiveCommand, before, after, undoProject }]
     }
     redoStack = []
-    set({ project: after })
+    set({ project: after, commandRevision: get().commandRevision + 1 })
   },
   undo() {
     const entry = undoStack.at(-1)

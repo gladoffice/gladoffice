@@ -61,14 +61,13 @@ function readRestoreCandidate(defaultProject: Project): Project | null {
 }
 
 export function useAutosave(): AutosaveControls {
-  const project = useDocumentStore((state) => state.project)
-  const initialProject = useRef(project)
+  const initialProject = useRef(useDocumentStore.getState().project)
+  const baselineRevision = useRef(useDocumentStore.getState().commandRevision)
   const [candidate, setCandidate] = useState<Project | null>(() => readRestoreCandidate(initialProject.current))
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pending = useRef<Project | null>(null)
-  const latestProject = useRef(project)
+  const modifiedSinceLoad = useRef(false)
   const candidateRef = useRef(candidate)
-  latestProject.current = project
   candidateRef.current = candidate
 
   const writeProject = useCallback((nextProject: Project) => {
@@ -91,30 +90,52 @@ export function useAutosave(): AutosaveControls {
     }, AUTOSAVE_INTERVAL_MS)
   }, [writeProject])
 
-  useEffect(() => {
-    if (!candidate) scheduleSave(project)
-  }, [candidate, project, scheduleSave])
+  const flushPending = useCallback(() => {
+    if (!modifiedSinceLoad.current) return
+    const latest = pending.current
+    if (!latest) return
+    pending.current = null
+    if (timer.current !== null) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
+    writeProject(latest)
+  }, [writeProject])
 
   useEffect(() => {
-    const flush = () => {
-      if (!candidateRef.current) writeProject(latestProject.current)
-    }
-    window.addEventListener('beforeunload', flush)
+    const unsubscribe = useDocumentStore.subscribe((state) => {
+      if (state.commandRevision === baselineRevision.current) return
+      modifiedSinceLoad.current = true
+      if (candidateRef.current !== null) {
+        candidateRef.current = null
+        setCandidate(null)
+      }
+      scheduleSave(state.project)
+    })
+    window.addEventListener('beforeunload', flushPending)
+    window.addEventListener('pagehide', flushPending)
     return () => {
-      window.removeEventListener('beforeunload', flush)
+      unsubscribe()
+      window.removeEventListener('beforeunload', flushPending)
+      window.removeEventListener('pagehide', flushPending)
       if (timer.current !== null) {
         clearTimeout(timer.current)
         timer.current = null
       }
+      pending.current = null
     }
-  }, [writeProject])
+  }, [flushPending, scheduleSave])
 
   const restore = useCallback(() => {
-    if (!candidate) return
-    useDocumentStore.getState().replaceProject(candidate, true)
+    const nextProject = candidateRef.current
+    if (!nextProject) return
+    baselineRevision.current = useDocumentStore.getState().commandRevision
+    modifiedSinceLoad.current = false
+    candidateRef.current = null
+    useDocumentStore.getState().replaceProject(nextProject, true)
     useSelectionStore.getState().clear()
     setCandidate(null)
-  }, [candidate])
+  }, [])
 
   const discard = useCallback(() => {
     try {
@@ -122,6 +143,7 @@ export function useAutosave(): AutosaveControls {
     } catch {
       // Treat an unavailable storage area as already discarded.
     }
+    candidateRef.current = null
     setCandidate(null)
   }, [])
 
