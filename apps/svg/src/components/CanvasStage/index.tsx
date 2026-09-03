@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useCanvasInteraction } from '../../hooks/useCanvasInteraction'
+import { penPath, useCanvasInteraction } from '../../hooks/useCanvasInteraction'
 import { useDocumentStore } from '../../store/document'
 import { useToolStore } from '../../store/tool'
 import {
@@ -65,7 +65,21 @@ export function CanvasStage() {
     ? ' is-panning'
     : interaction.spacePressed || activeTool === 'hand'
       ? ' is-pan-ready'
-      : ''
+      : ` is-tool-${interaction.cursorTool}`
+
+  const draftBox = interaction.shapeDraft && {
+    x: Math.min(interaction.shapeDraft.start.x, interaction.shapeDraft.end.x),
+    y: Math.min(interaction.shapeDraft.start.y, interaction.shapeDraft.end.y),
+    width: Math.abs(interaction.shapeDraft.end.x - interaction.shapeDraft.start.x),
+    height: Math.abs(interaction.shapeDraft.end.y - interaction.shapeDraft.start.y),
+  }
+  const penPreviewAnchors = interaction.penPointer && interaction.penAnchors.length > 0
+    ? [...interaction.penAnchors, {
+        point: interaction.penPointer,
+        in: interaction.penPointer,
+        out: interaction.penPointer,
+      }]
+    : interaction.penAnchors
 
   return (
     <main className="canvas-stage">
@@ -81,6 +95,7 @@ export function CanvasStage() {
         onPointerMove={interaction.onPointerMove}
         onPointerUp={interaction.onPointerUp}
         onPointerCancel={interaction.onPointerCancel}
+        onDoubleClick={interaction.onDoubleClick}
         onWheel={interaction.onWheel}
       >
         <svg
@@ -111,6 +126,68 @@ export function CanvasStage() {
           <g clipPath="url(#canvas-artboard-clip)">
             {project.rootIds.map((id) => renderNode(project, id))}
           </g>
+          {interaction.shapeDraft && draftBox && (
+            <g className="drawing-preview" pointerEvents="none">
+              {interaction.shapeDraft.tool === 'rect' && (
+                <rect x={draftBox.x} y={draftBox.y} width={draftBox.width} height={draftBox.height} />
+              )}
+              {interaction.shapeDraft.tool === 'ellipse' && (
+                <ellipse
+                  cx={draftBox.x + draftBox.width / 2}
+                  cy={draftBox.y + draftBox.height / 2}
+                  rx={draftBox.width / 2}
+                  ry={draftBox.height / 2}
+                />
+              )}
+              {interaction.shapeDraft.tool === 'line' && (
+                <line
+                  x1={interaction.shapeDraft.start.x}
+                  y1={interaction.shapeDraft.start.y}
+                  x2={interaction.shapeDraft.end.x}
+                  y2={interaction.shapeDraft.end.y}
+                />
+              )}
+            </g>
+          )}
+          {interaction.polygonPoints.length > 0 && (
+            <g className="path-draft" pointerEvents="none">
+              <polyline points={interaction.polygonPoints.map((point) => `${point.x},${point.y}`).join(' ')} />
+              {interaction.polygonPoints.map((point, index) => (
+                <circle
+                  className={index === 0 ? 'is-first' : ''}
+                  key={`${point.x}-${point.y}-${index}`}
+                  cx={point.x}
+                  cy={point.y}
+                  r={index === 0 ? 5 / zoom : 3.5 / zoom}
+                />
+              ))}
+            </g>
+          )}
+          {penPreviewAnchors.length > 0 && (
+            <g className="path-draft" pointerEvents="none">
+              <path
+                d={penPath(penPreviewAnchors)}
+                transform={`translate(${penPreviewAnchors[0].point.x} ${penPreviewAnchors[0].point.y})`}
+              />
+              {interaction.penAnchors.map((anchor, index) => (
+                <g key={`${anchor.point.x}-${anchor.point.y}-${index}`}>
+                  {(anchor.in.x !== anchor.point.x || anchor.in.y !== anchor.point.y) && (
+                    <>
+                      <line className="bezier-handle-line" x1={anchor.in.x} y1={anchor.in.y} x2={anchor.out.x} y2={anchor.out.y} />
+                      <circle className="bezier-control" cx={anchor.in.x} cy={anchor.in.y} r={3 / zoom} />
+                      <circle className="bezier-control" cx={anchor.out.x} cy={anchor.out.y} r={3 / zoom} />
+                    </>
+                  )}
+                  <circle
+                    className={index === 0 ? 'is-first' : ''}
+                    cx={anchor.point.x}
+                    cy={anchor.point.y}
+                    r={index === 0 ? 5 / zoom : 3.5 / zoom}
+                  />
+                </g>
+              ))}
+            </g>
+          )}
           {interaction.marquee && (
             <rect
               className="selection-marquee"
@@ -132,6 +209,39 @@ export function CanvasStage() {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
+
+        {interaction.textDraft && (
+          <input
+            className="canvas-text-editor"
+            aria-label="Text content"
+            autoFocus
+            value={interaction.textDraft.value}
+            style={{
+              left: `calc(50% + ${panX + (interaction.textDraft.point.x - project.width / 2) * zoom}px)`,
+              top: `calc(50% + ${panY + (interaction.textDraft.point.y - project.height / 2) * zoom}px)`,
+              fontSize: Math.max(12, 32 * zoom),
+            }}
+            onFocus={(event) => event.currentTarget.select()}
+            onPointerDown={(event) => event.stopPropagation()}
+            onChange={(event) => interaction.setTextValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              }
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                event.currentTarget.dataset.cancelled = 'true'
+                interaction.cancelText()
+              }
+            }}
+            onBlur={(event) => {
+              if (event.currentTarget.dataset.cancelled !== 'true') {
+                interaction.commitText(event.currentTarget.value)
+              }
+            }}
+          />
+        )}
 
         <div
           className="zoom-controls"

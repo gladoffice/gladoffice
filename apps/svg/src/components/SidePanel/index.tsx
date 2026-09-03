@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LayersPanel } from '../LayersPanel'
 import { PropertiesPanel } from '../PropertiesPanel'
 
 export function SidePanel() {
@@ -29,10 +30,7 @@ export function SidePanel() {
       {activeTab === 'properties' ? (
         <PropertiesPanel />
       ) : (
-        <div className="empty-panel">
-          <p>Layers</p>
-          <span>Layer controls will appear in the next editing milestone.</span>
-        </div>
+        <LayersPanel />
       )}
     </aside>
   )

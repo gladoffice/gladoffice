@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent, RefObject, WheelEvent as ReactWheelEvent } from 'react'
+import type {
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  RefObject,
+  WheelEvent as ReactWheelEvent,
+} from 'react'
+import type { ScaleHandle, TransformHandle } from '../components/CanvasStage/SelectionOverlay'
+import { createEllipse, createLine, createPath, createPolygon, createRect, createText } from '../model/factories'
 import {
   applyMatrix,
   findParentId,
@@ -10,13 +17,14 @@ import {
   unionBBoxes,
 } from '../model/geometry'
 import type { BBox, Matrix } from '../model/geometry'
-import type { NodeId, Project, Transform, Vec2 } from '../model/types'
-import type { ScaleHandle, TransformHandle } from '../components/CanvasStage/SelectionOverlay'
+import type { NodeId, PathNode, Project, Transform, Vec2 } from '../model/types'
 import { SetNodePropsCommand } from '../store/commands'
 import type { NodePropsPatch } from '../store/commands'
 import { useDocumentStore } from '../store/document'
 import { useSelectionStore } from '../store/selection'
+import { AddNodeCommand } from '../store/structure-commands'
 import { useToolStore } from '../store/tool'
+import type { ToolName } from '../store/tool'
 import { useViewportStore } from '../store/viewport'
 
 interface Marquee extends BBox {}
@@ -28,12 +36,31 @@ interface TransformSnapshot {
   anchorWorld: Vec2
 }
 
+export interface ShapeDraft {
+  tool: 'rect' | 'ellipse' | 'line'
+  start: Vec2
+  end: Vec2
+}
+
+export interface PenAnchor {
+  point: Vec2
+  in: Vec2
+  out: Vec2
+}
+
+export interface TextDraft {
+  point: Vec2
+  value: string
+}
+
 type Gesture =
   | { kind: 'pan'; pointerId: number; startClient: Vec2; startPan: Vec2 }
   | { kind: 'marquee'; pointerId: number; start: Vec2; current: Vec2; additive: boolean }
   | { kind: 'move'; pointerId: number; start: Vec2; nodes: TransformSnapshot[]; mergeKey: string }
   | { kind: 'scale'; pointerId: number; bbox: BBox; handle: ScaleHandle; nodes: TransformSnapshot[]; mergeKey: string }
   | { kind: 'rotate'; pointerId: number; pivot: Vec2; startAngle: number; nodes: TransformSnapshot[]; mergeKey: string }
+  | { kind: 'draw'; pointerId: number; tool: ShapeDraft['tool']; start: Vec2; current: Vec2 }
+  | { kind: 'pen'; pointerId: number; start: Vec2; current: Vec2 }
 
 let gestureSequence = 0
 
@@ -56,6 +83,26 @@ function boxesIntersect(a: BBox, b: BBox): boolean {
     && a.x + a.width >= b.x
     && a.y <= b.y + b.height
     && a.y + a.height >= b.y
+}
+
+function distance(a: Vec2, b: Vec2): number {
+  return Math.hypot(a.x - b.x, a.y - b.y)
+}
+
+function constrainedEnd(tool: ShapeDraft['tool'], start: Vec2, end: Vec2, shift: boolean): Vec2 {
+  if (!shift) return end
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  if (tool === 'line') {
+    const length = Math.hypot(dx, dy)
+    const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4)
+    return { x: start.x + Math.cos(angle) * length, y: start.y + Math.sin(angle) * length }
+  }
+  const size = Math.max(Math.abs(dx), Math.abs(dy))
+  return {
+    x: start.x + (dx < 0 ? -size : size),
+    y: start.y + (dy < 0 ? -size : size),
+  }
 }
 
 function visibleUnlockedLeafIds(project: Project): NodeId[] {
@@ -154,6 +201,28 @@ function scaleFixedPoint(handle: ScaleHandle, bbox: BBox): Vec2 {
   }
 }
 
+function number(value: number): string {
+  return String(Number(value.toFixed(3)))
+}
+
+export function penPath(anchors: PenAnchor[], closed = false): string {
+  if (anchors.length === 0) return ''
+  const origin = anchors[0].point
+  const local = (point: Vec2) => `${number(point.x - origin.x)} ${number(point.y - origin.y)}`
+  let d = `M ${local(anchors[0].point)}`
+  for (let index = 1; index < anchors.length; index += 1) {
+    const previous = anchors[index - 1]
+    const current = anchors[index]
+    d += ` C ${local(previous.out)} ${local(current.in)} ${local(current.point)}`
+  }
+  if (closed && anchors.length > 1) {
+    const previous = anchors.at(-1)!
+    const current = anchors[0]
+    d += ` C ${local(previous.out)} ${local(current.in)} ${local(current.point)} Z`
+  }
+  return d
+}
+
 export function useCanvasInteraction(
   workspaceRef: RefObject<HTMLDivElement>,
   svgRef: RefObject<SVGSVGElement>,
@@ -165,9 +234,25 @@ export function useCanvasInteraction(
   const panY = useViewportStore((state) => state.panY)
   const activeTool = useToolStore((state) => state.active)
   const gesture = useRef<Gesture | null>(null)
+  const polygonRef = useRef<Vec2[]>([])
+  const penRef = useRef<PenAnchor[]>([])
   const [marquee, setMarquee] = useState<Marquee | null>(null)
+  const [shapeDraft, setShapeDraft] = useState<ShapeDraft | null>(null)
+  const [polygonPoints, setPolygonPoints] = useState<Vec2[]>([])
+  const [penAnchors, setPenAnchors] = useState<PenAnchor[]>([])
+  const [penPointer, setPenPointer] = useState<Vec2 | null>(null)
+  const [textDraft, setTextDraft] = useState<TextDraft | null>(null)
   const [spacePressed, setSpacePressed] = useState(false)
   const [isPanning, setIsPanning] = useState(false)
+
+  const setPolygon = useCallback((points: Vec2[]) => {
+    polygonRef.current = points
+    setPolygonPoints(points)
+  }, [])
+  const setPen = useCallback((anchors: PenAnchor[]) => {
+    penRef.current = anchors
+    setPenAnchors(anchors)
+  }, [])
 
   const toProjectPoint = useCallback((clientX: number, clientY: number): Vec2 => {
     const bounds = svgRef.current?.getBoundingClientRect()
@@ -177,6 +262,69 @@ export function useCanvasInteraction(
       y: ((clientY - bounds.top) / bounds.height) * project.height,
     }
   }, [project.height, project.width, svgRef])
+
+  const addAndSelect = useCallback((node: Parameters<typeof AddNodeCommand>[0]) => {
+    useDocumentStore.getState().execute(AddNodeCommand(node))
+    useSelectionStore.getState().select([node.id])
+    useToolStore.getState().setTool('select')
+  }, [])
+
+  const finishPolygon = useCallback(() => {
+    const raw = polygonRef.current
+    const points = raw.length > 1 && distance(raw.at(-1)!, raw.at(-2)!) < 0.001 ? raw.slice(0, -1) : raw
+    if (points.length >= 3) {
+      const origin = points[0]
+      addAndSelect(createPolygon({
+        points: points.map((point) => ({ x: point.x - origin.x, y: point.y - origin.y })),
+        transform: { x: origin.x, y: origin.y },
+        closed: true,
+      }))
+    } else {
+      useToolStore.getState().setTool('select')
+    }
+    setPolygon([])
+  }, [addAndSelect, setPolygon])
+
+  const finishPen = useCallback((closed: boolean) => {
+    const anchors = penRef.current
+    if (anchors.length > 0) {
+      const origin = anchors[0].point
+      const style: Pick<PathNode, 'fill' | 'stroke'> = closed
+        ? { fill: { kind: 'solid', color: '#4f8cff' }, stroke: null }
+        : {
+            fill: { kind: 'none' },
+            stroke: {
+              paint: { kind: 'solid', color: '#4f8cff' },
+              width: 2,
+              cap: 'round',
+              join: 'round',
+              dash: [],
+              dashOffset: 0,
+            },
+          }
+      addAndSelect(createPath({
+        d: penPath(anchors, closed),
+        transform: { x: origin.x, y: origin.y },
+        ...style,
+      }))
+    } else {
+      useToolStore.getState().setTool('select')
+    }
+    setPen([])
+    setPenPointer(null)
+  }, [addAndSelect, setPen])
+
+  const commitText = useCallback((value: string) => {
+    if (!textDraft) return
+    const text = value.trim() || 'Text'
+    addAndSelect(createText({ text, transform: { x: textDraft.point.x, y: textDraft.point.y } }))
+    setTextDraft(null)
+  }, [addAndSelect, textDraft])
+
+  const cancelText = useCallback(() => {
+    setTextDraft(null)
+    useToolStore.getState().setTool('select')
+  }, [])
 
   const zoomAtViewportPoint = useCallback((nextZoom: number, viewportX: number, viewportY: number) => {
     const workspace = workspaceRef.current
@@ -195,10 +343,25 @@ export function useCanvasInteraction(
     const onKeyDown = (event: KeyboardEvent) => {
       const editable = event.target instanceof HTMLInputElement
         || event.target instanceof HTMLTextAreaElement
+        || event.target instanceof HTMLSelectElement
         || (event.target instanceof HTMLElement && event.target.isContentEditable)
-      if (event.code !== 'Space' || editable) return
-      event.preventDefault()
-      setSpacePressed(true)
+      if (event.code === 'Space' && !editable) {
+        event.preventDefault()
+        setSpacePressed(true)
+        return
+      }
+      if (editable) return
+      if (event.key === 'Enter' && polygonRef.current.length > 0) {
+        event.preventDefault()
+        finishPolygon()
+      } else if ((event.key === 'Enter' || event.key === 'Escape') && penRef.current.length > 0) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        finishPen(false)
+      } else if (event.key === 'Escape' && polygonRef.current.length > 0) {
+        setPolygon([])
+        useToolStore.getState().setTool('select')
+      }
     }
     const releaseSpace = (event: KeyboardEvent) => {
       if (event.code === 'Space') setSpacePressed(false)
@@ -212,7 +375,16 @@ export function useCanvasInteraction(
       window.removeEventListener('keyup', releaseSpace)
       window.removeEventListener('blur', releaseOnBlur)
     }
-  }, [])
+  }, [finishPen, finishPolygon, setPolygon])
+
+  useEffect(() => {
+    if (activeTool !== 'polygon' && polygonRef.current.length > 0) setPolygon([])
+    if (activeTool !== 'pen' && penRef.current.length > 0) {
+      setPen([])
+      setPenPointer(null)
+    }
+    if (activeTool !== 'text' && textDraft) setTextDraft(null)
+  }, [activeTool, setPen, setPolygon, textDraft])
 
   const onPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     const shouldPan = event.button === 1 || spacePressed || activeTool === 'hand'
@@ -228,14 +400,45 @@ export function useCanvasInteraction(
       setIsPanning(true)
       return
     }
-    if (event.button !== 0 || activeTool !== 'select') return
+    if (event.button !== 0) return
+
+    const start = toProjectPoint(event.clientX, event.clientY)
+    if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
+      event.preventDefault()
+      event.currentTarget.setPointerCapture(event.pointerId)
+      gesture.current = { kind: 'draw', pointerId: event.pointerId, tool: activeTool, start, current: start }
+      setShapeDraft({ tool: activeTool, start, end: start })
+      return
+    }
+    if (activeTool === 'polygon') {
+      const points = polygonRef.current
+      if (points.length >= 3 && distance(start, points[0]) <= 8 / zoom) finishPolygon()
+      else setPolygon([...points, start])
+      return
+    }
+    if (activeTool === 'pen') {
+      const anchors = penRef.current
+      if (anchors.length >= 2 && distance(start, anchors[0].point) <= 8 / zoom) {
+        finishPen(true)
+        return
+      }
+      event.currentTarget.setPointerCapture(event.pointerId)
+      gesture.current = { kind: 'pen', pointerId: event.pointerId, start, current: start }
+      setPenPointer(start)
+      return
+    }
+    if (activeTool === 'text') {
+      event.preventDefault()
+      setTextDraft({ point: start, value: 'Text' })
+      return
+    }
+    if (activeTool !== 'select') return
 
     const currentProject = useDocumentStore.getState().project
     const currentSelection = useSelectionStore.getState().selectedIds
     const target = event.target instanceof Element ? event.target : null
     const handle = target?.closest('[data-transform-handle]')?.getAttribute('data-transform-handle') as TransformHandle | null
     const selectionBox = unionBBoxes(currentSelection.map((id) => getNodeWorldBBox(currentProject, id)))
-    const start = toProjectPoint(event.clientX, event.clientY)
 
     if (handle && selectionBox) {
       event.preventDefault()
@@ -243,26 +446,16 @@ export function useCanvasInteraction(
       event.currentTarget.setPointerCapture(event.pointerId)
       const nodes = snapshotsFor(currentProject, currentSelection)
       if (handle === 'rotate') {
-        const pivot = {
-          x: selectionBox.x + selectionBox.width / 2,
-          y: selectionBox.y + selectionBox.height / 2,
-        }
+        const pivot = { x: selectionBox.x + selectionBox.width / 2, y: selectionBox.y + selectionBox.height / 2 }
         gesture.current = {
-          kind: 'rotate',
-          pointerId: event.pointerId,
-          pivot,
+          kind: 'rotate', pointerId: event.pointerId, pivot,
           startAngle: Math.atan2(start.y - pivot.y, start.x - pivot.x),
-          nodes,
-          mergeKey: nextMergeKey('rotate'),
+          nodes, mergeKey: nextMergeKey('rotate'),
         }
       } else {
         gesture.current = {
-          kind: 'scale',
-          pointerId: event.pointerId,
-          bbox: selectionBox,
-          handle,
-          nodes,
-          mergeKey: nextMergeKey('scale'),
+          kind: 'scale', pointerId: event.pointerId, bbox: selectionBox,
+          handle, nodes, mergeKey: nextMergeKey('scale'),
         }
       }
       return
@@ -281,26 +474,17 @@ export function useCanvasInteraction(
       useSelectionStore.getState().select(nextSelection)
       event.currentTarget.setPointerCapture(event.pointerId)
       gesture.current = {
-        kind: 'move',
-        pointerId: event.pointerId,
-        start,
-        nodes: snapshotsFor(currentProject, nextSelection),
-        mergeKey: nextMergeKey('move'),
+        kind: 'move', pointerId: event.pointerId, start,
+        nodes: snapshotsFor(currentProject, nextSelection), mergeKey: nextMergeKey('move'),
       }
       return
     }
 
     if (!event.shiftKey) useSelectionStore.getState().clear()
     event.currentTarget.setPointerCapture(event.pointerId)
-    gesture.current = {
-      kind: 'marquee',
-      pointerId: event.pointerId,
-      start,
-      current: start,
-      additive: event.shiftKey,
-    }
+    gesture.current = { kind: 'marquee', pointerId: event.pointerId, start, current: start, additive: event.shiftKey }
     setMarquee(normalizedBox(start, start))
-  }, [activeTool, panX, panY, spacePressed, toProjectPoint])
+  }, [activeTool, finishPen, finishPolygon, panX, panY, setPolygon, spacePressed, toProjectPoint, zoom])
 
   const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     const current = gesture.current
@@ -321,18 +505,23 @@ export function useCanvasInteraction(
       setMarquee(normalizedBox(current.start, point))
       return
     }
+    if (current.kind === 'draw') {
+      current.current = point
+      setShapeDraft({ tool: current.tool, start: current.start, end: constrainedEnd(current.tool, current.start, point, event.shiftKey) })
+      return
+    }
+    if (current.kind === 'pen') {
+      current.current = point
+      setPenPointer(point)
+      return
+    }
 
     const patches: Record<NodeId, NodePropsPatch> = {}
     if (current.kind === 'move') {
       const worldDelta = { x: point.x - current.start.x, y: point.y - current.start.y }
       current.nodes.forEach((snapshot) => {
         const delta = parentVector(snapshot.parentInverse, worldDelta)
-        patches[snapshot.id] = {
-          transform: {
-            x: snapshot.transform.x + delta.x,
-            y: snapshot.transform.y + delta.y,
-          },
-        }
+        patches[snapshot.id] = { transform: { x: snapshot.transform.x + delta.x, y: snapshot.transform.y + delta.y } }
       })
     } else if (current.kind === 'scale') {
       const factors = scaleFactors(current.handle, current.bbox, point, event.shiftKey)
@@ -387,19 +576,55 @@ export function useCanvasInteraction(
       const currentProject = useDocumentStore.getState().project
       const threshold = 2 / useViewportStore.getState().zoom
       const matches = box.width >= threshold || box.height >= threshold
-        ? visibleUnlockedLeafIds(currentProject).filter((id) => (
-            boxesIntersect(box, getNodeWorldBBox(currentProject, id))
-          ))
+        ? visibleUnlockedLeafIds(currentProject).filter((id) => boxesIntersect(box, getNodeWorldBBox(currentProject, id)))
         : []
       useSelectionStore.getState().select(matches, current.additive)
       setMarquee(null)
+    } else if (current.kind === 'draw') {
+      const end = constrainedEnd(current.tool, current.start, current.current, event.shiftKey)
+      if (current.tool === 'line') {
+        addAndSelect(createLine({
+          transform: { x: current.start.x, y: current.start.y },
+          x2: end.x - current.start.x,
+          y2: end.y - current.start.y,
+        }))
+      } else {
+        const box = normalizedBox(current.start, end)
+        if (current.tool === 'rect') {
+          addAndSelect(createRect({
+            width: Math.max(1, box.width), height: Math.max(1, box.height),
+            transform: { x: box.x, y: box.y },
+          }))
+        } else {
+          addAndSelect(createEllipse({
+            rx: Math.max(0.5, box.width / 2), ry: Math.max(0.5, box.height / 2),
+            transform: { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+          }))
+        }
+      }
+      setShapeDraft(null)
+    } else if (current.kind === 'pen') {
+      const dragged = distance(current.start, current.current) >= 2 / zoom
+      const delta = dragged
+        ? { x: current.current.x - current.start.x, y: current.current.y - current.start.y }
+        : { x: 0, y: 0 }
+      setPen([...penRef.current, {
+        point: current.start,
+        in: { x: current.start.x - delta.x, y: current.start.y - delta.y },
+        out: { x: current.start.x + delta.x, y: current.start.y + delta.y },
+      }])
+      setPenPointer(null)
     }
     if (current.kind === 'pan') setIsPanning(false)
     gesture.current = null
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }, [])
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+  }, [addAndSelect, setPen, zoom])
+
+  const onDoubleClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+    if (useToolStore.getState().active !== 'polygon' || polygonRef.current.length < 3) return
+    event.preventDefault()
+    finishPolygon()
+  }, [finishPolygon])
 
   const onWheel = useCallback((event: ReactWheelEvent<HTMLDivElement>) => {
     if (!event.ctrlKey) return
@@ -409,14 +634,26 @@ export function useCanvasInteraction(
     zoomAtViewportPoint(nextZoom, event.clientX - bounds.left, event.clientY - bounds.top)
   }, [zoom, zoomAtViewportPoint])
 
+  const cursorTool: ToolName = spacePressed ? 'hand' : activeTool
+
   return {
     marquee,
+    shapeDraft,
+    polygonPoints,
+    penAnchors,
+    penPointer,
+    textDraft,
+    cursorTool,
     spacePressed,
     isPanning,
+    commitText,
+    cancelText,
+    setTextValue: (value: string) => setTextDraft((draft) => draft ? { ...draft, value } : null),
     onPointerDown,
     onPointerMove,
     onPointerUp: endPointerGesture,
     onPointerCancel: endPointerGesture,
+    onDoubleClick,
     onWheel,
     zoomAtViewportPoint,
     selectionBBox: unionBBoxes(selectedIds.map((id) => getNodeWorldBBox(project, id))),

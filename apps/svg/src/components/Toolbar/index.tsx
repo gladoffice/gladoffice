@@ -2,15 +2,15 @@ import type { ToolName } from '../../store/tool'
 import { useToolStore } from '../../store/tool'
 
 const tools = [
-  { name: 'select', label: 'Select', glyph: '↖', enabled: true },
-  { name: 'rect', label: 'Rectangle', glyph: '□', enabled: false },
-  { name: 'ellipse', label: 'Ellipse', glyph: '○', enabled: false },
-  { name: 'line', label: 'Line', glyph: '╱', enabled: false },
-  { name: 'polygon', label: 'Polygon', glyph: '⬠', enabled: false },
-  { name: 'pen', label: 'Pen', glyph: '⌁', enabled: false },
-  { name: 'text', label: 'Text', glyph: 'T', enabled: false },
-  { name: 'hand', label: 'Pan', glyph: '↔', enabled: true },
-] satisfies Array<{ name: ToolName; label: string; glyph: string; enabled: boolean }>
+  { name: 'select', label: 'Select', glyph: '↖', shortcut: 'V' },
+  { name: 'rect', label: 'Rectangle', glyph: '□', shortcut: 'R' },
+  { name: 'ellipse', label: 'Ellipse', glyph: '○', shortcut: 'E' },
+  { name: 'line', label: 'Line', glyph: '╱', shortcut: 'L' },
+  { name: 'polygon', label: 'Polygon', glyph: '⬠', shortcut: '' },
+  { name: 'pen', label: 'Pen', glyph: '⌁', shortcut: 'P' },
+  { name: 'text', label: 'Text', glyph: 'T', shortcut: 'T' },
+  { name: 'hand', label: 'Pan', glyph: '↔', shortcut: 'H' },
+] satisfies Array<{ name: ToolName; label: string; glyph: string; shortcut: string }>
 
 export function Toolbar() {
   const active = useToolStore((state) => state.active)
@@ -23,8 +23,7 @@ export function Toolbar() {
           className={`tool-button${active === tool.name ? ' is-active' : ''}`}
           type="button"
           aria-label={tool.label}
-          title={tool.enabled ? tool.label : `${tool.label} (coming next)`}
-          disabled={!tool.enabled}
+          title={`${tool.label}${tool.shortcut ? ` (${tool.shortcut})` : ''}`}
           onClick={() => setTool(tool.name)}
           key={tool.label}
         >

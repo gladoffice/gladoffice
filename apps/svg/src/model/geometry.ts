@@ -18,7 +18,7 @@ export interface Matrix {
 
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 
-function multiply(left: Matrix, right: Matrix): Matrix {
+export function multiplyMatrices(left: Matrix, right: Matrix): Matrix {
   return {
     a: left.a * right.a + left.c * right.b,
     b: left.b * right.a + left.d * right.b,
@@ -45,8 +45,8 @@ function scaling(x: number, y: number): Matrix {
 }
 
 function around(matrix: Matrix, x: number, y: number): Matrix {
-  return multiply(
-    multiply(translation(x, y), matrix),
+  return multiplyMatrices(
+    multiplyMatrices(translation(x, y), matrix),
     translation(-x, -y),
   )
 }
@@ -62,7 +62,7 @@ export function matrixForTransform(transform: Transform): Matrix {
     transform.anchorX,
     transform.anchorY,
   )
-  return multiply(multiply(translation(transform.x, transform.y), rotated), scaled)
+  return multiplyMatrices(multiplyMatrices(translation(transform.x, transform.y), rotated), scaled)
 }
 
 export function applyMatrix(matrix: Matrix, point: Vec2): Vec2 {
@@ -107,7 +107,7 @@ export function getNodeParentWorldMatrix(project: Project, id: NodeId): Matrix {
   }
 
   return chain.reduce(
-    (matrix, node) => multiply(matrix, matrixForTransform(node.transform)),
+    (matrix, node) => multiplyMatrices(matrix, matrixForTransform(node.transform)),
     IDENTITY,
   )
 }
@@ -115,7 +115,7 @@ export function getNodeParentWorldMatrix(project: Project, id: NodeId): Matrix {
 export function getNodeWorldMatrix(project: Project, id: NodeId): Matrix {
   const node = project.nodes[id]
   if (!node) return IDENTITY
-  return multiply(getNodeParentWorldMatrix(project, id), matrixForTransform(node.transform))
+  return multiplyMatrices(getNodeParentWorldMatrix(project, id), matrixForTransform(node.transform))
 }
 
 function boundsFromPoints(points: Vec2[]): BBox {
@@ -283,7 +283,7 @@ function bboxWithParent(
   const node = project.nodes[id]
   if (!node || visited.has(id)) return { x: 0, y: 0, width: 0, height: 0 }
   visited.add(id)
-  const matrix = multiply(parentMatrix, matrixForTransform(node.transform))
+  const matrix = multiplyMatrices(parentMatrix, matrixForTransform(node.transform))
 
   if (node.type === 'group') {
     const childBoxes = node.children
