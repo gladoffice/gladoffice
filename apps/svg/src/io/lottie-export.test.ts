@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest'
+import { createPath, createRect, createText } from '../model/factories'
+import type { AnimTrack, Project, SceneNode } from '../model/types'
+import { exportLottie } from './lottie-export'
+
+function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
+  return {
+    version: 1,
+    id: 'lottie-export',
+    name: 'Lottie export',
+    width: 640,
+    height: 360,
+    background: '#ffffff',
+    fps: 24,
+    duration: 2500,
+    nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),
+    rootIds: nodes.map((node) => node.id),
+    tracks,
+  }
+}
+
+function keyframe(id: string, time: number, value: number | string, easing: AnimTrack['keyframes'][number]['easing']) {
+  return { id, time, value, easing }
+}
+
+describe('exportLottie', () => {
+  it('writes the 5.7 shape-layer structure, transforms, styles, and path geometry', () => {
+    const rect = createRect({
+      id: 'card',
+      name: 'Card',
+      width: 120,
+      height: 80,
+      rx: 12,
+      opacity: 0.75,
+      transform: { x: 30, y: 40, rotation: 15, scaleX: 1.2, scaleY: 0.8, anchorX: 60, anchorY: 40 },
+      fill: { kind: 'solid', color: '#336699' },
+      stroke: {
+        paint: { kind: 'solid', color: '#ff8800' }, width: 4,
+        cap: 'round', join: 'bevel', dash: [8, 3], dashOffset: 2,
+      },
+    })
+    const path = createPath({ id: 'curve', name: 'Curve', d: 'M0 0 H20 Q30 0 30 10 T40 20 A10 10 0 0 1 50 30 Z' })
+    const result = exportLottie(project([rect, path]))
+    const lottie = result.lottie as {
+      v: string; fr: number; ip: number; op: number; w: number; h: number
+      ddd: number; assets: unknown[]; layers: Array<Record<string, unknown>>
+    }
+
+    expect(lottie).toMatchObject({
+      v: '5.7.0', fr: 24, ip: 0, op: 60, w: 640, h: 360, ddd: 0, assets: [],
+    })
+    expect(lottie.layers).toHaveLength(2)
+    const rectLayer = lottie.layers.find((layer) => layer.nm === 'Card')!
+    expect(rectLayer).toMatchObject({ ty: 4, ddd: 0, ip: 0, op: 60, mn: 'svg-motion:rect' })
+    expect(rectLayer.ks).toMatchObject({
+      a: { a: 0, k: [60, 40, 0] },
+      p: { a: 0, k: [30, 40, 0] },
+      s: { a: 0, k: [120, 80, 100] },
+      r: { a: 0, k: 15 },
+      o: { a: 0, k: 75 },
+    })
+    const rectShapes = rectLayer.shapes as Array<Record<string, unknown>>
+    expect(rectShapes.find((shape) => shape.ty === 'rc')).toMatchObject({
+      p: { a: 0, k: [60, 40] }, s: { a: 0, k: [120, 80] }, r: { a: 0, k: 12 },
+    })
+    expect(rectShapes.find((shape) => shape.ty === 'fl')).toMatchObject({
+      c: { a: 0, k: [0.2, 0.4, 0.6, 1] }, o: { a: 0, k: 100 },
+    })
+    expect(rectShapes.find((shape) => shape.ty === 'st')).toMatchObject({
+      w: { a: 0, k: 4 }, lc: 2, lj: 3,
+    })
+    const pathLayer = lottie.layers.find((layer) => layer.nm === 'Curve')!
+    const pathShape = (pathLayer.shapes as Array<Record<string, unknown>>).find((shape) => shape.ty === 'sh')!
+    const pathValue = (pathShape.ks as Record<string, unknown>).k as Record<string, unknown>
+    expect((pathValue.v as unknown[]).length).toBeGreaterThanOrEqual(5)
+    expect(pathValue.c).toBe(true)
+    expect(result.warnings).toEqual([])
+  })
+
+  it('exports animated vectors, colors, paths, scalar properties, bezier handles, and holds', () => {
+    const rect = createRect({
+      id: 'animated', name: 'Animated', width: 40, height: 20,
+      fill: { kind: 'solid', color: '#000000' },
+      stroke: { paint: { kind: 'solid', color: '#ffffff' }, width: 2, cap: 'butt', join: 'miter', dash: [], dashOffset: 0 },
+    })
+    const path = createPath({ id: 'morph', d: 'M0 0 L10 0 L10 10 Z' })
+    const bezier = { kind: 'bezier', p1: { x: 0.2, y: 0.1 }, p2: { x: 0.8, y: 0.9 } } as const
+    const tracks: AnimTrack[] = [
+      { id: 'x', nodeId: rect.id, property: 'x', keyframes: [keyframe('x0', 0, 0, bezier), keyframe('x1', 1000, 100, { kind: 'linear' })] },
+      { id: 'y', nodeId: rect.id, property: 'y', keyframes: [keyframe('y0', 0, 10, bezier), keyframe('y1', 1000, 20, { kind: 'linear' })] },
+      { id: 'fill', nodeId: rect.id, property: 'fillColor', keyframes: [keyframe('f0', 0, '#000000', { kind: 'hold' }), keyframe('f1', 1000, '#ff0000', { kind: 'linear' })] },
+      { id: 'width', nodeId: rect.id, property: 'strokeWidth', keyframes: [keyframe('w0', 0, 2, { kind: 'linear' }), keyframe('w1', 1000, 8, { kind: 'linear' })] },
+      { id: 'path', nodeId: path.id, property: 'pathD', keyframes: [keyframe('p0', 0, path.d, bezier), keyframe('p1', 1000, 'M0 0 L20 0 L20 20 Z', { kind: 'linear' })] },
+    ]
+    const result = exportLottie(project([rect, path], tracks))
+    const layers = result.lottie.layers as Array<Record<string, unknown>>
+    const rectLayer = layers.find((layer) => layer.nm === 'Animated')!
+    const position = (rectLayer.ks as Record<string, unknown>).p as { a: number; k: Array<Record<string, unknown>> }
+    expect(position.a).toBe(1)
+    expect(position.k[0]).toMatchObject({
+      t: 0, s: [0, 10, 0], e: [100, 20, 0],
+      o: { x: 0.2, y: 0.1 }, i: { x: 0.8, y: 0.9 },
+    })
+    const fill = (rectLayer.shapes as Array<Record<string, unknown>>).find((shape) => shape.ty === 'fl')!
+    expect(((fill.c as { k: Array<Record<string, unknown>> }).k)[0]).toMatchObject({ h: 1 })
+    const pathLayer = layers.find((layer) => layer.nm === 'Path')!
+    const shape = (pathLayer.shapes as Array<Record<string, unknown>>).find((item) => item.ty === 'sh')!
+    expect((shape.ks as { a: number }).a).toBe(1)
+  })
+
+  it('warns when unsupported nodes and gradients are skipped or approximated', () => {
+    const gradient = createRect({
+      id: 'gradient',
+      name: 'Gradient',
+      fill: {
+        kind: 'linear-gradient', from: { x: 0, y: 0 }, to: { x: 100, y: 0 },
+        stops: [{ offset: 0, color: '#123456', opacity: 1 }, { offset: 1, color: '#abcdef', opacity: 1 }],
+      },
+    })
+    const text = createText({ id: 'copy', name: 'Copy' })
+    const tracks: AnimTrack[] = [
+      { id: 'x', nodeId: gradient.id, property: 'x', keyframes: [keyframe('x0', 0, 0, { kind: 'linear' }), keyframe('x1', 500, 10, { kind: 'linear' })] },
+      { id: 'y', nodeId: gradient.id, property: 'y', keyframes: [keyframe('y0', 250, 0, { kind: 'linear' }), keyframe('y1', 750, 10, { kind: 'linear' })] },
+    ]
+    const result = exportLottie(project([gradient, text], tracks))
+
+    expect(result.lottie.layers).toHaveLength(1)
+    expect(result.warnings.some((warning) => warning.includes('gradient'))).toBe(true)
+    expect(result.warnings.some((warning) => warning.includes('Text node'))).toBe(true)
+    expect(result.warnings.some((warning) => warning.includes('resampled onto their union'))).toBe(true)
+  })
+})

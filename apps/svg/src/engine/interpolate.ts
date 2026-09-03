@@ -1,19 +1,11 @@
 import type { AnimatableProperty, KeyframeValue } from '../model/types'
+import { parsePathData } from './path'
 
 interface Rgba {
   r: number
   g: number
   b: number
   a: number
-}
-
-interface PathSegment {
-  command: string
-  values: number[]
-}
-
-const PATH_ARITY: Record<string, number> = {
-  M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0,
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -81,69 +73,12 @@ function formatColor(value: Rgba): string {
   return `rgba(${r},${g},${b},${formatNumber(alpha)})`
 }
 
-function tokenizePath(path: string): Array<string | number> | null {
-  const tokens: Array<string | number> = []
-  const numberPattern = /^[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/
-  let index = 0
-  while (index < path.length) {
-    const rest = path.slice(index)
-    const separator = rest.match(/^[\s,]+/)
-    if (separator) {
-      index += separator[0].length
-      continue
-    }
-    const command = rest[0]
-    if (/[a-zA-Z]/.test(command)) {
-      if (!(command.toUpperCase() in PATH_ARITY)) return null
-      tokens.push(command)
-      index += 1
-      continue
-    }
-    const numberMatch = rest.match(numberPattern)
-    if (!numberMatch) return null
-    const value = Number(numberMatch[0])
-    if (!Number.isFinite(value)) return null
-    tokens.push(value)
-    index += numberMatch[0].length
-  }
-  return tokens
-}
-
-function parsePath(path: string): PathSegment[] | null {
-  const tokens = tokenizePath(path)
-  if (!tokens || tokens.length === 0) return null
-  const segments: PathSegment[] = []
-  let index = 0
-  let command: string | null = null
-
-  while (index < tokens.length) {
-    if (typeof tokens[index] === 'string') command = tokens[index++] as string
-    if (!command) return null
-    const upper = command.toUpperCase()
-    const arity = PATH_ARITY[upper]
-    if (arity === undefined) return null
-    if (arity === 0) {
-      segments.push({ command, values: [] })
-      command = null
-      continue
-    }
-    if (index + arity > tokens.length) return null
-    const values = tokens.slice(index, index + arity)
-    if (values.some((value) => typeof value !== 'number')) return null
-    segments.push({ command, values: values as number[] })
-    index += arity
-    if (upper === 'M') command = command === 'M' ? 'L' : 'l'
-  }
-
-  return segments
-}
-
 export function arePathDataCompatible(paths: readonly string[]): boolean {
   if (paths.length === 0) return false
-  const first = parsePath(paths[0])
+  const first = parsePathData(paths[0])
   if (!first) return false
   return paths.slice(1).every((path) => {
-    const parsed = parsePath(path)
+    const parsed = parsePathData(path)
     return parsed !== null
       && parsed.length === first.length
       && first.every((segment, index) => (
@@ -154,8 +89,8 @@ export function arePathDataCompatible(paths: readonly string[]): boolean {
 }
 
 function interpolatePath(a: string, b: string, t: number): string {
-  const left = parsePath(a)
-  const right = parsePath(b)
+  const left = parsePathData(a)
+  const right = parsePathData(b)
   if (!left || !right || left.length !== right.length) return a
   if (left.some((segment, index) => (
     segment.command !== right[index].command

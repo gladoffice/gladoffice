@@ -4,6 +4,7 @@ import { showToast, showToasts } from '../components/Toasts'
 import { deserializeProject, serializeProject } from '../io/project-file'
 import { exportStaticSvg } from '../io/svg-export'
 import { importSvg } from '../io/svg-import'
+import { importLottie } from '../io/lottie-import'
 import { useDocumentStore } from '../store/document'
 import { useSelectionStore } from '../store/selection'
 
@@ -26,9 +27,17 @@ function downloadText(contents: string, filename: string, type: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
+function parseLottieText(text: string): Record<string, unknown> {
+  try {
+    return JSON.parse(text) as Record<string, unknown>
+  } catch {
+    throw new Error('Unable to import Lottie: the file is not valid JSON.')
+  }
+}
+
 export function isSupportedDocumentFile(file: Pick<File, 'name'>): boolean {
   const name = file.name.toLowerCase()
-  return name.endsWith('.svg') || name.endsWith(PROJECT_FILE_EXTENSION)
+  return name.endsWith('.svg') || name.endsWith('.json')
 }
 
 export async function openDocumentFile(file: File): Promise<void> {
@@ -39,19 +48,39 @@ export async function openDocumentFile(file: File): Promise<void> {
       ? deserializeProject(text)
       : lowerName.endsWith('.svg')
         ? importSvg(text)
-        : null
+        : lowerName.endsWith('.json')
+          ? importLottie(parseLottieText(text))
+          : null
     if (!result) {
-      showToast('Choose an .svg or .svgmotion.json file.', 'error')
+      showToast('Choose an .svg, .svgmotion.json, or Lottie .json file.', 'error')
       return
     }
     const project = lowerName.endsWith('.svg') && result.project.name === 'Imported SVG'
       ? { ...result.project, name: file.name.replace(/\.svg$/i, '') || 'Imported SVG' }
-      : result.project
+      : lowerName.endsWith('.json') && !lowerName.endsWith(PROJECT_FILE_EXTENSION)
+        && result.project.name === 'Imported Lottie'
+        ? { ...result.project, name: file.name.replace(/\.json$/i, '') || 'Imported Lottie' }
+        : result.project
     useDocumentStore.getState().replaceProject(project, true)
     useSelectionStore.getState().clear()
     showToasts(result.warnings, 'warning')
   } catch (error) {
     showToast(error instanceof Error ? error.message : 'Unable to open that file.', 'error')
+  }
+}
+
+export async function importLottieFile(file: File): Promise<void> {
+  try {
+    const text = await file.text()
+    const result = importLottie(parseLottieText(text))
+    const project = result.project.name === 'Imported Lottie'
+      ? { ...result.project, name: file.name.replace(/\.json$/i, '') || 'Imported Lottie' }
+      : result.project
+    useDocumentStore.getState().replaceProject(project, true)
+    useSelectionStore.getState().clear()
+    showToasts(result.warnings, 'warning')
+  } catch (error) {
+    showToast(error instanceof Error ? error.message : 'Unable to import that Lottie file.', 'error')
   }
 }
 

@@ -14,6 +14,7 @@ import { useSelectionStore } from '../../store/selection'
 import { usePlaybackStore } from '../../store/playback'
 import {
   createNewProject,
+  importLottieFile,
   openDocumentFile,
   saveProjectFile,
 } from '../../utils/file-operations'
@@ -60,6 +61,7 @@ export function MenuBar() {
   const menuRef = useRef<HTMLElement>(null)
   const projectInput = useRef<HTMLInputElement>(null)
   const svgInput = useRef<HTMLInputElement>(null)
+  const lottieInput = useRef<HTMLInputElement>(null)
   const project = useDocumentStore((state) => state.project)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const currentTime = usePlaybackStore((state) => state.currentTime)
@@ -81,6 +83,7 @@ export function MenuBar() {
     { label: 'Save Project', run: () => saveProjectFile(project) },
     'separator',
     { label: 'Import SVG…', run: () => svgInput.current?.click() },
+    { label: 'Import Lottie…', run: () => lottieInput.current?.click() },
     { label: 'Export…', run: () => setExportOpen(true) },
   ]
 
@@ -176,6 +179,17 @@ export function MenuBar() {
           onChange={(event) => {
             const file = event.target.files?.[0]
             if (file) void openDocumentFile(file)
+            event.target.value = ''
+          }}
+        />
+        <input
+          ref={lottieInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) void importLottieFile(file)
             event.target.value = ''
           }}
         />

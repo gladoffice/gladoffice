@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { exportAnimatedSvg } from '../../io/animated-svg-export'
+import { exportLottie } from '../../io/lottie-export'
 import { serializeProject } from '../../io/project-file'
 import { exportStaticSvg } from '../../io/svg-export'
 import type { Project } from '../../model/types'
 
-type ExportFormat = 'animated-svg' | 'static-svg' | 'project-json'
+type ExportFormat = 'animated-svg' | 'static-svg' | 'project-json' | 'lottie'
 
 interface ExportDialogProps {
   project: Project
@@ -16,6 +17,7 @@ const FORMAT_DETAILS: Record<ExportFormat, { extension: string; mimeType: string
   'animated-svg': { extension: '.svg', mimeType: 'image/svg+xml' },
   'static-svg': { extension: '.svg', mimeType: 'image/svg+xml' },
   'project-json': { extension: '.svgmotion.json', mimeType: 'application/json' },
+  lottie: { extension: '.json', mimeType: 'application/json' },
 }
 
 function filenameStem(name: string): string {
@@ -27,6 +29,7 @@ function filenameWithExtension(filename: string, extension: string): string {
   const stem = filename
     .trim()
     .replace(/\.svgmotion\.json$/i, '')
+    .replace(/\.json$/i, '')
     .replace(/\.svg$/i, '')
   return `${filenameStem(stem)}${extension}`
 }
@@ -86,14 +89,18 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
   const [filename, setFilename] = useState(`${filenameStem(project.name)}.svg`)
   const [status, setStatus] = useState('')
   const closeButton = useRef<HTMLButtonElement>(null)
+  const lottieExport = useMemo(() => exportLottie(project), [project])
 
   const contents = useMemo(() => {
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime)
+    if (format === 'lottie') return JSON.stringify(lottieExport.lottie, null, 2)
     return serializeProject(project)
-  }, [currentTime, format, loop, project])
+  }, [currentTime, format, loop, lottieExport, project])
   const details = FORMAT_DETAILS[format]
-  const preview = format === 'project-json' ? jsonPreview(contents) : svgPreview(contents)
+  const preview = format === 'project-json' || format === 'lottie'
+    ? jsonPreview(contents)
+    : svgPreview(contents)
   const size = useMemo(() => new Blob([contents]).size, [contents])
 
   useEffect(() => {
@@ -169,7 +176,13 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
           >
             Project JSON
           </button>
-          <button type="button" role="tab" aria-selected="false" disabled title="Available in Task 8">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={format === 'lottie'}
+            className={format === 'lottie' ? 'is-active' : undefined}
+            onClick={() => chooseFormat('lottie')}
+          >
             Lottie
           </button>
         </div>
@@ -203,12 +216,20 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
               <span>File size</span>
               <output>{byteSize(size)}</output>
             </div>
+            {format === 'lottie' && lottieExport.warnings.length > 0 && (
+              <div className="export-warning-list" role="status">
+                <strong>Export warnings</strong>
+                <ul>
+                  {lottieExport.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
 
           <div className="export-preview">
             <div className="export-preview-heading">
               <strong>Preview</strong>
-              <span>{format === 'project-json' ? 'Source' : 'Live'}</span>
+              <span>{format === 'project-json' || format === 'lottie' ? 'Source' : 'Live'}</span>
             </div>
             <iframe title="Export preview" sandbox="" srcDoc={preview} />
           </div>
