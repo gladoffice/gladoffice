@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ExportDialog } from '../ExportDialog'
+import { ShortcutsModal } from '../ShortcutsModal'
+import { getLocale, getRegisteredLocales, setLocale, t } from '../../i18n'
 import { useDocumentStore } from '../../store/document'
 import {
   copySelection,
@@ -15,6 +17,7 @@ import { usePlaybackStore } from '../../store/playback'
 import {
   createNewProject,
   importLottieFile,
+  openSampleProject,
   openDocumentFile,
   saveProjectFile,
 } from '../../utils/file-operations'
@@ -28,7 +31,14 @@ interface MenuAction {
 }
 
 type MenuEntry = MenuAction | 'separator'
-type OpenMenu = 'file' | 'edit' | null
+type OpenMenu = 'file' | 'edit' | 'view' | 'help' | null
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement
+    || target instanceof HTMLTextAreaElement
+    || target instanceof HTMLSelectElement
+    || (target instanceof HTMLElement && target.isContentEditable)
+}
 
 function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }) {
   return (
@@ -58,6 +68,7 @@ function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }
 export function MenuBar() {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
   const [exportOpen, setExportOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const menuRef = useRef<HTMLElement>(null)
   const projectInput = useRef<HTMLInputElement>(null)
   const svgInput = useRef<HTMLInputElement>(null)
@@ -67,6 +78,7 @@ export function MenuBar() {
   const currentTime = usePlaybackStore((state) => state.currentTime)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
   const closeExport = useCallback(() => setExportOpen(false), [])
+  const closeShortcuts = useCallback(() => setShortcutsOpen(false), [])
 
   useEffect(() => {
     if (!openMenu) return
@@ -77,47 +89,72 @@ export function MenuBar() {
     return () => window.removeEventListener('pointerdown', close)
   }, [openMenu])
 
+  useEffect(() => {
+    const openShortcuts = (event: KeyboardEvent) => {
+      if (event.key !== '?' || isEditableTarget(event.target)) return
+      event.preventDefault()
+      setOpenMenu(null)
+      setShortcutsOpen(true)
+    }
+    window.addEventListener('keydown', openShortcuts)
+    return () => window.removeEventListener('keydown', openShortcuts)
+  }, [])
+
   const fileActions: MenuEntry[] = [
-    { label: 'New', run: createNewProject },
-    { label: 'Open Project…', run: () => projectInput.current?.click() },
-    { label: 'Save Project', run: () => saveProjectFile(project) },
+    { label: t('menu.file.new'), run: createNewProject },
+    { label: t('menu.file.openProject'), run: () => projectInput.current?.click() },
+    { label: t('menu.file.openSample'), run: openSampleProject },
+    { label: t('menu.file.saveProject'), run: () => saveProjectFile(project) },
     'separator',
-    { label: 'Import SVG…', run: () => svgInput.current?.click() },
-    { label: 'Import Lottie…', run: () => lottieInput.current?.click() },
-    { label: 'Export…', run: () => setExportOpen(true) },
+    { label: t('menu.file.importSvg'), run: () => svgInput.current?.click() },
+    { label: t('menu.file.importLottie'), run: () => lottieInput.current?.click() },
+    { label: t('menu.file.export'), run: () => setExportOpen(true) },
   ]
 
   const editActions: MenuEntry[] = [
     {
-      label: 'Undo', shortcut: 'Ctrl+Z', disabled: !useDocumentStore.getState().canUndo(),
+      label: t('menu.edit.undo'), shortcut: t('shortcuts.keys.undo'), disabled: !useDocumentStore.getState().canUndo(),
       run: () => useDocumentStore.getState().undo(),
     },
     {
-      label: 'Redo', shortcut: 'Ctrl+Shift+Z', disabled: !useDocumentStore.getState().canRedo(),
+      label: t('menu.edit.redo'), shortcut: t('shortcuts.keys.redo'), disabled: !useDocumentStore.getState().canRedo(),
       run: () => useDocumentStore.getState().redo(),
     },
     'separator',
-    { label: 'Copy', shortcut: 'Ctrl+C', disabled: selectedIds.length === 0, run: copySelection },
-    { label: 'Paste', shortcut: 'Ctrl+V', disabled: !hasClipboardContent(), run: pasteClipboard },
-    { label: 'Duplicate', shortcut: 'Ctrl+D', disabled: selectedIds.length === 0, run: duplicateSelection },
-    { label: 'Delete', shortcut: 'Delete', disabled: selectedIds.length === 0, danger: true, run: deleteSelection },
+    { label: t('menu.edit.copy'), shortcut: t('shortcuts.keys.copy'), disabled: selectedIds.length === 0, run: copySelection },
+    { label: t('menu.edit.paste'), shortcut: t('shortcuts.keys.paste'), disabled: !hasClipboardContent(), run: pasteClipboard },
+    { label: t('menu.edit.duplicate'), shortcut: t('shortcuts.keys.duplicate'), disabled: selectedIds.length === 0, run: duplicateSelection },
+    { label: t('menu.edit.delete'), shortcut: t('shortcuts.keys.delete'), disabled: selectedIds.length === 0, danger: true, run: deleteSelection },
     'separator',
-    { label: 'Group', shortcut: 'Ctrl+G', disabled: selectedIds.length === 0, run: groupSelection },
-    { label: 'Ungroup', shortcut: 'Ctrl+Shift+G', disabled: !hasGroups, run: ungroupSelection },
+    { label: t('menu.edit.group'), shortcut: t('shortcuts.keys.group'), disabled: selectedIds.length === 0, run: groupSelection },
+    { label: t('menu.edit.ungroup'), shortcut: t('shortcuts.keys.ungroup'), disabled: !hasGroups, run: ungroupSelection },
   ]
+  const viewActions: MenuEntry[] = [
+    { label: t('menu.view.language'), disabled: true, run: () => undefined },
+    ...getRegisteredLocales().map((code): MenuAction => ({
+      label: t(`locale.${code}`),
+      disabled: code === getLocale(),
+      run: () => setLocale(code),
+    })),
+  ]
+  const helpActions: MenuEntry[] = [{
+    label: t('menu.help.shortcuts'),
+    shortcut: t('shortcuts.keys.open'),
+    run: () => setShortcutsOpen(true),
+  }]
 
   return (
     <>
       <header className="menu-bar">
         <div className="brand-cluster">
-          <div className="app-title" aria-label="Application name">
+          <div className="app-title" aria-label={t('app.applicationName')}>
             <svg className="app-mark" viewBox="0 0 20 20" aria-hidden="true">
               <rect x="1" y="1" width="18" height="18" rx="5" />
               <path d="M6.5 5.5 14 10l-7.5 4.5Z" />
             </svg>
-            <span>SVG Motion</span>
+            <span>{t('app.name')}</span>
           </div>
-          <nav className="menu-items" aria-label="Application menu" ref={menuRef}>
+          <nav className="menu-items" aria-label={t('app.applicationMenu')} ref={menuRef}>
             <div className="menu-wrap">
               <button
                 className={`menu-button${openMenu === 'file' ? ' is-open' : ''}`}
@@ -126,7 +163,7 @@ export function MenuBar() {
                 aria-expanded={openMenu === 'file'}
                 onClick={() => setOpenMenu((value) => value === 'file' ? null : 'file')}
               >
-                File
+                {t('menu.file')}
               </button>
               {openMenu === 'file' && <MenuPopover actions={fileActions} close={() => setOpenMenu(null)} />}
             </div>
@@ -138,26 +175,48 @@ export function MenuBar() {
                 aria-expanded={openMenu === 'edit'}
                 onClick={() => setOpenMenu((value) => value === 'edit' ? null : 'edit')}
               >
-                Edit
+                {t('menu.edit')}
               </button>
               {openMenu === 'edit' && <MenuPopover actions={editActions} close={() => setOpenMenu(null)} />}
             </div>
-            <button className="menu-button" type="button">View</button>
-            <button className="menu-button" type="button">Help</button>
+            <div className="menu-wrap">
+              <button
+                className={`menu-button${openMenu === 'view' ? ' is-open' : ''}`}
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'view'}
+                onClick={() => setOpenMenu((value) => value === 'view' ? null : 'view')}
+              >
+                {t('menu.view')}
+              </button>
+              {openMenu === 'view' && <MenuPopover actions={viewActions} close={() => setOpenMenu(null)} />}
+            </div>
+            <div className="menu-wrap">
+              <button
+                className={`menu-button${openMenu === 'help' ? ' is-open' : ''}`}
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'help'}
+                onClick={() => setOpenMenu((value) => value === 'help' ? null : 'help')}
+              >
+                {t('menu.help')}
+              </button>
+              {openMenu === 'help' && <MenuPopover actions={helpActions} close={() => setOpenMenu(null)} />}
+            </div>
           </nav>
         </div>
         <div className="document-name">
           <strong>{project.name}</strong>
-          <span className="dirty-dot is-hidden" title="Unsaved changes" aria-hidden="true" />
+          <span className="dirty-dot is-hidden" title={t('app.unsavedChanges')} aria-hidden="true" />
         </div>
         <div className="topbar-actions">
-          <span className="language-chip">English</span>
+          <span className="language-chip">{t(`locale.${getLocale()}`)}</span>
           <button
             className="export-button"
             type="button"
             onClick={() => setExportOpen(true)}
           >
-            Export…
+            {t('menu.file.export')}
           </button>
         </div>
         <input
@@ -201,6 +260,7 @@ export function MenuBar() {
           onClose={closeExport}
         />
       )}
+      {shortcutsOpen && <ShortcutsModal onClose={closeShortcuts} />}
     </>
   )
 }

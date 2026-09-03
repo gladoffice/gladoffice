@@ -2,35 +2,36 @@ import type { ToolName } from '../../store/tool'
 import { useToolStore } from '../../store/tool'
 import { Icon } from '../Icons'
 import type { IconName } from '../Icons'
+import { t } from '../../i18n'
 
 const tools = [
-  { name: 'select', label: 'Select', icon: 'select', shortcut: 'V' },
-  { name: 'rect', label: 'Rectangle', icon: 'rect', shortcut: 'R' },
-  { name: 'ellipse', label: 'Ellipse', icon: 'ellipse', shortcut: 'E' },
-  { name: 'line', label: 'Line', icon: 'line', shortcut: 'L' },
-  { name: 'polygon', label: 'Polygon', icon: 'polygon', shortcut: 'G' },
-  { name: 'pen', label: 'Pen', icon: 'pen', shortcut: 'P' },
-  { name: 'text', label: 'Text', icon: 'text', shortcut: 'T' },
-  { name: 'hand', label: 'Pan', icon: 'hand', shortcut: 'H' },
-] satisfies Array<{ name: ToolName; label: string; icon: IconName; shortcut: string }>
+  { name: 'select', labelKey: 'tool.select', icon: 'select', shortcutKey: 'shortcuts.keys.select' },
+  { name: 'rect', labelKey: 'tool.rectangle', icon: 'rect', shortcutKey: 'shortcuts.keys.rectangle' },
+  { name: 'ellipse', labelKey: 'tool.ellipse', icon: 'ellipse', shortcutKey: 'shortcuts.keys.ellipse' },
+  { name: 'line', labelKey: 'tool.line', icon: 'line', shortcutKey: 'shortcuts.keys.line' },
+  { name: 'polygon', labelKey: 'tool.polygon', icon: 'polygon', shortcutKey: 'shortcuts.keys.polygon' },
+  { name: 'pen', labelKey: 'tool.pen', icon: 'pen', shortcutKey: 'shortcuts.keys.pen' },
+  { name: 'text', labelKey: 'tool.text', icon: 'text', shortcutKey: 'shortcuts.keys.text' },
+  { name: 'hand', labelKey: 'tool.pan', icon: 'hand', shortcutKey: 'shortcuts.keys.hand' },
+] satisfies Array<{ name: ToolName; labelKey: string; icon: IconName; shortcutKey: string }>
 
 export function Toolbar() {
   const active = useToolStore((state) => state.active)
   const setTool = useToolStore((state) => state.setTool)
 
   return (
-    <aside className="toolbar" aria-label="Drawing tools">
+    <aside className="toolbar" aria-label={t('toolbar.label')}>
       {tools.map((tool, index) => (
-        <div className={index === tools.length - 1 ? 'tool-separator-wrap' : undefined} key={tool.label}>
+        <div className={index === tools.length - 1 ? 'tool-separator-wrap' : undefined} key={tool.name}>
           <button
             className={`tool-button${active === tool.name ? ' is-active' : ''}`}
             type="button"
-            aria-label={tool.label}
-            title={`${tool.label}${tool.shortcut ? ` (${tool.shortcut})` : ''}`}
+            aria-label={t(tool.labelKey)}
+            title={t('tool.tooltip', { tool: t(tool.labelKey), shortcut: t(tool.shortcutKey) })}
             onClick={() => setTool(tool.name)}
           >
             <Icon name={tool.icon} />
-            {tool.shortcut && <span className="tool-shortcut" aria-hidden="true">{tool.shortcut}</span>}
+            <span className="tool-shortcut" aria-hidden="true">{t(tool.shortcutKey)}</span>
           </button>
         </div>
       ))}

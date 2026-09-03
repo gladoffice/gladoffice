@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { EASING_PRESETS } from '../../engine/easing'
+import { t } from '../../i18n'
 import type { Easing, EasingPresetName, Vec2 } from '../../model/types'
 import { useDocumentStore } from '../../store/document'
 import { SetKeyframeEasingCommand } from '../../store/track-commands'
@@ -11,7 +12,7 @@ const GRAPH = { left: 16, top: 12, width: 188, height: 120, minY: -0.6, maxY: 1.
 let easingEditSequence = 0
 
 function presetLabel(name: EasingPresetName): string {
-  return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase())
+  return t(`easing.${name}`)
 }
 
 function easingHandles(easing: Easing | undefined): { p1: Vec2; p2: Vec2 } {
@@ -121,7 +122,7 @@ export function EasingEditor({
       className="easing-editor"
       ref={editorRef}
       role="dialog"
-      aria-label="Easing editor"
+      aria-label={t('easing.editor')}
       style={{
         left: safeLeft,
         top: safeTop,
@@ -130,17 +131,17 @@ export function EasingEditor({
     >
       <header>
         <div>
-          <strong>Custom easing</strong>
-          <span>{keyframeIds.length} keyframe{keyframeIds.length === 1 ? '' : 's'}</span>
+          <strong>{t('easing.custom')}</strong>
+          <span>{t(keyframeIds.length === 1 ? 'easing.keyframeCount.one' : 'easing.keyframeCount.other', { count: keyframeIds.length })}</span>
         </div>
-        <button type="button" aria-label="Close easing editor" title="Close easing editor" onClick={onClose}><Icon name="close" /></button>
+        <button type="button" aria-label={t('easing.close')} title={t('easing.close')} onClick={onClose}><Icon name="close" /></button>
       </header>
 
       <svg
         className="easing-curve"
         ref={graphRef}
         viewBox="0 0 220 144"
-        aria-label="Cubic bezier curve"
+        aria-label={t('easing.curve')}
         onPointerMove={updateFromPointer}
         onPointerUp={(event) => {
           dragging.current = null
@@ -165,7 +166,7 @@ export function EasingEditor({
               cy={point.y}
               r={5}
               tabIndex={0}
-              aria-label={`Drag ${handle.toUpperCase()}`}
+              aria-label={t('easing.dragHandle', { handle: handle.toUpperCase() })}
               onPointerDown={(event) => {
                 beginEdit()
                 dragging.current = handle
@@ -199,9 +200,9 @@ export function EasingEditor({
         ))}
       </div>
 
-      <div className="easing-presets" aria-label="Easing presets">
-        <button type="button" onClick={() => apply({ kind: 'linear' })}>Linear</button>
-        <button type="button" onClick={() => apply({ kind: 'hold' })}>Hold</button>
+      <div className="easing-presets" aria-label={t('timeline.easingPresets')}>
+        <button type="button" onClick={() => apply({ kind: 'linear' })}>{t('easing.linear')}</button>
+        <button type="button" onClick={() => apply({ kind: 'hold' })}>{t('easing.hold')}</button>
         {PRESET_NAMES.map((name) => (
           <button type="button" key={name} onClick={() => apply({ kind: 'preset', name })}>
             {presetLabel(name)}

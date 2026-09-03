@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n'
 import { useDocumentStore } from '../../store/document'
 import { usePlaybackStore } from '../../store/playback'
 import { SetProjectTimingCommand } from '../../store/project-commands'
@@ -74,12 +75,12 @@ export function TransportBar() {
   }
 
   return (
-    <div className="timeline-transport" aria-label="Playback controls">
+    <div className="timeline-transport" aria-label={t('timeline.playbackControls')}>
       <div className="transport-buttons">
         <button
           type="button"
-          aria-label="Go to start"
-          title="Go to start (Home)"
+          aria-label={t('timeline.goToStart')}
+          title={t('timeline.goToStartShortcut')}
           onClick={() => usePlaybackStore.getState().seek(0)}
         >
           <Icon name="start" />
@@ -87,8 +88,8 @@ export function TransportBar() {
         <button
           className="transport-play"
           type="button"
-          aria-label={playing ? 'Pause animation' : 'Play animation'}
-          title={playing ? 'Pause (Space)' : 'Play (Space)'}
+          aria-label={t(playing ? 'timeline.pauseAnimation' : 'timeline.playAnimation')}
+          title={t(playing ? 'timeline.pauseShortcut' : 'timeline.playShortcut')}
           onClick={togglePlayback}
         >
           <Icon name={playing ? 'pause' : 'play'} />
@@ -96,9 +97,9 @@ export function TransportBar() {
         <button
           className={loop ? 'is-active' : ''}
           type="button"
-          aria-label="Loop playback"
+          aria-label={t('timeline.loopPlayback')}
           aria-pressed={loop}
-          title="Loop playback"
+          title={t('timeline.loopPlayback')}
           onClick={() => usePlaybackStore.getState().setLoop(!loop)}
         >
           <Icon name="loop" />
@@ -106,9 +107,9 @@ export function TransportBar() {
         <button
           className={`auto-key-button${autoKey ? ' is-recording' : ''}`}
           type="button"
-          aria-label="Auto-key"
+          aria-label={t('timeline.autoKey')}
           aria-pressed={autoKey}
-          title="Auto-key animated property changes"
+          title={t('timeline.autoKeyHint')}
           onClick={() => useTimelineStore.getState().setAutoKey(!autoKey)}
         >
           <Icon name="record" />
@@ -116,28 +117,28 @@ export function TransportBar() {
       </div>
 
       <div className="timeline-transport-right">
-        <output className="timeline-timecode" aria-label="Current time and duration">
+        <output className="timeline-timecode" aria-label={t('timeline.currentTimeDuration')}>
           <span>{formatTimecode(currentTime, fps)}</span>
           <span className="timeline-time-total">/ {formatTimecode(duration, fps)}</span>
         </output>
 
         <div className="timeline-settings">
           <TimingField
-            label="Duration"
+            label={t('timeline.duration')}
             value={Number((duration / 1000).toFixed(3))}
             min={0.001}
             step={0.1}
-            suffix="s"
+            suffix={t('timeline.secondsShort')}
             onCommit={(seconds) => useDocumentStore.getState().execute(
               SetProjectTimingCommand({ duration: seconds * 1000 }),
             )}
           />
           <TimingField
-            label="Frame rate"
+            label={t('timeline.frameRate')}
             value={fps}
             min={1}
             step={1}
-            suffix="fps"
+            suffix={t('timeline.fpsShort')}
             onCommit={(nextFps) => useDocumentStore.getState().execute(
               SetProjectTimingCommand({ fps: nextFps }),
             )}
@@ -145,8 +146,8 @@ export function TransportBar() {
           <span
             className="timeline-snap-status"
             role="img"
-            aria-label="Snap to frames on"
-            title="Snap to frames is on; hold Alt to bypass"
+            aria-label={t('timeline.snapOn')}
+            title={t('timeline.snapHint')}
           >
             <Icon name="snap" />
           </span>

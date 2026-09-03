@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { t } from '../../i18n'
 import { usePlaybackStore } from '../../store/playback'
 import { getTimelineTickSpacing } from './helpers'
 
@@ -43,7 +44,7 @@ export function TimeRuler({ duration, pixelsPerSecond, scrollLeft, viewportWidth
   return (
     <div
       className="timeline-ruler"
-      aria-label="Time ruler"
+      aria-label={t('timeline.timeRuler')}
       onPointerDown={(event) => {
         if (event.button !== 0) return
         pointerId.current = event.pointerId

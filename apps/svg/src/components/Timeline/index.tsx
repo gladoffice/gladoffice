@@ -5,6 +5,7 @@ import type {
   WheelEvent as ReactWheelEvent,
 } from 'react'
 import { EASING_PRESETS } from '../../engine/easing'
+import { t } from '../../i18n'
 import type { AnimTrack, Easing, EasingPresetName, NodeId, Project, SceneNode } from '../../model/types'
 import { useDocumentStore } from '../../store/document'
 import { usePlaybackStore } from '../../store/playback'
@@ -35,20 +36,6 @@ const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
 const NODE_ICONS: Record<SceneNode['type'], IconName> = {
   group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
   path: 'path', text: 'text', image: 'image',
-}
-
-const PROPERTY_LABELS: Record<AnimTrack['property'], string> = {
-  x: 'Position X',
-  y: 'Position Y',
-  rotation: 'Rotation',
-  scaleX: 'Scale X',
-  scaleY: 'Scale Y',
-  opacity: 'Opacity',
-  fillColor: 'Fill color',
-  strokeColor: 'Stroke color',
-  strokeWidth: 'Stroke width',
-  pathD: 'Path data',
-  dashOffset: 'Dash offset',
 }
 
 interface LayerEntry {
@@ -112,14 +99,18 @@ function layerEntries(project: Project): LayerEntry[] {
 }
 
 function presetLabel(name: EasingPresetName): string {
-  return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase())
+  return t(`easing.${name}`)
 }
 
 function easingLabel(easing: Easing): string {
-  if (easing.kind === 'linear') return 'linear'
-  if (easing.kind === 'hold') return 'hold'
-  if (easing.kind === 'preset') return presetLabel(easing.name).toLowerCase()
-  return 'custom bezier'
+  if (easing.kind === 'linear') return t('easing.linear')
+  if (easing.kind === 'hold') return t('easing.hold')
+  if (easing.kind === 'preset') return presetLabel(easing.name)
+  return t('easing.customBezier')
+}
+
+function propertyLabel(property: AnimTrack['property']): string {
+  return t(`timeline.property.${property}`)
 }
 
 function animationTimes(project: Project, node: SceneNode): number[] {
@@ -429,7 +420,7 @@ export function Timeline() {
     <section
       className={`timeline-dock${pointerFocused ? ' is-pointer-focused' : ''}`}
       ref={rootRef}
-      aria-label="Timeline"
+      aria-label={t('timeline.label')}
       tabIndex={0}
       onKeyDown={(event) => {
         setPointerFocused(false)
@@ -493,7 +484,7 @@ export function Timeline() {
         >
           <div className="timeline-header">
             <div className="timeline-corner">
-              <span>Layers</span>
+              <span>{t('timeline.layers')}</span>
             </div>
             <TimeRuler
               duration={project.duration}
@@ -522,8 +513,8 @@ export function Timeline() {
                         <button
                           className="timeline-disclosure"
                           type="button"
-                          aria-label={`${expanded ? 'Collapse' : 'Expand'} ${row.node.name} animation tracks`}
-                          title={`${expanded ? 'Collapse' : 'Expand'} ${row.node.name} animation tracks`}
+                          aria-label={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', { name: row.node.name })}
+                          title={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', { name: row.node.name })}
                           onClick={(event) => {
                             event.stopPropagation()
                             useTimelineStore.getState().toggleNode(row.node.id)
@@ -535,7 +526,7 @@ export function Timeline() {
                       <span className="timeline-layer-icon" aria-hidden="true"><Icon name={NODE_ICONS[row.node.type]} /></span>
                       <span className="timeline-layer-name">{row.node.name}</span>
                       {summaryTimes.length > 0 && (
-                        <span className="timeline-track-count" title={`${summaryTimes.length} keyframes`}>
+                        <span className="timeline-track-count" title={t('timeline.keyframeCount', { count: summaryTimes.length })}>
                           <span className="timeline-track-summary-diamond" aria-hidden="true" />
                         </span>
                       )}
@@ -557,8 +548,8 @@ export function Timeline() {
                           style={{ left: TIME_ORIGIN + time * effectivePixelsPerSecond / 1000 }}
                         />
                       ))}
-                      {summaryTimes.length === 0 && (project.tracks.length > 0 || row.node.id === entries.at(-1)?.node.id) && (
-                        <span className="timeline-empty-track">No keyframes yet. Use a property diamond or auto keyframe.</span>
+                      {summaryTimes.length === 0 && project.tracks.length > 0 && (
+                        <span className="timeline-empty-track">{t('timeline.noKeyframes')}</span>
                       )}
                     </div>
                   </div>
@@ -575,7 +566,7 @@ export function Timeline() {
                     onClick={(event) => selectLayer(row.node.id, event.shiftKey)}
                   >
                     <span className="timeline-property-diamond" aria-hidden="true" />
-                    <span className="timeline-property-name">{PROPERTY_LABELS[row.track.property]}</span>
+                    <span className="timeline-property-name">{propertyLabel(row.track.property)}</span>
                   </div>
                   <div className={`timeline-time-cell${trackSelected ? ' is-selected' : ''}`}>
                     {sortedKeyframes.slice(0, -1).map((keyframe, index) => {
@@ -603,9 +594,9 @@ export function Timeline() {
                           data-keyframe-id={keyframe.id}
                           type="button"
                           key={keyframe.id}
-                          aria-label={`${PROPERTY_LABELS[row.track.property]} keyframe at ${keyframe.time} milliseconds`}
+                          aria-label={t('timeline.keyframeAria', { property: propertyLabel(row.track.property), time: keyframe.time })}
                           aria-pressed={selected}
-                          title={`${PROPERTY_LABELS[row.track.property]} · ${Math.round(keyframe.time)} ms`}
+                          title={t('timeline.keyframeTitle', { property: propertyLabel(row.track.property), time: Math.round(keyframe.time) })}
                           style={{ left: TIME_ORIGIN + keyframe.time * effectivePixelsPerSecond / 1000 }}
                           onPointerDown={(event) => beginKeyframeDrag(event, keyframe.id)}
                           onPointerMove={moveKeyframeDrag}
@@ -628,6 +619,10 @@ export function Timeline() {
               )
             })}
           </div>
+
+          {project.tracks.length === 0 && (
+            <div className="timeline-empty-state">{t('timeline.emptyHint')}</div>
+          )}
 
           <div
             className="timeline-playhead"
@@ -657,7 +652,7 @@ export function Timeline() {
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <button className="is-danger" type="button" role="menuitem" onClick={() => deleteKeyframes(contextTargets)}>Delete</button>
+          <button className="is-danger" type="button" role="menuitem" onClick={() => deleteKeyframes(contextTargets)}>{t('menu.edit.delete')}</button>
           <div role="separator" />
           <div
             className="timeline-submenu-wrap"
@@ -666,20 +661,20 @@ export function Timeline() {
             <button
               type="button"
               role="menuitem"
-              aria-label="Choose keyframe easing"
-              title="Choose keyframe easing"
+              aria-label={t('timeline.chooseEasing')}
+              title={t('timeline.chooseEasing')}
               onClick={() => setEasingSubmenuOpen(true)}
             >
-              <span>Easing</span><Icon name="chevronRight" />
+              <span>{t('timeline.easing')}</span><Icon name="chevronRight" />
             </button>
             {easingSubmenuOpen && (
               <div
                 className={`timeline-easing-submenu${contextMenu.x > window.innerWidth - 440 ? ' is-left' : ''}`}
                 role="menu"
-                aria-label="Easing presets"
+                aria-label={t('timeline.easingPresets')}
               >
-                <button type="button" role="menuitem" onClick={() => applyEasing(contextTargets, { kind: 'linear' })}>Linear</button>
-                <button type="button" role="menuitem" onClick={() => applyEasing(contextTargets, { kind: 'hold' })}>Hold</button>
+                <button type="button" role="menuitem" onClick={() => applyEasing(contextTargets, { kind: 'linear' })}>{t('easing.linear')}</button>
+                <button type="button" role="menuitem" onClick={() => applyEasing(contextTargets, { kind: 'hold' })}>{t('easing.hold')}</button>
                 <div role="separator" />
                 {PRESET_NAMES.map((name) => (
                   <button
@@ -700,7 +695,7 @@ export function Timeline() {
                     setContextMenu(null)
                   }}
                 >
-                  Custom…
+                  {t('timeline.customEasing')}
                 </button>
               </div>
             )}

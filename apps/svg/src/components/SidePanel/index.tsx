@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { LayersPanel } from '../LayersPanel'
 import { PropertiesPanel } from '../PropertiesPanel'
+import { t } from '../../i18n'
 
 export function SidePanel() {
   const [activeTab, setActiveTab] = useState<'properties' | 'layers'>('properties')
 
   return (
-    <aside className="side-panel" aria-label="Inspector">
-      <div className="panel-tabs" role="tablist" aria-label="Inspector panels">
+    <aside className="side-panel" aria-label={t('side.inspector')}>
+      <div className="panel-tabs" role="tablist" aria-label={t('side.panels')}>
         <button
           className={`panel-tab${activeTab === 'properties' ? ' is-active' : ''}`}
           type="button"
@@ -15,7 +16,7 @@ export function SidePanel() {
           aria-selected={activeTab === 'properties'}
           onClick={() => setActiveTab('properties')}
         >
-          Properties
+          {t('side.properties')}
         </button>
         <button
           className={`panel-tab${activeTab === 'layers' ? ' is-active' : ''}`}
@@ -24,7 +25,7 @@ export function SidePanel() {
           aria-selected={activeTab === 'layers'}
           onClick={() => setActiveTab('layers')}
         >
-          Layers
+          {t('side.layers')}
         </button>
       </div>
       {activeTab === 'properties' ? (

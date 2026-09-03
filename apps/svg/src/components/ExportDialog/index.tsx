@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { t, translateMessage } from '../../i18n'
 import { exportAnimatedSvg } from '../../io/animated-svg-export'
 import { exportLottie } from '../../io/lottie-export'
 import { serializeProject } from '../../io/project-file'
@@ -22,7 +23,7 @@ const FORMAT_DETAILS: Record<ExportFormat, { extension: string; mimeType: string
 
 function filenameStem(name: string): string {
   const cleaned = name.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ')
-  return cleaned || 'Untitled motion'
+  return cleaned || t('export.untitled')
 }
 
 function filenameWithExtension(filename: string, extension: string): string {
@@ -35,9 +36,9 @@ function filenameWithExtension(filename: string, extension: string): string {
 }
 
 function byteSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  if (bytes < 1024) return t('export.size.bytes', { size: bytes })
+  if (bytes < 1024 * 1024) return t('export.size.kilobytes', { size: (bytes / 1024).toFixed(1) })
+  return t('export.size.megabytes', { size: (bytes / (1024 * 1024)).toFixed(1) })
 }
 
 function escapeHtml(value: string): string {
@@ -134,21 +135,21 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
       >
         <header className="export-dialog-header">
           <div>
-            <h1 id="export-dialog-title">Export</h1>
-            <p>Create a standalone file from the current project.</p>
+            <h1 id="export-dialog-title">{t('export.title')}</h1>
+            <p>{t('export.description')}</p>
           </div>
           <button
             ref={closeButton}
             className="export-dialog-close"
             type="button"
-            aria-label="Close export dialog"
+            aria-label={t('export.close')}
             onClick={onClose}
           >
-            Close
+            {t('export.closeButton')}
           </button>
         </header>
 
-        <div className="export-dialog-tabs" role="tablist" aria-label="Export format">
+        <div className="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
           <button
             type="button"
             role="tab"
@@ -156,7 +157,7 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
             className={format === 'animated-svg' ? 'is-active' : undefined}
             onClick={() => chooseFormat('animated-svg')}
           >
-            Animated SVG
+            {t('export.animatedSvg')}
           </button>
           <button
             type="button"
@@ -165,7 +166,7 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
             className={format === 'static-svg' ? 'is-active' : undefined}
             onClick={() => chooseFormat('static-svg')}
           >
-            Static SVG
+            {t('export.staticSvg')}
           </button>
           <button
             type="button"
@@ -174,7 +175,7 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
             className={format === 'project-json' ? 'is-active' : undefined}
             onClick={() => chooseFormat('project-json')}
           >
-            Project JSON
+            {t('export.projectJson')}
           </button>
           <button
             type="button"
@@ -183,14 +184,14 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
             className={format === 'lottie' ? 'is-active' : undefined}
             onClick={() => chooseFormat('lottie')}
           >
-            Lottie
+            {t('export.lottie')}
           </button>
         </div>
 
         <div className="export-dialog-body">
           <div className="export-dialog-options">
             <label className="export-filename-field">
-              <span>Filename</span>
+              <span>{t('export.filename')}</span>
               <input
                 type="text"
                 value={filename}
@@ -207,20 +208,20 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
                 onChange={(event) => setLoop(event.target.checked)}
               />
               <span>
-                <strong>Loop animation</strong>
-                <small>Repeat continuously after export.</small>
+                <strong>{t('export.loop')}</strong>
+                <small>{t('export.loopHint')}</small>
               </span>
             </label>
 
             <div className="export-file-meta">
-              <span>File size</span>
+              <span>{t('export.fileSize')}</span>
               <output>{byteSize(size)}</output>
             </div>
             {format === 'lottie' && lottieExport.warnings.length > 0 && (
               <div className="export-warning-list" role="status">
-                <strong>Export warnings</strong>
+                <strong>{t('export.warnings')}</strong>
                 <ul>
-                  {lottieExport.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                  {lottieExport.warningMessages.map((warning, index) => <li key={`${warning.key}-${index}`}>{translateMessage(warning)}</li>)}
                 </ul>
               </div>
             )}
@@ -228,10 +229,10 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
 
           <div className="export-preview">
             <div className="export-preview-heading">
-              <strong>Preview</strong>
-              <span>{format === 'project-json' || format === 'lottie' ? 'Source' : 'Live'}</span>
+              <strong>{t('export.preview')}</strong>
+              <span>{t(format === 'project-json' || format === 'lottie' ? 'export.source' : 'export.live')}</span>
             </div>
-            <iframe title="Export preview" sandbox="" srcDoc={preview} />
+            <iframe title={t('export.previewAria')} sandbox="" srcDoc={preview} />
           </div>
         </div>
 
@@ -243,13 +244,11 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
               type="button"
               onClick={() => {
                 void copyText(contents)
-                  .then(() => setStatus('Copied to clipboard.'))
-                  .catch((error: unknown) => setStatus(
-                    error instanceof Error ? error.message : 'Unable to copy.',
-                  ))
+                  .then(() => setStatus(t('export.copied')))
+                  .catch(() => setStatus(t('export.copyFailed')))
               }}
             >
-              Copy to clipboard
+              {t('export.copy')}
             </button>
             <button
               className="export-action-primary"
@@ -260,10 +259,10 @@ export function ExportDialog({ project, currentTime, onClose }: ExportDialogProp
                   filenameWithExtension(filename, details.extension),
                   details.mimeType,
                 )
-                setStatus('Download started.')
+                setStatus(t('export.downloadStarted'))
               }}
             >
-              Download
+              {t('export.download')}
             </button>
           </div>
         </footer>

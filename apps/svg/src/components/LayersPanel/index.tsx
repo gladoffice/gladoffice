@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DragEvent, MouseEvent } from 'react'
+import { t } from '../../i18n'
 import { findParentId } from '../../model/geometry'
 import type { NodeId, Project, SceneNode } from '../../model/types'
 import { SetNodePropsCommand } from '../../store/commands'
@@ -153,8 +154,8 @@ export function LayersPanel() {
             <button
               className="layer-disclosure"
               type="button"
-              aria-label={isCollapsed ? `Expand ${node.name}` : `Collapse ${node.name}`}
-              title={isCollapsed ? `Expand ${node.name}` : `Collapse ${node.name}`}
+              aria-label={t(isCollapsed ? 'layers.expand' : 'layers.collapse', { name: node.name })}
+              title={t(isCollapsed ? 'layers.expand' : 'layers.collapse', { name: node.name })}
               onClick={(event) => {
                 event.stopPropagation()
                 setCollapsed((current) => {
@@ -172,7 +173,7 @@ export function LayersPanel() {
           {renaming?.id === id ? (
             <input
               className="layer-name-input"
-              aria-label="Layer name"
+              aria-label={t('layers.name')}
               autoFocus
               value={renaming.value}
               onClick={(event) => event.stopPropagation()}
@@ -189,8 +190,8 @@ export function LayersPanel() {
           <button
             className={`layer-toggle${node.visible ? ' is-on' : ''}`}
             type="button"
-            aria-label={`${node.visible ? 'Hide' : 'Show'} ${node.name}`}
-            title={node.visible ? 'Hide layer' : 'Show layer'}
+            aria-label={t(node.visible ? 'layers.hideNamed' : 'layers.showNamed', { name: node.name })}
+            title={t(node.visible ? 'layers.hide' : 'layers.show')}
             onClick={(event) => {
               event.stopPropagation()
               const command = SetNodePropsCommand([id], { visible: !node.visible })
@@ -203,8 +204,8 @@ export function LayersPanel() {
           <button
             className={`layer-toggle${node.locked ? ' is-on' : ''}`}
             type="button"
-            aria-label={`${node.locked ? 'Unlock' : 'Lock'} ${node.name}`}
-            title={node.locked ? 'Unlock layer' : 'Lock layer'}
+            aria-label={t(node.locked ? 'layers.unlockNamed' : 'layers.lockNamed', { name: node.name })}
+            title={t(node.locked ? 'layers.unlock' : 'layers.lock')}
             onClick={(event) => {
               event.stopPropagation()
               const command = SetNodePropsCommand([id], { locked: !node.locked })
@@ -238,14 +239,14 @@ export function LayersPanel() {
       }}
     >
       <div className="layers-heading">
-        <span>{project.rootIds.length} root layers</span>
-        <span>Top layers render first here</span>
+        <span>{t('layers.rootCount', { count: project.rootIds.length })}</span>
+        <span>{t('layers.orderHint')}</span>
       </div>
-      <div className="layers-tree" role="tree" aria-label="Document layers">
+      <div className="layers-tree" role="tree" aria-label={t('layers.documentLayers')}>
         {[...project.rootIds].reverse().map((id) => renderRow(id, 0, new Set()))}
       </div>
       {project.rootIds.length === 0 && (
-        <div className="empty-panel"><p>No layers</p><span>Draw a shape to add your first layer.</span></div>
+        <div className="empty-panel"><p>{t('layers.noLayers')}</p><span>{t('layers.noLayersHint')}</span></div>
       )}
       {contextMenu && contextNode && (
         <div
@@ -254,17 +255,17 @@ export function LayersPanel() {
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <button type="button" role="menuitem" onClick={() => { duplicateSelection(); setContextMenu(null) }}>Duplicate</button>
-          <button className="is-danger" type="button" role="menuitem" onClick={() => { deleteSelection(); setContextMenu(null) }}>Delete</button>
+          <button type="button" role="menuitem" onClick={() => { duplicateSelection(); setContextMenu(null) }}>{t('menu.edit.duplicate')}</button>
+          <button className="is-danger" type="button" role="menuitem" onClick={() => { deleteSelection(); setContextMenu(null) }}>{t('menu.edit.delete')}</button>
           <div role="separator" />
-          <button type="button" role="menuitem" onClick={() => { groupSelection(); setContextMenu(null) }}>Group</button>
+          <button type="button" role="menuitem" onClick={() => { groupSelection(); setContextMenu(null) }}>{t('menu.edit.group')}</button>
           <button
             type="button"
             role="menuitem"
             disabled={contextNode.type !== 'group' && !selectedIds.some((id) => project.nodes[id]?.type === 'group')}
             onClick={() => { ungroupSelection(); setContextMenu(null) }}
           >
-            Ungroup
+            {t('menu.edit.ungroup')}
           </button>
         </div>
       )}

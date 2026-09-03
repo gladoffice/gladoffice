@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid'
+import type { TranslationMessage, TranslationVars } from '../i18n'
 import {
   createEllipse,
   createGroup,
@@ -26,6 +27,7 @@ interface ImportContext {
   fps: number
   inFrame: number
   warnings: string[]
+  warningMessages: TranslationMessage[]
   warningSet: Set<string>
   nodes: Record<string, SceneNode>
   tracks: AnimTrack[]
@@ -100,10 +102,11 @@ function stringAt(value: unknown, path: string): string {
   return value
 }
 
-function warn(context: ImportContext, message: string): void {
+function warn(context: ImportContext, message: string, key: string, vars?: TranslationVars): void {
   if (context.warningSet.has(message)) return
   context.warningSet.add(message)
   context.warnings.push(message)
+  context.warningMessages.push(vars ? { key, vars } : { key })
 }
 
 function clamp(value: number, min = 0, max = 1): number {
@@ -160,7 +163,7 @@ function readProperty<T>(
   if (value === undefined) return { value: fallback, keyframes: null }
   const object = objectAt(value, path)
   if (typeof object.x === 'string' && object.x.trim()) {
-    warn(context, `Expression on ${path} is unsupported and was ignored.`)
+    warn(context, `Expression on ${path} is unsupported and was ignored.`, 'io.lottie.expressionIgnored', { path })
   }
   const rawKeyframes = object.k
   const isAnimated = object.a === 1 || (
@@ -228,7 +231,7 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
     ? object.p as JsonObject
     : null
   if (positionObject?.s === true && positionObject.x !== undefined && positionObject.y !== undefined) {
-    warn(context, `Split-dimension position at ${path}.p was combined into x/y tracks.`)
+    warn(context, `Split-dimension position at ${path}.p was combined into x/y tracks.`, 'io.lottie.splitPosition', { path })
     const x = readProperty(positionObject.x, `${path}.p.x`, 0, decodeScalar, context)
     const y = readProperty(positionObject.y, `${path}.p.y`, 0, decodeScalar, context)
     const xTrack = propertyTrack('x', x)
@@ -251,7 +254,7 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
   }
 
   const anchor = readProperty(object.a, `${path}.a`, [0, 0, 0], decodeVector, context)
-  if (anchor.keyframes) warn(context, `Animated anchor at ${path}.a is unsupported; its first value was used.`)
+  if (anchor.keyframes) warn(context, `Animated anchor at ${path}.a is unsupported; its first value was used.`, 'io.lottie.animatedAnchor', { path })
   const scale = readProperty(object.s, `${path}.s`, [100, 100, 100], decodeVector, context)
   if (scale.keyframes) {
     tracks.push({
@@ -273,7 +276,7 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
   const skew = readProperty(object.sk, `${path}.sk`, 0, decodeScalar, context)
   const skewAxis = readProperty(object.sa, `${path}.sa`, 0, decodeScalar, context)
   if (skew.value !== 0 || skewAxis.value !== 0 || skew.keyframes || skewAxis.keyframes) {
-    warn(context, `Skew transform at ${path} is unsupported and was ignored.`)
+    warn(context, `Skew transform at ${path} is unsupported and was ignored.`, 'io.lottie.skewIgnored', { path })
   }
   return {
     transform: {
@@ -397,14 +400,14 @@ function uniqueId(preferred: unknown, context: ImportContext): string {
   }
   const replacement = nanoid()
   context.usedIds.add(replacement)
-  warn(context, `Duplicate Lottie node id “${candidate}” was replaced.`)
+  warn(context, `Duplicate Lottie node id “${candidate}” was replaced.`, 'io.lottie.duplicateId', { id: candidate })
   return replacement
 }
 
 function readFill(item: JsonObject, path: string, context: ImportContext): { paint: Paint; tracks: TrackSpec[] } {
   const color = readProperty(item.c, `${path}.c`, [0, 0, 0, 1], decodeColor, context)
   const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
-  if (opacity.keyframes) warn(context, `Animated fill opacity at ${path}.o is unsupported; its first value was used.`)
+  if (opacity.keyframes) warn(context, `Animated fill opacity at ${path}.o is unsupported; its first value was used.`, 'io.lottie.animatedFillOpacity', { path })
   const alpha = clamp(opacity.value / 100)
   const tracks: TrackSpec[] = []
   if (color.keyframes) {
@@ -419,14 +422,14 @@ function readFill(item: JsonObject, path: string, context: ImportContext): { pai
 function readStroke(item: JsonObject, path: string, context: ImportContext): { stroke: Stroke; tracks: TrackSpec[] } {
   const color = readProperty(item.c, `${path}.c`, [0, 0, 0, 1], decodeColor, context)
   const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
-  if (opacity.keyframes) warn(context, `Animated stroke opacity at ${path}.o is unsupported; its first value was used.`)
+  if (opacity.keyframes) warn(context, `Animated stroke opacity at ${path}.o is unsupported; its first value was used.`, 'io.lottie.animatedStrokeOpacity', { path })
   const width = readProperty(item.w, `${path}.w`, 1, decodeScalar, context)
   const lineCaps: Record<number, Stroke['cap']> = { 1: 'butt', 2: 'round', 3: 'square' }
   const lineJoins: Record<number, Stroke['join']> = { 1: 'miter', 2: 'round', 3: 'bevel' }
   const capNumber = item.lc === undefined ? 1 : numberAt(item.lc, `${path}.lc`)
   const joinNumber = item.lj === undefined ? 1 : numberAt(item.lj, `${path}.lj`)
-  if (!lineCaps[capNumber]) warn(context, `Unknown line cap at ${path}.lc was replaced with butt.`)
-  if (!lineJoins[joinNumber]) warn(context, `Unknown line join at ${path}.lj was replaced with miter.`)
+  if (!lineCaps[capNumber]) warn(context, `Unknown line cap at ${path}.lc was replaced with butt.`, 'io.lottie.unknownLineCap', { path })
+  if (!lineJoins[joinNumber]) warn(context, `Unknown line join at ${path}.lj was replaced with miter.`, 'io.lottie.unknownLineJoin', { path })
   const dash: number[] = []
   let dashOffset = 0
   let dashOffsetTrack: TrackSpec | null = null
@@ -437,12 +440,12 @@ function readStroke(item: JsonObject, path: string, context: ImportContext): { s
       const amount = readProperty(dashItem.v, `${path}.d[${index}].v`, 0, decodeScalar, context)
       if (name === 'd' || name === 'g') {
         dash.push(amount.value)
-        if (amount.keyframes) warn(context, `Animated dash lengths at ${path}.d are unsupported; their first values were used.`)
+        if (amount.keyframes) warn(context, `Animated dash lengths at ${path}.d are unsupported; their first values were used.`, 'io.lottie.animatedDashLengths', { path })
       } else if (name === 'o') {
         dashOffset = amount.value
         dashOffsetTrack = propertyTrack('dashOffset', amount)
       } else {
-        warn(context, `Unknown dash entry “${name}” at ${path}.d was ignored.`)
+        warn(context, `Unknown dash entry “${name}” at ${path}.d was ignored.`, 'io.lottie.unknownDashEntry', { name, path })
       }
     })
   }
@@ -478,9 +481,9 @@ function readStyle(items: JsonObject[], path: string, context: ImportContext): S
   let foundStroke = false
   items.forEach((item, index) => {
     if (item.ty === 'gf' || item.ty === 'gs') {
-      warn(context, `Gradient shape at ${path}[${index}] is unsupported and was skipped.`)
+      warn(context, `Gradient shape at ${path}[${index}] is unsupported and was skipped.`, 'io.lottie.unsupportedGradient', { path: `${path}[${index}]` })
     } else if (item.ty === 'fl' && item.hd !== true) {
-      if (foundFill) warn(context, `Multiple fills at ${path} were reduced to the first supported fill.`)
+      if (foundFill) warn(context, `Multiple fills at ${path} were reduced to the first supported fill.`, 'io.lottie.multipleFills', { path })
       if (!foundFill) {
         const result = readFill(item, `${path}[${index}]`, context)
         fill = result.paint
@@ -488,7 +491,7 @@ function readStyle(items: JsonObject[], path: string, context: ImportContext): S
         foundFill = true
       }
     } else if (item.ty === 'st' && item.hd !== true) {
-      if (foundStroke) warn(context, `Multiple strokes at ${path} were reduced to the first supported stroke.`)
+      if (foundStroke) warn(context, `Multiple strokes at ${path} were reduced to the first supported stroke.`, 'io.lottie.multipleStrokes', { path })
       if (!foundStroke) {
         const result = readStroke(item, `${path}[${index}]`, context)
         stroke = result.stroke
@@ -520,7 +523,7 @@ function geometryNode(
     const size = readProperty(item.s, `${path}.s`, [0, 0], decodeVector, context)
     const radius = readProperty(item.r, `${path}.r`, 0, decodeScalar, context)
     if (position.keyframes || size.keyframes || radius.keyframes) {
-      warn(context, `Animated rectangle geometry at ${path} is unsupported; its first values were used.`)
+      warn(context, `Animated rectangle geometry at ${path} is unsupported; its first values were used.`, 'io.lottie.animatedGeometry', { shape: 'rectangle', path })
     }
     const width = Math.max(0, size.value[0])
     const height = Math.max(0, size.value[1])
@@ -534,7 +537,7 @@ function geometryNode(
     const position = readProperty(item.p, `${path}.p`, [0, 0], decodeVector, context)
     const size = readProperty(item.s, `${path}.s`, [0, 0], decodeVector, context)
     if (position.keyframes || size.keyframes) {
-      warn(context, `Animated ellipse geometry at ${path} is unsupported; its first values were used.`)
+      warn(context, `Animated ellipse geometry at ${path} is unsupported; its first values were used.`, 'io.lottie.animatedGeometry', { shape: 'ellipse', path })
     }
     return {
       node: createEllipse({ ...common, rx: Math.max(0, size.value[0] / 2), ry: Math.max(0, size.value[1] / 2) }),
@@ -596,7 +599,7 @@ function importContainer(
   const supportedTypes = new Set(['gr', 'rc', 'el', 'sh', 'fl', 'st', 'tr', 'gf', 'gs'])
   items.forEach((item, index) => {
     if (typeof item.ty === 'string' && !supportedTypes.has(item.ty)) {
-      warn(context, `Unsupported shape type “${item.ty}” at ${path}[${index}] was skipped.`)
+      warn(context, `Unsupported shape type “${item.ty}” at ${path}[${index}] was skipped.`, 'io.lottie.unsupportedShape', { type: String(item.ty), path: `${path}[${index}]` })
     }
   })
   const style = readStyle(items, path, context)
@@ -709,20 +712,20 @@ function importLayer(layer: JsonObject, index: number, context: ImportContext): 
   if (layer.ty !== 4) {
     const labels: Record<number, string> = { 0: 'precomposition', 2: 'image', 5: 'text' }
     const type = typeof layer.ty === 'number' ? labels[layer.ty] ?? `type ${layer.ty}` : 'unknown type'
-    warn(context, `Unsupported ${type} layer “${name}” was skipped.`)
+    warn(context, `Unsupported ${type} layer “${name}” was skipped.`, 'io.lottie.unsupportedLayer', { type, name })
     return null
   }
   if (layer.hasMask === true || (Array.isArray(layer.masksProperties) && layer.masksProperties.length > 0)) {
-    warn(context, `Masks on layer “${name}” are unsupported and were ignored.`)
+    warn(context, `Masks on layer “${name}” are unsupported and were ignored.`, 'io.lottie.masksIgnored', { name })
   }
   if (layer.tt !== undefined && layer.tt !== 0) {
-    warn(context, `Matte on layer “${name}” is unsupported and was ignored.`)
+    warn(context, `Matte on layer “${name}” is unsupported and was ignored.`, 'io.lottie.matteIgnored', { name })
   }
   if (layer.td !== undefined && layer.td !== 0) {
-    warn(context, `Matte source on layer “${name}” is unsupported and was ignored.`)
+    warn(context, `Matte source on layer “${name}” is unsupported and was ignored.`, 'io.lottie.matteSourceIgnored', { name })
   }
-  if (layer.ddd === 1) warn(context, `3D transform on layer “${name}” was imported as 2D.`)
-  if (containsExpression(layer)) warn(context, `Expressions on layer “${name}” are unsupported and were ignored.`)
+  if (layer.ddd === 1) warn(context, `3D transform on layer “${name}” was imported as 2D.`, 'io.lottie.threeDLayer', { name })
+  if (containsExpression(layer)) warn(context, `Expressions on layer “${name}” are unsupported and were ignored.`, 'io.lottie.expressionsIgnored', { name })
   const shapes = arrayAt(layer.shapes, `${path}.shapes`).map((value, shapeIndex) => (
     objectAt(value, `${path}.shapes[${shapeIndex}]`)
   ))
@@ -741,7 +744,7 @@ function importLayer(layer: JsonObject, index: number, context: ImportContext): 
 }
 
 /** Import shape layers from the supported Lottie/bodymovin 5.7 subset. */
-export function importLottie(json: Record<string, unknown>): { project: Project; warnings: string[] } {
+export function importLottie(json: Record<string, unknown>): { project: Project; warnings: string[]; warningMessages: TranslationMessage[] } {
   const root = objectAt(json, 'lottie')
   const version = stringAt(root.v, 'lottie.v')
   const fps = numberAt(root.fr, 'lottie.fr')
@@ -753,29 +756,31 @@ export function importLottie(json: Record<string, unknown>): { project: Project;
   if (outFrame < inFrame) fail('lottie.op must not be before lottie.ip')
   if (width <= 0 || height <= 0) fail('lottie.w and lottie.h must be greater than zero')
   const warnings: string[] = []
+  const warningMessages: TranslationMessage[] = []
   const context: ImportContext = {
     fps,
     inFrame,
     warnings,
+    warningMessages,
     warningSet: new Set(),
     nodes: Object.create(null) as Record<string, SceneNode>,
     tracks: [],
     usedIds: new Set(),
   }
   if (!/^5\.7(?:\.|$)/.test(version)) {
-    warn(context, `Lottie version “${version}” is outside the targeted 5.7.x subset; supported shapes were imported where possible.`)
+    warn(context, `Lottie version “${version}” is outside the targeted 5.7.x subset; supported shapes were imported where possible.`, 'io.lottie.version', { version })
   }
-  if (root.ddd === 1) warn(context, 'The Lottie document uses 3D layers; supported shape content was imported as 2D.')
+  if (root.ddd === 1) warn(context, 'The Lottie document uses 3D layers; supported shape content was imported as 2D.', 'io.lottie.document3d')
   if (root.assets !== undefined) {
     const assets = arrayAt(root.assets, 'lottie.assets')
     assets.forEach((asset, index) => {
       const object = objectAt(asset, `lottie.assets[${index}]`)
       const kind = object.p !== undefined ? 'image' : object.layers !== undefined ? 'precomposition' : 'asset'
-      warn(context, `Unsupported ${kind} “${String(object.id ?? index)}” was skipped.`)
+      warn(context, `Unsupported ${kind} “${String(object.id ?? index)}” was skipped.`, 'io.lottie.unsupportedAsset', { type: kind, id: String(object.id ?? index) })
     })
   }
   if (root.fonts !== undefined || root.chars !== undefined) {
-    warn(context, 'Lottie fonts and text glyphs are unsupported and were skipped.')
+    warn(context, 'Lottie fonts and text glyphs are unsupported and were skipped.', 'io.lottie.fontsSkipped')
   }
   const layerValues = arrayAt(root.layers, 'lottie.layers')
   const importedLayers: SceneNode[] = []
@@ -797,5 +802,5 @@ export function importLottie(json: Record<string, unknown>): { project: Project;
     rootIds,
     tracks: context.tracks,
   }
-  return { project, warnings }
+  return { project, warnings, warningMessages }
 }

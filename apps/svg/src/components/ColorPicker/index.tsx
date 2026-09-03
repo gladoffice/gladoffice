@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { t } from '../../i18n'
 import type { GradientStop, Paint } from '../../model/types'
 
 interface RGBA { r: number; g: number; b: number; a: number }
@@ -163,7 +164,7 @@ function ColorControls({
         <span className="color-hsv-thumb" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }} />
       </div>
       <label className="color-slider-row">
-        <span>Hue</span>
+        <span>{t('color.hue')}</span>
         <input
           className="hue-slider"
           type="range"
@@ -175,7 +176,7 @@ function ColorControls({
         />
       </label>
       <label className="color-slider-row">
-        <span>Alpha</span>
+        <span>{t('color.alpha')}</span>
         <input
           className="alpha-slider"
           style={{ '--alpha-color': rgbaString({ ...rgba, a: 1 }) } as React.CSSProperties}
@@ -189,7 +190,7 @@ function ColorControls({
         />
       </label>
       <label className="color-hex-row">
-        <span>Hex</span>
+        <span>{t('color.hex')}</span>
         <input
           value={hexValue}
           maxLength={7}
@@ -202,12 +203,12 @@ function ColorControls({
         />
         <output>{Math.round(alpha * 100)}%</output>
       </label>
-      <div className="color-swatches" aria-label="Color swatches">
+      <div className="color-swatches" aria-label={t('color.swatches')}>
         {SWATCHES.map((swatch) => (
           <button
             type="button"
             key={swatch}
-            aria-label={`Set color ${swatch}`}
+            aria-label={t('color.setColor', { color: swatch })}
             style={{ background: swatch }}
             onClick={() => { beginEdit(); onChange(swatch, alpha) }}
           />
@@ -248,10 +249,10 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
   const colorString = rgbaString({ ...activeColor, a: 1 })
   const gradientStops = useMemo(() => gradient?.stops ?? [], [gradient])
   const paintLabel = paint.kind === 'none'
-    ? 'None'
+    ? t('color.none')
     : paint.kind === 'solid'
       ? paint.color.replace(/^#/, '').toUpperCase()
-      : 'Linear gradient'
+      : t('color.linearGradient')
 
   const updateActiveColor = (color: string, alpha: number) => {
     if (paint.kind === 'solid') {
@@ -269,9 +270,9 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
       <button
         className={`paint-trigger${animated ? ' is-animated' : ''}`}
         type="button"
-        aria-label={`Edit ${label}`}
+        aria-label={t('color.edit', { target: label })}
         aria-expanded={open}
-        title={`Edit ${label}`}
+        title={t('color.edit', { target: label })}
         onClick={() => setOpen((value) => !value)}
       >
         <span className={`paint-chip${paint.kind === 'none' ? ' is-none' : ''}`} style={{ background: paintPreview(paint) }} />
@@ -280,7 +281,7 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
       </button>
       {open && (
         <div className="color-popover">
-          <div className="paint-kind-tabs" role="group" aria-label={`${label} paint type`}>
+          <div className="paint-kind-tabs" role="group" aria-label={t('color.paintType', { target: label })}>
             {(['none', 'solid', 'linear-gradient'] as const).map((kind) => (
               <button
                 type="button"
@@ -293,7 +294,7 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
                   if (kind === 'linear-gradient') emit(defaultGradient(colorString))
                 }}
               >
-                {kind === 'linear-gradient' ? 'Gradient' : kind[0].toUpperCase() + kind.slice(1)}
+                {t(kind === 'linear-gradient' ? 'color.gradient' : `color.${kind}`)}
               </button>
             ))}
           </div>
@@ -306,7 +307,7 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
                     type="button"
                     className={index === stopIndex ? 'is-active' : ''}
                     key={index}
-                    aria-label={`Select gradient stop ${index + 1}`}
+                    aria-label={t('color.selectStop', { number: index + 1 })}
                     style={{ left: `${stop.offset * 100}%`, background: stop.color }}
                     onClick={() => setSelectedStop(index)}
                   />
@@ -314,7 +315,7 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
               </div>
               <div className="gradient-stop-controls">
                 <label>
-                  <span>Stop</span>
+                  <span>{t('color.stop')}</span>
                   <input
                     type="number"
                     min="0"
@@ -338,7 +339,7 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
                     setSelectedStop(gradient.stops.filter((item) => item.offset <= 0.5).length)
                   }}
                 >
-                  + Stop
+                  {t('color.addStop')}
                 </button>
                 <button
                   className="is-danger"
@@ -350,13 +351,13 @@ export function ColorPicker({ paint, label, animated = false, onChange }: ColorP
                     setSelectedStop(Math.max(0, stopIndex - 1))
                   }}
                 >
-                  Remove
+                  {t('color.remove')}
                 </button>
               </div>
               <div className="gradient-vector-grid">
                 {(['from', 'to'] as const).flatMap((point) => (['x', 'y'] as const).map((axis) => (
                   <label key={`${point}-${axis}`}>
-                    <span>{point === 'from' ? 'From' : 'To'} {axis.toUpperCase()}</span>
+                    <span>{t('color.pointAxis', { point: t(point === 'from' ? 'color.from' : 'color.to'), axis: axis.toUpperCase() })}</span>
                     <input
                       type="number"
                       value={gradient[point][axis]}

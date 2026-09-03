@@ -1,6 +1,7 @@
 import { EASING_PRESETS } from '../engine/easing'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import { sampleTrack } from '../engine/sample'
+import type { TranslationMessage, TranslationVars } from '../i18n'
 import type {
   AnimatableProperty,
   AnimTrack,
@@ -19,6 +20,7 @@ type TransformProperty = 'x' | 'y' | 'rotation' | 'scaleX' | 'scaleY' | 'opacity
 interface ExportContext {
   project: Project
   warnings: string[]
+  warningMessages: TranslationMessage[]
   warningSet: Set<string>
   tracks: Map<string, Map<AnimatableProperty, AnimTrack>>
 }
@@ -36,10 +38,11 @@ interface TimedValue<T> {
   easing: Easing
 }
 
-function warn(context: ExportContext, message: string): void {
+function warn(context: ExportContext, message: string, key: string, vars?: TranslationVars): void {
   if (context.warningSet.has(message)) return
   context.warningSet.add(message)
   context.warnings.push(message)
+  context.warningMessages.push(vars ? { key, vars } : { key })
 }
 
 function clamp(value: number, min = 0, max = 1): number {
@@ -152,7 +155,7 @@ function numberTrackPoints(
   const points: TimedValue<number>[] = []
   for (const keyframe of track.keyframes) {
     if (typeof keyframe.value !== 'number' || !Number.isFinite(keyframe.value)) {
-      warn(context, `Animation “${track.property}” on node “${track.nodeId}” contains a non-numeric value and was skipped.`)
+      warn(context, `Animation “${track.property}” on node “${track.nodeId}” contains a non-numeric value and was skipped.`, 'io.lottie.nonNumericAnimation', { property: track.property, node: track.nodeId })
       return null
     }
     points.push({ time: keyframe.time, value: keyframe.value * scale, easing: keyframe.easing })
@@ -211,6 +214,8 @@ function vectorProperty(
     warn(
       context,
       `Animations “${firstProperty}” and “${secondProperty}” on node “${node.name}” used different keyframe times and were resampled onto their union.`,
+      'io.lottie.resampledTracks',
+      { first: firstProperty, second: secondProperty, node: node.name },
     )
   }
   const times = new Set<number>()
@@ -226,6 +231,8 @@ function vectorProperty(
       warn(
         context,
         `Animations “${firstProperty}” and “${secondProperty}” on node “${node.name}” used different easing and were combined using “${firstProperty}” easing.`,
+        'io.lottie.combinedEasing',
+        { first: firstProperty, second: secondProperty, node: node.name },
       )
     }
     return {
@@ -269,11 +276,11 @@ function emptyShape(sourcePath?: string): JsonObject {
 function shapeForPath(path: string, node: SceneNode, context: ExportContext): JsonObject {
   const paths = pathDataToCubicPaths(path)
   if (!paths || paths.length === 0) {
-    if (path.trim()) warn(context, `Path data on node “${node.name}” is malformed and was exported as an empty path.`)
+    if (path.trim()) warn(context, `Path data on node “${node.name}” is malformed and was exported as an empty path.`, 'io.lottie.malformedPath', { node: node.name })
     return emptyShape(path)
   }
   if (paths.length > 1) {
-    warn(context, `Path node “${node.name}” contains multiple subpaths; only the first subpath was exported.`)
+    warn(context, `Path node “${node.name}” contains multiple subpaths; only the first subpath was exported.`, 'io.lottie.multipleSubpaths', { node: node.name })
   }
   return shapeFromCubic(paths[0], path)
 }
@@ -292,7 +299,7 @@ function pathProperty(node: Extract<SceneNode, { type: 'path' }>, context: Expor
   const points: TimedValue<JsonObject>[] = []
   for (const keyframe of track.keyframes) {
     if (typeof keyframe.value !== 'string') {
-      warn(context, `Animation “pathD” on node “${node.name}” contains a non-path value and was skipped.`)
+      warn(context, `Animation “pathD” on node “${node.name}” contains a non-path value and was skipped.`, 'io.lottie.nonPathAnimation', { node: node.name })
       return { a: 0, k: shapeForPath(node.d, node, context) }
     }
     points.push({
@@ -303,7 +310,7 @@ function pathProperty(node: Extract<SceneNode, { type: 'path' }>, context: Expor
   }
   points.sort((left, right) => left.time - right.time)
   if (points.some((point, index) => index > 0 && !sameShapeTopology(points[0].value, point.value))) {
-    warn(context, `Path animation on node “${node.name}” has incompatible vertex topology and was exported as hold keyframes.`)
+    warn(context, `Path animation on node “${node.name}” has incompatible vertex topology and was exported as hold keyframes.`, 'io.lottie.incompatibleTopology', { node: node.name })
     points.forEach((point) => { point.easing = { kind: 'hold' } })
   }
   return animatedProperty(points, context, (value) => value, true)
@@ -363,15 +370,15 @@ function solidPaint(
 ): Rgba | null {
   if (paint.kind === 'none') return null
   if (paint.kind === 'linear-gradient') {
-    warn(context, `The ${target} gradient on node “${node.name}” was approximated with its first stop.`)
+    warn(context, `The ${target} gradient on node “${node.name}” was approximated with its first stop.`, 'io.lottie.gradientApproximation', { target, node: node.name })
     const first = paint.stops[0]
     if (!first) return null
     const color = parseColor(first.color)
-    if (!color) warn(context, `The first ${target} gradient stop on node “${node.name}” has an invalid color and was skipped.`)
+    if (!color) warn(context, `The first ${target} gradient stop on node “${node.name}” has an invalid color and was skipped.`, 'io.lottie.invalidGradientStop', { target, node: node.name })
     return color ? { ...color, a: color.a * clamp(first.opacity) } : null
   }
   const color = parseColor(paint.color)
-  if (!color) warn(context, `The ${target} color “${paint.color}” on node “${node.name}” is invalid and was skipped.`)
+  if (!color) warn(context, `The ${target} color “${paint.color}” on node “${node.name}” is invalid and was skipped.`, 'io.lottie.invalidPaint', { target, color: paint.color, node: node.name })
   return color
 }
 
@@ -386,16 +393,16 @@ function colorProperty(
   const points: TimedValue<Rgba>[] = []
   for (const keyframe of track.keyframes) {
     if (typeof keyframe.value !== 'string') {
-      warn(context, `Animation “${property}” on node “${node.name}” contains a non-color value and was skipped.`)
+      warn(context, `Animation “${property}” on node “${node.name}” contains a non-color value and was skipped.`, 'io.lottie.nonColorAnimation', { property, node: node.name })
       return { a: 0, k: lottieColor(base) }
     }
     const color = parseColor(keyframe.value)
     if (!color) {
-      warn(context, `Animation “${property}” on node “${node.name}” contains an invalid color and was skipped.`)
+      warn(context, `Animation “${property}” on node “${node.name}” contains an invalid color and was skipped.`, 'io.lottie.invalidColorAnimation', { property, node: node.name })
       return { a: 0, k: lottieColor(base) }
     }
     if (Math.abs(color.a - base.a) > 1e-6) {
-      warn(context, `Animated color alpha on node “${node.name}” was approximated with a fixed paint opacity.`)
+      warn(context, `Animated color alpha on node “${node.name}” was approximated with a fixed paint opacity.`, 'io.lottie.fixedColorAlpha', { node: node.name })
     }
     points.push({ time: keyframe.time, value: color, easing: keyframe.easing })
   }
@@ -466,11 +473,11 @@ function nestedNode(
   const node = context.project.nodes[id]
   if (!node || ancestors.has(id)) return null
   if (node.type === 'text') {
-    warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`)
+    warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
     return null
   }
   if (node.type === 'image') {
-    warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`)
+    warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
     return null
   }
   const nextAncestors = new Set(ancestors).add(id)
@@ -493,11 +500,11 @@ function rootLayer(
   context: ExportContext,
 ): JsonObject | null {
   if (node.type === 'text') {
-    warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`)
+    warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
     return null
   }
   if (node.type === 'image') {
-    warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`)
+    warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
     return null
   }
   const shapes = node.type === 'group'
@@ -526,8 +533,9 @@ function rootLayer(
 }
 
 /** Export the editor scene graph to the supported Lottie/bodymovin 5.7 subset. */
-export function exportLottie(project: Project): { lottie: Record<string, unknown>; warnings: string[] } {
+export function exportLottie(project: Project): { lottie: Record<string, unknown>; warnings: string[]; warningMessages: TranslationMessage[] } {
   const warnings: string[] = []
+  const warningMessages: TranslationMessage[] = []
   const tracks = new Map<string, Map<AnimatableProperty, AnimTrack>>()
   for (const sourceTrack of project.tracks) {
     if (sourceTrack.keyframes.length === 0) continue
@@ -535,7 +543,7 @@ export function exportLottie(project: Project): { lottie: Record<string, unknown
     nodeTracks.set(sourceTrack.property, sortedTrack(sourceTrack))
     tracks.set(sourceTrack.nodeId, nodeTracks)
   }
-  const context: ExportContext = { project, warnings, warningSet: new Set(), tracks }
+  const context: ExportContext = { project, warnings, warningMessages, warningSet: new Set(), tracks }
   let layerIndex = 0
   const layers = [...project.rootIds].reverse().flatMap((id) => {
     const node = project.nodes[id]
@@ -555,5 +563,5 @@ export function exportLottie(project: Project): { lottie: Record<string, unknown
     assets: [],
     layers,
   }
-  return { lottie, warnings }
+  return { lottie, warnings, warningMessages }
 }

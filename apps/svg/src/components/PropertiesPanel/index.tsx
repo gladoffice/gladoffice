@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { nodeWithOverrides } from '../../engine/apply'
 import { sampleProject } from '../../engine/sample'
+import { t } from '../../i18n'
 import { alignNodes, distributeNodes } from '../../model/align'
 import type { AlignMode, DistributionAxis } from '../../model/align'
 import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
@@ -27,7 +28,7 @@ type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'scaleX' | 'scale
 
 interface FieldDefinition {
   name: FieldName
-  label: string
+  labelKey: string
   step: number
   min?: number
   suffix?: string
@@ -35,27 +36,22 @@ interface FieldDefinition {
 }
 
 const TRANSFORM_FIELDS: FieldDefinition[] = [
-  { name: 'x', label: 'X', step: 1, animationProperty: 'x' },
-  { name: 'y', label: 'Y', step: 1, animationProperty: 'y' },
-  { name: 'width', label: 'W', step: 1, min: 0.01 },
-  { name: 'height', label: 'H', step: 1, min: 0.01 },
-  { name: 'rotation', label: '∠', step: 1, suffix: '°', animationProperty: 'rotation' },
-  { name: 'scaleX', label: 'Sx', step: 0.01, animationProperty: 'scaleX' },
-  { name: 'scaleY', label: 'Sy', step: 0.01, animationProperty: 'scaleY' },
+  { name: 'x', labelKey: 'props.x', step: 1, animationProperty: 'x' },
+  { name: 'y', labelKey: 'props.y', step: 1, animationProperty: 'y' },
+  { name: 'width', labelKey: 'props.widthShort', step: 1, min: 0.01 },
+  { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
+  { name: 'rotation', labelKey: 'props.rotationShort', step: 1, suffix: '°', animationProperty: 'rotation' },
+  { name: 'scaleX', labelKey: 'props.scaleXShort', step: 0.01, animationProperty: 'scaleX' },
+  { name: 'scaleY', labelKey: 'props.scaleYShort', step: 0.01, animationProperty: 'scaleY' },
 ]
 
 const OPACITY_FIELD: FieldDefinition = {
-  name: 'opacity', label: 'Opacity', step: 1, min: 0, suffix: '%', animationProperty: 'opacity',
+  name: 'opacity', labelKey: 'props.opacity', step: 1, min: 0, suffix: '%', animationProperty: 'opacity',
 }
 
 const NODE_ICONS: Record<SceneNode['type'], IconName> = {
   group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
   path: 'path', text: 'text', image: 'image',
-}
-
-const NODE_TYPE_LABELS: Record<SceneNode['type'], string> = {
-  group: 'Group', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', polygon: 'Polygon',
-  path: 'Path', text: 'Text', image: 'Image',
 }
 
 const DEFAULT_STROKE: Stroke = {
@@ -135,14 +131,15 @@ interface KeyframeControl {
 
 function KeyframeButton({ active, animated, disabled, property, onSet }: KeyframeControl) {
   const stateClass = active ? ' is-on' : animated ? ' is-animated' : ' is-off'
+  const propertyLabel = t(`timeline.property.${property}`)
   return (
     <button
       className={`keyframe-toggle${stateClass}`}
       type="button"
       disabled={disabled}
-      aria-label={`Set ${property} keyframe`}
+      aria-label={t('props.setKeyframe', { property: propertyLabel })}
       aria-pressed={active}
-      title={disabled ? 'This animation property requires a solid paint' : `Set ${property} keyframe at the current time`}
+      title={disabled ? t('props.solidPaintRequired') : t('props.setKeyframeAtTime', { property: propertyLabel })}
       onClick={onSet}
     >
       <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
@@ -186,7 +183,7 @@ function NumericProperty({
           min={min}
           max={max}
           step={step}
-          placeholder={value === '' ? 'Mixed' : undefined}
+          placeholder={value === '' ? t('props.mixed') : undefined}
           onFocus={() => { mergeKey.current = nextMergeKey(fieldKey) }}
           onChange={(event) => {
             if (event.target.value === '') return
@@ -215,12 +212,12 @@ function AnchorProperty({
   const mergeKeys = useRef({ x: '', y: '' })
   const input = (axis: 'x' | 'y', value: number | '') => (
     <input
-      aria-label={`Anchor ${axis.toUpperCase()}`}
+      aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
       type="number"
       inputMode="decimal"
       value={value}
       step={1}
-      placeholder={value === '' ? 'Mixed' : undefined}
+      placeholder={value === '' ? t('props.mixed') : undefined}
       onFocus={() => { mergeKeys.current[axis] = nextMergeKey(`anchor-${axis}`) }}
       onChange={(event) => {
         if (event.target.value === '') return
@@ -234,7 +231,7 @@ function AnchorProperty({
 
   return (
     <div className="property-field anchor-property-field">
-      <span>Anchor</span>
+      <span>{t('props.anchor')}</span>
       <span className="anchor-input-pair">
         {input('x', x)}
         <span aria-hidden="true">×</span>
@@ -274,8 +271,8 @@ export function PropertiesPanel() {
   if (nodes.length === 0) {
     return (
       <div className="empty-panel">
-        <p>No selection</p>
-        <span>Select an object to inspect its properties.</span>
+        <p>{t('props.noSelection')}</p>
+        <span>{t('props.noSelectionHint')}</span>
       </div>
     )
   }
@@ -384,24 +381,24 @@ export function PropertiesPanel() {
     <div className="properties-panel">
       <div className="selection-summary">
         <span className="selection-type-icon"><Icon name={nodes.length === 1 ? NODE_ICONS[first.type] : 'group'} /></span>
-        <strong>{nodes.length === 1 ? first.name : `${nodes.length} objects`}</strong>
-        <span>{nodes.length === 1 ? NODE_TYPE_LABELS[first.type] : 'Multiple selection'}</span>
+        <strong>{nodes.length === 1 ? first.name : t('props.objects', { count: nodes.length })}</strong>
+        <span>{nodes.length === 1 ? t(`props.type.${first.type}`) : t('props.multipleSelection')}</span>
       </div>
 
       {nodes.length >= 2 && (
         <section className="property-section" aria-labelledby="arrange-properties-heading">
-          <h2 id="arrange-properties-heading">Align & distribute</h2>
+          <h2 id="arrange-properties-heading">{t('props.alignDistribute')}</h2>
           <div className="arrange-buttons">
-            <button type="button" title="Align left" aria-label="Align left" onClick={() => align('left')}><Icon name="alignLeft" /></button>
-            <button type="button" title="Align horizontal centers" aria-label="Align horizontal centers" onClick={() => align('centerX')}><Icon name="alignCenterX" /></button>
-            <button type="button" title="Align right" aria-label="Align right" onClick={() => align('right')}><Icon name="alignRight" /></button>
-            <button type="button" title="Align top" aria-label="Align top" onClick={() => align('top')}><Icon name="alignTop" /></button>
-            <button type="button" title="Align vertical centers" aria-label="Align vertical centers" onClick={() => align('centerY')}><Icon name="alignCenterY" /></button>
-            <button type="button" title="Align bottom" aria-label="Align bottom" onClick={() => align('bottom')}><Icon name="alignBottom" /></button>
+            <button type="button" title={t('props.alignLeft')} aria-label={t('props.alignLeft')} onClick={() => align('left')}><Icon name="alignLeft" /></button>
+            <button type="button" title={t('props.alignHorizontalCenters')} aria-label={t('props.alignHorizontalCenters')} onClick={() => align('centerX')}><Icon name="alignCenterX" /></button>
+            <button type="button" title={t('props.alignRight')} aria-label={t('props.alignRight')} onClick={() => align('right')}><Icon name="alignRight" /></button>
+            <button type="button" title={t('props.alignTop')} aria-label={t('props.alignTop')} onClick={() => align('top')}><Icon name="alignTop" /></button>
+            <button type="button" title={t('props.alignVerticalCenters')} aria-label={t('props.alignVerticalCenters')} onClick={() => align('centerY')}><Icon name="alignCenterY" /></button>
+            <button type="button" title={t('props.alignBottom')} aria-label={t('props.alignBottom')} onClick={() => align('bottom')}><Icon name="alignBottom" /></button>
             {nodes.length >= 3 && (
               <>
-                <button type="button" title="Distribute horizontally" aria-label="Distribute horizontally" onClick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button>
-                <button type="button" title="Distribute vertically" aria-label="Distribute vertically" onClick={() => distribute('vertical')}><Icon name="distributeVertical" /></button>
+                <button type="button" title={t('props.distributeHorizontally')} aria-label={t('props.distributeHorizontally')} onClick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button>
+                <button type="button" title={t('props.distributeVertically')} aria-label={t('props.distributeVertically')} onClick={() => distribute('vertical')}><Icon name="distributeVertical" /></button>
               </>
             )}
           </div>
@@ -409,13 +406,13 @@ export function PropertiesPanel() {
       )}
 
       <section className="property-section" aria-labelledby="transform-properties-heading">
-        <h2 id="transform-properties-heading">Transform</h2>
+        <h2 id="transform-properties-heading">{t('props.transform')}</h2>
         <div className="property-grid">
           {TRANSFORM_FIELDS.slice(0, 5).map((definition) => (
             <NumericProperty
               key={definition.name}
               fieldKey={definition.name}
-              label={definition.label}
+              label={t(definition.labelKey)}
               value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
               min={definition.min}
               step={definition.step}
@@ -435,7 +432,7 @@ export function PropertiesPanel() {
             <NumericProperty
               key={definition.name}
               fieldKey={definition.name}
-              label={definition.label}
+              label={t(definition.labelKey)}
               value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
               min={definition.min}
               step={definition.step}
@@ -450,11 +447,11 @@ export function PropertiesPanel() {
       </section>
 
       <section className="property-section" aria-labelledby="appearance-properties-heading">
-        <h2 id="appearance-properties-heading">Appearance</h2>
+        <h2 id="appearance-properties-heading">{t('props.appearance')}</h2>
         <div className="property-grid property-grid-single">
           <NumericProperty
             fieldKey={OPACITY_FIELD.name}
-            label={OPACITY_FIELD.label}
+            label={t(OPACITY_FIELD.labelKey)}
             value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, OPACITY_FIELD.name)))}
             min={OPACITY_FIELD.min}
             max={100}
@@ -467,10 +464,10 @@ export function PropertiesPanel() {
       </section>
 
       <section className="property-section paint-section" aria-labelledby="fill-properties-heading">
-        <h2 id="fill-properties-heading">Fill</h2>
+        <h2 id="fill-properties-heading">{t('props.fill')}</h2>
         <div className="animatable-property-row">
           <ColorPicker
-            label="fill"
+            label={t('props.fill')}
             paint={first.fill}
             animated={hasAnimatedTrack('fillColor')}
             onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
@@ -481,12 +478,12 @@ export function PropertiesPanel() {
 
       <section className="property-section paint-section" aria-labelledby="stroke-properties-heading">
         <div className="property-section-heading">
-          <h2 id="stroke-properties-heading">Stroke</h2>
+          <h2 id="stroke-properties-heading">{t('props.stroke')}</h2>
           <button
             className={`section-toggle${stroke ? ' is-on' : ''}`}
             type="button"
-            aria-label={stroke ? 'Remove stroke' : 'Add stroke'}
-            title={stroke ? 'Remove stroke' : 'Add stroke'}
+            aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+            title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             onClick={() => executePatches({ stroke: stroke ? null : DEFAULT_STROKE }, stroke ? 'Remove stroke' : 'Add stroke')}
           >
             <Icon name={stroke ? 'minus' : 'plus'} />
@@ -496,7 +493,7 @@ export function PropertiesPanel() {
           <>
             <div className="animatable-property-row">
               <ColorPicker
-                label="stroke"
+                label={t('props.stroke')}
                 paint={stroke.paint}
                 animated={hasAnimatedTrack('strokeColor')}
                 onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
@@ -506,7 +503,7 @@ export function PropertiesPanel() {
             <div className="property-grid property-grid-wide-labels stroke-grid">
               <NumericProperty
                 fieldKey="stroke-width"
-                label="Width"
+                label={t('props.strokeWidth')}
                 value={stroke.width}
                 min={0}
                 step={0.5}
@@ -515,30 +512,30 @@ export function PropertiesPanel() {
               />
               <NumericProperty
                 fieldKey="dash-offset"
-                label="Offset"
+                label={t('props.dashOffset')}
                 value={stroke.dashOffset}
                 keyframe={keyframeControl('dashOffset', nodes.some((node) => !node.stroke))}
                 onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, dashOffset: value }), 'Set dash offset', mergeKey)}
               />
             </div>
             <label className="wide-property-field">
-              <span>Cap</span>
+              <span>{t('props.cap')}</span>
               <select value={stroke.cap} onChange={(event) => changeStroke((current) => ({ ...current, cap: event.target.value as Stroke['cap'] }), 'Set stroke cap')}>
-                <option value="butt">Butt</option><option value="round">Round</option><option value="square">Square</option>
+                <option value="butt">{t('props.cap.butt')}</option><option value="round">{t('props.cap.round')}</option><option value="square">{t('props.cap.square')}</option>
               </select>
             </label>
             <label className="wide-property-field">
-              <span>Join</span>
+              <span>{t('props.join')}</span>
               <select value={stroke.join} onChange={(event) => changeStroke((current) => ({ ...current, join: event.target.value as Stroke['join'] }), 'Set stroke join')}>
-                <option value="miter">Miter</option><option value="round">Round</option><option value="bevel">Bevel</option>
+                <option value="miter">{t('props.join.miter')}</option><option value="round">{t('props.join.round')}</option><option value="bevel">{t('props.join.bevel')}</option>
               </select>
             </label>
             <label className="wide-property-field">
-              <span>Dash</span>
+              <span>{t('props.dash')}</span>
               <input
                 key={stroke.dash.join(' ')}
                 defaultValue={stroke.dash.join(' ')}
-                placeholder="e.g. 8 4"
+                placeholder={t('props.dashExample')}
                 onBlur={(event) => {
                   const dash = event.target.value.split(/[ ,]+/).filter(Boolean).map(Number).filter((value) => Number.isFinite(value) && value >= 0)
                   changeStroke((current) => ({ ...current, dash }), 'Set stroke dash')
@@ -552,10 +549,10 @@ export function PropertiesPanel() {
 
       {sameType(nodes, 'rect') && (
         <section className="property-section shape-property-section">
-          <h2>Rectangle</h2>
+          <h2>{t('props.rectangle')}</h2>
           <div className="property-grid property-grid-wide-labels">
             <NumericProperty
-              fieldKey="rect-rx" label="Radius" value={sharedValue(nodes.map((node) => node.rx))} min={0}
+              fieldKey="rect-rx" label={t('props.radius')} value={sharedValue(nodes.map((node) => node.rx))} min={0}
               onChange={(value, mergeKey) => executePatches({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
             />
           </div>
@@ -564,14 +561,14 @@ export function PropertiesPanel() {
 
       {sameType(nodes, 'ellipse') && (
         <section className="property-section shape-property-section">
-          <h2>Ellipse</h2>
+          <h2>{t('props.ellipse')}</h2>
           <div className="property-grid property-grid-wide-labels">
             <NumericProperty
-              fieldKey="ellipse-rx" label="Radius X" value={sharedValue(nodes.map((node) => node.rx))} min={0.01}
+              fieldKey="ellipse-rx" label={t('props.radiusX')} value={sharedValue(nodes.map((node) => node.rx))} min={0.01}
               onChange={(value, mergeKey) => executePatches({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
             />
             <NumericProperty
-              fieldKey="ellipse-ry" label="Radius Y" value={sharedValue(nodes.map((node) => node.ry))} min={0.01}
+              fieldKey="ellipse-ry" label={t('props.radiusY')} value={sharedValue(nodes.map((node) => node.ry))} min={0.01}
               onChange={(value, mergeKey) => executePatches({ ry: Math.max(0.01, value) }, 'Set ellipse radius Y', mergeKey)}
             />
           </div>
@@ -580,20 +577,20 @@ export function PropertiesPanel() {
 
       {sameType(nodes, 'polygon') && (
         <section className="property-section shape-property-section shape-readout">
-          <h2>Polygon</h2>
-          <span>Point count</span><output>{nodes.length === 1 ? nodes[0].points.length : 'Mixed'}</output>
+          <h2>{t('props.polygon')}</h2>
+          <span>{t('props.pointCount')}</span><output>{nodes.length === 1 ? nodes[0].points.length : t('props.mixed')}</output>
         </section>
       )}
 
       {sameType(nodes, 'path') && (
         <section className="property-section shape-property-section path-properties">
-          <h2>Path</h2>
+          <h2>{t('props.path')}</h2>
           <div className="animatable-property-row">
             <label className="wide-property-field is-stacked path-data-field">
-              <span>Path d</span>
+              <span>{t('props.pathData')}</span>
               <textarea
                 value={sharedString(nodes.map((node) => node.d))}
-                placeholder={nodes.length > 1 ? 'Mixed' : undefined}
+                placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
                 spellCheck={false}
                 onChange={(event) => executePatches({ d: event.target.value }, 'Set path data', 'property-path-data')}
               />
@@ -605,33 +602,33 @@ export function PropertiesPanel() {
 
       {sameType(nodes, 'text') && (
         <section className="property-section shape-property-section text-properties">
-          <h2>Text</h2>
+          <h2>{t('props.text')}</h2>
           <label className="wide-property-field is-stacked">
-            <span>Content</span>
+            <span>{t('props.content')}</span>
             <textarea
               value={nodes.length === 1 ? nodes[0].text : ''}
-              placeholder={nodes.length > 1 ? 'Mixed' : undefined}
+              placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
               onChange={(event) => executePatches({ text: event.target.value }, 'Edit text', 'property-text-content')}
             />
           </label>
           <label className="wide-property-field">
-            <span>Font</span>
+            <span>{t('props.font')}</span>
             <input value={nodes[0].fontFamily} onChange={(event) => executePatches({ fontFamily: event.target.value }, 'Set font family', 'property-font-family')} />
           </label>
           <div className="property-grid property-grid-wide-labels">
             <NumericProperty
-              fieldKey="font-size" label="Size" value={sharedValue(nodes.map((node) => node.fontSize))} min={1}
+              fieldKey="font-size" label={t('props.size')} value={sharedValue(nodes.map((node) => node.fontSize))} min={1}
               onChange={(value, mergeKey) => executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
             />
             <NumericProperty
-              fieldKey="font-weight" label="Weight" value={sharedValue(nodes.map((node) => node.fontWeight))} min={1} max={1000}
+              fieldKey="font-weight" label={t('props.weight')} value={sharedValue(nodes.map((node) => node.fontWeight))} min={1} max={1000}
               onChange={(value, mergeKey) => executePatches({ fontWeight: Math.round(value) }, 'Set font weight', mergeKey)}
             />
           </div>
           <label className="wide-property-field">
-            <span>Anchor</span>
+            <span>{t('props.anchor')}</span>
             <select value={nodes[0].textAnchor} onChange={(event) => executePatches({ textAnchor: event.target.value as 'start' | 'middle' | 'end' }, 'Set text anchor')}>
-              <option value="start">Start</option><option value="middle">Middle</option><option value="end">End</option>
+              <option value="start">{t('props.textAnchor.start')}</option><option value="middle">{t('props.textAnchor.middle')}</option><option value="end">{t('props.textAnchor.end')}</option>
             </select>
           </label>
         </section>

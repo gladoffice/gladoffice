@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { createDefaultProject } from '../model/factories'
+import { createIntroSample } from '../samples/intro'
 import type { Project } from '../model/types'
 import type { Command } from './commands'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
@@ -26,7 +26,7 @@ let undoStack: HistoryEntry[] = []
 let redoStack: HistoryEntry[] = []
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
-  project: createDefaultProject(),
+  project: createIntroSample(),
   commandRevision: 0,
   execute(command) {
     const before = get().project

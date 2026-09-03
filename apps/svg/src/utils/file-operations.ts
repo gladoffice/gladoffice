@@ -1,18 +1,23 @@
-import { createDefaultProject } from '../model/factories'
+import { msg, t } from '../i18n'
+import type { TranslationMessage } from '../i18n'
+import { createBlankProject } from '../model/factories'
 import type { Project } from '../model/types'
+import { createIntroSample } from '../samples/intro'
 import { showToast, showToasts } from '../components/Toasts'
 import { deserializeProject, serializeProject } from '../io/project-file'
 import { exportStaticSvg } from '../io/svg-export'
 import { importSvg } from '../io/svg-import'
 import { importLottie } from '../io/lottie-import'
 import { useDocumentStore } from '../store/document'
+import { usePlaybackStore } from '../store/playback'
 import { useSelectionStore } from '../store/selection'
+import { useTimelineStore } from '../store/timeline'
 
 export const PROJECT_FILE_EXTENSION = '.svgmotion.json'
 
 function safeName(name: string): string {
   const cleaned = name.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ')
-  return cleaned || 'Untitled motion'
+  return cleaned || t('export.untitled')
 }
 
 function downloadText(contents: string, filename: string, type: string): void {
@@ -40,6 +45,18 @@ export function isSupportedDocumentFile(file: Pick<File, 'name'>): boolean {
   return name.endsWith('.svg') || name.endsWith('.json')
 }
 
+function replaceProject(project: Project): void {
+  useDocumentStore.getState().replaceProject(project, true)
+  useSelectionStore.getState().clear()
+  useTimelineStore.getState().clearKeyframes()
+  usePlaybackStore.getState().pause()
+  usePlaybackStore.getState().seek(0)
+}
+
+function resultWarnings(result: { warnings: string[]; warningMessages?: TranslationMessage[] }): Array<string | TranslationMessage> {
+  return result.warningMessages ?? result.warnings
+}
+
 export async function openDocumentFile(file: File): Promise<void> {
   try {
     const text = await file.text()
@@ -52,20 +69,19 @@ export async function openDocumentFile(file: File): Promise<void> {
           ? importLottie(parseLottieText(text))
           : null
     if (!result) {
-      showToast('Choose an .svg, .svgmotion.json, or Lottie .json file.', 'error')
+      showToast(msg('toast.chooseFile'), 'error')
       return
     }
     const project = lowerName.endsWith('.svg') && result.project.name === 'Imported SVG'
-      ? { ...result.project, name: file.name.replace(/\.svg$/i, '') || 'Imported SVG' }
+      ? { ...result.project, name: file.name.replace(/\.svg$/i, '') || t('io.importedSvgName') }
       : lowerName.endsWith('.json') && !lowerName.endsWith(PROJECT_FILE_EXTENSION)
         && result.project.name === 'Imported Lottie'
-        ? { ...result.project, name: file.name.replace(/\.json$/i, '') || 'Imported Lottie' }
+        ? { ...result.project, name: file.name.replace(/\.json$/i, '') || t('io.importedLottieName') }
         : result.project
-    useDocumentStore.getState().replaceProject(project, true)
-    useSelectionStore.getState().clear()
-    showToasts(result.warnings, 'warning')
-  } catch (error) {
-    showToast(error instanceof Error ? error.message : 'Unable to open that file.', 'error')
+    replaceProject(project)
+    showToasts(resultWarnings(result), 'warning')
+  } catch {
+    showToast(msg('toast.openFailed'), 'error')
   }
 }
 
@@ -74,19 +90,21 @@ export async function importLottieFile(file: File): Promise<void> {
     const text = await file.text()
     const result = importLottie(parseLottieText(text))
     const project = result.project.name === 'Imported Lottie'
-      ? { ...result.project, name: file.name.replace(/\.json$/i, '') || 'Imported Lottie' }
+      ? { ...result.project, name: file.name.replace(/\.json$/i, '') || t('io.importedLottieName') }
       : result.project
-    useDocumentStore.getState().replaceProject(project, true)
-    useSelectionStore.getState().clear()
-    showToasts(result.warnings, 'warning')
-  } catch (error) {
-    showToast(error instanceof Error ? error.message : 'Unable to import that Lottie file.', 'error')
+    replaceProject(project)
+    showToasts(resultWarnings(result), 'warning')
+  } catch {
+    showToast(msg('toast.importLottieFailed'), 'error')
   }
 }
 
 export function createNewProject(): void {
-  useDocumentStore.getState().replaceProject(createDefaultProject(), true)
-  useSelectionStore.getState().clear()
+  replaceProject(createBlankProject())
+}
+
+export function openSampleProject(): void {
+  replaceProject(createIntroSample())
 }
 
 export function saveProjectFile(project: Project): void {

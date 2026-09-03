@@ -14,6 +14,8 @@ import { isSupportedDocumentFile, openDocumentFile } from '../../utils/file-oper
 import { SceneDefs, renderNode } from './renderNode'
 import { SelectionOverlay } from './SelectionOverlay'
 import { Icon } from '../Icons'
+import { t } from '../../i18n'
+import { INTRO_SAMPLE_PROJECT_ID } from '../../samples/intro'
 
 export function CanvasStage() {
   const project = useDocumentStore((state) => state.project)
@@ -28,6 +30,7 @@ export function CanvasStage() {
   const svgRef = useRef<SVGSVGElement>(null)
   const dragDepth = useRef(0)
   const [fileDragActive, setFileDragActive] = useState(false)
+  const [dismissedHintProject, setDismissedHintProject] = useState<string | null>(null)
   const sampledOverrides = useMemo(() => sampleProject(project, currentTime), [currentTime, project])
   const sampledProject = useMemo(() => ({
     ...project,
@@ -40,7 +43,7 @@ export function CanvasStage() {
   useEffect(() => {
     const fit = () => {
       const workspace = workspaceRef.current
-      if (!workspace || workspace.clientWidth === 0 || workspace.clientHeight === 0) return null
+      if (!workspace || workspace.clientWidth <= 112 || workspace.clientHeight <= 194) return null
       const availableWidth = Math.max(100, workspace.clientWidth - 112)
       const availableHeight = Math.max(100, workspace.clientHeight - 194)
       return {
@@ -51,18 +54,26 @@ export function CanvasStage() {
     }
 
     setViewportFitHandler(fit)
-    const fitted = fit()
-    if (fitted) useViewportStore.getState().setViewport(fitted.zoom, 0, 0)
+    let fittedOnce = false
+    const applyInitialFit = () => {
+      if (fittedOnce) return
+      const fitted = fit()
+      if (!fitted) return
+      fittedOnce = true
+      useViewportStore.getState().setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    }
+    const frame = requestAnimationFrame(applyInitialFit)
 
     const workspace = workspaceRef.current
     const observer = typeof ResizeObserver === 'undefined' || !workspace
       ? null
       : new ResizeObserver(() => {
-        if (useViewportStore.getState().zoom <= 0) zoomToFit()
+        applyInitialFit()
       })
     if (workspace) observer?.observe(workspace)
 
     return () => {
+      cancelAnimationFrame(frame)
       observer?.disconnect()
       setViewportFitHandler(null)
     }
@@ -103,7 +114,7 @@ export function CanvasStage() {
       <div
         ref={workspaceRef}
         className={`canvas-viewport${cursorClass}`}
-        aria-label="Canvas viewport"
+        aria-label={t('canvas.viewport')}
         tabIndex={0}
         onPointerDownCapture={(event) => event.currentTarget.focus({ preventScroll: true })}
         onPointerDown={interaction.onPointerDown}
@@ -143,12 +154,12 @@ export function CanvasStage() {
             top: `calc(50% + ${panY - project.height * zoom / 2 - 20}px)`,
           }}
         >
-          Artboard · {project.width} × {project.height}
+          {t('canvas.artboardLabel', { width: project.width, height: project.height })}
         </div>
         <svg
           ref={svgRef}
           className="artboard"
-          aria-label={`${project.width} by ${project.height} artboard`}
+          aria-label={t('canvas.artboardAria', { width: project.width, height: project.height })}
           role="img"
           viewBox={`0 0 ${project.width} ${project.height}`}
           style={{
@@ -260,7 +271,7 @@ export function CanvasStage() {
         {interaction.textDraft && (
           <input
             className="canvas-text-editor"
-            aria-label="Text content"
+            aria-label={t('canvas.textContent')}
             autoFocus
             value={interaction.textDraft.value}
             style={{
@@ -292,32 +303,53 @@ export function CanvasStage() {
 
         {fileDragActive && (
           <div className="canvas-file-drop" role="status">
-            <strong>Open on canvas</strong>
-            <span>Drop an SVG or SVG Motion project</span>
+            <strong>{t('canvas.dropTitle')}</strong>
+            <span>{t('canvas.dropHint')}</span>
           </div>
         )}
 
-        {autoKey && <div className="auto-key-canvas-status">Auto keyframe on</div>}
+        {Object.keys(project.nodes).length === 0 && (
+          <div className="canvas-empty-state">
+            <strong>{t('canvas.emptyTitle')}</strong>
+            <span>{t('canvas.emptyHint')}</span>
+          </div>
+        )}
 
-        <div className="canvas-hints" aria-label="Canvas keyboard shortcuts">
-          <span><kbd>Space</kbd> Play</span>
-          <span><kbd>,</kbd> <kbd>.</kbd> Step frame</span>
+        {project.id === INTRO_SAMPLE_PROJECT_ID && dismissedHintProject !== project.id && (
+          <div className="canvas-sample-hint" role="status">
+            <span>{t('canvas.sampleHint')}</span>
+            <button
+              type="button"
+              aria-label={t('canvas.dismissHint')}
+              title={t('canvas.dismissHint')}
+              onClick={() => setDismissedHintProject(project.id)}
+            >
+              <Icon name="close" />
+            </button>
+          </div>
+        )}
+
+        {autoKey && <div className="auto-key-canvas-status">{t('canvas.autoKeyOn')}</div>}
+
+        <div className="canvas-hints" aria-label={t('canvas.shortcuts')}>
+          <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
+          <span><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd> {t('canvas.stepFrame')}</span>
         </div>
 
         <div
           className="zoom-controls"
-          aria-label="Canvas zoom controls"
+          aria-label={t('canvas.zoomControls')}
           onPointerDown={(event) => event.stopPropagation()}
         >
-          <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomFromCenter(0.8)}>
+          <button type="button" aria-label={t('canvas.zoomOut')} title={t('canvas.zoomOut')} onClick={() => zoomFromCenter(0.8)}>
             <Icon name="zoomOut" />
           </button>
-          <output aria-label="Zoom level">{Math.round(zoom * 100)}%</output>
-          <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomFromCenter(1.25)}>
+          <output aria-label={t('canvas.zoomLevel')}>{Math.round(zoom * 100)}%</output>
+          <button type="button" aria-label={t('canvas.zoomIn')} title={t('canvas.zoomIn')} onClick={() => zoomFromCenter(1.25)}>
             <Icon name="zoomIn" />
           </button>
           <span className="zoom-divider" aria-hidden="true" />
-          <button className="zoom-fit" type="button" title="Fit artboard" onClick={zoomToFit}>Fit</button>
+          <button className="zoom-fit" type="button" title={t('canvas.fitArtboard')} onClick={zoomToFit}>{t('canvas.fit')}</button>
         </div>
       </div>
     </main>

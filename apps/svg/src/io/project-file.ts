@@ -10,8 +10,17 @@ import type {
   Transform,
   Vec2,
 } from '../model/types'
+import type { TranslationMessage } from '../i18n'
 
 type JsonObject = Record<string, unknown>
+interface WarningList {
+  legacy: string[]
+  messages: TranslationMessage[]
+}
+
+function createWarningList(): WarningList {
+  return { legacy: [], messages: [] }
+}
 
 const BASE_NODE_FIELDS = [
   'id', 'name', 'visible', 'locked', 'opacity', 'transform', 'fill', 'stroke', 'type',
@@ -61,20 +70,24 @@ function stringArrayAt(value: unknown, path: string): string[] {
   return arrayAt(value, path).map((item, index) => stringAt(item, `${path}[${index}]`))
 }
 
-function warnUnknown(object: JsonObject, fields: readonly string[], path: string, warnings: string[]): void {
+function warnUnknown(object: JsonObject, fields: readonly string[], path: string, warnings: WarningList): void {
   const known = new Set(fields)
   for (const field of Object.keys(object)) {
-    if (!known.has(field)) warnings.push(`Ignored unknown field “${path}.${field}”.`)
+    if (!known.has(field)) {
+      const unknownPath = `${path}.${field}`
+      warnings.legacy.push(`Ignored unknown field “${unknownPath}”.`)
+      warnings.messages.push({ key: 'io.project.unknownField', vars: { path: unknownPath } })
+    }
   }
 }
 
-function readVec2(value: unknown, path: string, warnings: string[]): Vec2 {
+function readVec2(value: unknown, path: string, warnings: WarningList): Vec2 {
   const object = objectAt(value, path)
   warnUnknown(object, ['x', 'y'], path, warnings)
   return { x: numberAt(object.x, `${path}.x`), y: numberAt(object.y, `${path}.y`) }
 }
 
-function readTransform(value: unknown, path: string, warnings: string[]): Transform {
+function readTransform(value: unknown, path: string, warnings: WarningList): Transform {
   const object = objectAt(value, path)
   warnUnknown(object, ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'anchorX', 'anchorY'], path, warnings)
   return {
@@ -88,7 +101,7 @@ function readTransform(value: unknown, path: string, warnings: string[]): Transf
   }
 }
 
-function readGradientStop(value: unknown, path: string, warnings: string[]): GradientStop {
+function readGradientStop(value: unknown, path: string, warnings: WarningList): GradientStop {
   const object = objectAt(value, path)
   warnUnknown(object, ['offset', 'color', 'opacity'], path, warnings)
   return {
@@ -98,7 +111,7 @@ function readGradientStop(value: unknown, path: string, warnings: string[]): Gra
   }
 }
 
-function readPaint(value: unknown, path: string, warnings: string[]): Paint {
+function readPaint(value: unknown, path: string, warnings: WarningList): Paint {
   const object = objectAt(value, path)
   const kind = stringAt(object.kind, `${path}.kind`)
   if (kind === 'none') {
@@ -123,7 +136,7 @@ function readPaint(value: unknown, path: string, warnings: string[]): Paint {
   fail(`${path}.kind is not supported`)
 }
 
-function readStroke(value: unknown, path: string, warnings: string[]): Stroke | null {
+function readStroke(value: unknown, path: string, warnings: WarningList): Stroke | null {
   if (value === null) return null
   const object = objectAt(value, path)
   warnUnknown(object, ['paint', 'width', 'cap', 'join', 'dash', 'dashOffset'], path, warnings)
@@ -141,7 +154,7 @@ function readStroke(value: unknown, path: string, warnings: string[]): Stroke | 
   }
 }
 
-function readBaseNode(object: JsonObject, path: string, warnings: string[]) {
+function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
   return {
     id: stringAt(object.id, `${path}.id`),
     name: stringAt(object.name, `${path}.name`),
@@ -154,11 +167,11 @@ function readBaseNode(object: JsonObject, path: string, warnings: string[]) {
   }
 }
 
-function readPoints(value: unknown, path: string, warnings: string[]): Vec2[] {
+function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[] {
   return arrayAt(value, path).map((point, index) => readVec2(point, `${path}[${index}]`, warnings))
 }
 
-function readNode(value: unknown, path: string, warnings: string[]): SceneNode {
+function readNode(value: unknown, path: string, warnings: WarningList): SceneNode {
   const object = objectAt(value, path)
   const type = stringAt(object.type, `${path}.type`)
   const base = readBaseNode(object, path, warnings)
@@ -223,7 +236,7 @@ function readNode(value: unknown, path: string, warnings: string[]): SceneNode {
   fail(`${path}.type is not supported`)
 }
 
-function readEasing(value: unknown, path: string, warnings: string[]): Easing {
+function readEasing(value: unknown, path: string, warnings: WarningList): Easing {
   const object = objectAt(value, path)
   const kind = stringAt(object.kind, `${path}.kind`)
   if (kind === 'linear' || kind === 'hold') {
@@ -247,7 +260,7 @@ function readEasing(value: unknown, path: string, warnings: string[]): Easing {
   fail(`${path}.kind is not supported`)
 }
 
-function readKeyframe(value: unknown, path: string, warnings: string[]): Keyframe {
+function readKeyframe(value: unknown, path: string, warnings: WarningList): Keyframe {
   const object = objectAt(value, path)
   warnUnknown(object, ['id', 'time', 'value', 'easing'], path, warnings)
   const keyframeValue = object.value
@@ -265,7 +278,7 @@ function readKeyframe(value: unknown, path: string, warnings: string[]): Keyfram
   }
 }
 
-function readTrack(value: unknown, path: string, warnings: string[]): AnimTrack {
+function readTrack(value: unknown, path: string, warnings: WarningList): AnimTrack {
   const object = objectAt(value, path)
   warnUnknown(object, ['id', 'nodeId', 'property', 'keyframes'], path, warnings)
   const property = stringAt(object.property, `${path}.property`)
@@ -302,7 +315,7 @@ export function serializeProject(project: Project): string {
   return JSON.stringify(project, null, 2)
 }
 
-export function deserializeProject(json: string): { project: Project; warnings: string[] } {
+export function deserializeProject(json: string): { project: Project; warnings: string[]; warningMessages: TranslationMessage[] } {
   let value: unknown
   try {
     value = JSON.parse(json) as unknown
@@ -310,7 +323,7 @@ export function deserializeProject(json: string): { project: Project; warnings: 
     fail('the file is not valid JSON')
   }
 
-  const warnings: string[] = []
+  const warnings = createWarningList()
   const object = objectAt(value, 'project')
   warnUnknown(
     object,
@@ -344,5 +357,5 @@ export function deserializeProject(json: string): { project: Project; warnings: 
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')
   if (project.fps <= 0 || project.duration < 0) fail('fps must be positive and duration cannot be negative')
   validateReferences(project)
-  return { project, warnings }
+  return { project, warnings: warnings.legacy, warningMessages: warnings.messages }
 }

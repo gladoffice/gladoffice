@@ -197,3 +197,14 @@ export function createDefaultProject(): Project {
     tracks: [],
   }
 }
+
+export function createBlankProject(): Project {
+  const project = createDefaultProject()
+  return {
+    ...project,
+    name: 'Untitled motion',
+    nodes: {},
+    rootIds: [],
+    tracks: [],
+  }
+}
