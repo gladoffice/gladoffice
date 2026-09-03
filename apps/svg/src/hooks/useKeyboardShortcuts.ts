@@ -9,6 +9,7 @@ import {
   ungroupSelection,
 } from '../store/editor-actions'
 import { useSelectionStore } from '../store/selection'
+import { usePlaybackStore } from '../store/playback'
 import { useToolStore } from '../store/tool'
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -16,6 +17,10 @@ function isEditableTarget(target: EventTarget | null): boolean {
     || target instanceof HTMLTextAreaElement
     || target instanceof HTMLSelectElement
     || (target instanceof HTMLElement && target.isContentEditable)
+}
+
+function isAnimationSurface(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest('.canvas-viewport, .timeline-dock'))
 }
 
 export function useKeyboardShortcuts(): void {
@@ -32,6 +37,34 @@ export function useKeyboardShortcuts(): void {
         return
       }
       if (isEditableTarget(event.target)) return
+
+      if (isAnimationSurface(event.target)) {
+        const project = useDocumentStore.getState().project
+        const playback = usePlaybackStore.getState()
+        if (event.code === 'Space') {
+          event.preventDefault()
+          if (playback.playing) playback.pause()
+          else {
+            if (playback.currentTime >= project.duration) playback.seek(0)
+            playback.play()
+          }
+          return
+        }
+        if (event.key === ',' || event.key === '.') {
+          event.preventDefault()
+          const direction = event.key === ',' ? -1 : 1
+          playback.seek(Math.min(
+            project.duration,
+            Math.max(0, playback.currentTime + direction * (1000 / Math.max(1, project.fps))),
+          ))
+          return
+        }
+        if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault()
+          playback.seek(event.key === 'Home' ? 0 : project.duration)
+          return
+        }
+      }
 
       const modifier = event.ctrlKey || event.metaKey
       if (modifier && event.key.toLowerCase() === 'c') {

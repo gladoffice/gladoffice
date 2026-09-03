@@ -11,6 +11,10 @@ import type {
 export interface Command {
   label: string;
   mergeKey?: string;
+  nodePropsChange?: {
+    nodeIds: NodeId[]
+    patches: NodePropsPatches
+  }
   apply(p: Project): Project;
   invert(p: Project): Project;
 }
@@ -96,6 +100,7 @@ export function SetNodePropsCommand(
 ): Command {
   return {
     label: nodeIds.length === 1 ? 'Change property' : 'Change properties',
+    nodePropsChange: { nodeIds, patches },
     apply(project) {
       let changed = false
       const nodes = { ...project.nodes }

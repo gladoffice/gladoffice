@@ -105,6 +105,8 @@ export function CanvasStage() {
         ref={workspaceRef}
         className={`canvas-viewport${cursorClass}`}
         aria-label="Canvas viewport"
+        tabIndex={0}
+        onPointerDownCapture={(event) => event.currentTarget.focus({ preventScroll: true })}
         onPointerDown={interaction.onPointerDown}
         onPointerMove={interaction.onPointerMove}
         onPointerUp={interaction.onPointerUp}

@@ -1,4 +1,6 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
+import { nodeWithOverrides } from '../../engine/apply'
+import { sampleProject } from '../../engine/sample'
 import { alignNodes, distributeNodes } from '../../model/align'
 import type { AlignMode, DistributionAxis } from '../../model/align'
 import { getNodeWorldBBox } from '../../model/geometry'
@@ -15,6 +17,7 @@ import type { Command, NodePropsPatch } from '../../store/commands'
 import { useDocumentStore } from '../../store/document'
 import { usePlaybackStore } from '../../store/playback'
 import { useSelectionStore } from '../../store/selection'
+import { useTimelineStore } from '../../store/timeline'
 import { SetKeyframeCommand } from '../../store/track-commands'
 import { ColorPicker } from '../ColorPicker'
 
@@ -197,7 +200,16 @@ export function PropertiesPanel() {
   const project = useDocumentStore((state) => state.project)
   const currentTime = usePlaybackStore((state) => state.currentTime)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
-  const nodes = selectedIds.flatMap((id) => project.nodes[id] ? [project.nodes[id]] : [])
+  const sampledProject = useMemo(() => {
+    const overrides = sampleProject(project, currentTime)
+    return {
+      ...project,
+      nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => (
+        [id, nodeWithOverrides(node, overrides.get(id))]
+      ))),
+    }
+  }, [currentTime, project])
+  const nodes = selectedIds.flatMap((id) => sampledProject.nodes[id] ? [sampledProject.nodes[id]] : [])
 
   if (nodes.length === 0) {
     return (
@@ -216,7 +228,7 @@ export function PropertiesPanel() {
   }
   const changeField = (field: FieldName, value: number, mergeKey: string) => {
     executePatches(
-      Object.fromEntries(nodes.map((node) => [node.id, patchForField(project, node, field, value)])),
+      Object.fromEntries(nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value)])),
       `Set ${field}`,
       mergeKey,
     )
@@ -262,6 +274,7 @@ export function PropertiesPanel() {
       const value = animationValue(node, property)
       if (value === undefined) continue
       useDocumentStore.getState().execute(SetKeyframeCommand(node.id, property, currentTime, value))
+      useTimelineStore.getState().revealNode(node.id)
     }
   }
   const keyframeControl = (property: AnimatableProperty, disabled = false): KeyframeControl => ({
@@ -315,7 +328,7 @@ export function PropertiesPanel() {
               key={definition.name}
               fieldKey={definition.name}
               label={definition.label}
-              value={sharedValue(nodes.map((node) => fieldValue(project, node, definition.name)))}
+              value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
               min={definition.min}
               max={definition.name === 'opacity' ? 100 : undefined}
               step={definition.step}
