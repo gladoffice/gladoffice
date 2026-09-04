@@ -150,6 +150,32 @@ export function normalizePathData(d: string): string | null {
   return path ? serializeEditablePath(path) : null
 }
 
+function uniqueRefs(refs: AnchorRef[]): AnchorRef[] {
+  const seen = new Set<string>()
+  return refs.filter((ref) => {
+    const key = `${ref.subpath}:${ref.index}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+/** An open subpath has no segment before its first anchor nor after its last one. */
+function trimOpenEnds(subpath: EditableSubpath): EditableSubpath {
+  if (subpath.closed || subpath.anchors.length === 0) return subpath
+  const last = subpath.anchors.length - 1
+  return {
+    ...subpath,
+    anchors: subpath.anchors.map((anchor, index) => {
+      if (index !== 0 && index !== last) return anchor
+      const handleIn = index === 0 ? null : anchor.handleIn
+      const handleOut = index === last ? null : anchor.handleOut
+      if (handleIn === anchor.handleIn && handleOut === anchor.handleOut) return anchor
+      return anchorWithKind({ point: anchor.point, handleIn, handleOut })
+    }),
+  }
+}
+
 function mapAnchor(
   path: EditablePath,
   ref: AnchorRef,
@@ -173,7 +199,7 @@ function mapAnchor(
 
 /** Move anchors by `delta`, taking their handles along. */
 export function moveAnchors(path: EditablePath, refs: AnchorRef[], delta: Vec2): EditablePath {
-  return refs.reduce((current, ref) => mapAnchor(current, ref, (anchor) => ({
+  return uniqueRefs(refs).reduce((current, ref) => mapAnchor(current, ref, (anchor) => ({
     ...anchor,
     point: add(anchor.point, delta),
     handleIn: anchor.handleIn ? add(anchor.handleIn, delta) : null,
@@ -242,13 +268,14 @@ export function insertAnchor(
   const p2 = to.handleIn ?? to.point
   const p3 = to.point
   const straight = isStraightSegment(from, to)
+  const clamped = Math.min(1, Math.max(0, t))
 
-  const q0 = lerp(p0, p1, t)
-  const q1 = lerp(p1, p2, t)
-  const q2 = lerp(p2, p3, t)
-  const r0 = lerp(q0, q1, t)
-  const r1 = lerp(q1, q2, t)
-  const split = lerp(r0, r1, t)
+  const q0 = lerp(p0, p1, clamped)
+  const q1 = lerp(p1, p2, clamped)
+  const q2 = lerp(p2, p3, clamped)
+  const r0 = lerp(q0, q1, clamped)
+  const r1 = lerp(q1, q2, clamped)
+  const split = lerp(r0, r1, clamped)
 
   const inserted: PathAnchor = straight
     ? { point: split, handleIn: null, handleOut: null, kind: 'corner' }
@@ -284,7 +311,10 @@ export function deleteAnchors(path: EditablePath, refs: AnchorRef[]): EditablePa
     .map((subpath, index) => {
       const indices = removed.get(index)
       if (!indices) return subpath
-      return { ...subpath, anchors: subpath.anchors.filter((_, anchor) => !indices.has(anchor)) }
+      return trimOpenEnds({
+        ...subpath,
+        anchors: subpath.anchors.filter((_, anchor) => !indices.has(anchor)),
+      })
     })
     .filter((subpath) => subpath.anchors.length > 0)
   return { subpaths }
@@ -306,18 +336,61 @@ function neighbourPoint(subpath: EditableSubpath, index: number, offset: -1 | 1)
 }
 
 /**
+ * Tangent shared by both handles: the direction from the previous neighbour to
+ * the next one, or the direction of the only handle at an open end.
+ */
+function tangentDirection(
+  anchorPoint: Vec2,
+  previous: Vec2 | null,
+  next: Vec2 | null,
+  handleIn: Vec2 | null,
+  handleOut: Vec2 | null,
+): Vec2 | null {
+  const forward = previous && next
+    ? subtract(next, previous)
+    : handleOut
+      ? subtract(handleOut, anchorPoint)
+      : handleIn
+        ? subtract(anchorPoint, handleIn)
+        : null
+  if (!forward) return null
+  const distance = length(forward)
+  if (distance < ZERO_LENGTH) return null
+  return point(forward.x / distance, forward.y / distance)
+}
+
+/**
  * Change the kind of anchors. `smooth` and `symmetric` create a missing handle
- * one third along the adjacent segment; `corner` only makes the handles
- * independent.
+ * one third along the adjacent segment and then align both handles with the
+ * anchor tangent — `smooth` keeps each length, `symmetric` gives both the mean
+ * length. `corner` only makes the handles independent.
  */
 export function setAnchorKind(path: EditablePath, refs: AnchorRef[], kind: AnchorKind): EditablePath {
-  return refs.reduce((current, ref) => mapAnchor(current, ref, (anchor, subpath) => {
+  return uniqueRefs(refs).reduce((current, ref) => mapAnchor(current, ref, (anchor, subpath) => {
     if (kind === 'corner') return { ...anchor, kind }
+    const previous = neighbourPoint(subpath, ref.index, -1)
+    const next = neighbourPoint(subpath, ref.index, 1)
+    const handleIn = anchor.handleIn ?? createdHandle(anchor.point, previous)
+    const handleOut = anchor.handleOut ?? createdHandle(anchor.point, next)
+    const direction = tangentDirection(anchor.point, previous, next, handleIn, handleOut)
+    if (!direction || !handleIn || !handleOut) return { ...anchor, kind, handleIn, handleOut }
+
+    const inLength = length(subtract(anchor.point, handleIn))
+    const outLength = length(subtract(handleOut, anchor.point))
+    const [alignedIn, alignedOut] = kind === 'symmetric'
+      ? [(inLength + outLength) / 2, (inLength + outLength) / 2]
+      : [inLength, outLength]
     return {
       ...anchor,
       kind,
-      handleIn: anchor.handleIn ?? createdHandle(anchor.point, neighbourPoint(subpath, ref.index, -1)),
-      handleOut: anchor.handleOut ?? createdHandle(anchor.point, neighbourPoint(subpath, ref.index, 1)),
+      handleIn: point(
+        anchor.point.x - direction.x * alignedIn,
+        anchor.point.y - direction.y * alignedIn,
+      ),
+      handleOut: point(
+        anchor.point.x + direction.x * alignedOut,
+        anchor.point.y + direction.y * alignedOut,
+      ),
     }
   }), path)
 }
@@ -330,15 +403,10 @@ export function setSubpathClosed(
 ): EditablePath {
   const subpath = path.subpaths[subpathIndex]
   if (!subpath || subpath.closed === closed) return path
-  const anchors = subpath.anchors.map((anchor, index) => {
-    if (closed || subpath.anchors.length < 2) return anchor
-    if (index === 0) return anchorWithKind({ ...anchor, handleIn: null })
-    if (index === subpath.anchors.length - 1) return anchorWithKind({ ...anchor, handleOut: null })
-    return anchor
-  })
+  const updated = trimOpenEnds({ anchors: subpath.anchors, closed })
   return {
     subpaths: path.subpaths.map((candidate, index) => (
-      index === subpathIndex ? { anchors, closed } : candidate
+      index === subpathIndex ? updated : candidate
     )),
   }
 }
@@ -414,8 +482,7 @@ export function nearestPointOnPath(
  * subpaths joined by `|`. Equal signatures are structurally compatible.
  */
 export function pathStructureSignature(path: EditablePath): string {
-  return path.subpaths.map((subpath) => {
-    if (subpath.anchors.length === 0) return ''
+  return path.subpaths.filter((subpath) => subpath.anchors.length > 0).map((subpath) => {
     const total = segmentCount(subpath)
     let signature = 'M'
     for (let index = 0; index < total; index += 1) {

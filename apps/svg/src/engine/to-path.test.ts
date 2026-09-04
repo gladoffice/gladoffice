@@ -108,6 +108,12 @@ describe('shapeToPathData', () => {
     expectSamePathBounds(open)
   })
 
+  it('keeps a polygon with fewer than two points parsable', () => {
+    expect(shapeToPathData(createPolygon({ points: [], closed: true }))).toBe('M0 0')
+    expect(shapeToPathData(createPolygon({ points: [{ x: 5, y: 7 }], closed: true }))).toBe('M5 7')
+    expect(normalizePathData(shapeToPathData(createPolygon({ points: [], closed: true })))).toBe('M0 0')
+  })
+
   it('emits path data that is already normalised', () => {
     const shapes = [
       createRect({ width: 120, height: 80, rx: 0 }),
@@ -116,6 +122,8 @@ describe('shapeToPathData', () => {
       createLine({ x2: 30, y2: -15 }),
       createPolygon({ closed: true }),
       createPolygon({ closed: false }),
+      createPolygon({ points: [], closed: true }),
+      createPolygon({ points: [{ x: 5, y: 7 }], closed: false }),
     ]
     for (const shape of shapes) {
       const d = shapeToPathData(shape)

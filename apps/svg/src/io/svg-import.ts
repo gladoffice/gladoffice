@@ -245,16 +245,12 @@ function exportedTransform(value: string | null): Transform | null {
 }
 
 function transformFromMatrix(matrix: Matrix, warnings?: WarningList, label?: string): Transform {
-  const scaleX = Math.hypot(matrix.a, matrix.b)
-  const determinant = matrix.a * matrix.d - matrix.b * matrix.c
-  const scaleY = scaleX > 1e-10 ? determinant / scaleX : Math.hypot(matrix.c, matrix.d)
-  const dot = matrix.a * matrix.c + matrix.b * matrix.d
-  const denominator = Math.max(1, Math.abs(scaleX * scaleY))
-  if (warnings && Math.abs(dot) / denominator > 1e-7) {
+  const { transform, exact } = decomposeMatrix(matrix)
+  if (warnings && (!exact || Math.abs(transform.skewX ?? 0) > 1e-6)) {
     const target = label ?? 'element'
     pushWarning(warnings, `Skew in the transform matrix on ${target} was approximated as translate/rotate/scale.`, 'io.svg.matrixSkew', { label: target })
   }
-  return decomposeMatrix(matrix).transform
+  return transform
 }
 
 function numeric(value: string | null, fallback: number, warnings: WarningList, label: string): number {

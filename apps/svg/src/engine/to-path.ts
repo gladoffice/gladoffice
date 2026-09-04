@@ -84,11 +84,11 @@ function linePath(node: LineNode): EditablePath {
 }
 
 function polygonPath(node: PolygonNode): EditablePath {
-  if (node.points.length === 0) return { subpaths: [] }
+  const points = node.points.length > 0 ? node.points : [{ x: 0, y: 0 }]
   return {
     subpaths: [{
-      closed: node.closed,
-      anchors: node.points.map((point) => anchor({ x: point.x, y: point.y })),
+      closed: points.length > 1 && node.closed,
+      anchors: points.map((corner) => anchor({ x: corner.x, y: corner.y })),
     }],
   }
 }

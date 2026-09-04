@@ -123,6 +123,13 @@ describe('moveAnchors', () => {
     expect(moved.subpaths[0].anchors[0].point).toEqual({ x: 0, y: 0 })
     expect(path.subpaths[0].anchors[1].point).toEqual({ x: 10, y: 10 })
   })
+
+  it('applies the delta once for a repeated reference', () => {
+    const path = parsed('M0 0 L10 0')
+    const moved = moveAnchors(path, [{ subpath: 0, index: 1 }, { subpath: 0, index: 1 }], { x: 5, y: 0 })
+
+    expect(moved.subpaths[0].anchors[1].point).toEqual({ x: 15, y: 0 })
+  })
 })
 
 describe('moveHandle', () => {
@@ -193,6 +200,13 @@ describe('insertAnchor', () => {
     expect(last.handleIn).toEqual({ x: 10, y: 5 })
   })
 
+  it('clamps the parameter to the segment', () => {
+    const path = parsed('M0 0 L10 0')
+
+    expect(insertAnchor(path, 0, 0, 1.5).subpaths[0].anchors[1].point).toEqual({ x: 10, y: 0 })
+    expect(insertAnchor(path, 0, 0, -0.5).subpaths[0].anchors[1].point).toEqual({ x: 0, y: 0 })
+  })
+
   it('splits the closing segment of a closed subpath', () => {
     const path = parsed('M0 0 L10 0 L10 10 Z')
     const split = insertAnchor(path, 0, 2, 0.5)
@@ -215,6 +229,24 @@ describe('deleteAnchors', () => {
     expect(serializeEditablePath(remaining)).toBe('M0 0 C0 10 30 10 30 0')
   })
 
+  it('clears the handles left dangling on the new open ends', () => {
+    const start = deleteAnchors(parsed('M0 0 C0 10 5 10 10 10 L20 10'), [{ subpath: 0, index: 0 }])
+    const end = deleteAnchors(parsed('M0 0 L10 10 C15 10 20 5 20 0'), [{ subpath: 0, index: 2 }])
+
+    expect(start.subpaths[0].anchors[0].handleIn).toBeNull()
+    expect(start.subpaths[0].anchors[0].kind).toBe('corner')
+    expect(serializeEditablePath(start)).toBe('M10 10 L20 10')
+    expect(end.subpaths[0].anchors.at(-1)!.handleOut).toBeNull()
+    expect(serializeEditablePath(end)).toBe('M0 0 L10 10')
+  })
+
+  it('ignores a repeated reference to the same anchor', () => {
+    const path = parsed('M0 0 L10 0 L20 0')
+    const remaining = deleteAnchors(path, [{ subpath: 0, index: 1 }, { subpath: 0, index: 1 }])
+
+    expect(serializeEditablePath(remaining)).toBe('M0 0 L20 0')
+  })
+
   it('drops a subpath once its last anchor is gone', () => {
     const path = parsed('M0 0 L10 0 M20 20 L30 20')
     const remaining = deleteAnchors(path, [
@@ -232,10 +264,25 @@ describe('setAnchorKind', () => {
     const path = parsed('M0 0 L30 0 L30 30')
     const smoothed = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'smooth')
     const anchor = smoothed.subpaths[0].anchors[1]
+    const inLength = Math.hypot(anchor.point.x - anchor.handleIn!.x, anchor.point.y - anchor.handleIn!.y)
+    const outLength = Math.hypot(anchor.handleOut!.x - anchor.point.x, anchor.handleOut!.y - anchor.point.y)
 
     expect(anchor.kind).toBe('smooth')
-    expect(anchor.handleIn).toEqual({ x: 20, y: 0 })
-    expect(anchor.handleOut).toEqual({ x: 30, y: 10 })
+    expect(inLength).toBeCloseTo(10, 9)
+    expect(outLength).toBeCloseTo(10, 9)
+    expect(anchor.handleIn!.x).toBeCloseTo(22.9289, 4)
+    expect(anchor.handleOut!.x).toBeCloseTo(37.0711, 4)
+  })
+
+  it('aligns both handles with the anchor tangent', () => {
+    const path = parsed('M0 0 L30 0 L90 0')
+    const smooth = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'smooth').subpaths[0].anchors[1]
+    const symmetric = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'symmetric').subpaths[0].anchors[1]
+
+    expect(smooth.handleIn).toEqual({ x: 20, y: 0 })
+    expect(smooth.handleOut).toEqual({ x: 50, y: 0 })
+    expect(symmetric.handleIn).toEqual({ x: 15, y: 0 })
+    expect(symmetric.handleOut).toEqual({ x: 45, y: 0 })
   })
 
   it('wraps around the neighbours of a closed subpath', () => {
@@ -244,8 +291,42 @@ describe('setAnchorKind', () => {
     const anchor = smoothed.subpaths[0].anchors[0]
 
     expect(anchor.kind).toBe('symmetric')
-    expect(anchor.handleIn).toEqual({ x: 10, y: 10 })
-    expect(anchor.handleOut).toEqual({ x: 10, y: 0 })
+    expect(anchor.handleIn!.x).toBeCloseTo(0, 9)
+    expect(anchor.handleIn!.y).toBeCloseTo(12.0711, 4)
+    expect(anchor.handleOut!.x).toBeCloseTo(0, 9)
+    expect(anchor.handleOut!.y).toBeCloseTo(-12.0711, 4)
+  })
+
+  it('produces geometry that is read back as the requested kind', () => {
+    const cases: Array<{ d: string; index: number }> = [
+      { d: 'M0 0 L30 0 L90 0', index: 1 },
+      { d: 'M0 0 L30 0 L30 30 Z', index: 0 },
+      { d: 'M0 0 C10 20 20 -20 30 0 L60 40', index: 1 },
+    ]
+    for (const { d, index } of cases) {
+      for (const kind of ['smooth', 'symmetric'] as const) {
+        const changed = setAnchorKind(parsed(d), [{ subpath: 0, index }], kind)
+        const anchor = changed.subpaths[0].anchors[index]
+        const incoming = { x: anchor.point.x - anchor.handleIn!.x, y: anchor.point.y - anchor.handleIn!.y }
+        const outgoing = { x: anchor.handleOut!.x - anchor.point.x, y: anchor.handleOut!.y - anchor.point.y }
+
+        expect(incoming.x * outgoing.y - incoming.y * outgoing.x).toBeCloseTo(0, 6)
+        expect(incoming.x * outgoing.x + incoming.y * outgoing.y).toBeGreaterThan(0)
+        if (kind === 'symmetric') {
+          expect(Math.hypot(incoming.x, incoming.y)).toBeCloseTo(Math.hypot(outgoing.x, outgoing.y), 6)
+        }
+        expect(parsed(serializeEditablePath(changed)).subpaths[0].anchors[index].kind).toBe(kind)
+      }
+    }
+  })
+
+  it('keeps the single handle of an open end unchanged', () => {
+    const path = parsed('M0 0 C10 20 20 -20 30 0')
+    const smoothed = setAnchorKind(path, [{ subpath: 0, index: 0 }], 'symmetric')
+    const anchor = smoothed.subpaths[0].anchors[0]
+
+    expect(anchor.handleIn).toBeNull()
+    expect(anchor.handleOut).toEqual({ x: 10, y: 20 })
   })
 
   it('keeps the existing handles when an anchor becomes a corner', () => {
@@ -340,6 +421,14 @@ describe('segmentCount and pathStructureSignature', () => {
     expect(pathStructureSignature(parsed('M0 0 C0 10 10 10 10 0 L20 0'))).toBe('MCL')
     expect(pathStructureSignature(parsed('M0 0 L10 0 M20 20 C20 30 30 30 30 20 Z')))
       .toBe('ML|MCLZ')
+  })
+
+  it('skips subpaths without anchors', () => {
+    const path: EditablePath = {
+      subpaths: [{ anchors: [], closed: false }, ...parsed('M0 0 L10 0 Z').subpaths],
+    }
+
+    expect(pathStructureSignature(path)).toBe('MLLZ')
   })
 
   it('matches for paths with the same structure and different geometry', () => {
