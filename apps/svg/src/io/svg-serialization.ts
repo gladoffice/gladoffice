@@ -29,11 +29,13 @@ export function serializeAttributes(values: Record<string, string | number | und
 
 export function transformToSvg(transform: Transform): string {
   const { x, y, rotation, scaleX, scaleY, anchorX, anchorY } = transform
+  const skewX = transform.skewX ?? 0
   return [
     `translate(${formatSvgNumber(x)} ${formatSvgNumber(y)})`,
     `rotate(${formatSvgNumber(rotation)} ${formatSvgNumber(anchorX)} ${formatSvgNumber(anchorY)})`,
     `translate(${formatSvgNumber(anchorX)} ${formatSvgNumber(anchorY)})`,
     `scale(${formatSvgNumber(scaleX)} ${formatSvgNumber(scaleY)})`,
+    ...(skewX === 0 ? [] : [`skewX(${formatSvgNumber(skewX)})`]),
     `translate(${formatSvgNumber(-anchorX)} ${formatSvgNumber(-anchorY)})`,
   ].join(' ')
 }

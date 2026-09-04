@@ -256,6 +256,8 @@ function transformProperty(node: SceneNode, context: ExportContext): JsonObject 
     s: vectorProperty(node, 'scaleX', 'scaleY', transform.scaleX, transform.scaleY, context, 100, 100),
     r: scalarProperty(node, 'rotation', transform.rotation, context),
     o: scalarProperty(node, 'opacity', node.opacity, context, 100),
+    sk: { a: 0, k: transform.skewX ?? 0 },
+    sa: { a: 0, k: 0 },
   }
 }
 
@@ -459,10 +461,7 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
 }
 
 function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject {
-  return {
-    ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context),
-    sk: { a: 0, k: 0 }, sa: { a: 0, k: 0 },
-  }
+  return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
 }
 
 function nestedNode(

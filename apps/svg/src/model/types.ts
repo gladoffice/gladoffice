@@ -6,6 +6,8 @@ export interface Transform {
   rotation: number;
   scaleX: number; scaleY: number;
   anchorX: number; anchorY: number;
+  /** Horizontal skew in degrees; undefined means 0. Applied first in local space. */
+  skewX?: number;
 }
 
 export interface GradientStop { offset: number; color: string; opacity: number }

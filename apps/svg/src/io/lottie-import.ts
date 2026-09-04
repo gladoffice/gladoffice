@@ -275,7 +275,8 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
 
   const skew = readProperty(object.sk, `${path}.sk`, 0, decodeScalar, context)
   const skewAxis = readProperty(object.sa, `${path}.sa`, 0, decodeScalar, context)
-  if (skew.value !== 0 || skewAxis.value !== 0 || skew.keyframes || skewAxis.keyframes) {
+  const mappableSkew = skewAxis.value === 0 && !skewAxis.keyframes && !skew.keyframes
+  if (!mappableSkew && (skew.value !== 0 || skewAxis.value !== 0 || skew.keyframes || skewAxis.keyframes)) {
     warn(context, `Skew transform at ${path} is unsupported and was ignored.`, 'io.lottie.skewIgnored', { path })
   }
   return {
@@ -287,6 +288,7 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
       scaleY: scale.value[1] / 100,
       anchorX: anchor.value[0],
       anchorY: anchor.value[1],
+      ...(mappableSkew && skew.value !== 0 ? { skewX: skew.value } : {}),
     },
     opacity: clamp(opacity.value / 100),
     tracks,

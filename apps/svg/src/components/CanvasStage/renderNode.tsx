@@ -9,11 +9,13 @@ function number(value: number): string {
 
 export function transformToSvg(transform: Transform): string {
   const { x, y, rotation, scaleX, scaleY, anchorX, anchorY } = transform
+  const skewX = transform.skewX ?? 0
   return [
     `translate(${number(x)} ${number(y)})`,
     `rotate(${number(rotation)} ${number(anchorX)} ${number(anchorY)})`,
     `translate(${number(anchorX)} ${number(anchorY)})`,
     `scale(${number(scaleX)} ${number(scaleY)})`,
+    ...(skewX === 0 ? [] : [`skewX(${number(skewX)})`]),
     `translate(${number(-anchorX)} ${number(-anchorY)})`,
   ].join(' ')
 }

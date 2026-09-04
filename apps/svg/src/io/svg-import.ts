@@ -10,7 +10,7 @@ import {
   createRect,
   createText,
 } from '../model/factories'
-import { matrixForTransform, multiplyMatrices } from '../model/geometry'
+import { decomposeMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type {
   Paint,
@@ -244,26 +244,17 @@ function exportedTransform(value: string | null): Transform | null {
   }
 }
 
-function decomposeMatrix(matrix: Matrix, warnings?: WarningList, label?: string): Transform {
+function transformFromMatrix(matrix: Matrix, warnings?: WarningList, label?: string): Transform {
   const scaleX = Math.hypot(matrix.a, matrix.b)
   const determinant = matrix.a * matrix.d - matrix.b * matrix.c
   const scaleY = scaleX > 1e-10 ? determinant / scaleX : Math.hypot(matrix.c, matrix.d)
-  const rotationDegrees = scaleX > 1e-10 ? Math.atan2(matrix.b, matrix.a) * 180 / Math.PI : 0
   const dot = matrix.a * matrix.c + matrix.b * matrix.d
   const denominator = Math.max(1, Math.abs(scaleX * scaleY))
   if (warnings && Math.abs(dot) / denominator > 1e-7) {
     const target = label ?? 'element'
     pushWarning(warnings, `Skew in the transform matrix on ${target} was approximated as translate/rotate/scale.`, 'io.svg.matrixSkew', { label: target })
   }
-  return {
-    x: cleanNumber(matrix.e),
-    y: cleanNumber(matrix.f),
-    rotation: cleanNumber(rotationDegrees),
-    scaleX: cleanNumber(scaleX),
-    scaleY: cleanNumber(scaleY),
-    anchorX: 0,
-    anchorY: 0,
-  }
+  return decomposeMatrix(matrix).transform
 }
 
 function numeric(value: string | null, fallback: number, warnings: WarningList, label: string): number {
@@ -619,7 +610,7 @@ function transformFor(element: Element, offset: Vec2, context: ImportContext): T
     parseTransform(element.getAttribute('transform'), context.warnings, label),
     translation(offset.x, offset.y),
   )
-  return decomposeMatrix(matrix, context.warnings, label)
+  return transformFromMatrix(matrix, context.warnings, label)
 }
 
 function importElement(element: Element, inherited: StyleState, context: ImportContext): string | null {
@@ -802,7 +793,7 @@ export function importSvg(svgText: string): { project: Project; warnings: string
       if (!node) continue
       context.nodes[id] = {
         ...node,
-        transform: decomposeMatrix(multiplyMatrices(rootMatrix, matrixForTransform(node.transform)), warnings, `<${node.type}>`),
+        transform: transformFromMatrix(multiplyMatrices(rootMatrix, matrixForTransform(node.transform)), warnings, `<${node.type}>`),
       }
     }
   }

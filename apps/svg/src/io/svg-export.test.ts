@@ -65,6 +65,23 @@ describe('exportStaticSvg', () => {
     expect(shape(imported.project, imported.project.rootIds[0])).toEqual(shape(project, project.rootIds[0]))
   })
 
+  it('emits skewX after scale only for a skewed transform', () => {
+    const plain = createRect({ id: 'plain', width: 10, height: 10, transform: { anchorX: 0, anchorY: 0 } })
+    const skewed = createRect({
+      id: 'skewed', width: 10, height: 10,
+      transform: { x: 4, y: 6, anchorX: 0, anchorY: 0, skewX: 26.565051 },
+    })
+    const project: Project = {
+      version: 1, id: 'skew', name: 'Skew', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [plain.id]: plain, [skewed.id]: skewed }, rootIds: [plain.id, skewed.id], tracks: [],
+    }
+
+    const svg = exportStaticSvg(project, 0)
+    expect(svg).toContain('translate(4 6) rotate(0 0 0) translate(0 0) scale(1 1) skewX(26.565051) translate(0 0)')
+    expect(svg.match(/skewX/g)).toHaveLength(1)
+  })
+
   it('samples animation overrides at the requested time', () => {
     const node = createRect({
       id: 'animated', width: 40, height: 20,

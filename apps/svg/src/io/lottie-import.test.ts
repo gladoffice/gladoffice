@@ -128,6 +128,39 @@ describe('importLottie', () => {
     expect(pathTrack.keyframes.map((keyframe) => keyframe.time)).toEqual([0, 1000])
   })
 
+  it('round-trips skewX through sk and warns for a skew axis it cannot map', () => {
+    const skewed = createRect({
+      id: 'skewed', name: 'Skewed', width: 40, height: 20,
+      transform: { x: 5, y: 6, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0, skewX: 20 },
+    })
+    const source: Project = {
+      version: 1, id: 'skew', name: 'Skew', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [skewed.id]: skewed }, rootIds: [skewed.id], tracks: [],
+    }
+
+    const exported = exportLottie(source)
+    const layer = (exported.lottie.layers as Array<Record<string, unknown>>)[0]
+    expect((layer.ks as Record<string, unknown>).sk).toEqual({ a: 0, k: 20 })
+    const imported = importLottie(exported.lottie)
+    expect(imported.warnings).toEqual([])
+    expect(imported.project.nodes.skewed.transform).toEqual(skewed.transform)
+
+    const axisSkew = importLottie({
+      v: '5.7.0', fr: 30, ip: 0, op: 30, w: 100, h: 100, nm: 'Axis', assets: [],
+      layers: [{
+        ty: 4, nm: 'Axis skew',
+        ks: {
+          a: { a: 0, k: [0, 0, 0] }, p: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] },
+          r: { a: 0, k: 0 }, o: { a: 0, k: 100 }, sk: { a: 0, k: 15 }, sa: { a: 0, k: 45 },
+        },
+        shapes: [{ ty: 'rc', p: { a: 0, k: [0, 0] }, s: { a: 0, k: [10, 10] }, r: { a: 0, k: 0 } }],
+      }],
+    })
+    expect(axisSkew.warnings.some((warning) => warning.includes('Skew'))).toBe(true)
+    expect(axisSkew.project.nodes[axisSkew.project.rootIds[0]].transform.skewX ?? 0).toBe(0)
+  })
+
   it('warns and continues past assets, unsupported layers, masks, mattes, gradients, and expressions', () => {
     const json: Record<string, unknown> = {
       v: '5.7.4', fr: 30, ip: 0, op: 60, w: 100, h: 100, nm: 'Warnings',
