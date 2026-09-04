@@ -131,11 +131,11 @@ interface KeyframeControl {
 }
 
 function KeyframeButton({ active, animated, disabled, property, onSet }: KeyframeControl) {
+  // Design mode keeps the animated tint on the field but drops the diamonds.
   const designMode = useModeStore((state) => state.mode === 'design')
+  if (designMode) return null
   const stateClass = active ? ' is-on' : animated ? ' is-animated' : ' is-off'
   const propertyLabel = t(`timeline.property.${property}`)
-  // Design mode keeps the animated tint on the field but drops the diamonds.
-  if (designMode) return null
   return (
     <button
       className={`keyframe-toggle${stateClass}`}

@@ -1984,13 +1984,9 @@ textarea:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-/* Design mode has no timeline: the row collapses and the canvas fills it. */
+/* Design mode unmounts the timeline dock; its row collapses so the canvas grows. */
 .app-shell.is-design-mode {
   grid-template-rows: var(--top-height) minmax(0, 1fr) 0;
-}
-
-.app-shell.is-design-mode .timeline-dock {
-  display: none;
 }
 
 /* Top bar */
