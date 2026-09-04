@@ -4,9 +4,11 @@ import type {
   GradientStop,
   Keyframe,
   Paint,
+  PreservedSvg,
   Project,
   SceneNode,
   Stroke,
+  SvgRect,
   Transform,
   Vec2,
 } from '../model/types'
@@ -24,6 +26,7 @@ function createWarningList(): WarningList {
 
 const BASE_NODE_FIELDS = [
   'id', 'name', 'visible', 'locked', 'opacity', 'transform', 'fill', 'stroke', 'type',
+  'attrs', 'preservedChildren',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x', 'y', 'rotation', 'scaleX', 'scaleY', 'opacity', 'fillColor', 'strokeColor',
@@ -70,6 +73,15 @@ function stringArrayAt(value: unknown, path: string): string[] {
   return arrayAt(value, path).map((item, index) => stringAt(item, `${path}[${index}]`))
 }
 
+function stringMapAt(value: unknown, path: string): Record<string, string> {
+  const object = objectAt(value, path)
+  const result: Record<string, string> = {}
+  for (const [key, entry] of Object.entries(object)) {
+    result[key] = stringAt(entry, `${path}.${key}`)
+  }
+  return result
+}
+
 function warnUnknown(object: JsonObject, fields: readonly string[], path: string, warnings: WarningList): void {
   const known = new Set(fields)
   for (const field of Object.keys(object)) {
@@ -89,7 +101,7 @@ function readVec2(value: unknown, path: string, warnings: WarningList): Vec2 {
 
 function readTransform(value: unknown, path: string, warnings: WarningList): Transform {
   const object = objectAt(value, path)
-  warnUnknown(object, ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'anchorX', 'anchorY'], path, warnings)
+  warnUnknown(object, ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'anchorX', 'anchorY', 'skewX'], path, warnings)
   return {
     x: numberAt(object.x, `${path}.x`),
     y: numberAt(object.y, `${path}.y`),
@@ -98,6 +110,28 @@ function readTransform(value: unknown, path: string, warnings: WarningList): Tra
     scaleY: numberAt(object.scaleY, `${path}.scaleY`),
     anchorX: numberAt(object.anchorX, `${path}.anchorX`),
     anchorY: numberAt(object.anchorY, `${path}.anchorY`),
+    ...(object.skewX === undefined ? {} : { skewX: numberAt(object.skewX, `${path}.skewX`) }),
+  }
+}
+
+function readRect(value: unknown, path: string, warnings: WarningList): SvgRect {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['x', 'y', 'width', 'height'], path, warnings)
+  return {
+    x: numberAt(object.x, `${path}.x`),
+    y: numberAt(object.y, `${path}.y`),
+    width: numberAt(object.width, `${path}.width`),
+    height: numberAt(object.height, `${path}.height`),
+  }
+}
+
+function readPreserved(value: unknown, path: string, warnings: WarningList): PreservedSvg {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['rootAttributes', 'head', 'defs'], path, warnings)
+  return {
+    rootAttributes: stringMapAt(object.rootAttributes, `${path}.rootAttributes`),
+    head: stringArrayAt(object.head, `${path}.head`),
+    defs: stringAt(object.defs, `${path}.defs`),
   }
 }
 
@@ -164,6 +198,10 @@ function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
     transform: readTransform(object.transform, `${path}.transform`, warnings),
     fill: readPaint(object.fill, `${path}.fill`, warnings),
     stroke: readStroke(object.stroke, `${path}.stroke`, warnings),
+    ...(object.attrs === undefined ? {} : { attrs: stringMapAt(object.attrs, `${path}.attrs`) }),
+    ...(object.preservedChildren === undefined
+      ? {}
+      : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),
   }
 }
 
@@ -231,6 +269,15 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
       href: stringAt(object.href, `${path}.href`),
       width: numberAt(object.width, `${path}.width`),
       height: numberAt(object.height, `${path}.height`),
+    }
+  }
+  if (type === 'foreign') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'tag', 'markup', 'bbox'], path, warnings)
+    return {
+      ...base, type,
+      tag: stringAt(object.tag, `${path}.tag`),
+      markup: stringAt(object.markup, `${path}.markup`),
+      bbox: object.bbox === null ? null : readRect(object.bbox, `${path}.bbox`, warnings),
     }
   }
   fail(`${path}.type is not supported`)
@@ -327,7 +374,10 @@ export function deserializeProject(json: string): { project: Project; warnings: 
   const object = objectAt(value, 'project')
   warnUnknown(
     object,
-    ['version', 'id', 'name', 'width', 'height', 'background', 'fps', 'duration', 'nodes', 'rootIds', 'tracks'],
+    [
+      'version', 'id', 'name', 'width', 'height', 'background', 'fps', 'duration', 'nodes',
+      'rootIds', 'tracks', 'preserved',
+    ],
     'project',
     warnings,
   )
@@ -353,6 +403,9 @@ export function deserializeProject(json: string): { project: Project; warnings: 
     tracks: arrayAt(object.tracks, 'project.tracks').map((track, index) => (
       readTrack(track, `project.tracks[${index}]`, warnings)
     )),
+    ...(object.preserved === undefined
+      ? {}
+      : { preserved: readPreserved(object.preserved, 'project.preserved', warnings) }),
   }
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')
   if (project.fps <= 0 || project.duration < 0) fail('fps must be positive and duration cannot be negative')
