@@ -25,12 +25,18 @@ export const en = {
   'menu.edit.group': 'Group',
   'menu.edit.ungroup': 'Ungroup',
   'menu.view.language': 'Language',
+  'menu.view.designMode': 'Design Mode',
+  'menu.view.animateMode': 'Animate Mode',
   'menu.help.shortcuts': 'Keyboard Shortcuts',
   // Language names stay in their own language in every locale, so the
   // View → Language switcher always reads as English / Français / 简体中文.
   'locale.en': 'English',
   'locale.fr': 'Français',
   'locale.zh-CN': '简体中文',
+
+  'mode.switch': 'Editor mode',
+  'mode.design': 'Design',
+  'mode.animate': 'Animate',
 
   'toolbar.label': 'Drawing tools',
   'tool.select': 'Select',
@@ -358,6 +364,7 @@ export const en = {
   'shortcuts.penTool': 'Pen tool',
   'shortcuts.textTool': 'Text tool',
   'shortcuts.handTool': 'Hand tool',
+  'shortcuts.toggleMode': 'Switch between Design and Animate mode',
   'shortcuts.playPause': 'Play or pause on the canvas or timeline',
   'shortcuts.previousFrame': 'Step back one frame',
   'shortcuts.nextFrame': 'Step forward one frame',
@@ -390,6 +397,7 @@ export const en = {
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
+  'shortcuts.keys.toggleMode': 'Shift+A',
   'shortcuts.keys.playPause': 'Space',
   'shortcuts.keys.previousFrame': ',',
   'shortcuts.keys.nextFrame': '.',

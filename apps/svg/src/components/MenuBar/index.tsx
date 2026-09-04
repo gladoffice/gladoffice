@@ -12,6 +12,7 @@ import {
   pasteClipboard,
   ungroupSelection,
 } from '../../store/editor-actions'
+import { enterMode, useModeStore } from '../../store/mode'
 import { useSelectionStore } from '../../store/selection'
 import { usePlaybackStore } from '../../store/playback'
 import {
@@ -29,6 +30,8 @@ interface MenuAction {
   shortcut?: string
   disabled?: boolean
   danger?: boolean
+  /** Present on radio items only; the checked one carries the mark. */
+  checked?: boolean
   run(): void
 }
 
@@ -50,7 +53,8 @@ function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }
         : (
             <button
               type="button"
-              role="menuitem"
+              role={action.checked === undefined ? 'menuitem' : 'menuitemradio'}
+              aria-checked={action.checked}
               className={action.danger ? 'is-danger' : undefined}
               disabled={action.disabled}
               key={action.label}
@@ -59,7 +63,12 @@ function MenuPopover({ actions, close }: { actions: MenuEntry[]; close(): void }
                 close()
               }}
             >
-              <span>{action.label}</span>
+              <span className="menu-item-label">
+                {action.checked !== undefined && (
+                  <span className="menu-radio-mark" aria-hidden="true">{action.checked ? '\u2713' : ''}</span>
+                )}
+                {action.label}
+              </span>
               {action.shortcut && <kbd>{action.shortcut}</kbd>}
             </button>
           ))}
@@ -76,6 +85,7 @@ export function MenuBar() {
   const dirty = useDocumentStore((state) => state.isDirty())
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const currentTime = usePlaybackStore((state) => state.currentTime)
+  const mode = useModeStore((state) => state.mode)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
   const closeExport = useCallback(() => setExportOpen(false), [])
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), [])
@@ -132,6 +142,19 @@ export function MenuBar() {
     { label: t('menu.edit.ungroup'), shortcut: t('shortcuts.keys.ungroup'), disabled: !hasGroups, run: ungroupSelection },
   ]
   const viewActions: MenuEntry[] = [
+    {
+      label: t('menu.view.designMode'),
+      shortcut: t('shortcuts.keys.toggleMode'),
+      checked: mode === 'design',
+      run: () => enterMode('design'),
+    },
+    {
+      label: t('menu.view.animateMode'),
+      shortcut: t('shortcuts.keys.toggleMode'),
+      checked: mode === 'animate',
+      run: () => enterMode('animate'),
+    },
+    'separator',
     { label: t('menu.view.language'), disabled: true, run: () => undefined },
     ...getRegisteredLocales().map((code): MenuAction => ({
       label: t(`locale.${code}`),
@@ -217,6 +240,20 @@ export function MenuBar() {
         </div>
         <div className="topbar-actions">
           <span className="language-chip">{t(`locale.${getLocale()}`)}</span>
+          <div className="mode-switch" role="radiogroup" aria-label={t('mode.switch')}>
+            {(['design', 'animate'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={mode === option}
+                className={mode === option ? 'is-active' : undefined}
+                onClick={() => enterMode(option)}
+              >
+                {t(`mode.${option}`)}
+              </button>
+            ))}
+          </div>
           <button
             className="export-button"
             type="button"

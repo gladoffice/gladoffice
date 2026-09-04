@@ -8,6 +8,7 @@ import {
   pasteClipboard,
   ungroupSelection,
 } from '../store/editor-actions'
+import { toggleMode, useModeStore } from '../store/mode'
 import { useSelectionStore } from '../store/selection'
 import { usePlaybackStore } from '../store/playback'
 import { useToolStore } from '../store/tool'
@@ -46,7 +47,15 @@ export function useKeyboardShortcuts(): void {
       }
       if (isEditableTarget(event.target)) return
 
-      if (isAnimationSurface(event.target)) {
+      const designMode = useModeStore.getState().mode === 'design'
+      if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'a') {
+        event.preventDefault()
+        toggleMode()
+        return
+      }
+
+      // Design mode has no timeline, so the transport keys stay inert there.
+      if (!designMode && isAnimationSurface(event.target)) {
         const project = useDocumentStore.getState().project
         const playback = usePlaybackStore.getState()
         if (event.code === 'Space') {

@@ -11,6 +11,8 @@ import { importLottie } from '../io/lottie-import'
 import { platform } from '../platform'
 import type { FileFilter, FileHandle } from '../platform/types'
 import { useDocumentStore } from '../store/document'
+import { defaultModeForProject, enterMode } from '../store/mode'
+import type { EditorMode } from '../store/mode'
 import { usePlaybackStore } from '../store/playback'
 import { useSelectionStore } from '../store/selection'
 import { useTimelineStore } from '../store/timeline'
@@ -69,12 +71,14 @@ export function isSupportedDocumentFile(file: Pick<File, 'name'>): boolean {
   return name.endsWith('.svg') || name.endsWith('.json')
 }
 
-function replaceProject(project: Project): void {
+/** The loading action, not the document, decides which mode the editor lands in. */
+function replaceProject(project: Project, mode: EditorMode): void {
   useDocumentStore.getState().replaceProject(project, true)
   useSelectionStore.getState().clear()
   useTimelineStore.getState().clearKeyframes()
   usePlaybackStore.getState().pause()
   usePlaybackStore.getState().seek(0)
+  enterMode(mode)
 }
 
 function resultWarnings(result: { warnings: string[]; warningMessages?: TranslationMessage[] }): Array<string | TranslationMessage> {
@@ -86,7 +90,7 @@ function loadDocumentText(fileName: string, text: string): boolean {
   const lowerName = fileName.toLowerCase()
   if (lowerName.endsWith(PROJECT_FILE_EXTENSION)) {
     const result = deserializeProject(text)
-    replaceProject(result.project)
+    replaceProject(result.project, defaultModeForProject(result.project))
     showToasts(resultWarnings(result), 'warning')
     return true
   }
@@ -116,7 +120,7 @@ function applySvgText(fileName: string, text: string): void {
   const project = result.project.name === 'Imported SVG'
     ? { ...result.project, name: fileName.replace(/\.svg$/i, '') || t('io.importedSvgName') }
     : result.project
-  replaceProject(project)
+  replaceProject(project, 'design')
   showToasts(resultWarnings(result), 'warning')
 }
 
@@ -125,7 +129,7 @@ function applyLottieText(fileName: string, text: string): void {
   const project = result.project.name === 'Imported Lottie'
     ? { ...result.project, name: fileName.replace(/\.json$/i, '') || t('io.importedLottieName') }
     : result.project
-  replaceProject(project)
+  replaceProject(project, 'animate')
   showToasts(resultWarnings(result), 'warning')
 }
 
@@ -163,11 +167,11 @@ export async function importLottieDocument(): Promise<void> {
 }
 
 export function createNewProject(): void {
-  replaceProject(createBlankProject())
+  replaceProject(createBlankProject(), 'design')
 }
 
 export function openSampleProject(): void {
-  replaceProject(createIntroSample())
+  replaceProject(createIntroSample(), 'animate')
 }
 
 function suggestedProjectName(project: Project, fileName: string | null): string {

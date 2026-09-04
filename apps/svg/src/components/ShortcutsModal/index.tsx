@@ -23,6 +23,7 @@ const SHORTCUTS = [
   ['shortcuts.keys.pen', 'shortcuts.penTool'],
   ['shortcuts.keys.text', 'shortcuts.textTool'],
   ['shortcuts.keys.hand', 'shortcuts.handTool'],
+  ['shortcuts.keys.toggleMode', 'shortcuts.toggleMode'],
   ['shortcuts.keys.playPause', 'shortcuts.playPause'],
   ['shortcuts.keys.previousFrame', 'shortcuts.previousFrame'],
   ['shortcuts.keys.nextFrame', 'shortcuts.nextFrame'],

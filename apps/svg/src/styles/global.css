@@ -1984,6 +1984,15 @@ textarea:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+/* Design mode has no timeline: the row collapses and the canvas fills it. */
+.app-shell.is-design-mode {
+  grid-template-rows: var(--top-height) minmax(0, 1fr) 0;
+}
+
+.app-shell.is-design-mode .timeline-dock {
+  display: none;
+}
+
 /* Top bar */
 .menu-bar {
   display: grid;
@@ -2090,6 +2099,38 @@ textarea:focus-visible,
   font-size: 12px;
 }
 
+.mode-switch {
+  display: flex;
+  height: 26px;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-2);
+}
+
+.mode-switch button {
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--fg-1);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mode-switch button:hover {
+  color: var(--fg-0);
+}
+
+.mode-switch button.is-active {
+  color: var(--fg-0);
+  background: var(--bg-3);
+}
+
 .export-button {
   padding: 5px 12px;
   border: 0;
@@ -2128,6 +2169,20 @@ textarea:focus-visible,
 .timeline-context-menu button:hover,
 .timeline-easing-submenu button:hover {
   background: var(--bg-2);
+}
+
+.menu-item-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-radio-mark {
+  width: 10px;
+  flex: none;
+  color: var(--blue);
+  font-size: 11px;
 }
 
 .menu-popover button.is-danger,

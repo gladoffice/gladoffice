@@ -16,6 +16,7 @@ import type {
 import { SetNodePropsCommand } from '../../store/commands'
 import type { Command, NodePropsPatch } from '../../store/commands'
 import { useDocumentStore } from '../../store/document'
+import { useModeStore } from '../../store/mode'
 import { usePlaybackStore } from '../../store/playback'
 import { useSelectionStore } from '../../store/selection'
 import { useTimelineStore } from '../../store/timeline'
@@ -130,8 +131,11 @@ interface KeyframeControl {
 }
 
 function KeyframeButton({ active, animated, disabled, property, onSet }: KeyframeControl) {
+  const designMode = useModeStore((state) => state.mode === 'design')
   const stateClass = active ? ' is-on' : animated ? ' is-animated' : ' is-off'
   const propertyLabel = t(`timeline.property.${property}`)
+  // Design mode keeps the animated tint on the field but drops the diamonds.
+  if (designMode) return null
   return (
     <button
       className={`keyframe-toggle${stateClass}`}

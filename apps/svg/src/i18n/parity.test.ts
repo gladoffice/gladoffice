@@ -51,6 +51,7 @@ const SHARED_UNTRANSLATED = [
   'shortcuts.keys.pen',
   'shortcuts.keys.text',
   'shortcuts.keys.hand',
+  'shortcuts.keys.toggleMode',
   'shortcuts.keys.playPause',
   'shortcuts.keys.previousFrame',
   'shortcuts.keys.nextFrame',
@@ -63,6 +64,7 @@ const UNTRANSLATED_BY_LOCALE: Record<string, string[]> = {
   'zh-CN': SHARED_UNTRANSLATED,
   fr: [
     ...SHARED_UNTRANSLATED,
+    'mode.design',
     'tool.rectangle',
     'tool.ellipse',
     'tool.tooltip',
