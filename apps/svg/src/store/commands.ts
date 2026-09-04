@@ -4,6 +4,7 @@ import type {
   Project,
   SceneNode,
   Stroke,
+  SvgRect,
   Transform,
   Vec2,
 } from '../model/types'
@@ -42,6 +43,10 @@ export interface NodePropsPatch {
   fontWeight?: number
   textAnchor?: 'start' | 'middle' | 'end'
   href?: string
+  attrs?: Record<string, string>
+  preservedChildren?: string
+  markup?: string
+  bbox?: SvgRect | null
 }
 
 export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
@@ -69,6 +74,10 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'fontWeight',
   'textAnchor',
   'href',
+  'attrs',
+  'preservedChildren',
+  'markup',
+  'bbox',
 ])
 
 function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {

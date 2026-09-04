@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGroup, createPath, createRect, createText } from '../model/factories'
+import { createForeign, createGroup, createPath, createRect, createText } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
@@ -80,6 +80,25 @@ describe('exportStaticSvg', () => {
     const svg = exportStaticSvg(project, 0)
     expect(svg).toContain('translate(4 6) rotate(0 0 0) translate(0 0) scale(1 1) skewX(26.565051) translate(0 0)')
     expect(svg.match(/skewX/g)).toHaveLength(1)
+  })
+
+  it('writes foreign markup verbatim and wraps it only when it carries a transform', () => {
+    const plain = createForeign({ id: 'plain', tag: 'use', markup: '<use href="#a" x="10"/>' })
+    const placed = createForeign({
+      id: 'placed', tag: 'use', markup: '<use href="#b"/>', opacity: 0.5,
+      transform: { x: 5, y: 6, anchorX: 0, anchorY: 0 },
+    })
+    const project: Project = {
+      version: 1, id: 'foreign', name: 'Foreign', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [plain.id]: plain, [placed.id]: placed }, rootIds: [plain.id, placed.id], tracks: [],
+    }
+
+    const svg = exportStaticSvg(project, 0)
+    expect(svg).toContain('<use href="#a" x="10"/>')
+    expect(svg).toContain(
+      '<g transform="translate(5 6) rotate(0 0 0) translate(0 0) scale(1 1) translate(0 0)" opacity="0.5"><use href="#b"/></g>',
+    )
   })
 
   it('samples animation overrides at the requested time', () => {

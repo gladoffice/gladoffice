@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGroup, createRect } from './factories'
+import { createForeign, createGroup, createRect } from './factories'
 import {
   compensateTransformForAnchor,
   decomposeMatrix,
@@ -278,5 +278,29 @@ describe('isIdentityTransform', () => {
     expect(isIdentityTransform({ ...base, scaleX: 2 })).toBe(false)
     expect(isIdentityTransform({ ...base, scaleY: -1 })).toBe(false)
     expect(isIdentityTransform({ ...base, skewX: 15 })).toBe(false)
+  })
+})
+
+describe('getNodeWorldBBox for foreign nodes', () => {
+  it('transforms the measured box by the world matrix', () => {
+    const foreign = createForeign({
+      id: 'foreign',
+      bbox: { x: 4, y: 2, width: 10, height: 6 },
+      transform: { x: 10, y: 20, scaleX: 2, scaleY: 3, anchorX: 0, anchorY: 0 },
+    })
+    const project = projectWith([foreign], [foreign.id])
+
+    expect(getNodeWorldBBox(project, foreign.id)).toEqual({ x: 18, y: 26, width: 20, height: 18 })
+  })
+
+  it('collapses to the transformed origin when the box is unknown', () => {
+    const foreign = createForeign({
+      id: 'foreign',
+      bbox: null,
+      transform: { x: 7, y: 9, anchorX: 0, anchorY: 0 },
+    })
+    const project = projectWith([foreign], [foreign.id])
+
+    expect(getNodeWorldBBox(project, foreign.id)).toEqual({ x: 7, y: 9, width: 0, height: 0 })
   })
 })

@@ -139,6 +139,7 @@ export const en = {
   'props.type.path': 'Path',
   'props.type.text': 'Text',
   'props.type.image': 'Image',
+  'props.type.foreign': 'Foreign element',
 
   'color.hue': 'Hue',
   'color.alpha': 'Alpha',
@@ -441,6 +442,7 @@ export const en = {
   'io.lottie.invalidColorAnimation': 'Animation “{property}” on node “{node}” contains an invalid color and was skipped.',
   'io.lottie.fixedColorAlpha': 'Animated color alpha on node “{node}” was approximated with a fixed paint opacity.',
   'io.lottie.unsupportedNode': '{type} node “{node}” is unsupported by the Lottie subset and was skipped.',
+  'io.lottie.foreignSkipped': 'Foreign element “{node}” is unsupported by the Lottie subset and was skipped.',
   'io.lottie.expressionIgnored': 'Expression on {path} is unsupported and was ignored.',
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
   'io.lottie.animatedAnchor': 'Animated anchor at {path}.a is unsupported; its first value was used.',

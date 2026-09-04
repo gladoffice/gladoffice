@@ -147,6 +147,7 @@ export const fr: Record<EnglishKey, string> = {
   'props.type.path': 'Tracé',
   'props.type.text': 'Texte',
   'props.type.image': 'Image',
+  'props.type.foreign': 'Élément externe',
 
   'color.hue': 'Teinte',
   'color.alpha': 'Alpha',
@@ -450,6 +451,7 @@ export const fr: Record<EnglishKey, string> = {
   'io.lottie.invalidColorAnimation': 'L’animation « {property} » du nœud « {node} » contient une couleur non valide et a été ignorée.',
   'io.lottie.fixedColorAlpha': 'L’alpha animé de la couleur du nœud « {node} » a été approximé par une opacité de couleur fixe.',
   'io.lottie.unsupportedNode': 'Le nœud {type} « {node} » n’est pas pris en charge par le sous-ensemble Lottie et a été ignoré.',
+  'io.lottie.foreignSkipped': 'L’élément externe « {node} » n’est pas pris en charge par le sous-ensemble Lottie et a été ignoré.',
   'io.lottie.expressionIgnored': 'L’expression sur {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.splitPosition': 'La position à dimensions séparées de {path}.p a été combinée en pistes x/y.',
   'io.lottie.animatedAnchor': 'Le point d’ancrage animé de {path}.a n’est pas pris en charge ; sa première valeur a été utilisée.',

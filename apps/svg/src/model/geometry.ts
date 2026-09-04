@@ -342,6 +342,15 @@ function localPoints(node: SceneNode): Vec2[] {
         { x: startX, y: node.fontSize * 0.2 },
       ]
     }
+    case 'foreign': {
+      const box = node.bbox ?? { x: 0, y: 0, width: 0, height: 0 }
+      return [
+        { x: box.x, y: box.y },
+        { x: box.x + box.width, y: box.y },
+        { x: box.x + box.width, y: box.y + box.height },
+        { x: box.x, y: box.y + box.height },
+      ]
+    }
     case 'ellipse':
     case 'group':
       return []

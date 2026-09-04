@@ -1,3 +1,4 @@
+import { isIdentityTransform } from '../model/geometry'
 import type { Paint, Project, SceneNode, Transform } from '../model/types'
 
 export function formatSvgNumber(value: number): string {
@@ -220,6 +221,16 @@ export function serializeNodeElement(
         'font-weight': formatSvgNumber(node.fontWeight),
         'text-anchor': node.textAnchor,
       })}>${escapeText(node.text)}</text>`
+    case 'foreign': {
+      if (isIdentityTransform(node.transform) && node.opacity === 1 && !options.className) {
+        return node.markup
+      }
+      return `<g${serializeAttributes({
+        class: options.className,
+        transform: options.includeTransform === false ? undefined : transformToSvg(node.transform),
+        opacity: formatSvgNumber(node.opacity),
+      })}>${node.markup}</g>`
+    }
     case 'image':
       return `<image${serializeAttributes({
         ...common,

@@ -471,6 +471,10 @@ function nestedNode(
 ): JsonObject | null {
   const node = context.project.nodes[id]
   if (!node || ancestors.has(id)) return null
+  if (node.type === 'foreign') {
+    warn(context, `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.foreignSkipped', { node: node.name })
+    return null
+  }
   if (node.type === 'text') {
     warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
     return null
@@ -498,6 +502,10 @@ function rootLayer(
   index: number,
   context: ExportContext,
 ): JsonObject | null {
+  if (node.type === 'foreign') {
+    warn(context, `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.foreignSkipped', { node: node.name })
+    return null
+  }
   if (node.type === 'text') {
     warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
     return null

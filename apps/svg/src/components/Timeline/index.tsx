@@ -35,7 +35,7 @@ const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
 
 const NODE_ICONS: Record<SceneNode['type'], IconName> = {
   group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
-  path: 'path', text: 'text', image: 'image',
+  path: 'path', text: 'text', image: 'image', foreign: 'foreign',
 }
 
 interface LayerEntry {

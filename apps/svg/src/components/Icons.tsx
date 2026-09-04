@@ -3,7 +3,7 @@ import type { SVGProps } from 'react'
 export type IconName =
   | 'alignBottom' | 'alignCenterX' | 'alignCenterY' | 'alignLeft' | 'alignRight' | 'alignTop'
   | 'chevronDown' | 'chevronRight' | 'close' | 'distributeHorizontal' | 'distributeVertical'
-  | 'ellipse' | 'error' | 'eye' | 'eyeOff' | 'group' | 'hand' | 'image' | 'info'
+  | 'ellipse' | 'error' | 'eye' | 'eyeOff' | 'foreign' | 'group' | 'hand' | 'image' | 'info'
   | 'line' | 'lock' | 'loop' | 'minus' | 'path' | 'pause' | 'pen' | 'play' | 'plus'
   | 'polygon' | 'record' | 'rect' | 'select' | 'snap' | 'start' | 'text' | 'unlock' | 'warning'
   | 'zoomIn' | 'zoomOut'
@@ -24,6 +24,7 @@ export function Icon({ name, className = '', ...props }: IconProps) {
       case 'path': return <><path d="M2.5 12.5C4.8 6.5 10.2 9.5 13.5 3.5" /><circle cx="2.5" cy="12.5" r="1" /><circle cx="13.5" cy="3.5" r="1" /></>
       case 'text': return <path d="M3.5 4H12.5M8 4V13" />
       case 'hand': return <path d="M5 8.5V4.2a1 1 0 0 1 2 0V8M7 7.5V3.2a1 1 0 0 1 2 0V8M9 7.8V4.2a1 1 0 0 1 2 0V9M11 8.4V6.2a1 1 0 0 1 2 0v4.3c0 2.5-2 4-4.5 4-2 0-3.2-1-4.2-2.6L2.8 9.2a1 1 0 0 1 1.7-1.1L5 9.3" />
+      case 'foreign': return <path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5" />
       case 'group': return <path d="M3 5.5 8 3l5 2.5v5L8 13l-5-2.5ZM3 5.5 8 8l5-2.5M8 8v5" />
       case 'image': return <><rect x="2.5" y="3" width="11" height="10" rx="1" /><circle cx="5.5" cy="6" r="1" /><path d="m3.5 11 3-3 2 2 1.5-1.5 2.5 2.5" /></>
       case 'chevronDown': return <path d="m4 6 4 4 4-4" />

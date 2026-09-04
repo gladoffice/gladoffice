@@ -144,6 +144,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'props.type.path': '路径',
   'props.type.text': '文本',
   'props.type.image': '图像',
+  'props.type.foreign': '外部元素',
 
   'color.hue': '色相',
   'color.alpha': '透明度',
@@ -446,6 +447,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'io.lottie.invalidColorAnimation': '节点“{node}”的“{property}”动画包含无效颜色，已跳过。',
   'io.lottie.fixedColorAlpha': '节点“{node}”的颜色透明度动画已用固定的填充不透明度近似表示。',
   'io.lottie.unsupportedNode': 'Lottie 子集不支持 {type} 节点“{node}”，已跳过。',
+  'io.lottie.foreignSkipped': 'Lottie 子集不支持外部元素“{node}”，已跳过。',
   'io.lottie.expressionIgnored': '{path} 上的表达式不受支持，已忽略。',
   'io.lottie.splitPosition': '{path}.p 的分离位置数据已合并为 x/y 轨道。',
   'io.lottie.animatedAnchor': '{path}.a 的锚点动画不受支持，已改用它的第一个值。',

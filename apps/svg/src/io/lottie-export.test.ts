@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPath, createRect, createText } from '../model/factories'
+import { createForeign, createPath, createRect, createText } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 
@@ -128,5 +128,17 @@ describe('exportLottie', () => {
     expect(result.warnings.some((warning) => warning.includes('gradient'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Text node'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('resampled onto their union'))).toBe(true)
+  })
+
+  it('skips foreign elements with a dedicated warning', () => {
+    const rect = createRect({ id: 'card', name: 'Card' })
+    const foreign = createForeign({ id: 'use', name: 'Reused shape', tag: 'use', markup: '<use href="#card"/>' })
+    const result = exportLottie(project([rect, foreign]))
+
+    expect(result.lottie.layers).toHaveLength(1)
+    expect(result.warningMessages).toContainEqual({
+      key: 'io.lottie.foreignSkipped',
+      vars: { node: 'Reused shape' },
+    })
   })
 })

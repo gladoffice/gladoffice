@@ -50,7 +50,7 @@ function nodeProps(node: SceneNode) {
   }
 }
 
-function renderGeometry(node: Exclude<SceneNode, { type: 'group' }>): ReactElement {
+function renderGeometry(node: Exclude<SceneNode, { type: 'group' | 'foreign' }>): ReactElement {
   const common = nodeProps(node)
   switch (node.type) {
     case 'rect':
@@ -111,6 +111,17 @@ export function renderNode(
       <g key={node.id} {...shared} opacity={node.opacity}>
         {node.children.map((childId) => renderNode(project, childId, overrides, nextAncestors))}
       </g>
+    )
+  }
+
+  if (node.type === 'foreign') {
+    return (
+      <g
+        key={node.id}
+        {...shared}
+        opacity={node.opacity}
+        dangerouslySetInnerHTML={{ __html: node.markup }}
+      />
     )
   }
 
