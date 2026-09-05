@@ -536,5 +536,25 @@
     "saved": "Saved signatures",
     "use": "Use this signature",
     "place": "Place signature"
+  },
+  "forms": {
+    "signatureHint": "Signature fields are created with Protect ▸ Sign.",
+    "name": "Name",
+    "tooltip": "Tooltip",
+    "value": "Value",
+    "options": "Options (one per line)",
+    "exportValue": "Export value",
+    "readOnly": "Read only",
+    "required": "Required",
+    "multiline": "Multi-line",
+    "password": "Password",
+    "comb": "Comb of characters",
+    "multiselect": "Multiple selection",
+    "editable": "Editable",
+    "maxLen": "Max length",
+    "border": "Border",
+    "background": "Background",
+    "none": "none",
+    "delete": "Delete field"
   }
 }

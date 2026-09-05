@@ -279,7 +279,7 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
       const on = spec.exportValue?.trim() || 'Yes';
       m.EPDFAnnot_GenerateFormFieldAP(annot);
       if (spec.value === on) withUtf16(m, on, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
-    } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON && spec.type !== FIELD.SIGNATURE) {
+    } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON) {
       withUtf16(m, spec.value, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
     }
     m.EPDFAnnot_GenerateFormFieldAP(annot);

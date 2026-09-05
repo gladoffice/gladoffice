@@ -17,7 +17,11 @@ export type AnnotTool =
   | 'ink'
   | 'eraser'
   | 'stamp';
-export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool;
+export type FormTool = 'field-text' | 'field-checkbox' | 'field-radio' | 'field-combo' | 'field-list' | 'field-button' | 'field-signature';
+export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool | FormTool;
+export function isFormTool(t: Tool): t is FormTool {
+  return t.startsWith('field-');
+}
 export const ANNOT_TOOLS: readonly AnnotTool[] = ['highlight', 'underline', 'strikeout', 'squiggly', 'note', 'textbox', 'callout', 'rect', 'ellipse', 'line', 'arrow', 'polygon', 'polyline', 'ink', 'eraser', 'stamp'];
 export const MARKUP_TOOLS: readonly AnnotTool[] = ['highlight', 'underline', 'strikeout', 'squiggly'];
 export function isAnnotTool(t: Tool): t is AnnotTool {

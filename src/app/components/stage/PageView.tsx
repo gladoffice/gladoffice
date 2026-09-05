@@ -10,6 +10,7 @@ import { TextLayer } from './TextLayer';
 import { AnnotLayer } from './AnnotLayer';
 import { DrawLayer } from './DrawLayer';
 import { FindLayer } from './FindLayer';
+import { FormLayer } from './FormLayer';
 import { useViewStore, MARKUP_TOOLS, isAnnotTool } from '@/app/stores/viewStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 
@@ -30,6 +31,7 @@ export interface PageViewProps {
 
 function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: PageViewProps) {
   const tool = useViewStore((s) => s.tool);
+  const tab = useViewStore((s) => s.tab);
   const hasHits = useAnnotationStore((s) => s.findHits.length > 0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rendered, setRendered] = useState<{ zoom: number; revision: number } | null>(null);
@@ -109,6 +111,7 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
         <LinkLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />
       )}
       {active && !editing && hasHits && <FindLayer pageIndex={info.index} zoom={cssWidth / info.width} />}
+      {active && !editing && <FormLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} design={tab === 'forms'} />}
       {active && !editing && <AnnotLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />}
       {active && !editing && (tool === 'select' || (MARKUP_TOOLS as readonly string[]).includes(tool)) && (
         <TextLayer pageIndex={info.index} zoom={cssWidth / info.width} />

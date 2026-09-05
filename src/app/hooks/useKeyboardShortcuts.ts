@@ -6,6 +6,7 @@ import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { textRange } from '@/engine/pdfium/textsel';
+import { formActions, useFormStore } from '@/app/forms/formActions';
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -61,7 +62,11 @@ export function useKeyboardShortcuts() {
         }
       } else if (!mod && !isEditable(e.target) && hasDoc && view.tool !== 'edit' && view.tool !== 'addText') {
         const annot = useAnnotationStore.getState();
-        if ((e.key === 'Delete' || e.key === 'Backspace') && annot.selected && !annot.editing) {
+        const field = useFormStore.getState().selected;
+        if ((e.key === 'Delete' || e.key === 'Backspace') && field && view.tab === 'forms') {
+          e.preventDefault();
+          void formActions.remove(field.pageIndex, field.index);
+        } else if ((e.key === 'Delete' || e.key === 'Backspace') && annot.selected && !annot.editing) {
           e.preventDefault();
           void annotationActions.remove(annot.selected.pageIndex, annot.selected.index);
         } else if (e.key === 'Escape') {

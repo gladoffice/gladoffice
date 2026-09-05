@@ -6,6 +6,8 @@ import type { ImageObjectSnapshot, TextRunSnapshot } from '@/engine/text/types';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { AnnotationProperties } from './AnnotationProperties';
+import { FieldProperties } from './FieldProperties';
+import { useFormStore } from '@/app/forms/formActions';
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -53,7 +55,19 @@ export function PropertiesPanel() {
   const selection = useEditorSelection();
   const tool = useViewStore((s) => s.tool);
   const annotSelected = useAnnotationStore((s) => s.selected);
+  const fieldSelected = useFormStore((s) => s.selected);
+  const tab = useViewStore((s) => s.tab);
   const editing = tool === 'edit' || tool === 'addText';
+  if (!editing && tab === 'forms' && fieldSelected) {
+    return (
+      <div className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100" data-testid="properties-panel">
+        <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">{t('panels.properties')}</div>
+        <div className="flex-1 overflow-y-auto">
+          <FieldProperties />
+        </div>
+      </div>
+    );
+  }
   if (!editing && annotSelected) {
     return (
       <div className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100" data-testid="properties-panel">

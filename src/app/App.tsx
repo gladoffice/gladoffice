@@ -14,6 +14,7 @@ import { Dialogs } from './components/dialogs/Dialogs';
 import { FindBar } from './components/FindBar';
 import { useUiStore } from './stores/uiStore';
 import { useAnnotationStore } from './stores/annotationStore';
+import { useFormStore } from './forms/formActions';
 import { Toasts } from './components/Toasts';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -34,7 +35,9 @@ export function App() {
   const editing = hasDoc && (tool === 'edit' || tool === 'addText');
   const busy = useUiStore((s) => s.busy);
   const annotSelected = useAnnotationStore((s) => s.selected !== null);
-  const showProps = editing || (hasDoc && annotSelected);
+  const fieldSelected = useFormStore((s) => s.selected !== null);
+  const tab = useViewStore((s) => s.tab);
+  const showProps = editing || (hasDoc && annotSelected) || (hasDoc && tab === 'forms' && fieldSelected);
   useKeyboardShortcuts();
   const dragging = useFileDrop();
 
