@@ -10,13 +10,14 @@ describe('documentStore', () => {
     let st = useDocumentStore.getState();
     expect(st.pages).toHaveLength(2);
     expect(st.dirty).toBe(false);
+    const base = st.pageRevisions.slice();
     st.bump(1);
     st = useDocumentStore.getState();
-    expect(st.pageRevisions).toEqual([0, 1]);
+    expect(st.pageRevisions).toEqual([base[0], base[1]! + 1]);
     expect(st.dirty).toBe(true);
     st.bump();
     st = useDocumentStore.getState();
-    expect(st.pageRevisions).toEqual([1, 2]);
+    expect(st.pageRevisions).toEqual([base[0]! + 1, base[1]! + 2]);
     st.close();
     st = useDocumentStore.getState();
     expect(st.doc).toBeNull();

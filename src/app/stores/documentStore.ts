@@ -45,11 +45,14 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       get().doc?.dispose();
       useHistoryStore.getState().clear();
       const pages = doc.allPageInfos();
+      const prevRevs = get().pageRevisions;
       set({
         doc,
         file,
         pages,
-        pageRevisions: pages.map(() => 0),
+        // Monotonic per page: a swapped document must repaint even when the
+        // page count and sizes are unchanged.
+        pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
         revision: get().revision + 1,
         dirty: false,
         loading: false,
@@ -67,11 +70,12 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     const doc = await PdfDocument.open(bytes, password);
     get().doc?.dispose();
     const pages = doc.allPageInfos();
+    const prevRevs = get().pageRevisions;
     set({
       doc,
       file: { ...file, bytes },
       pages,
-      pageRevisions: pages.map(() => 0),
+      pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
       revision: get().revision + 1,
     });
   },

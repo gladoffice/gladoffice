@@ -124,3 +124,29 @@ describe('image stamps', () => {
     doc.dispose();
   });
 });
+
+describe('image stamps with transparency', () => {
+  it('keeps transparent background and draws the opaque strokes', async () => {
+    let doc = await PdfDocument.open(await makeFixture('blank'));
+    const w = 40;
+    const h = 20;
+    const rgba = new Uint8Array(w * h * 4); // fully transparent
+    for (let x = 0; x < w; x++) {
+      const i = (10 * w + x) * 4; // one opaque blue row in the middle
+      rgba[i] = 20;
+      rgba[i + 1] = 40;
+      rgba[i + 2] = 200;
+      rgba[i + 3] = 255;
+    }
+    createAnnotation(doc, 0, { subtype: ANNOT.STAMP, rect: { left: 100, bottom: 100, right: 300, top: 200 }, image: { rgba, width: w, height: h } });
+    doc = await reopen(doc);
+    const bmp = renderPage(doc, 0, { scale: 1 });
+    const px = (x: number, y: number) => {
+      const i = ((842 - y) * bmp.width + x) * 4;
+      return [bmp.data[i]!, bmp.data[i + 1]!, bmp.data[i + 2]!];
+    };
+    expect(px(200, 148)[2]).toBeGreaterThan(150); // on the stroke row (y = 100 + 100 * (1 - 10.5/20))
+    expect(px(200, 180)).toEqual([255, 255, 255]); // transparent area stays white
+    doc.dispose();
+  });
+});
