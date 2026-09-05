@@ -113,6 +113,7 @@ describe('importSvg', () => {
         <defs>
           <clipPath id="clip" onload="alert('defs')"><rect width="10" height="10" /></clipPath>
         </defs>
+        <style>#plain{onclick:alert('css')}</style>
         <g>
           <a xlink:href="javascript:alert('link')" onclick="alert('click')"><rect width="5" height="5" /></a>
           <rect id="plain" width="4" height="4" onmouseover="alert('hover')" />

@@ -612,20 +612,20 @@ function collectAttrs(
   context: ImportContext,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
+  // `attrs` is spread onto the canvas element, so it is sanitised like markup.
+  const keep = (name: string, value: string) => {
+    if (isUnsafeAttribute(name, value)) context.preservation.scriptStripped = true
+    else attrs[name] = value
+  }
   for (const attribute of Array.from(element.attributes)) {
     const name = attribute.name
     if (name === 'transform' || name === 'style' || name === 'data-name') continue
     if (geometry.has(name) || MAPPED_PROPERTIES.has(name)) continue
-    // `attrs` is spread onto the canvas element, so it is sanitised like markup.
-    if (isUnsafeAttribute(name, attribute.value)) {
-      context.preservation.scriptStripped = true
-      continue
-    }
-    attrs[name] = attribute.value
+    keep(name, attribute.value)
   }
   for (const [property, value] of declarations) {
     if (MAPPED_PROPERTIES.has(property)) continue
-    attrs[property] = value
+    keep(property, value)
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') attrs.display = display
