@@ -43,8 +43,9 @@ Grouped by Ribbon tab, mirroring Nitro Pro.
 (embedded font program is turned into a `FontFace` for WYSIWYG typing); change text,
 font, size, colour, alignment, line spacing; reflow inside the paragraph box; move /
 resize text boxes. Images: move, resize, rotate, replace, delete, z-order, extract, add
-(file or clipboard). Path objects: select, move, delete. Full undo / redo. Saves are
-incremental updates (original bytes untouched, existing signatures stay valid).
+(file or clipboard). Path objects: select, move, delete. Full undo / redo. Saves rewrite
+the file (PDFium's incremental mode re-serialises every object, doubling the file) except
+for signed documents, which get an appended revision so existing signatures stay valid.
 
 ### 2.2 Out of scope (v1)
 
@@ -295,9 +296,9 @@ subagent from `en.json` (per global rule: no translation work on Fable).
 2. View: `PageView` requests `renderPage` when near viewport; result drawn to canvas.
 3. Mutation: UI → command (`engine` op with inverse) → `historyStack.push` →
    `documentStore.bumpRevision(page)` → affected `PageView`s re-render.
-4. Save: for content edits, Stirling path (`PdfiumSave` incremental); for everything
-   else `FPDF_SaveAsCopy(FPDF_INCREMENTAL)`; digital signature appends its own revision
-   last. Full (non-incremental) save only for Compress and Remove security.
+4. Save: `serialize()` in `engine/text/session.ts` — full rewrite by default, incremental
+   when `FPDF_GetSignatureCount > 0`; the shading repair runs after either. A digital
+   signature appends its own revision last.
 5. After save the document is re-opened from the saved bytes so PDFium's in-memory
    state and the bytes on disk are identical (avoids stale-object bugs).
 
