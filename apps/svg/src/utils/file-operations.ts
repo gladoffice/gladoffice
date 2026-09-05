@@ -18,17 +18,29 @@ import { useTimelineStore } from '../store/timeline'
 import { showToast, showToasts } from '../store/toasts'
 import { measureMarkupBBox, releaseMarkupMeasurements } from './svg-measure'
 
-export const PROJECT_FILE_EXTENSION = '.svgmotion.json'
+export const PROJECT_FILE_EXTENSION = '.svgframes.json'
+/** Projects written before the rename from "SVG Motion"; still opened, never written. */
+export const LEGACY_PROJECT_FILE_EXTENSION = '.svgmotion.json'
+
+/** A lower-cased file name that either project extension claims. */
+function isProjectFileName(lowerName: string): boolean {
+  return lowerName.endsWith(PROJECT_FILE_EXTENSION) || lowerName.endsWith(LEGACY_PROJECT_FILE_EXTENSION)
+}
 
 /** Filters are rebuilt per call so a language switch renames the dialog entries. */
-function projectFilters(): FileFilter[] {
-  return [{ name: t('file.filter.project'), extensions: ['svgmotion.json'] }]
+function projectSaveFilters(): FileFilter[] {
+  return [{ name: t('file.filter.project'), extensions: ['svgframes.json'] }]
+}
+
+/** Opening also has to offer the pre-rename extension. */
+function projectOpenFilters(): FileFilter[] {
+  return [{ name: t('file.filter.project'), extensions: ['svgframes.json', 'svgmotion.json'] }]
 }
 
 function documentFilters(): FileFilter[] {
   return [
-    { name: t('file.filter.documents'), extensions: ['svgmotion.json', 'svg', 'json'] },
-    ...projectFilters(),
+    { name: t('file.filter.documents'), extensions: ['svgframes.json', 'svgmotion.json', 'svg', 'json'] },
+    ...projectOpenFilters(),
     { name: t('file.filter.svg'), extensions: ['svg'] },
     { name: t('file.filter.lottie'), extensions: ['json'] },
   ]
@@ -69,7 +81,8 @@ function parseLottieText(text: string): Record<string, unknown> {
 
 export function isSupportedDocumentFile(file: Pick<File, 'name'>): boolean {
   const name = file.name.toLowerCase()
-  return name.endsWith('.svg') || name.endsWith('.json')
+  // `.json` already covers both project extensions as well as Lottie files.
+  return name.endsWith('.svg') || isProjectFileName(name) || name.endsWith('.json')
 }
 
 /** The loading action, not the document, decides which mode the editor lands in. */
@@ -89,7 +102,7 @@ function resultWarnings(result: { warnings: string[]; warningMessages?: Translat
 /** Loads any supported document text; returns true when it was a project file. */
 function loadDocumentText(fileName: string, text: string): boolean {
   const lowerName = fileName.toLowerCase()
-  if (lowerName.endsWith(PROJECT_FILE_EXTENSION)) {
+  if (isProjectFileName(lowerName)) {
     const result = deserializeProject(text)
     replaceProject(result.project, defaultModeForProject(result.project))
     showToasts(resultWarnings(result), 'warning')
@@ -186,7 +199,10 @@ function suggestedProjectName(project: Project, fileName: string | null): string
   return fileName ?? `${safeName(project.name)}${PROJECT_FILE_EXTENSION}`
 }
 
-/** Ctrl+S: writes back to the known file, otherwise falls through to Save As. */
+/**
+ * Ctrl+S: writes back to the known file, otherwise falls through to Save As.
+ * A file opened as `.svgmotion.json` keeps that name; only Save As renames.
+ */
 export async function saveProject(): Promise<boolean> {
   const state = useDocumentStore.getState()
   if (state.filePath !== null) {
@@ -213,7 +229,7 @@ export async function saveProjectAs(): Promise<boolean> {
   try {
     const handle = await platform.saveFileAs({
       suggestedName: suggestedProjectName(state.project, state.fileName),
-      filters: projectFilters(),
+      filters: projectSaveFilters(),
       text: serializeProject(state.project),
     })
     if (!handle) return false

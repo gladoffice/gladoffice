@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetWebFileHandles, webPlatform } from './web'
 import type { FileFilter } from './types'
 
-const PROJECT_FILTERS: FileFilter[] = [{ name: 'SVG Motion project', extensions: ['svgmotion.json'] }]
+const PROJECT_FILTERS: FileFilter[] = [{ name: 'SVG Frames project', extensions: ['svgframes.json'] }]
 const SVG_FILTERS: FileFilter[] = [{ name: 'SVG image', extensions: ['svg'] }]
 
 interface Recorded { anchors: HTMLAnchorElement[]; blobs: Blob[] }
@@ -15,7 +15,7 @@ function stubObjectUrls(): void {
     writable: true,
     value: vi.fn((blob: Blob) => {
       recorded.blobs.push(blob)
-      return 'blob:svgmotion'
+      return 'blob:svgframes'
     }),
   })
   Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: vi.fn() })
@@ -40,21 +40,21 @@ describe('web platform', () => {
   describe('without the File System Access API', () => {
     it('saves through a download anchor and reports no reusable path', async () => {
       const handle = await webPlatform.saveFileAs({
-        suggestedName: 'demo.svgmotion.json',
+        suggestedName: 'demo.svgframes.json',
         filters: PROJECT_FILTERS,
         text: '{"version":1}',
       })
 
-      expect(handle).toEqual({ path: null, name: 'demo.svgmotion.json' })
+      expect(handle).toEqual({ path: null, name: 'demo.svgframes.json' })
       expect(recorded.anchors).toHaveLength(1)
-      expect(recorded.anchors[0].download).toBe('demo.svgmotion.json')
+      expect(recorded.anchors[0].download).toBe('demo.svgframes.json')
       expect(recorded.anchors[0].isConnected).toBe(false)
       expect(recorded.blobs[0].type).toBe('application/json')
       expect(recorded.blobs[0].size).toBe('{"version":1}'.length)
     })
 
     it('refuses to overwrite in place, so callers fall back to Save As', async () => {
-      await expect(webPlatform.saveFile({ path: null, name: 'demo.svgmotion.json' }, 'x')).resolves.toBe(false)
+      await expect(webPlatform.saveFile({ path: null, name: 'demo.svgframes.json' }, 'x')).resolves.toBe(false)
       await expect(webPlatform.saveFile({ path: 'fsa:99:gone.json', name: 'gone.json' }, 'x')).resolves.toBe(false)
     })
 
@@ -72,7 +72,7 @@ describe('web platform', () => {
       writes = []
       closed = 0
       picker = vi.fn(async () => ({
-        name: 'chosen.svgmotion.json',
+        name: 'chosen.svgframes.json',
         createWritable: async () => ({
           write: async (contents: string) => {
             writes.push(contents)
@@ -87,17 +87,17 @@ describe('web platform', () => {
 
     it('writes through the picked handle instead of downloading', async () => {
       const handle = await webPlatform.saveFileAs({
-        suggestedName: 'demo.svgmotion.json',
+        suggestedName: 'demo.svgframes.json',
         filters: PROJECT_FILTERS,
         text: 'first',
       })
 
       expect(picker).toHaveBeenCalledWith({
-        suggestedName: 'demo.svgmotion.json',
-        types: [{ description: 'SVG Motion project', accept: { 'application/json': ['.svgmotion.json'] } }],
+        suggestedName: 'demo.svgframes.json',
+        types: [{ description: 'SVG Frames project', accept: { 'application/json': ['.svgframes.json'] } }],
       })
-      expect(handle?.name).toBe('chosen.svgmotion.json')
-      expect(handle?.path).toMatch(/^fsa:\d+:chosen\.svgmotion\.json$/)
+      expect(handle?.name).toBe('chosen.svgframes.json')
+      expect(handle?.path).toMatch(/^fsa:\d+:chosen\.svgframes\.json$/)
       expect(writes).toEqual(['first'])
       expect(closed).toBe(1)
       expect(recorded.anchors).toHaveLength(0)
@@ -105,7 +105,7 @@ describe('web platform', () => {
 
     it('overwrites the same file on a later saveFile', async () => {
       const handle = await webPlatform.saveFileAs({
-        suggestedName: 'demo.svgmotion.json',
+        suggestedName: 'demo.svgframes.json',
         filters: PROJECT_FILTERS,
         text: 'first',
       })
@@ -121,7 +121,7 @@ describe('web platform', () => {
       picker.mockRejectedValueOnce(abort)
 
       await expect(webPlatform.saveFileAs({
-        suggestedName: 'demo.svgmotion.json',
+        suggestedName: 'demo.svgframes.json',
         filters: PROJECT_FILTERS,
         text: 'first',
       })).resolves.toBeNull()
@@ -132,19 +132,19 @@ describe('web platform', () => {
       picker.mockRejectedValueOnce(new Error('boom'))
 
       const handle = await webPlatform.saveFileAs({
-        suggestedName: 'demo.svgmotion.json',
+        suggestedName: 'demo.svgframes.json',
         filters: PROJECT_FILTERS,
         text: 'first',
       })
 
-      expect(handle).toEqual({ path: null, name: 'demo.svgmotion.json' })
+      expect(handle).toEqual({ path: null, name: 'demo.svgframes.json' })
       expect(recorded.anchors).toHaveLength(1)
     })
 
     it('reports a failed in-place write so the caller can ask for a new file', async () => {
       let attempts = 0
       picker.mockResolvedValueOnce({
-        name: 'flaky.svgmotion.json',
+        name: 'flaky.svgframes.json',
         createWritable: async () => {
           attempts += 1
           if (attempts > 1) {
@@ -157,7 +157,7 @@ describe('web platform', () => {
       })
 
       const handle = await webPlatform.saveFileAs({
-        suggestedName: 'demo.svgmotion.json',
+        suggestedName: 'demo.svgframes.json',
         filters: PROJECT_FILTERS,
         text: 'first',
       })
@@ -195,8 +195,8 @@ describe('web platform', () => {
 
   describe('window integration', () => {
     it('names the browser tab', () => {
-      webPlatform.setWindowTitle('● Demo — SVG Motion')
-      expect(document.title).toBe('● Demo — SVG Motion')
+      webPlatform.setWindowTitle('● Demo — SVG Frames')
+      expect(document.title).toBe('● Demo — SVG Frames')
     })
 
     it('asks the browser to confirm an unload until it is disposed', () => {

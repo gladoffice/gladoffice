@@ -4,8 +4,11 @@ import { deserializeProject, serializeProject } from '../io/project-file'
 import { useDocumentStore } from '../store/document'
 import { defaultModeForProject, enterMode } from '../store/mode'
 import { useSelectionStore } from '../store/selection'
+import { migrateLegacyStorageKey } from '../utils/legacy-storage'
 
-export const AUTOSAVE_KEY = 'svgmotion.autosave'
+export const AUTOSAVE_KEY = 'svgframes.autosave'
+/** Pre-rename key; read once so an existing install keeps its autosave. */
+export const LEGACY_AUTOSAVE_KEY = 'svgmotion.autosave'
 const AUTOSAVE_INTERVAL_MS = 2000
 
 interface AutosaveControls {
@@ -46,6 +49,7 @@ function projectFingerprint(project: Project): string {
 }
 
 function readRestoreCandidate(defaultProject: Project): Project | null {
+  migrateLegacyStorageKey(AUTOSAVE_KEY, LEGACY_AUTOSAVE_KEY)
   try {
     const raw = localStorage.getItem(AUTOSAVE_KEY)
     if (!raw) return null

@@ -343,7 +343,7 @@ export const fr: Record<EnglishKey, string> = {
 
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Fermer la notification',
-  'toast.chooseFile': 'Choisissez un fichier .svg, .svgmotion.json ou Lottie .json.',
+  'toast.chooseFile': 'Choisissez un fichier .svg, .svgframes.json ou Lottie .json.',
   'toast.openFailed': 'Impossible d’ouvrir ce fichier.',
   'toast.importLottieFailed': 'Impossible d’importer ce fichier Lottie.',
   'toast.saved': 'Enregistré dans {name}.',

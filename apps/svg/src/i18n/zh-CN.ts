@@ -337,7 +337,7 @@ export const zhCN: Record<EnglishKey, string> = {
 
   'toast.notifications': '通知',
   'toast.dismiss': '关闭通知',
-  'toast.chooseFile': '请选择 .svg、.svgmotion.json 或 Lottie .json 文件。',
+  'toast.chooseFile': '请选择 .svg、.svgframes.json 或 Lottie .json 文件。',
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该 Lottie 文件。',
   'toast.saved': '已保存到 {name}。',

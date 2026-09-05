@@ -1,8 +1,11 @@
 import { en } from './en'
 import { fr } from './fr'
 import { zhCN } from './zh-CN'
+import { migrateLegacyStorageKey } from '../utils/legacy-storage'
 
-export const LOCALE_STORAGE_KEY = 'svgmotion.locale'
+export const LOCALE_STORAGE_KEY = 'svgframes.locale'
+/** Pre-rename key; read once so an existing install keeps its language choice. */
+export const LEGACY_LOCALE_STORAGE_KEY = 'svgmotion.locale'
 
 export type LocaleMap = Record<string, string>
 export type TranslationVars = Record<string, string | number>
@@ -60,6 +63,7 @@ export function translateMessage(message: TranslationMessage): string {
 }
 
 function readStoredLocale(): string | null {
+  migrateLegacyStorageKey(LOCALE_STORAGE_KEY, LEGACY_LOCALE_STORAGE_KEY)
   try {
     return localStorage.getItem(LOCALE_STORAGE_KEY)
   } catch {

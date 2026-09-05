@@ -332,7 +332,7 @@ export const en = {
 
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Dismiss notification',
-  'toast.chooseFile': 'Choose an .svg, .svgmotion.json, or Lottie .json file.',
+  'toast.chooseFile': 'Choose an .svg, .svgframes.json, or Lottie .json file.',
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.saved': 'Saved to {name}.',
