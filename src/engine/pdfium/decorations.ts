@@ -1,0 +1,200 @@
+/** Header & footer, page numbers, watermarks and backgrounds. */
+import type { PdfDocument } from './document';
+import {
+  createImageObject,
+  createRectObject,
+  createTextObject,
+  ensureFallbackFontBytes,
+  generateContent,
+  insertObject,
+  isLatin1,
+  type ImageSource,
+  type RGBA,
+  type TextStyle,
+} from './objects';
+
+export const BLACK: RGBA = { r: 0, g: 0, b: 0, a: 255 };
+
+export interface Macros {
+  page: number;
+  total: number;
+  file?: string;
+  date?: Date;
+}
+
+/** Expand {page} {total} {date} {file} {year} {time}. */
+export function expandMacros(template: string, mac: Macros): string {
+  const d = mac.date ?? new Date();
+  return template
+    .replace(/\{page\}/gi, String(mac.page))
+    .replace(/\{total\}/gi, String(mac.total))
+    .replace(/\{file\}/gi, mac.file ?? '')
+    .replace(/\{date\}/gi, d.toLocaleDateString())
+    .replace(/\{time\}/gi, d.toLocaleTimeString())
+    .replace(/\{year\}/gi, String(d.getFullYear()));
+}
+
+async function prepareFonts(texts: string[]): Promise<void> {
+  if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes();
+}
+
+export interface HeaderFooterSpec {
+  header: { left?: string; center?: string; right?: string };
+  footer: { left?: string; center?: string; right?: string };
+  /** Distance from the page edges in points. */
+  margin: number;
+  style: TextStyle;
+  pages: number[];
+  /** Number shown on the first selected page (default 1). */
+  startNumber?: number;
+  file?: string;
+  date?: Date;
+}
+
+export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec): Promise<void> {
+  const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter((s): s is string => !!s);
+  await prepareFonts(all);
+  const total = doc.pageCount;
+  spec.pages.forEach((pageIndex, k) => {
+    const info = doc.pageInfo(pageIndex);
+    const mac: Macros = { page: (spec.startNumber ?? 1) + k, total, file: spec.file, date: spec.date };
+    const slots: [string | undefined, 'left' | 'center' | 'right', number, number][] = [
+      [spec.header.left, 'left', spec.margin, info.height - spec.margin - spec.style.size],
+      [spec.header.center, 'center', info.width / 2, info.height - spec.margin - spec.style.size],
+      [spec.header.right, 'right', info.width - spec.margin, info.height - spec.margin - spec.style.size],
+      [spec.footer.left, 'left', spec.margin, spec.margin],
+      [spec.footer.center, 'center', info.width / 2, spec.margin],
+      [spec.footer.right, 'right', info.width - spec.margin, spec.margin],
+    ];
+    let inserted = 0;
+    for (const [template, anchor, x, y] of slots) {
+      if (!template) continue;
+      const obj = createTextObject(doc, expandMacros(template, mac), spec.style, { x, y, anchor });
+      if (obj) {
+        insertObject(doc, pageIndex, obj);
+        inserted++;
+      }
+    }
+    if (inserted) generateContent(doc, pageIndex);
+  });
+  doc.invalidatePageInfo();
+}
+
+export type PageNumberPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+
+export interface PageNumberSpec {
+  position: PageNumberPosition;
+  /** e.g. "{page}", "Page {page} of {total}", "{page} / {total}" */
+  format: string;
+  start: number;
+  margin: number;
+  style: TextStyle;
+  pages: number[];
+}
+
+export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<void> {
+  const [v, h] = spec.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
+  const slot = { [h]: spec.format };
+  return addHeaderFooter(doc, {
+    header: v === 'top' ? slot : {},
+    footer: v === 'bottom' ? slot : {},
+    margin: spec.margin,
+    style: spec.style,
+    pages: spec.pages,
+    startNumber: spec.start,
+  });
+}
+
+export interface WatermarkSpec {
+  kind: 'text' | 'image';
+  text?: string;
+  image?: ImageSource;
+  style?: TextStyle;
+  /** 0..1 */
+  opacity: number;
+  /** Degrees counter-clockwise. */
+  rotation: number;
+  /** Image width as a fraction of the page width (image watermarks). */
+  scale?: number;
+  position: 'center' | 'tile' | 'top' | 'bottom';
+  pages: number[];
+  /** Insert beneath the existing content instead of on top. */
+  behind?: boolean;
+}
+
+export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promise<void> {
+  if (spec.kind === 'text') await prepareFonts([spec.text ?? '']);
+  for (const pageIndex of spec.pages) {
+    const info = doc.pageInfo(pageIndex);
+    const objs: number[] = [];
+    const place = (x: number, y: number) => {
+      if (spec.kind === 'text') {
+        const obj = createTextObject(doc, spec.text ?? '', spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } }, {
+          x,
+          y,
+          anchor: 'center',
+          vertical: 'middle',
+          rotation: spec.rotation,
+          opacity: spec.opacity,
+        });
+        if (obj) objs.push(obj);
+      } else if (spec.image) {
+        const w = info.width * (spec.scale ?? 0.5);
+        const h = (w * spec.image.height) / Math.max(1, spec.image.width);
+        objs.push(createImageObject(doc, pageIndex, spec.image, x - w / 2, y - h / 2, w, h, spec.rotation, spec.opacity));
+      }
+    };
+    if (spec.position === 'tile') {
+      const stepX = info.width / 3;
+      const stepY = info.height / 4;
+      for (let y = stepY / 2; y < info.height; y += stepY) {
+        for (let x = stepX / 2; x < info.width; x += stepX) place(x, y);
+      }
+    } else {
+      const y = spec.position === 'top' ? info.height * 0.85 : spec.position === 'bottom' ? info.height * 0.15 : info.height / 2;
+      place(info.width / 2, y);
+    }
+    objs.forEach((obj, k) => insertObject(doc, pageIndex, obj, spec.behind ? k : undefined));
+    if (objs.length) generateContent(doc, pageIndex);
+  }
+  doc.invalidatePageInfo();
+}
+
+export interface BackgroundSpec {
+  color?: RGBA;
+  image?: ImageSource;
+  /** 0..1 */
+  opacity: number;
+  pages: number[];
+  /** 'fill' stretches the image to the page, 'fit' keeps its aspect ratio. */
+  imageFit?: 'fill' | 'fit';
+}
+
+/** A colour and/or image inserted beneath everything else on the page. */
+export function addBackground(doc: PdfDocument, spec: BackgroundSpec): void {
+  for (const pageIndex of spec.pages) {
+    const info = doc.pageInfo(pageIndex);
+    let at = 0;
+    if (spec.color) {
+      const rect = createRectObject(doc, 0, 0, info.width, info.height, { fill: spec.color, opacity: spec.opacity });
+      insertObject(doc, pageIndex, rect, at++);
+    }
+    if (spec.image) {
+      let w = info.width;
+      let h = info.height;
+      let x = 0;
+      let y = 0;
+      if (spec.imageFit !== 'fill') {
+        const s = Math.min(info.width / spec.image.width, info.height / spec.image.height);
+        w = spec.image.width * s;
+        h = spec.image.height * s;
+        x = (info.width - w) / 2;
+        y = (info.height - h) / 2;
+      }
+      const img = createImageObject(doc, pageIndex, spec.image, x, y, w, h, 0, spec.opacity);
+      insertObject(doc, pageIndex, img, at++);
+    }
+    if (at) generateContent(doc, pageIndex);
+  }
+  doc.invalidatePageInfo();
+}

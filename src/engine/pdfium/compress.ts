@@ -1,0 +1,177 @@
+/** Shrink a document: resample oversized images, drop metadata, rewrite. */
+import type { PdfDocument } from './document';
+import { FPDF_PAGEOBJ_IMAGE } from './text';
+import { objectBounds } from './objects';
+import { readI32, withAlloc, free } from './memory';
+import { clearMetadata } from './metadata';
+import { copyRgbaToBgraHeap } from '../text/pdfiumBitmapUtils';
+
+export interface CompressOptions {
+  /** Images above this effective resolution are resampled down to it. */
+  maxDpi: number;
+  /** When given, resampled images are re-encoded as JPEG through this encoder (browser canvas). */
+  jpegQuality?: number;
+  removeMetadata?: boolean;
+  /** Flatten annotation appearances into page content (form fields become static). */
+  flattenAnnotations?: boolean;
+}
+
+export type JpegEncoder = (rgba: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array | null>;
+
+export interface CompressReport {
+  imagesResampled: number;
+  imagesSeen: number;
+}
+
+const FORMAT_GRAY = 1;
+const FORMAT_BGR = 2;
+const FORMAT_BGRA = 4;
+
+function readBitmapRgba(doc: PdfDocument, bitmap: number): { rgba: Uint8Array; width: number; height: number } | null {
+  const m = doc.m;
+  const width = m.FPDFBitmap_GetWidth(bitmap);
+  const height = m.FPDFBitmap_GetHeight(bitmap);
+  const stride = m.FPDFBitmap_GetStride(bitmap);
+  const buffer = m.FPDFBitmap_GetBuffer(bitmap);
+  const format = m.FPDFBitmap_GetFormat(bitmap);
+  if (width <= 0 || height <= 0 || !buffer) return null;
+  const heap = new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer);
+  const bpp = format === FORMAT_GRAY ? 1 : format === FORMAT_BGR ? 3 : 4;
+  const rgba = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    let src = buffer + y * stride;
+    let dst = y * width * 4;
+    for (let x = 0; x < width; x++) {
+      if (format === FORMAT_GRAY) {
+        rgba[dst] = rgba[dst + 1] = rgba[dst + 2] = heap[src]!;
+        rgba[dst + 3] = 255;
+      } else {
+        rgba[dst] = heap[src + 2]!;
+        rgba[dst + 1] = heap[src + 1]!;
+        rgba[dst + 2] = heap[src]!;
+        rgba[dst + 3] = format === FORMAT_BGRA ? heap[src + 3]! : 255;
+      }
+      src += bpp;
+      dst += 4;
+    }
+  }
+  return { rgba, width, height };
+}
+
+/** Box-filter downscale of RGBA pixels. */
+export function downscaleRgba(src: Uint8Array, sw: number, sh: number, dw: number, dh: number): Uint8Array {
+  const out = new Uint8Array(dw * dh * 4);
+  for (let y = 0; y < dh; y++) {
+    const y0 = Math.floor((y * sh) / dh);
+    const y1 = Math.max(y0 + 1, Math.floor(((y + 1) * sh) / dh));
+    for (let x = 0; x < dw; x++) {
+      const x0 = Math.floor((x * sw) / dw);
+      const x1 = Math.max(x0 + 1, Math.floor(((x + 1) * sw) / dw));
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let a = 0;
+      let n = 0;
+      for (let yy = y0; yy < y1; yy++) {
+        for (let xx = x0; xx < x1; xx++) {
+          const i = (yy * sw + xx) * 4;
+          r += src[i]!;
+          g += src[i + 1]!;
+          b += src[i + 2]!;
+          a += src[i + 3]!;
+          n++;
+        }
+      }
+      const o = (y * dw + x) * 4;
+      out[o] = r / n;
+      out[o + 1] = g / n;
+      out[o + 2] = b / n;
+      out[o + 3] = a / n;
+    }
+  }
+  return out;
+}
+
+function setImageFromRgba(doc: PdfDocument, page: number, obj: number, rgba: Uint8Array, width: number, height: number): boolean {
+  const m = doc.m;
+  const stride = width * 4;
+  const buf = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(stride * height);
+  try {
+    copyRgbaToBgraHeap(m, rgba, buf, width, height, stride);
+    const bitmap = m.FPDFBitmap_CreateEx(width, height, FORMAT_BGRA, buf, stride);
+    if (!bitmap) return false;
+    try {
+      return withAlloc(m, 4, (pagesPtr) => {
+        // FPDFImageObj_SetBitmap wants the pages that show the object, to refresh caches.
+        new DataView((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer).setUint32(pagesPtr, page, true);
+        return m.FPDFImageObj_SetBitmap(pagesPtr, 1, obj, bitmap);
+      });
+    } finally {
+      m.FPDFBitmap_Destroy(bitmap);
+    }
+  } finally {
+    free(m, buf);
+  }
+}
+
+export async function compressDocument(
+  doc: PdfDocument,
+  opts: CompressOptions,
+  encodeJpeg?: JpegEncoder,
+): Promise<CompressReport> {
+  const m = doc.m;
+  const report: CompressReport = { imagesResampled: 0, imagesSeen: 0 };
+  const done = new Set<number>();
+  for (let p = 0; p < doc.pageCount; p++) {
+    const page = doc.page(p);
+    const n = m.FPDFPage_CountObjects(page);
+    let changed = false;
+    for (let i = 0; i < n; i++) {
+      const obj = m.FPDFPage_GetObject(page, i);
+      if (!obj || m.FPDFPageObj_GetType(obj) !== FPDF_PAGEOBJ_IMAGE || done.has(obj)) continue;
+      done.add(obj);
+      report.imagesSeen++;
+      const [pw, ph] = withAlloc(m, 8, (ptr) =>
+        m.FPDFImageObj_GetImagePixelSize(obj, ptr, ptr + 4) ? [readI32(m, ptr), readI32(m, ptr + 4)] : [0, 0],
+      );
+      if (pw <= 0 || ph <= 0) continue;
+      const b = objectBounds(doc, obj);
+      const drawnW = Math.max(1, b.right - b.left);
+      const drawnH = Math.max(1, b.top - b.bottom);
+      const dpi = Math.max(pw / (drawnW / 72), ph / (drawnH / 72));
+      if (dpi <= opts.maxDpi * 1.05) continue;
+      const scale = opts.maxDpi / dpi;
+      const dw = Math.max(1, Math.round(pw * scale));
+      const dh = Math.max(1, Math.round(ph * scale));
+      const bitmap = m.FPDFImageObj_GetBitmap(obj);
+      if (!bitmap) continue;
+      let pixels: { rgba: Uint8Array; width: number; height: number } | null;
+      try {
+        pixels = readBitmapRgba(doc, bitmap);
+      } finally {
+        m.FPDFBitmap_Destroy(bitmap);
+      }
+      if (!pixels) continue;
+      const small = downscaleRgba(pixels.rgba, pixels.width, pixels.height, dw, dh);
+      let ok = false;
+      if (encodeJpeg && opts.jpegQuality !== undefined) {
+        const jpeg = await encodeJpeg(small, dw, dh, opts.jpegQuality);
+        if (jpeg) {
+          const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(jpeg.length);
+          new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer).set(jpeg, ptr);
+          ok = m.EPDFImageObj_SetJpeg(page, 0, obj, ptr, jpeg.length);
+          free(m, ptr);
+        }
+      }
+      if (!ok) ok = setImageFromRgba(doc, page, obj, small, dw, dh);
+      if (ok) {
+        report.imagesResampled++;
+        changed = true;
+      }
+    }
+    if (changed) m.FPDFPage_GenerateContent(page);
+    if (opts.flattenAnnotations) m.FPDFPage_Flatten(page, 0);
+  }
+  if (opts.removeMetadata) clearMetadata(doc);
+  return report;
+}
