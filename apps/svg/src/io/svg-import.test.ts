@@ -291,6 +291,67 @@ describe('importSvg', () => {
     expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(false)
   })
 
+  it('measures every foreign element with the stylesheet already baked in', () => {
+    // Each call records what the whole document looks like at that moment: the styles
+    // must be baked before the first measurement, not while each element is reached.
+    const measured: Array<Array<string | null>> = []
+    importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.a{stroke:blue}</style>
+        <use id="one" class="a" href="#x" />
+        <g><use id="two" class="a" href="#y" /></g>
+      </svg>
+    `, {
+      measureBBox: (_markup, element) => {
+        const document = element?.ownerDocument
+        measured.push(['one', 'two'].map((id) => (
+          document?.querySelector(`[id="${id}"]`)?.getAttribute('stroke') ?? null
+        )))
+        return null
+      },
+    })
+    expect(measured).toEqual([['blue', 'blue'], ['blue', 'blue']])
+  })
+
+  it('resolves stylesheet declarations on a modelled element exactly like attributes', () => {
+    const styled = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.c{fill:#00ff00;fill-opacity:.25;display:none;-inkscape-stroke:none}</style>
+        <rect id="boxed" class="c" width="10" height="10" />
+      </svg>
+    `)
+    const plain = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect id="boxed" class="c" width="10" height="10"
+          fill="#00ff00" fill-opacity=".25" display="none" style="-inkscape-stroke:none" />
+      </svg>
+    `)
+    expect(styled.project.nodes.boxed).toEqual(plain.project.nodes.boxed)
+    expect(styled.project.nodes.boxed.attrs).toEqual({
+      id: 'boxed', class: 'c', 'fill-opacity': '.25', style: '-inkscape-stroke:none',
+    })
+    expect(styled.project.nodes.boxed.visible).toBe(false)
+  })
+
+  it('leaves the markup inside a foreignObject to its own stylesheet', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.inner{fill:red} rect{stroke:blue}</style>
+        <foreignObject id="embed" width="10" height="10">
+          <div xmlns="http://www.w3.org/1999/xhtml">
+            <svg xmlns="http://www.w3.org/2000/svg"><rect class="inner" width="1" height="1" /></svg>
+          </div>
+        </foreignObject>
+      </svg>
+    `)
+    const node = project.nodes.embed
+    expect(node.type).toBe('foreign')
+    if (node.type !== 'foreign') throw new Error('Expected a foreign node')
+    expect(node.markup).not.toContain('fill="red"')
+    expect(node.markup).not.toContain('stroke="blue"')
+    expect(node.markup).toContain('<rect class="inner" width="1" height="1"/>')
+  })
+
   it('rejects malformed SVG with a friendly error', () => {
     expect(() => importSvg('<svg><rect></svg>')).toThrow(/Unable to import SVG/)
   })

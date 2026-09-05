@@ -807,33 +807,77 @@ function reportUnsupportedChildren(element: Element, context: ImportContext): vo
   }
 }
 
+/** Attributes that identify an element; no CSS declaration may overwrite them. */
+const NEVER_BAKED = new Set(['id', 'class'])
+
+/** `<text>` is modelled only when its children carry no own positioning (see `isSimpleText`). */
+function isModelledElement(element: Element): boolean {
+  const tag = element.localName
+  return element.namespaceURI === SVG_NAMESPACE
+    && SUPPORTED_ELEMENTS.has(tag)
+    && (tag !== 'text' || isSimpleText(element))
+}
+
 /**
- * Stylesheet rules are consumed on import (spec §6.2.1), so the declarations that
- * style an element the editor keeps as verbatim markup would be lost. They are baked
- * onto the source document as presentation attributes — on the element and every
- * element inside it — before the markup is serialised and its bounding box measured.
- * Cascade: presentation attribute < matched rule < inline `style`; a property that is
- * not a valid XML name joins the `style` attribute, as it does in `attrs`.
+ * Geometry the importer reads straight from the attributes of an element it maps —
+ * a declaration for one of those is dropped from `attrs` as well, so baking it would
+ * change the imported geometry. Returns null for an element kept as verbatim markup,
+ * where every declaration is baked.
  */
-function bakeMatchedStyles(element: Element, context: ImportContext): void {
-  if (context.cssRules.length === 0) return
-  // Presentation attributes are an SVG concept; HTML inside a <foreignObject> keeps
-  // whatever styling it carries itself.
-  if (element.namespaceURI === SVG_NAMESPACE) {
-    const inline = inlineDeclarations(element, context.warnings)
-    const remainder: string[] = []
-    for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
-      if (inline.has(property)) continue
-      if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
-      else if (XML_NAME.test(property)) element.setAttribute(property, value)
-      else remainder.push(`${property}:${value}`)
-    }
-    if (remainder.length > 0) {
-      const existing = (element.getAttribute('style') ?? '').trim().replace(/;$/, '').trim()
-      element.setAttribute('style', [existing, ...remainder].filter(Boolean).join(';'))
-    }
+function bakedGeometryExceptions(element: Element, context: ImportContext): Set<string> | null {
+  // The root's width, height, viewBox and transform are read by `readSize` and the
+  // root matrix, so it is treated like a mapped element here.
+  if (element === context.preservation.root) return new Set()
+  return isModelledElement(element) ? ELEMENT_ATTRIBUTES[element.localName] ?? new Set() : null
+}
+
+/**
+ * Bakes the declarations the stylesheet resolves for one element onto it, as
+ * presentation attributes. Cascade: presentation attribute < matched rule < inline
+ * `style`; a property that is not a valid XML name joins the `style` attribute, the
+ * same rule `attrs.style` follows.
+ */
+function bakeElementStyle(element: Element, context: ImportContext, quiet: WarningList): void {
+  const geometry = bakedGeometryExceptions(element, context)
+  const inline = inlineDeclarations(element, quiet)
+  const remainder: string[] = []
+  for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
+    if (inline.has(property) || NEVER_BAKED.has(property)) continue
+    if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
+    if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
+    else if (XML_NAME.test(property)) element.setAttribute(property, value)
+    else remainder.push(`${property}:${value}`)
   }
-  for (const child of Array.from(element.children)) bakeMatchedStyles(child, context)
+  if (remainder.length > 0) {
+    const existing = (element.getAttribute('style') ?? '').trim().replace(/;$/, '').trim()
+    element.setAttribute('style', [existing, ...remainder].filter(Boolean).join(';'))
+  }
+}
+
+function bakeElementTree(element: Element, context: ImportContext, quiet: WarningList): void {
+  // A <style> is consumed by `collectStyleSheets` and a <script> never survives the
+  // import, so neither is styled; the markup inside a <foreignObject> keeps its own
+  // stylesheet (`collectStyleSheets` leaves it alone) and is not touched either.
+  if (element.localName === 'script' || element.localName === 'style') return
+  if (element.namespaceURI === SVG_NAMESPACE) bakeElementStyle(element, context, quiet)
+  if (isSvgElement(element, 'foreignObject')) return
+  for (const child of Array.from(element.children)) bakeElementTree(child, context, quiet)
+}
+
+/**
+ * Stylesheet rules are consumed on import (spec §6.2.1), so before anything is read
+ * from the tree the declarations they resolve to are baked onto the parsed source
+ * document as presentation attributes. Everything downstream — the foreign markup the
+ * exporter re-emits, the element the bbox measurer mounts, and the attribute mapping
+ * of modelled elements — then sees the styling in place. Modelled elements keep the
+ * values they had: their own cascade already resolved the same rules, and the geometry
+ * the importer maps itself is left to the original attributes.
+ */
+function bakeStyleSheet(context: ImportContext): void {
+  if (context.cssRules.length === 0) return
+  // A malformed inline style is reported when the element is imported; parsing it
+  // here as well must not report it twice.
+  bakeElementTree(context.preservation.root, context, createWarningList())
 }
 
 function importElement(element: Element, inherited: StyleState, context: ImportContext): string | null {
@@ -848,12 +892,9 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
   }
 
   const tag = element.localName
-  const modelled = element.namespaceURI === SVG_NAMESPACE
-    && SUPPORTED_ELEMENTS.has(tag)
-    && (tag !== 'text' || isSimpleText(element))
+  const modelled = isModelledElement(element)
   const id = nodeId(element, context)
   if (!modelled) {
-    bakeMatchedStyles(element, context)
     const foreign = foreignNodeFromElement(context.preservation, element, id)
     if (!foreign) return null
     context.foreignCount += 1
@@ -1063,7 +1104,11 @@ export function importSvg(svgText: string, options: SvgImportOptions = {}): {
     foreignCount: 0,
     hoistedCount: 0,
   }
+  // Gradients are read from the untouched document (a baked declaration would make a
+  // mappable gradient look like one the model cannot represent), then the stylesheet
+  // is baked in — once, before anything walks, serialises or measures the tree.
   readGradients(root, context)
+  bakeStyleSheet(context)
 
   const rootAttributes = collectRootAttributes(root)
   const rootStyle = readStyle(root, elementDeclarations(root, context), DEFAULT_STYLE, warnings).style
