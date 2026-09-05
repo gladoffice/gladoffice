@@ -85,10 +85,17 @@ function reportSkipped(count: number): void {
   if (count > 0) showToast(msg('nodeEdit.keyframesSkipped', { count }), 'warning')
 }
 
-/** Runs one structural op; returns how many keyframes could not follow. */
-function executeStructureOp(nodeId: NodeId, op: PathStructureOp, mergeKey?: string): number {
+/**
+ * Runs one structural op. Returns how many keyframes could not follow, or
+ * `null` when the path could not be edited at all.
+ */
+function executeStructureOp(
+  nodeId: NodeId,
+  op: PathStructureOp,
+  mergeKey?: string,
+): number | null {
   const result = ApplyPathStructureCommand(nodeId, op)
-  if (!result) return 0
+  if (!result) return null
   if (mergeKey) result.command.mergeKey = mergeKey
   useDocumentStore.getState().execute(result.command)
   return result.skippedKeyframes
@@ -108,8 +115,10 @@ export function insertAnchorOnSegment(
   segment: number,
   t: number,
 ): void {
-  reportSkipped(executeStructureOp(nodeId, { kind: 'insert', subpath, segment, t }))
+  const skipped = executeStructureOp(nodeId, { kind: 'insert', subpath, segment, t })
+  if (skipped === null) return
   useNodeEditStore.getState().select([{ nodeId, subpath, index: segment + 1 }])
+  reportSkipped(skipped)
 }
 
 /**
@@ -122,7 +131,7 @@ export function deleteSelectedAnchors(): void {
   const mergeKey = nextMergeKey('delete')
   let skipped = 0
   for (const [nodeId, refs] of grouped) {
-    skipped += executeStructureOp(nodeId, { kind: 'delete', refs }, mergeKey)
+    skipped += executeStructureOp(nodeId, { kind: 'delete', refs }, mergeKey) ?? 0
   }
   useNodeEditStore.getState().clear()
   // A path that lost every anchor is gone; it must not stay selected either.
@@ -140,7 +149,7 @@ export function setSelectedAnchorKind(kind: AnchorKind): void {
   const mergeKey = nextMergeKey('kind')
   let skipped = 0
   for (const [nodeId, refs] of grouped) {
-    skipped += executeStructureOp(nodeId, { kind: 'setKind', refs, anchorKind: kind }, mergeKey)
+    skipped += executeStructureOp(nodeId, { kind: 'setKind', refs, anchorKind: kind }, mergeKey) ?? 0
   }
   reportSkipped(skipped)
 }
@@ -188,7 +197,7 @@ export function addNodeBetweenSelectedAnchors(): void {
     const path = editablePathOf(project, nodeId)
     if (!path) continue
     for (const { subpath, segment } of adjacentSelectedSegments(path, refs)) {
-      skipped += executeStructureOp(nodeId, { kind: 'insert', subpath, segment, t: 0.5 }, mergeKey)
+      skipped += executeStructureOp(nodeId, { kind: 'insert', subpath, segment, t: 0.5 }, mergeKey) ?? 0
       // Earlier inserts sit at higher indices, so they move up by one.
       for (const anchor of inserted) {
         if (anchor.nodeId === nodeId && anchor.subpath === subpath) anchor.index += 1
@@ -209,7 +218,7 @@ export function setSelectedSubpathsClosed(closed: boolean): void {
   let skipped = 0
   for (const [nodeId, refs] of grouped) {
     for (const subpath of new Set(refs.map((ref) => ref.subpath))) {
-      skipped += executeStructureOp(nodeId, { kind: 'setClosed', subpath, closed }, mergeKey)
+      skipped += executeStructureOp(nodeId, { kind: 'setClosed', subpath, closed }, mergeKey) ?? 0
     }
   }
   reportSkipped(skipped)
