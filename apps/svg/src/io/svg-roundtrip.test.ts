@@ -156,6 +156,21 @@ describe('lossless SVG round-trip', () => {
     expect(forest(second.project)).toEqual(forest(first.project))
   })
 
+  it('re-emits consumed stylesheet declarations on a foreign element', () => {
+    const source = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">'
+      + '<style>.a{fill:red} use{stroke:blue}</style><use class="a" xlink:href="#x"/></svg>'
+    const first = importSvg(source)
+    const exported = exportStaticSvg(first.project)
+
+    expect(exported).toContain('<use')
+    expect(exported).toContain('fill="red"')
+    expect(exported).toContain('stroke="blue"')
+    expect(exported).toContain('class="a"')
+
+    const second = importSvg(exported)
+    expect(forest(second.project)).toEqual(forest(first.project))
+  })
+
   it('exports the preserved parts and re-imports into the same tree', () => {
     const svg = exportStaticSvg(project)
     expect(svg).toContain('xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"')

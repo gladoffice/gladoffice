@@ -204,6 +204,39 @@ describe('importSvg', () => {
     expect(project.preserved?.rootAttributes).not.toHaveProperty('transform')
   })
 
+  it('bakes matched stylesheet rules into a foreign element and its descendants', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+        <style>.a{fill:red} use{stroke:blue} tspan.big{font-size:40px}</style>
+        <use id="ref" class="a" xlink:href="#x" />
+        <text id="rich" x="0" y="0"><tspan x="0" y="0" class="big">Big</tspan></text>
+      </svg>
+    `)
+    const use = project.nodes.ref
+    expect(use.type).toBe('foreign')
+    expect(use.type === 'foreign' && use.markup).toContain('fill="red"')
+    expect(use.type === 'foreign' && use.markup).toContain('stroke="blue"')
+    expect(use.type === 'foreign' && use.markup).toContain('class="a"')
+
+    const text = project.nodes.rich
+    expect(text.type).toBe('foreign')
+    expect(text.type === 'foreign' && text.markup).toContain('font-size="40px"')
+  })
+
+  it('lets an inline style on a foreign element win over a matching rule', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.a{fill:red;-inkscape-stroke:none}</style>
+        <use id="ref" class="a" href="#x" style="fill:green" />
+      </svg>
+    `)
+    const use = project.nodes.ref
+    expect(use.type).toBe('foreign')
+    if (use.type !== 'foreign') throw new Error('Expected a foreign node')
+    expect(use.markup).not.toContain('fill="red"')
+    expect(use.markup).toContain('style="fill:green;-inkscape-stroke:none"')
+  })
+
   it('rejects malformed SVG with a friendly error', () => {
     expect(() => importSvg('<svg><rect></svg>')).toThrow(/Unable to import SVG/)
   })

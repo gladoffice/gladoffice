@@ -807,6 +807,35 @@ function reportUnsupportedChildren(element: Element, context: ImportContext): vo
   }
 }
 
+/**
+ * Stylesheet rules are consumed on import (spec §6.2.1), so the declarations that
+ * style an element the editor keeps as verbatim markup would be lost. They are baked
+ * onto the source document as presentation attributes — on the element and every
+ * element inside it — before the markup is serialised and its bounding box measured.
+ * Cascade: presentation attribute < matched rule < inline `style`; a property that is
+ * not a valid XML name joins the `style` attribute, as it does in `attrs`.
+ */
+function bakeMatchedStyles(element: Element, context: ImportContext): void {
+  if (context.cssRules.length === 0) return
+  // Presentation attributes are an SVG concept; HTML inside a <foreignObject> keeps
+  // whatever styling it carries itself.
+  if (element.namespaceURI === SVG_NAMESPACE) {
+    const inline = inlineDeclarations(element, context.warnings)
+    const remainder: string[] = []
+    for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
+      if (inline.has(property)) continue
+      if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
+      else if (XML_NAME.test(property)) element.setAttribute(property, value)
+      else remainder.push(`${property}:${value}`)
+    }
+    if (remainder.length > 0) {
+      const existing = (element.getAttribute('style') ?? '').trim().replace(/;$/, '').trim()
+      element.setAttribute('style', [existing, ...remainder].filter(Boolean).join(';'))
+    }
+  }
+  for (const child of Array.from(element.children)) bakeMatchedStyles(child, context)
+}
+
 function importElement(element: Element, inherited: StyleState, context: ImportContext): string | null {
   if (isSvgElement(element, 'script')) {
     context.preservation.scriptStripped = true
@@ -823,6 +852,7 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
     && (tag !== 'text' || isSimpleText(element))
   const id = nodeId(element, context)
   if (!modelled) {
+    bakeMatchedStyles(element, context)
     context.foreignCount += 1
     return register(foreignNodeFromElement(context.preservation, element, id), context)
   }
