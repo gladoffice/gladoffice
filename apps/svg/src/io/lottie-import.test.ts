@@ -83,7 +83,7 @@ describe('importLottie', () => {
     })
   })
 
-  it('reads the pre-rename svg-motion: match names as well as svgframes:', () => {
+  it('reads the pre-rename svg-motion: match names as well as svg-editor:', () => {
     const rect = createRect({ id: 'rect', name: 'Rectangle', width: 40, height: 20 })
     const ellipse = createEllipse({ id: 'ellipse', name: 'Ellipse', rx: 10, ry: 6 })
     const group = createGroup({ id: 'group', name: 'Group', children: [rect.id, ellipse.id] })
@@ -95,10 +95,10 @@ describe('importLottie', () => {
     }
 
     const exported = JSON.stringify(exportLottie(source).lottie)
-    expect(exported).toContain('svgframes:rect')
+    expect(exported).toContain('svg-editor:rect')
     expect(exported).not.toContain('svg-motion:')
 
-    const legacy = JSON.parse(exported.replaceAll('svgframes:', 'svg-motion:')) as Parameters<typeof importLottie>[0]
+    const legacy = JSON.parse(exported.replaceAll('svg-editor:', 'svg-motion:')) as Parameters<typeof importLottie>[0]
     const imported = importLottie(legacy)
 
     expect(imported.warnings).toEqual([])

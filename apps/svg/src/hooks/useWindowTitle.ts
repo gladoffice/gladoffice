@@ -3,7 +3,7 @@ import { getLocale, subscribeLocale, t } from '../i18n'
 import { platform } from '../platform'
 import { useDocumentStore } from '../store/document'
 
-/** `● Name — SVG Frames` while the document is dirty, `Name — SVG Frames` once saved. */
+/** `● Name — SVG Editor` while the document is dirty, `Name — SVG Editor` once saved. */
 export function documentWindowTitle(name: string, dirty: boolean, appName: string): string {
   return `${dirty ? '● ' : ''}${name} — ${appName}`
 }

@@ -14,7 +14,7 @@ import type {
   Project,
 } from '../model/types'
 
-export const INTRO_SAMPLE_PROJECT_ID = 'svgframes-intro-sample'
+export const INTRO_SAMPLE_PROJECT_ID = 'svg-editor-intro-sample'
 
 type TrackPoint = [time: number, value: KeyframeValue, easing?: Easing]
 
