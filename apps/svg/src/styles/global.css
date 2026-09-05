@@ -118,7 +118,10 @@ input:focus-visible {
 .layer-context-menu {
   position: absolute;
   z-index: 20;
+  /* Sized by the widest item so no label wraps under its shortcut column. */
+  width: max-content;
   min-width: 224px;
+  max-width: 320px;
   padding: 5px;
   border: 1px solid #3a414e;
   border-radius: 6px;
@@ -168,6 +171,8 @@ input:focus-visible {
   color: var(--text-1);
   font-family: inherit;
   font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .menu-separator,
@@ -2273,6 +2278,7 @@ textarea:focus-visible,
   min-width: 0;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .menu-radio-mark {

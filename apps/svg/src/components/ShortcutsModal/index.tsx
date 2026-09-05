@@ -22,6 +22,7 @@ const SHORTCUTS = [
   ['shortcuts.keys.deleteAnchors', 'shortcuts.deleteAnchors'],
   ['shortcuts.keys.nudgeAnchors', 'shortcuts.nudgeAnchors'],
   ['shortcuts.keys.selectAllAnchors', 'shortcuts.selectAllAnchors'],
+  ['shortcuts.keys.freeHandle', 'shortcuts.freeHandle'],
   ['shortcuts.keys.rectangle', 'shortcuts.rectangleTool'],
   ['shortcuts.keys.ellipse', 'shortcuts.ellipseTool'],
   ['shortcuts.keys.line', 'shortcuts.lineTool'],
