@@ -1,0 +1,210 @@
+{
+  "app": {
+    "name": "GladOffice PDF",
+    "tagline": "Not just a viewer. The one true editor.",
+    "untitled": "Untitled.pdf"
+  },
+  "welcome": {
+    "open": "Open PDF",
+    "new": "New blank PDF",
+    "dropHint": "or drop a PDF anywhere in this window",
+    "recent": "Recent files",
+    "noRecent": "No recent files yet"
+  },
+  "file": {
+    "menu": "File",
+    "new": "New",
+    "newBlank": "Blank document",
+    "newFromImages": "From images",
+    "newFromFiles": "Combine files",
+    "open": "Open…",
+    "recent": "Recent",
+    "save": "Save",
+    "saveAs": "Save as…",
+    "print": "Print…",
+    "properties": "Properties…",
+    "close": "Close",
+    "about": "About GladOffice PDF"
+  },
+  "ribbon": {
+    "tabs": {
+      "home": "Home",
+      "convert": "Convert",
+      "review": "Review",
+      "forms": "Forms",
+      "protect": "Protect",
+      "layout": "Page Layout",
+      "edit": "Edit"
+    },
+    "groups": {
+      "tools": "Tools",
+      "zoom": "Zoom",
+      "edit": "Edit",
+      "sign": "Sign",
+      "create": "Create",
+      "convert": "Convert",
+      "markup": "Markup",
+      "find": "Find",
+      "toPdf": "To PDF",
+      "fromPdf": "From PDF",
+      "ocr": "OCR",
+      "extract": "Extract",
+      "comments": "Comments",
+      "textMarkup": "Text markup",
+      "shapes": "Shapes",
+      "stamps": "Stamps",
+      "fields": "Fields",
+      "formData": "Form data",
+      "security": "Security",
+      "signatures": "Digital signatures",
+      "redaction": "Redaction",
+      "pages": "Pages",
+      "decorate": "Header, footer & watermark",
+      "navigation": "Navigation",
+      "optimize": "Optimize"
+    },
+    "home": {
+      "hand": "Hand",
+      "select": "Select",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fitWidth": "Fit width",
+      "fitPage": "Fit page",
+      "actualSize": "Actual size",
+      "edit": "Edit",
+      "editHint": "Edit text and images in place",
+      "typeText": "Type Text",
+      "quickSign": "QuickSign",
+      "combine": "Combine",
+      "toWord": "To Word",
+      "highlight": "Highlight",
+      "note": "Note",
+      "find": "Find"
+    },
+    "convert": {
+      "fromFile": "From file",
+      "fromImages": "From images",
+      "toWord": "To Word",
+      "toExcel": "To Excel",
+      "toPowerPoint": "To PowerPoint",
+      "toImages": "To images",
+      "toText": "To text",
+      "ocr": "OCR",
+      "extractImages": "Extract images",
+      "extractText": "Extract text"
+    },
+    "review": {
+      "highlight": "Highlight",
+      "underline": "Underline",
+      "strikeout": "Strikeout",
+      "squiggly": "Squiggly",
+      "note": "Sticky note",
+      "textBox": "Text box",
+      "callout": "Callout",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "line": "Line",
+      "arrow": "Arrow",
+      "polygon": "Polygon",
+      "polyline": "Polyline",
+      "pencil": "Pencil",
+      "eraser": "Eraser",
+      "stamp": "Stamp",
+      "comments": "Comments"
+    },
+    "forms": {
+      "textField": "Text field",
+      "checkbox": "Check box",
+      "radio": "Radio button",
+      "combo": "Combo box",
+      "list": "List box",
+      "button": "Button",
+      "signatureField": "Signature field",
+      "importData": "Import data",
+      "exportData": "Export data",
+      "reset": "Reset",
+      "flatten": "Flatten"
+    },
+    "protect": {
+      "password": "Password",
+      "removeSecurity": "Remove security",
+      "sign": "Sign",
+      "certify": "Certify",
+      "validate": "Validate",
+      "digitalId": "Digital IDs",
+      "redactText": "Mark text",
+      "redactArea": "Mark area",
+      "applyRedactions": "Apply",
+      "removeMetadata": "Remove metadata"
+    },
+    "layout": {
+      "insert": "Insert",
+      "delete": "Delete",
+      "extract": "Extract",
+      "replace": "Replace",
+      "rotate": "Rotate",
+      "crop": "Crop",
+      "split": "Split",
+      "headerFooter": "Header & footer",
+      "pageNumbers": "Page numbers",
+      "watermark": "Watermark",
+      "background": "Background",
+      "bookmarks": "Bookmarks",
+      "links": "Links",
+      "attachments": "Attachments",
+      "compress": "Compress"
+    }
+  },
+  "panels": {
+    "pages": "Pages",
+    "bookmarks": "Bookmarks",
+    "attachments": "Attachments",
+    "signatures": "Signatures",
+    "comments": "Comments",
+    "properties": "Properties",
+    "collapse": "Collapse panel",
+    "empty": "Nothing here yet"
+  },
+  "status": {
+    "page": "Page",
+    "of": "of",
+    "zoom": "Zoom",
+    "loading": "Loading…",
+    "rendering": "Rendering…",
+    "modified": "Modified"
+  },
+  "dialogs": {
+    "password": {
+      "title": "Password required",
+      "body": "\"{{name}}\" is protected. Enter the password to open it.",
+      "wrong": "The password is incorrect. Try again.",
+      "label": "Password",
+      "open": "Open"
+    },
+    "unsaved": {
+      "title": "Unsaved changes",
+      "body": "\"{{name}}\" has unsaved changes. Save before closing?",
+      "save": "Save",
+      "discard": "Don't save"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "invalidFile": "\"{{name}}\" is not a valid PDF file.",
+      "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
+      "engine": "The PDF engine failed to load. Check your connection and reload."
+    },
+    "about": {
+      "version": "Version {{version}}",
+      "license": "Open source under the Apache-2.0 license.",
+      "website": "gladoffice-pdf.com"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "ok": "OK",
+    "close": "Close",
+    "apply": "Apply",
+    "loading": "Loading…",
+    "comingSoon": "Coming soon"
+  }
+}

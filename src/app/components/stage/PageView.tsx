@@ -1,0 +1,96 @@
+import { memo, useEffect, useRef, useState } from 'react';
+import clsx from 'clsx';
+import type { PageInfo } from '@/engine/pdfium/document';
+import { deviceScale, renderPage } from '@/engine/pdfium/render';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
+
+export interface PageViewProps {
+  info: PageInfo;
+  /** CSS pixels per PDF point. */
+  zoom: number;
+  /** Bumps when the page content changed. */
+  revision: number;
+  /** Whether the page is within the render window. */
+  active: boolean;
+  /** 0 = on screen, 1 = near. */
+  priority: 0 | 1;
+  dpr: number;
+}
+
+function PageViewImpl({ info, zoom, revision, active, priority, dpr }: PageViewProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [rendered, setRendered] = useState<{ zoom: number; revision: number } | null>(null);
+  const cssWidth = Math.round(info.width * zoom);
+  const cssHeight = Math.round(info.height * zoom);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const key = `page:${info.index}`;
+    if (!active) {
+      cancelRender(key);
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      setRendered(null);
+      return;
+    }
+    if (!canvas) return;
+    if (rendered && rendered.zoom === zoom && rendered.revision === revision) return;
+
+    let cancelled = false;
+    const timer = setTimeout(
+      () => {
+        enqueueRender(key, priority, () => {
+          const doc = useDocumentStore.getState().doc;
+          if (!doc || doc.isDisposed) return null;
+          const scale = deviceScale(info, zoom, dpr);
+          return renderPage(doc, info.index, { scale });
+        })
+          .then((bitmap) => {
+            if (cancelled || !bitmap || !canvasRef.current) return;
+            const c = canvasRef.current;
+            c.width = bitmap.width;
+            c.height = bitmap.height;
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            ctx.putImageData(new ImageData(bitmap.data, bitmap.width, bitmap.height), 0, 0);
+            setRendered({ zoom, revision });
+          })
+          .catch((e: unknown) => {
+            if (!(e instanceof RenderCancelled)) console.error('render failed', e);
+          });
+      },
+      // Debounce zoom storms: the old bitmap is CSS-scaled in the meantime.
+      rendered && rendered.zoom !== zoom ? 120 : 0,
+    );
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // `rendered` is intentionally excluded: it only records what the canvas holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, zoom, revision, priority, dpr, info]);
+
+  return (
+    <div
+      data-page={info.index}
+      data-testid={`page-${info.index}`}
+      className={clsx('relative mx-auto bg-white shadow-[0_1px_4px_rgba(0,0,0,0.25)]')}
+      style={{ width: cssWidth, height: cssHeight }}
+    >
+      <canvas
+        ref={canvasRef}
+        data-page={info.index}
+        className="absolute inset-0 block h-full w-full"
+        aria-label={`Page ${info.index + 1}`}
+      />
+      {active && !rendered && (
+        <div className="absolute inset-0 animate-pulse bg-slate-100" aria-hidden />
+      )}
+    </div>
+  );
+}
+
+export const PageView = memo(PageViewImpl);

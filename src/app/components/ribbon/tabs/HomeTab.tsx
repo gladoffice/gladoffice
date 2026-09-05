@@ -1,0 +1,69 @@
+import { useTranslation } from 'react-i18next';
+import {
+  Combine,
+  FileText,
+  Hand,
+  Highlighter,
+  Maximize,
+  MousePointer2,
+  Search,
+  Signature,
+  SquarePen,
+  StickyNote,
+  StretchHorizontal,
+  Type,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { RibbonGroup, RibbonStack } from '../RibbonGroup';
+import { RibbonButton } from '../RibbonButton';
+import { useViewStore } from '@/app/stores/viewStore';
+import { useDocumentStore } from '@/app/stores/documentStore';
+
+export function HomeTab() {
+  const { t } = useTranslation();
+  const tool = useViewStore((s) => s.tool);
+  const setTool = useViewStore((s) => s.setTool);
+  const zoomIn = useViewStore((s) => s.zoomIn);
+  const zoomOut = useViewStore((s) => s.zoomOut);
+  const zoomMode = useViewStore((s) => s.zoomMode);
+  const setZoomMode = useViewStore((s) => s.setZoomMode);
+  const setZoom = useViewStore((s) => s.setZoom);
+  const hasDoc = useDocumentStore((s) => s.doc !== null);
+
+  return (
+    <>
+      <RibbonGroup label={t('ribbon.groups.tools')}>
+        <RibbonButton icon={Hand} label={t('ribbon.home.hand')} active={tool === 'hand'} onClick={() => setTool('hand')} testId="tool-hand" />
+        <RibbonButton icon={MousePointer2} label={t('ribbon.home.select')} active={tool === 'select'} onClick={() => setTool('select')} testId="tool-select" />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.zoom')}>
+        <RibbonButton icon={ZoomIn} label={t('ribbon.home.zoomIn')} onClick={zoomIn} disabled={!hasDoc} testId="zoom-in" />
+        <RibbonButton icon={ZoomOut} label={t('ribbon.home.zoomOut')} onClick={zoomOut} disabled={!hasDoc} testId="zoom-out" />
+        <RibbonStack>
+          <RibbonButton size="small" icon={StretchHorizontal} label={t('ribbon.home.fitWidth')} active={zoomMode === 'fit-width'} onClick={() => setZoomMode('fit-width')} disabled={!hasDoc} />
+          <RibbonButton size="small" icon={Maximize} label={t('ribbon.home.fitPage')} active={zoomMode === 'fit-page'} onClick={() => setZoomMode('fit-page')} disabled={!hasDoc} />
+          <RibbonButton size="small" icon={Search} label={t('ribbon.home.actualSize')} onClick={() => setZoom(1)} disabled={!hasDoc} />
+        </RibbonStack>
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.edit')}>
+        <RibbonButton icon={SquarePen} label={t('ribbon.home.edit')} hint={t('ribbon.home.editHint')} disabled />
+        <RibbonButton icon={Type} label={t('ribbon.home.typeText')} disabled />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.sign')}>
+        <RibbonButton icon={Signature} label={t('ribbon.home.quickSign')} disabled />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.create')}>
+        <RibbonButton icon={Combine} label={t('ribbon.home.combine')} disabled />
+        <RibbonButton icon={FileText} label={t('ribbon.home.toWord')} disabled />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.markup')}>
+        <RibbonButton icon={Highlighter} label={t('ribbon.home.highlight')} disabled />
+        <RibbonButton icon={StickyNote} label={t('ribbon.home.note')} disabled />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.find')}>
+        <RibbonButton icon={Search} label={t('ribbon.home.find')} disabled />
+      </RibbonGroup>
+    </>
+  );
+}

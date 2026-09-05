@@ -1,3 +1,55 @@
+import { useEffect } from 'react';
+import { Tooltip } from 'radix-ui';
+import { useTranslation } from 'react-i18next';
+import { Ribbon } from './components/ribbon/Ribbon';
+import { LeftPanel } from './components/panels/LeftPanel';
+import { PageStage } from './components/stage/PageStage';
+import { StatusBar } from './components/StatusBar';
+import { WelcomeScreen } from './components/WelcomeScreen';
+import { PasswordDialog } from './components/dialogs/PasswordDialog';
+import { ErrorDialog } from './components/dialogs/ErrorDialog';
+import { AboutDialog } from './components/dialogs/AboutDialog';
+import { Toasts } from './components/Toasts';
+import { useDocumentStore } from './stores/documentStore';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useFileDrop } from './hooks/useFileDrop';
+import { useFileActions } from './hooks/useFileActions';
+import { getPlatform } from '@/platform';
+
 export function App() {
-  return <div className="p-4 text-sm">GladOffice PDF</div>;
+  const { t } = useTranslation();
+  const hasDoc = useDocumentStore((s) => s.doc !== null);
+  const fileName = useDocumentStore((s) => s.file?.name);
+  const dirty = useDocumentStore((s) => s.dirty);
+  const { openFile } = useFileActions();
+  useKeyboardShortcuts();
+  const dragging = useFileDrop();
+
+  useEffect(() => getPlatform().onOpenWithFile((file) => void openFile(file)), [openFile]);
+
+  useEffect(() => {
+    document.title = fileName ? `${dirty ? '• ' : ''}${fileName} - ${t('app.name')}` : t('app.name');
+  }, [fileName, dirty, t]);
+
+  return (
+    <Tooltip.Provider>
+      <div className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900">
+        <Ribbon />
+        <div className="flex min-h-0 flex-1">
+          {hasDoc && <LeftPanel />}
+          <main className="relative min-w-0 flex-1">{hasDoc ? <PageStage /> : <WelcomeScreen />}</main>
+        </div>
+        <StatusBar />
+        {dragging && (
+          <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-blue-600/10 ring-4 ring-inset ring-blue-500">
+            <div className="rounded-lg bg-white px-6 py-3 text-sm font-medium text-blue-700 shadow-lg">{t('welcome.dropHint')}</div>
+          </div>
+        )}
+        <PasswordDialog />
+        <ErrorDialog />
+        <AboutDialog />
+        <Toasts />
+      </div>
+    </Tooltip.Provider>
+  );
 }

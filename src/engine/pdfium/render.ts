@@ -36,7 +36,7 @@ export interface RenderedBitmap {
   width: number;
   height: number;
   /** RGBA, `width * height * 4` bytes. */
-  data: Uint8ClampedArray;
+  data: Uint8ClampedArray<ArrayBuffer>;
 }
 
 export function rasterSize(
@@ -96,7 +96,7 @@ export function renderPage(doc: PdfDocument, index: number, opts: RenderOptions)
       buffer,
       stride * h,
     );
-    const data = new Uint8ClampedArray(w * h * 4);
+    const data = new Uint8ClampedArray(new ArrayBuffer(w * h * 4));
     if (stride === w * 4) {
       data.set(heap);
     } else {
