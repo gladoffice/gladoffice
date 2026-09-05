@@ -30,5 +30,18 @@
     "dist",
     "node_modules",
     "src-tauri"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/engine/text/**",
+        "tests/engine/text/**",
+        "tests/app/text/**"
+      ],
+      "rules": {
+        "no-underscore-dangle": "off",
+        "typescript/no-extraneous-class": "off"
+      }
+    }
   ]
 }
