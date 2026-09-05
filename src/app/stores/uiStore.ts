@@ -19,8 +19,31 @@ export interface UnsavedPrompt {
   resolve: (choice: UnsavedChoice) => void;
 }
 
+export type DialogKind =
+  | 'insertPages'
+  | 'deletePages'
+  | 'extractPages'
+  | 'replacePages'
+  | 'crop'
+  | 'split'
+  | 'compress'
+  | 'headerFooter'
+  | 'pageNumbers'
+  | 'watermark'
+  | 'background'
+  | 'link'
+  | 'properties'
+  | 'combine';
+
+export interface DialogRequest {
+  kind: DialogKind;
+  /** Free-form payload (e.g. the rectangle drawn by the link tool). */
+  payload?: Record<string, unknown>;
+}
+
 export interface UiState {
   passwordPrompt: PasswordPrompt | null;
+  dialog: DialogRequest | null;
   unsavedPrompt: UnsavedPrompt | null;
   errorDialog: { title: string; message: string } | null;
   aboutOpen: boolean;
@@ -28,6 +51,8 @@ export interface UiState {
   busy: string | null;
 
   setPasswordPrompt(p: PasswordPrompt | null): void;
+  openDialog(kind: DialogKind, payload?: Record<string, unknown>): void;
+  closeDialog(): void;
   /** Ask what to do with unsaved changes; resolves with the user's choice. */
   askUnsaved(name: string): Promise<UnsavedChoice>;
   showError(title: string, message: string): void;
@@ -42,6 +67,7 @@ let toastId = 0;
 
 export const useUiStore = create<UiState>((set, get) => ({
   passwordPrompt: null,
+  dialog: null,
   unsavedPrompt: null,
   errorDialog: null,
   aboutOpen: false,
@@ -50,6 +76,12 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   setPasswordPrompt(passwordPrompt) {
     set({ passwordPrompt });
+  },
+  openDialog(kind, payload) {
+    set({ dialog: { kind, ...(payload ? { payload } : {}) } });
+  },
+  closeDialog() {
+    set({ dialog: null });
   },
   askUnsaved(name) {
     return new Promise<UnsavedChoice>((resolve) => {

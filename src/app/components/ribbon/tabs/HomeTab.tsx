@@ -20,6 +20,7 @@ import { RibbonButton } from '../RibbonButton';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { enterEditMode, exitEditMode } from '@/app/editor/editorSession';
+import { pageActions } from '@/app/document/pageActions';
 
 export function HomeTab() {
   const { t } = useTranslation();
@@ -74,7 +75,7 @@ export function HomeTab() {
         <RibbonButton icon={Signature} label={t('ribbon.home.quickSign')} disabled />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.create')}>
-        <RibbonButton icon={Combine} label={t('ribbon.home.combine')} disabled />
+        <RibbonButton icon={Combine} label={t('ribbon.home.combine')} disabled={!hasDoc} onClick={() => void pageActions.combine()} />
         <RibbonButton icon={FileText} label={t('ribbon.home.toWord')} disabled />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.markup')}>

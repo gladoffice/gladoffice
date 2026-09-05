@@ -4,6 +4,8 @@ import { Bookmark, FileStack, MessageSquare, Paperclip, ShieldCheck } from 'luci
 import clsx from 'clsx';
 import { useViewStore, type LeftPanel as LeftPanelId } from '@/app/stores/viewStore';
 import { PagesPanel } from './PagesPanel';
+import { BookmarksPanel } from './BookmarksPanel';
+import { AttachmentsPanel } from './AttachmentsPanel';
 import type { IconComponent } from '../ribbon/RibbonButton';
 
 const PANELS: { id: LeftPanelId; icon: IconComponent; key: string }[] = [
@@ -48,13 +50,17 @@ export function LeftPanel() {
         ))}
       </div>
       {panel && (
-        <div className="flex w-[168px] flex-col">
+        <div className={clsx('flex flex-col', panel === 'pages' ? 'w-[168px]' : 'w-[240px]')}>
           <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
             {t(PANELS.find((p) => p.id === panel)?.key ?? 'panels.pages')}
           </div>
           <div className="min-h-0 flex-1">
             {panel === 'pages' ? (
               <PagesPanel />
+            ) : panel === 'bookmarks' ? (
+              <BookmarksPanel />
+            ) : panel === 'attachments' ? (
+              <AttachmentsPanel />
             ) : (
               <div className="p-3 text-[12px] text-slate-500">{t('panels.empty')}</div>
             )}

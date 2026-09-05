@@ -1,0 +1,52 @@
+import { useUiStore } from '@/app/stores/uiStore';
+import { InsertPagesDialog } from './InsertPagesDialog';
+import { DeletePagesDialog } from './DeletePagesDialog';
+import { ExtractPagesDialog } from './ExtractPagesDialog';
+import { ReplacePagesDialog } from './ReplacePagesDialog';
+import { CropDialog } from './CropDialog';
+import { SplitDialog } from './SplitDialog';
+import { CompressDialog } from './CompressDialog';
+import { HeaderFooterDialog } from './HeaderFooterDialog';
+import { PageNumbersDialog } from './PageNumbersDialog';
+import { WatermarkDialog } from './WatermarkDialog';
+import { BackgroundDialog } from './BackgroundDialog';
+import { LinkDialog } from './LinkDialog';
+import { PropertiesDialog } from './PropertiesDialog';
+
+/** Mounts whichever feature dialog the UI store asked for. */
+export function Dialogs() {
+  const dialog = useUiStore((s) => s.dialog);
+  const close = useUiStore((s) => s.closeDialog);
+  if (!dialog) return null;
+  const props = { onClose: close, payload: dialog.payload };
+  switch (dialog.kind) {
+    case 'insertPages':
+      return <InsertPagesDialog {...props} />;
+    case 'deletePages':
+      return <DeletePagesDialog {...props} />;
+    case 'extractPages':
+      return <ExtractPagesDialog {...props} />;
+    case 'replacePages':
+      return <ReplacePagesDialog {...props} />;
+    case 'crop':
+      return <CropDialog {...props} />;
+    case 'split':
+      return <SplitDialog {...props} />;
+    case 'compress':
+      return <CompressDialog {...props} />;
+    case 'headerFooter':
+      return <HeaderFooterDialog {...props} />;
+    case 'pageNumbers':
+      return <PageNumbersDialog {...props} />;
+    case 'watermark':
+      return <WatermarkDialog {...props} />;
+    case 'background':
+      return <BackgroundDialog {...props} />;
+    case 'link':
+      return <LinkDialog {...props} />;
+    case 'properties':
+      return <PropertiesDialog {...props} />;
+    default:
+      return null;
+  }
+}

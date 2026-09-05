@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useFileActions } from './useFileActions';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
+import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -27,6 +28,12 @@ export function useKeyboardShortcuts() {
       } else if (mod && e.key.toLowerCase() === 'w' && hasDoc) {
         e.preventDefault();
         void actions.close();
+      } else if (mod && e.key.toLowerCase() === 'z' && hasDoc && view.tool !== 'edit' && view.tool !== 'addText' && !isEditable(e.target)) {
+        e.preventDefault();
+        void (e.shiftKey ? redoDocumentOp() : undoDocumentOp());
+      } else if (mod && e.key.toLowerCase() === 'y' && hasDoc && view.tool !== 'edit' && view.tool !== 'addText' && !isEditable(e.target)) {
+        e.preventDefault();
+        void redoDocumentOp();
       } else if (mod && (e.key === '=' || e.key === '+') && hasDoc) {
         e.preventDefault();
         view.zoomIn();

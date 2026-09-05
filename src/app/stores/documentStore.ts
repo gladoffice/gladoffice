@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
 import type { OpenedFile } from '@/platform/types';
+import { useHistoryStore } from './historyStore';
 
 export interface DocumentState {
   doc: PdfDocument | null;
@@ -42,6 +43,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     try {
       const doc = await PdfDocument.open(file.bytes, password);
       get().doc?.dispose();
+      useHistoryStore.getState().clear();
       const pages = doc.allPageInfos();
       set({
         doc,
@@ -76,6 +78,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   close() {
     get().doc?.dispose();
+    useHistoryStore.getState().clear();
     set({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, error: null });
   },
 

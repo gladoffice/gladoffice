@@ -1,7 +1,7 @@
 /** Embedded files (document attachments). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { readI32, readUtf16, readUtf8, withAlloc, withUtf16, writeBytes, free } from './memory';
+import { readI32, readUtf16, withAlloc, withUtf16, writeBytes, free } from './memory';
 
 export interface Attachment {
   index: number;

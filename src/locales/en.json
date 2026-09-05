@@ -163,7 +163,19 @@
     "comments": "Comments",
     "properties": "Properties",
     "collapse": "Collapse panel",
-    "empty": "Nothing here yet"
+    "empty": "Nothing here yet",
+    "bookmarkDefault": "Page {{page}}",
+    "bookmarkAdd": "Add bookmark for the current page",
+    "bookmarkRename": "Rename",
+    "bookmarkSetTarget": "Point to the current page",
+    "bookmarkIndent": "Indent (make child of the previous bookmark)",
+    "bookmarkOutdent": "Outdent",
+    "bookmarkDelete": "Delete",
+    "bookmarksEmpty": "No bookmarks. Add one for the current page with +.",
+    "attachmentAdd": "Attach files…",
+    "attachmentSave": "Save attachment",
+    "attachmentDelete": "Remove attachment",
+    "attachmentsEmpty": "No attached files."
   },
   "status": {
     "page": "Page",
@@ -171,7 +183,8 @@
     "zoom": "Zoom",
     "loading": "Loading…",
     "rendering": "Rendering…",
-    "modified": "Modified"
+    "modified": "Modified",
+    "working": "Working…"
   },
   "dialogs": {
     "password": {
@@ -198,6 +211,158 @@
       "version": "Version {{version}}",
       "license": "Open source under the Apache-2.0 license.",
       "website": "gladoffice-pdf.com"
+    },
+    "scope": {
+      "title": "Pages",
+      "all": "All ({{count}})",
+      "current": "Current page",
+      "selected": "Selected ({{count}})",
+      "range": "Range",
+      "rangePlaceholder": "e.g. 1-3, 5, 8-"
+    },
+    "text": {
+      "font": "Font",
+      "size": "Size",
+      "color": "Colour"
+    },
+    "insert": {
+      "title": "Insert pages",
+      "blank": "Blank pages",
+      "fromFile": "From a PDF file",
+      "count": "Number of pages",
+      "size": "Page size",
+      "sizeCurrent": "Same as current page",
+      "file": "File",
+      "noFile": "No file chosen",
+      "sourcePages": "Pages to insert",
+      "allPages": "All pages",
+      "position": "Position",
+      "atStart": "At the beginning",
+      "beforeCurrent": "Before page {{page}}",
+      "afterCurrent": "After page {{page}}",
+      "atEnd": "At the end",
+      "beforePage": "Before page",
+      "submit": "Insert"
+    },
+    "delete": {
+      "title": "Delete pages",
+      "keepOne": "A document must keep at least one page.",
+      "submit": "Delete {{count}} page(s)"
+    },
+    "extract": {
+      "title": "Extract pages",
+      "separate": "Save each page as a separate file (ZIP)",
+      "remove": "Delete the pages from this document after extracting",
+      "submit": "Extract…"
+    },
+    "replace": {
+      "title": "Replace pages",
+      "file": "Replacement file",
+      "submit": "Replace"
+    },
+    "split": {
+      "title": "Split document",
+      "every": "Every",
+      "pages": "page(s)",
+      "ranges": "Custom ranges",
+      "rangesLabel": "Ranges",
+      "rangesHint": "Separate parts with semicolons: 1-3; 4-6; 7-",
+      "zipNote": "The parts are saved together as a ZIP file.",
+      "submit": "Split…"
+    },
+    "compress": {
+      "title": "Compress",
+      "currentSize": "Current size: {{size}}",
+      "high": "High quality (images up to 300 dpi)",
+      "medium": "Balanced (150 dpi)",
+      "low": "Smallest file (96 dpi)",
+      "removeMetadata": "Remove document metadata",
+      "flatten": "Flatten annotations and form fields",
+      "submit": "Compress",
+      "result": "Compressed: {{before}} → {{after}}"
+    },
+    "crop": {
+      "title": "Crop pages",
+      "unit": "Unit",
+      "top": "Top",
+      "right": "Right",
+      "bottom": "Bottom",
+      "left": "Left",
+      "result": "Result: {{w}} × {{h}} {{unit}}",
+      "reset": "Remove crop"
+    },
+    "headerFooter": {
+      "title": "Header & footer",
+      "macros": "Macros: {page}, {total}, {date}, {time}, {year}, {file}",
+      "headerLeft": "Header left",
+      "headerCenter": "Header centre",
+      "headerRight": "Header right",
+      "footerLeft": "Footer left",
+      "footerCenter": "Footer centre",
+      "footerRight": "Footer right",
+      "margin": "Margin (pt)",
+      "start": "First page number"
+    },
+    "pageNumbers": {
+      "title": "Page numbers",
+      "position": "Position",
+      "format": "Format",
+      "top-left": "Top left",
+      "top-center": "Top centre",
+      "top-right": "Top right",
+      "bottom-left": "Bottom left",
+      "bottom-center": "Bottom centre",
+      "bottom-right": "Bottom right"
+    },
+    "watermark": {
+      "title": "Watermark",
+      "text": "Text",
+      "image": "Image",
+      "textLabel": "Watermark text",
+      "imageFile": "Image file",
+      "scale": "Width (% of page)",
+      "opacity": "Opacity (%)",
+      "rotation": "Rotation (°)",
+      "position": "Position",
+      "center": "Centre",
+      "tile": "Tiled",
+      "top": "Top",
+      "bottom": "Bottom",
+      "behind": "Place behind the page content"
+    },
+    "background": {
+      "title": "Background",
+      "useColor": "Fill colour",
+      "image": "Background image",
+      "fit": "Image fit",
+      "fitKeep": "Fit inside the page",
+      "fitStretch": "Stretch to the page"
+    },
+    "link": {
+      "title": "Add link",
+      "web": "Open a web address",
+      "url": "URL",
+      "page": "Go to a page in this document",
+      "pageNumber": "Page",
+      "submit": "Add link"
+    },
+    "properties": {
+      "title": "Document properties",
+      "titleField": "Title",
+      "author": "Author",
+      "subject": "Subject",
+      "keywords": "Keywords",
+      "creator": "Application",
+      "file": "File",
+      "size": "Size",
+      "pages": "Pages",
+      "producer": "PDF producer",
+      "created": "Created",
+      "modified": "Modified",
+      "security": "Security",
+      "encrypted": "Encrypted",
+      "notEncrypted": "Not encrypted",
+      "signatures": "Digital signatures"
     }
   },
   "common": {
@@ -208,7 +373,8 @@
     "loading": "Loading…",
     "comingSoon": "Coming soon",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "browse": "Browse…"
   },
   "edit": {
     "groups": {
@@ -311,5 +477,21 @@
     "run": {
       "lockedTitle": "Locked: unlock to edit"
     }
+  },
+  "layout": {
+    "menu": {
+      "rotateRight": "Rotate right 90°",
+      "rotateLeft": "Rotate left 90°",
+      "rotate180": "Rotate 180°",
+      "rotateAllRight": "Rotate all pages right",
+      "rotateAllLeft": "Rotate all pages left",
+      "insertBefore": "Insert blank page before",
+      "insertAfter": "Insert blank page after",
+      "insertFile": "Insert pages from file…",
+      "duplicate": "Duplicate",
+      "extract": "Extract…",
+      "delete": "Delete"
+    },
+    "linkHint": "Drag a rectangle on the page, then choose where it should lead."
   }
 }

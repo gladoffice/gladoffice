@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type Tool = 'hand' | 'select' | 'edit' | 'addText';
+export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop';
 export type RibbonTab = 'home' | 'convert' | 'review' | 'forms' | 'protect' | 'layout' | 'edit';
 export type LeftPanel = 'pages' | 'bookmarks' | 'attachments' | 'signatures' | 'comments';
 export type ZoomMode = 'custom' | 'fit-width' | 'fit-page';
@@ -19,6 +19,8 @@ export interface ViewState {
   tab: RibbonTab;
   leftPanel: LeftPanel | null;
   rightPanel: boolean;
+  /** Pages selected in the Pages pane (0-based). */
+  selectedPages: number[];
 
   setZoom(zoom: number): void;
   zoomIn(): void;
@@ -31,6 +33,9 @@ export interface ViewState {
   setLeftPanel(panel: LeftPanel | null): void;
   toggleLeftPanel(panel: LeftPanel): void;
   setRightPanel(open: boolean): void;
+  setSelectedPages(pages: number[]): void;
+  /** Click semantics: plain = only this page, ctrl = toggle, shift = range from the current page. */
+  selectPage(index: number, mode: 'single' | 'toggle' | 'range'): void;
 }
 
 export function clampZoom(zoom: number): number {
@@ -56,6 +61,7 @@ export const useViewStore = create<ViewState>((set, get) => ({
   tab: 'home',
   leftPanel: 'pages',
   rightPanel: false,
+  selectedPages: [],
 
   setZoom(zoom) {
     set({ zoom: clampZoom(zoom), zoomMode: 'custom' });
@@ -89,5 +95,21 @@ export const useViewStore = create<ViewState>((set, get) => ({
   },
   setRightPanel(open) {
     set({ rightPanel: open });
+  },
+  setSelectedPages(selectedPages) {
+    set({ selectedPages: [...new Set(selectedPages)].sort((a, b) => a - b) });
+  },
+  selectPage(index, mode) {
+    const { selectedPages, currentPage } = get();
+    if (mode === 'toggle') {
+      const next = selectedPages.includes(index) ? selectedPages.filter((p) => p !== index) : [...selectedPages, index];
+      set({ selectedPages: next.sort((a, b) => a - b) });
+    } else if (mode === 'range') {
+      const anchor = selectedPages.length ? selectedPages[0]! : currentPage;
+      const [a, b] = anchor < index ? [anchor, index] : [index, anchor];
+      set({ selectedPages: Array.from({ length: b - a + 1 }, (_, k) => a + k) });
+    } else {
+      set({ selectedPages: [index] });
+    }
   },
 }));

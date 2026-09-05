@@ -51,6 +51,10 @@ export function readF32(m: Pdfium, ptr: number): number {
   return new DataView(exportsOf(m).memory.buffer).getFloat32(ptr, true);
 }
 
+export function readF64(m: Pdfium, ptr: number): number {
+  return new DataView(exportsOf(m).memory.buffer).getFloat64(ptr, true);
+}
+
 export function readI32(m: Pdfium, ptr: number): number {
   return new DataView(exportsOf(m).memory.buffer).getInt32(ptr, true);
 }

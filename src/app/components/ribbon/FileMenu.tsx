@@ -41,6 +41,7 @@ export function FileMenu() {
   const actions = useFileActions();
   const hasDoc = useDocumentStore((s) => s.doc !== null);
   const setAboutOpen = useUiStore((s) => s.setAboutOpen);
+  const openDialog = useUiStore((s) => s.openDialog);
   const mod = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl+';
 
   return (
@@ -66,7 +67,7 @@ export function FileMenu() {
           <Item icon={<Save size={16} />} label={t('file.save')} shortcut={`${mod}S`} disabled={!hasDoc} onSelect={() => void actions.save()} />
           <Item icon={<SaveAll size={16} />} label={t('file.saveAs')} shortcut={`${mod}⇧S`} disabled={!hasDoc} onSelect={() => void actions.saveAs()} />
           <Item icon={<Printer size={16} />} label={t('file.print')} shortcut={`${mod}P`} disabled />
-          <Item icon={<Settings2 size={16} />} label={t('file.properties')} disabled />
+          <Item icon={<Settings2 size={16} />} label={t('file.properties')} disabled={!hasDoc} onSelect={() => openDialog('properties')} />
           <DropdownMenu.Separator className="my-1 h-px bg-slate-200" />
           <Item icon={<X size={16} />} label={t('file.close')} shortcut={`${mod}W`} disabled={!hasDoc} onSelect={() => void actions.close()} />
           <Item icon={<Info size={16} />} label={t('file.about')} onSelect={() => setAboutOpen(true)} />

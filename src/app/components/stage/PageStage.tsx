@@ -5,6 +5,8 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { PageView } from './PageView';
 import { MarqueeSelector } from '@/app/editor/components/MarqueeSelector';
 import { editorStore } from '@/app/editor/editorSession';
+import { useUiStore } from '@/app/stores/uiStore';
+import { deviceRectToPage } from '@/engine/pdfium/coords';
 
 const GAP = 16;
 const PADDING = 24;
@@ -153,7 +155,21 @@ export function PageStage() {
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [panning, setPanning] = useState(false);
   const editing = tool === 'edit' || tool === 'addText';
+  // Link tool: drag a rectangle on a page, then choose the target.
+  const band = useRef<{ page: number; el: HTMLElement; x0: number; y0: number } | null>(null);
+  const [bandRect, setBandRect] = useState<{ page: number; left: number; top: number; width: number; height: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
+    if (tool === 'link' && e.button === 0) {
+      const pageEl = (e.target as HTMLElement).closest<HTMLElement>('[data-page]');
+      if (!pageEl) return;
+      const page = Number(pageEl.dataset.page);
+      const r = pageEl.getBoundingClientRect();
+      band.current = { page, el: pageEl, x0: e.clientX - r.left, y0: e.clientY - r.top };
+      setBandRect({ page, left: band.current.x0, top: band.current.y0, width: 0, height: 0 });
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+      return;
+    }
     if (editing) {
       // A plain press on bare page clears the selection; shift extends and
       // ctrl/cmd+shift starts the marquee, neither may wipe what it adds to.
@@ -169,12 +185,30 @@ export function PageStage() {
     (e.target as Element).setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
+    if (band.current) {
+      const r = band.current.el.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      setBandRect({ page: band.current.page, left: Math.min(x, band.current.x0), top: Math.min(y, band.current.y0), width: Math.abs(x - band.current.x0), height: Math.abs(y - band.current.y0) });
+      return;
+    }
     if (!drag.current) return;
     const el = scrollerRef.current!;
     el.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
     el.scrollTop = drag.current.top - (e.clientY - drag.current.y);
   };
   const onPointerUp = () => {
+    if (band.current && bandRect) {
+      const b = band.current;
+      band.current = null;
+      setBandRect(null);
+      const doc = useDocumentStore.getState().doc;
+      if (doc && bandRect.width > 4 && bandRect.height > 4) {
+        const rect = deviceRectToPage(doc, b.page, bandRect.left, bandRect.top, bandRect.left + bandRect.width, bandRect.top + bandRect.height, zoom);
+        useUiStore.getState().openDialog('link', { pageIndex: b.page, rect });
+      }
+      return;
+    }
     drag.current = null;
     setPanning(false);
   };
@@ -194,6 +228,7 @@ export function PageStage() {
       className={clsx(
         'relative h-full w-full overflow-auto bg-slate-300/70',
         tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
+        tool === 'link' && 'cursor-crosshair',
       )}
     >
       {editing && <MarqueeSelector store={editorStore} />}
@@ -205,6 +240,12 @@ export function PageStage() {
           const active = top + h >= windowTop && top <= windowBottom;
           return (
             <div key={info.index} className="absolute left-0 right-0" style={{ top }}>
+              {bandRect && bandRect.page === info.index && (
+                <div
+                  className="pointer-events-none absolute z-20 border-2 border-blue-500 bg-blue-500/10"
+                  style={{ left: `calc(50% - ${Math.round(info.width * zoom) / 2}px + ${bandRect.left}px)`, top: bandRect.top, width: bandRect.width, height: bandRect.height }}
+                />
+              )}
               <PageView
                 info={info}
                 zoom={zoom}

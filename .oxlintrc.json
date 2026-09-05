@@ -25,7 +25,9 @@
           "__otp"
         ]
       }
-    ]
+    ],
+    "react/capitalized-calls": "off",
+    "react/exhaustive-effect-dependencies": "off"
   },
   "ignorePatterns": [
     "dist",

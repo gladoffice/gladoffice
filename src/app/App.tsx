@@ -10,6 +10,8 @@ import { PasswordDialog } from './components/dialogs/PasswordDialog';
 import { ErrorDialog } from './components/dialogs/ErrorDialog';
 import { AboutDialog } from './components/dialogs/AboutDialog';
 import { UnsavedDialog } from './components/dialogs/UnsavedDialog';
+import { Dialogs } from './components/dialogs/Dialogs';
+import { useUiStore } from './stores/uiStore';
 import { Toasts } from './components/Toasts';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -28,6 +30,7 @@ export function App() {
   const { openFile } = useFileActions();
   const tool = useViewStore((s) => s.tool);
   const editing = hasDoc && (tool === 'edit' || tool === 'addText');
+  const busy = useUiStore((s) => s.busy);
   useKeyboardShortcuts();
   const dragging = useFileDrop();
 
@@ -66,6 +69,15 @@ export function App() {
         <ErrorDialog />
         <AboutDialog />
         <UnsavedDialog />
+        <Dialogs />
+        {busy && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white/40" data-testid="busy">
+            <div className="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+              {t('status.working')}
+            </div>
+          </div>
+        )}
         <Toasts />
       </div>
     </Tooltip.Provider>

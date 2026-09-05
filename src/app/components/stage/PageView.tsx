@@ -5,6 +5,8 @@ import { deviceScale, renderPage } from '@/engine/pdfium/render';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
 import { EditOverlay } from '@/app/editor/components/EditOverlay';
+import { LinkLayer } from './LinkLayer';
+import { useViewStore } from '@/app/stores/viewStore';
 
 export interface PageViewProps {
   info: PageInfo;
@@ -22,6 +24,7 @@ export interface PageViewProps {
 }
 
 function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: PageViewProps) {
+  const tool = useViewStore((s) => s.tool);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rendered, setRendered] = useState<{ zoom: number; revision: number } | null>(null);
   // Monotonic "the bitmap changed" counter for overlays that mask edited text
@@ -95,6 +98,9 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
       />
       {active && !rendered && (
         <div className="absolute inset-0 animate-pulse bg-slate-100" aria-hidden />
+      )}
+      {active && !editing && (tool === 'hand' || tool === 'select') && (
+        <LinkLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />
       )}
       {editing && active && (
         <EditOverlay pageIndex={info.index} cssScale={cssWidth / info.width} paintedRevision={paintCount} />
