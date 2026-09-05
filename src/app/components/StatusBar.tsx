@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -15,8 +15,12 @@ export function StatusBar() {
   const zoomIn = useViewStore((s) => s.zoomIn);
   const zoomOut = useViewStore((s) => s.zoomOut);
   const [pageInput, setPageInput] = useState(String(currentPage + 1));
-
-  useEffect(() => setPageInput(String(currentPage + 1)), [currentPage]);
+  const [syncedPage, setSyncedPage] = useState(currentPage);
+  if (syncedPage !== currentPage) {
+    // Derive the input from the store during render (no effect needed).
+    setSyncedPage(currentPage);
+    setPageInput(String(currentPage + 1));
+  }
 
   const commitPage = () => {
     const n = parseInt(pageInput, 10);

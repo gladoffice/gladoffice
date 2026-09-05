@@ -1,4 +1,4 @@
-import type { FileFilter, LocalFontMeta, OpenedFile, OpenOptions, Platform, SaveResult } from './types';
+import type { FileFilter, LocalFontMeta, OpenedFile, OpenOptions, Platform } from './types';
 import { PDF_FILTER } from './types';
 
 interface PickerType {

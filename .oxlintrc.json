@@ -13,7 +13,18 @@
     "no-unused-vars": "warn",
     "no-console": "off",
     "react/react-in-jsx-scope": "off",
-    "import/no-unassigned-import": "off"
+    "import/no-unassigned-import": "off",
+    "import/no-named-as-default": "off",
+    "import/no-named-as-default-member": "off",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": [
+          "__APP_VERSION__",
+          "__TAURI_INTERNALS__"
+        ]
+      }
+    ]
   },
   "ignorePatterns": [
     "dist",

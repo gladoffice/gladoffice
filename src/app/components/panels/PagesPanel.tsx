@@ -35,7 +35,7 @@ const Thumb = memo(function Thumb({
   }, []);
 
   useEffect(() => {
-    const key = `thumb:${info.index}`;
+    const key = `thumb:${info.index}:${revision}`;
     if (!visible) {
       cancelRender(key);
       return;

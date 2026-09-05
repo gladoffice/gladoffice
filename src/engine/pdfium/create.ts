@@ -20,13 +20,13 @@ export async function createBlankDocument(
   const writer = m.PDFiumExt_OpenFileWriter();
   try {
     m.FPDF_SaveAsCopy(doc, writer, 2);
-    const size = m.PDFiumExt_GetFileWriterSize(writer);
-    return withAlloc(m, size, (out) => {
-      m.PDFiumExt_GetFileWriterData(writer, out, size);
+    const length = m.PDFiumExt_GetFileWriterSize(writer);
+    return withAlloc(m, length, (out) => {
+      m.PDFiumExt_GetFileWriterData(writer, out, length);
       return new Uint8Array(
         (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
         out,
-        size,
+        length,
       ).slice();
     });
   } finally {

@@ -16,6 +16,8 @@ function useDevicePixelRatio(): number {
     const onChange = () => setDpr(window.devicePixelRatio);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+    // Re-subscribe whenever the ratio changes so the media query tracks the new value.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [dpr]);
   return dpr;
 }
@@ -147,10 +149,12 @@ export function PageStage() {
 
   // Hand tool: drag to pan.
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const [panning, setPanning] = useState(false);
   const onPointerDown = (e: React.PointerEvent) => {
     if (tool !== 'hand' || e.button !== 0) return;
     const el = scrollerRef.current!;
     drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop };
+    setPanning(true);
     (e.target as Element).setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -161,6 +165,7 @@ export function PageStage() {
   };
   const onPointerUp = () => {
     drag.current = null;
+    setPanning(false);
   };
 
   const windowTop = scrollTop - viewport.height * NEAR_FACTOR;
@@ -177,7 +182,7 @@ export function PageStage() {
       data-testid="page-stage"
       className={clsx(
         'relative h-full w-full overflow-auto bg-slate-300/70',
-        tool === 'hand' && (drag.current ? 'cursor-grabbing' : 'cursor-grab'),
+        tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
       )}
     >
       <div className="relative" style={{ height: layout.total, minWidth: '100%' }}>

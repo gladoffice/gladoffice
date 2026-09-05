@@ -1,5 +1,90 @@
-import type { Platform } from './types';
-import { webPlatform } from './web';
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { open as openDialog, save as saveDialog } from '@tauri-apps/plugin-dialog';
+import { openUrl } from '@tauri-apps/plugin-opener';
+import type { FileFilter, OpenedFile, Platform } from './types';
+import { PDF_FILTER } from './types';
 
-/** Placeholder until Task 9 wires the Tauri APIs; falls back to browser behaviour. */
-export const tauriPlatform: Platform = { ...webPlatform, kind: 'tauri', isDesktop: () => true };
+function baseName(path: string): string {
+  return path.split(/[\\/]/).pop() ?? path;
+}
+
+async function readFile(path: string): Promise<OpenedFile> {
+  const bytes = await invoke<ArrayBuffer>('read_file', { path });
+  return { name: baseName(path), bytes: new Uint8Array(bytes), path };
+}
+
+async function writeFile(path: string, bytes: Uint8Array): Promise<void> {
+  await invoke('write_file', bytes, { headers: { path } });
+}
+
+function dialogFilters(filters: FileFilter[]) {
+  return filters.map((f) => ({ name: f.name, extensions: f.extensions }));
+}
+
+export const tauriPlatform: Platform = {
+  kind: 'tauri',
+  isDesktop: () => true,
+
+  async openFiles(opts = {}) {
+    const filters = opts.filters ?? [PDF_FILTER];
+    const picked = await openDialog({ multiple: opts.multiple ?? false, filters: dialogFilters(filters) });
+    if (!picked) return [];
+    const paths = Array.isArray(picked) ? picked : [picked];
+    return Promise.all(paths.map(readFile));
+  },
+
+  async save(file, bytes) {
+    if (!file.path) return this.saveAs(file.name, bytes, [PDF_FILTER]);
+    await writeFile(file.path, bytes);
+    return { ok: true, name: file.name, path: file.path };
+  },
+
+  async saveAs(suggestedName, bytes, filters = [PDF_FILTER]) {
+    const path = await saveDialog({ defaultPath: suggestedName, filters: dialogFilters(filters) });
+    if (!path) return { ok: false, cancelled: true };
+    await writeFile(path, bytes);
+    return { ok: true, name: baseName(path), path };
+  },
+
+  assetUrl(relative) {
+    const base = import.meta.env.BASE_URL || '/';
+    return `${base.endsWith('/') ? base : base + '/'}${relative.replace(/^\//, '')}`;
+  },
+
+  onOpenWithFile(cb) {
+    let disposed = false;
+    const deliver = async (paths: string[]) => {
+      for (const p of paths) {
+        if (disposed) return;
+        try {
+          cb(await readFile(p));
+        } catch (e) {
+          console.error('open-with failed', e);
+        }
+      }
+    };
+    void invoke<string[]>('get_launch_files').then(deliver);
+    const unlisten = listen<string[]>('open-files', (e) => void deliver(e.payload));
+    return () => {
+      disposed = true;
+      void unlisten.then((f) => f());
+    };
+  },
+
+  async listLocalFonts() {
+    return [];
+  },
+  async readLocalFont() {
+    return null;
+  },
+  async hasLibreOffice() {
+    return false;
+  },
+  async convertWithLibreOffice() {
+    throw new Error('not available yet');
+  },
+  async openExternal(url) {
+    await openUrl(url);
+  },
+};
