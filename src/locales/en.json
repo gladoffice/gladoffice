@@ -2,7 +2,9 @@
   "app": {
     "name": "GladOffice PDF",
     "tagline": "Not just a viewer. The one true editor.",
-    "untitled": "Untitled.pdf"
+    "untitled": "Untitled.pdf",
+    "updateReady": "A new version of GladOffice PDF is ready.",
+    "reload": "Reload"
   },
   "welcome": {
     "open": "Open PDF",
@@ -24,7 +26,10 @@
     "print": "Print…",
     "properties": "Properties…",
     "close": "Close",
-    "about": "About GladOffice PDF"
+    "about": "About GladOffice PDF",
+    "noRecent": "No recent files",
+    "clearRecent": "Clear list",
+    "language": "Language"
   },
   "ribbon": {
     "tabs": {
@@ -207,7 +212,8 @@
       "title": "Something went wrong",
       "invalidFile": "\"{{name}}\" is not a valid PDF file.",
       "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
-      "engine": "The PDF engine failed to load. Check your connection and reload."
+      "engine": "The PDF engine failed to load. Check your connection and reload.",
+      "recentMissing": "\"{{name}}\" could not be opened. It may have been moved or deleted."
     },
     "about": {
       "version": "Version {{version}}",
