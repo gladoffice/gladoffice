@@ -24,7 +24,7 @@ export function FormsTab() {
         {btn('field-combo', SquareChevronDown, t('ribbon.forms.combo'))}
         {btn('field-list', List, t('ribbon.forms.list'))}
         {btn('field-button', RectangleHorizontal, t('ribbon.forms.button'))}
-        {btn('field-signature', Signature, t('ribbon.forms.signatureField'), undefined, true, t('forms.signatureHint'))}
+        {btn('field-signature', Signature, t('ribbon.forms.signatureField'), 'field-signature', false, t('forms.signatureHint'))}
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.formData')}>
         <RibbonButton icon={FileUp} label={t('ribbon.forms.importData')} disabled={d} onClick={() => void formActions.importXfdf()} />

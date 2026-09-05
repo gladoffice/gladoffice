@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Minus, Plus } from 'lucide-react';
+import { Lock, Minus, Plus, ShieldCheck } from 'lucide-react';
+import { isSigned } from '@/app/document/saveDocument';
+import { isEncrypted } from '@/engine/pdfium/security';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
 
@@ -8,6 +10,17 @@ export function StatusBar() {
   const { t } = useTranslation();
   const pageCount = useDocumentStore((s) => s.pages.length);
   const dirty = useDocumentStore((s) => s.dirty);
+  const doc = useDocumentStore((s) => s.doc);
+  const revision = useDocumentStore((s) => s.revision);
+  const setLeftPanel = useViewStore((s) => s.setLeftPanel);
+  const badges = (() => {
+    void revision;
+    try {
+      return { signed: !!doc && isSigned(doc), encrypted: !!doc && isEncrypted(doc) };
+    } catch {
+      return { signed: false, encrypted: false };
+    }
+  })();
   const currentPage = useViewStore((s) => s.currentPage);
   const goToPage = useViewStore((s) => s.goToPage);
   const zoom = useViewStore((s) => s.zoom);
@@ -51,6 +64,16 @@ export function StatusBar() {
             </span>
           </span>
           {dirty && <span className="text-amber-700">{t('status.modified')}</span>}
+          {badges.signed && (
+            <button type="button" className="flex items-center gap-1 text-green-700 hover:underline" onClick={() => setLeftPanel('signatures')} data-testid="status-signed">
+              <ShieldCheck size={13} /> {t('status.signed')}
+            </button>
+          )}
+          {badges.encrypted && (
+            <span className="flex items-center gap-1 text-slate-600" data-testid="status-encrypted">
+              <Lock size={13} /> {t('status.encrypted')}
+            </span>
+          )}
           <span className="flex-1" />
           <span className="flex items-center gap-1">
             <button type="button" aria-label={t('ribbon.home.zoomOut')} onClick={zoomOut} className="rounded p-0.5 hover:bg-slate-200">

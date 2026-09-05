@@ -10,8 +10,8 @@ import { addSignatureField, countSignatures, createSelfSignedId, loadPkcs12, sig
 import { makeFixture } from './helpers/fixtures';
 
 let cached: DigitalId | null = null;
-function testId(): DigitalId {
-  if (!cached) cached = createSelfSignedId({ name: 'Test Signer', email: 'signer@example.com', password: 'pw', days: 30 }).id;
+async function testId(): Promise<DigitalId> {
+  if (!cached) cached = (await createSelfSignedId({ name: 'Test Signer', email: 'signer@example.com', password: 'pw', days: 30 })).id;
   return cached;
 }
 
@@ -41,8 +41,8 @@ function opensslVerify(bytes: Uint8Array): boolean {
 }
 
 describe('digital IDs', () => {
-  it('creates a self-signed ID and loads it back from PKCS#12', () => {
-    const { id, p12 } = createSelfSignedId({ name: 'Alice Example', email: 'alice@example.com', organization: 'Example Org', password: 'secret', days: 10 });
+  it('creates a self-signed ID and loads it back from PKCS#12', async () => {
+    const { id, p12 } = await createSelfSignedId({ name: 'Alice Example', email: 'alice@example.com', organization: 'Example Org', password: 'secret', days: 10 });
     expect(id.subject).toBe('Alice Example');
     expect(id.selfSigned).toBe(true);
     const loaded = loadPkcs12(p12, 'secret');
@@ -55,7 +55,7 @@ describe('digital IDs', () => {
 
 describe('signing', () => {
   it('signs invisibly: PDFium sees the signature, forge and openssl accept it', async () => {
-    const id = testId();
+    const id = await testId();
     const signed = await signDocument(await makeFixture('text'), { id, pageIndex: 0, reason: 'Approved' });
     expect(await signatureCount(signed)).toBe(1);
     const doc = await PdfDocument.open(signed);
@@ -71,7 +71,7 @@ describe('signing', () => {
   });
 
   it('certifies with a visible appearance and DocMDP', async () => {
-    const id = testId();
+    const id = await testId();
     const signed = await signDocument(await makeFixture('text'), { id, pageIndex: 0, rect: { left: 50, bottom: 50, right: 250, top: 110 }, certify: 2, location: 'Paris' });
     const doc = await PdfDocument.open(signed);
     const [report] = verifySignatures(doc, signed);
@@ -92,7 +92,7 @@ describe('signing', () => {
   });
 
   it('signs twice incrementally and both signatures stay valid', async () => {
-    const id = testId();
+    const id = await testId();
     const first = await signDocument(await makeFixture('text'), { id, pageIndex: 0, fieldName: 'SigA' });
     const second = await signDocument(first, { id, pageIndex: 0, fieldName: 'SigB', rect: { left: 300, bottom: 50, right: 500, top: 100 } });
     expect(second.length).toBeGreaterThan(first.length);
@@ -106,7 +106,7 @@ describe('signing', () => {
   });
 
   it('detects tampering', async () => {
-    const id = testId();
+    const id = await testId();
     const signed = await signDocument(await makeFixture('text'), { id, pageIndex: 0 });
     const tampered = signed.slice();
     // Flip a byte inside the first (compressed) content stream.
@@ -129,7 +129,7 @@ describe('signing', () => {
     expect(countSignatures(doc)).toBe(0);
     expect(verifySignatures(doc, bytes)).toEqual([]);
     // Signing into a document that already has a signature field still works.
-    const signed = await signDocument(bytes, { id: testId(), pageIndex: 0 });
+    const signed = await signDocument(bytes, { id: await testId(), pageIndex: 0 });
     const doc2 = await PdfDocument.open(signed);
     expect(countSignatures(doc2)).toBe(1);
     const reports = verifySignatures(doc2, signed);

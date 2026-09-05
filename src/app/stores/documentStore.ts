@@ -12,12 +12,19 @@ export interface DocumentState {
   /** Bumped per page when its rendering may have changed. */
   pageRevisions: number[];
   dirty: boolean;
+  /** Password the document was opened with (kept so re-opens after saves work). */
+  password: string | undefined;
+  /** True while `file.bytes` is exactly the serialised state of `doc` (no re-serialisation needed to save). */
+  synced: boolean;
   loading: boolean;
   error: string | null;
 
   openBytes(file: OpenedFile, password?: string): Promise<void>;
-  /** Replace the current document with freshly saved bytes (keeps the file identity). */
-  replaceBytes(bytes: Uint8Array, password?: string): Promise<void>;
+  /**
+   * Replace the current document with freshly saved bytes (keeps the file
+   * identity). `password`: undefined keeps the stored one, null clears it.
+   */
+  replaceBytes(bytes: Uint8Array, password?: string | null): Promise<void>;
   close(): void;
   /** Signal that a page (or the whole document when omitted) changed. */
   bump(pageIndex?: number): void;
@@ -35,6 +42,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   revision: 0,
   pageRevisions: [],
   dirty: false,
+  password: undefined,
+  synced: true,
   loading: false,
   error: null,
 
@@ -55,6 +64,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
         revision: get().revision + 1,
         dirty: false,
+        password,
+        synced: true,
         loading: false,
         error: null,
       });
@@ -67,7 +78,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   async replaceBytes(bytes, password) {
     const { file } = get();
     if (!file) return;
-    const doc = await PdfDocument.open(bytes, password);
+    const pw = password === undefined ? get().password : password === null ? undefined : password;
+    const doc = await PdfDocument.open(bytes, pw);
     get().doc?.dispose();
     const pages = doc.allPageInfos();
     const prevRevs = get().pageRevisions;
@@ -77,13 +89,15 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       pages,
       pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
       revision: get().revision + 1,
+      password: pw,
+      synced: true,
     });
   },
 
   close() {
     get().doc?.dispose();
     useHistoryStore.getState().clear();
-    set({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, error: null });
+    set({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, password: undefined, synced: true, error: null });
   },
 
   bump(pageIndex) {
@@ -96,12 +110,13 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         pages,
         pageRevisions: pages.map((_, i) => (pageRevisions[i] ?? 0) + 1),
         dirty: true,
+        synced: false,
       });
       return;
     }
     const next = pageRevisions.slice();
     next[pageIndex] = (next[pageIndex] ?? 0) + 1;
-    set({ pageRevisions: next, dirty: true });
+    set({ pageRevisions: next, dirty: true, synced: false });
   },
 
   markPageChanged(pageIndex) {

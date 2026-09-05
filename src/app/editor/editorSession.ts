@@ -8,6 +8,7 @@ import { attachEditor, prepareBytes, readPage, serialize } from '@/engine/text/s
 import type { PageSnapshot } from '@/engine/text/types';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
+import { isSigned, saveDocument } from '@/app/document/saveDocument';
 
 export const editorStore = new EditorStore();
 
@@ -33,7 +34,8 @@ export async function attachToCurrentDocument(): Promise<void> {
     const st = useDocumentStore.getState();
     if (!st.doc || !st.file) return;
     if (isEditorAttached()) return;
-    const prepared = await prepareBytes(st.file.bytes);
+    // Load-time repairs rewrite the file; a signed document must stay byte-identical.
+    const prepared = isSigned(st.doc) ? st.file.bytes : await prepareBytes(st.file.bytes);
     if (prepared !== st.file.bytes) {
       await st.replaceBytes(prepared);
     }
@@ -91,7 +93,10 @@ export async function currentDocumentBytes(): Promise<Uint8Array | null> {
   if (isEditorAttached() && editorStore.document) {
     return serialize(editorStore.document);
   }
-  return st.doc.save();
+  // Every operation stores its own serialisation, so unchanged bytes are
+  // handed back as they are (a re-serialisation would break signatures).
+  if (st.synced) return st.file.bytes;
+  return saveDocument(st.doc);
 }
 
 // --- synchronisation with the document store -------------------------------

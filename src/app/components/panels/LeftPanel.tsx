@@ -7,6 +7,7 @@ import { PagesPanel } from './PagesPanel';
 import { BookmarksPanel } from './BookmarksPanel';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { CommentsPanel } from './CommentsPanel';
+import { SignaturesPanel } from './SignaturesPanel';
 import type { IconComponent } from '../ribbon/RibbonButton';
 
 const PANELS: { id: LeftPanelId; icon: IconComponent; key: string }[] = [
@@ -64,6 +65,8 @@ export function LeftPanel() {
               <AttachmentsPanel />
             ) : panel === 'comments' ? (
               <CommentsPanel />
+            ) : panel === 'signatures' ? (
+              <SignaturesPanel />
             ) : (
               <div className="p-3 text-[12px] text-slate-500">{t('panels.empty')}</div>
             )}

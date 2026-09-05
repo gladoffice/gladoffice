@@ -86,9 +86,26 @@ export interface SelfSignedOptions {
   bits?: 2048 | 3072 | 4096;
 }
 
+/** RSA key pair: WebCrypto when available (fast, native), pure-JS forge otherwise. */
+async function generateKeyPair(bits: number): Promise<forge.pki.rsa.KeyPair> {
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle) {
+    try {
+      const pair = await subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: bits, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+      const pkcs8 = new Uint8Array(await subtle.exportKey('pkcs8', pair.privateKey));
+      const privateKey = forge.pki.privateKeyFromAsn1(forge.asn1.fromDer(toBinary(pkcs8))) as forge.pki.rsa.PrivateKey;
+      const publicKey = forge.pki.setRsaPublicKey(privateKey.n, privateKey.e);
+      return { privateKey, publicKey };
+    } catch {
+      /* fall through to forge */
+    }
+  }
+  return forge.pki.rsa.generateKeyPair({ bits, e: 0x10001 });
+}
+
 /** Create a self-signed digital ID and return it together with its .p12 bytes. */
-export function createSelfSignedId(opts: SelfSignedOptions): { id: DigitalId; p12: Uint8Array } {
-  const keys = forge.pki.rsa.generateKeyPair({ bits: opts.bits ?? 2048, e: 0x10001 });
+export async function createSelfSignedId(opts: SelfSignedOptions): Promise<{ id: DigitalId; p12: Uint8Array }> {
+  const keys = await generateKeyPair(opts.bits ?? 2048);
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
   cert.serialNumber = forge.util.bytesToHex(forge.random.getBytesSync(16)).replace(/^[89a-f]/, '1');

@@ -34,7 +34,12 @@ export type DialogKind =
   | 'link'
   | 'properties'
   | 'combine'
-  | 'quickSign';
+  | 'quickSign'
+  | 'protect'
+  | 'removeSecurity'
+  | 'sign'
+  | 'createId'
+  | 'applyRedactions';
 
 export interface DialogRequest {
   kind: DialogKind;

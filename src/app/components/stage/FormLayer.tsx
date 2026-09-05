@@ -38,7 +38,7 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
     const b = band;
     setBand(null);
     const type = TOOL_FIELD_TYPE[tool];
-    if (type === undefined || type === FIELD.SIGNATURE) return;
+    if (type === undefined) return;
     const small = Math.abs(b.x1 - b.x0) < 6 && Math.abs(b.y1 - b.y0) < 6;
     const info = useDocumentStore.getState().pages[pageIndex]!;
     const rect = small
@@ -47,6 +47,11 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
           return defaultFieldRect(type, p.x, p.y, info.width);
         })()
       : deviceRectToPage(doc, pageIndex, b.x0, b.y0, b.x1, b.y1, zoom);
+    if (type === FIELD.SIGNATURE) {
+      void formActions.createSignatureField(pageIndex, rect);
+      useViewStore.getState().setTool('hand');
+      return;
+    }
     const spec = { type, rect } as Parameters<typeof formActions.create>[1];
     if (type === FIELD.COMBOBOX || type === FIELD.LISTBOX) spec.options = ['Option 1', 'Option 2', 'Option 3'];
     if (type === FIELD.PUSHBUTTON) spec.value = 'Button';

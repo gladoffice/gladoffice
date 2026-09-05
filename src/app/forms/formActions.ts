@@ -4,7 +4,8 @@ import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
-import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
+import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { addSignatureField } from '@/engine/sign/placeholder';
 import { getPlatform } from '@/platform';
 import { create } from 'zustand';
 
@@ -50,6 +51,12 @@ export const useFormStore = create<FormUiState>((set) => ({
 const XFDF_FILTER = { name: 'XFDF', extensions: ['xfdf', 'xml'] };
 
 export const formActions = {
+  /** Unsigned signature field (PDFium cannot create these; the raw writer appends one). */
+  async createSignatureField(pageIndex: number, rect: FieldSpec['rect'], name?: string): Promise<boolean> {
+    const st = useDocumentStore.getState();
+    const existing = st.doc ? readFields(st.doc, pageIndex).filter((f) => f.type === FIELD.SIGNATURE).length : 0;
+    return runBytesOp('field', (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${existing + 1}`));
+  },
   async create(pageIndex: number, spec: FieldSpec): Promise<boolean> {
     let name = '';
     const ok = await runDocumentOp('field', (doc) => {

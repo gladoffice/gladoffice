@@ -6,6 +6,7 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewStore';
 import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
+import { protectActions } from '@/app/protect/protectActions';
 
 const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = { highlight: ANNOT.HIGHLIGHT, underline: ANNOT.UNDERLINE, strikeout: ANNOT.STRIKEOUT, squiggly: ANNOT.SQUIGGLY };
 
@@ -67,6 +68,15 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
   const onPointerUp = () => {
     anchor.current = null;
     const sel = useAnnotationStore.getState().textSelection;
+    if (tool === 'redact-text' && sel && sel.pageIndex === pageIndex && sel.count > 0) {
+      const doc = useDocumentStore.getState().doc;
+      if (!doc) return;
+      const quads = selectionRects(doc, pageIndex, sel.start, sel.count);
+      setSelection(null);
+      setRects([]);
+      void protectActions.markText(pageIndex, quads);
+      return;
+    }
     if (isMarkup && sel && sel.pageIndex === pageIndex && sel.count > 0) {
       const doc = useDocumentStore.getState().doc;
       if (!doc) return;
@@ -93,7 +103,7 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
         <div
           key={i}
           className="pointer-events-none absolute"
-          style={{ left: r.left, top: r.top, width: r.width, height: r.height, background: isMarkup ? `${style.highlightColor}66` : 'rgba(37, 99, 235, 0.3)' }}
+          style={{ left: r.left, top: r.top, width: r.width, height: r.height, background: tool === 'redact-text' ? 'rgba(220, 38, 38, 0.35)' : isMarkup ? `${style.highlightColor}66` : 'rgba(37, 99, 235, 0.3)' }}
         />
       ))}
     </div>

@@ -113,7 +113,7 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
       {active && !editing && hasHits && <FindLayer pageIndex={info.index} zoom={cssWidth / info.width} />}
       {active && !editing && <FormLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} design={tab === 'forms'} />}
       {active && !editing && <AnnotLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />}
-      {active && !editing && (tool === 'select' || (MARKUP_TOOLS as readonly string[]).includes(tool)) && (
+      {active && !editing && (tool === 'select' || tool === 'redact-text' || (MARKUP_TOOLS as readonly string[]).includes(tool)) && (
         <TextLayer pageIndex={info.index} zoom={cssWidth / info.width} />
       )}
       {active && !editing && isAnnotTool(tool) && !(MARKUP_TOOLS as readonly string[]).includes(tool) && tool !== 'eraser' && (

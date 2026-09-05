@@ -25,6 +25,7 @@ export const ANNOT = {
   POPUP: 16,
   FILEATTACHMENT: 17,
   WIDGET: 20,
+  REDACT: 28,
 } as const;
 export type AnnotSubtype = (typeof ANNOT)[keyof typeof ANNOT];
 

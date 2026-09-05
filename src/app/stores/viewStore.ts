@@ -18,7 +18,10 @@ export type AnnotTool =
   | 'eraser'
   | 'stamp';
 export type FormTool = 'field-text' | 'field-checkbox' | 'field-radio' | 'field-combo' | 'field-list' | 'field-button' | 'field-signature';
-export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool | FormTool;
+export type ProtectTool = 'sign' | 'redact-text' | 'redact-area';
+export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool | FormTool | ProtectTool;
+/** Tools that drag a rectangle on the page stage. */
+export const RECT_TOOLS: readonly Tool[] = ['link', 'sign', 'redact-area'];
 export function isFormTool(t: Tool): t is FormTool {
   return t.startsWith('field-');
 }

@@ -13,6 +13,11 @@ import { BackgroundDialog } from './BackgroundDialog';
 import { LinkDialog } from './LinkDialog';
 import { PropertiesDialog } from './PropertiesDialog';
 import { QuickSignDialog } from './QuickSignDialog';
+import { ProtectDialog } from './ProtectDialog';
+import { RemoveSecurityDialog } from './RemoveSecurityDialog';
+import { SignDialog } from './SignDialog';
+import { CreateIdDialog } from './CreateIdDialog';
+import { ApplyRedactionsDialog } from './ApplyRedactionsDialog';
 
 /** Mounts whichever feature dialog the UI store asked for. */
 export function Dialogs() {
@@ -49,6 +54,16 @@ export function Dialogs() {
       return <PropertiesDialog {...props} />;
     case 'quickSign':
       return <QuickSignDialog {...props} />;
+    case 'protect':
+      return <ProtectDialog {...props} />;
+    case 'removeSecurity':
+      return <RemoveSecurityDialog {...props} />;
+    case 'sign':
+      return <SignDialog {...props} />;
+    case 'createId':
+      return <CreateIdDialog {...props} />;
+    case 'applyRedactions':
+      return <ApplyRedactionsDialog {...props} />;
     default:
       return null;
   }

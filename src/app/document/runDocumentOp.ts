@@ -8,8 +8,16 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
+import { saveDocument } from './saveDocument';
 
 let running = false;
+
+export interface DocumentOpOptions {
+  /** Custom serialisation (e.g. dropping encryption). */
+  save?: (doc: PdfDocument) => Uint8Array;
+  /** Password to reopen the result with: undefined keeps the current one, null clears it. */
+  password?: string | null;
+}
 
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
   useUiStore.getState().setBusy(label);
@@ -21,7 +29,7 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
 }
 
 /** Apply `op` to the open document and commit the result. */
-export async function runDocumentOp(label: string, op: (doc: PdfDocument) => void | Promise<void>): Promise<boolean> {
+export async function runDocumentOp(label: string, op: (doc: PdfDocument) => void | Promise<void>, opts: DocumentOpOptions = {}): Promise<boolean> {
   if (running) return false;
   running = true;
   try {
@@ -33,9 +41,9 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
       const doc = useDocumentStore.getState().doc;
       if (!doc) return false;
       await op(doc);
-      const after = doc.save();
+      const after = opts.save ? opts.save(doc) : saveDocument(doc);
       useHistoryStore.getState().push(label, before);
-      await useDocumentStore.getState().replaceBytes(after);
+      await useDocumentStore.getState().replaceBytes(after, opts.password);
       useDocumentStore.getState().setDirty(true);
       return true;
     });

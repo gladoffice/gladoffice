@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useDocumentStore } from '@/app/stores/documentStore';
-import { useViewStore } from '@/app/stores/viewStore';
+import { useViewStore, RECT_TOOLS } from '@/app/stores/viewStore';
 import { PageView } from './PageView';
 import { MarqueeSelector } from '@/app/editor/components/MarqueeSelector';
 import { editorStore } from '@/app/editor/editorSession';
@@ -9,6 +9,7 @@ import { useUiStore } from '@/app/stores/uiStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useFormStore } from '@/app/forms/formActions';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
+import { protectActions } from '@/app/protect/protectActions';
 
 const GAP = 16;
 const PADDING = 24;
@@ -157,11 +158,12 @@ export function PageStage() {
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [panning, setPanning] = useState(false);
   const editing = tool === 'edit' || tool === 'addText';
-  // Link tool: drag a rectangle on a page, then choose the target.
+  // Rectangle tools (link, sign, redact area): drag a box on a page.
+  const rectTool = RECT_TOOLS.includes(tool);
   const band = useRef<{ page: number; el: HTMLElement; x0: number; y0: number } | null>(null);
   const [bandRect, setBandRect] = useState<{ page: number; left: number; top: number; width: number; height: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (tool === 'link' && e.button === 0) {
+    if (rectTool && e.button === 0) {
       const pageEl = (e.target as HTMLElement).closest<HTMLElement>('[data-page]');
       if (!pageEl) return;
       const page = Number(pageEl.dataset.page);
@@ -172,7 +174,7 @@ export function PageStage() {
       e.preventDefault();
       return;
     }
-    if (!editing && tool !== 'link' && e.button === 0) {
+    if (!editing && !rectTool && e.button === 0) {
       // A press on bare page (not on an annotation hit box) clears the annotation selection.
       const onAnnot = (e.target as HTMLElement).closest('[data-testid^="annot-"], [data-testid^="field-"], textarea, input, select');
       if (!onAnnot && useAnnotationStore.getState().selected) useAnnotationStore.getState().select(null);
@@ -211,9 +213,16 @@ export function PageStage() {
       band.current = null;
       setBandRect(null);
       const doc = useDocumentStore.getState().doc;
-      if (doc && bandRect.width > 4 && bandRect.height > 4) {
-        const rect = deviceRectToPage(doc, b.page, bandRect.left, bandRect.top, bandRect.left + bandRect.width, bandRect.top + bandRect.height, zoom);
-        useUiStore.getState().openDialog('link', { pageIndex: b.page, rect });
+      if (!doc) return;
+      const big = bandRect.width > 4 && bandRect.height > 4;
+      const rect = big ? deviceRectToPage(doc, b.page, bandRect.left, bandRect.top, bandRect.left + bandRect.width, bandRect.top + bandRect.height, zoom) : undefined;
+      if (tool === 'link') {
+        if (rect) useUiStore.getState().openDialog('link', { pageIndex: b.page, rect });
+      } else if (tool === 'sign') {
+        // A click without a drag asks for an invisible signature.
+        useUiStore.getState().openDialog('sign', { pageIndex: b.page, ...(rect ? { rect } : {}) });
+      } else if (tool === 'redact-area') {
+        if (rect) void protectActions.markArea(b.page, rect);
       }
       return;
     }
@@ -236,7 +245,7 @@ export function PageStage() {
       className={clsx(
         'relative h-full w-full overflow-auto bg-slate-300/70',
         tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
-        tool === 'link' && 'cursor-crosshair',
+        rectTool && 'cursor-crosshair',
       )}
     >
       {editing && <MarqueeSelector store={editorStore} />}
@@ -250,7 +259,7 @@ export function PageStage() {
             <div key={info.index} className="absolute left-0 right-0" style={{ top }}>
               {bandRect && bandRect.page === info.index && (
                 <div
-                  className="pointer-events-none absolute z-20 border-2 border-blue-500 bg-blue-500/10"
+                  className={clsx('pointer-events-none absolute z-20 border-2', tool === 'redact-area' ? 'border-red-600 bg-red-600/10' : 'border-blue-500 bg-blue-500/10')}
                   style={{ left: `calc(50% - ${Math.round(info.width * zoom) / 2}px + ${bandRect.left}px)`, top: bandRect.top, width: bandRect.width, height: bandRect.height }}
                 />
               )}

@@ -131,7 +131,7 @@
       "sign": "Sign",
       "certify": "Certify",
       "validate": "Validate",
-      "digitalId": "Digital IDs",
+      "digitalId": "New digital ID",
       "redactText": "Mark text",
       "redactArea": "Mark area",
       "applyRedactions": "Apply",
@@ -184,7 +184,9 @@
     "loading": "Loading…",
     "rendering": "Rendering…",
     "modified": "Modified",
-    "working": "Working…"
+    "working": "Working…",
+    "signed": "Signed",
+    "encrypted": "Protected"
   },
   "dialogs": {
     "password": {
@@ -363,6 +365,85 @@
       "encrypted": "Encrypted",
       "notEncrypted": "Not encrypted",
       "signatures": "Digital signatures"
+    },
+    "protect": {
+      "title": "Password protection",
+      "body": "Encrypt the document with AES-256.",
+      "userPassword": "Password to open",
+      "userHint": "Leave empty to allow opening without a password.",
+      "confirm": "Confirm password",
+      "mismatch": "The passwords do not match.",
+      "ownerPassword": "Permissions password",
+      "ownerHint": "Required to change permissions or remove security. Defaults to the open password.",
+      "permissions": "Allow readers to",
+      "perm": {
+        "print": "Print",
+        "printHighQuality": "Print in high quality",
+        "modify": "Modify content",
+        "annotate": "Comment and annotate",
+        "fillForms": "Fill in forms",
+        "copy": "Copy text and images",
+        "accessibility": "Extract for accessibility",
+        "assemble": "Assemble pages"
+      },
+      "submit": "Protect",
+      "done": "The document is now password protected."
+    },
+    "removeSecurity": {
+      "title": "Remove security",
+      "body": "Remove the password and permission restrictions from this document.",
+      "needOwner": "Enter the permissions (owner) password to remove security.",
+      "ownerPassword": "Permissions password",
+      "submit": "Remove security",
+      "done": "Security removed."
+    },
+    "applyRedactions": {
+      "title": "Apply redactions",
+      "body": "{{count}} redaction mark(s) will be applied.",
+      "none": "Nothing is marked for redaction. Use Mark text or Mark area first.",
+      "warning": "Applying permanently removes the marked content from the document. This cannot be undone once saved.",
+      "rasterize": "Also convert affected pages to images",
+      "rasterizeHint": "Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.",
+      "submit": "Apply",
+      "done": "{{count}} redaction(s) applied."
+    },
+    "createId": {
+      "title": "New digital ID",
+      "body": "Create a self-signed certificate and save it as a .p12 file.",
+      "name": "Name",
+      "email": "Email",
+      "organization": "Organization",
+      "password": "Password",
+      "confirm": "Confirm",
+      "validity": "Valid for (years)",
+      "selfSignedNote": "Self-signed IDs prove that a document has not changed since signing, but other readers will not see the signer as verified.",
+      "submit": "Create",
+      "done": "Digital ID \"{{name}}\" created."
+    },
+    "sign": {
+      "title": "Sign document",
+      "certifyTitle": "Certify document",
+      "digitalId": "Digital ID",
+      "selfSigned": "self-signed",
+      "change": "Change",
+      "chooseFile": "Choose .p12 file…",
+      "idPassword": "ID password",
+      "load": "Load",
+      "createNew": "Create a new digital ID…",
+      "visible": "A visible signature will be drawn in the box you dragged.",
+      "invisible": "The signature will be invisible. To place a visible one, use the Sign tool and drag a box on the page.",
+      "reason": "Reason (optional)",
+      "location": "Location (optional)",
+      "certify": "Certify the document (first signature only)",
+      "allowed": "Allowed after certifying",
+      "level1": "No changes",
+      "level2": "Form filling and signing",
+      "level3": "Form filling, signing and annotations",
+      "alreadySigned": "The document is already signed; this adds another signature.",
+      "locked": "This document restricts modification; signing may be rejected by strict readers.",
+      "submit": "Sign",
+      "certifySubmit": "Certify",
+      "done": "Document signed."
     }
   },
   "common": {
@@ -538,7 +619,7 @@
     "place": "Place signature"
   },
   "forms": {
-    "signatureHint": "Signature fields are created with Protect ▸ Sign.",
+    "signatureHint": "Drag to place an empty signature field; sign it with Protect ▸ Sign.",
     "name": "Name",
     "tooltip": "Tooltip",
     "value": "Value",
@@ -556,5 +637,37 @@
     "background": "Background",
     "none": "none",
     "delete": "Delete field"
+  },
+  "protect": {
+    "metadataRemoved": "Document metadata removed.",
+    "alreadyEncrypted": "The document is already protected. Remove security first to change it.",
+    "signHint": "Drag a box for a visible signature, or click the page for an invisible one.",
+    "certifyHint": "Certify the document and restrict later changes.",
+    "redactTextHint": "Drag across text to mark it for redaction.",
+    "redactAreaHint": "Drag a box to mark an area for redaction."
+  },
+  "signatures": {
+    "none": "This document has no digital signatures.",
+    "status": {
+      "valid": "Signature valid",
+      "modified": "Document changed after signing",
+      "invalid": "Signature invalid"
+    },
+    "certified": "Certified",
+    "unknownSigner": "Unknown signer",
+    "reason": "Reason: {{reason}}",
+    "intact": "The signed content has not been altered.",
+    "notIntact": "The signed content has been altered.",
+    "unchanged": "No changes since signing.",
+    "changedAfter": "Changes were made after this signature (later revisions).",
+    "certValid": "Certificate valid at signing time.",
+    "certExpired": "Certificate expired or not yet valid.",
+    "selfSigned": "Self-signed certificate (identity not verified by an authority).",
+    "issuedBy": "Issued by {{issuer}}",
+    "docMdp": {
+      "1": "No changes are allowed.",
+      "2": "Form filling and signing are allowed.",
+      "3": "Form filling, signing and annotations are allowed."
+    }
   }
 }

@@ -71,12 +71,19 @@ export function AnnotLayer({ pageIndex, zoom, revision }: { pageIndex: number; z
         const hidden = (info.flags & 2) !== 0;
         if (hidden || info.inReplyTo) return null;
         const color = rgbToHex(info.color) ?? '#ffd200';
+        const isRedact = info.subtype === ANNOT.REDACT;
         return (
           <div
             key={info.name || info.index}
             data-testid={`annot-${pageIndex}-${info.index}`}
             data-subtype={info.subtype}
-            className={clsx('absolute', interactive && 'cursor-pointer', isSel && 'outline outline-2 outline-blue-500', MOVABLE.has(info.subtype) && isSel && 'cursor-move')}
+            className={clsx(
+              'absolute',
+              interactive && 'cursor-pointer',
+              isSel && 'outline outline-2 outline-blue-500',
+              MOVABLE.has(info.subtype) && isSel && 'cursor-move',
+              isRedact && 'border border-red-600 bg-red-600/10 hover:bg-black',
+            )}
             style={{ left: box.left, top: box.top, width: Math.max(box.width, isNote ? 20 * zoom : 2), height: Math.max(box.height, isNote ? 20 * zoom : 2), pointerEvents: interactive ? 'auto' : 'none' }}
             onPointerDown={(e) => {
               if (e.button !== 0) return;
