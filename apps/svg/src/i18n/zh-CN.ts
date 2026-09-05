@@ -5,7 +5,7 @@ import type { EnglishKey } from './en'
 // SVGator 中文版): 图层 / 属性 / 关键帧 / 缓动 / 时间轴 / 描边 / 填充 / 锚点 …
 // Product name, file formats and keyboard key names stay in English.
 export const zhCN: Record<EnglishKey, string> = {
-  'app.name': 'SVG Motion',
+  'app.name': 'SVG Frames',
   'app.applicationName': '应用名称',
   'app.applicationMenu': '应用菜单',
   'app.unsavedChanges': '有未保存的更改',
@@ -60,7 +60,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'canvas.artboardAria': '{width} × {height} 画板',
   'canvas.textContent': '文本内容',
   'canvas.dropTitle': '在画布中打开',
-  'canvas.dropHint': '拖入 SVG 或 SVG Motion 项目文件',
+  'canvas.dropHint': '拖入 SVG 或 SVG Frames 项目文件',
   'canvas.autoKeyOn': '自动关键帧已开启',
   'canvas.shortcuts': '画布键盘快捷键',
   'canvas.play': '播放',
@@ -343,8 +343,8 @@ export const zhCN: Record<EnglishKey, string> = {
   'toast.saved': '已保存到 {name}。',
   'toast.saveFailed': '无法保存该项目。',
 
-  'file.filter.documents': 'SVG Motion 文档',
-  'file.filter.project': 'SVG Motion 项目',
+  'file.filter.documents': 'SVG Frames 文档',
+  'file.filter.project': 'SVG Frames 项目',
   'file.filter.svg': 'SVG 图像',
   'file.filter.lottie': 'Lottie 动画',
 

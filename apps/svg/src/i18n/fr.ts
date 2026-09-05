@@ -7,7 +7,7 @@ import type { EnglishKey } from './en'
 // Typography: U+00A0 no-break spaces before « ; ? ! » and inside guillemets,
 // U+2019 apostrophes. Product name, file formats and key names stay in English.
 export const fr: Record<EnglishKey, string> = {
-  'app.name': 'SVG Motion',
+  'app.name': 'SVG Frames',
   'app.applicationName': 'Nom de l’application',
   'app.applicationMenu': 'Menu de l’application',
   'app.unsavedChanges': 'Modifications non enregistrées',
@@ -62,7 +62,7 @@ export const fr: Record<EnglishKey, string> = {
   'canvas.artboardAria': 'Plan de travail de {width} sur {height}',
   'canvas.textContent': 'Contenu du texte',
   'canvas.dropTitle': 'Ouvrir dans le canevas',
-  'canvas.dropHint': 'Déposez un SVG ou un projet SVG Motion',
+  'canvas.dropHint': 'Déposez un SVG ou un projet SVG Frames',
   'canvas.autoKeyOn': 'Image clé auto activée',
   'canvas.shortcuts': 'Raccourcis clavier du canevas',
   'canvas.play': 'Lecture',
@@ -349,8 +349,8 @@ export const fr: Record<EnglishKey, string> = {
   'toast.saved': 'Enregistré dans {name}.',
   'toast.saveFailed': 'Impossible d’enregistrer le projet.',
 
-  'file.filter.documents': 'Documents SVG Motion',
-  'file.filter.project': 'Projet SVG Motion',
+  'file.filter.documents': 'Documents SVG Frames',
+  'file.filter.project': 'Projet SVG Frames',
   'file.filter.svg': 'Image SVG',
   'file.filter.lottie': 'Animation Lottie',
 
