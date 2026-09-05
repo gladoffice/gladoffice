@@ -22,9 +22,9 @@ test.beforeEach(async ({ page }) => {
     const w = window as unknown as Record<string, unknown>;
     delete w.showOpenFilePicker;
     delete w.showSaveFilePicker;
-    w.__printed = 0;
+    w.otpPrinted = 0;
     window.print = () => {
-      (window.top as unknown as Record<string, number>).__printed++;
+      (window.top as unknown as Record<string, number>).otpPrinted++;
     };
   });
   await page.goto('/');
@@ -67,7 +67,7 @@ test('builds a PDF from images, exports images and text, prints', async ({ page 
   await expect(page.getByTestId('print-dialog')).toBeVisible();
   await page.getByTestId('print-submit').click();
   await expect(page.getByTestId('print-frame')).toBeAttached();
-  await expect.poll(() => page.evaluate(() => (window as unknown as Record<string, number>).__printed)).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Record<string, number>).otpPrinted)).toBe(1);
   expect(await page.frameLocator('[data-testid="print-frame"]').locator('img.page').count()).toBe(2);
 });
 

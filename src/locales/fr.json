@@ -1,0 +1,714 @@
+{
+  "app": {
+    "name": "GladOffice PDF",
+    "tagline": "Bien plus qu'une visionneuse. Le véritable éditeur.",
+    "untitled": "Sans titre.pdf",
+    "updateReady": "Une nouvelle version de GladOffice PDF est disponible.",
+    "reload": "Recharger"
+  },
+  "welcome": {
+    "open": "Ouvrir un PDF",
+    "new": "Nouveau PDF vierge",
+    "dropHint": "ou déposez un PDF n'importe où dans cette fenêtre",
+    "recent": "Fichiers récents",
+    "noRecent": "Aucun fichier récent pour l'instant"
+  },
+  "file": {
+    "menu": "Fichier",
+    "new": "Nouveau",
+    "newBlank": "Document vierge",
+    "newFromImages": "À partir d'images",
+    "newFromFiles": "Combiner des fichiers",
+    "open": "Ouvrir…",
+    "recent": "Récents",
+    "save": "Enregistrer",
+    "saveAs": "Enregistrer sous…",
+    "print": "Imprimer…",
+    "properties": "Propriétés…",
+    "close": "Fermer",
+    "about": "À propos de GladOffice PDF",
+    "noRecent": "Aucun fichier récent",
+    "clearRecent": "Effacer la liste",
+    "language": "Langue"
+  },
+  "ribbon": {
+    "tabs": {
+      "home": "Accueil",
+      "convert": "Convertir",
+      "review": "Révision",
+      "forms": "Formulaires",
+      "protect": "Protéger",
+      "layout": "Mise en page",
+      "edit": "Édition"
+    },
+    "groups": {
+      "tools": "Outils",
+      "zoom": "Zoom",
+      "edit": "Édition",
+      "sign": "Signature",
+      "create": "Créer",
+      "convert": "Convertir",
+      "markup": "Annotation",
+      "find": "Recherche",
+      "toPdf": "Vers PDF",
+      "fromPdf": "Depuis PDF",
+      "ocr": "OCR",
+      "extract": "Extraction",
+      "comments": "Commentaires",
+      "textMarkup": "Annotation de texte",
+      "shapes": "Formes",
+      "stamps": "Tampons",
+      "fields": "Champs",
+      "formData": "Données de formulaire",
+      "security": "Sécurité",
+      "signatures": "Signatures numériques",
+      "redaction": "Caviardage",
+      "pages": "Pages",
+      "decorate": "En-tête, pied de page et filigrane",
+      "navigation": "Navigation",
+      "optimize": "Optimisation"
+    },
+    "home": {
+      "hand": "Main",
+      "select": "Sélection",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "fitWidth": "Pleine largeur",
+      "fitPage": "Page entière",
+      "actualSize": "Taille réelle",
+      "edit": "Modifier",
+      "editHint": "Modifier le texte et les images sur place",
+      "typeText": "Saisir du texte",
+      "quickSign": "Signature rapide",
+      "combine": "Combiner",
+      "toWord": "Vers Word",
+      "highlight": "Surligner",
+      "note": "Note",
+      "find": "Rechercher"
+    },
+    "convert": {
+      "fromFile": "Depuis un fichier",
+      "fromImages": "Depuis des images",
+      "toWord": "Vers Word",
+      "toExcel": "Vers Excel",
+      "toPowerPoint": "Vers PowerPoint",
+      "toImages": "Vers images",
+      "toText": "Vers texte",
+      "ocr": "OCR",
+      "extractImages": "Extraire les images",
+      "extractText": "Extraire le texte"
+    },
+    "review": {
+      "highlight": "Surligner",
+      "underline": "Souligner",
+      "strikeout": "Barrer",
+      "squiggly": "Soulignement ondulé",
+      "note": "Note",
+      "textBox": "Zone de texte",
+      "callout": "Légende",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "line": "Ligne",
+      "arrow": "Flèche",
+      "polygon": "Polygone",
+      "polyline": "Ligne brisée",
+      "pencil": "Crayon",
+      "eraser": "Gomme",
+      "stamp": "Tampon",
+      "comments": "Commentaires"
+    },
+    "forms": {
+      "textField": "Champ de texte",
+      "checkbox": "Case à cocher",
+      "radio": "Bouton radio",
+      "combo": "Liste déroulante",
+      "list": "Zone de liste",
+      "button": "Bouton",
+      "signatureField": "Champ de signature",
+      "importData": "Importer les données",
+      "exportData": "Exporter les données",
+      "reset": "Réinitialiser",
+      "flatten": "Aplatir"
+    },
+    "protect": {
+      "password": "Mot de passe",
+      "removeSecurity": "Supprimer la sécurité",
+      "sign": "Signer",
+      "certify": "Certifier",
+      "validate": "Valider",
+      "digitalId": "Nouvel ID numérique",
+      "redactText": "Marquer le texte",
+      "redactArea": "Marquer une zone",
+      "applyRedactions": "Appliquer",
+      "removeMetadata": "Supprimer les métadonnées"
+    },
+    "layout": {
+      "insert": "Insérer",
+      "delete": "Supprimer",
+      "extract": "Extraire",
+      "replace": "Remplacer",
+      "rotate": "Pivoter",
+      "crop": "Rogner",
+      "split": "Fractionner",
+      "headerFooter": "En-tête et pied de page",
+      "pageNumbers": "Numéros de page",
+      "watermark": "Filigrane",
+      "background": "Arrière-plan",
+      "bookmarks": "Signets",
+      "links": "Liens",
+      "attachments": "Pièces jointes",
+      "compress": "Compresser"
+    }
+  },
+  "panels": {
+    "pages": "Pages",
+    "bookmarks": "Signets",
+    "attachments": "Pièces jointes",
+    "signatures": "Signatures",
+    "comments": "Commentaires",
+    "properties": "Propriétés",
+    "collapse": "Réduire le panneau",
+    "empty": "Rien pour l'instant",
+    "bookmarkDefault": "Page {{page}}",
+    "bookmarkAdd": "Ajouter un signet pour la page active",
+    "bookmarkRename": "Renommer",
+    "bookmarkSetTarget": "Pointer vers la page active",
+    "bookmarkIndent": "Abaisser d'un niveau (rattacher au signet précédent)",
+    "bookmarkOutdent": "Remonter d'un niveau",
+    "bookmarkDelete": "Supprimer",
+    "bookmarksEmpty": "Aucun signet. Ajoutez-en un pour la page active avec +.",
+    "attachmentAdd": "Joindre des fichiers…",
+    "attachmentSave": "Enregistrer la pièce jointe",
+    "attachmentDelete": "Supprimer la pièce jointe",
+    "attachmentsEmpty": "Aucun fichier joint."
+  },
+  "status": {
+    "page": "Page",
+    "of": "sur",
+    "zoom": "Zoom",
+    "loading": "Chargement…",
+    "rendering": "Rendu…",
+    "modified": "Modifié",
+    "working": "Traitement…",
+    "signed": "Signé",
+    "encrypted": "Protégé"
+  },
+  "dialogs": {
+    "password": {
+      "title": "Mot de passe requis",
+      "body": "« {{name}} » est protégé. Saisissez le mot de passe pour l'ouvrir.",
+      "wrong": "Le mot de passe est incorrect. Réessayez.",
+      "label": "Mot de passe",
+      "open": "Ouvrir"
+    },
+    "unsaved": {
+      "title": "Modifications non enregistrées",
+      "body": "« {{name}} » contient des modifications non enregistrées. Enregistrer avant de fermer ?",
+      "save": "Enregistrer",
+      "discard": "Ne pas enregistrer",
+      "cancel": "Annuler"
+    },
+    "error": {
+      "title": "Une erreur s'est produite",
+      "invalidFile": "« {{name}} » n'est pas un fichier PDF valide.",
+      "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
+      "engine": "Le moteur PDF n'a pas pu être chargé. Vérifiez votre connexion et rechargez.",
+      "recentMissing": "Impossible d'ouvrir « {{name}} ». Le fichier a peut-être été déplacé ou supprimé."
+    },
+    "about": {
+      "version": "Version {{version}}",
+      "license": "Logiciel libre sous licence MIT.",
+      "website": "gladoffice-pdf.com"
+    },
+    "scope": {
+      "title": "Pages",
+      "all": "Toutes ({{count}})",
+      "current": "Page active",
+      "selected": "Sélectionnées ({{count}})",
+      "range": "Plage",
+      "rangePlaceholder": "ex. 1-3, 5, 8-"
+    },
+    "text": {
+      "font": "Police",
+      "size": "Taille",
+      "color": "Couleur"
+    },
+    "insert": {
+      "title": "Insérer des pages",
+      "blank": "Pages vierges",
+      "fromFile": "À partir d'un fichier PDF",
+      "count": "Nombre de pages",
+      "size": "Format de page",
+      "sizeCurrent": "Identique à la page active",
+      "file": "Fichier",
+      "noFile": "Aucun fichier choisi",
+      "sourcePages": "Pages à insérer",
+      "allPages": "Toutes les pages",
+      "position": "Position",
+      "atStart": "Au début",
+      "beforeCurrent": "Avant la page {{page}}",
+      "afterCurrent": "Après la page {{page}}",
+      "atEnd": "À la fin",
+      "beforePage": "Avant la page",
+      "submit": "Insérer"
+    },
+    "delete": {
+      "title": "Supprimer des pages",
+      "keepOne": "Un document doit conserver au moins une page.",
+      "submit": "Supprimer {{count}} page(s)"
+    },
+    "extract": {
+      "title": "Extraire des pages",
+      "separate": "Enregistrer chaque page dans un fichier distinct (ZIP)",
+      "remove": "Supprimer les pages de ce document après l'extraction",
+      "submit": "Extraire…"
+    },
+    "replace": {
+      "title": "Remplacer des pages",
+      "file": "Fichier de remplacement",
+      "submit": "Remplacer"
+    },
+    "split": {
+      "title": "Fractionner le document",
+      "every": "Toutes les",
+      "pages": "page(s)",
+      "ranges": "Plages personnalisées",
+      "rangesLabel": "Plages",
+      "rangesHint": "Séparez les parties par des points-virgules : 1-3; 4-6; 7-",
+      "zipNote": "Les parties sont enregistrées ensemble dans un fichier ZIP.",
+      "submit": "Fractionner…"
+    },
+    "compress": {
+      "title": "Compresser",
+      "currentSize": "Taille actuelle : {{size}}",
+      "high": "Haute qualité (images jusqu'à 300 dpi)",
+      "medium": "Équilibré (150 dpi)",
+      "low": "Fichier le plus léger (96 dpi)",
+      "removeMetadata": "Supprimer les métadonnées du document",
+      "flatten": "Aplatir les annotations et les champs de formulaire",
+      "submit": "Compresser",
+      "result": "Compressé : {{before}} → {{after}}"
+    },
+    "crop": {
+      "title": "Rogner les pages",
+      "unit": "Unité",
+      "top": "Haut",
+      "right": "Droite",
+      "bottom": "Bas",
+      "left": "Gauche",
+      "result": "Résultat : {{w}} × {{h}} {{unit}}",
+      "reset": "Supprimer le rognage"
+    },
+    "headerFooter": {
+      "title": "En-tête et pied de page",
+      "macros": "Macros : {page}, {total}, {date}, {time}, {year}, {file}",
+      "headerLeft": "En-tête à gauche",
+      "headerCenter": "En-tête au centre",
+      "headerRight": "En-tête à droite",
+      "footerLeft": "Pied de page à gauche",
+      "footerCenter": "Pied de page au centre",
+      "footerRight": "Pied de page à droite",
+      "margin": "Marge (pt)",
+      "start": "Numéro de la première page"
+    },
+    "pageNumbers": {
+      "title": "Numéros de page",
+      "position": "Position",
+      "format": "Format",
+      "top-left": "En haut à gauche",
+      "top-center": "En haut au centre",
+      "top-right": "En haut à droite",
+      "bottom-left": "En bas à gauche",
+      "bottom-center": "En bas au centre",
+      "bottom-right": "En bas à droite"
+    },
+    "watermark": {
+      "title": "Filigrane",
+      "text": "Texte",
+      "image": "Image",
+      "textLabel": "Texte du filigrane",
+      "imageFile": "Fichier image",
+      "scale": "Largeur (% de la page)",
+      "opacity": "Opacité (%)",
+      "rotation": "Rotation (°)",
+      "position": "Position",
+      "center": "Centré",
+      "tile": "Mosaïque",
+      "top": "Haut",
+      "bottom": "Bas",
+      "behind": "Placer derrière le contenu de la page"
+    },
+    "background": {
+      "title": "Arrière-plan",
+      "useColor": "Couleur de remplissage",
+      "image": "Image d'arrière-plan",
+      "fit": "Ajustement de l'image",
+      "fitKeep": "Ajuster à l'intérieur de la page",
+      "fitStretch": "Étirer à la page"
+    },
+    "link": {
+      "title": "Ajouter un lien",
+      "web": "Ouvrir une adresse web",
+      "url": "URL",
+      "page": "Aller à une page de ce document",
+      "pageNumber": "Page",
+      "submit": "Ajouter le lien"
+    },
+    "properties": {
+      "title": "Propriétés du document",
+      "titleField": "Titre",
+      "author": "Auteur",
+      "subject": "Objet",
+      "keywords": "Mots-clés",
+      "creator": "Application",
+      "file": "Fichier",
+      "size": "Taille",
+      "pages": "Pages",
+      "producer": "Générateur PDF",
+      "created": "Créé le",
+      "modified": "Modifié le",
+      "security": "Sécurité",
+      "encrypted": "Chiffré",
+      "notEncrypted": "Non chiffré",
+      "signatures": "Signatures numériques"
+    },
+    "protect": {
+      "title": "Protection par mot de passe",
+      "body": "Chiffrer le document avec AES-256.",
+      "userPassword": "Mot de passe d'ouverture",
+      "userHint": "Laissez vide pour autoriser l'ouverture sans mot de passe.",
+      "confirm": "Confirmer le mot de passe",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "ownerPassword": "Mot de passe des autorisations",
+      "ownerHint": "Requis pour modifier les autorisations ou supprimer la sécurité. Par défaut, identique au mot de passe d'ouverture.",
+      "permissions": "Autoriser les lecteurs à",
+      "perm": {
+        "print": "Imprimer",
+        "printHighQuality": "Imprimer en haute qualité",
+        "modify": "Modifier le contenu",
+        "annotate": "Commenter et annoter",
+        "fillForms": "Remplir les formulaires",
+        "copy": "Copier le texte et les images",
+        "accessibility": "Extraire pour l'accessibilité",
+        "assemble": "Assembler les pages"
+      },
+      "submit": "Protéger",
+      "done": "Le document est désormais protégé par mot de passe."
+    },
+    "removeSecurity": {
+      "title": "Supprimer la sécurité",
+      "body": "Supprimer le mot de passe et les restrictions d'autorisation de ce document.",
+      "needOwner": "Saisissez le mot de passe des autorisations (propriétaire) pour supprimer la sécurité.",
+      "ownerPassword": "Mot de passe des autorisations",
+      "submit": "Supprimer la sécurité",
+      "done": "Sécurité supprimée."
+    },
+    "applyRedactions": {
+      "title": "Appliquer le caviardage",
+      "body": "{{count}} marque(s) de caviardage seront appliquées.",
+      "none": "Aucun élément n'est marqué pour le caviardage. Utilisez d'abord Marquer le texte ou Marquer une zone.",
+      "warning": "L'application supprime définitivement le contenu marqué du document. Cette action est irréversible une fois le document enregistré.",
+      "rasterize": "Convertir également les pages concernées en images",
+      "rasterizeHint": "Supprime tous les objets texte et vectoriels de ces pages afin que rien ne puisse être récupéré, au prix du texte recherchable.",
+      "submit": "Appliquer",
+      "done": "{{count}} caviardage(s) appliqué(s)."
+    },
+    "createId": {
+      "title": "Nouvel ID numérique",
+      "body": "Créer un certificat auto-signé et l'enregistrer dans un fichier .p12.",
+      "name": "Nom",
+      "email": "E-mail",
+      "organization": "Organisation",
+      "password": "Mot de passe",
+      "confirm": "Confirmer",
+      "validity": "Validité (années)",
+      "selfSignedNote": "Les ID auto-signés prouvent qu'un document n'a pas été modifié depuis sa signature, mais les autres lecteurs ne verront pas le signataire comme vérifié.",
+      "submit": "Créer",
+      "done": "ID numérique « {{name}} » créé."
+    },
+    "sign": {
+      "title": "Signer le document",
+      "certifyTitle": "Certifier le document",
+      "digitalId": "ID numérique",
+      "selfSigned": "auto-signé",
+      "change": "Changer",
+      "chooseFile": "Choisir un fichier .p12…",
+      "idPassword": "Mot de passe de l'ID",
+      "load": "Charger",
+      "createNew": "Créer un nouvel ID numérique…",
+      "visible": "Une signature visible sera dessinée dans le cadre que vous avez tracé.",
+      "invisible": "La signature sera invisible. Pour en placer une visible, utilisez l'outil Signer et tracez un cadre sur la page.",
+      "reason": "Motif (facultatif)",
+      "location": "Lieu (facultatif)",
+      "certify": "Certifier le document (première signature uniquement)",
+      "allowed": "Autorisé après la certification",
+      "level1": "Aucune modification",
+      "level2": "Remplissage de formulaires et signature",
+      "level3": "Remplissage de formulaires, signature et annotations",
+      "alreadySigned": "Le document est déjà signé ; ceci ajoute une signature supplémentaire.",
+      "locked": "Ce document restreint les modifications ; la signature peut être rejetée par les lecteurs stricts.",
+      "submit": "Signer",
+      "certifySubmit": "Certifier",
+      "done": "Document signé."
+    },
+    "toImages": {
+      "title": "Convertir en images",
+      "resolution": "Résolution",
+      "dpi": "{{dpi}} dpi",
+      "submit": "Exporter"
+    },
+    "ocr": {
+      "title": "Reconnaissance de texte (OCR)",
+      "body": "Ajoute une couche de texte invisible et recherchable sur les pages numérisées.",
+      "language": "Langue",
+      "downloadHint": "Les données linguistiques sont téléchargées lors de la première utilisation.",
+      "skip": "Ignorer les pages contenant déjà du texte",
+      "submit": "Reconnaître",
+      "done": "OCR terminée : {{pages}} page(s) traitée(s), {{skipped}} ignorée(s), {{words}} mots."
+    },
+    "extractText": {
+      "title": "Extraire le texte",
+      "submit": "Extraire",
+      "copy": "Copier",
+      "save": "Enregistrer en .txt…",
+      "copied": "Texte copié dans le presse-papiers."
+    },
+    "print": {
+      "title": "Imprimer",
+      "quality": "Qualité",
+      "draft": "Brouillon (96 dpi)",
+      "normal": "Normale (150 dpi)",
+      "high": "Haute (300 dpi)",
+      "hint": "Les pages sont converties en images puis transmises à la boîte de dialogue d'impression du système.",
+      "submit": "Imprimer…"
+    }
+  },
+  "common": {
+    "cancel": "Annuler",
+    "ok": "OK",
+    "close": "Fermer",
+    "apply": "Appliquer",
+    "loading": "Chargement…",
+    "comingSoon": "Bientôt disponible",
+    "yes": "Oui",
+    "no": "Non",
+    "browse": "Parcourir…"
+  },
+  "edit": {
+    "groups": {
+      "history": "Historique",
+      "font": "Police",
+      "paragraph": "Paragraphe",
+      "insert": "Insertion",
+      "image": "Image",
+      "arrange": "Disposition",
+      "object": "Objet"
+    },
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "font": {
+      "family": "Police",
+      "size": "Taille",
+      "mixed": "Mixte",
+      "bold": "Gras",
+      "italic": "Italique",
+      "fill": "Remplissage",
+      "outline": "Contour",
+      "documentGroup": "Police du document",
+      "builtInGroup": "Polices intégrées",
+      "deviceGroup": "Polices installées",
+      "useDeviceFonts": "Utiliser les polices installées"
+    },
+    "align": {
+      "left": "Aligner à gauche",
+      "center": "Centrer",
+      "right": "Aligner à droite"
+    },
+    "paragraph": {
+      "merge": "Fusionner",
+      "ungroup": "Dissocier",
+      "wrapOn": "Retour à la ligne : activé",
+      "wrapOff": "Retour à la ligne : désactivé"
+    },
+    "case": {
+      "upper": "MAJUSCULES",
+      "lower": "minuscules",
+      "title": "Majuscule À Chaque Mot",
+      "menu": "Modifier la casse",
+      "sentence": "Majuscule en début de phrase"
+    },
+    "image": {
+      "insert": "Image",
+      "replace": "Remplacer",
+      "extract": "Extraire",
+      "rotateCw": "Pivoter à droite",
+      "rotateCcw": "Pivoter à gauche",
+      "flipH": "Miroir horizontal",
+      "flipV": "Miroir vertical",
+      "transform": "Pivoter / retourner"
+    },
+    "arrange": {
+      "front": "Mettre au premier plan",
+      "forward": "Avancer",
+      "back": "Mettre à l'arrière-plan",
+      "backward": "Reculer",
+      "alignLeft": "Aligner les bords gauches",
+      "alignCenter": "Aligner les centres",
+      "alignRight": "Aligner les bords droits",
+      "align": "Aligner",
+      "alignTop": "Aligner les bords supérieurs",
+      "alignMiddle": "Aligner les milieux",
+      "alignBottom": "Aligner les bords inférieurs",
+      "distributeH": "Répartir horizontalement",
+      "distributeV": "Répartir verticalement"
+    },
+    "object": {
+      "lock": "Verrouiller",
+      "unlock": "Déverrouiller",
+      "delete": "Supprimer"
+    },
+    "properties": {
+      "nothing": "Sélectionnez du texte ou une image sur la page pour afficher ses propriétés.",
+      "many": "{{count}} objets sélectionnés",
+      "type": "Type",
+      "text": "Texte",
+      "image": "Image",
+      "page": "Page",
+      "font": "Police",
+      "size": "Taille",
+      "subset": "Sous-ensemble de police",
+      "width": "Largeur",
+      "height": "Hauteur",
+      "lines": "Lignes",
+      "locked": "Verrouillé"
+    },
+    "toast": {
+      "substituted": "Certains caractères ont utilisé une police de substitution car la police d'origine ne les contient pas."
+    }
+  },
+  "pdfTextEditor": {
+    "annotations": {
+      "widget": "Champ de formulaire",
+      "freetext": "Annotation de texte",
+      "stamp": "Tampon"
+    },
+    "run": {
+      "lockedTitle": "Verrouillé : déverrouillez pour modifier"
+    }
+  },
+  "layout": {
+    "menu": {
+      "rotateRight": "Pivoter de 90° à droite",
+      "rotateLeft": "Pivoter de 90° à gauche",
+      "rotate180": "Pivoter de 180°",
+      "rotateAllRight": "Pivoter toutes les pages à droite",
+      "rotateAllLeft": "Pivoter toutes les pages à gauche",
+      "insertBefore": "Insérer une page vierge avant",
+      "insertAfter": "Insérer une page vierge après",
+      "insertFile": "Insérer des pages depuis un fichier…",
+      "duplicate": "Dupliquer",
+      "extract": "Extraire…",
+      "delete": "Supprimer"
+    },
+    "linkHint": "Tracez un rectangle sur la page, puis choisissez sa destination."
+  },
+  "review": {
+    "highlightColor": "Couleur",
+    "stroke": "Contour",
+    "fill": "Remplissage",
+    "noFill": "sans remplissage",
+    "width": "Épaisseur",
+    "opacity": "Opacité",
+    "customStamp": "Tampon personnalisé à partir d'une image…",
+    "annotation": "Annotation"
+  },
+  "comments": {
+    "count": "{{count}} commentaire(s)",
+    "empty": "Aucun commentaire pour l'instant. Utilisez les outils de Révision pour ajouter des surlignages, des notes et des formes.",
+    "anonymous": "Anonyme",
+    "noText": "(aucun texte)",
+    "reply": "Répondre",
+    "replyPlaceholder": "Écrire une réponse…",
+    "delete": "Supprimer",
+    "author": "Auteur",
+    "contents": "Commentaire"
+  },
+  "find": {
+    "placeholder": "Rechercher dans le document…",
+    "count": "{{current}} sur {{total}}",
+    "none": "Aucun résultat",
+    "prev": "Résultat précédent",
+    "next": "Résultat suivant",
+    "matchCase": "Respecter la casse",
+    "wholeWord": "Mot entier"
+  },
+  "quickSign": {
+    "title": "Signature rapide",
+    "hint": "Créez une signature, puis cliquez sur la page à l'endroit voulu.",
+    "draw": "Dessiner",
+    "type": "Saisir",
+    "image": "Image",
+    "typeLabel": "Votre nom",
+    "preview": "Aperçu de la signature",
+    "clear": "Effacer",
+    "saved": "Signatures enregistrées",
+    "use": "Utiliser cette signature",
+    "place": "Placer la signature"
+  },
+  "forms": {
+    "signatureHint": "Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.",
+    "name": "Nom",
+    "tooltip": "Info-bulle",
+    "value": "Valeur",
+    "options": "Options (une par ligne)",
+    "exportValue": "Valeur d'exportation",
+    "readOnly": "Lecture seule",
+    "required": "Obligatoire",
+    "multiline": "Multiligne",
+    "password": "Mot de passe",
+    "comb": "Peigne de caractères",
+    "multiselect": "Sélection multiple",
+    "editable": "Modifiable",
+    "maxLen": "Longueur max.",
+    "border": "Bordure",
+    "background": "Arrière-plan",
+    "none": "aucun",
+    "delete": "Supprimer le champ"
+  },
+  "protect": {
+    "metadataRemoved": "Métadonnées du document supprimées.",
+    "alreadyEncrypted": "Le document est déjà protégé. Supprimez d'abord la sécurité pour la modifier.",
+    "signHint": "Tracez un cadre pour une signature visible, ou cliquez sur la page pour une signature invisible.",
+    "certifyHint": "Certifiez le document et restreignez les modifications ultérieures.",
+    "redactTextHint": "Faites glisser sur le texte pour le marquer en vue du caviardage.",
+    "redactAreaHint": "Tracez un cadre pour marquer une zone à caviarder."
+  },
+  "signatures": {
+    "none": "Ce document ne contient aucune signature numérique.",
+    "status": {
+      "valid": "Signature valide",
+      "modified": "Document modifié après la signature",
+      "invalid": "Signature non valide"
+    },
+    "certified": "Certifié",
+    "unknownSigner": "Signataire inconnu",
+    "reason": "Motif : {{reason}}",
+    "intact": "Le contenu signé n'a pas été modifié.",
+    "notIntact": "Le contenu signé a été modifié.",
+    "unchanged": "Aucune modification depuis la signature.",
+    "changedAfter": "Des modifications ont été apportées après cette signature (révisions ultérieures).",
+    "certValid": "Certificat valide au moment de la signature.",
+    "certExpired": "Certificat expiré ou pas encore valide.",
+    "selfSigned": "Certificat auto-signé (identité non vérifiée par une autorité).",
+    "issuedBy": "Délivré par {{issuer}}",
+    "docMdp": {
+      "1": "Aucune modification n'est autorisée.",
+      "2": "Le remplissage de formulaires et la signature sont autorisés.",
+      "3": "Le remplissage de formulaires, la signature et les annotations sont autorisés."
+    }
+  },
+  "convert": {
+    "needsLibreOffice": "Installez LibreOffice pour convertir les documents Office.",
+    "desktopOnly": "La conversion Office nécessite l'application de bureau avec LibreOffice installé."
+  }
+}

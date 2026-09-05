@@ -16,6 +16,7 @@ import { useUiStore } from './stores/uiStore';
 import { useAnnotationStore } from './stores/annotationStore';
 import { useFormStore } from './forms/formActions';
 import { Toasts } from './components/Toasts';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useFileDrop } from './hooks/useFileDrop';
@@ -93,6 +94,7 @@ export function App() {
           </div>
         )}
         <Toasts />
+        <UpdatePrompt />
       </div>
     </Tooltip.Provider>
   );

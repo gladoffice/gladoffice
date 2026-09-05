@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://tessdata.projectnaptha.com; frame-src 'self' about: blob:; object-src 'none'"
     }
   },
   "bundle": {
@@ -43,7 +43,9 @@
     ],
     "fileAssociations": [
       {
-        "ext": ["pdf"],
+        "ext": [
+          "pdf"
+        ],
         "name": "PDF Document",
         "description": "PDF Document",
         "role": "Editor",
@@ -51,14 +53,20 @@
       }
     ],
     "linux": {
-      "deb": { "depends": [] },
-      "appimage": { "bundleMediaFramework": false }
+      "deb": {
+        "depends": []
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
     },
     "macOS": {
       "minimumSystemVersion": "10.15"
     },
     "windows": {
-      "nsis": { "installMode": "currentUser" }
+      "nsis": {
+        "installMode": "currentUser"
+      }
     }
   },
   "plugins": {}

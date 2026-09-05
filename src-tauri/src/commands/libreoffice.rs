@@ -12,16 +12,27 @@ fn candidates() -> Vec<PathBuf> {
     let mut out = Vec::new();
     #[cfg(target_os = "windows")]
     {
-        for base in ["C:\\Program Files\\LibreOffice", "C:\\Program Files (x86)\\LibreOffice"] {
+        for base in [
+            "C:\\Program Files\\LibreOffice",
+            "C:\\Program Files (x86)\\LibreOffice",
+        ] {
             out.push(Path::new(base).join("program").join("soffice.exe"));
         }
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            out.push(Path::new(&local).join("Programs").join("LibreOffice").join("program").join("soffice.exe"));
+            out.push(
+                Path::new(&local)
+                    .join("Programs")
+                    .join("LibreOffice")
+                    .join("program")
+                    .join("soffice.exe"),
+            );
         }
     }
     #[cfg(target_os = "macos")]
     {
-        out.push(PathBuf::from("/Applications/LibreOffice.app/Contents/MacOS/soffice"));
+        out.push(PathBuf::from(
+            "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+        ));
         if let Ok(home) = std::env::var("HOME") {
             out.push(Path::new(&home).join("Applications/LibreOffice.app/Contents/MacOS/soffice"));
         }
@@ -33,7 +44,9 @@ fn candidates() -> Vec<PathBuf> {
         out.push(PathBuf::from("/usr/lib/libreoffice/program/soffice"));
         out.push(PathBuf::from("/usr/lib64/libreoffice/program/soffice"));
         out.push(PathBuf::from("/snap/bin/libreoffice"));
-        out.push(PathBuf::from("/var/lib/flatpak/exports/bin/org.libreoffice.LibreOffice"));
+        out.push(PathBuf::from(
+            "/var/lib/flatpak/exports/bin/org.libreoffice.LibreOffice",
+        ));
         if let Ok(entries) = std::fs::read_dir("/opt") {
             for e in entries.flatten() {
                 let name = e.file_name().to_string_lossy().to_lowercase();
@@ -107,7 +120,8 @@ pub fn convert(bytes: &[u8], from: &str, to: &str) -> Result<Vec<u8>, String> {
     std::fs::create_dir_all(&work).map_err(|e| format!("Cannot create {}: {e}", work.display()))?;
     let result = (|| {
         let input = work.join(format!("input.{from}"));
-        std::fs::write(&input, bytes).map_err(|e| format!("Cannot write {}: {e}", input.display()))?;
+        std::fs::write(&input, bytes)
+            .map_err(|e| format!("Cannot write {}: {e}", input.display()))?;
         // A private profile: conversions must not queue behind a running LibreOffice.
         let profile = std::env::temp_dir().join("gladoffice-pdf-lo-profile");
         let profile_url = format!("file://{}", profile.to_string_lossy().replace('\\', "/"));
@@ -121,13 +135,23 @@ pub fn convert(bytes: &[u8], from: &str, to: &str) -> Result<Vec<u8>, String> {
                 cmd.arg(format!("--infilter={filter}"));
             }
         }
-        cmd.arg("--convert-to").arg(&to).arg("--outdir").arg(&work).arg(&input);
-        let output = cmd.output().map_err(|e| format!("Cannot run LibreOffice: {e}"))?;
+        cmd.arg("--convert-to")
+            .arg(&to)
+            .arg("--outdir")
+            .arg(&work)
+            .arg(&input);
+        let output = cmd
+            .output()
+            .map_err(|e| format!("Cannot run LibreOffice: {e}"))?;
         let produced = work.join(format!("input.{to}"));
         if !produced.is_file() {
             let stderr = String::from_utf8_lossy(&output.stderr);
             let stdout = String::from_utf8_lossy(&output.stdout);
-            return Err(format!("LibreOffice did not produce a .{to} file. {}{}", stdout.trim(), stderr.trim()));
+            return Err(format!(
+                "LibreOffice did not produce a .{to} file. {}{}",
+                stdout.trim(),
+                stderr.trim()
+            ));
         }
         std::fs::read(&produced).map_err(|e| format!("Cannot read {}: {e}", produced.display()))
     })();

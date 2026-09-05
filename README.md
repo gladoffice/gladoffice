@@ -4,26 +4,63 @@
 **查看，更能编辑PDF**
 
 GladOffice PDF is an open-source (Apache-2.0) PDF editor for Windows, macOS, Linux and the web.
-It edits existing text and images in place while keeping the document's original fonts,
-and covers the full Nitro-Pro-style toolbox: annotations, forms, redaction, digital
-signatures, page layout, OCR and conversions.
+It edits the text and images of existing documents in place while keeping the original
+fonts, and covers the whole Nitro-Pro-style toolbox: annotations and comments, forms,
+redaction, digital signatures, page layout, OCR, conversions and printing.
 
-- Desktop: Tauri 2 (Rust) shell around a React + TypeScript app.
-- Web: the same app as a static site; everything runs in the browser, files never leave it.
-- Engine: PDFium compiled to WebAssembly (`@embedpdf/pdfium`).
+Website: [gladoffice-pdf.com](https://gladoffice-pdf.com)
+
+## Features
+
+| Tab | What you get |
+|---|---|
+| Home | Hand / select tools, zoom, **Edit mode** (edit existing text and images in place, keeping subset fonts), Type text, QuickSign (draw / type / image), Combine, Convert to Word, Highlight, Sticky note, Find |
+| Convert | From Office files and images, To Word / Excel / PowerPoint (desktop + LibreOffice), To images (PNG / JPEG), To text, OCR (invisible searchable text layer, English bundled, other languages downloaded on demand), Extract images, Extract text |
+| Review | Highlight / underline / strikeout / squiggly, notes, text boxes, callouts, shapes, pencil and eraser, stamps, comments panel with replies |
+| Forms | Text, check box, radio, combo, list, button and signature fields; fill; import / export XFDF; reset; flatten |
+| Protect | Password protection with permissions (AES-256), Remove security, Remove metadata, Sign / Certify (visible or invisible, DocMDP), Validate, self-signed digital IDs (PKCS#12), Mark text / Mark area / Apply redactions (true content removal, optional rasterisation) |
+| Page Layout | Insert / delete / extract / replace / rotate / reorder, crop, split, header & footer, page numbers, watermark, background, bookmarks, links, attachments, compress |
+| File | New (blank, from images, combine), Open, Recent, Save / Save as, Print, Properties, Language |
+
+- **Desktop**: a Tauri 2 shell (Rust) around a React + TypeScript app. File associations, recents, window state, LibreOffice detection for Office conversions.
+- **Web**: the same app as a static site and installable PWA. Everything runs in the browser through WebAssembly. Files never leave your machine.
+- **Engine**: PDFium compiled to WebAssembly (`@embedpdf/pdfium`), the Stirling PDF text-editing core (MIT), node-forge for signatures, tesseract.js for OCR.
 
 ## Development
 
 ```bash
-pnpm install
-pnpm dev          # web app at http://localhost:1420
-pnpm tauri dev    # desktop app
-pnpm test         # engine + app unit tests
+pnpm install       # also copies the tesseract.js worker/core into public/tesseract
+pnpm dev           # web app at http://localhost:1420
+pnpm tauri dev     # desktop app (needs the Rust toolchain and Tauri prerequisites)
+pnpm test          # engine + app unit tests (vitest)
+pnpm test:e2e      # Playwright end-to-end tests against the dev server (uses system Chrome)
 pnpm typecheck
-pnpm build        # web static build in dist/
-pnpm tauri build  # desktop installers
+pnpm lint
+pnpm build         # web static build in dist/
+pnpm tauri build   # desktop installers
 ```
+
+Office conversions call a system-installed LibreOffice (`soffice --headless`). Set
+`GLADOFFICE_PDF_SOFFICE=/path/to/soffice` to point at a non-standard installation.
+
+### Layout
+
+```
+src/engine/    PDF engine: pdfium/ (PDFium wrappers), text/ (in-place text editing core),
+               sign/ (digital signatures), ocr/, convert/, forms/, pdfdoc/
+src/platform/  web and Tauri implementations of the Platform interface
+src/app/       React UI: ribbon tabs, page stage layers, panels, dialogs, stores
+src/locales/   en.json (source), fr.json, zh-CN.json
+src-tauri/     Rust: file access, launch files, LibreOffice bridge
+docs/superpowers/  design spec and milestone plans
+```
+
+## Releases
+
+Tags `v*` build installers for Linux, Windows and macOS through GitHub Actions
+(`release.yml`); pushes to `main` deploy the web app to GitHub Pages (`web.yml`).
 
 ## License
 
-MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`. The in-place text editing core is
+derived from [Stirling PDF](https://github.com/Stirling-Tools/stirling-pdf) (MIT).

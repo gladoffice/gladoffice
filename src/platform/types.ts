@@ -36,6 +36,13 @@ export interface LocalFontMeta {
   postscriptName: string;
 }
 
+export interface RecentFile {
+  name: string;
+  path?: string;
+  handle?: unknown;
+  openedAt: number;
+}
+
 export interface Platform {
   readonly kind: 'web' | 'tauri';
   isDesktop(): boolean;
@@ -54,6 +61,13 @@ export interface Platform {
   convertWithLibreOffice(bytes: Uint8Array, from: string, to: string): Promise<Uint8Array>;
   /** Open a URL in the system browser. */
   openExternal(url: string): Promise<void>;
+  /** Recently opened files (most recent first). */
+  recentFiles(): Promise<RecentFile[]>;
+  addRecent(file: OpenedFile): Promise<void>;
+  removeRecent(entry: RecentFile): Promise<void>;
+  clearRecents(): Promise<void>;
+  /** Re-open a recent entry; null when the file is gone or access was refused. */
+  openRecent(entry: RecentFile): Promise<OpenedFile | null>;
 }
 
 export const PDF_FILTER: FileFilter = { name: 'PDF', extensions: ['pdf'] };

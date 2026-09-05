@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
+import { getPlatform, PDF_FILTER, type OpenedFile, type RecentFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -30,6 +30,7 @@ export function useFileActions() {
     await st.replaceBytes(bytes);
     useDocumentStore.getState().setFile(next);
     useDocumentStore.getState().setDirty(false);
+    void getPlatform().addRecent(next).catch(() => {});
     return true;
   }, []);
 
@@ -66,6 +67,7 @@ export function useFileActions() {
         await useDocumentStore.getState().openBytes(file, password);
         ui.setPasswordPrompt(null);
         useViewStore.getState().goToPage(0);
+        void getPlatform().addRecent(file).catch(() => {});
       } catch (e) {
         if (isPdfError(e, 'NEEDS_PASSWORD') || isPdfError(e, 'WRONG_PASSWORD')) {
           ui.setPasswordPrompt({ file, wrong: e.code === 'WRONG_PASSWORD' });
@@ -101,10 +103,25 @@ export function useFileActions() {
     await openFile({ name: t('app.untitled'), bytes });
   }, [openFile, t, guardUnsaved]);
 
+  /** Open an entry from the recents list; drops it when the file is gone. */
+  const openRecent = useCallback(
+    async (entry: RecentFile) => {
+      if (!(await guardUnsaved())) return;
+      const file = await getPlatform().openRecent(entry);
+      if (!file) {
+        await getPlatform().removeRecent(entry);
+        useUiStore.getState().showError(t('dialogs.error.title'), t('dialogs.error.recentMissing', { name: entry.name }));
+        return;
+      }
+      await openFile(file, undefined);
+    },
+    [guardUnsaved, openFile, t],
+  );
+
   const close = useCallback(async () => {
     if (!(await guardUnsaved())) return;
     useDocumentStore.getState().close();
   }, [guardUnsaved]);
 
-  return { openFile, open, newBlank, save, saveAs, close, guardUnsaved };
+  return { openFile, open, openRecent, newBlank, save, saveAs, close, guardUnsaved };
 }

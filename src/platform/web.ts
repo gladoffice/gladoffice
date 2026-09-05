@@ -1,5 +1,7 @@
 import type { FileFilter, LocalFontMeta, OpenedFile, OpenOptions, Platform } from './types';
 import { PDF_FILTER } from './types';
+import { Recents } from './recents';
+import { IndexedDbRecentStorage, readHandle } from './webRecents';
 
 interface PickerType {
   description?: string;
@@ -96,6 +98,7 @@ function download(name: string, bytes: Uint8Array): void {
 }
 
 let localFontCache: LocalFontData[] | null = null;
+const recents = new Recents(new IndexedDbRecentStorage());
 
 export const webPlatform: Platform = {
   kind: 'web',
@@ -197,6 +200,25 @@ export const webPlatform: Platform = {
 
   async hasLibreOffice() {
     return false;
+  },
+  recentFiles() {
+    return recents.list();
+  },
+  async addRecent(file) {
+    // Without a handle the entry could not be reopened: only remember real handles.
+    if (!file.handle) return;
+    await recents.add({ name: file.name, handle: file.handle });
+  },
+  removeRecent(entry) {
+    return recents.remove(entry);
+  },
+  clearRecents() {
+    return recents.clear();
+  },
+  async openRecent(entry) {
+    const read = await readHandle(entry.handle);
+    if (!read) return null;
+    return { name: read.name, bytes: read.bytes, handle: entry.handle };
   },
 
   async convertWithLibreOffice() {

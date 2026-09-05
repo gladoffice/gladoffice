@@ -2,10 +2,20 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { open as openDialog, save as saveDialog } from '@tauri-apps/plugin-dialog';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { LazyStore } from '@tauri-apps/plugin-store';
+import { Recents, type RecentEntry } from './recents';
 import type { FileFilter, OpenedFile, Platform } from './types';
 import { PDF_FILTER } from './types';
 
 let libreOffice: Promise<boolean> | null = null;
+const store = new LazyStore('recents.json');
+const recents = new Recents({
+  load: async () => (await store.get<RecentEntry[]>('list')) ?? [],
+  save: async (entries) => {
+    await store.set('list', entries);
+    await store.save();
+  },
+});
 
 function baseName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -90,5 +100,26 @@ export const tauriPlatform: Platform = {
   },
   async openExternal(url) {
     await openUrl(url);
+  },
+  recentFiles() {
+    return recents.list();
+  },
+  async addRecent(file) {
+    if (!file.path) return;
+    await recents.add({ name: file.name, path: file.path });
+  },
+  removeRecent(entry) {
+    return recents.remove(entry);
+  },
+  clearRecents() {
+    return recents.clear();
+  },
+  async openRecent(entry) {
+    if (!entry.path) return null;
+    try {
+      return await readFile(entry.path);
+    } catch {
+      return null;
+    }
   },
 };
