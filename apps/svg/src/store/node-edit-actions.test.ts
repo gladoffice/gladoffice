@@ -14,6 +14,7 @@ import {
 } from './node-edit-actions'
 import { usePlaybackStore } from './playback'
 import { useSelectionStore } from './selection'
+import { useToastStore } from './toasts'
 
 function projectWith(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
@@ -44,6 +45,7 @@ describe('node edit actions', () => {
     )
     useSelectionStore.getState().select(['curve'])
     useNodeEditStore.getState().clear()
+    useToastStore.setState({ messages: [] })
   })
 
   it('selects the inserted anchor after a segment insert', () => {
@@ -152,6 +154,60 @@ describe('node edit actions', () => {
     const project = useDocumentStore.getState().project
     expect(pathData()).toBe('M0 0 L100 0 L100 100')
     expect(String(project.tracks[0].keyframes[0].value)).toBe('M0 -1 L100 0 L100 100')
+  })
+
+  it('keeps the anchor selection when nothing could be deleted', () => {
+    useDocumentStore.getState().replaceProject(
+      projectWith([createPath({ id: 'curve', d: 'not path data' })]),
+      true,
+    )
+    const selection = [{ nodeId: 'curve', subpath: 0, index: 0 }]
+    useNodeEditStore.getState().select(selection)
+
+    deleteSelectedAnchors()
+
+    expect(useNodeEditStore.getState().selected).toEqual(selection)
+    expect(useSelectionStore.getState().selectedIds).toEqual(['curve'])
+  })
+
+  it('names the skipped keyframes in singular or plural', () => {
+    const incompatible = (id: string, time: number, value: string) => (
+      { id, time, value, easing: { kind: 'linear' as const } }
+    )
+    const track: AnimTrack = {
+      id: 'track-d',
+      nodeId: 'curve',
+      property: 'pathD',
+      keyframes: [
+        incompatible('k0', 0, 'M0 0 L100 0 L100 100'),
+        incompatible('k1', 1000, 'M0 0 L10 0 L20 0 L30 30'),
+      ],
+    }
+    useDocumentStore.getState().replaceProject(
+      projectWith([createPath({ id: 'curve', d: 'M0 0 L100 0 L100 100' })], [track]),
+      true,
+    )
+    useNodeEditStore.getState().select([{ nodeId: 'curve', subpath: 0, index: 1 }])
+
+    deleteSelectedAnchors()
+
+    expect(useToastStore.getState().messages.map((entry) => entry.message))
+      .toEqual([{ key: 'nodeEdit.keyframeSkipped' }])
+
+    useToastStore.setState({ messages: [] })
+    useDocumentStore.getState().replaceProject(
+      projectWith([createPath({ id: 'curve', d: 'M0 0 L100 0 L100 100' })], [{
+        ...track,
+        keyframes: [...track.keyframes, incompatible('k2', 2000, 'M0 0 L5 0 L10 0 L15 15')],
+      }]),
+      true,
+    )
+    useNodeEditStore.getState().select([{ nodeId: 'curve', subpath: 0, index: 1 }])
+
+    deleteSelectedAnchors()
+
+    expect(useToastStore.getState().messages.map((entry) => entry.message))
+      .toEqual([{ key: 'nodeEdit.keyframesSkipped', vars: { count: 2 } }])
   })
 
   it('selects every anchor of the edited paths', () => {

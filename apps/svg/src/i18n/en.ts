@@ -134,6 +134,7 @@ export const en = {
   'props.pathData': 'Path d',
 
   'nodeEdit.hintSelectPath': 'Select a path to edit its nodes',
+  'nodeEdit.hintUnparsable': 'This path’s data could not be parsed; it is left unchanged.',
   'nodeEdit.corner': 'Corner',
   'nodeEdit.smooth': 'Smooth',
   'nodeEdit.symmetric': 'Symmetric',
@@ -141,6 +142,7 @@ export const en = {
   'nodeEdit.deleteNode': 'Delete node',
   'nodeEdit.closePath': 'Close path',
   'nodeEdit.openPath': 'Open path',
+  'nodeEdit.keyframeSkipped': '1 keyframe has a different path structure and was not changed',
   'nodeEdit.keyframesSkipped': '{count} keyframes have a different path structure and were not changed',
   'props.text': 'Text',
   'props.content': 'Content',

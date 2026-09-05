@@ -139,6 +139,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'props.pathData': '路径数据',
 
   'nodeEdit.hintSelectPath': '选择一个路径以编辑其节点',
+  'nodeEdit.hintUnparsable': '无法解析该路径的数据，其内容保持不变。',
   'nodeEdit.corner': '尖角',
   'nodeEdit.smooth': '平滑',
   'nodeEdit.symmetric': '对称',
@@ -146,6 +147,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'nodeEdit.deleteNode': '删除节点',
   'nodeEdit.closePath': '闭合路径',
   'nodeEdit.openPath': '打开路径',
+  'nodeEdit.keyframeSkipped': '1 个关键帧的路径结构不同，未被修改',
   'nodeEdit.keyframesSkipped': '{count} 个关键帧的路径结构不同，未被修改',
   'props.text': '文本',
   'props.content': '内容',

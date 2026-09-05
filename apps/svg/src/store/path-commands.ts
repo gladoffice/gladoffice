@@ -13,6 +13,7 @@ import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import type {
   AnimTrack,
   EllipseNode,
+  KeyframeValue,
   LineNode,
   NodeId,
   PathNode,
@@ -162,23 +163,41 @@ function applyStructureOp(path: EditablePath, op: PathStructureOp): EditablePath
   }
 }
 
-/** The op applied to `d`, or `null` when it cannot or must not be written. */
-function structuredPathData(d: string, op: PathStructureOp): string | null {
-  const path = parseEditablePath(d)
-  if (!path) return null
-  const next = applyStructureOp(path, op)
-  // An empty result is handled by removing the node, never by writing an empty `d`.
-  return next.subpaths.length === 0 ? null : serializeEditablePath(next)
+/** Structure signatures of the edited base value, before and after the op. */
+interface BaseStructure { before: string; after: string }
+
+function baseStructure(path: EditablePath, edited: EditablePath): BaseStructure {
+  return { before: pathStructureSignature(path), after: pathStructureSignature(edited) }
 }
 
-/** Keyframes that share the base structure follow the edit; the others cannot. */
-function structuredTrack(track: AnimTrack, signature: string, op: PathStructureOp): AnimTrack {
+/**
+ * The keyframe value after the op, or `null` when the keyframe cannot follow.
+ *
+ * Equal signatures *before* the op are not enough: the letters say `L` only when
+ * both adjacent handles are missing, so two compatible values can still diverge
+ * (deleting an anchor keeps the surviving outer handles, and a kind change
+ * creates no handle towards a coincident neighbour). The result therefore has to
+ * land on the same structure as the edited base as well.
+ */
+function followingValue(
+  value: KeyframeValue,
+  base: BaseStructure,
+  op: PathStructureOp,
+): string | null {
+  if (typeof value !== 'string') return null
+  const path = parseEditablePath(value)
+  if (!path || pathStructureSignature(path) !== base.before) return null
+  const edited = applyStructureOp(path, op)
+  // An empty result is handled by removing the node, never by writing an empty `d`.
+  if (edited.subpaths.length === 0 || pathStructureSignature(edited) !== base.after) return null
+  return serializeEditablePath(edited)
+}
+
+/** Keyframes that follow the edit are rewritten; the others are left alone. */
+function structuredTrack(track: AnimTrack, base: BaseStructure, op: PathStructureOp): AnimTrack {
   let changed = false
   const keyframes = track.keyframes.map((keyframe) => {
-    if (typeof keyframe.value !== 'string') return keyframe
-    const path = parseEditablePath(keyframe.value)
-    if (!path || pathStructureSignature(path) !== signature) return keyframe
-    const value = structuredPathData(keyframe.value, op)
+    const value = followingValue(keyframe.value, base, op)
     if (value === null || value === keyframe.value) return keyframe
     changed = true
     return { ...keyframe, value }
@@ -186,14 +205,17 @@ function structuredTrack(track: AnimTrack, signature: string, op: PathStructureO
   return changed ? { ...track, keyframes } : track
 }
 
-function incompatibleKeyframes(project: Project, nodeId: NodeId, signature: string): number {
+function incompatibleKeyframes(
+  project: Project,
+  nodeId: NodeId,
+  base: BaseStructure,
+  op: PathStructureOp,
+): number {
   return project.tracks.reduce((count, track) => {
     if (!isPathDTrack(track, nodeId)) return count
-    return count + track.keyframes.filter((keyframe) => {
-      if (typeof keyframe.value !== 'string') return true
-      const path = parseEditablePath(keyframe.value)
-      return !path || pathStructureSignature(path) !== signature
-    }).length
+    return count + track.keyframes.filter((keyframe) => (
+      followingValue(keyframe.value, base, op) === null
+    )).length
   }, 0)
 }
 
@@ -213,8 +235,9 @@ export function ApplyPathStructureCommand(
   if (!node || node.type !== 'path') return null
   const base = parseEditablePath(node.d)
   if (!base) return null
+  const editedBase = applyStructureOp(base, op)
 
-  if (applyStructureOp(base, op).subpaths.length === 0) {
+  if (editedBase.subpaths.length === 0) {
     const command = RemoveNodesCommand([nodeId])
     command.label = 'command.editPath'
     return { command, skippedKeyframes: 0 }
@@ -227,15 +250,17 @@ export function ApplyPathStructureCommand(
       if (!target || target.type !== 'path') return current
       const path = parseEditablePath(target.d)
       if (!path) return current
-      const signature = pathStructureSignature(path)
+      const edited = applyStructureOp(path, op)
+      if (edited.subpaths.length === 0) return current
+      const structure = baseStructure(path, edited)
 
       let next = current
-      const d = structuredPathData(target.d, op)
-      if (d !== null && d !== target.d) {
+      const d = serializeEditablePath(edited)
+      if (d !== target.d) {
         next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...target, d } } }
       }
       const tracks = next.tracks.map((track) => (
-        isPathDTrack(track, nodeId) ? structuredTrack(track, signature, op) : track
+        isPathDTrack(track, nodeId) ? structuredTrack(track, structure, op) : track
       ))
       if (tracks.some((track, index) => track !== next.tracks[index])) next = { ...next, tracks }
       return next
@@ -244,5 +269,8 @@ export function ApplyPathStructureCommand(
       return preApplyProject
     },
   }
-  return { command, skippedKeyframes: incompatibleKeyframes(project, nodeId, pathStructureSignature(base)) }
+  return {
+    command,
+    skippedKeyframes: incompatibleKeyframes(project, nodeId, baseStructure(base, editedBase), op),
+  }
 }

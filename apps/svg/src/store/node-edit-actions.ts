@@ -1,4 +1,3 @@
-import { showToast } from '../components/Toasts'
 import { nodeWithOverrides } from '../engine/apply'
 import {
   moveAnchors,
@@ -19,6 +18,7 @@ import { ApplyPathStructureCommand } from './path-commands'
 import type { PathStructureOp } from './path-commands'
 import { usePlaybackStore } from './playback'
 import { useSelectionStore } from './selection'
+import { showToast } from './toasts'
 
 /**
  * Node tool actions shared by the canvas, the keyboard and the inspector:
@@ -82,7 +82,11 @@ export function selectedAnchorsByNode(): Map<NodeId, AnchorRef[]> {
 }
 
 function reportSkipped(count: number): void {
-  if (count > 0) showToast(msg('nodeEdit.keyframesSkipped', { count }), 'warning')
+  if (count <= 0) return
+  const message = count === 1
+    ? msg('nodeEdit.keyframeSkipped')
+    : msg('nodeEdit.keyframesSkipped', { count })
+  showToast(message, 'warning')
 }
 
 /**
@@ -129,11 +133,19 @@ export function deleteSelectedAnchors(): void {
   const grouped = selectedAnchorsByNode()
   if (grouped.size === 0) return
   const mergeKey = nextMergeKey('delete')
+  const edited = new Set<NodeId>()
   let skipped = 0
   for (const [nodeId, refs] of grouped) {
-    skipped += executeStructureOp(nodeId, { kind: 'delete', refs }, mergeKey) ?? 0
+    const result = executeStructureOp(nodeId, { kind: 'delete', refs }, mergeKey)
+    if (result === null) continue
+    edited.add(nodeId)
+    skipped += result
   }
-  useNodeEditStore.getState().clear()
+  if (edited.size === 0) return
+
+  // Only the anchors that were really deleted leave the selection.
+  const kept = useNodeEditStore.getState().selected.filter((anchor) => !edited.has(anchor.nodeId))
+  useNodeEditStore.getState().select(kept)
   // A path that lost every anchor is gone; it must not stay selected either.
   const nodes = useDocumentStore.getState().project.nodes
   const selectedIds = useSelectionStore.getState().selectedIds
@@ -197,7 +209,9 @@ export function addNodeBetweenSelectedAnchors(): void {
     const path = editablePathOf(project, nodeId)
     if (!path) continue
     for (const { subpath, segment } of adjacentSelectedSegments(path, refs)) {
-      skipped += executeStructureOp(nodeId, { kind: 'insert', subpath, segment, t: 0.5 }, mergeKey) ?? 0
+      const result = executeStructureOp(nodeId, { kind: 'insert', subpath, segment, t: 0.5 }, mergeKey)
+      if (result === null) continue
+      skipped += result
       // Earlier inserts sit at higher indices, so they move up by one.
       for (const anchor of inserted) {
         if (anchor.nodeId === nodeId && anchor.subpath === subpath) anchor.index += 1

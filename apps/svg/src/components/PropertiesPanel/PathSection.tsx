@@ -51,11 +51,17 @@ export function PathSection({ project, nodes }: { project: Project; nodes: Scene
   const selected = useNodeEditStore((state) => state.selected)
   // Parsing is keyed by the path data so panel re-renders during a drag are cheap.
   const signature = nodes.map((node) => (node.type === 'path' ? `${node.id}:${node.d}` : '')).join('|')
-  const paths = useMemo<EditedPath[]>(() => nodes.flatMap((node) => {
-    if (node.type !== 'path') return []
-    const path = parseEditablePath(node.d)
-    return path ? [{ nodeId: node.id, path }] : []
-  }), [signature])
+  const { paths, unparsable } = useMemo<{ paths: EditedPath[]; unparsable: boolean }>(() => {
+    const parsed: EditedPath[] = []
+    let failed = false
+    for (const node of nodes) {
+      if (node.type !== 'path') continue
+      const path = parseEditablePath(node.d)
+      if (path) parsed.push({ nodeId: node.id, path })
+      else failed = true
+    }
+    return { paths: parsed, unparsable: failed }
+  }, [signature])
 
   const anchors = selected.flatMap((selection) => resolveAnchor(paths, selection) ?? [])
   const kinds = new Set(anchors.map((entry) => entry.anchor.kind))
@@ -101,7 +107,11 @@ export function PathSection({ project, nodes }: { project: Project; nodes: Scene
     <section className="property-section shape-property-section path-node-section" aria-labelledby="path-node-heading">
       <h2 id="path-node-heading">{t('props.path')}</h2>
       {paths.length === 0
-        ? <p className="path-node-hint">{t('nodeEdit.hintSelectPath')}</p>
+        ? (
+            <p className="path-node-hint">
+              {t(unparsable ? 'nodeEdit.hintUnparsable' : 'nodeEdit.hintSelectPath')}
+            </p>
+          )
         : (
             <>
               <div className="arrange-buttons path-node-kinds">

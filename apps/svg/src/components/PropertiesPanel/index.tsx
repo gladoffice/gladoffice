@@ -18,7 +18,6 @@ import type {
 import { SetNodePropsCommand } from '../../store/commands'
 import type { Command, NodePropsPatch } from '../../store/commands'
 import { useDocumentStore } from '../../store/document'
-import { useModeStore } from '../../store/mode'
 import { usePlaybackStore } from '../../store/playback'
 import { useSelectionStore } from '../../store/selection'
 import { useTimelineStore } from '../../store/timeline'

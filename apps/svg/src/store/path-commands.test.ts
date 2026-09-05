@@ -173,8 +173,8 @@ describe('ApplyPathStructureCommand', () => {
   const compatible = 'M0 0 L100 0 L100 100'
   const wider = 'M0 0 L200 0 L200 200'
 
-  function morphingPath(keyframeValues: string[]): void {
-    const path = createPath({ id: 'curve', d: compatible })
+  function morphingPathFrom(base: string, keyframeValues: string[]): void {
+    const path = createPath({ id: 'curve', d: base })
     const track: AnimTrack = {
       id: 'track-d',
       nodeId: 'curve',
@@ -187,6 +187,10 @@ describe('ApplyPathStructureCommand', () => {
       })),
     }
     useDocumentStore.getState().replaceProject(projectWith([path], [track]), true)
+  }
+
+  function morphingPath(keyframeValues: string[]): void {
+    morphingPathFrom(compatible, keyframeValues)
   }
 
   beforeEach(() => {
@@ -265,6 +269,7 @@ describe('ApplyPathStructureCommand', () => {
       refs: [{ subpath: 0, index: 1 }],
       anchorKind: 'smooth',
     })
+    expect(result!.skippedKeyframes).toBe(0)
 
     useDocumentStore.getState().execute(result!.command)
 
@@ -273,6 +278,58 @@ describe('ApplyPathStructureCommand', () => {
     expect(signatureOf(base)).toBe('MCC')
     expect(project.tracks[0].keyframes.map((keyframe) => signatureOf(String(keyframe.value))))
       .toEqual(['MCC', 'MCC'])
+  })
+
+  it('propagates a compatible delete to every keyframe', () => {
+    const result = ApplyPathStructureCommand('curve', { kind: 'delete', refs: [{ subpath: 0, index: 1 }] })
+    expect(result!.skippedKeyframes).toBe(0)
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    expect((project.nodes.curve as PathNode).d).toBe('M0 0 L100 100')
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
+      .toEqual(['M0 0 L100 100', 'M0 0 L200 200'])
+  })
+
+  it('skips a keyframe whose deleted join keeps a different handle than the base', () => {
+    // Both start as "MCL", but the surviving outer handles differ: joining the
+    // neighbours leaves the base straight and the keyframe curved.
+    morphingPathFrom(
+      'M0 0 C0 0 50 0 100 0 L100 100',
+      ['M0 0 C0 0 50 0 100 0 L100 100', 'M0 0 C30 0 100 0 100 0 L100 100'],
+    )
+
+    const result = ApplyPathStructureCommand('curve', { kind: 'delete', refs: [{ subpath: 0, index: 1 }] })
+    expect(result!.skippedKeyframes).toBe(1)
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    expect(signatureOf((project.nodes.curve as PathNode).d)).toBe('ML')
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
+      .toEqual(['M0 0 L100 100', 'M0 0 C30 0 100 0 100 0 L100 100'])
+  })
+
+  it('skips a keyframe where a smooth kind creates no handle', () => {
+    // "MLL" on both sides, but the keyframe's previous anchor coincides with the
+    // edited one, so no incoming handle is created and the structures diverge.
+    morphingPathFrom('M0 0 L10 0 L20 0', ['M0 0 L10 0 L20 0', 'M0 0 L0 0 L20 0'])
+
+    const result = ApplyPathStructureCommand('curve', {
+      kind: 'setKind',
+      refs: [{ subpath: 0, index: 1 }],
+      anchorKind: 'smooth',
+    })
+    expect(result!.skippedKeyframes).toBe(1)
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    expect(signatureOf((project.nodes.curve as PathNode).d)).toBe('MCC')
+    // The compatible keyframe follows, the coincident one keeps its own data.
+    expect(signatureOf(String(project.tracks[0].keyframes[0].value))).toBe('MCC')
+    expect(String(project.tracks[0].keyframes[1].value)).toBe('M0 0 L0 0 L20 0')
   })
 
   it('returns null for a node whose path data cannot be parsed', () => {

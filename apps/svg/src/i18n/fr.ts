@@ -142,6 +142,7 @@ export const fr: Record<EnglishKey, string> = {
   'props.pathData': 'Données du tracé',
 
   'nodeEdit.hintSelectPath': 'Sélectionnez un tracé pour modifier ses nœuds',
+  'nodeEdit.hintUnparsable': 'Les données de ce tracé n’ont pas pu être analysées ; elles restent inchangées.',
   'nodeEdit.corner': 'Angle',
   'nodeEdit.smooth': 'Lisse',
   'nodeEdit.symmetric': 'Symétrique',
@@ -149,6 +150,7 @@ export const fr: Record<EnglishKey, string> = {
   'nodeEdit.deleteNode': 'Supprimer le nœud',
   'nodeEdit.closePath': 'Fermer le tracé',
   'nodeEdit.openPath': 'Ouvrir le tracé',
+  'nodeEdit.keyframeSkipped': '1 image clé a une structure de tracé différente et n’a pas été modifiée',
   'nodeEdit.keyframesSkipped': '{count} images clés ont une structure de tracé différente et n’ont pas été modifiées',
   'props.text': 'Texte',
   'props.content': 'Contenu',
