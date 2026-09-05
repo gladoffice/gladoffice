@@ -14,10 +14,12 @@ import { usePlayback } from './hooks/usePlayback'
 import { useWindowTitle } from './hooks/useWindowTitle'
 import { getLocale, subscribeLocale, t } from './i18n'
 import { useDocumentStore } from './store/document'
+import { useModeStore } from './store/mode'
 
 function App() {
   const locale = useSyncExternalStore(subscribeLocale, getLocale, getLocale)
   const documentName = useDocumentStore((state) => state.project.name)
+  const mode = useModeStore((state) => state.mode)
   useKeyboardShortcuts()
   usePlayback()
   useWindowTitle()
@@ -29,7 +31,7 @@ function App() {
   }, [locale])
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${mode === 'design' ? ' is-design-mode' : ''}`}>
       <MenuBar />
       <Toolbar />
       <PanelErrorBoundary panelKey="panel.canvas" fallbackClassName="canvas-stage">
@@ -38,9 +40,11 @@ function App() {
       <PanelErrorBoundary panelKey="panel.inspector" fallbackClassName="side-panel">
         <SidePanel />
       </PanelErrorBoundary>
-      <PanelErrorBoundary panelKey="panel.timeline" fallbackClassName="timeline-dock">
-        <TimelineDock />
-      </PanelErrorBoundary>
+      {mode === 'animate' && (
+        <PanelErrorBoundary panelKey="panel.timeline" fallbackClassName="timeline-dock">
+          <TimelineDock />
+        </PanelErrorBoundary>
+      )}
       {autosave.restoreAvailable && (
         <aside className="autosave-restore" role="status">
           <span><strong>{t('autosave.found')}</strong> {t('autosave.restoreQuestion')}</span>

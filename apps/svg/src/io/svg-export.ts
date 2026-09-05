@@ -9,14 +9,16 @@ import {
   type SvgSerializationContext,
 } from './svg-serialization'
 
+// Hidden layers stay in the static export as `display="none"` (Inkscape parity),
+// so a hidden layer survives a save-and-reopen cycle.
 function renderNode(id: string, context: SvgSerializationContext, ancestors: ReadonlySet<string>): string {
   const node = context.project.nodes[id]
-  if (!node || !node.visible || ancestors.has(id)) return ''
+  if (!node || ancestors.has(id)) return ''
   const nextAncestors = new Set(ancestors).add(id)
   const children = node.type === 'group'
     ? node.children.map((childId) => renderNode(childId, context, nextAncestors)).join('')
     : undefined
-  return serializeNodeElement(node, context, { children })
+  return serializeNodeElement(node, context, { children, hidden: !node.visible })
 }
 
 export function exportStaticSvg(project: Project, timeMs?: number): string {
@@ -31,7 +33,7 @@ export function exportStaticSvg(project: Project, timeMs?: number): string {
           ))),
         }
       })()
-  const context = createSvgSerializationContext(sampledProject)
+  const context = createSvgSerializationContext(sampledProject, { includeHidden: true })
   const definitions = serializeGradientDefinitions(context)
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
   return serializeSvgRoot(sampledProject, definitions, content)

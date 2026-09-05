@@ -8,6 +8,7 @@ import { exportStaticSvg } from '../../io/svg-export'
 import type { Project } from '../../model/types'
 import { browserRasterizer, platform } from '../../platform'
 import type { FfmpegInfo, VideoFormat, VideoStage } from '../../platform/video'
+import { useModeStore } from '../../store/mode'
 
 type ExportFormat = 'animated-svg' | 'static-svg' | 'project-json' | 'lottie' | 'video'
 type TextExportFormat = Exclude<ExportFormat, 'video'>
@@ -125,7 +126,10 @@ function downloadText(contents: string, filename: string, mimeType: string): voi
 }
 
 export function ExportDialog({ project, currentTime, onClose }: ExportDialogProps) {
-  const [format, setFormat] = useState<ExportFormat>('animated-svg')
+  // Design mode has no animation on screen, so it opens on the static export.
+  const [format, setFormat] = useState<ExportFormat>(
+    () => useModeStore.getState().mode === 'design' ? 'static-svg' : 'animated-svg',
+  )
   const [loop, setLoop] = useState(true)
   const [filename, setFilename] = useState(`${filenameStem(project.name)}.svg`)
   const [status, setStatus] = useState('')

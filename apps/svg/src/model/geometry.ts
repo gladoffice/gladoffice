@@ -44,6 +44,19 @@ function scaling(x: number, y: number): Matrix {
   return { a: x, b: 0, c: 0, d: y, e: 0, f: 0 }
 }
 
+function skewingX(degrees: number): Matrix {
+  return { a: 1, b: 0, c: Math.tan((degrees * Math.PI) / 180), d: 1, e: 0, f: 0 }
+}
+
+function toDegrees(radians: number): number {
+  return (radians * 180) / Math.PI
+}
+
+function cleanNumber(value: number): number {
+  if (Math.abs(value) < 1e-10) return 0
+  return Number(value.toFixed(8))
+}
+
 function around(matrix: Matrix, x: number, y: number): Matrix {
   return multiplyMatrices(
     multiplyMatrices(translation(x, y), matrix),
@@ -62,7 +75,62 @@ export function matrixForTransform(transform: Transform): Matrix {
     transform.anchorX,
     transform.anchorY,
   )
-  return multiplyMatrices(multiplyMatrices(translation(transform.x, transform.y), rotated), scaled)
+  const placed = multiplyMatrices(
+    multiplyMatrices(translation(transform.x, transform.y), rotated),
+    scaled,
+  )
+  const skewX = transform.skewX ?? 0
+  if (skewX === 0) return placed
+  return multiplyMatrices(placed, around(skewingX(skewX), transform.anchorX, transform.anchorY))
+}
+
+/** Translate, rotate and scale approximation used when a matrix carries no skew. */
+function decomposeWithoutSkew(matrix: Matrix): Transform {
+  const scaleX = Math.hypot(matrix.a, matrix.b)
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c
+  const scaleY = scaleX > 1e-10 ? determinant / scaleX : Math.hypot(matrix.c, matrix.d)
+  const rotationDegrees = scaleX > 1e-10 ? toDegrees(Math.atan2(matrix.b, matrix.a)) : 0
+  return {
+    x: cleanNumber(matrix.e),
+    y: cleanNumber(matrix.f),
+    rotation: cleanNumber(rotationDegrees),
+    scaleX: cleanNumber(scaleX),
+    scaleY: cleanNumber(scaleY),
+    anchorX: 0,
+    anchorY: 0,
+  }
+}
+
+/**
+ * Split an affine matrix into the editor transform (anchor at the origin).
+ * `exact` is false for singular matrices, where the translate/rotate/scale
+ * approximation is returned instead.
+ */
+export function decomposeMatrix(matrix: Matrix): { transform: Transform; exact: boolean } {
+  const scaleX = Math.hypot(matrix.a, matrix.b)
+  if (scaleX < 1e-12) return { transform: decomposeWithoutSkew(matrix), exact: false }
+  const shear = matrix.a * matrix.c + matrix.b * matrix.d
+  if (Math.abs(shear) < 1e-9) return { transform: decomposeWithoutSkew(matrix), exact: true }
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c
+  return {
+    transform: {
+      x: cleanNumber(matrix.e),
+      y: cleanNumber(matrix.f),
+      rotation: cleanNumber(toDegrees(Math.atan2(matrix.b, matrix.a))),
+      scaleX: cleanNumber(scaleX),
+      scaleY: cleanNumber(determinant / scaleX),
+      anchorX: 0,
+      anchorY: 0,
+      skewX: cleanNumber(toDegrees(Math.atan2(shear, matrix.a * matrix.a + matrix.b * matrix.b))),
+    },
+    exact: true,
+  }
+}
+
+/** True when the transform has no visible effect; the anchor is irrelevant. */
+export function isIdentityTransform(transform: Transform): boolean {
+  return transform.x === 0 && transform.y === 0 && transform.rotation === 0
+    && transform.scaleX === 1 && transform.scaleY === 1 && (transform.skewX ?? 0) === 0
 }
 
 export function compensateTransformForAnchor(
@@ -272,6 +340,15 @@ function localPoints(node: SceneNode): Vec2[] {
         { x: startX + width, y: -node.fontSize * 0.8 },
         { x: startX + width, y: node.fontSize * 0.2 },
         { x: startX, y: node.fontSize * 0.2 },
+      ]
+    }
+    case 'foreign': {
+      const box = node.bbox ?? { x: 0, y: 0, width: 0, height: 0 }
+      return [
+        { x: box.x, y: box.y },
+        { x: box.x + box.width, y: box.y },
+        { x: box.x + box.width, y: box.y + box.height },
+        { x: box.x, y: box.y + box.height },
       ]
     }
     case 'ellipse':

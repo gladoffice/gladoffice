@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPath, createRect, createText } from '../model/factories'
+import { createForeign, createPath, createRect, createText } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 
@@ -128,5 +128,27 @@ describe('exportLottie', () => {
     expect(result.warnings.some((warning) => warning.includes('gradient'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('Text node'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('resampled onto their union'))).toBe(true)
+  })
+
+  it('warns once when exported nodes carry clipping, masking or filter attributes', () => {
+    const clipped = createRect({ id: 'clipped', name: 'Clipped', attrs: { 'clip-path': 'url(#c)' } })
+    const filtered = createRect({ id: 'filtered', name: 'Filtered', attrs: { filter: 'url(#f)' } })
+    const plain = createRect({ id: 'plain', name: 'Plain', attrs: { 'data-x': '1' } })
+    const result = exportLottie(project([clipped, filtered, plain]))
+
+    expect(result.warningMessages.filter((message) => message.key === 'io.lottie.attrsIgnored')).toHaveLength(1)
+    expect(exportLottie(project([plain])).warningMessages).toEqual([])
+  })
+
+  it('skips foreign elements with a dedicated warning', () => {
+    const rect = createRect({ id: 'card', name: 'Card' })
+    const foreign = createForeign({ id: 'use', name: 'Reused shape', tag: 'use', markup: '<use href="#card"/>' })
+    const result = exportLottie(project([rect, foreign]))
+
+    expect(result.lottie.layers).toHaveLength(1)
+    expect(result.warningMessages).toContainEqual({
+      key: 'io.lottie.foreignSkipped',
+      vars: { node: 'Reused shape' },
+    })
   })
 })

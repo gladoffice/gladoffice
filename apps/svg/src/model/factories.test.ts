@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createDefaultProject,
   createEllipse,
+  createForeign,
   createGroup,
   createImage,
   createLine,
@@ -43,6 +44,34 @@ describe('node factories', () => {
     })
   })
 
+  it('creates a foreign node with neutral paint and preserved markup', () => {
+    expect(createForeign()).toMatchObject({
+      type: 'foreign',
+      name: 'Foreign',
+      tag: 'g',
+      markup: '<g/>',
+      bbox: null,
+      fill: { kind: 'none' },
+      stroke: null,
+    })
+    expect(createForeign({
+      id: 'use-1',
+      tag: 'use',
+      markup: '<use href="#a" x="50"/>',
+      bbox: { x: 1, y: 2, width: 3, height: 4 },
+      attrs: { id: 'a', 'clip-path': 'url(#c)' },
+      preservedChildren: '<title>Kept</title>',
+    })).toMatchObject({
+      id: 'use-1',
+      type: 'foreign',
+      tag: 'use',
+      markup: '<use href="#a" x="50"/>',
+      bbox: { x: 1, y: 2, width: 3, height: 4 },
+      attrs: { id: 'a', 'clip-path': 'url(#c)' },
+      preservedChildren: '<title>Kept</title>',
+    })
+  })
+
   it('creates every scene node kind', () => {
     const nodes = [
       createGroup(),
@@ -53,6 +82,7 @@ describe('node factories', () => {
       createPath(),
       createText(),
       createImage(),
+      createForeign(),
     ]
 
     expect(nodes.map((node) => node.type)).toEqual([
@@ -64,6 +94,7 @@ describe('node factories', () => {
       'path',
       'text',
       'image',
+      'foreign',
     ])
     expect(new Set(nodes.map((node) => node.id)).size).toBe(nodes.length)
   })

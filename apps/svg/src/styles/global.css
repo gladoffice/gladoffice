@@ -118,7 +118,10 @@ input:focus-visible {
 .layer-context-menu {
   position: absolute;
   z-index: 20;
+  /* Sized by the widest item so no label wraps under its shortcut column. */
+  width: max-content;
   min-width: 224px;
+  max-width: 320px;
   padding: 5px;
   border: 1px solid #3a414e;
   border-radius: 6px;
@@ -168,6 +171,8 @@ input:focus-visible {
   color: var(--text-1);
   font-family: inherit;
   font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .menu-separator,
@@ -367,6 +372,53 @@ input:focus-visible {
   stroke: #8eb5ff;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
+}
+
+/*
+ * Node tool overlay: everything is drawn in world space with sizes divided by
+ * the zoom, so the stroke widths and radii come from the components inline.
+ */
+.node-edit-outline {
+  fill: none;
+  stroke: var(--blue);
+  pointer-events: none;
+}
+
+.node-edit-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: crosshair;
+}
+
+.node-edit-handle-line {
+  stroke: var(--blue);
+  pointer-events: none;
+}
+
+.node-edit-handle {
+  fill: #fff;
+  stroke: var(--blue);
+}
+
+.node-edit-anchor > :where(rect, circle) {
+  fill: #fff;
+  stroke: var(--blue);
+}
+
+.node-edit-anchor.is-selected > :where(rect, circle) {
+  fill: var(--blue);
+  stroke: #fff;
+}
+
+.node-edit-anchor .node-edit-anchor-dot {
+  fill: var(--blue);
+  stroke: none;
+}
+
+.node-edit-anchor.is-selected .node-edit-anchor-dot {
+  fill: #fff;
+  stroke: none;
 }
 
 .canvas-text-editor {
@@ -685,6 +737,60 @@ input:focus-visible {
   min-height: 70px;
   font-family: var(--ui-mono);
   font-size: 9px;
+}
+
+.foreign-properties {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.foreign-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-1);
+  font-size: 10px;
+}
+
+.foreign-tag {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-0);
+  font: 10px var(--ui-mono);
+}
+
+.foreign-markup-field {
+  width: 100%;
+  margin-top: 0;
+}
+
+/* Beats the 26px input height further down so the 8 rows are visible. */
+.wide-property-field.foreign-markup-field textarea {
+  height: auto;
+  min-height: 0;
+  font-family: var(--ui-mono);
+  resize: vertical;
+}
+
+.foreign-markup-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 11px;
+}
+
+.foreign-apply {
+  padding: 5px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--fg-0);
+  background: var(--bg-2);
+  cursor: pointer;
+}
+
+.foreign-apply:hover {
+  background: var(--bg-3);
 }
 
 .wide-property-field {
@@ -1984,6 +2090,11 @@ textarea:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+/* Design mode unmounts the timeline dock; its row collapses so the canvas grows. */
+.app-shell.is-design-mode {
+  grid-template-rows: var(--top-height) minmax(0, 1fr) 0;
+}
+
 /* Top bar */
 .menu-bar {
   display: grid;
@@ -2090,6 +2201,38 @@ textarea:focus-visible,
   font-size: 12px;
 }
 
+.mode-switch {
+  display: flex;
+  height: 26px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-2);
+}
+
+.mode-switch button {
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--fg-1);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mode-switch button:hover {
+  color: var(--fg-0);
+}
+
+.mode-switch button.is-active {
+  color: var(--fg-0);
+  background: var(--bg-3);
+}
+
 .export-button {
   padding: 5px 12px;
   border: 0;
@@ -2128,6 +2271,21 @@ textarea:focus-visible,
 .timeline-context-menu button:hover,
 .timeline-easing-submenu button:hover {
   background: var(--bg-2);
+}
+
+.menu-item-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.menu-radio-mark {
+  width: 10px;
+  flex: none;
+  color: var(--blue);
+  font-size: 11px;
 }
 
 .menu-popover button.is-danger,
@@ -2651,6 +2809,57 @@ textarea:focus-visible,
   border: 0;
   color: var(--fg-0);
   background: var(--bg-2);
+}
+
+.arrange-buttons button.is-active {
+  color: #7faaff;
+  background: var(--blue-soft);
+}
+
+.arrange-buttons button:disabled {
+  color: var(--fg-2);
+  background: transparent;
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Path section of the Node tool: kind buttons, actions and the anchor hint. */
+.path-node-kinds {
+  margin-bottom: 8px;
+}
+
+.path-node-actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.path-node-actions button {
+  height: 26px;
+  flex: 1;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--fg-0);
+  background: var(--bg-2);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.path-node-actions button:hover:not(:disabled) {
+  background: var(--bg-3);
+}
+
+.path-node-actions button:disabled {
+  color: var(--fg-2);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.path-node-hint {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 11px;
 }
 
 .animatable-property-row {

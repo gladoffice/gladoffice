@@ -26,6 +26,7 @@ import { AddNodeCommand } from '../store/structure-commands'
 import { useToolStore } from '../store/tool'
 import type { ToolName } from '../store/tool'
 import { useViewportStore } from '../store/viewport'
+import { useNodeEditing } from './useNodeEditing'
 
 interface Marquee extends BBox {}
 
@@ -264,6 +265,8 @@ export function useCanvasInteraction(
     }
   }, [project.height, project.width, svgRef])
 
+  const nodeEditing = useNodeEditing(displayProject, toProjectPoint, zoom)
+
   const addAndSelect = useCallback((node: Parameters<typeof AddNodeCommand>[0]) => {
     useDocumentStore.getState().execute(AddNodeCommand(node))
     useSelectionStore.getState().select([node.id])
@@ -402,6 +405,7 @@ export function useCanvasInteraction(
       return
     }
     if (event.button !== 0) return
+    if (activeTool === 'node' && nodeEditing.onPointerDown(event)) return
 
     const start = toProjectPoint(event.clientX, event.clientY)
     if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
@@ -485,9 +489,10 @@ export function useCanvasInteraction(
     event.currentTarget.setPointerCapture(event.pointerId)
     gesture.current = { kind: 'marquee', pointerId: event.pointerId, start, current: start, additive: event.shiftKey }
     setMarquee(normalizedBox(start, start))
-  }, [activeTool, displayProject, finishPen, finishPolygon, panX, panY, setPolygon, spacePressed, toProjectPoint, zoom])
+  }, [activeTool, displayProject, finishPen, finishPolygon, nodeEditing, panX, panY, setPolygon, spacePressed, toProjectPoint, zoom])
 
   const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (nodeEditing.onPointerMove(event)) return
     const current = gesture.current
     if (!current || current.pointerId !== event.pointerId) return
 
@@ -566,9 +571,10 @@ export function useCanvasInteraction(
     command.mergeKey = current.mergeKey
     command.label = current.kind === 'move' ? 'Move selection' : current.kind === 'scale' ? 'Scale selection' : 'Rotate selection'
     useDocumentStore.getState().execute(command)
-  }, [toProjectPoint, zoom])
+  }, [nodeEditing, toProjectPoint, zoom])
 
   const endPointerGesture = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (nodeEditing.onPointerUp(event)) return
     const current = gesture.current
     if (!current || current.pointerId !== event.pointerId) return
 
@@ -618,13 +624,17 @@ export function useCanvasInteraction(
     if (current.kind === 'pan') setIsPanning(false)
     gesture.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
-  }, [addAndSelect, displayProject, setPen, zoom])
+  }, [addAndSelect, displayProject, nodeEditing, setPen, zoom])
 
   const onDoubleClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-    if (useToolStore.getState().active !== 'polygon' || polygonRef.current.length < 3) return
-    event.preventDefault()
-    finishPolygon()
-  }, [finishPolygon])
+    if (useToolStore.getState().active === 'polygon' && polygonRef.current.length >= 3) {
+      event.preventDefault()
+      finishPolygon()
+      return
+    }
+    // Double-clicking a shape with the Select tool enters node editing on it.
+    nodeEditing.onDoubleClick(event)
+  }, [finishPolygon, nodeEditing])
 
   const onWheel = useCallback((event: ReactWheelEvent<HTMLDivElement>) => {
     if (!event.ctrlKey) return
@@ -637,7 +647,8 @@ export function useCanvasInteraction(
   const cursorTool: ToolName = spacePressed ? 'hand' : activeTool
 
   return {
-    marquee,
+    marquee: marquee ?? nodeEditing.marquee,
+    nodeEditing,
     shapeDraft,
     polygonPoints,
     penAnchors,
@@ -656,6 +667,10 @@ export function useCanvasInteraction(
     onDoubleClick,
     onWheel,
     zoomAtViewportPoint,
-    selectionBBox: unionBBoxes(selectedIds.map((id) => getNodeWorldBBox(displayProject, id))),
+    // Paths under the Node tool wear anchors instead of a selection box.
+    selectionBBox: unionBBoxes(
+      selectedIds.filter((id) => !nodeEditing.editedIds.has(id))
+        .map((id) => getNodeWorldBBox(displayProject, id)),
+    ),
   }
 }

@@ -1,9 +1,11 @@
 import { nanoid } from 'nanoid'
+import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
 import { findParentId } from '../model/geometry'
 import type { NodeId, Project, SceneNode } from '../model/types'
 import type { Command } from './commands'
 import { useDocumentStore } from './document'
+import { ConvertToPathCommand } from './path-commands'
 import { useSelectionStore } from './selection'
 import { GroupCommand, RemoveNodesCommand, UngroupCommand } from './structure-commands'
 
@@ -159,6 +161,21 @@ export function deleteSelection(): void {
   if (ids.length === 0) return
   useDocumentStore.getState().execute(RemoveNodesCommand(ids))
   useSelectionStore.getState().clear()
+}
+
+/** True when Edit > Convert to Path would do something for this selection. */
+export function canConvertSelectionToPath(): boolean {
+  const project = useDocumentStore.getState().project
+  return useSelectionStore.getState().selectedIds.some((id) => {
+    const node = project.nodes[id]
+    return node !== undefined && isConvertibleToPath(node)
+  })
+}
+
+/** Turns every convertible shape of the selection into a path, in one entry. */
+export function convertSelectionToPath(): void {
+  const command = ConvertToPathCommand(useSelectionStore.getState().selectedIds)
+  if (command) useDocumentStore.getState().execute(command)
 }
 
 export function groupSelection(): void {

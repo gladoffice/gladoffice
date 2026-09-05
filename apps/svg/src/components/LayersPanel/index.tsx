@@ -29,7 +29,7 @@ interface DropTarget {
 
 const ICONS: Record<SceneNode['type'], IconName> = {
   group: 'group', rect: 'rect', ellipse: 'ellipse', line: 'line', polygon: 'polygon',
-  path: 'path', text: 'text', image: 'image',
+  path: 'path', text: 'text', image: 'image', foreign: 'foreign',
 }
 
 function destinationForDrop(project: Project, draggedId: NodeId, drop: DropTarget) {
@@ -185,7 +185,10 @@ export function LayersPanel() {
               }}
             />
           ) : (
-            <span className="layer-name">{node.name}</span>
+            // Foreign layers show the preserved tag so they stay identifiable.
+            <span className="layer-name" title={node.type === 'foreign' ? node.tag : undefined}>
+              {node.name}
+            </span>
           )}
           <button
             className={`layer-toggle${node.visible ? ' is-on' : ''}`}

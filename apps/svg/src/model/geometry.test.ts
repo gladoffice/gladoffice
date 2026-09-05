@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { createGroup, createRect } from './factories'
-import { compensateTransformForAnchor, getNodeWorldBBox, matrixForTransform } from './geometry'
-import type { Project, SceneNode } from './types'
+import { createForeign, createGroup, createRect } from './factories'
+import {
+  compensateTransformForAnchor,
+  decomposeMatrix,
+  getNodeWorldBBox,
+  isIdentityTransform,
+  matrixForTransform,
+  multiplyMatrices,
+} from './geometry'
+import type { Matrix } from './geometry'
+import type { Project, SceneNode, Transform } from './types'
 
 function projectWith(nodes: SceneNode[], rootIds: string[]): Project {
   return {
@@ -120,5 +128,179 @@ describe('compensateTransformForAnchor', () => {
     for (const component of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
       expect(after[component]).toBeCloseTo(before[component])
     }
+  })
+})
+
+function translationMatrix(x: number, y: number): Matrix {
+  return { a: 1, b: 0, c: 0, d: 1, e: x, f: y }
+}
+
+function rotationMatrix(degrees: number): Matrix {
+  const radians = (degrees * Math.PI) / 180
+  return { a: Math.cos(radians), b: Math.sin(radians), c: -Math.sin(radians), d: Math.cos(radians), e: 0, f: 0 }
+}
+
+function scalingMatrix(x: number, y: number): Matrix {
+  return { a: x, b: 0, c: 0, d: y, e: 0, f: 0 }
+}
+
+function skewMatrix(degrees: number): Matrix {
+  return { a: 1, b: 0, c: Math.tan((degrees * Math.PI) / 180), d: 1, e: 0, f: 0 }
+}
+
+/** translate(x y) translate(anchor) rotate(r) scale(sx sy) skewX(k) translate(-anchor) */
+function referenceMatrix(transform: Transform): Matrix {
+  return [
+    translationMatrix(transform.x, transform.y),
+    translationMatrix(transform.anchorX, transform.anchorY),
+    rotationMatrix(transform.rotation),
+    scalingMatrix(transform.scaleX, transform.scaleY),
+    skewMatrix(transform.skewX ?? 0),
+    translationMatrix(-transform.anchorX, -transform.anchorY),
+  ].reduce(multiplyMatrices)
+}
+
+function expectMatrixClose(actual: Matrix, expected: Matrix, precision = 9): void {
+  for (const key of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
+    expect(actual[key]).toBeCloseTo(expected[key], precision)
+  }
+}
+
+function randomGenerator(seed: number): () => number {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let value = Math.imul(state ^ (state >>> 15), 1 | state)
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+describe('matrixForTransform with skew', () => {
+  it('composes translate, rotate, scale and skewX in that order', () => {
+    const transform: Transform = {
+      x: 12, y: -8, rotation: 35, scaleX: 2, scaleY: 1.5,
+      anchorX: 6, anchorY: 9, skewX: 20,
+    }
+    expectMatrixClose(matrixForTransform(transform), referenceMatrix(transform))
+  })
+
+  it('is unchanged when skewX is zero or missing', () => {
+    const base: Transform = {
+      x: 4, y: 5, rotation: 18, scaleX: 1.4, scaleY: 0.6, anchorX: 3, anchorY: 2,
+    }
+    expect(matrixForTransform({ ...base, skewX: 0 })).toEqual(matrixForTransform(base))
+  })
+
+  it('keeps compensateTransformForAnchor exact for skewed transforms', () => {
+    const transform: Transform = {
+      x: 10, y: 20, rotation: -25, scaleX: 1.2, scaleY: 2, anchorX: 0, anchorY: 0, skewX: 30,
+    }
+    const compensated = compensateTransformForAnchor(transform, 40, 15)
+    expect(compensated.anchorX).toBe(40)
+    expect(compensated.anchorY).toBe(15)
+    expectMatrixClose(matrixForTransform(compensated), matrixForTransform(transform))
+  })
+})
+
+describe('decomposeMatrix', () => {
+  it('reads translation, rotation and scale from a matrix without skew', () => {
+    const transform: Transform = {
+      x: 7, y: -3, rotation: 42, scaleX: 2, scaleY: 3, anchorX: 0, anchorY: 0,
+    }
+    const result = decomposeMatrix(matrixForTransform(transform))
+    expect(result.exact).toBe(true)
+    expect(result.transform.skewX ?? 0).toBe(0)
+    expect(result.transform.x).toBeCloseTo(7, 6)
+    expect(result.transform.y).toBeCloseTo(-3, 6)
+    expect(result.transform.rotation).toBeCloseTo(42, 6)
+    expect(result.transform.scaleX).toBeCloseTo(2, 6)
+    expect(result.transform.scaleY).toBeCloseTo(3, 6)
+    expect(result.transform.anchorX).toBe(0)
+    expect(result.transform.anchorY).toBe(0)
+  })
+
+  it('extracts a pure horizontal skew exactly', () => {
+    const result = decomposeMatrix({ a: 1, b: 0, c: 0.5, d: 1, e: 10, f: 20 })
+    expect(result.exact).toBe(true)
+    expect(result.transform.skewX).toBeCloseTo(26.5650512, 6)
+    expect(result.transform.rotation).toBeCloseTo(0, 9)
+    expect(result.transform.scaleX).toBeCloseTo(1, 9)
+    expect(result.transform.scaleY).toBeCloseTo(1, 9)
+    expect(result.transform.x).toBe(10)
+    expect(result.transform.y).toBe(20)
+  })
+
+  it('falls back to the approximation for a singular matrix', () => {
+    const result = decomposeMatrix({ a: 0, b: 0, c: 2, d: 3, e: 4, f: 5 })
+    expect(result.exact).toBe(false)
+    expect(result.transform.rotation).toBe(0)
+    expect(result.transform.scaleX).toBe(0)
+    expect(result.transform.scaleY).toBeCloseTo(Math.hypot(2, 3), 6)
+  })
+
+  it('reconstructs 200 random affine matrices within 1e-6', () => {
+    const random = randomGenerator(20260904)
+    for (let index = 0; index < 200; index += 1) {
+      const source: Transform = {
+        x: random() * 400 - 200,
+        y: random() * 400 - 200,
+        rotation: random() * 360 - 180,
+        scaleX: (random() * 2.9 + 0.1) * (random() < 0.5 ? -1 : 1),
+        scaleY: (random() * 2.9 + 0.1) * (random() < 0.5 ? -1 : 1),
+        anchorX: 0,
+        anchorY: 0,
+        skewX: random() * 160 - 80,
+      }
+      const matrix = matrixForTransform(source)
+      const result = decomposeMatrix(matrix)
+      expect(result.exact).toBe(true)
+      expectMatrixClose(matrixForTransform(result.transform), matrix, 6)
+    }
+  })
+})
+
+describe('isIdentityTransform', () => {
+  it('ignores the anchor and reports the neutral transform', () => {
+    expect(isIdentityTransform({
+      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 40, anchorY: 12,
+    })).toBe(true)
+    expect(isIdentityTransform({
+      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0, skewX: 0,
+    })).toBe(true)
+  })
+
+  it('rejects any non-neutral component', () => {
+    const base: Transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0 }
+    expect(isIdentityTransform({ ...base, x: 1 })).toBe(false)
+    expect(isIdentityTransform({ ...base, y: 1 })).toBe(false)
+    expect(isIdentityTransform({ ...base, rotation: 90 })).toBe(false)
+    expect(isIdentityTransform({ ...base, scaleX: 2 })).toBe(false)
+    expect(isIdentityTransform({ ...base, scaleY: -1 })).toBe(false)
+    expect(isIdentityTransform({ ...base, skewX: 15 })).toBe(false)
+  })
+})
+
+describe('getNodeWorldBBox for foreign nodes', () => {
+  it('transforms the measured box by the world matrix', () => {
+    const foreign = createForeign({
+      id: 'foreign',
+      bbox: { x: 4, y: 2, width: 10, height: 6 },
+      transform: { x: 10, y: 20, scaleX: 2, scaleY: 3, anchorX: 0, anchorY: 0 },
+    })
+    const project = projectWith([foreign], [foreign.id])
+
+    expect(getNodeWorldBBox(project, foreign.id)).toEqual({ x: 18, y: 26, width: 20, height: 18 })
+  })
+
+  it('collapses to the transformed origin when the box is unknown', () => {
+    const foreign = createForeign({
+      id: 'foreign',
+      bbox: null,
+      transform: { x: 7, y: 9, anchorX: 0, anchorY: 0 },
+    })
+    const project = projectWith([foreign], [foreign.id])
+
+    expect(getNodeWorldBBox(project, foreign.id)).toEqual({ x: 7, y: 9, width: 0, height: 0 })
   })
 })

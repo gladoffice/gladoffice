@@ -256,6 +256,8 @@ function transformProperty(node: SceneNode, context: ExportContext): JsonObject 
     s: vectorProperty(node, 'scaleX', 'scaleY', transform.scaleX, transform.scaleY, context, 100, 100),
     r: scalarProperty(node, 'rotation', transform.rotation, context),
     o: scalarProperty(node, 'opacity', node.opacity, context, 100),
+    sk: { a: 0, k: transform.skewX ?? 0 },
+    sa: { a: 0, k: 0 },
   }
 }
 
@@ -458,11 +460,20 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
   return result
 }
 
+/** `attrs` have no Lottie equivalent; clipping and effects are worth one warning. */
+const VISUAL_ATTRIBUTES = ['clip-path', 'mask', 'filter']
+
+function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
+  if (!VISUAL_ATTRIBUTES.some((name) => node.attrs?.[name] !== undefined)) return
+  warn(
+    context,
+    'Clipping, masking and filter attributes are unsupported by the Lottie subset and were ignored.',
+    'io.lottie.attrsIgnored',
+  )
+}
+
 function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject {
-  return {
-    ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context),
-    sk: { a: 0, k: 0 }, sa: { a: 0, k: 0 },
-  }
+  return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
 }
 
 function nestedNode(
@@ -472,6 +483,10 @@ function nestedNode(
 ): JsonObject | null {
   const node = context.project.nodes[id]
   if (!node || ancestors.has(id)) return null
+  if (node.type === 'foreign') {
+    warn(context, `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.foreignSkipped', { node: node.name })
+    return null
+  }
   if (node.type === 'text') {
     warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
     return null
@@ -480,6 +495,7 @@ function nestedNode(
     warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
     return null
   }
+  noteIgnoredAttributes(node, context)
   const nextAncestors = new Set(ancestors).add(id)
   const items = node.type === 'group'
     ? node.children.flatMap((childId) => {
@@ -499,6 +515,10 @@ function rootLayer(
   index: number,
   context: ExportContext,
 ): JsonObject | null {
+  if (node.type === 'foreign') {
+    warn(context, `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.foreignSkipped', { node: node.name })
+    return null
+  }
   if (node.type === 'text') {
     warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
     return null
@@ -507,6 +527,7 @@ function rootLayer(
     warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
     return null
   }
+  noteIgnoredAttributes(node, context)
   const shapes = node.type === 'group'
     ? node.children.flatMap((childId) => {
         const child = nestedNode(childId, context, new Set([node.id]))

@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid'
 import type {
   BaseNode,
   EllipseNode,
+  ForeignNode,
   GroupNode,
   ImageNode,
   LineNode,
@@ -47,6 +48,8 @@ function createBase(
     transform: createTransform({ ...transformDefaults, ...partial.transform }),
     fill: partial.fill ?? DEFAULT_FILL,
     stroke: partial.stroke ?? null,
+    ...(partial.attrs === undefined ? {} : { attrs: partial.attrs }),
+    ...(partial.preservedChildren === undefined ? {} : { preservedChildren: partial.preservedChildren }),
   }
 }
 
@@ -147,6 +150,16 @@ export function createImage(partial: FactoryPartial<ImageNode> = {}): ImageNode 
     href: partial.href ?? '',
     width,
     height,
+  }
+}
+
+export function createForeign(partial: FactoryPartial<ForeignNode> = {}): ForeignNode {
+  return {
+    ...createBase('Foreign', { fill: { kind: 'none' }, ...partial }),
+    type: 'foreign',
+    tag: partial.tag ?? 'g',
+    markup: partial.markup ?? '<g/>',
+    bbox: partial.bbox ?? null,
   }
 }
 

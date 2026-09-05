@@ -149,6 +149,43 @@ describe('exportAnimatedSvg', () => {
     expect(oneShot).toContain('fill="freeze"')
   })
 
+  it('keeps preserved markup, attributes and the source id in the animated export', () => {
+    const shape = createRect({
+      id: 'node-1',
+      name: 'Shape',
+      width: 40,
+      height: 20,
+      attrs: { id: 'card', class: 'cls-1', 'clip-path': 'url(#clipA)' },
+      preservedChildren: '<title>Card</title>',
+    })
+    const hidden = createRect({ id: 'hidden', name: 'Hidden', visible: false })
+    const project = {
+      ...projectWithTracks([shape, hidden], [
+        track('x', shape.id, 'x', [
+          { id: 'x1', time: 0, value: 0, easing: { kind: 'linear' as const } },
+          { id: 'x2', time: 1000, value: 40, easing: { kind: 'linear' as const } },
+        ]),
+      ]),
+      preserved: {
+        rootAttributes: { 'xmlns:inkscape': 'http://www.inkscape.org/namespaces/inkscape', version: '1.1' },
+        head: ['<title>Doc</title>'],
+        defs: '<clipPath id="clipA"><rect width="10" height="10"/></clipPath>',
+      },
+    }
+
+    const svg = exportAnimatedSvg(project, { loop: true })
+    expect(svg).toContain('xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"')
+    expect(svg).toContain('<title>Doc</title>')
+    expect(svg).toContain('<clipPath id="clipA">')
+    expect(svg).toContain('clip-path="url(#clipA)"')
+    expect(svg).toContain('id="card"')
+    expect(svg).toContain('class="n-el cls-1"')
+    expect(svg).toContain('.n-card{')
+    expect(svg).toContain('<title>Card</title>')
+    expect(svg).not.toContain('data-name="Hidden"')
+    expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')).toBeNull()
+  })
+
   it('falls back to discrete SMIL with an XML-safe warning for incompatible paths', () => {
     const morph = createPath({ id: 'morph--unsafe', d: 'M0 0 L20 0' })
     const project = projectWithTracks([morph], [

@@ -3,6 +3,8 @@ import { nodeWithOverrides } from '../../engine/apply'
 import { sampleProject } from '../../engine/sample'
 import { penPath, useCanvasInteraction } from '../../hooks/useCanvasInteraction'
 import { useDocumentStore } from '../../store/document'
+import { useModeStore } from '../../store/mode'
+import { useNodeEditStore } from '../../store/node-edit'
 import { useToolStore } from '../../store/tool'
 import { usePlaybackStore } from '../../store/playback'
 import { useTimelineStore } from '../../store/timeline'
@@ -11,6 +13,7 @@ import {
   useViewportStore,
 } from '../../store/viewport'
 import { isSupportedDocumentFile, openDocumentFile } from '../../utils/file-operations'
+import { NodeEditOverlay } from './NodeEditOverlay'
 import { SceneDefs, renderNode } from './renderNode'
 import { SelectionOverlay } from './SelectionOverlay'
 import { Icon } from '../Icons'
@@ -25,6 +28,8 @@ export function CanvasStage() {
   const panY = useViewportStore((state) => state.panY)
   const zoomToFit = useViewportStore((state) => state.zoomToFit)
   const activeTool = useToolStore((state) => state.active)
+  const designMode = useModeStore((state) => state.mode) === 'design'
+  const selectedAnchors = useNodeEditStore((state) => state.selected)
   const autoKey = useTimelineStore((state) => state.autoKey)
   const workspaceRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -258,6 +263,13 @@ export function CanvasStage() {
             />
           )}
           <SelectionOverlay bbox={interaction.selectionBBox} zoom={zoom} />
+          {activeTool === 'node' && (
+            <NodeEditOverlay
+              paths={interaction.nodeEditing.editedPaths}
+              selected={selectedAnchors}
+              zoom={zoom}
+            />
+          )}
           <rect
             className="artboard-border"
             width={project.width}
@@ -315,7 +327,7 @@ export function CanvasStage() {
           </div>
         )}
 
-        {project.id === INTRO_SAMPLE_PROJECT_ID && dismissedHintProject !== project.id && (
+        {!designMode && project.id === INTRO_SAMPLE_PROJECT_ID && dismissedHintProject !== project.id && (
           <div className="canvas-sample-hint" role="status">
             <span>{t('canvas.sampleHint')}</span>
             <button
@@ -331,10 +343,12 @@ export function CanvasStage() {
 
         {autoKey && <div className="auto-key-canvas-status">{t('canvas.autoKeyOn')}</div>}
 
-        <div className="canvas-hints" aria-label={t('canvas.shortcuts')}>
-          <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
-          <span><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd> {t('canvas.stepFrame')}</span>
-        </div>
+        {!designMode && (
+          <div className="canvas-hints" aria-label={t('canvas.shortcuts')}>
+            <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
+            <span><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd> {t('canvas.stepFrame')}</span>
+          </div>
+        )}
 
         <div
           className="zoom-controls"

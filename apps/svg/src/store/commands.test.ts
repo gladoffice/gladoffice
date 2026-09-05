@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { createRect } from '../model/factories'
+import type { Project, SceneNode } from '../model/types'
+import { SetNodePropsCommand } from './commands'
+
+function projectWith(nodes: SceneNode[]): Project {
+  return {
+    version: 1,
+    id: 'commands-project',
+    name: 'Commands test',
+    width: 200,
+    height: 200,
+    background: '#fff',
+    fps: 30,
+    duration: 1000,
+    nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),
+    rootIds: nodes.map((node) => node.id),
+    tracks: [],
+  }
+}
+
+describe('SetNodePropsCommand', () => {
+  it('drops a preserved paint once that paint is edited', () => {
+    const node = createRect({
+      id: 'card',
+      fill: { kind: 'none' },
+      stroke: null,
+      attrs: { id: 'source', fill: 'url(#radialGrad)', stroke: 'context-stroke' },
+    })
+    const project = projectWith([node])
+
+    const filled = SetNodePropsCommand([node.id], { fill: { kind: 'solid', color: '#ff0000' } }).apply(project)
+    expect(filled.nodes.card.attrs).toEqual({ id: 'source', stroke: 'context-stroke' })
+    expect(filled.nodes.card.fill).toEqual({ kind: 'solid', color: '#ff0000' })
+
+    const cleared = SetNodePropsCommand([node.id], { fill: { kind: 'none' } }).apply(project)
+    expect(cleared.nodes.card.attrs).toEqual({ id: 'source', stroke: 'context-stroke' })
+
+    const stroked = SetNodePropsCommand([node.id], { stroke: null }).apply(project)
+    expect(stroked.nodes.card.attrs).toEqual({ id: 'source', fill: 'url(#radialGrad)' })
+  })
+
+  it('leaves preserved attributes alone when nothing paints over them', () => {
+    const node = createRect({ id: 'card', attrs: { id: 'source', fill: 'url(#radialGrad)' } })
+    const project = projectWith([node])
+
+    const moved = SetNodePropsCommand([node.id], { transform: { x: 5 } }).apply(project)
+    expect(moved.nodes.card.attrs).toEqual({ id: 'source', fill: 'url(#radialGrad)' })
+    expect(SetNodePropsCommand([node.id], { transform: { x: 0 } }).apply(project)).toBe(project)
+  })
+})

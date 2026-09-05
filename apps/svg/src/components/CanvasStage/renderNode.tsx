@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { nodeWithOverrides } from '../../engine/apply'
 import type { Overrides } from '../../engine/sample'
 import type { Paint, Project, SceneNode, Stroke, Transform } from '../../model/types'
+import { keepsPreservedPaint } from '../../io/svg-serialization'
 
 function number(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(4)))
@@ -9,11 +10,13 @@ function number(value: number): string {
 
 export function transformToSvg(transform: Transform): string {
   const { x, y, rotation, scaleX, scaleY, anchorX, anchorY } = transform
+  const skewX = transform.skewX ?? 0
   return [
     `translate(${number(x)} ${number(y)})`,
     `rotate(${number(rotation)} ${number(anchorX)} ${number(anchorY)})`,
     `translate(${number(anchorX)} ${number(anchorY)})`,
     `scale(${number(scaleX)} ${number(scaleY)})`,
+    ...(skewX === 0 ? [] : [`skewX(${number(skewX)})`]),
     `translate(${number(-anchorX)} ${number(-anchorY)})`,
   ].join(' ')
 }
@@ -42,48 +45,90 @@ function strokeProps(stroke: Stroke | null, nodeId: string) {
 
 function nodeProps(node: SceneNode) {
   return {
-    fill: paintValue(node.fill, node.id, 'fill'),
+    // A paint the importer could not map stays in `attrs`; the canvas lets it show
+    // through exactly like the exporter does.
+    ...(keepsPreservedPaint(node, 'fill') ? {} : { fill: paintValue(node.fill, node.id, 'fill') }),
     opacity: node.opacity,
-    ...strokeProps(node.stroke, node.id),
+    ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeProps(node.stroke, node.id)),
   }
 }
 
-function renderGeometry(node: Exclude<SceneNode, { type: 'group' }>): ReactElement {
-  const common = nodeProps(node)
+/**
+ * SVG and XML attributes React only accepts in its camelCase spelling; every
+ * other name (`data-*`, `inkscape:*`, …) is passed through verbatim. The list
+ * mirrors the hyphenated entries of React's `possibleStandardNames`.
+ */
+const CAMEL_CASE_ATTRIBUTES = new Set(`accent-height alignment-baseline arabic-form baseline-shift
+cap-height clip-path clip-rule color-interpolation color-interpolation-filters color-profile
+color-rendering dominant-baseline enable-background fill-opacity fill-rule flood-opacity flood-color
+font-family font-size font-size-adjust font-stretch font-style font-variant font-weight glyph-name
+glyph-orientation-horizontal glyph-orientation-vertical horiz-adv-x horiz-origin-x image-rendering
+letter-spacing lighting-color marker-end marker-mid marker-start overline-position overline-thickness
+paint-order panose-1 pointer-events rendering-intent shape-rendering stop-color stop-opacity
+strikethrough-position strikethrough-thickness stroke-dasharray stroke-dashoffset stroke-linecap
+stroke-linejoin stroke-miterlimit stroke-width stroke-opacity text-anchor text-decoration
+text-rendering underline-position underline-thickness unicode-bidi unicode-range units-per-em
+v-alphabetic vector-effect vert-adv-y vert-origin-x vert-origin-y v-hanging v-ideographic
+v-mathematical word-spacing writing-mode x-height xlink:actuate xlink:arcrole xlink:href xlink:role
+xlink:show xlink:title xlink:type xml:base xml:lang xml:space xmlns:xlink`.split(/\s+/))
+
+function reactPropName(name: string): string {
+  if (name === 'class') return 'className'
+  if (!CAMEL_CASE_ATTRIBUTES.has(name)) return name
+  return name.replace(/[-:](.)/g, (_, character: string) => character.toUpperCase())
+}
+
+/**
+ * Preserved attributes render as written — `clip-path`, `filter`, `mask` and the
+ * original `id` resolve against the injected `preserved.defs`. Every caller spreads
+ * them first and the mapped props last, so the mapped value always wins, exactly as
+ * in the exporter.
+ */
+function preservedProps(node: SceneNode): Record<string, string> {
+  const props: Record<string, string> = {}
+  for (const [name, value] of Object.entries(node.attrs ?? {})) {
+    if (name === 'style') continue
+    props[reactPropName(name)] = value
+  }
+  return props
+}
+
+function renderGeometry(node: Exclude<SceneNode, { type: 'group' | 'foreign' }>): ReactElement {
+  const common = { ...preservedProps(node), ...nodeProps(node) }
   switch (node.type) {
     case 'rect':
-      return <rect width={node.width} height={node.height} rx={node.rx} {...common} />
+      return <rect {...common} width={node.width} height={node.height} rx={node.rx} />
     case 'ellipse':
-      return <ellipse cx={0} cy={0} rx={node.rx} ry={node.ry} {...common} />
+      return <ellipse {...common} cx={0} cy={0} rx={node.rx} ry={node.ry} />
     case 'line':
-      return <line x1={0} y1={0} x2={node.x2} y2={node.y2} {...common} />
+      return <line {...common} x1={0} y1={0} x2={node.x2} y2={node.y2} />
     case 'polygon': {
       const Element = node.closed ? 'polygon' : 'polyline'
       return (
         <Element
-          points={node.points.map((point) => `${number(point.x)},${number(point.y)}`).join(' ')}
           {...common}
+          points={node.points.map((point) => `${number(point.x)},${number(point.y)}`).join(' ')}
         />
       )
     }
     case 'path':
-      return <path d={node.d} {...common} />
+      return <path {...common} d={node.d} />
     case 'text':
       return (
         <text
+          {...common}
           x={0}
           y={0}
           fontFamily={node.fontFamily}
           fontSize={node.fontSize}
           fontWeight={node.fontWeight}
           textAnchor={node.textAnchor}
-          {...common}
         >
           {node.text}
         </text>
       )
     case 'image':
-      return <image href={node.href} width={node.width} height={node.height} {...common} />
+      return <image {...common} href={node.href} width={node.width} height={node.height} />
   }
 }
 
@@ -106,9 +151,20 @@ export function renderNode(
 
   if (node.type === 'group') {
     return (
-      <g key={node.id} {...shared} opacity={node.opacity}>
+      <g key={node.id} {...preservedProps(node)} {...shared} opacity={node.opacity}>
         {node.children.map((childId) => renderNode(project, childId, overrides, nextAncestors))}
       </g>
+    )
+  }
+
+  if (node.type === 'foreign') {
+    return (
+      <g
+        key={node.id}
+        {...shared}
+        opacity={node.opacity}
+        dangerouslySetInnerHTML={{ __html: node.markup }}
+      />
     )
   }
 
@@ -142,30 +198,34 @@ function Gradient({ paint, id }: { paint: Extract<Paint, { kind: 'linear-gradien
 }
 
 export function SceneDefs({ project }: { project: Project }) {
+  const preservedDefs = project.preserved?.defs
   return (
-    <defs>
-      {Object.values(project.nodes).flatMap((node) => {
-        const gradients: ReactElement[] = []
-        if (node.fill.kind === 'linear-gradient') {
-          gradients.push(
-            <Gradient
-              key={gradientId(node.id, 'fill')}
-              id={gradientId(node.id, 'fill')}
-              paint={node.fill}
-            />,
-          )
-        }
-        if (node.stroke?.paint.kind === 'linear-gradient') {
-          gradients.push(
-            <Gradient
-              key={gradientId(node.id, 'stroke')}
-              id={gradientId(node.id, 'stroke')}
-              paint={node.stroke.paint}
-            />,
-          )
-        }
-        return gradients
-      })}
-    </defs>
+    <>
+      {preservedDefs ? <defs dangerouslySetInnerHTML={{ __html: preservedDefs }} /> : null}
+      <defs>
+        {Object.values(project.nodes).flatMap((node) => {
+          const gradients: ReactElement[] = []
+          if (node.fill.kind === 'linear-gradient') {
+            gradients.push(
+              <Gradient
+                key={gradientId(node.id, 'fill')}
+                id={gradientId(node.id, 'fill')}
+                paint={node.fill}
+              />,
+            )
+          }
+          if (node.stroke?.paint.kind === 'linear-gradient') {
+            gradients.push(
+              <Gradient
+                key={gradientId(node.id, 'stroke')}
+                id={gradientId(node.id, 'stroke')}
+                paint={node.stroke.paint}
+              />,
+            )
+          }
+          return gradients
+        })}
+      </defs>
+    </>
   )
 }

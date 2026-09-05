@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Project, SceneNode } from '../model/types'
 import { deserializeProject, serializeProject } from '../io/project-file'
 import { useDocumentStore } from '../store/document'
+import { defaultModeForProject, enterMode } from '../store/mode'
 import { useSelectionStore } from '../store/selection'
 
 export const AUTOSAVE_KEY = 'svgmotion.autosave'
@@ -134,6 +135,7 @@ export function useAutosave(): AutosaveControls {
     candidateRef.current = null
     useDocumentStore.getState().replaceProject(nextProject, true)
     useSelectionStore.getState().clear()
+    enterMode(defaultModeForProject(nextProject))
     setCandidate(null)
   }, [])
 

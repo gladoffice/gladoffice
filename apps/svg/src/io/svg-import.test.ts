@@ -59,20 +59,297 @@ describe('importSvg', () => {
     expect(warnings).toEqual([])
   })
 
-  it('falls back to width and height and reports skew, unknown elements, attributes, and styles', () => {
+  it('falls back to width and height and keeps what it cannot map', () => {
     const { project, warnings } = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" width="640px" height="360px">
         <rect width="20" height="10" transform="matrix(1 0.2 0 1 4 5)" mystery="yes" style="fill: blue; filter: blur(2px)" />
-        <metadata>ignored</metadata>
+        <metadata>kept</metadata>
       </svg>
     `)
     expect(project.width).toBe(640)
     expect(project.height).toBe(360)
     expect(project.rootIds).toHaveLength(1)
-    expect(warnings.some((warning) => warning.includes('Skew'))).toBe(true)
-    expect(warnings.some((warning) => warning.includes('mystery'))).toBe(true)
-    expect(warnings.some((warning) => warning.includes('filter'))).toBe(true)
-    expect(warnings.some((warning) => warning.includes('<metadata>'))).toBe(true)
+
+    const rect = project.nodes[project.rootIds[0]]
+    expect(rect.attrs).toEqual({ mystery: 'yes', filter: 'blur(2px)' })
+    expect(rect.fill).toEqual({ kind: 'solid', color: '#0000ff' })
+    expect(rect.transform.rotation).toBeCloseTo(11.3099, 3)
+    expect(project.preserved?.head).toEqual(['<metadata>kept</metadata>'])
+    expect(warnings).toEqual([])
+  })
+
+  it('turns unmodelled elements and complex text into foreign layers', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <switch id="alt"><rect width="4" height="4" /></switch>
+        <text id="simple" x="1" y="2">plain <tspan>and span</tspan></text>
+        <text id="rich" x="1" y="2"><tspan x="0" y="0">a</tspan></text>
+      </svg>
+    `)
+    expect(project.nodes.alt.type).toBe('foreign')
+    expect(project.nodes.rich.type).toBe('foreign')
+    expect(project.nodes.simple).toMatchObject({ type: 'text', text: 'plain and span' })
+    expect(warningMessages).toContainEqual({ key: 'io.svg.foreignPreserved', vars: { count: 2 } })
+  })
+
+  it('keeps a paint it cannot map in attrs and leaves the model paint neutral', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="rad"><stop offset="0" stop-color="#fff" /></radialGradient>
+        </defs>
+        <rect id="ball" width="10" height="10" fill="url(#rad)" />
+      </svg>
+    `)
+    expect(project.nodes.ball.fill).toEqual({ kind: 'none' })
+    expect(project.nodes.ball.attrs).toEqual({ id: 'ball', fill: 'url(#rad)' })
+    expect(project.preserved?.defs).toContain('<radialGradient id="rad">')
+  })
+
+  it('strips scripts and event handlers from everything it renders', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+        <script>alert('root')</script>
+        <defs>
+          <clipPath id="clip" onload="alert('defs')"><rect width="10" height="10" /></clipPath>
+        </defs>
+        <style>#plain{onclick:alert('css')}</style>
+        <g>
+          <a xlink:href="javascript:alert('link')" onclick="alert('click')"><rect width="5" height="5" /></a>
+          <rect id="plain" width="4" height="4" onmouseover="alert('hover')" />
+          <foreignObject id="embed" width="10" height="10">
+            <div xmlns="http://www.w3.org/1999/xhtml" onmouseenter="alert('html')">
+              <script>alert('html script')</script>
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+    `)
+
+    const foreign = Object.values(project.nodes).find((node) => node.type === 'foreign')
+    expect(foreign?.type === 'foreign' && foreign.markup).not.toContain('javascript:')
+    expect(foreign?.type === 'foreign' && foreign.markup).not.toContain('onclick')
+    const embedded = project.nodes.embed
+    expect(embedded.type === 'foreign' && embedded.markup).not.toContain('<script')
+    expect(embedded.type === 'foreign' && embedded.markup).not.toContain('onmouseenter')
+    expect(project.preserved?.defs).not.toContain('onload')
+    expect(project.nodes.plain.attrs).toEqual({ id: 'plain' })
+    // preserved.head is never rendered, so the script survives untouched there.
+    expect(project.preserved?.head.join('')).toContain("<script>alert('root')</script>")
+    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+  })
+
+  it('keeps declarations that cannot be attributes in a style remainder', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect id="ink" width="10" height="10"
+          style="fill:#ff0000;-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none;paint-order:stroke" />
+      </svg>
+    `)
+    expect(project.nodes.ink.fill).toEqual({ kind: 'solid', color: '#ff0000' })
+    expect(project.nodes.ink.attrs).toEqual({
+      id: 'ink',
+      'paint-order': 'stroke',
+      style: "-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none",
+    })
+  })
+
+  it('never lets geometry declarations reach attrs', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>rect{width:50;height:60} path{d:path("M0 0")}</style>
+        <rect id="boxed" width="10" height="10" style="transform:rotate(45deg);x:4" />
+        <path id="line" d="M0 0 L1 1" />
+      </svg>
+    `)
+    expect(project.nodes.boxed).toMatchObject({ type: 'rect', width: 10, height: 10 })
+    expect(project.nodes.boxed.attrs).toEqual({ id: 'boxed' })
+    expect(project.nodes.line).toMatchObject({ type: 'path', d: 'M0 0 L1 1' })
+    expect(project.nodes.line.attrs).toEqual({ id: 'line' })
+  })
+
+  it('preserves paints the model cannot represent and a differing ry', () => {
+    const { project, warnings } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect id="chip" width="10" height="10" rx="6" ry="3" fill="currentColor" stroke="context-stroke" />
+      </svg>
+    `)
+    expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
+    expect(project.nodes.chip.stroke).toBeNull()
+    expect(project.nodes.chip.attrs).toEqual({
+      id: 'chip', fill: 'currentColor', stroke: 'context-stroke', ry: '3',
+    })
+    expect(warnings).toEqual([])
+  })
+
+  it('leaves a stylesheet inside a foreignObject with its foreign markup', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <foreignObject id="embed" width="10" height="10"><style>p{color:red}</style></foreignObject>
+      </svg>
+    `)
+    const node = project.nodes.embed
+    expect(node.type).toBe('foreign')
+    expect(node.type === 'foreign' && node.markup).toContain('<style>p{color:red}</style>')
+    expect(project.preserved?.head.join('')).not.toContain('<style')
+  })
+
+  it('does not re-emit the root transform it baked into the layers', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" transform="translate(5 5)">
+        <rect id="moved" width="10" height="10" />
+      </svg>
+    `)
+    expect(project.nodes.moved.transform).toMatchObject({ x: 5, y: 5 })
+    expect(project.preserved?.rootAttributes).not.toHaveProperty('transform')
+  })
+
+  it('bakes matched stylesheet rules into a foreign element and its descendants', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+        <style>.a{fill:red} use{stroke:blue} tspan.big{font-size:40px}</style>
+        <use id="ref" class="a" xlink:href="#x" />
+        <text id="rich" x="0" y="0"><tspan x="0" y="0" class="big">Big</tspan></text>
+      </svg>
+    `)
+    const use = project.nodes.ref
+    expect(use.type).toBe('foreign')
+    expect(use.type === 'foreign' && use.markup).toContain('fill="red"')
+    expect(use.type === 'foreign' && use.markup).toContain('stroke="blue"')
+    expect(use.type === 'foreign' && use.markup).toContain('class="a"')
+
+    const text = project.nodes.rich
+    expect(text.type).toBe('foreign')
+    expect(text.type === 'foreign' && text.markup).toContain('font-size="40px"')
+  })
+
+  it('lets an inline style on a foreign element win over a matching rule', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.a{fill:red;-inkscape-stroke:none}</style>
+        <use id="ref" class="a" href="#x" style="fill:green" />
+      </svg>
+    `)
+    const use = project.nodes.ref
+    expect(use.type).toBe('foreign')
+    if (use.type !== 'foreign') throw new Error('Expected a foreign node')
+    expect(use.markup).not.toContain('fill="red"')
+    expect(use.markup).toContain('style="fill:green;-inkscape-stroke:none"')
+  })
+
+  it('drops a script in any namespace instead of preserving it as a foreign node', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <g id="wrap"><h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(1)</h:script></g>
+      </svg>
+    `)
+    expect(Object.values(project.nodes).some((node) => node.type === 'foreign')).toBe(false)
+    const group = project.nodes.wrap
+    expect(group.type === 'group' && group.children).toEqual([])
+    expect(group.preservedChildren).toBeUndefined()
+    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+    expect(warningMessages.some((message) => message.key === 'io.svg.foreignPreserved')).toBe(false)
+  })
+
+  it('strips SMIL animations that rewrite href or animate to a javascript: value', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <a id="link" href="#x">
+          <set attributeName="href" to="javascript:alert(4)" />
+          <animate attributeName="opacity" to="0" />
+          <rect width="2" height="2" />
+        </a>
+        <rect id="plain" width="4" height="4">
+          <set attributeName="xlink:href" to="javascript:alert(5)" />
+          <animate attributeName="fill" values="java\nscript:alert(6)" />
+          <title>Kept</title>
+        </rect>
+      </svg>
+    `)
+    const link = project.nodes.link
+    expect(link.type).toBe('foreign')
+    if (link.type !== 'foreign') throw new Error('Expected a foreign node')
+    expect(link.markup).not.toContain('javascript:')
+    expect(link.markup).not.toContain('<set')
+    expect(link.markup).toContain('<animate attributeName="opacity" to="0"/>')
+
+    const rect = project.nodes.plain
+    expect(rect.preservedChildren).toBe('<title>Kept</title>')
+    expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(true)
+  })
+
+  it('warns once about a root-level script it keeps in the document header', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <script>alert('one')</script>
+        <script>alert('two')</script>
+        <rect width="4" height="4" />
+      </svg>
+    `)
+    expect(project.preserved?.head.join('')).toContain("alert('one')")
+    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptPreserved')).toHaveLength(1)
+    expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(false)
+  })
+
+  it('measures every foreign element with the stylesheet already baked in', () => {
+    // Each call records what the whole document looks like at that moment: the styles
+    // must be baked before the first measurement, not while each element is reached.
+    const measured: Array<Array<string | null>> = []
+    importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.a{stroke:blue}</style>
+        <use id="one" class="a" href="#x" />
+        <g><use id="two" class="a" href="#y" /></g>
+      </svg>
+    `, {
+      measureBBox: (_markup, element) => {
+        const document = element?.ownerDocument
+        measured.push(['one', 'two'].map((id) => (
+          document?.querySelector(`[id="${id}"]`)?.getAttribute('stroke') ?? null
+        )))
+        return null
+      },
+    })
+    expect(measured).toEqual([['blue', 'blue'], ['blue', 'blue']])
+  })
+
+  it('resolves stylesheet declarations on a modelled element exactly like attributes', () => {
+    const styled = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.c{fill:#00ff00;fill-opacity:.25;display:none;-inkscape-stroke:none}</style>
+        <rect id="boxed" class="c" width="10" height="10" />
+      </svg>
+    `)
+    const plain = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect id="boxed" class="c" width="10" height="10"
+          fill="#00ff00" fill-opacity=".25" display="none" style="-inkscape-stroke:none" />
+      </svg>
+    `)
+    expect(styled.project.nodes.boxed).toEqual(plain.project.nodes.boxed)
+    expect(styled.project.nodes.boxed.attrs).toEqual({
+      id: 'boxed', class: 'c', 'fill-opacity': '.25', style: '-inkscape-stroke:none',
+    })
+    expect(styled.project.nodes.boxed.visible).toBe(false)
+  })
+
+  it('leaves the markup inside a foreignObject to its own stylesheet', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>.inner{fill:red} rect{stroke:blue}</style>
+        <foreignObject id="embed" width="10" height="10">
+          <div xmlns="http://www.w3.org/1999/xhtml">
+            <svg xmlns="http://www.w3.org/2000/svg"><rect class="inner" width="1" height="1" /></svg>
+          </div>
+        </foreignObject>
+      </svg>
+    `)
+    const node = project.nodes.embed
+    expect(node.type).toBe('foreign')
+    if (node.type !== 'foreign') throw new Error('Expected a foreign node')
+    expect(node.markup).not.toContain('fill="red"')
+    expect(node.markup).not.toContain('stroke="blue"')
+    expect(node.markup).toContain('<rect class="inner" width="1" height="1"/>')
   })
 
   it('rejects malformed SVG with a friendly error', () => {

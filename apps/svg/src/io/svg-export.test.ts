@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGroup, createPath, createRect, createText } from '../model/factories'
+import { createForeign, createGroup, createPath, createRect, createText } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
@@ -63,6 +63,86 @@ describe('exportStaticSvg', () => {
     expect(imported.project.height).toBe(project.height)
     expect(imported.project.rootIds).toHaveLength(1)
     expect(shape(imported.project, imported.project.rootIds[0])).toEqual(shape(project, project.rootIds[0]))
+  })
+
+  it('emits skewX after scale only for a skewed transform', () => {
+    const plain = createRect({ id: 'plain', width: 10, height: 10, transform: { anchorX: 0, anchorY: 0 } })
+    const skewed = createRect({
+      id: 'skewed', width: 10, height: 10,
+      transform: { x: 4, y: 6, anchorX: 0, anchorY: 0, skewX: 26.565051 },
+    })
+    const project: Project = {
+      version: 1, id: 'skew', name: 'Skew', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [plain.id]: plain, [skewed.id]: skewed }, rootIds: [plain.id, skewed.id], tracks: [],
+    }
+
+    const svg = exportStaticSvg(project, 0)
+    expect(svg).toContain('translate(4 6) rotate(0 0 0) translate(0 0) scale(1 1) skewX(26.565051) translate(0 0)')
+    expect(svg.match(/skewX/g)).toHaveLength(1)
+  })
+
+  it('writes foreign markup verbatim and wraps it only when it carries a transform', () => {
+    const plain = createForeign({ id: 'plain', tag: 'use', markup: '<use href="#a" x="10"/>' })
+    const placed = createForeign({
+      id: 'placed', tag: 'use', markup: '<use href="#b"/>', opacity: 0.5,
+      transform: { x: 5, y: 6, anchorX: 0, anchorY: 0 },
+    })
+    const project: Project = {
+      version: 1, id: 'foreign', name: 'Foreign', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [plain.id]: plain, [placed.id]: placed }, rootIds: [plain.id, placed.id], tracks: [],
+    }
+
+    const svg = exportStaticSvg(project, 0)
+    expect(svg).toContain('<use href="#a" x="10"/>')
+    expect(svg).toContain(
+      '<g transform="translate(5 6) rotate(0 0 0) translate(0 0) scale(1 1) translate(0 0)" opacity="0.5"><use href="#b"/></g>',
+    )
+  })
+
+  it('merges preserved attributes, de-duplicates ids and keeps hidden layers', () => {
+    const first = createRect({
+      id: 'a', name: 'First', width: 10, height: 10,
+      attrs: { id: 'shape', 'clip-path': 'url(#clipA)', fill: 'url(#missing)', class: 'cls-1' },
+      preservedChildren: '<title>First</title>',
+      fill: { kind: 'none' },
+      transform: { anchorX: 0, anchorY: 0 },
+    })
+    const second = createRect({
+      id: 'b', name: 'Second', width: 10, height: 10, visible: false,
+      attrs: { id: 'shape' },
+      transform: { anchorX: 0, anchorY: 0 },
+    })
+    const project: Project = {
+      version: 1, id: 'preserve', name: 'Preserve', width: 100, height: 100,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: { [first.id]: first, [second.id]: second }, rootIds: [first.id, second.id], tracks: [],
+      preserved: {
+        rootAttributes: { version: '1.1', 'xmlns:xlink': 'http://www.w3.org/1999/xlink', width: '9999' },
+        head: ['<title>Doc</title>'],
+        defs: '<clipPath id="clipA"><rect width="4" height="4"/></clipPath>',
+      },
+    }
+
+    const svg = exportStaticSvg(project)
+    expect(svg).toContain('width="100"')
+    expect(svg).not.toContain('width="9999"')
+    expect(svg).toContain('version="1.1"')
+    expect(svg.indexOf('<title>Doc</title>')).toBeLessThan(svg.indexOf('<defs>'))
+    expect(svg).toContain('<defs><clipPath id="clipA">')
+    expect(svg).toContain('class="cls-1"')
+    expect(svg).toContain('fill="url(#missing)"')
+    expect(svg).toContain('<rect class="cls-1" data-name="First"')
+    expect(svg).toContain('<title>First</title></rect>')
+    expect(svg).toContain('id="shape"')
+    expect(svg).toContain('id="shape-2"')
+    expect(svg).toContain('data-name="Second"')
+    expect(svg).toContain('display="none"')
+
+    const reimported = importSvg(svg)
+    expect(reimported.project.nodes.shape.attrs).toMatchObject({ 'clip-path': 'url(#clipA)', fill: 'url(#missing)' })
+    expect(reimported.project.nodes['shape-2'].visible).toBe(false)
   })
 
   it('samples animation overrides at the requested time', () => {

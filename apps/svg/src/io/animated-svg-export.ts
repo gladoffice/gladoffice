@@ -339,7 +339,8 @@ export function exportAnimatedSvg(project: Project, opts: { loop: boolean }): st
   for (const node of context.reachable) {
     const tracks = tracksByNode.get(node.id)
     if (!tracks || tracks.size === 0) continue
-    const className = classNameForNode(node.id, usedClasses)
+    // Prefer the preserved source id so the generated CSS mirrors the document.
+    const className = classNameForNode(node.attrs?.id ?? node.id, usedClasses)
     const wrapperAnimations: string[] = []
     const elementAnimations: string[] = []
 
