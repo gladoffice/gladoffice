@@ -2805,6 +2805,57 @@ textarea:focus-visible,
   background: var(--bg-2);
 }
 
+.arrange-buttons button.is-active {
+  color: #7faaff;
+  background: var(--blue-soft);
+}
+
+.arrange-buttons button:disabled {
+  color: var(--fg-2);
+  background: transparent;
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Path section of the Node tool: kind buttons, actions and the anchor hint. */
+.path-node-kinds {
+  margin-bottom: 8px;
+}
+
+.path-node-actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.path-node-actions button {
+  height: 26px;
+  flex: 1;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--fg-0);
+  background: var(--bg-2);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.path-node-actions button:hover:not(:disabled) {
+  background: var(--bg-3);
+}
+
+.path-node-actions button:disabled {
+  color: var(--fg-2);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.path-node-hint {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 11px;
+}
+
 .animatable-property-row {
   grid-template-columns: minmax(0, 1fr) 16px;
   gap: 6px;

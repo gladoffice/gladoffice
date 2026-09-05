@@ -2,6 +2,7 @@ import type { SVGProps } from 'react'
 
 export type IconName =
   | 'alignBottom' | 'alignCenterX' | 'alignCenterY' | 'alignLeft' | 'alignRight' | 'alignTop'
+  | 'anchorCorner' | 'anchorSmooth' | 'anchorSymmetric'
   | 'chevronDown' | 'chevronRight' | 'close' | 'distributeHorizontal' | 'distributeVertical'
   | 'ellipse' | 'error' | 'eye' | 'eyeOff' | 'foreign' | 'group' | 'hand' | 'image' | 'info'
   | 'line' | 'lock' | 'loop' | 'minus' | 'node' | 'path' | 'pause' | 'pen' | 'play' | 'plus'
@@ -56,6 +57,9 @@ export function Icon({ name, className = '', ...props }: IconProps) {
       case 'warning': return <><path d="M8 2.2 14 13H2Z" /><path d="M8 6v3.5M8 11.5v.1" /></>
       case 'error': return <><circle cx="8" cy="8" r="5.5" /><path d="m6 6 4 4M10 6l-4 4" /></>
       case 'info': return <><circle cx="8" cy="8" r="5.5" /><path d="M8 7v4M8 5v.1" /></>
+      case 'anchorCorner': return <rect x="4" y="4" width="8" height="8" />
+      case 'anchorSmooth': return <circle cx="8" cy="8" r="4" />
+      case 'anchorSymmetric': return <><circle cx="8" cy="8" r="4" /><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" /></>
     }
   })()
 

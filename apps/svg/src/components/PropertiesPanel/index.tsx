@@ -22,12 +22,16 @@ import { useModeStore } from '../../store/mode'
 import { usePlaybackStore } from '../../store/playback'
 import { useSelectionStore } from '../../store/selection'
 import { useTimelineStore } from '../../store/timeline'
+import { useToolStore } from '../../store/tool'
 import { SetKeyframeCommand } from '../../store/track-commands'
 import { measureMarkupBBox } from '../../utils/svg-measure'
 import { ColorPicker } from '../ColorPicker'
 import { Icon } from '../Icons'
 import type { IconName } from '../Icons'
 import { showToast } from '../Toasts'
+import { KeyframeButton, NumericProperty, nextMergeKey } from './fields'
+import type { KeyframeControl } from './fields'
+import { PathSection } from './PathSection'
 
 type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'skewX' | 'scaleX' | 'scaleY' | 'opacity'
 
@@ -71,13 +75,6 @@ const DEFAULT_STROKE: Stroke = {
   join: 'round',
   dash: [],
   dashOffset: 0,
-}
-
-let propertyEditSequence = 0
-
-function nextMergeKey(field: string): string {
-  propertyEditSequence += 1
-  return `property-${field}-${propertyEditSequence}`
 }
 
 function rounded(value: number): number {
@@ -131,88 +128,6 @@ function sharedValue(values: number[]): number | '' {
 function sharedString(values: string[]): string {
   if (values.length === 0) return ''
   return values.every((value) => value === values[0]) ? values[0] : ''
-}
-
-interface KeyframeControl {
-  active: boolean
-  animated: boolean
-  disabled?: boolean
-  property: AnimatableProperty
-  onSet(): void
-}
-
-function KeyframeButton({ active, animated, disabled, property, onSet }: KeyframeControl) {
-  // Design mode keeps the animated tint on the field but drops the diamonds.
-  const designMode = useModeStore((state) => state.mode === 'design')
-  if (designMode) return null
-  const stateClass = active ? ' is-on' : animated ? ' is-animated' : ' is-off'
-  const propertyLabel = t(`timeline.property.${property}`)
-  return (
-    <button
-      className={`keyframe-toggle${stateClass}`}
-      type="button"
-      disabled={disabled}
-      aria-label={t('props.setKeyframe', { property: propertyLabel })}
-      aria-pressed={active}
-      title={disabled ? t('props.solidPaintRequired') : t('props.setKeyframeAtTime', { property: propertyLabel })}
-      onClick={onSet}
-    >
-      <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
-        <polygon points="5,.5 9.5,5 5,9.5 .5,5" />
-      </svg>
-    </button>
-  )
-}
-
-function NumericProperty({
-  label,
-  value,
-  onChange,
-  step = 1,
-  min,
-  max,
-  suffix,
-  fieldKey,
-  keyframe,
-}: {
-  label: string
-  value: number | ''
-  onChange(value: number, mergeKey: string): void
-  step?: number
-  min?: number
-  max?: number
-  suffix?: string
-  fieldKey: string
-  keyframe?: KeyframeControl
-}) {
-  const mergeKey = useRef('')
-  return (
-    <div className={`property-field${keyframe ? ' is-animatable' : ''}${keyframe?.animated ? ' is-animated' : ''}`}>
-      <span>{label}</span>
-      <span className="property-input-wrap">
-        <input
-          aria-label={label}
-          type="number"
-          inputMode="decimal"
-          value={value}
-          min={min}
-          max={max}
-          step={step}
-          placeholder={value === '' ? t('props.mixed') : undefined}
-          onFocus={() => { mergeKey.current = nextMergeKey(fieldKey) }}
-          onChange={(event) => {
-            if (event.target.value === '') return
-            const nextValue = Number(event.target.value)
-            if (!Number.isFinite(nextValue)) return
-            if (!mergeKey.current) mergeKey.current = nextMergeKey(fieldKey)
-            onChange(nextValue, mergeKey.current)
-          }}
-        />
-        {suffix && <span className="property-suffix">{suffix}</span>}
-      </span>
-      {keyframe && <KeyframeButton {...keyframe} />}
-    </div>
-  )
 }
 
 function AnchorProperty({
@@ -323,6 +238,8 @@ export function PropertiesPanel() {
   const project = useDocumentStore((state) => state.project)
   const currentTime = usePlaybackStore((state) => state.currentTime)
   const selectedIds = useSelectionStore((state) => state.selectedIds)
+  // The Node tool edits anchors, so the Path section takes the geometry slot.
+  const nodeTool = useToolStore((state) => state.active === 'node')
   const sampledProject = useMemo(() => {
     const overrides = sampleProject(project, currentTime)
     return {
@@ -473,6 +390,7 @@ export function PropertiesPanel() {
         </section>
       )}
 
+      {nodeTool ? <PathSection project={sampledProject} nodes={nodes} /> : (
       <section className="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">{t('props.transform')}</h2>
         <div className="property-grid">
@@ -515,6 +433,7 @@ export function PropertiesPanel() {
           ))}
         </div>
       </section>
+      )}
 
       <section className="property-section" aria-labelledby="appearance-properties-heading">
         <h2 id="appearance-properties-heading">{t('props.appearance')}</h2>
@@ -660,7 +579,7 @@ export function PropertiesPanel() {
         </section>
       )}
 
-      {sameType(nodes, 'path') && (
+      {!nodeTool && sameType(nodes, 'path') && (
         <section className="property-section shape-property-section path-properties">
           <h2>{t('props.path')}</h2>
           <div className="animatable-property-row">

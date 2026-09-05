@@ -4,6 +4,8 @@ import { ShortcutsModal } from '../ShortcutsModal'
 import { chooseLocale, getLocale, getRegisteredLocales, t } from '../../i18n'
 import { useDocumentStore } from '../../store/document'
 import {
+  canConvertSelectionToPath,
+  convertSelectionToPath,
   copySelection,
   deleteSelection,
   duplicateSelection,
@@ -87,6 +89,7 @@ export function MenuBar() {
   const currentTime = usePlaybackStore((state) => state.currentTime)
   const mode = useModeStore((state) => state.mode)
   const hasGroups = selectedIds.some((id) => project.nodes[id]?.type === 'group')
+  const convertible = canConvertSelectionToPath()
   const closeExport = useCallback(() => setExportOpen(false), [])
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), [])
 
@@ -140,6 +143,13 @@ export function MenuBar() {
     'separator',
     { label: t('menu.edit.group'), shortcut: t('shortcuts.keys.group'), disabled: selectedIds.length === 0, run: groupSelection },
     { label: t('menu.edit.ungroup'), shortcut: t('shortcuts.keys.ungroup'), disabled: !hasGroups, run: ungroupSelection },
+    'separator',
+    {
+      label: t('menu.edit.convertToPath'),
+      shortcut: t('shortcuts.keys.convertToPath'),
+      disabled: !convertible,
+      run: convertSelectionToPath,
+    },
   ]
   const viewActions: MenuEntry[] = [
     {
