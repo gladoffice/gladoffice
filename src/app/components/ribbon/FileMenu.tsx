@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { DropdownMenu } from 'radix-ui';
-import { FilePlus2, FolderOpen, Info, Printer, Save, SaveAll, Settings2, X } from 'lucide-react';
+import { Combine, FilePlus2, FolderOpen, Images, Info, Printer, Save, SaveAll, Settings2, X } from 'lucide-react';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { useFileActions } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
+import { convertActions } from '@/app/convert/convertActions';
+import { pageActions } from '@/app/document/pageActions';
 
 function Item({
   icon,
@@ -62,11 +64,17 @@ export function FileMenu() {
           className="z-50 min-w-[230px] rounded-md border border-slate-200 bg-white p-1 shadow-xl"
         >
           <Item icon={<FilePlus2 size={16} />} label={t('file.newBlank')} shortcut={`${mod}N`} onSelect={() => void actions.newBlank()} />
+          <Item
+            icon={<Images size={16} />}
+            label={t('file.newFromImages')}
+            onSelect={() => void convertActions.fromImages().then((f) => f && actions.openFile(f))}
+          />
+          <Item icon={<Combine size={16} />} label={t('file.newFromFiles')} onSelect={() => void pageActions.combine()} />
           <Item icon={<FolderOpen size={16} />} label={t('file.open')} shortcut={`${mod}O`} onSelect={() => void actions.open()} />
           <DropdownMenu.Separator className="my-1 h-px bg-slate-200" />
           <Item icon={<Save size={16} />} label={t('file.save')} shortcut={`${mod}S`} disabled={!hasDoc} onSelect={() => void actions.save()} />
           <Item icon={<SaveAll size={16} />} label={t('file.saveAs')} shortcut={`${mod}⇧S`} disabled={!hasDoc} onSelect={() => void actions.saveAs()} />
-          <Item icon={<Printer size={16} />} label={t('file.print')} shortcut={`${mod}P`} disabled />
+          <Item icon={<Printer size={16} />} label={t('file.print')} shortcut={`${mod}P`} disabled={!hasDoc} onSelect={() => openDialog('print')} />
           <Item icon={<Settings2 size={16} />} label={t('file.properties')} disabled={!hasDoc} onSelect={() => openDialog('properties')} />
           <DropdownMenu.Separator className="my-1 h-px bg-slate-200" />
           <Item icon={<X size={16} />} label={t('file.close')} shortcut={`${mod}W`} disabled={!hasDoc} onSelect={() => void actions.close()} />

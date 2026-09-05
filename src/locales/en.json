@@ -444,6 +444,37 @@
       "submit": "Sign",
       "certifySubmit": "Certify",
       "done": "Document signed."
+    },
+    "toImages": {
+      "title": "Convert to images",
+      "resolution": "Resolution",
+      "dpi": "{{dpi}} dpi",
+      "submit": "Export"
+    },
+    "ocr": {
+      "title": "Recognize text (OCR)",
+      "body": "Adds an invisible, searchable text layer over scanned pages.",
+      "language": "Language",
+      "downloadHint": "Language data is downloaded the first time it is used.",
+      "skip": "Skip pages that already contain text",
+      "submit": "Recognize",
+      "done": "OCR finished: {{pages}} page(s) processed, {{skipped}} skipped, {{words}} words."
+    },
+    "extractText": {
+      "title": "Extract text",
+      "submit": "Extract",
+      "copy": "Copy",
+      "save": "Save as .txt…",
+      "copied": "Text copied to the clipboard."
+    },
+    "print": {
+      "title": "Print",
+      "quality": "Quality",
+      "draft": "Draft (96 dpi)",
+      "normal": "Normal (150 dpi)",
+      "high": "High (300 dpi)",
+      "hint": "The pages are rendered as images and handed to the system print dialog.",
+      "submit": "Print…"
     }
   },
   "common": {
@@ -669,5 +700,9 @@
       "2": "Form filling and signing are allowed.",
       "3": "Form filling, signing and annotations are allowed."
     }
+  },
+  "convert": {
+    "needsLibreOffice": "Install LibreOffice to convert Office documents.",
+    "desktopOnly": "Office conversion needs the desktop app with LibreOffice installed."
   }
 }

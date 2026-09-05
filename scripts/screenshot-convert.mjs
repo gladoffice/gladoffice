@@ -1,0 +1,41 @@
+// Dev utility: screenshots the Convert tab and its dialogs. Usage: node scripts/screenshot-convert.mjs <outDir>
+import { chromium } from '@playwright/test';
+import { join } from 'node:path';
+
+const out = process.argv[2] ?? '.';
+const pdf = join(process.cwd(), 'tests/e2e/fixtures/sample.pdf');
+const browser = await chromium.launch({ channel: 'chrome' });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.addInitScript(() => {
+  delete window.showOpenFilePicker;
+  delete window.showSaveFilePicker;
+});
+await page.goto('http://localhost:1420/');
+const chooser = page.waitForEvent('filechooser');
+await page.getByTestId('welcome-open').click();
+await (await chooser).setFiles(pdf);
+await page.getByTestId('page-0').waitFor();
+await page.getByTestId('tab-convert').click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: join(out, 'convert-tab.png') });
+await page.getByTestId('convert-ocr').click();
+await page.waitForTimeout(200);
+await page.screenshot({ path: join(out, 'convert-ocr-dialog.png') });
+await page.keyboard.press('Escape');
+await page.getByTestId('convert-to-images').click();
+await page.waitForTimeout(200);
+await page.screenshot({ path: join(out, 'convert-to-images-dialog.png') });
+await page.keyboard.press('Escape');
+await page.getByTestId('convert-extract-text').click();
+await page.getByTestId('extract-text-submit').click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: join(out, 'convert-extract-text.png') });
+await page.keyboard.press('Escape');
+await page.keyboard.press('Control+p');
+await page.waitForTimeout(200);
+await page.screenshot({ path: join(out, 'convert-print-dialog.png') });
+await page.keyboard.press('Escape');
+await page.getByTestId('file-menu').click();
+await page.waitForTimeout(200);
+await page.screenshot({ path: join(out, 'file-menu.png') });
+await browser.close();

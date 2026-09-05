@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useFileActions } from './useFileActions';
 import { useViewStore } from '@/app/stores/viewStore';
+import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
@@ -29,6 +30,9 @@ export function useKeyboardShortcuts() {
       } else if (mod && e.key.toLowerCase() === 's' && hasDoc) {
         e.preventDefault();
         void (e.shiftKey ? actions.saveAs() : actions.save());
+      } else if (mod && e.key.toLowerCase() === 'p' && hasDoc) {
+        e.preventDefault();
+        useUiStore.getState().openDialog('print');
       } else if (mod && e.key.toLowerCase() === 'w' && hasDoc) {
         e.preventDefault();
         void actions.close();

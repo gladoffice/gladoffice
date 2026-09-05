@@ -18,6 +18,10 @@ import { RemoveSecurityDialog } from './RemoveSecurityDialog';
 import { SignDialog } from './SignDialog';
 import { CreateIdDialog } from './CreateIdDialog';
 import { ApplyRedactionsDialog } from './ApplyRedactionsDialog';
+import { ToImagesDialog } from './ToImagesDialog';
+import { OcrDialog } from './OcrDialog';
+import { ExtractTextDialog } from './ExtractTextDialog';
+import { PrintDialog } from './PrintDialog';
 
 /** Mounts whichever feature dialog the UI store asked for. */
 export function Dialogs() {
@@ -64,6 +68,14 @@ export function Dialogs() {
       return <CreateIdDialog {...props} />;
     case 'applyRedactions':
       return <ApplyRedactionsDialog {...props} />;
+    case 'toImages':
+      return <ToImagesDialog {...props} />;
+    case 'ocr':
+      return <OcrDialog {...props} />;
+    case 'extractText':
+      return <ExtractTextDialog {...props} />;
+    case 'print':
+      return <PrintDialog {...props} />;
     default:
       return null;
   }

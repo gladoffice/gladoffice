@@ -39,7 +39,11 @@ export type DialogKind =
   | 'removeSecurity'
   | 'sign'
   | 'createId'
-  | 'applyRedactions';
+  | 'applyRedactions'
+  | 'toImages'
+  | 'ocr'
+  | 'extractText'
+  | 'print';
 
 export interface DialogRequest {
   kind: DialogKind;
@@ -55,6 +59,8 @@ export interface UiState {
   aboutOpen: boolean;
   toasts: Toast[];
   busy: string | null;
+  /** Progress line shown under the busy spinner (e.g. "OCR page 2 of 5"). */
+  busyDetail: string | null;
 
   setPasswordPrompt(p: PasswordPrompt | null): void;
   openDialog(kind: DialogKind, payload?: Record<string, unknown>): void;
@@ -67,6 +73,7 @@ export interface UiState {
   toast(kind: Toast['kind'], message: string): void;
   dismissToast(id: number): void;
   setBusy(label: string | null): void;
+  setBusyDetail(detail: string | null): void;
 }
 
 let toastId = 0;
@@ -79,6 +86,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   aboutOpen: false,
   toasts: [],
   busy: null,
+  busyDetail: null,
 
   setPasswordPrompt(passwordPrompt) {
     set({ passwordPrompt });
@@ -120,6 +128,9 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ toasts: get().toasts.filter((t) => t.id !== id) });
   },
   setBusy(busy) {
-    set({ busy });
+    set(busy ? { busy } : { busy, busyDetail: null });
+  },
+  setBusyDetail(busyDetail) {
+    set({ busyDetail });
   },
 }));
