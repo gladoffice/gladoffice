@@ -369,6 +369,53 @@ input:focus-visible {
   vector-effect: non-scaling-stroke;
 }
 
+/*
+ * Node tool overlay: everything is drawn in world space with sizes divided by
+ * the zoom, so the stroke widths and radii come from the components inline.
+ */
+.node-edit-outline {
+  fill: none;
+  stroke: var(--blue);
+  pointer-events: none;
+}
+
+.node-edit-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: crosshair;
+}
+
+.node-edit-handle-line {
+  stroke: var(--blue);
+  pointer-events: none;
+}
+
+.node-edit-handle {
+  fill: #fff;
+  stroke: var(--blue);
+}
+
+.node-edit-anchor > :where(rect, circle) {
+  fill: #fff;
+  stroke: var(--blue);
+}
+
+.node-edit-anchor.is-selected > :where(rect, circle) {
+  fill: var(--blue);
+  stroke: #fff;
+}
+
+.node-edit-anchor .node-edit-anchor-dot {
+  fill: var(--blue);
+  stroke: none;
+}
+
+.node-edit-anchor.is-selected .node-edit-anchor-dot {
+  fill: #fff;
+  stroke: none;
+}
+
 .canvas-text-editor {
   position: absolute;
   z-index: 3;
