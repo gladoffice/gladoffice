@@ -119,19 +119,33 @@ export function sanitizeElementTree(element: Element): boolean {
   return changed
 }
 
-/**
- * Sanitises a markup fragment on its own, for the foreign-node markup editor.
- * Unparsable input is returned untouched — the caller reports the parse error.
- */
-export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
+/** Prefixes a preserved fragment may use without declaring them itself. */
+const COMMON_PREFIXES = [
+  'xmlns:xlink="http://www.w3.org/1999/xlink"',
+  'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"',
+  'xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.0.dtd"',
+  'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"',
+  'xmlns:cc="http://creativecommons.org/ns#"',
+  'xmlns:dc="http://purl.org/dc/elements/1.1/"',
+].join(' ')
+
+function parseFragment(markup: string, declarations: string): Element | null {
   const parsed = new DOMParser().parseFromString(
-    `<svg xmlns="${SVG_NAMESPACE}">${markup}</svg>`,
+    `<svg xmlns="${SVG_NAMESPACE}"${declarations}>${markup}</svg>`,
     'image/svg+xml',
   )
   const root = parsed.documentElement
-  if (parsed.querySelector('parsererror') || root.localName !== 'svg') {
-    return { markup, stripped: false }
-  }
+  return parsed.querySelector('parsererror') || root.localName !== 'svg' ? null : root
+}
+
+/**
+ * Sanitises a markup fragment on its own, for the foreign-node markup editor and for
+ * markup read back from a project file. Markup that cannot be parsed at all — even
+ * with the usual prefixes declared — is dropped rather than injected as it is.
+ */
+export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
+  const root = parseFragment(markup, '') ?? parseFragment(markup, ` ${COMMON_PREFIXES}`)
+  if (!root) return { markup: '', stripped: true }
   let stripped = false
   for (const child of Array.from(root.children)) {
     if (sanitizeElementTree(child)) stripped = true

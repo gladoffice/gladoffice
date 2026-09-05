@@ -1,6 +1,9 @@
+import { isUnsafeAttribute } from '../io/svg-preserve'
 import type { SvgRect } from '../model/types'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
+/** References the mount may keep: same-document fragments and inline data. */
+const LOCAL_REFERENCE = /^(#|data:)/i
 
 /**
  * The source document mounted for measuring, kept between calls so one import
@@ -47,14 +50,41 @@ function elementAtPath(root: Element, path: number[]): Element | null {
 }
 
 /**
- * Mounts the whole source document once, through `innerHTML` so that any `<script>`
- * it still contains cannot run, and returns the live copy of its root element.
+ * Makes a clone safe to mount in the live page: no scripts, no event handlers and no
+ * remote references (a bounding box never depends on fetched bytes — `<image>` is
+ * sized by its own attributes). Scripts are replaced by an empty `<g>` rather than
+ * removed so that child indices keep matching the source document.
+ */
+function neutralizeForMount(element: Element): void {
+  for (const attribute of Array.from(element.attributes)) {
+    const name = attribute.localName.toLowerCase()
+    const remote = (name === 'href' || name === 'src') && !LOCAL_REFERENCE.test(attribute.value.trim())
+    if (remote || isUnsafeAttribute(attribute.name, attribute.value)) {
+      element.removeAttributeNode(attribute)
+    }
+  }
+  for (const child of Array.from(element.children)) {
+    if (child.localName === 'script') {
+      child.replaceWith(child.ownerDocument.createElementNS(SVG_NAMESPACE, 'g'))
+      continue
+    }
+    neutralizeForMount(child)
+  }
+}
+
+/**
+ * Mounts a sanitised copy of the source document once and returns the live copy of
+ * its root element. The clone keeps the source document intact for the verbatim
+ * serialisation the importer needs, and it carries no scripts, event handlers or
+ * remote references — mounting runs in the real page, where those would fire.
  */
 function mountedRootFor(source: Document): Element | null {
   if (mounted?.source === source && mounted.root.isConnected) return mounted.root
   releaseMarkupMeasurements()
   const host = createHost()
-  host.innerHTML = source.documentElement.outerHTML
+  const clone = source.documentElement.cloneNode(true) as Element
+  neutralizeForMount(clone)
+  host.innerHTML = clone.outerHTML
   const root = host.firstElementChild
   if (!root) {
     host.remove()

@@ -20,8 +20,12 @@ describe('sanitizeMarkup', () => {
     expect(result.markup).toContain('<rect width="2" height="2"/>')
   })
 
-  it('leaves unparsable markup to the caller', () => {
-    const markup = '<use href="#a"'
+  it('accepts a fragment that relies on the document prefixes', () => {
+    const markup = '<use xlink:href="#a" inkscape:label="Layer 1"/>'
     expect(sanitizeMarkup(markup)).toEqual({ markup, stripped: false })
+  })
+
+  it('drops markup that cannot be parsed at all', () => {
+    expect(sanitizeMarkup('<use href="#a"')).toEqual({ markup: '', stripped: true })
   })
 })

@@ -117,13 +117,14 @@ export async function openDocumentFile(file: File): Promise<void> {
 }
 
 function applySvgText(fileName: string, text: string): void {
-  // The measurer mounts the imported document off-screen; drop it once we are done.
-  let result
-  try {
-    result = importSvg(text, { measureBBox: measureMarkupBBox })
-  } finally {
-    releaseMarkupMeasurements()
-  }
+  const result: ReturnType<typeof importSvg> = (() => {
+    try {
+      return importSvg(text, { measureBBox: measureMarkupBBox })
+    } finally {
+      // The measurer mounts the imported document off-screen; drop it once done.
+      releaseMarkupMeasurements()
+    }
+  })()
   const project = result.project.name === 'Imported SVG'
     ? { ...result.project, name: fileName.replace(/\.svg$/i, '') || t('io.importedSvgName') }
     : result.project

@@ -31,6 +31,33 @@ afterEach(() => {
 })
 
 describe('measureMarkupBBox', () => {
+  it('mounts a copy without scripts, handlers or remote references', () => {
+    const source = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">`
+      + `<script>alert(1)</script>`
+      + `<image href="https://example.com/pic.png" onerror="alert(2)" width="4" height="4"/>`
+      + `<g><set begin="0s" onbegin="alert(3)"/><rect data-box="1 2 3 4" xlink:href="https://example.com/x"/></g>`
+      + `<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="https://example.com/y" onerror="alert(4)"/></foreignObject>`
+      + `</svg>`,
+      'image/svg+xml',
+    )
+    const rect = source.querySelector('rect')!
+
+    withStubbedBBox(() => {
+      // The <script> keeps its slot as an empty <g>, so the index path still matches.
+      expect(measureMarkupBBox('<rect/>', rect)).toEqual({ x: 1, y: 2, width: 3, height: 4 })
+      const host = document.body.querySelector(':scope > svg')!
+      expect(host.innerHTML).not.toContain('script')
+      expect(host.innerHTML).not.toContain('onerror')
+      expect(host.innerHTML).not.toContain('onbegin')
+      expect(host.innerHTML).not.toContain('example.com')
+      // The source document is untouched, so the importer still serialises it verbatim.
+      expect(source.querySelector('script')).not.toBeNull()
+      expect(source.querySelector('image')?.getAttribute('onerror')).toBe('alert(2)')
+    })
+  })
+
+
   it('returns null without layout and leaves no element behind', () => {
     expect(measureMarkupBBox('<rect width="10" height="10"/>')).toBeNull()
     expect(document.body.querySelector('svg')).toBeNull()
