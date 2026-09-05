@@ -1,0 +1,262 @@
+/** Page-level operations on an open document (all in place). */
+import { PdfError } from '../errors';
+import { PdfDocument } from './document';
+import { readF32, withAlloc, writeI32 } from './memory';
+
+export interface Box {
+  left: number;
+  bottom: number;
+  right: number;
+  top: number;
+}
+
+function assertIndex(doc: PdfDocument, index: number): void {
+  if (index < 0 || index >= doc.pageCount) {
+    throw new PdfError('INVALID_ARGUMENT', `Page index ${index} out of range`);
+  }
+}
+
+/** Insert an empty page at `index` (0..pageCount). */
+export function insertBlankPage(
+  doc: PdfDocument,
+  index: number,
+  size: { width: number; height: number },
+): void {
+  if (index < 0 || index > doc.pageCount) {
+    throw new PdfError('INVALID_ARGUMENT', `Insert index ${index} out of range`);
+  }
+  doc.releaseAllPages();
+  const page = doc.m.FPDFPage_New(doc.handle, index, size.width, size.height);
+  if (!page) throw new PdfError('INTERNAL', 'FPDFPage_New failed');
+  doc.m.FPDFPage_GenerateContent(page);
+  doc.m.FPDF_ClosePage(page);
+  doc.invalidatePageInfo();
+}
+
+/** Delete pages; indices refer to the document before the call. */
+export function deletePages(doc: PdfDocument, indices: number[]): void {
+  const unique = [...new Set(indices)].sort((a, b) => b - a);
+  for (const i of unique) assertIndex(doc, i);
+  if (unique.length >= doc.pageCount) {
+    throw new PdfError('INVALID_ARGUMENT', 'A document must keep at least one page');
+  }
+  doc.releaseAllPages();
+  for (const i of unique) doc.m.FPDFPage_Delete(doc.handle, i);
+  doc.invalidatePageInfo();
+}
+
+/** Rotate pages by `quarterTurns` (positive = clockwise) relative to their current rotation. */
+export function rotatePages(doc: PdfDocument, indices: number[], quarterTurns: number): void {
+  for (const i of indices) {
+    assertIndex(doc, i);
+    const page = doc.page(i);
+    const current = doc.m.FPDFPage_GetRotation(page);
+    doc.m.FPDFPage_SetRotation(page, (((current + quarterTurns) % 4) + 4) % 4);
+    doc.releasePage(i);
+    doc.invalidatePageInfo(i);
+  }
+}
+
+function withSource<T>(source: Uint8Array | PdfDocument, password: string | undefined, fn: (src: PdfDocument) => Promise<T> | T): Promise<T> {
+  if (source instanceof PdfDocument) return Promise.resolve(fn(source));
+  return PdfDocument.open(source, password).then(async (src) => {
+    try {
+      return await fn(src);
+    } finally {
+      src.dispose();
+    }
+  });
+}
+
+/**
+ * Import pages from another PDF at `insertIndex`. `indices` selects source
+ * pages (all when omitted). Returns how many pages were inserted.
+ */
+export async function importPages(
+  doc: PdfDocument,
+  source: Uint8Array | PdfDocument,
+  insertIndex: number,
+  indices?: number[],
+  password?: string,
+): Promise<number> {
+  if (insertIndex < 0 || insertIndex > doc.pageCount) {
+    throw new PdfError('INVALID_ARGUMENT', `Insert index ${insertIndex} out of range`);
+  }
+  return withSource(source, password, (src) => {
+    const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
+    for (const i of list) {
+      if (i < 0 || i >= src.pageCount) throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
+    }
+    if (list.length === 0) return 0;
+    doc.releaseAllPages();
+    const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
+      list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
+      return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
+    });
+    if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+    doc.invalidatePageInfo();
+    return list.length;
+  });
+}
+
+/** Replace `indices` (in the current document) with pages from `source`. */
+export async function replacePages(
+  doc: PdfDocument,
+  indices: number[],
+  source: Uint8Array | PdfDocument,
+  sourceIndices?: number[],
+  password?: string,
+): Promise<void> {
+  const targets = [...new Set(indices)].sort((a, b) => a - b);
+  for (const i of targets) assertIndex(doc, i);
+  if (targets.length === 0) return;
+  const first = targets[0]!;
+  const inserted = await importPages(doc, source, first, sourceIndices, password);
+  // The originals moved down by `inserted`.
+  deletePages(
+    doc,
+    targets.map((i) => i + inserted),
+  );
+}
+
+/** A new document made of the given pages (in the given order). */
+export async function extractPages(doc: PdfDocument, indices: number[]): Promise<Uint8Array> {
+  for (const i of indices) assertIndex(doc, i);
+  if (indices.length === 0) throw new PdfError('INVALID_ARGUMENT', 'No pages selected');
+  const m = doc.m;
+  const out = m.FPDF_CreateNewDocument();
+  if (!out) throw new PdfError('INTERNAL', 'FPDF_CreateNewDocument failed');
+  try {
+    const ok = withAlloc(m, indices.length * 4, (ptr) => {
+      indices.forEach((v, k) => writeI32(m, ptr + k * 4, v));
+      return m.FPDF_ImportPagesByIndex(out, doc.handle, ptr, indices.length, 0);
+    });
+    if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+    m.FPDF_CopyViewerPreferences(out, doc.handle);
+    return saveHandle(doc, out);
+  } finally {
+    m.FPDF_CloseDocument(out);
+  }
+}
+
+/** Serialise a bare document handle (full rewrite). */
+export function saveHandle(doc: PdfDocument, handle: number): Uint8Array {
+  const m = doc.m;
+  const writer = m.PDFiumExt_OpenFileWriter();
+  try {
+    if (!m.FPDF_SaveAsCopy(handle, writer, 2)) throw new PdfError('SAVE', 'FPDF_SaveAsCopy failed');
+    const size = m.PDFiumExt_GetFileWriterSize(writer);
+    return withAlloc(m, size, (buf) => {
+      m.PDFiumExt_GetFileWriterData(writer, buf, size);
+      return new Uint8Array(
+        (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+        buf,
+        size,
+      ).slice();
+    });
+  } finally {
+    m.PDFiumExt_CloseFileWriter(writer);
+  }
+}
+
+function readBox(doc: PdfDocument, page: number, getter: (page: number, l: number, b: number, r: number, t: number) => boolean): Box | null {
+  const m = doc.m;
+  return withAlloc(m, 16, (ptr) => {
+    if (!getter(page, ptr, ptr + 4, ptr + 8, ptr + 12)) return null;
+    return { left: readF32(m, ptr), bottom: readF32(m, ptr + 4), right: readF32(m, ptr + 8), top: readF32(m, ptr + 12) };
+  });
+}
+
+/** Media and crop boxes in PDF user space (crop falls back to media). */
+export function getPageBoxes(doc: PdfDocument, index: number): { media: Box; crop: Box } {
+  assertIndex(doc, index);
+  const m = doc.m;
+  const page = doc.page(index);
+  const media = readBox(doc, page, m.FPDFPage_GetMediaBox.bind(m)) ?? {
+    left: 0,
+    bottom: 0,
+    right: doc.pageInfo(index).width,
+    top: doc.pageInfo(index).height,
+  };
+  const crop = readBox(doc, page, m.FPDFPage_GetCropBox.bind(m)) ?? media;
+  return { media, crop };
+}
+
+/** Set the crop box of pages (user-space coordinates, y up). */
+export function setCropBox(doc: PdfDocument, indices: number[], box: Box): void {
+  if (box.right <= box.left || box.top <= box.bottom) {
+    throw new PdfError('INVALID_ARGUMENT', 'Crop box must have a positive size');
+  }
+  for (const i of indices) {
+    assertIndex(doc, i);
+    const page = doc.page(i);
+    doc.m.FPDFPage_SetCropBox(page, box.left, box.bottom, box.right, box.top);
+    doc.releasePage(i);
+    doc.invalidatePageInfo(i);
+  }
+}
+
+/** Reset the crop box to the media box. */
+export function clearCropBox(doc: PdfDocument, indices: number[]): void {
+  for (const i of indices) {
+    const { media } = getPageBoxes(doc, i);
+    setCropBox(doc, [i], media);
+  }
+}
+
+/**
+ * Parse "1-3, 5, 8-" (1-based, inclusive, open-ended allowed) into 0-based
+ * indices. Returns null when the text is not a valid range list.
+ */
+export function parsePageRanges(text: string, pageCount: number): number[] | null {
+  const out: number[] = [];
+  const parts = text.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 0) return null;
+  for (const part of parts) {
+    const m = /^(\d+)?\s*(-\s*(\d+)?)?$/.exec(part);
+    if (!m) return null;
+    const hasDash = m[2] !== undefined;
+    const a = m[1] !== undefined ? parseInt(m[1], 10) : 1;
+    const b = hasDash ? (m[3] !== undefined ? parseInt(m[3], 10) : pageCount) : a;
+    if (!m[1] && !hasDash) return null;
+    if (a < 1 || b < a || b > pageCount) return null;
+    for (let i = a; i <= b; i++) if (!out.includes(i - 1)) out.push(i - 1);
+  }
+  return out;
+}
+
+/** Split into several documents, one per range (0-based index arrays). */
+export async function splitByRanges(bytes: Uint8Array, ranges: number[][], password?: string): Promise<Uint8Array[]> {
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    const out: Uint8Array[] = [];
+    for (const range of ranges) out.push(await extractPages(doc, range));
+    return out;
+  } finally {
+    doc.dispose();
+  }
+}
+
+/** Ranges for "every N pages". */
+export function chunkRanges(pageCount: number, every: number): number[][] {
+  const n = Math.max(1, Math.floor(every));
+  const out: number[][] = [];
+  for (let start = 0; start < pageCount; start += n) {
+    out.push(Array.from({ length: Math.min(n, pageCount - start) }, (_, k) => start + k));
+  }
+  return out;
+}
+
+/** Merge whole documents in order into a new document. */
+export async function mergeDocuments(sources: Uint8Array[]): Promise<Uint8Array> {
+  if (sources.length === 0) throw new PdfError('INVALID_ARGUMENT', 'Nothing to merge');
+  const first = await PdfDocument.open(sources[0]!);
+  try {
+    for (let i = 1; i < sources.length; i++) {
+      await importPages(first, sources[i]!, first.pageCount);
+    }
+    return first.save();
+  } finally {
+    first.dispose();
+  }
+}
