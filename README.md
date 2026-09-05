@@ -52,8 +52,14 @@ src/platform/  web and Tauri implementations of the Platform interface
 src/app/       React UI: ribbon tabs, page stage layers, panels, dialogs, stores
 src/locales/   en.json (source), fr.json, zh-CN.json
 src-tauri/     Rust: file access, launch files, LibreOffice bridge
-docs/superpowers/  design spec and milestone plans
+docs/design.md     design spec (architecture, feature list, decisions)
+TODO.md            the one list of remaining work
 ```
+
+## Roadmap
+
+Remaining tasks, known limitations and ideas are tracked in `TODO.md`. The design and
+architecture are in `docs/design.md`.
 
 ## Releases
 

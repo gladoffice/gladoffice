@@ -1,9 +1,9 @@
 # TODO
 
-Everything in the design spec (`docs/superpowers/specs/2026-09-05-gladoffice-pdf-design.md`)
-and its eight milestone plans (`docs/superpowers/plans/`) is implemented, tested and
-committed as of 2026-09-05. This file is the single list of what remains. Milestone plans
-stay as history; new work goes here.
+This is the single source of truth for remaining work. Everything in the design spec
+(`docs/design.md`, including its eight milestones) is implemented, tested and committed
+as of 2026-09-05. The per-milestone execution plans were removed once done (they are in
+the git history before commit "docs: consolidate planning files"); new work goes here.
 
 ## For the owner (needs your accounts or machines)
 

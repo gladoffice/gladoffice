@@ -340,6 +340,9 @@ subagent from `en.json` (per global rule: no translation work on Fable).
 
 ## 4. Milestones (order of implementation)
 
+All eight milestones were completed on 2026-09-05. This section is kept as the record of
+the build order; remaining and future work lives in `TODO.md` at the repository root.
+
 1. Scaffold: Vite + React + Tailwind + Tauri, engine module loading, open/render/scroll/zoom, pages pane, i18n skeleton, CI.
 2. Text/image edit mode: port Stirling core, WYSIWYG overlay, save incremental, tests proving fonts are kept.
 3. Page Layout: page ops, reorder, crop, split, bookmarks, links, attachments, watermark/header/footer/page numbers/background, compress.
