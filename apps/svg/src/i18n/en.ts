@@ -1,5 +1,5 @@
 export const en = {
-  'app.name': 'SVG Motion',
+  'app.name': 'SVG Frames',
   'app.applicationName': 'Application name',
   'app.applicationMenu': 'Application menu',
   'app.unsavedChanges': 'Unsaved changes',
@@ -56,7 +56,7 @@ export const en = {
   'canvas.artboardAria': '{width} by {height} artboard',
   'canvas.textContent': 'Text content',
   'canvas.dropTitle': 'Open on canvas',
-  'canvas.dropHint': 'Drop an SVG or SVG Motion project',
+  'canvas.dropHint': 'Drop an SVG or SVG Frames project',
   'canvas.autoKeyOn': 'Auto keyframe on',
   'canvas.shortcuts': 'Canvas keyboard shortcuts',
   'canvas.play': 'Play',
@@ -332,14 +332,14 @@ export const en = {
 
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Dismiss notification',
-  'toast.chooseFile': 'Choose an .svg, .svgmotion.json, or Lottie .json file.',
+  'toast.chooseFile': 'Choose an .svg, .svgframes.json, or Lottie .json file.',
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.saved': 'Saved to {name}.',
   'toast.saveFailed': 'Unable to save the project.',
 
-  'file.filter.documents': 'SVG Motion documents',
-  'file.filter.project': 'SVG Motion project',
+  'file.filter.documents': 'SVG Frames documents',
+  'file.filter.project': 'SVG Frames project',
   'file.filter.svg': 'SVG image',
   'file.filter.lottie': 'Lottie animation',
 

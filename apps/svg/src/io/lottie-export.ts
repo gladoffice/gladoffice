@@ -330,7 +330,7 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
 function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
   if (node.type === 'rect') {
     return {
-      ty: 'rc', d: 1, nm: node.name, mn: 'svg-motion:rect', smId: node.id,
+      ty: 'rc', d: 1, nm: node.name, mn: 'svgframes:rect', smId: node.id,
       p: { a: 0, k: [node.width / 2, node.height / 2] },
       s: { a: 0, k: [node.width, node.height] },
       r: { a: 0, k: node.rx },
@@ -338,26 +338,26 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
   }
   if (node.type === 'ellipse') {
     return {
-      ty: 'el', d: 1, nm: node.name, mn: 'svg-motion:ellipse', smId: node.id,
+      ty: 'el', d: 1, nm: node.name, mn: 'svgframes:ellipse', smId: node.id,
       p: { a: 0, k: [0, 0] },
       s: { a: 0, k: [node.rx * 2, node.ry * 2] },
     }
   }
   if (node.type === 'line') {
     return {
-      ty: 'sh', d: 1, nm: node.name, mn: 'svg-motion:line', smId: node.id,
+      ty: 'sh', d: 1, nm: node.name, mn: 'svgframes:line', smId: node.id,
       ks: { a: 0, k: pointShape([{ x: 0, y: 0 }, { x: node.x2, y: node.y2 }], false) },
     }
   }
   if (node.type === 'polygon') {
     return {
-      ty: 'sh', d: 1, nm: node.name, mn: 'svg-motion:polygon', smId: node.id,
+      ty: 'sh', d: 1, nm: node.name, mn: 'svgframes:polygon', smId: node.id,
       ks: { a: 0, k: pointShape(node.points, node.closed) },
     }
   }
   if (node.type === 'path') {
     return {
-      ty: 'sh', d: 1, nm: node.name, mn: 'svg-motion:path', smId: node.id,
+      ty: 'sh', d: 1, nm: node.name, mn: 'svgframes:path', smId: node.id,
       ks: pathProperty(node, context),
     }
   }
@@ -505,7 +505,7 @@ function nestedNode(
     : shapeContents(node, context)
   items.push(transformShapeItem(node, context))
   return {
-    ty: 'gr', nm: node.name, mn: `svg-motion:${node.type}`, smId: node.id,
+    ty: 'gr', nm: node.name, mn: `svgframes:${node.type}`, smId: node.id,
     hd: !node.visible, it: items,
   }
 }
@@ -539,7 +539,7 @@ function rootLayer(
     ind: index,
     ty: 4,
     nm: node.name,
-    mn: `svg-motion:${node.type}`,
+    mn: `svgframes:${node.type}`,
     smId: node.id,
     hd: !node.visible,
     sr: 1,

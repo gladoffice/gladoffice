@@ -39,7 +39,7 @@ export class VideoExportError extends Error {
 }
 
 const PROGRESS_EVENT = 'video-export:progress'
-const TEMP_DIR_PREFIX = 'svg-motion-export-'
+const TEMP_DIR_PREFIX = 'svgframes-export-'
 
 function isErrorPayload(value: unknown): value is { kind: VideoErrorKind; message: string; detail?: string | null } {
   return typeof value === 'object' && value !== null && 'kind' in value && 'message' in value
