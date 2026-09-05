@@ -97,7 +97,7 @@ describe('editing a subset-font document', () => {
   });
 
   it('undo restores the original text and a pristine document saves its own bytes', async () => {
-    const { store, doc, pdf } = await openForEditing(ORIGINAL);
+    const { store, pdf } = await openForEditing(ORIGINAL);
     const page = readPage(store, 0);
     const fox = page.runs.find((r) => r.text.includes('quick brown fox'))!;
     store.dispatch(new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText: 'Changed' }));
