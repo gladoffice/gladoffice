@@ -7,8 +7,8 @@ import { serializeProject } from '../../io/project-file'
 import { exportStaticSvg } from '../../io/svg-export'
 import type { Project } from '../../model/types'
 import { browserRasterizer, platform } from '../../platform'
-import { useModeStore } from '../../store/mode'
 import type { FfmpegInfo, VideoFormat, VideoStage } from '../../platform/video'
+import { useModeStore } from '../../store/mode'
 
 type ExportFormat = 'animated-svg' | 'static-svg' | 'project-json' | 'lottie' | 'video'
 type TextExportFormat = Exclude<ExportFormat, 'video'>

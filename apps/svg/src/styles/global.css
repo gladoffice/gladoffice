@@ -2099,7 +2099,7 @@ textarea:focus-visible,
   display: flex;
   height: 26px;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 6px;
