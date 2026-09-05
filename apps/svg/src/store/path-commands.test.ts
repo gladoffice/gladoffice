@@ -5,7 +5,9 @@ import { shapeToPathData } from '../engine/to-path'
 import { createPath, createRect, createText } from '../model/factories'
 import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
 import { useDocumentStore } from './document'
-import { ConvertToPathCommand, NormalizePathCommand } from './path-commands'
+import { ApplyPathStructureCommand, ConvertToPathCommand, NormalizePathCommand } from './path-commands'
+import { usePlaybackStore } from './playback'
+import { useTimelineStore } from './timeline'
 
 function projectWith(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
@@ -164,5 +166,123 @@ describe('NormalizePathCommand', () => {
     useDocumentStore.getState().execute(NormalizePathCommand('curve')!)
 
     expect(useDocumentStore.getState().project.tracks[0].keyframes).toHaveLength(2)
+  })
+})
+
+describe('ApplyPathStructureCommand', () => {
+  const compatible = 'M0 0 L100 0 L100 100'
+  const wider = 'M0 0 L200 0 L200 200'
+
+  function morphingPath(keyframeValues: string[]): void {
+    const path = createPath({ id: 'curve', d: compatible })
+    const track: AnimTrack = {
+      id: 'track-d',
+      nodeId: 'curve',
+      property: 'pathD',
+      keyframes: keyframeValues.map((value, index) => ({
+        id: `k${index}`,
+        time: index * 1000,
+        value,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    useDocumentStore.getState().replaceProject(projectWith([path], [track]), true)
+  }
+
+  beforeEach(() => {
+    // The playhead sits between the keyframes with auto-key armed: a structural
+    // command must still rewrite every keyframe instead of creating one here.
+    usePlaybackStore.setState({ currentTime: 500, playing: false })
+    useTimelineStore.setState({ autoKey: true })
+    morphingPath([compatible, wider])
+  })
+
+  it('inserts an anchor into the base value and every compatible keyframe', () => {
+    const result = ApplyPathStructureCommand('curve', { kind: 'insert', subpath: 0, segment: 0, t: 0.5 })
+    expect(result).not.toBeNull()
+    expect(result!.skippedKeyframes).toBe(0)
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    const base = (project.nodes.curve as PathNode).d
+    const values = project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))
+    expect(base).toBe('M0 0 L50 0 L100 0 L100 100')
+    expect(values).toEqual(['M0 0 L50 0 L100 0 L100 100', 'M0 0 L100 0 L200 0 L200 200'])
+    expect(new Set([base, ...values].map(signatureOf)).size).toBe(1)
+    // No keyframe was created at the playhead, and the morph still interpolates.
+    expect(project.tracks[0].keyframes).toHaveLength(2)
+    expect(sampleProject(project, 500).get('curve')?.pathD).toBe('M0 0 L75 0 L150 0 L150 150')
+  })
+
+  it('leaves keyframes with a different structure untouched and counts them', () => {
+    morphingPath([compatible, 'M0 0 L10 0 L20 0 L30 30'])
+
+    const result = ApplyPathStructureCommand('curve', { kind: 'delete', refs: [{ subpath: 0, index: 1 }] })
+    expect(result!.skippedKeyframes).toBe(1)
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    expect((project.nodes.curve as PathNode).d).toBe('M0 0 L100 100')
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
+      .toEqual(['M0 0 L100 100', 'M0 0 L10 0 L20 0 L30 30'])
+  })
+
+  it('removes the node when a delete empties the path', () => {
+    const result = ApplyPathStructureCommand('curve', {
+      kind: 'delete',
+      refs: [{ subpath: 0, index: 0 }, { subpath: 0, index: 1 }, { subpath: 0, index: 2 }],
+    })
+    expect(result!.skippedKeyframes).toBe(0)
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    expect(project.nodes.curve).toBeUndefined()
+    expect(project.rootIds).toEqual([])
+    expect(project.tracks).toEqual([])
+    useDocumentStore.getState().undo()
+    expect((useDocumentStore.getState().project.nodes.curve as PathNode).d).toBe(compatible)
+  })
+
+  it('closes a subpath in the base value and every compatible keyframe', () => {
+    const result = ApplyPathStructureCommand('curve', { kind: 'setClosed', subpath: 0, closed: true })
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    const base = (project.nodes.curve as PathNode).d
+    expect(base).toBe('M0 0 L100 0 L100 100 Z')
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
+      .toEqual(['M0 0 L100 0 L100 100 Z', 'M0 0 L200 0 L200 200 Z'])
+    expect(new Set([base, ...project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))].map(signatureOf)).size).toBe(1)
+  })
+
+  it('turns corner anchors into smooth ones on the base value and the keyframes', () => {
+    const result = ApplyPathStructureCommand('curve', {
+      kind: 'setKind',
+      refs: [{ subpath: 0, index: 1 }],
+      anchorKind: 'smooth',
+    })
+
+    useDocumentStore.getState().execute(result!.command)
+
+    const project = useDocumentStore.getState().project
+    const base = (project.nodes.curve as PathNode).d
+    expect(signatureOf(base)).toBe('MCC')
+    expect(project.tracks[0].keyframes.map((keyframe) => signatureOf(String(keyframe.value))))
+      .toEqual(['MCC', 'MCC'])
+  })
+
+  it('returns null for a node whose path data cannot be parsed', () => {
+    useDocumentStore.getState().replaceProject(
+      projectWith([createPath({ id: 'curve', d: 'not path data' }), createRect({ id: 'box' })]),
+      true,
+    )
+
+    expect(ApplyPathStructureCommand('curve', { kind: 'delete', refs: [] })).toBeNull()
+    expect(ApplyPathStructureCommand('box', { kind: 'delete', refs: [] })).toBeNull()
+    expect(ApplyPathStructureCommand('missing', { kind: 'delete', refs: [] })).toBeNull()
   })
 })
