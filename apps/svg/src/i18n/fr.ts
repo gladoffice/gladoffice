@@ -474,6 +474,7 @@ export const fr: Record<EnglishKey, string> = {
   'io.svg.definitionHoisted': '{count} définition(s) ont été déplacée(s) dans <defs>.',
   'io.svg.cssUnsupported': 'Des règles CSS non prises en charge ont été conservées dans une feuille de style : {selectors}.',
   'io.svg.scriptStripped': 'Les scripts et les gestionnaires d’événements ont été supprimés du balisage importé.',
+  'io.svg.scriptPreserved': 'Un élément <script> à la racine a été conservé dans l’en-tête du document ; il n’est pas exécuté dans l’éditeur.',
 
   'io.lottie.nonNumericAnimation': 'L’animation « {property} » du nœud « {node} » contient une valeur non numérique et a été ignorée.',
   'io.lottie.resampledTracks': 'Les animations « {first} » et « {second} » du nœud « {node} » utilisaient des temps d’images clés différents et ont été rééchantillonnées sur leur union.',

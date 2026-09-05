@@ -468,6 +468,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'io.svg.definitionHoisted': '{count} 个定义已移入 <defs>。',
   'io.svg.cssUnsupported': '不受支持的 CSS 规则已保留为样式表：{selectors}。',
   'io.svg.scriptStripped': '已从导入的标记中移除脚本和事件处理器。',
+  'io.svg.scriptPreserved': '文档头部保留了一个根级 <script> 元素；它不会在编辑器中运行。',
 
   'io.lottie.nonNumericAnimation': '节点“{node}”的“{property}”动画包含非数值，已跳过。',
   'io.lottie.resampledTracks': '节点“{node}”的“{first}”和“{second}”动画的关键帧时间不一致，已按两者的并集重新采样。',

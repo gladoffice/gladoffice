@@ -278,6 +278,19 @@ describe('importSvg', () => {
     expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(true)
   })
 
+  it('warns once about a root-level script it keeps in the document header', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <script>alert('one')</script>
+        <script>alert('two')</script>
+        <rect width="4" height="4" />
+      </svg>
+    `)
+    expect(project.preserved?.head.join('')).toContain("alert('one')")
+    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptPreserved')).toHaveLength(1)
+    expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(false)
+  })
+
   it('rejects malformed SVG with a friendly error', () => {
     expect(() => importSvg('<svg><rect></svg>')).toThrow(/Unable to import SVG/)
   })

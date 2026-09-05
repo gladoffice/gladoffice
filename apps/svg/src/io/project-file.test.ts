@@ -144,6 +144,29 @@ describe('project files', () => {
     expect(restored.warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(2)
   })
 
+  it('drops unsafe attrs entries on load', () => {
+    const project = createDefaultProject()
+    const rect = createRect({
+      id: 'rect', name: 'Rect',
+      attrs: {
+        id: 'kept',
+        onclick: 'alert(1)',
+        ONLOAD: 'alert(2)',
+        'xlink:href': 'java\nscript:alert(3)',
+        href: '#safe',
+      },
+    })
+    const hostile: Project = {
+      ...project,
+      nodes: { ...project.nodes, [rect.id]: rect },
+      rootIds: [...project.rootIds, rect.id],
+    }
+
+    const restored = deserializeProject(serializeProject(hostile))
+    expect(restored.project.nodes.rect.attrs).toEqual({ id: 'kept', href: '#safe' })
+    expect(restored.warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+  })
+
   it('throws friendly errors for corrupt JSON and wrong shapes', () => {
     expect(() => deserializeProject('{broken')).toThrow('Unable to open project: the file is not valid JSON.')
     expect(() => deserializeProject('[]')).toThrow(/Unable to open project/)

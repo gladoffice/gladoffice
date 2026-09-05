@@ -13,7 +13,7 @@ import type {
   Vec2,
 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
-import { sanitizeMarkup } from './svg-preserve'
+import { isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
 
 type JsonObject = Record<string, unknown>
 interface WarningList {
@@ -39,14 +39,28 @@ const EASING_PRESETS = new Set([
   'easeOutElastic',
 ])
 
+function warnStripped(warnings: WarningList): void {
+  warnings.legacy.push('Scripts and event handlers were removed from the imported markup.')
+  warnings.messages.push({ key: 'io.svg.scriptStripped' })
+}
+
 /** Markup from a project file reaches the canvas verbatim, so it is sanitised too. */
 function sanitized(markup: string, warnings: WarningList): string {
   const result = sanitizeMarkup(markup)
-  if (result.stripped) {
-    warnings.legacy.push('Scripts and event handlers were removed from the imported markup.')
-    warnings.messages.push({ key: 'io.svg.scriptStripped' })
-  }
+  if (result.stripped) warnStripped(warnings)
   return result.markup
+}
+
+/** `attrs` is spread onto the canvas element, so it is sanitised like markup. */
+function sanitizedAttrs(attrs: Record<string, string>, warnings: WarningList): Record<string, string> {
+  const safe: Record<string, string> = {}
+  let stripped = false
+  for (const [name, value] of Object.entries(attrs)) {
+    if (isUnsafeAttribute(name, value)) stripped = true
+    else safe[name] = value
+  }
+  if (stripped) warnStripped(warnings)
+  return safe
 }
 
 function fail(detail: string): never {
@@ -210,7 +224,9 @@ function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
     transform: readTransform(object.transform, `${path}.transform`, warnings),
     fill: readPaint(object.fill, `${path}.fill`, warnings),
     stroke: readStroke(object.stroke, `${path}.stroke`, warnings),
-    ...(object.attrs === undefined ? {} : { attrs: stringMapAt(object.attrs, `${path}.attrs`) }),
+    ...(object.attrs === undefined
+      ? {}
+      : { attrs: sanitizedAttrs(stringMapAt(object.attrs, `${path}.attrs`), warnings) }),
     ...(object.preservedChildren === undefined
       ? {}
       : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),

@@ -463,6 +463,7 @@ export const en = {
   'io.svg.definitionHoisted': '{count} definition(s) were moved into <defs>.',
   'io.svg.cssUnsupported': 'Unsupported CSS rules were kept as a stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Scripts and event handlers were removed from the imported markup.',
+  'io.svg.scriptPreserved': 'A root-level <script> element was kept in the document header; it is not run in the editor.',
 
   'io.lottie.nonNumericAnimation': 'Animation “{property}” on node “{node}” contains a non-numeric value and was skipped.',
   'io.lottie.resampledTracks': 'Animations “{first}” and “{second}” on node “{node}” used different keyframe times and were resampled onto their union.',

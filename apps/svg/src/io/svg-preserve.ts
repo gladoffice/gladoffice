@@ -192,6 +192,8 @@ export interface PreservationContext {
   head: string[]
   defs: string[]
   scriptStripped: boolean
+  /** A `<script>` kept verbatim in `preserved.head`; the editor never runs it. */
+  scriptPreserved: boolean
   measureBBox?(markup: string, element?: Element): SvgRect | null
 }
 
@@ -199,7 +201,7 @@ export function createPreservationContext(
   root: Element,
   measureBBox?: (markup: string, element?: Element) => SvgRect | null,
 ): PreservationContext {
-  return { root, head: [], defs: [], scriptStripped: false, measureBBox }
+  return { root, head: [], defs: [], scriptStripped: false, scriptPreserved: false, measureBBox }
 }
 
 /** All `<svg>` attributes the importer does not map, namespace declarations included. */
@@ -212,7 +214,13 @@ export function collectRootAttributes(root: Element): Record<string, string> {
   return attributes
 }
 
+function containsScript(element: Element): boolean {
+  if (element.localName === 'script') return true
+  return Array.from(element.getElementsByTagName('*')).some((child) => child.localName === 'script')
+}
+
 export function preserveHeadElement(context: PreservationContext, element: Element): void {
+  if (containsScript(element)) context.scriptPreserved = true
   context.head.push(serializeElement(element, context.root))
 }
 

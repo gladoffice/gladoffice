@@ -1114,6 +1114,13 @@ export function importSvg(svgText: string, options: SvgImportOptions = {}): {
   if (preservation.scriptStripped) {
     pushWarning(warnings, 'Scripts and event handlers were removed from the imported markup.', 'io.svg.scriptStripped')
   }
+  if (preservation.scriptPreserved) {
+    pushWarning(
+      warnings,
+      'A root-level <script> element was kept in the document header; it is not run in the editor.',
+      'io.svg.scriptPreserved',
+    )
+  }
 
   return {
     project: {
