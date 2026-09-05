@@ -460,6 +460,18 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
   return result
 }
 
+/** `attrs` have no Lottie equivalent; clipping and effects are worth one warning. */
+const VISUAL_ATTRIBUTES = ['clip-path', 'mask', 'filter']
+
+function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
+  if (!VISUAL_ATTRIBUTES.some((name) => node.attrs?.[name] !== undefined)) return
+  warn(
+    context,
+    'Clipping, masking and filter attributes are unsupported by the Lottie subset and were ignored.',
+    'io.lottie.attrsIgnored',
+  )
+}
+
 function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject {
   return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
 }
@@ -483,6 +495,7 @@ function nestedNode(
     warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
     return null
   }
+  noteIgnoredAttributes(node, context)
   const nextAncestors = new Set(ancestors).add(id)
   const items = node.type === 'group'
     ? node.children.flatMap((childId) => {
@@ -514,6 +527,7 @@ function rootLayer(
     warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
     return null
   }
+  noteIgnoredAttributes(node, context)
   const shapes = node.type === 'group'
     ? node.children.flatMap((childId) => {
         const child = nestedNode(childId, context, new Set([node.id]))

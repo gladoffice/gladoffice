@@ -45,6 +45,13 @@ export interface SvgSerializationContext {
   project: Project
   gradientIds: Map<string, string>
   reachable: SceneNode[]
+  /** Preserved `attrs.id` values, de-duplicated across the document. */
+  elementIds: Map<string, string>
+}
+
+export interface ReachableOptions {
+  /** The static export keeps hidden nodes and marks them `display="none"`. */
+  includeHidden?: boolean
 }
 
 function gradientKey(nodeId: string, target: 'fill' | 'stroke'): string {
@@ -62,14 +69,22 @@ function paintValue(
   return `url(#${context.gradientIds.get(gradientKey(nodeId, target)) ?? ''})`
 }
 
+/** A `none` paint yields to the original value the importer could not map. */
+function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
+  const paint = target === 'fill' ? node.fill : node.stroke?.paint ?? { kind: 'none' as const }
+  return paint.kind === 'none' && node.attrs?.[target] !== undefined
+}
+
 function paintAttributes(
   node: SceneNode,
   context: SvgSerializationContext,
 ): Record<string, string | number | undefined> {
   const result: Record<string, string | number | undefined> = {
-    fill: paintValue(node.fill, node.id, 'fill', context),
+    fill: keepsPreservedPaint(node, 'fill') ? undefined : paintValue(node.fill, node.id, 'fill', context),
     opacity: formatSvgNumber(node.opacity),
-    stroke: node.stroke ? paintValue(node.stroke.paint, node.id, 'stroke', context) : 'none',
+    stroke: keepsPreservedPaint(node, 'stroke')
+      ? undefined
+      : node.stroke ? paintValue(node.stroke.paint, node.id, 'stroke', context) : 'none',
   }
   if (node.stroke) {
     result['stroke-width'] = formatSvgNumber(node.stroke.width)
@@ -83,14 +98,15 @@ function paintAttributes(
   return result
 }
 
-function collectReachableNodes(project: Project): SceneNode[] {
+/** Nodes reachable from the roots, in document order. */
+export function collectReachableNodes(project: Project, options: ReachableOptions = {}): SceneNode[] {
   const result: SceneNode[] = []
   const visited = new Set<string>()
   const visit = (id: string) => {
     if (visited.has(id)) return
     visited.add(id)
     const node = project.nodes[id]
-    if (!node || !node.visible) return
+    if (!node || (!node.visible && !options.includeHidden)) return
     result.push(node)
     if (node.type === 'group') node.children.forEach(visit)
   }
@@ -98,21 +114,46 @@ function collectReachableNodes(project: Project): SceneNode[] {
   return result
 }
 
-export function createSvgSerializationContext(project: Project): SvgSerializationContext {
-  const reachable = collectReachableNodes(project)
+export function createSvgSerializationContext(
+  project: Project,
+  options: ReachableOptions = {},
+): SvgSerializationContext {
+  const reachable = collectReachableNodes(project, options)
+  const usedIds = new Set<string>()
+  const elementIds = new Map<string, string>()
+  for (const node of reachable) {
+    const preferred = node.attrs?.id
+    if (!preferred) continue
+    let candidate = preferred
+    let suffix = 2
+    while (usedIds.has(candidate)) {
+      candidate = `${preferred}-${suffix}`
+      suffix += 1
+    }
+    usedIds.add(candidate)
+    elementIds.set(node.id, candidate)
+  }
+
   const gradientIds = new Map<string, string>()
   let gradientIndex = 0
+  const nextGradientId = () => {
+    let candidate = ''
+    do {
+      gradientIndex += 1
+      candidate = `gradient-${gradientIndex}`
+    } while (usedIds.has(candidate))
+    usedIds.add(candidate)
+    return candidate
+  }
   for (const node of reachable) {
     if (node.fill.kind === 'linear-gradient') {
-      gradientIndex += 1
-      gradientIds.set(gradientKey(node.id, 'fill'), `gradient-${gradientIndex}`)
+      gradientIds.set(gradientKey(node.id, 'fill'), nextGradientId())
     }
     if (node.stroke?.paint.kind === 'linear-gradient') {
-      gradientIndex += 1
-      gradientIds.set(gradientKey(node.id, 'stroke'), `gradient-${gradientIndex}`)
+      gradientIds.set(gradientKey(node.id, 'stroke'), nextGradientId())
     }
   }
-  return { project, gradientIds, reachable }
+  return { project, gradientIds, reachable, elementIds }
 }
 
 function gradientDefinition(id: string, paint: Extract<Paint, { kind: 'linear-gradient' }>): string {
@@ -157,6 +198,37 @@ interface SerializeNodeOptions {
   includeTransform?: boolean
   children?: string
   embeddedContent?: string
+  /** Emits `display="none"`; the static export keeps hidden layers this way. */
+  hidden?: boolean
+}
+
+type Attributes = Record<string, string | number | undefined>
+
+function classAttribute(node: SceneNode, options: SerializeNodeOptions): string | undefined {
+  const names = [options.className, node.attrs?.class].filter(Boolean)
+  return names.length > 0 ? names.join(' ') : undefined
+}
+
+/** Mapped attributes first, then the preserved ones, then the de-duplicated id. */
+function mergeAttributes(
+  node: SceneNode,
+  context: SvgSerializationContext,
+  mapped: Attributes,
+  options: SerializeNodeOptions,
+): string {
+  const merged: Attributes = { ...mapped }
+  for (const [name, value] of Object.entries(node.attrs ?? {})) {
+    if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
+    merged[name] = value
+  }
+  const id = context.elementIds.get(node.id)
+  if (id !== undefined) merged.id = id
+  if (options.hidden) merged.display = 'none'
+  return serializeAttributes(merged)
+}
+
+function element(tag: string, attributes: string, inner: string): string {
+  return inner === '' ? `<${tag}${attributes}/>` : `<${tag}${attributes}>${inner}</${tag}>`
 }
 
 export function serializeNodeElement(
@@ -164,55 +236,69 @@ export function serializeNodeElement(
   context: SvgSerializationContext,
   options: SerializeNodeOptions = {},
 ): string {
-  const common = {
-    class: options.className,
+  const transform = options.includeTransform === false ? undefined : transformToSvg(node.transform)
+  if (node.type === 'foreign') {
+    const className = classAttribute(node, options)
+    if (isIdentityTransform(node.transform) && node.opacity === 1 && !className && !options.hidden) {
+      return node.markup
+    }
+    return `<g${serializeAttributes({
+      class: className,
+      transform,
+      opacity: formatSvgNumber(node.opacity),
+      display: options.hidden ? 'none' : undefined,
+    })}>${node.markup}</g>`
+  }
+
+  const common: Attributes = {
+    class: classAttribute(node, options),
     'data-name': node.name,
-    transform: options.includeTransform === false ? undefined : transformToSvg(node.transform),
+    transform,
     ...paintAttributes(node, context),
   }
-
-  if (node.type === 'group') {
-    return `<g${serializeAttributes(common)}>${options.children ?? ''}</g>`
-  }
+  const preserved = node.preservedChildren ?? ''
 
   switch (node.type) {
+    case 'group':
+      return element('g', mergeAttributes(node, context, common, options), `${preserved}${options.children ?? ''}`)
     case 'rect':
-      return `<rect${serializeAttributes({
+      return element('rect', mergeAttributes(node, context, {
         ...common,
         width: formatSvgNumber(node.width),
         height: formatSvgNumber(node.height),
         rx: formatSvgNumber(node.rx),
-      })}/>`
+      }, options), preserved)
     case 'ellipse':
-      return `<ellipse${serializeAttributes({
+      return element('ellipse', mergeAttributes(node, context, {
         ...common,
         cx: '0',
         cy: '0',
         rx: formatSvgNumber(node.rx),
         ry: formatSvgNumber(node.ry),
-      })}/>`
+      }, options), preserved)
     case 'line':
-      return `<line${serializeAttributes({
+      return element('line', mergeAttributes(node, context, {
         ...common,
         x1: '0',
         y1: '0',
         x2: formatSvgNumber(node.x2),
         y2: formatSvgNumber(node.y2),
-      })}/>`
+      }, options), preserved)
     case 'polygon': {
       const tag = node.closed ? 'polygon' : 'polyline'
       const points = node.points.map((point) => (
         `${formatSvgNumber(point.x)},${formatSvgNumber(point.y)}`
       )).join(' ')
-      return `<${tag}${serializeAttributes({ ...common, points })}/>`
+      return element(tag, mergeAttributes(node, context, { ...common, points }, options), preserved)
     }
-    case 'path': {
-      const content = options.embeddedContent ?? ''
-      const opening = `<path${serializeAttributes({ ...common, d: node.d })}`
-      return content ? `${opening}>${content}</path>` : `${opening}/>`
-    }
+    case 'path':
+      return element(
+        'path',
+        mergeAttributes(node, context, { ...common, d: node.d }, options),
+        `${preserved}${options.embeddedContent ?? ''}`,
+      )
     case 'text':
-      return `<text${serializeAttributes({
+      return element('text', mergeAttributes(node, context, {
         ...common,
         x: '0',
         y: '0',
@@ -220,34 +306,32 @@ export function serializeNodeElement(
         'font-size': formatSvgNumber(node.fontSize),
         'font-weight': formatSvgNumber(node.fontWeight),
         'text-anchor': node.textAnchor,
-      })}>${escapeText(node.text)}</text>`
-    case 'foreign': {
-      if (isIdentityTransform(node.transform) && node.opacity === 1 && !options.className) {
-        return node.markup
-      }
-      return `<g${serializeAttributes({
-        class: options.className,
-        transform: options.includeTransform === false ? undefined : transformToSvg(node.transform),
-        opacity: formatSvgNumber(node.opacity),
-      })}>${node.markup}</g>`
-    }
+      }, options), `${preserved}${escapeText(node.text)}`)
     case 'image':
-      return `<image${serializeAttributes({
+      return element('image', mergeAttributes(node, context, {
         ...common,
         href: node.href,
         width: formatSvgNumber(node.width),
         height: formatSvgNumber(node.height),
-      })}/>`
+      }, options), preserved)
   }
 }
 
 export function serializeSvgRoot(project: Project, definitions: string, content: string): string {
-  const defs = definitions ? `<defs>${definitions}</defs>` : ''
-  return `<svg${serializeAttributes({
+  const preserved = project.preserved
+  const attributes: Attributes = {
     xmlns: 'http://www.w3.org/2000/svg',
     width: formatSvgNumber(project.width),
     height: formatSvgNumber(project.height),
     viewBox: `0 0 ${formatSvgNumber(project.width)} ${formatSvgNumber(project.height)}`,
     'data-name': project.name,
-  })}>${defs}${content}</svg>`
+  }
+  for (const [name, value] of Object.entries(preserved?.rootAttributes ?? {})) {
+    if (attributes[name] !== undefined) continue
+    attributes[name] = value
+  }
+  const head = preserved?.head.join('') ?? ''
+  const definitionMarkup = `${preserved?.defs ?? ''}${definitions}`
+  const defs = definitionMarkup ? `<defs>${definitionMarkup}</defs>` : ''
+  return `<svg${serializeAttributes(attributes)}>${head}${defs}${content}</svg>`
 }

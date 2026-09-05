@@ -59,20 +59,75 @@ describe('importSvg', () => {
     expect(warnings).toEqual([])
   })
 
-  it('falls back to width and height and reports skew, unknown elements, attributes, and styles', () => {
+  it('falls back to width and height and keeps what it cannot map', () => {
     const { project, warnings } = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" width="640px" height="360px">
         <rect width="20" height="10" transform="matrix(1 0.2 0 1 4 5)" mystery="yes" style="fill: blue; filter: blur(2px)" />
-        <metadata>ignored</metadata>
+        <metadata>kept</metadata>
       </svg>
     `)
     expect(project.width).toBe(640)
     expect(project.height).toBe(360)
     expect(project.rootIds).toHaveLength(1)
-    expect(warnings.some((warning) => warning.includes('Skew'))).toBe(true)
-    expect(warnings.some((warning) => warning.includes('mystery'))).toBe(true)
-    expect(warnings.some((warning) => warning.includes('filter'))).toBe(true)
-    expect(warnings.some((warning) => warning.includes('<metadata>'))).toBe(true)
+
+    const rect = project.nodes[project.rootIds[0]]
+    expect(rect.attrs).toEqual({ mystery: 'yes', filter: 'blur(2px)' })
+    expect(rect.fill).toEqual({ kind: 'solid', color: '#0000ff' })
+    expect(rect.transform.rotation).toBeCloseTo(11.3099, 3)
+    expect(project.preserved?.head).toEqual(['<metadata>kept</metadata>'])
+    expect(warnings).toEqual([])
+  })
+
+  it('turns unmodelled elements and complex text into foreign layers', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <switch id="alt"><rect width="4" height="4" /></switch>
+        <text id="simple" x="1" y="2">plain <tspan>and span</tspan></text>
+        <text id="rich" x="1" y="2"><tspan x="0" y="0">a</tspan></text>
+      </svg>
+    `)
+    expect(project.nodes.alt.type).toBe('foreign')
+    expect(project.nodes.rich.type).toBe('foreign')
+    expect(project.nodes.simple).toMatchObject({ type: 'text', text: 'plain and span' })
+    expect(warningMessages).toContainEqual({ key: 'io.svg.foreignPreserved', vars: { count: 2 } })
+  })
+
+  it('keeps a paint it cannot map in attrs and leaves the model paint neutral', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="rad"><stop offset="0" stop-color="#fff" /></radialGradient>
+        </defs>
+        <rect id="ball" width="10" height="10" fill="url(#rad)" />
+      </svg>
+    `)
+    expect(project.nodes.ball.fill).toEqual({ kind: 'none' })
+    expect(project.nodes.ball.attrs).toEqual({ id: 'ball', fill: 'url(#rad)' })
+    expect(project.preserved?.defs).toContain('<radialGradient id="rad">')
+  })
+
+  it('strips scripts and event handlers from everything it renders', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+        <script>alert('root')</script>
+        <defs>
+          <clipPath id="clip" onload="alert('defs')"><rect width="10" height="10" /></clipPath>
+        </defs>
+        <g>
+          <a xlink:href="javascript:alert('link')" onclick="alert('click')"><rect width="5" height="5" /></a>
+          <rect id="plain" width="4" height="4" onmouseover="alert('hover')" />
+        </g>
+      </svg>
+    `)
+
+    const foreign = Object.values(project.nodes).find((node) => node.type === 'foreign')
+    expect(foreign?.type === 'foreign' && foreign.markup).not.toContain('javascript:')
+    expect(foreign?.type === 'foreign' && foreign.markup).not.toContain('onclick')
+    expect(project.preserved?.defs).not.toContain('onload')
+    expect(project.nodes.plain.attrs).toEqual({ id: 'plain' })
+    // preserved.head is never rendered, so the script survives untouched there.
+    expect(project.preserved?.head.join('')).toContain("<script>alert('root')</script>")
+    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
   })
 
   it('rejects malformed SVG with a friendly error', () => {

@@ -30,6 +30,7 @@ const SHARED_UNTRANSLATED = [
   'props.y',
   'props.rotationShort',
   'props.scaleXShort',
+  'props.skewXShort',
   'props.scaleYShort',
   'shortcuts.keys.open',
   'shortcuts.keys.escape',
