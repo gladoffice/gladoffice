@@ -1,0 +1,27 @@
+export type PdfErrorCode =
+  | 'NEEDS_PASSWORD'
+  | 'WRONG_PASSWORD'
+  | 'INVALID_FILE'
+  | 'UNSUPPORTED_SECURITY'
+  | 'PAGE_LOAD'
+  | 'RENDER'
+  | 'SAVE'
+  | 'NOT_FOUND'
+  | 'INVALID_ARGUMENT'
+  | 'UNSUPPORTED'
+  | 'INTERNAL';
+
+export class PdfError extends Error {
+  constructor(
+    public readonly code: PdfErrorCode,
+    message: string,
+    public readonly detail?: unknown,
+  ) {
+    super(message);
+    this.name = 'PdfError';
+  }
+}
+
+export function isPdfError(e: unknown, code?: PdfErrorCode): e is PdfError {
+  return e instanceof PdfError && (code === undefined || e.code === code);
+}
