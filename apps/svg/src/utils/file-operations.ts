@@ -18,7 +18,7 @@ import { useTimelineStore } from '../store/timeline'
 import { showToast, showToasts } from '../store/toasts'
 import { measureMarkupBBox, releaseMarkupMeasurements } from './svg-measure'
 
-export const PROJECT_FILE_EXTENSION = '.svgframes.json'
+export const PROJECT_FILE_EXTENSION = '.svg-editor.json'
 /** Projects written before the rename from "SVG Motion"; still opened, never written. */
 export const LEGACY_PROJECT_FILE_EXTENSION = '.svgmotion.json'
 
@@ -29,17 +29,17 @@ function isProjectFileName(lowerName: string): boolean {
 
 /** Filters are rebuilt per call so a language switch renames the dialog entries. */
 function projectSaveFilters(): FileFilter[] {
-  return [{ name: t('file.filter.project'), extensions: ['svgframes.json'] }]
+  return [{ name: t('file.filter.project'), extensions: ['svg-editor.json'] }]
 }
 
 /** Opening also has to offer the pre-rename extension. */
 function projectOpenFilters(): FileFilter[] {
-  return [{ name: t('file.filter.project'), extensions: ['svgframes.json', 'svgmotion.json'] }]
+  return [{ name: t('file.filter.project'), extensions: ['svg-editor.json', 'svgmotion.json'] }]
 }
 
 function documentFilters(): FileFilter[] {
   return [
-    { name: t('file.filter.documents'), extensions: ['svgframes.json', 'svgmotion.json', 'svg', 'json'] },
+    { name: t('file.filter.documents'), extensions: ['svg-editor.json', 'svgmotion.json', 'svg', 'json'] },
     ...projectOpenFilters(),
     { name: t('file.filter.svg'), extensions: ['svg'] },
     { name: t('file.filter.lottie'), extensions: ['json'] },

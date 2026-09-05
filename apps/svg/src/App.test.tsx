@@ -13,7 +13,7 @@ describe('App', () => {
       root.render(<App />)
     })
 
-    expect(container.textContent).toContain('SVG Frames')
+    expect(container.textContent).toContain('SVG Editor')
     expect(
       container.querySelector('[aria-label="800 by 600 artboard"]'),
     ).not.toBeNull()

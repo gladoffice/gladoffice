@@ -3,7 +3,7 @@ import { fr } from './fr'
 import { zhCN } from './zh-CN'
 import { migrateLegacyStorageKey } from '../utils/legacy-storage'
 
-export const LOCALE_STORAGE_KEY = 'svgframes.locale'
+export const LOCALE_STORAGE_KEY = 'svg-editor.locale'
 /** Pre-rename key; read once so an existing install keeps its language choice. */
 export const LEGACY_LOCALE_STORAGE_KEY = 'svgmotion.locale'
 

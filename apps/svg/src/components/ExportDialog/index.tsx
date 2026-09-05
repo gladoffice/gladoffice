@@ -26,7 +26,7 @@ interface ExportDialogProps {
 const FORMAT_DETAILS: Record<TextExportFormat, { extension: string; mimeType: string; labelKey: string }> = {
   'animated-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.animatedSvg' },
   'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
-  'project-json': { extension: '.svgframes.json', mimeType: 'application/json', labelKey: 'export.projectJson' },
+  'project-json': { extension: '.svg-editor.json', mimeType: 'application/json', labelKey: 'export.projectJson' },
   lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
 }
 
@@ -52,7 +52,7 @@ function filenameStem(name: string): string {
 function filenameWithExtension(filename: string, extension: string): string {
   const stem = filename
     .trim()
-    .replace(/\.svgframes\.json$/i, '')
+    .replace(/\.svg-editor\.json$/i, '')
     .replace(/\.svgmotion\.json$/i, '')
     .replace(/\.json$/i, '')
     .replace(/\.svg$/i, '')

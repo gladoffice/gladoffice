@@ -6,7 +6,7 @@ import { defaultModeForProject, enterMode } from '../store/mode'
 import { useSelectionStore } from '../store/selection'
 import { migrateLegacyStorageKey } from '../utils/legacy-storage'
 
-export const AUTOSAVE_KEY = 'svgframes.autosave'
+export const AUTOSAVE_KEY = 'svg-editor.autosave'
 /** Pre-rename key; read once so an existing install keeps its autosave. */
 export const LEGACY_AUTOSAVE_KEY = 'svgmotion.autosave'
 const AUTOSAVE_INTERVAL_MS = 2000

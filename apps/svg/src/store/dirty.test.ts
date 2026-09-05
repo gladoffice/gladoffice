@@ -48,18 +48,18 @@ describe('document dirty state', () => {
 
   it('records the file a save wrote to and clears the dirty flag', () => {
     useDocumentStore.getState().execute(renameCommand('Edited'))
-    useDocumentStore.getState().markSaved({ path: '/tmp/demo.svgframes.json', name: 'demo.svgframes.json' })
+    useDocumentStore.getState().markSaved({ path: '/tmp/demo.svg-editor.json', name: 'demo.svg-editor.json' })
 
     const state = useDocumentStore.getState()
     expect(state.isDirty()).toBe(false)
-    expect(state.filePath).toBe('/tmp/demo.svgframes.json')
-    expect(state.fileName).toBe('demo.svgframes.json')
+    expect(state.filePath).toBe('/tmp/demo.svg-editor.json')
+    expect(state.fileName).toBe('demo.svg-editor.json')
   })
 
   it('treats undoing past the saved revision as dirty again', () => {
     useDocumentStore.getState().execute(renameCommand('First'))
     useDocumentStore.getState().execute(renameCommand('Second'))
-    useDocumentStore.getState().markSaved({ path: '/tmp/demo.svgframes.json', name: 'demo.svgframes.json' })
+    useDocumentStore.getState().markSaved({ path: '/tmp/demo.svg-editor.json', name: 'demo.svg-editor.json' })
 
     useDocumentStore.getState().undo()
     expect(useDocumentStore.getState().isDirty()).toBe(true)
@@ -88,7 +88,7 @@ describe('document dirty state', () => {
 
   it('resets to clean when another project replaces the document', () => {
     useDocumentStore.getState().execute(renameCommand('Edited'))
-    useDocumentStore.getState().markSaved({ path: '/tmp/demo.svgframes.json', name: 'demo.svgframes.json' })
+    useDocumentStore.getState().markSaved({ path: '/tmp/demo.svg-editor.json', name: 'demo.svg-editor.json' })
     useDocumentStore.getState().replaceProject(createDefaultProject(), true)
 
     const state = useDocumentStore.getState()
