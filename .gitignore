@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-web/
+.vite/
+coverage/
+playwright-report/
+test-results/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.DS_Store
+.env
+.env.*
