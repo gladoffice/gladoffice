@@ -51,7 +51,7 @@ describe('exportLottie', () => {
     })
     expect(lottie.layers).toHaveLength(2)
     const rectLayer = lottie.layers.find((layer) => layer.nm === 'Card')!
-    expect(rectLayer).toMatchObject({ ty: 4, ddd: 0, ip: 0, op: 60, mn: 'svg-motion:rect' })
+    expect(rectLayer).toMatchObject({ ty: 4, ddd: 0, ip: 0, op: 60, mn: 'svgframes:rect' })
     expect(rectLayer.ks).toMatchObject({
       a: { a: 0, k: [60, 40, 0] },
       p: { a: 0, k: [30, 40, 0] },

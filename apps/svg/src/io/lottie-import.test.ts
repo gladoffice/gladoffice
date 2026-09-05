@@ -83,6 +83,31 @@ describe('importLottie', () => {
     })
   })
 
+  it('reads the pre-rename svg-motion: match names as well as svgframes:', () => {
+    const rect = createRect({ id: 'rect', name: 'Rectangle', width: 40, height: 20 })
+    const ellipse = createEllipse({ id: 'ellipse', name: 'Ellipse', rx: 10, ry: 6 })
+    const group = createGroup({ id: 'group', name: 'Group', children: [rect.id, ellipse.id] })
+    const nodes: SceneNode[] = [group, rect, ellipse]
+    const source: Project = {
+      version: 1, id: 'legacy-markers', name: 'Legacy markers', width: 100, height: 80,
+      background: '#ffffff', fps: 30, duration: 1000,
+      nodes: Object.fromEntries(nodes.map((node) => [node.id, node])), rootIds: [group.id], tracks: [],
+    }
+
+    const exported = JSON.stringify(exportLottie(source).lottie)
+    expect(exported).toContain('svgframes:rect')
+    expect(exported).not.toContain('svg-motion:')
+
+    const legacy = JSON.parse(exported.replaceAll('svgframes:', 'svg-motion:')) as Parameters<typeof importLottie>[0]
+    const imported = importLottie(legacy)
+
+    expect(imported.warnings).toEqual([])
+    expect(imported.project.rootIds).toEqual(source.rootIds)
+    for (const node of nodes) {
+      expect(imported.project.nodes[node.id].type).toBe(node.type)
+    }
+  })
+
   it('imports ordinary Lottie bezier paths and hold/bezier easing without editor metadata', () => {
     const shapeA = { i: [[0, 0], [-2, 0]], o: [[2, 0], [0, 0]], v: [[0, 0], [10, 10]], c: false }
     const shapeB = { i: [[0, 0], [-4, 0]], o: [[4, 0], [0, 0]], v: [[0, 0], [20, 20]], c: false }

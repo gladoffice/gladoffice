@@ -388,9 +388,12 @@ function shapeToPath(shape: BezierShape): string {
   return commands.join(' ')
 }
 
+/** `svg-motion:` is the pre-rename prefix; files exported back then still import. */
+const MATCH_NAME = /^(?:svgframes|svg-motion):(group|rect|ellipse|line|polygon|path)$/
+
 function markerType(value: unknown): SceneNode['type'] | null {
   if (typeof value !== 'string') return null
-  const match = value.match(/^svg-motion:(group|rect|ellipse|line|polygon|path)$/)
+  const match = value.match(MATCH_NAME)
   return match ? match[1] as SceneNode['type'] : null
 }
 
