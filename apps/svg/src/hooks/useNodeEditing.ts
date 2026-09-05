@@ -4,23 +4,38 @@ import type { EditedPath } from '../components/CanvasStage/NodeEditOverlay'
 import {
   moveAnchors,
   moveHandle,
+  nearestPointOnPath,
   parseEditablePath,
   serializeEditablePath,
 } from '../engine/path-edit'
 import type { AnchorRef, EditablePath } from '../engine/path-edit'
-import { applyMatrix, findParentId, getNodeWorldMatrix, invertMatrix } from '../model/geometry'
+import { applyMatrix, getNodeWorldMatrix, invertMatrix } from '../model/geometry'
 import type { BBox, Matrix } from '../model/geometry'
 import type { NodeId, Project, Vec2 } from '../model/types'
 import { SetNodePropsCommand } from '../store/commands'
 import { useDocumentStore } from '../store/document'
 import { useNodeEditStore } from '../store/node-edit'
 import type { AnchorSelection } from '../store/node-edit'
+import {
+  deleteSelectedAnchors,
+  insertAnchorOnSegment,
+  isEditableNode,
+  nudgeSelectedAnchors,
+  selectAllAnchors,
+} from '../store/node-edit-actions'
 import { ConvertToPathCommand, NormalizePathCommand } from '../store/path-commands'
 import { useSelectionStore } from '../store/selection'
 import { useToolStore } from '../store/tool'
 
 /** Node types the Node tool can edit, directly or after an implicit conversion. */
 const EDITABLE_TYPES = new Set(['path', 'rect', 'ellipse', 'line', 'polygon'])
+
+/** How far from a segment a double click still inserts an anchor, in screen px. */
+const SEGMENT_HIT_RADIUS = 6
+
+/** Arrow key steps, in document units. */
+const NUDGE_STEP = 1
+const NUDGE_STEP_LARGE = 10
 
 interface AnchorDragTarget {
   nodeId: NodeId
@@ -77,19 +92,6 @@ function containsPoint(box: BBox, point: Vec2): boolean {
     && point.y >= box.y && point.y <= box.y + box.height
 }
 
-/** Hidden and locked paths are never edited, whichever ancestor carries it. */
-function isEditableNode(project: Project, id: NodeId): boolean {
-  const visited = new Set<NodeId>()
-  let current: NodeId | null = id
-  while (current && !visited.has(current)) {
-    const node = project.nodes[current]
-    if (!node || !node.visible || node.locked) return false
-    visited.add(current)
-    current = findParentId(project, current)
-  }
-  return true
-}
-
 function sameAnchor(left: AnchorSelection, right: AnchorSelection): boolean {
   return left.nodeId === right.nodeId && left.subpath === right.subpath && left.index === right.index
 }
@@ -115,6 +117,14 @@ function parseHandleAttribute(
   if (side !== 'in' && side !== 'out') return null
   const anchor = parseAnchorAttribute(value.slice(0, separator))
   return anchor ? { anchor, side } : null
+}
+
+/** `<nodeId>:<subpath>:<segment>`, the same shape as an anchor attribute. */
+function parseSegmentAttribute(
+  value: string | null | undefined,
+): { nodeId: NodeId; subpath: number; segment: number } | null {
+  const parsed = parseAnchorAttribute(value)
+  return parsed ? { nodeId: parsed.nodeId, subpath: parsed.subpath, segment: parsed.index } : null
 }
 
 /**
@@ -147,16 +157,23 @@ export function useNodeEditing(
   const selectedIds = useSelectionStore((state) => state.selectedIds)
   const gesture = useRef<Gesture | null>(null)
   const [marquee, setMarquee] = useState<BBox | null>(null)
+  // Pointer moves rebuild `displayProject` on every frame; parsing the same `d`
+  // again is the expensive part, so the edited paths keep their parse.
+  const parsed = useRef(new Map<string, EditablePath>())
 
   const editedPaths = useMemo<EditedPath[]>(() => {
     if (activeTool !== 'node') return []
-    return selectedIds.flatMap((nodeId) => {
+    const cache = new Map<string, EditablePath>()
+    const paths = selectedIds.flatMap((nodeId) => {
       const node = displayProject.nodes[nodeId]
       if (!node || node.type !== 'path' || !isEditableNode(displayProject, nodeId)) return []
-      const path = parseEditablePath(node.d)
+      const path = parsed.current.get(node.d) ?? parseEditablePath(node.d)
       if (!path) return []
+      cache.set(node.d, path)
       return [{ nodeId, path, matrix: getNodeWorldMatrix(displayProject, nodeId) }]
     })
+    parsed.current = cache
+    return paths
   }, [activeTool, displayProject, selectedIds])
 
   const editedIds = useMemo(
@@ -356,7 +373,28 @@ export function useNodeEditing(
     return true
   }, [editedPaths, zoom])
 
+  /** Double click on a path segment: insert an anchor at the nearest point. */
+  const insertOnSegment = useCallback((event: ReactMouseEvent<HTMLDivElement>): boolean => {
+    const target = document.elementFromPoint(event.clientX, event.clientY)
+    const segment = parseSegmentAttribute(target?.closest('[data-segment]')?.getAttribute('data-segment'))
+    if (!segment) return false
+    const edited = editedPaths.find((candidate) => candidate.nodeId === segment.nodeId)
+    if (!edited) return false
+    const inverse = invertMatrix(edited.matrix)
+    if (!inverse) return false
+
+    const pointer = toProjectPoint(event.clientX, event.clientY)
+    const nearest = nearestPointOnPath(edited.path, applyMatrix(inverse, pointer))
+    if (!nearest) return false
+    const world = applyMatrix(edited.matrix, nearest.point)
+    if (Math.hypot(world.x - pointer.x, world.y - pointer.y) * zoom > SEGMENT_HIT_RADIUS) return false
+
+    insertAnchorOnSegment(segment.nodeId, nearest.subpath, nearest.segment, nearest.t)
+    return true
+  }, [editedPaths, toProjectPoint, zoom])
+
   const onDoubleClick = useCallback((event: ReactMouseEvent<HTMLDivElement>): boolean => {
+    if (useToolStore.getState().active === 'node') return insertOnSegment(event)
     if (useToolStore.getState().active !== 'select') return false
     // The click that starts the selection captures the pointer, which retargets
     // the double click to the viewport, so the shape is looked up by position.
@@ -372,7 +410,7 @@ export function useNodeEditing(
     }
     useToolStore.getState().setTool('node')
     return true
-  }, [])
+  }, [insertOnSegment])
 
   return useMemo(() => ({
     editedPaths,
@@ -383,4 +421,42 @@ export function useNodeEditing(
     onPointerUp,
     onDoubleClick,
   }), [editedIds, editedPaths, marquee, onDoubleClick, onPointerDown, onPointerMove, onPointerUp])
+}
+
+/**
+ * Keyboard editing while the Node tool is active: it owns `Delete` (anchors are
+ * removed, never layers), the arrow keys and `Ctrl/Cmd+A`. Returns true when the
+ * key was consumed, so the global shortcuts leave it alone.
+ */
+export function handleNodeEditKeyDown(event: KeyboardEvent): boolean {
+  if (useToolStore.getState().active !== 'node') return false
+  const modifier = event.ctrlKey || event.metaKey
+
+  if (modifier && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'a') {
+    event.preventDefault()
+    selectAllAnchors()
+    return true
+  }
+  if (modifier || event.altKey) return false
+
+  if (event.key === 'Delete' || event.key === 'Backspace') {
+    event.preventDefault()
+    deleteSelectedAnchors()
+    return true
+  }
+
+  const step = event.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP
+  const direction: Record<string, Vec2> = {
+    ArrowLeft: { x: -step, y: 0 },
+    ArrowRight: { x: step, y: 0 },
+    ArrowUp: { x: 0, y: -step },
+    ArrowDown: { x: 0, y: step },
+  }
+  const delta = direction[event.key]
+  if (delta && useNodeEditStore.getState().selected.length > 0) {
+    event.preventDefault()
+    nudgeSelectedAnchors(delta)
+    return true
+  }
+  return false
 }

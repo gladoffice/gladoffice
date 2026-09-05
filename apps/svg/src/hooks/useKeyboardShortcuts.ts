@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useDocumentStore } from '../store/document'
 import {
+  convertSelectionToPath,
   copySelection,
   deleteSelection,
   duplicateSelection,
@@ -14,6 +15,7 @@ import { useSelectionStore } from '../store/selection'
 import { usePlaybackStore } from '../store/playback'
 import { useToolStore } from '../store/tool'
 import { saveProject, saveProjectAs } from '../utils/file-operations'
+import { handleNodeEditKeyDown } from './useNodeEditing'
 
 function isEditableTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement
@@ -29,17 +31,6 @@ function isAnimationSurface(target: EventTarget | null): boolean {
 export function useKeyboardShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        // The Node tool owns Escape: it drops the anchor selection first and
-        // only leaves the tool once there is nothing left to deselect.
-        if (useToolStore.getState().active === 'node') {
-          if (useNodeEditStore.getState().selected.length > 0) useNodeEditStore.getState().clear()
-          else useToolStore.getState().setTool('select')
-          return
-        }
-        useSelectionStore.getState().clear()
-        return
-      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault()
         if (event.shiftKey) useDocumentStore.getState().redo()
@@ -54,6 +45,21 @@ export function useKeyboardShortcuts(): void {
         return
       }
       if (isEditableTarget(event.target)) return
+
+      if (event.key === 'Escape') {
+        // The Node tool owns Escape: it drops the anchor selection first and
+        // only leaves the tool once there is nothing left to deselect.
+        if (useToolStore.getState().active === 'node') {
+          if (useNodeEditStore.getState().selected.length > 0) useNodeEditStore.getState().clear()
+          else useToolStore.getState().setTool('select')
+          return
+        }
+        useSelectionStore.getState().clear()
+        return
+      }
+
+      // The Node tool edits anchors with Delete, the arrows and Ctrl/Cmd+A.
+      if (handleNodeEditKeyDown(event)) return
 
       const designMode = useModeStore.getState().mode === 'design'
       if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'a') {
@@ -92,6 +98,11 @@ export function useKeyboardShortcuts(): void {
       }
 
       const modifier = event.ctrlKey || event.metaKey
+      if (modifier && event.shiftKey && event.key.toLowerCase() === 'c') {
+        event.preventDefault()
+        convertSelectionToPath()
+        return
+      }
       if (modifier && event.key.toLowerCase() === 'c') {
         event.preventDefault()
         copySelection()
