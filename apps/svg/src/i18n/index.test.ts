@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  LEGACY_LOCALE_STORAGE_KEY,
   LOCALE_STORAGE_KEY,
   chooseLocale,
   detectDefaultLocale,
@@ -49,7 +48,6 @@ describe('i18n', () => {
 describe('default locale', () => {
   afterEach(() => {
     localStorage.removeItem(LOCALE_STORAGE_KEY)
-    localStorage.removeItem(LEGACY_LOCALE_STORAGE_KEY)
     setLocale('en')
   })
 
@@ -69,20 +67,6 @@ describe('default locale', () => {
   it('ignores a stored locale that is not registered', () => {
     localStorage.setItem(LOCALE_STORAGE_KEY, 'de')
     withBrowserLanguage('fr-FR', () => expect(detectDefaultLocale()).toBe('fr'))
-  })
-
-  it('adopts a pre-rename stored choice and clears the legacy key', () => {
-    localStorage.setItem(LEGACY_LOCALE_STORAGE_KEY, 'zh-CN')
-    withBrowserLanguage('en-GB', () => expect(detectDefaultLocale()).toBe('zh-CN'))
-    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('zh-CN')
-    expect(localStorage.getItem(LEGACY_LOCALE_STORAGE_KEY)).toBeNull()
-  })
-
-  it('keeps an existing choice when a legacy key is also present', () => {
-    localStorage.setItem(LOCALE_STORAGE_KEY, 'fr')
-    localStorage.setItem(LEGACY_LOCALE_STORAGE_KEY, 'zh-CN')
-    withBrowserLanguage('en-GB', () => expect(detectDefaultLocale()).toBe('fr'))
-    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('fr')
   })
 
   it('persists an explicit choice', () => {

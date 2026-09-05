@@ -83,24 +83,21 @@ describe('importLottie', () => {
     })
   })
 
-  it('reads the pre-rename svg-motion: match names as well as svg-editor:', () => {
+  it('writes svg-editor: match names on export and reads them back on import', () => {
     const rect = createRect({ id: 'rect', name: 'Rectangle', width: 40, height: 20 })
     const ellipse = createEllipse({ id: 'ellipse', name: 'Ellipse', rx: 10, ry: 6 })
     const group = createGroup({ id: 'group', name: 'Group', children: [rect.id, ellipse.id] })
     const nodes: SceneNode[] = [group, rect, ellipse]
     const source: Project = {
-      version: 1, id: 'legacy-markers', name: 'Legacy markers', width: 100, height: 80,
+      version: 1, id: 'markers', name: 'Markers', width: 100, height: 80,
       background: '#ffffff', fps: 30, duration: 1000,
       nodes: Object.fromEntries(nodes.map((node) => [node.id, node])), rootIds: [group.id], tracks: [],
     }
 
-    const exported = JSON.stringify(exportLottie(source).lottie)
-    expect(exported).toContain('svg-editor:rect')
-    expect(exported).not.toContain('svg-motion:')
+    const lottie = exportLottie(source).lottie
+    expect(JSON.stringify(lottie)).toContain('svg-editor:rect')
 
-    const legacy = JSON.parse(exported.replaceAll('svg-editor:', 'svg-motion:')) as Parameters<typeof importLottie>[0]
-    const imported = importLottie(legacy)
-
+    const imported = importLottie(lottie)
     expect(imported.warnings).toEqual([])
     expect(imported.project.rootIds).toEqual(source.rootIds)
     for (const node of nodes) {

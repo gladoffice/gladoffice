@@ -304,7 +304,7 @@ export const fr: Record<EnglishKey, string> = {
   'export.downloadStarted': 'Téléchargement démarré.',
   'export.saved': 'Enregistré sous {name}.',
   'export.saveFailed': 'Impossible d’enregistrer le fichier.',
-  'export.untitled': 'Animation sans titre',
+  'export.untitled': 'Document sans titre',
   'export.size.bytes': '{size} B',
   'export.size.kilobytes': '{size} KB',
   'export.size.megabytes': '{size} MB',

@@ -7,7 +7,7 @@ import { createDefaultProject } from '../model/factories'
 import type { Project } from '../model/types'
 import type { Command } from '../store/commands'
 import { useDocumentStore } from '../store/document'
-import { AUTOSAVE_KEY, LEGACY_AUTOSAVE_KEY, useAutosave } from './useAutosave'
+import { AUTOSAVE_KEY, useAutosave } from './useAutosave'
 
 type AutosaveControls = ReturnType<typeof useAutosave>
 
@@ -140,29 +140,6 @@ describe('useAutosave', () => {
 
     expect(setItem).not.toHaveBeenCalled()
     expect(localStorage.getItem(AUTOSAVE_KEY)).toBeNull()
-  })
-
-  it('adopts a pre-rename autosave and clears the legacy key', () => {
-    const recovered = { ...useDocumentStore.getState().project, name: 'Legacy work' }
-    localStorage.setItem(LEGACY_AUTOSAVE_KEY, serializeProject(recovered))
-    mount()
-
-    expect(controls!.restoreAvailable).toBe(true)
-    expect(localStorage.getItem(LEGACY_AUTOSAVE_KEY)).toBeNull()
-    expect(storedProject().name).toBe('Legacy work')
-
-    act(() => controls!.restore())
-    expect(useDocumentStore.getState().project.name).toBe('Legacy work')
-  })
-
-  it('keeps an existing autosave when a legacy key is also present', () => {
-    const legacy = { ...useDocumentStore.getState().project, name: 'Legacy work' }
-    localStorage.setItem(LEGACY_AUTOSAVE_KEY, serializeProject(legacy))
-    const current = { ...useDocumentStore.getState().project, name: 'Current work' }
-    mount(current)
-
-    expect(controls!.restoreAvailable).toBe(true)
-    expect(storedProject().name).toBe('Current work')
   })
 
   it.each(['beforeunload', 'pagehide'])('flushes a modified pending save on %s', (eventName) => {

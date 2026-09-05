@@ -298,7 +298,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'export.downloadStarted': '已开始下载。',
   'export.saved': '已保存为 {name}。',
   'export.saveFailed': '无法保存该文件。',
-  'export.untitled': '未命名动画',
+  'export.untitled': '未命名文档',
   'export.size.bytes': '{size} B',
   'export.size.kilobytes': '{size} KB',
   'export.size.megabytes': '{size} MB',

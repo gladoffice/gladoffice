@@ -293,7 +293,7 @@ export const en = {
   'export.downloadStarted': 'Download started.',
   'export.saved': 'Saved as {name}.',
   'export.saveFailed': 'Unable to save the file.',
-  'export.untitled': 'Untitled motion',
+  'export.untitled': 'Untitled document',
   'export.size.bytes': '{size} B',
   'export.size.kilobytes': '{size} KB',
   'export.size.megabytes': '{size} MB',

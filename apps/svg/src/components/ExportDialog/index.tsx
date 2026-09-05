@@ -53,7 +53,6 @@ function filenameWithExtension(filename: string, extension: string): string {
   const stem = filename
     .trim()
     .replace(/\.svg-editor\.json$/i, '')
-    .replace(/\.svgmotion\.json$/i, '')
     .replace(/\.json$/i, '')
     .replace(/\.svg$/i, '')
     .replace(/\.mp4$/i, '')

@@ -173,7 +173,7 @@ export function createDefaultProject(): Project {
     fill: { kind: 'solid', color: '#172033' },
   })
   const card = createRect({
-    name: 'Motion card',
+    name: 'Sample card',
     width: 300,
     height: 190,
     rx: 22,
@@ -194,7 +194,7 @@ export function createDefaultProject(): Project {
   return {
     version: 1,
     id: nanoid(),
-    name: 'Untitled motion',
+    name: 'Untitled document',
     width: 800,
     height: 600,
     background: '#f2f4f8',
@@ -215,7 +215,7 @@ export function createBlankProject(): Project {
   const project = createDefaultProject()
   return {
     ...project,
-    name: 'Untitled motion',
+    name: 'Untitled document',
     nodes: {},
     rootIds: [],
     tracks: [],

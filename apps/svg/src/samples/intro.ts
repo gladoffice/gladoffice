@@ -112,7 +112,7 @@ export function createIntroSample(): Project {
   })
   const title = createText({
     name: 'Title',
-    text: 'MAKE MOTION',
+    text: 'SVG Editor',
     fontFamily: 'IBM Plex Sans, sans-serif',
     fontSize: 28,
     fontWeight: 600,
@@ -164,7 +164,7 @@ export function createIntroSample(): Project {
   return {
     version: 1,
     id: INTRO_SAMPLE_PROJECT_ID,
-    name: 'Intro: Make Motion',
+    name: 'Intro: SVG Editor',
     width: 800,
     height: 600,
     background: '#0b1020',
