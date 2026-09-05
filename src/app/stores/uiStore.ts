@@ -33,7 +33,8 @@ export type DialogKind =
   | 'background'
   | 'link'
   | 'properties'
-  | 'combine';
+  | 'combine'
+  | 'quickSign';
 
 export interface DialogRequest {
   kind: DialogKind;

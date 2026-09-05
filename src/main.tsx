@@ -35,15 +35,22 @@ async function boot() {
 
 if (import.meta.env.DEV) {
   // Debug handles for the browser console and end-to-end tests.
-  void Promise.all([import('@/app/editor/editorSession'), import('@/app/stores/documentStore')]).then(
-    ([session, docStore]) => {
-      (window as unknown as { __otp: unknown }).__otp = {
-        editorStore: session.editorStore,
-        isEditorAttached: session.isEditorAttached,
-        documentStore: docStore.useDocumentStore,
-      };
-    },
-  );
+  void Promise.all([
+    import('@/app/editor/editorSession'),
+    import('@/app/stores/documentStore'),
+    import('@/app/stores/viewStore'),
+    import('@/app/stores/annotationStore'),
+    import('@/app/stores/uiStore'),
+  ]).then(([session, docStore, view, annot, ui]) => {
+    (window as unknown as { __otp: unknown }).__otp = {
+      editorStore: session.editorStore,
+      isEditorAttached: session.isEditorAttached,
+      documentStore: docStore.useDocumentStore,
+      viewStore: view.useViewStore,
+      annotationStore: annot.useAnnotationStore,
+      uiStore: ui.useUiStore,
+    };
+  });
 }
 
 void boot();

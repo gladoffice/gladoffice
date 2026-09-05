@@ -3,6 +3,9 @@ import { useEditorSelection, useEditorState } from '@/app/editor/hooks/useEditor
 import { editorStore } from '@/app/editor/editorSession';
 import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
 import type { ImageObjectSnapshot, TextRunSnapshot } from '@/engine/text/types';
+import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { AnnotationProperties } from './AnnotationProperties';
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -48,6 +51,19 @@ export function PropertiesPanel() {
   const { t } = useTranslation();
   const state = useEditorState();
   const selection = useEditorSelection();
+  const tool = useViewStore((s) => s.tool);
+  const annotSelected = useAnnotationStore((s) => s.selected);
+  const editing = tool === 'edit' || tool === 'addText';
+  if (!editing && annotSelected) {
+    return (
+      <div className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100" data-testid="properties-panel">
+        <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">{t('panels.properties')}</div>
+        <div className="flex-1 overflow-y-auto">
+          <AnnotationProperties />
+        </div>
+      </div>
+    );
+  }
 
   const runs: { run: TextRunSnapshot; pageIndex: number }[] = [];
   const images: { image: ImageObjectSnapshot; pageIndex: number }[] = [];

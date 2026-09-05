@@ -493,5 +493,48 @@
       "delete": "Delete"
     },
     "linkHint": "Drag a rectangle on the page, then choose where it should lead."
+  },
+  "review": {
+    "highlightColor": "Colour",
+    "stroke": "Stroke",
+    "fill": "Fill",
+    "noFill": "no fill",
+    "width": "Width",
+    "opacity": "Opacity",
+    "customStamp": "Custom stamp from image…",
+    "annotation": "Annotation"
+  },
+  "comments": {
+    "count": "{{count}} comment(s)",
+    "empty": "No comments yet. Use the Review tools to add highlights, notes and shapes.",
+    "anonymous": "Anonymous",
+    "noText": "(no text)",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply…",
+    "delete": "Delete",
+    "author": "Author",
+    "contents": "Comment"
+  },
+  "find": {
+    "placeholder": "Find in document…",
+    "count": "{{current}} of {{total}}",
+    "none": "No matches",
+    "prev": "Previous match",
+    "next": "Next match",
+    "matchCase": "Match case",
+    "wholeWord": "Whole word"
+  },
+  "quickSign": {
+    "title": "QuickSign",
+    "hint": "Create a signature, then click on the page where it should go.",
+    "draw": "Draw",
+    "type": "Type",
+    "image": "Image",
+    "typeLabel": "Your name",
+    "preview": "Signature preview",
+    "clear": "Clear",
+    "saved": "Saved signatures",
+    "use": "Use this signature",
+    "place": "Place signature"
   }
 }

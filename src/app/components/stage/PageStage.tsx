@@ -6,6 +6,7 @@ import { PageView } from './PageView';
 import { MarqueeSelector } from '@/app/editor/components/MarqueeSelector';
 import { editorStore } from '@/app/editor/editorSession';
 import { useUiStore } from '@/app/stores/uiStore';
+import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
 
 const GAP = 16;
@@ -169,6 +170,11 @@ export function PageStage() {
       (e.target as Element).setPointerCapture?.(e.pointerId);
       e.preventDefault();
       return;
+    }
+    if (!editing && tool !== 'link' && e.button === 0) {
+      // A press on bare page (not on an annotation hit box) clears the annotation selection.
+      const onAnnot = (e.target as HTMLElement).closest('[data-testid^="annot-"], textarea');
+      if (!onAnnot && useAnnotationStore.getState().selected) useAnnotationStore.getState().select(null);
     }
     if (editing) {
       // A plain press on bare page clears the selection; shift extends and

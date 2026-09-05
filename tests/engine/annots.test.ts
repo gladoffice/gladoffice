@@ -98,3 +98,29 @@ describe('annotations', () => {
     doc.dispose();
   });
 });
+
+describe('image stamps', () => {
+  it('creates a stamp from RGBA pixels that renders and survives a save', async () => {
+    let doc = await PdfDocument.open(await makeFixture('blank'));
+    const w = 40;
+    const h = 20;
+    const rgba = new Uint8Array(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      rgba[i * 4] = 20;
+      rgba[i * 4 + 1] = 40;
+      rgba[i * 4 + 2] = 200;
+      rgba[i * 4 + 3] = 255;
+    }
+    createAnnotation(doc, 0, { subtype: ANNOT.STAMP, rect: { left: 100, bottom: 100, right: 300, top: 200 }, image: { rgba, width: w, height: h } });
+    doc = await reopen(doc);
+    const list = readAnnotations(doc, 0);
+    expect(list).toHaveLength(1);
+    expect(list[0]!.subtype).toBe(ANNOT.STAMP);
+    expect(list[0]!.hasAppearance).toBe(true);
+    const bmp = renderPage(doc, 0, { scale: 1 });
+    const i = ((842 - 150) * bmp.width + 200) * 4;
+    expect(bmp.data[i + 2]!).toBeGreaterThan(150);
+    expect(bmp.data[i]!).toBeLessThan(100);
+    doc.dispose();
+  });
+});

@@ -112,6 +112,8 @@ export type AnnotationSpec = BaseSpec &
   );
 
 export interface AnnotationPatch {
+  /** Shift the whole annotation (rect and any geometry) by a page-space offset. */
+  translate?: { dx: number; dy: number };
   contents?: string;
   author?: string;
   subject?: string;
@@ -516,6 +518,73 @@ export function updateAnnotation(doc: PdfDocument, pageIndex: number, index: num
       const c = patch.textColor ?? (cur ? { r: cur.r, g: cur.g, b: cur.b } : { r: 0, g: 0, b: 0 });
       m.EPDFAnnot_SetDefaultAppearance(annot, font < 0 ? DA_FONT.Helvetica : font, size, c.r, c.g, c.b);
       setColor(doc, annot, COLOR_TEXT, c);
+    }
+    if (patch.translate) {
+      const { dx, dy } = patch.translate;
+      const cur = readAnnotRect(doc, annot);
+      const moved = { left: cur.left + dx, bottom: cur.bottom + dy, right: cur.right + dx, top: cur.top + dy };
+      if (subtype === ANNOT.LINE) {
+        withAlloc(m, 16, (buf) => {
+          if (m.FPDFAnnot_GetLine(annot, buf, buf + 8)) {
+            writeF32(m, buf, readF32(m, buf) + dx);
+            writeF32(m, buf + 4, readF32(m, buf + 4) + dy);
+            writeF32(m, buf + 8, readF32(m, buf + 8) + dx);
+            writeF32(m, buf + 12, readF32(m, buf + 12) + dy);
+            m.EPDFAnnot_SetLine(annot, buf, buf + 8);
+          }
+        });
+      } else if (subtype === ANNOT.POLYGON || subtype === ANNOT.POLYLINE) {
+        const n = m.FPDFAnnot_GetVertices(annot, 0, 0);
+        if (n > 0) {
+          withAlloc(m, n * 8, (buf) => {
+            m.FPDFAnnot_GetVertices(annot, buf, n);
+            const pts = readPoints(doc, buf, n).map((p) => ({ x: p.x + dx, y: p.y + dy }));
+            pts.forEach((p, i) => {
+              writeF32(m, buf + i * 8, p.x);
+              writeF32(m, buf + i * 8 + 4, p.y);
+            });
+            m.EPDFAnnot_SetVertices(annot, buf, n);
+          });
+        }
+      } else if (subtype === ANNOT.INK) {
+        const count = m.FPDFAnnot_GetInkListCount(annot);
+        const paths: Point[][] = [];
+        for (let i = 0; i < count; i++) {
+          const n = m.FPDFAnnot_GetInkListPath(annot, i, 0, 0);
+          if (n <= 0) continue;
+          withAlloc(m, n * 8, (buf) => {
+            m.FPDFAnnot_GetInkListPath(annot, i, buf, n);
+            paths.push(readPoints(doc, buf, n).map((p) => ({ x: p.x + dx, y: p.y + dy })));
+          });
+        }
+        m.FPDFAnnot_RemoveInkList(annot);
+        for (const path of paths) {
+          const { ptr, count: c } = pointsToHeap(doc, path);
+          m.FPDFAnnot_AddInkStroke(annot, ptr, c);
+          free(m, ptr);
+        }
+      } else if (subtype === ANNOT.STAMP) {
+        withAlloc(m, 16, (p) => {
+          writeF32(m, p, moved.left);
+          writeF32(m, p + 4, moved.bottom);
+          writeF32(m, p + 8, moved.right);
+          writeF32(m, p + 12, moved.top);
+          m.EPDFAnnot_UpdateAppearanceToRect(annot, p);
+        });
+      } else if (subtype === ANNOT.FREETEXT) {
+        const n = m.EPDFAnnot_GetCalloutLineCount(annot);
+        if (n > 0) {
+          withAlloc(m, n * 8, (buf) => {
+            m.EPDFAnnot_GetCalloutLine(annot, buf, n);
+            readPoints(doc, buf, n).forEach((p, i) => {
+              writeF32(m, buf + i * 8, p.x + dx);
+              writeF32(m, buf + i * 8 + 4, p.y + dy);
+            });
+            m.EPDFAnnot_SetCalloutLine(annot, buf, n);
+          });
+        }
+      }
+      writeAnnotRect(doc, annot, moved);
     }
     if (patch.rect) {
       if (subtype === ANNOT.STAMP || subtype === ANNOT.INK || subtype === ANNOT.TEXT) {

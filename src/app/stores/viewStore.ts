@@ -1,6 +1,28 @@
 import { create } from 'zustand';
 
-export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop';
+export type AnnotTool =
+  | 'highlight'
+  | 'underline'
+  | 'strikeout'
+  | 'squiggly'
+  | 'note'
+  | 'textbox'
+  | 'callout'
+  | 'rect'
+  | 'ellipse'
+  | 'line'
+  | 'arrow'
+  | 'polygon'
+  | 'polyline'
+  | 'ink'
+  | 'eraser'
+  | 'stamp';
+export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool;
+export const ANNOT_TOOLS: readonly AnnotTool[] = ['highlight', 'underline', 'strikeout', 'squiggly', 'note', 'textbox', 'callout', 'rect', 'ellipse', 'line', 'arrow', 'polygon', 'polyline', 'ink', 'eraser', 'stamp'];
+export const MARKUP_TOOLS: readonly AnnotTool[] = ['highlight', 'underline', 'strikeout', 'squiggly'];
+export function isAnnotTool(t: Tool): t is AnnotTool {
+  return (ANNOT_TOOLS as readonly string[]).includes(t);
+}
 export type RibbonTab = 'home' | 'convert' | 'review' | 'forms' | 'protect' | 'layout' | 'edit';
 export type LeftPanel = 'pages' | 'bookmarks' | 'attachments' | 'signatures' | 'comments';
 export type ZoomMode = 'custom' | 'fit-width' | 'fit-page';

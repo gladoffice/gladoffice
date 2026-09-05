@@ -12,6 +12,7 @@ import { WatermarkDialog } from './WatermarkDialog';
 import { BackgroundDialog } from './BackgroundDialog';
 import { LinkDialog } from './LinkDialog';
 import { PropertiesDialog } from './PropertiesDialog';
+import { QuickSignDialog } from './QuickSignDialog';
 
 /** Mounts whichever feature dialog the UI store asked for. */
 export function Dialogs() {
@@ -46,6 +47,8 @@ export function Dialogs() {
       return <LinkDialog {...props} />;
     case 'properties':
       return <PropertiesDialog {...props} />;
+    case 'quickSign':
+      return <QuickSignDialog {...props} />;
     default:
       return null;
   }

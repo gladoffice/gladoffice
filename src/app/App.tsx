@@ -11,7 +11,9 @@ import { ErrorDialog } from './components/dialogs/ErrorDialog';
 import { AboutDialog } from './components/dialogs/AboutDialog';
 import { UnsavedDialog } from './components/dialogs/UnsavedDialog';
 import { Dialogs } from './components/dialogs/Dialogs';
+import { FindBar } from './components/FindBar';
 import { useUiStore } from './stores/uiStore';
+import { useAnnotationStore } from './stores/annotationStore';
 import { Toasts } from './components/Toasts';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -31,6 +33,8 @@ export function App() {
   const tool = useViewStore((s) => s.tool);
   const editing = hasDoc && (tool === 'edit' || tool === 'addText');
   const busy = useUiStore((s) => s.busy);
+  const annotSelected = useAnnotationStore((s) => s.selected !== null);
+  const showProps = editing || (hasDoc && annotSelected);
   useKeyboardShortcuts();
   const dragging = useFileDrop();
 
@@ -55,8 +59,11 @@ export function App() {
         <Ribbon />
         <div className="flex min-h-0 flex-1">
           {hasDoc && <LeftPanel />}
-          <main className="relative min-w-0 flex-1">{hasDoc ? <PageStage /> : <WelcomeScreen />}</main>
-          {editing && <PropertiesPanel />}
+          <main className="relative flex min-w-0 flex-1 flex-col">
+            {hasDoc && <FindBar />}
+            <div className="relative min-h-0 flex-1">{hasDoc ? <PageStage /> : <WelcomeScreen />}</div>
+          </main>
+          {showProps && <PropertiesPanel />}
         </div>
         {editing && <EditorHotkeys />}
         <StatusBar />

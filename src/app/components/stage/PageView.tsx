@@ -6,7 +6,12 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
 import { EditOverlay } from '@/app/editor/components/EditOverlay';
 import { LinkLayer } from './LinkLayer';
-import { useViewStore } from '@/app/stores/viewStore';
+import { TextLayer } from './TextLayer';
+import { AnnotLayer } from './AnnotLayer';
+import { DrawLayer } from './DrawLayer';
+import { FindLayer } from './FindLayer';
+import { useViewStore, MARKUP_TOOLS, isAnnotTool } from '@/app/stores/viewStore';
+import { useAnnotationStore } from '@/app/stores/annotationStore';
 
 export interface PageViewProps {
   info: PageInfo;
@@ -25,6 +30,7 @@ export interface PageViewProps {
 
 function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: PageViewProps) {
   const tool = useViewStore((s) => s.tool);
+  const hasHits = useAnnotationStore((s) => s.findHits.length > 0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rendered, setRendered] = useState<{ zoom: number; revision: number } | null>(null);
   // Monotonic "the bitmap changed" counter for overlays that mask edited text
@@ -101,6 +107,14 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
       )}
       {active && !editing && (tool === 'hand' || tool === 'select') && (
         <LinkLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />
+      )}
+      {active && !editing && hasHits && <FindLayer pageIndex={info.index} zoom={cssWidth / info.width} />}
+      {active && !editing && <AnnotLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />}
+      {active && !editing && (tool === 'select' || (MARKUP_TOOLS as readonly string[]).includes(tool)) && (
+        <TextLayer pageIndex={info.index} zoom={cssWidth / info.width} />
+      )}
+      {active && !editing && isAnnotTool(tool) && !(MARKUP_TOOLS as readonly string[]).includes(tool) && tool !== 'eraser' && (
+        <DrawLayer pageIndex={info.index} zoom={cssWidth / info.width} />
       )}
       {editing && active && (
         <EditOverlay pageIndex={info.index} cssScale={cssWidth / info.width} paintedRevision={paintCount} />

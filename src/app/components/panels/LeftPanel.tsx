@@ -6,6 +6,7 @@ import { useViewStore, type LeftPanel as LeftPanelId } from '@/app/stores/viewSt
 import { PagesPanel } from './PagesPanel';
 import { BookmarksPanel } from './BookmarksPanel';
 import { AttachmentsPanel } from './AttachmentsPanel';
+import { CommentsPanel } from './CommentsPanel';
 import type { IconComponent } from '../ribbon/RibbonButton';
 
 const PANELS: { id: LeftPanelId; icon: IconComponent; key: string }[] = [
@@ -50,7 +51,7 @@ export function LeftPanel() {
         ))}
       </div>
       {panel && (
-        <div className={clsx('flex flex-col', panel === 'pages' ? 'w-[168px]' : 'w-[240px]')}>
+        <div className={clsx('flex flex-col', panel === 'pages' ? 'w-[168px]' : panel === 'comments' ? 'w-[300px]' : 'w-[240px]')}>
           <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
             {t(PANELS.find((p) => p.id === panel)?.key ?? 'panels.pages')}
           </div>
@@ -61,6 +62,8 @@ export function LeftPanel() {
               <BookmarksPanel />
             ) : panel === 'attachments' ? (
               <AttachmentsPanel />
+            ) : panel === 'comments' ? (
+              <CommentsPanel />
             ) : (
               <div className="p-3 text-[12px] text-slate-500">{t('panels.empty')}</div>
             )}
