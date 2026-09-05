@@ -40,6 +40,7 @@ export const en = {
 
   'toolbar.label': 'Drawing tools',
   'tool.select': 'Select',
+  'tool.node': 'Node',
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Line',
@@ -363,6 +364,7 @@ export const en = {
   'shortcuts.delete': 'Delete selected layers or keyframes',
   'shortcuts.escape': 'Clear selection or cancel the active path',
   'shortcuts.selectTool': 'Select tool',
+  'shortcuts.nodeTool': 'Node tool',
   'shortcuts.rectangleTool': 'Rectangle tool',
   'shortcuts.ellipseTool': 'Ellipse tool',
   'shortcuts.lineTool': 'Line tool',
@@ -396,6 +398,7 @@ export const en = {
   'shortcuts.keys.ungroup': 'Ctrl/Cmd+Shift+G',
   'shortcuts.keys.delete': 'Delete / Backspace',
   'shortcuts.keys.select': 'V',
+  'shortcuts.keys.node': 'N',
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',

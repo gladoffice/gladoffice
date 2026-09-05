@@ -45,6 +45,7 @@ const SHARED_UNTRANSLATED = [
   'shortcuts.keys.ungroup',
   'shortcuts.keys.delete',
   'shortcuts.keys.select',
+  'shortcuts.keys.node',
   'shortcuts.keys.rectangle',
   'shortcuts.keys.ellipse',
   'shortcuts.keys.line',

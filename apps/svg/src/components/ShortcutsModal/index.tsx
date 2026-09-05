@@ -16,6 +16,7 @@ const SHORTCUTS = [
   ['shortcuts.keys.ungroup', 'shortcuts.ungroup'],
   ['shortcuts.keys.delete', 'shortcuts.delete'],
   ['shortcuts.keys.select', 'shortcuts.selectTool'],
+  ['shortcuts.keys.node', 'shortcuts.nodeTool'],
   ['shortcuts.keys.rectangle', 'shortcuts.rectangleTool'],
   ['shortcuts.keys.ellipse', 'shortcuts.ellipseTool'],
   ['shortcuts.keys.line', 'shortcuts.lineTool'],

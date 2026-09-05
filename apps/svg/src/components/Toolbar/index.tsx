@@ -6,6 +6,7 @@ import { t } from '../../i18n'
 
 const tools = [
   { name: 'select', labelKey: 'tool.select', icon: 'select', shortcutKey: 'shortcuts.keys.select' },
+  { name: 'node', labelKey: 'tool.node', icon: 'node', shortcutKey: 'shortcuts.keys.node' },
   { name: 'rect', labelKey: 'tool.rectangle', icon: 'rect', shortcutKey: 'shortcuts.keys.rectangle' },
   { name: 'ellipse', labelKey: 'tool.ellipse', icon: 'ellipse', shortcutKey: 'shortcuts.keys.ellipse' },
   { name: 'line', labelKey: 'tool.line', icon: 'line', shortcutKey: 'shortcuts.keys.line' },

@@ -44,6 +44,7 @@ export const zhCN: Record<EnglishKey, string> = {
 
   'toolbar.label': '绘图工具',
   'tool.select': '选择',
+  'tool.node': '节点',
   'tool.rectangle': '矩形',
   'tool.ellipse': '椭圆',
   'tool.line': '直线',
@@ -368,6 +369,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'shortcuts.delete': '删除所选图层或关键帧',
   'shortcuts.escape': '取消选择或放弃正在绘制的路径',
   'shortcuts.selectTool': '选择工具',
+  'shortcuts.nodeTool': '节点工具',
   'shortcuts.rectangleTool': '矩形工具',
   'shortcuts.ellipseTool': '椭圆工具',
   'shortcuts.lineTool': '直线工具',
@@ -401,6 +403,7 @@ export const zhCN: Record<EnglishKey, string> = {
   'shortcuts.keys.ungroup': 'Ctrl/Cmd+Shift+G',
   'shortcuts.keys.delete': 'Delete / Backspace',
   'shortcuts.keys.select': 'V',
+  'shortcuts.keys.node': 'N',
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',

@@ -4,7 +4,7 @@ export type IconName =
   | 'alignBottom' | 'alignCenterX' | 'alignCenterY' | 'alignLeft' | 'alignRight' | 'alignTop'
   | 'chevronDown' | 'chevronRight' | 'close' | 'distributeHorizontal' | 'distributeVertical'
   | 'ellipse' | 'error' | 'eye' | 'eyeOff' | 'foreign' | 'group' | 'hand' | 'image' | 'info'
-  | 'line' | 'lock' | 'loop' | 'minus' | 'path' | 'pause' | 'pen' | 'play' | 'plus'
+  | 'line' | 'lock' | 'loop' | 'minus' | 'node' | 'path' | 'pause' | 'pen' | 'play' | 'plus'
   | 'polygon' | 'record' | 'rect' | 'select' | 'snap' | 'start' | 'text' | 'unlock' | 'warning'
   | 'zoomIn' | 'zoomOut'
 
@@ -21,6 +21,7 @@ export function Icon({ name, className = '', ...props }: IconProps) {
       case 'line': return <path d="M3 13 13 3" />
       case 'polygon': return <path d="M8 2.5 13.5 6.5 11.4 13 4.6 13 2.5 6.5Z" />
       case 'pen': return <><path d="M3 13C5 7 9 7 13 3" /><circle cx="3" cy="13" r="1.2" /><circle cx="13" cy="3" r="1.2" /></>
+      case 'node': return <><path d="M3 12.5C6 12.5 10 9.5 13 3.5" /><rect x="1.5" y="11" width="3" height="3" /><rect x="11.5" y="2" width="3" height="3" /></>
       case 'path': return <><path d="M2.5 12.5C4.8 6.5 10.2 9.5 13.5 3.5" /><circle cx="2.5" cy="12.5" r="1" /><circle cx="13.5" cy="3.5" r="1" /></>
       case 'text': return <path d="M3.5 4H12.5M8 4V13" />
       case 'hand': return <path d="M5 8.5V4.2a1 1 0 0 1 2 0V8M7 7.5V3.2a1 1 0 0 1 2 0V8M9 7.8V4.2a1 1 0 0 1 2 0V9M11 8.4V6.2a1 1 0 0 1 2 0v4.3c0 2.5-2 4-4.5 4-2 0-3.2-1-4.2-2.6L2.8 9.2a1 1 0 0 1 1.7-1.1L5 9.3" />

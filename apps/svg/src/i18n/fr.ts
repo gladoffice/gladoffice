@@ -46,6 +46,7 @@ export const fr: Record<EnglishKey, string> = {
 
   'toolbar.label': 'Outils de dessin',
   'tool.select': 'Sélection',
+  'tool.node': 'Nœuds',
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Ligne',
@@ -372,6 +373,7 @@ export const fr: Record<EnglishKey, string> = {
   'shortcuts.delete': 'Supprimer les calques ou images clés sélectionnés',
   'shortcuts.escape': 'Désélectionner ou annuler le tracé en cours',
   'shortcuts.selectTool': 'Outil Sélection',
+  'shortcuts.nodeTool': 'Outil Nœuds',
   'shortcuts.rectangleTool': 'Outil Rectangle',
   'shortcuts.ellipseTool': 'Outil Ellipse',
   'shortcuts.lineTool': 'Outil Ligne',
@@ -405,6 +407,7 @@ export const fr: Record<EnglishKey, string> = {
   'shortcuts.keys.ungroup': 'Ctrl/Cmd+Shift+G',
   'shortcuts.keys.delete': 'Delete / Backspace',
   'shortcuts.keys.select': 'V',
+  'shortcuts.keys.node': 'N',
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',

@@ -9,6 +9,7 @@ import {
   ungroupSelection,
 } from '../store/editor-actions'
 import { toggleMode, useModeStore } from '../store/mode'
+import { useNodeEditStore } from '../store/node-edit'
 import { useSelectionStore } from '../store/selection'
 import { usePlaybackStore } from '../store/playback'
 import { useToolStore } from '../store/tool'
@@ -29,6 +30,13 @@ export function useKeyboardShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // The Node tool owns Escape: it drops the anchor selection first and
+        // only leaves the tool once there is nothing left to deselect.
+        if (useToolStore.getState().active === 'node') {
+          if (useNodeEditStore.getState().selected.length > 0) useNodeEditStore.getState().clear()
+          else useToolStore.getState().setTool('select')
+          return
+        }
         useSelectionStore.getState().clear()
         return
       }
@@ -113,7 +121,7 @@ export function useKeyboardShortcuts(): void {
 
       const toolKey = event.key.toLowerCase()
       const shortcuts = {
-        v: 'select', r: 'rect', e: 'ellipse', l: 'line',
+        v: 'select', n: 'node', r: 'rect', e: 'ellipse', l: 'line',
         g: 'polygon', p: 'pen', t: 'text', h: 'hand',
       } as const
       const tool = shortcuts[toolKey as keyof typeof shortcuts]
