@@ -1,0 +1,132 @@
+import { normalizePathData } from '../engine/path-edit'
+import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
+import type {
+  AnimTrack,
+  EllipseNode,
+  LineNode,
+  NodeId,
+  PathNode,
+  PolygonNode,
+  Project,
+  RectNode,
+  SceneNode,
+} from '../model/types'
+import type { Command } from './commands'
+import { useDocumentStore } from './document'
+
+/**
+ * Structural path commands. They rewrite the base `d` *and* every `pathD`
+ * keyframe of a node in one undo entry, so they deliberately carry no
+ * `nodePropsChange`: the animation interceptor must not turn them into a single
+ * keyframe at the playhead.
+ */
+
+type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode
+
+/** Drops the shape-specific fields and keeps everything a path also has. */
+function toPathNode(node: ConvertibleNode): PathNode {
+  return {
+    type: 'path',
+    d: shapeToPathData(node),
+    id: node.id,
+    name: node.name,
+    visible: node.visible,
+    locked: node.locked,
+    opacity: node.opacity,
+    transform: node.transform,
+    fill: node.fill,
+    stroke: node.stroke,
+    ...(node.attrs === undefined ? {} : { attrs: node.attrs }),
+    ...(node.preservedChildren === undefined ? {} : { preservedChildren: node.preservedChildren }),
+  }
+}
+
+function convertibleIds(project: Project, nodeIds: NodeId[]): NodeId[] {
+  return nodeIds.filter((id) => {
+    const node: SceneNode | undefined = project.nodes[id]
+    return node !== undefined && isConvertibleToPath(node)
+  })
+}
+
+/**
+ * Replaces every convertible node of the selection with an equivalent path.
+ * Identity, styling, preserved markup and animation tracks are untouched — no
+ * v1 track references shape geometry, so the animation keeps running.
+ */
+export function ConvertToPathCommand(nodeIds: NodeId[]): Command | null {
+  const ids = convertibleIds(useDocumentStore.getState().project, nodeIds)
+  if (ids.length === 0) return null
+
+  return {
+    label: 'command.convertToPath',
+    apply(project) {
+      const nodes = { ...project.nodes }
+      let changed = false
+      for (const id of ids) {
+        const node = project.nodes[id]
+        if (!node || !isConvertibleToPath(node)) continue
+        nodes[id] = toPathNode(node)
+        changed = true
+      }
+      return changed ? { ...project, nodes } : project
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
+}
+
+function normalizedTrack(track: AnimTrack): AnimTrack {
+  let changed = false
+  const keyframes = track.keyframes.map((keyframe) => {
+    if (typeof keyframe.value !== 'string') return keyframe
+    const value = normalizePathData(keyframe.value)
+    if (value === null || value === keyframe.value) return keyframe
+    changed = true
+    return { ...keyframe, value }
+  })
+  return changed ? { ...track, keyframes } : track
+}
+
+function isPathDTrack(track: AnimTrack, nodeId: NodeId): boolean {
+  return track.nodeId === nodeId && track.property === 'pathD'
+}
+
+/**
+ * Rewrites a path into the absolute `M`/`L`/`C`/`Z` form the node editor works
+ * on, base value and every `pathD` keyframe together, so all of them keep the
+ * same command structure. Unparsable data is left alone.
+ */
+export function NormalizePathCommand(nodeId: NodeId): Command | null {
+  const project = useDocumentStore.getState().project
+  const node = project.nodes[nodeId]
+  if (!node || node.type !== 'path') return null
+
+  const base = normalizePathData(node.d)
+  const baseChanged = base !== null && base !== node.d
+  const trackChanged = project.tracks.some((track) => (
+    isPathDTrack(track, nodeId) && normalizedTrack(track) !== track
+  ))
+  if (!baseChanged && !trackChanged) return null
+
+  return {
+    label: 'command.normalizePath',
+    apply(current) {
+      const target = current.nodes[nodeId]
+      if (!target || target.type !== 'path') return current
+      const normalized = normalizePathData(target.d)
+      let next = current
+      if (normalized !== null && normalized !== target.d) {
+        next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...target, d: normalized } } }
+      }
+      const tracks = next.tracks.map((track) => (
+        isPathDTrack(track, nodeId) ? normalizedTrack(track) : track
+      ))
+      if (tracks.some((track, index) => track !== next.tracks[index])) next = { ...next, tracks }
+      return next
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
+}
