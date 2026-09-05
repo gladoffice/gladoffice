@@ -20,6 +20,8 @@ export interface DocumentState {
   close(): void;
   /** Signal that a page (or the whole document when omitted) changed. */
   bump(pageIndex?: number): void;
+  /** Re-render a page without marking the document dirty (the editor owns dirtiness). */
+  markPageChanged(pageIndex: number): void;
   refreshPages(): void;
   setDirty(dirty: boolean): void;
   setFile(file: OpenedFile | null): void;
@@ -93,6 +95,12 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     const next = pageRevisions.slice();
     next[pageIndex] = (next[pageIndex] ?? 0) + 1;
     set({ pageRevisions: next, dirty: true });
+  },
+
+  markPageChanged(pageIndex) {
+    const next = get().pageRevisions.slice();
+    next[pageIndex] = (next[pageIndex] ?? 0) + 1;
+    set({ pageRevisions: next });
   },
 
   refreshPages() {

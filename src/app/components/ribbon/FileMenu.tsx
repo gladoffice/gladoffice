@@ -68,7 +68,7 @@ export function FileMenu() {
           <Item icon={<Printer size={16} />} label={t('file.print')} shortcut={`${mod}P`} disabled />
           <Item icon={<Settings2 size={16} />} label={t('file.properties')} disabled />
           <DropdownMenu.Separator className="my-1 h-px bg-slate-200" />
-          <Item icon={<X size={16} />} label={t('file.close')} shortcut={`${mod}W`} disabled={!hasDoc} onSelect={actions.close} />
+          <Item icon={<X size={16} />} label={t('file.close')} shortcut={`${mod}W`} disabled={!hasDoc} onSelect={() => void actions.close()} />
           <Item icon={<Info size={16} />} label={t('file.about')} onSelect={() => setAboutOpen(true)} />
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

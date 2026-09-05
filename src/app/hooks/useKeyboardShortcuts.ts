@@ -26,7 +26,7 @@ export function useKeyboardShortcuts() {
         void (e.shiftKey ? actions.saveAs() : actions.save());
       } else if (mod && e.key.toLowerCase() === 'w' && hasDoc) {
         e.preventDefault();
-        actions.close();
+        void actions.close();
       } else if (mod && (e.key === '=' || e.key === '+') && hasDoc) {
         e.preventDefault();
         view.zoomIn();

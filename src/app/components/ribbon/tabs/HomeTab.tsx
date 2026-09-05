@@ -19,6 +19,7 @@ import { RibbonGroup, RibbonStack } from '../RibbonGroup';
 import { RibbonButton } from '../RibbonButton';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
+import { enterEditMode, exitEditMode } from '@/app/editor/editorSession';
 
 export function HomeTab() {
   const { t } = useTranslation();
@@ -30,6 +31,7 @@ export function HomeTab() {
   const setZoomMode = useViewStore((s) => s.setZoomMode);
   const setZoom = useViewStore((s) => s.setZoom);
   const hasDoc = useDocumentStore((s) => s.doc !== null);
+  const editing = tool === 'edit' || tool === 'addText';
 
   return (
     <>
@@ -47,8 +49,26 @@ export function HomeTab() {
         </RibbonStack>
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.edit')}>
-        <RibbonButton icon={SquarePen} label={t('ribbon.home.edit')} hint={t('ribbon.home.editHint')} disabled />
-        <RibbonButton icon={Type} label={t('ribbon.home.typeText')} disabled />
+        <RibbonButton
+          icon={SquarePen}
+          label={t('ribbon.home.edit')}
+          hint={t('ribbon.home.editHint')}
+          active={editing}
+          disabled={!hasDoc}
+          onClick={() => (editing ? exitEditMode() : void enterEditMode())}
+          testId="home-edit"
+        />
+        <RibbonButton
+          icon={Type}
+          label={t('ribbon.home.typeText')}
+          active={tool === 'addText'}
+          disabled={!hasDoc}
+          onClick={() => {
+            if (tool === 'addText') setTool('edit');
+            else void enterEditMode().then(() => setTool('addText'));
+          }}
+          testId="home-type-text"
+        />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.sign')}>
         <RibbonButton icon={Signature} label={t('ribbon.home.quickSign')} disabled />

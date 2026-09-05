@@ -185,7 +185,8 @@
       "title": "Unsaved changes",
       "body": "\"{{name}}\" has unsaved changes. Save before closing?",
       "save": "Save",
-      "discard": "Don't save"
+      "discard": "Don't save",
+      "cancel": "Cancel"
     },
     "error": {
       "title": "Something went wrong",
@@ -205,6 +206,110 @@
     "close": "Close",
     "apply": "Apply",
     "loading": "Loading…",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "edit": {
+    "groups": {
+      "history": "History",
+      "font": "Font",
+      "paragraph": "Paragraph",
+      "insert": "Insert",
+      "image": "Image",
+      "arrange": "Arrange",
+      "object": "Object"
+    },
+    "undo": "Undo",
+    "redo": "Redo",
+    "font": {
+      "family": "Font family",
+      "size": "Size",
+      "mixed": "Mixed",
+      "bold": "Bold",
+      "italic": "Italic",
+      "fill": "Fill",
+      "outline": "Outline",
+      "documentGroup": "Document font",
+      "builtInGroup": "Built-in fonts",
+      "deviceGroup": "Installed fonts",
+      "useDeviceFonts": "Use installed fonts"
+    },
+    "align": {
+      "left": "Align left",
+      "center": "Center",
+      "right": "Align right"
+    },
+    "paragraph": {
+      "merge": "Merge",
+      "ungroup": "Ungroup",
+      "wrapOn": "Wrap: on",
+      "wrapOff": "Wrap: off"
+    },
+    "case": {
+      "upper": "UPPERCASE",
+      "lower": "lowercase",
+      "title": "Title Case",
+      "menu": "Change case",
+      "sentence": "Sentence case"
+    },
+    "image": {
+      "insert": "Image",
+      "replace": "Replace",
+      "extract": "Extract",
+      "rotateCw": "Rotate right",
+      "rotateCcw": "Rotate left",
+      "flipH": "Flip horizontal",
+      "flipV": "Flip vertical",
+      "transform": "Rotate / flip"
+    },
+    "arrange": {
+      "front": "Bring to front",
+      "forward": "Bring forward",
+      "back": "Send to back",
+      "backward": "Send backward",
+      "alignLeft": "Align left edges",
+      "alignCenter": "Align centres",
+      "alignRight": "Align right edges",
+      "align": "Align",
+      "alignTop": "Align top edges",
+      "alignMiddle": "Align middles",
+      "alignBottom": "Align bottom edges",
+      "distributeH": "Distribute horizontally",
+      "distributeV": "Distribute vertically"
+    },
+    "object": {
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "delete": "Delete"
+    },
+    "properties": {
+      "nothing": "Select text or an image on the page to see its properties.",
+      "many": "{{count}} objects selected",
+      "type": "Type",
+      "text": "Text",
+      "image": "Image",
+      "page": "Page",
+      "font": "Font",
+      "size": "Size",
+      "subset": "Subset font",
+      "width": "Width",
+      "height": "Height",
+      "lines": "Lines",
+      "locked": "Locked"
+    },
+    "toast": {
+      "substituted": "Some characters used a substitute font because the original font lacks them."
+    }
+  },
+  "pdfTextEditor": {
+    "annotations": {
+      "widget": "Form field",
+      "freetext": "Text annotation",
+      "stamp": "Stamp"
+    },
+    "run": {
+      "lockedTitle": "Locked: unlock to edit"
+    }
   }
 }

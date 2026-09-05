@@ -1,6 +1,5 @@
 /** Generates binary fixtures used by the Playwright tests. Run: pnpm tsx scripts/make-fixtures.ts */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { init } from '@embedpdf/pdfium';
@@ -44,6 +43,7 @@ async function main() {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'sample.pdf'), bytes);
   console.log('wrote', join(dir, 'sample.pdf'), bytes.length, 'bytes');
+  copyFileSync(join(process.cwd(), 'tests', 'fixtures', 'subset-fonts.pdf'), join(dir, 'subset-fonts.pdf'));
 }
 
 void main();

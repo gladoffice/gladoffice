@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
-export type Tool = 'hand' | 'select';
-export type RibbonTab = 'home' | 'convert' | 'review' | 'forms' | 'protect' | 'layout';
+export type Tool = 'hand' | 'select' | 'edit' | 'addText';
+export type RibbonTab = 'home' | 'convert' | 'review' | 'forms' | 'protect' | 'layout' | 'edit';
 export type LeftPanel = 'pages' | 'bookmarks' | 'attachments' | 'signatures' | 'comments';
 export type ZoomMode = 'custom' | 'fit-width' | 'fit-page';
 

@@ -4,6 +4,7 @@ import type { PageInfo } from '@/engine/pdfium/document';
 import { deviceScale, renderPage } from '@/engine/pdfium/render';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
+import { EditOverlay } from '@/app/editor/components/EditOverlay';
 
 export interface PageViewProps {
   info: PageInfo;
@@ -16,11 +17,16 @@ export interface PageViewProps {
   /** 0 = on screen, 1 = near. */
   priority: 0 | 1;
   dpr: number;
+  /** Mount the editing overlay (edit mode). */
+  editing: boolean;
 }
 
-function PageViewImpl({ info, zoom, revision, active, priority, dpr }: PageViewProps) {
+function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: PageViewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rendered, setRendered] = useState<{ zoom: number; revision: number } | null>(null);
+  // Monotonic "the bitmap changed" counter for overlays that mask edited text
+  // until the page repaints underneath them.
+  const [paintCount, setPaintCount] = useState(0);
   const cssWidth = Math.round(info.width * zoom);
   const cssHeight = Math.round(info.height * zoom);
 
@@ -57,6 +63,7 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr }: PageViewP
             if (!ctx) return;
             ctx.putImageData(new ImageData(bitmap.data, bitmap.width, bitmap.height), 0, 0);
             setRendered({ zoom, revision });
+            setPaintCount((n) => n + 1);
           })
           .catch((e: unknown) => {
             if (!(e instanceof RenderCancelled)) console.error('render failed', e);
@@ -88,6 +95,9 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr }: PageViewP
       />
       {active && !rendered && (
         <div className="absolute inset-0 animate-pulse bg-slate-100" aria-hidden />
+      )}
+      {editing && active && (
+        <EditOverlay pageIndex={info.index} cssScale={cssWidth / info.width} paintedRevision={paintCount} />
       )}
     </div>
   );

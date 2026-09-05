@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { PageView } from './PageView';
+import { MarqueeSelector } from '@/app/editor/components/MarqueeSelector';
+import { editorStore } from '@/app/editor/editorSession';
 
 const GAP = 16;
 const PADDING = 24;
@@ -150,7 +152,16 @@ export function PageStage() {
   // Hand tool: drag to pan.
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [panning, setPanning] = useState(false);
+  const editing = tool === 'edit' || tool === 'addText';
   const onPointerDown = (e: React.PointerEvent) => {
+    if (editing) {
+      // A plain press on bare page clears the selection; shift extends and
+      // ctrl/cmd+shift starts the marquee, neither may wipe what it adds to.
+      const target = e.target as HTMLElement;
+      const onObject = target.closest('[data-testid^="pdf-editor-run-"], [data-testid^="pdf-editor-image-"], [contenteditable="true"]');
+      if (!onObject && !e.shiftKey) editorStore.selection.clear();
+      return;
+    }
     if (tool !== 'hand' || e.button !== 0) return;
     const el = scrollerRef.current!;
     drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop };
@@ -185,6 +196,7 @@ export function PageStage() {
         tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
       )}
     >
+      {editing && <MarqueeSelector store={editorStore} />}
       <div className="relative" style={{ height: layout.total, minWidth: '100%' }}>
         {pages.map((info, i) => {
           const top = layout.tops[i] ?? 0;
@@ -200,6 +212,7 @@ export function PageStage() {
                 active={active}
                 priority={visible ? 0 : 1}
                 dpr={dpr}
+                editing={editing}
               />
             </div>
           );

@@ -12,14 +12,24 @@ export interface PasswordPrompt {
   wrong: boolean;
 }
 
+export type UnsavedChoice = 'save' | 'discard' | 'cancel';
+
+export interface UnsavedPrompt {
+  name: string;
+  resolve: (choice: UnsavedChoice) => void;
+}
+
 export interface UiState {
   passwordPrompt: PasswordPrompt | null;
+  unsavedPrompt: UnsavedPrompt | null;
   errorDialog: { title: string; message: string } | null;
   aboutOpen: boolean;
   toasts: Toast[];
   busy: string | null;
 
   setPasswordPrompt(p: PasswordPrompt | null): void;
+  /** Ask what to do with unsaved changes; resolves with the user's choice. */
+  askUnsaved(name: string): Promise<UnsavedChoice>;
   showError(title: string, message: string): void;
   clearError(): void;
   setAboutOpen(open: boolean): void;
@@ -32,6 +42,7 @@ let toastId = 0;
 
 export const useUiStore = create<UiState>((set, get) => ({
   passwordPrompt: null,
+  unsavedPrompt: null,
   errorDialog: null,
   aboutOpen: false,
   toasts: [],
@@ -39,6 +50,19 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   setPasswordPrompt(passwordPrompt) {
     set({ passwordPrompt });
+  },
+  askUnsaved(name) {
+    return new Promise<UnsavedChoice>((resolve) => {
+      set({
+        unsavedPrompt: {
+          name,
+          resolve: (choice) => {
+            set({ unsavedPrompt: null });
+            resolve(choice);
+          },
+        },
+      });
+    });
   },
   showError(title, message) {
     set({ errorDialog: { title, message } });

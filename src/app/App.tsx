@@ -9,12 +9,16 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { PasswordDialog } from './components/dialogs/PasswordDialog';
 import { ErrorDialog } from './components/dialogs/ErrorDialog';
 import { AboutDialog } from './components/dialogs/AboutDialog';
+import { UnsavedDialog } from './components/dialogs/UnsavedDialog';
 import { Toasts } from './components/Toasts';
 import { useDocumentStore } from './stores/documentStore';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useFileDrop } from './hooks/useFileDrop';
 import { useFileActions } from './hooks/useFileActions';
 import { getPlatform } from '@/platform';
+import { useViewStore } from './stores/viewStore';
+import { PropertiesPanel } from './components/panels/PropertiesPanel';
+import { EditorHotkeys } from './editor/EditorHotkeys';
 
 export function App() {
   const { t } = useTranslation();
@@ -22,10 +26,21 @@ export function App() {
   const fileName = useDocumentStore((s) => s.file?.name);
   const dirty = useDocumentStore((s) => s.dirty);
   const { openFile } = useFileActions();
+  const tool = useViewStore((s) => s.tool);
+  const editing = hasDoc && (tool === 'edit' || tool === 'addText');
   useKeyboardShortcuts();
   const dragging = useFileDrop();
 
   useEffect(() => getPlatform().onOpenWithFile((file) => void openFile(file)), [openFile]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
 
   useEffect(() => {
     document.title = fileName ? `${dirty ? '• ' : ''}${fileName} - ${t('app.name')}` : t('app.name');
@@ -38,7 +53,9 @@ export function App() {
         <div className="flex min-h-0 flex-1">
           {hasDoc && <LeftPanel />}
           <main className="relative min-w-0 flex-1">{hasDoc ? <PageStage /> : <WelcomeScreen />}</main>
+          {editing && <PropertiesPanel />}
         </div>
+        {editing && <EditorHotkeys />}
         <StatusBar />
         {dragging && (
           <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-blue-600/10 ring-4 ring-inset ring-blue-500">
@@ -48,6 +65,7 @@ export function App() {
         <PasswordDialog />
         <ErrorDialog />
         <AboutDialog />
+        <UnsavedDialog />
         <Toasts />
       </div>
     </Tooltip.Provider>
