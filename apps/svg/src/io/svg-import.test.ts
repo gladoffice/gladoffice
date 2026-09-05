@@ -237,6 +237,47 @@ describe('importSvg', () => {
     expect(use.markup).toContain('style="fill:green;-inkscape-stroke:none"')
   })
 
+  it('drops a script in any namespace instead of preserving it as a foreign node', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <g id="wrap"><h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(1)</h:script></g>
+      </svg>
+    `)
+    expect(Object.values(project.nodes).some((node) => node.type === 'foreign')).toBe(false)
+    const group = project.nodes.wrap
+    expect(group.type === 'group' && group.children).toEqual([])
+    expect(group.preservedChildren).toBeUndefined()
+    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+    expect(warningMessages.some((message) => message.key === 'io.svg.foreignPreserved')).toBe(false)
+  })
+
+  it('strips SMIL animations that rewrite href or animate to a javascript: value', () => {
+    const { project, warningMessages } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <a id="link" href="#x">
+          <set attributeName="href" to="javascript:alert(4)" />
+          <animate attributeName="opacity" to="0" />
+          <rect width="2" height="2" />
+        </a>
+        <rect id="plain" width="4" height="4">
+          <set attributeName="xlink:href" to="javascript:alert(5)" />
+          <animate attributeName="fill" values="java\nscript:alert(6)" />
+          <title>Kept</title>
+        </rect>
+      </svg>
+    `)
+    const link = project.nodes.link
+    expect(link.type).toBe('foreign')
+    if (link.type !== 'foreign') throw new Error('Expected a foreign node')
+    expect(link.markup).not.toContain('javascript:')
+    expect(link.markup).not.toContain('<set')
+    expect(link.markup).toContain('<animate attributeName="opacity" to="0"/>')
+
+    const rect = project.nodes.plain
+    expect(rect.preservedChildren).toBe('<title>Kept</title>')
+    expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(true)
+  })
+
   it('rejects malformed SVG with a friendly error', () => {
     expect(() => importSvg('<svg><rect></svg>')).toThrow(/Unable to import SVG/)
   })

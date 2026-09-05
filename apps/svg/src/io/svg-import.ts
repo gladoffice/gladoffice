@@ -837,7 +837,8 @@ function bakeMatchedStyles(element: Element, context: ImportContext): void {
 }
 
 function importElement(element: Element, inherited: StyleState, context: ImportContext): string | null {
-  if (isSvgElement(element, 'script')) {
+  // Namespace-agnostic: an `<h:script>` in the content tree is dropped like an SVG one.
+  if (element.localName === 'script') {
     context.preservation.scriptStripped = true
     return null
   }
@@ -853,8 +854,10 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
   const id = nodeId(element, context)
   if (!modelled) {
     bakeMatchedStyles(element, context)
+    const foreign = foreignNodeFromElement(context.preservation, element, id)
+    if (!foreign) return null
     context.foreignCount += 1
-    return register(foreignNodeFromElement(context.preservation, element, id), context)
+    return register(foreign, context)
   }
 
   const declarations = elementDeclarations(element, context)

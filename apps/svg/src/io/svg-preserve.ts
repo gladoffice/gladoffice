@@ -27,6 +27,12 @@ const NON_RENDERING_CHILDREN = new Set([
   'title', 'desc', 'metadata', 'animate', 'animateTransform', 'animateMotion', 'set', 'mpath',
 ])
 
+/** SMIL elements that can rewrite an attribute while the document is displayed. */
+const ANIMATION_ELEMENTS = new Set(['animate', 'animateTransform', 'animateMotion', 'set'])
+
+/** Attributes of an animation that carry the values it writes. */
+const ANIMATION_VALUE_ATTRIBUTES = ['to', 'from', 'values', 'by']
+
 // `transform` is baked into the root nodes by the importer and `data-name` becomes the
 // project name; re-emitting either from `rootAttributes` would apply it twice.
 const ROOT_ATTRIBUTES_MAPPED = new Set([
@@ -87,22 +93,46 @@ export function serializeElement(element: Element, root: Element): string {
     : markup
 }
 
+function compact(value: string): string {
+  return value.replace(CONTROL_CHARACTERS, '').toLowerCase()
+}
+
 /** Event handlers and `javascript:` links never survive an import. */
 export function isUnsafeAttribute(name: string, value: string): boolean {
   const lowerName = name.toLowerCase()
   if (lowerName.startsWith('on')) return true
   if (lowerName !== 'href' && !lowerName.endsWith(':href')) return false
-  return value.replace(CONTROL_CHARACTERS, '').toLowerCase().startsWith('javascript:')
+  return compact(value).startsWith('javascript:')
+}
+
+/**
+ * SMIL added through `innerHTML` does run, so an animation that rewrites a link
+ * target or writes a `javascript:` value is as dangerous as an event handler.
+ */
+function isUnsafeAnimation(element: Element): boolean {
+  if (!ANIMATION_ELEMENTS.has(element.localName)) return false
+  const target = element.getAttribute('attributeName')?.trim().toLowerCase()
+  if (target === 'href' || target === 'xlink:href') return true
+  return ANIMATION_VALUE_ATTRIBUTES.some((name) => {
+    const value = element.getAttribute(name)
+    return value !== null && compact(value).includes('javascript:')
+  })
+}
+
+/** An element that must never reach the canvas or an export, whatever its namespace. */
+export function isUnsafeElement(element: Element): boolean {
+  return element.localName === 'script' || isUnsafeAnimation(element)
 }
 
 /**
  * Strips what must never reach `dangerouslySetInnerHTML`: `<script>` elements,
- * event handler attributes and `javascript:` links. Returns true when the tree
- * changed. The document being imported is a throwaway parse, so this mutates it.
+ * link-rewriting SMIL animations, event handler attributes and `javascript:` links.
+ * Returns true when the tree changed. The document being imported is a throwaway
+ * parse, so this mutates it.
  */
 export function sanitizeElementTree(element: Element): boolean {
   // Namespace-agnostic: an HTML <script> inside a <foreignObject> counts too.
-  if (element.localName === 'script') {
+  if (isUnsafeElement(element)) {
     element.remove()
     return true
   }
@@ -187,7 +217,7 @@ export function preserveHeadElement(context: PreservationContext, element: Eleme
 }
 
 export function preserveDefinition(context: PreservationContext, element: Element): void {
-  if (element.localName === 'script') {
+  if (isUnsafeElement(element)) {
     context.scriptStripped = true
     return
   }
@@ -195,20 +225,36 @@ export function preserveDefinition(context: PreservationContext, element: Elemen
   context.defs.push(serializeElement(element, context.root))
 }
 
+/**
+ * Non-rendering children are re-emitted on export, so an unsafe animation among them
+ * is dropped here rather than written back out.
+ */
 export function preservedChildrenOf(context: PreservationContext, element: Element): string | undefined {
   const markup = Array.from(element.children)
     .filter(isNonRenderingChild)
+    .filter((child) => {
+      if (!isUnsafeElement(child)) return true
+      context.scriptStripped = true
+      return false
+    })
     .map((child) => serializeElement(child, context.root))
     .join('')
   return markup === '' ? undefined : markup
 }
 
-/** A rendering element the editor cannot model, kept as verbatim markup. */
+/**
+ * A rendering element the editor cannot model, kept as verbatim markup. Returns null
+ * when the element itself may not be kept at all (a script, an unsafe animation).
+ */
 export function foreignNodeFromElement(
   context: PreservationContext,
   element: Element,
   id: string | undefined,
-): ForeignNode {
+): ForeignNode | null {
+  if (isUnsafeElement(element)) {
+    context.scriptStripped = true
+    return null
+  }
   if (sanitizeElementTree(element)) context.scriptStripped = true
   const tag = qualifiedTagName(element)
   const markup = serializeElement(element, context.root)

@@ -171,6 +171,21 @@ describe('lossless SVG round-trip', () => {
     expect(forest(second.project)).toEqual(forest(first.project))
   })
 
+  it('keeps scripts and href animations out of the export', () => {
+    const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+      + '<g><h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(1)</h:script></g>'
+      + '<a href="#x"><set attributeName="href" to="javascript:alert(4)"/><rect width="2" height="2"/></a>'
+      + '</svg>'
+    const { project, warningMessages } = importSvg(source)
+    const exported = exportStaticSvg(project)
+
+    expect(exported).not.toContain('alert(1)')
+    expect(exported).not.toContain('javascript:')
+    expect(exported).not.toContain('<set')
+    expect(exported).toContain('<rect width="2" height="2"/>')
+    expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(true)
+  })
+
   it('exports the preserved parts and re-imports into the same tree', () => {
     const svg = exportStaticSvg(project)
     expect(svg).toContain('xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"')
