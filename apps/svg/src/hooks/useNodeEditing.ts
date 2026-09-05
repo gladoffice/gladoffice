@@ -358,7 +358,9 @@ export function useNodeEditing(
 
   const onDoubleClick = useCallback((event: ReactMouseEvent<HTMLDivElement>): boolean => {
     if (useToolStore.getState().active !== 'select') return false
-    const target = event.target instanceof Element ? event.target : null
+    // The click that starts the selection captures the pointer, which retargets
+    // the double click to the viewport, so the shape is looked up by position.
+    const target = document.elementFromPoint(event.clientX, event.clientY)
     const nodeId = target?.closest<SVGGElement>('[data-node-id]')?.dataset.nodeId
     if (!nodeId) return false
     const project = useDocumentStore.getState().project
