@@ -84,9 +84,26 @@ function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
   return Object.keys(patches).some((key) => PATCH_FIELDS.has(key as keyof NodePropsPatch))
 }
 
+/**
+ * A paint the importer could not model is kept verbatim in `attrs` and exported
+ * from there; editing that paint takes over, so the preserved value is dropped.
+ */
+function attrsAfterPaintEdit(node: SceneNode, patch: NodePropsPatch): Record<string, string> | null {
+  const attrs = patch.attrs ?? node.attrs
+  if (!attrs) return null
+  const stale = (['fill', 'stroke'] as const).filter((name) => (
+    patch[name] !== undefined && attrs[name] !== undefined
+  ))
+  if (stale.length === 0) return null
+  const next = { ...attrs }
+  for (const name of stale) delete next[name]
+  return next
+}
+
 function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
   const { transform, ...properties } = patch
-  const propertyChanged = Object.entries(properties).some(([key, value]) => (
+  const attrs = attrsAfterPaintEdit(node, patch)
+  const propertyChanged = attrs !== null || Object.entries(properties).some(([key, value]) => (
     node[key as keyof SceneNode] !== value
   ))
   const transformChanged = transform
@@ -99,6 +116,7 @@ function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
   return {
     ...node,
     ...properties,
+    ...(attrs ? { attrs } : {}),
     transform: transform ? { ...node.transform, ...transform } : node.transform,
   } as SceneNode
 }

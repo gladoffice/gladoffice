@@ -66,6 +66,16 @@ const ELEMENT_ATTRIBUTES: Record<string, Set<string>> = {
   image: new Set(['x', 'y', 'width', 'height', 'href', 'xlink:href']),
 }
 
+/**
+ * Geometry the importer maps onto the model. Presentation attributes have their own
+ * list; these are excluded from `attrs` for every element type because SVG 2 also
+ * allows them as CSS declarations, where they would fight the mapped value.
+ */
+const GEOMETRY_PROPERTIES = new Set([
+  'transform', 'd', 'points', 'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry',
+  'width', 'height', 'x1', 'y1', 'x2', 'y2', 'href',
+])
+
 /** `<tspan>` positioning attributes that make a `<text>` too complex to model. */
 const COMPLEX_TSPAN_ATTRIBUTES = ['x', 'y', 'dx', 'dy', 'rotate', 'textLength']
 
@@ -75,10 +85,15 @@ const STOP_ATTRIBUTES = new Set(['id', 'offset', 'stop-color', 'stop-opacity', '
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 const NUMBER_PATTERN = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g
 const URL_REFERENCE = /^url\(\s*["']?#([^\s"')]+)["']?\s*\)$/i
+const XML_NAME = /^[A-Za-z_][\w.-]*$/
 
-/** Additive import options; `io` stays pure, so layout measuring is injected. */
+/**
+ * Additive import options; `io` stays pure, so layout measuring is injected. The
+ * source element is passed along so a measurer can resolve `url(#…)` references
+ * against the document the markup came from.
+ */
 export interface SvgImportOptions {
-  measureBBox?(markup: string): SvgRect | null
+  measureBBox?(markup: string, element?: Element): SvgRect | null
 }
 
 interface WarningList {
@@ -318,7 +333,8 @@ function colorByte(value: number): string {
   return Math.round(clamp(value, 0, 255)).toString(16).padStart(2, '0')
 }
 
-function normalizeColor(value: string, warnings: WarningList, label: string): string {
+/** `#rrggbb` / `rgba()` for the colors the model can represent, null for the rest. */
+function parseColor(value: string): string | null {
   const color = value.trim().toLowerCase()
   const named = NAMED_COLORS[color]
   if (named) return named
@@ -352,6 +368,13 @@ function normalizeColor(value: string, warnings: WarningList, label: string): st
       : `rgba(${Math.round(red)},${Math.round(green)},${Math.round(blue)},${cleanNumber(alpha)})`
   }
 
+  return null
+}
+
+/** Gradient stops have nowhere to preserve an unsupported color, so they warn. */
+function normalizeColor(value: string, warnings: WarningList, label: string): string {
+  const color = parseColor(value)
+  if (color !== null) return color
   pushWarning(warnings, `Unsupported color “${value}” on ${label}; used black.`, 'io.svg.unsupportedColor', { value, label })
   return '#000000'
 }
@@ -573,7 +596,10 @@ function paintFromValue(value: string, bounds: Bounds, context: ImportContext, l
       stops: gradient.stops.map((stop) => ({ ...stop })),
     }
   }
-  return { kind: 'solid', color: normalizeColor(value, context.warnings, label) }
+  // `currentColor`, `context-fill` and friends have no model equivalent: the paint
+  // stays neutral and the original value is kept in `attrs` (see `preservedPaint`).
+  const color = parseColor(value)
+  return color === null ? { kind: 'none' } : { kind: 'solid', color }
 }
 
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
@@ -597,11 +623,23 @@ function preservedPaint(
   name: 'fill' | 'stroke',
   context: ImportContext,
 ): string | null {
-  const value = propertyValue(element, declarations, name)
-  if (value === null) return null
-  const reference = value.trim().match(URL_REFERENCE)
-  if (!reference || context.gradients.has(reference[1])) return null
-  return value.trim()
+  const raw = propertyValue(element, declarations, name)
+  if (raw === null) return null
+  const value = raw.trim()
+  const lower = value.toLowerCase()
+  if (lower === 'none' || lower === 'inherit') return null
+  const reference = value.match(URL_REFERENCE)
+  if (reference) return context.gradients.has(reference[1]) ? null : value
+  return parseColor(value) === null ? value : null
+}
+
+/** The model keeps one corner radius; a differing `ry` is preserved verbatim. */
+function preservedCornerRadius(element: Element): string | null {
+  if (element.localName !== 'rect') return null
+  const ry = element.getAttribute('ry')
+  if (ry === null) return null
+  const rx = element.getAttribute('rx')
+  return rx !== null && Number(rx) !== Number(ry) ? ry : null
 }
 
 /** Every attribute and declaration the importer could not map, kept verbatim. */
@@ -612,6 +650,9 @@ function collectAttrs(
   context: ImportContext,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
+  // Declarations whose property is not a valid XML name (`-inkscape-…`) cannot become
+  // attributes, so they are kept as a `style` remainder instead.
+  const style: string[] = []
   // `attrs` is spread onto the canvas element, so it is sanitised like markup.
   const keep = (name: string, value: string) => {
     if (isUnsafeAttribute(name, value)) context.preservation.scriptStripped = true
@@ -619,13 +660,14 @@ function collectAttrs(
   }
   for (const attribute of Array.from(element.attributes)) {
     const name = attribute.name
-    if (name === 'transform' || name === 'style' || name === 'data-name') continue
-    if (geometry.has(name) || MAPPED_PROPERTIES.has(name)) continue
+    if (name === 'style' || name === 'data-name') continue
+    if (geometry.has(name) || GEOMETRY_PROPERTIES.has(name) || MAPPED_PROPERTIES.has(name)) continue
     keep(name, attribute.value)
   }
   for (const [property, value] of declarations) {
-    if (MAPPED_PROPERTIES.has(property)) continue
-    keep(property, value)
+    if (geometry.has(property) || GEOMETRY_PROPERTIES.has(property) || MAPPED_PROPERTIES.has(property)) continue
+    if (!XML_NAME.test(property)) style.push(`${property}:${value}`)
+    else keep(property, value)
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') attrs.display = display
@@ -633,6 +675,9 @@ function collectAttrs(
     const paint = preservedPaint(element, declarations, name, context)
     if (paint !== null) attrs[name] = paint
   }
+  const radius = preservedCornerRadius(element)
+  if (radius !== null) attrs.ry = radius
+  if (style.length > 0) attrs.style = style.join(';')
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }
 
@@ -916,11 +961,22 @@ function readSize(root: Element, warnings: WarningList) {
   }
 }
 
-/** Every `<style>` element, consumed and removed from the tree (spec §6.2.1). */
+function hasForeignObjectAncestor(element: Element): boolean {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (parent.localName === 'foreignObject') return true
+  }
+  return false
+}
+
+/**
+ * Every `<style>` element, consumed and removed from the tree (spec §6.2.1). A
+ * stylesheet inside a `<foreignObject>` belongs to that foreign markup and stays.
+ */
 function collectStyleSheets(root: Element): { rules: CssRule[]; unsupported: string[] } {
   const rules: CssRule[] = []
   const unsupported: string[] = []
   for (const style of Array.from(root.getElementsByTagName('style'))) {
+    if (hasForeignObjectAncestor(style)) continue
     const sheet = parseStyleSheet(style.textContent ?? '')
     for (const rule of sheet.rules) rules.push({ ...rule, order: rules.length })
     unsupported.push(...sheet.unsupported)

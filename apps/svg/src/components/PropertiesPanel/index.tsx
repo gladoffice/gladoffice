@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { nodeWithOverrides } from '../../engine/apply'
 import { sampleProject } from '../../engine/sample'
-import { t } from '../../i18n'
+import { msg, t } from '../../i18n'
+import { sanitizeMarkup } from '../../io/svg-preserve'
 import { alignNodes, distributeNodes } from '../../model/align'
 import type { AlignMode, DistributionAxis } from '../../model/align'
 import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
@@ -26,6 +27,7 @@ import { measureMarkupBBox } from '../../utils/svg-measure'
 import { ColorPicker } from '../ColorPicker'
 import { Icon } from '../Icons'
 import type { IconName } from '../Icons'
+import { showToast } from '../Toasts'
 
 type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'skewX' | 'scaleX' | 'scaleY' | 'opacity'
 
@@ -269,7 +271,16 @@ function ForeignSection({ node }: { node: ForeignNode }) {
       return
     }
     setInvalid(false)
-    const command = SetNodePropsCommand([node.id], { markup, bbox: measureMarkupBBox(markup) })
+    // The markup goes straight onto the canvas, so it is sanitised like an import.
+    const safe = sanitizeMarkup(markup)
+    if (safe.stripped) {
+      setMarkup(safe.markup)
+      showToast(msg('io.svg.scriptStripped'), 'warning')
+    }
+    const command = SetNodePropsCommand([node.id], {
+      markup: safe.markup,
+      bbox: measureMarkupBBox(safe.markup),
+    })
     command.label = 'Edit markup'
     useDocumentStore.getState().execute(command)
   }

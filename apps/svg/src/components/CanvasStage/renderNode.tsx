@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { nodeWithOverrides } from '../../engine/apply'
 import type { Overrides } from '../../engine/sample'
 import type { Paint, Project, SceneNode, Stroke, Transform } from '../../model/types'
+import { keepsPreservedPaint } from '../../io/svg-serialization'
 
 function number(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(4)))
@@ -44,9 +45,11 @@ function strokeProps(stroke: Stroke | null, nodeId: string) {
 
 function nodeProps(node: SceneNode) {
   return {
-    fill: paintValue(node.fill, node.id, 'fill'),
+    // A paint the importer could not map stays in `attrs`; the canvas lets it show
+    // through exactly like the exporter does.
+    ...(keepsPreservedPaint(node, 'fill') ? {} : { fill: paintValue(node.fill, node.id, 'fill') }),
     opacity: node.opacity,
-    ...strokeProps(node.stroke, node.id),
+    ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeProps(node.stroke, node.id)),
   }
 }
 
@@ -77,8 +80,9 @@ function reactPropName(name: string): string {
 
 /**
  * Preserved attributes render as written — `clip-path`, `filter`, `mask` and the
- * original `id` resolve against the injected `preserved.defs`. Mapped props are
- * spread afterwards so they always win.
+ * original `id` resolve against the injected `preserved.defs`. Every caller spreads
+ * them first and the mapped props last, so the mapped value always wins, exactly as
+ * in the exporter.
  */
 function preservedProps(node: SceneNode): Record<string, string> {
   const props: Record<string, string> = {}
@@ -93,38 +97,38 @@ function renderGeometry(node: Exclude<SceneNode, { type: 'group' | 'foreign' }>)
   const common = { ...preservedProps(node), ...nodeProps(node) }
   switch (node.type) {
     case 'rect':
-      return <rect width={node.width} height={node.height} rx={node.rx} {...common} />
+      return <rect {...common} width={node.width} height={node.height} rx={node.rx} />
     case 'ellipse':
-      return <ellipse cx={0} cy={0} rx={node.rx} ry={node.ry} {...common} />
+      return <ellipse {...common} cx={0} cy={0} rx={node.rx} ry={node.ry} />
     case 'line':
-      return <line x1={0} y1={0} x2={node.x2} y2={node.y2} {...common} />
+      return <line {...common} x1={0} y1={0} x2={node.x2} y2={node.y2} />
     case 'polygon': {
       const Element = node.closed ? 'polygon' : 'polyline'
       return (
         <Element
-          points={node.points.map((point) => `${number(point.x)},${number(point.y)}`).join(' ')}
           {...common}
+          points={node.points.map((point) => `${number(point.x)},${number(point.y)}`).join(' ')}
         />
       )
     }
     case 'path':
-      return <path d={node.d} {...common} />
+      return <path {...common} d={node.d} />
     case 'text':
       return (
         <text
+          {...common}
           x={0}
           y={0}
           fontFamily={node.fontFamily}
           fontSize={node.fontSize}
           fontWeight={node.fontWeight}
           textAnchor={node.textAnchor}
-          {...common}
         >
           {node.text}
         </text>
       )
     case 'image':
-      return <image href={node.href} width={node.width} height={node.height} {...common} />
+      return <image {...common} href={node.href} width={node.width} height={node.height} />
   }
 }
 

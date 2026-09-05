@@ -3,26 +3,106 @@ import type { SvgRect } from '../model/types'
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
 /**
- * Measures preserved markup in an off-screen `<svg>`. `src/io` stays pure, so the
- * importer and the foreign-node inspector inject this. Returns null wherever
- * layout is unavailable (jsdom has no `getBBox`).
+ * The source document mounted for measuring, kept between calls so one import
+ * mounts it once. A single slot is enough (imports run one document at a time) and,
+ * unlike a map keyed by document, it cannot leave hidden hosts in `document.body`.
  */
-export function measureMarkupBBox(markup: string): SvgRect | null {
-  if (typeof document === 'undefined') return null
-  const svg = document.createElementNS(SVG_NAMESPACE, 'svg')
+let mounted: { source: Document; host: SVGSVGElement; root: Element } | null = null
+
+function createHost(): SVGSVGElement {
+  const host = document.createElementNS(SVG_NAMESPACE, 'svg')
+  host.setAttribute('xmlns', SVG_NAMESPACE)
+  host.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden')
+  document.body.appendChild(host)
+  return host
+}
+
+function rectFrom(box: { x: number; y: number; width: number; height: number }): SvgRect {
+  return { x: box.x, y: box.y, width: box.width, height: box.height }
+}
+
+function boxOf(element: Element): SvgRect | null {
+  const graphics = element as SVGGraphicsElement
+  if (typeof graphics.getBBox !== 'function') return null
+  return rectFrom(graphics.getBBox())
+}
+
+/** Child indices from the document root down to `element`. */
+function indexPath(element: Element): number[] {
+  const path: number[] = []
+  for (let current = element; current.parentElement; current = current.parentElement) {
+    path.unshift(Array.prototype.indexOf.call(current.parentElement.children, current))
+  }
+  return path
+}
+
+function elementAtPath(root: Element, path: number[]): Element | null {
+  let current: Element = root
+  for (const index of path) {
+    const next = current.children[index]
+    if (!next) return null
+    current = next
+  }
+  return current
+}
+
+/**
+ * Mounts the whole source document once, through `innerHTML` so that any `<script>`
+ * it still contains cannot run, and returns the live copy of its root element.
+ */
+function mountedRootFor(source: Document): Element | null {
+  if (mounted?.source === source && mounted.root.isConnected) return mounted.root
+  releaseMarkupMeasurements()
+  const host = createHost()
+  host.innerHTML = source.documentElement.outerHTML
+  const root = host.firstElementChild
+  if (!root) {
+    host.remove()
+    return null
+  }
+  mounted = { source, host, root }
+  return root
+}
+
+/** Drops the mounted source document; call it once an import is finished. */
+export function releaseMarkupMeasurements(): void {
+  mounted?.host.remove()
+  mounted = null
+}
+
+function measureInDocument(element: Element): SvgRect | null {
+  const root = mountedRootFor(element.ownerDocument)
+  if (!root) return null
+  const live = elementAtPath(root, indexPath(element))
+  return live ? boxOf(live) : null
+}
+
+function measureStandalone(markup: string): SvgRect | null {
+  const host = createHost()
   try {
-    svg.setAttribute('xmlns', SVG_NAMESPACE)
-    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden')
     const group = document.createElementNS(SVG_NAMESPACE, 'g')
-    svg.appendChild(group)
-    document.body.appendChild(svg)
+    host.appendChild(group)
     group.innerHTML = markup
-    if (typeof group.getBBox !== 'function') return null
-    const box = group.getBBox()
-    return { x: box.x, y: box.y, width: box.width, height: box.height }
+    return boxOf(group)
+  } finally {
+    host.remove()
+  }
+}
+
+/**
+ * Measures preserved markup in an off-screen `<svg>`. `src/io` stays pure, so the
+ * importer and the foreign-node inspector inject this. With the source `element` the
+ * whole document is mounted, so `url(#…)` and `<use>` references resolve; without it
+ * (the markup editor) the fragment is measured on its own and references to the rest
+ * of the document cannot resolve. Returns null wherever layout is unavailable
+ * (jsdom has no `getBBox`).
+ */
+export function measureMarkupBBox(markup: string, element?: Element): SvgRect | null {
+  if (typeof document === 'undefined') return null
+  try {
+    const measured = element ? measureInDocument(element) : null
+    return measured ?? measureStandalone(markup)
   } catch {
     return null
-  } finally {
-    svg.remove()
   }
 }

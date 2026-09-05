@@ -117,6 +117,11 @@ describe('importSvg', () => {
         <g>
           <a xlink:href="javascript:alert('link')" onclick="alert('click')"><rect width="5" height="5" /></a>
           <rect id="plain" width="4" height="4" onmouseover="alert('hover')" />
+          <foreignObject id="embed" width="10" height="10">
+            <div xmlns="http://www.w3.org/1999/xhtml" onmouseenter="alert('html')">
+              <script>alert('html script')</script>
+            </div>
+          </foreignObject>
         </g>
       </svg>
     `)
@@ -124,11 +129,79 @@ describe('importSvg', () => {
     const foreign = Object.values(project.nodes).find((node) => node.type === 'foreign')
     expect(foreign?.type === 'foreign' && foreign.markup).not.toContain('javascript:')
     expect(foreign?.type === 'foreign' && foreign.markup).not.toContain('onclick')
+    const embedded = project.nodes.embed
+    expect(embedded.type === 'foreign' && embedded.markup).not.toContain('<script')
+    expect(embedded.type === 'foreign' && embedded.markup).not.toContain('onmouseenter')
     expect(project.preserved?.defs).not.toContain('onload')
     expect(project.nodes.plain.attrs).toEqual({ id: 'plain' })
     // preserved.head is never rendered, so the script survives untouched there.
     expect(project.preserved?.head.join('')).toContain("<script>alert('root')</script>")
     expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+  })
+
+  it('keeps declarations that cannot be attributes in a style remainder', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect id="ink" width="10" height="10"
+          style="fill:#ff0000;-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none;paint-order:stroke" />
+      </svg>
+    `)
+    expect(project.nodes.ink.fill).toEqual({ kind: 'solid', color: '#ff0000' })
+    expect(project.nodes.ink.attrs).toEqual({
+      id: 'ink',
+      'paint-order': 'stroke',
+      style: "-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none",
+    })
+  })
+
+  it('never lets geometry declarations reach attrs', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <style>rect{width:50;height:60} path{d:path("M0 0")}</style>
+        <rect id="boxed" width="10" height="10" style="transform:rotate(45deg);x:4" />
+        <path id="line" d="M0 0 L1 1" />
+      </svg>
+    `)
+    expect(project.nodes.boxed).toMatchObject({ type: 'rect', width: 10, height: 10 })
+    expect(project.nodes.boxed.attrs).toEqual({ id: 'boxed' })
+    expect(project.nodes.line).toMatchObject({ type: 'path', d: 'M0 0 L1 1' })
+    expect(project.nodes.line.attrs).toEqual({ id: 'line' })
+  })
+
+  it('preserves paints the model cannot represent and a differing ry', () => {
+    const { project, warnings } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect id="chip" width="10" height="10" rx="6" ry="3" fill="currentColor" stroke="context-stroke" />
+      </svg>
+    `)
+    expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
+    expect(project.nodes.chip.stroke).toBeNull()
+    expect(project.nodes.chip.attrs).toEqual({
+      id: 'chip', fill: 'currentColor', stroke: 'context-stroke', ry: '3',
+    })
+    expect(warnings).toEqual([])
+  })
+
+  it('leaves a stylesheet inside a foreignObject with its foreign markup', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <foreignObject id="embed" width="10" height="10"><style>p{color:red}</style></foreignObject>
+      </svg>
+    `)
+    const node = project.nodes.embed
+    expect(node.type).toBe('foreign')
+    expect(node.type === 'foreign' && node.markup).toContain('<style>p{color:red}</style>')
+    expect(project.preserved?.head.join('')).not.toContain('<style')
+  })
+
+  it('does not re-emit the root transform it baked into the layers', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" transform="translate(5 5)">
+        <rect id="moved" width="10" height="10" />
+      </svg>
+    `)
+    expect(project.nodes.moved.transform).toMatchObject({ x: 5, y: 5 })
+    expect(project.preserved?.rootAttributes).not.toHaveProperty('transform')
   })
 
   it('rejects malformed SVG with a friendly error', () => {

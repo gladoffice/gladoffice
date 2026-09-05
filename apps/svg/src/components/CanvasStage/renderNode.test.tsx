@@ -74,6 +74,27 @@ describe('renderNode', () => {
     cleanup()
   })
 
+  it('lets the model win over preserved geometry and keeps an unmappable paint', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const card = createRect({
+      id: 'card',
+      width: 10,
+      height: 20,
+      fill: { kind: 'none' },
+      attrs: { width: '999', height: '999', fill: 'url(#radialGrad)', ry: '3' },
+    })
+    const { container, cleanup } = render(renderNode(projectWith([card]), card.id)!)
+
+    const rect = container.querySelector('rect')!
+    expect(rect.getAttribute('width')).toBe('10')
+    expect(rect.getAttribute('height')).toBe('20')
+    // The model has no radial gradient, so the preserved paint renders instead.
+    expect(rect.getAttribute('fill')).toBe('url(#radialGrad)')
+    expect(rect.getAttribute('ry')).toBe('3')
+    expect(errors).not.toHaveBeenCalled()
+    cleanup()
+  })
+
   it('renders group attributes and foreign markup', () => {
     const foreign = createForeign({ id: 'used', tag: 'use', markup: '<use href="#card"/>' })
     const group = createGroup({ id: 'layer', children: [foreign.id], attrs: { 'inkscape:groupmode': 'layer' } })

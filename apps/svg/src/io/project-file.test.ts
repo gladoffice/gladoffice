@@ -117,6 +117,33 @@ describe('project files', () => {
       .toThrow(/preserved.head must be an array/)
   })
 
+  it('sanitises markup and preserved definitions on load', () => {
+    const project = createDefaultProject()
+    const foreign = createForeign({
+      id: 'foreign', name: 'Foreign', tag: 'g',
+      markup: '<g onclick="alert(1)"><script>alert(2)</script><rect width="2" height="2"/></g>',
+    })
+    const hostile: Project = {
+      ...project,
+      nodes: { ...project.nodes, [foreign.id]: foreign },
+      rootIds: [...project.rootIds, foreign.id],
+      preserved: {
+        rootAttributes: {},
+        head: ['<script>keep()</script>'],
+        defs: '<clipPath id="c" onload="alert(3)"><rect width="1" height="1"/></clipPath>',
+      },
+    }
+
+    const restored = deserializeProject(serializeProject(hostile))
+    const loaded = restored.project.nodes.foreign
+    expect(loaded.type === 'foreign' && loaded.markup).not.toContain('script')
+    expect(loaded.type === 'foreign' && loaded.markup).not.toContain('onclick')
+    expect(restored.project.preserved?.defs).not.toContain('onload')
+    // preserved.head is never rendered, so it keeps its script.
+    expect(restored.project.preserved?.head).toEqual(['<script>keep()</script>'])
+    expect(restored.warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(2)
+  })
+
   it('throws friendly errors for corrupt JSON and wrong shapes', () => {
     expect(() => deserializeProject('{broken')).toThrow('Unable to open project: the file is not valid JSON.')
     expect(() => deserializeProject('[]')).toThrow(/Unable to open project/)

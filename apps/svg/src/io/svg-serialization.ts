@@ -69,8 +69,13 @@ function paintValue(
   return `url(#${context.gradientIds.get(gradientKey(nodeId, target)) ?? ''})`
 }
 
-/** A `none` paint yields to the original value the importer could not map. */
-function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
+/**
+ * A `none` paint yields to the original value the importer could not map, so an
+ * unmappable `fill="url(#radial)"` survives the round-trip. Editing the paint drops
+ * the preserved value (see `SetNodePropsCommand`), and the canvas follows the same
+ * rule so what is rendered and what is exported agree.
+ */
+export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
   const paint = target === 'fill' ? node.fill : node.stroke?.paint ?? { kind: 'none' as const }
   return paint.kind === 'none' && node.attrs?.[target] !== undefined
 }
@@ -119,6 +124,10 @@ export function createSvgSerializationContext(
   options: ReachableOptions = {},
 ): SvgSerializationContext {
   const reachable = collectReachableNodes(project, options)
+  // Only ids the editor emits itself take part in this pool: `url(#…)` references
+  // inside markup and attributes are never rewritten, and ids living in
+  // `preserved.defs` are outside it — a renamed node id can therefore break a
+  // reference that pointed at a duplicate id in the source document.
   const usedIds = new Set<string>()
   const elementIds = new Map<string, string>()
   for (const node of reachable) {

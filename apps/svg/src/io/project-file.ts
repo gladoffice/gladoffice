@@ -13,6 +13,7 @@ import type {
   Vec2,
 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
+import { sanitizeMarkup } from './svg-preserve'
 
 type JsonObject = Record<string, unknown>
 interface WarningList {
@@ -37,6 +38,16 @@ const EASING_PRESETS = new Set([
   'easeInOutCubic', 'easeInBack', 'easeOutBack', 'easeInOutBack', 'easeOutBounce',
   'easeOutElastic',
 ])
+
+/** Markup from a project file reaches the canvas verbatim, so it is sanitised too. */
+function sanitized(markup: string, warnings: WarningList): string {
+  const result = sanitizeMarkup(markup)
+  if (result.stripped) {
+    warnings.legacy.push('Scripts and event handlers were removed from the imported markup.')
+    warnings.messages.push({ key: 'io.svg.scriptStripped' })
+  }
+  return result.markup
+}
 
 function fail(detail: string): never {
   throw new Error(`Unable to open project: ${detail}.`)
@@ -130,8 +141,9 @@ function readPreserved(value: unknown, path: string, warnings: WarningList): Pre
   warnUnknown(object, ['rootAttributes', 'head', 'defs'], path, warnings)
   return {
     rootAttributes: stringMapAt(object.rootAttributes, `${path}.rootAttributes`),
+    // `head` is never rendered, so it keeps <script> as written.
     head: stringArrayAt(object.head, `${path}.head`),
-    defs: stringAt(object.defs, `${path}.defs`),
+    defs: sanitized(stringAt(object.defs, `${path}.defs`), warnings),
   }
 }
 
@@ -276,7 +288,7 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
     return {
       ...base, type,
       tag: stringAt(object.tag, `${path}.tag`),
-      markup: stringAt(object.markup, `${path}.markup`),
+      markup: sanitized(stringAt(object.markup, `${path}.markup`), warnings),
       bbox: object.bbox === null ? null : readRect(object.bbox, `${path}.bbox`, warnings),
     }
   }

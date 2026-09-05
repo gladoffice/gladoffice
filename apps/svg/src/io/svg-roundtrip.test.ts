@@ -140,6 +140,22 @@ describe('lossless SVG round-trip', () => {
     expect(warningMessages.some((message) => message.key === 'io.svg.definitionHoisted')).toBe(true)
   })
 
+  it('round-trips Inkscape declarations that cannot become attributes', () => {
+    const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">`
+      + `<rect id="ink" width="10" height="10"`
+      + ` style="fill:#ff0000;-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"/></svg>`
+    const first = importSvg(source)
+    const exported = exportStaticSvg(first.project)
+
+    expect(new DOMParser().parseFromString(exported, 'image/svg+xml').querySelector('parsererror')).toBeNull()
+    expect(exported).toContain(`style="-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"`)
+
+    const second = importSvg(exported)
+    expect(second.project.nodes.ink.attrs?.style)
+      .toBe("-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none")
+    expect(forest(second.project)).toEqual(forest(first.project))
+  })
+
   it('exports the preserved parts and re-imports into the same tree', () => {
     const svg = exportStaticSvg(project)
     expect(svg).toContain('xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"')

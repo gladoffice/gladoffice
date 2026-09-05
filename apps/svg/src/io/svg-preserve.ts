@@ -27,7 +27,11 @@ const NON_RENDERING_CHILDREN = new Set([
   'title', 'desc', 'metadata', 'animate', 'animateTransform', 'animateMotion', 'set', 'mpath',
 ])
 
-const ROOT_ATTRIBUTES_MAPPED = new Set(['width', 'height', 'viewBox', 'xmlns', 'data-name'])
+// `transform` is baked into the root nodes by the importer and `data-name` becomes the
+// project name; re-emitting either from `rootAttributes` would apply it twice.
+const ROOT_ATTRIBUTES_MAPPED = new Set([
+  'width', 'height', 'viewBox', 'xmlns', 'data-name', 'transform',
+])
 
 const CONTROL_CHARACTERS = /[\s\x00-\x1f]+/g
 
@@ -97,7 +101,8 @@ export function isUnsafeAttribute(name: string, value: string): boolean {
  * changed. The document being imported is a throwaway parse, so this mutates it.
  */
 export function sanitizeElementTree(element: Element): boolean {
-  if (isSvgElement(element, 'script')) {
+  // Namespace-agnostic: an HTML <script> inside a <foreignObject> counts too.
+  if (element.localName === 'script') {
     element.remove()
     return true
   }
@@ -114,17 +119,41 @@ export function sanitizeElementTree(element: Element): boolean {
   return changed
 }
 
+/**
+ * Sanitises a markup fragment on its own, for the foreign-node markup editor.
+ * Unparsable input is returned untouched — the caller reports the parse error.
+ */
+export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
+  const parsed = new DOMParser().parseFromString(
+    `<svg xmlns="${SVG_NAMESPACE}">${markup}</svg>`,
+    'image/svg+xml',
+  )
+  const root = parsed.documentElement
+  if (parsed.querySelector('parsererror') || root.localName !== 'svg') {
+    return { markup, stripped: false }
+  }
+  let stripped = false
+  for (const child of Array.from(root.children)) {
+    if (sanitizeElementTree(child)) stripped = true
+  }
+  if (!stripped) return { markup, stripped: false }
+  return {
+    markup: Array.from(root.children).map((child) => serializeElement(child, root)).join(''),
+    stripped: true,
+  }
+}
+
 export interface PreservationContext {
   root: Element
   head: string[]
   defs: string[]
   scriptStripped: boolean
-  measureBBox?(markup: string): SvgRect | null
+  measureBBox?(markup: string, element?: Element): SvgRect | null
 }
 
 export function createPreservationContext(
   root: Element,
-  measureBBox?: (markup: string) => SvgRect | null,
+  measureBBox?: (markup: string, element?: Element) => SvgRect | null,
 ): PreservationContext {
   return { root, head: [], defs: [], scriptStripped: false, measureBBox }
 }
@@ -144,7 +173,7 @@ export function preserveHeadElement(context: PreservationContext, element: Eleme
 }
 
 export function preserveDefinition(context: PreservationContext, element: Element): void {
-  if (isSvgElement(element, 'script')) {
+  if (element.localName === 'script') {
     context.scriptStripped = true
     return
   }
@@ -173,7 +202,7 @@ export function foreignNodeFromElement(
     id,
     tag,
     markup,
-    bbox: context.measureBBox?.(markup) ?? null,
+    bbox: context.measureBBox?.(markup, element) ?? null,
     name: element.getAttribute('data-name')?.trim() || element.getAttribute('id')?.trim() || tag,
   })
 }
