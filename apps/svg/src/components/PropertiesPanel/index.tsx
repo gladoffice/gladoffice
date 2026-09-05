@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { nodeWithOverrides } from '../../engine/apply'
 import { sampleProject } from '../../engine/sample'
 import { t } from '../../i18n'
@@ -7,6 +7,7 @@ import type { AlignMode, DistributionAxis } from '../../model/align'
 import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
 import type {
   AnimatableProperty,
+  ForeignNode,
   KeyframeValue,
   Paint,
   Project,
@@ -21,20 +22,25 @@ import { usePlaybackStore } from '../../store/playback'
 import { useSelectionStore } from '../../store/selection'
 import { useTimelineStore } from '../../store/timeline'
 import { SetKeyframeCommand } from '../../store/track-commands'
+import { measureMarkupBBox } from '../../utils/svg-measure'
 import { ColorPicker } from '../ColorPicker'
 import { Icon } from '../Icons'
 import type { IconName } from '../Icons'
 
-type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'scaleX' | 'scaleY' | 'opacity'
+type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'skewX' | 'scaleX' | 'scaleY' | 'opacity'
 
 interface FieldDefinition {
   name: FieldName
   labelKey: string
   step: number
   min?: number
+  max?: number
   suffix?: string
   animationProperty?: AnimatableProperty
 }
+
+/** Skew stays inside the range where the matrix is still invertible. */
+const SKEW_LIMIT = 89
 
 const TRANSFORM_FIELDS: FieldDefinition[] = [
   { name: 'x', labelKey: 'props.x', step: 1, animationProperty: 'x' },
@@ -42,6 +48,7 @@ const TRANSFORM_FIELDS: FieldDefinition[] = [
   { name: 'width', labelKey: 'props.widthShort', step: 1, min: 0.01 },
   { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
   { name: 'rotation', labelKey: 'props.rotationShort', step: 1, suffix: '°', animationProperty: 'rotation' },
+  { name: 'skewX', labelKey: 'props.skewXShort', step: 1, min: -SKEW_LIMIT, max: SKEW_LIMIT, suffix: '°' },
   { name: 'scaleX', labelKey: 'props.scaleXShort', step: 0.01, animationProperty: 'scaleX' },
   { name: 'scaleY', labelKey: 'props.scaleYShort', step: 0.01, animationProperty: 'scaleY' },
 ]
@@ -85,6 +92,7 @@ function dimension(project: Project, node: SceneNode, axis: 'width' | 'height'):
 function fieldValue(project: Project, node: SceneNode, field: FieldName): number {
   if (field === 'width' || field === 'height') return dimension(project, node, field)
   if (field === 'opacity') return node.opacity * 100
+  if (field === 'skewX') return node.transform.skewX ?? 0
   return node.transform[field]
 }
 
@@ -109,6 +117,7 @@ function dimensionPatch(project: Project, node: SceneNode, axis: 'width' | 'heig
 function patchForField(project: Project, node: SceneNode, field: FieldName, value: number): NodePropsPatch {
   if (field === 'width' || field === 'height') return dimensionPatch(project, node, field, value)
   if (field === 'opacity') return { opacity: Math.min(1, Math.max(0, value / 100)) }
+  if (field === 'skewX') return { transform: { skewX: Math.min(SKEW_LIMIT, Math.max(-SKEW_LIMIT, value)) } }
   return { transform: { [field]: value } }
 }
 
@@ -242,6 +251,48 @@ function AnchorProperty({
         {input('y', y)}
       </span>
     </div>
+  )
+}
+
+/** Markup editor for a preserved element; parse errors never reach the document. */
+function ForeignSection({ node }: { node: ForeignNode }) {
+  const [markup, setMarkup] = useState(node.markup)
+  const [invalid, setInvalid] = useState(false)
+
+  const apply = () => {
+    const parsed = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`,
+      'image/svg+xml',
+    )
+    if (parsed.querySelector('parsererror')) {
+      setInvalid(true)
+      return
+    }
+    setInvalid(false)
+    const command = SetNodePropsCommand([node.id], { markup, bbox: measureMarkupBBox(markup) })
+    command.label = 'Edit markup'
+    useDocumentStore.getState().execute(command)
+  }
+
+  return (
+    <section className="property-section shape-property-section foreign-properties" aria-labelledby="foreign-properties-heading">
+      <h2 id="foreign-properties-heading">{t('props.foreign')}</h2>
+      <div className="foreign-tag-row">
+        <span>{t('props.foreign.tag')}</span>
+        <output className="foreign-tag">{node.tag}</output>
+      </div>
+      <label className="wide-property-field is-stacked foreign-markup-field">
+        <span>{t('props.foreign.markup')}</span>
+        <textarea
+          rows={8}
+          spellCheck={false}
+          value={markup}
+          onChange={(event) => setMarkup(event.target.value)}
+        />
+      </label>
+      {invalid && <p className="foreign-markup-error" role="alert">{t('props.foreign.invalidMarkup')}</p>}
+      <button className="foreign-apply" type="button" onClick={apply}>{t('props.foreign.apply')}</button>
+    </section>
   )
 }
 
@@ -380,6 +431,8 @@ export function PropertiesPanel() {
 
   const first = nodes[0]
   const stroke = first.stroke
+  // Foreign nodes paint themselves through their own markup.
+  const paintable = nodes.some((node) => node.type !== 'foreign')
 
   return (
     <div className="properties-panel">
@@ -412,13 +465,14 @@ export function PropertiesPanel() {
       <section className="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">{t('props.transform')}</h2>
         <div className="property-grid">
-          {TRANSFORM_FIELDS.slice(0, 5).map((definition) => (
+          {TRANSFORM_FIELDS.slice(0, 6).map((definition) => (
             <NumericProperty
               key={definition.name}
               fieldKey={definition.name}
               label={t(definition.labelKey)}
               value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
               min={definition.min}
+              max={definition.max}
               step={definition.step}
               suffix={definition.suffix}
               keyframe={definition.animationProperty
@@ -432,13 +486,14 @@ export function PropertiesPanel() {
             y={sharedValue(nodes.map((node) => node.transform.anchorY))}
             onChange={changeAnchor}
           />
-          {TRANSFORM_FIELDS.slice(5).map((definition) => (
+          {TRANSFORM_FIELDS.slice(6).map((definition) => (
             <NumericProperty
               key={definition.name}
               fieldKey={definition.name}
               label={t(definition.labelKey)}
               value={sharedValue(nodes.map((node) => fieldValue(sampledProject, node, definition.name)))}
               min={definition.min}
+              max={definition.max}
               step={definition.step}
               suffix={definition.suffix}
               keyframe={definition.animationProperty
@@ -467,89 +522,97 @@ export function PropertiesPanel() {
         </div>
       </section>
 
-      <section className="property-section paint-section" aria-labelledby="fill-properties-heading">
-        <h2 id="fill-properties-heading">{t('props.fill')}</h2>
-        <div className="animatable-property-row">
-          <ColorPicker
-            label={t('props.fill')}
-            paint={first.fill}
-            animated={hasAnimatedTrack('fillColor')}
-            onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
-          />
-          <KeyframeButton {...keyframeControl('fillColor', nodes.some((node) => node.fill.kind !== 'solid'))} />
-        </div>
-      </section>
+      {paintable && (
+        <section className="property-section paint-section" aria-labelledby="fill-properties-heading">
+          <h2 id="fill-properties-heading">{t('props.fill')}</h2>
+          <div className="animatable-property-row">
+            <ColorPicker
+              label={t('props.fill')}
+              paint={first.fill}
+              animated={hasAnimatedTrack('fillColor')}
+              onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
+            />
+            <KeyframeButton {...keyframeControl('fillColor', nodes.some((node) => node.fill.kind !== 'solid'))} />
+          </div>
+        </section>
+      )}
 
-      <section className="property-section paint-section" aria-labelledby="stroke-properties-heading">
-        <div className="property-section-heading">
-          <h2 id="stroke-properties-heading">{t('props.stroke')}</h2>
-          <button
-            className={`section-toggle${stroke ? ' is-on' : ''}`}
-            type="button"
-            aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
-            title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
-            onClick={() => executePatches({ stroke: stroke ? null : DEFAULT_STROKE }, stroke ? 'Remove stroke' : 'Add stroke')}
-          >
-            <Icon name={stroke ? 'minus' : 'plus'} />
-          </button>
-        </div>
-        {stroke && (
-          <>
-            <div className="animatable-property-row">
-              <ColorPicker
-                label={t('props.stroke')}
-                paint={stroke.paint}
-                animated={hasAnimatedTrack('strokeColor')}
-                onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
-              />
-              <KeyframeButton {...keyframeControl('strokeColor', nodes.some((node) => node.stroke?.paint.kind !== 'solid'))} />
-            </div>
-            <div className="property-grid property-grid-wide-labels stroke-grid">
-              <NumericProperty
-                fieldKey="stroke-width"
-                label={t('props.strokeWidth')}
-                value={stroke.width}
-                min={0}
-                step={0.5}
-                keyframe={keyframeControl('strokeWidth', nodes.some((node) => !node.stroke))}
-                onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, width: Math.max(0, value) }), 'Set stroke width', mergeKey)}
-              />
-              <NumericProperty
-                fieldKey="dash-offset"
-                label={t('props.dashOffset')}
-                value={stroke.dashOffset}
-                keyframe={keyframeControl('dashOffset', nodes.some((node) => !node.stroke))}
-                onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, dashOffset: value }), 'Set dash offset', mergeKey)}
-              />
-            </div>
-            <label className="wide-property-field">
-              <span>{t('props.cap')}</span>
-              <select value={stroke.cap} onChange={(event) => changeStroke((current) => ({ ...current, cap: event.target.value as Stroke['cap'] }), 'Set stroke cap')}>
-                <option value="butt">{t('props.cap.butt')}</option><option value="round">{t('props.cap.round')}</option><option value="square">{t('props.cap.square')}</option>
-              </select>
-            </label>
-            <label className="wide-property-field">
-              <span>{t('props.join')}</span>
-              <select value={stroke.join} onChange={(event) => changeStroke((current) => ({ ...current, join: event.target.value as Stroke['join'] }), 'Set stroke join')}>
-                <option value="miter">{t('props.join.miter')}</option><option value="round">{t('props.join.round')}</option><option value="bevel">{t('props.join.bevel')}</option>
-              </select>
-            </label>
-            <label className="wide-property-field">
-              <span>{t('props.dash')}</span>
-              <input
-                key={stroke.dash.join(' ')}
-                defaultValue={stroke.dash.join(' ')}
-                placeholder={t('props.dashExample')}
-                onBlur={(event) => {
-                  const dash = event.target.value.split(/[ ,]+/).filter(Boolean).map(Number).filter((value) => Number.isFinite(value) && value >= 0)
-                  changeStroke((current) => ({ ...current, dash }), 'Set stroke dash')
-                }}
-                onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
-              />
-            </label>
-          </>
-        )}
-      </section>
+      {paintable && (
+        <section className="property-section paint-section" aria-labelledby="stroke-properties-heading">
+          <div className="property-section-heading">
+            <h2 id="stroke-properties-heading">{t('props.stroke')}</h2>
+            <button
+              className={`section-toggle${stroke ? ' is-on' : ''}`}
+              type="button"
+              aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+              title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+              onClick={() => executePatches({ stroke: stroke ? null : DEFAULT_STROKE }, stroke ? 'Remove stroke' : 'Add stroke')}
+            >
+              <Icon name={stroke ? 'minus' : 'plus'} />
+            </button>
+          </div>
+          {stroke && (
+            <>
+              <div className="animatable-property-row">
+                <ColorPicker
+                  label={t('props.stroke')}
+                  paint={stroke.paint}
+                  animated={hasAnimatedTrack('strokeColor')}
+                  onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+                />
+                <KeyframeButton {...keyframeControl('strokeColor', nodes.some((node) => node.stroke?.paint.kind !== 'solid'))} />
+              </div>
+              <div className="property-grid property-grid-wide-labels stroke-grid">
+                <NumericProperty
+                  fieldKey="stroke-width"
+                  label={t('props.strokeWidth')}
+                  value={stroke.width}
+                  min={0}
+                  step={0.5}
+                  keyframe={keyframeControl('strokeWidth', nodes.some((node) => !node.stroke))}
+                  onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, width: Math.max(0, value) }), 'Set stroke width', mergeKey)}
+                />
+                <NumericProperty
+                  fieldKey="dash-offset"
+                  label={t('props.dashOffset')}
+                  value={stroke.dashOffset}
+                  keyframe={keyframeControl('dashOffset', nodes.some((node) => !node.stroke))}
+                  onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, dashOffset: value }), 'Set dash offset', mergeKey)}
+                />
+              </div>
+              <label className="wide-property-field">
+                <span>{t('props.cap')}</span>
+                <select value={stroke.cap} onChange={(event) => changeStroke((current) => ({ ...current, cap: event.target.value as Stroke['cap'] }), 'Set stroke cap')}>
+                  <option value="butt">{t('props.cap.butt')}</option><option value="round">{t('props.cap.round')}</option><option value="square">{t('props.cap.square')}</option>
+                </select>
+              </label>
+              <label className="wide-property-field">
+                <span>{t('props.join')}</span>
+                <select value={stroke.join} onChange={(event) => changeStroke((current) => ({ ...current, join: event.target.value as Stroke['join'] }), 'Set stroke join')}>
+                  <option value="miter">{t('props.join.miter')}</option><option value="round">{t('props.join.round')}</option><option value="bevel">{t('props.join.bevel')}</option>
+                </select>
+              </label>
+              <label className="wide-property-field">
+                <span>{t('props.dash')}</span>
+                <input
+                  key={stroke.dash.join(' ')}
+                  defaultValue={stroke.dash.join(' ')}
+                  placeholder={t('props.dashExample')}
+                  onBlur={(event) => {
+                    const dash = event.target.value.split(/[ ,]+/).filter(Boolean).map(Number).filter((value) => Number.isFinite(value) && value >= 0)
+                    changeStroke((current) => ({ ...current, dash }), 'Set stroke dash')
+                  }}
+                  onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+                />
+              </label>
+            </>
+          )}
+        </section>
+      )}
+
+      {nodes.length === 1 && first.type === 'foreign' && (
+        <ForeignSection key={`${first.id}:${first.markup}`} node={first} />
+      )}
 
       {sameType(nodes, 'rect') && (
         <section className="property-section shape-property-section">

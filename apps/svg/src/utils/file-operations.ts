@@ -16,6 +16,7 @@ import type { EditorMode } from '../store/mode'
 import { usePlaybackStore } from '../store/playback'
 import { useSelectionStore } from '../store/selection'
 import { useTimelineStore } from '../store/timeline'
+import { measureMarkupBBox } from './svg-measure'
 
 export const PROJECT_FILE_EXTENSION = '.svgmotion.json'
 
@@ -116,7 +117,7 @@ export async function openDocumentFile(file: File): Promise<void> {
 }
 
 function applySvgText(fileName: string, text: string): void {
-  const result = importSvg(text)
+  const result = importSvg(text, { measureBBox: measureMarkupBBox })
   const project = result.project.name === 'Imported SVG'
     ? { ...result.project, name: fileName.replace(/\.svg$/i, '') || t('io.importedSvgName') }
     : result.project

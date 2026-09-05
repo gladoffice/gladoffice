@@ -50,8 +50,47 @@ function nodeProps(node: SceneNode) {
   }
 }
 
+/**
+ * SVG and XML attributes React only accepts in its camelCase spelling; every
+ * other name (`data-*`, `inkscape:*`, …) is passed through verbatim. The list
+ * mirrors the hyphenated entries of React's `possibleStandardNames`.
+ */
+const CAMEL_CASE_ATTRIBUTES = new Set(`accent-height alignment-baseline arabic-form baseline-shift
+cap-height clip-path clip-rule color-interpolation color-interpolation-filters color-profile
+color-rendering dominant-baseline enable-background fill-opacity fill-rule flood-opacity flood-color
+font-family font-size font-size-adjust font-stretch font-style font-variant font-weight glyph-name
+glyph-orientation-horizontal glyph-orientation-vertical horiz-adv-x horiz-origin-x image-rendering
+letter-spacing lighting-color marker-end marker-mid marker-start overline-position overline-thickness
+paint-order panose-1 pointer-events rendering-intent shape-rendering stop-color stop-opacity
+strikethrough-position strikethrough-thickness stroke-dasharray stroke-dashoffset stroke-linecap
+stroke-linejoin stroke-miterlimit stroke-width stroke-opacity text-anchor text-decoration
+text-rendering underline-position underline-thickness unicode-bidi unicode-range units-per-em
+v-alphabetic vector-effect vert-adv-y vert-origin-x vert-origin-y v-hanging v-ideographic
+v-mathematical word-spacing writing-mode x-height xlink:actuate xlink:arcrole xlink:href xlink:role
+xlink:show xlink:title xlink:type xml:base xml:lang xml:space xmlns:xlink`.split(/\s+/))
+
+function reactPropName(name: string): string {
+  if (name === 'class') return 'className'
+  if (!CAMEL_CASE_ATTRIBUTES.has(name)) return name
+  return name.replace(/[-:](.)/g, (_, character: string) => character.toUpperCase())
+}
+
+/**
+ * Preserved attributes render as written — `clip-path`, `filter`, `mask` and the
+ * original `id` resolve against the injected `preserved.defs`. Mapped props are
+ * spread afterwards so they always win.
+ */
+function preservedProps(node: SceneNode): Record<string, string> {
+  const props: Record<string, string> = {}
+  for (const [name, value] of Object.entries(node.attrs ?? {})) {
+    if (name === 'style') continue
+    props[reactPropName(name)] = value
+  }
+  return props
+}
+
 function renderGeometry(node: Exclude<SceneNode, { type: 'group' | 'foreign' }>): ReactElement {
-  const common = nodeProps(node)
+  const common = { ...preservedProps(node), ...nodeProps(node) }
   switch (node.type) {
     case 'rect':
       return <rect width={node.width} height={node.height} rx={node.rx} {...common} />
@@ -108,7 +147,7 @@ export function renderNode(
 
   if (node.type === 'group') {
     return (
-      <g key={node.id} {...shared} opacity={node.opacity}>
+      <g key={node.id} {...preservedProps(node)} {...shared} opacity={node.opacity}>
         {node.children.map((childId) => renderNode(project, childId, overrides, nextAncestors))}
       </g>
     )
@@ -155,30 +194,34 @@ function Gradient({ paint, id }: { paint: Extract<Paint, { kind: 'linear-gradien
 }
 
 export function SceneDefs({ project }: { project: Project }) {
+  const preservedDefs = project.preserved?.defs
   return (
-    <defs>
-      {Object.values(project.nodes).flatMap((node) => {
-        const gradients: ReactElement[] = []
-        if (node.fill.kind === 'linear-gradient') {
-          gradients.push(
-            <Gradient
-              key={gradientId(node.id, 'fill')}
-              id={gradientId(node.id, 'fill')}
-              paint={node.fill}
-            />,
-          )
-        }
-        if (node.stroke?.paint.kind === 'linear-gradient') {
-          gradients.push(
-            <Gradient
-              key={gradientId(node.id, 'stroke')}
-              id={gradientId(node.id, 'stroke')}
-              paint={node.stroke.paint}
-            />,
-          )
-        }
-        return gradients
-      })}
-    </defs>
+    <>
+      {preservedDefs ? <defs dangerouslySetInnerHTML={{ __html: preservedDefs }} /> : null}
+      <defs>
+        {Object.values(project.nodes).flatMap((node) => {
+          const gradients: ReactElement[] = []
+          if (node.fill.kind === 'linear-gradient') {
+            gradients.push(
+              <Gradient
+                key={gradientId(node.id, 'fill')}
+                id={gradientId(node.id, 'fill')}
+                paint={node.fill}
+              />,
+            )
+          }
+          if (node.stroke?.paint.kind === 'linear-gradient') {
+            gradients.push(
+              <Gradient
+                key={gradientId(node.id, 'stroke')}
+                id={gradientId(node.id, 'stroke')}
+                paint={node.stroke.paint}
+              />,
+            )
+          }
+          return gradients
+        })}
+      </defs>
+    </>
   )
 }
