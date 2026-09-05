@@ -50,6 +50,8 @@ pub fn run() {
             commands::files::read_file,
             commands::files::write_file,
             commands::launch::get_launch_files,
+            commands::libreoffice::detect_libreoffice,
+            commands::libreoffice::libreoffice_convert,
         ])
         .setup(|app| {
             let files = pdf_paths_from_args(std::env::args());

@@ -5,6 +5,8 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type { FileFilter, OpenedFile, Platform } from './types';
 import { PDF_FILTER } from './types';
 
+let libreOffice: Promise<boolean> | null = null;
+
 function baseName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
 }
@@ -79,10 +81,12 @@ export const tauriPlatform: Platform = {
     return null;
   },
   async hasLibreOffice() {
-    return false;
+    if (libreOffice === null) libreOffice = invoke<string | null>('detect_libreoffice').then((p) => !!p).catch(() => false);
+    return libreOffice;
   },
-  async convertWithLibreOffice() {
-    throw new Error('not available yet');
+  async convertWithLibreOffice(bytes, from, to) {
+    const out = await invoke<ArrayBuffer>('libreoffice_convert', bytes, { headers: { from, to } });
+    return new Uint8Array(out);
   },
   async openExternal(url) {
     await openUrl(url);

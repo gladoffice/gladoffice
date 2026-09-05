@@ -11,3 +11,4 @@ src-tauri/gen/
 .DS_Store
 .env
 .env.*
+public/tesseract/
