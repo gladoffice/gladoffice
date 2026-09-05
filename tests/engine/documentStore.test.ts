@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { makeFixture } from './helpers/fixtures';
+
+describe('documentStore', () => {
+  it('opens bytes, tracks pages and revisions, and closes', async () => {
+    const bytes = await makeFixture('two-pages');
+    const s = useDocumentStore.getState();
+    await s.openBytes({ name: 'two.pdf', bytes });
+    let st = useDocumentStore.getState();
+    expect(st.pages).toHaveLength(2);
+    expect(st.dirty).toBe(false);
+    st.bump(1);
+    st = useDocumentStore.getState();
+    expect(st.pageRevisions).toEqual([0, 1]);
+    expect(st.dirty).toBe(true);
+    st.bump();
+    st = useDocumentStore.getState();
+    expect(st.pageRevisions).toEqual([1, 2]);
+    st.close();
+    st = useDocumentStore.getState();
+    expect(st.doc).toBeNull();
+    expect(st.pages).toEqual([]);
+  });
+
+  it('surfaces password errors without keeping a half-open state', async () => {
+    const s = useDocumentStore.getState();
+    await expect(s.openBytes({ name: 'bad.pdf', bytes: new Uint8Array([0]) })).rejects.toMatchObject(
+      { code: 'INVALID_FILE' },
+    );
+    expect(useDocumentStore.getState().loading).toBe(false);
+  });
+});
