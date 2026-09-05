@@ -128,7 +128,7 @@
       "importData": "导入数据",
       "exportData": "导出数据",
       "reset": "重置",
-      "flatten": "拼合"
+      "flatten": "展平"
     },
     "protect": {
       "password": "密码",
@@ -136,7 +136,7 @@
       "sign": "签名",
       "certify": "认证",
       "validate": "验证",
-      "digitalId": "新建数字身份",
+      "digitalId": "数字身份",
       "redactText": "标记文本",
       "redactArea": "标记区域",
       "applyRedactions": "应用",
@@ -285,7 +285,7 @@
       "medium": "均衡（150 dpi）",
       "low": "文件最小（96 dpi）",
       "removeMetadata": "删除文档元数据",
-      "flatten": "拼合批注和表单域",
+      "flatten": "展平批注和表单域",
       "submit": "压缩",
       "result": "已压缩：{{before}} → {{after}}"
     },
@@ -386,7 +386,7 @@
         "print": "打印",
         "printHighQuality": "高质量打印",
         "modify": "修改内容",
-        "annotate": "评论和批注",
+        "annotate": "批注",
         "fillForms": "填写表单",
         "copy": "复制文本和图像",
         "accessibility": "为辅助功能提取内容",
