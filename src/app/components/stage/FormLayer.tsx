@@ -186,7 +186,15 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
 function FillControl({ field, pageIndex, style, zoom }: { field: FormField; pageIndex: number; style: React.CSSProperties; zoom: number }) {
   const disabled = field.readOnly;
   const font = { fontSize: Math.max(8, (field.fontSize || 10) * zoom), color: rgbToHex(field.textColor ?? null) ?? '#000' };
-  const commit = (v: string | boolean | string[]) => void formActions.setValue(pageIndex, field.index, v);
+  // A rejected value (validation script) or a failed save puts the control back to the stored value.
+  const commit = (v: string | boolean | string[], control?: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) =>
+    void formActions.setValue(pageIndex, field.index, v).then((ok) => {
+      if (ok || !control?.isConnected) return;
+      if (control instanceof HTMLSelectElement && control.multiple) {
+        const selected = field.value.split('\n');
+        for (const o of Array.from(control.options)) o.selected = selected.includes(o.value);
+      } else control.value = field.value;
+    });
   const base = 'absolute box-border bg-transparent outline-none focus:bg-white/80 focus:ring-2 focus:ring-blue-500';
   switch (field.type) {
     case FIELD.TEXTFIELD: {
@@ -194,7 +202,7 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
       const password = (field.flags & (1 << 13)) !== 0;
       if (multiline) {
         return (
-          <textarea data-testid={`fill-${pageIndex}-${field.index}`} className={clsx(base, 'resize-none p-0.5')} style={{ ...style, ...font }} defaultValue={field.value} disabled={disabled} maxLength={field.maxLen || undefined} onBlur={(e) => e.target.value !== field.value && commit(e.target.value)} />
+          <textarea data-testid={`fill-${pageIndex}-${field.index}`} className={clsx(base, 'resize-none p-0.5')} style={{ ...style, ...font }} defaultValue={field.value} disabled={disabled} maxLength={field.maxLen || undefined} onBlur={(e) => e.target.value !== field.value && commit(e.target.value, e.target)} />
         );
       }
       return (
@@ -207,7 +215,7 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
           disabled={disabled}
           maxLength={field.maxLen || undefined}
           title={field.alternateName || field.name}
-          onBlur={(e) => e.target.value !== field.value && commit(e.target.value)}
+          onBlur={(e) => e.target.value !== field.value && commit(e.target.value, e.target)}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       );
@@ -228,7 +236,7 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
       );
     case FIELD.COMBOBOX:
       return (
-        <select data-testid={`fill-${pageIndex}-${field.index}`} className={clsx(base, 'appearance-none px-0.5')} style={{ ...style, ...font }} defaultValue={field.value} disabled={disabled} onChange={(e) => commit(e.target.value)}>
+        <select data-testid={`fill-${pageIndex}-${field.index}`} className={clsx(base, 'appearance-none px-0.5')} style={{ ...style, ...font }} defaultValue={field.value} disabled={disabled} onChange={(e) => commit(e.target.value, e.target)}>
           {!field.options?.some((o) => o.label === field.value) && <option value={field.value}>{field.value}</option>}
           {field.options?.map((o) => (
             <option key={o.label} value={o.label}>
@@ -248,7 +256,7 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
           style={{ ...style, ...font }}
           defaultValue={multi ? field.value.split('\n').filter(Boolean) : field.value}
           disabled={disabled}
-          onChange={(e) => commit(multi ? Array.from(e.target.selectedOptions).map((o) => o.value) : e.target.value)}
+          onChange={(e) => commit(multi ? Array.from(e.target.selectedOptions).map((o) => o.value) : e.target.value, e.target)}
         >
           {field.options?.map((o) => (
             <option key={o.label} value={o.label}>

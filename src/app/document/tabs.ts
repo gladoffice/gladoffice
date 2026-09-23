@@ -50,6 +50,8 @@ interface Parked {
   editing: boolean;
   findOpen: boolean;
   findQuery: string;
+  formScripts: boolean;
+  formScriptsHinted: boolean;
 }
 
 const parked = new Map<string, Parked>();
@@ -142,6 +144,8 @@ async function parkActive(): Promise<boolean> {
     editing,
     findOpen: annot.findOpen,
     findQuery: annot.findQuery,
+    formScripts: doc.formScripts,
+    formScriptsHinted: doc.formScriptsHinted,
   });
   patchTab(activeId, { dirty: doc.dirty });
   return true;
@@ -166,6 +170,8 @@ function install(state: Omit<Parked, 'editing' | 'findOpen' | 'findQuery'>, find
     synced: state.synced,
     loading: false,
     error: null,
+    formScripts: state.formScripts,
+    formScriptsHinted: state.formScriptsHinted,
   });
   useHistoryStore.setState({ past: state.past, future: state.future });
   useViewStore.setState({ zoom: state.zoom, zoomMode: state.zoomMode, selectedPages: state.selectedPages });
@@ -223,6 +229,8 @@ export async function openInNewTab(file: OpenedFile, password?: string): Promise
       zoomMode: view.zoomMode,
       currentPage: 0,
       selectedPages: [],
+      formScripts: false,
+      formScriptsHinted: false,
     });
     useTabsStore.setState((s) => ({ tabs: [...s.tabs, tabInfoFor(id, file, false)], activeId: id }));
   } finally {

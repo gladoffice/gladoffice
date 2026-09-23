@@ -12,3 +12,5 @@ src-tauri/gen/
 .env
 .env.*
 public/tesseract/
+# Generated from zh-CN.json by scripts/generate-zh-tw.mjs (OpenCC)
+src/locales/zh-TW.json

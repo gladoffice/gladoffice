@@ -334,6 +334,11 @@ export function setFieldValue(doc: PdfDocument, pageIndex: number, index: number
   });
 }
 
+/** Regenerate one widget's appearance from its field's current value. */
+export function refreshFieldAppearance(doc: PdfDocument, pageIndex: number, index: number): void {
+  withWidget(doc, pageIndex, index, (annot) => doc.m.EPDFAnnot_GenerateFormFieldAP(annot));
+}
+
 export function deleteField(doc: PdfDocument, pageIndex: number, index: number): void {
   withWidget(doc, pageIndex, index, () => undefined);
   if (!doc.m.FPDFPage_RemoveAnnot(doc.page(pageIndex), index)) throw new PdfError('NOT_FOUND', `No annotation ${index}`);

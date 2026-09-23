@@ -74,7 +74,8 @@
       "pages": "页面",
       "decorate": "页眉、页脚和水印",
       "navigation": "导航",
-      "optimize": "优化"
+      "optimize": "优化",
+      "formScripts": "脚本"
     },
     "home": {
       "hand": "抓手",
@@ -136,7 +137,8 @@
       "importData": "导入数据",
       "exportData": "导出数据",
       "reset": "重置",
-      "flatten": "展平"
+      "flatten": "展平",
+      "scripts": "运行脚本"
     },
     "protect": {
       "password": "密码",
@@ -686,7 +688,19 @@
     "border": "边框",
     "background": "背景",
     "none": "无",
-    "delete": "删除域"
+    "delete": "删除域",
+    "imported": "已填写 {{count}} 个字段",
+    "scripts": {
+      "hint": "运行此表单的计算和验证脚本。脚本在隔离的沙箱中运行，有时间和内存限制，且仅在开启时运行。",
+      "none": "此文档没有计算或验证脚本。",
+      "available": "此表单包含计算或验证脚本。开启“表单 ▸ 运行脚本”即可使用。",
+      "invalidTitle": "无效的值",
+      "invalidValue": "表单的验证脚本拒绝了此值。",
+      "rangeBoth": "值必须介于 {{min}} 和 {{max}} 之间。",
+      "rangeMin": "值必须大于或等于 {{min}}。",
+      "rangeMax": "值必须小于或等于 {{max}}。",
+      "error": "字段“{{field}}”的表单脚本出错：{{message}}"
+    }
   },
   "protect": {
     "metadataRemoved": "已删除文档元数据。",

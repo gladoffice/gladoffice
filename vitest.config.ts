@@ -5,6 +5,8 @@ const src = new URL('./src', import.meta.url).pathname;
 export default defineConfig({
   resolve: { alias: { '@': src } },
   test: {
+    // Generates src/locales/zh-TW.json from zh-CN.json (OpenCC) before any test runs.
+    globalSetup: ['scripts/generate-zh-tw.mjs'],
     projects: [
       {
         extends: true,

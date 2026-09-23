@@ -19,8 +19,10 @@ pass (verification results, native-tool notes, form JavaScript research).
       close (desktop and web), opening another file, File ▸ Close, New, Recent,
       double-clicked / drag-dropped files. Desktop uses Tauri `onCloseRequested`
       (mock-tested; not yet clicked in a real desktop window), web uses `beforeunload`.
-- [ ] Traditional Chinese UI (`zh-TW`), generated from `zh-CN.json` with OpenCC at build
-      time (plus a small override file for terms OpenCC gets wrong); not hand-maintained.
+- [x] Traditional Chinese UI (`zh-TW`), generated from `zh-CN.json` with OpenCC (cn → twp)
+      by `scripts/generate-zh-tw.mjs` on install, Vite dev/build and before tests; Taiwan
+      wording fixes live in `src/locales/overrides/zh-TW.json` (single-pass phrase rules and
+      per-key strings, reviewed by a Sonnet pass). The generated file is not committed.
 - [x] Multi-document tabs (`src/app/document/tabs.ts`, `DocumentTabs.tsx`; Ctrl+Tab /
       Ctrl+PageUp/PageDown; multi-open and multi-drop; same-path dedupe; text edits are
       committed as one undo step when leaving a tab in edit mode). Unit + e2e tests pass.
@@ -52,8 +54,12 @@ or publish a release until the owner resumes publication.
 - [x] Signatures: explicit local certificate trust, chain validation, RFC 3161
       timestamps, and imported offline DSS/CRL/OCSP evidence. Crypto and browser
       trust-flow tests passed. No automatic revocation fetching; see README.
-- [ ] Form JavaScript calculations and validation (see the implementation notes
-      in `docs/development-status.md`; no script execution is implemented yet).
+- [x] Form JavaScript calculations and validation: field `/AA /C` and `/AA /V` scripts run in
+      QuickJS inside a dedicated worker (memory, stack and time limits; no host objects),
+      only after Forms ▸ Run scripts is switched on for that document. Calculations follow
+      `/AcroForm /CO`. Supported: `event`, `getField` (read/write), `app.alert`, `util.printf`,
+      `AFSimple_Calculate`, `AFRange_Validate`, `AFMakeNumber`; other `AF*` helpers are no-ops.
+      Not run: keystroke/format scripts (display formatting), document-level and page scripts.
 
 
 ## Additional features requested for the remaining-work pass
@@ -65,7 +71,7 @@ or publish a release until the owner resumes publication.
 - [x] Measurement tools: distance/perimeter/area, units and scale calibration;
       annotations with a separate static label. Geometry/rotation/save and browser
       tests passed. Editing a saved shape does not recalculate its label.
-- [ ] Form JavaScript (calculations, validation)
+- [x] Form JavaScript (calculations, validation) — see above
 - [x] Batch processing: rotate, watermark, continuous Bates, flatten and compress;
       isolated failures, cancellation, unique filenames and ZIP report. Engine
       and browser tests passed.
@@ -81,11 +87,12 @@ or publish a release until the owner resumes publication.
 
 ## Remaining before local completion (resume later)
 
-- [ ] Implement isolated form JavaScript calculations/validation and regression tests.
-- [ ] Run the complete unit suite and all Playwright projects against the final tree.
+- [x] Implement isolated form JavaScript calculations/validation and regression tests.
+- [x] Run the complete unit suite and all Playwright projects against the final tree
+      (2026-09-23: 84 files / 672 unit tests, 23 Playwright tests, production build).
 - [ ] Review new dialogs visually, including French/Chinese and small viewports.
 - [ ] Document new tools, backend installation/environment overrides and limits;
-      update third-party notices for DOMPurify/html2canvas and any later dependencies.
+      update third-party notices (DOMPurify, html2canvas, OpenCC, QuickJS done).
 - [ ] Review native tool subprocess handling, Rust minimum-version declaration and
       cross-platform command discovery; actual device/Windows/macOS runs are excluded.
 - [ ] Run final Rust checks and build the production web app and current Linux package.

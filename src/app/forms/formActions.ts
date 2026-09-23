@@ -4,7 +4,11 @@ import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
-import { readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { DocumentOpCancelled, readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { commitFieldValue, hasFormScripts, runCalculations, type ScriptOutcome } from '@/engine/forms/scripts';
+import { rangeAlert } from '@/engine/forms/sandbox';
+import { getFormScriptRunner } from '@/engine/forms/scriptRunner';
+import i18next from 'i18next';
 import { addSignatureField } from '@/engine/sign/placeholder';
 import { getPlatform } from '@/platform';
 import { create } from 'zustand';
@@ -50,6 +54,45 @@ export const useFormStore = create<FormUiState>((set) => ({
 
 const XFDF_FILTER = { name: 'XFDF', extensions: ['xfdf', 'xml'] };
 
+/** Word an `app.alert` for the user (AFRange rejections in the UI language). */
+function alertText(text: string): string {
+  const range = rangeAlert(text);
+  if (!range) return text;
+  if (range.min !== null && range.max !== null) return i18next.t('forms.scripts.rangeBoth', range);
+  if (range.min !== null) return i18next.t('forms.scripts.rangeMin', range);
+  return i18next.t('forms.scripts.rangeMax', range);
+}
+
+function report(outcome: ScriptOutcome | null): void {
+  if (!outcome) return;
+  const ui = useUiStore.getState();
+  if (!outcome.accepted) {
+    const lines = (outcome.rejection ?? []).map(alertText).filter(Boolean);
+    ui.showError(i18next.t('forms.scripts.invalidTitle'), lines.join('\n') || i18next.t('forms.scripts.invalidValue'));
+    return;
+  }
+  for (const text of outcome.alerts.slice(0, 3)) ui.toast('info', alertText(text));
+  const [first] = outcome.errors;
+  if (first) ui.toast('error', i18next.t('forms.scripts.error', { field: first.field, message: first.message, count: outcome.errors.length }));
+}
+
+/** Once per document: point out scripts that are not running yet. */
+function hintAvailableScripts(): void {
+  const st = useDocumentStore.getState();
+  if (st.formScriptsHinted || !st.doc) return;
+  useDocumentStore.setState({ formScriptsHinted: true });
+  try {
+    if (hasFormScripts(st.doc)) useUiStore.getState().toast('info', i18next.t('forms.scripts.available'));
+  } catch {
+    /* a hint is optional */
+  }
+}
+
+/** Recalculate after a bulk change when the user enabled this document's scripts. */
+async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
+  return useDocumentStore.getState().formScripts ? runCalculations(doc, getFormScriptRunner()) : null;
+}
+
 export const formActions = {
   /** Unsigned signature field (PDFium cannot create these; the raw writer appends one). */
   async createSignatureField(pageIndex: number, rect: FieldSpec['rect'], name?: string): Promise<boolean> {
@@ -77,16 +120,38 @@ export const formActions = {
     }
     return runDocumentOp('field', (doc) => updateField(doc, pageIndex, index, patch));
   },
-  setValue(pageIndex: number, index: number, value: string | boolean | string[]): Promise<boolean> {
-    return runDocumentOp('fill', (doc) => setFieldValue(doc, pageIndex, index, value));
+  /** Resolves false when nothing changed (including a value rejected by a validation script). */
+  async setValue(pageIndex: number, index: number, value: string | boolean | string[]): Promise<boolean> {
+    if (!useDocumentStore.getState().formScripts) {
+      const ok = await runDocumentOp('fill', (doc) => setFieldValue(doc, pageIndex, index, value));
+      if (ok) hintAvailableScripts();
+      return ok;
+    }
+    let outcome: ScriptOutcome | null = null;
+    const ok = await runDocumentOp('fill', async (doc) => {
+      outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+      if (!outcome.accepted) throw new DocumentOpCancelled();
+    });
+    report(outcome);
+    return ok;
   },
   async remove(pageIndex: number, index: number): Promise<boolean> {
     const ok = await runDocumentOp('field', (doc) => deleteField(doc, pageIndex, index));
     if (ok) useFormStore.getState().select(null);
     return ok;
   },
-  reset(): Promise<boolean> {
-    return runDocumentOp('reset', (doc) => resetFields(doc));
+  async reset(): Promise<boolean> {
+    let outcome: ScriptOutcome | null = null;
+    const ok = await runDocumentOp('reset', async (doc) => {
+      resetFields(doc);
+      outcome = await recalculate(doc);
+    });
+    report(outcome);
+    return ok;
+  },
+  /** Allow or stop this document's calculation / validation scripts. */
+  setScriptsEnabled(on: boolean): void {
+    useDocumentStore.getState().setFormScripts(on);
   },
   flatten(): Promise<boolean> {
     return runDocumentOp('flatten', (doc) => flattenForms(doc));
@@ -103,10 +168,13 @@ export const formActions = {
     if (!file) return false;
     const xml = new TextDecoder().decode(file.bytes);
     let applied = 0;
-    const ok = await runDocumentOp('import', (doc) => {
+    let outcome: ScriptOutcome | null = null;
+    const ok = await runDocumentOp('import', async (doc) => {
       applied = importXfdf(doc, xml).applied;
+      outcome = await recalculate(doc);
     });
-    if (ok) useUiStore.getState().toast('success', `${applied} field(s) filled`);
+    if (ok) useUiStore.getState().toast('success', i18next.t('forms.imported', { count: applied }));
+    report(outcome);
     return ok;
   },
 };

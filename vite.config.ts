@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { zhTwPlugin } from './scripts/generate-zh-tw.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -10,6 +11,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
+    zhTwPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -46,6 +48,8 @@ export default defineConfig({
   server: { port: 1420, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } },
   clearScreen: false,
   envPrefix: ['VITE_', 'TAURI_ENV_'],
+  // Module workers: the form-script worker lazy-loads QuickJS (code splitting).
+  worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true, chunkSizeWarningLimit: 2000 },
-  optimizeDeps: { include: ['pkijs', 'asn1js', 'dompurify', 'html2canvas'], exclude: ['@embedpdf/pdfium'] },
+  optimizeDeps: { include: ['pkijs', 'asn1js', 'dompurify', 'html2canvas', 'quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync'], exclude: ['@embedpdf/pdfium'] },
 });

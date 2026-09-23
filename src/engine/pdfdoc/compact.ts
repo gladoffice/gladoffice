@@ -130,11 +130,7 @@ export function compactRedactedPdf(bytes: Uint8Array, removed: ReadonlySet<numbe
   return rewriteCanonicalPdf(bytes, { removed });
 }
 
-export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
-  removed?: ReadonlySet<number>;
-  mutate?: (pdf: CanonicalPdf) => void;
-}): Uint8Array {
-  const removed = options.removed ?? new Set<number>();
+function parseCanonical(bytes: Uint8Array) {
   const src = toLatin1(bytes);
   const start = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(src);
   if (!start) fail();
@@ -189,6 +185,21 @@ export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
     parsing.delete(num);
     return result;
   };
+  return { src, offsets, trailer, object };
+}
+
+/** Read-only view of PDFium's canonical output (e.g. to follow /AcroForm /CO). */
+export function readCanonicalPdf(bytes: Uint8Array): CanonicalPdf {
+  const { trailer, offsets, object } = parseCanonical(bytes);
+  return { trailer, numbers: [...offsets.keys()], object };
+}
+
+export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
+  removed?: ReadonlySet<number>;
+  mutate?: (pdf: CanonicalPdf) => void;
+}): Uint8Array {
+  const removed = options.removed ?? new Set<number>();
+  const { src, offsets, trailer, object } = parseCanonical(bytes);
   options.mutate?.({ trailer, numbers: [...offsets.keys()], object });
   const needed = new Set<number>();
   const emit = (value: Value): string | null => {

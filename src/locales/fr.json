@@ -74,7 +74,8 @@
       "pages": "Pages",
       "decorate": "En-tête, pied de page et filigrane",
       "navigation": "Navigation",
-      "optimize": "Optimisation"
+      "optimize": "Optimisation",
+      "formScripts": "Scripts"
     },
     "home": {
       "hand": "Main",
@@ -136,7 +137,8 @@
       "importData": "Importer les données",
       "exportData": "Exporter les données",
       "reset": "Réinitialiser",
-      "flatten": "Aplatir"
+      "flatten": "Aplatir",
+      "scripts": "Exécuter les scripts"
     },
     "protect": {
       "password": "Mot de passe",
@@ -686,7 +688,19 @@
     "border": "Bordure",
     "background": "Arrière-plan",
     "none": "aucun",
-    "delete": "Supprimer le champ"
+    "delete": "Supprimer le champ",
+    "imported": "{{count}} champ(s) rempli(s)",
+    "scripts": {
+      "hint": "Exécute les scripts de calcul et de validation de ce formulaire. Ils tournent dans un bac à sable isolé, avec des limites de temps et de mémoire, et uniquement tant que cette option est activée.",
+      "none": "Ce document ne contient aucun script de calcul ni de validation.",
+      "available": "Ce formulaire contient des scripts de calcul ou de validation. Activez Formulaires ▸ Exécuter les scripts pour les utiliser.",
+      "invalidTitle": "Valeur non valide",
+      "invalidValue": "Le script de validation du formulaire a refusé cette valeur.",
+      "rangeBoth": "La valeur doit être comprise entre {{min}} et {{max}}.",
+      "rangeMin": "La valeur doit être supérieure ou égale à {{min}}.",
+      "rangeMax": "La valeur doit être inférieure ou égale à {{max}}.",
+      "error": "Erreur de script dans le champ « {{field}} » : {{message}}"
+    }
   },
   "protect": {
     "metadataRemoved": "Métadonnées du document supprimées.",

@@ -12,6 +12,14 @@ import { saveDocument } from './saveDocument';
 
 let running = false;
 
+/** Thrown by an operation to abandon it quietly (nothing changes, no error dialog). */
+export class DocumentOpCancelled extends Error {
+  constructor() {
+    super('cancelled');
+    this.name = 'DocumentOpCancelled';
+  }
+}
+
 export interface DocumentOpOptions {
   /** Custom serialisation (e.g. dropping encryption). */
   save?: (doc: PdfDocument) => Uint8Array;
@@ -53,7 +61,7 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
       return true;
     });
   } catch (e) {
-    useUiStore.getState().showError(label, e instanceof Error ? e.message : String(e));
+    if (!(e instanceof DocumentOpCancelled)) useUiStore.getState().showError(label, e instanceof Error ? e.message : String(e));
     return false;
   } finally {
     running = false;

@@ -18,6 +18,10 @@ export interface DocumentState {
   synced: boolean;
   loading: boolean;
   error: string | null;
+  /** The user allowed this document's form scripts to run (off for every newly opened document). */
+  formScripts: boolean;
+  /** The "this form has scripts" hint was already shown for this document. */
+  formScriptsHinted: boolean;
 
   openBytes(file: OpenedFile, password?: string): Promise<void>;
   /**
@@ -33,6 +37,7 @@ export interface DocumentState {
   refreshPages(): void;
   setDirty(dirty: boolean): void;
   setFile(file: OpenedFile | null): void;
+  setFormScripts(on: boolean): void;
 }
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
@@ -46,6 +51,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   synced: true,
   loading: false,
   error: null,
+  formScripts: false,
+  formScriptsHinted: false,
 
   async openBytes(file, password) {
     set({ loading: true, error: null });
@@ -68,6 +75,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         synced: true,
         loading: false,
         error: null,
+        formScripts: false,
+        formScriptsHinted: false,
       });
     } catch (e) {
       set({ loading: false });
@@ -97,7 +106,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   close() {
     get().doc?.dispose();
     useHistoryStore.getState().clear();
-    set({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, password: undefined, synced: true, error: null });
+    set({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, password: undefined, synced: true, error: null, formScripts: false, formScriptsHinted: false });
   },
 
   bump(pageIndex) {
@@ -143,5 +152,9 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   setFile(file) {
     set({ file });
+  },
+
+  setFormScripts(formScripts) {
+    set({ formScripts, formScriptsHinted: true });
   },
 }));

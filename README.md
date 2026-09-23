@@ -85,7 +85,7 @@ src/engine/    PDF engine: pdfium/ (PDFium wrappers), text/ (in-place text editi
                sign/ (digital signatures), ocr/, convert/, forms/, pdfdoc/
 src/platform/  web and Tauri implementations of the Platform interface
 src/app/       React UI: ribbon tabs, page stage layers, panels, dialogs, stores
-src/locales/   en.json (source), fr.json, zh-CN.json
+src/locales/   en.json (source), fr.json, zh-CN.json; zh-TW.json is generated (OpenCC)
 src-tauri/     Rust: file access, launch files, LibreOffice bridge
 docs/design.md     design spec (architecture, feature list, decisions)
 TODO.md            the one list of remaining work

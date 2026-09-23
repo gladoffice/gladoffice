@@ -2,7 +2,8 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from '@/locales/en.json';
 
-export const SUPPORTED_LANGUAGES = ['en', 'fr', 'zh-CN'] as const;
+/** `zh-TW` is generated from `zh-CN` with OpenCC at build time (scripts/generate-zh-tw.mjs). */
+export const SUPPORTED_LANGUAGES = ['en', 'fr', 'zh-CN', 'zh-TW'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 function detectLanguage(): Language {
@@ -15,6 +16,7 @@ function detectLanguage(): Language {
     /* no storage */
   }
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'en';
+  if (/^zh-(TW|HK|MO|Hant)/i.test(nav)) return 'zh-TW';
   if (nav.startsWith('zh')) return 'zh-CN';
   if (nav.startsWith('fr')) return 'fr';
   return 'en';

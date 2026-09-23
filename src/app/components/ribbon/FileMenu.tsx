@@ -42,7 +42,7 @@ function Item({
   );
 }
 
-const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', fr: 'Français', 'zh-CN': '简体中文' };
+const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', fr: 'Français', 'zh-CN': '简体中文', 'zh-TW': '繁體中文' };
 const itemClass = 'flex cursor-default select-none items-center gap-2.5 rounded px-2.5 py-1.5 text-[13px] outline-none data-[disabled]:text-slate-400 data-[highlighted]:bg-blue-600 data-[highlighted]:text-white';
 const contentClass = 'z-50 min-w-[200px] rounded-md border border-slate-200 bg-white p-1 shadow-xl';
 

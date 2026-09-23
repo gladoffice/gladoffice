@@ -74,7 +74,8 @@
       "pages": "Pages",
       "decorate": "Header, footer & watermark",
       "navigation": "Navigation",
-      "optimize": "Optimize"
+      "optimize": "Optimize",
+      "formScripts": "Scripts"
     },
     "home": {
       "hand": "Hand",
@@ -136,7 +137,8 @@
       "importData": "Import data",
       "exportData": "Export data",
       "reset": "Reset",
-      "flatten": "Flatten"
+      "flatten": "Flatten",
+      "scripts": "Run scripts"
     },
     "protect": {
       "password": "Password",
@@ -686,7 +688,19 @@
     "border": "Border",
     "background": "Background",
     "none": "none",
-    "delete": "Delete field"
+    "delete": "Delete field",
+    "imported": "{{count}} field(s) filled",
+    "scripts": {
+      "hint": "Run this form's calculation and validation scripts. They run in an isolated sandbox with time and memory limits, and only while this is on.",
+      "none": "This document has no calculation or validation scripts.",
+      "available": "This form has calculation or validation scripts. Turn on Forms ▸ Run scripts to use them.",
+      "invalidTitle": "Invalid value",
+      "invalidValue": "The form's validation script rejected this value.",
+      "rangeBoth": "The value must be between {{min}} and {{max}}.",
+      "rangeMin": "The value must be greater than or equal to {{min}}.",
+      "rangeMax": "The value must be less than or equal to {{max}}.",
+      "error": "Form script error in field \"{{field}}\": {{message}}"
+    }
   },
   "protect": {
     "metadataRemoved": "Document metadata removed.",
