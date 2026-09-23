@@ -13,7 +13,7 @@ now lives at `~/githubprojects/gladoffice-pdf/gladoffice-pdf`.
 [development-status.md](docs/development-status.md) still records the details of that
 pass (verification results, native-tool notes, form JavaScript research).
 
-## Owner decisions of 2026-09-23 (in progress)
+## Owner decisions of 2026-09-23 (done)
 
 - [x] Prompt to save unsaved changes before a document is closed or replaced: window
       close (desktop and web), opening another file, File ▸ Close, New, Recent,
@@ -99,9 +99,11 @@ or publish a release until the owner resumes publication.
       locked dependencies need, verified with a 1.88 toolchain; Windows cancellation no longer
       flashes a console; clippy clean; 12 Rust tests incl. real LibreOffice, Ghostscript and
       veraPDF pass). Actual device/Windows/macOS runs are excluded.
-- [ ] Run final Rust checks and build the production web app and current Linux package.
-      The existing debug `.deb` is stale and must not be described as the latest build.
-- [ ] Update release notes and record exact final verification results.
+- [x] Run final Rust checks and build the production web app and current Linux package
+      (2026-09-23: `pnpm tauri build --bundles deb` → `GladOffice PDF_0.1.0_amd64.deb`, 40 MB,
+      release binary starts with a PDF on this Linux desktop; web `pnpm build` passes).
+- [x] Update release notes and record exact final verification results (`CHANGELOG.md`;
+      verification recorded in the items above and in `docs/development-status.md`).
 
 ## Housekeeping
 
