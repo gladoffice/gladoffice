@@ -94,8 +94,11 @@ or publish a release until the owner resumes publication.
       (`scripts/screenshot-dialogs.mjs`; fixed Measure at 800×560 and wrapping primary buttons).
 - [ ] Document new tools, backend installation/environment overrides and limits;
       update third-party notices (DOMPurify, html2canvas, OpenCC, QuickJS done).
-- [ ] Review native tool subprocess handling, Rust minimum-version declaration and
-      cross-platform command discovery; actual device/Windows/macOS runs are excluded.
+- [x] Review native tool subprocess handling, Rust minimum-version declaration and
+      cross-platform command discovery (2026-09-23: `rust-version` raised to 1.88, what the
+      locked dependencies need, verified with a 1.88 toolchain; Windows cancellation no longer
+      flashes a console; clippy clean; 12 Rust tests incl. real LibreOffice, Ghostscript and
+      veraPDF pass). Actual device/Windows/macOS runs are excluded.
 - [ ] Run final Rust checks and build the production web app and current Linux package.
       The existing debug `.deb` is stale and must not be described as the latest build.
 - [ ] Update release notes and record exact final verification results.

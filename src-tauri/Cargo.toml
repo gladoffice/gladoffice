@@ -6,7 +6,7 @@ authors = ["Tom Chen"]
 license = "Apache-2.0"
 repository = "https://github.com/gladoffice-pdf/gladoffice-pdf"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.88"
 
 [lib]
 name = "gladoffice-pdf_lib"

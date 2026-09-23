@@ -55,8 +55,11 @@ fn stop_child(child: &mut Child) {
     }
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
+        // CREATE_NO_WINDOW: cancelling must not flash a console window.
         let _ = Command::new("taskkill")
             .args(["/PID", &child.id().to_string(), "/T", "/F"])
+            .creation_flags(0x08000000)
             .output();
     }
     let _ = child.kill();

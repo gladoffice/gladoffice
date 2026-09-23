@@ -129,6 +129,7 @@ const PREFIX: &str = r#"%!PS
 [{otpIntent} << /Type /OutputIntent /S /GTS_PDFA1 /DestOutputProfile {otpICC} /OutputConditionIdentifier (sRGB) >> /PUT pdfmark
 [{Catalog} << /OutputIntents [{otpIntent}] >> /PUT pdfmark
 "#;
+#[allow(clippy::too_many_arguments)]
 fn operation(
     bytes: &[u8],
     mode: &str,
@@ -216,7 +217,8 @@ fn operation(
     let compliant = compliance(&report, flavour)?;
     // veraPDF exits 1 for a completed, non-compliant validation. That is a
     // reportable result; crashes and other exit codes remain tool failures.
-    if !checked.success && !(checked.code == Some(1) && !compliant) {
+    // veraPDF exits 1 when validation completed with a non-compliant result.
+    if !checked.success && (checked.code != Some(1) || compliant) {
         return Err(format!(
             "veraPDF did not finish successfully: {}",
             checked.stderr.chars().take(1500).collect::<String>()
