@@ -205,17 +205,26 @@ export const webPlatform: Platform = {
     return recents.list();
   },
   async addRecent(file) {
-    // Without a handle the entry could not be reopened: only remember real handles.
-    if (!file.handle) return;
-    await recents.add({ name: file.name, handle: file.handle });
+    if (file.handle) {
+      await recents.add({ name: file.name, handle: file.handle });
+    } else {
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', file.bytes as BufferSource));
+      const recentId = file.recentId ?? `${file.name}:${Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+      file.recentId = recentId;
+      await recents.add({ name: file.name, recentId, snapshot: file.bytes.slice() });
+    }
+    window.dispatchEvent(new Event('gladoffice-pdf-recents'));
   },
-  removeRecent(entry) {
-    return recents.remove(entry);
+  async removeRecent(entry) {
+    await recents.remove(entry);
+    window.dispatchEvent(new Event('gladoffice-pdf-recents'));
   },
-  clearRecents() {
-    return recents.clear();
+  async clearRecents() {
+    await recents.clear();
+    window.dispatchEvent(new Event('gladoffice-pdf-recents'));
   },
   async openRecent(entry) {
+    if (entry.snapshot) return { name: entry.name, bytes: entry.snapshot.slice(), recentId: entry.recentId };
     const read = await readHandle(entry.handle);
     if (!read) return null;
     return { name: read.name, bytes: read.bytes, handle: entry.handle };

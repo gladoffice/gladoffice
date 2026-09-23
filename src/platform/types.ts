@@ -3,6 +3,7 @@
 export interface OpenedFile {
   name: string;
   bytes: Uint8Array;
+  recentId?: string;
   /** Web: FileSystemFileHandle when the picker gave us one. */
   handle?: unknown;
   /** Desktop: absolute path. */
@@ -38,6 +39,8 @@ export interface LocalFontMeta {
 
 export interface RecentFile {
   name: string;
+  recentId?: string;
+  snapshot?: Uint8Array;
   path?: string;
   handle?: unknown;
   openedAt: number;
@@ -58,7 +61,7 @@ export interface Platform {
   readLocalFont(id: string): Promise<Uint8Array | null>;
   hasLibreOffice(): Promise<boolean>;
   /** `from`/`to` are extensions such as `docx`, `pdf`. */
-  convertWithLibreOffice(bytes: Uint8Array, from: string, to: string): Promise<Uint8Array>;
+  convertWithLibreOffice(bytes: Uint8Array, from: string, to: string, options?: import('../engine/convert/office').OfficeConversionOptions): Promise<Uint8Array>;
   /** Open a URL in the system browser. */
   openExternal(url: string): Promise<void>;
   /** Recently opened files (most recent first). */

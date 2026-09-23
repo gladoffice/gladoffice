@@ -1,30 +1,10 @@
 /** Invisible text objects placed over recognised words (searchable, selectable, not drawn). */
 import type { PdfDocument } from '../pdfium/document';
-import { deviceToPage } from '../pdfium/coords';
-import { createTextObject, generateContent, insertObject, objectBounds } from '../pdfium/objects';
+import { displayToPageMatrix } from '../pdfium/coords';
+import { createTextObjects, generateContent, insertObject, objectsBounds } from '../pdfium/objects';
 import type { OcrWord } from './worker';
 
 const TEXT_RENDER_MODE_INVISIBLE = 3;
-
-/**
- * Matrix mapping "displayed page space" (origin bottom-left, points, y up) to
- * PDF user space, derived from PDFium's own device→page mapping so /Rotate
- * and the crop box are honoured.
- */
-function displayToPageMatrix(doc: PdfDocument, pageIndex: number): [number, number, number, number, number, number] {
-  const info = doc.pageInfo(pageIndex);
-  const H = info.height;
-  const k = 1000;
-  const p0 = deviceToPage(doc, pageIndex, 0, 0, 1);
-  const p1 = deviceToPage(doc, pageIndex, k, 0, 1);
-  const p2 = deviceToPage(doc, pageIndex, 0, k, 1);
-  const a = (p1.x - p0.x) / k;
-  const b = (p1.y - p0.y) / k;
-  const c = (p2.x - p0.x) / k;
-  const d = (p2.y - p0.y) / k;
-  // device (dx, dy) = (x, H - y)  →  page = M · device
-  return [a, b, -c, -d, p0.x + c * H, p0.y + d * H];
-}
 
 export type ImageRotation = 0 | 1 | 2 | 3;
 
@@ -70,21 +50,23 @@ export function addInvisibleText(doc: PdfDocument, pageIndex: number, words: Ocr
     const bottom = imgH - w.y1 * sy;
     if (width <= 0.1 || height <= 0.1) continue;
     const size = Math.max(1, height);
-    const obj = createTextObject(doc, w.text, { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } }, { x: 0, y: 0, anchor: 'left' });
-    if (!obj) continue;
-    const bounds = objectBounds(doc, obj);
+    const objects = createTextObjects(doc, w.text, { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } }, { x: 0, y: 0, anchor: 'left' });
+    if (!objects.length) continue;
+    const bounds = objectsBounds(doc, objects);
     const natural = bounds.right - bounds.left;
     if (natural <= 0.01) {
-      m.FPDFPageObj_Destroy(obj);
+      for (const obj of objects) m.FPDFPageObj_Destroy(obj);
       continue;
     }
     const scaleX = width / natural;
     // Fit the ink box to the word box (displayed space), then map to page space.
+    for (const obj of objects) {
     m.FPDFPageObj_Transform(obj, scaleX, 0, 0, 1, left - bounds.left * scaleX, bottom - bounds.bottom);
     if (r) m.FPDFPageObj_Transform(obj, ra, rb, rc, rd, re, rf);
     m.FPDFPageObj_Transform(obj, a, b, c, d, e, f);
     m.FPDFTextObj_SetTextRenderMode(obj, TEXT_RENDER_MODE_INVISIBLE);
     insertObject(doc, pageIndex, obj);
+    }
     placed++;
   }
   if (placed) generateContent(doc, pageIndex);

@@ -10,6 +10,7 @@ import { isEncrypted, readPermissions } from '@/engine/pdfium/security';
 import { countSignatures, createSelfSignedId, verifySignatures } from '@/engine/sign';
 import { extractPageText } from '@/engine/pdfium/text';
 import { searchPage } from '@/engine/pdfium/textsel';
+import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 
 describe('protect actions', () => {
   it('keeps the password across operations on an encrypted document and can remove it', async () => {
@@ -70,5 +71,21 @@ describe('protect actions', () => {
     expect(st.pages[0]!.rotation).toBe(1);
     const [report] = verifySignatures(st.doc!, st.file!.bytes);
     expect(report).toMatchObject({ intact: true, coversWholeDocument: false });
+  });
+
+  it('rewrites a signed PDF when redacting so its original revision is not recoverable', async () => {
+    await useDocumentStore.getState().openBytes({ name: 'signed-redaction.pdf', bytes: await makeFixture('text') });
+    const { id } = await createSelfSignedId({ name: 'Redaction Signer', password: 'x', days: 5 });
+    useSignStore.getState().setId(id);
+    expect(await protectActions.sign({ pageIndex: 0 })).toBe(true);
+    const signed = useDocumentStore.getState().file!.bytes;
+    const hit = searchPage(useDocumentStore.getState().doc!, 0, 'True')[0]!;
+    expect(await protectActions.markText(0, hit.rects)).toBe(true);
+    expect(await protectActions.applyRedactions(false)).toBe(true);
+    const result = useDocumentStore.getState();
+    expect(extractPageText(result.doc!, 0)).not.toContain('True');
+    expect(Buffer.from(result.file!.bytes.subarray(0, signed.length)).equals(Buffer.from(signed))).toBe(false);
+    expect(toLatin1(result.file!.bytes).match(/%%EOF/g)).toHaveLength(1);
+    expect(protectActions.verify().every((signature) => !signature.intact)).toBe(true);
   });
 });

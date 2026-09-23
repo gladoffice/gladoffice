@@ -6,6 +6,8 @@
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import { stringEncryptor } from '../pdfdoc/stringSecurity';
 
 export type Rotation = 0 | 1 | 2 | 3;
 
@@ -36,6 +38,10 @@ const FPDF_ERR_SECURITY = 5;
 export class PdfDocument {
   private pages = new Map<number, number>();
   private infos = new Map<number, PageInfo>();
+  private fonts = new Map<string, number>();
+  private redactedObjects: Set<number> | null = null;
+  private fieldTooltips = new Map<number, string>();
+  private passwords = new Set<string>();
   private disposed = false;
   private formInfo: number;
 
@@ -70,7 +76,9 @@ export class PdfDocument {
       }
       throw new PdfError('INVALID_FILE', 'The file is not a valid PDF', err);
     }
-    return new PdfDocument(m, handle, ptr, bytes.length);
+    const doc = new PdfDocument(m, handle, ptr, bytes.length);
+    doc.rememberPassword(password ?? '');
+    return doc;
   }
 
   get pageCount(): number {
@@ -164,7 +172,7 @@ export class PdfDocument {
       const ok = m.FPDF_SaveAsCopy(
         this.handle,
         writer,
-        options.incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL,
+        options.incremental && !this.redactedObjects && !this.fieldTooltips.size ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL,
       );
       if (!ok) throw new PdfError('SAVE', 'PDFium could not serialise the document');
       const size = m.PDFiumExt_GetFileWriterSize(writer);
@@ -175,7 +183,8 @@ export class PdfDocument {
           out,
           size,
         );
-        return heap.slice();
+        const bytes = heap.slice();
+        return this.finishSave(bytes);
       });
     } finally {
       m.PDFiumExt_CloseFileWriter(writer);
@@ -194,11 +203,12 @@ export class PdfDocument {
       const size = m.PDFiumExt_GetFileWriterSize(writer);
       return withAlloc(m, size, (out) => {
         m.PDFiumExt_GetFileWriterData(writer, out, size);
-        return new Uint8Array(
+        const bytes = new Uint8Array(
           (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
           out,
           size,
         ).slice();
+        return this.finishSave(bytes);
       });
     } finally {
       m.PDFiumExt_CloseFileWriter(writer);
@@ -209,12 +219,64 @@ export class PdfDocument {
     return this.disposed;
   }
 
+  /** Kept in memory only, like the password used to open the native document. */
+  rememberPassword(password: string): void { this.passwords.add(password); }
+
+  setFieldTooltip(fieldObject: number, text: string): void {
+    if (fieldObject <= 0) throw new PdfError('INTERNAL', 'Cannot identify the form field');
+    this.fieldTooltips.set(fieldObject, text);
+  }
+
+  fieldTooltip(fieldObject: number): string | undefined { return this.fieldTooltips.get(fieldObject); }
+
+  private finishSave(bytes: Uint8Array): Uint8Array {
+    if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
+    return rewriteCanonicalPdf(bytes, {
+      removed: this.redactedObjects ?? undefined,
+      mutate: this.fieldTooltips.size ? (pdf) => {
+        const encrypt = stringEncryptor(pdf, [...this.passwords]);
+        const numbers = new Set(pdf.numbers);
+        for (const [num, text] of this.fieldTooltips) {
+          if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
+          const field = pdf.object(num);
+          set(field.value, 'TU', encrypt(text, num, field.gen));
+        }
+        for (const num of pdf.numbers) {
+          const object = pdf.object(num).value;
+          const parent = get(object, 'Parent');
+          const subtype = get(object, 'Subtype');
+          if (subtype?.kind === 'atom' && subtype.raw === '/Widget' && parent?.kind === 'ref' && this.fieldTooltips.has(parent.num)) set(object, 'TU', undefined);
+        }
+      } : undefined,
+    });
+  }
+
+  /** Redactions always rewrite, dropping old revisions and unreachable objects. */
+  excludeRedactedObjects(objects: Iterable<number>): void {
+    this.redactedObjects ??= new Set();
+    for (const num of objects) if (num > 0) this.redactedObjects.add(num);
+  }
+
+  /** Share embedded font programs across text objects (especially OCR words). */
+  font(key: string, load: () => number): number {
+    this.assertAlive();
+    const existing = this.fonts.get(key);
+    if (existing) return existing;
+    const font = load();
+    if (font) this.fonts.set(key, font);
+    return font;
+  }
+
   dispose(): void {
     if (this.disposed) return;
+    this.passwords.clear();
+    this.fieldTooltips.clear();
     this.disposed = true;
     this.releaseAllPages();
     if (this.form) this.m.PDFiumExt_ExitFormFillEnvironment(this.form);
     if (this.formInfo) this.m.PDFiumExt_CloseFormFillInfo(this.formInfo);
+    for (const font of this.fonts.values()) this.m.FPDFFont_Close(font);
+    this.fonts.clear();
     this.m.FPDF_CloseDocument(this.handle);
     free(this.m, this.bufferPtr);
     this.bufferPtr = 0;

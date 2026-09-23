@@ -4,85 +4,33 @@ import type { EditorDocument } from "@/engine/text/model/EditorDocument";
 import type { Page } from "@/engine/text/model/Page";
 import type { RGBA } from "@/engine/text/types";
 import { FontRef } from "@/engine/text/model/FontRef";
-import { parseTrueTypeCmap } from "@/engine/text/charcode/CmapResolver";
 import { writeUtf16 } from "@/engine/text/pdfiumShim";
-import { getFallbackFontSource } from "@/engine/text/config";
+import { fallbackFontFor, preloadFallbackFontBytes } from "@/engine/fonts/fallback";
+import { setCharcodesOn } from '../charcode/charcodeRegistry';
+export { preloadFallbackFontBytes } from "@/engine/fonts/fallback";
 
-/** Client-side Unicode fallback font, obtained through `config.ts`. */
-const FALLBACK_FONT_ID = "__unicode_fallback";
-// FPDF_FONT_TRUETYPE; the trailing `true` makes it a composite (CID) font so
-// FPDFText_SetText can address Unicode code points beyond 255.
 const FPDF_FONT_TRUETYPE = 2;
-
-let bytesPromise: Promise<Uint8Array | null> | null = null;
-let cachedBytes: Uint8Array | null = null;
-let fallbackCoverage: Map<number, number> | null = null;
-
-// True if the fallback font has a glyph for every non-whitespace code point of
-// `text`.
-function fallbackFontCovers(text: string): boolean {
-  if (!fallbackCoverage && cachedBytes) {
-    fallbackCoverage = parseTrueTypeCmap(cachedBytes);
-  }
-  if (!fallbackCoverage) return true;
-  for (const ch of text) {
-    if (/\s/.test(ch)) continue;
-    const cp = ch.codePointAt(0)!;
-    if (!fallbackCoverage.has(cp)) return false;
-  }
-  return true;
-}
 
 interface ExtendedPdfiumRuntime {
   HEAPU8: Uint8Array;
 }
 
-/** Fetch the bundled fallback TTF once. Safe to call repeatedly. */
-export function preloadFallbackFontBytes(): Promise<Uint8Array | null> {
-  if (bytesPromise) return bytesPromise;
-  bytesPromise = (async () => {
-    const source = getFallbackFontSource();
-    if (source.bytes && source.bytes.length > 0) {
-      cachedBytes = source.bytes;
-      return cachedBytes;
-    }
-    if (!source.url) {
-      bytesPromise = null;
-      return null;
-    }
-    try {
-      const res = await fetch(source.url);
-      if (!res.ok) {
-        // Don't cache the failure: a transient 404/503 would otherwise
-        // disable the Unicode fallback for the whole session.
-        bytesPromise = null;
-        return null;
-      }
-      cachedBytes = new Uint8Array(await res.arrayBuffer());
-      return cachedBytes;
-    } catch {
-      bytesPromise = null;
-      return null;
-    }
-  })();
-  return bytesPromise;
-}
-
-/** Test/debug hook: bytes are loaded and a fallback emit is possible. */
+/** Test/debug hook: the default fallback program is loaded. */
 export function isFallbackFontReady(): boolean {
-  return !!cachedBytes && cachedBytes.length > 0;
+  return !!fallbackFontFor("A");
 }
 
 // Embed the Unicode fallback font into `doc` (once) and return its FPDF font
 // handle, or 0 when the bytes aren't ready or the load failed.
-export function loadFallbackFontInto(doc: EditorDocument): number {
-  const existing = doc.ownedFont(FALLBACK_FONT_ID);
+export function loadFallbackFontInto(doc: EditorDocument, text = "A"): number {
+  const font = fallbackFontFor(text);
+  if (!font) {
+    void preloadFallbackFontBytes();
+    return 0;
+  }
+  const existing = doc.ownedFont(font.id);
   if (existing) return existing.pointer;
-  // Idempotent - makes sure later edits find the bytes ready even if the
-  // first non-Latin edit raced the fetch.
-  void preloadFallbackFontBytes();
-  const bytes = cachedBytes;
-  if (!bytes || bytes.length === 0) return 0;
+  const bytes = font.bytes;
 
   const m = doc.module;
   const len = bytes.length;
@@ -106,10 +54,10 @@ export function loadFallbackFontInto(doc: EditorDocument): number {
     }
     doc.registerOwnedFont(
       new FontRef({
-        id: FALLBACK_FONT_ID,
+        id: font.id,
         descriptor: {
-          id: FALLBACK_FONT_ID,
-          family: "Noto Sans",
+          id: font.id,
+          family: font.family,
           style: "normal",
           weight: "normal",
           bundled: true,
@@ -178,9 +126,8 @@ export function emitFallbackTextObject(
   x: number,
   y: number,
 ): number {
-  const fb = loadFallbackFontInto(doc);
+  const fb = loadFallbackFontInto(doc, text);
   if (!fb) return 0;
-  if (!fallbackFontCovers(text)) return 0;
   const m = doc.module;
   const create = (m as unknown as CreateTextObjModule)
     .FPDFPageObj_CreateTextObj;
@@ -189,7 +136,15 @@ export function emitFallbackTextObject(
   if (!fp) return 0;
   const tp = writeUtf16(m, text);
   try {
-    m.FPDFText_SetText(fp, tp);
+    const font = fallbackFontFor(text);
+    if (font && [...text].some((ch) => ch.codePointAt(0)! > 0xffff)) {
+      // PDFium's SetText path can split surrogate pairs. Embedded TrueType
+      // composite fonts use glyph IDs as CIDs, with a full UTF-16 ToUnicode map.
+      if (!setCharcodesOn(m, fp, [...text].map((ch) => font.coverage.get(ch.codePointAt(0)!) ?? 0))) {
+        m.FPDFPageObj_Destroy(fp);
+        return 0;
+      }
+    } else m.FPDFText_SetText(fp, tp);
   } finally {
     m.pdfium.wasmExports.free(tp);
   }

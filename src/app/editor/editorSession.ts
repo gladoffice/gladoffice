@@ -9,11 +9,48 @@ import type { PageSnapshot } from '@/engine/text/types';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { isSigned, saveDocument } from '@/app/document/saveDocument';
+import { ensureFontsForText, fallbackFontFor, FallbackFontError } from '@/engine/fonts/fallback';
+import { useUiStore } from '@/app/stores/uiStore';
+import i18next from 'i18next';
 
 export const editorStore = new EditorStore();
 
 let attaching: Promise<void> | null = null;
 let lastPages: PageSnapshot[] = [];
+let pendingTextEdits: Promise<boolean> | null = null;
+
+/** Keep PDF mutations synchronous, but wait for a missing font before touching any objects. */
+export function withTextFonts(text: string, edit: () => void, supportedText = ''): void {
+  const doc = editorStore.document;
+  if (!doc) return;
+  const needsFont = [...text].some((ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch));
+  if (!pendingTextEdits && (!needsFont || [...text].every((ch) => /\s/u.test(ch) || fallbackFontFor(ch)))) {
+    edit();
+    return;
+  }
+  const ui = useUiStore.getState();
+  if (!pendingTextEdits) ui.setBusy('textFonts');
+  const work = (async () => {
+    if (pendingTextEdits) await pendingTextEdits;
+    if (editorStore.document !== doc) return false;
+    if (needsFont) await ensureFontsForText(text);
+    if (editorStore.document !== doc) return false;
+    edit();
+    return true;
+  })().catch((error: unknown) => {
+    if (editorStore.document === doc) ui.showError(i18next.t('dialogs.error.title'), error instanceof FallbackFontError
+      ? i18next.t(error.reason === 'download' ? 'dialogs.error.fontDownload' : 'dialogs.error.fontCoverage')
+      : error instanceof Error ? error.message : String(error));
+    return false;
+  });
+  const tracked = work.finally(() => {
+    if (pendingTextEdits === tracked) {
+      pendingTextEdits = null;
+      if (useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
+    }
+  });
+  pendingTextEdits = tracked;
+}
 
 /** True when the editor is attached to the document currently open in the viewer. */
 export function isEditorAttached(): boolean {
@@ -88,7 +125,12 @@ export function ensurePageRead(pageIndex: number): void {
 
 /** Serialise the current document through the editor when it is attached. */
 export async function currentDocumentBytes(): Promise<Uint8Array | null> {
+  const expectedDocument = useDocumentStore.getState().doc;
+  for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
+    if (!(await pending)) return null;
+  }
   const st = useDocumentStore.getState();
+  if (st.doc !== expectedDocument) return null;
   if (!st.doc || !st.file) return null;
   if (isEditorAttached() && editorStore.document) {
     return serialize(editorStore.document);

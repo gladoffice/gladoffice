@@ -48,11 +48,19 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
+            commands::native_jobs::begin_native_job,
+            commands::native_jobs::cancel_native_job,
+            commands::pdfa::native_capabilities,
+            commands::pdfa::pdfa_process,
+            commands::scanner::scanner_devices,
+            commands::scanner::scanner_scan,
             commands::files::read_file,
             commands::files::write_file,
             commands::launch::get_launch_files,
             commands::libreoffice::detect_libreoffice,
             commands::libreoffice::libreoffice_convert,
+            commands::libreoffice::begin_libreoffice_conversion,
+            commands::libreoffice::cancel_libreoffice_conversion,
         ])
         .setup(|app| {
             let files = pdf_paths_from_args(std::env::args());

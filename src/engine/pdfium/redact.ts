@@ -1,9 +1,10 @@
 /** Redaction: mark text/areas with /Redact annotations and apply (true content removal). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { withAlloc, withUtf16, writeF32 } from './memory';
-import { writeAnnotRect, type Rect } from './links';
-import { newAnnotName, readAnnotations, type AnnotationInfo } from './annots';
+import { readF32, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
+import { readAnnotRect, writeAnnotRect, type Rect } from './links';
+import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './annots';
+import { withTextPage } from './text';
 import { renderPage } from './render';
 import { createImageObject, generateContent, insertObject } from './objects';
 
@@ -90,10 +91,124 @@ export interface ApplyOptions {
   dpi?: number;
 }
 
+function intersects(a: Rect, b: Rect): boolean {
+  return Math.min(a.left, a.right) < Math.max(b.left, b.right) && Math.max(a.left, a.right) > Math.min(b.left, b.right) && Math.min(a.bottom, a.top) < Math.max(b.bottom, b.top) && Math.max(a.bottom, a.top) > Math.min(b.bottom, b.top);
+}
+
+function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[] {
+  const m = doc.m;
+  const page = doc.page(pageIndex);
+  const regions: Rect[] = [];
+  for (let i = 0; i < m.FPDFPage_GetAnnotCount(page); i++) {
+    const a = m.FPDFPage_GetAnnot(page, i);
+    if (!a) continue;
+    try {
+      if (m.FPDFAnnot_GetSubtype(a) !== FPDF_ANNOT_REDACT) continue;
+      const count = m.FPDFAnnot_CountAttachmentPoints(a);
+      if (!count) {
+        const r = readAnnotRect(doc, a);
+        regions.push({ left: Math.min(r.left, r.right), right: Math.max(r.left, r.right), bottom: Math.min(r.bottom, r.top), top: Math.max(r.bottom, r.top) });
+      }
+      withAlloc(m, 32, (q) => {
+        for (let k = 0; k < count; k++) {
+          if (!m.FPDFAnnot_GetAttachmentPoints(a, k, q)) throw new PdfError('INTERNAL', 'Cannot read redaction area');
+          const xs = [0, 2, 4, 6].map((j) => readF32(m, q + j * 4));
+          const ys = [1, 3, 5, 7].map((j) => readF32(m, q + j * 4));
+          regions.push({ left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) });
+        }
+      });
+    } finally { m.FPDFPage_CloseAnnot(a); }
+  }
+  return regions;
+}
+
+/** Remove the entire affected annotation/field, including linked popups and replies. */
+function removeSensitiveAnnotations(doc: PdfDocument, regions: Map<number, Rect[]>): void {
+  const m = doc.m;
+  const strings = (a: number, keys: string[]) => keys.map((key) => readUtf16(m, (b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l))).join('\n');
+  const terms = new Set<string>();
+  for (const [pageIndex, rects] of regions) {
+    withTextPage(doc, pageIndex, (tp) => {
+      for (const r of rects) {
+        const value = readUtf16(m, (b, l) => m.FPDFText_GetBoundedText(tp, r.left, r.top, r.right, r.bottom, b, l / 2) * 2).trim();
+        if (value) terms.add(value);
+      }
+    });
+  }
+  const records: { page: number; index: number; object: number; field: number; links: number[]; remove: boolean }[] = [];
+  const removedObjects = new Set<number>();
+  const removedFields = new Set<number>();
+  for (let p = 0; p < doc.pageCount; p++) {
+    const page = doc.page(p);
+    for (let i = 0; i < m.FPDFPage_GetAnnotCount(page); i++) {
+      const a = m.FPDFPage_GetAnnot(page, i);
+      if (!a) continue;
+      try {
+        const subtype = m.FPDFAnnot_GetSubtype(a);
+        if (subtype === FPDF_ANNOT_REDACT) continue;
+        const object = m.EPDFAnnot_GetObjectNumber(a);
+        const field = subtype === ANNOT.WIDGET ? m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, a) : 0;
+        const links: number[] = [];
+        for (const key of ['IRT', 'Popup', ...(subtype === ANNOT.POPUP ? ['Parent'] : [])]) {
+          const linked = m.FPDFAnnot_GetLinkedAnnot(a, key);
+          if (linked) {
+            links.push(m.EPDFAnnot_GetObjectNumber(linked));
+            m.FPDFPage_CloseAnnot(linked);
+          }
+        }
+        let text = strings(a, ['Contents', 'RC', 'T', 'Subj', 'TU', 'V', 'DV', 'RV']);
+        if (field) {
+          text += '\n' + readUtf16(m, (b, l) => m.EPDFAnnot_GetFormFieldRawValue(doc.form, a, b, l));
+          text += '\n' + readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldAlternateName(doc.form, a, b, l));
+          for (let k = 0; k < m.FPDFAnnot_GetOptionCount(doc.form, a); k++) {
+            text += '\n' + readUtf16(m, (b, l) => m.FPDFAnnot_GetOptionLabel(doc.form, a, k, b, l));
+          }
+        }
+        const remove = (regions.get(p) ?? []).some((r) => intersects(r, readAnnotRect(doc, a))) || [...terms].some((term) => text.includes(term));
+        records.push({ page: p, index: i, object, field, links, remove });
+        if (remove && object) removedObjects.add(object);
+        if (remove && field) removedFields.add(field);
+      } finally { m.FPDFPage_CloseAnnot(a); }
+    }
+  }
+  // A field can have widgets on several pages, and replies can themselves have replies.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const record of records) {
+      if (!record.remove && ((record.field && removedFields.has(record.field)) || record.links.some((n) => n && removedObjects.has(n)))) {
+        record.remove = true;
+        if (record.object) removedObjects.add(record.object);
+        if (record.field) removedFields.add(record.field);
+        changed = true;
+      }
+      if (record.remove) for (const linked of record.links) {
+        // Popups must also disappear when only their owning annotation intersects.
+        const popup = records.find((r) => r.object === linked && r.links.includes(record.object));
+        if (popup && !popup.remove) { popup.remove = true; removedObjects.add(popup.object); changed = true; }
+      }
+    }
+  }
+  doc.excludeRedactedObjects([...removedObjects, ...removedFields]);
+  // Indices are stable until this point; delete backwards on each page.
+  for (const record of records.reverse()) {
+    if (!record.remove) continue;
+    const page = doc.page(record.page);
+    if (!m.EPDFPage_RemoveAnnot(page, record.index)) throw new PdfError('INTERNAL', 'Cannot remove redacted annotation');
+  }
+}
+
 /** Apply every pending redaction. Returns the number of pages touched. */
 export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): number {
   const m = doc.m;
   const touched: number[] = [];
+  const regions = new Map<number, Rect[]>();
+  for (let p = 0; p < doc.pageCount; p++) {
+    const rects = redactionRegions(doc, p);
+    if (rects.length) regions.set(p, rects);
+  }
+  if (!regions.size) return 0;
+  removeSensitiveAnnotations(doc, regions);
   for (let p = 0; p < doc.pageCount; p++) {
     const page = doc.page(p);
     const n = m.FPDFPage_GetAnnotCount(page);
@@ -107,7 +222,7 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     }
     if (!has) continue;
     if (!m.EPDFPage_ApplyRedactions(page)) throw new PdfError('INTERNAL', `Redaction failed on page ${p + 1}`);
-    m.FPDFPage_GenerateContent(page);
+    generateContent(doc, p);
     touched.push(p);
   }
   if (opts.rasterizePages) {
@@ -120,7 +235,7 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
 export function rasterizePage(doc: PdfDocument, pageIndex: number, dpi = 200): void {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
-  const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, annotations: true, forms: false });
+  const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, annotations: true, forms: true });
   const page = doc.page(pageIndex);
   for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {
     const obj = m.FPDFPage_GetObject(page, i);

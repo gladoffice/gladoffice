@@ -5,11 +5,27 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { pageActions } from '@/app/document/pageActions';
-import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { redoDocumentOp, undoDocumentOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 
 describe('document operations pipeline', () => {
   beforeAll(async () => {
     await useDocumentStore.getState().openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+  });
+
+  it.each(['mutation', 'serialization'])('preserves the open document and history when %s fails', async (stage) => {
+    const state = useDocumentStore.getState();
+    const original = state.doc!;
+    const count = readFields(original, 0).length;
+    const historyLength = useHistoryStore.getState().past.length;
+    const ok = await runDocumentOp('field', (doc) => {
+      createField(doc, 0, { type: FIELD.TEXTFIELD, name: 'Should not survive', rect: { left: 10, bottom: 10, right: 100, top: 30 } });
+      if (stage === 'mutation') throw new Error('Injected mutation failure');
+    }, stage === 'serialization' ? { save: () => { throw new Error('Injected serialization failure'); } } : {});
+    expect(ok).toBe(false);
+    expect(useDocumentStore.getState().doc).toBe(original);
+    expect(readFields(original, 0)).toHaveLength(count);
+    expect(useHistoryStore.getState().past).toHaveLength(historyLength);
   });
 
   it('rotates through the pipeline with undo/redo', async () => {

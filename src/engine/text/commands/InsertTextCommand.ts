@@ -9,8 +9,11 @@ import {
   counterPageRotation,
   rotateObjectAbout,
   sanitizeForBase14,
+  emitTextLine,
 } from "@/engine/text/commands/editTextHelpers";
+import { fallbackSegments } from "@/engine/fonts/fallback";
 import { emitFallbackTextObject } from "@/engine/text/util/fallbackFont";
+import { objectBounds } from '@/engine/pdfium/objects';
 
 const DEFAULT_FAMILY = "Helvetica";
 const DEFAULT_SIZE = 12;
@@ -25,6 +28,7 @@ export class InsertTextCommand implements Command {
   private readonly text: string;
   private createdRunId: string | null;
   private createdObjPtr: number;
+  private createdObjPtrs: number[] = [];
 
   constructor(opts: {
     pageIndex: number;
@@ -52,16 +56,19 @@ export class InsertTextCommand implements Command {
     // Base-14 (WinAnsi) can't render >U+00FF.
     const sanitized = sanitizeForBase14(this.text);
     let objPtr = 0;
+    let ptrs: number[] = [];
+    const texts: string[] = [];
     if ([...this.text].length > [...sanitized].length) {
-      objPtr = emitFallbackTextObject(
-        doc,
-        page,
-        this.text,
-        DEFAULT_SIZE,
-        BLACK,
-        this.x,
-        this.y,
-      );
+      // Retain the single-object layout when one font covers the whole line.
+      // Multiple fonts use the same measured advances as ordinary text edits.
+      if (fallbackSegments(this.text).length > 1) {
+        ptrs = emitTextLine({ doc, page, text: this.text, x: this.x, y: this.y,
+          fontSize: DEFAULT_SIZE, fill: BLACK, originalFontPtr: 0, outTexts: texts });
+      } else {
+        const ptr = emitFallbackTextObject(doc, page, this.text, DEFAULT_SIZE, BLACK, this.x, this.y);
+        if (ptr) { ptrs = [ptr]; texts.push(this.text); }
+      }
+      objPtr = ptrs[0] ?? 0;
     }
     if (!objPtr) {
       objPtr = m.FPDFPageObj_NewTextObj(
@@ -79,12 +86,14 @@ export class InsertTextCommand implements Command {
       m.FPDFPageObj_SetFillColor(objPtr, BLACK.r, BLACK.g, BLACK.b, BLACK.a);
       m.FPDFPageObj_Transform(objPtr, 1, 0, 0, 1, this.x, this.y);
       m.FPDFPage_InsertObject(page.pagePtr, objPtr);
+      ptrs = [objPtr];
+      texts.push(sanitized);
     }
 
     // On a /Rotate page, counter-rotate the new object about its anchor so it
     // reads upright in the displayed orientation rather than landing sideways.
     const rot = counterPageRotation(page.display.rotate);
-    if (rot) rotateObjectAbout(m, objPtr, this.x, this.y, rot.cos, rot.sin);
+    if (rot) for (const ptr of ptrs) rotateObjectAbout(m, ptr, this.x, this.y, rot.cos, rot.sin);
     const matrix = rot
       ? {
           a: rot.cos,
@@ -114,18 +123,42 @@ export class InsertTextCommand implements Command {
       fill: { ...BLACK },
       fontSubset: false,
     });
+    if (ptrs.length > 1) {
+      run.mergedFromPtrs = ptrs;
+      run.mergedFromTexts = texts;
+      let start = 0;
+      run.mergedFromCharStarts = texts.map((text) => {
+        const found = this.text.indexOf(text, start);
+        const at = found < 0 ? start : found;
+        start = at + text.length;
+        return at;
+      });
+    }
+    if (doc.hostDocument && typeof m.FPDFPageObj_GetBounds === 'function') {
+      const boxes = ptrs.map((ptr) => objectBounds(doc.hostDocument!, ptr));
+      const left = Math.min(...boxes.map((b) => b.left)), right = Math.max(...boxes.map((b) => b.right));
+      const bottom = Math.min(...boxes.map((b) => b.bottom)), top = Math.max(...boxes.map((b) => b.top));
+      run.bounds = { x: left, y: bottom, width: right - left, height: top - bottom };
+      if (ptrs.length > 1) run.mergedFromBounds = boxes.map((b) => ({ x: b.left, right: b.right }));
+    }
     page.setRuns([...page.runs, run]);
     page.markDirty();
     page.markNeedsGenerate();
 
     this.createdRunId = runId;
     this.createdObjPtr = objPtr;
+    this.createdObjPtrs = ptrs;
   }
 
   revert(doc: EditorDocument): void {
     if (!this.createdObjPtr) return;
     const page = doc.page(this.pageIndex);
-    doc.module.FPDFPage_RemoveObject(page.pagePtr, this.createdObjPtr);
+    for (const ptr of this.createdObjPtrs) {
+      doc.module.FPDFPage_RemoveObject(page.pagePtr, ptr);
+      doc.module.FPDFPageObj_Destroy(ptr);
+    }
+    this.createdObjPtr = 0;
+    this.createdObjPtrs = [];
     if (this.createdRunId) {
       page.setRuns(page.runs.filter((r) => r.id !== this.createdRunId));
     }

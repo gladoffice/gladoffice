@@ -8,12 +8,15 @@ export function useRecents(): RecentFile[] {
   const file = useDocumentStore((s) => s.file);
   useEffect(() => {
     let alive = true;
-    void getPlatform()
+    const refresh = () => void getPlatform()
       .recentFiles()
       .then((r) => alive && setList(r))
       .catch(() => alive && setList([]));
+    refresh();
+    window.addEventListener('gladoffice-pdf-recents', refresh);
     return () => {
       alive = false;
+      window.removeEventListener('gladoffice-pdf-recents', refresh);
     };
   }, [file]);
   return list;

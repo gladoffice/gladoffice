@@ -1,5 +1,6 @@
+import { useUiStore } from '@/app/stores/uiStore';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Circle, Eraser, Highlighter, Image, MessageSquare, MessageSquareQuote, Minus, Pencil, Pentagon, Square, Stamp, StickyNote, Strikethrough, TextCursorInput, Underline, Waypoints, WrapText } from 'lucide-react';
+import { Ruler, Columns2, ArrowRight, Circle, Eraser, Highlighter, Image, MessageSquare, MessageSquareQuote, Minus, Pencil, Pentagon, Square, Stamp, StickyNote, Strikethrough, TextCursorInput, Underline, Waypoints, WrapText } from 'lucide-react';
 import { RibbonGroup, RibbonStack } from '../RibbonGroup';
 import { RibbonButton } from '../RibbonButton';
 import { RibbonMenuButton } from '../RibbonMenuButton';
@@ -46,12 +47,14 @@ export function ReviewTab() {
         </RibbonStack>
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.comments')}>
+        <RibbonButton icon={Columns2} label={t('compare.title')} disabled={d} onClick={() => useUiStore.getState().openDialog('compare')} testId="review-compare" />
         {btn('note', StickyNote, t('ribbon.review.note'), 'tool-note')}
         {btn('textbox', TextCursorInput, t('ribbon.review.textBox'), 'tool-textbox')}
         {btn('callout', MessageSquareQuote, t('ribbon.review.callout'))}
         <RibbonButton icon={MessageSquare} label={t('ribbon.review.comments')} disabled={d} active={leftPanel === 'comments'} onClick={() => setLeftPanel(leftPanel === 'comments' ? 'pages' : 'comments')} testId="panel-comments-btn" />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.shapes')}>
+        <RibbonButton icon={Ruler} label={t('measure.title')} disabled={d} onClick={() => useUiStore.getState().openDialog('measure')} testId="review-measure" />
         {btn('rect', Square, t('ribbon.review.rectangle'), 'tool-rect')}
         {btn('ellipse', Circle, t('ribbon.review.ellipse'))}
         {btn('line', Minus, t('ribbon.review.line'))}

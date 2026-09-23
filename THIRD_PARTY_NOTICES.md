@@ -10,8 +10,10 @@ GladOffice PDF bundles or derives from the following open-source software.
 | tesseract.js / tesseract.js-core | Apache-2.0 | OCR engine (worker and WebAssembly core copied to `public/tesseract` at install time) |
 | tessdata_fast (`eng.traineddata`) | Apache-2.0 | Bundled English OCR model (`public/tessdata`); other languages are downloaded from tessdata.projectnaptha.com on demand |
 | fflate | MIT | ZIP / deflate |
+| PKI.js / ASN1.js | BSD-3-Clause | X.509 path, RFC 3161 timestamp and embedded revocation evidence verification |
 | node-forge | BSD-3-Clause | PKCS#12, X.509 and CMS for digital signatures |
-| Noto fonts | OFL-1.1 | Fallback fonts |
+| Noto fonts | OFL-1.1 | Noto Sans fallback; Noto Sans CJK 2.004 SC/TC/JP subsets instantiated at weight 400, loaded on demand on the web. Sources and reproduction: `scripts/build-cjk-font.py`. Licenses: `public/fonts/NotoSans-OFL.txt`, `public/fonts/NotoSansCJK-OFL.txt`. |
+| Hanazono 2017 | OFL-1.1 / Hanazono Font License | Rare Han fallback derived from HanaMinB, renamed GladOffice PDF Rare Han; Unicode glyph aliases made distinct. Original source archive mirrored by Debian. Source hashes and reproduction: `scripts/build-cjk-font.py`; full licenses: `public/fonts/Hanazono-LICENSE.txt`. |
 | React, Vite, Tailwind CSS, Radix UI, zustand, i18next, Lucide | MIT / ISC | UI stack |
 | Tauri and its plugins (dialog, opener, store, window-state, single-instance) | MIT / Apache-2.0 | Desktop shell |
 | vite-plugin-pwa / Workbox | MIT / Apache-2.0 | Offline web build |

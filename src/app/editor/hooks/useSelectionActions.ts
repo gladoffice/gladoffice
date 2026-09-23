@@ -18,6 +18,9 @@ import { italicCapability } from "@/engine/text/util/fontCapability";
 import { loadedLocalFonts } from "@/engine/text/util/localFonts";
 import { CompositeCommand } from "@/engine/text/commands/CompositeCommand";
 import type { Command } from "@/engine/text/commands/Command";
+import { REGIONAL_FONTS } from '@/engine/fonts/fallback';
+import { useUiStore } from '@/app/stores/uiStore';
+import i18next from 'i18next';
 
 /** The fields the selection actions read off a run they are about to change. */
 interface SelectedRun {
@@ -115,7 +118,19 @@ export function useSelectionActions(store: EditorStore) {
     async (family: string) => {
       // Embedding is async and Command.apply is not, so warm the bytes first.
       // A no-op for the built-in families.
-      await ensureDeviceFontReady(family);
+      const doc = store.document;
+      const selection = store.selection.value;
+      const bundled = Object.values(REGIONAL_FONTS).some((font) => font.family === family);
+      const ui = useUiStore.getState();
+      if (bundled) ui.setBusy('textFonts');
+      let ready = false;
+      try { ready = await ensureDeviceFontReady(family); }
+      finally { if (bundled && useUiStore.getState().busy === 'textFonts') ui.setBusy(null); }
+      if (store.document !== doc || store.selection.value !== selection) return;
+      if (bundled && !ready) {
+        ui.showError(i18next.t('dialogs.error.title'), i18next.t('dialogs.error.fontDownload'));
+        return;
+      }
       dispatchPerRun(
         (run) =>
           new SetFontFamilyCommand({
@@ -125,7 +140,7 @@ export function useSelectionActions(store: EditorStore) {
           }),
       );
     },
-    [dispatchPerRun],
+    [dispatchPerRun, store],
   );
 
   const toggleItalic = useCallback(async () => {

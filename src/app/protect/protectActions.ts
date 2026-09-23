@@ -11,6 +11,8 @@ import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useViewStore } from '@/app/stores/viewStore';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { trustedCertificateBytes } from './trustStore';
 
 export const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
 
@@ -82,8 +84,14 @@ export const protectActions = {
   },
 
   applyRedactions(rasterizePages: boolean): Promise<boolean> {
-    return runDocumentOp('redactApply', (doc) => {
-      applyRedactions(doc, { rasterizePages });
+    const password = useDocumentStore.getState().password;
+    return runBytesOp('redactApply', async (bytes) => {
+      // Work on a private document: a failed sanitisation cannot half-redact the viewer.
+      const doc = await PdfDocument.open(bytes, password);
+      try {
+        if (!applyRedactions(doc, { rasterizePages })) return bytes;
+        return doc.save();
+      } finally { doc.dispose(); }
     });
   },
 
@@ -119,7 +127,7 @@ export const protectActions = {
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
     const id = useSignStore.getState().id;
     if (!id) return false;
-    const ok = await runBytesOp('sign', (bytes) => signDocument(bytes, { ...opts, id }));
+    const ok = await runBytesOp('sign', (bytes) => signDocument(bytes, { ...opts, id, trustedCertificates: trustedCertificateBytes() }));
     if (ok) {
       useViewStore.getState().setTool('hand');
       useViewStore.getState().setLeftPanel('signatures');
@@ -135,5 +143,11 @@ export const protectActions = {
     } catch {
       return [];
     }
+  },
+  async verifyDetailed(): Promise<SignatureReport[]> {
+    const { verifySignaturesDetailed } = await import('@/engine/sign/verifyDetailed');
+    const st = useDocumentStore.getState();
+    if (!st.doc || !st.file) return [];
+    return verifySignaturesDetailed(st.doc, st.file.bytes, trustedCertificateBytes());
   },
 };

@@ -5,6 +5,23 @@ This is the single source of truth for remaining work. Everything in the design 
 as of 2026-09-05. The per-milestone execution plans were removed once done (they are in
 the git history before commit "docs: consolidate planning files"); new work goes here.
 
+## Paused by owner (2026-09-22)
+
+The owner requested: finish the current small step, record progress, then pause.
+The PDF/A conversion/validation step is complete. Development is now paused;
+resume only when requested. Current changes are local and uncommitted.
+
+See [development-status.md](docs/development-status.md) for implemented features,
+verification results, remaining work, dependencies and commands to resume.
+The last complete unit-suite run predates the newest features; final release
+verification and packaging are still pending. Do not equate implemented features
+with a completed release.
+
+## Publication deferred by owner (2026-09-22: do not push)
+
+Local release preparation continues. Do not create a remote repository, push, deploy,
+or publish a release until the owner resumes publication.
+
 ## For the owner (needs your accounts or machines)
 
 - [ ] Create the GitHub repository and push (`package.json` and `Cargo.toml` point at
@@ -13,59 +30,102 @@ the git history before commit "docs: consolidate planning files"); new work goes
       `gladoffice-pdf.com` DNS at Pages; `web.yml` writes `dist/CNAME` on every deploy.
 - [ ] Tag the first release (`git tag v0.1.0 && git push --tags`); `release.yml` builds
       Linux / Windows / macOS installers into a draft GitHub Release. Review and publish it.
-- [ ] Run the desktop app once on Windows and macOS (`pnpm tauri dev`). Only the Linux web
-      build and the Node engine tests were verified while building. Things to check there:
+- [ ] Run the desktop app once on Windows and macOS (`pnpm tauri dev`). Linux Rust checks,
+      tests and a debug `.deb` build have been verified. Things to check there:
       file association double-click, Recent files, LibreOffice detection, print dialog,
       the CSP in `src-tauri/tauri.conf.json` (open the devtools console for CSP errors).
 - [ ] Optional: code signing / notarisation certificates for Windows and macOS installers
       (tauri-action reads them from repository secrets), and the Tauri updater plugin.
-- [ ] Replace the placeholder app icon (`src-tauri/icons/`, `public/icons/`,
-      `public/favicon.svg`, `src/app/components/Logo.tsx`) with final artwork.
+
 
 ## Known limitations to fix (engine / app)
 
-- [ ] CJK text: the bundled fallback font (Noto Sans) has no CJK glyphs, so typing Chinese
-      or Japanese into a document whose fonts lack them, OCR of Chinese pages, and OCR'd
-      text layers for `chi_sim` / `jpn` need an on-demand CJK font package
-      (spec §3.10: download and cache Noto Sans CJK when first needed).
-- [ ] Text editing: newly typed words are appended to the end of the page's object list,
-      so text extraction order can differ from reading order (Stirling behaviour).
-- [ ] Text editing: some subset fonts without an `OS/2` table are rejected by Chrome's
-      font sanitiser, so the WYSIWYG overlay falls back to a system font for them
-      (the saved PDF is still correct).
-- [ ] Text editing: per-character font fallback is disabled; a word that mixes covered and
-      uncovered characters is set entirely in the fallback font.
-- [ ] Forms: a field's tooltip (`/TU`) is written on the widget, which other viewers do not
-      show (PDFium reads it from the field dictionary).
-- [ ] Signatures: no trust store, so every certificate shows as "self-signed" or
-      "issued by …" without chain validation; no RFC 3161 timestamps; no LTV.
-- [ ] Redaction of text inside form fields and annotations only removes page content;
-      annotation contents are not searched for the marked text.
-- [ ] OCR: pages are rendered at 300 dpi in the main thread; very large pages can stall the
-      UI for a few seconds (move rendering + PNG encoding to a worker).
-- [ ] Web: the Recent list only works in browsers with the File System Access API
-      (Chromium); Firefox and Safari get no recents.
-- [ ] Office conversions on the desktop are all-or-nothing through LibreOffice; there is
-      no progress reporting and no cancel.
+- [x] Signatures: explicit local certificate trust, chain validation, RFC 3161
+      timestamps, and imported offline DSS/CRL/OCSP evidence. Crypto and browser
+      trust-flow tests passed. No automatic revocation fetching; see README.
+- [ ] Form JavaScript calculations and validation (see the implementation notes
+      in `docs/development-status.md`; no script execution is implemented yet).
 
-## Nice to have (out of the v1 spec, Nitro has them)
 
-- [ ] Compare documents
-- [ ] Bates numbering
-- [ ] Measurement tools
+## Additional features requested for the remaining-work pass
+
+- [x] Compare documents: visual difference, side-by-side and extracted-text views;
+      matches by page index. Engine and browser tests passed.
+- [x] Bates numbering: prefix/suffix, padding, start, page selection and rotation;
+      engine and browser save tests passed.
+- [x] Measurement tools: distance/perimeter/area, units and scale calibration;
+      annotations with a separate static label. Geometry/rotation/save and browser
+      tests passed. Editing a saved shape does not recalculate its label.
 - [ ] Form JavaScript (calculations, validation)
-- [ ] Batch processing
-- [ ] PDF/A conversion and validation
-- [ ] Scanner input (desktop)
-- [ ] HTML → PDF
+- [x] Batch processing: rotate, watermark, continuous Bates, flatten and compress;
+      isolated failures, cancellation, unique filenames and ZIP report. Engine
+      and browser tests passed.
+- [x] PDF/A conversion and validation: desktop Ghostscript + veraPDF; 1b/2b/3b
+      conversions independently passed veraPDF. Download only compliant output;
+      validation reports can be saved. Requires separately installed tools.
+- [x] Scanner input (desktop): NAPS2 device discovery and scanning, platform driver
+      choices and cancellation. Mock subprocess and bridge tests passed; real
+      scanner/Windows/macOS checks remain excluded, as requested.
+- [x] HTML → PDF: local UTF-8 HTML/basic CSS/embedded PNG/JPEG, paginated raster
+      output. Scripts/external resources removed. Browser conversion, pagination
+      and no-external-request tests passed; use OCR for selectable text.
+
+## Remaining before local completion (resume later)
+
+- [ ] Implement isolated form JavaScript calculations/validation and regression tests.
+- [ ] Run the complete unit suite and all Playwright projects against the final tree.
+- [ ] Review new dialogs visually, including French/Chinese and small viewports.
+- [ ] Document new tools, backend installation/environment overrides and limits;
+      update third-party notices for DOMPurify/html2canvas and any later dependencies.
+- [ ] Review native tool subprocess handling, Rust minimum-version declaration and
+      cross-platform command discovery; actual device/Windows/macOS runs are excluded.
+- [ ] Run final Rust checks and build the production web app and current Linux package.
+      The existing debug `.deb` is stale and must not be described as the latest build.
+- [ ] Update release notes and record exact final verification results.
 
 ## Housekeeping
 
-- [ ] Two lint warnings are tolerated: an unused import in `src/engine/pdfium/forms.ts`
-      and a hook-reference warning in `src/app/components/stage/LinkLayer.tsx`.
-- [ ] `tests/e2e` runs against system Chrome (`channel: 'chrome'`) because the Playwright
-      Chromium download timed out here; CI installs Chrome through `pnpm exec playwright install chrome`
-      if needed.
 - [ ] Add screenshots to `README.md` (`scripts/screenshot-*.mjs` produce them from the dev server).
 - [ ] Translations: `fr.json` and `zh-CN.json` were machine-produced (Opus) and reviewed
       (Sonnet); a native-speaker read-through of the dialogs is still worthwhile.
+
+## Completed on 2026-09-22
+
+- [x] Added a regular-weight CJK fallback for text editing/insertion, OCR text layers,
+      headers and watermarks. Web loads and caches it on demand; desktop includes it.
+      Font loading precedes edits and saves; a failed download leaves the original unchanged.
+      Fixed shared-glyph Unicode aliases so `文` does not extract as the Kangxi radical `⽂`.
+- [x] Redaction removes affected annotations, linked replies/popups and shared form fields,
+      including matching annotation/field text outside the marked area. Saves fully rewrite
+      and prune unreachable objects, old appearances and earlier revisions, even for signed
+      documents. Existing signatures are invalidated; encryption is preserved.
+- [x] Fixed both lint warnings, pinned pnpm 10.32.1 for local development and CI, and
+      updated the Intel macOS release runner to `macos-15-intel`.
+
+## Completed in the remaining-work pass (2026-09-22)
+
+- [x] Browser font copies synthesize a missing OS/2 table without changing glyph
+      outlines or advances. Browser FontFace loading and matching widths verified.
+- [x] Mixed words preserve covered characters in their original font and use fallback
+      only for unsupported characters. Native save/reopen regression verified.
+- [x] OCR rendering and PNG encoding run in an isolated PDFium Web Worker in browsers,
+      with a 32-million-pixel cap. Browser OCR/save/search regression passed.
+- [x] Recent files without file handles persist as local IndexedDB snapshots; clear
+      removes snapshots. Reload/reopen/clear verified in Chromium, Firefox and WebKit.
+- [x] Playwright uses its pinned Chromium instead of system Chrome; CI installs all
+      three browser engines explicitly.
+- [x] Office conversions report phases/elapsed time and support cancellation of the
+      native process group, with temporary-profile cleanup and a 10-minute timeout.
+      Native cancellation/real conversion and frontend abort/progress tests passed.
+- [x] Replaced placeholder artwork with one SVG master and reproducible desktop/web
+      exports, including a separate maskable PWA icon.
+
+- [x] Regional SC/TC/JP fallback selection and explicit font choices, plus Hanazono
+      supplementary Han support (extensions B–F), including mixed-font editing,
+      headers/watermarks and invisible OCR. Unicode save/undo/redo regressions pass.
+- [x] Edited words retain their source object slots. Independently inserted text
+      joins visual reading order when it can do so without moving behind overlapping
+      content. Original overlapping paint order remains intentional.
+- [x] Form tooltips are saved on the field dictionary and read by the native viewer.
+      Independent fixtures verify Unicode strings with RC4-40/128, AES-128 and
+      AES-256 revisions 5/6, with both opening and owner passwords.

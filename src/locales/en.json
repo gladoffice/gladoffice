@@ -11,7 +11,8 @@
     "new": "New blank PDF",
     "dropHint": "or drop a PDF anywhere in this window",
     "recent": "Recent files",
-    "noRecent": "No recent files yet"
+    "noRecent": "No recent files yet",
+    "recentCopies": "Local copies are stored in this browser. Clear the recent list to remove them."
   },
   "file": {
     "menu": "File",
@@ -29,7 +30,8 @@
     "about": "About GladOffice PDF",
     "noRecent": "No recent files",
     "clearRecent": "Clear list",
-    "language": "Language"
+    "language": "Language",
+    "cjkForms": "CJK glyph forms"
   },
   "ribbon": {
     "tabs": {
@@ -190,6 +192,7 @@
     "rendering": "Rendering…",
     "modified": "Modified",
     "working": "Working…",
+    "loadingTextFont": "Loading text font…",
     "signed": "Signed",
     "encrypted": "Protected"
   },
@@ -209,6 +212,8 @@
       "cancel": "Cancel"
     },
     "error": {
+      "fontDownload": "The Chinese/Japanese font could not be loaded. The edit was not applied. Connect to the internet and try again.",
+      "fontCoverage": "The font does not cover all of these characters. The edit was not applied.",
       "title": "Something went wrong",
       "invalidFile": "\"{{name}}\" is not a valid PDF file.",
       "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
@@ -407,7 +412,7 @@
       "title": "Apply redactions",
       "body": "{{count}} redaction mark(s) will be applied.",
       "none": "Nothing is marked for redaction. Use Mark text or Mark area first.",
-      "warning": "Applying permanently removes the marked content from the document. This cannot be undone once saved.",
+      "warning": "Applying permanently removes the marked content, affected form fields and linked comments. It rewrites the file and invalidates existing digital signatures.",
       "rasterize": "Also convert affected pages to images",
       "rasterizeHint": "Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.",
       "submit": "Apply",
@@ -492,7 +497,9 @@
     "comingSoon": "Coming soon",
     "yes": "Yes",
     "no": "No",
-    "browse": "Browse…"
+    "browse": "Browse…",
+    "remove": "Remove",
+    "clear": "Clear"
   },
   "edit": {
     "groups": {
@@ -688,7 +695,8 @@
     "status": {
       "valid": "Signature valid",
       "modified": "Document changed after signing",
-      "invalid": "Signature invalid"
+      "invalid": "Signature invalid",
+      "untrusted": "Signature intact; signer not trusted"
     },
     "certified": "Certified",
     "unknownSigner": "Unknown signer",
@@ -697,7 +705,7 @@
     "notIntact": "The signed content has been altered.",
     "unchanged": "No changes since signing.",
     "changedAfter": "Changes were made after this signature (later revisions).",
-    "certValid": "Certificate valid at signing time.",
+    "certValid": "Certificate valid for the verification date.",
     "certExpired": "Certificate expired or not yet valid.",
     "selfSigned": "Self-signed certificate (identity not verified by an authority).",
     "issuedBy": "Issued by {{issuer}}",
@@ -705,10 +713,151 @@
       "1": "No changes are allowed.",
       "2": "Form filling and signing are allowed.",
       "3": "Form filling, signing and annotations are allowed."
+    },
+    "trustStore": "Trusted certificates",
+    "trustHelp": "Import certificates from a source you trust. Check the SHA-256 fingerprint before adding them. These trust decisions stay on this device.",
+    "expires": "Expires {{date}}",
+    "importCertificates": "Choose certificates…",
+    "trustSelected": "Trust selected certificates",
+    "addTimestamp": "Add a trusted timestamp",
+    "timestampServer": "Timestamp server",
+    "timestampHelp": "Import the authority’s root certificate under Protect → Trusted certificates first. Only the signature hash is sent to this HTTPS server; the server must allow browser requests.",
+    "addValidationData": "Add validation files…",
+    "evidenceFiles": "files",
+    "validationHelp": "Optional DER certificates, CRLs and OCSP responses are embedded for offline verification. The signature panel reports whether the evidence is complete and verified.",
+    "verifying": "Verifying signatures…",
+    "trustedChain": "Certificate chain is trusted",
+    "untrustedChain": "Certificate chain is not trusted",
+    "trustedTimestamp": "Trusted timestamp",
+    "untrustedTimestamp": "Timestamp is invalid or not trusted",
+    "ltv": {
+      "verified": "Embedded revocation evidence verified at the trusted timestamp",
+      "incomplete": "Embedded validation data is incomplete or unverified",
+      "absent": "No embedded revocation evidence"
     }
   },
   "convert": {
     "needsLibreOffice": "Install LibreOffice to convert Office documents.",
-    "desktopOnly": "Office conversion needs the desktop app with LibreOffice installed."
+    "desktopOnly": "Office conversion needs the desktop app with LibreOffice installed.",
+    "officeProgress": {
+      "preparing": "Preparing document…",
+      "converting": "Converting… {{seconds}} s",
+      "reading": "Reading converted file…",
+      "cancelling": "Cancelling…"
+    }
+  },
+  "bates": {
+    "title": "Bates numbering",
+    "prefix": "Prefix",
+    "suffix": "Suffix",
+    "start": "First number",
+    "digits": "Minimum digits"
+  },
+  "compare": {
+    "title": "Compare documents",
+    "choose": "Choose the second PDF…",
+    "password": "Second PDF password (if needed)",
+    "run": "Compare",
+    "summary": "{{changed}} of {{total}} pages differ",
+    "page": "Page",
+    "view": "View",
+    "difference": "Differences",
+    "sideBySide": "Side by side",
+    "text": "Extracted text",
+    "before": "Original document",
+    "after": "Second document",
+    "legend": "Pages are matched by page number. Red marks darker pixels in the original; blue marks darker pixels in the second document. Small rendering differences may be highlighted.",
+    "status": {
+      "same": "Unchanged",
+      "changed": "Changed",
+      "added": "Added",
+      "removed": "Removed"
+    }
+  },
+  "measure": {
+    "title": "Measure",
+    "mode": "Measurement",
+    "distance": "Distance",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "unit": "Unit",
+    "scale": "Scale 1 :",
+    "help": "Click two endpoints for distance, or the corners of a closed polygon for perimeter and area. Results are saved as annotations with a separate label; editing the shape later does not recalculate the value.",
+    "calibrate": "Calibrate scale",
+    "calibrationHelp": "Click the two endpoints of a known distance, enter its real length, then apply. The calibration is shared by measurements in this dialog.",
+    "knownLength": "Known length",
+    "undoPoint": "Undo point",
+    "clear": "Clear points",
+    "save": "Save measurement"
+  },
+  "batch": {
+    "title": "Batch processing",
+    "help": "Choose up to 100 PDFs (256 MB total). Operations run in the displayed order on every page. Bates numbers continue across successful files in list order. Original files stay unchanged; download a ZIP containing results and a report.",
+    "choose": "Choose PDFs…",
+    "password": "PDF password",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "operations": "Operations, in this order",
+    "rotate": "Rotate all pages",
+    "watermark": "Add text watermark",
+    "bates": "Continuous Bates numbering",
+    "flatten": "Flatten annotations and forms",
+    "compress": "Compress images",
+    "allowSigned": "Allow invalidating digital signatures (signed files are otherwise skipped)",
+    "done": "Done",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "result": "{{count}} of {{total}} files completed. The ZIP report includes failures and cancelled files.",
+    "run": "Run batch",
+    "download": "Download ZIP and report"
+  },
+  "html": {
+    "title": "HTML to PDF",
+    "help": "Convert a UTF-8 HTML file or pasted markup into image pages, keeping basic layout, text styles, tables and embedded PNG/JPEG images. Scripts and external resources are omitted. Text is not selectable in the result; run OCR afterwards if needed. Up to 5 MB and 100 pages.",
+    "choose": "Choose HTML file…",
+    "source": "HTML source",
+    "pageSize": "Page size",
+    "margin": "Margin (pt)",
+    "convert": "Create PDF",
+    "tooLarge": "HTML input must be at most 5 MB"
+  },
+  "native": {
+    "listing": "Finding scanners",
+    "scanning": "Scanning",
+    "converting": "Converting",
+    "validating": "Validating"
+  },
+  "pdfa": {
+    "title": "PDF/A",
+    "help": "Validate this document, or convert a copy to PDF/A and validate it with veraPDF. Conversion flattens interactive content and invalidates signatures. Only a converted file that passes validation can be downloaded. Editing it afterwards requires validation again.",
+    "dependencies": "Install these local tools and restart the app:",
+    "profile": "Conformance profile",
+    "validate": "Validate current PDF",
+    "convert": "Convert and validate",
+    "report": "Validation report",
+    "saveReport": "Save report",
+    "savePdf": "Save validated PDF/A",
+    "compliant": "Passes {{profile}} validation.",
+    "nonCompliant": "Does not pass {{profile}} validation. See the report for failed checks.",
+    "encrypted": "PDF/A does not allow encryption. Remove password protection in Protect before converting or validating."
+  },
+  "scanner": {
+    "title": "From scanner",
+    "help": "Scan using NAPS2 and a locally installed scanner driver. Flatbed, document feeder and duplex availability depend on the device. The completed scan opens as a new PDF.",
+    "install": "Install NAPS2 from naps2.com and the scanner’s driver, then restart the app.",
+    "driver": "Driver",
+    "refresh": "Find scanners",
+    "device": "Scanner",
+    "noDevices": "No scanners were found with this driver. Check the connection or choose another driver.",
+    "source": "Paper source",
+    "glass": "Flatbed",
+    "feeder": "Document feeder",
+    "duplex": "Duplex feeder",
+    "resolution": "Resolution",
+    "colorMode": "Color mode",
+    "color": "Color",
+    "gray": "Grayscale",
+    "bw": "Black and white",
+    "scan": "Scan"
   }
 }

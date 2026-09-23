@@ -9,6 +9,8 @@ import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
+import { t } from 'i18next';
+import type { OfficeConversionOptions } from '@/engine/convert/office';
 
 export const OFFICE_FILTER = { name: 'Office documents', extensions: [...OFFICE_EXTENSIONS] };
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
@@ -43,11 +45,26 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | nul
   try {
     return await fn();
   } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return null;
     ui.showError(label, e instanceof Error ? e.message : String(e));
     return null;
   } finally {
     useUiStore.getState().setBusy(null);
   }
+}
+
+async function withOfficeConversion<T>(label: string, fn: (options: OfficeConversionOptions) => Promise<T>): Promise<T | null> {
+  return withBusy(label, async () => {
+    const controller = new AbortController();
+    useUiStore.getState().setBusyCancel(() => {
+      controller.abort();
+      useUiStore.getState().setBusyCancel(null);
+      useUiStore.getState().setBusyDetail(t('convert.officeProgress.cancelling'));
+    });
+    return fn({ signal: controller.signal, onProgress: ({ stage, seconds }) => {
+      if (!controller.signal.aborted) useUiStore.getState().setBusyDetail(t(`convert.officeProgress.${stage}`, { seconds }));
+    } });
+  });
 }
 
 export const convertActions = {
@@ -68,13 +85,13 @@ export const convertActions = {
   async fromOffice(): Promise<OpenedFile | null> {
     const [file] = await getPlatform().openFiles({ filters: [OFFICE_FILTER] });
     if (!file) return null;
-    return withBusy('fromOffice', async () => ({ name: file.name.replace(/\.[^.]+$/, '') + '.pdf', bytes: await officeToPdf(getPlatform(), file) }));
+    return withOfficeConversion('fromOffice', async (options) => ({ name: file.name.replace(/\.[^.]+$/, '') + '.pdf', bytes: await officeToPdf(getPlatform(), file, options) }));
   },
 
   async toOffice(target: OfficeTarget): Promise<boolean> {
     const bytes = await currentDocumentBytes();
     if (!bytes) return false;
-    const out = await withBusy('toOffice', () => pdfToOffice(getPlatform(), bytes, target));
+    const out = await withOfficeConversion('toOffice', (options) => pdfToOffice(getPlatform(), bytes, target, options));
     if (!out) return false;
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (await getPlatform().saveAs(`${baseName()}.${target}`, out, [{ name: label, extensions: [target] }])).ok;

@@ -45,6 +45,7 @@ export function LayoutTab() {
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.decorate')}>
         <RibbonButton icon={Heading} label={t('ribbon.layout.headerFooter')} disabled={d} onClick={() => openDialog('headerFooter')} />
+        <RibbonButton icon={Hash} label={t('bates.title')} disabled={d} onClick={() => openDialog('bates')} testId="layout-bates" />
         <RibbonButton icon={Hash} label={t('ribbon.layout.pageNumbers')} disabled={d} onClick={() => openDialog('pageNumbers')} />
         <RibbonButton icon={Droplets} label={t('ribbon.layout.watermark')} disabled={d} onClick={() => openDialog('watermark')} />
         <RibbonButton icon={PaintBucket} label={t('ribbon.layout.background')} disabled={d} onClick={() => openDialog('background')} />

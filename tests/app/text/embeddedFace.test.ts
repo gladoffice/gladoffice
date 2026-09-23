@@ -11,7 +11,7 @@ import {
 
 type PdfiumModule = Parameters<typeof registerEmbeddedFace>[0];
 
-const MAX_FACE_BYTES = 8 * 1024 * 1024;
+const MAX_FACE_BYTES = 32 * 1024 * 1024;
 
 interface FaceRecord {
   family: string;
@@ -187,7 +187,7 @@ describe("registerEmbeddedFace format sniff", () => {
 });
 
 describe("embedded face byte budget", () => {
-  const big = fontBytes(TRUETYPE, MAX_FACE_BYTES);
+  const big = fontBytes(TRUETYPE, 8 * 1024 * 1024);
 
   function moduleOf(ptrs: number[], bytes: Uint8Array): PdfiumModule {
     return makeModule(new Map(ptrs.map((p) => [p, bytes])));

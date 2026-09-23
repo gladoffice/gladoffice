@@ -1,12 +1,67 @@
 //! LibreOffice bridge: detect a system installation and run headless conversions.
+use std::collections::HashMap;
 #[allow(unused_imports)]
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use tauri::ipc::{Request, Response};
+use tauri::Emitter;
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
+static JOBS: LazyLock<Mutex<HashMap<String, Arc<AtomicBool>>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+#[derive(Clone, serde::Serialize)]
+struct ConversionProgress {
+    id: String,
+    stage: &'static str,
+    seconds: u64,
+}
+
+#[tauri::command]
+pub fn begin_libreoffice_conversion() -> Result<String, String> {
+    let mut jobs = JOBS.lock().map_err(|_| "Conversion registry unavailable")?;
+    if jobs.len() >= 16 {
+        return Err("Too many conversions".into());
+    }
+    let id = format!(
+        "{}-{}",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::SeqCst)
+    );
+    jobs.insert(id.clone(), Arc::new(AtomicBool::new(false)));
+    Ok(id)
+}
+
+#[tauri::command]
+pub fn cancel_libreoffice_conversion(id: String) -> Result<(), String> {
+    if let Some(cancelled) = JOBS
+        .lock()
+        .map_err(|_| "Conversion registry unavailable")?
+        .remove(&id)
+    {
+        cancelled.store(true, Ordering::SeqCst);
+    }
+    Ok(())
+}
+
+fn stop_child(child: &mut Child) {
+    #[cfg(unix)]
+    unsafe {
+        libc::kill(-(child.id() as i32), libc::SIGKILL);
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = Command::new("taskkill")
+            .args(["/PID", &child.id().to_string(), "/T", "/F"])
+            .output();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
 
 fn candidates() -> Vec<PathBuf> {
     let mut out = Vec::new();
@@ -111,7 +166,22 @@ fn safe_ext(ext: &str) -> Result<String, String> {
 }
 
 /// Convert `bytes` from `from` to `to` with a headless LibreOffice.
+#[cfg(test)]
 pub fn convert(bytes: &[u8], from: &str, to: &str) -> Result<Vec<u8>, String> {
+    convert_with_progress(bytes, from, to, &AtomicBool::new(false), |_, _| {})
+}
+
+fn convert_with_progress(
+    bytes: &[u8],
+    from: &str,
+    to: &str,
+    cancelled: &AtomicBool,
+    progress: impl Fn(&'static str, u64),
+) -> Result<Vec<u8>, String> {
+    if cancelled.load(Ordering::SeqCst) {
+        return Err("Conversion cancelled".into());
+    }
+    progress("preparing", 0);
     let soffice = find_soffice().ok_or_else(|| "LibreOffice is not installed".to_string())?;
     let from = safe_ext(from)?;
     let to = safe_ext(to)?;
@@ -123,8 +193,9 @@ pub fn convert(bytes: &[u8], from: &str, to: &str) -> Result<Vec<u8>, String> {
         std::fs::write(&input, bytes)
             .map_err(|e| format!("Cannot write {}: {e}", input.display()))?;
         // A private profile: conversions must not queue behind a running LibreOffice.
-        let profile = std::env::temp_dir().join("gladoffice-pdf-lo-profile");
-        let profile_url = format!("file://{}", profile.to_string_lossy().replace('\\', "/"));
+        let profile = work.join("profile");
+        let profile_url = tauri::Url::from_directory_path(&profile)
+            .map_err(|_| "Cannot create LibreOffice profile URL")?;
         let mut cmd = Command::new(&soffice);
         cmd.arg(format!("-env:UserInstallation={profile_url}"))
             .arg("--headless")
@@ -140,13 +211,28 @@ pub fn convert(bytes: &[u8], from: &str, to: &str) -> Result<Vec<u8>, String> {
             .arg("--outdir")
             .arg(&work)
             .arg(&input);
-        let output = cmd
-            .output()
+        let stdout_path = work.join("stdout.log");
+        let stderr_path = work.join("stderr.log");
+        cmd.stdout(Stdio::from(
+            std::fs::File::create(&stdout_path).map_err(|e| e.to_string())?,
+        ));
+        cmd.stderr(Stdio::from(
+            std::fs::File::create(&stderr_path).map_err(|e| e.to_string())?,
+        ));
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            cmd.process_group(0);
+        }
+        let mut child = cmd
+            .spawn()
             .map_err(|e| format!("Cannot run LibreOffice: {e}"))?;
+        let seconds = wait_for_conversion(&mut child, cancelled, &progress)?;
+        progress("reading", seconds);
         let produced = work.join(format!("input.{to}"));
         if !produced.is_file() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            let stdout = String::from_utf8_lossy(&output.stdout);
+            let stdout = std::fs::read_to_string(stdout_path).unwrap_or_default();
+            let stderr = std::fs::read_to_string(stderr_path).unwrap_or_default();
             return Err(format!(
                 "LibreOffice did not produce a .{to} file. {}{}",
                 stdout.trim(),
@@ -159,9 +245,53 @@ pub fn convert(bytes: &[u8], from: &str, to: &str) -> Result<Vec<u8>, String> {
     result
 }
 
+fn wait_for_conversion(
+    child: &mut Child,
+    cancelled: &AtomicBool,
+    progress: &impl Fn(&'static str, u64),
+) -> Result<u64, String> {
+    let started = Instant::now();
+    let mut reported = u64::MAX;
+    loop {
+        if cancelled.load(Ordering::SeqCst) {
+            stop_child(child);
+            return Err("Conversion cancelled".into());
+        }
+        if started.elapsed() > Duration::from_secs(600) {
+            stop_child(child);
+            return Err("LibreOffice conversion timed out after 10 minutes".into());
+        }
+        let seconds = started.elapsed().as_secs();
+        if seconds != reported {
+            progress("converting", seconds);
+            reported = seconds;
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                if !status.success() {
+                    return Err(format!("LibreOffice exited with {status}"));
+                }
+                break;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(error) => {
+                stop_child(child);
+                return Err(error.to_string());
+            }
+        }
+    }
+    if cancelled.load(Ordering::SeqCst) {
+        return Err("Conversion cancelled".into());
+    }
+    Ok(started.elapsed().as_secs())
+}
+
 /// Raw body = input bytes; headers `from` and `to` = extensions.
 #[tauri::command]
-pub async fn libreoffice_convert(request: Request<'_>) -> Result<Response, String> {
+pub async fn libreoffice_convert(
+    app: tauri::AppHandle,
+    request: Request<'_>,
+) -> Result<Response, String> {
     let header = |name: &str| -> Result<String, String> {
         request
             .headers()
@@ -176,15 +306,69 @@ pub async fn libreoffice_convert(request: Request<'_>) -> Result<Response, Strin
         tauri::ipc::InvokeBody::Raw(raw) => raw.clone(),
         tauri::ipc::InvokeBody::Json(_) => return Err("expected raw body".into()),
     };
-    let out = tauri::async_runtime::spawn_blocking(move || convert(&bytes, &from, &to))
-        .await
-        .map_err(|e| format!("conversion task failed: {e}"))??;
-    Ok(Response::new(out))
+    let id = header("conversion-id")?;
+    let cancelled = JOBS
+        .lock()
+        .map_err(|_| "Conversion registry unavailable")?
+        .get(&id)
+        .cloned()
+        .ok_or("Conversion cancelled or unknown")?;
+    let job_id = id.clone();
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        convert_with_progress(&bytes, &from, &to, &cancelled, |stage, seconds| {
+            let _ = app.emit(
+                "conversion-progress",
+                ConversionProgress {
+                    id: job_id.clone(),
+                    stage,
+                    seconds,
+                },
+            );
+        })
+    })
+    .await
+    .map_err(|e| format!("conversion task failed: {e}"));
+    JOBS.lock()
+        .map_err(|_| "Conversion registry unavailable")?
+        .remove(&id);
+    Ok(Response::new(out??))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancellation_before_start_does_not_spawn() {
+        assert_eq!(
+            convert_with_progress(b"x", "txt", "pdf", &AtomicBool::new(true), |_, _| {})
+                .unwrap_err(),
+            "Conversion cancelled"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cancellation_stops_the_running_process_group() {
+        use std::os::unix::process::CommandExt;
+        let mut child = Command::new("sh")
+            .args(["-c", "sleep 30"])
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let flag = cancelled.clone();
+        let cancellation = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            flag.store(true, Ordering::SeqCst);
+        });
+        let start = Instant::now();
+        let result = wait_for_conversion(&mut child, &cancelled, &|_, _| {});
+        cancellation.join().unwrap();
+        assert_eq!(result.unwrap_err(), "Conversion cancelled");
+        assert!(start.elapsed() < Duration::from_secs(3));
+        assert!(child.try_wait().unwrap().is_some());
+    }
 
     #[test]
     fn detection_does_not_panic() {

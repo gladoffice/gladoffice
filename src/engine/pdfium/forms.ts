@@ -1,7 +1,7 @@
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { free, readF32, readI32, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
+import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import type { Base14, RGBA } from './objects';
@@ -128,9 +128,8 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
     name: readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldName(form, annot, b, l)),
     type,
     rect: readAnnotRect(doc, annot),
-    // PDFium reads /TU from the field dictionary; the API can only write it on
-    // the widget, so fall back to the widget's own entry.
-    alternateName: readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldAlternateName(form, annot, b, l)) || str(doc, annot, 'TU'),
+    alternateName: doc.fieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(form, annot)) ??
+      (readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldAlternateName(form, annot, b, l)) || str(doc, annot, 'TU')),
     value: readUtf16(m, (b, l) => m.EPDFAnnot_GetFormFieldRawValue(form, annot, b, l)),
     flags,
     readOnly: (flags & FIELD_FLAG.READONLY) !== 0,
@@ -264,7 +263,7 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     if (spec.type === FIELD.COMBOBOX) flags |= FIELD_FLAG.COMBO;
     if (spec.type === FIELD.PUSHBUTTON) flags |= FIELD_FLAG.PUSHBUTTON;
     m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags);
-    if (spec.alternateName) withUtf16(m, spec.alternateName, (p) => m.FPDFAnnot_SetStringValue(annot, 'TU', p));
+    if (spec.alternateName) doc.setFieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot), spec.alternateName);
     m.EPDFAnnot_SetBorderStyle(annot, 1, spec.borderWidth ?? 1);
     setMk(doc, annot, MK_BORDER, spec.borderColor === undefined ? { r: 0, g: 0, b: 0 } : spec.borderColor);
     setMk(doc, annot, MK_BACKGROUND, spec.backgroundColor === undefined ? null : spec.backgroundColor);
@@ -292,7 +291,7 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
 export function updateField(doc: PdfDocument, pageIndex: number, index: number, patch: FieldPatch): void {
   const m = doc.m;
   withWidget(doc, pageIndex, index, (annot) => {
-    if (patch.alternateName !== undefined) withUtf16(m, patch.alternateName, (p) => m.FPDFAnnot_SetStringValue(annot, 'TU', p));
+    if (patch.alternateName !== undefined) doc.setFieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot), patch.alternateName);
     if (patch.flags !== undefined) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, patch.flags);
     if (patch.options) setOptions(doc, annot, patch.options);
     if (patch.fontSize !== undefined || patch.textColor !== undefined) {

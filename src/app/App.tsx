@@ -36,6 +36,7 @@ export function App() {
   const editing = hasDoc && (tool === 'edit' || tool === 'addText');
   const busy = useUiStore((s) => s.busy);
   const busyDetail = useUiStore((s) => s.busyDetail);
+  const busyCancel = useUiStore((s) => s.busyCancel);
   const annotSelected = useAnnotationStore((s) => s.selected !== null);
   const fieldSelected = useFormStore((s) => s.selected !== null);
   const tab = useViewStore((s) => s.tab);
@@ -60,7 +61,14 @@ export function App() {
 
   return (
     <Tooltip.Provider>
-      <div className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900">
+      <div className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900"
+        onKeyDownCapture={(e) => {
+          if (useUiStore.getState().busy === 'textFonts') { e.preventDefault(); e.stopPropagation(); }
+        }}
+        onBeforeInputCapture={(e) => {
+          if (useUiStore.getState().busy === 'textFonts') e.preventDefault();
+        }}
+      >
         <Ribbon />
         <div className="flex min-h-0 flex-1">
           {hasDoc && <LeftPanel />}
@@ -87,8 +95,9 @@ export function App() {
             <div className="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
               <span>
-                {t('status.working')}
+                {busy === 'textFonts' ? t('status.loadingTextFont') : t('status.working')}
                 {busyDetail && <span className="block text-[12px] text-slate-500" data-testid="busy-detail">{busyDetail}</span>}
+                {busyCancel && <button type="button" onClick={busyCancel} className="mt-2 rounded border border-slate-300 px-3 py-1 text-sm" data-testid="busy-cancel">{t('common.cancel')}</button>}
               </span>
             </div>
           </div>

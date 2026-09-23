@@ -3,7 +3,7 @@
  * undo, apply the operation, serialise, and swap the document in the viewer.
  * Works whether or not the editor is attached (its edits are flushed first).
  */
-import type { PdfDocument } from '@/engine/pdfium/document';
+import { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { useUiStore } from '@/app/stores/uiStore';
@@ -38,12 +38,17 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
       if (!st.doc || !st.file) return false;
       const before = await currentDocumentBytes();
       if (!before) return false;
-      const doc = useDocumentStore.getState().doc;
-      if (!doc) return false;
-      await op(doc);
-      const after = opts.save ? opts.save(doc) : saveDocument(doc);
-      useHistoryStore.getState().push(label, before);
+      const current = useDocumentStore.getState();
+      if (!current.doc) return false;
+      const doc = await PdfDocument.open(before, current.password);
+      let after: Uint8Array;
+      try {
+        await op(doc);
+        after = opts.save ? opts.save(doc) : saveDocument(doc);
+      } finally { doc.dispose(); }
+      if (useDocumentStore.getState().doc !== current.doc) return false;
       await useDocumentStore.getState().replaceBytes(after, opts.password);
+      useHistoryStore.getState().push(label, before);
       useDocumentStore.getState().setDirty(true);
       return true;
     });
@@ -65,10 +70,12 @@ export async function runBytesOp(label: string, op: (bytes: Uint8Array) => Promi
       if (!st.doc || !st.file) return false;
       const before = await currentDocumentBytes();
       if (!before) return false;
+      const current = useDocumentStore.getState().doc;
       const after = await op(before);
       if (after === before) return true;
-      useHistoryStore.getState().push(label, before);
+      if (useDocumentStore.getState().doc !== current) return false;
       await useDocumentStore.getState().replaceBytes(after);
+      useHistoryStore.getState().push(label, before);
       useDocumentStore.getState().setDirty(true);
       return true;
     });

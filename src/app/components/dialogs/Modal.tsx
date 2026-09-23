@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
 export interface ModalProps {
   open: boolean;
@@ -15,6 +16,7 @@ export interface ModalProps {
 
 /** Shared dialog chrome (Radix Dialog with our styling). */
 export function Modal({ open, onOpenChange, title, description, children, width = 'sm', testId }: ModalProps) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -22,7 +24,7 @@ export function Modal({ open, onOpenChange, title, description, children, width 
         <Dialog.Content
           data-testid={testId}
           className={clsx(
-            'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-200 bg-white p-5 shadow-2xl outline-none',
+            'fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 shadow-2xl outline-none',
             width === 'sm' && 'w-[380px]',
             width === 'md' && 'w-[520px]',
             width === 'lg' && 'w-[720px]',
@@ -38,7 +40,7 @@ export function Modal({ open, onOpenChange, title, description, children, width 
               )}
             </div>
             <Dialog.Close asChild>
-              <button type="button" aria-label="Close" className="rounded p-1 text-slate-500 hover:bg-slate-100">
+              <button type="button" aria-label={t('common.close')} className="rounded p-1 text-slate-500 hover:bg-slate-100">
                 <X size={16} />
               </button>
             </Dialog.Close>

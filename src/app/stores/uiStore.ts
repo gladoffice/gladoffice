@@ -20,6 +20,14 @@ export interface UnsavedPrompt {
 }
 
 export type DialogKind =
+  | 'trust'
+  | 'bates'
+  | 'compare'
+  | 'measure'
+  | 'batch'
+  | 'html'
+  | 'pdfa'
+  | 'scanner'
   | 'insertPages'
   | 'deletePages'
   | 'extractPages'
@@ -61,6 +69,7 @@ export interface UiState {
   busy: string | null;
   /** Progress line shown under the busy spinner (e.g. "OCR page 2 of 5"). */
   busyDetail: string | null;
+  busyCancel: (() => void) | null;
 
   setPasswordPrompt(p: PasswordPrompt | null): void;
   openDialog(kind: DialogKind, payload?: Record<string, unknown>): void;
@@ -74,6 +83,7 @@ export interface UiState {
   dismissToast(id: number): void;
   setBusy(label: string | null): void;
   setBusyDetail(detail: string | null): void;
+  setBusyCancel(cancel: (() => void) | null): void;
 }
 
 let toastId = 0;
@@ -87,6 +97,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   toasts: [],
   busy: null,
   busyDetail: null,
+  busyCancel: null,
 
   setPasswordPrompt(passwordPrompt) {
     set({ passwordPrompt });
@@ -128,9 +139,12 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ toasts: get().toasts.filter((t) => t.id !== id) });
   },
   setBusy(busy) {
-    set(busy ? { busy } : { busy, busyDetail: null });
+    set(busy ? { busy } : { busy, busyDetail: null, busyCancel: null });
   },
   setBusyDetail(busyDetail) {
     set({ busyDetail });
+  },
+  setBusyCancel(busyCancel) {
+    set({ busyCancel });
   },
 }));

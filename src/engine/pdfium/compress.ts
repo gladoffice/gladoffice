@@ -7,6 +7,7 @@ import { clearMetadata } from './metadata';
 import { copyRgbaToBgraHeap } from '../text/pdfiumBitmapUtils';
 
 export interface CompressOptions {
+  signal?: AbortSignal;
   /** Images above this effective resolution are resampled down to it. */
   maxDpi: number;
   /** When given, resampled images are re-encoded as JPEG through this encoder (browser canvas). */
@@ -119,14 +120,17 @@ export async function compressDocument(
   opts: CompressOptions,
   encodeJpeg?: JpegEncoder,
 ): Promise<CompressReport> {
+  if (!Number.isFinite(opts.maxDpi) || opts.maxDpi < 36 || opts.maxDpi > 2400) throw new Error('Invalid compression resolution');
   const m = doc.m;
   const report: CompressReport = { imagesResampled: 0, imagesSeen: 0 };
   const done = new Set<number>();
   for (let p = 0; p < doc.pageCount; p++) {
+    opts.signal?.throwIfAborted();
     const page = doc.page(p);
     const n = m.FPDFPage_CountObjects(page);
     let changed = false;
     for (let i = 0; i < n; i++) {
+      opts.signal?.throwIfAborted();
       const obj = m.FPDFPage_GetObject(page, i);
       if (!obj || m.FPDFPageObj_GetType(obj) !== FPDF_PAGEOBJ_IMAGE || done.has(obj)) continue;
       done.add(obj);
@@ -171,6 +175,7 @@ export async function compressDocument(
     }
     if (changed) m.FPDFPage_GenerateContent(page);
     if (opts.flattenAnnotations) m.FPDFPage_Flatten(page, 0);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
   if (opts.removeMetadata) clearMetadata(doc);
   return report;

@@ -1,6 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
+import { browserFont } from '@/engine/fonts/browserFont';
 
 // The overlay used to collapse every document font to one of three generic CSS
 // stacks, so editing text visibly changed its shape. PDFium will hand back the
@@ -122,7 +123,7 @@ function readFontData(
     // allocation that grows memory, and FontFace rejects a shared buffer.
     const copy = new Uint8Array(new ArrayBuffer(size));
     copy.set(heap);
-    return copy;
+    return browserFont(copy);
   } catch {
     return null;
   } finally {
@@ -132,7 +133,7 @@ function readFontData(
 }
 
 /** A face larger than this is a corrupt length, not a font. */
-const MAX_FACE_BYTES = 8 * 1024 * 1024;
+const MAX_FACE_BYTES = 32 * 1024 * 1024;
 /** Total face bytes to hold for one document, so a font-heavy file can't balloon. */
 const MAX_TOTAL_FACE_BYTES = 48 * 1024 * 1024;
 let faceBytesHeld = 0;

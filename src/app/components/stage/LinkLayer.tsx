@@ -7,18 +7,18 @@ import { getPlatform } from '@/platform';
 
 /** Clickable hot-spots for the page's link annotations (viewer mode). */
 export function LinkLayer({ pageIndex, zoom, revision }: { pageIndex: number; zoom: number; revision: number }) {
+  const doc = useDocumentStore((s) => s.doc);
   const goToPage = useViewStore((s) => s.goToPage);
   // Reading the links is synchronous and cheap, so derive rather than sync via
   // an effect. `revision` is part of the key: the page's annotations may change.
   const links = useMemo<(PageLink & { device: DeviceRect })[]>(() => {
-    const doc = useDocumentStore.getState().doc;
     if (!doc || doc.isDisposed || revision < 0) return [];
     try {
       return readLinks(doc, pageIndex).map((l) => ({ ...l, device: rectToDevice(doc, pageIndex, l.rect, zoom) }));
     } catch {
       return [];
     }
-  }, [pageIndex, zoom, revision]);
+  }, [doc, pageIndex, zoom, revision]);
 
   if (!links.length) return null;
   return (

@@ -24,6 +24,7 @@ export function useFileActions() {
     const next: OpenedFile = {
       name: result.name ?? file.name,
       bytes,
+      ...(!forceDialog && file.recentId ? { recentId: file.recentId } : {}),
       ...(result.handle ? { handle: result.handle } : file.handle ? { handle: file.handle } : {}),
       ...(result.path ? { path: result.path } : file.path ? { path: file.path } : {}),
     };

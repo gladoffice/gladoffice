@@ -21,6 +21,10 @@ export interface SignatureReport {
   coversWholeDocument: boolean;
   /** DocMDP permission level when the signature certifies the document. */
   docMdp: number;
+  trusted?: boolean;
+  chainError?: string;
+  timestamp?: { time?: Date; valid: boolean; trusted: boolean; error?: string };
+  ltv?: 'verified' | 'incomplete' | 'absent';
   error?: string;
 }
 
@@ -91,10 +95,12 @@ export function verifyCms(cmsDer: Uint8Array, data: Uint8Array): { intact: boole
     const signer = parseSigner(signedData);
     if (!signer) return { intact: false, error: 'No signer' };
     const certs = p7.certificates ?? [];
-    // Match the signer certificate by serial number.
+    // A serial is only unique within its issuing CA.
     const serialAsn = (signer.issuerAndSerial.value as forge.asn1.Asn1[])[1]!;
     const serial = forge.util.bytesToHex(serialAsn.value as string).replace(/^0+(?=.)/, '');
-    const cert = certs.find((c) => c.serialNumber.replace(/^0+(?=.)/, '').toLowerCase() === serial.toLowerCase()) ?? certs[0];
+    const issuer = (signer.issuerAndSerial.value as forge.asn1.Asn1[])[0]!;
+    const cert = certs.find((c) => c.serialNumber.replace(/^0+(?=.)/, '').toLowerCase() === serial.toLowerCase() &&
+      forge.asn1.toDer(forge.pki.distinguishedNameToAsn1(c.issuer)).getBytes() === forge.asn1.toDer(issuer).getBytes());
     if (!cert) return { intact: false, error: 'No certificate' };
     const md = mdFor(signer.digestAlgorithm);
     if (!md) return { intact: false, signer: cert, error: `Unsupported digest ${signer.digestAlgorithm}` };
@@ -147,7 +153,7 @@ export function countSignatures(doc: PdfDocument): number {
 }
 
 /** Verify every signature in an open document against its bytes (unsigned fields are skipped). */
-export function verifySignatures(doc: PdfDocument, bytes: Uint8Array): SignatureReport[] {
+export function verifySignatures(doc: PdfDocument, bytes: Uint8Array, inspect?: (report: SignatureReport, cms: Uint8Array, data: Uint8Array) => void): SignatureReport[] {
   const m = doc.m;
   const out: SignatureReport[] = [];
   const count = m.FPDF_GetSignatureCount(doc.handle);
@@ -169,13 +175,19 @@ export function verifySignatures(doc: PdfDocument, bytes: Uint8Array): Signature
       return new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer, p, contentsLen).slice();
     });
     if (contentsLen === 0) continue; // unsigned field
-    if (range.length < 4) {
+    if (range.length !== 4) {
       out.push({ ...report, error: 'Signature has no ByteRange' });
       continue;
     }
     const [a, b, c, d] = range as [number, number, number, number];
-    if (a + b > bytes.length || c + d > bytes.length) {
+    if (a !== 0 || !range.every((n) => Number.isSafeInteger(n) && n >= 0) || b <= 0 || c <= b || c + d > bytes.length) {
       out.push({ ...report, error: 'ByteRange outside the file' });
+      continue;
+    }
+    // Only the signature hex string may be omitted, never a page or object.
+    const gap = toBinary(bytes.subarray(b, c));
+    if (!/^<[\da-f\s]*>$/i.test(gap) || forge.util.hexToBytes(gap.slice(1, -1).replace(/\s/g, '')) !== toBinary(contents)) {
+      out.push({ ...report, error: 'ByteRange does not exclude exactly the signature Contents' });
       continue;
     }
     const data = new Uint8Array(b + d);
@@ -191,10 +203,13 @@ export function verifySignatures(doc: PdfDocument, bytes: Uint8Array): Signature
       report.signer = displayName(v.signer);
       report.issuer = displayName(v.signer, 'issuer');
       report.selfSigned = v.signer.isIssuer(v.signer);
-      const at = v.signingTime ?? new Date();
+      // CMS signingTime is a claim; only a trusted timestamp can establish a
+      // historical validation time (handled by verifySignaturesDetailed).
+      const at = new Date();
       report.certificateValid = v.signer.validity.notBefore <= at && at <= v.signer.validity.notAfter;
     }
     report.signingTime = v.signingTime;
+    inspect?.(report, trimmed, data);
     out.push(report);
   }
   return out;

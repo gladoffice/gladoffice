@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { DropdownMenu } from 'radix-ui';
 import { ChevronRight, Clock, Combine, FilePlus2, FolderOpen, Images, Info, Languages, Printer, Save, SaveAll, Settings2, X } from 'lucide-react';
 import clsx from 'clsx';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { getCjkRegion, setCjkRegion, type CjkRegion } from '@/engine/text/config';
 import { useFileActions } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
@@ -47,6 +48,7 @@ const contentClass = 'z-50 min-w-[200px] rounded-md border border-slate-200 bg-w
 
 export function FileMenu() {
   const { t, i18n } = useTranslation();
+  const [cjkRegion, updateCjkRegion] = useState(getCjkRegion);
   const recents = useRecents();
   const actions = useFileActions();
   const hasDoc = useDocumentStore((s) => s.doc !== null);
@@ -126,6 +128,27 @@ export function FileMenu() {
                         <DropdownMenu.ItemIndicator>•</DropdownMenu.ItemIndicator>
                       </span>
                       <span className="flex-1">{LANGUAGE_NAMES[lng]}</span>
+                    </DropdownMenu.RadioItem>
+                  ))}
+                </DropdownMenu.RadioGroup>
+              </DropdownMenu.SubContent>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Sub>
+          <DropdownMenu.Sub>
+            <DropdownMenu.SubTrigger className={itemClass}>
+              <Languages size={16} /><span className="flex-1">{t('file.cjkForms')}</span><ChevronRight size={14} />
+            </DropdownMenu.SubTrigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.SubContent className={contentClass} sideOffset={4}>
+                <DropdownMenu.RadioGroup value={cjkRegion} onValueChange={(value) => {
+                  const region = value as CjkRegion;
+                  setCjkRegion(region); updateCjkRegion(region);
+                  try { localStorage.setItem('gladoffice-pdf-cjk-region', region); } catch { /* Storage is optional. */ }
+                }}>
+                  {(['SC', 'TC', 'JP'] as const).map((region) => (
+                    <DropdownMenu.RadioItem key={region} value={region} className={itemClass}>
+                      <span className="w-4"><DropdownMenu.ItemIndicator>•</DropdownMenu.ItemIndicator></span>
+                      {{ SC: '简体中文', TC: '繁體中文', JP: '日本語' }[region]}
                     </DropdownMenu.RadioItem>
                   ))}
                 </DropdownMenu.RadioGroup>

@@ -5,6 +5,9 @@ import { exportXfdf, importXfdf, parseXfdfValues } from '@/engine/forms/xfdf';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
+import { readFileSync } from 'node:fs';
+import { readUtf16 } from '@/engine/pdfium/memory';
+import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
 
 async function reopen(doc: PdfDocument): Promise<PdfDocument> {
   const bytes = doc.save();
@@ -13,6 +16,37 @@ async function reopen(doc: PdfDocument): Promise<PdfDocument> {
 }
 
 describe('forms engine', () => {
+  function nativeTooltip(doc: PdfDocument): string {
+    const annot = doc.m.FPDFPage_GetAnnot(doc.page(0), 0);
+    try { return readUtf16(doc.m, (b, n) => doc.m.FPDFAnnot_GetFormFieldAlternateName(doc.form, annot, b, n)); }
+    finally { doc.m.FPDFPage_CloseAnnot(annot); }
+  }
+  for (const algorithm of ['RC4-40', 'RC4-128', 'AES-128', 'AES-256-R5', 'AES-256']) {
+    for (const password of ['open', 'owner']) {
+      it(`writes Unicode tooltips to the field dictionary under ${algorithm} using the ${password} password`, async () => {
+        const bytes = new Uint8Array(readFileSync(`tests/fixtures/encryption/${algorithm}.pdf`));
+        const doc = await PdfDocument.open(bytes, password);
+        createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 30, bottom: 50, right: 200, top: 75 }, name: 'name', alternateName: '姓名 — Name 𠀀' });
+        const saved = doc.save(); doc.dispose();
+        await expect(PdfDocument.open(saved)).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
+        const reopened = await PdfDocument.open(saved, password);
+        expect(isEncrypted(reopened)).toBe(true);
+        expect(nativeTooltip(reopened)).toBe('姓名 — Name 𠀀');
+        updateField(reopened, 0, 0, { alternateName: '' });
+        const cleared = await PdfDocument.open(reopened.save(), password);
+        expect(nativeTooltip(cleared)).toBe('');
+        reopened.dispose(); cleared.dispose();
+      });
+    }
+  }
+  it('writes tooltips when encryption is added in the same save', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 30, bottom: 50, right: 200, top: 75 }, name: 'name', alternateName: 'Your name' });
+    encryptDocument(doc, { userPassword: 'open', ownerPassword: 'owner' });
+    const saved = await PdfDocument.open(doc.save(), 'open');
+    expect(nativeTooltip(saved)).toBe('Your name');
+    doc.dispose(); saved.dispose();
+  });
   it('creates every field type, saves and reads back', async () => {
     let doc = await PdfDocument.open(await makeFixture('blank'));
     createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 72, bottom: 700, right: 300, top: 724 }, name: 'name', alternateName: 'Your name', value: 'Ada', fontSize: 11, maxLen: 40 });
@@ -27,6 +61,7 @@ describe('forms engine', () => {
     expect(fields.map((f) => f.type)).toEqual([6, 2, 3, 4, 5, 1]);
     expect(fields.map((f) => f.name)).toEqual(['name', 'agree', 'color', 'country', 'toppings', 'submit']);
     const text = fields[0]!;
+    expect(nativeTooltip(doc)).toBe('Your name');
     expect(text).toMatchObject({ value: 'Ada', alternateName: 'Your name', maxLen: 40 });
     expect(text.fontSize).toBeCloseTo(11, 0);
     expect(fields[1]).toMatchObject({ checked: false, exportValue: 'Yes' });

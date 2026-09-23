@@ -17,7 +17,7 @@ export interface FontFamilyOption {
   label: string;
 }
 
-/** Base-14 families, renderable by every viewer without embedding. */
+/** Standard PDF faces plus bundled regional CJK font programs. */
 export const BUILT_IN_FONT_FAMILIES: FontFamilyOption[] = [
   { value: 'Helvetica', label: 'Helvetica' },
   { value: 'Helvetica-Bold', label: 'Helvetica Bold' },
@@ -27,6 +27,9 @@ export const BUILT_IN_FONT_FAMILIES: FontFamilyOption[] = [
   { value: 'Times-Italic', label: 'Times Italic' },
   { value: 'Courier', label: 'Courier' },
   { value: 'Courier-Bold', label: 'Courier Bold' },
+  { value: 'Noto Sans SC', label: 'Noto Sans SC · 简体中文' },
+  { value: 'Noto Sans TC', label: 'Noto Sans TC · 繁體中文' },
+  { value: 'Noto Sans JP', label: 'Noto Sans JP · 日本語' },
 ];
 
 interface FontFamilySelectProps {

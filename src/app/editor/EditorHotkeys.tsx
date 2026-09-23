@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { editorStore, exitEditMode, isEditing } from '@/app/editor/editorSession';
+import { editorStore, exitEditMode, isEditing, withTextFonts } from '@/app/editor/editorSession';
 import { useEditorKeyboardShortcuts } from '@/app/editor/hooks/useEditorKeyboardShortcuts';
 import { useEditorClipboard } from '@/app/editor/hooks/useEditorClipboard';
 import { useSelectionActions } from '@/app/editor/hooks/useSelectionActions';
@@ -39,8 +39,10 @@ export function EditorHotkeys() {
     const page = doc.page(pageIndex);
     const anchor = page.display.invert(page.width / 2 - 80, page.height * 0.55);
     const cmd = new InsertTextCommand({ pageIndex, x: anchor.x, y: anchor.y, text: normalised });
-    editorStore.dispatch(cmd);
-    if (cmd.insertedRunId) editorStore.selection.selectOne(cmd.insertedRunId);
+    withTextFonts(normalised, () => {
+      editorStore.dispatch(cmd);
+      if (cmd.insertedRunId) editorStore.selection.selectOne(cmd.insertedRunId);
+    });
   }, []);
 
   useEditorKeyboardShortcuts({

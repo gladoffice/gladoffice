@@ -10,6 +10,8 @@ import { readPermissions } from '@/engine/pdfium/security';
 import { Button, Modal, ModalButtons } from './Modal';
 import { Checkbox, Field, Row, SelectInput, TextInput } from './form';
 import type { OpenedFile } from '@/platform';
+import { getPlatform } from '@/platform';
+import type { ValidationFiles } from '@/engine/sign/ltv';
 
 export function SignDialog({ onClose, payload }: { onClose: () => void; payload?: Record<string, unknown> }) {
   const { t } = useTranslation();
@@ -26,6 +28,10 @@ export function SignDialog({ onClose, payload }: { onClose: () => void; payload?
   const [file, setFile] = useState<OpenedFile | null>(null);
   const [password, setPassword] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [timestamp, setTimestamp] = useState(false);
+  const [timestampUrl, setTimestampUrl] = useState('');
+  const [validationData, setValidationData] = useState<ValidationFiles>();
+  const [submitting, setSubmitting] = useState(false);
   const alreadySigned = !!doc && isSigned(doc);
   const canCertify = !alreadySigned;
   const locked = !!doc && (() => {
@@ -54,10 +60,22 @@ export function SignDialog({ onClose, payload }: { onClose: () => void; payload?
     }
   };
   const submit = async () => {
-    if (!id) return;
-    const ok = await protectActions.sign({ pageIndex, rect, reason: reason.trim() || undefined, location: location.trim() || undefined, certify: certify && canCertify ? (Number(level) as 1 | 2 | 3) : undefined });
-    if (ok) useUiStore.getState().toast('success', t('dialogs.sign.done'));
-    onClose();
+    if (!id || submitting) return;
+    setSubmitting(true);
+    try {
+      const ok = await protectActions.sign({ pageIndex, rect, reason: reason.trim() || undefined, location: location.trim() || undefined,
+        timestampUrl: timestamp ? timestampUrl.trim() : undefined, validationData,
+        certify: certify && canCertify ? (Number(level) as 1 | 2 | 3) : undefined });
+      if (ok) { useUiStore.getState().toast('success', t('dialogs.sign.done')); onClose(); }
+    } finally { setSubmitting(false); }
+  };
+  const pickValidation = async () => {
+    try {
+      const files = await getPlatform().openFiles({ multiple: true, filters: [{ name: 'Validation data (DER)', extensions: ['cer', 'der', 'crt', 'crl', 'ocsp'] }] });
+      if (!files.length) return;
+      const { parseValidationFiles } = await import('@/engine/sign/ltv');
+      setValidationData(parseValidationFiles(files.map((f) => f.bytes))); setLoadError(null);
+    } catch (e) { setLoadError(e instanceof Error ? e.message : String(e)); }
   };
 
   return (
@@ -100,6 +118,18 @@ export function SignDialog({ onClose, payload }: { onClose: () => void; payload?
           )}
         </div>
         <p className="text-[12px] text-slate-600">{rect ? t('dialogs.sign.visible') : t('dialogs.sign.invisible')}</p>
+        <Checkbox label={t('signatures.addTimestamp')} checked={timestamp} onChange={setTimestamp} />
+        {timestamp && <Field label={t('signatures.timestampServer')}>
+          <TextInput value={timestampUrl} onChange={(e) => setTimestampUrl(e.target.value)} placeholder="https://" />
+          <p className="mt-1 text-[11px] text-slate-500">{t('signatures.timestampHelp')}</p>
+        </Field>}
+        <div className="flex items-center gap-2 text-[12px]">
+          <Button onClick={() => void pickValidation()}>{t('signatures.addValidationData')}</Button>
+          {validationData && <><span>{validationData.certificates.length + validationData.crls.length + validationData.ocsps.length} {t('signatures.evidenceFiles')}</span>
+            <Button onClick={() => setValidationData(undefined)}>{t('common.clear')}</Button></>}
+        </div>
+        <p className="text-[11px] text-slate-500">{t('signatures.validationHelp')}</p>
+        {id && loadError && <p role="alert" className="text-[12px] text-red-600">{loadError}</p>}
         <Row>
           <Field label={t('dialogs.sign.reason')} className="flex-1">
             <TextInput value={reason} onChange={(e) => setReason(e.target.value)} data-testid="sign-reason" />
@@ -132,7 +162,7 @@ export function SignDialog({ onClose, payload }: { onClose: () => void; payload?
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!id} onClick={() => void submit()} testId="sign-submit">
+        <Button variant="primary" disabled={!id || submitting || (timestamp && !timestampUrl.trim())} onClick={() => void submit()} testId="sign-submit">
           {certify ? t('dialogs.sign.certifySubmit') : t('dialogs.sign.submit')}
         </Button>
       </ModalButtons>

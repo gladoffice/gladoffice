@@ -33,7 +33,8 @@ pnpm install       # also copies the tesseract.js worker/core into public/tesser
 pnpm dev           # web app at http://localhost:1420
 pnpm tauri dev     # desktop app (needs the Rust toolchain and Tauri prerequisites)
 pnpm test          # engine + app unit tests (vitest)
-pnpm test:e2e      # Playwright end-to-end tests against the dev server (uses system Chrome)
+pnpm exec playwright install --with-deps chromium firefox webkit
+pnpm test:e2e      # Playwright tests; Chromium plus Firefox/WebKit recent-file coverage
 pnpm typecheck
 pnpm lint
 pnpm build         # web static build in dist/
@@ -42,6 +43,40 @@ pnpm tauri build   # desktop installers
 
 Office conversions call a system-installed LibreOffice (`soffice --headless`). Set
 `GLADOFFICE_PDF_SOFFICE=/path/to/soffice` to point at a non-standard installation.
+Conversions show their current stage and elapsed time and can be cancelled. Each job
+uses its own temporary profile; cancellation stops the process tree and removes
+temporary files.
+
+Browsers without file handles store local copies for Recent files in IndexedDB.
+Clearing the recent list removes these copies. Files remain on the device.
+
+The icon master is `public/favicon.svg`. Rebuild desktop, web and maskable icons with
+`node scripts/build-icons.mjs`.
+
+Chinese/Japanese text editing and OCR load regular Noto Sans SC (10.7 MB), TC
+(7.2 MB), or JP (5.9 MB) on demand. File → CJK glyph forms selects the fallback;
+the font picker can also apply a regional face explicitly. Rare Han characters
+use an additional 30.7 MB font derived from Hanazono 2017 (extensions B–F).
+Characters outside the installed packages report a coverage error. The desktop
+bundle includes all programs; the web caches each only after first use. Rebuild
+fonts and test fixtures with `python3 scripts/build-cjk-font.py` (fonttools 4.63.0).
+
+Digital signatures distinguish intact content from trusted identity. Under Protect →
+Trusted certificates, import X.509 DER/PEM certificates and verify their fingerprints
+before trusting them. Trust decisions stay on the device; document certificates are
+never trusted automatically. Signing can request an RFC 3161 timestamp from a user
+specified HTTPS server (only the signature digest is sent; browser CORS must be allowed).
+The timestamp’s nonce, imprint, signature, timestamp-only key usage and trusted chain
+are checked before signing completes. DER certificates, CRLs and OCSP responses can
+be embedded in a DSS revision for offline validation. The panel marks evidence as
+verified only when both signer and timestamp paths and revocation evidence validate
+at the trusted timestamp. Missing evidence remains explicitly incomplete. Claimed
+CMS signing times do not establish historical certificate validity.
+
+Applying redactions removes affected form fields and linked comments, then fully
+rewrites the PDF to remove old revisions and unused objects. This invalidates
+existing digital signatures while retaining document encryption. The operation
+leaves the open document unchanged if the rewrite cannot complete safely.
 
 ### Layout
 

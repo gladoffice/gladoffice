@@ -1,9 +1,8 @@
 /** OCR: render → recognise → invisible text layer. */
 import type { PdfDocument } from '../pdfium/document';
-import { renderPage } from '../pdfium/render';
 import { extractPageText } from '../pdfium/text';
 import { ensureFallbackFontBytes } from '../pdfium/objects';
-import { encodeRgbaAsPng } from '../convert/png';
+import { createOcrRenderer, type OcrRenderer } from './rasterClient';
 import { createOcrWorker, recognizeImage, type OcrAssets, type OcrProgress } from './worker';
 import { addInvisibleText, type ImageRotation } from './textLayer';
 import type { Worker } from 'tesseract.js';
@@ -48,24 +47,23 @@ interface Pass {
   score: number;
 }
 
-async function recognizeAt(worker: Worker, doc: PdfDocument, pageIndex: number, dpi: number, rotation: ImageRotation): Promise<Pass> {
-  const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, rotation, annotations: false, forms: false });
-  const png = await encodeRgbaAsPng({ rgba: new Uint8Array(bmp.data.buffer, bmp.data.byteOffset, bmp.data.byteLength), width: bmp.width, height: bmp.height });
+async function recognizeAt(worker: Worker, renderer: OcrRenderer, pageIndex: number, dpi: number, rotation: ImageRotation): Promise<Pass> {
+  const { png, width, height } = await renderer.render(pageIndex, dpi, rotation);
   const words = await recognizeImage(worker, png);
   const good = words.filter((w) => w.confidence >= 30 && /[\p{L}\p{N}]{2,}/u.test(w.text));
   const mean = good.length ? good.reduce((s, w) => s + w.confidence, 0) / good.length : 0;
-  return { rotation, width: bmp.width, height: bmp.height, words, score: mean * Math.min(1, good.length / 5) };
+  return { rotation, width, height, words, score: mean * Math.min(1, good.length / 5) };
 }
 
 /**
  * Recognise the page as displayed; when that reads poorly (sideways scans),
  * try the other orientations and keep the most confident one.
  */
-async function recognizeBestOrientation(worker: Worker, doc: PdfDocument, pageIndex: number, dpi: number, detect: boolean): Promise<Pass> {
-  let best = await recognizeAt(worker, doc, pageIndex, dpi, 0);
+async function recognizeBestOrientation(worker: Worker, renderer: OcrRenderer, pageIndex: number, dpi: number, detect: boolean): Promise<Pass> {
+  let best = await recognizeAt(worker, renderer, pageIndex, dpi, 0);
   if (!detect || best.score >= 60) return best;
   for (const r of [1, 3, 2] as ImageRotation[]) {
-    const pass = await recognizeAt(worker, doc, pageIndex, dpi, r);
+    const pass = await recognizeAt(worker, renderer, pageIndex, dpi, r);
     if (pass.score > best.score) best = pass;
     if (best.score >= 75) break;
   }
@@ -90,16 +88,20 @@ export async function ocrPages(doc: PdfDocument, pages: number[], opts: OcrOptio
   let done = 0;
   const report = (p: OcrProgress) => opts.onProgress?.({ page: current, done, total: todo.length, status: p.status, progress: p.progress });
   const worker = await createOcrWorker(langs, opts.assets, report);
+  let renderer: OcrRenderer | undefined;
   try {
+    renderer = await createOcrRenderer(doc);
     for (const i of todo) {
       current = i;
-      const best = await recognizeBestOrientation(worker, doc, i, dpi, opts.detectOrientation ?? true);
+      const best = await recognizeBestOrientation(worker, renderer, i, dpi, opts.detectOrientation ?? true);
+      await ensureFallbackFontBytes(best.words.filter((w) => w.confidence >= (opts.minConfidence ?? 30)).map((w) => w.text).join(' '));
       result.words += addInvisibleText(doc, i, best.words, { width: best.width, height: best.height, rotation: best.rotation }, opts.minConfidence ?? 30);
       result.pagesProcessed++;
       done++;
       report({ status: 'page done', progress: 1 });
     }
   } finally {
+    renderer?.dispose();
     await worker.terminate();
   }
   return result;

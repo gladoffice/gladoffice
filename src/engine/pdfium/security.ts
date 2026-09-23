@@ -68,11 +68,14 @@ export function encryptDocument(doc: PdfDocument, opts: EncryptOptions): void {
   if (!doc.m.EPDF_SetEncryption(doc.handle, opts.userPassword, owner, perms | 0)) {
     throw new PdfError('INTERNAL', 'EPDF_SetEncryption failed');
   }
+  doc.rememberPassword(opts.userPassword);
 }
 
 /** Unlock owner permissions with the owner password (needed before removing security). */
 export function unlockOwner(doc: PdfDocument, ownerPassword: string): boolean {
-  return doc.m.EPDF_UnlockOwnerPermissions(doc.handle, ownerPassword);
+  const ok = doc.m.EPDF_UnlockOwnerPermissions(doc.handle, ownerPassword);
+  if (ok) doc.rememberPassword(ownerPassword);
+  return ok;
 }
 
 /** Mark the document for decryption on the next save. */

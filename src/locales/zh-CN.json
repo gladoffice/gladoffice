@@ -11,7 +11,8 @@
     "new": "新建空白 PDF",
     "dropHint": "或将 PDF 拖放到此窗口的任意位置",
     "recent": "最近使用的文件",
-    "noRecent": "暂无最近使用的文件"
+    "noRecent": "暂无最近使用的文件",
+    "recentCopies": "本浏览器会保存文件副本。清空最近文件列表即可删除这些副本。"
   },
   "file": {
     "menu": "文件",
@@ -29,7 +30,8 @@
     "about": "关于 GladOffice PDF",
     "noRecent": "无最近使用的文件",
     "clearRecent": "清除列表",
-    "language": "语言"
+    "language": "语言",
+    "cjkForms": "中日文字形"
   },
   "ribbon": {
     "tabs": {
@@ -190,6 +192,7 @@
     "rendering": "渲染中…",
     "modified": "已修改",
     "working": "处理中…",
+    "loadingTextFont": "正在加载文字字体…",
     "signed": "已签名",
     "encrypted": "已保护"
   },
@@ -209,6 +212,8 @@
       "cancel": "取消"
     },
     "error": {
+      "fontDownload": "无法加载中文／日文字体，此次编辑未应用。请连接网络后重试。",
+      "fontCoverage": "字体不支持输入的部分字符，此次编辑未应用。",
       "title": "出了点问题",
       "invalidFile": "“{{name}}”不是有效的 PDF 文件。",
       "unsupportedSecurity": "“{{name}}”使用了不受支持的安全处理程序。",
@@ -407,7 +412,7 @@
       "title": "应用涂黑",
       "body": "将应用 {{count}} 处涂黑标记。",
       "none": "尚未标记任何涂黑内容。请先使用“标记文本”或“标记区域”。",
-      "warning": "应用后将从文档中永久删除标记的内容，保存后无法撤销。",
+      "warning": "应用后会永久删除标记内容、受影响的表单字段及相关批注，并重写文件，使已有数字签名失效。",
       "rasterize": "同时将受影响的页面转换为图像",
       "rasterizeHint": "删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。",
       "submit": "应用",
@@ -492,7 +497,9 @@
     "comingSoon": "敬请期待",
     "yes": "是",
     "no": "否",
-    "browse": "浏览…"
+    "browse": "浏览…",
+    "remove": "移除",
+    "clear": "清空"
   },
   "edit": {
     "groups": {
@@ -688,7 +695,8 @@
     "status": {
       "valid": "签名有效",
       "modified": "签名后文档已更改",
-      "invalid": "签名无效"
+      "invalid": "签名无效",
+      "untrusted": "签名完整，但签署者尚未受信任"
     },
     "certified": "已认证",
     "unknownSigner": "未知签名者",
@@ -697,7 +705,7 @@
     "notIntact": "已签名的内容已被更改。",
     "unchanged": "签名后没有任何更改。",
     "changedAfter": "此签名之后有过更改（后续修订版本）。",
-    "certValid": "证书在签名时有效。",
+    "certValid": "证书在验证所用日期内有效。",
     "certExpired": "证书已过期或尚未生效。",
     "selfSigned": "自签名证书（身份未经权威机构验证）。",
     "issuedBy": "颁发者：{{issuer}}",
@@ -705,10 +713,151 @@
       "1": "不允许任何更改。",
       "2": "允许填写表单和签名。",
       "3": "允许填写表单、签名和批注。"
+    },
+    "trustStore": "受信任证书",
+    "trustHelp": "请从可信来源导入证书，并核对 SHA-256 指纹后再添加。这些信任设置仅保存在本机。",
+    "expires": "有效期至 {{date}}",
+    "importCertificates": "选择证书…",
+    "trustSelected": "信任选中的证书",
+    "addTimestamp": "添加可信时间戳",
+    "timestampServer": "时间戳服务器",
+    "timestampHelp": "请先在「保护 → 受信任证书」中导入时间戳机构的根证书。仅签名摘要会发送到此 HTTPS 服务器；服务器需允许浏览器访问。",
+    "addValidationData": "添加验证资料…",
+    "evidenceFiles": "个文件",
+    "validationHelp": "可选的 DER 证书、证书吊销列表和 OCSP 响应会嵌入文档，供离线验证使用。签名面板会显示资料是否完整并通过验证。",
+    "verifying": "正在验证签名…",
+    "trustedChain": "证书链受信任",
+    "untrustedChain": "证书链尚未受信任",
+    "trustedTimestamp": "可信时间戳",
+    "untrustedTimestamp": "时间戳无效或不受信任",
+    "ltv": {
+      "verified": "已按可信时间戳验证嵌入的吊销资料",
+      "incomplete": "嵌入的验证资料不完整或未通过验证",
+      "absent": "未嵌入吊销资料"
     }
   },
   "convert": {
     "needsLibreOffice": "请安装 LibreOffice 以转换 Office 文档。",
-    "desktopOnly": "转换 Office 文档需要使用已安装 LibreOffice 的桌面版应用。"
+    "desktopOnly": "转换 Office 文档需要使用已安装 LibreOffice 的桌面版应用。",
+    "officeProgress": {
+      "preparing": "正在准备文档…",
+      "converting": "正在转换… {{seconds}} 秒",
+      "reading": "正在读取转换结果…",
+      "cancelling": "正在取消…"
+    }
+  },
+  "bates": {
+    "title": "Bates 编号",
+    "prefix": "前缀",
+    "suffix": "后缀",
+    "start": "起始编号",
+    "digits": "最少位数"
+  },
+  "compare": {
+    "title": "文档对比",
+    "choose": "选择第二个 PDF…",
+    "password": "第二个 PDF 的密码（如需要）",
+    "run": "开始对比",
+    "summary": "共 {{total}} 页，其中 {{changed}} 页有差异",
+    "page": "页面",
+    "view": "视图",
+    "difference": "差异",
+    "sideBySide": "并排显示",
+    "text": "提取的文本",
+    "before": "原文档",
+    "after": "第二个文档",
+    "legend": "按页码逐页对比。红色表示原文档较深的像素，蓝色表示第二个文档较深的像素；细微的渲染差异也可能被标出。",
+    "status": {
+      "same": "相同",
+      "changed": "有改动",
+      "added": "新增",
+      "removed": "已删除"
+    }
+  },
+  "measure": {
+    "title": "测量",
+    "mode": "测量类型",
+    "distance": "距离",
+    "perimeter": "周长",
+    "area": "面积",
+    "unit": "单位",
+    "scale": "比例 1 :",
+    "help": "距离测量请点击两个端点，周长或面积测量请依次点击闭合多边形的顶点。结果以批注和独立标签保存；之后修改形状不会重新计算数值。",
+    "calibrate": "校准比例",
+    "calibrationHelp": "点击已知距离的两个端点，输入实际长度后应用。此窗口中的测量共用该校准比例。",
+    "knownLength": "已知长度",
+    "undoPoint": "撤销顶点",
+    "clear": "清除顶点",
+    "save": "保存测量"
+  },
+  "batch": {
+    "title": "批量处理",
+    "help": "最多选择 100 个 PDF（合计 256 MB）。操作按下方顺序应用于每一页，Bates 编号按文件列表顺序在成功文件间连续递增。原文件不变，结果及报告可下载为 ZIP。",
+    "choose": "选择 PDF…",
+    "password": "PDF 密码",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "operations": "按以下顺序执行",
+    "rotate": "旋转所有页面",
+    "watermark": "添加文字水印",
+    "bates": "连续 Bates 编号",
+    "flatten": "扁平化批注和表单",
+    "compress": "压缩图片",
+    "allowSigned": "允许使数字签名失效（否则跳过已签名文件）",
+    "done": "已完成",
+    "failed": "失败",
+    "cancelled": "已取消",
+    "result": "已完成 {{count}} / {{total}} 个文件。ZIP 中的报告包含失败和取消记录。",
+    "run": "开始处理",
+    "download": "下载 ZIP 和报告"
+  },
+  "html": {
+    "title": "HTML 转 PDF",
+    "help": "将 UTF-8 HTML 文件或粘贴的代码转换为图片页面，保留基本布局、文字样式、表格和内嵌 PNG/JPEG 图片。脚本及外部资源会被忽略，输出中的文字不可选中；如有需要，可随后运行 OCR。最多 5 MB、100 页。",
+    "choose": "选择 HTML 文件…",
+    "source": "HTML 源码",
+    "pageSize": "纸张大小",
+    "margin": "页边距（pt）",
+    "convert": "生成 PDF",
+    "tooLarge": "HTML 文件不得超过 5 MB"
+  },
+  "native": {
+    "listing": "正在查找扫描仪",
+    "scanning": "正在扫描",
+    "converting": "正在转换",
+    "validating": "正在验证"
+  },
+  "pdfa": {
+    "title": "PDF/A",
+    "help": "验证当前文档，或将副本转换为 PDF/A 后使用 veraPDF 验证。转换会扁平化交互内容并使签名失效；只有通过验证的转换结果才能下载。之后编辑文件需重新验证。",
+    "dependencies": "请安装以下本地工具并重启应用：",
+    "profile": "合规级别",
+    "validate": "验证当前 PDF",
+    "convert": "转换并验证",
+    "report": "验证报告",
+    "saveReport": "保存报告",
+    "savePdf": "保存已验证的 PDF/A",
+    "compliant": "已通过 {{profile}} 验证。",
+    "nonCompliant": "未通过 {{profile}} 验证，请在报告中查看失败项。",
+    "encrypted": "PDF/A 不允许加密。请先在“保护”中移除密码保护，再转换或验证。"
+  },
+  "scanner": {
+    "title": "从扫描仪导入",
+    "help": "通过 NAPS2 和本地安装的驱动扫描。平板、自动进纸及双面进纸是否可用取决于设备，扫描完成后会作为新 PDF 打开。",
+    "install": "请从 naps2.com 安装 NAPS2 及扫描仪驱动，然后重启应用。",
+    "driver": "驱动",
+    "refresh": "查找扫描仪",
+    "device": "扫描仪",
+    "noDevices": "此驱动下未找到扫描仪，请检查连接或更换驱动。",
+    "source": "纸张来源",
+    "glass": "平板",
+    "feeder": "自动进纸器",
+    "duplex": "双面进纸器",
+    "resolution": "分辨率",
+    "colorMode": "颜色模式",
+    "color": "彩色",
+    "gray": "灰度",
+    "bw": "黑白",
+    "scan": "开始扫描"
   }
 }

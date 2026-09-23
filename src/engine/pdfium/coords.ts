@@ -56,3 +56,23 @@ export function deviceRectToPage(doc: PdfDocument, pageIndex: number, x0: number
   const b = deviceToPage(doc, pageIndex, x1, y1, scale);
   return { left: Math.min(a.x, b.x), bottom: Math.min(a.y, b.y), right: Math.max(a.x, b.x), top: Math.max(a.y, b.y) };
 }
+
+/**
+ * Matrix mapping "displayed page space" (origin bottom-left, points, y up) to
+ * PDF user space, derived from PDFium's own device→page mapping so /Rotate
+ * and the crop box are honoured.
+ */
+export function displayToPageMatrix(doc: PdfDocument, pageIndex: number): [number, number, number, number, number, number] {
+  const info = doc.pageInfo(pageIndex);
+  const H = info.height;
+  const k = 1000;
+  const p0 = deviceToPage(doc, pageIndex, 0, 0, 1);
+  const p1 = deviceToPage(doc, pageIndex, k, 0, 1);
+  const p2 = deviceToPage(doc, pageIndex, 0, k, 1);
+  const a = (p1.x - p0.x) / k;
+  const b = (p1.y - p0.y) / k;
+  const c = (p2.x - p0.x) / k;
+  const d = (p2.y - p0.y) / k;
+  // device (dx, dy) = (x, H - y)  →  page = M · device
+  return [a, b, -c, -d, p0.x + c * H, p0.y + d * H];
+}

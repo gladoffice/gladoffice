@@ -2457,6 +2457,7 @@ name = "gladoffice-pdf"
 version = "0.1.0"
 dependencies = [
  "env_logger",
+ "libc",
  "log",
  "serde",
  "serde_json",
@@ -2467,6 +2468,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-store",
  "tauri-plugin-window-state",
+ "tempfile",
 ]
 
 [[package]]

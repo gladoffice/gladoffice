@@ -5,7 +5,7 @@ import { ReflowWrapCommand } from '@/engine/text/commands/ReflowWrapCommand';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { MoveTextRunCommand } from '@/engine/text/commands/MoveTextRunCommand';
 import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
-import { editorStore, ensurePageRead } from '@/app/editor/editorSession';
+import { editorStore, ensurePageRead, withTextFonts } from '@/app/editor/editorSession';
 import { useEditorSelection, useEditorState, useHighlightedRunId } from '@/app/editor/hooks/useEditorState';
 import { useViewStore } from '@/app/stores/viewStore';
 import { TextRunOverlay } from './TextRunOverlay';
@@ -99,12 +99,14 @@ export function EditOverlay({ pageIndex, cssScale, paintedRevision }: EditOverla
             else editorStore.selection.selectOne(run.id);
           }}
           onEdit={(nextText) => {
-            const current = editorStore.document?.page(pageIndex).findRun(run.id);
-            if (current && current.text === nextText) return;
-            editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText }));
+            withTextFonts(nextText, () => {
+              const current = editorStore.document?.page(pageIndex).findRun(run.id);
+              if (!current || current.text === nextText) return;
+              editorStore.dispatch(new EditTextCommand({ pageIndex, runId: run.id, nextText }));
+            }, run.text);
           }}
           onMove={(dx, dy) => editorStore.dispatch(new MoveTextRunCommand({ pageIndex, runId: run.id, dx, dy }))}
-          onWrap={(maxWidthPt) => editorStore.dispatch(new ReflowWrapCommand({ pageIndex, runId: run.id, maxWidthPt }))}
+          onWrap={(maxWidthPt) => withTextFonts(run.text, () => editorStore.dispatch(new ReflowWrapCommand({ pageIndex, runId: run.id, maxWidthPt })))}
         />
       ))}
     </div>

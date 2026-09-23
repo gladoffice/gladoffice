@@ -3,7 +3,7 @@ import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
-import { createImageObject, createRectObject, createTextObject, type Base14, type ImageSource, type RGBA } from './objects';
+import { createImageObject, createRectObject, createTextObjects, objectsBounds, type Base14, type ImageSource, type RGBA } from './objects';
 
 export const ANNOT = {
   UNKNOWN: 0,
@@ -359,16 +359,14 @@ function buildTextStamp(doc: PdfDocument, pageIndex: number, annot: number, rect
   if (!m.FPDFAnnot_AppendObject(annot, frame)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
   // Size the text to fit the frame with some padding.
   let size = h * 0.55;
-  let obj = createTextObject(doc, text, { font, size, color: stroke }, { x: 0, y: 0, anchor: 'left' });
-  if (obj) {
-    const b = withAlloc(m, 16, (p) => {
-      m.FPDFPageObj_GetBounds(obj, p, p + 4, p + 8, p + 12);
-      return { w: readF32(m, p + 8) - readF32(m, p), h: readF32(m, p + 12) - readF32(m, p + 4) };
-    });
-    m.FPDFPageObj_Destroy(obj);
-    if (b.w > 0) size = Math.min(size, (size * (w - 16)) / b.w);
-    obj = createTextObject(doc, text, { font, size, color: stroke }, { x: rect.left + w / 2, y: rect.bottom + h / 2, anchor: 'center', vertical: 'middle' });
-    if (obj && !m.FPDFAnnot_AppendObject(annot, obj)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
+  let objects = createTextObjects(doc, text, { font, size, color: stroke }, { x: 0, y: 0, anchor: 'left' });
+  if (objects.length) {
+    const bounds = objectsBounds(doc, objects);
+    const width = bounds.right - bounds.left;
+    for (const obj of objects) m.FPDFPageObj_Destroy(obj);
+    if (width > 0) size = Math.min(size, (size * (w - 16)) / width);
+    objects = createTextObjects(doc, text, { font, size, color: stroke }, { x: rect.left + w / 2, y: rect.bottom + h / 2, anchor: 'center', vertical: 'middle' });
+    for (const obj of objects) if (!m.FPDFAnnot_AppendObject(annot, obj)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
   }
   void pageIndex;
 }

@@ -5,6 +5,9 @@ export interface RecentEntry {
   path?: string;
   /** Web: a persisted FileSystemFileHandle (structured-cloneable). */
   handle?: unknown;
+  /** Web without file handles: a local snapshot and its stable identity. */
+  snapshot?: Uint8Array;
+  recentId?: string;
   openedAt: number;
 }
 
@@ -16,6 +19,7 @@ export interface RecentStorage {
 }
 
 function sameFile(a: RecentEntry, b: RecentEntry): boolean {
+  if (a.recentId || b.recentId) return !!a.recentId && a.recentId === b.recentId;
   if (a.path && b.path) return a.path === b.path;
   const ha = a.handle as { isSameEntry?: (o: unknown) => Promise<boolean> } | undefined;
   if (ha && b.handle && ha === b.handle) return true;

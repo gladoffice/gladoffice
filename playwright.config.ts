@@ -10,8 +10,11 @@ export default defineConfig({
     baseURL: 'http://localhost:1420',
     trace: 'retain-on-failure',
   },
-  // The system Chrome is used so no browser download is needed (also present on GitHub runners).
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testMatch: /recents\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: /recents\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+  ],
   webServer: {
     command: 'pnpm dev',
     port: 1420,

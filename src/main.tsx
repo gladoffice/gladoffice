@@ -5,7 +5,9 @@ import { App } from '@/app/App';
 import { initI18n } from '@/app/i18n';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { getPlatform, isTauri, setPlatform } from '@/platform';
-import { setFallbackFontSource, setLocalFontProvider } from '@/engine/text/config';
+import { setCjkRegion, setRegionalFontSource, setRareHanFontSource, setFallbackFontSource, setLocalFontProvider, type CjkRegion } from '@/engine/text/config';
+import { REGIONAL_FONTS, loadRegionalFont } from '@/engine/fonts/fallback';
+import { registerBundledFont } from '@/engine/text/util/localFonts';
 import '@/app/styles.css';
 
 configurePdfium({ wasmUrl: new URL(pdfiumWasmUrl, window.location.href).href });
@@ -19,6 +21,19 @@ async function boot() {
   }
   const platform = getPlatform();
   setFallbackFontSource({ url: platform.assetUrl('fonts/NotoSans-Regular.ttf') });
+  for (const region of Object.keys(REGIONAL_FONTS) as CjkRegion[]) {
+    const font = REGIONAL_FONTS[region];
+    setRegionalFontSource(region, { url: platform.assetUrl(font.asset), sha256: font.sha256, cache: true });
+    registerBundledFont(font.family, async () => (await loadRegionalFont(region))?.bytes ?? null);
+  }
+  setRareHanFontSource({ url: platform.assetUrl('fonts/RareHan.ttf'), cache: true,
+    sha256: '19de0e60569f26b2f04f489fef0be45fda37440353b4a28495aabf45acb77e7e' });
+  let region: CjkRegion = /^ja/i.test(navigator.language) ? 'JP' : /^zh-(TW|HK|MO|Hant)/i.test(navigator.language) ? 'TC' : 'SC';
+  try {
+    const saved = localStorage.getItem('gladoffice-pdf-cjk-region');
+    if (saved === 'SC' || saved === 'TC' || saved === 'JP') region = saved;
+  } catch { /* Browser storage is optional. */ }
+  setCjkRegion(region);
   if (platform.isDesktop()) {
     setLocalFontProvider({
       list: () => platform.listLocalFonts(),

@@ -3,7 +3,7 @@ import type { PdfDocument } from './document';
 import {
   createImageObject,
   createRectObject,
-  createTextObject,
+  createTextObjects,
   ensureFallbackFontBytes,
   generateContent,
   insertObject,
@@ -35,7 +35,7 @@ export function expandMacros(template: string, mac: Macros): string {
 }
 
 async function prepareFonts(texts: string[]): Promise<void> {
-  if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes();
+  if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes(texts.join(' '));
 }
 
 export interface HeaderFooterSpec {
@@ -53,7 +53,7 @@ export interface HeaderFooterSpec {
 
 export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec): Promise<void> {
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter((s): s is string => !!s);
-  await prepareFonts(all);
+  await prepareFonts([...all, spec.file ?? '']);
   const total = doc.pageCount;
   spec.pages.forEach((pageIndex, k) => {
     const info = doc.pageInfo(pageIndex);
@@ -69,8 +69,8 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
     let inserted = 0;
     for (const [template, anchor, x, y] of slots) {
       if (!template) continue;
-      const obj = createTextObject(doc, expandMacros(template, mac), spec.style, { x, y, anchor });
-      if (obj) {
+      const objects = createTextObjects(doc, expandMacros(template, mac), spec.style, { x, y, anchor });
+      for (const obj of objects) {
         insertObject(doc, pageIndex, obj);
         inserted++;
       }
@@ -129,7 +129,7 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
     const objs: number[] = [];
     const place = (x: number, y: number) => {
       if (spec.kind === 'text') {
-        const obj = createTextObject(doc, spec.text ?? '', spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } }, {
+        const objects = createTextObjects(doc, spec.text ?? '', spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } }, {
           x,
           y,
           anchor: 'center',
@@ -137,7 +137,7 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
           rotation: spec.rotation,
           opacity: spec.opacity,
         });
-        if (obj) objs.push(obj);
+        objs.push(...objects);
       } else if (spec.image) {
         const w = info.width * (spec.scale ?? 0.5);
         const h = (w * spec.image.height) / Math.max(1, spec.image.width);

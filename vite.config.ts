@@ -28,12 +28,15 @@ export default defineConfig({
         icons: [
           { src: 'icons/icon-128.png', sizes: '128x128', type: 'image/png' },
           { src: 'icons/icon-256.png', sizes: '256x256', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         file_handlers: [{ action: '.', accept: { 'application/pdf': ['.pdf'] } }],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,wasm,ttf,gz}'],
+        // The CJK package is fetched and cached by the font loader on first use.
+        globIgnores: ['**/fonts/NotoSansSC-Regular.ttf', '**/fonts/NotoSansTC-Regular.ttf', '**/fonts/NotoSansJP-Regular.ttf', '**/fonts/RareHan.ttf'],
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/api\//],
       },
@@ -44,5 +47,5 @@ export default defineConfig({
   clearScreen: false,
   envPrefix: ['VITE_', 'TAURI_ENV_'],
   build: { target: 'es2022', sourcemap: true, chunkSizeWarningLimit: 2000 },
-  optimizeDeps: { exclude: ['@embedpdf/pdfium'] },
+  optimizeDeps: { include: ['pkijs', 'asn1js', 'dompurify', 'html2canvas'], exclude: ['@embedpdf/pdfium'] },
 });

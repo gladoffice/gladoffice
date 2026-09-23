@@ -1,4 +1,4 @@
-/** Web recents: FileSystemFileHandles survive reloads inside IndexedDB. */
+/** Web recents: file handles or local byte snapshots survive reloads in IndexedDB. */
 import type { RecentEntry, RecentStorage } from './recents';
 
 const DB = 'gladoffice-pdf';

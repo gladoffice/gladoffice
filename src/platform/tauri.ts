@@ -94,9 +94,28 @@ export const tauriPlatform: Platform = {
     if (libreOffice === null) libreOffice = invoke<string | null>('detect_libreoffice').then((p) => !!p).catch(() => false);
     return libreOffice;
   },
-  async convertWithLibreOffice(bytes, from, to) {
-    const out = await invoke<ArrayBuffer>('libreoffice_convert', bytes, { headers: { from, to } });
-    return new Uint8Array(out);
+  async convertWithLibreOffice(bytes, from, to, options = {}) {
+    options.signal?.throwIfAborted();
+    const id = await invoke<string>('begin_libreoffice_conversion');
+    const cancel = () => { void invoke('cancel_libreoffice_conversion', { id }).catch(() => {}); };
+    let unlisten: (() => void) | undefined;
+    try {
+      unlisten = await listen<{ id: string; stage: 'preparing' | 'converting' | 'reading'; seconds: number }>('conversion-progress', ({ payload }) => {
+        if (payload.id === id) options.onProgress?.(payload);
+      });
+      options.signal?.addEventListener('abort', cancel, { once: true });
+      options.signal?.throwIfAborted();
+      const out = await invoke<ArrayBuffer>('libreoffice_convert', bytes, { headers: { from, to, 'conversion-id': id } });
+      options.signal?.throwIfAborted();
+      return new Uint8Array(out);
+    } catch (error) {
+      options.signal?.throwIfAborted();
+      throw error;
+    } finally {
+      options.signal?.removeEventListener('abort', cancel);
+      unlisten?.();
+      cancel();
+    }
   },
   async openExternal(url) {
     await openUrl(url);

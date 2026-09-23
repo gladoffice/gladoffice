@@ -39,6 +39,7 @@ export function WelcomeScreen() {
           <div className="mb-1 flex items-center gap-1.5 px-1 text-[12px] font-medium text-slate-500">
             <Clock size={13} /> {t('welcome.recent')}
           </div>
+          {recents.some((r) => r.snapshot) && <p className="px-1 pb-2 text-xs text-slate-500">{t('welcome.recentCopies')}</p>}
           {recents.slice(0, 6).map((r, i) => (
             <button key={`${r.path ?? r.name}-${i}`} type="button" onClick={() => void actions.openRecent(r)} className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-slate-800 hover:bg-blue-50" title={r.path}>
               <span className="truncate">{r.name}</span>

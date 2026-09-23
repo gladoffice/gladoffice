@@ -41,6 +41,7 @@ export function ProtectTab() {
         {toolBtn('sign', FileKey2, t('ribbon.protect.sign'), 'protect-sign', t('protect.signHint'))}
         <RibbonButton icon={BadgeCheck} label={t('ribbon.protect.certify')} disabled={d} onClick={() => openDialog('sign', { pageIndex: useViewStore.getState().currentPage, certify: true })} testId="protect-certify" hint={t('protect.certifyHint')} />
         <RibbonButton icon={ShieldCheck} label={t('ribbon.protect.validate')} disabled={d} onClick={() => useViewStore.getState().setLeftPanel('signatures')} testId="protect-validate" />
+        <RibbonButton icon={ShieldCheck} label={t('signatures.trustStore')} onClick={() => openDialog('trust')} testId="protect-trust" />
         <RibbonButton icon={KeyRound} label={t('ribbon.protect.digitalId')} onClick={() => openDialog('createId')} testId="protect-create-id" />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.redaction')}>

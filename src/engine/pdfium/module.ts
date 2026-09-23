@@ -20,6 +20,11 @@ export function configurePdfium(opts: PdfiumSource): void {
   source = { ...source, ...opts };
 }
 
+/** Give an isolated rendering worker the same WASM source. */
+export function pdfiumSource(): PdfiumSource {
+  return { ...source };
+}
+
 export function getPdfium(): Promise<Pdfium> {
   if (!promise) {
     promise = (async () => {

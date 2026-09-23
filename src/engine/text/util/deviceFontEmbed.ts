@@ -6,6 +6,7 @@ import type { RGBA } from "@/engine/text/types";
 import { FontRef } from "@/engine/text/model/FontRef";
 import { parseTrueTypeCmap } from "@/engine/text/charcode/CmapResolver";
 import { writeUtf16 } from "@/engine/text/pdfiumShim";
+import { setCharcodesOn } from '../charcode/charcodeRegistry';
 import {
   getLocalFontBytes,
   loadLocalFontBytes,
@@ -267,7 +268,13 @@ export function emitDeviceFontTextObject(
   if (!fp) return 0;
   const tp = writeUtf16(m, text);
   try {
-    m.FPDFText_SetText(fp, tp);
+    const coverage = coverageByFamily.get(family.trim().toLowerCase());
+    if (coverage && [...text].some((ch) => ch.codePointAt(0)! > 0xffff)) {
+      if (!setCharcodesOn(m, fp, [...text].map((ch) => coverage.get(ch.codePointAt(0)!) ?? 0))) {
+        m.FPDFPageObj_Destroy(fp);
+        return 0;
+      }
+    } else m.FPDFText_SetText(fp, tp);
   } finally {
     m.pdfium.wasmExports.free(tp);
   }

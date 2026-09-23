@@ -6,8 +6,9 @@
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, withAlloc, withUtf16, writeBytes } from './memory';
-import { getFallbackFontSource } from '../text/config';
+import { fallbackFontFor, fallbackSegments, preloadFallbackFontBytes, ensureFontsForText } from '../fonts/fallback';
 import { createBitmapImageObject, embedJpegImageOnPage, type DecodedImage } from '../text/pdfiumBitmapUtils';
+import { setCharcodesOn } from '../text/charcode/charcodeRegistry';
 
 export interface RGBA {
   r: number;
@@ -34,29 +35,13 @@ export interface TextStyle {
 
 const FPDF_FONT_TRUETYPE = 2;
 
-let fallbackBytes: Uint8Array | null = null;
-let fallbackPromise: Promise<Uint8Array | null> | null = null;
-
-/** Load the bundled Unicode fallback font (bytes or URL from `config.ts`). */
-export function ensureFallbackFontBytes(): Promise<Uint8Array | null> {
-  if (fallbackBytes) return Promise.resolve(fallbackBytes);
-  if (!fallbackPromise) {
-    fallbackPromise = (async () => {
-      const src = getFallbackFontSource();
-      if (src.bytes?.length) return (fallbackBytes = src.bytes);
-      if (!src.url) return null;
-      try {
-        const res = await fetch(src.url);
-        if (!res.ok) return null;
-        return (fallbackBytes = new Uint8Array(await res.arrayBuffer()));
-      } catch {
-        return null;
-      } finally {
-        fallbackPromise = null;
-      }
-    })();
+/** Load only the font programs needed for the supplied text. */
+export async function ensureFallbackFontBytes(text?: string): Promise<Uint8Array | null> {
+  if (text !== undefined) {
+    await ensureFontsForText(text);
+    return fallbackFontFor(text)?.bytes ?? null;
   }
-  return fallbackPromise;
+  return preloadFallbackFontBytes();
 }
 
 /** True when WinAnsi (base-14) can represent every character. */
@@ -71,13 +56,19 @@ export function isLatin1(text: string): boolean {
 /** A font handle for `text`: the base-14 face, or the fallback for non-Latin text. Returns 0 when nothing can draw it. */
 export function fontFor(doc: PdfDocument, text: string, base14: Base14): { font: number; owned: boolean } {
   const m = doc.m;
-  if (isLatin1(text)) return { font: m.FPDFText_LoadStandardFont(doc.handle, base14), owned: true };
-  if (!fallbackBytes) return { font: 0, owned: false };
-  const ptr = writeBytes(m, fallbackBytes);
-  const font = m.FPDFText_LoadFont(doc.handle, ptr, fallbackBytes.length, FPDF_FONT_TRUETYPE, true);
-  // PDFium copies the program into the document; the heap copy can go.
-  free(m, ptr);
-  return { font, owned: true };
+  if (isLatin1(text)) return { font: doc.font(`base14:${base14}`, () => m.FPDFText_LoadStandardFont(doc.handle, base14)), owned: false };
+  const fallback = fallbackFontFor(text);
+  if (!fallback) return { font: 0, owned: false };
+  const font = doc.font(fallback.id, () => {
+    const ptr = writeBytes(m, fallback.bytes);
+    try {
+      return m.FPDFText_LoadFont(doc.handle, ptr, fallback.bytes.length, FPDF_FONT_TRUETYPE, true);
+    } finally {
+      // PDFium copies the program into the document; the heap copy can go.
+      free(m, ptr);
+    }
+  });
+  return { font, owned: false };
 }
 
 export interface Bounds {
@@ -93,6 +84,12 @@ export function objectBounds(doc: PdfDocument, obj: number): Bounds {
     m.FPDFPageObj_GetBounds(obj, p, p + 4, p + 8, p + 12);
     return { left: readF32(m, p), bottom: readF32(m, p + 4), right: readF32(m, p + 8), top: readF32(m, p + 12) };
   });
+}
+
+export function objectsBounds(doc: PdfDocument, objects: number[]): Bounds {
+  const bounds = objects.map((obj) => objectBounds(doc, obj));
+  return { left: Math.min(...bounds.map((b) => b.left)), right: Math.max(...bounds.map((b) => b.right)),
+    bottom: Math.min(...bounds.map((b) => b.bottom)), top: Math.max(...bounds.map((b) => b.top)) };
 }
 
 export interface TextPlacement {
@@ -118,7 +115,13 @@ export function createTextObject(doc: PdfDocument, text: string, style: TextStyl
   if (!font) return 0;
   const obj = m.FPDFPageObj_CreateTextObj(doc.handle, font, style.size);
   if (!obj) throw new PdfError('INTERNAL', 'FPDFPageObj_CreateTextObj failed');
-  withUtf16(m, text, (ptr) => m.FPDFText_SetText(obj, ptr));
+  const fallback = fallbackFontFor(text);
+  if (fallback && [...text].some((ch) => ch.codePointAt(0)! > 0xffff)) {
+    if (!setCharcodesOn(m, obj, [...text].map((ch) => fallback.coverage.get(ch.codePointAt(0)!) ?? 0))) {
+      m.FPDFPageObj_Destroy(obj);
+      throw new PdfError('INTERNAL', 'Cannot encode supplementary characters');
+    }
+  } else withUtf16(m, text, (ptr) => m.FPDFText_SetText(obj, ptr));
   const alpha = Math.round(Math.max(0, Math.min(1, place.opacity ?? 1)) * (style.color.a ?? 255));
   m.FPDFPageObj_SetFillColor(obj, style.color.r, style.color.g, style.color.b, alpha);
   // Measure at the origin, then place: shift so the requested anchor lands on
@@ -133,6 +136,41 @@ export function createTextObject(doc: PdfDocument, text: string, style: TextStyl
   // T = translate(x,y) · rotate · translate(dx,dy)  (applied to the object's own coordinates)
   m.FPDFPageObj_Transform(obj, cos, sin, -sin, cos, place.x + dx * cos - dy * sin, place.y + dx * sin + dy * cos);
   return obj;
+}
+
+/** A text group with regional/rare-character fallback and a shared anchor. */
+export function createTextObjects(doc: PdfDocument, text: string, style: TextStyle, place: TextPlacement): number[] {
+  const parts = isLatin1(text) ? [text] : fallbackSegments(text);
+  if (parts.length === 1) {
+    const obj = createTextObject(doc, text, style, place);
+    return obj ? [obj] : [];
+  }
+  const m = doc.m;
+  const objects: number[] = [];
+  let cursor = 0;
+  try {
+    for (const part of parts) {
+      const obj = createTextObject(doc, part, style, { x: cursor, y: 0, anchor: 'left', opacity: place.opacity });
+      if (!obj) throw new PdfError('INTERNAL', 'The text contains unsupported characters');
+      objects.push(obj);
+      const advance = withAlloc(m, 4, (p) => [...part].reduce((sum, ch) => {
+        if (!m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(obj), ch.codePointAt(0)!, style.size, p)) return sum;
+        return sum + readF32(m, p);
+      }, 0));
+      cursor += advance || objectBounds(doc, obj).right - cursor;
+    }
+    const b = objectsBounds(doc, objects);
+    const dx = place.anchor === 'center' ? -(b.left + b.right) / 2 : place.anchor === 'right' ? -b.right : -b.left;
+    const dy = place.vertical === 'middle' ? -(b.bottom + b.top) / 2 : 0;
+    const rad = (place.rotation ?? 0) * Math.PI / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    for (const obj of objects) m.FPDFPageObj_Transform(obj, cos, sin, -sin, cos,
+      place.x + dx * cos - dy * sin, place.y + dx * sin + dy * cos);
+    return objects;
+  } catch (error) {
+    for (const obj of objects) m.FPDFPageObj_Destroy(obj);
+    throw error;
+  }
 }
 
 export interface RectStyle {

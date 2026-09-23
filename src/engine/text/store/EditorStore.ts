@@ -26,6 +26,7 @@ import type {
   WidthMode,
 } from "@/engine/text/types";
 import { resetEmbeddedFaces } from "@/engine/text/util/embeddedFace";
+import { captureTextOrder, restoreTextOrder } from '@/engine/text/pdfium/textOrder';
 
 /** Drop EVERY per-document charcode/glyph cache. */
 function resetCharcodeCaches(): void {
@@ -303,7 +304,9 @@ export class EditorStore {
   /** Apply a command via the history stack, re-snapshot, and notify. */
   dispatch(cmd: Command): void {
     if (!this.doc) return;
+    const order = captureTextOrder(this.doc);
     this.history.execute(cmd, this.doc);
+    restoreTextOrder(this.doc, order);
     this.resnapshot();
     this.patch({ dirty: this.isDirty() });
     this.schedulePositionRefresh();
@@ -392,7 +395,9 @@ export class EditorStore {
   undo(): void {
     if (!this.doc) return;
     try {
+      const order = captureTextOrder(this.doc);
       this.history.undo(this.doc);
+      restoreTextOrder(this.doc, order);
     } catch {
       this.recoverFromBrokenStep();
       return;
@@ -404,7 +409,9 @@ export class EditorStore {
   redo(): void {
     if (!this.doc) return;
     try {
+      const order = captureTextOrder(this.doc);
       this.history.redo(this.doc);
+      restoreTextOrder(this.doc, order);
     } catch {
       this.recoverFromBrokenStep();
       return;

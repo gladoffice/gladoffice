@@ -21,6 +21,14 @@ import { ApplyRedactionsDialog } from './ApplyRedactionsDialog';
 import { ToImagesDialog } from './ToImagesDialog';
 import { OcrDialog } from './OcrDialog';
 import { ExtractTextDialog } from './ExtractTextDialog';
+import { BatesDialog } from './BatesDialog';
+import { PdfaDialog } from './PdfaDialog';
+import { ScannerDialog } from './ScannerDialog';
+import { HtmlDialog } from './HtmlDialog';
+import { BatchDialog } from './BatchDialog';
+import { MeasureDialog } from './MeasureDialog';
+import { CompareDialog } from './CompareDialog';
+import { TrustDialog } from './TrustDialog';
 import { PrintDialog } from './PrintDialog';
 
 /** Mounts whichever feature dialog the UI store asked for. */
@@ -30,6 +38,14 @@ export function Dialogs() {
   if (!dialog) return null;
   const props = { onClose: close, payload: dialog.payload };
   switch (dialog.kind) {
+    case 'bates': return <BatesDialog {...props} />;
+    case 'pdfa': return <PdfaDialog {...props} />;
+    case 'scanner': return <ScannerDialog {...props} />;
+    case 'html': return <HtmlDialog {...props} />;
+    case 'batch': return <BatchDialog {...props} />;
+    case 'measure': return <MeasureDialog {...props} />;
+    case 'compare': return <CompareDialog {...props} />;
+    case 'trust': return <TrustDialog {...props} />;
     case 'insertPages':
       return <InsertPagesDialog {...props} />;
     case 'deletePages':

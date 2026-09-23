@@ -315,6 +315,12 @@ export async function loadLocalFontBytes(
   const inFlight = bytesPending.get(key);
   if (inFlight) return inFlight;
   const job = (async (): Promise<Uint8Array | null> => {
+    const bundled = bundledFontLoaders.get(key);
+    if (bundled) {
+      const bytes = await bundled();
+      if (bytes) bytesByFamily.set(key, bytes);
+      return bytes;
+    }
     const fonts = await listLocalFonts();
     if (!fonts) return null;
     const picked = pickLocalFontFace(fonts, family);
@@ -332,4 +338,9 @@ export async function loadLocalFontBytes(
     // this family for the rest of the session.
     bytesPending.delete(key);
   }
+}
+
+const bundledFontLoaders = new Map<string, () => Promise<Uint8Array | null>>();
+export function registerBundledFont(family: string, load: () => Promise<Uint8Array | null>): void {
+  bundledFontLoaders.set(normaliseName(family), load);
 }
