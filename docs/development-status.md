@@ -1,3 +1,27 @@
+# 开发状态记录
+
+## 2026-09-23 更新（已恢复开发）
+
+9 月 22 日暂停时的“恢复后按此顺序继续”清单已处理完毕，全部为本地提交，未推送：
+
+- 9 月 22 日的未提交工作已提交（`2886f04`）。
+- 新增：多文档标签页；关闭标签/窗口/网页前提示保存（桌面端用 Tauri `onCloseRequested`，
+  修复了桌面窗口关闭时直接丢失未保存修改的问题）；繁体中文界面（构建时用 OpenCC 从简体生成，
+  台湾用语修正在 `src/locales/overrides/zh-TW.json`）；表单 JavaScript 计算/校验
+  （QuickJS 沙箱 + 专用 worker，按文档手动开启，遵循 `/CO` 顺序，校验失败原子回滚）。
+- 界面检查：四种语言、1280×800 与 800×560 截图（`scripts/screenshot-dialogs.mjs`），
+  修复了小窗口下“测量”对话框按钮不可见、中文主按钮折行。
+- Rust：`rust-version` 改为依赖实际需要的 1.88 并用 1.88 工具链验证；Windows 取消任务不再弹出
+  控制台窗口；clippy 零警告；12 项 Rust 测试（含真实 LibreOffice、Ghostscript、veraPDF）通过。
+- 文档：README（新工具、桌面外部程序及环境变量、限制、表单脚本、语言）、
+  `THIRD_PARTY_NOTICES.md`（DOMPurify、html2canvas、OpenCC、QuickJS）、`CHANGELOG.md`。
+- 验证：单元测试 84 文件 / 672 项、Playwright 23 项（Chromium/Firefox/WebKit）、
+  typecheck、lint、生产 Web 构建均通过。
+
+最新剩余事项以 `TODO.md` 为准。以下为 9 月 22 日暂停时的原始记录，保留作参考。
+
+---
+
 # 开发暂停记录 — 2026-09-22
 
 用户要求“完成当前的小步骤后就暂停，把进度记录入 todo 或其他文件中”。

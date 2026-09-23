@@ -92,7 +92,7 @@ or publish a release until the owner resumes publication.
       (2026-09-23: 84 files / 672 unit tests, 23 Playwright tests, production build).
 - [x] Review new dialogs visually, including French/Chinese and small viewports
       (`scripts/screenshot-dialogs.mjs`; fixed Measure at 800×560 and wrapping primary buttons).
-- [ ] Document new tools, backend installation/environment overrides and limits;
+- [x] Document new tools, backend installation/environment overrides and limits;
       update third-party notices (DOMPurify, html2canvas, OpenCC, QuickJS done).
 - [x] Review native tool subprocess handling, Rust minimum-version declaration and
       cross-platform command discovery (2026-09-23: `rust-version` raised to 1.88, what the
@@ -105,7 +105,7 @@ or publish a release until the owner resumes publication.
 
 ## Housekeeping
 
-- [ ] Add screenshots to `README.md` (`scripts/screenshot-*.mjs` produce them from the dev server).
+- [x] Add screenshots to `README.md` (`node scripts/screenshot-readme.mjs` regenerates `docs/screenshots/`).
 - [ ] Translations: `fr.json` and `zh-CN.json` were machine-produced (Opus) and reviewed
       (Sonnet); a native-speaker read-through of the dialogs is still worthwhile.
 

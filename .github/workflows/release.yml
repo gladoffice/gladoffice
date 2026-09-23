@@ -53,7 +53,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: GladOffice PDF ${{ github.ref_name }}
-          releaseBody: See the changelog for details.
+          releaseBody: "Release notes: https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md"
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

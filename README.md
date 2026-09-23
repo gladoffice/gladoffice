@@ -10,18 +10,25 @@ redaction, digital signatures, page layout, OCR, conversions and printing.
 
 Website: [gladoffice-pdf.com](https://gladoffice-pdf.com)
 
+![Editing existing text in place, with several documents open in tabs](docs/screenshots/editor.png)
+
+| Form with calculation scripts | 简体中文界面 |
+|---|---|
+| ![Form totals computed by the form's own scripts](docs/screenshots/forms.png) | ![The Review tab in Simplified Chinese](docs/screenshots/chinese.png) |
+
 ## Features
 
 | Tab | What you get |
 |---|---|
 | Home | Hand / select tools, zoom, **Edit mode** (edit existing text and images in place, keeping subset fonts), Type text, QuickSign (draw / type / image), Combine, Convert to Word, Highlight, Sticky note, Find |
-| Convert | From Office files and images, To Word / Excel / PowerPoint (desktop + LibreOffice), To images (PNG / JPEG), To text, OCR (invisible searchable text layer, English bundled, other languages downloaded on demand), Extract images, Extract text |
-| Review | Highlight / underline / strikeout / squiggly, notes, text boxes, callouts, shapes, pencil and eraser, stamps, comments panel with replies |
-| Forms | Text, check box, radio, combo, list, button and signature fields; fill; import / export XFDF; reset; flatten |
-| Protect | Password protection with permissions (AES-256), Remove security, Remove metadata, Sign / Certify (visible or invisible, DocMDP), Validate, self-signed digital IDs (PKCS#12), Mark text / Mark area / Apply redactions (true content removal, optional rasterisation) |
-| Page Layout | Insert / delete / extract / replace / rotate / reorder, crop, split, header & footer, page numbers, watermark, background, bookmarks, links, attachments, compress |
-| File | New (blank, from images, combine), Open, Recent, Save / Save as, Print, Properties, Language |
+| Convert | From Office files and images, To Word / Excel / PowerPoint (desktop + LibreOffice), To images (PNG / JPEG), To text, OCR (invisible searchable text layer, English bundled, other languages downloaded on demand), Extract images, Extract text, HTML → PDF, Batch processing (rotate, watermark, Bates, flatten, compress; ZIP of results and report), PDF/A conversion and validation (desktop), Scan (desktop) |
+| Review | Highlight / underline / strikeout / squiggly, notes, text boxes, callouts, shapes, pencil and eraser, stamps, comments panel with replies, Compare documents (visual difference, side by side, text), Measure (distance, perimeter, area, calibrated scale) |
+| Forms | Text, check box, radio, combo, list, button and signature fields; fill; import / export XFDF; reset; flatten; opt-in calculation and validation scripts (sandboxed) |
+| Protect | Password protection with permissions (AES-256), Remove security, Remove metadata, Sign / Certify (visible or invisible, DocMDP, optional RFC 3161 timestamp), Validate, Trusted certificates, self-signed digital IDs (PKCS#12), Mark text / Mark area / Apply redactions (true content removal, optional rasterisation) |
+| Page Layout | Insert / delete / extract / replace / rotate / reorder, crop, split, header & footer, page numbers, Bates numbering, watermark, background, bookmarks, links, attachments, compress |
+| File | New (blank, from images, combine), Open, Recent, Save / Save as, Print, Properties, Language (English, Français, 简体中文, 繁體中文) |
 
+- **Documents**: several PDFs open at once in tabs (Ctrl+Tab to switch). Closing a tab, the window or the browser page asks before unsaved changes are lost.
 - **Desktop**: a Tauri 2 shell (Rust) around a React + TypeScript app. File associations, recents, window state, LibreOffice detection for Office conversions.
 - **Web**: the same app as a static site and installable PWA. Everything runs in the browser through WebAssembly. Files never leave your machine.
 - **Engine**: PDFium compiled to WebAssembly (`@embedpdf/pdfium`), the Stirling PDF text-editing core (MIT), node-forge for signatures, tesseract.js for OCR.
@@ -41,11 +48,57 @@ pnpm build         # web static build in dist/
 pnpm tauri build   # desktop installers
 ```
 
-Office conversions call a system-installed LibreOffice (`soffice --headless`). Set
-`GLADOFFICE_PDF_SOFFICE=/path/to/soffice` to point at a non-standard installation.
-Conversions show their current stage and elapsed time and can be cancelled. Each job
-uses its own temporary profile; cancellation stops the process tree and removes
-temporary files.
+### Desktop tools
+
+Some desktop features call programs you install separately; nothing is bundled or
+downloaded. When a tool is missing, its dialog says what to install; in the web app
+these buttons are disabled. Every tool runs as a bounded job: no shell, a private temporary
+directory, a time limit, output size limits, and cancellation that stops the whole
+process tree and removes temporary files.
+
+| Feature | Program | Found at | Override |
+|---|---|---|---|
+| Office ↔ PDF | [LibreOffice](https://www.libreoffice.org) (`soffice --headless`, own temporary profile per job, 10-minute limit) | `PATH`, standard install folders | `GLADOFFICE_PDF_SOFFICE` |
+| PDF/A convert | [Ghostscript](https://ghostscript.com) (`gs` / `gswin64c.exe`, run with `-dSAFER`) plus an sRGB ICC profile | `PATH`, standard install folders; ICC next to Ghostscript or `/usr/share/color/icc` | `GLADOFFICE_PDF_GHOSTSCRIPT`, `GLADOFFICE_PDF_ICC` |
+| PDF/A validate | [veraPDF](https://verapdf.org) (needs Java) | `PATH`, `~/verapdf`, `/opt/verapdf` | `GLADOFFICE_PDF_VERAPDF` |
+| Scan | [NAPS2](https://www.naps2.com) console (WIA/TWAIN on Windows, Apple on macOS, SANE/eSCL) | `PATH`, standard install folders | `GLADOFFICE_PDF_NAPS2` |
+
+PDF/A: conversions are validated independently with veraPDF, and only a compliant result
+can be downloaded; conversion flattens interactive content and invalidates signatures.
+Scanning was tested against a simulated NAPS2 only (no real scanner, Windows or macOS
+run yet).
+
+### Limits
+
+- Batch processing: up to 100 files, 256 MB in and 256 MB out; signed files are skipped
+  unless invalidating their signatures is explicitly allowed.
+- HTML → PDF: UTF-8 HTML up to 5 MB and 100 pages, basic CSS and embedded PNG/JPEG; scripts
+  and external resources are removed; the output is images (run OCR for selectable text).
+- Measurements are saved as annotations with a separate label; editing a saved shape
+  later does not recalculate its label.
+- Compare matches pages by index.
+
+### Form scripts
+
+PDF forms can carry JavaScript for calculations (totals) and validation (allowed
+ranges). GladOffice PDF never runs it until you turn on Forms ▸ Run scripts for that
+document (a hint appears when a form has scripts). Scripts then run in a QuickJS
+WebAssembly sandbox inside a dedicated worker, with memory, stack and one-second time
+limits and no access to the page, files or network. Supported: calculation (`/C`) and
+validation (`/V`) scripts in the document's calculation order, `event`, `getField`,
+`app.alert`, `util.printf`, `AFSimple_Calculate`, `AFRange_Validate`, `AFMakeNumber`.
+Keystroke/format scripts and document-level scripts are not run, so numbers are shown
+without the form's display formatting.
+
+### Languages
+
+`src/locales/en.json` is the source; `fr.json` and `zh-CN.json` are translated.
+Traditional Chinese (`zh-TW.json`) is generated from `zh-CN.json` with OpenCC (Taiwan
+phrases) by `scripts/generate-zh-tw.mjs`, which runs on install, when Vite starts or
+builds, and before tests; Taiwan-specific wording is kept in
+`src/locales/overrides/zh-TW.json`. Do not edit `zh-TW.json` by hand.
+
+### Other notes
 
 Browsers without file handles store local copies for Recent files in IndexedDB.
 Clearing the recent list removes these copies. Files remain on the device.
@@ -86,7 +139,7 @@ src/engine/    PDF engine: pdfium/ (PDFium wrappers), text/ (in-place text editi
 src/platform/  web and Tauri implementations of the Platform interface
 src/app/       React UI: ribbon tabs, page stage layers, panels, dialogs, stores
 src/locales/   en.json (source), fr.json, zh-CN.json; zh-TW.json is generated (OpenCC)
-src-tauri/     Rust: file access, launch files, LibreOffice bridge
+src-tauri/     Rust: file access, launch files, bounded jobs for LibreOffice, Ghostscript, veraPDF, NAPS2
 docs/design.md     design spec (architecture, feature list, decisions)
 TODO.md            the one list of remaining work
 ```
