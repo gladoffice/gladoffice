@@ -182,12 +182,6 @@ function restore(id: string): void {
   if (p.editing) void enterEditMode();
 }
 
-function clearStores(): void {
-  useDocumentStore.setState({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, password: undefined, synced: true, loading: false, error: null });
-  useHistoryStore.getState().clear();
-  resetSelections();
-}
-
 /** The tab showing `file`, if it is already open. */
 export function findTabFor(file: OpenedFile): string | null {
   const { tabs, activeId } = useTabsStore.getState();

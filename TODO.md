@@ -15,17 +15,15 @@ pass (verification results, native-tool notes, form JavaScript research).
 
 ## Owner decisions of 2026-09-23 (in progress)
 
-- [~] (implemented, desktop path untested in a real window) Prompt to save unsaved changes before a document is closed or replaced: window
+- [x] Prompt to save unsaved changes before a document is closed or replaced: window
       close (desktop and web), opening another file, File ▸ Close, New, Recent,
-      double-clicked / drag-dropped files.
+      double-clicked / drag-dropped files. Desktop uses Tauri `onCloseRequested`
+      (mock-tested; not yet clicked in a real desktop window), web uses `beforeunload`.
 - [ ] Traditional Chinese UI (`zh-TW`), generated from `zh-CN.json` with OpenCC at build
       time (plus a small override file for terms OpenCC gets wrong); not hand-maintained.
-- [~] Multi-document tabs — implemented 2026-09-23 (`src/app/document/tabs.ts`,
-      `DocumentTabs.tsx`, Ctrl+Tab/Ctrl+PageUp/PageDown, multi-open/drop, same-path dedupe,
-      edit-mode text edits committed as one undo step on switch). `tests/app/tabs.test.ts`
-      (8) and `tests/e2e/tabs.spec.ts` (2, Chromium) pass. RESUME HERE: unit test for the
-      Tauri close guard (mock `@tauri-apps/api/window`, see `tests/app/officeConversion.test.ts`
-      for mocks), run full unit + e2e suites, `cargo check` (capability `core:window:allow-destroy`).
+- [x] Multi-document tabs (`src/app/document/tabs.ts`, `DocumentTabs.tsx`; Ctrl+Tab /
+      Ctrl+PageUp/PageDown; multi-open and multi-drop; same-path dedupe; text edits are
+      committed as one undo step when leaving a tab in edit mode). Unit + e2e tests pass.
 - Not now: PP-OCRv5 / offline Chinese OCR (tesseract.js stays).
 
 ## Publication deferred by owner (2026-09-22: do not push)
