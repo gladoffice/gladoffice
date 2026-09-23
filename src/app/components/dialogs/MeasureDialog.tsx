@@ -54,7 +54,7 @@ export function MeasureDialog({ onClose }: { onClose: () => void }) {
       {!calibrating && <output className="ml-auto text-[15px] font-semibold" data-testid="measure-result">{label}</output>}
     </div>
     {(error || invalid) && <p role="alert" className="text-[12px] text-red-700">{error || invalid}</p>}
-    <div className="max-h-[440px] overflow-auto rounded border bg-slate-100 p-2">
+    <div className="max-h-[min(440px,40dvh)] overflow-auto rounded border bg-slate-100 p-2">
       {bitmap && <div className="relative mx-auto" style={{ width: Math.min(620, size.width * 0.8), maxWidth: '100%' }}>
         <BitmapCanvas bitmap={bitmap} label={t('measure.title')} className="w-full" />
         <svg viewBox={`0 0 ${size.width} ${size.height}`} className="absolute inset-0 h-full w-full cursor-crosshair touch-none" data-testid="measure-canvas" aria-label={t('measure.help')} onPointerDown={(event) => {

@@ -79,7 +79,7 @@ export function Button({
       data-testid={testId}
       className={clsx(
         'rounded-md px-3.5 py-1.5 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50',
-        variant === 'primary' && 'bg-blue-600 text-white hover:bg-blue-700',
+        variant === 'primary' && 'shrink-0 whitespace-nowrap bg-blue-600 text-white hover:bg-blue-700',
         variant === 'secondary' && 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
         variant === 'danger' && 'bg-red-600 text-white hover:bg-red-700',
       )}

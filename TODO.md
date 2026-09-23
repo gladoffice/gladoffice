@@ -90,7 +90,8 @@ or publish a release until the owner resumes publication.
 - [x] Implement isolated form JavaScript calculations/validation and regression tests.
 - [x] Run the complete unit suite and all Playwright projects against the final tree
       (2026-09-23: 84 files / 672 unit tests, 23 Playwright tests, production build).
-- [ ] Review new dialogs visually, including French/Chinese and small viewports.
+- [x] Review new dialogs visually, including French/Chinese and small viewports
+      (`scripts/screenshot-dialogs.mjs`; fixed Measure at 800×560 and wrapping primary buttons).
 - [ ] Document new tools, backend installation/environment overrides and limits;
       update third-party notices (DOMPurify, html2canvas, OpenCC, QuickJS done).
 - [ ] Review native tool subprocess handling, Rust minimum-version declaration and
