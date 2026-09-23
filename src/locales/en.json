@@ -14,6 +14,12 @@
     "noRecent": "No recent files yet",
     "recentCopies": "Local copies are stored in this browser. Clear the recent list to remove them."
   },
+  "tabs": {
+    "label": "Open documents",
+    "unsaved": "Unsaved changes",
+    "close": "Close {{name}}",
+    "open": "Open a document in a new tab"
+  },
   "file": {
     "menu": "File",
     "new": "New",

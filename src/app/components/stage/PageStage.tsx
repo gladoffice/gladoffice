@@ -129,7 +129,8 @@ export function PageStage() {
 
   // Programmatic navigation.
   useEffect(() => {
-    if (!scrollTarget) return;
+    // A freshly mounted stage (e.g. a tab brought back) must measure itself first.
+    if (!scrollTarget || !viewport.width) return;
     const el = scrollerRef.current;
     const top = layout.tops[scrollTarget.page];
     if (el && top !== undefined) {
@@ -137,7 +138,7 @@ export function PageStage() {
       setScrollTop(el.scrollTop);
     }
     useViewStore.setState({ scrollTarget: null });
-  }, [scrollTarget, layout]);
+  }, [scrollTarget, layout, viewport.width]);
 
   // Ctrl/⌘ + wheel zooms.
   useEffect(() => {

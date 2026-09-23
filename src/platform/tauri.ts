@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { open as openDialog, save as saveDialog } from '@tauri-apps/plugin-dialog';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { LazyStore } from '@tauri-apps/plugin-store';
@@ -62,6 +63,29 @@ export const tauriPlatform: Platform = {
   assetUrl(relative) {
     const base = import.meta.env.BASE_URL || '/';
     return `${base.endsWith('/') ? base : base + '/'}${relative.replace(/^\//, '')}`;
+  },
+
+  onCloseRequested(guard) {
+    // The webview ignores `beforeunload`; the window's close request is the only hook.
+    // Registering a listener makes Tauri wait for it; without preventDefault() the
+    // API destroys the window once the handler resolves.
+    let busy = false;
+    const unlisten = getCurrentWindow().onCloseRequested(async (event) => {
+      if (busy) {
+        event.preventDefault();
+        return;
+      }
+      busy = true;
+      try {
+        if (!(await guard.confirm())) event.preventDefault();
+      } catch (e) {
+        console.error('close guard failed', e);
+        event.preventDefault();
+      } finally {
+        busy = false;
+      }
+    });
+    return () => void unlisten.then((f) => f());
   },
 
   onOpenWithFile(cb) {

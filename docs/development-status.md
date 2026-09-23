@@ -8,7 +8,7 @@
 - 目标：完成此前剩余清单，包括八项扩展功能；排除真机验证。
 - 用户明确要求暂时不 push：不要创建远程仓库、推送、部署网站或发布 release。
 - 所有改动保留在本地工作区，未提交；原分支为 `main`，起点 `fdbef83`。
-- 项目目录：`~/githubprojects/gladoffice-pdf`。
+- 项目目录：`~/githubprojects/gladoffice-pdf/gladoffice-pdf`（2026-09-23 迁移）。
 - 不要把“功能已实现”表述为“所有工作已完成”。尚未完成最终全量回归和打包。
 
 ## 已完成的主要工作

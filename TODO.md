@@ -5,17 +5,28 @@ This is the single source of truth for remaining work. Everything in the design 
 as of 2026-09-05. The per-milestone execution plans were removed once done (they are in
 the git history before commit "docs: consolidate planning files"); new work goes here.
 
-## Paused by owner (2026-09-22)
+## Resumed by owner (2026-09-23)
 
-The owner requested: finish the current small step, record progress, then pause.
-The PDF/A conversion/validation step is complete. Development is now paused;
-resume only when requested. Current changes are local and uncommitted.
+Development resumed on 2026-09-23. The 2026-09-22 work was committed as `2886f04`
+(unit suite 80 files / 644 tests, typecheck and lint green on that tree). The project
+now lives at `~/githubprojects/gladoffice-pdf/gladoffice-pdf`.
+[development-status.md](docs/development-status.md) still records the details of that
+pass (verification results, native-tool notes, form JavaScript research).
 
-See [development-status.md](docs/development-status.md) for implemented features,
-verification results, remaining work, dependencies and commands to resume.
-The last complete unit-suite run predates the newest features; final release
-verification and packaging are still pending. Do not equate implemented features
-with a completed release.
+## Owner decisions of 2026-09-23 (in progress)
+
+- [~] (implemented, desktop path untested in a real window) Prompt to save unsaved changes before a document is closed or replaced: window
+      close (desktop and web), opening another file, File ▸ Close, New, Recent,
+      double-clicked / drag-dropped files.
+- [ ] Traditional Chinese UI (`zh-TW`), generated from `zh-CN.json` with OpenCC at build
+      time (plus a small override file for terms OpenCC gets wrong); not hand-maintained.
+- [~] Multi-document tabs — implemented 2026-09-23 (`src/app/document/tabs.ts`,
+      `DocumentTabs.tsx`, Ctrl+Tab/Ctrl+PageUp/PageDown, multi-open/drop, same-path dedupe,
+      edit-mode text edits committed as one undo step on switch). `tests/app/tabs.test.ts`
+      (8) and `tests/e2e/tabs.spec.ts` (2, Chromium) pass. RESUME HERE: unit test for the
+      Tauri close guard (mock `@tauri-apps/api/window`, see `tests/app/officeConversion.test.ts`
+      for mocks), run full unit + e2e suites, `cargo check` (capability `core:window:allow-destroy`).
+- Not now: PP-OCRv5 / offline Chinese OCR (tesseract.js stays).
 
 ## Publication deferred by owner (2026-09-22: do not push)
 

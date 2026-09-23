@@ -14,6 +14,12 @@
     "noRecent": "Aucun fichier récent pour l'instant",
     "recentCopies": "Des copies locales sont conservées dans ce navigateur. Effacez la liste pour les supprimer."
   },
+  "tabs": {
+    "label": "Documents ouverts",
+    "unsaved": "Modifications non enregistrées",
+    "close": "Fermer {{name}}",
+    "open": "Ouvrir un document dans un nouvel onglet"
+  },
   "file": {
     "menu": "Fichier",
     "new": "Nouveau",

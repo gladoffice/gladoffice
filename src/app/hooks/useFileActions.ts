@@ -5,8 +5,8 @@ import { isPdfError } from '@/engine/errors';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
-import { useViewStore } from '@/app/stores/viewStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
+import { activateTab, closeActiveTab, dirtyTabIds, openInNewTab } from '@/app/document/tabs';
 
 /** File-level actions shared by the ribbon, the File menu, shortcuts and drag-and-drop. */
 export function useFileActions() {
@@ -16,11 +16,14 @@ export function useFileActions() {
 
   const writeTo = useCallback(async (file: OpenedFile, bytes: Uint8Array, forceDialog: boolean) => {
     const st = useDocumentStore.getState();
+    const doc = st.doc;
     const result =
       forceDialog || (!file.handle && !file.path)
         ? await getPlatform().saveAs(file.name, bytes, [PDF_FILTER])
         : await getPlatform().save(file, bytes);
     if (!result.ok) return false;
+    // The file is written; only update the tab when it is still the one in front.
+    if (useDocumentStore.getState().doc !== doc) return true;
     const next: OpenedFile = {
       name: result.name ?? file.name,
       bytes,
@@ -59,16 +62,14 @@ export function useFileActions() {
     return save();
   }, [save, t]);
 
+  /** Open a document in its own tab (or switch to the tab already showing it). */
   const openFile = useCallback(
     async (file: OpenedFile, password?: string) => {
       const ui = useUiStore.getState();
-      // A password retry is the same file; only a different document needs the guard.
-      if (password === undefined && !(await guardUnsaved())) return;
       try {
-        await useDocumentStore.getState().openBytes(file, password);
+        const id = await openInNewTab(file, password);
         ui.setPasswordPrompt(null);
-        useViewStore.getState().goToPage(0);
-        void getPlatform().addRecent(file).catch(() => {});
+        if (id) void getPlatform().addRecent(file).catch(() => {});
       } catch (e) {
         if (isPdfError(e, 'NEEDS_PASSWORD') || isPdfError(e, 'WRONG_PASSWORD')) {
           ui.setPasswordPrompt({ file, wrong: e.code === 'WRONG_PASSWORD' });
@@ -88,26 +89,22 @@ export function useFileActions() {
         ui.showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
       }
     },
-    [t, guardUnsaved],
+    [t],
   );
 
   const open = useCallback(async () => {
-    if (!(await guardUnsaved())) return;
-    const files = await getPlatform().openFiles({ filters: [PDF_FILTER] });
-    const file = files[0];
-    if (file) await openFile(file);
-  }, [openFile, guardUnsaved]);
+    const files = await getPlatform().openFiles({ multiple: true, filters: [PDF_FILTER] });
+    for (const file of files) await openFile(file);
+  }, [openFile]);
 
   const newBlank = useCallback(async () => {
-    if (!(await guardUnsaved())) return;
     const bytes = await createBlankDocument();
     await openFile({ name: t('app.untitled'), bytes });
-  }, [openFile, t, guardUnsaved]);
+  }, [openFile, t]);
 
   /** Open an entry from the recents list; drops it when the file is gone. */
   const openRecent = useCallback(
     async (entry: RecentFile) => {
-      if (!(await guardUnsaved())) return;
       const file = await getPlatform().openRecent(entry);
       if (!file) {
         await getPlatform().removeRecent(entry);
@@ -116,13 +113,33 @@ export function useFileActions() {
       }
       await openFile(file, undefined);
     },
-    [guardUnsaved, openFile, t],
+    [openFile, t],
   );
 
+  /** Close the active tab, asking about unsaved changes first. */
   const close = useCallback(async () => {
-    if (!(await guardUnsaved())) return;
-    useDocumentStore.getState().close();
+    if (!(await guardUnsaved())) return false;
+    closeActiveTab();
+    return true;
   }, [guardUnsaved]);
 
-  return { openFile, open, openRecent, newBlank, save, saveAs, close, guardUnsaved };
+  /** Close one tab (bringing it to the front first so the user sees what is being asked about). */
+  const closeTab = useCallback(
+    async (id: string) => {
+      if (!(await activateTab(id))) return false;
+      return close();
+    },
+    [close],
+  );
+
+  /** Walk every tab with unsaved changes; resolves false when the user cancelled. */
+  const confirmCloseAll = useCallback(async () => {
+    for (const id of dirtyTabIds()) {
+      if (!(await activateTab(id))) return false;
+      if (!(await guardUnsaved())) return false;
+    }
+    return true;
+  }, [guardUnsaved]);
+
+  return { openFile, open, openRecent, newBlank, save, saveAs, close, closeTab, confirmCloseAll, guardUnsaved };
 }

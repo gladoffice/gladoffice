@@ -8,6 +8,7 @@ import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { textRange } from '@/engine/pdfium/textsel';
 import { formActions, useFormStore } from '@/app/forms/formActions';
+import { activateAdjacentTab } from '@/app/document/tabs';
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -21,7 +22,10 @@ export function useKeyboardShortcuts() {
       const mod = e.ctrlKey || e.metaKey;
       const view = useViewStore.getState();
       const hasDoc = useDocumentStore.getState().doc !== null;
-      if (mod && !e.shiftKey && e.key.toLowerCase() === 'o') {
+      if ((e.ctrlKey && e.key === 'Tab') || (e.ctrlKey && (e.key === 'PageDown' || e.key === 'PageUp'))) {
+        e.preventDefault();
+        void activateAdjacentTab(e.key === 'PageUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1);
+      } else if (mod && !e.shiftKey && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         void actions.open();
       } else if (mod && !e.shiftKey && e.key.toLowerCase() === 'n') {

@@ -22,12 +22,13 @@ export function useFileDrop(): boolean {
     const onDrop = async (e: DragEvent) => {
       depth = 0;
       setDragging(false);
-      const file = Array.from(e.dataTransfer?.files ?? []).find((f) =>
+      const files = Array.from(e.dataTransfer?.files ?? []).filter((f) =>
         f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf',
       );
-      if (!file) return;
+      if (!files.length) return;
       e.preventDefault();
-      await openFile({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+      // Each dropped PDF gets its own tab.
+      for (const file of files) await openFile({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
     };
     window.addEventListener('dragenter', onEnter);
     window.addEventListener('dragleave', onLeave);

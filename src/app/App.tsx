@@ -25,13 +25,16 @@ import { getPlatform } from '@/platform';
 import { useViewStore } from './stores/viewStore';
 import { PropertiesPanel } from './components/panels/PropertiesPanel';
 import { EditorHotkeys } from './editor/EditorHotkeys';
+import { DocumentTabs } from './components/DocumentTabs';
+import { hasUnsavedTabs, useTabsStore } from './document/tabs';
 
 export function App() {
   const { t } = useTranslation();
   const hasDoc = useDocumentStore((s) => s.doc !== null);
   const fileName = useDocumentStore((s) => s.file?.name);
   const dirty = useDocumentStore((s) => s.dirty);
-  const { openFile } = useFileActions();
+  const { openFile, confirmCloseAll } = useFileActions();
+  const activeTab = useTabsStore((s) => s.activeId);
   const tool = useViewStore((s) => s.tool);
   const editing = hasDoc && (tool === 'edit' || tool === 'addText');
   const busy = useUiStore((s) => s.busy);
@@ -46,14 +49,7 @@ export function App() {
 
   useEffect(() => getPlatform().onOpenWithFile((file) => void openFile(file)), [openFile]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [dirty]);
+  useEffect(() => getPlatform().onCloseRequested({ hasUnsaved: hasUnsavedTabs, confirm: confirmCloseAll }), [confirmCloseAll]);
 
   useEffect(() => {
     document.title = fileName ? `${dirty ? '• ' : ''}${fileName} - ${t('app.name')}` : t('app.name');
@@ -70,11 +66,12 @@ export function App() {
         }}
       >
         <Ribbon />
+        <DocumentTabs />
         <div className="flex min-h-0 flex-1">
-          {hasDoc && <LeftPanel />}
+          {hasDoc && <LeftPanel key={activeTab} />}
           <main className="relative flex min-w-0 flex-1 flex-col">
             {hasDoc && <FindBar />}
-            <div className="relative min-h-0 flex-1">{hasDoc ? <PageStage /> : <WelcomeScreen />}</div>
+            <div className="relative min-h-0 flex-1">{hasDoc ? <PageStage key={activeTab} /> : <WelcomeScreen />}</div>
           </main>
           {showProps && <PropertiesPanel />}
         </div>

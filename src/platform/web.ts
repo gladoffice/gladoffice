@@ -170,6 +170,15 @@ export const webPlatform: Platform = {
     return `${base.endsWith('/') ? base : base + '/'}${relative.replace(/^\//, '')}`;
   },
 
+  onCloseRequested(guard) {
+    // Browsers only allow their own generic "leave site?" prompt.
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (guard.hasUnsaved()) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  },
+
   onOpenWithFile() {
     return () => {};
   },

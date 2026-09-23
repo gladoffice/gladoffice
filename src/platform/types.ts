@@ -46,6 +46,11 @@ export interface RecentFile {
   openedAt: number;
 }
 
+export interface CloseGuard {
+  hasUnsaved(): boolean;
+  confirm(): Promise<boolean>;
+}
+
 export interface Platform {
   readonly kind: 'web' | 'tauri';
   isDesktop(): boolean;
@@ -55,6 +60,12 @@ export interface Platform {
   saveAs(suggestedName: string, bytes: Uint8Array, filters?: FileFilter[]): Promise<SaveResult>;
   /** Resolve a path under `public/` to a fetchable URL. */
   assetUrl(relative: string): string;
+  /**
+   * Intercept closing the app window. `hasUnsaved` is asked synchronously (browsers only
+   * allow a generic prompt); `confirm` may show dialogs and resolves false to keep the
+   * window open (desktop). Returns an unsubscribe.
+   */
+  onCloseRequested(guard: CloseGuard): () => void;
   /** Files handed to the app by the OS (file association, CLI). Returns an unsubscribe. */
   onOpenWithFile(cb: (file: OpenedFile) => void): () => void;
   listLocalFonts(): Promise<LocalFontMeta[]>;
