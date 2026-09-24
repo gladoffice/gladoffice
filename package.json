@@ -10,6 +10,9 @@
   "scripts": {
     "postinstall": "node scripts/copy-tesseract-assets.mjs && node scripts/generate-zh-tw.mjs",
     "i18n:zh-TW": "node scripts/generate-zh-tw.mjs",
+    "site:build": "node site/build.mjs",
+    "site:serve": "node site/build.mjs --serve",
+    "site:full": "vite build --base=/app/ && node site/build.mjs --app dist --serve",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

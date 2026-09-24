@@ -1,0 +1,64 @@
+name: Website
+
+# gladoffice-pdf.com on Cloudflare Pages: the homepage (site/) at /, the web app at /app/.
+# Rebuilt on pushes to main, and when a release is published so the download buttons
+# point at the new installers. Pull requests only build (no deploy).
+#
+# One-time setup (see site/README.md): a Cloudflare Pages project named "gladoffice-pdf"
+# (Direct Upload), the custom domain gladoffice-pdf.com, and repository secrets
+# CLOUDFLARE_API_TOKEN (permission: Cloudflare Pages Edit) and CLOUDFLARE_ACCOUNT_ID.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'index.html'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
+      - '.github/workflows/site.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'scripts/generate-zh-tw.mjs'
+      - 'src/locales/**'
+      - '.github/workflows/site.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the web app for /app/
+        run: pnpm build --base=/app/
+      - name: Build the homepage (reads the latest release for the download links)
+        run: node site/build.mjs --app dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site/dist --project-name=gladoffice-pdf --branch=main --commit-dirty=true

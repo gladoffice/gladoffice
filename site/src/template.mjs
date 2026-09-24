@@ -203,12 +203,12 @@ export function renderPage(ctx) {
         <article class="cell cell-forms" data-reveal>
           <h3>${t('features.forms.title')}</h3>
           <p>${t('features.forms.body')}</p>
-          <figure class="shot"><img src="${ctx.asset('shots/forms-page.webp')}" width="1200" height="1146" alt="${t('features.forms.alt')}" loading="lazy" decoding="async"></figure>
+          <figure class="shot"><img src="${ctx.asset('shots/forms-page.webp')}" width="942" height="906" alt="${t('features.forms.alt')}" loading="lazy" decoding="async"></figure>
         </article>
         <article class="cell cell-review" data-reveal data-i="1">
           <h3>${t('features.review.title')}</h3>
           <p>${t('features.review.body')}</p>
-          <figure class="shot"><img src="${ctx.asset('shots/review-page.webp')}" width="1200" height="438" alt="${t('features.review.alt')}" loading="lazy" decoding="async"></figure>
+          <figure class="shot"><img src="${ctx.asset('shots/review-page.webp')}" width="1200" height="440" alt="${t('features.review.alt')}" loading="lazy" decoding="async"></figure>
         </article>
         <article class="cell cell-protect" data-reveal data-i="2">
           <h3>${t('features.protect.title')}</h3>

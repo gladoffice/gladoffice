@@ -28,29 +28,10 @@ pass (verification results, native-tool notes, form JavaScript research).
       committed as one undo step when leaving a tab in edit mode). Unit + e2e tests pass.
 - Not now: PP-OCRv5 / offline Chinese OCR (tesseract.js stays).
 
-## Website (in progress, 2026-09-24)
+## Website (done 2026-09-24, not deployed)
 
-Homepage in `site/` (static, no framework), deployed by GitHub CI to Cloudflare Pages at
-gladoffice-pdf.com, web app under `/app/`. Languages: en (default), fr, zh-CN, zh-TW (zh-TW
-generated from zh-CN with OpenCC). Code comments and docs in English. Do not deploy yet.
-
-- [x] Demo documents: `site/demo/*.html` → `pnpm exec tsx site/scripts/make-demo-docs.ts`
-      (Chromium subset fonts; expense form with real calculation/validation scripts).
-- [x] Screenshot capture from the real app in 4 languages: `pnpm dev`, then
-      `node site/scripts/capture.mjs` → `site/.shots/` (edit, forms, review, layout, convert,
-      protect per language; forms-page / review-page crops; `site/demo/proposal-edited.pdf`).
-- [ ] RESUME HERE: `site/scripts/optimize-shots.py` (PNG → WebP into `site/src/assets/shots/`,
-      plus Poppler before/after crops of the invoice terms from proposal.pdf vs
-      proposal-edited.pdf), then `site/build.mjs` + `site/src/{template.mjs,styles.css,main.js}`
-      + `site/src/i18n/{en,fr,zh-CN}.json` (app labels via `{{app:key}}` from src/locales).
-      Sections: hero (split, OS-detected download CTA + "Open in browser"), before/after
-      slider, 5-cell bento (forms, review, protect, convert, pages), privacy band, downloads
-      (release assets fetched at build time from GitHub API; fallback to Releases page),
-      guide tabs with per-language screenshots + shortcuts, FAQ, footer. Geist fonts,
-      Phosphor icons (both devDependencies), cobalt #174be8 accent, light/dark.
-- [ ] CI: `.github/workflows/site.yml` (build app with `--base=/app/` + site, deploy with
-      `cloudflare/wrangler-action` pages deploy; secrets CLOUDFLARE_API_TOKEN /
-      CLOUDFLARE_ACCOUNT_ID); remove `web.yml` (GitHub Pages); `_headers`, sitemap, robots.
+`site/` builds gladoffice-pdf.com (en, fr, zh-CN, zh-TW) with the web app under `/app/`;
+`site.yml` deploys it to Cloudflare Pages. Details in `site/README.md`.
 
 ## Publication deferred by owner (2026-09-22: do not push)
 
@@ -61,8 +42,9 @@ or publish a release until the owner resumes publication.
 
 - [ ] Create the GitHub repository and push (`package.json` and `Cargo.toml` point at
       `https://github.com/gladoffice-pdf/gladoffice-pdf`; change them if the repo lives elsewhere).
-- [ ] Enable GitHub Pages (Settings ▸ Pages ▸ Source: GitHub Actions) and point the
-      `gladoffice-pdf.com` DNS at Pages; `web.yml` writes `dist/CNAME` on every deploy.
+- [ ] Cloudflare Pages: create the `gladoffice-pdf` project (Direct Upload), add the custom
+      domain `gladoffice-pdf.com`, and add repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit)
+      and `CLOUDFLARE_ACCOUNT_ID`. `site.yml` then deploys on every push to `main`.
 - [ ] Tag the first release (`git tag v0.1.0 && git push --tags`); `release.yml` builds
       Linux / Windows / macOS installers into a draft GitHub Release. Review and publish it.
 - [ ] Run the desktop app once on Windows and macOS (`pnpm tauri dev`). Linux Rust checks,

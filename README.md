@@ -141,6 +141,7 @@ src/app/       React UI: ribbon tabs, page stage layers, panels, dialogs, stores
 src/locales/   en.json (source), fr.json, zh-CN.json; zh-TW.json is generated (OpenCC)
 src-tauri/     Rust: file access, launch files, bounded jobs for LibreOffice, Ghostscript, veraPDF, NAPS2
 docs/design.md     design spec (architecture, feature list, decisions)
+site/          the gladoffice-pdf.com homepage (see site/README.md)
 TODO.md            the one list of remaining work
 ```
 
@@ -152,7 +153,9 @@ architecture are in `docs/design.md`.
 ## Releases
 
 Tags `v*` build installers for Linux, Windows and macOS through GitHub Actions
-(`release.yml`); pushes to `main` deploy the web app to GitHub Pages (`web.yml`).
+(`release.yml`). The website and the web app are deployed to Cloudflare Pages by
+`site.yml`: the homepage at `gladoffice-pdf.com`, the web app at `gladoffice-pdf.com/app/`.
+See `site/README.md`.
 
 ## License
 
