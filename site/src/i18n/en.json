@@ -22,7 +22,11 @@
     "openWeb": "Open in browser",
     "shotAlt": "GladOffice PDF with an invoice open in Edit mode: the payment terms were changed from 30 to 14 days in the document's own font"
   },
-  "os": { "windows": "Windows", "mac": "macOS", "linux": "Linux" },
+  "os": {
+    "windows": "Windows",
+    "mac": "macOS",
+    "linux": "Linux"
+  },
   "edit": {
     "title": "Fix one detail. Keep everything else.",
     "body": "Click a line and type. Your change is written in the document's own embedded font, so the page looks exactly as it did, apart from what you changed.",
@@ -34,11 +38,28 @@
   "features": {
     "title": "The rest of the toolbox",
     "lead": "A familiar ribbon with everything from sticky notes to digital signatures.",
-    "forms": { "title": "Fill and build forms", "body": "Fill any form, add fields and exchange data as XFDF. Totals and checks run once you allow the form's scripts.", "alt": "An expense form whose total was calculated by the form's own script" },
-    "review": { "title": "Comment and compare", "body": "Highlights, notes, shapes, stamps and threaded replies. Compare two versions page by page.", "alt": "A highlighted phrase and a sticky note on a proposal" },
-    "protect": { "title": "Sign and protect", "body": "Passwords and permissions, digital signatures with timestamps, and redaction that removes the content for good." },
-    "convert": { "title": "Convert and scan", "body": "Word, Excel and PowerPoint through LibreOffice, images, HTML and text. OCR makes scans searchable; PDF/A for archives." },
-    "pages": { "title": "Pages and documents", "body": "Reorder, rotate, split and merge pages. Add headers, page numbers, Bates numbers and watermarks. Keep several PDFs open in tabs." }
+    "forms": {
+      "title": "Fill and build forms",
+      "body": "Fill any form, add fields and exchange data as XFDF. Totals and checks run once you allow the form's scripts.",
+      "alt": "An expense form whose total was calculated by the form's own script"
+    },
+    "review": {
+      "title": "Comment and compare",
+      "body": "Highlights, notes, shapes, stamps and threaded replies. Compare two versions page by page.",
+      "alt": "A highlighted phrase and a sticky note on a proposal"
+    },
+    "protect": {
+      "title": "Sign and protect",
+      "body": "Passwords and permissions, digital signatures with timestamps, and redaction that removes the content for good."
+    },
+    "convert": {
+      "title": "Convert and scan",
+      "body": "Word, Excel and PowerPoint through LibreOffice, images, HTML and text. OCR makes scans searchable; PDF/A for archives."
+    },
+    "pages": {
+      "title": "Pages and documents",
+      "body": "Reorder, rotate, split and merge pages. Add headers, page numbers, Bates numbers and watermarks. Keep several PDFs open in tabs."
+    }
   },
   "privacy": {
     "title": "Your files stay on your device.",
@@ -64,7 +85,8 @@
     "openWeb": "Open in browser",
     "webNote": "Install it from the browser menu to use it offline.",
     "all": "All releases and checksums",
-    "extras": "Optional, for Office conversion, PDF/A and scanning: {{libreoffice}}, {{ghostscript}} with {{verapdf}}, and {{naps2}}. GladOffice PDF finds them automatically."
+    "extras": "Optional, for Office conversion, PDF/A and scanning: {{libreoffice}}, {{ghostscript}} with {{verapdf}}, and {{naps2}}. GladOffice PDF finds them automatically.",
+    "soon": "Available with the first release."
   },
   "guide": {
     "title": "How to use it",
@@ -136,13 +158,34 @@
   "faq": {
     "title": "Questions",
     "items": [
-      { "q": "Is it really free?", "a": "Yes. GladOffice PDF is open source under the Apache-2.0 licence. There is no paid tier, no account and no advertising." },
-      { "q": "Are my files uploaded anywhere?", "a": "No. Both the desktop app and the web app process your files on your own device. The web app is a static site, and your PDFs never reach a server." },
-      { "q": "Will my edits look right in other PDF readers?", "a": "Yes. Edited text is saved as ordinary PDF text in the document's embedded font whenever that font has the characters you type; otherwise a similar fallback font is used. Signed documents are saved as a new revision so earlier signatures stay valid." },
-      { "q": "Why does Windows or macOS warn me when I install it?", "a": "The installers are not code-signed yet. On Windows, choose More info, then Run anyway. On macOS, open System Settings ▸ Privacy & Security and choose Open Anyway." },
-      { "q": "What do I need for Office files, PDF/A and scanning?", "a": "Install LibreOffice for Word, Excel and PowerPoint, Ghostscript and veraPDF for PDF/A, and NAPS2 for scanning. These features are part of the desktop app." },
-      { "q": "Which languages does it speak?", "a": "The interface is available in English, French and Chinese (Simplified and Traditional). OCR recognises English offline and downloads other languages the first time you use them." },
-      { "q": "How can I report a problem or help?", "a": "Open an issue or a pull request on GitHub. Bug reports with a sample PDF are especially welcome." }
+      {
+        "q": "Is it really free?",
+        "a": "Yes. GladOffice PDF is open source under the Apache-2.0 licence. There is no paid tier, no account and no advertising."
+      },
+      {
+        "q": "Are my files uploaded anywhere?",
+        "a": "No. Both the desktop app and the web app process your files on your own device. The web app is a static site, and your PDFs never reach a server."
+      },
+      {
+        "q": "Will my edits look right in other PDF readers?",
+        "a": "Yes. Edited text is saved as ordinary PDF text in the document's embedded font whenever that font has the characters you type; otherwise a similar fallback font is used. Signed documents are saved as a new revision so earlier signatures stay valid."
+      },
+      {
+        "q": "Why does Windows or macOS warn me when I install it?",
+        "a": "The installers are not code-signed yet. On Windows, choose More info, then Run anyway. On macOS, open System Settings ▸ Privacy & Security and choose Open Anyway."
+      },
+      {
+        "q": "What do I need for Office files, PDF/A and scanning?",
+        "a": "Install LibreOffice for Word, Excel and PowerPoint, Ghostscript and veraPDF for PDF/A, and NAPS2 for scanning. These features are part of the desktop app."
+      },
+      {
+        "q": "Which languages does it speak?",
+        "a": "The interface is available in English, French and Chinese (Simplified and Traditional). OCR recognises English offline and downloads other languages the first time you use them."
+      },
+      {
+        "q": "How can I report a problem or help?",
+        "a": "Open an issue or a pull request on GitHub. Bug reports with a sample PDF are especially welcome."
+      }
     ]
   },
   "footer": {

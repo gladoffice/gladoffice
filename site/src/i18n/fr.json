@@ -22,7 +22,11 @@
     "openWeb": "Ouvrir dans le navigateur",
     "shotAlt": "GladOffice PDF avec une facture ouverte en mode Édition : le délai de paiement passe de 30 à 14 jours dans la police du document"
   },
-  "os": { "windows": "Windows", "mac": "macOS", "linux": "Linux" },
+  "os": {
+    "windows": "Windows",
+    "mac": "macOS",
+    "linux": "Linux"
+  },
   "edit": {
     "title": "Corrigez un détail. Le reste ne bouge pas.",
     "body": "Cliquez sur une ligne et tapez. Votre modification est écrite avec la police intégrée au document : la page reste identique, à part ce que vous avez changé.",
@@ -34,11 +38,28 @@
   "features": {
     "title": "Et tout le reste",
     "lead": "Un ruban familier, des notes aux signatures numériques.",
-    "forms": { "title": "Remplir et créer des formulaires", "body": "Remplissez n'importe quel formulaire, ajoutez des champs, échangez les données en XFDF. Totaux et contrôles s'exécutent dès que vous autorisez les scripts.", "alt": "Une note de frais dont le total est calculé par le script du formulaire" },
-    "review": { "title": "Annoter et comparer", "body": "Surlignages, notes, formes, tampons et réponses. Comparez deux versions page par page.", "alt": "Une phrase surlignée et une note sur une proposition commerciale" },
-    "protect": { "title": "Signer et protéger", "body": "Mots de passe et autorisations, signatures numériques horodatées et un caviardage qui supprime vraiment le contenu." },
-    "convert": { "title": "Convertir et numériser", "body": "Word, Excel et PowerPoint via LibreOffice, images, HTML et texte. L'OCR rend les scans consultables ; PDF/A pour l'archivage." },
-    "pages": { "title": "Pages et documents", "body": "Réorganisez, faites pivoter, divisez et fusionnez. En-têtes, numéros de page, numérotation Bates, filigranes. Plusieurs PDF ouverts en onglets." }
+    "forms": {
+      "title": "Remplir et créer des formulaires",
+      "body": "Remplissez n'importe quel formulaire, ajoutez des champs, échangez les données en XFDF. Totaux et contrôles s'exécutent dès que vous autorisez les scripts.",
+      "alt": "Une note de frais dont le total est calculé par le script du formulaire"
+    },
+    "review": {
+      "title": "Annoter et comparer",
+      "body": "Surlignages, notes, formes, tampons et réponses. Comparez deux versions page par page.",
+      "alt": "Une phrase surlignée et une note sur une proposition commerciale"
+    },
+    "protect": {
+      "title": "Signer et protéger",
+      "body": "Mots de passe et autorisations, signatures numériques horodatées et un caviardage qui supprime vraiment le contenu."
+    },
+    "convert": {
+      "title": "Convertir et numériser",
+      "body": "Word, Excel et PowerPoint via LibreOffice, images, HTML et texte. L'OCR rend les scans consultables ; PDF/A pour l'archivage."
+    },
+    "pages": {
+      "title": "Pages et documents",
+      "body": "Réorganisez, faites pivoter, divisez et fusionnez. En-têtes, numéros de page, numérotation Bates, filigranes. Plusieurs PDF ouverts en onglets."
+    }
   },
   "privacy": {
     "title": "Vos fichiers restent sur votre appareil.",
@@ -64,7 +85,8 @@
     "openWeb": "Ouvrir dans le navigateur",
     "webNote": "Installez-la depuis le menu du navigateur pour l'utiliser hors ligne.",
     "all": "Toutes les versions et sommes de contrôle",
-    "extras": "En option, pour la conversion Office, le PDF/A et la numérisation : {{libreoffice}}, {{ghostscript}} avec {{verapdf}}, et {{naps2}}. GladOffice PDF les détecte automatiquement."
+    "extras": "En option, pour la conversion Office, le PDF/A et la numérisation : {{libreoffice}}, {{ghostscript}} avec {{verapdf}}, et {{naps2}}. GladOffice PDF les détecte automatiquement.",
+    "soon": "Disponible avec la première version."
   },
   "guide": {
     "title": "Mode d'emploi",
@@ -136,13 +158,34 @@
   "faq": {
     "title": "Questions",
     "items": [
-      { "q": "Est-ce vraiment gratuit ?", "a": "Oui. GladOffice PDF est open source sous licence Apache-2.0. Pas de version payante, pas de compte, pas de publicité." },
-      { "q": "Mes fichiers sont-ils envoyés quelque part ?", "a": "Non. L'application de bureau comme l'application web traitent vos fichiers sur votre appareil. L'application web est un site statique : vos PDF n'atteignent jamais un serveur." },
-      { "q": "Mes modifications s'affichent-elles correctement dans d'autres lecteurs PDF ?", "a": "Oui. Le texte modifié est enregistré comme du texte PDF ordinaire dans la police intégrée au document lorsqu'elle contient les caractères saisis ; sinon, une police de remplacement proche est utilisée. Les documents signés sont enregistrés comme nouvelle révision, les signatures existantes restent donc valides." },
-      { "q": "Pourquoi Windows ou macOS affiche-t-il un avertissement à l'installation ?", "a": "Les programmes d'installation ne sont pas encore signés. Sous Windows, choisissez Informations complémentaires, puis Exécuter quand même. Sous macOS, ouvrez Réglages Système ▸ Confidentialité et sécurité et choisissez Ouvrir quand même." },
-      { "q": "Que faut-il pour les fichiers Office, le PDF/A et la numérisation ?", "a": "Installez LibreOffice pour Word, Excel et PowerPoint, Ghostscript et veraPDF pour le PDF/A, et NAPS2 pour la numérisation. Ces fonctions font partie de l'application de bureau." },
-      { "q": "Quelles langues sont disponibles ?", "a": "L'interface existe en anglais, en français et en chinois (simplifié et traditionnel). L'OCR reconnaît l'anglais hors ligne et télécharge les autres langues à la première utilisation." },
-      { "q": "Comment signaler un problème ou contribuer ?", "a": "Ouvrez une issue ou une pull request sur GitHub. Les rapports accompagnés d'un PDF d'exemple sont particulièrement utiles." }
+      {
+        "q": "Est-ce vraiment gratuit ?",
+        "a": "Oui. GladOffice PDF est open source sous licence Apache-2.0. Pas de version payante, pas de compte, pas de publicité."
+      },
+      {
+        "q": "Mes fichiers sont-ils envoyés quelque part ?",
+        "a": "Non. L'application de bureau comme l'application web traitent vos fichiers sur votre appareil. L'application web est un site statique : vos PDF n'atteignent jamais un serveur."
+      },
+      {
+        "q": "Mes modifications s'affichent-elles correctement dans d'autres lecteurs PDF ?",
+        "a": "Oui. Le texte modifié est enregistré comme du texte PDF ordinaire dans la police intégrée au document lorsqu'elle contient les caractères saisis ; sinon, une police de remplacement proche est utilisée. Les documents signés sont enregistrés comme nouvelle révision, les signatures existantes restent donc valides."
+      },
+      {
+        "q": "Pourquoi Windows ou macOS affiche-t-il un avertissement à l'installation ?",
+        "a": "Les programmes d'installation ne sont pas encore signés. Sous Windows, choisissez Informations complémentaires, puis Exécuter quand même. Sous macOS, ouvrez Réglages Système ▸ Confidentialité et sécurité et choisissez Ouvrir quand même."
+      },
+      {
+        "q": "Que faut-il pour les fichiers Office, le PDF/A et la numérisation ?",
+        "a": "Installez LibreOffice pour Word, Excel et PowerPoint, Ghostscript et veraPDF pour le PDF/A, et NAPS2 pour la numérisation. Ces fonctions font partie de l'application de bureau."
+      },
+      {
+        "q": "Quelles langues sont disponibles ?",
+        "a": "L'interface existe en anglais, en français et en chinois (simplifié et traditionnel). L'OCR reconnaît l'anglais hors ligne et télécharge les autres langues à la première utilisation."
+      },
+      {
+        "q": "Comment signaler un problème ou contribuer ?",
+        "a": "Ouvrez une issue ou une pull request sur GitHub. Les rapports accompagnés d'un PDF d'exemple sont particulièrement utiles."
+      }
     ]
   },
   "footer": {

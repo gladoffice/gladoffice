@@ -37,7 +37,7 @@ export const kbd = (combo) =>
   combo
     .split(' ')
     .map((chord) => chord.split(/\+(?=.)/).map((k) => `<kbd>${k}</kbd>`).join('+'))
-    .join(' ');
+    .join(' / ');
 
 function shot(ctx, name, alt, { eager = false, sizes = '(max-width: 1000px) 100vw, 60vw', cls = 'shot' } = {}) {
   const big = ctx.asset(`shots/${name}.webp`);
@@ -56,7 +56,10 @@ function downloadButtons(ctx) {
   const file = (asset, label, cls = 'btn btn-ghost btn-small') =>
     asset ? `<a class="${cls}" href="${asset.url}" download>${label}<span class="size">${asset.size}</span></a>` : '';
   const primary = (asset, label) => file(asset, label, 'btn btn-primary');
-  const fallback = `<a class="btn btn-ghost" href="${ctx.links.releases}">${ctx.t('download.all')}</a>`;
+  // Before the first release there is nothing to download yet: say so once per card
+  // (the Releases link appears once, below the cards). A published release that lacks a
+  // file for a platform links to its release page instead.
+  const fallback = r ? `<a class="btn btn-ghost" href="${r.url}">${ctx.t('download.all')}</a>` : `<p class="note">${ctx.t('download.soon')}</p>`;
   const or = (html) => html || fallback;
   return {
     windows: or(primary(r?.assets.windowsExe, `${ctx.icon('download-simple')}${ctx.t('download.installer')} (.exe)`) + file(r?.assets.windowsMsi, '.msi')),
