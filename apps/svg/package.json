@@ -10,7 +10,8 @@
     "test": "vitest run",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "site:build": "bash scripts/build-site.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",
