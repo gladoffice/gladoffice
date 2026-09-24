@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Travel expense claim</title>
+<style>
+  /* Page artwork only; site/scripts/make-demo-docs.ts adds the form fields over the [data-field] boxes. */
+  @font-face { font-family: 'Geist'; src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Geist'; src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.ttf'); font-weight: 500; }
+  @font-face { font-family: 'Geist'; src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf'); font-weight: 600; }
+  @font-face { font-family: 'Geist'; src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-Bold.ttf'); font-weight: 700; }
+  /* Static (not variable) fonts, so Chromium embeds TrueType subsets rather than Type 3 glyph procedures. */
+  @font-face { font-family: 'DocSerif'; src: local('Noto Serif'), local('NotoSerif-Regular'); font-weight: 400; }
+  @font-face { font-family: 'DocSerif'; src: local('Noto Serif Bold'), local('NotoSerif-Bold'); font-weight: 700; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Geist', sans-serif; color: #1f2430; font-size: 10pt; }
+  .page { width: 210mm; height: 297mm; padding: 20mm 22mm; }
+  .brand { display: flex; justify-content: space-between; align-items: baseline; }
+  .brand b { font-size: 13pt; letter-spacing: -0.02em; }
+  .brand span { font-size: 8.5pt; color: #5b6270; }
+  h1 { font-size: 24pt; font-weight: 600; letter-spacing: -0.03em; margin: 12mm 0 2mm; }
+  .intro { color: #5b6270; font-size: 10pt; max-width: 140mm; line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 9mm; }
+  label { display: block; font-size: 8.5pt; font-weight: 600; color: #5b6270; margin-bottom: 1.5mm; }
+  .box { height: 9mm; border: 0.75pt solid #aeb4c0; border-radius: 1.5mm; background: #fbfcfe; }
+  h2 { font-size: 11pt; font-weight: 600; margin: 12mm 0 1mm; }
+  .lines { margin-top: 3mm; }
+  .line { display: grid; grid-template-columns: 1fr 45mm; align-items: center; gap: 6mm; padding: 2.5mm 0; border-bottom: 0.5pt solid #e1e4ea; }
+  .line p { font-size: 10pt; }
+  .line p small { display: block; font-size: 8pt; color: #7a808c; margin-top: 0.5mm; }
+  .total { display: grid; grid-template-columns: 1fr 45mm; align-items: center; gap: 6mm; margin-top: 5mm; padding: 4mm 5mm; background: #eef2fd; border-radius: 2mm; }
+  .total p { font-weight: 600; font-size: 11pt; }
+  .total p small { display: block; font-weight: 400; font-size: 8pt; color: #5b6270; margin-top: 0.5mm; }
+  .total .box { background: #ffffff; border-color: #174be8; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 16mm; }
+  .sign div { border-top: 0.75pt solid #1f2430; padding-top: 2mm; font-size: 8.5pt; color: #5b6270; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="brand"><b>Marlow Botanicals</b><span>Finance, form FIN-07</span></div>
+  <h1>Travel expense claim</h1>
+  <p class="intro">Enter each cost in pounds. The total updates as you type, and the number of nights must be between 1 and 30.</p>
+  <div class="row">
+    <div><label>Your name</label><div class="box" data-field="name"></div></div>
+    <div><label>Trip</label><div class="box" data-field="trip"></div></div>
+  </div>
+  <div class="row">
+    <div><label>Nights away</label><div class="box" data-field="nights"></div></div>
+    <div><label>Cost centre</label><div class="box" data-field="centre"></div></div>
+  </div>
+  <h2>Costs</h2>
+  <div class="lines">
+    <div class="line"><p>Train and air fares<small>Standard class only</small></p><div class="box" data-field="fares"></div></div>
+    <div class="line"><p>Hotel<small>Up to £140 per night</small></p><div class="box" data-field="hotel"></div></div>
+    <div class="line"><p>Meals<small>Keep your receipts</small></p><div class="box" data-field="meals"></div></div>
+    <div class="line"><p>Local transport<small>Taxis, buses, parking</small></p><div class="box" data-field="local"></div></div>
+  </div>
+  <div class="total"><p>Total claimed<small>Calculated by the form</small></p><div class="box" data-field="total"></div></div>
+  <div class="sign"><div>Signature</div><div>Date</div></div>
+</section>
+</body>
+</html>

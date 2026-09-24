@@ -185,7 +185,11 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
 
 function FillControl({ field, pageIndex, style, zoom }: { field: FormField; pageIndex: number; style: React.CSSProperties; zoom: number }) {
   const disabled = field.readOnly;
-  const font = { fontSize: Math.max(8, (field.fontSize || 10) * zoom), color: rgbToHex(field.textColor ?? null) ?? '#000' };
+  // The page bitmap already draws each field's value from its PDF appearance (what
+  // prints and what other viewers show). The HTML control only shows its own text
+  // while it is being edited, over an opaque background; otherwise the two
+  // renderings, in different fonts, overlap into a doubled, ghosted value.
+  const font = { fontSize: Math.max(8, (field.fontSize || 10) * zoom), '--fill-color': rgbToHex(field.textColor ?? null) ?? '#000' } as React.CSSProperties;
   // A rejected value (validation script) or a failed save puts the control back to the stored value.
   const commit = (v: string | boolean | string[], control?: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) =>
     void formActions.setValue(pageIndex, field.index, v).then((ok) => {
@@ -195,7 +199,7 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
         for (const o of Array.from(control.options)) o.selected = selected.includes(o.value);
       } else control.value = field.value;
     });
-  const base = 'absolute box-border bg-transparent outline-none focus:bg-white/80 focus:ring-2 focus:ring-blue-500';
+  const base = 'absolute box-border bg-transparent text-transparent caret-black outline-none focus:bg-white focus:text-(--fill-color) focus:ring-2 focus:ring-blue-500';
   switch (field.type) {
     case FIELD.TEXTFIELD: {
       const multiline = (field.flags & (1 << 12)) !== 0;

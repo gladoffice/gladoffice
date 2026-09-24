@@ -48,6 +48,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "2.1.1",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tauri-apps/cli": "^2.11.4",
@@ -60,6 +61,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^5.2.0",
+    "geist": "1.7.2",
     "jsdom": "^30.0.1",
     "opencc-js": "^1.4.2",
     "oxlint": "^1.81.0",

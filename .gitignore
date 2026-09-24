@@ -14,3 +14,7 @@ src-tauri/gen/
 public/tesseract/
 # Generated from zh-CN.json by scripts/generate-zh-tw.mjs (OpenCC)
 src/locales/zh-TW.json
+
+# Website: raw screenshots (see site/scripts/capture.mjs) and build output
+site/.shots/
+site/dist/
