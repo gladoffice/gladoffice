@@ -9,6 +9,12 @@ export interface ShapeDef {
   name: string
   tags: string[]
   path: string
+  /**
+   * Aspect-aware path for shapes whose curves must stay circular when the box
+   * is stretched (the static `path` is the square-box fallback). Receives the
+   * element's pixel size and returns a path in the same 0 0 100 100 viewBox.
+   */
+  pathFor?: (width: number, height: number) => string
   /** evenodd needed for ring-like shapes */
   fillRule?: 'evenodd'
   /** group header in the elements panel */
@@ -63,9 +69,23 @@ function flower(n: number, petalR = 22, dist = 28): string {
     const a = ((-90 + (360 / n) * i) * Math.PI) / 180
     const cx = round2(50 + dist * Math.cos(a))
     const cy = round2(50 + dist * Math.sin(a))
-    d += `M${round2(cx + petalR)},${cy} A${petalR},${petalR} 0 1,1 ${round2(cx + petalR - 0.02)},${cy}Z `
+    // two exact semicircles: a full circle centered on (cx, cy)
+    d += `M${round2(cx - petalR)},${cy} A${petalR},${petalR} 0 1,0 ${round2(cx + petalR)},${cy} A${petalR},${petalR} 0 1,0 ${round2(cx - petalR)},${cy}Z `
   }
   return d.trim()
+}
+
+/** capsule whose round ends stay circular at any box aspect ratio */
+export function capsule(width: number, height: number): string {
+  if (!(width > 0 && height > 0)) return capsule(1, 1)
+  if (width >= height) {
+    const rx = round2((50 * height) / width)
+    const x2 = round2(100 - rx)
+    return `M${rx},0H${x2}A${rx},50 0 0,1 ${x2},100H${rx}A${rx},50 0 0,1 ${rx},0Z`
+  }
+  const ry = round2((50 * width) / height)
+  const y2 = round2(100 - ry)
+  return `M0,${ry}A50,${ry} 0 0,1 100,${ry}V${y2}A50,${ry} 0 0,1 0,${y2}Z`
 }
 
 function gear(teeth: number): string {
@@ -102,7 +122,8 @@ export const SHAPES: ShapeDef[] = [
     name: 'Pill',
     group: 'basic',
     tags: ['capsule', 'button', 'tag'],
-    path: 'M50,0 H50 A50,50 0 0,1 50,100 H50 A50,50 0 0,1 50,0Z',
+    path: capsule(1, 1),
+    pathFor: capsule,
   },
   {
     id: 'circle',

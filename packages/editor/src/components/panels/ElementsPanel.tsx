@@ -153,7 +153,24 @@ export function ElementsPanel() {
                     preserveAspectRatio="xMidYMid meet"
                     className="h-full w-full text-ink-400 transition-colors group-hover:text-brand-600"
                   >
-                    <path d={def.path} fill="currentColor" fillRule={def.fillRule} />
+                    {def.pathFor ? (
+                      // aspect-aware shapes preview in a wide box, where their curves differ
+                      <svg
+                        y={22}
+                        width={100}
+                        height={56}
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d={def.pathFor(100, 56)}
+                          fill="currentColor"
+                          fillRule={def.fillRule}
+                        />
+                      </svg>
+                    ) : (
+                      <path d={def.path} fill="currentColor" fillRule={def.fillRule} />
+                    )}
                   </svg>
                 </button>
               ))}

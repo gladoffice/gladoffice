@@ -303,7 +303,7 @@ function ShapeBody({ el }: { el: ShapeElement }) {
         </defs>
       )}
       <path
-        d={def.path}
+        d={def.pathFor ? def.pathFor(el.width, el.height) : def.path}
         fill={gradient ? `url(#${gradientId})` : (el.fill as string)}
         fillRule={def.fillRule}
         stroke={el.strokeWidth > 0 ? (el.stroke ?? '#000') : 'none'}
