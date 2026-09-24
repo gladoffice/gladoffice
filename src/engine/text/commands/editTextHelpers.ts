@@ -770,6 +770,24 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     // Reuse path: resolve real font charcodes so the embedded subset font
     // renders the chars; falls back to SetText internally.
     const strategyUsed = writeViaCharcodesOrSetText(ptr, text);
+    // A charcode GUESS ("content-stream" / "cmap") that fails validation is a
+    // wrong code, not proof that the font lacks the glyph: PDFium's own
+    // SetText in the same embedded font often renders it (a lone "1" typed
+    // into a Chromium-made subset did). Try that before a base-14 substitute.
+    const guessed = strategyUsed === "content-stream" || strategyUsed === "cmap";
+    const rejectGuess = (): number => {
+      if (!guessed) return emitBase14();
+      const retry = m2.FPDFPageObj_CreateTextObj!(opts.doc.docPtr, opts.originalFontPtr, size);
+      if (!retry) return emitBase14();
+      setTextOn(m, retry, text);
+      applyFillAndPos(m, opts.page, retry, opts.fill, x, opts.y);
+      const width = measureObjRightEdgePt(m, retry) - x;
+      const got = readBackTextObj(m, opts.page.pagePtr, retry);
+      const visibleCount = text.replace(/\s+/g, "").length;
+      if (width >= visibleCount * size * 0.15 && got !== null && got.replace(/\s+/g, "") === text.replace(/\s+/g, "")) return retry;
+      removeAndDestroyObject(m, opts.page.pagePtr, retry);
+      return emitBase14();
+    };
     applyFillAndPos(m, opts.page, ptr, opts.fill, x, opts.y);
     // A whole-word SetCharcodes write via the BACKEND resolver used known-good
     // (font, charcode) pairs PDFBox validated, so the glyph is real.
@@ -782,7 +800,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     if (visible > 0 && right - x < minExpected) {
       // Discard the .notdef object and free it (we re-emit in base-14 next).
       removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-      return emitBase14();
+      return rejectGuess();
     }
     // Read-back validation for a source-font SetText.
     {
@@ -800,7 +818,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
           const norm = (s: string) => s.replace(/\s+/g, "");
           if (norm(got) !== norm(text)) {
             removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-            return emitBase14();
+            return rejectGuess();
           }
           if (opts.originalFontPtr) {
             for (const c of visibleChars) {
@@ -833,9 +851,9 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       if (known > 0 && expected > 0) {
         const ratio = (right - x) / expected;
         if (ratio < 0.6 || ratio > 1.7) {
-          // Wrong-glyph guess: discard + free, then re-emit in base-14.
+          // Wrong-glyph guess: discard + free, then retry / re-emit.
           removeAndDestroyObject(m, opts.page.pagePtr, ptr);
-          return emitBase14();
+          return rejectGuess();
         }
       }
     }

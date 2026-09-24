@@ -421,6 +421,28 @@ export function planPartialEdit(
   // Map next-bIdx → aIdx via alignment array
   const bToA = new Map<number, number>();
   for (const { aIdx, bIdx } of alignment) bToA.set(bIdx, aIdx);
+  // prevText index of the last kept char walked so far.
+  let lastKeptA = -1;
+  /**
+   * An insert that begins exactly where a deleted sub-run began REPLACES it:
+   * anchor it at that sub-run's x, so it lands where the old glyphs were
+   * (after any space the previous word carries) instead of at the previous
+   * word's ink edge.
+   */
+  function replacedSubRunAt(fromA: number): number | undefined {
+    let a = fromA;
+    while (a < prevText.length && charToSubRun[a] === -1 && /\s/.test(prevText[a])) a++;
+    const sr = a < prevText.length ? charToSubRun[a] : -1;
+    if (sr < 0 || subRunStatus[sr] !== "all-deleted") return undefined;
+    return subRunRanges[sr]?.start === a ? sr : undefined;
+  }
+  function startInsert(b: number): void {
+    insertStartBIdx = b;
+    // Whitespace chars skipped since the last real glyph are ghost
+    // spaces this insert must sit AFTER (not on top of).
+    insertLeadingGhosts = Math.max(0, b - lastEmittedBIdx - 1);
+    insertAnchorSubRun = replacedSubRunAt(lastKeptA + 1);
+  }
 
   // INTERIOR-INSERT GUARD. Single-char sub-runs have no interior.
   {
@@ -445,11 +467,24 @@ export function planPartialEdit(
     if (keptB.has(b)) {
       const a = bToA.get(b)!;
       const subRunIdx = charToSubRun[a];
+      // A surviving space of a deleted sub-run is re-emitted by the insert,
+      // so it does not move the "last kept" position the anchor looks from.
+      if (subRunIdx === -1 || subRunStatus[subRunIdx] !== "all-deleted") lastKeptA = a;
       // Ghost char (LineGrouper-synthesised whitespace, not part of any PDFium
       // text object).
       if (subRunIdx === -1) continue;
-      // Whitespace-only survivor of a now-deleted sub-run: drop, never keep its ptr.
-      if (subRunStatus[subRunIdx] === "all-deleted") continue;
+      // Whitespace-only survivor of a now-deleted sub-run: never keep its ptr,
+      // but keep the space itself. PDFs often carry a word's trailing space in
+      // the same object as its last glyph ("0 " of "30 days"); dropping it with
+      // the object subtracted the space's advance too, so replacing "30" with
+      // "14" produced "14days". Re-created as insert text, the space becomes a
+      // positional gap of the right width (inserts emit words, not spaces).
+      if (subRunStatus[subRunIdx] === "all-deleted") {
+        if (insertBuf.length === 0) startInsert(b);
+        insertBuf += nextText[b];
+        lastEmittedBIdx = b;
+        continue;
+      }
       // Surviving chars of a mixed sub-run keep their ORIGINAL embedded font:
       // we SetText the surviving substring back onto the existing.
       if (mixedSubRuns.has(subRunIdx)) {
@@ -485,12 +520,7 @@ export function planPartialEdit(
       }
       lastEmittedBIdx = b;
     } else {
-      if (insertBuf.length === 0) {
-        insertStartBIdx = b;
-        // Whitespace chars skipped since the last real glyph are ghost
-        // spaces this insert must sit AFTER (not on top of).
-        insertLeadingGhosts = Math.max(0, b - lastEmittedBIdx - 1);
-      }
+      if (insertBuf.length === 0) startInsert(b);
       insertBuf += nextText[b];
       lastEmittedBIdx = b;
     }
@@ -989,7 +1019,13 @@ export function applyPartialEditPlan(
       // Update offset: * anchored (mixed-replacement): delta vs original
       // sub-run width.
       if (origBounds) {
-        const origWidth = origBounds.right - origBounds.x;
+        // A deleted anchor gives back its whole ADVANCE (the pen moved that
+        // far past it), like absorbDeletesBefore does for other deletions.
+        const next = plan.prevMergedFromBounds[anchorIdx! + 1];
+        const origWidth =
+          plan.subRunStatus[anchorIdx!] === "all-deleted" && next && next.x > origBounds.x
+            ? next.x - origBounds.x
+            : origBounds.right - origBounds.x;
         offset += measuredWidth - origWidth;
       } else if (beforeBounds) {
         offset += measuredWidth;
