@@ -26,22 +26,35 @@ function convertTree(node, convert, phrases, keys, path = []) {
     // One pass, longest phrase first at each position: a replacement is never matched again.
     return phrases ? convert(node).replace(phrases.pattern, (m) => phrases.map.get(m)) : convert(node);
   }
+  if (Array.isArray(node)) return node.map((v, i) => convertTree(v, convert, phrases, keys, [...path, String(i)]));
   if (node && typeof node === 'object') {
     return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, convertTree(v, convert, phrases, keys, [...path, k])]));
   }
   return node;
 }
 
-/** Writes zh-TW.json when its content changed; returns true when it wrote. */
-export function generateZhTw() {
-  const source = JSON.parse(readFileSync(ZH_CN, 'utf8'));
+function loadOverrides() {
   const overrides = existsSync(OVERRIDES) ? JSON.parse(readFileSync(OVERRIDES, 'utf8')) : {};
   // Longest phrases first so a longer rule wins over a rule for its substring.
   const entries = Object.entries(overrides.phrases ?? {}).sort((a, b) => b[0].length - a[0].length);
   const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const phrases = entries.length ? { pattern: new RegExp(entries.map(([from]) => escape(from)).join('|'), 'gu'), map: new Map(entries) } : null;
-  const convert = OpenCC.Converter({ from: 'cn', to: 'twp' });
-  const text = JSON.stringify(convertTree(source, convert, phrases, overrides.keys ?? {}), null, 2) + '\n';
+  return { phrases, keys: overrides.keys ?? {} };
+}
+
+/**
+ * Convert a whole JSON tree of Simplified Chinese strings the same way as the app UI
+ * (the website reuses this). `keys` overrides apply only to the app's own strings.
+ */
+export function convertTreeToZhTw(tree, { withKeyOverrides = false } = {}) {
+  const { phrases, keys } = loadOverrides();
+  return convertTree(tree, OpenCC.Converter({ from: 'cn', to: 'twp' }), phrases, withKeyOverrides ? keys : {});
+}
+
+/** Writes zh-TW.json when its content changed; returns true when it wrote. */
+export function generateZhTw() {
+  const source = JSON.parse(readFileSync(ZH_CN, 'utf8'));
+  const text = JSON.stringify(convertTreeToZhTw(source, { withKeyOverrides: true }), null, 2) + '\n';
   if (existsSync(ZH_TW) && readFileSync(ZH_TW, 'utf8') === text) return false;
   writeFileSync(ZH_TW, text);
   return true;
