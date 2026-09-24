@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "title": "GladOffice PDF：真正能改原文的免费 PDF 编辑器",
+    "description": "直接修改 PDF 里原有的文字和图片，保留原字体。表单、数字签名、涂黑、OCR 与格式转换一应俱全。免费开源，支持 Windows、macOS、Linux 和网页版。",
+    "ogAlt": "GladOffice PDF 用原字体修改发票中的一行文字"
+  },
+  "nav": {
+    "features": "功能",
+    "download": "下载",
+    "guide": "使用方法",
+    "faq": "常见问题",
+    "github": "GitHub 上的源代码",
+    "language": "语言",
+    "menu": "菜单",
+    "skip": "跳到正文"
+  },
+  "hero": {
+    "title": "查看，更能编辑PDF",
+    "lead": "直接修改 PDF 里原有的文字和图片，保留原来的字体。免费开源，各平台都能用。",
+    "downloadFor": "下载 {{os}} 版",
+    "download": "下载",
+    "openWeb": "在浏览器中打开",
+    "shotAlt": "GladOffice PDF 在编辑模式下打开一张发票：付款期限从 30 天改为 14 天，仍使用文档自带的字体"
+  },
+  "os": { "windows": "Windows", "mac": "macOS", "linux": "Linux" },
+  "edit": {
+    "title": "改一处细节，其余原样不动。",
+    "body": "点一下文字就能直接输入。改动会用文档内嵌的原字体写入，除了你改的地方，页面和原来一模一样。",
+    "before": "修改前",
+    "after": "修改后",
+    "handle": "拖动以对比原始发票和修改后的发票",
+    "caption": "同一张发票修改前后的样子，由另一个 PDF 引擎渲染。"
+  },
+  "features": {
+    "title": "其他工具，一样不少",
+    "lead": "熟悉的功能区界面，从便笺到数字签名都在这里。",
+    "forms": { "title": "填写和制作表单", "body": "填写任意表单、添加字段、以 XFDF 导入导出数据。允许运行表单脚本后，合计和校验会自动完成。", "alt": "一张费用报销表，合计由表单自带的脚本计算" },
+    "review": { "title": "批注与比较", "body": "高亮、便笺、形状、图章和回复讨论。还能逐页比较两个版本。", "alt": "方案书上高亮的一句话和一张便笺" },
+    "protect": { "title": "签名与保护", "body": "密码和权限设置、带时间戳的数字签名，以及真正删除内容的涂黑。" },
+    "convert": { "title": "转换与扫描", "body": "借助 LibreOffice 与 Word、Excel、PowerPoint 互转，也支持图片、HTML 和文本。OCR 让扫描件可搜索，PDF/A 便于归档。" },
+    "pages": { "title": "页面与文档", "body": "重排、旋转、拆分和合并页面，添加页眉页脚、页码、Bates 编号和水印。多个 PDF 以标签页同时打开。" }
+  },
+  "privacy": {
+    "title": "文件始终留在你的设备上。",
+    "body": "桌面版可离线使用，网页版完全在浏览器里运行。无需注册任何账号。",
+    "noAccount": "无需账号",
+    "noUpload": "不上传文件",
+    "noTracking": "没有追踪",
+    "openSource": "开源，Apache-2.0 许可证"
+  },
+  "download": {
+    "title": "下载 GladOffice PDF",
+    "version": "版本 {{version}}，发布于 {{date}}。",
+    "pending": "第一个正式版即将发布。在此之前，可以先在浏览器中使用网页版。",
+    "recommended": "适合这台电脑",
+    "windowsReq": "Windows 10 和 11，64 位",
+    "macReq": "macOS 10.15 或更高版本",
+    "linuxReq": "64 位，Ubuntu 22.04 或同等版本",
+    "webReq": "Chrome、Edge、Firefox 或 Safari",
+    "web": "网页版",
+    "installer": "安装程序",
+    "appleSilicon": "Apple 芯片",
+    "intel": "Intel 芯片",
+    "openWeb": "在浏览器中打开",
+    "webNote": "在浏览器菜单中选择安装，即可离线使用。",
+    "all": "所有版本和校验值",
+    "extras": "可选组件，用于 Office 转换、PDF/A 和扫描：{{libreoffice}}、{{ghostscript}} 加 {{verapdf}}，以及 {{naps2}}。GladOffice PDF 会自动找到它们。"
+  },
+  "guide": {
+    "title": "使用方法",
+    "lead": "打开 PDF，在功能区选一个标签，完成后保存。可以从这些开始：",
+    "shotAlt": "GladOffice PDF 显示“{{tab}}”标签",
+    "edit": {
+      "tab": "编辑文字",
+      "steps": [
+        "打开 PDF，选择 **{{app:ribbon.tabs.home}} ▸ {{app:ribbon.home.edit}}**。",
+        "点一下文字直接输入。在 **{{app:ribbon.tabs.edit}}** 标签中可以改字体、字号、颜色和对齐方式。",
+        "拖动图片即可移动，选择 **{{app:edit.image.replace}}** 可以换图。",
+        "按 {{kbd:Ctrl+S}} 保存，按 {{kbd:Ctrl+Z}} 撤销任意一步。"
+      ]
+    },
+    "forms": {
+      "tab": "填写表单",
+      "steps": [
+        "点击字段直接输入，复选框、列表和单选按钮的用法与平常一样。",
+        "如果表单会自动计算合计，请为该文档打开 **{{app:ribbon.tabs.forms}} ▸ {{app:ribbon.forms.scripts}}**。",
+        "要添加字段，在 **{{app:ribbon.tabs.forms}}** 标签中选择字段类型，然后在页面上拖出位置。",
+        "**{{app:ribbon.forms.exportData}}** 会把填写内容保存为 XFDF。"
+      ]
+    },
+    "review": {
+      "tab": "批注审阅",
+      "steps": [
+        "在 **{{app:ribbon.tabs.review}}** 标签中选择 **{{app:ribbon.review.highlight}}**，然后拖过要标记的文字。",
+        "添加 **{{app:ribbon.review.note}}**、**{{app:ribbon.review.textBox}}** 或 **{{app:ribbon.review.stamp}}**，在 **{{app:ribbon.review.comments}}** 面板中回复。",
+        "**{{app:compare.title}}** 可以找出两个版本之间的差别。"
+      ]
+    },
+    "layout": {
+      "tab": "整理页面",
+      "steps": [
+        "在 **{{app:ribbon.tabs.layout}}** 标签中，拖动页面面板里的缩略图来调整顺序。",
+        "插入、删除、提取、旋转、裁剪或拆分页面。",
+        "添加页眉页脚、页码、**{{app:bates.title}}** 或水印。",
+        "**{{app:file.menu}} ▸ {{app:file.new}} ▸ {{app:file.newFromFiles}}** 可以把多个 PDF 合并成一个。"
+      ]
+    },
+    "convert": {
+      "tab": "转换与 OCR",
+      "steps": [
+        "**{{app:ribbon.tabs.convert}}** 标签可以把 PDF 转成图片、文本或 Office 文件，也能反向转换。",
+        "**{{app:ribbon.convert.ocr}}** 为扫描页添加可搜索的文字层。",
+        "**{{app:batch.title}}** 可以一次性旋转、加水印、编号或压缩大量文件。"
+      ]
+    },
+    "protect": {
+      "tab": "签名与保护",
+      "steps": [
+        "**{{app:ribbon.tabs.protect}} ▸ {{app:ribbon.protect.password}}** 加密文件并设置权限。",
+        "**{{app:ribbon.protect.sign}}** 用你的 .p12 或 .pfx 数字证书签名，也可以新建一个。",
+        "选择 **{{app:ribbon.protect.redactText}}** 或 **{{app:ribbon.protect.redactArea}}**，再点 **{{app:ribbon.protect.applyRedactions}}**，内容就会被彻底删除。"
+      ]
+    },
+    "shortcuts": "键盘快捷键",
+    "keys": {
+      "open": "打开",
+      "save": "保存",
+      "find": "查找",
+      "undo": "撤销",
+      "nextTab": "下一个文档",
+      "closeTab": "关闭文档",
+      "zoom": "放大和缩小",
+      "print": "打印"
+    }
+  },
+  "faq": {
+    "title": "常见问题",
+    "items": [
+      { "q": "真的免费吗？", "a": "是的。GladOffice PDF 以 Apache-2.0 许可证开源，没有付费版，不需要账号，也没有广告。" },
+      { "q": "我的文件会被上传吗？", "a": "不会。桌面版和网页版都只在你自己的设备上处理文件。网页版是静态网站，你的 PDF 不会到达任何服务器。" },
+      { "q": "修改后的内容在其他 PDF 阅读器里显示正常吗？", "a": "正常。只要文档内嵌字体里有你输入的字符，修改就会以普通 PDF 文字、用原字体保存；否则会使用相近的备用字体。已签名的文档会另存为新修订版本，原有签名依然有效。" },
+      { "q": "为什么安装时 Windows 或 macOS 会提示警告？", "a": "安装程序目前还没有代码签名。在 Windows 上选择“更多信息”，再选“仍要运行”。在 macOS 上打开“系统设置 ▸ 隐私与安全性”，选择“仍要打开”。" },
+      { "q": "Office 文件、PDF/A 和扫描需要什么？", "a": "Word、Excel 和 PowerPoint 需要安装 LibreOffice，PDF/A 需要 Ghostscript 和 veraPDF，扫描需要 NAPS2。这些功能在桌面版中提供。" },
+      { "q": "支持哪些语言？", "a": "界面支持英文、法文和中文（简体、繁体）。OCR 离线识别英文，其他语言会在第一次使用时下载。" },
+      { "q": "如何反馈问题或参与贡献？", "a": "在 GitHub 上提交 issue 或 pull request。附上示例 PDF 的问题报告尤其有帮助。" }
+    ]
+  },
+  "footer": {
+    "tagline": "查看，更能编辑PDF",
+    "product": "产品",
+    "webApp": "网页版",
+    "releases": "版本发布",
+    "changelog": "更新日志",
+    "project": "项目",
+    "source": "源代码",
+    "issues": "反馈问题",
+    "license": "Apache-2.0 许可证",
+    "notices": "第三方声明",
+    "rights": "GladOffice PDF 贡献者"
+  }
+}
