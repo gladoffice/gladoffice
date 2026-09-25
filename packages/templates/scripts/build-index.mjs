@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { detectLanguage, photoCount, templateText } from './detect-lang.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -23,6 +24,10 @@ for (const fname of readdirSync(templatesDir)
     description: t.description,
     author: t.author,
     i18n: t.i18n,
+    // derived: the language the design is written in, and what the user must supply
+    lang: detectLanguage(templateText(t)),
+    pageCount: t.pages.length,
+    photos: photoCount(t),
   })
 }
 
