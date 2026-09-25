@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Artboard, useT, type ArtboardDocument, type EditorConfig } from 'artboard'
-import { TEMPLATE_INDEX, loadTemplate } from '@artboard/templates'
+import { TEMPLATE_INDEX, categoryLabel, loadTemplate } from '@artboard/templates'
 import { getDoc, saveDoc } from '../lib/docs'
 
 export default function EditorPage() {
@@ -30,8 +30,13 @@ export default function EditorPage() {
     () => ({
       templates: TEMPLATE_INDEX,
       loadTemplate,
+      categoryLabel,
       onSave: saveDoc,
       onBack: () => navigate('/'),
+      onCreateDocument: async (created, { open }) => {
+        await saveDoc(created)
+        if (open) navigate(`/editor/${created.id}`)
+      },
     }),
     [navigate],
   )

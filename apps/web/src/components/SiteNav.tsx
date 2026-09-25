@@ -109,23 +109,26 @@ export function SiteNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/85 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-6">
         <Link to="/" className="flex items-center gap-2.5">
           <Logo />
-          <span className="text-[17px] font-extrabold tracking-tight text-ink-950">
+          <span className="hidden text-[17px] font-extrabold tracking-tight text-ink-950 sm:inline">
             Artboard
           </span>
         </Link>
-        <nav className="flex items-center gap-5 text-sm font-medium text-ink-500">
+        <nav className="flex items-center gap-3 text-sm font-medium text-ink-500 sm:gap-5">
           <Link to="/templates" className="transition-colors hover:text-ink-900">
             {t('Templates')}
+          </Link>
+          <Link to="/designs" className="whitespace-nowrap transition-colors hover:text-ink-900">
+            {t('My designs')}
           </Link>
           <a
             href="https://github.com/artboard/artboard"
             target="_blank"
             rel="noreferrer"
             title="GitHub"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900"
+            className="hidden h-9 w-9 items-center justify-center rounded-lg sm:flex text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900"
           >
             <span className="sr-only">GitHub</span>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -133,11 +136,11 @@ export function SiteNav() {
             </svg>
           </a>
         </nav>
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-2 sm:gap-4">
           <LocaleSwitcher />
           <button
             onClick={startBlank}
-            className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+            className="whitespace-nowrap rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 sm:px-4 sm:text-sm"
           >
             {t('Start designing')}
           </button>
@@ -173,7 +176,7 @@ export function SiteFooter() {
         · {t('Apache-2.0 License')}
       </p>
       <p className="mt-1.5 text-xs">
-        {t('No account. No cloud. No AI. Your designs stay on your device.')}
+        {t('No account. No cloud. Your designs stay on your device.')}
       </p>
     </footer>
   )

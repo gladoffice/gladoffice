@@ -8,8 +8,18 @@ import '../i18n/dict'
 // canvas-heavy children stubbed out — we test the page's search/filter logic
 vi.mock('../components/SiteNav', () => ({ SiteNav: () => null, SiteFooter: () => null }))
 vi.mock('../components/TemplateCard', () => ({
-  TemplateCard: ({ meta }: { meta: { name: string; category: string; author?: string } }) => (
-    <div data-testid="card" data-cat={meta.category} data-author={meta.author}>
+  TemplateCard: ({
+    meta,
+  }: {
+    meta: { name: string; category: string; author?: string; lang?: string; photos?: number }
+  }) => (
+    <div
+      data-testid="card"
+      data-cat={meta.category}
+      data-author={meta.author}
+      data-lang={meta.lang}
+      data-photos={meta.photos}
+    >
       {meta.name}
     </div>
   ),
@@ -33,17 +43,24 @@ function renderAt(path: string) {
 
 const cards = () => screen.queryAllByTestId('card')
 
+/** the grid renders the first page of results; the count shows the total */
+const PAGE = 48
+const expectResults = (n: number) => {
+  expect(screen.getByText(new RegExp(`^${n} templates?$`))).toBeTruthy()
+  expect(cards()).toHaveLength(Math.min(n, PAGE))
+}
+
 describe('TemplatesPage', () => {
-  it('lists the whole catalog by default', () => {
+  it('counts the whole catalog and renders only the first page of cards', () => {
     renderAt('/templates')
-    expect(cards()).toHaveLength(TEMPLATE_INDEX.length)
+    expectResults(TEMPLATE_INDEX.length)
   })
 
   it('filters to a single category from the route', () => {
     renderAt('/templates/logo')
     const expected = TEMPLATE_INDEX.filter((t) => t.category === 'logo').length
     expect(expected).toBeGreaterThan(0)
-    expect(cards()).toHaveLength(expected)
+    expectResults(expected)
     expect(cards().every((c) => c.getAttribute('data-cat') === 'logo')).toBe(true)
   })
 
@@ -52,7 +69,7 @@ describe('TemplatesPage', () => {
     renderAt('/templates')
     await user.type(screen.getByPlaceholderText(/search by name/i), 'resume')
     expect(cards().length).toBeGreaterThan(0)
-    expect(cards().length).toBeLessThan(TEMPLATE_INDEX.length)
+    expect(screen.queryByText(`${TEMPLATE_INDEX.length} templates`)).toBeNull()
   })
 
   it('shows the empty state when nothing matches', async () => {
@@ -71,15 +88,50 @@ describe('TemplatesPage', () => {
       const r = t.width / t.height
       return r >= 0.95 && r <= 1.05
     }).length
-    expect(cards()).toHaveLength(squares)
+    expectResults(squares)
   })
 
-  it('filters by author (model provenance)', async () => {
+  it('filters by author (model provenance) from the secondary menu', async () => {
     const user = userEvent.setup()
     renderAt('/templates')
-    await user.click(screen.getByRole('button', { name: 'Opus 4.8' }))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Made with' }), 'Opus 4.8')
     const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8').length
-    expect(cards()).toHaveLength(opus)
+    expectResults(opus)
     expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8')).toBe(true)
+  })
+
+  it('shows designs in the visitor’s language first', () => {
+    renderAt('/templates')
+    // English UI: the whole first page is English while English designs remain
+    expect(cards().every((c) => c.getAttribute('data-lang') === 'en')).toBe(true)
+  })
+
+  it('filters by the language a design is written in', async () => {
+    const user = userEvent.setup()
+    renderAt('/templates')
+    const select = screen.getByRole('combobox', { name: 'Language of the design' })
+    await user.selectOptions(select, 'ja')
+    const ja = TEMPLATE_INDEX.filter((t) => t.lang === 'ja').length
+    expect(ja).toBeGreaterThan(0)
+    expectResults(ja)
+    expect(cards().every((c) => c.getAttribute('data-lang') === 'ja')).toBe(true)
+  })
+
+  it('can hide templates that need photos', async () => {
+    const user = userEvent.setup()
+    renderAt('/templates')
+    await user.click(screen.getByRole('checkbox', { name: 'No photos needed' }))
+    const ready = TEMPLATE_INDEX.filter((t) => !t.photos).length
+    expectResults(ready)
+    expect(cards().every((c) => !Number(c.getAttribute('data-photos')))).toBe(true)
+  })
+
+  it('filters by color family', async () => {
+    const user = userEvent.setup()
+    renderAt('/templates')
+    await user.click(screen.getByRole('button', { name: 'Blue' }))
+    const count = Number(screen.getByText(/^\d+ templates?$/).textContent!.split(' ')[0])
+    expect(count).toBeGreaterThan(0)
+    expect(count).toBeLessThan(TEMPLATE_INDEX.length)
   })
 })

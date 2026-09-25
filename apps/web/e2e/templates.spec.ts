@@ -1,25 +1,52 @@
 import { expect, test } from '@playwright/test'
 
-test('home → templates → search → open a template in the editor', async ({ page }) => {
+test('home → templates → search → preview → open a template in the editor', async ({ page }) => {
   // 1) home renders
   await page.goto('/')
   await expect(page.getByText('Artboard').first()).toBeVisible()
 
-  // 2) the templates page lists the catalog
+  // 2) the templates page counts the whole catalog and renders the first page of cards
   await page.goto('/#/templates')
   const search = page.getByPlaceholder(/search by name/i)
   await expect(search).toBeVisible()
+  const count = page.getByText(/^\d+ templates?$/)
+  const total = Number((await count.textContent())!.split(' ')[0])
+  expect(total).toBeGreaterThan(100)
   const cards = page.getByTestId('template-card')
-  const allCount = await cards.count()
-  expect(allCount).toBeGreaterThan(100)
+  await expect.poll(() => cards.count()).toBeGreaterThan(0)
 
   // 3) search narrows the list
   await search.fill('resume')
-  await expect.poll(() => cards.count()).toBeLessThan(allCount)
+  await expect
+    .poll(async () => Number((await count.textContent())!.split(' ')[0]))
+    .toBeLessThan(total)
   expect(await cards.count()).toBeGreaterThan(0)
 
-  // 4) opening a template routes into the editor and the shell loads
+  // 4) a card opens the preview; "Use this template" routes into the editor
   await cards.first().click()
+  const use = page.getByRole('button', { name: 'Use this template' })
+  await expect(use).toBeEnabled({ timeout: 15_000 })
+  await use.click()
   await expect(page).toHaveURL(/#\/editor\//)
   await expect(page.getByText('Artboard').first()).toBeVisible({ timeout: 15_000 })
+
+  // 5) the command palette and the keyboard cheat sheet are one key away
+  await page.locator('.oab-viewport').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('Control+k')
+  await expect(page.getByPlaceholder(/type a command/i)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('?')
+  await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible()
+})
+
+test('my designs lists what was created and backs it up', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start designing' }).click()
+  await expect(page).toHaveURL(/#\/editor\//)
+  await page.goto('/#/designs')
+  await expect(page.getByRole('heading', { name: 'My designs' })).toBeVisible()
+  await expect(page.getByText('Untitled design').first()).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Back up all' }).click()
+  expect((await download).suggestedFilename()).toMatch(/^artboard-backup-.*\.json$/)
 })

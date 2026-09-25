@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { buildTemplateSearch, useLocale, useT, type TemplateMeta } from 'artboard'
+import {
+  buildTemplateSearch,
+  catalogLanguages,
+  chroma,
+  hue,
+  languageName,
+  luminance,
+  rankByLanguage,
+  useLocale,
+  useT,
+  type TemplateMeta,
+} from 'artboard'
 import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'
@@ -27,6 +38,41 @@ const AUTHORS = Array.from(
   new Set(TEMPLATE_INDEX.map((t) => t.author).filter((a): a is string => !!a)),
 ).sort((a, b) => b.localeCompare(a))
 
+const LANGUAGES = catalogLanguages(TEMPLATE_INDEX)
+
+/** Color families for the palette filter */
+const COLOR_FILTERS: { id: string; label: string; swatch: string; test: (c: string) => boolean }[] =
+  [
+    { id: 'red', label: 'Red', swatch: '#e5383b', test: (c) => isHue(c, 345, 15) },
+    { id: 'orange', label: 'Orange', swatch: '#f77f00', test: (c) => isHue(c, 15, 42) },
+    { id: 'yellow', label: 'Yellow', swatch: '#fcbf49', test: (c) => isHue(c, 42, 68) },
+    { id: 'green', label: 'Green', swatch: '#2a9d8f', test: (c) => isHue(c, 68, 165) },
+    { id: 'teal', label: 'Teal', swatch: '#00b4d8', test: (c) => isHue(c, 165, 200) },
+    { id: 'blue', label: 'Blue', swatch: '#3a86ff', test: (c) => isHue(c, 200, 250) },
+    { id: 'purple', label: 'Purple', swatch: '#8338ec', test: (c) => isHue(c, 250, 290) },
+    { id: 'pink', label: 'Pink', swatch: '#ff5d8f', test: (c) => isHue(c, 290, 345) },
+    {
+      id: 'black',
+      label: 'Black',
+      swatch: '#111318',
+      test: (c) => luminance(c) < 0.16 && chroma(c) < 0.2,
+    },
+    {
+      id: 'white',
+      label: 'White',
+      swatch: '#ffffff',
+      test: (c) => luminance(c) > 0.9 && chroma(c) < 0.12,
+    },
+  ]
+
+function isHue(c: string, from: number, to: number) {
+  if (chroma(c) < 0.2) return false
+  const h = hue(c)
+  return from < to ? h >= from && h < to : h >= from || h < to
+}
+
+const PAGE = 48
+
 function orientationOf(t: TemplateMeta): Orientation {
   const r = t.width / t.height
   if (r > 1.05) return 'landscape'
@@ -42,6 +88,10 @@ export default function TemplatesPage() {
   const [query, setQuery] = useState(params.get('q') ?? '')
   const [orientation, setOrientation] = useState<Orientation>('all')
   const [author, setAuthor] = useState<string>('all')
+  const [lang, setLang] = useState<string>('mine')
+  const [color, setColor] = useState<string | null>(null)
+  const [noPhotos, setNoPhotos] = useState(false)
+  const [shown, setShown] = useState(PAGE)
 
   // keep the URL shareable
   useEffect(() => {
@@ -67,8 +117,18 @@ export default function TemplatesPage() {
     if (category) list = list.filter((meta) => meta.category === category)
     if (orientation !== 'all') list = list.filter((meta) => orientationOf(meta) === orientation)
     if (author !== 'all') list = list.filter((meta) => meta.author === author)
+    if (lang !== 'mine' && lang !== 'all') list = list.filter((meta) => meta.lang === lang)
+    if (color) {
+      const f = COLOR_FILTERS.find((c) => c.id === color)!
+      list = list.filter((meta) => meta.palette.some(f.test))
+    }
+    if (noPhotos) list = list.filter((meta) => !meta.photos)
+    // relevance order while searching; otherwise designs in your language first
+    if (!query.trim() && lang === 'mine') list = rankByLanguage(list, locale)
     return list
-  }, [query, category, orientation, author])
+  }, [query, category, orientation, author, lang, color, noPhotos, locale])
+
+  useEffect(() => setShown(PAGE), [results])
 
   const activeCategory = TEMPLATE_CATEGORIES.find((c) => c.id === category)
 
@@ -117,7 +177,7 @@ export default function TemplatesPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('Search by name, tag or style — fuzzy search, no AI')}
+                placeholder={t('Search by name, tag or style')}
                 className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
               />
               {query && (
@@ -143,28 +203,73 @@ export default function TemplatesPage() {
                 </button>
               ))}
             </div>
-            {AUTHORS.length > 1 && (
-              <div className="flex rounded-xl bg-ink-100 p-0.5" title={t('Made with')}>
+          </div>
+
+          {/* secondary filters */}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              aria-label={t('Language of the design')}
+              className="rounded-xl border border-ink-200 bg-white px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
+            >
+              <option value="mine">{t('My language first')}</option>
+              <option value="all">{t('All languages')}</option>
+              {LANGUAGES.map(({ code, count }) => (
+                <option key={code} value={code}>
+                  {languageName(code, locale)} ({count})
+                </option>
+              ))}
+            </select>
+
+            <div
+              className="flex items-center gap-1 rounded-xl border border-ink-200 px-2 py-1.5"
+              role="group"
+              aria-label={t('Color')}
+            >
+              {COLOR_FILTERS.map((c) => (
                 <button
-                  onClick={() => setAuthor('all')}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                    author === 'all' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
+                  key={c.id}
+                  type="button"
+                  title={t(c.label)}
+                  aria-label={t(c.label)}
+                  aria-pressed={color === c.id}
+                  onClick={() => setColor(color === c.id ? null : c.id)}
+                  className={`h-5 w-5 rounded-full border transition-transform hover:scale-110 ${
+                    color === c.id
+                      ? 'scale-110 ring-2 ring-brand-500 ring-offset-1'
+                      : 'border-ink-200'
                   }`}
-                >
-                  {t('All')}
-                </button>
+                  style={{ background: c.swatch }}
+                />
+              ))}
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-ink-200 px-3 py-2 text-xs font-medium text-ink-700">
+              <input
+                type="checkbox"
+                checked={noPhotos}
+                onChange={(e) => setNoPhotos(e.target.checked)}
+                className="accent-brand-600"
+              />
+              {t('No photos needed')}
+            </label>
+
+            {AUTHORS.length > 1 && (
+              <select
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                aria-label={t('Made with')}
+                title={t('Made with')}
+                className="ml-auto rounded-xl border border-ink-200 bg-white px-3 py-2 text-xs text-ink-500 outline-none focus:border-brand-400"
+              >
+                <option value="all">{t('Made with: any model')}</option>
                 {AUTHORS.map((a) => (
-                  <button
-                    key={a}
-                    onClick={() => setAuthor(a)}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                      author === a ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500'
-                    }`}
-                  >
+                  <option key={a} value={a}>
                     {a}
-                  </button>
+                  </option>
                 ))}
-              </div>
+              </select>
             )}
           </div>
 
@@ -186,11 +291,14 @@ export default function TemplatesPage() {
           </p>
 
           {results.length ? (
-            <div className="mt-3 columns-2 gap-4 sm:columns-3 xl:columns-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
-              {results.map((meta) => (
-                <TemplateCard key={meta.id} meta={meta} />
-              ))}
-            </div>
+            <>
+              <div className="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
+                {results.slice(0, shown).map((meta) => (
+                  <TemplateCard key={meta.id} meta={meta} />
+                ))}
+              </div>
+              {shown < results.length && <LoadMore onVisible={() => setShown((n) => n + PAGE)} />}
+            </>
           ) : (
             <div className="mt-16 text-center text-ink-400">
               <p className="text-lg font-semibold text-ink-600">{t('No templates found')}</p>
@@ -228,4 +336,22 @@ function ChipLink({ to, active, label }: { to: string; active: boolean; label: s
       {label}
     </Link>
   )
+}
+
+/** Grows the grid as the user scrolls — the DOM never holds thousands of cards */
+function LoadMore({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) onVisible()
+      },
+      { rootMargin: '800px' },
+    )
+    io.observe(node)
+    return () => io.disconnect()
+  }, [onVisible])
+  return <div ref={ref} className="h-10" aria-hidden />
 }

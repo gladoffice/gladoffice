@@ -1,17 +1,58 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  PageThumbnail,
+  confirmDialog,
+  downloadBlob,
   parseOab,
+  rankByLanguage,
+  toast,
   useLocale,
   useT,
   type ArtboardDocument,
+  type TemplateMeta,
   SIZE_PRESETS,
 } from 'artboard'
 import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'
-import { deleteDoc, listDocs, newBlankDoc, relativeTime, saveDoc } from '../lib/docs'
+import { DocThumb } from '../components/DocThumb'
+import {
+  deleteDoc,
+  exportBackup,
+  listDocs,
+  newBlankDoc,
+  relativeTime,
+  saveDoc,
+  shouldRemindBackup,
+  snoozeBackupReminder,
+} from '../lib/docs'
+
+/**
+ * Home-page picks: one strong template per category, in the visitor's
+ * language when available, favouring designs that are ready to edit
+ * (no photo frames to fill). Deterministic — same visitor, same page.
+ */
+function featuredFor(locale: string, count: number): TemplateMeta[] {
+  const ranked = rankByLanguage(TEMPLATE_INDEX, locale)
+  const want = locale.split('-')[0]
+  const picks: TemplateMeta[] = []
+  const usedCats = new Set<string>()
+  const passes: ((m: TemplateMeta) => boolean)[] = [
+    (m) => m.lang === want && !m.photos,
+    (m) => m.lang === want,
+    (m) => !m.photos,
+    () => true,
+  ]
+  for (const ok of passes) {
+    for (const m of ranked) {
+      if (picks.length >= count) return picks
+      if (usedCats.has(m.category) || !ok(m)) continue
+      usedCats.add(m.category)
+      picks.push(m)
+    }
+  }
+  return picks
+}
 
 const QUICK_SIZES = [
   'Instagram Post',
@@ -48,11 +89,20 @@ export default function HomePage() {
       await saveDoc(doc)
       navigate(`/editor/${doc.id}`)
     } catch (e) {
-      alert((e as Error).message)
+      toast((e as Error).message)
     }
   }
 
-  const featured = TEMPLATE_INDEX.slice(0, 10)
+  const featured = useMemo(() => featuredFor(locale, 10), [locale])
+  const [remind, setRemind] = useState(false)
+  useEffect(() => setRemind(shouldRemindBackup(recent.length)), [recent.length])
+
+  const backupNow = async () => {
+    const { blob, count } = await exportBackup()
+    downloadBlob(blob, `artboard-backup-${new Date().toISOString().slice(0, 10)}.json`)
+    toast(`${count} ${t('designs backed up')}`)
+    setRemind(false)
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -70,7 +120,7 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-16 text-center">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1 text-xs font-semibold text-ink-500">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            {t('Free · Open source · Works offline · No AI, no account')}
+            {t('Free · Open source · Works offline · No account')}
           </p>
           <h1 className="mx-auto max-w-3xl text-5xl font-extrabold leading-[1.06] tracking-tight text-ink-950 sm:text-6xl">
             {t('Design anything.')}
@@ -160,8 +210,40 @@ export default function HomePage() {
       {/* recent designs */}
       {recent.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-4">
+          {remind && (
+            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <span className="min-w-0 flex-1">
+                {t(
+                  'Your designs live only in this browser. Save a backup file so clearing site data can never erase them.',
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => void backupNow()}
+                className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+              >
+                {t('Back up now')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  snoozeBackupReminder()
+                  setRemind(false)
+                }}
+                className="text-xs font-medium text-amber-800 hover:underline"
+              >
+                {t('Later')}
+              </button>
+            </div>
+          )}
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="text-xl font-bold text-ink-950">{t('Recent designs')}</h2>
+            <Link
+              to="/designs"
+              className="text-sm font-semibold text-brand-600 hover:text-brand-700"
+            >
+              {t('All my designs')} ({recent.length}) →
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {recent.slice(0, 10).map((d) => (
@@ -174,7 +256,7 @@ export default function HomePage() {
                     className="w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all group-hover:-translate-y-0.5 group-hover:shadow-md"
                     style={{ aspectRatio: `${d.width} / ${d.height}`, maxHeight: 260 }}
                   >
-                    <AutoThumb doc={d} />
+                    <DocThumb doc={d} />
                   </div>
                   <p className="mt-1.5 truncate px-0.5 text-[13px] font-medium text-ink-800">
                     {d.name}
@@ -184,7 +266,14 @@ export default function HomePage() {
                 <button
                   title={t('Delete design')}
                   onClick={async () => {
-                    if (confirm(`${t('Delete')} “${d.name}”?`)) {
+                    const ok = await confirmDialog({
+                      title: t('Delete this design?'),
+                      message: `“${d.name}” ${t('will be removed from this browser. This cannot be undone.')}`,
+                      confirmLabel: t('Delete'),
+                      cancelLabel: t('Cancel'),
+                      danger: true,
+                    })
+                    if (ok) {
                       await deleteDoc(d.id)
                       setRecent(await listDocs())
                     }
@@ -243,27 +332,6 @@ export default function HomePage() {
       </section>
 
       <SiteFooter />
-    </div>
-  )
-}
-
-/** Live render of a stored document's first page, sized to its container */
-function AutoThumb({ doc }: { doc: ArtboardDocument }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [w, setW] = useState(0)
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const ro = new ResizeObserver(() => setW(node.clientWidth))
-    ro.observe(node)
-    setW(node.clientWidth)
-    return () => ro.disconnect()
-  }, [])
-  return (
-    <div ref={ref} className="h-full w-full">
-      {w > 0 && (
-        <PageThumbnail page={doc.pages[0]} width={doc.width} height={doc.height} targetWidth={w} />
-      )}
     </div>
   )
 }

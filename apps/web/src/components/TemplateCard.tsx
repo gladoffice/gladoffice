@@ -12,6 +12,7 @@ import {
 } from 'artboard'
 import { categoryLabel, loadTemplate } from '@artboard/templates'
 import { docFromTemplate, saveDoc } from '../lib/docs'
+import { TemplatePreview } from './TemplatePreview'
 
 const cache = new Map<string, Template>()
 
@@ -21,9 +22,10 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
   const t = useT()
   const [locale] = useLocale()
   const loc = localized(meta, locale)
-  const ref = useRef<HTMLButtonElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const [template, setTemplate] = useState<Template | null>(cache.get(meta.id) ?? null)
   const [busy, setBusy] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
 
   useEffect(() => {
     if (template) return
@@ -50,12 +52,18 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
     return () => io.disconnect()
   }, [meta.id, template])
 
+  const ensureLoaded = async () => {
+    const loaded = cache.get(meta.id) ?? (await loadTemplate(meta.id))
+    cache.set(meta.id, loaded)
+    if (!template) setTemplate(loaded)
+    return loaded
+  }
+
   const use = async () => {
     if (busy) return
     setBusy(true)
     try {
-      const t = cache.get(meta.id) ?? (await loadTemplate(meta.id))
-      const doc = docFromTemplate(t)
+      const doc = docFromTemplate(await ensureLoaded())
       await saveDoc(doc)
       navigate(`/editor/${doc.id}`)
     } finally {
@@ -63,53 +71,94 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
     }
   }
 
+  const openPreview = () => {
+    setPreviewing(true)
+    void ensureLoaded()
+  }
+
   const aspect = meta.width / meta.height
 
   return (
-    <button
-      ref={ref}
-      onClick={use}
-      data-testid="template-card"
-      className="group block w-full text-left"
-      title={`${loc.name} — ${categoryLabel(meta.category, locale)}`}
-    >
+    <>
       <div
-        className="relative w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg"
-        style={{ aspectRatio: `${meta.width} / ${meta.height}`, maxHeight: 340 }}
+        ref={ref}
+        role="button"
+        tabIndex={0}
+        onClick={openPreview}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            openPreview()
+          }
+        }}
+        data-testid="template-card"
+        className="group block w-full cursor-pointer text-left"
+        title={`${loc.name} — ${categoryLabel(meta.category, locale)}`}
       >
-        {template ? (
-          <ScaledThumb template={template} />
-        ) : (
-          <div
-            className="h-full w-full"
-            style={{
-              background: `linear-gradient(135deg, ${meta.palette[0] ?? '#eee'}, ${
-                meta.palette[1] ?? meta.palette[0] ?? '#ddd'
-              })`,
-            }}
-          />
-        )}
-        {meta.author && (
-          <span
-            className={`pointer-events-none absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none backdrop-blur-sm ${
-              /opus/i.test(meta.author) ? 'bg-brand-600/90 text-white' : 'bg-ink-900/65 text-white'
-            }`}
-            title={`${t('Made with')} ${meta.author}`}
-          >
-            {meta.author}
-          </span>
-        )}
-        <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-          <span className="mb-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink-900 shadow">
-            {busy ? t('Opening…') : t('Use this template')}
-          </span>
+        <div
+          className="relative w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg"
+          style={{ aspectRatio: `${meta.width} / ${meta.height}`, maxHeight: 340 }}
+        >
+          {template ? (
+            <ScaledThumb template={template} />
+          ) : (
+            <div
+              className="h-full w-full"
+              style={{
+                background: `linear-gradient(135deg, ${meta.palette[0] ?? '#eee'}, ${
+                  meta.palette[1] ?? meta.palette[0] ?? '#ddd'
+                })`,
+              }}
+            />
+          )}
+          {meta.author && (
+            <span
+              className={`pointer-events-none absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none backdrop-blur-sm ${
+                /opus/i.test(meta.author)
+                  ? 'bg-brand-600/90 text-white'
+                  : 'bg-ink-900/65 text-white'
+              }`}
+              title={`${t('Made with')} ${meta.author}`}
+            >
+              {meta.author}
+            </span>
+          )}
+          {(meta.pageCount ?? 1) > 1 && (
+            <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-full bg-ink-900/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm">
+              {meta.pageCount} {t('pages')}
+            </span>
+          )}
+          <div className="absolute inset-0 flex items-end justify-center gap-1.5 bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
+            <span className="mb-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink-700 shadow">
+              {t('Preview')}
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                void use()
+              }}
+              className="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow hover:bg-brand-700"
+            >
+              {busy ? t('Opening…') : t('Use')}
+            </button>
+          </div>
+        </div>
+        <div className="mt-1.5 px-0.5">
+          <p className="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>
+          <p className="text-[11px] text-ink-400">{categoryLabel(meta.category, locale)}</p>
         </div>
       </div>
-      <div className="mt-1.5 px-0.5">
-        <p className="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>
-        <p className="text-[11px] text-ink-400">{categoryLabel(meta.category, locale)}</p>
-      </div>
-    </button>
+      {previewing && (
+        <TemplatePreview
+          meta={meta}
+          template={template}
+          busy={busy}
+          onUse={() => void use()}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
+    </>
   )
 }
 
