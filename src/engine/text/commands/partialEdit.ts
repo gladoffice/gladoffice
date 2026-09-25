@@ -353,6 +353,35 @@ export function planPartialEdit(
     subRunRanges.push({ start, end });
   }
 
+  // Keep each sub-run's surviving chars contiguous. The LCS may match a sub-run's
+  // trailing space to an IDENTICAL space the user typed further on ("propose" + " "
+  // typed after it: the object "e " then matches 'e' at 6 and ' ' at 8). The two
+  // alignments spell the same text, but only the adjacent one fits the object on the
+  // page, so slide such a match back next to its neighbour (the typed char becomes the
+  // insert instead). Without this, the interior-insert guard below rejects the plan
+  // and the whole line is re-emitted, shifting words the user never touched.
+  {
+    const aToB = new Map<number, number>();
+    for (const { aIdx, bIdx } of alignment) aToB.set(aIdx, bIdx);
+    let moved = false;
+    for (let a = 0; a + 1 < prevText.length; a++) {
+      const sr = charToSubRun[a];
+      if (sr < 0 || charToSubRun[a + 1] !== sr) continue;
+      const b = aToB.get(a);
+      const bNext = aToB.get(a + 1);
+      if (b === undefined || bNext === undefined || bNext === b + 1) continue;
+      const target = b + 1;
+      if (keptB.has(target) || nextText[target] !== prevText[a + 1]) continue;
+      keptB.delete(bNext);
+      keptB.add(target);
+      aToB.set(a + 1, target);
+      moved = true;
+    }
+    if (moved) {
+      alignment = [...aToB].map(([aIdx, bIdx]) => ({ aIdx, bIdx })).sort((x, y) => x.aIdx - y.aIdx);
+    }
+  }
+
   // Classify sub-runs by counting how many of their own chars (the
   // tracked range, not ghost gaps) survived the LCS.
   const subRunStatus: Array<"all-kept" | "all-deleted" | "mixed"> = [];
