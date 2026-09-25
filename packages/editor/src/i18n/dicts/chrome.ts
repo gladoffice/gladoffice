@@ -82,6 +82,7 @@ registerLocaleDict('fr', {
   'Circle crop': 'Recadrage en cercle',
   'Replace image': 'Remplacer l’image',
   Replace: 'Remplacer',
+  'Upload image': 'Importer une image',
 
   // ── line controls
   'Line color': 'Couleur de la ligne',
@@ -275,6 +276,7 @@ registerLocaleDict('zh', {
   'Circle crop': '圆形裁剪',
   'Replace image': '替换图片',
   Replace: '替换',
+  'Upload image': '上传图片',
 
   // ── line controls
   'Line color': '线条颜色',

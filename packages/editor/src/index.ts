@@ -64,3 +64,27 @@ export { SHAPES, SHAPE_GROUPS, shapeById } from './data/shapes'
 
 // store access for advanced hosts
 export { useEditor, useSelectedElements, useCurrentPage } from './store/editorStore'
+
+// overlays (toasts, dialogs) — hosts can reuse the editor's look outside it
+export {
+  OverlayHost,
+  toast,
+  confirmDialog,
+  choiceDialog,
+  alertDialog,
+  type DialogChoice,
+} from './components/overlays'
+
+// catalog helpers
+export {
+  languageName,
+  preferredLang,
+  rankByLanguage,
+  catalogLanguages,
+  sameAspect,
+} from './utils/lang'
+export { parseColor, colorKey, luminance, chroma, hue } from './utils/color'
+
+// layout-aware resizing and bulk data
+export { resizedCopy, resizePageContent } from './utils/resize'
+export { parseCsv, pageFields, bulkPages } from './utils/bulk'

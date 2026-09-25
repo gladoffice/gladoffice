@@ -25,7 +25,11 @@ import {
   Group,
   ImagePlus,
   Italic,
+  List,
+  ListOrdered,
   Lock,
+  PaintBucket,
+  Paintbrush,
   LockOpen,
   Minus,
   Plus,
@@ -55,6 +59,10 @@ import { useT } from '../../i18n'
 import { ColorPickerPopover } from '../pickers/ColorPickerPopover'
 import { FontPickerPopover } from '../pickers/FontPickerPopover'
 import { importImageFile } from '../../export/images'
+import { EffectsPopover } from './EffectsPopover'
+import { GeneratedControls } from './GeneratedControls'
+import { PageControls } from './PageControls'
+import { copyStyleAction, deleteWithUndo, pasteStyleAction } from '../actions'
 import { NEUTRAL_FILTERS } from '../../types'
 import type {
   CanvasElement,
@@ -87,25 +95,6 @@ export function ContextToolbar() {
     <div className="oab-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-white px-3">
       {els.length === 0 ? <PageControls /> : <SelectionControls els={els} />}
     </div>
-  )
-}
-
-// ───────────────────────────────────────────── page (no selection)
-
-function PageControls() {
-  const t = useT()
-  const page = useCurrentPage()
-  const setPageBackground = useEditor((s) => s.setPageBackground)
-  return (
-    <>
-      <span className="shrink-0 text-xs font-semibold text-ink-400">{t('Page')}</span>
-      <ColorPickerPopover
-        label="Page background color"
-        allowGradient
-        value={page.background}
-        onChange={(fill) => setPageBackground(fill, { transient: true })}
-      />
-    </>
   )
 }
 
@@ -342,6 +331,27 @@ function TextControls({ els, ids }: { els: TextElement[]; ids: string[] }) {
       >
         <CaseUpper size={16} />
       </IconBtn>
+      <IconBtn
+        label={t('Bulleted list')}
+        active={tx.listStyle === 'bullet'}
+        onClick={() =>
+          updateElements(ids, { listStyle: tx.listStyle === 'bullet' ? 'none' : 'bullet' })
+        }
+      >
+        <List size={15} />
+      </IconBtn>
+      <IconBtn
+        label={t('Numbered list')}
+        active={tx.listStyle === 'number'}
+        onClick={() =>
+          updateElements(ids, { listStyle: tx.listStyle === 'number' ? 'none' : 'number' })
+        }
+      >
+        <ListOrdered size={15} />
+      </IconBtn>
+
+      <ToolbarDivider />
+      <EffectsPopover els={els} />
     </>
   )
 }
@@ -411,6 +421,7 @@ function ShapeControls({ els, ids }: { els: ShapeElement[]; ids: string[] }) {
       </Popover>
 
       <FlipButtons ids={ids} type="shape" />
+      <EffectsPopover els={els} />
     </>
   )
 }
@@ -437,23 +448,27 @@ const FILTER_ROWS: {
 function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
   const t = useT()
   const updateElements = useEditor((s) => s.updateElements)
+  const setImageSource = useEditor((s) => s.setImageSource)
   const startCrop = useEditor((s) => s.startCrop)
   const fileRef = useRef<HTMLInputElement>(null)
   const img = els[0]
   const single = els.length === 1
   const isCircle = img.radius === 'circle'
 
+  // icons and QR codes edit their recipe, not pixels
+  if (single && img.generated) {
+    return (
+      <>
+        <GeneratedControls el={img} />
+        <FlipButtons ids={ids} type="image" />
+        <EffectsPopover els={els} />
+      </>
+    )
+  }
+
   const replaceImage = async (file: File) => {
     const { src, aspect } = await importImageFile(file)
-    updateElements(ids, (el) => {
-      if (el.type === 'image') {
-        el.src = src
-        el.naturalAspect = aspect
-        el.cropX = 0.5
-        el.cropY = 0.5
-        el.cropScale = 1
-      }
-    })
+    setImageSource(ids, src, aspect)
   }
 
   return (
@@ -544,15 +559,16 @@ function ImageControls({ els, ids }: { els: ImageElement[]; ids: string[] }) {
       </IconBtn>
 
       <FlipButtons ids={ids} type="image" />
+      <EffectsPopover els={els} />
 
       <button
         type="button"
-        title={t('Replace image')}
+        title={img.src ? t('Replace image') : t('Upload image')}
         className={GHOST_BTN}
         onClick={() => fileRef.current?.click()}
       >
         <ImagePlus size={14} />
-        {t('Replace')}
+        {img.src ? t('Replace') : t('Upload image')}
       </button>
       <input
         ref={fileRef}
@@ -746,12 +762,20 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
   const distributeSelection = useEditor((s) => s.distributeSelection)
   const reorderElements = useEditor((s) => s.reorderElements)
   const duplicateSelection = useEditor((s) => s.duplicateSelection)
-  const deleteElements = useEditor((s) => s.deleteElements)
   const first = els[0]
   const single = els.length === 1
+  const hasStyle = useEditor((s) => !!s.copiedStyle)
 
   return (
     <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <IconBtn label={t('Copy style (Ctrl+Alt+C)')} onClick={copyStyleAction}>
+        <Paintbrush size={15} />
+      </IconBtn>
+      {hasStyle && (
+        <IconBtn label={t('Paste style (Ctrl+Alt+V)')} onClick={pasteStyleAction}>
+          <PaintBucket size={15} />
+        </IconBtn>
+      )}
       <Popover
         align="end"
         width={224}
@@ -887,7 +911,7 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
       <IconBtn label={t('Duplicate (Ctrl+D)')} onClick={() => duplicateSelection()}>
         <Copy size={15} />
       </IconBtn>
-      <IconBtn label={t('Delete')} onClick={() => deleteElements(ids)}>
+      <IconBtn label={t('Delete')} onClick={() => deleteWithUndo(ids)}>
         <Trash2 size={15} />
       </IconBtn>
     </div>

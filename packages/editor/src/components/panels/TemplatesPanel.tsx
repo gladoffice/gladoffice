@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
-import type { ArtboardDocument, CanvasElement, Page, Template, TemplateMeta } from '../../types'
+import type { Template, TemplateMeta } from '../../types'
 import { useEditor } from '../../store/editorStore'
 import { useEditorConfig } from '../config'
-import { localized, useLocale, useT } from '../../i18n'
+import { localized, tr, useLocale, useT } from '../../i18n'
 import { buildTemplateSearch } from '../../search/templateSearch'
 import { PageThumbnail } from '../canvas/renderers'
-import { toast } from '../ui'
-import { uid } from '../../utils/id'
+import { Segmented, toast } from '../ui'
+import { choiceDialog } from '../overlays'
+import { clonePageWithNewIds, resizePageContent } from '../../utils/resize'
+import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
 
 /** Template gallery: searchable, lazily-rendered thumbnails. */
 
@@ -79,36 +81,72 @@ function fetchTemplate(id: string, load: (id: string) => Promise<Template>): Pro
   return pending
 }
 
-// ───────────────────────────── apply template → fresh document
+// ───────────────────────────── apply template
 
-/** Deep-clone a page with new element/page ids. */
-function reIdPage(page: Page): Page {
-  const copy: Page = JSON.parse(JSON.stringify(page))
-  copy.id = uid()
-  const visit = (els: CanvasElement[]) =>
-    els.forEach((e) => {
-      e.id = uid()
-      if (e.type === 'group') visit(e.children)
-    })
-  visit(copy.elements)
-  return copy
+type ApplyMode = 'page' | 'add' | 'design'
+
+/** Template pages with fresh ids, re-laid-out for the open design's size. */
+function pagesFor(template: Template) {
+  const { doc } = useEditor.getState()
+  return template.pages.map((p) => {
+    const copy = clonePageWithNewIds(p)
+    resizePageContent(copy, template, doc)
+    return copy
+  })
 }
 
-function applyTemplate(template: Template) {
-  const { doc, loadDoc, requestFit } = useEditor.getState()
-  const next: ArtboardDocument = {
-    schema: 1,
-    // keep the id so autosave stays on the same record
-    id: doc.id,
-    name: doc.name === 'Untitled design' ? template.name : doc.name,
-    width: template.width,
-    height: template.height,
-    pages: template.pages.map(reIdPage),
-    createdAt: doc.createdAt,
-    updatedAt: Date.now(),
+function applyTemplate(template: Template, mode: ApplyMode) {
+  const s = useEditor.getState()
+  if (mode === 'design') {
+    // undoable, unlike loading a new document
+    s.mapDocument((d) => {
+      if (d.name === 'Untitled design') d.name = template.name
+      d.width = template.width
+      d.height = template.height
+      d.pages = template.pages.map(clonePageWithNewIds)
+    })
+    s.setPageIndex(0)
+    s.requestFit()
+  } else {
+    s.insertPages(
+      pagesFor(template),
+      s.pageIndex,
+      mode === 'page' ? { replaceIndex: s.pageIndex } : {},
+    )
   }
-  loadDoc(next)
-  requestFit()
+}
+
+/** Ask how to use the template when the design already has content. */
+async function chooseAndApply(template: Template) {
+  const { doc } = useEditor.getState()
+  const hasContent = doc.pages.some((p) => p.elements.length > 0)
+  if (!hasContent) {
+    applyTemplate(template, 'design')
+    return
+  }
+  const n = template.pages.length
+  const differs = template.width !== doc.width || template.height !== doc.height
+  const fitted = differs ? tr('Laid out to fit your current size') : undefined
+  const mode = await choiceDialog<ApplyMode>({
+    title: tr('Use this template'),
+    message: n > 1 ? `${tr('This template has')} ${n} ${tr('pages')}.` : undefined,
+    choices: [
+      { id: 'page', label: tr('Replace the current page'), primary: true, hint: fitted },
+      { id: 'add', label: tr('Add as new pages'), hint: fitted },
+      {
+        id: 'design',
+        label: tr('Replace the whole design'),
+        hint: differs
+          ? `${tr('Changes the size to')} ${template.width} × ${template.height}px`
+          : undefined,
+      },
+    ],
+  })
+  if (!mode) return
+  applyTemplate(template, mode)
+  toast(tr('Template applied'), {
+    action: { label: tr('Undo'), onClick: () => useEditor.getState().undo() },
+  })
 }
 
 // ───────────────────────────── card
@@ -142,14 +180,14 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
 
   const onClick = async () => {
     if (!loadTemplate) return
-    const hasContent = useEditor.getState().doc.pages.some((p) => p.elements.length > 0)
-    if (hasContent && !window.confirm(t('Replace the current design with this template?'))) return
+    let full: Template
     try {
-      const full = template ?? (await fetchTemplate(meta.id, loadTemplate))
-      applyTemplate(full)
+      full = template ?? (await fetchTemplate(meta.id, loadTemplate))
     } catch {
       toast(t('Could not load template'))
+      return
     }
+    await chooseAndApply(full)
   }
 
   const loc = localized(meta, locale)
@@ -163,7 +201,7 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
       className="group flex min-w-0 flex-col text-left"
     >
       <div
-        className="flex w-full items-center justify-center overflow-hidden rounded-lg border border-ink-100 bg-ink-50 transition-shadow group-hover:shadow-[0_4px_16px_-4px_rgba(31,35,45,0.25)] group-hover:ring-1 group-hover:ring-brand-300"
+        className="relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-ink-100 bg-ink-50 transition-shadow group-hover:shadow-[0_4px_16px_-4px_rgba(31,35,45,0.25)] group-hover:ring-1 group-hover:ring-brand-300"
         style={{ aspectRatio: `${meta.width} / ${meta.height}`, maxHeight: 220 }}
       >
         {template ? (
@@ -176,6 +214,11 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
         ) : (
           <div className="h-full w-full" style={{ background: placeholder }} />
         )}
+        {(meta.pageCount ?? 1) > 1 && (
+          <span className="absolute bottom-1 right-1 rounded-full bg-ink-900/70 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+            {meta.pageCount} {t('pages')}
+          </span>
+        )}
       </div>
       <div className="mt-1 truncate text-[11px] text-ink-500">{loc.name}</div>
     </button>
@@ -184,26 +227,59 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
 
 // ───────────────────────────── panel
 
+const PAGE = 60
+
 export function TemplatesPanel() {
   const t = useT()
-  const { templates, loadTemplate } = useEditorConfig()
+  const [locale] = useLocale()
+  const { templates, loadTemplate, categoryLabel } = useEditorConfig()
+  const docWidth = useEditor((s) => s.doc.width)
+  const docHeight = useEditor((s) => s.doc.height)
+  const docSize = useMemo(() => ({ width: docWidth, height: docHeight }), [docWidth, docHeight])
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
+  const [lang, setLang] = useState('mine')
+  const [shown, setShown] = useState(PAGE)
 
   const engine = useMemo(
     () => (templates?.length ? buildTemplateSearch(templates) : null),
     [templates],
   )
 
+  const sizeMatches = useMemo(
+    () => (templates ?? []).filter((m) => sameAspect(m, docSize)).length,
+    [templates, docSize],
+  )
+  const [sizeMode, setSizeMode] = useState<'this' | 'all'>('this')
+  const onlyThisSize = sizeMode === 'this' && sizeMatches > 0
+
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const m of templates ?? []) counts.set(m.category, (counts.get(m.category) ?? 0) + 1)
+    return [...counts.keys()]
+  }, [templates])
+  const languages = useMemo(() => catalogLanguages(templates ?? []), [templates])
+
   const filtered = useMemo(() => {
     if (!templates) return []
     const q = query.trim()
-    if (!q || !engine) return templates
-    const byId = new Map(templates.map((meta) => [meta.id, meta]))
-    return engine
-      .search(q)
-      .map((id) => byId.get(id))
-      .filter((meta): meta is TemplateMeta => meta !== undefined)
-  }, [templates, engine, query])
+    let list = templates
+    if (q && engine) {
+      const byId = new Map(templates.map((meta) => [meta.id, meta]))
+      list = engine
+        .search(q)
+        .map((id) => byId.get(id))
+        .filter((meta): meta is TemplateMeta => meta !== undefined)
+    }
+    if (onlyThisSize) list = list.filter((m) => sameAspect(m, docSize))
+    if (category !== 'all') list = list.filter((m) => m.category === category)
+    if (lang !== 'mine' && lang !== 'all') list = list.filter((m) => m.lang === lang)
+    // search relevance wins when searching; otherwise your language first
+    if (!q && lang === 'mine') list = rankByLanguage(list, locale)
+    return list
+  }, [templates, engine, query, onlyThisSize, category, lang, locale, docSize])
+
+  useEffect(() => setShown(PAGE), [filtered])
 
   if (!templates?.length || !loadTemplate) {
     return (
@@ -226,18 +302,80 @@ export function TemplatesPanel() {
             className="w-full bg-transparent outline-none placeholder:text-ink-400"
           />
         </label>
+        {sizeMatches > 0 && (
+          <div className="mt-2">
+            <Segmented<'this' | 'all'>
+              options={[
+                { value: 'this', label: `${t('This size')} (${sizeMatches})` },
+                { value: 'all', label: t('All sizes') },
+              ]}
+              value={sizeMode}
+              onChange={setSizeMode}
+            />
+          </div>
+        )}
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label={t('Category')}
+            className="min-w-0 rounded-lg border border-ink-200 bg-white px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400"
+          >
+            <option value="all">{t('All categories')}</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {categoryLabel ? categoryLabel(c, locale) : c}
+              </option>
+            ))}
+          </select>
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            aria-label={t('Language of the design')}
+            className="min-w-0 rounded-lg border border-ink-200 bg-white px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400"
+          >
+            <option value="mine">{t('My language first')}</option>
+            <option value="all">{t('All languages')}</option>
+            {languages.map(({ code, count }) => (
+              <option key={code} value={code}>
+                {languageName(code, locale)} ({count})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {filtered.length === 0 ? (
         <div className="px-6 py-10 text-center text-xs text-ink-400">
           {t('No templates match')} “{query.trim()}”.
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2 p-3">
-          {filtered.map((meta) => (
-            <TemplateCard key={meta.id} meta={meta} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-2 p-3">
+            {filtered.slice(0, shown).map((meta) => (
+              <TemplateCard key={meta.id} meta={meta} />
+            ))}
+          </div>
+          {shown < filtered.length && <LoadMore onVisible={() => setShown((n) => n + PAGE)} />}
+        </>
       )}
     </div>
   )
+}
+
+/** Sentinel that grows the list when scrolled into view (keeps the DOM small) */
+function LoadMore({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) onVisible()
+      },
+      { rootMargin: '400px' },
+    )
+    io.observe(node)
+    return () => io.disconnect()
+  }, [onVisible])
+  return <div ref={ref} className="h-8" />
 }

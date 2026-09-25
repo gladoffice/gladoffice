@@ -65,6 +65,7 @@ export function SelectionLayer({
   const croppingId = useEditor((s) => s.croppingId)
   const selected = useSelectedElements()
   const [rotatingAngle, setRotatingAngle] = useState<number | null>(null)
+  const [liveSize, setLiveSize] = useState<{ width: number; height: number } | null>(null)
 
   if (!selection.length || croppingId) return null
 
@@ -104,6 +105,7 @@ export function SelectionLayer({
           minW: el.type === 'line' ? 12 : 4,
         })
         const f = next.width / start.width
+        setLiveSize({ width: next.width, height: next.height })
         store.updateElements(
           [el.id],
           (draft) => {
@@ -136,7 +138,10 @@ export function SelectionLayer({
           { transient: true },
         )
       },
-      onEnd: () => store.endGesture(),
+      onEnd: () => {
+        setLiveSize(null)
+        store.endGesture()
+      },
     })
   }
 
@@ -306,6 +311,11 @@ export function SelectionLayer({
         {rotatingAngle !== null && (
           <div className="oab-angle-badge" style={{ left: '50%', bottom: -ROTATE_OFFSET - 26 }}>
             {rotatingAngle}°
+          </div>
+        )}
+        {liveSize && (
+          <div className="oab-size-badge" style={{ top: -30 }}>
+            {Math.round(liveSize.width)} × {Math.round(liveSize.height)}
           </div>
         )}
         {locked && <div className="oab-lock-hint">🔒</div>}

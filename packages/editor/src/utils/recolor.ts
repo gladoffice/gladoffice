@@ -1,0 +1,179 @@
+import type { ArtboardDocument, CanvasElement, Fill, Page } from '../types'
+import { isGradient } from './fills'
+import { chroma, colorKey, formatColor, luminance, parseColor } from './color'
+import { refreshGenerated } from './generated'
+
+/**
+ * Whole-design color operations: list the palette a design uses, replace one
+ * color everywhere, or map the design onto a new palette in one click.
+ * Alpha is always preserved, so translucent glows keep fading out.
+ */
+
+type ColorFn = (color: string) => string
+
+function mapFill(fill: Fill, fn: ColorFn): Fill {
+  if (isGradient(fill))
+    return { ...fill, stops: fill.stops.map((s) => ({ ...s, color: fn(s.color) })) }
+  return fn(fill)
+}
+
+/** Visit every color slot of an element, in place. */
+function mapElementColors(el: CanvasElement, fn: ColorFn) {
+  if ('shadow' in el && el.shadow) el.shadow = { ...el.shadow, color: fn(el.shadow.color) }
+  switch (el.type) {
+    case 'text':
+      el.color = fn(el.color)
+      if (el.backgroundColor) el.backgroundColor = fn(el.backgroundColor)
+      if (el.strokeColor) el.strokeColor = fn(el.strokeColor)
+      break
+    case 'shape':
+      el.fill = mapFill(el.fill, fn)
+      if (el.stroke) el.stroke = fn(el.stroke)
+      break
+    case 'line':
+      el.stroke = fn(el.stroke)
+      break
+    case 'image':
+      if (el.borderColor) el.borderColor = fn(el.borderColor)
+      if (el.generated) {
+        if (el.generated.kind === 'icon')
+          el.generated = { ...el.generated, color: fn(el.generated.color) }
+        else
+          el.generated = {
+            ...el.generated,
+            color: fn(el.generated.color),
+            background: fn(el.generated.background),
+          }
+        refreshGenerated(el)
+      }
+      break
+    case 'group':
+      for (const child of el.children) mapElementColors(child, fn)
+      break
+  }
+}
+
+export function mapPageColors(page: Page, fn: ColorFn) {
+  page.background = mapFill(page.background, fn)
+  for (const el of page.elements) mapElementColors(el, fn)
+}
+
+export function mapDocColors(doc: ArtboardDocument, fn: ColorFn) {
+  for (const page of doc.pages) mapPageColors(page, fn)
+}
+
+/** Distinct opaque colors used by a design, most used first. */
+export function designPalette(doc: ArtboardDocument): string[] {
+  const counts = new Map<string, number>()
+  forEachColor(doc, (c) => {
+    const key = colorKey(c)
+    if (key && (parseColor(c)?.a ?? 0) > 0) counts.set(key, (counts.get(key) ?? 0) + 1)
+  })
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k)
+}
+
+/** Read-only walk over every color a design uses (safe on frozen state). */
+export function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
+  const fill = (f: Fill) => {
+    if (isGradient(f)) for (const s of f.stops) cb(s.color)
+    else cb(f)
+  }
+  const visit = (el: CanvasElement) => {
+    if ('shadow' in el && el.shadow) cb(el.shadow.color)
+    switch (el.type) {
+      case 'text':
+        cb(el.color)
+        if (el.backgroundColor) cb(el.backgroundColor)
+        if (el.strokeColor) cb(el.strokeColor)
+        break
+      case 'shape':
+        fill(el.fill)
+        if (el.stroke) cb(el.stroke)
+        break
+      case 'line':
+        cb(el.stroke)
+        break
+      case 'image':
+        if (el.borderColor) cb(el.borderColor)
+        if (el.generated) {
+          cb(el.generated.color)
+          if (el.generated.kind === 'qr') cb(el.generated.background)
+        }
+        break
+      case 'group':
+        el.children.forEach(visit)
+        break
+    }
+  }
+  for (const page of doc.pages) {
+    fill(page.background)
+    page.elements.forEach(visit)
+  }
+}
+
+/** Replace every use of `fromKey` (any alpha) with `to`, keeping alpha. */
+export function replaceColorFn(fromKey: string, to: string): ColorFn {
+  const target = parseColor(to)
+  return (c) => {
+    if (!target || colorKey(c) !== fromKey) return c
+    const src = parseColor(c)!
+    return formatColor({ ...target, a: src.a * target.a })
+  }
+}
+
+/**
+ * Neutrals carry legibility and are never swapped: greys, plus tinted papers
+ * (cream, ivory) and tinted inks (navy-black, forest-black).
+ */
+export function isNeutral(c: string): boolean {
+  const ch = chroma(c)
+  const l = luminance(c)
+  return ch < 0.14 || (l > 0.84 && ch < 0.32) || (l < 0.16 && ch < 0.32)
+}
+
+/**
+ * Map a design's accent colors onto a palette by lightness rank: the darkest
+ * accent takes the darkest palette color and so on. Neutrals — the paper and
+ * ink that carry legibility — are left alone.
+ */
+export function paletteMapping(designColors: string[], palette: string[]): Map<string, string> {
+  const accents = designColors
+    .filter((c) => !isNeutral(c))
+    .sort((a, b) => luminance(a) - luminance(b))
+  const targets = [...palette].sort((a, b) => luminance(a) - luminance(b))
+  const map = new Map<string, string>()
+  if (!accents.length || !targets.length) return map
+  accents.forEach((c, i) => {
+    const t =
+      accents.length === 1
+        ? Math.floor(targets.length / 2)
+        : Math.round((i * (targets.length - 1)) / (accents.length - 1))
+    map.set(c, targets[t])
+  })
+  return map
+}
+
+export function mappingFn(map: Map<string, string>): ColorFn {
+  return (c) => {
+    const key = colorKey(c)
+    const to = key ? map.get(key) : undefined
+    if (!to) return c
+    const src = parseColor(c)!
+    const dst = parseColor(to)!
+    return formatColor({ ...dst, a: src.a })
+  }
+}
+
+/** Curated accent palettes for one-click recoloring */
+export const PRESET_PALETTES: { name: string; colors: string[] }[] = [
+  { name: 'Ocean', colors: ['#03045e', '#0077b6', '#00b4d8', '#90e0ef'] },
+  { name: 'Sunset', colors: ['#6a040f', '#d00000', '#f48c06', '#ffba08'] },
+  { name: 'Forest', colors: ['#1b4332', '#2d6a4f', '#52b788', '#b7e4c7'] },
+  { name: 'Berry', colors: ['#3c096c', '#7b2cbf', '#c77dff', '#ff70a6'] },
+  { name: 'Terracotta', colors: ['#6f1d1b', '#bb4d00', '#e07a5f', '#f2cc8f'] },
+  { name: 'Mint', colors: ['#0b525b', '#14746f', '#56cfe1', '#b9fbc0'] },
+  { name: 'Candy', colors: ['#ff006e', '#fb5607', '#ffbe0b', '#8338ec'] },
+  { name: 'Royal', colors: ['#10002b', '#3a0ca3', '#4361ee', '#ffd60a'] },
+  { name: 'Earth', colors: ['#582f0e', '#7f4f24', '#a68a64', '#c2c5aa'] },
+  { name: 'Mono blue', colors: ['#0d1b2a', '#1b263b', '#415a77', '#778da9'] },
+]

@@ -61,6 +61,11 @@ export const useLocaleStore = create<LocaleState>((set) => ({
   },
 }))
 
+/** Whether a locale has its own translation of a source string (tests, tooling). */
+export function hasTranslation(locale: string, source: string): boolean {
+  return tables[locale]?.[source] !== undefined
+}
+
 /** Translate with the CURRENT locale (non-reactive — toasts, one-shot strings). */
 export function tr(source: string): string {
   const { locale } = useLocaleStore.getState()

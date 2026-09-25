@@ -3,6 +3,8 @@ import { useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { SHAPES, SHAPE_GROUPS } from '../../data/shapes'
 import { createLine, createShape } from '../../utils/factory'
+import { designScale, insertElements } from '../actions'
+import { IconsSection } from './IconsSection'
 
 /** Shape + line library. Click to insert, drag onto the canvas to place. */
 
@@ -71,37 +73,28 @@ function SectionLabel({ children }: { children: string }) {
 
 export function ElementsPanel() {
   const t = useT()
-  const addElements = useEditor((s) => s.addElements)
-
   const addLine = (preset: LinePreset) => {
     const { doc } = useEditor.getState()
-    const width = Math.round(Math.min(400, doc.width * 0.6))
-    addElements([
+    const k = designScale()
+    const width = Math.round(Math.min(400 * k, doc.width * 0.6))
+    insertElements([
       createLine({
         ...preset.partial,
         width,
-        x: Math.round((doc.width - width) / 2),
-        y: Math.round(doc.height / 2 - 12),
+        strokeWidth: Math.max(2, Math.round(3 * k)),
       }),
     ])
   }
 
   const addShape = (shapeId: string) => {
     const { doc } = useEditor.getState()
-    const size = Math.round(Math.min(300, doc.width * 0.4, doc.height * 0.8))
-    addElements([
-      createShape({
-        shapeId,
-        width: size,
-        height: size,
-        x: Math.round((doc.width - size) / 2),
-        y: Math.round((doc.height - size) / 2),
-      }),
-    ])
+    const size = Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
+    insertElements([createShape({ shapeId, width: size, height: size })])
   }
 
   return (
     <div className="pb-4">
+      <IconsSection />
       <SectionLabel>{t('Lines')}</SectionLabel>
       <div className="grid grid-cols-4 gap-1 px-3">
         {LINE_PRESETS.map((preset) => (

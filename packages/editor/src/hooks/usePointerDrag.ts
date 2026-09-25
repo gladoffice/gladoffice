@@ -9,6 +9,14 @@ export interface DragHandlers {
   threshold?: number
 }
 
+/** cleanups of drags in flight — a second finger (pinch) cancels them */
+const activeDrags = new Set<() => void>()
+
+/** End every drag in progress now (their onEnd still runs, so gestures close). */
+export function cancelAllDrags() {
+  for (const cancel of [...activeDrags]) cancel()
+}
+
 /**
  * Returns a pointerdown handler that tracks a drag on window. Deltas are in
  * client px from the drag origin. Touch/pen/mouse via pointer events.
@@ -18,8 +26,10 @@ export function startDrag(downEvent: { clientX: number; clientY: number }, h: Dr
   const startY = downEvent.clientY
   const threshold = h.threshold ?? 3
   let started = false
+  let last: PointerEvent | null = null
 
   const move = (e: PointerEvent) => {
+    last = e
     const dx = e.clientX - startX
     const dy = e.clientY - startY
     if (!started) {
@@ -29,12 +39,22 @@ export function startDrag(downEvent: { clientX: number; clientY: number }, h: Dr
     }
     h.onMove(dx, dy, e)
   }
-  const up = (e: PointerEvent) => {
+  const detach = () => {
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', up)
     window.removeEventListener('pointercancel', up)
+    activeDrags.delete(cancel)
+  }
+  const up = (e: PointerEvent) => {
+    detach()
     h.onEnd?.(started, e)
   }
+  const cancel = () => {
+    detach()
+    if (last) h.onEnd?.(started, last)
+    else if (started) h.onEnd?.(started, new PointerEvent('pointercancel'))
+  }
+  activeDrags.add(cancel)
   window.addEventListener('pointermove', move)
   window.addEventListener('pointerup', up)
   window.addEventListener('pointercancel', up)

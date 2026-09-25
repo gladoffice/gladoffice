@@ -85,3 +85,83 @@ export const DEFAULT_SWATCHES = [
   '#ffbd59',
   '#ff914d',
 ]
+
+// ───────────────────────────────────────────── parsing & math
+
+export interface Rgba {
+  r: number
+  g: number
+  b: number
+  /** 0..1 */
+  a: number
+}
+
+/** Parse #rgb, #rgba, #rrggbb, #rrggbbaa, rgb() and rgba(). Null for anything else. */
+export function parseColor(input: string): Rgba | null {
+  const c = input.trim().toLowerCase()
+  if (c.startsWith('#')) {
+    let h = c.slice(1)
+    if (h.length === 3 || h.length === 4) h = [...h].map((ch) => ch + ch).join('')
+    if (h.length !== 6 && h.length !== 8) return null
+    const n = (i: number) => parseInt(h.slice(i, i + 2), 16)
+    const rgba = { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 }
+    return Number.isNaN(rgba.r + rgba.g + rgba.b + rgba.a) ? null : rgba
+  }
+  const m = c.match(/^rgba?\(([^)]+)\)$/)
+  if (!m) return null
+  const parts = m[1]
+    .split(/[\s,/]+/)
+    .filter(Boolean)
+    .map(parseFloat)
+  if (parts.length < 3 || parts.some((p) => Number.isNaN(p))) return null
+  return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 }
+}
+
+const hex2 = (v: number) =>
+  Math.round(Math.max(0, Math.min(255, v)))
+    .toString(16)
+    .padStart(2, '0')
+
+/** #rrggbb, or #rrggbbaa when translucent */
+export function formatColor({ r, g, b, a }: Rgba): string {
+  const base = `#${hex2(r)}${hex2(g)}${hex2(b)}`
+  return a >= 1 ? base : `${base}${hex2(a * 255)}`
+}
+
+/** Opaque identity of a color (#rrggbb) — translucent variants share it */
+export function colorKey(input: string): string | null {
+  const c = parseColor(input)
+  return c ? formatColor({ ...c, a: 1 }) : null
+}
+
+/** Perceived lightness 0..1 */
+export function luminance(input: string): number {
+  const c = parseColor(input)
+  if (!c) return 0
+  return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255
+}
+
+/** Colorfulness 0..1 (max − min channel) — low values are neutrals */
+export function chroma(input: string): number {
+  const c = parseColor(input)
+  if (!c) return 0
+  return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255
+}
+
+/** Hue in degrees 0..360 (0 for neutrals) */
+export function hue(input: string): number {
+  const c = parseColor(input)
+  if (!c) return 0
+  const r = c.r / 255
+  const g = c.g / 255
+  const b = c.b / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const d = max - min
+  if (!d) return 0
+  let h: number
+  if (max === r) h = ((g - b) / d) % 6
+  else if (max === g) h = (b - r) / d + 2
+  else h = (r - g) / d + 4
+  return (h * 60 + 360) % 360
+}

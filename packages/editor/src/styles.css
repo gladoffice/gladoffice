@@ -52,6 +52,35 @@
   border-radius: 1px;
 }
 
+.oab-drop-target {
+  border: 2.5px solid #5b6cf4;
+  background: rgba(91, 108, 244, 0.12);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.oab-placeholder-upload {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #4646e8;
+  color: #fff;
+  border: none;
+  font: 600 12px/1 'Inter', system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px -6px rgba(31, 35, 45, 0.45);
+  cursor: pointer;
+}
+
+.oab-placeholder-upload:hover {
+  background: #3a37cd;
+}
+
 .oab-handle {
   background: #ffffff;
   border: 1.5px solid #5b6cf4;
@@ -105,6 +134,65 @@
 }
 
 /* ───────── snap guides & marquee */
+
+.oab-gapline {
+  position: absolute;
+  border-color: #f0418c;
+  border-style: dashed;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.oab-gap-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #f0418c;
+  color: #fff;
+  font: 600 11px/1 'Inter', system-ui, sans-serif;
+  padding: 3px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.oab-empty-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.oab-empty-title {
+  font: 600 15px/1.4 'Inter', system-ui, sans-serif;
+  color: #5f6e8a;
+  margin-bottom: 6px;
+}
+
+.oab-empty-sub {
+  font: 400 12.5px/1.5 'Inter', system-ui, sans-serif;
+  color: #7f8da4;
+}
+
+.oab-size-badge {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f232d;
+  color: #fff;
+  font: 600 11px/1 'Inter', system-ui, sans-serif;
+  padding: 4px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
 
 .oab-snapline {
   position: absolute;
@@ -209,4 +297,11 @@
 
 .oab-pop {
   animation: oab-fade-up 0.14s ease;
+}
+
+/* ───────── keyboard focus (never shown for mouse clicks) */
+
+.oab-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
+  outline: 2px solid #5b6cf4;
+  outline-offset: 2px;
 }

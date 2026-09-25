@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { createText } from '../../utils/factory'
+import { designScale, insertElements } from '../actions'
 import { ensurePreviewFont } from '../../fonts/loader'
 
 /** Text presets + curated font pairings. */
@@ -61,7 +62,6 @@ const FONT_COMBOS: FontCombo[] = [
 
 export function TextPanel() {
   const t = useT()
-  const addElements = useEditor((s) => s.addElements)
 
   useEffect(() => {
     for (const combo of FONT_COMBOS) {
@@ -72,11 +72,12 @@ export function TextPanel() {
 
   const presetProps = (preset: TextPreset) => {
     const { doc } = useEditor.getState()
-    const width = Math.round(Math.min(600, doc.width * 0.7))
-    const height = Math.round(preset.fontSize * 1.25)
+    const fontSize = Math.round(preset.fontSize * designScale())
+    const width = Math.round(Math.min(600 * designScale(), doc.width * 0.7))
+    const height = Math.round(fontSize * 1.25)
     return {
       text: t(preset.text),
-      fontSize: preset.fontSize,
+      fontSize,
       fontWeight: preset.fontWeight,
       width,
       height,
@@ -86,22 +87,25 @@ export function TextPanel() {
   }
 
   const addPreset = (preset: TextPreset) => {
-    addElements([createText(presetProps(preset))])
+    insertElements([createText(presetProps(preset))], { edit: true })
   }
 
   const addCombo = (combo: FontCombo) => {
     const { doc } = useEditor.getState()
-    const width = Math.round(Math.min(600, doc.width * 0.7))
-    const x = Math.round((doc.width - width) / 2)
-    const headingH = Math.round(48 * 1.15)
-    const bodyH = Math.round(20 * 1.4)
-    const gap = 14
-    const y0 = Math.round((doc.height - (headingH + gap + bodyH)) / 2)
-    addElements([
+    const k = designScale()
+    const width = Math.round(Math.min(600 * k, doc.width * 0.7))
+    const x = 0
+    const headingSize = Math.round(48 * k)
+    const bodySize = Math.round(20 * k)
+    const headingH = Math.round(headingSize * 1.15)
+    const bodyH = Math.round(bodySize * 1.4)
+    const gap = Math.round(14 * k)
+    const y0 = 0
+    insertElements([
       createText({
         text: t('Add a heading'),
         fontFamily: combo.heading,
-        fontSize: 48,
+        fontSize: headingSize,
         fontWeight: combo.headingWeight,
         lineHeight: 1.15,
         align: 'center',
@@ -113,7 +117,7 @@ export function TextPanel() {
       createText({
         text: t('Add a supporting line of body text'),
         fontFamily: combo.body,
-        fontSize: 20,
+        fontSize: bodySize,
         fontWeight: 400,
         lineHeight: 1.4,
         align: 'center',

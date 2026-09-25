@@ -96,12 +96,37 @@ function TextBody({ el }: { el: TextElement }) {
     return <EditableText el={el} />
   }
 
+  const list = el.listStyle && el.listStyle !== 'none' ? el.listStyle : null
+  if (list) {
+    let n = 0
+    return (
+      <div ref={ref} style={textStyles(el)}>
+        {el.text.split('\n').map((line, i) => {
+          // blank lines separate items without consuming a number
+          const blank = !line.trim()
+          if (!blank) n++
+          return (
+            <div key={i} style={{ display: 'flex' }}>
+              <span style={{ width: LIST_INDENT, flexShrink: 0, textAlign: 'left' }}>
+                {blank ? '' : list === 'bullet' ? '•' : `${n}.`}
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>{line || ' '}</span>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <div ref={ref} style={textStyles(el)}>
       {el.text || ' '}
     </div>
   )
 }
+
+/** marker column width for bulleted / numbered text */
+const LIST_INDENT = '1.4em'
 
 /**
  * Uncontrolled while editing: we set the text once on mount and let the DOM
@@ -133,12 +158,20 @@ function EditableText({ el }: { el: TextElement }) {
       contentEditable
       suppressContentEditableWarning
       spellCheck={false}
-      style={{ ...textStyles(el), outline: 'none', cursor: 'text', minHeight: '1em' }}
+      style={{
+        ...textStyles(el),
+        outline: 'none',
+        cursor: 'text',
+        minHeight: '1em',
+        // keep list text where it sits once the markers come back
+        paddingLeft: el.listStyle && el.listStyle !== 'none' ? LIST_INDENT : undefined,
+      }}
       onInput={(e) => bridge.onTextInput?.(el.id, (e.target as HTMLDivElement).innerText)}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
-        // keep canvas shortcuts (delete, ctrl+d…) out of the edit session
-        e.stopPropagation()
+        // keep canvas shortcuts (delete, ctrl+d…) out of the edit session —
+        // except Escape, which must reach the editor to end the session
+        if (e.key !== 'Escape') e.stopPropagation()
       }}
     />
   )
@@ -255,8 +288,7 @@ function PlaceholderArt() {
     >
       <rect x="3" y="3" width="18" height="18" rx="2" />
       <circle cx="9" cy="9" r="2" />
-      <path d="m21 15-3.5-3.5L11 18" />
-      <path d="m8 21-1.5-1.5L3 23" />
+      <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" />
     </svg>
   )
 }

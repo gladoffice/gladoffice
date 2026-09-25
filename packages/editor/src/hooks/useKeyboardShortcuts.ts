@@ -3,6 +3,14 @@ import { useEditor } from '../store/editorStore'
 import { createLine, createShape, createText } from '../utils/factory'
 import { useEditorConfig } from '../components/config'
 import { toast } from '../components/ui'
+import {
+  copyStyleAction,
+  deleteWithUndo,
+  designScale,
+  insertElements,
+  pasteStyleAction,
+} from '../components/actions'
+import { useUi } from '../components/uiState'
 import { tr } from '../i18n'
 
 function isTypingTarget(t: EventTarget | null): boolean {
@@ -26,6 +34,10 @@ export function useKeyboardShortcuts() {
       const s = useEditor.getState()
       const mod = e.ctrlKey || e.metaKey
 
+      const ui = useUi.getState()
+      // the presenter and open dialogs own the keyboard
+      if (ui.presenting || ui.dialog) return
+
       if (e.key === 'Escape') {
         if (s.editingTextId) s.stopTextEdit()
         else if (s.croppingId) s.stopCrop()
@@ -34,6 +46,35 @@ export function useKeyboardShortcuts() {
       }
 
       if (isTypingTarget(e.target)) return
+
+      // ── palettes & modes
+      if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        ui.openDialog('commands')
+        return
+      }
+      if (!mod && (e.key === '?' || (e.shiftKey && e.key === '/'))) {
+        e.preventDefault()
+        ui.openDialog('shortcuts')
+        return
+      }
+      if (mod && e.altKey && e.code === 'KeyP') {
+        e.preventDefault()
+        ui.setPresenting(true)
+        return
+      }
+
+      // ── style painter (Ctrl+Alt+C / Ctrl+Alt+V)
+      if (mod && e.altKey && e.code === 'KeyC') {
+        e.preventDefault()
+        copyStyleAction()
+        return
+      }
+      if (mod && e.altKey && e.code === 'KeyV') {
+        e.preventDefault()
+        pasteStyleAction()
+        return
+      }
 
       // ── document
       if (mod && e.key.toLowerCase() === 's') {
@@ -124,7 +165,7 @@ export function useKeyboardShortcuts() {
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (s.selection.length) {
           e.preventDefault()
-          s.deleteElements(s.selection)
+          deleteWithUndo(s.selection)
         }
         return
       }
@@ -151,48 +192,33 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      // ── quick insert (Canva muscle memory)
+      // ── quick insert (Canva muscle memory): lands on the visible part of the
+      // page, cascades instead of stacking, text opens ready to type
       if (!mod && !e.altKey) {
-        const d = s.doc
-        const cx = d.width / 2
-        const cy = d.height / 2
+        const k = designScale()
         const key = e.key.toLowerCase()
         if (key === 't') {
-          const width = Math.min(480, d.width * 0.6)
-          s.addElements([
-            createText({
-              text: 'Add your text',
-              fontSize: 32,
-              x: cx - width / 2,
-              y: cy - 24,
-              width,
-            }),
-          ])
-        } else if (key === 'r') {
-          const size = Math.min(280, d.width * 0.4)
-          s.addElements([
-            createShape({
-              shapeId: 'rect',
-              x: cx - size / 2,
-              y: cy - size / 2,
-              width: size,
-              height: size,
-            }),
-          ])
-        } else if (key === 'c') {
-          const size = Math.min(280, d.width * 0.4)
-          s.addElements([
-            createShape({
-              shapeId: 'circle',
-              x: cx - size / 2,
-              y: cy - size / 2,
-              width: size,
-              height: size,
-            }),
+          e.preventDefault()
+          const fontSize = Math.round(48 * k)
+          insertElements(
+            [
+              createText({
+                text: tr('Add your text'),
+                fontSize,
+                width: Math.round(Math.min(s.doc.width * 0.7, 640 * k)),
+                height: Math.round(fontSize * 1.25),
+              }),
+            ],
+            { edit: true },
+          )
+        } else if (key === 'r' || key === 'c') {
+          const size = Math.round(Math.min(280 * k, s.doc.width * 0.4, s.doc.height * 0.4))
+          insertElements([
+            createShape({ shapeId: key === 'r' ? 'rect' : 'circle', width: size, height: size }),
           ])
         } else if (key === 'l') {
-          const width = Math.min(360, d.width * 0.5)
-          s.addElements([createLine({ x: cx - width / 2, y: cy, width })])
+          const width = Math.round(Math.min(360 * k, s.doc.width * 0.5))
+          insertElements([createLine({ width, strokeWidth: Math.max(2, Math.round(3 * k)) })])
         }
       }
     }

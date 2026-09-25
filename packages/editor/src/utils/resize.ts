@@ -1,0 +1,161 @@
+import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import { elementAabb } from './geometry'
+import { uid } from './id'
+
+/**
+ * Layout-aware resizing — the deterministic "magic resize".
+ *
+ * Content is scaled UNIFORMLY (circles stay circles, type keeps its
+ * proportions) by s = min(rx, ry), then every top-level element is re-anchored
+ * per axis to where it lived on the old page:
+ *
+ * - centered on the axis        → stays centered
+ * - in the first third          → keeps its (scaled) margin to the start edge
+ * - in the last third           → keeps its (scaled) margin to the end edge
+ * - in the middle               → keeps its relative position
+ *
+ * Frames that span (almost) a whole axis — full-bleed backgrounds, header
+ * bands, full-width rules and text columns — stretch along that axis so they
+ * still reach the edges. Images crop to cover, so stretching their frame
+ * never distorts the picture.
+ */
+
+const SPAN = 0.9
+const CENTER_TOLERANCE = 0.04
+
+/** Scale everything an element draws (type, strokes, radii, shadows) by s. */
+function scaleInternals(el: CanvasElement, s: number) {
+  if ('shadow' in el && el.shadow) {
+    el.shadow = {
+      ...el.shadow,
+      x: el.shadow.x * s,
+      y: el.shadow.y * s,
+      blur: el.shadow.blur * s,
+    }
+  }
+  switch (el.type) {
+    case 'text':
+      el.fontSize = Math.max(4, round2(el.fontSize * s))
+      if (el.strokeWidth) el.strokeWidth *= s
+      break
+    case 'shape':
+      el.strokeWidth *= s
+      break
+    case 'line':
+      el.strokeWidth = Math.max(0.5, el.strokeWidth * s)
+      break
+    case 'image':
+      if (typeof el.radius === 'number') el.radius *= s
+      if (el.borderWidth) el.borderWidth *= s
+      break
+    case 'group':
+      for (const child of el.children) {
+        child.x *= s
+        child.y *= s
+        child.width *= s
+        child.height *= s
+        scaleInternals(child, s)
+      }
+      break
+  }
+}
+
+/** frames that may stretch along one axis without looking distorted */
+function canStretch(el: CanvasElement): boolean {
+  if (el.rotation % 360 !== 0) return false
+  if (el.type === 'image' || el.type === 'line' || el.type === 'text') return true
+  if (el.type === 'shape') return el.shapeId === 'rect' || el.shapeId === 'rounded-rect'
+  return false
+}
+
+function anchor(start: number, size: number, oldLen: number, newLen: number, newSize: number) {
+  const center = start + size / 2
+  const rel = center / oldLen
+  if (Math.abs(rel - 0.5) < CENTER_TOLERANCE) return newLen / 2 - newSize / 2
+  const s = newSize / (size || 1)
+  if (rel < 1 / 3) return start * s
+  if (rel > 2 / 3) return newLen - (oldLen - (start + size)) * s - newSize
+  return rel * newLen - newSize / 2
+}
+
+/** Re-layout one top-level element in place (works on immer drafts too). */
+export function resizeElement(
+  el: CanvasElement,
+  from: { width: number; height: number },
+  to: { width: number; height: number },
+) {
+  const rx = to.width / from.width
+  const ry = to.height / from.height
+  const s = Math.min(rx, ry)
+  const box = elementAabb(el)
+  const stretch = canStretch(el)
+  const spanX = stretch && box.width >= from.width * SPAN
+  const spanY = stretch && box.height >= from.height * SPAN && el.type !== 'text'
+
+  const newW = spanX ? el.width * rx : el.width * s
+  const newH = spanY ? el.height * ry : el.height * s
+  // anchor on the rotated bounding box, then convert back to the element's own box
+  const boxW = spanX ? box.width * rx : box.width * s
+  const boxH = spanY ? box.height * ry : box.height * s
+  const boxX = spanX ? box.x * rx : anchor(box.x, box.width, from.width, to.width, boxW)
+  const boxY = spanY ? box.y * ry : anchor(box.y, box.height, from.height, to.height, boxH)
+
+  scaleInternals(el, s)
+  el.width = newW
+  el.height = newH
+  el.x = boxX + boxW / 2 - newW / 2
+  el.y = boxY + boxH / 2 - newH / 2
+}
+
+/** Re-layout every element of a page for a new page size (in place). */
+export function resizePageContent(
+  page: Page,
+  from: { width: number; height: number },
+  to: { width: number; height: number },
+) {
+  if (from.width === to.width && from.height === to.height) return
+  for (const el of page.elements) resizeElement(el, from, to)
+}
+
+/** Deep copy of a page with fresh ids for the page and every element. */
+export function clonePageWithNewIds(page: Page): Page {
+  const copy: Page = JSON.parse(JSON.stringify(page))
+  copy.id = uid()
+  const visit = (els: CanvasElement[]) => {
+    for (const e of els) {
+      e.id = uid()
+      if (e.type === 'group') visit(e.children)
+    }
+  }
+  visit(copy.elements)
+  return copy
+}
+
+/** A new, independent document: the design re-laid-out for another size. */
+export function resizedCopy(
+  doc: ArtboardDocument,
+  width: number,
+  height: number,
+  name: string,
+): ArtboardDocument {
+  const now = Date.now()
+  const pages = doc.pages.map((p) => {
+    const copy = clonePageWithNewIds(p)
+    resizePageContent(copy, doc, { width, height })
+    return copy
+  })
+  return {
+    schema: 1,
+    id: uid(),
+    name,
+    width,
+    height,
+    pages,
+    createdAt: now,
+    updatedAt: now,
+  }
+}
+
+function round2(v: number) {
+  return Math.round(v * 100) / 100
+}

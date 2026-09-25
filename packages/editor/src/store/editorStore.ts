@@ -6,6 +6,8 @@ import { createDocument, createPage, cloneElement } from '../utils/factory'
 import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
+import { resizePageContent } from '../utils/resize'
+import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 
 const HISTORY_LIMIT = 100
 
@@ -28,6 +30,10 @@ export interface EditorStore {
   croppingId: string | null
   zoom: number
   pan: { x: number; y: number }
+  /** on-screen canvas viewport size (px), kept current by the viewport */
+  viewportSize: { width: number; height: number }
+  /** style captured by "Copy style", ready to paste */
+  copiedStyle: CopiedStyle | null
   activePanel: PanelId | null
   snapLines: SnapLine[]
   past: ArtboardDocument[]
@@ -61,6 +67,16 @@ export interface EditorStore {
     patch: Partial<CanvasElement> | ((el: CanvasElement) => void),
     opts?: UpdateOpts,
   ) => void
+  /** capture the first selected element's look */
+  copyStyle: () => boolean
+  /** apply the captured look to the selection */
+  pasteStyle: () => boolean
+  /** rewrite every color in the document in one undo step */
+  mapDocument: (fn: (doc: ArtboardDocument) => void, opts?: UpdateOpts) => void
+  /** insert pages (already sized for the document) after `afterIndex` */
+  insertPages: (pages: Page[], afterIndex: number, opts?: { replaceIndex?: number }) => void
+  /** swap the picture inside image elements (fills placeholders), re-centering the crop */
+  setImageSource: (ids: string[], src: string, aspect: number) => void
   deleteElements: (ids: string[]) => void
   duplicateSelection: () => void
   reorderElements: (ids: string[], op: ReorderOp) => void
@@ -96,6 +112,7 @@ export interface EditorStore {
   setZoom: (zoom: number) => void
   setPan: (pan: { x: number; y: number }) => void
   setViewport: (zoom: number, pan: { x: number; y: number }) => void
+  setViewportSize: (size: { width: number; height: number }) => void
   setActivePanel: (id: PanelId | null) => void
   setEditingText: (id: string | null) => void
   setCropping: (id: string | null) => void
@@ -193,6 +210,8 @@ export const useEditor = create<EditorStore>()((set, get) => {
     croppingId: null,
     zoom: 1,
     pan: { x: 0, y: 0 },
+    viewportSize: { width: 0, height: 0 },
+    copiedStyle: null,
     activePanel: 'templates',
     snapLines: [],
     past: [],
@@ -224,20 +243,12 @@ export const useEditor = create<EditorStore>()((set, get) => {
 
     resizeDoc: (width, height, scaleContent) =>
       mutate((d) => {
-        const rx = width / d.width
-        const ry = height / d.height
+        const from = { width: d.width, height: d.height }
         d.width = width
         d.height = height
         if (!scaleContent) return
-        const scaleEl = (el: CanvasElement) => {
-          el.x *= rx
-          el.y *= ry
-          el.width *= rx
-          el.height *= ry
-          if (el.type === 'text') el.fontSize = Math.max(4, el.fontSize * rx)
-          if (el.type === 'group') el.children.forEach(scaleEl)
-        }
-        d.pages.forEach((p) => p.elements.forEach(scaleEl))
+        // layout-aware: uniform scale + edge anchoring, never stretched
+        for (const p of d.pages) resizePageContent(p, from, { width, height })
       }),
 
     markSaved: () => set({ dirty: false }),
@@ -344,6 +355,50 @@ export const useEditor = create<EditorStore>()((set, get) => {
           else Object.assign(el, patch)
         }
       }, opts)
+    },
+
+    copyStyle: () => {
+      const el = get()
+        .selection.map((id) => findElement(currentPage(), id))
+        .find(Boolean)
+      if (!el) return false
+      set({ copiedStyle: extractStyle(el) })
+      return true
+    },
+
+    pasteStyle: () => {
+      const style = get().copiedStyle
+      const { selection } = get()
+      if (!style || !selection.length) return false
+      get().updateElements(selection, (el) => {
+        applyStyle(el, style)
+      })
+      return true
+    },
+
+    mapDocument: (fn, opts) => mutate(fn, opts),
+
+    insertPages: (pages, afterIndex, opts = {}) => {
+      if (!pages.length) return
+      const at = afterIndex + 1
+      mutate((d) => {
+        d.pages.splice(at, 0, ...(pages as Page[]))
+        if (opts.replaceIndex !== undefined) d.pages.splice(opts.replaceIndex, 1)
+      })
+      const first = opts.replaceIndex !== undefined && opts.replaceIndex < at ? at - 1 : at
+      set({ pageIndex: first, selection: [], editingTextId: null, croppingId: null })
+    },
+
+    setImageSource: (ids, src, aspect) => {
+      get().updateElements(ids, (el) => {
+        if (el.type !== 'image') return
+        el.generated = undefined
+        el.src = src
+        el.naturalAspect = aspect
+        el.cropX = 0.5
+        el.cropY = 0.5
+        el.cropScale = 1
+      })
     },
 
     deleteElements: (ids) => {
@@ -626,6 +681,7 @@ export const useEditor = create<EditorStore>()((set, get) => {
     setZoom: (zoom) => set({ zoom: clamp(zoom, 0.1, 5) }),
     setPan: (pan) => set({ pan }),
     setViewport: (zoom, pan) => set({ zoom: clamp(zoom, 0.1, 5), pan }),
+    setViewportSize: (size) => set({ viewportSize: size }),
     setActivePanel: (id) => set({ activePanel: id }),
     setEditingText: (id) => set({ editingTextId: id }),
     setCropping: (id) => set({ croppingId: id }),

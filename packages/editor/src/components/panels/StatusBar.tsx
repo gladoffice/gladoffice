@@ -1,7 +1,8 @@
-import { Globe, Minus, Plus } from 'lucide-react'
+import { GalleryHorizontal, Globe, Keyboard, Minus, Plus } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
 import { LOCALES, useLocale, useT, type Locale } from '../../i18n'
 import { IconBtn } from '../ui'
+import { useUi } from '../uiState'
 
 /** Slim footer: page indicator + locale switcher + zoom controls. */
 
@@ -15,18 +16,37 @@ export function StatusBar() {
   const zoom = useEditor((s) => s.zoom)
   const requestZoom = useEditor((s) => s.requestZoom)
   const requestFit = useEditor((s) => s.requestFit)
+  const pagesCollapsed = useUi((s) => s.pagesCollapsed)
+  const togglePages = useUi((s) => s.togglePages)
+  const openDialog = useUi((s) => s.openDialog)
 
   return (
     <div className="flex h-9 shrink-0 items-center gap-2 border-t border-ink-100 bg-white px-3 text-xs text-ink-500">
-      <span className="font-medium">
+      <button
+        type="button"
+        onClick={togglePages}
+        aria-pressed={!pagesCollapsed}
+        title={pagesCollapsed ? t('Show pages') : t('Hide pages')}
+        className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium transition-colors hover:bg-ink-100 ${
+          pagesCollapsed ? 'text-ink-500' : 'text-brand-600'
+        }`}
+      >
+        <GalleryHorizontal size={14} />
         {t('Page')} {pageIndex + 1} / {pageCount}
-      </span>
-      <span className="text-ink-300">·</span>
-      <span>
+      </button>
+      <span className="hidden text-ink-300 sm:inline">·</span>
+      <span className="hidden sm:inline">
         {width} × {height} px
       </span>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto hidden items-center gap-1 sm:flex">
+        <IconBtn
+          label={t('Keyboard shortcuts (?)')}
+          onClick={() => openDialog('shortcuts')}
+          className="h-7 w-7"
+        >
+          <Keyboard size={14} />
+        </IconBtn>
         <Globe size={13} className="shrink-0 text-ink-400" aria-hidden />
         <select
           value={locale}
@@ -43,7 +63,7 @@ export function StatusBar() {
         </select>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1 sm:ml-0">
         <IconBtn label={t('Zoom out')} onClick={() => requestZoom(1 / 1.2)} className="h-7 w-7">
           <Minus size={14} />
         </IconBtn>

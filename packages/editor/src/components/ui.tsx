@@ -46,7 +46,9 @@ export function Popover({
   useLayoutEffect(() => {
     if (!open) return
     const place = () => {
-      const a = anchorRef.current?.getBoundingClientRect()
+      // the wrapper is display:contents (no box of its own) — measure the trigger
+      const anchor = anchorRef.current
+      const a = (anchor?.firstElementChild ?? anchor)?.getBoundingClientRect()
       const p = panelRef.current?.getBoundingClientRect()
       if (!a) return
       const pw = width ?? p?.width ?? 280
@@ -283,35 +285,9 @@ export function Segmented<T extends string>({
   )
 }
 
-// ───────────────────────────────────────────── toast
+// ───────────────────────────────────────────── toast (re-exported)
 
-let toastFn: ((msg: string) => void) | null = null
-
-export function toast(msg: string) {
-  toastFn?.(msg)
-}
-
-export function ToastHost() {
-  const [msg, setMsg] = useState<string | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => {
-    toastFn = (m) => {
-      setMsg(m)
-      if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => setMsg(null), 2400)
-    }
-    return () => {
-      toastFn = null
-    }
-  }, [])
-  if (!msg) return null
-  return createPortal(
-    <div className="oab-pop pointer-events-none fixed bottom-20 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-ink-950/90 px-4 py-2 text-sm font-medium text-white shadow-lg">
-      {msg}
-    </div>,
-    document.body,
-  )
-}
+export { toast } from './overlays'
 
 // ───────────────────────────────────────────── modal
 

@@ -3,11 +3,21 @@ import { useEditor, findElement } from '../../store/editorStore'
 import { PageRenderer, RenderBridgeContext, type RenderBridge } from './renderers'
 import { SelectionLayer } from './SelectionLayer'
 import { CropOverlay } from './CropOverlay'
+import {
+  IMAGE_DRAG_MIME,
+  PlaceholderUpload,
+  fillImageFromFile,
+  isImagePlaceholder,
+  pickAndFillImage,
+  selectedPlaceholderId,
+} from './PlaceholderUpload'
 import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
 import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
 import { collectSnapCandidates, snapRect } from '../../utils/snapping'
 import { pagePlacement, deltaToLocal, topLevelAncestorId } from '../../utils/transform'
-import { startDrag } from '../../hooks/usePointerDrag'
+import { cancelAllDrags, startDrag } from '../../hooks/usePointerDrag'
+import { openCanvasMenu } from './contextMenu'
+import { useT } from '../../i18n'
 import { importImageFile } from '../../export/images'
 import type { CanvasElement } from '../../types'
 
@@ -15,6 +25,7 @@ const FIT_MARGIN = 56
 const SNAP_THRESHOLD = 6 // screen px
 
 export function CanvasViewport() {
+  const t = useT()
   const ref = useRef<HTMLDivElement>(null)
   const doc = useEditor((s) => s.doc)
   const pageIndex = useEditor((s) => s.pageIndex)
@@ -26,6 +37,8 @@ export function CanvasViewport() {
 
   const [marquee, setMarquee] = useState<Rect | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
+  /** placeholder image under an in-progress image drag — the drop fills it */
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null)
   const [spaceDown, setSpaceDown] = useState(false)
   const [panning, setPanning] = useState(false)
   const enteredGroup = useRef<string | null>(null)
@@ -81,8 +94,10 @@ export function CanvasViewport() {
     const node = ref.current
     if (!node) return
     let prev = node.clientWidth
+    useEditor.getState().setViewportSize({ width: node.clientWidth, height: node.clientHeight })
     const ro = new ResizeObserver(() => {
       const s = useEditor.getState()
+      s.setViewportSize({ width: node.clientWidth, height: node.clientHeight })
       const next = node.clientWidth
       // keep the page horizontally centered as the viewport resizes
       s.setPan({ x: s.pan.x + (next - prev) / 2, y: s.pan.y })
@@ -283,7 +298,80 @@ export function CanvasViewport() {
     })
   }
 
+  // ───────────────────────── touch: two-finger pinch zoom + pan
+
+  const touches = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{
+    dist: number
+    mid: { x: number; y: number }
+    zoom: number
+    pan: { x: number; y: number }
+  } | null>(null)
+
+  const trackTouch = (e: React.PointerEvent): boolean => {
+    if (e.pointerType !== 'touch') return false
+    const map = touches.current
+    map.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (map.size === 1) {
+      const move = (ev: PointerEvent) => {
+        if (!map.has(ev.pointerId)) return
+        map.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+        const p = pinch.current
+        if (!p || map.size < 2) return
+        const [a, b] = [...map.values()]
+        const rect = ref.current!.getBoundingClientRect()
+        const mid = { x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top }
+        const dist = Math.hypot(a.x - b.x, a.y - b.y)
+        const nz = clamp(p.zoom * (dist / p.dist), 0.1, 5)
+        const k = nz / p.zoom
+        useEditor.getState().setViewport(nz, {
+          x: mid.x - (p.mid.x - p.pan.x) * k,
+          y: mid.y - (p.mid.y - p.pan.y) * k,
+        })
+      }
+      const up = (ev: PointerEvent) => {
+        map.delete(ev.pointerId)
+        if (map.size < 2) pinch.current = null
+        if (map.size === 0) {
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', up)
+          window.removeEventListener('pointercancel', up)
+        }
+      }
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
+    }
+    if (map.size === 2) {
+      // second finger: whatever the first one started becomes a pinch
+      cancelAllDrags()
+      setMarquee(null)
+      const [a, b] = [...map.values()]
+      const rect = ref.current!.getBoundingClientRect()
+      const s = useEditor.getState()
+      pinch.current = {
+        dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        mid: { x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top },
+        zoom: s.zoom,
+        pan: { ...s.pan },
+      }
+      return true
+    }
+    return map.size > 2
+  }
+
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const store = useEditor.getState()
+    if (store.editingTextId) return
+    const target = (e.target as HTMLElement).closest('[data-el-id]') as HTMLElement | null
+    const id = target ? resolveTarget(target.dataset.elId!) : null
+    openCanvasMenu(e.clientX, e.clientY, id)
+  }
+
   const onPointerDown = (e: React.PointerEvent) => {
+    if (trackTouch(e)) return
+    if (e.button === 2) return // context menu handles right clicks
     if (e.button === 1 || (e.button === 0 && spaceDown)) {
       e.preventDefault()
       beginPan(e)
@@ -304,7 +392,11 @@ export function CanvasViewport() {
     }
 
     if (!target) {
-      beginMarquee(e)
+      // on touch screens one finger on empty space pans, like every mobile canvas
+      if (e.pointerType === 'touch') {
+        store.clearSelection()
+        beginPan(e)
+      } else beginMarquee(e)
       return
     }
 
@@ -340,6 +432,8 @@ export function CanvasViewport() {
       store.startTextEdit(el.id)
     } else if (el.type === 'image' && el.src) {
       store.startCrop(el.id)
+    } else if (isImagePlaceholder(el)) {
+      void pickAndFillImage(el.id)
     } else if (el.type === 'group' && topId === el.id) {
       // drill into the group and select the child under the cursor
       enteredGroup.current = el.id
@@ -365,10 +459,31 @@ export function CanvasViewport() {
 
   // ───────────────────────── drop & paste
 
+  /** the unlocked placeholder image under the pointer, if any */
+  const placeholderAt = (target: EventTarget): string | null => {
+    // the upload button floats over the selected placeholder
+    if ((target as HTMLElement).closest?.('.oab-placeholder-upload')) return selectedPlaceholderId()
+    const hit = (target as HTMLElement).closest?.('[data-el-id]') as HTMLElement | null
+    if (!hit) return null
+    const store = useEditor.getState()
+    const el = findElement(store.doc.pages[store.pageIndex], hit.dataset.elId!)
+    return isImagePlaceholder(el) ? el.id : null
+  }
+
+  const onDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    const types = e.dataTransfer.types
+    const carriesImage = types.includes('Files') || types.includes(IMAGE_DRAG_MIME)
+    const id = carriesImage ? placeholderAt(e.target) : null
+    setDropTargetId((prev) => (prev === id ? prev : id))
+  }
+
   const onDrop = async (e: React.DragEvent) => {
     e.preventDefault()
+    setDropTargetId(null)
     const store = useEditor.getState()
     const point = toPagePoint(e.clientX, e.clientY)
+    const placeholderId = placeholderAt(e.target)
 
     const payload = e.dataTransfer.getData('application/x-artboard')
     if (payload) {
@@ -380,6 +495,9 @@ export function CanvasViewport() {
           ])
         } else if (data.kind === 'text') {
           store.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
+        } else if (data.kind === 'image' && placeholderId) {
+          store.setImageSource([placeholderId], data.src, data.aspect)
+          store.select([placeholderId])
         } else if (data.kind === 'image') {
           store.addElements([
             createImage({
@@ -397,6 +515,11 @@ export function CanvasViewport() {
     }
 
     const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'))
+    if (placeholderId && files.length) {
+      // the first image fills the frame; any extras land as new images
+      await fillImageFromFile(placeholderId, files.shift()!)
+      store.select([placeholderId])
+    }
     for (const file of files) {
       const { src, aspect } = await importImageFile(file)
       const width = 480
@@ -422,6 +545,12 @@ export function CanvasViewport() {
       for (const item of items) {
         if (item.type.startsWith('image/')) {
           const file = item.getAsFile()
+          const placeholderId = selectedPlaceholderId()
+          if (file && placeholderId) {
+            e.preventDefault()
+            await fillImageFromFile(placeholderId, file)
+            return
+          }
           if (file) {
             const { src, aspect } = await importImageFile(file)
             const width = 480
@@ -477,6 +606,7 @@ export function CanvasViewport() {
   )
 
   const hoverPlace = hoverId && !panning ? pagePlacement(page, hoverId) : null
+  const dropPlace = dropTargetId ? pagePlacement(page, dropTargetId) : null
   const showHover =
     hoverPlace && !useEditor.getState().selection.includes(hoverId!) && !marquee && !editingTextId
 
@@ -488,10 +618,14 @@ export function CanvasViewport() {
       className="oab-viewport"
       style={{ cursor }}
       onPointerDown={onPointerDown}
+      onContextMenu={onContextMenu}
       onDoubleClick={onDoubleClick}
       onPointerMove={onHover}
       onPointerLeave={() => setHoverId(null)}
-      onDragOver={(e) => e.preventDefault()}
+      onDragOver={onDragOver}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTargetId(null)
+      }}
       onDrop={onDrop}
     >
       <div
@@ -509,30 +643,76 @@ export function CanvasViewport() {
             <PageRenderer page={page} width={doc.width} height={doc.height} />
           </div>
         </RenderBridgeContext.Provider>
-        {/* snap guides live in page space */}
-        {snapLines.map((line, i) => (
+        {page.elements.length === 0 && (
           <div
-            key={i}
-            className="oab-snapline"
-            style={
-              line.orientation === 'v'
-                ? {
-                    left: line.position,
-                    top: 0,
-                    width: 0,
-                    height: doc.height,
-                    borderLeftWidth: 1.25 / zoom,
-                  }
-                : {
-                    top: line.position,
-                    left: 0,
-                    height: 0,
-                    width: doc.width,
-                    borderTopWidth: 1.25 / zoom,
-                  }
-            }
-          />
-        ))}
+            className="oab-empty-hint"
+            style={{ width: doc.width, height: doc.height }}
+            aria-hidden
+          >
+            <div style={{ transform: `scale(${1 / zoom})` }}>
+              <p className="oab-empty-title">{t('Your page is empty')}</p>
+              <p className="oab-empty-sub">
+                {t('Press T for text, R for a rectangle — or drop an image here')}
+              </p>
+              <p className="oab-empty-sub">{t('Right-click or press Ctrl+K for every command')}</p>
+            </div>
+          </div>
+        )}
+        {/* snap guides live in page space */}
+        {snapLines.map((line, i) =>
+          line.kind === 'gap' ? (
+            <div
+              key={i}
+              className="oab-gapline"
+              style={
+                line.orientation === 'h'
+                  ? {
+                      left: line.from,
+                      top: line.position,
+                      width: line.to - line.from,
+                      height: 0,
+                      borderTopWidth: 1.25 / zoom,
+                    }
+                  : {
+                      top: line.from,
+                      left: line.position,
+                      height: line.to - line.from,
+                      width: 0,
+                      borderLeftWidth: 1.25 / zoom,
+                    }
+              }
+            >
+              <span
+                className="oab-gap-label"
+                style={{ transform: `translate(-50%, -50%) scale(${1 / zoom})` }}
+              >
+                {Math.round(line.to - line.from)}
+              </span>
+            </div>
+          ) : (
+            <div
+              key={i}
+              className="oab-snapline"
+              style={
+                line.orientation === 'v'
+                  ? {
+                      left: line.position,
+                      top: 0,
+                      width: 0,
+                      height: doc.height,
+                      borderLeftWidth: 1.25 / zoom,
+                    }
+                  : {
+                      top: line.position,
+                      left: 0,
+                      height: 0,
+                      width: doc.width,
+                      borderTopWidth: 1.25 / zoom,
+                    }
+              }
+            />
+          ),
+        )}
       </div>
 
       {showHover && hoverPlace && (
@@ -549,8 +729,23 @@ export function CanvasViewport() {
         />
       )}
 
+      {dropPlace && (
+        <div
+          className="oab-drop-target"
+          style={{
+            position: 'absolute',
+            left: pan.x + dropPlace.x * zoom,
+            top: pan.y + dropPlace.y * zoom,
+            width: dropPlace.width * zoom,
+            height: dropPlace.height * zoom,
+            transform: dropPlace.rotation ? `rotate(${dropPlace.rotation}deg)` : undefined,
+          }}
+        />
+      )}
+
       <SelectionLayer toPagePoint={toPagePoint} />
       <CropOverlay toPagePoint={toPagePoint} />
+      <PlaceholderUpload />
 
       {marquee && (
         <div

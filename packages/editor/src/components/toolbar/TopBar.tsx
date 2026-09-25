@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, Download, Redo2, Undo2 } from 'lucide-react'
+import { ArrowLeft, Command, Download, Play, Redo2, Undo2 } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
 import { useEditorConfig } from '../config'
 import { IconBtn, ToolbarDivider, toast } from '../ui'
 import { useT } from '../../i18n'
-import { ExportDialog } from '../dialogs/ExportDialog'
-import { ResizeDialog } from '../dialogs/ResizeDialog'
+import { useUi } from '../uiState'
 
 /**
  * Top chrome bar: navigation, brand, document name, history, save state and
@@ -24,8 +23,8 @@ export function TopBar() {
   const markSaved = useEditor((s) => s.markSaved)
 
   const [draft, setDraft] = useState<string | null>(null)
-  const [resizeOpen, setResizeOpen] = useState(false)
-  const [exportOpen, setExportOpen] = useState(false)
+  const openDialog = useUi((s) => s.openDialog)
+  const setPresenting = useUi((s) => s.setPresenting)
   // Escape blurs synchronously while setDraft(null) is still queued — this ref
   // makes the blur-commit see the cancellation immediately
   const cancelled = useRef(false)
@@ -51,7 +50,7 @@ export function TopBar() {
   }
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-white px-3">
+    <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-white px-2 sm:px-3">
       {config.onBack && (
         <IconBtn label={t('Back to home')} onClick={() => config.onBack?.()}>
           <ArrowLeft size={16} />
@@ -59,14 +58,19 @@ export function TopBar() {
       )}
 
       {/* brand mark */}
-      <div className="flex shrink-0 select-none items-center gap-2 pr-1" title="Artboard">
+      <div
+        className="hidden shrink-0 select-none items-center gap-2 pr-1 sm:flex"
+        title="Artboard"
+      >
         <span className="h-4 w-4 shrink-0 rounded bg-gradient-to-br from-brand-500 to-pink-400 shadow-sm" />
         <span className="hidden text-sm font-bold tracking-tight text-ink-900 lg:inline">
           Artboard
         </span>
       </div>
 
-      <ToolbarDivider />
+      <span className="hidden sm:contents">
+        <ToolbarDivider />
+      </span>
 
       {/* document name — borderless inline rename */}
       <input
@@ -83,7 +87,7 @@ export function TopBar() {
             ;(e.target as HTMLInputElement).blur()
           }
         }}
-        className="h-8 max-w-56 shrink rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink-900 outline-none transition-colors hover:border-ink-200 focus:border-brand-400"
+        className="h-8 min-w-0 max-w-56 shrink rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink-900 outline-none transition-colors hover:border-ink-200 focus:border-brand-400"
         style={{ width: `${Math.min(28, Math.max(8, shown.length + 2))}ch` }}
       />
 
@@ -98,6 +102,19 @@ export function TopBar() {
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <button
           type="button"
+          onClick={() => openDialog('commands')}
+          title={t('Search all commands (Ctrl+K)')}
+          className="hidden h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 md:flex"
+        >
+          <Command size={14} />
+          <span className="hidden xl:inline">{t('Commands')}</span>
+          <kbd className="hidden rounded border border-ink-200 px-1 text-[10px] font-semibold text-ink-400 xl:inline">
+            Ctrl K
+          </kbd>
+        </button>
+
+        <button
+          type="button"
           onClick={manualSave}
           title={
             dirty
@@ -109,31 +126,40 @@ export function TopBar() {
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${dirty ? 'bg-amber-500' : 'bg-emerald-500'}`}
           />
-          {dirty ? t('Unsaved changes') : t('Saved')}
+          <span className="hidden sm:inline">{dirty ? t('Unsaved changes') : t('Saved')}</span>
         </button>
 
         <button
           type="button"
           title={t('Resize design')}
-          onClick={() => setResizeOpen(true)}
-          className="h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+          onClick={() => openDialog('resize')}
+          className="hidden h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
         >
           {t('Resize')}
         </button>
 
         <button
           type="button"
+          title={t('Present full screen (Ctrl+Alt+P)')}
+          aria-label={t('Present')}
+          onClick={() => setPresenting(true)}
+          className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        >
+          <Play size={13} />
+          <span className="hidden lg:inline">{t('Present')}</span>
+        </button>
+
+        <button
+          type="button"
           title={t('Export design')}
-          onClick={() => setExportOpen(true)}
+          aria-label={t('Export')}
+          onClick={() => openDialog('export')}
           className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
         >
           <Download size={14} />
-          {t('Export')}
+          <span className="hidden sm:inline">{t('Export')}</span>
         </button>
       </div>
-
-      <ResizeDialog open={resizeOpen} onClose={() => setResizeOpen(false)} />
-      <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
     </header>
   )
 }

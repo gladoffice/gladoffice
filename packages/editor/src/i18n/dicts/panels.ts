@@ -16,7 +16,6 @@ registerLocaleDict('fr', {
   'Search templates': 'Rechercher des modèles',
   'No templates available.': 'Aucun modèle disponible.',
   'No templates match': 'Aucun modèle ne correspond à',
-  'Replace the current design with this template?': 'Remplacer le design actuel par ce modèle ?',
   'Could not load template': 'Impossible de charger le modèle',
 
   // ElementsPanel — sections + line presets
@@ -83,7 +82,6 @@ registerLocaleDict('zh', {
   'Search templates': '搜索模板',
   'No templates available.': '暂无可用模板。',
   'No templates match': '没有匹配的模板：',
-  'Replace the current design with this template?': '要用此模板替换当前设计吗？',
   'Could not load template': '无法加载模板',
 
   // ElementsPanel — sections + line presets

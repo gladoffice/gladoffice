@@ -3,6 +3,7 @@ import { Copy, Plus, Trash2 } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { PageThumbnail } from '../canvas/renderers'
+import { deletePageWithUndo } from '../actions'
 
 /** Bottom strip of page thumbnails: switch, duplicate, delete, reorder, add. */
 
@@ -13,7 +14,6 @@ export function PagesBar() {
   const setPageIndex = useEditor((s) => s.setPageIndex)
   const addPage = useEditor((s) => s.addPage)
   const duplicatePage = useEditor((s) => s.duplicatePage)
-  const deletePage = useEditor((s) => s.deletePage)
   const movePage = useEditor((s) => s.movePage)
 
   const [dragFrom, setDragFrom] = useState<number | null>(null)
@@ -89,7 +89,7 @@ export function PagesBar() {
                     aria-label={t('Delete page')}
                     onClick={(e) => {
                       e.stopPropagation()
-                      deletePage(i)
+                      deletePageWithUndo(i)
                     }}
                     className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-ink-600 shadow-sm hover:text-red-600"
                   >

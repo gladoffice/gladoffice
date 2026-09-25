@@ -7,6 +7,8 @@ import { createImage } from '../../utils/factory'
 import { importImageFile } from '../../export/images'
 import { toast } from '../ui'
 import { uid } from '../../utils/id'
+import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/PlaceholderUpload'
+import { designScale, insertElements } from '../actions'
 
 /** User image uploads, persisted locally in IndexedDB. */
 
@@ -39,7 +41,6 @@ async function persistUploads(items: UploadItem[]): Promise<void> {
 
 export function UploadsPanel() {
   const t = useT()
-  const addElements = useEditor((s) => s.addElements)
   const [items, setItems] = useState<UploadItem[]>([])
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -82,19 +83,15 @@ export function UploadsPanel() {
   }
 
   const placeImage = (item: UploadItem) => {
-    const { doc } = useEditor.getState()
-    const width = Math.round(Math.min(480, doc.width * 0.6))
+    const { doc, setImageSource } = useEditor.getState()
+    const placeholderId = selectedPlaceholderId()
+    if (placeholderId) {
+      setImageSource([placeholderId], item.src, item.aspect)
+      return
+    }
+    const width = Math.round(Math.min(480 * designScale(), doc.width * 0.6))
     const height = Math.round(width / (item.aspect || 1))
-    addElements([
-      createImage({
-        src: item.src,
-        naturalAspect: item.aspect,
-        width,
-        height,
-        x: Math.round((doc.width - width) / 2),
-        y: Math.round((doc.height - height) / 2),
-      }),
-    ])
+    insertElements([createImage({ src: item.src, naturalAspect: item.aspect, width, height })])
   }
 
   return (
@@ -158,6 +155,8 @@ export function UploadsPanel() {
                   DRAG_MIME,
                   JSON.stringify({ kind: 'image', src: item.src, aspect: item.aspect }),
                 )
+                // readable during dragover, unlike the payload: lets placeholders light up
+                e.dataTransfer.setData(IMAGE_DRAG_MIME, '')
                 e.dataTransfer.effectAllowed = 'copy'
               }}
               onClick={() => placeImage(item)}

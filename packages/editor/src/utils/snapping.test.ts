@@ -33,3 +33,29 @@ describe('snapping', () => {
     expect(snap.lines).toHaveLength(0)
   })
 })
+
+describe('equal spacing', () => {
+  it('snaps a box to the midpoint between two neighbours in its row', () => {
+    const page = createPage()
+    page.elements.push(
+      createShape({ x: 0, y: 0, width: 100, height: 100 }),
+      createShape({ x: 400, y: 0, width: 100, height: 100 }),
+    )
+    const c = collectSnapCandidates(page, 5000, 5000, new Set())
+    // equal gaps: box x = 200 (gaps 100 / 100); drop it at 203
+    const snap = snapRect({ x: 203, y: 20, width: 100, height: 50 }, { ...c, v: [], h: [] }, 6)
+    expect(snap.dx).toBe(-3)
+    expect(snap.lines.filter((l) => l.kind === 'gap')).toHaveLength(2)
+  })
+
+  it('repeats an existing gap after the last box', () => {
+    const page = createPage()
+    page.elements.push(
+      createShape({ x: 0, y: 0, width: 100, height: 100 }),
+      createShape({ x: 150, y: 0, width: 100, height: 100 }),
+    )
+    const c = collectSnapCandidates(page, 5000, 5000, new Set())
+    const snap = snapRect({ x: 297, y: 0, width: 100, height: 100 }, { ...c, v: [], h: [] }, 6)
+    expect(snap.dx).toBe(3) // 250 + 50 gap = 300
+  })
+})

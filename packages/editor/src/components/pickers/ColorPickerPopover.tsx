@@ -3,7 +3,7 @@ import { HexAlphaColorPicker, HexColorInput } from 'react-colorful'
 import { Popover } from '../ui'
 import { useT } from '../../i18n'
 import { useEditor } from '../../store/editorStore'
-import { documentColors, DEFAULT_SWATCHES } from '../../utils/color'
+import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
 import { fillToCss, isGradient } from '../../utils/fills'
 import type { Fill, GradientFill } from '../../types'
 import { clamp } from '../../utils/geometry'
@@ -290,8 +290,11 @@ function SwatchRow({ colors, onPick }: { colors: string[]; onPick: (c: string) =
   )
 }
 
+/** Any stored color (#hex, rgb(), rgba(), transparent) as hex for the picker */
 function normalizeHex(c: string): string {
-  return c.startsWith('#') ? c : '#5b6cf4'
+  if (c === 'transparent') return '#ffffff00'
+  const parsed = parseColor(c)
+  return parsed ? formatColor(parsed) : '#5b6cf4'
 }
 
 /** A pleasant second gradient stop derived from the first */

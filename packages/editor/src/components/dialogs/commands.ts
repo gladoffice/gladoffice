@@ -1,0 +1,370 @@
+import { useEditor, type AlignOp } from '../../store/editorStore'
+import { createLine, createShape, createText } from '../../utils/factory'
+import { createQrImage } from '../../utils/generated'
+import { tr } from '../../i18n'
+import {
+  copyStyleAction,
+  deletePageWithUndo,
+  deleteWithUndo,
+  designScale,
+  insertElements,
+  pasteStyleAction,
+} from '../actions'
+import { useUi } from '../uiState'
+
+/** A command in the palette. `label` is an English source string (translated at display). */
+export interface Command {
+  id: string
+  label: string
+  group: string
+  shortcut?: string
+  /** extra English search words */
+  keywords?: string
+  /** hidden when this returns false */
+  when?: () => boolean
+  run: () => void
+}
+
+const hasSelection = () => useEditor.getState().selection.length > 0
+
+function align(op: AlignOp) {
+  return () => useEditor.getState().alignSelection(op)
+}
+
+export function buildCommands(): Command[] {
+  const s = useEditor.getState
+  const ui = useUi.getState
+  const k = designScale
+  return [
+    // ── insert
+    {
+      id: 'text',
+      label: 'Add text',
+      group: 'Insert',
+      shortcut: 'T',
+      keywords: 'type heading words',
+      run: () => {
+        const fontSize = Math.round(48 * k())
+        insertElements(
+          [
+            createText({
+              text: tr('Add your text'),
+              fontSize,
+              width: Math.round(Math.min(s().doc.width * 0.7, 640 * k())),
+              height: Math.round(fontSize * 1.25),
+            }),
+          ],
+          { edit: true },
+        )
+      },
+    },
+    {
+      id: 'rect',
+      label: 'Add rectangle',
+      group: 'Insert',
+      shortcut: 'R',
+      keywords: 'shape square box',
+      run: () => {
+        const size = Math.round(280 * k())
+        insertElements([createShape({ shapeId: 'rect', width: size, height: size })])
+      },
+    },
+    {
+      id: 'circle',
+      label: 'Add circle',
+      group: 'Insert',
+      shortcut: 'C',
+      keywords: 'shape ellipse round',
+      run: () => {
+        const size = Math.round(280 * k())
+        insertElements([createShape({ shapeId: 'circle', width: size, height: size })])
+      },
+    },
+    {
+      id: 'line',
+      label: 'Add line',
+      group: 'Insert',
+      shortcut: 'L',
+      keywords: 'divider rule arrow',
+      run: () => insertElements([createLine({ width: Math.round(360 * k()) })]),
+    },
+    {
+      id: 'qr',
+      label: 'Add QR code',
+      group: 'Insert',
+      keywords: 'qr code link url scan',
+      run: () => {
+        const size = Math.round(240 * k())
+        insertElements([
+          createQrImage(
+            { text: 'https://artboard.com', color: '#1f232d', background: '#ffffff' },
+            { width: size, height: size },
+          ),
+        ])
+      },
+    },
+    {
+      id: 'icons',
+      label: 'Browse icons',
+      group: 'Insert',
+      keywords: 'icon symbol pictogram graphic',
+      run: () => s().setActivePanel('elements'),
+    },
+    {
+      id: 'upload',
+      label: 'Upload images',
+      group: 'Insert',
+      keywords: 'photo picture image file',
+      run: () => s().setActivePanel('uploads'),
+    },
+    {
+      id: 'templates',
+      label: 'Browse templates',
+      group: 'Insert',
+      keywords: 'layout design start',
+      run: () => s().setActivePanel('templates'),
+    },
+
+    // ── design
+    {
+      id: 'export',
+      label: 'Export…',
+      group: 'Design',
+      keywords: 'download png pdf jpg save',
+      run: () => ui().openDialog('export'),
+    },
+    {
+      id: 'resize',
+      label: 'Resize design…',
+      group: 'Design',
+      keywords: 'size format magic copies',
+      run: () => ui().openDialog('resize'),
+    },
+    {
+      id: 'present',
+      label: 'Present',
+      group: 'Design',
+      shortcut: 'Ctrl+Alt+P',
+      keywords: 'slideshow fullscreen play',
+      run: () => ui().setPresenting(true),
+    },
+    {
+      id: 'bulk',
+      label: 'Bulk create from spreadsheet…',
+      group: 'Design',
+      keywords: 'csv data merge certificates badges',
+      run: () => ui().openDialog('bulk'),
+    },
+    {
+      id: 'layers',
+      label: 'Show layers',
+      group: 'Design',
+      keywords: 'order stack',
+      run: () => s().setActivePanel('layers'),
+    },
+    {
+      id: 'shortcuts',
+      label: 'Keyboard shortcuts',
+      group: 'Design',
+      shortcut: '?',
+      keywords: 'keys help',
+      run: () => ui().openDialog('shortcuts'),
+    },
+
+    // ── edit
+    { id: 'undo', label: 'Undo', group: 'Edit', shortcut: 'Ctrl+Z', run: () => s().undo() },
+    { id: 'redo', label: 'Redo', group: 'Edit', shortcut: 'Ctrl+Shift+Z', run: () => s().redo() },
+    {
+      id: 'all',
+      label: 'Select all',
+      group: 'Edit',
+      shortcut: 'Ctrl+A',
+      run: () => s().selectAll(),
+    },
+    {
+      id: 'dup',
+      label: 'Duplicate',
+      group: 'Edit',
+      shortcut: 'Ctrl+D',
+      when: hasSelection,
+      run: () => s().duplicateSelection(),
+    },
+    {
+      id: 'del',
+      label: 'Delete',
+      group: 'Edit',
+      shortcut: 'Del',
+      when: hasSelection,
+      keywords: 'remove',
+      run: () => deleteWithUndo(s().selection),
+    },
+    {
+      id: 'copystyle',
+      label: 'Copy style',
+      group: 'Edit',
+      shortcut: 'Ctrl+Alt+C',
+      when: hasSelection,
+      keywords: 'format painter',
+      run: copyStyleAction,
+    },
+    {
+      id: 'pastestyle',
+      label: 'Paste style',
+      group: 'Edit',
+      shortcut: 'Ctrl+Alt+V',
+      when: () => hasSelection() && !!s().copiedStyle,
+      keywords: 'format painter',
+      run: pasteStyleAction,
+    },
+    {
+      id: 'group',
+      label: 'Group',
+      group: 'Edit',
+      shortcut: 'Ctrl+G',
+      when: () => s().selection.length > 1,
+      run: () => s().groupSelection(),
+    },
+    {
+      id: 'ungroup',
+      label: 'Ungroup',
+      group: 'Edit',
+      shortcut: 'Ctrl+Shift+G',
+      when: hasSelection,
+      run: () => s().ungroupSelection(),
+    },
+    {
+      id: 'lock',
+      label: 'Lock',
+      group: 'Edit',
+      when: hasSelection,
+      run: () => s().updateElements(s().selection, { locked: true }),
+    },
+    {
+      id: 'unlock',
+      label: 'Unlock',
+      group: 'Edit',
+      when: hasSelection,
+      run: () => s().updateElements(s().selection, { locked: false }),
+    },
+
+    // ── arrange
+    {
+      id: 'front',
+      label: 'Bring to front',
+      group: 'Arrange',
+      shortcut: 'Ctrl+Shift+]',
+      when: hasSelection,
+      run: () => s().reorderElements(s().selection, 'front'),
+    },
+    {
+      id: 'back',
+      label: 'Send to back',
+      group: 'Arrange',
+      shortcut: 'Ctrl+Shift+[',
+      when: hasSelection,
+      run: () => s().reorderElements(s().selection, 'back'),
+    },
+    { id: 'al', label: 'Align left', group: 'Arrange', when: hasSelection, run: align('left') },
+    {
+      id: 'ac',
+      label: 'Align center',
+      group: 'Arrange',
+      when: hasSelection,
+      run: align('centerH'),
+    },
+    { id: 'ar', label: 'Align right', group: 'Arrange', when: hasSelection, run: align('right') },
+    { id: 'at', label: 'Align top', group: 'Arrange', when: hasSelection, run: align('top') },
+    {
+      id: 'am',
+      label: 'Align middle',
+      group: 'Arrange',
+      when: hasSelection,
+      run: align('centerV'),
+    },
+    { id: 'ab', label: 'Align bottom', group: 'Arrange', when: hasSelection, run: align('bottom') },
+    {
+      id: 'dh',
+      label: 'Distribute horizontally',
+      group: 'Arrange',
+      when: () => s().selection.length > 2,
+      run: () => s().distributeSelection('h'),
+    },
+    {
+      id: 'dv',
+      label: 'Distribute vertically',
+      group: 'Arrange',
+      when: () => s().selection.length > 2,
+      run: () => s().distributeSelection('v'),
+    },
+
+    // ── pages
+    { id: 'addpage', label: 'Add page', group: 'Pages', run: () => s().addPage() },
+    {
+      id: 'duppage',
+      label: 'Duplicate page',
+      group: 'Pages',
+      run: () => s().duplicatePage(s().pageIndex),
+    },
+    {
+      id: 'delpage',
+      label: 'Delete page',
+      group: 'Pages',
+      when: () => s().doc.pages.length > 1,
+      run: () => deletePageWithUndo(s().pageIndex),
+    },
+    {
+      id: 'next',
+      label: 'Next page',
+      group: 'Pages',
+      when: () => s().pageIndex < s().doc.pages.length - 1,
+      run: () => s().setPageIndex(s().pageIndex + 1),
+    },
+    {
+      id: 'prev',
+      label: 'Previous page',
+      group: 'Pages',
+      when: () => s().pageIndex > 0,
+      run: () => s().setPageIndex(s().pageIndex - 1),
+    },
+    {
+      id: 'strip',
+      label: 'Show or hide the page strip',
+      group: 'Pages',
+      keywords: 'thumbnails filmstrip',
+      run: () => ui().togglePages(),
+    },
+
+    // ── view
+    {
+      id: 'zin',
+      label: 'Zoom in',
+      group: 'View',
+      shortcut: 'Ctrl+=',
+      run: () => s().requestZoom(1.25),
+    },
+    {
+      id: 'zout',
+      label: 'Zoom out',
+      group: 'View',
+      shortcut: 'Ctrl+-',
+      run: () => s().requestZoom(1 / 1.25),
+    },
+    {
+      id: 'fit',
+      label: 'Fit page to screen',
+      group: 'View',
+      shortcut: 'Ctrl+0',
+      run: () => s().requestFit(),
+    },
+    { id: 'z100', label: 'Zoom to 100%', group: 'View', run: () => s().requestZoom(1 / s().zoom) },
+  ]
+}
+
+/** Case-insensitive all-words match against translated + English text. */
+export function matchCommand(c: Command, query: string, translate: (s: string) => string): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  const hay =
+    `${translate(c.label)} ${c.label} ${translate(c.group)} ${c.keywords ?? ''}`.toLowerCase()
+  return q.split(/\s+/).every((w) => hay.includes(w))
+}

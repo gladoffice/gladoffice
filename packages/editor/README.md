@@ -41,9 +41,21 @@ The editor fills its container — give it a height.
     // template gallery in the left panel (metadata + lazy content loader)
     templates: myTemplateMetas,
     loadTemplate: async (id) => await fetchTemplate(id),
+    // localized names for the panel's category filter (falls back to the id)
+    categoryLabel: (id, locale) => myCategoryNames[locale]?.[id] ?? id,
+    // documents the editor derives from the open one ("create resized copies");
+    // the copies option is hidden when omitted
+    onCreateDocument: async (doc, { open }) => {
+      await myStore.put(doc)
+      if (open) router.push(`/edit/${doc.id}`)
+    },
   }}
 />
 ```
+
+Template metadata may carry derived fields that power the panel: `lang` (the
+language the design is written in — "my language first" ordering and the
+language filter), `pageCount`, and `photos` (empty photo frames to fill).
 
 ## Useful exports
 
@@ -53,6 +65,9 @@ import {
   parseOab, serializeDoc,            // .oab project files
   rasterizePage, exportPdf,          // programmatic export
   PageRenderer, PageThumbnail,       // read-only renderers for galleries
+  resizedCopy, resizePageContent,    // layout-aware resizing
+  parseCsv, pageFields, bulkPages,   // bulk create from spreadsheet data
+  OverlayHost, toast, confirmDialog, // the editor's toasts & dialogs, for host pages
   SIZE_PRESETS, SHAPES, FONT_CATALOG // data
 } from 'artboard'
 ```
@@ -63,4 +78,5 @@ Types for the whole document model (`ArtboardDocument`, `CanvasElement`, `Templa
 
 - Fonts load from Google Fonts at runtime (`fonts.googleapis.com`); the UI works offline once fonts are cached.
 - Documents are plain JSON — safe to store anywhere.
-- Keyboard map highlights: `V` selection by default, `T/R/C/L` insert text/rect/circle/line, `Ctrl+Z/Y` undo/redo, `Ctrl+G` group, `Ctrl+[`/`]` z-order, `Ctrl+0` fit, arrows nudge.
+- Keyboard map highlights: `T/R/C/L` insert text/rect/circle/line, `Ctrl+Z/Y` undo/redo, `Ctrl+G` group, `Ctrl+[`/`]` z-order, `Ctrl+Alt+C`/`V` copy/paste style, `Ctrl+0` fit, `Ctrl+Alt+P` present, arrows nudge, `Ctrl+K` all commands, `?` the full cheat sheet.
+- Toasts and dialogs render through `OverlayHost`, which the editor mounts itself; a host app may mount one more at its root — only one ever draws.
