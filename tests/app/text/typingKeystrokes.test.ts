@@ -19,11 +19,23 @@ const LINE_Y = /yMin="24\d\.\d+"/; // first line of the lede paragraph on page 1
 const lede = () => editorStore.document!.page(0).runs.find((r) => r.text.startsWith('We propose'))!;
 
 interface Word { text: string; x0: number; x1: number }
+/**
+ * Words as a reader sees them: Poppler's boxes, with pieces that touch (a gap under
+ * 1pt, e.g. "identit" + a freshly emitted "yies") joined, since -bbox splits words at
+ * text-object boundaries even when nothing separates them on the page.
+ */
 function lineWords(bytes: Uint8Array): Word[] {
   const bbox = execFileSync('pdftotext', ['-bbox', '-f', '1', '-l', '1', '-', '-'], { input: bytes }).toString();
-  return [...bbox.matchAll(/<word xMin="([\d.]+)" (yMin="[\d.]+") xMax="([\d.]+)"[^>]*>([^<]*)<\/word>/g)]
+  const pieces = [...bbox.matchAll(/<word xMin="([\d.]+)" (yMin="[\d.]+") xMax="([\d.]+)"[^>]*>([^<]*)<\/word>/g)]
     .filter((m) => LINE_Y.test(m[2]!))
     .map((m) => ({ text: m[4]!.replace(/&amp;/g, '&'), x0: +m[1]!, x1: +m[3]! }));
+  const words: Word[] = [];
+  for (const p of pieces) {
+    const last = words[words.length - 1];
+    if (last && p.x0 - last.x1 < 1) Object.assign(last, { text: last.text + p.text, x1: p.x1 });
+    else words.push({ ...p });
+  }
+  return words;
 }
 
 /** Run text after each keystroke: delete `del` chars at `at` (one Backspace each), then type `typed`. */
