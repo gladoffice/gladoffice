@@ -807,7 +807,10 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       // Throttle: chars a previous read-back already proved this font renders
       // faithfully never need re-checking.
       const visibleChars = [...text].filter((c) => c.trim().length > 0);
+      // A charcode GUESS is never covered by an earlier proof for the same char:
+      // the proof was for a different charcode ("l" proven, then guessed as "1").
       const allProven =
+        !guessed &&
         opts.originalFontPtr !== 0 &&
         visibleChars.every((c) =>
           readBackValidated.has(`${opts.originalFontPtr}:${c}`),

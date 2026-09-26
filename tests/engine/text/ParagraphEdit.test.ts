@@ -200,7 +200,7 @@ describe("planParagraphEdit slot-range line mapping", () => {
     expect(planParagraphEdit(run, run.text, "Zaaa bbb EXTRA")).toBeNull();
   });
 
-  it("forces a fresh word-split re-emit when a mid-line edit would SetText whitespace (the „ bug)", () => {
+  it("rebuilds an object edited mid-line instead of SetText-ing its whitespace (the „ bug)", () => {
     // A whole line as ONE sub-run carrying spaces (LaTeX one-object-per-line).
     const run = makeParagraph(["aaa bbb ccc", "ddd eee"], ["\n"]);
     const prev = run.text; // "aaa bbb ccc\nddd eee"
@@ -208,10 +208,14 @@ describe("planParagraphEdit slot-range line mapping", () => {
     const plan = planParagraphEdit(run, prev, next);
     expect(plan).not.toBeNull();
     const entry = plan?.perSlot.find((p) => p.slotIdx === 0);
-    expect(entry).toBeDefined();
-    // null plan => the apply step fresh-emits this line (word-split), avoiding „.
-    expect(entry?.plan).toBeNull();
     expect(entry?.nextLine).toBe("aaa Xbb ccc");
+    // Only that object is rebuilt, by an emit (word-split, never a whitespace SetText),
+    // anchored where it stood; other lines and objects are left alone.
+    expect(entry?.plan?.ops.some((op) => op.type === "modify")).toBe(false);
+    expect(entry?.plan?.subRunStatus[0]).toBe("all-deleted");
+    expect(entry?.plan?.ops.filter((op) => op.type === "insert")).toEqual([
+      expect.objectContaining({ text: "aaa Xbb ccc", anchorSubRunIdx: 0 }),
+    ]);
   });
 
   it("keeps the in-place modify fast path for a boundary edit on a single-word sub-run", () => {
@@ -227,7 +231,7 @@ describe("planParagraphEdit slot-range line mapping", () => {
     expect(entry?.plan).not.toBeNull();
   });
 
-  it("re-emits a mid-word char replace instead of scrambling it (interior-insert guard)", () => {
+  it("rebuilds a word object on a mid-word char replace instead of scrambling it", () => {
     // Replacing a char in the MIDDLE of a single word object ("world"->"worXd")
     // deletes 'l' and inserts 'X' between the surviving 'r' and 'd'.
     const run = makeParagraph(["hello", "world"], ["\n"]);
@@ -236,10 +240,12 @@ describe("planParagraphEdit slot-range line mapping", () => {
     const plan = planParagraphEdit(run, prev, next);
     expect(plan).not.toBeNull();
     const entry = plan?.perSlot.find((p) => p.slotIdx === 1);
-    expect(entry).toBeDefined();
-    // null slot plan => the apply step fresh-emits this line (correct order).
-    expect(entry?.plan).toBeNull();
     expect(entry?.nextLine).toBe("worXd");
+    // The word object is rebuilt whole, in order ("worXd"), not patched around.
+    expect(entry?.plan?.ops.some((op) => op.type === "modify")).toBe(false);
+    expect(entry?.plan?.ops.filter((op) => op.type === "insert")).toEqual([
+      expect.objectContaining({ text: "worXd", anchorSubRunIdx: 0 }),
+    ]);
   });
 
   it("handles an all-hard-break paragraph (initial-load shape) too", () => {

@@ -15,8 +15,10 @@ import { setFallbackFontSource } from '@/engine/text/config';
 // word's trailing space inside its last glyph's object) and checks the saved file with
 // Poppler, a different PDF engine: text, word gaps, untouched words, fonts.
 const FIXTURE = new Uint8Array(readFileSync('tests/fixtures/chromium-subset.pdf'));
-const LINE_Y = /yMin="24\d\.\d+"/; // first line of the lede paragraph on page 1
-const lede = () => editorStore.document!.page(0).runs.find((r) => r.text.startsWith('We propose'))!;
+// First line of the lede on page 1. Glyphs from the fallback font (a capital the
+// subset lacks) report a slightly different box top, hence the range.
+const LINE_Y = /yMin="(24\d|25[0-5])\.\d+"/;
+const lede = () => editorStore.document!.page(0).runs.find((r) => r.text.includes('propose a') || r.text.includes('propose '))!;
 
 interface Word { text: string; x0: number; x1: number }
 /**
@@ -74,7 +76,7 @@ const CASES: Case[] = [
   ['type a phrase with spaces', 'a new', 1, 0, ' brand'],
   ['delete a word with Backspace', 'complete ', 0, 9, ''],
   ['join two words', 'a complete', 1, 1, ''],
-  ['prepend at the line start', 'We', 0, 0, 'So '],
+  ['prepend at the line start', 'We', 0, 0, 'Now '],
   ['double letters', 'printed', 7, 0, ' well'],
 ];
 

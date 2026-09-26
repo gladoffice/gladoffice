@@ -281,6 +281,12 @@ export function planPartialEdit(
   run: TextRun,
   prevText: string,
   nextText: string,
+  /**
+   * Text typed INSIDE an object: rebuild just that object (paragraph lines, whose only
+   * alternative is re-emitting the whole line) instead of returning null (single-line
+   * runs, whose alternative rewrites the object in place with its own charcodes).
+   */
+  options: { rebuildInterior?: boolean } = {},
 ): PartialEditPlan | null {
   if (run.mergedFromPtrs.length === 0) return null;
   if (run.mergedFromTexts.length !== run.mergedFromPtrs.length) return null;
@@ -480,9 +486,9 @@ export function planPartialEdit(
 
   // INTERIOR INSERTS. Text typed INSIDE a sub-run ("i" between "y" and the space the
   // object "y " carries) cannot be expressed as keep + insert around that object.
-  // Rebuild just that object: mark it deleted so its surviving chars join the insert
-  // (anchored at its x), instead of giving up and re-emitting the whole line, which
-  // moved every untouched word on it.
+  // With `rebuildInterior`, rebuild just that object: mark it deleted so its surviving
+  // chars join the insert (anchored at its x). In a paragraph the alternative is
+  // re-emitting the whole line, which moved every untouched word on it.
   {
     const keptMin = new Map<number, number>();
     const keptMax = new Map<number, number>();
@@ -498,6 +504,7 @@ export function planPartialEdit(
     }
     for (const [sr, cnt] of keptCnt) {
       if (keptMax.get(sr)! - keptMin.get(sr)! + 1 === cnt) continue;
+      if (!options.rebuildInterior) return null;
       subRunStatus[sr] = "all-deleted";
       mixedSubRuns.delete(sr);
       mixedSurviving.delete(sr);
@@ -967,9 +974,12 @@ export function applyPartialEditPlan(
 
       // Borrow the font from a survivor that actually contains the inserted
       // chars, so the new glyph reuses that exact embedded font.
+      // Characters not seen on the loaded pages (a capital used only on page 2)
+      // may still be in the subset: try the line's own font; emitTextLine checks
+      // the rendered width and read-back and falls back to base-14 if it is not.
       const borrowedFontPtr = allInsertCharsAreSafe
         ? borrowFontForChars(m, plan, insertText)
-        : 0;
+        : borrowFontFromSurvivor(m, plan);
 
       // Try the borrowed source font first; measure the result and fall back to
       // Helvetica if the rendered width is sub-threshold.
@@ -1319,7 +1329,7 @@ export function planParagraphEdit(
     }
   }
   // Per-VISUAL-line text comes from the slot char ranges.
-  if (!slotsTileText(slots, prevText)) { if (process.env.DBG) console.log('DBG para: slots do not tile'); return null; }
+  if (!slotsTileText(slots, prevText)) return null;
   const prevLines = slots.map((s) => prevText.slice(s.startChar, s.endChar));
 
   // A change in the count of hard breaks ("\n") is a structural line add/remove
@@ -1362,8 +1372,7 @@ export function planParagraphEdit(
     // Build a synthetic mini-TextRun view of the slot so the existing
     // planPartialEdit / applyPartialEditPlan code can operate on it.
     const slotView = makeSlotView(run, hit, prevLine);
-    let plan = planPartialEdit(slotView, prevLine, nextLine);
-    if (process.env.DBG) console.log('DBG slot', JSON.stringify(prevLine.slice(0, 40)), '->', JSON.stringify(nextLine.slice(0, 40)), plan ? plan.ops.filter((o) => o.type !== 'keep').map((o) => `${o.type}:${JSON.stringify(o.text)}${o.anchorSubRunIdx !== undefined ? '@a' + o.anchorSubRunIdx : ''}${o.anchorBeforeSubRunIdx !== undefined ? '@b' + o.anchorBeforeSubRunIdx : ''}`).join(' ') : 'NULL (fresh emit)', 'ws?', plan && planModifiesWhitespace(plan));
+    let plan = planPartialEdit(slotView, prevLine, nextLine, { rebuildInterior: true });
     // An in-place "modify" op re-SetTexts a sub-run's surviving chars.
     if (plan && planModifiesWhitespace(plan)) plan = null;
     // Per-line LCS couldn't model the change - re-emit just this line
