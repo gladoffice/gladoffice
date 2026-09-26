@@ -12,6 +12,7 @@ import {
   inkFromRun,
   isVerifiedPerCharPtr,
   measureObjRightEdgePt,
+  onPageAdvanceEm,
 } from "@/engine/text/commands/editTextHelpers";
 import {
   fallbackFamilyFor,
@@ -772,17 +773,43 @@ export function applyPartialEditPlan(
   // Pen positions, not ink edges: the pen after a sub-run is where the next glyph
   // starts, which includes a trailing space carried by the same object ("e " in
   // Chromium output). Ink edges dropped those spaces ("14days", "fullidentity").
-  const spaceAdv = measureWhitespaceAdvancePt(" ", fallbackFamily, run.fontSize) + run.charSpacingPt;
+  // Advances come from the document's own font where possible: the same glyphs
+  // measured elsewhere on the page (onPageAdvanceEm). Ink widths miss both side
+  // bearings, which added up to a visible gap after a few Backspaces.
+  const emOf = (font: number, ch: string) => (font ? onPageAdvanceEm(m, page.pagePtr, font, ch) : null);
+  const runFont = plan.prevMergedFromPtrs.map((p) => objFontPtr(m, p)).find((f) => f !== 0) ?? 0;
+  const spaceEm = emOf(runFont, " ");
+  const spaceAdv = (spaceEm != null ? spaceEm * run.fontSize : measureWhitespaceAdvancePt(" ", fallbackFamily, run.fontSize)) + run.charSpacingPt;
   const trailingWs = (text: string) => text.length - text.replace(/\s+$/, "").length;
   const starts = plan.prevMergedFromCharStarts;
-  /** Advance of sub-run i: exact when the next sub-run starts right after it, else ink + trailing spaces. */
+  // Pen positions are TEXT ORIGINS. Object bounds are ink boxes, one side bearing
+  // right of the origin; deriving pens from them drifted by that bearing on every
+  // keystroke. Objects inside a form XObject have form-relative matrices: ink then.
+  const origins = plan.prevMergedFromPtrs.map((ptr, i) =>
+    (run.containerPtr ? null : objOriginX(m, ptr)) ?? plan.prevMergedFromBounds[i]?.x ?? 0,
+  );
+  /**
+   * Advance of sub-run i: exact when the next sub-run starts right after it; else the
+   * sum of its glyphs' on-page advances; else ink width plus trailing spaces.
+   */
   function advanceOf(i: number): number {
     const b = plan.prevMergedFromBounds[i];
     if (!b) return 0;
     const text = plan.prevMergedFromTexts[i] ?? "";
     const next = plan.prevMergedFromBounds[i + 1];
-    if (starts && next && starts[i + 1] === starts[i]! + text.length && next.x > b.x) return next.x - b.x;
-    return b.right - b.x + trailingWs(text) * spaceAdv;
+    if (starts && next && starts[i + 1] === starts[i]! + text.length && origins[i + 1]! > origins[i]!) return origins[i + 1]! - origins[i]!;
+    return textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ?? b.right - b.x + trailingWs(text) * spaceAdv;
+  }
+  /** Pen advance of `text` in `font` from on-page glyph advances (null if a glyph is unknown). */
+  function textAdvance(text: string, font: number): number | null {
+    let sum = 0;
+    for (const ch of text) {
+      if (/\s/.test(ch)) { sum += spaceAdv; continue; }
+      const em = emOf(font, ch);
+      if (em == null) return null;
+      sum += em * run.fontSize + run.charSpacingPt;
+    }
+    return sum;
   }
   // Deleted ghost spaces are gaps with no object; closing them moves what follows.
   const ghostDeletes = [...(plan.deletedGhostChars ?? [])];
@@ -819,7 +846,7 @@ export function applyPartialEditPlan(
       newMergedFromTexts.push(text);
       newMergedFromBounds.push({ x: newX, right: newRight });
       newMergedFromCharStarts.push(op.startBIdx);
-      lastEnd = newX + advanceOf(op.subRunIdx);
+      lastEnd = origins[op.subRunIdx]! + offset + advanceOf(op.subRunIdx);
     } else if (
       op.type === "modify" &&
       op.subRunIdx !== undefined &&
@@ -902,7 +929,7 @@ export function applyPartialEditPlan(
             charCursor += slice.length;
           }
           const reAdvance = reRight - newX + trailingWs(modText) * spaceAdv;
-          lastEnd = newX + reAdvance;
+          lastEnd = origins[op.subRunIdx]! + offset + reAdvance;
           offset += reAdvance - advanceOf(op.subRunIdx);
         }
       } else {
@@ -914,8 +941,8 @@ export function applyPartialEditPlan(
         newMergedFromCharStarts.push(op.startBIdx);
         // Subsequent sub-runs shift by the ADVANCE delta: removing "a "'s space
         // (joining two words) must close the gap, which the ink width never saw.
-        const newAdvance = newRight - newX + trailingWs(modText) * spaceAdv;
-        lastEnd = newX + newAdvance;
+        const newAdvance = textAdvance(modText, modFontPtr) ?? newRight - newX + trailingWs(modText) * spaceAdv;
+        lastEnd = origins[op.subRunIdx]! + offset + newAdvance;
         offset += newAdvance - advanceOf(op.subRunIdx);
       }
     } else if (op.type === "insert" && op.text) {
@@ -933,9 +960,9 @@ export function applyPartialEditPlan(
       // Anchor priority: * anchorSubRunIdx: emit at the replaced sub-run's x.
       const leadingGap = (op.leadingGhostCount ?? 0) * spaceAdv;
       const anchorX = origBounds
-        ? origBounds.x + offset
+        ? origins[anchorIdx!]! + offset
         : beforeBounds
-          ? beforeBounds.x + offset
+          ? origins[beforeIdx!]! + offset
           : lastEnd + leadingGap;
 
       // Borrow the font from a survivor that actually contains the inserted
@@ -960,16 +987,6 @@ export function applyPartialEditPlan(
         charSpacingPt: run.charSpacingPt,
         fallbackFamily,
       });
-      // An anchored insert stands in for glyphs whose INK edge we know (object
-      // bounds), while emitTextLine places the text ORIGIN: the side bearing opened a
-      // small gap ("identit yies"). Align the new ink edge with the old one.
-      if ((origBounds || beforeBounds) && !/^\s/.test(insertText) && ptrs[0]) {
-        const inkLeft = objBoundsLR(m, ptrs[0], anchorX).x;
-        const shift = anchorX - inkLeft;
-        if (Math.abs(shift) > 0.01 && Math.abs(shift) < run.fontSize) {
-          for (const ptr of ptrs) transformObject(m, ptr, 1, 0, 0, 1, shift, 0);
-        }
-      }
       let realRightEdge = anchorX;
       for (const ptr of ptrs) {
         const r = measureObjRightEdgePt(m, ptr);
@@ -1022,8 +1039,13 @@ export function applyPartialEditPlan(
       // Add TRAILING spaces: emitTextLine already placed the leading and inner
       // ones, so the measured edge covers them; counting all of them again pushed
       // the following text one space too far per space typed.
-      const trailing = trailingWs(insertText);
-      if (trailing > 0) measuredWidth += trailing * spaceAdv;
+      // Push what follows by the insert's pen ADVANCE (its glyph advances plus
+      // spaces), not its ink width: ink misses the right side bearing, and
+      // keystroke by keystroke the gap after a typed word closed up ("clearlya").
+      const insertFont = ptrs[0] ? objFontPtr(m, ptrs[0]) : 0;
+      const advance = insertFont ? textAdvance(insertText, insertFont) : null;
+      if (advance != null) measuredWidth = advance;
+      else measuredWidth += trailingWs(insertText) * spaceAdv;
       // Map emitted ptrs back to text. emitTextLine emits one ptr per
       // whitespace-separated WORD on the normal path.
       const insertWords: Array<{ text: string; start: number }> = [];
@@ -1145,6 +1167,22 @@ export function planModifiesWhitespace(plan: PartialEditPlan): boolean {
   return plan.ops.some(
     (op) => op.type === "modify" && !!op.text && /\s/.test(op.text),
   );
+}
+
+/** Text origin x (matrix translation) of a page-level object, or null. */
+function objOriginX(
+  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  ptr: number,
+): number | null {
+  if (!ptr) return null;
+  const buf = m.pdfium.wasmExports.malloc(6 * 4);
+  try {
+    return m.FPDFPageObj_GetMatrix(ptr, buf) ? m.pdfium.getValue(buf + 16, "float") : null;
+  } catch {
+    return null;
+  } finally {
+    m.pdfium.wasmExports.free(buf);
+  }
 }
 
 /** Read a text object's own font handle (0 when unavailable). */

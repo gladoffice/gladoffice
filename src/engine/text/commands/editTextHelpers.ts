@@ -510,7 +510,7 @@ function buildOnPageAdvMap(
 }
 
 /** On-page rendered advance (per em) of `ch` in `font`, or null if absent. */
-function onPageAdvanceEm(
+export function onPageAdvanceEm(
   m: import("@embedpdf/pdfium").WrappedPdfiumModule,
   pagePtr: number,
   font: number,
