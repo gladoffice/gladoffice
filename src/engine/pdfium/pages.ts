@@ -1,4 +1,5 @@
 /** Page-level operations on an open document (all in place). */
+import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
@@ -148,11 +149,11 @@ export function saveHandle(doc: PdfDocument, handle: number): Uint8Array {
     const size = m.PDFiumExt_GetFileWriterSize(writer);
     return withAlloc(m, size, (buf) => {
       m.PDFiumExt_GetFileWriterData(writer, buf, size);
-      return new Uint8Array(
+      return closeXrefGaps(new Uint8Array(
         (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
         buf,
         size,
-      ).slice();
+      ).slice());
     });
   } finally {
     m.PDFiumExt_CloseFileWriter(writer);

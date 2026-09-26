@@ -1,6 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import { closeXrefGaps } from "@/engine/pdfium/xref";
 
 /** `FPDF_SaveAsCopy` flags. */
 const FPDF_INCREMENTAL = 1;
@@ -64,7 +65,7 @@ export class PdfiumSave {
           size,
         );
         view.set(heap);
-        return view;
+        return options.incremental ? view : closeXrefGaps(view);
       } finally {
         m.pdfium.wasmExports.free(outBuf);
       }

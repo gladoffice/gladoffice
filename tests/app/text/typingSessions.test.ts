@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../engine/helpers/pdfium';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -196,10 +196,12 @@ describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () =
           const kept = Math.min(1, final.replace(/\s/g, '').length / Math.max(1, text.replace(/\s/g, '').length));
           const vanished = bands(ink).some(([y0, y1]) => sum(after, y0, y1) < 0.3 * kept * sum(ink, y0, y1));
           const over = overlaps(out).filter((o) => !overlapping.has(o));
-          if (wrong.length || vanished || over.length) {
+          // Poppler must read the file as written, without repairing it.
+          const damaged = /Syntax Error/.test(spawnSync('pdfinfo', ['-'], { input: out }).stderr.toString());
+          if (wrong.length || vanished || over.length || damaged) {
             failures.push(
               `${JSON.stringify(text.slice(0, 40))} -> ${JSON.stringify(final.slice(0, 60))}${undoRedo ? ' (undo+redo)' : ''}:` +
-                `${wrong.length ? ` chars ${wrong.join(' ')}` : ''}${vanished ? ' vanished' : ''}${over.length ? ` overlap ${over.join(' ')}` : ''}`,
+                `${wrong.length ? ` chars ${wrong.join(' ')}` : ''}${vanished ? ' vanished' : ''}${over.length ? ` overlap ${over.join(' ')}` : ''}${damaged ? ' damaged file' : ''}`,
             );
           }
         }

@@ -163,3 +163,17 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
     }, 60_000); // dozens of open/type/save cycles
   }
 });
+
+describe.skipIf(!hasPoppler)('spaces drawn over each other', () => {
+  // LibreOffice ends "Bold heading text " with a space and starts " followed by"
+  // with one, drawn on top of each other: the editor shows the one space the page has.
+  it('reads one space, and deleting it joins the words on the page', async () => {
+    await open(FIXTURES.libreoffice);
+    const line = run('Bold heading');
+    expect(line.text).toContain('text followed');
+    const at = line.text.indexOf('text followed') + 4;
+    editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: line.id, nextText: line.text.slice(0, at) + line.text.slice(at + 1) }));
+    const words = lineWords((await currentDocumentBytes())!, 'Bold');
+    expect(words.map((w) => w.text)).toContain('textfollowed');
+  });
+});

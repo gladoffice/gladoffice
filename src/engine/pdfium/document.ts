@@ -7,6 +7,7 @@ import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
 import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import { closeXrefGaps } from './xref';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 
 export type Rotation = 0 | 1 | 2 | 3;
@@ -169,11 +170,8 @@ export class PdfDocument {
     const m = this.m;
     const writer = m.PDFiumExt_OpenFileWriter();
     try {
-      const ok = m.FPDF_SaveAsCopy(
-        this.handle,
-        writer,
-        options.incremental && !this.redactedObjects && !this.fieldTooltips.size ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL,
-      );
+      const incremental = !!options.incremental && !this.redactedObjects && !this.fieldTooltips.size;
+      const ok = m.FPDF_SaveAsCopy(this.handle, writer, incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL);
       if (!ok) throw new PdfError('SAVE', 'PDFium could not serialise the document');
       const size = m.PDFiumExt_GetFileWriterSize(writer);
       return withAlloc(m, size, (out) => {
@@ -184,7 +182,8 @@ export class PdfDocument {
           size,
         );
         const bytes = heap.slice();
-        return this.finishSave(bytes);
+        const done = this.finishSave(bytes);
+        return incremental ? done : closeXrefGaps(done);
       });
     } finally {
       m.PDFiumExt_CloseFileWriter(writer);
@@ -208,7 +207,7 @@ export class PdfDocument {
           out,
           size,
         ).slice();
-        return this.finishSave(bytes);
+        return closeXrefGaps(this.finishSave(bytes));
       });
     } finally {
       m.PDFiumExt_CloseFileWriter(writer);

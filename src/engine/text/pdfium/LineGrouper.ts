@@ -168,6 +168,20 @@ export class LineGrouper {
       // Snapshot per-member texts and bounds BEFORE we mutate the
       // representative.
       const memberTexts = group.members.map((m) => m.text);
+      // LibreOffice can end one styled span with a space and start the next
+      // with one, the second drawn over the first: one space on the page, two
+      // in the text. The next object starts at the previous one's ink edge then,
+      // not a space further on. Keep one: the text reads (and edits) as shown,
+      // and the pen distance to the next object still carries the space.
+      for (let i = 1; i < group.members.length; i++) {
+        const prev = group.members[i - 1];
+        const cur = group.members[i];
+        if (!/\s$/.test(memberTexts[i - 1]) || !/^\s/.test(memberTexts[i])) continue;
+        const inkRight = prev.bounds.x + prev.bounds.width;
+        if (cur.matrix.e - inkRight < 0.1 * prev.fontSize) {
+          memberTexts[i - 1] = memberTexts[i - 1].replace(/\s$/, "");
+        }
+      }
       const memberBounds = group.members.map((m) => ({
         x: m.bounds.x,
         right: m.bounds.x + m.bounds.width,

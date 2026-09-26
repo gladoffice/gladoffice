@@ -57,9 +57,11 @@ Owner report: typing added stray spaces and text could not be selected.
       placed typed letters on top of the next ones. Covered by
       `tests/app/text/typingSessions.test.ts` (random sessions on 13 documents, checked
       with Poppler: characters, rendering, overlaps).
-- Known: LibreOffice may end one styled span with a space and start the next with one,
-  drawn over each other. The editor shows both spaces; the page is unchanged unless one
-  is deleted.
+- [x] LibreOffice may end one styled span with a space and start the next with one,
+      drawn over each other: the editor now reads the one space the page shows.
+- [x] Saved files could have holes in the cross-reference table (an object dropped by an
+      edit); Poppler-based viewers called them damaged and Acrobat repairs such files.
+      Full rewrites now list the holes as free objects (`src/engine/pdfium/xref.ts`).
 
 ## Website (done 2026-09-24, not deployed)
 
