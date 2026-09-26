@@ -230,6 +230,10 @@ export interface PartialEditPlan {
   prevMergedFromPtrs: number[];
   prevMergedFromTexts: string[];
   prevMergedFromBounds: Array<{ x: number; right: number }>;
+  /** Char start of each sub-run in the pre-edit line text (to tell adjacent sub-runs apart from ghost gaps). */
+  prevMergedFromCharStarts?: number[];
+  /** Pre-edit indices of deleted "ghost" whitespace: spaces that are only a gap between objects. */
+  deletedGhostChars?: number[];
 }
 
 function lcsIndices(
@@ -473,7 +477,11 @@ export function planPartialEdit(
     insertAnchorSubRun = replacedSubRunAt(lastKeptA + 1);
   }
 
-  // INTERIOR-INSERT GUARD. Single-char sub-runs have no interior.
+  // INTERIOR INSERTS. Text typed INSIDE a sub-run ("i" between "y" and the space the
+  // object "y " carries) cannot be expressed as keep + insert around that object.
+  // Rebuild just that object: mark it deleted so its surviving chars join the insert
+  // (anchored at its x), instead of giving up and re-emitting the whole line, which
+  // moved every untouched word on it.
   {
     const keptMin = new Map<number, number>();
     const keptMax = new Map<number, number>();
@@ -488,7 +496,10 @@ export function planPartialEdit(
       keptCnt.set(sr, (keptCnt.get(sr) ?? 0) + 1);
     }
     for (const [sr, cnt] of keptCnt) {
-      if (keptMax.get(sr)! - keptMin.get(sr)! + 1 !== cnt) return null;
+      if (keptMax.get(sr)! - keptMin.get(sr)! + 1 === cnt) continue;
+      subRunStatus[sr] = "all-deleted";
+      mixedSubRuns.delete(sr);
+      mixedSurviving.delete(sr);
     }
   }
 
@@ -538,7 +549,10 @@ export function planPartialEdit(
         insertAnchorSubRun === undefined &&
         subRunIdx !== lastSubRun &&
         !/\s$/.test(insertBuf) &&
-        (insertStartBIdx === 0 || /\s/.test(nextText[insertStartBIdx - 1]))
+        (insertStartBIdx === 0 || /\s/.test(nextText[insertStartBIdx - 1])) &&
+        // ...and only when nothing (not even a ghost space) sits between the two:
+        // "c" typed into "propose␣␣a" between the spaces must not glue onto "a".
+        b === insertStartBIdx + insertBuf.length
       ) {
         anchorBeforeIdx = subRunIdx;
       }
@@ -576,6 +590,8 @@ export function planPartialEdit(
     prevMergedFromPtrs: [...run.mergedFromPtrs],
     prevMergedFromTexts: [...run.mergedFromTexts],
     prevMergedFromBounds: run.mergedFromBounds.map((b) => ({ ...b })),
+    prevMergedFromCharStarts: [...run.mergedFromCharStarts],
+    deletedGhostChars: [...prevText].flatMap((ch, a) => (charToSubRun[a] === -1 && !keptA.has(a) && /\s/.test(ch) ? [a] : [])),
   };
 }
 
@@ -753,16 +769,34 @@ export function applyPartialEditPlan(
   let offset = 0;
   // Tracks the highest sub-run index we've already accounted for in `offset`.
   let processedUpTo = -1;
+  // Pen positions, not ink edges: the pen after a sub-run is where the next glyph
+  // starts, which includes a trailing space carried by the same object ("e " in
+  // Chromium output). Ink edges dropped those spaces ("14days", "fullidentity").
+  const spaceAdv = measureWhitespaceAdvancePt(" ", fallbackFamily, run.fontSize) + run.charSpacingPt;
+  const trailingWs = (text: string) => text.length - text.replace(/\s+$/, "").length;
+  const starts = plan.prevMergedFromCharStarts;
+  /** Advance of sub-run i: exact when the next sub-run starts right after it, else ink + trailing spaces. */
+  function advanceOf(i: number): number {
+    const b = plan.prevMergedFromBounds[i];
+    if (!b) return 0;
+    const text = plan.prevMergedFromTexts[i] ?? "";
+    const next = plan.prevMergedFromBounds[i + 1];
+    if (starts && next && starts[i + 1] === starts[i]! + text.length && next.x > b.x) return next.x - b.x;
+    return b.right - b.x + trailingWs(text) * spaceAdv;
+  }
+  // Deleted ghost spaces are gaps with no object; closing them moves what follows.
+  const ghostDeletes = [...(plan.deletedGhostChars ?? [])];
+  function absorbGhostsBefore(prevIdx: number): void {
+    while (ghostDeletes.length && ghostDeletes[0]! < prevIdx) {
+      ghostDeletes.shift();
+      offset -= spaceAdv;
+    }
+  }
   function absorbDeletesBefore(idx: number): void {
     for (let i = processedUpTo + 1; i < idx; i++) {
-      if (plan.subRunStatus[i] === "all-deleted") {
-        const b = plan.prevMergedFromBounds[i];
-        if (!b) continue;
-        // Subtract the deleted sub-run's ADVANCE, not just its ink width.
-        const next = plan.prevMergedFromBounds[i + 1];
-        offset -= next && next.x > b.x ? next.x - b.x : b.right - b.x;
-      }
+      if (plan.subRunStatus[i] === "all-deleted") offset -= advanceOf(i);
     }
+    if (starts && idx < starts.length) absorbGhostsBefore(starts[idx]!);
     processedUpTo = Math.max(processedUpTo, idx);
   }
 
@@ -785,7 +819,7 @@ export function applyPartialEditPlan(
       newMergedFromTexts.push(text);
       newMergedFromBounds.push({ x: newX, right: newRight });
       newMergedFromCharStarts.push(op.startBIdx);
-      if (newRight > lastEnd) lastEnd = newRight;
+      lastEnd = newX + advanceOf(op.subRunIdx);
     } else if (
       op.type === "modify" &&
       op.subRunIdx !== undefined &&
@@ -842,7 +876,7 @@ export function applyPartialEditPlan(
         if (reptrs.length === 0) {
           // Nothing representable emitted - treat like a deletion: the sub-run's
           // width collapses and following sub-runs shift left to close the gap.
-          offset -= origWidth;
+          offset -= advanceOf(op.subRunIdx);
         } else {
           // Slice modText across the re-emitted ptrs so each stored text is
           // contiguous and the next edit's char-range sanity check still tiles.
@@ -867,8 +901,9 @@ export function applyPartialEditPlan(
             cur += w;
             charCursor += slice.length;
           }
-          if (reRight > lastEnd) lastEnd = reRight;
-          offset += reRight - newX - origWidth;
+          const reAdvance = reRight - newX + trailingWs(modText) * spaceAdv;
+          lastEnd = newX + reAdvance;
+          offset += reAdvance - advanceOf(op.subRunIdx);
         }
       } else {
         const newRight =
@@ -877,10 +912,11 @@ export function applyPartialEditPlan(
         newMergedFromTexts.push(modText);
         newMergedFromBounds.push({ x: newX, right: newRight });
         newMergedFromCharStarts.push(op.startBIdx);
-        if (newRight > lastEnd) lastEnd = newRight;
-        // Subsequent sub-runs shift by the width delta (surviving text is
-        // usually narrower than the original).
-        offset += newRight - newX - origWidth;
+        // Subsequent sub-runs shift by the ADVANCE delta: removing "a "'s space
+        // (joining two words) must close the gap, which the ink width never saw.
+        const newAdvance = newRight - newX + trailingWs(modText) * spaceAdv;
+        lastEnd = newX + newAdvance;
+        offset += newAdvance - advanceOf(op.subRunIdx);
       }
     } else if (op.type === "insert" && op.text) {
       const insertText = op.text;
@@ -895,8 +931,7 @@ export function applyPartialEditPlan(
       const beforeBounds =
         beforeIdx !== undefined ? plan.prevMergedFromBounds[beforeIdx] : null;
       // Anchor priority: * anchorSubRunIdx: emit at the replaced sub-run's x.
-      const leadingGap =
-        (op.leadingGhostCount ?? 0) * Math.max(1, run.fontSize) * 0.25;
+      const leadingGap = (op.leadingGhostCount ?? 0) * spaceAdv;
       const anchorX = origBounds
         ? origBounds.x + offset
         : beforeBounds
@@ -925,6 +960,16 @@ export function applyPartialEditPlan(
         charSpacingPt: run.charSpacingPt,
         fallbackFamily,
       });
+      // An anchored insert stands in for glyphs whose INK edge we know (object
+      // bounds), while emitTextLine places the text ORIGIN: the side bearing opened a
+      // small gap ("identit yies"). Align the new ink edge with the old one.
+      if ((origBounds || beforeBounds) && !/^\s/.test(insertText) && ptrs[0]) {
+        const inkLeft = objBoundsLR(m, ptrs[0], anchorX).x;
+        const shift = anchorX - inkLeft;
+        if (Math.abs(shift) > 0.01 && Math.abs(shift) < run.fontSize) {
+          for (const ptr of ptrs) transformObject(m, ptr, 1, 0, 0, 1, shift, 0);
+        }
+      }
       let realRightEdge = anchorX;
       for (const ptr of ptrs) {
         const r = measureObjRightEdgePt(m, ptr);
@@ -974,19 +1019,11 @@ export function applyPartialEditPlan(
         }
         measuredWidth = realRightEdge - anchorX;
       }
-      // Add the advance width of whitespace chars so the offset that shifts
-      // following kept sub-runs accounts for inserted spaces.
-      const whitespaceLen = insertText.length - nonWhitespaceLen;
-      if (whitespaceLen > 0) {
-        const wsWidth = measureWhitespaceAdvancePt(
-          " ".repeat(whitespaceLen),
-          fallbackFamily,
-          run.fontSize,
-        );
-        // Letter-spaced runs stretch inserted spaces too (Tc applies to
-        // space glyphs), matching the widened gaps emitTextLine produced.
-        measuredWidth += wsWidth + run.charSpacingPt * whitespaceLen;
-      }
+      // Add TRAILING spaces: emitTextLine already placed the leading and inner
+      // ones, so the measured edge covers them; counting all of them again pushed
+      // the following text one space too far per space typed.
+      const trailing = trailingWs(insertText);
+      if (trailing > 0) measuredWidth += trailing * spaceAdv;
       // Map emitted ptrs back to text. emitTextLine emits one ptr per
       // whitespace-separated WORD on the normal path.
       const insertWords: Array<{ text: string; start: number }> = [];
@@ -1044,23 +1081,21 @@ export function applyPartialEditPlan(
           charCursor += sliceText.length;
         }
       }
-      if (realRightEdge > lastEnd) lastEnd = realRightEdge;
+      lastEnd = anchorX + measuredWidth;
       // Update offset: * anchored (mixed-replacement): delta vs original
       // sub-run width.
       if (origBounds) {
         // A deleted anchor gives back its whole ADVANCE (the pen moved that
         // far past it), like absorbDeletesBefore does for other deletions.
-        const next = plan.prevMergedFromBounds[anchorIdx! + 1];
         const origWidth =
-          plan.subRunStatus[anchorIdx!] === "all-deleted" && next && next.x > origBounds.x
-            ? next.x - origBounds.x
-            : origBounds.right - origBounds.x;
+          plan.subRunStatus[anchorIdx!] === "all-deleted" ? advanceOf(anchorIdx!) : origBounds.right - origBounds.x;
         offset += measuredWidth - origWidth;
       } else if (beforeBounds) {
         offset += measuredWidth;
       } else {
-        // The ghost-space gap also pushes everything after this insert right.
-        offset += leadingGap + measuredWidth;
+        // Leading ghost spaces were already a gap on the page before this insert:
+        // they move with it, they do not push the following text a second time.
+        offset += measuredWidth;
       }
     }
   }
@@ -1246,7 +1281,7 @@ export function planParagraphEdit(
     }
   }
   // Per-VISUAL-line text comes from the slot char ranges.
-  if (!slotsTileText(slots, prevText)) return null;
+  if (!slotsTileText(slots, prevText)) { if (process.env.DBG) console.log('DBG para: slots do not tile'); return null; }
   const prevLines = slots.map((s) => prevText.slice(s.startChar, s.endChar));
 
   // A change in the count of hard breaks ("\n") is a structural line add/remove
@@ -1290,6 +1325,7 @@ export function planParagraphEdit(
     // planPartialEdit / applyPartialEditPlan code can operate on it.
     const slotView = makeSlotView(run, hit, prevLine);
     let plan = planPartialEdit(slotView, prevLine, nextLine);
+    if (process.env.DBG) console.log('DBG slot', JSON.stringify(prevLine.slice(0, 40)), '->', JSON.stringify(nextLine.slice(0, 40)), plan ? plan.ops.filter((o) => o.type !== 'keep').map((o) => `${o.type}:${JSON.stringify(o.text)}${o.anchorSubRunIdx !== undefined ? '@a' + o.anchorSubRunIdx : ''}${o.anchorBeforeSubRunIdx !== undefined ? '@b' + o.anchorBeforeSubRunIdx : ''}`).join(' ') : 'NULL (fresh emit)', 'ws?', plan && planModifiesWhitespace(plan));
     // An in-place "modify" op re-SetTexts a sub-run's surviving chars.
     if (plan && planModifiesWhitespace(plan)) plan = null;
     // Per-line LCS couldn't model the change - re-emit just this line
