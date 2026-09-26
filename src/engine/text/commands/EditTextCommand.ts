@@ -4,6 +4,7 @@ import type { Command } from "@/engine/text/commands/Command";
 import type { EditorDocument } from "@/engine/text/model/EditorDocument";
 import { PdfiumTextWriter } from "@/engine/text/pdfium/PdfiumTextWriter";
 import { sampleBackground } from "@/engine/text/pdfium/BackgroundSampler";
+import { liftRunOutOfForms } from "@/engine/text/commands/liftFromForm";
 import {
   charcodesResolveFully,
   collectContainersByPtr,
@@ -160,6 +161,12 @@ export class EditTextCommand implements Command {
     // No-op edit: a contentEditable insert can fire several `input` events for
     // one keystroke burst, re-dispatching the SAME final text.
     if (this.prevText === this.nextText) return;
+
+    // Text in a form XObject becomes page text before anything is planned or
+    // snapshotted, so every path below (and undo) sees page objects only.
+    if (run.containerPtr || run.paragraphLineSlots.some((s) => s.containerPtr)) {
+      liftRunOutOfForms(doc.module, page, run);
+    }
 
     const alreadyBase14 = /^base14:/.test(run.fontId);
     // A run rotated within the page can't use the surgical partial/paragraph

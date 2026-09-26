@@ -14,6 +14,7 @@ import {
   measureObjRightEdgePt,
   onPageAdvanceEm,
   warmOnPageAdvances,
+  isSubstituteFont,
 } from "@/engine/text/commands/editTextHelpers";
 import {
   fallbackFamilyFor,
@@ -809,9 +810,15 @@ export function applyPartialEditPlan(
   warmOnPageAdvances(m, page.pagePtr);
   // Removals run before the walk below: it re-emits from the surviving
   // pointers, so a deleted object still on the page would be re-counted.
+  // A run inside a form XObject owns page-level objects too once an edit has
+  // re-emitted part of it: remove each object from where it actually lives.
+  // Asking the form to remove a page object failed silently and left the old
+  // text on the page under the new one.
+  const onPage = new Set<number>();
+  for (let i = 0, n = m.FPDFPage_CountObjects(page.pagePtr); i < n; i++) onPage.add(m.FPDFPage_GetObject(page.pagePtr, i));
   for (const { ptr, containerPtr } of plan.removePtrs) {
     if (!ptr) continue;
-    if (containerPtr && formMod.FPDFFormObj_RemoveObject) {
+    if (containerPtr && !onPage.has(ptr) && formMod.FPDFFormObj_RemoveObject) {
       try {
         formMod.FPDFFormObj_RemoveObject(containerPtr, ptr);
       } catch {
@@ -882,7 +889,7 @@ export function applyPartialEditPlan(
   // right of the origin; deriving pens from them drifted by that bearing on every
   // keystroke. Objects inside a form XObject have form-relative matrices: ink then.
   const origins = plan.prevMergedFromPtrs.map((ptr, i) =>
-    (run.containerPtr ? null : objOriginX(m, ptr)) ?? plan.prevMergedFromBounds[i]?.x ?? 0,
+    (run.containerPtr && !onPage.has(ptr) ? null : objOriginX(m, ptr)) ?? plan.prevMergedFromBounds[i]?.x ?? 0,
   );
   /**
    * Advance of sub-run i: exact when the next sub-run starts right after it; else the
@@ -901,11 +908,24 @@ export function applyPartialEditPlan(
     let sum = 0;
     for (const ch of text) {
       if (/\s/.test(ch)) { sum += spaceAdv; continue; }
-      const em = emOf(font, ch);
+      // Not on the page yet (a letter typed in a stand-in font): the font's
+      // own glyph width. The ink box is no advance: an "I" is one thin stem.
+      const em = emOf(font, ch) ?? glyphWidthEm(font, ch);
       if (em == null) return null;
       sum += em * run.fontSize + run.charSpacingPt;
     }
     return sum;
+  }
+  function glyphWidthEm(font: number, ch: string): number | null {
+    if (!font) return null;
+    const buf = m.pdfium.wasmExports.malloc(4);
+    try {
+      if (!m.FPDFFont_GetGlyphWidth(font, ch.codePointAt(0)!, 1, buf)) return null;
+      const w = m.pdfium.getValue(buf, "float");
+      return w > 0 ? w : null;
+    } finally {
+      m.pdfium.wasmExports.free(buf);
+    }
   }
   // Deleted ghost spaces are gaps with no object; closing them moves what follows.
   const ghostDeletes = [...(plan.deletedGhostChars ?? [])];
@@ -1064,8 +1084,22 @@ export function applyPartialEditPlan(
       // rebuilds, else of the word it prefixes, else of the text before it. A
       // bold word stays bold in a line that mixes bold, italic and regular.
       // Letters that font lacks are substituted one by one by emitTextLine.
-      const styleIdx = anchorIdx ?? beforeIdx ?? (processedUpTo >= 0 ? processedUpTo : undefined);
-      const styleFontPtr = styleIdx !== undefined ? objFontPtr(m, plan.prevMergedFromPtrs[styleIdx] ?? 0) : 0;
+      // A stand-in font (a letter the document font lacked, typed earlier) is
+      // no style to keep: it would carry every later letter, and cannot draw
+      // most of them ("文" after a substituted "B" was dropped).
+      const styleFontPtr = (() => {
+        const n = plan.prevMergedFromPtrs.length;
+        const order: number[] = [];
+        if (anchorIdx !== undefined) order.push(anchorIdx);
+        if (beforeIdx !== undefined) order.push(beforeIdx);
+        for (let i = Math.min(processedUpTo, n - 1); i >= 0; i--) order.push(i);
+        for (let i = Math.max(processedUpTo + 1, 0); i < n; i++) order.push(i);
+        for (const i of order) {
+          const font = objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0);
+          if (font && !isSubstituteFont(font)) return font;
+        }
+        return 0;
+      })();
       const borrowedFontPtr =
         styleFontPtr ||
         (allInsertCharsAreSafe
@@ -1074,6 +1108,9 @@ export function applyPartialEditPlan(
 
       // Try the borrowed source font first; measure the result and fall back to
       // Helvetica if the rendered width is sub-threshold.
+      // What each emitted object carries: emitTextLine writes a word, a piece
+      // of one or a single letter per object depending on the font.
+      let emittedTexts: string[] = [];
       let ptrs = emitTextLine({
         doc,
         page,
@@ -1083,6 +1120,8 @@ export function applyPartialEditPlan(
         fontSize: run.fontSize,
         fill: run.fill,
         ...inkFromRun(run),
+        outTexts: emittedTexts,
+        spaceAdvancePt: spaceAdv - run.charSpacingPt,
         originalFontPtr: borrowedFontPtr,
         originalFontSubset: run.fontSubset,
         charSpacingPt: run.charSpacingPt,
@@ -1117,6 +1156,7 @@ export function applyPartialEditPlan(
             /* best-effort */
           }
         }
+        emittedTexts = [];
         ptrs = emitTextLine({
           doc,
           page,
@@ -1126,6 +1166,8 @@ export function applyPartialEditPlan(
           fontSize: run.fontSize,
           fill: run.fill,
           ...inkFromRun(run),
+          outTexts: emittedTexts,
+        spaceAdvancePt: spaceAdv - run.charSpacingPt,
           originalFontPtr: 0,
           charSpacingPt: run.charSpacingPt,
           fallbackFamily,
@@ -1143,9 +1185,23 @@ export function applyPartialEditPlan(
       // Push what follows by the insert's pen ADVANCE (its glyph advances plus
       // spaces), not its ink width: ink misses the right side bearing, and
       // keystroke by keystroke the gap after a typed word closed up ("clearlya").
+      // Where the emitted text really ends: each object's origin plus its own
+      // advance. Recomputing the layout here with other space and glyph widths
+      // than emitTextLine used pushed the following text onto a typed letter
+      // or away from it.
+      let emittedEnd: number | null = null;
+      if (emittedTexts.length === ptrs.length && ptrs.length > 0) {
+        emittedEnd = anchorX;
+        ptrs.forEach((p, i) => {
+          const origin = objOriginX(m, p) ?? anchorX;
+          const own = textAdvance(emittedTexts[i]!, objFontPtr(m, p)) ?? measureObjRightEdgePt(m, p) - origin;
+          emittedEnd = Math.max(emittedEnd!, origin + own);
+        });
+      }
       const insertFont = ptrs[0] ? objFontPtr(m, ptrs[0]) : 0;
       const advance = insertFont ? textAdvance(insertText, insertFont) : null;
-      if (advance != null) measuredWidth = advance;
+      if (emittedEnd != null) measuredWidth = emittedEnd - anchorX + trailingWs(insertText) * spaceAdv;
+      else if (advance != null) measuredWidth = advance;
       else measuredWidth += trailingWs(insertText) * spaceAdv;
       // Map emitted ptrs back to text. emitTextLine emits one ptr per
       // whitespace-separated WORD on the normal path.
@@ -1157,7 +1213,24 @@ export function applyPartialEditPlan(
           insertWords.push({ text: wm[0], start: wm.index });
         }
       }
-      if (ptrs.length === insertWords.length) {
+      if (emittedTexts.length === ptrs.length) {
+        // Exact: each object's own text, found in order in the insert. A guess
+        // here (slicing the text evenly) mislabelled objects, and the next
+        // keystroke removed the wrong ones and left old text on the page.
+        let cursor = 0;
+        for (let i = 0; i < ptrs.length; i++) {
+          const piece = emittedTexts[i]!;
+          const found = insertText.indexOf(piece, cursor);
+          const start = found >= 0 ? found : cursor;
+          cursor = start + piece.length;
+          const bnds = objBoundsLR(m, ptrs[i], anchorX);
+          newMergedFromPtrs.push(ptrs[i]);
+          newMergedFromTexts.push(piece);
+          newMergedFromBounds.push({ x: bnds.x, right: bnds.right });
+          newMergedFromCharStarts.push(op.startBIdx + start);
+          insertedPtrs.push(ptrs[i]);
+        }
+      } else if (ptrs.length === insertWords.length) {
         for (let i = 0; i < ptrs.length; i++) {
           const word = insertWords[i];
           if (!word) {

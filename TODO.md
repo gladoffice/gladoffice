@@ -48,6 +48,15 @@ Owner report: typing added stray spaces and text could not be selected.
       glyphs); lines mixing bold, regular and italic were flattened. Now only a letter the
       subset truly lacks is substituted, one by one. Covered by
       `tests/app/text/fontKeeping.test.ts`.
+- [x] Typing sometimes left old text on the page, lost letters, drew letters over each
+      other or made a line disappear. Causes: emitted objects were matched to the text by
+      guesswork (the next keystroke then removed the wrong ones); objects of a run inside a
+      form XObject were removed from the wrong container and could not be restored (runs
+      are now lifted to the page before editing); a stand-in font chosen as the style of
+      later letters dropped CJK input; two different space widths and ink-box advances
+      placed typed letters on top of the next ones. Covered by
+      `tests/app/text/typingSessions.test.ts` (random sessions on 13 documents, checked
+      with Poppler: characters, rendering, overlaps).
 - Known: LibreOffice may end one styled span with a space and start the next with one,
   drawn over each other. The editor shows both spaces; the page is unchanged unless one
   is deleted.

@@ -47,6 +47,14 @@ const perCharBranchPtrs = new Set<number>();
 // (fontPtr:char) pairs a read-back has PROVEN render faithfully via SetText.
 const readBackValidated = new Set<string>();
 
+// Fonts of objects drawn as a stand-in for letters a document font lacks.
+const substituteFonts = new Set<number>();
+
+/** Whether `font` only stands in for letters the document's own fonts lack. */
+export function isSubstituteFont(font: number): boolean {
+  return substituteFonts.has(font);
+}
+
 /** Caller check: was this ptr produced by the per-char emit branch? */
 export function isVerifiedPerCharPtr(ptr: number): boolean {
   return perCharBranchPtrs.has(ptr);
@@ -57,6 +65,7 @@ export function resetPerCharBranchPtrs(): void {
   perCharBranchPtrs.clear();
   readBackValidated.clear();
   probedCodes.clear();
+  substituteFonts.clear();
   notdefBoxes.clear();
   notdefLetters.clear();
 }
@@ -223,17 +232,19 @@ export function removeMemberPtrs(
       continue;
     }
     const container = containerByPtr.get(ptr) ?? fallbackContainerPtr;
-    let ok: boolean;
+    let ok = false;
     if (container && formMod.FPDFFormObj_RemoveObject) {
       try {
         ok = !!formMod.FPDFFormObj_RemoveObject(container, ptr);
       } catch {
         ok = false;
       }
-    } else {
+    }
+    // A run inside a form XObject also owns the page-level objects an earlier
+    // edit emitted for it: those are not in the form.
+    if (!ok) {
       try {
-        m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        ok = true;
+        ok = !!m.FPDFPage_RemoveObject(page.pagePtr, ptr);
       } catch {
         ok = false;
       }
@@ -272,6 +283,12 @@ interface CreatedTextOptions {
   // so callers that must map pointers back onto the source string cannot guess
   // it - and reading it back costs a full page text extraction per line.
   outTexts?: string[];
+  /**
+   * Advance of one space when the source face shows none on the page. Callers
+   * that lay out the text after this emit pass the value they use, so both
+   * agree on where the emitted text ends.
+   */
+  spaceAdvancePt?: number;
 }
 
 interface CreateTextObjModule {
@@ -734,6 +751,17 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     };
     const emitBase14 = (): number => {
       substitutedWord = true;
+      const ptr = emitSubstitute();
+      if (ptr) {
+        try {
+          substituteFonts.add(m.FPDFTextObj_GetFont(ptr));
+        } catch {
+          /* best-effort */
+        }
+      }
+      return ptr;
+    };
+    const emitSubstitute = (): number => {
       // A pre-warmed device font emits with its REAL face. Standard names skip
       // this and a cold cache returns 0, so existing emits are unchanged.
       if (nearestStandardFont(family) !== family) {
@@ -1072,6 +1100,20 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         cursor += (probedAdvance(codes, piece.codes) ?? measureObjRightEdgePt(m, ptr) - cursor) + (opts.charSpacingPt ?? 0);
         continue;
       }
+      // Letters the probe did not see may still be in the font (a code past
+      // the probed range): write them together first, letter by letter only
+      // when that needs a substitute.
+      if ([...piece.text].length > 1) {
+        substitutedWord = false;
+        const ptr = emitWord(piece.text, cursor);
+        if (ptr && !substitutedWord) {
+          ptrs.push(ptr);
+          texts.push(piece.text);
+          cursor += (sourceAdvance(piece.text) ?? measureObjRightEdgePt(m, ptr) - cursor) + (opts.charSpacingPt ?? 0) * [...piece.text].length;
+          continue;
+        }
+        if (ptr) removeAndDestroyObject(m, opts.page.pagePtr, ptr);
+      }
       for (const ch of piece.text) {
         const ptr = emitWord(ch, cursor);
         if (!ptr) return fail();
@@ -1211,6 +1253,9 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     return withRotation(ptr ? [ptr] : []);
   }
 
+  const spaceFallback = (count: number): number | null =>
+    opts.spaceAdvancePt != null ? opts.spaceAdvancePt * count : null;
+
   /** Pen advance of `text` in the source face from on-page glyph advances, or null. */
   function sourceAdvance(text: string): number | null {
     if (!opts.originalFontPtr) return null;
@@ -1239,7 +1284,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   const leadingChars = chunks.leadingGapChars ?? 0;
   let cursor =
     opts.x +
-    (leadingChars > 0 ? sourceAdvance(" ".repeat(leadingChars)) ?? chunks.leadingGapPt ?? 0 : 0) +
+    (leadingChars > 0 ? sourceAdvance(" ".repeat(leadingChars)) ?? spaceFallback(leadingChars) ?? chunks.leadingGapPt ?? 0 : 0) +
     spacing * leadingChars;
   for (const chunk of chunks) {
     if (chunk.text.length > 0) {
@@ -1275,7 +1320,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     // gap is the source face's own space when the page shows it.
     const gapText = " ".repeat(chunk.gapCharCount);
     cursor +=
-      (chunk.gapCharCount > 0 ? sourceAdvance(gapText) ?? chunk.gapAfterPt : chunk.gapAfterPt) +
+      (chunk.gapCharCount > 0 ? sourceAdvance(gapText) ?? spaceFallback(chunk.gapCharCount) ?? chunk.gapAfterPt : chunk.gapAfterPt) +
       (chunk.gapCharCount > 0 ? spacing * (chunk.gapCharCount + 1) : 0);
   }
   return withRotation(ptrs);
