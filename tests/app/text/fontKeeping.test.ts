@@ -1,0 +1,165 @@
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { afterEach, describe, expect, it } from 'vitest';
+import '../../engine/helpers/pdfium';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
+import { readPage } from '@/engine/text/session';
+import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { pageTextObjectFonts } from '@/engine/pdfium/text';
+import { readObjTexts } from '@/engine/text/commands/editTextHelpers';
+import { setFallbackFontSource } from '@/engine/text/config';
+
+// Typing into a line must not change its font. Each case types keystroke by
+// keystroke (the editor commits the whole line after every key) into documents
+// from different producers, then lists every text object drawn in a font the
+// original page did not use: only letters the embedded subset truly lacks may
+// appear there, one by one, never whole words or lines.
+const FIXTURES = {
+  chromium: 'tests/fixtures/chromium-subset.pdf',
+  libreoffice: 'tests/fixtures/libreoffice-mixed.pdf',
+  ghostscript: 'tests/fixtures/ghostscript-chromium.pdf',
+  lo: 'tests/fixtures/subset-fonts.pdf',
+};
+
+const hasPoppler = (() => {
+  try {
+    execFileSync('pdftotext', ['-v'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+async function open(path: string) {
+  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+  const bytes = new Uint8Array(readFileSync(path));
+  await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
+  await enterEditMode();
+  readPage(editorStore, 0);
+  return bytes;
+}
+afterEach(() => useDocumentStore.getState().close());
+
+const run = (startsWith: string) => editorStore.document!.page(0).runs.find((r) => r.text.startsWith(startsWith))!;
+
+/** Type `typed` at `at` in the run, one keystroke at a time. */
+function type(startsWith: string, at: number, typed: string): string {
+  const { id, text: base } = run(startsWith);
+  for (let i = 1; i <= typed.length; i++) {
+    editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: id, nextText: base.slice(0, at) + typed.slice(0, i) + base.slice(at) }));
+  }
+  return base.slice(0, at) + typed + base.slice(at);
+}
+
+/** Text of every object drawn in a font the original page does not use. */
+async function substituted(original: Uint8Array, edited: Uint8Array): Promise<string[]> {
+  const before = await PdfDocument.open(original);
+  const known = new Set(pageTextObjectFonts(before, 0).map((f) => f.baseFont));
+  before.dispose();
+  const doc = await PdfDocument.open(edited);
+  const m = doc.m;
+  const page = doc.page(0);
+  const fonts = pageTextObjectFonts(doc, 0);
+  const ptrs: number[] = [];
+  let k = 0;
+  for (let i = 0; i < m.FPDFPage_CountObjects(page); i++) {
+    const obj = m.FPDFPage_GetObject(page, i);
+    if (m.FPDFPageObj_GetType(obj) !== 1 || !m.FPDFTextObj_GetFont(obj)) continue;
+    if (!known.has(fonts[k++]!.baseFont)) ptrs.push(obj);
+  }
+  const texts = readObjTexts(m as never, page, ptrs).map((t) => (t ?? '').trim());
+  doc.dispose();
+  return texts;
+}
+
+/** Poppler's words on the line whose text contains `probe`, with their left edges. */
+function lineWords(bytes: Uint8Array, probe: string): Array<{ text: string; x0: number }> {
+  const bbox = execFileSync('pdftotext', ['-bbox', '-f', '1', '-l', '1', '-', '-'], { input: bytes }).toString();
+  const words = [...bbox.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>([^<]*)<\/word>/g)].map((w) => ({
+    text: w[3]!.replace(/&amp;/g, '&'),
+    x0: +w[1]!,
+    y: Math.round(+w[2]!),
+  }));
+  const y = words.find((w) => w.text === probe)!.y;
+  return words.filter((w) => Math.abs(w.y - y) <= 1).map(({ text, x0 }) => ({ text, x0 }));
+}
+
+describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
+  it('ligature-only subset: words with "ffi", "ff", "fl" keep the font, a lone "f" alone is substituted', async () => {
+    const original = await open(FIXTURES.libreoffice);
+    const line = 'Kerning check';
+    const at = run(line).text.indexOf('affinity') + 4; // "affi|nity"
+    const typed = type(line, at, 'af');
+    const edited = (await currentDocumentBytes())!;
+    const words = lineWords(edited, 'Kerning');
+    expect(words.map((w) => w.text).join(' ')).toBe(typed.trim());
+    // The subset has no lone "f": only that letter may be drawn by another font.
+    expect(await substituted(original, edited)).toEqual(['f']);
+    // Words before the edit stay put: no re-layout, no widened gaps.
+    const before = lineWords(original, 'Kerning');
+    for (const w of ['Kerning', 'check:', 'AVAT', 'Toyota', 'WAVE,', 'office']) {
+      expect(Math.abs(words.find((x) => x.text === w)!.x0 - before.find((x) => x.text === w)!.x0), w).toBeLessThan(0.5);
+    }
+  });
+
+  it('a letter the subset lacks changes only that letter, not the line', async () => {
+    const original = await open(FIXTURES.libreoffice);
+    const line = 'Kerning check';
+    type(line, run(line).text.indexOf('Toyota') + 6, 'z');
+    expect(await substituted(original, (await currentDocumentBytes())!)).toEqual(['z']);
+  });
+
+  it('a line mixing bold, regular and italic keeps each style', async () => {
+    const original = await open(FIXTURES.libreoffice);
+    const line = 'Bold heading';
+    type(line, run(line).text.indexOf('followed') + 4, 'o');
+    const edited = (await currentDocumentBytes())!;
+    expect(await substituted(original, edited)).toEqual([]);
+    const doc = await PdfDocument.open(edited);
+    const fonts = new Set(pageTextObjectFonts(doc, 0).map((f) => f.baseFont));
+    doc.dispose();
+    for (const f of ['DejaVuSans-Bold', 'DejaVuSans', 'DejaVuSans-Oblique']) {
+      expect(fonts.has(f), f).toBe(true);
+    }
+    // The edited word starts where it did.
+    const at = (b: Uint8Array, w: string) => lineWords(b, 'Bold').find((x) => x.text === w)!.x0;
+    expect(Math.abs(at(edited, 'folloowed') - at(original, 'followed'))).toBeLessThan(0.1);
+  });
+
+  it('typing a letter in front of the same letter keeps the font (Chromium, one object per glyph)', async () => {
+    const original = await open(FIXTURES.chromium);
+    const line = 'Tidewater Print Co., 18';
+    type(line, run(line).text.indexOf('Harbourside') + 5, 'u'); // "Harbo|urside"
+    expect(await substituted(original, (await currentDocumentBytes())!)).toEqual([]);
+  });
+
+  // Every multi-word run of each document: a letter the run already uses, typed into
+  // its longest word, one and two keystrokes. Nothing may leave the embedded fonts.
+  for (const [name, path] of Object.entries(FIXTURES)) {
+    it(`${name}: letters the line already uses never change its font`, async () => {
+      const original = await open(path);
+      const runs = editorStore.document!.page(0).runs
+        .filter((r) => /\p{L}{3,}/u.test(r.text) && !/[ﬀ-ﬄ]/u.test(r.text))
+        .slice(0, 12)
+        .map((r) => r.text);
+      useDocumentStore.getState().close();
+      const failures: string[] = [];
+      for (const text of runs) {
+        const word = [...text.matchAll(/\p{L}{3,}/gu)].sort((a, b) => b[0].length - a[0].length)[0]!;
+        const at = word.index! + Math.floor(word[0].length / 2);
+        for (const typed of [text[at]!, text.slice(word.index!, word.index! + 2)]) {
+          await open(path);
+          type(text, at, typed);
+          const bad = await substituted(original, (await currentDocumentBytes())!);
+          // A letter shown on the page only inside a ligature is not in the subset.
+          const allowed = name === 'libreoffice' ? ['f'] : [];
+          if (bad.some((t) => !allowed.includes(t))) failures.push(`${JSON.stringify(text.slice(0, 30))} +${JSON.stringify(typed)}: ${JSON.stringify(bad)}`);
+          useDocumentStore.getState().close();
+        }
+      }
+      expect(failures).toEqual([]);
+    }, 60_000); // dozens of open/type/save cycles
+  }
+});

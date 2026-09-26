@@ -13,6 +13,7 @@ import {
   isVerifiedPerCharPtr,
   measureObjRightEdgePt,
   onPageAdvanceEm,
+  warmOnPageAdvances,
 } from "@/engine/text/commands/editTextHelpers";
 import {
   fallbackFamilyFor,
@@ -803,6 +804,9 @@ export function applyPartialEditPlan(
   const formMod = m as unknown as FormRemovalModule;
   const emitY = baselineY ?? run.matrix.f;
   const startX = defaultX ?? run.bounds.x;
+  // Glyph advances are measured off the page: take them before the removals
+  // below take away the only object that shows a glyph (a one-object line).
+  warmOnPageAdvances(m, page.pagePtr);
   // Removals run before the walk below: it re-emits from the surviving
   // pointers, so a deleted object still on the page would be re-counted.
   for (const { ptr, containerPtr } of plan.removePtrs) {
@@ -1056,9 +1060,17 @@ export function applyPartialEditPlan(
       // Characters not seen on the loaded pages (a capital used only on page 2)
       // may still be in the subset: try the line's own font; emitTextLine checks
       // the rendered width and read-back and falls back to base-14 if it is not.
-      const borrowedFontPtr = allInsertCharsAreSafe
-        ? borrowFontForChars(m, plan, insertText)
-        : borrowFontFromSurvivor(m, plan);
+      // The text keeps the style it is typed into: the font of the object it
+      // rebuilds, else of the word it prefixes, else of the text before it. A
+      // bold word stays bold in a line that mixes bold, italic and regular.
+      // Letters that font lacks are substituted one by one by emitTextLine.
+      const styleIdx = anchorIdx ?? beforeIdx ?? (processedUpTo >= 0 ? processedUpTo : undefined);
+      const styleFontPtr = styleIdx !== undefined ? objFontPtr(m, plan.prevMergedFromPtrs[styleIdx] ?? 0) : 0;
+      const borrowedFontPtr =
+        styleFontPtr ||
+        (allInsertCharsAreSafe
+          ? borrowFontForChars(m, plan, insertText)
+          : borrowFontFromSurvivor(m, plan));
 
       // Try the borrowed source font first; measure the result and fall back to
       // Helvetica if the rendered width is sub-threshold.
@@ -1480,6 +1492,7 @@ export function applyParagraphEditPlan(
   paraPlan: ParagraphEditPlan,
 ): ParagraphEditApplyResult {
   const m = doc.module;
+  warmOnPageAdvances(m, page.pagePtr);
   // Per-VISUAL-line next text from the plan (slot-range derived).
   const lines = paraPlan.nextLines;
   const newSlots: ParagraphLineSlot[] = run.paragraphLineSlots.map((s) =>

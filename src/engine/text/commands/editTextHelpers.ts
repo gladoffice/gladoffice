@@ -56,6 +56,9 @@ export function isVerifiedPerCharPtr(ptr: number): boolean {
 export function resetPerCharBranchPtrs(): void {
   perCharBranchPtrs.clear();
   readBackValidated.clear();
+  probedCodes.clear();
+  notdefBoxes.clear();
+  notdefLetters.clear();
 }
 
 /** Test-only: clear the verified-ptr set between cases. */
@@ -456,6 +459,15 @@ function buildOnPageAdvMap(
         out.set(font, fm);
       }
       if (fm.has(u)) continue;
+      // A ligature ("ffi") reads back as several chars at ONE origin, each with
+      // the whole glyph's box: that is not the advance of a lone "f".
+      const here = charOriginPt(m, tp, i);
+      const sameGlyph = (j: number): boolean => {
+        if (j < 0 || j >= count || !here || mod.FPDFText_GetTextObject!(tp, j) !== obj) return false;
+        const other = charOriginPt(m, tp, j);
+        return !!other && other.x === here.x && other.y === here.y;
+      };
+      if (sameGlyph(i - 1) || sameGlyph(i + 1)) continue;
       const fs = mod.FPDFText_GetFontSize(tp, i);
       if (!fs || fs <= 0) continue;
       let scale = scaleByObj.get(obj);
@@ -688,6 +700,23 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     return ptrs;
   };
 
+  // PDFium's text page drops a glyph drawn exactly over an identical one
+  // (its fake-bold heuristic). An inserted letter sits on the next letter
+  // until the rest of the line moves right, so typing "u" before "u" read
+  // back empty. Read such a mismatch again with the object moved clear.
+  const readBack = (ptr: number, want: string): string | null => {
+    const got = readBackTextObj(m, opts.page.pagePtr, ptr);
+    if (got === null || got.replace(/\s+/g, "") === want.replace(/\s+/g, "")) return got;
+    m.FPDFPageObj_Transform(ptr, 1, 0, 0, 1, 0, size * 3);
+    try {
+      return readBackTextObj(m, opts.page.pagePtr, ptr);
+    } finally {
+      m.FPDFPageObj_Transform(ptr, 1, 0, 0, 1, 0, -size * 3);
+    }
+  };
+  // Set when emitWord had to leave the source face for a substitute.
+  let substitutedWord = false;
+
   // Emit ONE word at (x, y) and return its pointer (0 on failure).
   const emitWord = (text: string, x: number): number => {
     // base-14 can only render Latin-1; drop the rest so PDFium never emits
@@ -704,6 +733,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         : m.FPDFPageObj_NewTextObj(opts.doc.docPtr, substitute, size);
     };
     const emitBase14 = (): number => {
+      substitutedWord = true;
       // A pre-warmed device font emits with its REAL face. Standard names skip
       // this and a cold cache returns 0, so existing emits are unchanged.
       if (nearestStandardFont(family) !== family) {
@@ -775,14 +805,38 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     // SetText in the same embedded font often renders it (a lone "1" typed
     // into a Chromium-made subset did). Try that before a base-14 substitute.
     const guessed = strategyUsed === "content-stream" || strategyUsed === "cmap";
+    // Last try in the source face before a substitute: the font's own charcodes,
+    // ligatures included ("ffi" as one glyph), checked like any other write.
+    const viaProbedCodes = (): number => {
+      const codes = composeProbedCharcodes(
+        probeFontCodes(m, opts.doc.docPtr, opts.page.pagePtr, opts.originalFontPtr),
+        text,
+      );
+      if (!codes) return 0;
+      const probe = m2.FPDFPageObj_CreateTextObj!(opts.doc.docPtr, opts.originalFontPtr, size);
+      if (!probe) return 0;
+      if (!setCharcodesOn(m, probe, codes)) {
+        m.FPDFPageObj_Destroy(probe);
+        return 0;
+      }
+      applyFillAndPos(m, opts.page, probe, opts.fill, x, opts.y);
+      const width = measureObjRightEdgePt(m, probe) - x;
+      const got = readBack(probe, text);
+      const visibleCount = text.replace(/\s+/g, "").length;
+      if (width >= visibleCount * size * 0.15 && got !== null && got.replace(/\s+/g, "") === text.replace(/\s+/g, "")) return probe;
+      removeAndDestroyObject(m, opts.page.pagePtr, probe);
+      return 0;
+    };
     const rejectGuess = (): number => {
+      const probed = viaProbedCodes();
+      if (probed) return probed;
       if (!guessed) return emitBase14();
       const retry = m2.FPDFPageObj_CreateTextObj!(opts.doc.docPtr, opts.originalFontPtr, size);
       if (!retry) return emitBase14();
       setTextOn(m, retry, text);
       applyFillAndPos(m, opts.page, retry, opts.fill, x, opts.y);
       const width = measureObjRightEdgePt(m, retry) - x;
-      const got = readBackTextObj(m, opts.page.pagePtr, retry);
+      const got = readBack(retry, text);
       const visibleCount = text.replace(/\s+/g, "").length;
       if (width >= visibleCount * size * 0.15 && got !== null && got.replace(/\s+/g, "") === text.replace(/\s+/g, "")) return retry;
       removeAndDestroyObject(m, opts.page.pagePtr, retry);
@@ -816,10 +870,16 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
           readBackValidated.has(`${opts.originalFontPtr}:${c}`),
         );
       if (!allProven) {
-        const got = readBackTextObj(m, opts.page.pagePtr, ptr);
+        const got = readBack(ptr, text);
         if (got !== null) {
           const norm = (s: string) => s.replace(/\s+/g, "");
           if (norm(got) !== norm(text)) {
+            removeAndDestroyObject(m, opts.page.pagePtr, ptr);
+            return rejectGuess();
+          }
+          // A letter the subset lacks can still read back ("f" through the base
+          // encoding) while it draws .notdef. Its glyph box gives it away.
+          if (visibleChars.some((c) => drawsNotdef(m, opts.doc.docPtr, opts.originalFontPtr, c))) {
             removeAndDestroyObject(m, opts.page.pagePtr, ptr);
             return rejectGuess();
           }
@@ -977,6 +1037,91 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     return null;
   }
 
+  /**
+   * `text` as consecutive objects: pieces the source font draws (probed codes,
+   * ligatures included) in that font, the characters it lacks through emitWord's
+   * substitute. Null when the font has none of it or a piece fails its check.
+   */
+  function emitWordInPieces(text: string, x: number): { ptrs: number[]; texts: string[] } | null {
+    const codes = probeFontCodes(m, opts.doc.docPtr, opts.page.pagePtr, opts.originalFontPtr);
+    const pieces = splitByProbedCodes(codes, text);
+    if (!pieces.some((p) => p.codes)) return null;
+    const ptrs: number[] = [];
+    const texts: string[] = [];
+    const fail = () => {
+      for (const p of ptrs) removeAndDestroyObject(m, opts.page.pagePtr, p);
+      return null;
+    };
+    let cursor = x;
+    for (const piece of pieces) {
+      if (piece.codes) {
+        const ptr = m2.FPDFPageObj_CreateTextObj!(opts.doc.docPtr, opts.originalFontPtr, size);
+        if (!ptr) return fail();
+        if (!setCharcodesOn(m, ptr, piece.codes)) {
+          m.FPDFPageObj_Destroy(ptr);
+          return fail();
+        }
+        applyFillAndPos(m, opts.page, ptr, opts.fill, cursor, opts.y);
+        const got = readBack(ptr, piece.text);
+        if (got === null || got.replace(/\s+/g, "") !== piece.text) {
+          removeAndDestroyObject(m, opts.page.pagePtr, ptr);
+          return fail();
+        }
+        ptrs.push(ptr);
+        texts.push(piece.text);
+        cursor += (probedAdvance(codes, piece.codes) ?? measureObjRightEdgePt(m, ptr) - cursor) + (opts.charSpacingPt ?? 0);
+        continue;
+      }
+      for (const ch of piece.text) {
+        const ptr = emitWord(ch, cursor);
+        if (!ptr) return fail();
+        ptrs.push(ptr);
+        texts.push(ch);
+        const metric = m.pdfium.wasmExports.malloc(4);
+        let advance = 0;
+        try {
+          if (m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(ptr), ch.codePointAt(0)!, size, metric)) {
+            advance = m.pdfium.getValue(metric, "float");
+          }
+        } finally {
+          m.pdfium.wasmExports.free(metric);
+        }
+        if (!(advance > 0)) advance = measureObjRightEdgePt(m, ptr) - cursor;
+        cursor += Math.max(0, advance) + (opts.charSpacingPt ?? 0);
+      }
+    }
+    for (const p of ptrs) perCharBranchPtrs.add(p);
+    return { ptrs, texts };
+  }
+
+  /**
+   * Pen advance of `codes` in the source font: the right edge of the codes
+   * followed by a reference glyph, minus the reference glyph alone. Ink boxes
+   * miss the side bearings; this does not.
+   */
+  function probedAdvance(probed: Map<string, number>, codes: number[]): number | null {
+    let ref: number | undefined;
+    for (const [key, code] of probed) {
+      if (/^\p{L}$/u.test(key)) {
+        ref = code;
+        break;
+      }
+    }
+    if (ref === undefined) return null;
+    const rightOf = (cs: number[]): number | null => {
+      const ptr = m2.FPDFPageObj_CreateTextObj!(opts.doc.docPtr, opts.originalFontPtr, size);
+      if (!ptr) return null;
+      try {
+        return setCharcodesOn(m, ptr, cs) ? measureObjRightEdgePt(m, ptr) : null;
+      } finally {
+        m.FPDFPageObj_Destroy(ptr);
+      }
+    };
+    const both = rightOf([...codes, ref]);
+    const alone = rightOf([ref]);
+    return both !== null && alone !== null && both > alone ? both - alone : null;
+  }
+
   // Preserve covered characters in the source face. Every emitted character
   // goes through the same width and Unicode read-back checks as a whole word.
   // Only split words whose source font has partial coverage; complete words
@@ -1050,9 +1195,38 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
 
   // Fast path: no whitespace at all → one text object holds the whole word.
   if (!hasAnyWhitespace) {
+    substitutedWord = false;
     const ptr = emitWord(opts.text, opts.x);
+    // One missing letter must not change the face of the whole word: keep every
+    // piece the font has (ligatures included) and substitute only the rest.
+    if (ptr && substitutedWord && canReuse && [...opts.text].length > 1) {
+      const split = emitWordInPieces(opts.text, opts.x);
+      if (split) {
+        removeAndDestroyObject(m, opts.page.pagePtr, ptr);
+        opts.outTexts?.push(...split.texts);
+        return withRotation(split.ptrs);
+      }
+    }
     if (ptr) opts.outTexts?.push(opts.text);
     return withRotation(ptr ? [ptr] : []);
+  }
+
+  /** Pen advance of `text` in the source face from on-page glyph advances, or null. */
+  function sourceAdvance(text: string): number | null {
+    if (!opts.originalFontPtr) return null;
+    let sum = 0;
+    for (const ch of text) {
+      const em = onPageAdvanceEm(m, opts.page.pagePtr, opts.originalFontPtr, ch);
+      if (em == null) {
+        // Not on the page as a lone glyph (a ligature, say): the font's codes.
+        if (!canReuse) return null;
+        const probed = probeFontCodes(m, opts.doc.docPtr, opts.page.pagePtr, opts.originalFontPtr);
+        const codes = composeProbedCharcodes(probed, text);
+        return codes ? probedAdvance(probed, codes) : null;
+      }
+      sum += em * size;
+    }
+    return sum;
   }
 
   // Per-chunk emit (split on ANY whitespace run).
@@ -1062,10 +1236,11 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   };
   const spacing = opts.charSpacingPt ?? 0;
   const ptrs: number[] = [];
+  const leadingChars = chunks.leadingGapChars ?? 0;
   let cursor =
     opts.x +
-    (chunks.leadingGapPt ?? 0) +
-    spacing * (chunks.leadingGapChars ?? 0);
+    (leadingChars > 0 ? sourceAdvance(" ".repeat(leadingChars)) ?? chunks.leadingGapPt ?? 0 : 0) +
+    spacing * leadingChars;
   for (const chunk of chunks) {
     if (chunk.text.length > 0) {
       // Recurse per word.
@@ -1079,6 +1254,11 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       });
       if (wordPtrs.length === 0) continue;
       if (opts.outTexts) opts.outTexts.push(...chunkTexts);
+      // A word drawn wholly in the source face advances by that face's own glyph
+      // advances, measured on the page: the ink box misses the side bearings.
+      const penAdvance = wordPtrs.every((p) => m.FPDFTextObj_GetFont(p) === opts.originalFontPtr)
+        ? sourceAdvance(chunk.text)
+        : null;
       let rightEdge = 0;
       for (const p of wordPtrs)
         rightEdge = Math.max(rightEdge, measureObjRightEdgePt(m, p));
@@ -1087,13 +1267,15 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       // the next word on top of this one.
       const metric = measureAdvancePt(chunk.text, family, size);
       const advanced = rightEdge > cursor ? rightEdge - cursor : 0;
-      cursor += advanced >= metric * 0.35 ? advanced : metric;
+      cursor += penAdvance ?? (advanced >= metric * 0.35 ? advanced : metric);
       ptrs.push(...wordPtrs);
     }
     // Word gaps stretch with the run's letter-spacing too: the source layout
-    // applies Tc after the glyph preceding the gap AND after each space.
+    // applies Tc after the glyph preceding the gap AND after each space. The
+    // gap is the source face's own space when the page shows it.
+    const gapText = " ".repeat(chunk.gapCharCount);
     cursor +=
-      chunk.gapAfterPt +
+      (chunk.gapCharCount > 0 ? sourceAdvance(gapText) ?? chunk.gapAfterPt : chunk.gapAfterPt) +
       (chunk.gapCharCount > 0 ? spacing * (chunk.gapCharCount + 1) : 0);
   }
   return withRotation(ptrs);
@@ -1197,6 +1379,149 @@ function readBackTextObj(
       /* best-effort */
     }
   }
+}
+
+// Charcodes a font really draws, keyed by the text they read back as, learned by
+// writing each code into a scratch object and reading it back through the font's
+// ToUnicode map. This is the only way to find ligature glyphs: a LibreOffice subset
+// of "office affinity" has codes for "ffi", "ff" and "fl" but none for a lone "f",
+// so PDFium's SetText cannot write those words and they fell back to Times.
+const probedCodes = new Map<number, Map<string, number>>();
+const PROBE_CODES = 768;
+
+function probeFontCodes(
+  m: WrappedPdfiumModule,
+  docPtr: number,
+  pagePtr: number,
+  font: number,
+): Map<string, number> {
+  const cached = probedCodes.get(font);
+  if (cached) return cached;
+  const t0 = performance.now();
+  const out = new Map<string, number>();
+  probedCodes.set(font, out);
+  const m2 = m as unknown as CreateTextObjModule;
+  if (!m2.FPDFPageObj_CreateTextObj) return out;
+  const ptrs: number[] = [];
+  const codes: number[] = [];
+  const origins: number[] = [];
+  try {
+    for (let code = 0; code < PROBE_CODES; code++) {
+      const ptr = m2.FPDFPageObj_CreateTextObj(docPtr, font, 10);
+      if (!ptr) continue;
+      if (!setCharcodesOn(m, ptr, [code])) {
+        m.FPDFPageObj_Destroy(ptr);
+        continue;
+      }
+      // Far apart, so the text page keeps every probe as its own glyph.
+      const x = (code % 32) * 30;
+      const y = Math.floor(code / 32) * 30;
+      m.FPDFPageObj_Transform(ptr, 1, 0, 0, 1, x, y);
+      m.FPDFPage_InsertObject(pagePtr, ptr);
+      ptrs.push(ptr);
+      codes.push(code);
+      origins.push(x);
+    }
+    const texts = readObjTexts(m, pagePtr, ptrs);
+    const widths = ptrs.map((ptr, i) => (measureObjRightEdgePt(m, ptr) - origins[i]!).toFixed(2));
+    // Codes outside the font's ToUnicode read back through the base encoding
+    // ("f" for 0x66) but draw .notdef: code 0's box. Those are not the character.
+    const notdef = codes[0] === 0 ? widths[0] : undefined;
+    for (let i = 0; i < ptrs.length; i++) {
+      const text = (texts[i] ?? "").replace(/ $/, "");
+      if (!text.trim() || /\p{Cc}|\uFFFD/u.test(text)) continue;
+      if (widths[i] === notdef || +widths[i]! <= 0) continue;
+      if (!out.has(text)) out.set(text, codes[i]!);
+    }
+  } catch {
+    /* best-effort: an empty map means "no probed codes" */
+  } finally {
+    for (const ptr of ptrs) removeAndDestroyObject(m, pagePtr, ptr);
+  }
+  return out;
+}
+
+// Glyph boxes of .notdef (code 0) and of single letters written with SetText,
+// per font: a letter whose box IS the .notdef box is a letter the font lacks.
+const notdefBoxes = new Map<number, string | null>();
+const notdefLetters = new Map<string, boolean>();
+
+function glyphBox(
+  m: WrappedPdfiumModule,
+  docPtr: number,
+  font: number,
+  write: (ptr: number) => boolean,
+): string | null {
+  const m2 = m as unknown as CreateTextObjModule;
+  const ptr = m2.FPDFPageObj_CreateTextObj?.(docPtr, font, 10);
+  if (!ptr) return null;
+  const buf = m.pdfium.wasmExports.malloc(16);
+  try {
+    if (!write(ptr) || !m.FPDFPageObj_GetBounds(ptr, buf, buf + 4, buf + 8, buf + 12)) return null;
+    return [0, 4, 8, 12].map((o) => m.pdfium.getValue(buf + o, "float").toFixed(2)).join(",");
+  } finally {
+    m.pdfium.wasmExports.free(buf);
+    m.FPDFPageObj_Destroy(ptr);
+  }
+}
+
+function drawsNotdef(m: WrappedPdfiumModule, docPtr: number, font: number, ch: string): boolean {
+  const key = `${font}:${ch}`;
+  const known = notdefLetters.get(key);
+  if (known !== undefined) return known;
+  if (!notdefBoxes.has(font)) notdefBoxes.set(font, glyphBox(m, docPtr, font, (p) => setCharcodesOn(m, p, [0])));
+  const notdef = notdefBoxes.get(font);
+  const box = notdef ? glyphBox(m, docPtr, font, (p) => (setTextOn(m, p, ch), true)) : null;
+  const lacks = !!notdef && box === notdef;
+  notdefLetters.set(key, lacks);
+  return lacks;
+}
+
+/** `text` cut into runs the probed codes spell (with their codes) and runs they cannot (codes null). */
+function splitByProbedCodes(
+  codes: Map<string, number>,
+  text: string,
+): Array<{ text: string; codes: number[] | null }> {
+  let longest = 1;
+  for (const key of codes.keys()) longest = Math.max(longest, key.length);
+  const out: Array<{ text: string; codes: number[] | null }> = [];
+  for (let i = 0; i < text.length; ) {
+    let len = Math.min(longest, text.length - i);
+    let code: number | undefined;
+    for (; len > 0; len--) {
+      code = codes.get(text.slice(i, i + len));
+      if (code !== undefined) break;
+    }
+    const piece = code === undefined ? String.fromCodePoint(text.codePointAt(i)!) : text.slice(i, i + len);
+    const last = out[out.length - 1];
+    if (last && (last.codes === null) === (code === undefined)) {
+      last.text += piece;
+      if (code !== undefined) last.codes!.push(code);
+    } else {
+      out.push({ text: piece, codes: code === undefined ? null : [code] });
+    }
+    i += piece.length;
+  }
+  return out;
+}
+
+/** Charcodes spelling `text` in `font`, longest probed sequence first (ligatures), or null. */
+function composeProbedCharcodes(codes: Map<string, number>, text: string): number[] | null {
+  let longest = 1;
+  for (const key of codes.keys()) longest = Math.max(longest, key.length);
+  const out: number[] = [];
+  for (let i = 0; i < text.length; ) {
+    let len = Math.min(longest, text.length - i);
+    for (; len > 0; len--) {
+      const code = codes.get(text.slice(i, i + len));
+      if (code === undefined) continue;
+      out.push(code);
+      break;
+    }
+    if (len === 0) return null;
+    i += len;
+  }
+  return out;
 }
 
 export function measureObjRightEdgePt(

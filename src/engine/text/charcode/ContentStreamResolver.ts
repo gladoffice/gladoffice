@@ -15,6 +15,7 @@ interface TextPageModule {
   FPDFText_CountChars?: (textPage: number) => number;
   FPDFText_GetUnicode?: (textPage: number, idx: number) => number;
   FPDFText_GetTextObject?: (textPage: number, idx: number) => number;
+  FPDFText_GetCharOrigin?: (textPage: number, idx: number, x: number, y: number) => boolean;
 }
 
 interface FontReadModule {
@@ -90,11 +91,21 @@ function buildPageMap(ctx: ResolverContext): Map<number, Map<number, number>> {
   }
   const textPage = tpMod.FPDFText_LoadPage(ctx.pagePtr);
   if (!textPage) return out;
+  const xBuf = m.pdfium.wasmExports.malloc(8);
+  const yBuf = m.pdfium.wasmExports.malloc(8);
   try {
     const count = tpMod.FPDFText_CountChars(textPage);
-    // Per-FONT counter (not per-text-object): every unique Unicode we encounter
+    const originOf = (i: number): string | null => {
+      if (!tpMod.FPDFText_GetCharOrigin?.(textPage, i, xBuf, yBuf)) return null;
+      return `${m.pdfium.getValue(xBuf, "double")},${m.pdfium.getValue(yBuf, "double")}`;
+    };
+    // Per-FONT counter (not per-text-object): every unique glyph we encounter
     // in a given font gets the next sequential CID starting at 1.
     const perFontNext = new Map<number, number>();
+    // A ligature glyph ("ffi") reads back as several chars at ONE origin. It is
+    // one code in the font, not codes for "f", "f" and "i": counting it per char
+    // claimed a lone "f" the subset does not have and shifted every later guess.
+    const perFontLigatures = new Map<number, Set<string>>();
     for (let i = 0; i < count; i++) {
       const unicode = tpMod.FPDFText_GetUnicode(textPage, i);
       if (!unicode) continue;
@@ -112,6 +123,28 @@ function buildPageMap(ctx: ResolverContext): Map<number, Map<number, number>> {
         fontMap = new Map<number, number>();
         out.set(font, fontMap);
       }
+      const origin = originOf(i);
+      let end = i + 1;
+      while (
+        origin !== null &&
+        end < count &&
+        tpMod.FPDFText_GetTextObject(textPage, end) === obj &&
+        originOf(end) === origin
+      ) {
+        end++;
+      }
+      if (end > i + 1) {
+        let key = "";
+        for (let k = i; k < end; k++) key += String.fromCodePoint(tpMod.FPDFText_GetUnicode(textPage, k));
+        let seen = perFontLigatures.get(font);
+        if (!seen) perFontLigatures.set(font, (seen = new Set()));
+        if (!seen.has(key)) {
+          seen.add(key);
+          perFontNext.set(font, (perFontNext.get(font) ?? 0) + 1);
+        }
+        i = end - 1;
+        continue;
+      }
       if (!fontMap.has(unicode)) {
         const nextCid = (perFontNext.get(font) ?? 0) + 1;
         perFontNext.set(font, nextCid);
@@ -119,6 +152,8 @@ function buildPageMap(ctx: ResolverContext): Map<number, Map<number, number>> {
       }
     }
   } finally {
+    m.pdfium.wasmExports.free(xBuf);
+    m.pdfium.wasmExports.free(yBuf);
     if (tpMod.FPDFText_ClosePage) {
       try {
         tpMod.FPDFText_ClosePage(textPage);

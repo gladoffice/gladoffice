@@ -40,6 +40,17 @@ Owner report: typing added stray spaces and text could not be selected.
       `tests/e2e/edit-selection.spec.ts`.
 - Backspace was checked with real mouse selections (drag, double-click, click): it works;
   an earlier "no effect" came from a script-set selection, not from the app.
+- [x] Undo left stray spaces: it now restores the exact removed and moved objects.
+- [x] Typing sometimes changed the font. Causes found with a fuzz over Chromium,
+      LibreOffice and Ghostscript files: one new letter dropped the embedded face for the
+      whole line; words written with ligature glyphs ("ffi", "ff", "fl") fell back; a letter
+      typed in front of the same letter read back empty (PDFium drops overlapping identical
+      glyphs); lines mixing bold, regular and italic were flattened. Now only a letter the
+      subset truly lacks is substituted, one by one. Covered by
+      `tests/app/text/fontKeeping.test.ts`.
+- Known: LibreOffice may end one styled span with a space and start the next with one,
+  drawn over each other. The editor shows both spaces; the page is unchanged unless one
+  is deleted.
 
 ## Website (done 2026-09-24, not deployed)
 

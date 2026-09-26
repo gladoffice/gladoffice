@@ -261,7 +261,7 @@ export class EditTextCommand implements Command {
       !/\r?\n/.test(this.nextText) &&
       !isRotated
     ) {
-      const partial = planPartialEdit(run, this.prevText ?? "", this.nextText);
+      const partial = planPartialEdit(run, this.prevText ?? "", this.nextText, { rebuildInterior: true });
       // An in-place "modify" op that re-SetTexts whitespace paints „ on an
       // embedded subset font with no space glyph.
       if (partial && !planModifiesWhitespace(partial)) {
@@ -350,9 +350,16 @@ export class EditTextCommand implements Command {
     const candidateFontPtr = run.pdfiumObjPtr
       ? safeGetFont(m, run.pdfiumObjPtr)
       : 0;
+    // An embedded face is kept even for letters it may lack: emitTextLine checks
+    // every word it writes and substitutes only the letters the font cannot draw.
+    // Dropping the face here changed the font of the whole line whenever one new
+    // letter was typed.
+    const candidateEmbedded =
+      candidateFontPtr !== 0 && doc.module.FPDFFont_GetIsEmbedded(candidateFontPtr) === 1;
     const canReuseFont =
       run.containerPtr === 0 &&
       (safeChars ||
+        candidateEmbedded ||
         charcodesResolveFully(
           m,
           candidateFontPtr,
