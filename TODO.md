@@ -28,31 +28,18 @@ pass (verification results, native-tool notes, form JavaScript research).
       committed as one undo step when leaving a tab in edit mode). Unit + e2e tests pass.
 - Not now: PP-OCRv5 / offline Chinese OCR (tesseract.js stays).
 
-## Edit-mode typing bugs (in progress, branch wip/typing-fixes, 2026-09-25)
+## Edit-mode typing (fixed 2026-09-26)
 
-Owner report: typing adds stray spaces; text cannot be selected. Root causes found (verified
-with Poppler on a Chromium-made PDF; red test `tests/app/text/typingKeystrokes.test.ts`):
-- [ ] B6 selection invisible: `--c-primary` / `--c-text-subtle` (from Stirling) are never
-      defined, so `TextRunOverlay.css` / `AnnotationOutline.css` highlights are transparent.
-      Define them in `src/app/styles.css` (:root, app blue #2563eb / slate).
-- [x] B4 LCS matched an object's trailing space to a later typed space → interior-insert
-      guard → whole line re-emitted, untouched words shift (fixed: contiguity pass in
-      `planPartialEdit`, partialEdit.ts).
-- [ ] B1 `anchorBeforeSubRunIdx` used although ghost whitespace separates the insert from
-      the next sub-run (planPartialEdit ops walk): require `b === insertStartBIdx + insertBuf.length`.
-- [ ] Pen position: add `advanceOf(i)` in `applyPartialEditPlan` (exact `next.x - x` when the
-      next sub-run starts at this one's end, else ink width + trailing spaces × space advance);
-      use it in `absorbDeletesBefore`, the deleted-anchor offset, keep (`lastEnd = newX +
-      advanceOf`), modify (B8: delta = new ink + trailing ws − advanceOf), inserts
-      (`lastEnd` = pen). Needs `prevMergedFromCharStarts` on `PartialEditPlan`.
-- [ ] B2 unanchored insert: `offset += measuredWidth` only (leading ghosts already exist).
-- [ ] B3 insert width: add only TRAILING whitespace advance (emitTextLine already covers
-      leading/inner spaces).
-- [ ] B5 single-char insert uses the untrusted content-stream charcode guess before SetText
-      and `readBackValidated` cache skips its check → "l" drawn as "1" (editTextHelpers.ts
-      `writeViaCharcodesOrSetText` / emitTextLine validation).
-- [ ] B7 Backspace sometimes does nothing in the overlay (UI-level, not yet investigated).
-Then: full unit + e2e, merge to main.
+Owner report: typing added stray spaces and text could not be selected.
+- [x] Selections and annotation outlines in edit mode were invisible (theme colours
+      `--c-primary` / `--c-text-subtle` from Stirling were never defined).
+- [x] Keystroke-by-keystroke edits lost or doubled spaces, moved untouched words and could
+      draw a wrong glyph ("l" as "1") on Chromium-style PDFs. Fixed in the partial-edit
+      planner (`partialEdit.ts`) and emitter (`editTextHelpers.ts`); covered by
+      `tests/app/text/typingKeystrokes.test.ts` (Poppler-checked) and
+      `tests/e2e/edit-selection.spec.ts`.
+- Backspace was checked with real mouse selections (drag, double-click, click): it works;
+  an earlier "no effect" came from a script-set selection, not from the app.
 
 ## Website (done 2026-09-24, not deployed)
 
