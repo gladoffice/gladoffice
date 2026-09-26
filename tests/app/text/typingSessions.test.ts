@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../engine/helpers/pdfium';
@@ -47,19 +49,48 @@ function chars(bytes: Uint8Array): Map<string, number> {
   return out;
 }
 
-/** Ink per pixel row of page 1: edits move text sideways, never up or down. */
-function rowInk(bytes: Uint8Array): number[] {
-  const pgm = execFileSync('pdftoppm', ['-f', '1', '-l', '1', '-r', '50', '-gray', '-', '-'], { input: bytes });
+/**
+ * Ink per pixel row of page 1 (per column on a page rotated a quarter turn):
+ * edits move text along its line, never across it.
+ */
+function rowInk(bytes: Uint8Array, quarterTurn: boolean): number[] {
+  // pdftoppm writes image files, never stdout: render into a scratch directory.
+  const dir = mkdtempSync(join(tmpdir(), 'otp-ink-'));
+  let pgm: Buffer;
+  try {
+    execFileSync('pdftoppm', ['-f', '1', '-l', '1', '-r', '50', '-gray', '-singlefile', '-', join(dir, 'page')], { input: bytes });
+    pgm = readFileSync(join(dir, 'page.pgm'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   const [, w, h] = pgm.toString('latin1', 0, 40).split(/\s+/).map(Number) as [number, number, number];
+  if (!(w > 0 && h > 0)) throw new Error('pdftoppm gave no image');
   const off = pgm.length - w * h;
-  const rows: number[] = [];
+  const rows: number[] = new Array(quarterTurn ? w : h).fill(0);
   for (let y = 0; y < h; y++) {
-    let sum = 0;
-    for (let x = 0; x < w; x++) sum += 255 - pgm[off + y * w + x]!;
-    rows.push(sum);
+    for (let x = 0; x < w; x++) rows[quarterTurn ? x : y] += 255 - pgm[off + y * w + x]!;
   }
   return rows;
 }
+
+/**
+ * Bands of consecutive inked rows: one per line of text. Deleting a "g" empties
+ * its descender rows, not the line, so lines are compared as whole bands.
+ */
+function bands(rows: number[]): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  let start = -1;
+  rows.forEach((v, y) => {
+    if (v > 200 && start < 0) start = y;
+    if (v <= 200 && start >= 0) {
+      out.push([start, y]);
+      start = -1;
+    }
+  });
+  if (start >= 0) out.push([start, rows.length]);
+  return out.filter(([a, b]) => sum(rows, a, b) > 2000);
+}
+const sum = (rows: number[], from: number, to: number) => rows.slice(from, to).reduce((a, b) => a + b, 0);
 
 /** Pairs of words on one line whose boxes overlap by more than 30%. */
 function overlaps(bytes: Uint8Array): string[] {
@@ -80,7 +111,10 @@ function overlaps(bytes: Uint8Array): string[] {
   return out;
 }
 
-let seed = 20260926;
+// TYPING_SESSIONS_SEED, _ROUNDS and _EXTRA (paths joined by ":") widen a local run.
+let seed = Number(process.env.TYPING_SESSIONS_SEED ?? 20260926);
+const ROUNDS = Number(process.env.TYPING_SESSIONS_ROUNDS ?? 2);
+DOCS.push(...(process.env.TYPING_SESSIONS_EXTRA?.split(':').filter(Boolean) ?? []));
 const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -128,13 +162,15 @@ describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () =
       // Baseline: the file as the app writes it untouched.
       const saved = (await currentDocumentBytes()) ?? bytes;
       const base = chars(saved);
-      const ink = rowInk(saved);
+      const info = execFileSync('pdfinfo', ['-f', '1', '-l', '1', '-'], { input: saved }).toString();
+      const quarterTurn = /Page\s+1 rot:\s+(90|270)/.test(info);
+      const ink = rowInk(saved, quarterTurn);
       const overlapping = new Set(overlaps(saved));
       useDocumentStore.getState().close();
 
       const failures: string[] = [];
       for (const { id, text } of runs) {
-        for (let k = 0; k < 2; k++) {
+        for (let k = 0; k < ROUNDS; k++) {
           const steps = session(text);
           const undoRedo = rnd() < 0.3;
           await open(bytes);
@@ -155,8 +191,10 @@ describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () =
             .map((c) => [c, (got.get(c) ?? 0) - (expected.get(c) ?? 0)] as const)
             .filter(([, d]) => d !== 0)
             .map(([c, d]) => `${c}${d > 0 ? '+' : ''}${d}`);
-          const after = rowInk(out);
-          const vanished = ink.some((v, y) => v > 800 && (after[y] ?? 0) < v * 0.15);
+          const after = rowInk(out, quarterTurn);
+          // Deleting letters takes their ink away: scale the bar by what is left.
+          const kept = Math.min(1, final.replace(/\s/g, '').length / Math.max(1, text.replace(/\s/g, '').length));
+          const vanished = bands(ink).some(([y0, y1]) => sum(after, y0, y1) < 0.3 * kept * sum(ink, y0, y1));
           const over = overlaps(out).filter((o) => !overlapping.has(o));
           if (wrong.length || vanished || over.length) {
             failures.push(
