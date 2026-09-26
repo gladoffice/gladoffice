@@ -396,8 +396,10 @@ export class EditorStore {
     if (!this.doc) return;
     try {
       const order = captureTextOrder(this.doc);
-      this.history.undo(this.doc);
-      restoreTextOrder(this.doc, order);
+      const undone = this.history.undo(this.doc);
+      // An exact revert already put every object back in its own list position;
+      // the order repair would treat the reinserted originals as new text and move them.
+      if (!undone?.revertedExactly?.()) restoreTextOrder(this.doc, order);
     } catch {
       this.recoverFromBrokenStep();
       return;

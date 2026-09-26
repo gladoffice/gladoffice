@@ -17,4 +17,7 @@ export interface Command {
   // Optional - when true, a matching `coalesceKey` merges this command into the
   // previous undo step however long ago that step ran.
   coalesceIgnoresTimeWindow?(previous: Command | null): boolean;
+  // Optional - true when the last revert put every page object back exactly where
+  // it was (same objects, same list positions), so no paint-order repair is needed.
+  revertedExactly?(): boolean;
 }

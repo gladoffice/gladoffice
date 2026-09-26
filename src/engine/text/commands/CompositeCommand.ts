@@ -32,6 +32,10 @@ export class CompositeCommand implements Command {
     }
   }
 
+  revertedExactly(): boolean {
+    return this.commands.every((cmd) => cmd.revertedExactly?.() === true);
+  }
+
   coalesceKey(): string | null {
     return this.last.coalesceKey?.() ?? null;
   }

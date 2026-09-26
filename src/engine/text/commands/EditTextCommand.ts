@@ -26,7 +26,10 @@ import {
   planModifiesWhitespace,
   planParagraphEdit,
   planPartialEdit,
+  recordEdits,
   setObjText,
+  undoJournal,
+  type EditJournal,
   type ParagraphEditPlan,
   type PartialEditPlan,
 } from "@/engine/text/commands/partialEdit";
@@ -125,6 +128,13 @@ export class EditTextCommand implements Command {
   // Full pre-edit model snapshot, captured by the partial / paragraph-partial
   // apply paths.
   private editSnapshot: RunModelSnapshot | null = null;
+  /** Page-object changes of the partial / paragraph paths, for an exact undo. */
+  private journal: EditJournal | null = null;
+  private lastRevertExact = false;
+
+  revertedExactly(): boolean {
+    return this.lastRevertExact;
+  }
   /** Set when the apply path took the paragraph line add/remove shortcut. */
   private lineEdit: {
     /** Matched lines translated to a new baseline (reversed on revert). */
@@ -173,7 +183,8 @@ export class EditTextCommand implements Command {
         this.paragraphPlan = paraPlan;
         this.prevParagraphSlots = paraPlan.prevSlots;
         this.editSnapshot = snapshotRunModel(run);
-        const result = applyParagraphEditPlan(doc, page, run, paraPlan);
+        const { result, journal } = recordEdits(() => applyParagraphEditPlan(doc, page, run, paraPlan));
+        this.journal = journal;
         this.paragraphInsertedPtrs = result.insertedPtrs;
         run.paragraphLineSlots = result.newSlots;
         run.bounds = {
@@ -259,7 +270,8 @@ export class EditTextCommand implements Command {
         this.prevMergedFromTexts = [...run.mergedFromTexts];
         this.prevMergedFromBounds = run.mergedFromBounds.map((b) => ({ ...b }));
         this.editSnapshot = snapshotRunModel(run);
-        const result = applyPartialEditPlan(doc, page, run, partial);
+        const { result, journal } = recordEdits(() => applyPartialEditPlan(doc, page, run, partial));
+        this.journal = journal;
         this.partialInsertedPtrs = result.insertedPtrs;
         run.mergedFromPtrs = result.newMergedFromPtrs;
         run.mergedFromTexts = result.newMergedFromTexts;
@@ -544,6 +556,7 @@ export class EditTextCommand implements Command {
     if (!run || this.prevText === null) return;
     this.assertSingleRevertPath();
     const m = doc.module;
+    this.lastRevertExact = false;
 
     // Paragraph line add/remove revert: move matched lines back to their
     // original baselines, drop the freshly-emitted new/changed lines.
@@ -588,6 +601,26 @@ export class EditTextCommand implements Command {
       run.text = this.prevText;
       run.dirty = true;
       this.lineEdit = null;
+      page.markDirty();
+      page.markNeedsGenerate();
+      return;
+    }
+
+    // Exact undo of the partial / paragraph paths: drop the added objects, move the
+    // originals back and reinsert the removed ones where they were, then restore the
+    // pre-edit model. The originals keep their fonts and charcodes, so nothing is
+    // re-typeset (re-emitting them used a fallback font and left gaps behind).
+    if ((this.paragraphPlan || this.partialPlan) && this.journal?.complete && this.editSnapshot) {
+      undoJournal(m, page.pagePtr, this.journal, this.paragraphPlan ? this.paragraphInsertedPtrs : this.partialInsertedPtrs);
+      restoreRunModel(run, this.editSnapshot);
+      run.text = this.prevText;
+      run.dirty = true;
+      this.paragraphPlan = null;
+      this.partialPlan = null;
+      this.paragraphInsertedPtrs = [];
+      this.partialInsertedPtrs = [];
+      this.journal = null;
+      this.lastRevertExact = true;
       page.markDirty();
       page.markNeedsGenerate();
       return;

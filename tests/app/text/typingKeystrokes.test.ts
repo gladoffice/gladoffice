@@ -114,3 +114,35 @@ describe.skipIf(!hasPoppler)('typing keystroke by keystroke keeps text, spacing 
     doc.dispose();
   });
 });
+
+describe.skipIf(!hasPoppler)('undo and redo of typed edits restore the page exactly', () => {
+  const layout = (bytes: Uint8Array) => lineWords(bytes).map((w) => `${w.text}@${w.x0.toFixed(2)}`).join(' ');
+  it.each(CASES)('%s', async (_name, find, offset, del, typed) => {
+    const original = layout(FIXTURE);
+    const base = lede().text;
+    const at = base.indexOf(find) + offset;
+    for (const next of keystrokes(base, at, del, typed)) {
+      editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: lede().id, nextText: next }));
+    }
+    const edited = layout((await currentDocumentBytes())!);
+    const editedText = lede().text;
+
+    editorStore.undo(); // the typing burst is one undo step
+    expect(lede().text).toBe(base);
+    expect(layout((await currentDocumentBytes())!)).toBe(original);
+
+    // Redo re-plans the same keystrokes: same words, positions within a point.
+    editorStore.redo();
+    expect(lede().text).toBe(editedText);
+    const redone = lineWords((await currentDocumentBytes())!);
+    const editedWords = edited.split(' ').map((w) => ({ text: w.slice(0, w.lastIndexOf('@')), x0: +w.slice(w.lastIndexOf('@') + 1) }));
+    expect(redone.map((w) => w.text)).toEqual(editedWords.map((w) => w.text));
+    for (const [i, w] of redone.entries()) expect(Math.abs(w.x0 - editedWords[i]!.x0), `"${w.text}" after redo`).toBeLessThan(1);
+
+    editorStore.undo();
+    expect(layout((await currentDocumentBytes())!)).toBe(original);
+    const doc = await PdfDocument.open((await currentDocumentBytes())!);
+    expect(new Set(pageTextObjectFonts(doc, 0).map((f) => f.baseFont))).toEqual(new Set(pageTextObjectFonts(await PdfDocument.open(FIXTURE), 0).map((f) => f.baseFont)));
+    doc.dispose();
+  });
+});

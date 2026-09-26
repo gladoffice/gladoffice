@@ -38,6 +38,96 @@ export function setObjText(
   }
 }
 
+/**
+ * What an edit did to the page's EXISTING objects, so undo can put them back exactly:
+ * removed originals (kept alive, with their index in the page's object list) and
+ * translations. Originals are never rewritten in place (PDFium cannot read charcodes
+ * back, so a rewrite could not be undone faithfully); changed text is a new object.
+ */
+export interface EditJournal {
+  removed: Array<{ ptr: number; index: number }>;
+  moved: Array<{ ptr: number; dx: number }>;
+  /** False when something happened that the journal cannot reverse (objects in a form XObject). */
+  complete: boolean;
+}
+
+let journal: EditJournal | null = null;
+
+/** Run `fn` while recording page-object removals and moves for an exact undo. */
+export function recordEdits<T>(fn: () => T): { result: T; journal: EditJournal } {
+  const outer = journal;
+  const mine: EditJournal = { removed: [], moved: [], complete: true };
+  journal = mine;
+  try {
+    return { result: fn(), journal: mine };
+  } finally {
+    journal = outer;
+  }
+}
+
+function pageObjectIndex(m: import("@embedpdf/pdfium").WrappedPdfiumModule, pagePtr: number, ptr: number): number {
+  const n = m.FPDFPage_CountObjects(pagePtr);
+  for (let i = 0; i < n; i++) if (m.FPDFPage_GetObject(pagePtr, i) === ptr) return i;
+  return -1;
+}
+
+/** Remove an original page object, remembering where it was (it stays alive for undo). */
+function removeOriginal(m: import("@embedpdf/pdfium").WrappedPdfiumModule, pagePtr: number, ptr: number): void {
+  const index = journal ? pageObjectIndex(m, pagePtr, ptr) : -1;
+  try {
+    if (!m.FPDFPage_RemoveObject(pagePtr, ptr)) return;
+  } catch {
+    return;
+  }
+  if (journal) {
+    if (index >= 0) journal.removed.push({ ptr, index });
+    else journal.complete = false;
+  }
+}
+
+/** Translate an original object horizontally, recording it for undo. */
+function moveOriginal(m: import("@embedpdf/pdfium").WrappedPdfiumModule, ptr: number, dx: number): void {
+  try {
+    transformObject(m, ptr, 1, 0, 0, 1, dx, 0);
+    journal?.moved.push({ ptr, dx });
+  } catch {
+    /* best-effort */
+  }
+}
+
+/** Reverse a journal: drop what the edit added, move and reinsert the originals. */
+export function undoJournal(
+  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  pagePtr: number,
+  entries: EditJournal,
+  inserted: number[],
+): void {
+  for (const ptr of inserted) {
+    if (!ptr) continue;
+    try {
+      if (m.FPDFPage_RemoveObject(pagePtr, ptr)) m.FPDFPageObj_Destroy(ptr);
+    } catch {
+      /* best-effort */
+    }
+  }
+  for (let i = entries.moved.length - 1; i >= 0; i--) {
+    const { ptr, dx } = entries.moved[i]!;
+    try {
+      transformObject(m, ptr, 1, 0, 0, 1, -dx, 0);
+    } catch {
+      /* best-effort */
+    }
+  }
+  for (let i = entries.removed.length - 1; i >= 0; i--) {
+    const { ptr, index } = entries.removed[i]!;
+    try {
+      m.FPDFPage_InsertObjectAtIndex(pagePtr, ptr, Math.min(index, m.FPDFPage_CountObjects(pagePtr)));
+    } catch {
+      /* best-effort */
+    }
+  }
+}
+
 /** Read a text object's left/right edge in page points. */
 function objBoundsLR(
   m: import("@embedpdf/pdfium").WrappedPdfiumModule,
@@ -420,13 +510,11 @@ export function planPartialEdit(
     }
     if (keptCount === 0) subRunStatus.push("all-deleted");
     else if (keptCount === subLen) subRunStatus.push("all-kept");
-    else if (surviving.trim() === "") {
-      // Only whitespace survives this partially-deleted sub-run.
+    else {
+      // Partly deleted: rebuild it. Its surviving chars flow into the insert that
+      // replaces it (same font, anchored at its origin). Rewriting the original in
+      // place could not be undone faithfully, since PDFium cannot read charcodes back.
       subRunStatus.push("all-deleted");
-    } else {
-      subRunStatus.push("mixed");
-      mixedSubRuns.add(i);
-      mixedSurviving.set(i, surviving);
     }
   }
 
@@ -725,12 +813,9 @@ export function applyPartialEditPlan(
       } catch {
         /* best-effort */
       }
+      if (journal) journal.complete = false;
     } else {
-      try {
-        m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-      } catch {
-        /* best-effort */
-      }
+      removeOriginal(m, page.pagePtr, ptr);
     }
   }
 
@@ -840,13 +925,7 @@ export function applyPartialEditPlan(
       const ptr = plan.prevMergedFromPtrs[op.subRunIdx];
       const text = plan.prevMergedFromTexts[op.subRunIdx];
       const origBounds = plan.prevMergedFromBounds[op.subRunIdx];
-      if (Math.abs(offset) > 0.05) {
-        try {
-          transformObject(m, ptr, 1, 0, 0, 1, offset, 0);
-        } catch {
-          /* best-effort */
-        }
-      }
+      if (Math.abs(offset) > 0.05) moveOriginal(m, ptr, offset);
       const newX = origBounds.x + offset;
       const newRight = origBounds.right + offset;
       newMergedFromPtrs.push(ptr);
@@ -1453,12 +1532,7 @@ export function applyParagraphEditPlan(
         // face. Its SIBLING lines carry exactly the face it should inherit.
         siblingFontPtrForText(m, newSlots, i, slot.fontId, lineText);
       for (const ptr of slot.mergedFromPtrs) {
-        if (!ptr) continue;
-        try {
-          m.FPDFPage_RemoveObject(page.pagePtr, ptr);
-        } catch {
-          /* best-effort */
-        }
+        if (ptr) removeOriginal(m, page.pagePtr, ptr);
       }
       const fallbackFamily = fallbackFamilyFor(run.fontId);
       if (lineText.length > 0) {
