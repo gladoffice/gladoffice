@@ -8,10 +8,12 @@
   "types": "./src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "render": "node tools/render.mjs"
   },
   "devDependencies": {
     "minisearch": "^7.2.0",
+    "playwright": "^1.61.0",
     "typescript": "^6.0.3",
     "vite": "^8.0.16",
     "vitest": "^4.1.8",

@@ -12,3 +12,5 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+packages/templates/.render/
+packages/templates/.cache/

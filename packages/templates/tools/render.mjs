@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/**
+ * Render templates with the editor's real PageRenderer and report text problems.
+ *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir]
+ * Writes .render/<slug>/p<N>.png + measure.json. Look at every PNG.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { TEMPLATES_ROOT, inlineAssetsForRender, withRenderPage } from './lib/browser.mjs'
+
+const args = process.argv.slice(2)
+const opt = (k) => {
+  const i = args.indexOf(k)
+  return i >= 0 ? args.splice(i, 2)[1] : undefined
+}
+const pagesArg = opt('--pages')
+const scale = Number(opt('--scale') ?? 1)
+const outRoot = opt('--out') ?? join(TEMPLATES_ROOT, '.render')
+const slugs = args.map((a) =>
+  a
+    .split('/')
+    .pop()
+    .replace(/\.json$/, ''),
+)
+if (!slugs.length) {
+  console.error('usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir]')
+  process.exit(2)
+}
+
+let problems = 0
+await withRenderPage(
+  async (page) => {
+    for (const slug of slugs) {
+      const t = inlineAssetsForRender(
+        JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${slug}.json`), 'utf8')),
+      )
+      const pages = pagesArg
+        ? pagesArg.split(',').map((n) => Number(n) - 1)
+        : t.pages.map((_, i) => i)
+      const dir = join(outRoot, slug)
+      mkdirSync(dir, { recursive: true })
+      const report = {}
+      await page.setViewportSize({ width: t.width, height: t.height })
+      for (const i of pages) {
+        await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [t, i])
+        const file = join(dir, `p${i + 1}.png`)
+        await page.locator('#oab-page').screenshot({ path: file, scale: 'device' })
+        report[`p${i + 1}`] = await page.evaluate(() => window.__measure())
+        problems += report[`p${i + 1}`].length
+        console.log(
+          `  ${file}${report[`p${i + 1}`].length ? `  ⚠ ${report[`p${i + 1}`].length} issue(s)` : ''}`,
+        )
+      }
+      writeFileSync(join(dir, 'measure.json'), JSON.stringify(report, null, 2))
+    }
+  },
+  { deviceScaleFactor: scale },
+)
+console.log(
+  problems ? `⚠ ${problems} text/layout issue(s) — see measure.json` : '✓ no text/layout issues',
+)
