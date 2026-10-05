@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capsule, shapeById } from './shapes'
+import { capsule, SHAPES, shapeById } from './shapes'
 
 describe('shape geometry', () => {
   it('pill keeps circular ends when stretched', () => {
@@ -22,5 +22,70 @@ describe('shape geometry', () => {
     expect(
       shapeById('flower-8').path.startsWith('M32,18 A18,18 0 1,0 68,18 A18,18 0 1,0 32,18Z'),
     ).toBe(true)
+  })
+})
+
+/** every elliptical arc must be drawable as written: a radius shorter than half the chord is
+ * silently enlarged by the browser, which can collapse a shape (the old crescent drew nothing) */
+describe('shape arcs', () => {
+  const ARITY: Record<string, number> = {
+    m: 2,
+    l: 2,
+    t: 2,
+    h: 1,
+    v: 1,
+    c: 6,
+    s: 4,
+    q: 4,
+    a: 7,
+    z: 0,
+  }
+  function tooShortArcs(d: string): string[] {
+    const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
+    const bad: string[] = []
+    let x = 0
+    let y = 0
+    let sx = 0
+    let sy = 0
+    let i = 0
+    let cmd = ''
+    while (i < tokens.length) {
+      if (/^[a-zA-Z]$/.test(tokens[i])) cmd = tokens[i++]
+      const lower = cmd.toLowerCase()
+      const rel = cmd === lower
+      if (lower === 'z') {
+        x = sx
+        y = sy
+        continue
+      }
+      const n = tokens.slice(i, i + ARITY[lower]).map(Number)
+      i += ARITY[lower]
+      const ox = rel ? x : 0
+      const oy = rel ? y : 0
+      if (lower === 'h') x = ox + n[0]
+      else if (lower === 'v') y = oy + n[0]
+      else {
+        const nx = ox + n[n.length - 2]
+        const ny = oy + n[n.length - 1]
+        if (lower === 'a') {
+          const half = Math.hypot(nx - x, ny - y) / 2
+          // allow rounding slack (a semicircle written with r = chord/2 is fine)
+          if (Math.min(n[0], n[1]) < half * 0.98) bad.push(`A${n.join(',')} from ${x},${y}`)
+        }
+        x = nx
+        y = ny
+        if (lower === 'm') {
+          sx = x
+          sy = y
+          cmd = rel ? 'l' : 'L'
+        }
+      }
+    }
+    return bad
+  }
+
+  it('no arc radius is shorter than half its chord', () => {
+    const broken = SHAPES.flatMap((s) => tooShortArcs(s.path).map((a) => `${s.id}: ${a}`))
+    expect(broken).toEqual([])
   })
 })

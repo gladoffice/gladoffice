@@ -212,7 +212,7 @@ export const SHAPES: ShapeDef[] = [
     name: 'Crescent',
     group: 'basic',
     tags: ['moon', 'night'],
-    path: 'M65,0 A50,50 0 1,0 65,100 A40,40 0 1,1 65,0Z',
+    path: 'M75,6.7 A50,50 0 1,0 75,93.3 A46,46 0 0,1 75,6.7Z',
   },
   {
     id: 'frame-border',
