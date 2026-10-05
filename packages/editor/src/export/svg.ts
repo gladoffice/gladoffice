@@ -1,0 +1,361 @@
+import { strToU8, zipSync } from 'fflate'
+import { cropGeometry } from '../components/canvas/renderers'
+import { shapeById } from '../data/shapes'
+import { fontAvailability } from '../fonts/catalog'
+import { googleFontsHref } from '../fonts/loader'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  Fill,
+  GradientFill,
+  ImageElement,
+  LineElement,
+  Shadow,
+  ShapeElement,
+  TextElement,
+} from '../types'
+import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { pageHeight } from '../utils/pages'
+import { pageSlugs } from './html/assets'
+import { inlineBlobImages } from './html/bundle'
+
+/**
+ * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
+ * via @import), pictures are clipped <image>s. No outlines, no rasterising.
+ */
+
+/** one line of text, in the element's own coordinates (y = baseline) */
+export interface TextLine {
+  y: number
+  /** pieces of the line drawn from their left edge (list markers, items, …) */
+  segments: { x: number; text: string }[]
+}
+export type MeasureText = (el: TextElement) => TextLine[]
+
+export interface SvgOptions {
+  /** line breaking as the browser lays it out; without it, only explicit line breaks wrap */
+  measure?: MeasureText
+}
+
+const n = (v: number) => String(Math.round(v * 100) / 100)
+
+const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ESC[c])
+
+// ───────────────────────────────────────────── paths
+
+const ARITY: Record<string, number> = { m: 2, l: 2, t: 2, h: 1, v: 1, c: 6, s: 4, q: 4, a: 7, z: 0 }
+
+/** scale an SVG path by (sx, sy); arcs scale their radii and keep rotation and flags */
+export function scalePath(d: string, sx: number, sy: number): string {
+  const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
+  let out = ''
+  let cmd = ''
+  let args: number[] = []
+  const flush = () => {
+    const lower = cmd.toLowerCase()
+    const k = ARITY[lower] ?? 0
+    const parts: string[] = []
+    for (let i = 0; i < args.length; i++) {
+      const j = k ? i % k : 0
+      let v = args[i]
+      if (lower === 'h') v *= sx
+      else if (lower === 'v') v *= sy
+      else if (lower === 'a') {
+        if (j === 0 || j === 5) v *= sx
+        else if (j === 1 || j === 6) v *= sy
+      } else v *= j % 2 === 0 ? sx : sy
+      parts.push(n(v))
+    }
+    out += cmd + parts.join(' ')
+  }
+  for (const t of tokens) {
+    if (/^[a-zA-Z]$/.test(t)) {
+      if (cmd) flush()
+      cmd = t
+      args = []
+    } else args.push(parseFloat(t))
+  }
+  if (cmd) flush()
+  return out
+}
+
+// ───────────────────────────────────────────── page
+
+class Defs {
+  private items: string[] = []
+  private count = 0
+  constructor(private prefix: string) {}
+  id() {
+    this.count += 1
+    return `${this.prefix}${this.count}`
+  }
+  add(markup: string) {
+    this.items.push(markup)
+  }
+  toString() {
+    return this.items.join('\n')
+  }
+}
+
+function gradientDef(defs: Defs, fill: GradientFill, box?: { w: number; h: number }): string {
+  const id = defs.id()
+  const stops = gradientSvgStops(fill)
+    .map((s) => `<stop offset="${s.offset}" stop-color="${esc(s.color)}"/>`)
+    .join('')
+  if (box) {
+    // page backgrounds follow CSS gradients (the angle is in pixels, not in the box)
+    const cx = box.w / 2
+    const cy = box.h / 2
+    if (fill.type === 'radial') {
+      const r = Math.hypot(box.w, box.h) / 2
+      defs.add(
+        `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}">${stops}</radialGradient>`,
+      )
+    } else {
+      const a = (fill.angle * Math.PI) / 180
+      const dx = Math.sin(a)
+      const dy = -Math.cos(a)
+      const len = Math.abs(box.w * dx) + Math.abs(box.h * dy)
+      defs.add(
+        `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(cx - (dx * len) / 2)}" y1="${n(cy - (dy * len) / 2)}" x2="${n(cx + (dx * len) / 2)}" y2="${n(cy + (dy * len) / 2)}">${stops}</linearGradient>`,
+      )
+    }
+  } else if (fill.type === 'radial')
+    defs.add(`<radialGradient id="${id}">${stops}</radialGradient>`)
+  else {
+    const c = gradientSvgCoords(fill.angle)
+    defs.add(
+      `<linearGradient id="${id}" x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}">${stops}</linearGradient>`,
+    )
+  }
+  return `url(#${id})`
+}
+
+function paint(defs: Defs, fill: Fill, box?: { w: number; h: number }): string {
+  return isGradient(fill) ? gradientDef(defs, fill, box) : esc(fill)
+}
+
+function shadowFilter(defs: Defs, shadow?: Shadow): string {
+  if (!shadow) return ''
+  const id = defs.id()
+  defs.add(
+    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="${n(shadow.x)}" dy="${n(shadow.y)}" stdDeviation="${n(shadow.blur / 2)}" flood-color="${esc(shadow.color)}"/></filter>`,
+  )
+  return ` filter="url(#${id})"`
+}
+
+function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: number }): string {
+  if (!el.flipH && !el.flipV) return ''
+  return ` transform="translate(${el.flipH ? n(el.width) : 0} ${el.flipV ? n(el.height) : 0}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1})"`
+}
+
+function shapeSvg(el: ShapeElement, defs: Defs): string {
+  const def = shapeById(el.shapeId)
+  const d = scalePath(
+    def.pathFor ? def.pathFor(el.width, el.height) : def.path,
+    el.width / 100,
+    el.height / 100,
+  )
+  const dash = el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : null
+  const stroke =
+    el.strokeWidth > 0
+      ? ` stroke="${esc(el.stroke ?? '#000')}" stroke-width="${n(el.strokeWidth)}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+      : ''
+  return `<g${shadowFilter(defs, el.shadow)}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${def.fillRule ? ` fill-rule="${def.fillRule}"` : ''}${stroke}/></g>`
+}
+
+function filterCss(el: ImageElement): string {
+  const f = el.filters
+  if (!f) return ''
+  const parts: string[] = []
+  if (f.brightness !== 100) parts.push(`brightness(${f.brightness}%)`)
+  if (f.contrast !== 100) parts.push(`contrast(${f.contrast}%)`)
+  if (f.saturate !== 100) parts.push(`saturate(${f.saturate}%)`)
+  if (f.blur > 0) parts.push(`blur(${f.blur}px)`)
+  if (f.grayscale > 0) parts.push(`grayscale(${f.grayscale}%)`)
+  if (f.sepia > 0) parts.push(`sepia(${f.sepia}%)`)
+  if (f.hueRotate !== 0) parts.push(`hue-rotate(${f.hueRotate}deg)`)
+  return parts.length ? ` style="filter:${parts.join(' ')}"` : ''
+}
+
+function imageSvg(el: ImageElement, defs: Defs): string {
+  const clip = defs.id()
+  const shape =
+    el.radius === 'circle'
+      ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n(el.width / 2)}" ry="${n(el.height / 2)}"/>`
+      : `<rect width="${n(el.width)}" height="${n(el.height)}"${el.radius ? ` rx="${n(el.radius)}"` : ''}/>`
+  defs.add(`<clipPath id="${clip}">${shape}</clipPath>`)
+  let body: string
+  if (el.src) {
+    const { imgW, imgH, left, top } = cropGeometry(el)
+    body = `<g${flip(el)}><image href="${esc(el.src)}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${filterCss(el)}/></g>`
+  } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
+  let border = ''
+  if (el.borderWidth && el.borderColor) {
+    const b = el.borderWidth
+    border =
+      el.radius === 'circle'
+        ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n((el.width - b) / 2)}" ry="${n((el.height - b) / 2)}" fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
+        : `<rect x="${n(b / 2)}" y="${n(b / 2)}" width="${n(el.width - b)}" height="${n(el.height - b)}"${el.radius ? ` rx="${n(Math.max(0, el.radius - b / 2))}"` : ''} fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
+  }
+  return `<g${shadowFilter(defs, el.shadow)}><g clip-path="url(#${clip})">${body}</g>${border}</g>`
+}
+
+function lineSvg(el: LineElement): string {
+  const w = Math.max(el.width, 1)
+  const h = Math.max(el.height, el.strokeWidth + 2)
+  const y = h / 2
+  const sw = el.strokeWidth
+  const s = Math.max(sw * 3, 10)
+  const stroke = esc(el.stroke)
+  const dash =
+    el.strokeStyle === 'dashed'
+      ? `${n(sw * 3)} ${n(sw * 2.2)}`
+      : el.strokeStyle === 'dotted'
+        ? `${n(sw * 0.1)} ${n(sw * 2)}`
+        : null
+  const cap = (kind: string, atStart: boolean): string => {
+    const dir = atStart ? -1 : 1
+    const cx = atStart ? s / 2 : w - s / 2
+    switch (kind) {
+      case 'arrow':
+        return `<path d="M${n(cx - dir * s * 0.5)} ${n(y - s * 0.5)}L${n(cx + dir * s * 0.5)} ${n(y)}L${n(cx - dir * s * 0.5)} ${n(y + s * 0.5)}" fill="none" stroke="${stroke}" stroke-width="${n(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`
+      case 'triangle':
+        return `<path d="M${n(cx - dir * s * 0.5)} ${n(y - s * 0.45)}L${n(cx + dir * s * 0.5)} ${n(y)}L${n(cx - dir * s * 0.5)} ${n(y + s * 0.45)}Z" fill="${stroke}"/>`
+      case 'circle':
+        return `<circle cx="${n(cx)}" cy="${n(y)}" r="${n(s * 0.4)}" fill="${stroke}"/>`
+      case 'square':
+        return `<rect x="${n(cx - s * 0.4)}" y="${n(y - s * 0.4)}" width="${n(s * 0.8)}" height="${n(s * 0.8)}" fill="${stroke}"/>`
+      case 'bar':
+        return `<line x1="${n(cx)}" y1="${n(y - s * 0.5)}" x2="${n(cx)}" y2="${n(y + s * 0.5)}" stroke="${stroke}" stroke-width="${n(sw)}" stroke-linecap="round"/>`
+      default:
+        return ''
+    }
+  }
+  const inset = (kind: string) => (kind === 'none' ? 0 : s * 0.55)
+  const squash =
+    el.height !== h || el.width !== w
+      ? ` transform="scale(${n(el.width / w)} ${n(el.height / h)})"`
+      : ''
+  return `<g${squash}><line x1="${n(inset(el.startCap))}" y1="${n(y)}" x2="${n(w - inset(el.endCap))}" y2="${n(y)}" stroke="${stroke}" stroke-width="${n(sw)}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="${el.strokeStyle === 'dotted' ? 'round' : 'butt'}"/>${cap(el.startCap, true)}${cap(el.endCap, false)}</g>`
+}
+
+function transformText(text: string, mode: TextElement['textTransform']): string {
+  if (mode === 'uppercase') return text.toUpperCase()
+  if (mode === 'lowercase') return text.toLowerCase()
+  if (mode === 'capitalize') return text.replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase())
+  return text
+}
+
+/** explicit line breaks only; x follows the alignment (used without a browser) */
+function simpleLines(el: TextElement): TextLine[] {
+  const lh = el.fontSize * el.lineHeight
+  const x = el.align === 'center' ? el.width / 2 : el.align === 'right' ? el.width : 0
+  let item = 0
+  return el.text.split('\n').map((line, i) => {
+    let text = line
+    if (el.listStyle === 'bullet' && line.trim()) text = `• ${line}`
+    if (el.listStyle === 'number' && line.trim()) text = `${++item}. ${line}`
+    return { y: i * lh + (lh - el.fontSize) / 2 + el.fontSize * 0.8, segments: [{ x, text }] }
+  })
+}
+
+function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
+  const lines = measure ? measure(el) : simpleLines(el)
+  const anchor = measure
+    ? 'start'
+    : el.align === 'center'
+      ? 'middle'
+      : el.align === 'right'
+        ? 'end'
+        : 'start'
+  const deco = [el.underline ? 'underline' : '', el.strike ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ')
+  const attrs = [
+    `font-family="'${esc(el.fontFamily)}', sans-serif"`,
+    `font-size="${n(el.fontSize)}"`,
+    `font-weight="${el.fontWeight}"`,
+    el.italic ? 'font-style="italic"' : '',
+    `fill="${esc(el.color)}"`,
+    el.letterSpacing ? `letter-spacing="${n(el.letterSpacing * el.fontSize)}"` : '',
+    anchor !== 'start' ? `text-anchor="${anchor}"` : '',
+    deco ? `text-decoration="${deco}"` : '',
+    el.strokeWidth && el.strokeColor
+      ? `stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}"`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const spans = lines
+    .flatMap((line) =>
+      line.segments
+        .filter((s) => s.text.length > 0)
+        .map(
+          (s) =>
+            `<tspan x="${n(s.x)}" y="${n(line.y)}">${esc(transformText(s.text, el.textTransform))}</tspan>`,
+        ),
+    )
+    .join('')
+  const bg = el.backgroundColor
+    ? `<rect width="${n(el.width)}" height="${n(el.height)}" fill="${esc(el.backgroundColor)}"/>`
+    : ''
+  return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>`
+}
+
+function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
+  if (el.hidden) return ''
+  let body = ''
+  if (el.type === 'shape') body = shapeSvg(el, defs)
+  else if (el.type === 'image') body = imageSvg(el, defs)
+  else if (el.type === 'line') body = lineSvg(el)
+  else if (el.type === 'text') body = textSvg(el, defs, opts.measure)
+  else if (el.type === 'group') body = el.children.map((c) => elementSvg(c, defs, opts)).join('')
+  const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
+  const opacity = el.opacity !== undefined && el.opacity < 1 ? ` opacity="${n(el.opacity)}"` : ''
+  return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`
+}
+
+function fontFamilies(els: CanvasElement[], out = new Set<string>()): Set<string> {
+  for (const el of els) {
+    if (el.type === 'text') out.add(el.fontFamily)
+    if (el.type === 'group') fontFamilies(el.children, out)
+  }
+  return out
+}
+
+export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOptions = {}): string {
+  const page = doc.pages[pageIndex]
+  const w = doc.width
+  const h = pageHeight(doc, page)
+  const defs = new Defs(`p${pageIndex + 1}-`)
+  const background = `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>`
+  const body = page.elements.map((el) => elementSvg(el, defs, opts)).join('\n')
+  const fonts = googleFontsHref([...fontFamilies(page.elements)], fontAvailability)
+  const style = fonts ? `<style>@import url(${esc(fonts)});</style>\n` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}">
+<defs>
+${style}${defs}
+</defs>
+${background}
+${body}
+</svg>
+`
+}
+
+/** SVG of the chosen pages: one file, or a zip when there are several */
+export async function exportSvg(
+  doc: ArtboardDocument,
+  pageIndexes: number[],
+  opts: SvgOptions = {},
+): Promise<Blob> {
+  const ready = await inlineBlobImages(doc)
+  if (pageIndexes.length === 1)
+    return new Blob([pageToSvg(ready, pageIndexes[0], opts)], { type: 'image/svg+xml' })
+  const slugs = pageSlugs(ready, { firstIsIndex: false })
+  const files: Record<string, Uint8Array> = {}
+  for (const i of pageIndexes)
+    files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(pageToSvg(ready, i, opts))
+  return new Blob([zipSync(files) as BlobPart], { type: 'application/zip' })
+}

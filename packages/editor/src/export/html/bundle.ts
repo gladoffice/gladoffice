@@ -142,7 +142,7 @@ export function buildHtmlFiles(
 }
 
 /** blob: pictures (just uploaded, not yet saved) become data URLs so they can be exported */
-async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
+export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
   const out = structuredClone(doc)
   const jobs: Promise<void>[] = []
   const visit = (els: CanvasElement[]) => {
