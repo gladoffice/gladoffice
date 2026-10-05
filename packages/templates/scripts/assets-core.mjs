@@ -80,13 +80,24 @@ export function imageSize(buf, name) {
 /** Reasons an SVG is unsafe or non-portable inside <img> / exports */
 export function svgProblems(text) {
   const out = []
+  const local = (v) => v.startsWith('#') || v.startsWith('data:')
   if (/<script\b/i.test(text)) out.push('svg contains <script>')
-  if (/\son[a-z]+\s*=/i.test(text)) out.push('svg contains an on* event handler')
+  // handlers may follow whitespace, a quote or a slash: <svg/onload=…>
+  if (/(?:^|[\s/"'])on[a-z]+\s*=/i.test(text)) out.push('svg contains an on* event handler')
   if (/<foreignObject\b/i.test(text)) out.push('svg contains <foreignObject>')
-  for (const m of text.matchAll(/(?:xlink:)?href\s*=\s*["']([^"']*)["']/gi)) {
-    if (!m[1].startsWith('#') && !m[1].startsWith('data:'))
-      out.push(`svg references external "${m[1]}"`)
+  // quoted or unquoted href / xlink:href
+  for (const m of text.matchAll(/(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+    const v = (m[1] ?? m[2] ?? m[3]).trim()
+    if (!local(v)) out.push(`svg references external "${v}"`)
   }
+  // <set>/<animate> can rewrite an href at runtime
+  if (/<(?:set|animate)\b[^>]*attributeName\s*=\s*["']?(?:xlink:)?href/i.test(text))
+    out.push('svg animates an href')
+  // CSS: url(…) to anything but a fragment or data URL, and @import
+  for (const m of text.matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi)) {
+    if (!local(m[2].trim())) out.push(`svg css references external "${m[2].trim()}"`)
+  }
+  if (/@import\b/i.test(text)) out.push('svg css uses @import')
   return out
 }
 

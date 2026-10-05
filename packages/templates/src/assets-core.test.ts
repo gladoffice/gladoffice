@@ -77,6 +77,24 @@ describe('svgProblems', () => {
   })
 })
 
+describe('svgProblems: known bypass forms', () => {
+  it('rejects handlers after a slash, unquoted and animated hrefs, CSS urls and imports', () => {
+    for (const bad of [
+      '<svg/onload="alert(1)"></svg>',
+      '<svg><a href=javascript:alert(1)><rect/></a></svg>',
+      '<svg><a><set attributeName="href" to="javascript:alert(1)"/><rect/></a></svg>',
+      '<svg><rect style="fill:url(https://evil.example/x.svg#p)"/></svg>',
+      '<svg><style>@import "https://evil.example/x.css";</style></svg>',
+    ])
+      expect(svgProblems(bad), bad).not.toEqual([])
+  })
+  it('still accepts local fragment and data references', () => {
+    expect(
+      svgProblems('<svg><rect fill="url(#grad)" style="filter:url(#soft)"/><use href="#a"/></svg>'),
+    ).toEqual([])
+  })
+})
+
 describe('checkAsset', () => {
   it('passes a registered, in-budget file', () => {
     const a = fixture({ 'img/dot.webp': WEBP_1x1 }, { 'dot.webp': entry() })
