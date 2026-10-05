@@ -14,7 +14,7 @@ import {
 import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'
-import { useCatalogSearch } from '../lib/catalogSearch'
+import { prefetchCatalogSearch, useCatalogSearch } from '../lib/catalogSearch'
 
 type Orientation = 'all' | 'portrait' | 'landscape' | 'square'
 
@@ -103,7 +103,8 @@ export default function TemplatesPage() {
     }
   }, [query])
 
-  const engine = useCatalogSearch()
+  // the multilingual index (several MB) loads only once the visitor searches
+  const engine = useCatalogSearch(!!query.trim())
   const searching = !!query.trim() && !engine
   const results = useMemo(() => {
     let list: TemplateMeta[]
@@ -180,6 +181,7 @@ export default function TemplatesPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onFocus={prefetchCatalogSearch}
                 placeholder={t('Search by name, tag or style')}
                 className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
               />

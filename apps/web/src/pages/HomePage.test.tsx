@@ -13,6 +13,11 @@ vi.mock('../components/TemplateCard', () => ({
   ),
 }))
 vi.mock('../lib/docs', async (orig) => ({ ...(await orig<object>()), listDocs: async () => [] }))
+const loadSearchResources = vi.fn(async () => ({}))
+vi.mock('@artboard/templates', async (orig) => ({
+  ...(await orig<object>()),
+  loadSearchResources: () => loadSearchResources(),
+}))
 
 const { default: HomePage } = await import('./HomePage')
 afterEach(cleanup)
@@ -62,5 +67,13 @@ describe('HomePage shelves', () => {
     expect(within(grid).getAllByRole('link')).toHaveLength(TEMPLATE_CATEGORIES.length)
     const n = TEMPLATE_INDEX.filter((t) => t.category === 'poster').length
     expect(within(grid).getByRole('link', { name: new RegExp(`Poster.*${n}`) })).toBeTruthy()
+  })
+})
+
+describe('HomePage search data', () => {
+  it('does not download the multilingual search data until the visitor searches', async () => {
+    renderHome()
+    await new Promise((r) => setTimeout(r, 2000))
+    expect(loadSearchResources).not.toHaveBeenCalled()
   })
 })

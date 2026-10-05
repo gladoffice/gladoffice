@@ -50,6 +50,11 @@ export function loadSearchResources(): Promise<SearchResources> {
       .catch(() => ({})),
     // dynamic: a static import anywhere would pull the table into the main chunk
     import('./category-synonyms').then((m) => m.CATEGORY_SYNONYMS as Record<string, string[]>),
-  ]).then(([extras, lexicon, categoryTerms]) => ({ extras, lexicon, categoryTerms }))
+  ])
+    .then(([extras, lexicon, categoryTerms]) => ({ extras, lexicon, categoryTerms }))
+    .catch((err) => {
+      resources = null // a failed chunk load must not stick: retry on the next search
+      throw err
+    })
   return resources
 }

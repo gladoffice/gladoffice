@@ -77,7 +77,6 @@ export default function HomePage() {
 
   useEffect(() => {
     listDocs().then(setRecent)
-    prefetchCatalogSearch()
   }, [])
 
   const startBlank = async (width: number, height: number, name?: string) => {
@@ -188,6 +187,8 @@ export default function HomePage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              // the visitor is about to search: warm the multilingual index now
+              onFocus={prefetchCatalogSearch}
               placeholder={t(
                 'Search thousands of templates — “birthday”, “minimal resume”, “sale”…',
               )}
