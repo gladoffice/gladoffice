@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEditor } from '../../store/editorStore'
@@ -6,10 +6,16 @@ import { useT } from '../../i18n'
 import { PageRenderer } from '../canvas/renderers'
 import { useUi } from '../uiState'
 import { pageHeight } from '../../utils/pages'
+import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
+import { oabPlayer } from '../../animation/player'
+import { buildTimeline } from '../../animation/timeline'
+
+type Nav = 'forward' | 'back'
 
 /**
  * Full-screen presenter: one page at a time, scaled to fit.
- * → / Space / PageDown / click = next · ← / PageUp = back · Home/End · Esc = exit.
+ * → / Space / PageDown / click = next build or page · ← / PageUp = back (shown finished)
+ * · Home/End · Esc = exit. Entrance animations, click builds, page transitions and links play.
  */
 export function PresentMode() {
   const presenting = useUi((s) => s.presenting)
@@ -22,6 +28,9 @@ function Presenter() {
   const doc = useEditor((s) => s.doc)
   const setPresenting = useUi((s) => s.setPresenting)
   const [index, setIndex] = useState(() => useEditor.getState().pageIndex)
+  const [nav, setNav] = useState<Nav>('forward')
+  const pageRef = useRef<HTMLDivElement>(null)
+  const player = useRef<ReturnType<typeof oabPlayer> | null>(null)
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
   const [chrome, setChrome] = useState(true)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -35,7 +44,15 @@ function Presenter() {
     useEditor.getState().setPageIndex(index)
   }
 
-  const go = (i: number) => setIndex(Math.max(0, Math.min(count - 1, i)))
+  const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
+    setNav(how)
+    setIndex(Math.max(0, Math.min(count - 1, i)))
+  }
+  /** the next click build, or the next page once the builds are used up */
+  const forward = () => {
+    if (player.current?.next()) return
+    go(index + 1, 'forward')
+  }
 
   useEffect(() => {
     rootRef.current?.requestFullscreen?.().catch(() => undefined)
@@ -54,10 +71,10 @@ function Presenter() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(index + 1)
+      if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(index - 1)
       else if (e.key === 'Home') go(0)
-      else if (e.key === 'End') go(count - 1)
+      else if (e.key === 'End') go(count - 1, 'back')
       else if (e.key === 'Escape') exit()
       else return
       e.preventDefault()
@@ -80,6 +97,23 @@ function Presenter() {
   }, [])
 
   const page = doc.pages[Math.min(index, count - 1)]
+
+  // start each page hidden and play it in, or show it finished when coming back to it
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay only when the page changes
+  useLayoutEffect(() => {
+    const el = pageRef.current
+    if (!el) return
+    const p = oabPlayer(el, buildTimeline(page))
+    player.current = p
+    if (nav === 'back') p.finish()
+    else {
+      p.reset()
+      void p.playAuto()
+    }
+    return () => p.finish()
+  }, [page.id])
+
+  const hasBuilds = buildTimeline(page).clicks.length > 0
   const ph = pageHeight(doc, page)
   // long web pages fit the width and scroll; everything else fits the screen
   const long = ph / doc.width > (size.h / size.w) * 1.6
@@ -89,18 +123,41 @@ function Presenter() {
     <div
       ref={rootRef}
       className={`fixed inset-0 z-[120] flex select-none justify-center bg-black ${
-        long ? 'items-start overflow-y-auto' : 'items-center'
+        long ? 'items-start overflow-y-auto overflow-x-hidden' : 'items-center overflow-hidden'
       }`}
       style={{ cursor: chrome ? 'default' : 'none' }}
       onPointerMove={poke}
       onClick={(e) => {
-        // left half goes back, right half forward (like most slide viewers)
+        const linked = (e.target as HTMLElement).closest?.('[data-link-page],[data-link-url]')
+        const target = linked?.getAttribute('data-link-page')
+        const url = linked?.getAttribute('data-link-url')
+        if (target) {
+          const i = doc.pages.findIndex((p) => p.id === target)
+          // a link to a deleted page is ignored
+          if (i >= 0) return go(i, 'forward')
+        } else if (url) {
+          window.open(url, '_blank', 'noopener')
+          return
+        }
+        // left part goes back, the rest forward (like most slide viewers)
         if (e.clientX < window.innerWidth * 0.3) go(index - 1)
-        else go(index + 1)
+        else forward()
       }}
     >
-      <div style={{ width: doc.width * scale, height: ph * scale }}>
-        <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }}>
+      <style>{ANIMATION_CSS}</style>
+      <div
+        key={page.id}
+        className="oab-tr"
+        style={{
+          width: doc.width * scale,
+          height: ph * scale,
+          animation:
+            page.transition && nav === 'forward'
+              ? transitionAnimation(page.transition.effect, page.transition.duration)
+              : undefined,
+        }}
+      >
+        <div ref={pageRef} style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }}>
           <PageRenderer page={page} width={doc.width} height={ph} />
         </div>
       </div>
@@ -126,8 +183,8 @@ function Presenter() {
         <button
           type="button"
           aria-label={t('Next page')}
-          onClick={() => go(index + 1)}
-          disabled={index === count - 1}
+          onClick={forward}
+          disabled={index === count - 1 && !hasBuilds}
           className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-30"
         >
           <ChevronRight size={18} />

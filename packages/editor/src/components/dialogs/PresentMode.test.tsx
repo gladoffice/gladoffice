@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { useEditor } from '../../store/editorStore'
+import { createDocument, createPage, createText } from '../../utils/factory'
+import { useUi } from '../uiState'
+import { PresentMode } from './PresentMode'
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let root: Root
+let host: HTMLDivElement
+const built = createText({
+  id: 'built',
+  animation: { effect: 'fade', duration: 300, delay: 0, trigger: 'click', order: 0 },
+})
+const linker = createText({ id: 'linker' })
+
+beforeEach(() => {
+  const doc = createDocument({ width: 800, height: 600 })
+  const second = createPage()
+  second.elements = [createText({ id: 'on-two' })]
+  doc.pages[0].elements = [built, { ...linker, link: { page: second.id } }]
+  doc.pages.push(second)
+  useEditor.getState().loadDoc(doc)
+  useEditor.getState().setPageIndex(0)
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+  act(() => {
+    useUi.getState().setPresenting(true)
+    root.render(<PresentMode />)
+  })
+})
+afterEach(() => {
+  act(() => {
+    useUi.getState().setPresenting(false)
+    root.unmount()
+  })
+  host.remove()
+})
+
+const key = (k: string) =>
+  act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: k })))
+const node = (id: string) => document.querySelector(`[data-el-id="${id}"]`) as HTMLElement | null
+const counter = () => document.body.textContent?.match(/(\d+) \/ 2/)?.[1]
+
+describe('PresentMode', () => {
+  it('reveals click builds before turning the page', () => {
+    expect(node('built')?.classList.contains('oab-anim-hidden')).toBe(true)
+    key('ArrowRight')
+    expect(counter()).toBe('1')
+    expect(node('built')?.classList.contains('oab-anim-hidden')).toBe(false)
+    key('ArrowRight')
+    expect(counter()).toBe('2')
+    expect(node('on-two')).not.toBeNull()
+  })
+
+  it('going back shows the previous page finished', () => {
+    key('ArrowRight')
+    key('ArrowRight')
+    key('ArrowLeft')
+    expect(counter()).toBe('1')
+    expect(node('built')?.classList.contains('oab-anim-hidden')).toBe(false)
+  })
+
+  it('follows a link to another page', () => {
+    act(() =>
+      node('linker')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })),
+    )
+    expect(counter()).toBe('2')
+  })
+})
