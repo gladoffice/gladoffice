@@ -40,6 +40,11 @@ registerLocaleDict('fr', {
   // TemplateCard
   'Opening…': 'Ouverture…',
   'Click to edit': 'Cliquer pour modifier',
+  Presentations: 'Présentations',
+  Websites: 'Sites web',
+  'Mobile apps': 'Applis mobiles',
+  'More kinds of templates': 'Autres types de modèles',
+  'See all': 'Tout voir',
   'Use this template': 'Utiliser ce modèle',
 
   // TemplatesPage
@@ -99,6 +104,11 @@ registerLocaleDict('zh', {
   // TemplateCard
   'Opening…': '打开中…',
   'Click to edit': '点击编辑',
+  Presentations: '演示文稿',
+  Websites: '网页',
+  'Mobile apps': '手机应用',
+  'More kinds of templates': '更多类型的模板',
+  'See all': '查看全部',
   'Use this template': '使用此模板',
 
   // TemplatesPage

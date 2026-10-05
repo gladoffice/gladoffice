@@ -4,17 +4,20 @@ import {
   confirmDialog,
   downloadBlob,
   parseOab,
-  rankByLanguage,
   toast,
   useLocale,
   useT,
   type ArtboardDocument,
-  type TemplateMeta,
   SIZE_PRESETS,
 } from 'artboard'
-import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
+import {
+  FEATURED,
+  TEMPLATE_CATEGORIES,
+  TEMPLATE_INDEX,
+  categoryLabel,
+} from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
-import { TemplateCard } from '../components/TemplateCard'
+import { TemplateShelf } from '../components/TemplateShelf'
 import { DocThumb } from '../components/DocThumb'
 import {
   deleteDoc,
@@ -26,33 +29,31 @@ import {
   shouldRemindBackup,
   snoozeBackupReminder,
 } from '../lib/docs'
+import { pickOnePerCategory, pickShelf } from '../lib/shelves'
 
-/**
- * Home-page picks: one strong template per category, in the visitor's
- * language when available, favouring designs that are ready to edit
- * (no photo frames to fill). Deterministic — same visitor, same page.
- */
-function featuredFor(locale: string, count: number): TemplateMeta[] {
-  const ranked = rankByLanguage(TEMPLATE_INDEX, locale)
-  const want = locale.split('-')[0]
-  const picks: TemplateMeta[] = []
-  const usedCats = new Set<string>()
-  const passes: ((m: TemplateMeta) => boolean)[] = [
-    (m) => m.lang === want && !m.photos,
-    (m) => m.lang === want,
-    (m) => !m.photos,
-    () => true,
-  ]
-  for (const ok of passes) {
-    for (const m of ranked) {
-      if (picks.length >= count) return picks
-      if (usedCats.has(m.category) || !ok(m)) continue
-      usedCats.add(m.category)
-      picks.push(m)
-    }
-  }
-  return picks
-}
+// homepage shelves: one per headline category, then one template from each other kind
+const SHELVES = [
+  {
+    category: 'presentation',
+    title: 'Presentations',
+    count: 4,
+    columns: 'grid-cols-2 lg:grid-cols-4',
+  },
+  { category: 'website', title: 'Websites', count: 3, columns: 'grid-cols-1 sm:grid-cols-3' },
+  { category: 'mobile-app', title: 'Mobile apps', count: 4, columns: 'grid-cols-2 sm:grid-cols-4' },
+] as const
+const MORE_CATEGORIES = [
+  'social-post',
+  'social-story',
+  'poster',
+  'resume',
+  'invitation',
+  'business-card',
+  'youtube-thumbnail',
+  'infographic',
+  'flyer',
+  'logo',
+]
 
 const QUICK_SIZES = [
   'Instagram Post',
@@ -93,7 +94,34 @@ export default function HomePage() {
     }
   }
 
-  const featured = useMemo(() => featuredFor(locale, 10), [locale])
+  const shelves = useMemo(
+    () =>
+      SHELVES.map((s) => ({
+        ...s,
+        total: TEMPLATE_INDEX.filter((x) => x.category === s.category).length,
+        items: pickShelf(TEMPLATE_INDEX, {
+          category: s.category,
+          count: s.count,
+          locale,
+          curated: FEATURED[s.category],
+        }),
+      })),
+    [locale],
+  )
+  const more = useMemo(
+    () =>
+      pickOnePerCategory(TEMPLATE_INDEX, {
+        categories: MORE_CATEGORIES,
+        locale,
+        curated: FEATURED.more,
+      }),
+    [locale],
+  )
+  const counts = useMemo(() => {
+    const c = new Map<string, number>()
+    for (const x of TEMPLATE_INDEX) c.set(x.category, (c.get(x.category) ?? 0) + 1)
+    return c
+  }, [])
   const [remind, setRemind] = useState(false)
   useEffect(() => setRemind(shouldRemindBackup(recent.length)), [recent.length])
 
@@ -297,39 +325,51 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* categories */}
-      <section className="mx-auto max-w-6xl px-4 pt-12">
-        <h2 className="mb-3 text-xl font-bold text-ink-950">{t('Browse by category')}</h2>
-        <div className="flex flex-wrap gap-2">
+      {/* template shelves */}
+      {shelves.map((s) => (
+        <TemplateShelf
+          key={s.category}
+          title={t(s.title)}
+          category={s.category}
+          total={s.total}
+          items={s.items}
+          columns={s.columns}
+        />
+      ))}
+      <TemplateShelf
+        title={t('More kinds of templates')}
+        items={more}
+        columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+        categoryLinks
+      />
+
+      {/* categories with counts */}
+      <section aria-labelledby="browse-cats" className="mx-auto max-w-6xl px-4 pt-12">
+        <h2 id="browse-cats" className="mb-3 text-xl font-bold text-ink-950">
+          {t('Browse by category')}
+        </h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {TEMPLATE_CATEGORIES.map((c) => (
             <Link
               key={c.id}
               to={`/templates/${c.id}`}
-              className="rounded-xl border border-ink-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition-all hover:-translate-y-0.5 hover:border-brand-400 hover:text-brand-700 hover:shadow-sm"
+              className="flex items-baseline justify-between rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm font-semibold text-ink-700 transition-all hover:-translate-y-0.5 hover:border-brand-400 hover:text-brand-700 hover:shadow-sm"
             >
-              {categoryLabel(c.id, locale)}
+              <span>{categoryLabel(c.id, locale)}</span>
+              <span className="text-xs font-medium text-ink-400">{counts.get(c.id) ?? 0}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* featured templates */}
-      <section className="mx-auto max-w-6xl px-4 pt-12">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-xl font-bold text-ink-950">{t('Start from a template')}</h2>
-          <Link
-            to="/templates"
-            className="text-sm font-semibold text-brand-600 hover:text-brand-700"
-          >
-            {t('Browse all')} {TEMPLATE_INDEX.length} →
-          </Link>
-        </div>
-        <div className="columns-2 gap-4 sm:columns-3 lg:columns-5 [&>*]:mb-4 [&>*]:break-inside-avoid">
-          {featured.map((t) => (
-            <TemplateCard key={t.id} meta={t} />
-          ))}
-        </div>
-      </section>
+      <div className="mx-auto max-w-6xl px-4 pb-4 pt-10 text-center">
+        <Link
+          to="/templates"
+          className="inline-block rounded-full bg-ink-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+        >
+          {t('Browse all')} {TEMPLATE_INDEX.length} →
+        </Link>
+      </div>
 
       <SiteFooter />
     </div>
