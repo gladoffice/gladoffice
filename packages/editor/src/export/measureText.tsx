@@ -3,6 +3,50 @@ import { ElementNode } from '../components/canvas/renderers'
 import type { TextElement } from '../types'
 import type { TextLine } from './svg'
 
+/** one character's box as the browser laid it out; `source` = which text node it came from */
+export interface Glyph {
+  ch: string
+  left: number
+  right: number
+  top: number
+  height: number
+  source: number
+}
+
+/**
+ * Glyphs (in text order) → rows → segments. A row starts when the glyph drops below the
+ * current one; a segment breaks on a horizontal jump (either direction, so right-to-left
+ * text — whose glyphs move leftwards — stays one segment) or a new text node with a gap.
+ * A segment's `left` is its leftmost glyph, where the drawn text must start.
+ */
+export function groupGlyphs(
+  glyphs: Glyph[],
+  fontSize: number,
+): { top: number; segs: { left: number; right: number; text: string }[] }[] {
+  type Seg = { left: number; right: number; text: string; source: number }
+  const rows: { top: number; segs: Seg[] }[] = []
+  for (const g of glyphs) {
+    let row = rows[rows.length - 1]
+    if (!row || g.top > row.top + g.height * 0.5) {
+      row = { top: g.top, segs: [] }
+      rows.push(row)
+    }
+    const seg = row.segs[row.segs.length - 1]
+    const gap = seg ? Math.max(g.left - seg.right, seg.left - g.right) : 0
+    if (!seg || gap > fontSize * 0.6 || (seg.source !== g.source && gap > 1)) {
+      row.segs.push({ left: g.left, right: g.right, text: g.ch, source: g.source })
+    } else {
+      seg.text += g.ch
+      seg.left = Math.min(seg.left, g.left)
+      seg.right = Math.max(seg.right, g.right)
+    }
+  }
+  return rows.map((r) => ({
+    top: r.top,
+    segs: r.segs.map(({ left, right, text }) => ({ left, right, text })),
+  }))
+}
+
 /**
  * Lines of a text element exactly as the browser wraps them: the element is rendered
  * off-screen with the canvas renderer, then every character's box is read back.
@@ -42,10 +86,8 @@ export function measureTextLines(el: TextElement): TextLine[] {
     const baseline = probe.getBoundingClientRect().bottom
     probe.remove()
 
-    type Row = { top: number; segs: { x: number; right: number; text: string; node: Text }[] }
-    const rows: Row[] = []
-    let ascent: number | null = null
-    for (const node of texts) {
+    const glyphs: Glyph[] = []
+    texts.forEach((node, source) => {
       const s = node.data
       for (let i = 0; i < s.length; ) {
         const len = (s.codePointAt(i) ?? 0) > 0xffff ? 2 : 1
@@ -53,29 +95,15 @@ export function measureTextLines(el: TextElement): TextLine[] {
         const r = ch === '\n' ? null : charRect(node, i, len)
         i += len
         if (!r || (r.width === 0 && r.height === 0)) continue
-        if (ascent === null) ascent = baseline - r.top
-        let row = rows[rows.length - 1]
-        if (!row || r.top > row.top + r.height * 0.5) {
-          row = { top: r.top, segs: [] }
-          rows.push(row)
-        }
-        let seg = row.segs[row.segs.length - 1]
-        if (
-          !seg ||
-          r.left - seg.right > el.fontSize * 0.6 ||
-          (seg.node !== node && r.left - seg.right > 1)
-        ) {
-          seg = { x: r.left, right: r.right, text: '', node }
-          row.segs.push(seg)
-        }
-        seg.text += ch
-        seg.right = Math.max(seg.right, r.right)
+        glyphs.push({ ch, left: r.left, right: r.right, top: r.top, height: r.height, source })
       }
-    }
+    })
+    const rows = groupGlyphs(glyphs, el.fontSize)
+    const ascent = glyphs.length ? baseline - glyphs[0].top : null
     return rows.map((row) => ({
       y: row.top - origin.top + (ascent ?? el.fontSize * 0.8),
       segments: row.segs
-        .map((s) => ({ x: s.x - origin.left, text: s.text.replace(/\s+$/, '') }))
+        .map((s) => ({ x: s.left - origin.left, text: s.text.replace(/\s+$/, '') }))
         .filter((s) => s.text),
     }))
   } finally {
