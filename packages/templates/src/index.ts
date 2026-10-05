@@ -1,5 +1,8 @@
 import type { Template, TemplateMeta } from 'artboard'
 import metas from './index.json'
+import { resolveAssetRefs } from './assets'
+
+export { assetUrl, resolveAssetRefs } from './assets'
 
 export { TEMPLATE_CATEGORIES, categoryLabel, type TemplateCategoryId } from './categories'
 
@@ -20,10 +23,10 @@ for (const [path, load] of Object.entries(loaders)) {
   byId.set(id, load)
 }
 
-/** Load full template content on demand (code-split per template) */
+/** Load full template content on demand (code-split per template), asset refs resolved */
 export async function loadTemplate(id: string): Promise<Template> {
   const load = byId.get(id)
   if (!load) throw new Error(`Unknown template: ${id}`)
   const mod = await load()
-  return mod.default
+  return resolveAssetRefs(mod.default)
 }

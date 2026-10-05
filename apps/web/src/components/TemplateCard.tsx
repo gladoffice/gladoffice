@@ -4,6 +4,7 @@ import {
   PageThumbnail,
   ensureDocumentFonts,
   fontAvailability,
+  inlineTemplateImages,
   localized,
   useLocale,
   useT,
@@ -63,7 +64,7 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
     if (busy) return
     setBusy(true)
     try {
-      const doc = docFromTemplate(await ensureLoaded())
+      const doc = docFromTemplate(await inlineTemplateImages(await ensureLoaded()))
       await saveDoc(doc)
       navigate(`/editor/${doc.id}`)
     } finally {

@@ -31,6 +31,7 @@ export {
   createShape,
   createLine,
 } from './utils/factory'
+export { inlineTemplateImages } from './utils/inlineImages'
 export { serializeDoc, parseOab, downloadBlob, safeFileName } from './export/oab'
 export { rasterizePage } from './export/rasterize'
 export { exportPdf } from './export/pdf'

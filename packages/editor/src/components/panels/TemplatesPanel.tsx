@@ -9,6 +9,7 @@ import { PageThumbnail } from '../canvas/renderers'
 import { Segmented, toast } from '../ui'
 import { choiceDialog } from '../overlays'
 import { clonePageWithNewIds, resizePageContent } from '../../utils/resize'
+import { inlineTemplateImages } from '../../utils/inlineImages'
 import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
 
 /** Template gallery: searchable, lazily-rendered thumbnails. */
@@ -187,7 +188,7 @@ function TemplateCard({ meta }: { meta: TemplateMeta }) {
       toast(t('Could not load template'))
       return
     }
-    await chooseAndApply(full)
+    await chooseAndApply(await inlineTemplateImages(full))
   }
 
   const loc = localized(meta, locale)
