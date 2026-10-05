@@ -26,7 +26,15 @@ describe('buildTimeline', () => {
     expect(t.auto.map((s) => s.id)).toEqual([b.id, c.id, a.id])
   })
 
-  it('splits auto steps from click steps, one click per element', () => {
+  it('click elements sharing an order are revealed by the same click', () => {
+    const a = createText({ animation: anim({ trigger: 'click', order: 1 }) })
+    const b = createText({ animation: anim({ trigger: 'click', order: 2 }) })
+    const c = createText({ animation: anim({ trigger: 'click', order: 1, delay: 150 }) })
+    const t = buildTimeline(page([a, b, c]))
+    expect(t.clicks.map((g) => g.map((s) => s.id))).toEqual([[a.id, c.id], [b.id]])
+  })
+
+  it('splits auto steps from click steps, one click per order', () => {
     const a = createText({ animation: anim({ trigger: 'click', order: 3 }) })
     const b = createText({
       animation: anim({ order: 1, effect: 'zoom', duration: 700, delay: 100 }),

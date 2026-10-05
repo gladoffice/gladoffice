@@ -200,7 +200,8 @@ Optional entrance animations (played in present mode and in the HTML export):
 - `duration` 100–5000 ms; `delay` 0–10000 ms after the previous step of the same group starts.
 - `trigger`: `auto` (when the page appears; on websites, when scrolled into view) or `click`
   (each click / → key reveals the next one; presentations only).
-- `order`: play order on the page (ascending). Animate a group to move it as one.
+- `order`: play order on the page (ascending). Animate a group to move it as one. Click
+  elements that share an `order` are revealed by the same click (a number and its label).
 - Pages may set `"transition": { "effect": "fade"|"push"|"zoom", "duration": 600 }`.
 - Taste: title first (fly-up 600), supporting text fades 120 ms apart, images zoom; never
   animate full-page backgrounds; use `click` only for builds a speaker reveals.

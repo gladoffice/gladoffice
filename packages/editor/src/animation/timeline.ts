@@ -15,7 +15,8 @@ export interface Timeline {
 }
 
 /** Collects the page's animations (groups and their children included) in play order:
- * ascending `order`, ties kept in document order. Each click element is its own click. */
+ * ascending `order`, ties kept in document order. Click elements that share an `order` are
+ * revealed by the same click (a number and its label, a multi-selection). */
 export function buildTimeline(page: Page): Timeline {
   const found: { el: CanvasElement; index: number }[] = []
   const walk = (els: CanvasElement[]) => {
@@ -31,12 +32,17 @@ export function buildTimeline(page: Page): Timeline {
   )
 
   const timeline: Timeline = { auto: [], clicks: [] }
+  let lastClickOrder: number | null = null
   for (const { el } of found) {
     const a = el.animation
     if (!a) continue
     const step: Step = { id: el.id, effect: a.effect, duration: a.duration, delay: a.delay }
-    if (a.trigger === 'click') timeline.clicks.push([step])
-    else timeline.auto.push(step)
+    if (a.trigger !== 'click') timeline.auto.push(step)
+    else if (a.order === lastClickOrder) timeline.clicks[timeline.clicks.length - 1].push(step)
+    else {
+      timeline.clicks.push([step])
+      lastClickOrder = a.order
+    }
   }
   return timeline
 }
