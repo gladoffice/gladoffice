@@ -46,6 +46,22 @@ describe('template catalog', () => {
     for (const name of Object.keys(assets.manifest)) expect(assets.files.has(name), name).toBe(true)
   })
 
+  it('featured.json only names existing templates of the right category', async () => {
+    const featured = JSON.parse(readFileSync(join(here, 'featured.json'), 'utf8')) as Record<
+      string,
+      string[]
+    >
+    const byId = new Map(index.map((m) => [m.id, m]))
+    for (const [shelf, ids] of Object.entries(featured)) {
+      for (const id of ids) {
+        expect(byId.has(id), `${shelf}: ${id}`).toBe(true)
+        if (shelf !== 'more') expect(byId.get(id)!.category, id).toBe(shelf)
+      }
+    }
+    const moreCats = featured.more.map((id) => byId.get(id)!.category)
+    expect(new Set(moreCats).size).toBe(moreCats.length)
+  })
+
   it('index.json carries images (filled frames) separately from photos (empty frames)', () => {
     for (const m of index as unknown as { id: string; photos?: number; images?: number }[]) {
       expect(typeof m.photos, m.id).toBe('number')
