@@ -6,6 +6,8 @@ const PORT = 5179
 // Unit/component tests live in src/**.test.tsx (vitest); e2e lives in e2e/**.spec.ts.
 export default defineConfig({
   testDir: './e2e',
+  // the dev server compiles the editor and the 3k-template gallery on demand
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

@@ -39,6 +39,7 @@ registerLocaleDict('fr', {
 
   // TemplateCard
   'Opening…': 'Ouverture…',
+  'Click to edit': 'Cliquer pour modifier',
   'Use this template': 'Utiliser ce modèle',
 
   // TemplatesPage
@@ -97,6 +98,7 @@ registerLocaleDict('zh', {
 
   // TemplateCard
   'Opening…': '打开中…',
+  'Click to edit': '点击编辑',
   'Use this template': '使用此模板',
 
   // TemplatesPage

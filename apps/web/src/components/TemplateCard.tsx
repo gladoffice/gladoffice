@@ -60,13 +60,21 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
     return loaded
   }
 
+  // a ref, not state: state updates land too late to stop a double click
+  const busyRef = useRef(false)
   const use = async () => {
-    if (busy) return
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     try {
       const doc = docFromTemplate(await inlineTemplateImages(await ensureLoaded()))
       await saveDoc(doc)
+      // stay locked: the route change has not committed yet, and a second click
+      // landing before it would create a second design
       navigate(`/editor/${doc.id}`)
+    } catch (err) {
+      busyRef.current = false
+      throw err
     } finally {
       setBusy(false)
     }
@@ -85,11 +93,12 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
         ref={ref}
         role="button"
         tabIndex={0}
-        onClick={openPreview}
+        onClick={() => void use()}
         onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
-            openPreview()
+            void use()
           }
         }}
         data-testid="template-card"
@@ -129,21 +138,43 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
               {meta.pageCount} {t('pages')}
             </span>
           )}
-          <div className="absolute inset-0 flex items-end justify-center gap-1.5 bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
-            <span className="mb-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink-700 shadow">
-              {t('Preview')}
+          <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
+            <span className="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow">
+              {busy ? t('Opening…') : t('Click to edit')}
             </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                void use()
-              }}
-              className="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow hover:bg-brand-700"
-            >
-              {busy ? t('Opening…') : t('Use')}
-            </button>
           </div>
+          <button
+            type="button"
+            aria-label={t('Preview')}
+            title={t('Preview')}
+            onClick={(e) => {
+              e.stopPropagation()
+              openPreview()
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation()
+                e.preventDefault()
+                openPreview()
+              }
+            }}
+            className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-ink-700 opacity-0 shadow transition-opacity hover:text-brand-700 focus:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
         </div>
         <div className="mt-1.5 px-0.5">
           <p className="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>

@@ -22,11 +22,14 @@ test('home → templates → search → preview → open a template in the edito
     .toBeLessThan(total)
   expect(await cards.count()).toBeGreaterThan(0)
 
-  // 4) a card opens the preview; "Use this template" routes into the editor
+  // 4) the preview button previews; clicking the card itself opens the editor
+  await cards.first().hover()
+  await cards.first().getByRole('button', { name: 'Preview' }).click()
+  await expect(page.getByRole('button', { name: 'Use this template' })).toBeEnabled({
+    timeout: 15_000,
+  })
+  await page.keyboard.press('Escape')
   await cards.first().click()
-  const use = page.getByRole('button', { name: 'Use this template' })
-  await expect(use).toBeEnabled({ timeout: 15_000 })
-  await use.click()
   await expect(page).toHaveURL(/#\/editor\//)
   await expect(page.getByText('Artboard').first()).toBeVisible({ timeout: 15_000 })
 
@@ -52,15 +55,14 @@ test('my designs lists what was created and backs it up', async ({ page }) => {
 })
 
 test('a template with artwork opens with self-contained images', async ({ page }) => {
+  // the first visit compiles the gallery and inlines ~1 MB of artwork; give it room
+  test.setTimeout(90_000)
   await page.goto('/#/templates/presentation?q=tidal')
   const card = page.getByTestId('template-card').first()
   await expect(card.locator('img').first()).toBeVisible({ timeout: 15_000 })
-  // before plan B lands the card has an explicit "Use" button; after plan B the card itself opens the editor
-  const useButton = card.getByRole('button', { name: /^Use$/ })
-  if (await useButton.count()) await useButton.click({ force: true })
-  else await card.click()
-  await expect(page).toHaveURL(/#\/editor\//)
+  await card.click()
+  await expect(page).toHaveURL(/#\/editor\//, { timeout: 30_000 })
   const img = page.locator('.oab-viewport img').first()
-  await expect(img).toBeVisible({ timeout: 15_000 })
+  await expect(img).toBeVisible({ timeout: 30_000 })
   expect(await img.getAttribute('src')).toMatch(/^data:image\//)
 })
