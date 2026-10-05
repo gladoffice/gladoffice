@@ -70,8 +70,15 @@ function Presenter() {
     }
   }, [])
 
+  const page = doc.pages[Math.min(index, count - 1)]
+  const ph = pageHeight(doc, page)
+  // long web pages fit the width and scroll; everything else fits the screen
+  const long = ph / doc.width > (size.h / size.w) * 1.6
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // on a long page the up/down arrows scroll it instead of turning pages
+      if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(index - 1)
       else if (e.key === 'Home') go(0)
@@ -83,7 +90,7 @@ function Presenter() {
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [index, count])
+  }, [index, count, long])
 
   const poke = () => {
     setChrome(true)
@@ -97,13 +104,14 @@ function Presenter() {
     }
   }, [])
 
-  const page = doc.pages[Math.min(index, count - 1)]
 
   // start each page hidden and play it in, or show it finished when coming back to it
   // biome-ignore lint/correctness/useExhaustiveDependencies: replay only when the page changes
   useLayoutEffect(() => {
     const el = pageRef.current
     if (!el) return
+    // a new page starts at its top (the previous one may have been scrolled)
+    if (rootRef.current) rootRef.current.scrollTop = 0
     const p = oabPlayer(el, buildTimeline(page))
     player.current = p
     if (nav === 'back') p.finish()
@@ -115,9 +123,6 @@ function Presenter() {
   }, [page.id])
 
   const hasBuilds = buildTimeline(page).clicks.length > 0
-  const ph = pageHeight(doc, page)
-  // long web pages fit the width and scroll; everything else fits the screen
-  const long = ph / doc.width > (size.h / size.w) * 1.6
   const scale = long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph)
 
   return createPortal(

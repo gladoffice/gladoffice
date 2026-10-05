@@ -85,4 +85,28 @@ describe('PresentMode', () => {
     expect(open).not.toHaveBeenCalled()
     open.mockRestore()
   })
+
+  it('long pages scroll with the arrow keys and open at the top', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    doc.pages[0].height = 4000
+    doc.pages.push(createPage())
+    doc.pages[1].height = 4000
+    const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')
+    const scrolled: number[] = []
+    Object.defineProperty(Element.prototype, 'scrollTop', {
+      configurable: true,
+      get: () => 0,
+      set: (v: number) => void scrolled.push(v),
+    })
+    try {
+      act(() => useEditor.getState().loadDoc(doc))
+      key('ArrowDown')
+      expect(counter()).toBe('1')
+      key('ArrowRight')
+      expect(counter()).toBe('2')
+      expect(scrolled).toContain(0)
+    } finally {
+      if (desc) Object.defineProperty(Element.prototype, 'scrollTop', desc)
+    }
+  })
 })
