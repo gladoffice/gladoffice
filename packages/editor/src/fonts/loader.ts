@@ -54,6 +54,20 @@ export function ensureFont(
   inject(href, `oab-font-${family.replace(/ /g, '-')}`)
 }
 
+/** One Google Fonts stylesheet URL for several families (same weights as the editor loads). */
+export function googleFontsHref(
+  families: string[],
+  lookup?: (family: string) => { weights: number[]; italic: boolean } | undefined,
+): string | null {
+  const params = [...new Set(families.filter(Boolean))].sort().map((family) => {
+    const available = lookup?.(family)
+    const weights = available ? WEIGHT_SET.filter((w) => available.weights.includes(w)) : [400, 700]
+    const final = weights.length ? weights : (available?.weights.slice(0, 3) ?? [400])
+    return familyParam(family, final, available?.italic ?? false)
+  })
+  return params.length ? `https://fonts.googleapis.com/css2?${params.join('&')}&display=swap` : null
+}
+
 /**
  * Tiny subset font used to preview a family name inside the font picker.
  * `extraText` adds representative glyphs to the subset (e.g. CJK samples so

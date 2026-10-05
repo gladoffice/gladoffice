@@ -4,6 +4,7 @@ import type { ArtboardDocument, GroupElement } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { extractAssets, pageSlugs } from './assets'
 import { renderPageMarkup } from './render'
+import { buildHtmlFiles, exportHtml } from './bundle'
 
 const PNG = `data:image/png;base64,${btoa('png-bytes')}`
 
@@ -81,5 +82,110 @@ describe('renderPageMarkup', () => {
     expect(ext?.getAttribute('target')).toBe('_blank')
     expect(box.querySelector('[data-el-id="dead"]')?.tagName).toBe('DIV')
     expect(box.querySelector('[data-oab-page]')).not.toBeNull()
+  })
+})
+
+describe('buildHtmlFiles', () => {
+  const text = (files: Map<string, string | Uint8Array>, name: string) => files.get(name) as string
+
+  function deck() {
+    const d = doc()
+    d.kind = 'deck'
+    d.name = 'Quarterly <review>'
+    d.pages[0].elements = [
+      createText({
+        text: 'Hello',
+        fontFamily: 'Inter',
+        animation: { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 0 },
+      }),
+      createText({ id: 'jump', text: 'Go', link: { page: d.pages[2].id } }),
+    ]
+    d.pages[1].transition = { effect: 'fade', duration: 500 }
+    return d
+  }
+
+  it('deck: one index.html with every slide, the player and keyboard paging', () => {
+    const files = buildHtmlFiles(deck())
+    expect([...files.keys()].sort()).toEqual(['README.md', 'index.html', 'tokens.css'])
+    const html = text(files, 'index.html')
+    expect(html.match(/<section class="oab-slide"/g)).toHaveLength(3)
+    expect(html).toContain('@keyframes oab-fly-up')
+    expect(html).toContain('function oabPlayer')
+    expect(html).toContain('ArrowRight')
+    expect(html).toContain('href="#3"')
+    expect(html).toContain('fonts.googleapis.com/css2?family=Inter')
+    expect(html).toContain('<title>Quarterly &lt;review&gt;</title>')
+  })
+
+  it('site: one file per page, navigation points at the other files, scaled to the window', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[1].name = 'About'
+    d.pages[1].height = 2400
+    d.pages[0].elements = [createText({ text: 'About', link: { page: d.pages[1].id } })]
+    const files = buildHtmlFiles(d)
+    expect([...files.keys()].sort()).toEqual([
+      'README.md',
+      'about.html',
+      'index.html',
+      'page-3.html',
+      'tokens.css',
+    ])
+    expect(text(files, 'index.html')).toContain('href="about.html"')
+    expect(text(files, 'index.html')).toContain('innerWidth')
+    expect(text(files, 'about.html')).toContain('IntersectionObserver')
+  })
+
+  it('app: an overview of every screen plus one file per screen', () => {
+    const d = doc()
+    d.kind = 'app'
+    d.pages[0].name = 'Home'
+    d.pages[1].name = 'Search'
+    const files = buildHtmlFiles(d)
+    expect(files.has('screen-1-home.html')).toBe(true)
+    expect(files.has('screen-2-search.html')).toBe(true)
+    expect(files.has('screen-3-page-3.html')).toBe(true)
+    const index = text(files, 'index.html')
+    expect(index.match(/<iframe/g)).toHaveLength(3)
+    expect(index).toContain('screen-2-search.html')
+  })
+
+  it('design: one file per page', () => {
+    const d = doc()
+    d.kind = 'design'
+    const files = buildHtmlFiles(d)
+    expect(['index.html', 'page-2.html', 'page-3.html'].every((f) => files.has(f))).toBe(true)
+  })
+
+  it('tokens.css and README describe colors, fonts and pages', () => {
+    const d = deck()
+    d.pages[0].background = '#123456'
+    const files = buildHtmlFiles(d)
+    expect(text(files, 'tokens.css')).toContain('--color-1:')
+    expect(text(files, 'tokens.css')).toContain("--font-1: 'Inter'")
+    const readme = text(files, 'README.md')
+    expect(readme).toContain('#123456')
+    expect(readme).toContain('Inter')
+    expect(readme).toMatch(/Page 1/)
+    expect(readme).toMatch(/agent/i)
+  })
+
+  it('pictures become files next to the pages', () => {
+    const d = doc()
+    d.kind = 'design'
+    d.pages[0].elements = [createImage({ src: PNG })]
+    const files = buildHtmlFiles(d)
+    expect(files.get('assets/1.png')).toBeInstanceOf(Uint8Array)
+    expect(text(files, 'index.html')).toContain('src="assets/1.png"')
+  })
+})
+
+describe('exportHtml', () => {
+  it('zips the files', async () => {
+    const d = doc()
+    const blob = await exportHtml(d)
+    const { unzipSync } = await import('fflate')
+    const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    expect(Object.keys(entries)).toContain('index.html')
   })
 })

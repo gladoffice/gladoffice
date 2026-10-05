@@ -65,12 +65,15 @@ function slugify(name: string): string {
     .slice(0, 48)
 }
 
-/** one unique file stem per page: the first page is `index`, the rest come from page names
- * (`page-<n>` when a name is missing or has no ASCII letters) */
-export function pageSlugs(doc: Pick<ArtboardDocument, 'pages'>): string[] {
+/** one unique file stem per page: the first page is `index` (unless `firstIsIndex` is false),
+ * the rest come from page names (`page-<n>` when a name is missing or has no ASCII letters) */
+export function pageSlugs(
+  doc: Pick<ArtboardDocument, 'pages'>,
+  { firstIsIndex = true }: { firstIsIndex?: boolean } = {},
+): string[] {
   const used = new Set<string>()
   return doc.pages.map((page, i) => {
-    const base = i === 0 ? 'index' : slugify(page.name ?? '') || `page-${i + 1}`
+    const base = i === 0 && firstIsIndex ? 'index' : slugify(page.name ?? '') || `page-${i + 1}`
     let slug = base
     for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`
     used.add(slug)
