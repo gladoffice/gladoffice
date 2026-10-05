@@ -146,6 +146,8 @@ for (const fname of readdirSync(templatesDir)
     // derived: the language the design is written in, and what the user must supply
     lang: detectLanguage(text),
     pageCount: t.pages.length,
+    // long, scrolling web pages (taller than the first screen)
+    scroll: t.pages.some((p) => (p.height ?? t.height) > t.height),
     photos: photoCount(t),
     images: imageCount(t),
   }

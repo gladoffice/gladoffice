@@ -61,6 +61,7 @@ registerLocaleDict('fr', {
   'No templates found': 'Aucun modèle trouvé',
   'Try a different keyword or category.': 'Essayez un autre mot-clé ou une autre catégorie.',
   'Made with': 'Créé avec',
+  'Long page': 'Page longue',
 
   // EditorPage
   'Design not found': 'Création introuvable',
@@ -126,6 +127,7 @@ registerLocaleDict('zh', {
   'No templates found': '未找到模板',
   'Try a different keyword or category.': '试试其他关键词或类别。',
   'Made with': '创作模型',
+  'Long page': '长页面',
 
   // EditorPage
   'Design not found': '未找到该设计',

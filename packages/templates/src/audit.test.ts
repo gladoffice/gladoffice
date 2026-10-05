@@ -117,4 +117,45 @@ describe('audit rules', () => {
     expect(rules(bare)).toContain('no-artwork')
     expect(rules({ ...bare, id: 'poster-x-g2100' })).not.toContain('no-artwork')
   })
+  describe('websites and apps', () => {
+    const site = (pages: Record<string, unknown>[], over: Record<string, unknown> = {}) =>
+      tpl([], { category: 'website', width: 1440, height: 900, pages, ...over })
+    const pg = (id: string, over: Record<string, unknown> = {}) => ({
+      id,
+      name: id,
+      height: 3000,
+      elements: [image('asset:x.webp')],
+      ...over,
+    })
+    const nav = (to: string) => ({ ...text({ id: `nav-${to}` }), link: { page: to } })
+
+    it('site-links: a multi-page site needs links from its home page', () => {
+      expect(rules(site([pg('home'), pg('about')]))).toContain('site-links')
+      const linked = site([
+        pg('home', { elements: [image('asset:x.webp'), nav('about')] }),
+        pg('about'),
+      ])
+      expect(rules(linked)).not.toContain('site-links')
+    })
+    it('page-names: multi-page sites and apps name every page', () => {
+      const unnamed = site([
+        pg('home', { elements: [image('asset:x.webp'), nav('b')] }),
+        pg('b', { name: undefined }),
+      ])
+      expect(rules(unnamed)).toContain('page-names')
+      const app = tpl([], {
+        category: 'mobile-app',
+        width: 390,
+        height: 844,
+        pages: [pg('a', { height: undefined }), pg('b', { name: undefined, height: undefined })],
+      })
+      expect(rules(app)).toContain('page-names')
+    })
+    it('site-format: websites are 1440 wide with long pages', () => {
+      const short = site([pg('home', { height: 900 })])
+      expect(rules(short)).toContain('site-format')
+      expect(rules(site([pg('home')], { width: 1920 }))).toContain('site-format')
+      expect(rules(site([pg('home')]))).not.toContain('site-format')
+    })
+  })
 })

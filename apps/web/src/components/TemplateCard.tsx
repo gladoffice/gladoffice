@@ -133,9 +133,18 @@ export function TemplateCard({ meta, width = 220 }: { meta: TemplateMeta; width?
               {meta.author}
             </span>
           )}
-          {(meta.pageCount ?? 1) > 1 && (
-            <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-full bg-ink-900/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm">
-              {meta.pageCount} {t('pages')}
+          {((meta.pageCount ?? 1) > 1 || meta.scroll) && (
+            <span className="pointer-events-none absolute right-1.5 top-1.5 flex gap-1">
+              {meta.scroll && (
+                <span className="rounded-full bg-ink-900/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm">
+                  {t('Long page')}
+                </span>
+              )}
+              {(meta.pageCount ?? 1) > 1 && (
+                <span className="rounded-full bg-ink-900/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm">
+                  {meta.pageCount} {t('pages')}
+                </span>
+              )}
             </span>
           )}
           <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">

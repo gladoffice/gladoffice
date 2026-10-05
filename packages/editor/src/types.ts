@@ -262,6 +262,8 @@ export interface TemplateMeta {
   lang?: string
   /** number of pages */
   pageCount?: number
+  /** some pages are long, scrolling web pages (derived by the catalog build) */
+  scroll?: boolean
   /** empty photo frames the user is expected to fill */
   photos?: number
   /** image elements that already carry artwork (derived by the catalog build) */

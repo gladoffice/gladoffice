@@ -31,6 +31,15 @@ function filledImages(els) {
   return n
 }
 
+/** page ids the elements link to */
+function linksTo(els, out = []) {
+  for (const el of els) {
+    if (el.link?.page) out.push(el.link.page)
+    if (el.type === 'group') linksTo(el.children, out)
+  }
+  return out
+}
+
 export function auditTemplate(t, { fonts, names }) {
   const out = []
   const warn = (rule, where, detail) => out.push({ slug: t.id, level: 'warn', rule, where, detail })
@@ -87,6 +96,24 @@ export function auditTemplate(t, { fonts, names }) {
 
   if (t.category === 'presentation' && (t.pages.length < 4 || t.pages.length > 8))
     warn('deck-pages', 'pages', `${t.pages.length} pages — decks should have 4–8`)
+
+  const multi = t.pages.length > 1
+  if (t.category === 'website') {
+    const tooShort = t.pages.filter((p) => (p.height ?? t.height) < 2000).length
+    if (t.width !== 1440 || tooShort)
+      warn(
+        'site-format',
+        'pages',
+        `websites are 1440 wide with pages ≥ 2000 tall (width ${t.width}, ${tooShort} short page(s))`,
+      )
+    const home = t.pages[0]
+    if (multi && !linksTo(home.elements).some((id) => id !== home.id))
+      warn('site-links', 'page0', 'the home page has no navigation links to the other pages')
+  }
+  if ((t.category === 'website' || t.category === 'mobile-app') && multi) {
+    const unnamed = t.pages.map((p, i) => (p.name ? null : i + 1)).filter(Boolean)
+    if (unnamed.length) warn('page-names', 'pages', `page(s) ${unnamed.join(', ')} have no name`)
+  }
 
   const same = (names.get(String(t.name).toLowerCase()) ?? []).filter((s) => s !== t.id)
   if (same.length) warn('duplicate-name', 'name', `"${t.name}" is also used by ${same.join(', ')}`)

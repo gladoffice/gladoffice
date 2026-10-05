@@ -11,7 +11,9 @@ All commands run from `packages/templates/`. Read first: `packages/templates/AUT
 ## Per template
 1. **Brief** — category, language/locale, subject (diverse; avoid IT/AI seeds), audience, one
    signature element, palette from the subject's own material world, page plan (presentation 4–8
-   pages; website 3×1440×1024: home / inner / conversion; mobile-app 4–5×390×844).
+   pages; website 3–4 long pages, 1440 wide, first screen 900, each page 2400–4500 tall and
+   named, shared nav/footer with `link`s; mobile-app 4–5 named 390×844 screens with a linked
+   tab bar — see AUTHORING.md "Websites", "Mobile apps", "Links", "Animations").
    Forbidden defaults: cream #F4F1EA + high-contrast serif + terracotta; near-black + acid
    green/vermilion; broadsheet hairline columns — unless the culture genuinely calls for it.
 2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, then generate via
@@ -21,6 +23,7 @@ All commands run from `packages/templates/`. Read first: `packages/templates/AUT
 4. **Look** — `node tools/render.mjs <slug>`; Read every PNG; fix; re-render. At least 2 rounds.
    (`--pages 1,3` renders a subset; `--scale 0.5` makes lighter PNGs for quick passes.)
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.
+   Long web pages render at full height; also check the first 900 px alone (the gallery card).
 5. **Check** — `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
 6. **Language** — non-English on-canvas copy and the i18n.zh/fr blocks must be native-quality;
    `i18n.zh` is ALWAYS Simplified Chinese. If the session model is Fable, ALL translation and

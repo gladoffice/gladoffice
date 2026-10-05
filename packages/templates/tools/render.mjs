@@ -40,8 +40,9 @@ await withRenderPage(
       const dir = join(outRoot, slug)
       mkdirSync(dir, { recursive: true })
       const report = {}
-      await page.setViewportSize({ width: t.width, height: t.height })
       for (const i of pages) {
+        // long web pages render at their full height
+        await page.setViewportSize({ width: t.width, height: t.pages[i].height ?? t.height })
         await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [t, i])
         const file = join(dir, `p${i + 1}.png`)
         await page.locator('#oab-page').screenshot({ path: file, scale: 'device' })

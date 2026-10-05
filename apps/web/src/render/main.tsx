@@ -21,13 +21,15 @@ let currentPage = 0
 window.__renderPage = async (t, pageIndex) => {
   current = t
   currentPage = pageIndex
+  // long web pages are taller than the template's first screen
+  const height = t.pages[pageIndex].height ?? t.height
   flushSync(() =>
     root.render(
       <div
         id="oab-page"
-        style={{ width: t.width, height: t.height, position: 'relative', overflow: 'hidden' }}
+        style={{ width: t.width, height, position: 'relative', overflow: 'hidden' }}
       >
-        <PageRenderer page={t.pages[pageIndex]} width={t.width} height={t.height} />
+        <PageRenderer page={t.pages[pageIndex]} width={t.width} height={height} />
       </div>,
     ),
   )

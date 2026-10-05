@@ -141,6 +141,70 @@ self-contained.
 Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
 Use sparingly (repeating units like calendar cells, pricing rows).
 
+## Websites (multi-page, scrolling)
+
+A website template is a small site: **3–4 pages that scroll** and link to each other.
+
+- Template `width` 1440, `height` 900 — the *first screen*. The gallery card shows only that first
+  900 px, so the hero must stand on its own (headline, nav, art, call to action).
+- Every page sets its own `height` (2400–4500, a multiple of ~100) and a short `name`
+  ("Home", "Menu", "Visit", "Journal"). The first page is the home page.
+- Build each page as stacked full-width **sections** (hero → features → story → testimonial → CTA
+  → footer). Sections alternate background bands (full-width rects) so the scroll has rhythm.
+- **The same nav bar and footer on every page**: same ids with a page suffix (`nav-bg`, `nav-logo`,
+  `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes
+  (bolder / underline).
+- Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- At least 2 `asset:` images per site (hero + one more); inner pages reuse the art direction.
+- Keep text ≥ 16 px for body, ≥ 14 px for captions (the page is viewed at 1440).
+
+```jsonc
+{ "category": "website", "width": 1440, "height": 900,
+  "pages": [
+    { "id": "home", "name": "Home", "height": 3600, "background": "#f7f3ec", "elements": [
+      { "id": "nav-link-menu", "type": "text", "text": "Menu", "link": { "page": "menu" }, … },
+      …
+    ] },
+    { "id": "menu", "name": "Menu", "height": 3000, "background": "#f7f3ec", "elements": [ … ] }
+  ] }
+```
+
+## Mobile apps (multi-screen)
+
+- 390 × 844 per screen, **4–5 screens**, each with a `name` ("Home", "Search", "Detail",
+  "Profile"). A screen may be taller (`height` up to ~1700) when it is a scrolling list.
+- The same status bar, header and **tab bar** on every screen (same ids, same geometry). Tab bar
+  items link to their screens (`link.page`); the active tab is highlighted. A primary button on a
+  list or card may link to a detail screen; a back chevron links back.
+- When adding screens to an existing app, keep the first screen exactly as it is and extend its
+  visual system (type scale, radii, spacing, palette).
+
+## Links
+
+Any element may carry `"link"`:
+
+- `{ "page": "<page id>" }` — another page of the same template (the validator checks the id).
+- `{ "url": "https://…" }` — `https://`, `mailto:` or `tel:` only.
+
+Links work when presenting, in the HTML export (real `<a>` tags) and in the app prototype.
+
+## Animations
+
+Optional entrance animations (played in present mode and in the HTML export):
+
+```jsonc
+"animation": { "effect": "fly-up", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
+```
+
+- `effect`: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`, `zoom`, `wipe`, `typewriter`.
+- `duration` 100–5000 ms; `delay` 0–10000 ms after the previous step of the same group starts.
+- `trigger`: `auto` (when the page appears; on websites, when scrolled into view) or `click`
+  (each click / → key reveals the next one; presentations only).
+- `order`: play order on the page (ascending). Animate a group to move it as one.
+- Pages may set `"transition": { "effect": "fade"|"push"|"zoom", "duration": 600 }`.
+- Taste: title first (fly-up 600), supporting text fades 120 ms apart, images zoom; never
+  animate full-page backgrounds; use `click` only for builds a speaker reveals.
+
 ## Fonts
 
 Use EXACT `fontFamily` strings below (weights in parentheses, `+i` = italic available).
@@ -260,6 +324,7 @@ template content — never write them in a template file:
 | `pageCount` | number of pages |
 | `photos` | empty photo frames (`"src": ""`) the user is expected to fill |
 | `images` | image elements that already carry artwork (`asset:` or `data:`) |
+| `scroll` | some pages are taller than the first screen (long web pages) |
 
 Search data is derived too: `build-index.mjs` also writes `src/search-data.json` (descriptions,
 i18n tags, on-canvas text excerpt, facet keywords), loaded on the first search. The multilingual
@@ -279,3 +344,5 @@ after editing it run `node scripts/build-lexicon.mjs` to regenerate `src/search-
       or every entry is confirmed harmless (rotated text can be reported as `wrapped`)
 - [ ] `node tools/audit.mjs <slug>` → every warning fixed
 - [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2
+- [ ] websites: 1440 wide, every page named and 2400–4500 tall, the same nav/footer on every page,
+      nav links reach every page and every page links home; apps: named screens, tab bar links
