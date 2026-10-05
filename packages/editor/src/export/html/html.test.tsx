@@ -84,6 +84,23 @@ describe('renderPageMarkup', () => {
     expect(box.querySelector('[data-oab-page]')).not.toBeNull()
   })
 
+  it('elements carry their layer name and a stable class for whoever rebuilds the page', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      createText({ id: 'h', name: 'Hero title', text: 'Hello' }),
+      createText({ id: 'b', text: 'Body copy that goes on' }),
+    ]
+    const box = document.createElement('div')
+    box.innerHTML = renderPageMarkup(d, 0, () => null)
+    const h = box.querySelector('[data-el-id="h"]')!
+    expect(h.getAttribute('data-name')).toBe('Hero title')
+    expect(h.classList.contains('oab-el')).toBe(true)
+    expect(h.classList.contains('oab-text')).toBe(true)
+    expect(box.querySelector('[data-el-id="b"]')?.getAttribute('data-name')).toBe(
+      'Body copy that goes on',
+    )
+  })
+
   it('never writes a script link', () => {
     const d = doc()
     d.pages[0].elements = [createText({ id: 'js', link: { url: 'javascript:alert(1)' } })]

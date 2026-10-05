@@ -109,7 +109,7 @@ export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: Rea
   lines.push(
     `- This export is a pixel-faithful **visual reference**. Every element is absolutely positioned in design pixels inside a ${doc.width}-px-wide page, and the page is scaled to fit the window.`,
     '- To build a real site or app from it, rebuild the layout with semantic HTML (header, nav, main, section, footer), flex/grid and responsive units. Keep the colors and fonts from `tokens.css`, the text from the pages and the pictures from `assets/`.',
-    '- Each element carries `data-el-id` and `data-el-type`; linked elements are `<a>` tags pointing at the target page file.',
+    '- Each element carries `data-name` (its layer name), `data-el-id`, `data-el-type` and the classes `oab-el oab-<type>`; linked elements are `<a>` tags pointing at the target page file.',
     '- Entrance animations are plain CSS keyframes (`oab-fade`, `oab-fly-up`, …) started by the small inline script at the bottom of each file.',
     '',
   )

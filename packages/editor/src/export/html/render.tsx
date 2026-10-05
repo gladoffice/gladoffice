@@ -2,7 +2,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { PageRenderer } from '../../components/canvas/renderers'
 import type { ArtboardDocument } from '../../types'
 import { safeLinkUrl } from '../../utils/links'
-import { pageHeight } from '../../utils/pages'
+import { forEachElement, pageHeight } from '../../utils/pages'
+import type { CanvasElement } from '../../types'
+
+/** the element's layer name, or a readable stand-in */
+function layerName(el: CanvasElement): string {
+  if (el.name) return el.name
+  if (el.type === 'text') return el.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'text'
+  if (el.type === 'shape') return el.shapeId
+  return el.type
+}
 
 /**
  * Static markup of one page (the same renderer as the canvas). Elements with a link become
@@ -23,6 +32,15 @@ export function renderPageMarkup(
   // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
   for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
     img.removeAttribute('crossorigin')
+  // layer names and stable classes, for whoever rebuilds the page from this export
+  const byId = new Map<string, CanvasElement>()
+  forEachElement(page, (el) => byId.set(el.id, el))
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    if (!el) continue
+    node.classList.add('oab-el', `oab-${el.type}`)
+    node.setAttribute('data-name', layerName(el))
+  }
   // React's image preload hints don't belong inside a page body
   for (const link of Array.from(tpl.content.querySelectorAll('link[rel="preload"]'))) link.remove()
   for (const el of Array.from(
