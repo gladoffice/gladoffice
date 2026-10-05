@@ -164,3 +164,66 @@ describe('buildTemplateSearchAsync', () => {
     )
   })
 })
+
+describe('natural-language queries', () => {
+  const metas = [
+    {
+      id: 'bakery',
+      name: 'Crumb & Co',
+      category: 'flyer',
+      tags: ['bakery', 'bread'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'concert',
+      name: 'Night Set',
+      category: 'poster',
+      tags: ['concert', 'music'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'teacher',
+      name: 'Ms Alvarez',
+      category: 'resume',
+      tags: ['teacher', 'education'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'shop',
+      name: 'Atelier Sale',
+      category: 'flyer',
+      tags: ['sale', 'shop'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'alpha',
+      name: 'Alpha Dental',
+      category: 'flyer',
+      tags: ['dental', 'a'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+  ] as never
+  const s = buildTemplateSearch(metas, { lexicon: { bakery: ['panadería'], flyer: ['volante'] } })
+  it('ignores function words instead of requiring them', () => {
+    expect(s.search('flyer for a bakery')).toEqual(['bakery'])
+    expect(s.search('resume for a teacher')).toEqual(['teacher'])
+    expect(s.search('volante de panadería')).toEqual(['bakery'])
+  })
+  it('falls back to all-but-one words, not to any single word', () => {
+    expect(s.search('bakery flyer zzzz')).toEqual(['bakery'])
+  })
+  it('does not prefix-match one- or two-letter words', () => {
+    expect(s.search('cr')).toEqual([]) // would prefix-match "Crumb"
+    expect(s.search('cru')).toEqual(['bakery'])
+  })
+})

@@ -84,4 +84,20 @@ describe('search in any language (real catalog)', () => {
     }
     expect(hits).toBeGreaterThanOrEqual(15)
   })
+  it('answers natural-language queries with a focused result set', () => {
+    // function words are not required; with no exact match, results miss at most one word
+    for (const [q, cat] of [
+      ['flyer for a bakery', 'flyer'],
+      ['resume for a teacher', 'resume'],
+      ['poster for a concert', 'poster'],
+    ] as const) {
+      expect(engine.search(q).length, q).toBeLessThan(400)
+      expect(
+        top(q, 3).some((m) => m.category === cat),
+        q,
+      ).toBe(true)
+    }
+    tagged('flyer for a bakery', 'bakery')
+    tagged('resume for a teacher', 'teacher')
+  })
 })

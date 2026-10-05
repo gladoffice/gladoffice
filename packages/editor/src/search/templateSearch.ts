@@ -147,6 +147,24 @@ function buildReverse(lexicon: Record<string, string[]>): Map<string, string[]> 
   return rev
 }
 
+// function words people type in natural queries ("flyer for a bakery"); never required terms
+const QUERY_STOPWORDS = new Set(
+  (
+    'a an the and or of for to in on with by at from as is are my our your this that ' + // en
+    'de la le les des du et un une en au aux pour par sur avec ' + // fr
+    'el los las y una del al para por con ' + // es
+    'do da dos das e um uma em no na nos nas com ' + // pt
+    'der die das und ein eine einen für mit von zu im am ' + // de
+    'di il lo gli per della dello ' + // it
+    'het een voor met van ' + // nl
+    'och för med av ' + // sv
+    'i w z na do dla ' + // pl
+    'на в и с для по к о ' + // ru/uk
+    've ile için bir'
+  ) // tr
+    .split(/\s+/),
+)
+
 const MAX_PHRASE_WORDS = 4
 const MAX_CJK_WORD = 8
 
@@ -206,10 +224,12 @@ function expandQuery(q: string, rev: Map<string, string[]>): Query[] {
       continue
     }
     const n = matched || 1
-    slots.push(slot(segs.slice(i, i + n).join(' '), concepts))
+    const text = segs.slice(i, i + n).join(' ')
+    if (matched || !QUERY_STOPWORDS.has(text)) slots.push(slot(text, concepts))
     i += n
   }
-  return slots
+  // a query of nothing but function words still searches for them
+  return slots.length ? slots : segs.map((w) => slot(w, []))
 }
 
 export interface TemplateSearch {
@@ -224,7 +244,9 @@ function createIndex(resources?: SearchResources) {
     tokenize,
     searchOptions: {
       boost: { names: 3, tagsText: 2.2, category: 2, facets: 1.2, descriptions: 1, text: 0.6 },
-      prefix: true,
+      // with the multilingual data loaded, 1–2 letter words must match whole words:
+      // as prefixes "a" or "d" match nearly every template
+      prefix: resources ? (term: string) => term.length > 2 : true,
       // fuzzy typo-tolerance only helps alphabetic terms; single CJK chars
       // must match exactly or everything matches everything.
       // With the multilingual data loaded, short words are names ("ppt", "cv", "ui"): one
@@ -251,10 +273,17 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
       if (!q) return []
       if (!rev) return mini.search(q).map((r) => r.id as string)
       const slots = expandQuery(q, rev)
-      // every part must match; if that leaves nothing, rank by any part rather than show nothing
-      let hits = mini.search({ combineWith: 'AND', queries: slots } as never)
-      if (!hits.length) hits = mini.search({ combineWith: 'OR', queries: slots } as never)
-      return hits.map((r) => r.id as string)
+      // every part must match; if that leaves nothing, accept results missing any one part
+      // (one typo or unknown word) — never results matching just one word of a long query
+      const hits = mini.search({ combineWith: 'AND', queries: slots } as never)
+      if (hits.length || slots.length < 2) return hits.map((r) => r.id as string)
+      const best = new Map<string, number>()
+      for (let skip = 0; skip < slots.length; skip++) {
+        const rest = slots.filter((_, k) => k !== skip)
+        for (const r of mini.search({ combineWith: 'AND', queries: rest } as never))
+          best.set(r.id as string, Math.max(best.get(r.id as string) ?? 0, r.score))
+      }
+      return [...best.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
     },
   }
 }
