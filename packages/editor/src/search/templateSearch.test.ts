@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildTemplateSearch, foldDiacritics, tokenize } from './templateSearch'
+import {
+  buildTemplateSearch,
+  buildTemplateSearchAsync,
+  foldDiacritics,
+  tokenize,
+} from './templateSearch'
 
 describe('tokenize', () => {
   it('folds Latin/Greek/Cyrillic diacritics', () => {
@@ -37,5 +42,125 @@ describe('buildTemplateSearch without options (embedder contract)', () => {
     expect(s.search('garden')).toEqual(['a'])
     expect(s.search('fete')).toEqual(['a'])
     expect(s.search('invitation')).toEqual(['a'])
+  })
+})
+
+describe('lexicon query expansion', () => {
+  const metas = [
+    {
+      id: 'bday',
+      name: 'Neon Party',
+      category: 'poster',
+      tags: ['birthday', 'neon'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'wed',
+      name: 'Olive Vows',
+      category: 'invitation',
+      tags: ['wedding'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'menu',
+      name: 'Trattoria',
+      category: 'menu',
+      tags: ['restaurant'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'letter',
+      name: 'Studio Letter',
+      category: 'letterhead',
+      tags: ['letter'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+  ] as never
+  const s = buildTemplateSearch(metas, {
+    lexicon: {
+      birthday: ['cumpleaños', '誕生日', 'день рождения', 'วันเกิด'],
+      wedding: ['hochzeit', 'boda'],
+      menu: ['carta'],
+      letter: ['carta'],
+      poster: ['cartel', '海报'],
+    },
+    categoryTerms: { poster: ['cartel', '海报'] },
+  })
+  it('expands single words and multi-word phrases in any script', () => {
+    expect(s.search('cumpleaños')).toEqual(['bday'])
+    expect(s.search('誕生日')).toEqual(['bday'])
+    expect(s.search('день рождения')).toEqual(['bday'])
+    expect(s.search('วันเกิด')).toEqual(['bday'])
+    expect(s.search('Hochzeit')).toEqual(['wed'])
+  })
+  it('ORs the senses of an ambiguous word', () => {
+    expect(s.search('carta').sort()).toEqual(['letter', 'menu'])
+  })
+  it('ANDs separate parts of a mixed-language query', () => {
+    expect(s.search('海报 cumpleaños')).toEqual(['bday'])
+  })
+  it('splits unspaced CJK queries into lexicon words', () => {
+    expect(s.search('海报誕生日')).toEqual(['bday'])
+  })
+  it('falls back to OR rather than returning nothing', () => {
+    expect(s.search('boda xyzzy')).toEqual(['wed'])
+  })
+})
+
+describe('category terms', () => {
+  it('expand at query time instead of being copied into every document', () => {
+    const metas = [
+      {
+        id: 'deck',
+        name: 'Quarterly Review',
+        category: 'presentation',
+        tags: ['report'],
+        width: 1,
+        height: 1,
+        palette: [],
+      },
+      {
+        id: 'cv',
+        name: 'Clean Profile',
+        category: 'resume',
+        tags: ['minimal'],
+        width: 1,
+        height: 1,
+        palette: [],
+      },
+    ] as never
+    const s = buildTemplateSearch(metas, {
+      categoryTerms: { presentation: ['diapositivas', 'スライド'], resume: ['lebenslauf'] },
+    })
+    expect(s.search('diapositivas')).toEqual(['deck'])
+    expect(s.search('スライド')).toEqual(['deck'])
+    expect(s.search('lebenslauf minimal')).toEqual(['cv'])
+  })
+})
+
+describe('buildTemplateSearchAsync', () => {
+  it('indexes in chunks and answers like the sync builder', async () => {
+    const metas = Array.from({ length: 450 }, (_, i) => ({
+      id: `t${i}`,
+      name: i === 321 ? 'Harbour Lights' : `Plain ${i}`,
+      category: 'poster',
+      tags: ['x'],
+      width: 1,
+      height: 1,
+      palette: [],
+    })) as never
+    const s = await buildTemplateSearchAsync(metas, { lexicon: { harbour: ['puerto'] } })
+    expect(s.search('puerto')).toEqual(['t321'])
+    expect(s.search('harbour lights')).toEqual(
+      buildTemplateSearch(metas, { lexicon: { harbour: ['puerto'] } }).search('harbour lights'),
+    )
   })
 })

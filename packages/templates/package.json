@@ -13,7 +13,8 @@
     "img:art": "node tools/images/art.mjs",
     "img:gen": "node tools/images/gen.mjs",
     "img:import": "node tools/images/import.mjs",
-    "audit": "node tools/audit.mjs"
+    "audit": "node tools/audit.mjs",
+    "lexicon": "node scripts/build-lexicon.mjs"
   },
   "devDependencies": {
     "minisearch": "^7.2.0",

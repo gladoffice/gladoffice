@@ -4,7 +4,11 @@ import type { Template, TemplateMeta } from '../../types'
 import { useEditor } from '../../store/editorStore'
 import { useEditorConfig } from '../config'
 import { localized, tr, useLocale, useT } from '../../i18n'
-import { buildTemplateSearch, type SearchResources } from '../../search/templateSearch'
+import {
+  buildTemplateSearch,
+  buildTemplateSearchAsync,
+  type TemplateSearch,
+} from '../../search/templateSearch'
 import { PageThumbnail } from '../canvas/renderers'
 import { Segmented, toast } from '../ui'
 import { choiceDialog } from '../overlays'
@@ -242,23 +246,28 @@ export function TemplatesPanel() {
   const [lang, setLang] = useState('mine')
   const [shown, setShown] = useState(PAGE)
 
-  // multilingual search data arrives on the first query; until then the basic index answers
-  const [resources, setResources] = useState<SearchResources | undefined>()
-  const wantsResources = !!query.trim() && !!loadSearchResources && !resources
+  // the basic index answers at once; the multilingual one is built in the background
+  // after the first query (its data is heavy) and takes over when ready
+  const basicEngine = useMemo(
+    () => (templates?.length ? buildTemplateSearch(templates) : null),
+    [templates],
+  )
+  const [fullEngine, setFullEngine] = useState<TemplateSearch | null>(null)
+  const wantsFull = !!query.trim() && !!loadSearchResources && !fullEngine && !!templates?.length
   useEffect(() => {
-    if (!wantsResources) return
+    if (!wantsFull) return
     let alive = true
     loadSearchResources!()
-      .then((r) => alive && setResources(r))
+      .then((r) => buildTemplateSearchAsync(templates!, r))
+      .then((built) => {
+        if (alive) setFullEngine(built)
+      })
       .catch(() => undefined)
     return () => {
       alive = false
     }
-  }, [wantsResources, loadSearchResources])
-  const engine = useMemo(
-    () => (templates?.length ? buildTemplateSearch(templates, resources) : null),
-    [templates, resources],
-  )
+  }, [wantsFull, loadSearchResources, templates])
+  const engine = fullEngine ?? basicEngine
 
   const sizeMatches = useMemo(
     () => (templates ?? []).filter((m) => sameAspect(m, docSize)).length,

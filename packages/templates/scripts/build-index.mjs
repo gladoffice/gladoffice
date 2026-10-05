@@ -50,7 +50,9 @@ function descriptionBag(descriptions, known) {
   const out = []
   for (const w of descriptions.join(' ').replace(PUNCT, ' ').split(/\s+/)) {
     const k = w.toLowerCase()
-    if (!w || seen.has(k) || STOPWORDS.has(k) || known.has(k)) continue
+    // CJK descriptions translate the English one and index as unigrams+bigrams, doubling
+    // the build time of the search engine; names, i18n tags and the lexicon cover them
+    if (!w || CJK.test(w) || seen.has(k) || STOPWORDS.has(k) || known.has(k)) continue
     seen.add(k)
     out.push(w)
   }

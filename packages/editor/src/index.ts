@@ -59,6 +59,7 @@ export {
 // search (shared by the gallery and the editor's templates panel)
 export {
   buildTemplateSearch,
+  buildTemplateSearchAsync,
   foldDiacritics,
   tokenize,
   type SearchExtra,

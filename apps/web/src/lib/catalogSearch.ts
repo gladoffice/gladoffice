@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { buildTemplateSearch, type TemplateSearch } from 'artboard'
+import { buildTemplateSearchAsync, type TemplateSearch } from 'artboard'
 import { TEMPLATE_INDEX, loadSearchResources } from '@artboard/templates'
 
 // one multilingual engine per page load, built when the heavy search data arrives
@@ -7,10 +7,12 @@ let engine: Promise<TemplateSearch> | null = null
 let ready: TemplateSearch | null = null
 
 export function getCatalogSearch(): Promise<TemplateSearch> {
-  engine ??= loadSearchResources().then((r) => {
-    ready = buildTemplateSearch(TEMPLATE_INDEX, r)
-    return ready
-  })
+  engine ??= loadSearchResources()
+    .then((r) => buildTemplateSearchAsync(TEMPLATE_INDEX, r))
+    .then((built) => {
+      ready = built
+      return built
+    })
   return engine
 }
 

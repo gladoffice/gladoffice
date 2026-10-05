@@ -261,6 +261,11 @@ template content — never write them in a template file:
 | `photos` | empty photo frames (`"src": ""`) the user is expected to fill |
 | `images` | image elements that already carry artwork (`asset:` or `data:`) |
 
+Search data is derived too: `build-index.mjs` also writes `src/search-data.json` (descriptions,
+i18n tags, on-canvas text excerpt, facet keywords), loaded on the first search. The multilingual
+concept lexicon lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`);
+after editing it run `node scripts/build-lexicon.mjs` to regenerate `src/search-lexicon.json`.
+
 ## Pre-flight checklist (run mentally before validating)
 
 - [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors, i18n.zh + i18n.fr complete
