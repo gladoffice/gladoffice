@@ -148,7 +148,9 @@ describe('buildHtmlFiles', () => {
       'tokens.css',
     ])
     expect(text(files, 'index.html')).toContain('href="about.html"')
-    expect(text(files, 'index.html')).toContain('innerWidth')
+    // fit to the width without the vertical scrollbar, never scroll sideways
+    expect(text(files, 'index.html')).toContain('document.documentElement.clientWidth')
+    expect(text(files, 'index.html')).toMatch(/html\{overflow-x:hidden\}/)
     expect(text(files, 'about.html')).toContain('IntersectionObserver')
   })
 

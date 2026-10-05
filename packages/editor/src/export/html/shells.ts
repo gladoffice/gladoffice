@@ -81,7 +81,8 @@ const DECK_RUNTIME = `
   var index = -1, player = null, long = false;
   function fit() {
     var s = slides[index], h = +s.getAttribute('data-height');
-    var iw = innerWidth, ih = innerHeight;
+    // clientWidth leaves out a classic vertical scrollbar (long slides scroll)
+    var iw = document.documentElement.clientWidth, ih = innerHeight;
     long = h / W > (ih / iw) * 1.6;
     var k = long ? iw / W : Math.min(iw / W, ih / h);
     document.body.classList.toggle('oab-long', long);
@@ -182,6 +183,7 @@ export type PageMode = 'site' | 'app' | 'design'
 
 const PAGE_CSS: Record<PageMode, string> = {
   site: `
+html{overflow-x:hidden}
 .oab-frame{position:relative;overflow:hidden;width:100%}
 .oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 `,
@@ -206,9 +208,11 @@ const PAGE_RUNTIME = `
   var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
   var mode = frame.getAttribute('data-mode');
   function fit() {
-    var avail = mode === 'site' ? innerWidth : Math.min(innerWidth - (mode === 'design' ? 64 : 0), W);
-    var k = mode === 'site' ? innerWidth / W : Math.min(1, avail / W);
-    if (mode === 'app' && innerWidth <= 500) k = innerWidth / W;
+    // the width without a classic vertical scrollbar, so long pages never scroll sideways
+    var vw = document.documentElement.clientWidth;
+    var avail = mode === 'site' ? vw : Math.min(vw - (mode === 'design' ? 64 : 0), W);
+    var k = mode === 'site' ? vw / W : Math.min(1, avail / W);
+    if (mode === 'app' && vw <= 500) k = vw / W;
     inner.style.transform = 'scale(' + k + ')';
     frame.style.width = W * k + 'px';
     frame.style.height = H * k + 'px';
