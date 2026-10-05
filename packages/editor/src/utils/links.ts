@@ -12,6 +12,13 @@ export function normalizeLinkUrl(input: string): string | null {
   return null
 }
 
+/** A link URL read from a document, or null when it is not a plain web, mail or phone link.
+ * Documents come from files, so never trust what they carry (no javascript:, data:, …). */
+export function safeLinkUrl(url: unknown): string | null {
+  if (typeof url !== 'string') return null
+  return /^(https?:\/\/[^\s/]|mailto:|tel:)[^\s<>"]*$/i.test(url) ? url : null
+}
+
 export type LinkTarget =
   | { kind: 'page'; index: number }
   | { kind: 'url'; url: string }

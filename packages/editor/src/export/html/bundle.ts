@@ -16,7 +16,6 @@ import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 
 export { resolveKind }
 
-
 function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }[] {
   const byFamily = new Map<string, Set<number>>()
   const visit = (els: CanvasElement[]) => {
@@ -47,6 +46,11 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
     '',
   ]
   return lines.join('\n')
+}
+
+/** a color that is safe to write into a stylesheet (documents come from files) */
+function isPlainCssColor(c: string): boolean {
+  return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent|[a-z]{3,20})$/i.test(c.trim())
 }
 
 /** Every file of the HTML export, by path (text files as strings, pictures as bytes). */
@@ -103,7 +107,7 @@ export function buildHtmlFiles(
           fontsHref,
           css: '',
           background:
-            kind === 'site' && typeof p.background === 'string'
+            kind === 'site' && typeof p.background === 'string' && isPlainCssColor(p.background)
               ? fillToCss(p.background)
               : undefined,
           mode: kind,

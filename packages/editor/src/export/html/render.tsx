@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PageRenderer } from '../../components/canvas/renderers'
 import type { ArtboardDocument } from '../../types'
+import { safeLinkUrl } from '../../utils/links'
 import { pageHeight } from '../../utils/pages'
 
 /**
@@ -29,9 +30,10 @@ export function renderPageMarkup(
   )) {
     const pageId = el.getAttribute('data-link-page')
     const url = el.getAttribute('data-link-url')
-    const href = pageId ? hrefFor(pageId) : url
+    const href = pageId ? hrefFor(pageId) : safeLinkUrl(url)
     if (!href) {
       el.removeAttribute('data-link-page')
+      el.removeAttribute('data-link-url')
       continue
     }
     const a = document.createElement('a')

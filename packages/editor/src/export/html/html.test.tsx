@@ -84,6 +84,14 @@ describe('renderPageMarkup', () => {
     expect(box.querySelector('[data-oab-page]')).not.toBeNull()
   })
 
+  it('never writes a script link', () => {
+    const d = doc()
+    d.pages[0].elements = [createText({ id: 'js', link: { url: 'javascript:alert(1)' } })]
+    const html = renderPageMarkup(d, 0, () => null)
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('<a')
+  })
+
   it('pictures load from files (no CORS mode, which file:// pages cannot satisfy)', () => {
     const d = doc()
     d.pages[0].elements = [createImage({ src: 'assets/1.png' })]
@@ -176,6 +184,17 @@ describe('buildHtmlFiles', () => {
     expect(readme).toContain('Inter')
     expect(readme).toMatch(/Page 1/)
     expect(readme).toMatch(/agent/i)
+  })
+
+  it('a hostile background color cannot break out of the page styles', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].background = '</style><script>alert(1)</script>'
+    const html = text(buildHtmlFiles(d), 'index.html')
+    const parsed = new DOMParser().parseFromString(html, 'text/html')
+    // only the page's own runtime script
+    expect(parsed.querySelectorAll('script')).toHaveLength(1)
+    expect(parsed.querySelector('script')?.textContent).not.toContain('alert(1)')
   })
 
   it('pictures become files next to the pages', () => {

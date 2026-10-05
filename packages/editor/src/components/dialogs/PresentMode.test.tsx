@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEditor } from '../../store/editorStore'
 import { createDocument, createPage, createText } from '../../utils/factory'
 import { useUi } from '../uiState'
@@ -16,12 +16,14 @@ const built = createText({
   animation: { effect: 'fade', duration: 300, delay: 0, trigger: 'click', order: 0 },
 })
 const linker = createText({ id: 'linker' })
+const web = createText({ id: 'web', link: { url: 'https://example.com' } })
+const script = createText({ id: 'script', link: { url: 'javascript:alert(1)' } })
 
 beforeEach(() => {
   const doc = createDocument({ width: 800, height: 600 })
   const second = createPage()
   second.elements = [createText({ id: 'on-two' })]
-  doc.pages[0].elements = [built, { ...linker, link: { page: second.id } }]
+  doc.pages[0].elements = [built, { ...linker, link: { page: second.id } }, web, script]
   doc.pages.push(second)
   useEditor.getState().loadDoc(doc)
   useEditor.getState().setPageIndex(0)
@@ -70,5 +72,17 @@ describe('PresentMode', () => {
       node('linker')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })),
     )
     expect(counter()).toBe('2')
+  })
+
+  it('opens web links in a new tab, never script links', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    act(() => node('web')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })))
+    expect(open).toHaveBeenCalledWith('https://example.com', '_blank', 'noopener')
+    open.mockClear()
+    act(() =>
+      node('script')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })),
+    )
+    expect(open).not.toHaveBeenCalled()
+    open.mockRestore()
   })
 })

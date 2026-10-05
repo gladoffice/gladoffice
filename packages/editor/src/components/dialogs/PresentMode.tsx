@@ -6,6 +6,7 @@ import { useT } from '../../i18n'
 import { PageRenderer } from '../canvas/renderers'
 import { useUi } from '../uiState'
 import { pageHeight } from '../../utils/pages'
+import { safeLinkUrl } from '../../utils/links'
 import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
 import { oabPlayer } from '../../animation/player'
 import { buildTimeline } from '../../animation/timeline'
@@ -136,7 +137,8 @@ function Presenter() {
           // a link to a deleted page is ignored
           if (i >= 0) return go(i, 'forward')
         } else if (url) {
-          window.open(url, '_blank', 'noopener')
+          const safe = safeLinkUrl(url)
+          if (safe) window.open(safe, '_blank', 'noopener')
           return
         }
         // left part goes back, the rest forward (like most slide viewers)

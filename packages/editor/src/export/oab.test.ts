@@ -43,3 +43,26 @@ describe('safeFileName', () => {
     expect(safeFileName('   ')).toBe('design')
   })
 })
+
+describe('parseOab drops unsafe or malformed new fields', () => {
+  it('keeps good links, drops script links, bad kinds and heights', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    doc.pages[0].elements = [
+      createText({ id: 'ok', link: { url: 'https://example.com' } }),
+      createText({ id: 'bad', link: { url: 'javascript:alert(1)' } }),
+      createText({ id: 'page', link: { page: doc.pages[0].id } }),
+    ]
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.kind = 'evil'
+    raw.pages[0].height = 'tall'
+    raw.pages[0].elements[1].animation = { effect: 'boom' }
+    const out = parseOab(JSON.stringify(raw))
+    const [ok, bad, page] = out.pages[0].elements
+    expect(ok.link).toEqual({ url: 'https://example.com' })
+    expect(bad.link).toBeUndefined()
+    expect(bad.animation).toBeUndefined()
+    expect(page.link).toEqual({ page: doc.pages[0].id })
+    expect(out.kind).toBeUndefined()
+    expect(out.pages[0].height).toBeUndefined()
+  })
+})

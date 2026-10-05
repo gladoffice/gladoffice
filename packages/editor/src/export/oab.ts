@@ -1,4 +1,5 @@
-import type { ArtboardDocument } from '../types'
+import type { ArtboardDocument, CanvasElement } from '../types'
+import { safeLinkUrl } from '../utils/links'
 
 /**
  * .oab project files — plain JSON snapshots of the document model.
@@ -31,6 +32,67 @@ function isValidElement(el: unknown): boolean {
     return Array.isArray(e.children) && e.children.every(isValidElement)
   }
   return true
+}
+
+const KINDS = new Set(['deck', 'site', 'app', 'design'])
+const EFFECTS = new Set([
+  'fade',
+  'fly-left',
+  'fly-right',
+  'fly-up',
+  'fly-down',
+  'zoom',
+  'wipe',
+  'typewriter',
+])
+const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
+
+/** Optional fields (links, animations, long pages) are dropped when malformed or unsafe,
+ * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
+function sanitizeExtras(doc: ArtboardDocument) {
+  const raw = doc as unknown as Record<string, unknown>
+  if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      const link = el.link as Record<string, unknown> | undefined
+      if (link !== undefined) {
+        const ok =
+          typeof link === 'object' &&
+          link !== null &&
+          (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
+        if (!ok) delete el.link
+      }
+      const a = el.animation as unknown as Record<string, unknown> | undefined
+      if (a !== undefined) {
+        const ok =
+          typeof a === 'object' &&
+          a !== null &&
+          EFFECTS.has(a.effect as string) &&
+          isFiniteNumber(a.duration) &&
+          isFiniteNumber(a.delay) &&
+          isFiniteNumber(a.order) &&
+          (a.trigger === 'auto' || a.trigger === 'click')
+        if (!ok) delete el.animation
+      }
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const page of doc.pages) {
+    const p = page as unknown as Record<string, unknown>
+    if (
+      p.height !== undefined &&
+      !(isFiniteNumber(p.height) && p.height >= 50 && p.height <= 50000)
+    )
+      delete p.height
+    if (p.name !== undefined && typeof p.name !== 'string') delete p.name
+    const tr = p.transition as Record<string, unknown> | undefined
+    if (
+      tr !== undefined &&
+      !(tr && TRANSITIONS.has(tr.effect as string) && isFiniteNumber(tr.duration))
+    )
+      delete p.transition
+    visit(page.elements)
+  }
 }
 
 /** Parse + validate an .oab file. Throws on anything malformed. */
@@ -67,6 +129,7 @@ export function parseOab(text: string): ArtboardDocument {
 
   const now = Date.now()
   const doc = raw as ArtboardDocument
+  sanitizeExtras(doc)
   return {
     ...doc,
     createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,

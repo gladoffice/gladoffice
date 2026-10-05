@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linkTarget, normalizeLinkUrl } from './links'
+import { linkTarget, normalizeLinkUrl, safeLinkUrl } from './links'
 
 describe('normalizeLinkUrl', () => {
   it('adds https:// to bare domains and keeps safe schemes', () => {
@@ -25,5 +25,30 @@ describe('linkTarget', () => {
     expect(linkTarget(doc, { page: 'zz' })).toEqual({ kind: 'missing' })
     expect(linkTarget(doc, { url: 'https://x.y' })).toEqual({ kind: 'url', url: 'https://x.y' })
     expect(linkTarget(doc, undefined)).toBeNull()
+  })
+})
+
+describe('safeLinkUrl (links read from files)', () => {
+  it('passes web, mail and phone links', () => {
+    for (const u of [
+      'https://example.com/a?b=1',
+      'http://example.com',
+      'mailto:a@b.co',
+      'tel:+33123',
+    ])
+      expect(safeLinkUrl(u)).toBe(u)
+  })
+  it('refuses scripts, data and anything odd', () => {
+    for (const u of [
+      'javascript:alert(1)',
+      ' JavaScript:alert(1)',
+      'data:text/html,x',
+      'vbscript:x',
+      'https://a b',
+      '//evil.com',
+      'about:blank',
+      42,
+    ])
+      expect(safeLinkUrl(u as string)).toBeNull()
   })
 })
