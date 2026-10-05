@@ -4,7 +4,8 @@
     "tagline": "查看，更能编辑PDF",
     "untitled": "未命名.pdf",
     "updateReady": "GladOffice PDF 有新版本可用。",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "largeFile": "“{{name}}”是大文件（{{size}} MB），打开和编辑可能较慢。"
   },
   "welcome": {
     "open": "打开 PDF",
@@ -226,7 +227,8 @@
       "invalidFile": "“{{name}}”不是有效的 PDF 文件。",
       "unsupportedSecurity": "“{{name}}”使用了不受支持的安全处理程序。",
       "engine": "PDF 引擎加载失败。请检查网络连接后重新加载。",
-      "recentMissing": "无法打开“{{name}}”。文件可能已被移动或删除。"
+      "recentMissing": "无法打开“{{name}}”。文件可能已被移动或删除。",
+      "outOfMemory": "“{{name}}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。"
     },
     "about": {
       "version": "版本 {{version}}",

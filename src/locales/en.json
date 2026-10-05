@@ -4,7 +4,8 @@
     "tagline": "Not just a viewer. The one true editor.",
     "untitled": "Untitled.pdf",
     "updateReady": "A new version of GladOffice PDF is ready.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "largeFile": "\"{{name}}\" is a large file ({{size}} MB). Opening and editing it may be slow."
   },
   "welcome": {
     "open": "Open PDF",
@@ -226,7 +227,8 @@
       "invalidFile": "\"{{name}}\" is not a valid PDF file.",
       "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
       "engine": "The PDF engine failed to load. Check your connection and reload.",
-      "recentMissing": "\"{{name}}\" could not be opened. It may have been moved or deleted."
+      "recentMissing": "\"{{name}}\" could not be opened. It may have been moved or deleted.",
+      "outOfMemory": "\"{{name}}\" is too large to open with the memory available. Close other tabs and try again."
     },
     "about": {
       "version": "Version {{version}}",

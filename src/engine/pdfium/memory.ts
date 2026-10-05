@@ -1,4 +1,5 @@
 /** Small helpers for moving data across the wasm boundary. */
+import { PdfError } from '../errors';
 import type { Pdfium } from './module';
 
 interface WasmMemoryExports {
@@ -18,7 +19,7 @@ export function heapU8(m: Pdfium): Uint8Array {
 
 export function alloc(m: Pdfium, size: number): number {
   const ptr = exportsOf(m).malloc(Math.max(1, size));
-  if (!ptr) throw new Error(`pdfium: malloc(${size}) failed`);
+  if (!ptr) throw new PdfError('OUT_OF_MEMORY', `pdfium: malloc(${size}) failed`);
   return ptr;
 }
 

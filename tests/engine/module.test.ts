@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import './helpers/pdfium';
 import { getPdfium } from '@/engine/pdfium/module';
-import { heapU8, readUtf16, withAlloc, writeUtf16, free } from '@/engine/pdfium/memory';
+import { alloc, heapU8, readUtf16, withAlloc, writeUtf16, free } from '@/engine/pdfium/memory';
+import { isPdfError } from '@/engine/errors';
 
 describe('pdfium module', () => {
   it('initialises and creates a document', async () => {
@@ -24,6 +25,18 @@ describe('pdfium module', () => {
     });
     expect(s).toBe('héllo');
     free(m, ptr);
+    withAlloc(m, 4, (p) => expect(p).not.toBe(0));
+  });
+
+  it('reports a failed allocation as OUT_OF_MEMORY', async () => {
+    const m = await getPdfium();
+    let error: unknown;
+    try {
+      alloc(m, 0xfff00000);
+    } catch (e) {
+      error = e;
+    }
+    expect(isPdfError(error, 'OUT_OF_MEMORY')).toBe(true);
     withAlloc(m, 4, (p) => expect(p).not.toBe(0));
   });
 });

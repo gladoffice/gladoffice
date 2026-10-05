@@ -101,6 +101,20 @@ or publish a release until the owner resumes publication.
       `/AcroForm /CO`. Supported: `event`, `getField` (read/write), `app.alert`, `util.printf`,
       `AFSimple_Calculate`, `AFRange_Validate`, `AFMakeNumber`; other `AF*` helpers are no-ops.
       Not run: keystroke/format scripts (display formatting), document-level and page scripts.
+- [x] Large files (2026-10-05): opening a file of 200 MB or more shows a "may be slow"
+      notice; a failed PDFium allocation or a refused ArrayBuffer shows "too large to open"
+      instead of a raw error. The whole file lives in the one PDFium heap all tabs share
+      (wasm32, 4 GB at most); an earlier spike measured ~1.5 GB of process memory for a
+      200 MB file. Allocation failures inside PDFium itself still abort the module.
+
+Notes carried over from the retired `nopainpdf` prototype (check during the Windows/Linux runs):
+- [ ] Windows: WebView2 `invoke` was reported at ~200 ms per 10 MB of raw bytes. If opening
+      or saving big files is slow there, serve file bytes over a custom URI protocol
+      (`http://<scheme>.localhost/`, HTTP Range, `fetch` into an ArrayBuffer) instead of
+      `read_file` / `write_file`.
+- [ ] Linux: older WebKitGTK builds may render blank or glitch until
+      `WEBKIT_DISABLE_DMABUF_RENDERER=1` is set. Not needed with WebKitGTK 2.52 here; if
+      users report it, document it or set it at startup when the variable is unset.
 
 
 ## Additional features requested for the remaining-work pass

@@ -4,7 +4,8 @@
     "tagline": "Bien plus qu'une visionneuse. Le véritable éditeur.",
     "untitled": "Sans titre.pdf",
     "updateReady": "Une nouvelle version de GladOffice PDF est disponible.",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes."
   },
   "welcome": {
     "open": "Ouvrir un PDF",
@@ -226,7 +227,8 @@
       "invalidFile": "« {{name}} » n'est pas un fichier PDF valide.",
       "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
       "engine": "Le moteur PDF n'a pas pu être chargé. Vérifiez votre connexion et rechargez.",
-      "recentMissing": "Impossible d'ouvrir « {{name}} ». Le fichier a peut-être été déplacé ou supprimé."
+      "recentMissing": "Impossible d'ouvrir « {{name}} ». Le fichier a peut-être été déplacé ou supprimé.",
+      "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez."
     },
     "about": {
       "version": "Version {{version}}",

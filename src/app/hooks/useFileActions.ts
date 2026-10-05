@@ -6,7 +6,13 @@ import { createBlankDocument } from '@/engine/pdfium/create';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
-import { activateTab, closeActiveTab, dirtyTabIds, openInNewTab } from '@/app/document/tabs';
+import { activateTab, closeActiveTab, dirtyTabIds, findTabFor, openInNewTab } from '@/app/document/tabs';
+
+/**
+ * Files at least this big get a "may be slow" notice: the whole file lives in the
+ * PDFium heap (shared by all tabs, 4 GB at most) next to the editor's copies.
+ */
+export const LARGE_FILE_BYTES = 200 * 1024 * 1024;
 
 /** File-level actions shared by the ribbon, the File menu, shortcuts and drag-and-drop. */
 export function useFileActions() {
@@ -66,6 +72,9 @@ export function useFileActions() {
   const openFile = useCallback(
     async (file: OpenedFile, password?: string) => {
       const ui = useUiStore.getState();
+      if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES && !findTabFor(file)) {
+        ui.toast('info', t('app.largeFile', { name: file.name, size: Math.round(file.bytes.length / 2 ** 20) }));
+      }
       try {
         const id = await openInNewTab(file, password);
         ui.setPasswordPrompt(null);
@@ -84,6 +93,11 @@ export function useFileActions() {
             t('dialogs.error.title'),
             t('dialogs.error.unsupportedSecurity', { name: file.name }),
           );
+          return;
+        }
+        // A failed wasm malloc, or the browser refusing a big ArrayBuffer.
+        if (isPdfError(e, 'OUT_OF_MEMORY') || e instanceof RangeError) {
+          ui.showError(t('dialogs.error.title'), t('dialogs.error.outOfMemory', { name: file.name }));
           return;
         }
         ui.showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));

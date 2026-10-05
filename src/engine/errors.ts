@@ -9,6 +9,7 @@ export type PdfErrorCode =
   | 'NOT_FOUND'
   | 'INVALID_ARGUMENT'
   | 'UNSUPPORTED'
+  | 'OUT_OF_MEMORY'
   | 'INTERNAL';
 
 export class PdfError extends Error {
