@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createDocument, createShape, createText, createImage } from './factory'
-import { resizePageContent, resizedCopy } from './resize'
+import { createDocument, createImage, createPage, createShape, createText } from './factory'
+import { resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
 
 const square = { width: 1080, height: 1080 }
@@ -71,5 +71,32 @@ describe('resizedCopy with long pages and links', () => {
     const link = (copy.pages[0].elements[0] as { link?: { page?: string } }).link
     expect(link?.page).toBe(copy.pages[1].id)
     expect(copy.pages[0].elements[0].y).toBeLessThan(1500)
+  })
+})
+
+describe('copyPages (templates applied inside the editor)', () => {
+  const site = () => {
+    const doc = createDocument({ width: 1440, height: 900 })
+    const about = createPage()
+    about.height = 3000
+    doc.pages[0].height = 3600
+    doc.pages[0].elements = [createText({ id: 'nav', link: { page: about.id } })]
+    about.elements = [createText({ id: 'home', link: { page: doc.pages[0].id } })]
+    doc.pages.push(about)
+    return doc
+  }
+
+  it('gives fresh ids and keeps page links pointing inside the copy', () => {
+    const src = site()
+    const pages = copyPages(src)
+    expect(pages[0].id).not.toBe(src.pages[0].id)
+    expect(pages[0].elements[0].link).toEqual({ page: pages[1].id })
+    expect(pages[1].elements[0].link).toEqual({ page: pages[0].id })
+  })
+
+  it('re-lays out each long page from its own height', () => {
+    const pages = copyPages(site(), { width: 720, height: 450 })
+    expect(pages[0].height).toBe(1800)
+    expect(pages[1].height).toBe(1500)
   })
 })

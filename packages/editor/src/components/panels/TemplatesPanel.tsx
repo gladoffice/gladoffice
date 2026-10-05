@@ -12,7 +12,8 @@ import {
 import { PageThumbnail } from '../canvas/renderers'
 import { Segmented, toast } from '../ui'
 import { choiceDialog } from '../overlays'
-import { clonePageWithNewIds, resizePageContent } from '../../utils/resize'
+import { copyPages } from '../../utils/resize'
+import { docKindFor } from '../../utils/pages'
 import { inlineTemplateImages } from '../../utils/inlineImages'
 import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
 
@@ -90,14 +91,10 @@ function fetchTemplate(id: string, load: (id: string) => Promise<Template>): Pro
 
 type ApplyMode = 'page' | 'add' | 'design'
 
-/** Template pages with fresh ids, re-laid-out for the open design's size. */
+/** Template pages with fresh ids (links follow), re-laid-out for the open design's size. */
 function pagesFor(template: Template) {
   const { doc } = useEditor.getState()
-  return template.pages.map((p) => {
-    const copy = clonePageWithNewIds(p)
-    resizePageContent(copy, template, doc)
-    return copy
-  })
+  return copyPages(template, doc)
 }
 
 function applyTemplate(template: Template, mode: ApplyMode) {
@@ -108,7 +105,8 @@ function applyTemplate(template: Template, mode: ApplyMode) {
       if (d.name === 'Untitled design') d.name = template.name
       d.width = template.width
       d.height = template.height
-      d.pages = template.pages.map(clonePageWithNewIds)
+      d.pages = copyPages(template)
+      d.kind = docKindFor(template.category)
     })
     s.setPageIndex(0)
     s.requestFit()

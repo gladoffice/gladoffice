@@ -132,6 +132,32 @@ export function clonePageWithNewIds(page: Page): Page {
   return copy
 }
 
+/**
+ * Copies of a document's (or template's) pages with fresh ids — page links follow the
+ * copies — optionally re-laid-out for another size. A long page keeps its proportion to
+ * the document height.
+ */
+export function copyPages(
+  doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'>,
+  to?: { width: number; height: number },
+): Page[] {
+  const idMap = new Map<string, string>()
+  const pages = doc.pages.map((p) => {
+    const copy = clonePageWithNewIds(p)
+    idMap.set(p.id, copy.id)
+    if (to) {
+      const fromH = p.height ?? doc.height
+      const toH =
+        p.height === undefined ? to.height : Math.round((p.height * to.height) / doc.height)
+      if (p.height !== undefined) copy.height = toH
+      resizePageContent(copy, { width: doc.width, height: fromH }, { width: to.width, height: toH })
+    }
+    return copy
+  })
+  remapPageLinks(pages, idMap)
+  return pages
+}
+
 /** A new, independent document: the design re-laid-out for another size. */
 export function resizedCopy(
   doc: ArtboardDocument,
@@ -140,18 +166,7 @@ export function resizedCopy(
   name: string,
 ): ArtboardDocument {
   const now = Date.now()
-  const idMap = new Map<string, string>()
-  const pages = doc.pages.map((p) => {
-    const copy = clonePageWithNewIds(p)
-    idMap.set(p.id, copy.id)
-    // a long page keeps its proportion to the document height
-    const fromH = p.height ?? doc.height
-    const toH = p.height === undefined ? height : Math.round((p.height * height) / doc.height)
-    if (p.height !== undefined) copy.height = toH
-    resizePageContent(copy, { width: doc.width, height: fromH }, { width, height: toH })
-    return copy
-  })
-  remapPageLinks(pages, idMap)
+  const pages = copyPages(doc, { width, height })
   return {
     schema: 1,
     id: uid(),
