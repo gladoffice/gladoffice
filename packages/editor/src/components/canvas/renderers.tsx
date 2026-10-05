@@ -469,6 +469,8 @@ export function ElementNode({ el }: { el: CanvasElement }) {
       data-el-id={el.id}
       data-el-type={el.type}
       data-locked={el.locked || undefined}
+      data-link-page={el.link && 'page' in el.link ? el.link.page : undefined}
+      data-link-url={el.link && 'url' in el.link ? el.link.url : undefined}
       style={style}
     >
       {el.type === 'text' && <TextBody el={el} />}

@@ -74,6 +74,7 @@ import type {
   TextAlign,
   TextElement,
 } from '../../types'
+import { LinkPopover } from './LinkPopover'
 
 const GHOST_BTN =
   'flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50'
@@ -768,6 +769,7 @@ function CommonControls({ els, ids }: { els: CanvasElement[]; ids: string[] }) {
 
   return (
     <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <LinkPopover els={els} ids={ids} />
       <IconBtn label={t('Copy style (Ctrl+Alt+C)')} onClick={copyStyleAction}>
         <Paintbrush size={15} />
       </IconBtn>

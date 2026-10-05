@@ -65,6 +65,13 @@ registerLocaleDict('fr', {
   'Click a swatch to change that color on every page.':
     'Cliquez sur une pastille pour changer cette couleur sur toutes les pages.',
   'Try a palette': 'Essayer une palette',
+  Link: 'Lien',
+  'Go to page': 'Aller à la page',
+  'Page deleted': 'Page supprimée',
+  'Or a web address': 'Ou une adresse web',
+  Apply: 'Appliquer',
+  'Not a valid link': 'Lien non valide',
+  'Remove link': 'Retirer le lien',
   'Whole design': 'Tout le design',
   'Accents only': 'Accents seulement',
   'Backgrounds follow the palette and text stays readable. Images keep their own colors.':
@@ -349,6 +356,13 @@ registerLocaleDict('zh', {
   'Click a swatch to change that color on every page.':
     '点击色块，所有页面上的这种颜色会一起改变。',
   'Try a palette': '试试配色方案',
+  Link: '链接',
+  'Go to page': '跳转到页面',
+  'Page deleted': '页面已删除',
+  'Or a web address': '或网址',
+  Apply: '应用',
+  'Not a valid link': '不是有效的链接',
+  'Remove link': '移除链接',
   'Whole design': '整体换色',
   'Accents only': '只换强调色',
   'Backgrounds follow the palette and text stays readable. Images keep their own colors.':
