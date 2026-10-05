@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { createDocument, createShape, createText } from './factory'
+import { createDocument, createImage, createShape, createText } from './factory'
 import {
   designPalette,
+  fixTextContrast,
   isNeutral,
   mapDocColors,
   mappingFn,
   paletteMapping,
   replaceColorFn,
+  wholePaletteMapping,
 } from './recolor'
-import { colorKey, formatColor, parseColor } from './color'
+import { colorKey, contrastRatio, formatColor, luminance, parseColor } from './color'
+import type { TextElement } from '../types'
 
 describe('color parsing', () => {
   it('normalizes hex and rgba', () => {
@@ -72,5 +75,100 @@ describe('recolor', () => {
     expect(isNeutral('#0f172a')).toBe(true) // navy ink
     expect(isNeutral('#2d6a4f')).toBe(false) // forest green accent
     expect(isNeutral('#ffba08')).toBe(false)
+  })
+})
+
+describe('contrastRatio', () => {
+  it('follows the WCAG formula', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0)
+    expect(contrastRatio('#777777', '#777777')).toBeCloseTo(1, 5)
+  })
+})
+
+describe('whole-design palette', () => {
+  it('maps light and dark neutrals too, keeping lightness order', () => {
+    const map = wholePaletteMapping(
+      ['#faf6ee', '#1a1a1a', '#c0392b'],
+      ['#03045e', '#0077b6', '#90e0ef'],
+    )
+    const bg = map.get('#faf6ee')!
+    const ink = map.get('#1a1a1a')!
+    const accent = map.get('#c0392b')!
+    expect(luminance(bg)).toBeGreaterThan(luminance(accent))
+    expect(luminance(accent)).toBeGreaterThan(luminance(ink))
+    expect(bg).not.toBe('#faf6ee')
+  })
+  it('handles a single design color and a single palette color', () => {
+    expect(wholePaletteMapping(['#ffffff'], ['#ff0000']).size).toBe(1)
+  })
+})
+
+describe('fixTextContrast', () => {
+  const doc = () => createDocument({ name: 'x', width: 200, height: 200 })
+  const text = (over = {}) =>
+    createText({ x: 10, y: 10, width: 100, height: 20, color: '#eeeeee', ...over })
+  it('recolors text that became unreadable on the page background', () => {
+    const d = doc()
+    d.pages[0].background = '#ffffff'
+    d.pages[0].elements = [text()]
+    fixTextContrast(d, ['#ffffff', '#111111'])
+    expect((d.pages[0].elements[0] as TextElement).color).toBe('#111111')
+  })
+  it('uses the opaque shape under the text, skipping translucent ones', () => {
+    const d = doc()
+    d.pages[0].background = '#ffffff'
+    d.pages[0].elements = [
+      createShape({ x: 0, y: 0, width: 200, height: 200, fill: '#000000' }),
+      createShape({ x: 0, y: 0, width: 200, height: 200, fill: 'rgba(255,255,255,0.3)' }),
+      text({ color: '#eeeeee' }),
+    ]
+    fixTextContrast(d, ['#ffffff', '#111111'])
+    expect((d.pages[0].elements[2] as TextElement).color).toBe('#eeeeee')
+  })
+  it('leaves text over an image alone', () => {
+    const d = doc()
+    d.pages[0].background = '#ffffff'
+    d.pages[0].elements = [
+      createImage({ x: 0, y: 0, width: 200, height: 200, src: 'data:x' }),
+      text(),
+    ]
+    fixTextContrast(d, ['#111111'])
+    expect((d.pages[0].elements[1] as TextElement).color).toBe('#eeeeee')
+  })
+  it('averages a gradient background and keeps text alpha', () => {
+    const d = doc()
+    d.pages[0].background = {
+      type: 'linear',
+      angle: 0,
+      stops: [
+        { color: '#ffffff', offset: 0 },
+        { color: '#dddddd', offset: 1 },
+      ],
+    }
+    d.pages[0].elements = [text({ color: 'rgba(238,238,238,0.5)' })]
+    fixTextContrast(d, ['#111111'])
+    expect((d.pages[0].elements[0] as TextElement).color).toBe('#11111180')
+  })
+  it('checks text inside groups in page coordinates', () => {
+    const d = doc()
+    d.pages[0].background = '#ffffff'
+    d.pages[0].elements = [
+      createShape({ x: 100, y: 100, width: 100, height: 100, fill: '#000000' }),
+      {
+        id: 'g',
+        type: 'group',
+        x: 100,
+        y: 100,
+        width: 100,
+        height: 100,
+        rotation: 0,
+        opacity: 1,
+        children: [text({ x: 10, y: 10, width: 50, height: 20, color: '#eeeeee' })],
+      } as never,
+    ]
+    fixTextContrast(d, ['#111111', '#ffffff'])
+    expect((d.pages[0].elements[1] as never as { children: TextElement[] }).children[0].color).toBe(
+      '#eeeeee',
+    )
   })
 })

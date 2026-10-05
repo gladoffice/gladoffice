@@ -1,6 +1,14 @@
 import type { ArtboardDocument, CanvasElement, Fill, Page } from '../types'
 import { isGradient } from './fills'
-import { chroma, colorKey, formatColor, luminance, parseColor } from './color'
+import {
+  chroma,
+  colorKey,
+  contrastRatio,
+  formatColor,
+  luminance,
+  mixColors,
+  parseColor,
+} from './color'
 import { refreshGenerated } from './generated'
 
 /**
@@ -151,6 +159,109 @@ export function paletteMapping(designColors: string[], palette: string[]): Map<s
     map.set(c, targets[t])
   })
   return map
+}
+
+/**
+ * Whole-design mapping: every color — including the paper and ink neutrals and
+ * page backgrounds — moves to the palette by lightness rank. The palette is
+ * extended with a darker "ink" and a lighter "paper" so both ends still land
+ * on believable text and background colors. Pair with `fixTextContrast`.
+ */
+export function wholePaletteMapping(
+  designColors: string[],
+  palette: string[],
+): Map<string, string> {
+  const map = new Map<string, string>()
+  if (!designColors.length || !palette.length) return map
+  const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
+  const targets = [
+    mixColors(sorted[0], '#000000', 0.6),
+    ...sorted,
+    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
+  ]
+  const colors = [...designColors].sort((a, b) => luminance(a) - luminance(b))
+  colors.forEach((c, i) => {
+    const t =
+      colors.length === 1
+        ? Math.floor(targets.length / 2)
+        : Math.round((i * (targets.length - 1)) / (colors.length - 1))
+    map.set(c, targets[t])
+  })
+  return map
+}
+
+/** the extended palette `wholePaletteMapping` uses (text contrast candidates) */
+export function extendedPalette(palette: string[]): string[] {
+  if (!palette.length) return []
+  const sorted = [...palette].sort((a, b) => luminance(a) - luminance(b))
+  return [
+    mixColors(sorted[0], '#000000', 0.6),
+    ...sorted,
+    mixColors(sorted[sorted.length - 1], '#ffffff', 0.85),
+  ]
+}
+
+const MIN_TEXT_CONTRAST = 3
+const OPAQUE_ENOUGH = 0.6
+
+/** average of a fill as one opaque color (gradients: mean of their stops) */
+function fillColor(fill: Fill): string | null {
+  if (isGradient(fill)) {
+    const cs = fill.stops.map((s) => parseColor(s.color)).filter((c) => !!c)
+    if (!cs.length) return null
+    const avg = (k: 'r' | 'g' | 'b') => cs.reduce((n, c) => n + c![k], 0) / cs.length
+    return formatColor({ r: avg('r'), g: avg('g'), b: avg('b'), a: 1 })
+  }
+  return colorKey(fill)
+}
+
+type Placed = { el: CanvasElement; x: number; y: number }
+
+function flatten(els: CanvasElement[], dx = 0, dy = 0, out: Placed[] = []): Placed[] {
+  for (const el of els) {
+    if (el.type === 'group') flatten(el.children, dx + el.x, dy + el.y, out)
+    else out.push({ el, x: dx + el.x, y: dy + el.y })
+  }
+  return out
+}
+
+/**
+ * After a recolor, make every text element readable against what is behind
+ * it: the topmost opaque shape under its center, else the page background.
+ * Text over an image is left alone (its backdrop is unknown).
+ */
+export function fixTextContrast(doc: ArtboardDocument, candidates: string[]): void {
+  if (!candidates.length) return
+  for (const page of doc.pages) {
+    const placed = flatten(page.elements)
+    placed.forEach(({ el, x, y }, i) => {
+      if (el.type !== 'text') return
+      const cx = x + el.width / 2
+      const cy = y + el.height / 2
+      let backdrop: string | null = null
+      for (let k = i - 1; k >= 0; k--) {
+        const b = placed[k]
+        if (cx < b.x || cx > b.x + b.el.width || cy < b.y || cy > b.y + b.el.height) continue
+        if (b.el.hidden) continue
+        if (b.el.type === 'image') return // unknown backdrop
+        if (b.el.type !== 'shape') continue
+        const alpha = isGradient(b.el.fill)
+          ? Math.min(...b.el.fill.stops.map((s) => parseColor(s.color)?.a ?? 1))
+          : (parseColor(b.el.fill)?.a ?? 0)
+        if (alpha * b.el.opacity < OPAQUE_ENOUGH) continue
+        backdrop = fillColor(b.el.fill)
+        break
+      }
+      backdrop ??= fillColor(page.background)
+      if (!backdrop || contrastRatio(el.color, backdrop) >= MIN_TEXT_CONTRAST) return
+      const best = [...candidates].sort(
+        (a, b) => contrastRatio(b, backdrop!) - contrastRatio(a, backdrop!),
+      )[0]
+      const src = parseColor(el.color)
+      const dst = parseColor(best)
+      if (src && dst) el.color = formatColor({ ...dst, a: src.a })
+    })
+  }
 }
 
 export function mappingFn(map: Map<string, string>): ColorFn {

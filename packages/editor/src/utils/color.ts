@@ -165,3 +165,34 @@ export function hue(input: string): number {
   else h = (r - g) / d + 4
   return (h * 60 + 360) % 360
 }
+
+/** WCAG relative luminance (alpha ignored) */
+function relativeLuminance(input: string): number {
+  const c = parseColor(input)
+  if (!c) return 0
+  const lin = (v: number) => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+}
+
+/** WCAG contrast ratio, 1..21 */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a)
+  const lb = relativeLuminance(b)
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+/** Blend two colors (t = share of `b`), opaque result */
+export function mixColors(a: string, b: string, t: number): string {
+  const x = parseColor(a)
+  const y = parseColor(b)
+  if (!x || !y) return a
+  return formatColor({
+    r: x.r + (y.r - x.r) * t,
+    g: x.g + (y.g - x.g) * t,
+    b: x.b + (y.b - x.b) * t,
+    a: 1,
+  })
+}
