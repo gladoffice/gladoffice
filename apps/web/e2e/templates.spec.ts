@@ -17,8 +17,9 @@ test('home → templates → search → preview → open a template in the edito
 
   // 3) search narrows the list
   await search.fill('resume')
+  // the first search loads the search index chunk (slow on a cold dev server)
   await expect
-    .poll(async () => Number((await count.textContent())!.split(' ')[0]))
+    .poll(async () => Number((await count.textContent())!.split(' ')[0]), { timeout: 15_000 })
     .toBeLessThan(total)
   expect(await cards.count()).toBeGreaterThan(0)
 
