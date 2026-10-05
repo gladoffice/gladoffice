@@ -3,6 +3,7 @@ import type { CanvasElement } from '../types'
 import { tr } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
 import { toast } from './overlays'
+import { pageHeight } from '../utils/pages'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -19,13 +20,14 @@ export function designScale(): number {
 
 /** Center of the part of the page currently visible on screen (page coords). */
 export function visibleCenter(): { x: number; y: number } {
-  const { doc, zoom, pan, viewportSize } = useEditor.getState()
-  if (!viewportSize.width || !zoom) return { x: doc.width / 2, y: doc.height / 2 }
+  const { doc, zoom, pan, viewportSize, pageIndex } = useEditor.getState()
+  const height = pageHeight(doc, doc.pages[pageIndex])
+  if (!viewportSize.width || !zoom) return { x: doc.width / 2, y: height / 2 }
   const x0 = clamp(-pan.x / zoom, 0, doc.width)
-  const y0 = clamp(-pan.y / zoom, 0, doc.height)
+  const y0 = clamp(-pan.y / zoom, 0, height)
   const x1 = clamp((viewportSize.width - pan.x) / zoom, 0, doc.width)
-  const y1 = clamp((viewportSize.height - pan.y) / zoom, 0, doc.height)
-  if (x1 - x0 < 1 || y1 - y0 < 1) return { x: doc.width / 2, y: doc.height / 2 }
+  const y1 = clamp((viewportSize.height - pan.y) / zoom, 0, height)
+  if (x1 - x0 < 1 || y1 - y0 < 1) return { x: doc.width / 2, y: height / 2 }
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }
 }
 

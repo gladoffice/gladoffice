@@ -1,6 +1,7 @@
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
+import { remapPageLinks } from './pages'
 
 /**
  * Layout-aware resizing — the deterministic "magic resize".
@@ -139,11 +140,18 @@ export function resizedCopy(
   name: string,
 ): ArtboardDocument {
   const now = Date.now()
+  const idMap = new Map<string, string>()
   const pages = doc.pages.map((p) => {
     const copy = clonePageWithNewIds(p)
-    resizePageContent(copy, doc, { width, height })
+    idMap.set(p.id, copy.id)
+    // a long page keeps its proportion to the document height
+    const fromH = p.height ?? doc.height
+    const toH = p.height === undefined ? height : Math.round((p.height * height) / doc.height)
+    if (p.height !== undefined) copy.height = toH
+    resizePageContent(copy, { width: doc.width, height: fromH }, { width, height: toH })
     return copy
   })
+  remapPageLinks(pages, idMap)
   return {
     schema: 1,
     id: uid(),
@@ -151,6 +159,7 @@ export function resizedCopy(
     width,
     height,
     pages,
+    ...(doc.kind ? { kind: doc.kind } : {}),
     createdAt: now,
     updatedAt: now,
   }

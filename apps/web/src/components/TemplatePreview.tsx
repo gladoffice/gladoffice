@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   PageThumbnail,
+  pageHeight,
   languageName,
   localized,
   useLocale,
@@ -57,6 +58,8 @@ export function TemplatePreview({
     return () => ro.disconnect()
   }, [])
 
+  const currentPage = template ? pages[Math.min(page, pages.length - 1)] : undefined
+  const longPage = !!template && pageHeight(template, currentPage) > template.height * 1.3
   // fit the page inside the stage
   const fitW = stage.w && stage.h ? Math.min(stage.w, (stage.h * meta.width) / meta.height) : 0
 
@@ -87,7 +90,20 @@ export function TemplatePreview({
             ref={stageRef}
             className="flex min-h-[260px] flex-1 items-center justify-center md:min-h-[520px]"
           >
-            {template && fitW > 0 ? (
+            {template && fitW > 0 && longPage ? (
+              // a long web page: full width of the stage, scroll to read it all
+              <div
+                className="oab-scroll overflow-y-auto overflow-x-hidden rounded-md shadow-lg"
+                style={{ maxHeight: stage.h, width: stage.w }}
+              >
+                <PageThumbnail
+                  page={currentPage!}
+                  width={template.width}
+                  height={pageHeight(template, currentPage)}
+                  targetWidth={stage.w}
+                />
+              </div>
+            ) : template && fitW > 0 ? (
               <div className="overflow-hidden rounded-md shadow-lg">
                 <PageThumbnail
                   page={pages[Math.min(page, pages.length - 1)]}

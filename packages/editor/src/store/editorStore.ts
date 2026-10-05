@@ -8,6 +8,7 @@ import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../util
 import type { SnapLine } from '../utils/snapping'
 import { resizePageContent } from '../utils/resize'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
+import { pageHeight } from '../utils/pages'
 
 const HISTORY_LIMIT = 100
 
@@ -534,7 +535,7 @@ export const useEditor = create<EditorStore>()((set, get) => {
         // single element aligns to the page; multiple align to their bbox
         const ref =
           els.length === 1
-            ? { x: 0, y: 0, width: doc.width, height: doc.height }
+            ? { x: 0, y: 0, width: doc.width, height: pageHeight(doc, page) }
             : unionRects(els.map(elementAabb))
         for (const el of els) {
           const box = elementAabb(el)
@@ -609,8 +610,12 @@ export const useEditor = create<EditorStore>()((set, get) => {
     addPage: (afterIndex) => {
       const at = (afterIndex ?? get().pageIndex) + 1
       const bg = currentPage().background
+      const height = currentPage().height
       mutate((d) => {
-        d.pages.splice(at, 0, createPage(typeof bg === 'string' ? bg : '#ffffff'))
+        const page = createPage(typeof bg === 'string' ? bg : '#ffffff')
+        // pages of a long web page stay long
+        if (height !== undefined) page.height = height
+        d.pages.splice(at, 0, page)
       })
       set({ pageIndex: at, selection: [] })
     },

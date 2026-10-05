@@ -8,6 +8,7 @@ import { exportPdf } from '../../export/pdf'
 import { downloadBlob, safeFileName, serializeDoc } from '../../export/oab'
 import { useUi } from '../uiState'
 import type { Page } from '../../types'
+import { pageHeight } from '../../utils/pages'
 
 type Format = 'png' | 'jpeg' | 'pdf' | 'oab'
 type Scale = '1' | '2' | '3'
@@ -47,6 +48,7 @@ export function ExportDialog() {
   const [progress, setProgress] = useState<string | null>(null)
 
   const multiPage = doc.pages.length > 1
+  const currentH = pageHeight(doc, doc.pages[pageIndex])
 
   const pickFormat = (f: Format) => {
     setFormat(f)
@@ -80,7 +82,7 @@ export function ExportDialog() {
             const blob = await rasterizePage(
               exportPage(doc.pages[i], clear),
               doc.width,
-              doc.height,
+              pageHeight(doc, doc.pages[i]),
               {
                 scale: sc,
                 format,
@@ -94,7 +96,7 @@ export function ExportDialog() {
           const blob = await rasterizePage(
             exportPage(doc.pages[pageIndex], clear),
             doc.width,
-            doc.height,
+            pageHeight(doc, doc.pages[pageIndex]),
             {
               scale: sc,
               format,
@@ -123,7 +125,7 @@ export function ExportDialog() {
       const blob = rasterizePage(
         exportPage(doc.pages[pageIndex], transparent),
         doc.width,
-        doc.height,
+        pageHeight(doc, doc.pages[pageIndex]),
         { scale: parseInt(scale, 10), format: 'png' },
       )
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -168,9 +170,9 @@ export function ExportDialog() {
           <span className="text-xs font-medium text-ink-700">{t('Quality')}</span>
           <Segmented<Scale>
             options={[
-              { value: '1', label: '1x', title: `${doc.width} × ${doc.height}px` },
-              { value: '2', label: '2x', title: `${doc.width * 2} × ${doc.height * 2}px` },
-              { value: '3', label: '3x', title: `${doc.width * 3} × ${doc.height * 3}px` },
+              { value: '1', label: '1x', title: `${doc.width} × ${currentH}px` },
+              { value: '2', label: '2x', title: `${doc.width * 2} × ${currentH * 2}px` },
+              { value: '3', label: '3x', title: `${doc.width * 3} × ${currentH * 3}px` },
             ]}
             value={scale}
             onChange={setScale}

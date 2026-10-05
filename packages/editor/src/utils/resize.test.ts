@@ -56,3 +56,20 @@ describe('layout-aware resize', () => {
     expect(copy.name).toBe('Wide')
   })
 })
+
+describe('resizedCopy with long pages and links', () => {
+  it('scales page height overrides, keeps kind and remaps page links', () => {
+    const doc = createDocument({ name: 'site', width: 1440, height: 900 })
+    doc.kind = 'site'
+    doc.pages[0].height = 3000
+    doc.pages.push({ id: 'p2', background: '#fff', elements: [] })
+    doc.pages[0].elements = [createText({ x: 0, y: 2800, link: { page: 'p2' } })]
+    const copy = resizedCopy(doc, 720, 450, 'small')
+    expect(copy.pages[0].height).toBe(1500)
+    expect(copy.pages[1].height).toBeUndefined()
+    expect(copy.kind).toBe('site')
+    const link = (copy.pages[0].elements[0] as { link?: { page?: string } }).link
+    expect(link?.page).toBe(copy.pages[1].id)
+    expect(copy.pages[0].elements[0].y).toBeLessThan(1500)
+  })
+})

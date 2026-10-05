@@ -5,6 +5,7 @@ import { useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { PageRenderer } from '../canvas/renderers'
 import { useUi } from '../uiState'
+import { pageHeight } from '../../utils/pages'
 
 /**
  * Full-screen presenter: one page at a time, scaled to fit.
@@ -79,12 +80,17 @@ function Presenter() {
   }, [])
 
   const page = doc.pages[Math.min(index, count - 1)]
-  const scale = Math.min(size.w / doc.width, size.h / doc.height)
+  const ph = pageHeight(doc, page)
+  // long web pages fit the width and scroll; everything else fits the screen
+  const long = ph / doc.width > (size.h / size.w) * 1.6
+  const scale = long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph)
 
   return createPortal(
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[120] flex select-none items-center justify-center bg-black"
+      className={`fixed inset-0 z-[120] flex select-none justify-center bg-black ${
+        long ? 'items-start overflow-y-auto' : 'items-center'
+      }`}
       style={{ cursor: chrome ? 'default' : 'none' }}
       onPointerMove={poke}
       onClick={(e) => {
@@ -93,9 +99,9 @@ function Presenter() {
         else go(index + 1)
       }}
     >
-      <div style={{ width: doc.width * scale, height: doc.height * scale }}>
+      <div style={{ width: doc.width * scale, height: ph * scale }}>
         <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }}>
-          <PageRenderer page={page} width={doc.width} height={doc.height} />
+          <PageRenderer page={page} width={doc.width} height={ph} />
         </div>
       </div>
 

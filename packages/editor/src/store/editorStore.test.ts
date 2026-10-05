@@ -182,6 +182,14 @@ describe('pages', () => {
     expect(store().doc.pages).toHaveLength(2)
   })
 
+  it('a new page inherits the current page height (long web pages)', () => {
+    store().mapDocument((d) => {
+      d.pages[0].height = 3000
+    })
+    store().addPage()
+    expect(store().doc.pages[1].height).toBe(3000)
+  })
+
   it('refuses to delete the last page', () => {
     store().deletePage(0)
     expect(store().doc.pages).toHaveLength(1)

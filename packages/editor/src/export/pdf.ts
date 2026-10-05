@@ -1,5 +1,6 @@
 import type { ArtboardDocument } from '../types'
 import { rasterizePageToDataUrl } from './rasterize'
+import { pageHeight } from '../utils/pages'
 
 /**
  * Export document pages as a multi-page PDF. Pages are rasterized at
@@ -17,27 +18,31 @@ export async function exportPdf(
 ): Promise<Blob> {
   // jspdf loads lazily — only users who export PDFs pay for it
   const { jsPDF } = await import('jspdf')
-  const orientation = doc.width >= doc.height ? 'landscape' : 'portrait'
-  const pdf = new jsPDF({
-    orientation,
-    unit: 'px',
-    format: [doc.width, doc.height],
-    hotfixes: ['px_scaling'],
-  })
-
   const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
     (i) => i >= 0 && i < doc.pages.length,
   )
+  // every page keeps its own height (long web pages)
+  const sizeOf = (i: number) => [doc.width, pageHeight(doc, doc.pages[i])] as [number, number]
+  const orientationOf = ([w, h]: [number, number]) => (w >= h ? 'landscape' : 'portrait')
+  const first = sizeOf(indexes[0] ?? 0)
+  const pdf = new jsPDF({
+    orientation: orientationOf(first),
+    unit: 'px',
+    format: first,
+    hotfixes: ['px_scaling'],
+  })
+
   const total = indexes.length
   let done = 0
 
   for (const i of indexes) {
-    const dataUrl = await rasterizePageToDataUrl(doc.pages[i], doc.width, doc.height, {
+    const [w, h] = sizeOf(i)
+    const dataUrl = await rasterizePageToDataUrl(doc.pages[i], w, h, {
       scale: opts.scale ?? 2,
       format: 'jpeg',
     })
-    if (done > 0) pdf.addPage([doc.width, doc.height], orientation)
-    pdf.addImage(dataUrl, 'JPEG', 0, 0, doc.width, doc.height)
+    if (done > 0) pdf.addPage([w, h], orientationOf([w, h]))
+    pdf.addImage(dataUrl, 'JPEG', 0, 0, w, h)
     done++
     opts.onProgress?.(done, total)
   }

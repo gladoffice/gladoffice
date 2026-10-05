@@ -4,6 +4,7 @@ import { useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { PageThumbnail } from '../canvas/renderers'
 import { deletePageWithUndo } from '../actions'
+import { pageHeight } from '../../utils/pages'
 
 /** Bottom strip of page thumbnails: switch, duplicate, delete, reorder, add. */
 
@@ -65,7 +66,8 @@ export function PagesBar() {
                 <PageThumbnail
                   page={page}
                   width={doc.width}
-                  height={doc.height}
+                  // a long web page shows its first screen
+                  height={Math.min(pageHeight(doc, page), doc.height)}
                   targetWidth={targetWidth}
                 />
               </div>

@@ -3,6 +3,7 @@ import { useEditor } from '../../store/editorStore'
 import { LOCALES, useLocale, useT, type Locale } from '../../i18n'
 import { IconBtn } from '../ui'
 import { useUi } from '../uiState'
+import { pageHeight } from '../../utils/pages'
 
 /** Slim footer: page indicator + locale switcher + zoom controls. */
 
@@ -12,7 +13,7 @@ export function StatusBar() {
   const pageIndex = useEditor((s) => s.pageIndex)
   const pageCount = useEditor((s) => s.doc.pages.length)
   const width = useEditor((s) => s.doc.width)
-  const height = useEditor((s) => s.doc.height)
+  const height = useEditor((s) => pageHeight(s.doc, s.doc.pages[s.pageIndex]))
   const zoom = useEditor((s) => s.zoom)
   const requestZoom = useEditor((s) => s.requestZoom)
   const requestFit = useEditor((s) => s.requestFit)

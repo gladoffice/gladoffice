@@ -20,6 +20,7 @@ import { openCanvasMenu } from './contextMenu'
 import { useT } from '../../i18n'
 import { importImageFile } from '../../export/images'
 import type { CanvasElement } from '../../types'
+import { pageHeight } from '../../utils/pages'
 
 const FIT_MARGIN = 56
 const SNAP_THRESHOLD = 6 // screen px
@@ -30,6 +31,7 @@ export function CanvasViewport() {
   const doc = useEditor((s) => s.doc)
   const pageIndex = useEditor((s) => s.pageIndex)
   const page = doc.pages[pageIndex]
+  const currentHeight = pageHeight(doc, page)
   const zoom = useEditor((s) => s.zoom)
   const pan = useEditor((s) => s.pan)
   const editingTextId = useEditor((s) => s.editingTextId)
@@ -58,15 +60,20 @@ export function CanvasViewport() {
     const node = ref.current
     if (!node) return
     const s = useEditor.getState()
-    const { width, height } = s.doc
+    const { width } = s.doc
+    const height = pageHeight(s.doc, s.doc.pages[s.pageIndex])
     const vw = node.clientWidth
     const vh = node.clientHeight
+    // a long web page fits its width and starts at the top; scroll to see the rest
+    const long = height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6
     const z = clamp(
-      Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height),
+      long
+        ? (vw - FIT_MARGIN * 2) / width
+        : Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height),
       0.05,
       2,
     )
-    s.setViewport(z, { x: (vw - width * z) / 2, y: (vh - height * z) / 2 })
+    s.setViewport(z, { x: (vw - width * z) / 2, y: long ? FIT_MARGIN : (vh - height * z) / 2 })
   }, [])
 
   const fitRequest = useEditor((s) => s.fitRequest)
@@ -74,7 +81,7 @@ export function CanvasViewport() {
 
   useEffect(() => {
     fit()
-  }, [doc.id, doc.width, doc.height, fit, fitRequest])
+  }, [doc.id, doc.width, doc.height, currentHeight, fit, fitRequest])
 
   // zoom about the viewport center (status bar ± buttons)
   useEffect(() => {
@@ -129,7 +136,12 @@ export function CanvasViewport() {
       } else {
         const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
         const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY
-        s.setPan({ x: s.pan.x - dx, y: s.pan.y - dy })
+        let y = s.pan.y - dy
+        // a page taller than the viewport scrolls like a document: stop at its ends
+        const ph = pageHeight(s.doc, s.doc.pages[s.pageIndex]) * s.zoom
+        const vh = node.clientHeight
+        if (ph > vh - FIT_MARGIN * 2) y = clamp(y, vh - ph - FIT_MARGIN, FIT_MARGIN)
+        s.setPan({ x: s.pan.x - dx, y })
       }
     }
     node.addEventListener('wheel', onWheel, { passive: false })
@@ -216,7 +228,12 @@ export function CanvasViewport() {
           }
         }
         if (rects.length) startBox = unionRects(rects)
-        snapCandidates = collectSnapCandidates(pg, store.doc.width, store.doc.height, new Set(ids))
+        snapCandidates = collectSnapCandidates(
+          pg,
+          store.doc.width,
+          pageHeight(store.doc, pg),
+          new Set(ids),
+        )
       },
       onMove: (dx, dy, ev) => {
         if (!startPositions.size) return
@@ -640,13 +657,13 @@ export function CanvasViewport() {
       >
         <RenderBridgeContext.Provider value={bridge}>
           <div className="oab-page-shell">
-            <PageRenderer page={page} width={doc.width} height={doc.height} />
+            <PageRenderer page={page} width={doc.width} height={currentHeight} />
           </div>
         </RenderBridgeContext.Provider>
         {page.elements.length === 0 && (
           <div
             className="oab-empty-hint"
-            style={{ width: doc.width, height: doc.height }}
+            style={{ width: doc.width, height: currentHeight }}
             aria-hidden
           >
             <div style={{ transform: `scale(${1 / zoom})` }}>
@@ -699,7 +716,7 @@ export function CanvasViewport() {
                       left: line.position,
                       top: 0,
                       width: 0,
-                      height: doc.height,
+                      height: currentHeight,
                       borderLeftWidth: 1.25 / zoom,
                     }
                   : {

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { createText } from '../../utils/factory'
-import { designScale, insertElements } from '../actions'
+import { designScale, insertElements, visibleCenter } from '../actions'
 import { ensurePreviewFont } from '../../fonts/loader'
 
 /** Text presets + curated font pairings. */
@@ -82,7 +82,7 @@ export function TextPanel() {
       width,
       height,
       x: Math.round((doc.width - width) / 2),
-      y: Math.round((doc.height - height) / 2),
+      y: Math.round(visibleCenter().y - height / 2),
     }
   }
 
