@@ -27,20 +27,48 @@ function cjkTokens(run: string): string[] {
   return tokens
 }
 
+// Thai, Lao, Myanmar and Khmer write without spaces between words
+const SEA_RE = /[฀-໿က-႟ក-៿]/
+const SEA_RUN_RE = /([฀-໿က-႟ក-៿]+)/
+
+/** Strip combining diacritics (U+0300–036F only, so Indic/Thai vowel signs survive) */
+export function foldDiacritics(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC')
+}
+
+const segmenters = new Map<string, Intl.Segmenter | null>()
+function seaWords(run: string): string[] {
+  const lang = /[฀-๿]/.test(run) ? 'th' : /[຀-໿]/.test(run) ? 'lo' : /[က-႟]/.test(run) ? 'my' : 'km'
+  if (!segmenters.has(lang))
+    segmenters.set(
+      lang,
+      typeof Intl.Segmenter === 'function'
+        ? new Intl.Segmenter(lang, { granularity: 'word' })
+        : null,
+    )
+  const seg = segmenters.get(lang)
+  if (!seg) return cjkTokens(run) // no segmenter: unigrams + bigrams still match substrings
+  return [...seg.segment(run)].filter((s) => s.isWordLike).map((s) => s.segment)
+}
+
 export function tokenize(text: string): string[] {
   const tokens: string[] = []
   // split into CJK runs and non-CJK runs
-  for (const part of text.split(/([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/)) {
+  for (const part of text.split(/([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/)) {
     if (!part) continue
     if (CJK_RE.test(part)) {
       tokens.push(...cjkTokens(part))
-    } else {
-      tokens.push(
-        ...part
-          .toLowerCase()
-          .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/)
-          .filter(Boolean),
-      )
+      continue
+    }
+    for (const sub of part.split(SEA_RUN_RE)) {
+      if (!sub) continue
+      if (SEA_RE.test(sub)) tokens.push(...seaWords(sub))
+      else
+        tokens.push(
+          ...foldDiacritics(sub.toLowerCase())
+            .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/)
+            .filter(Boolean),
+        )
     }
   }
   return tokens
