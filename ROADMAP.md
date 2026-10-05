@@ -22,6 +22,8 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
   source (e.g. Openverse). Consider showing sample photos inside gallery
   thumbnails only (never written into the document). Photo frames already
   accept click / drop / paste — see `components/canvas/PlaceholderUpload.tsx`.
+  The tooling is ready: templates can ship `asset:` images (`packages/templates/assets/`), made with
+  `tools/images/{art,gen,import}.mjs` — see `packages/templates/IMAGES.md`.
 
 ## Large projects
 
@@ -53,7 +55,7 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
   business cards) — extend word lists in
   `packages/templates/scripts/detect-lang.mjs`, then rerun
   `node scripts/build-index.mjs`.
-- [ ] Document the derived index fields (`lang`, `pageCount`, `photos`) in
+- [x] Document the derived index fields (`lang`, `pageCount`, `photos`, `images`) in
   `packages/templates/AUTHORING.md` — authors must not set them by hand.
 - [ ] Component tests for the new dialogs (bulk create, resize copies,
   command palette); today only unit + e2e tests cover them.
