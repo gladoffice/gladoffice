@@ -104,7 +104,11 @@ interface IndexedTemplate {
   author: string
 }
 
-function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
+function toIndexed(
+  meta: TemplateMeta,
+  extra?: SearchExtra,
+  categoryTerms?: string[],
+): IndexedTemplate {
   const names = [meta.name]
   const tags = [...meta.tags]
   const descriptions = [meta.description ?? '']
@@ -119,7 +123,7 @@ function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
     id: meta.id,
     names: names.join(' '),
     tagsText: tags.join(' '),
-    category: meta.category.replace(/-/g, ' '),
+    category: [meta.category.replace(/-/g, ' '), ...(categoryTerms ?? [])].join(' '),
     facets: (extra?.f ?? []).join(' '),
     descriptions: descriptions.join(' '),
     text: extra?.x ?? '',
@@ -149,7 +153,11 @@ export function buildTemplateSearch(
       combineWith: 'AND',
     },
   })
-  mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id])))
+  mini.addAll(
+    metas.map((m) =>
+      toIndexed(m, resources?.extras?.[m.id], resources?.categoryTerms?.[m.category]),
+    ),
+  )
 
   return {
     search: (query: string) => {

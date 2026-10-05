@@ -39,7 +39,12 @@ const STOPWORDS = new Set(
   ),
 )
 const PUNCT = /[,.;:!?()“”"«»’']/g
-const words = (s) => String(s ?? '').toLowerCase().replace(PUNCT, ' ').split(/\s+/).filter(Boolean)
+const words = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(PUNCT, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
 function descriptionBag(descriptions, known) {
   const seen = new Set()
   const out = []
@@ -52,9 +57,68 @@ function descriptionBag(descriptions, known) {
   return out.length ? [out.join(' ')] : []
 }
 
-/** Derived English keywords (filled in by the facets step) */
-function facets() {
-  return []
+// palette colour families, same rules as the gallery's colour filter (TemplatesPage)
+function rgb(hex) {
+  const h = String(hex).replace('#', '')
+  if (!/^[0-9a-f]{3}([0-9a-f]{3})?([0-9a-f]{2})?$/i.test(h)) return null
+  const full =
+    h.length === 3
+      ? h
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : h.slice(0, 6)
+  return [0, 2, 4].map((k) => parseInt(full.slice(k, k + 2), 16) / 255)
+}
+function colorFamily(hex) {
+  const c = rgb(hex)
+  if (!c) return null
+  const [r, g, b] = c
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const chroma = max - min
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b
+  if (lum < 0.16 && chroma < 0.2) return 'black'
+  if (lum > 0.9 && chroma < 0.12) return 'white'
+  if (chroma < 0.2) return null
+  let h =
+    max === r ? ((g - b) / chroma) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4
+  h = (h * 60 + 360) % 360
+  if (h >= 345 || h < 15) return 'red'
+  if (h < 42) return 'orange'
+  if (h < 68) return 'yellow'
+  if (h < 165) return 'green'
+  if (h < 200) return 'teal'
+  if (h < 250) return 'blue'
+  if (h < 290) return 'purple'
+  return 'pink'
+}
+
+const englishNames = new Intl.DisplayNames(['en'], { type: 'language' })
+
+/** Derived English keywords: orientation, pages, artwork, colour families, design language */
+function facets(t, meta) {
+  const out = []
+  const r = t.width / t.height
+  out.push(r > 1.05 ? 'landscape' : r < 0.95 ? 'portrait' : 'square')
+  if (meta.pageCount > 1) out.push('multi-page')
+  if (meta.images > 0) out.push('illustrated', 'with images')
+  if (meta.photos > 0) out.push('photo', 'photo frames')
+  if (!meta.images && !meta.photos) out.push('no photos')
+  for (const c of t.palette ?? []) {
+    const f = colorFamily(c)
+    if (f && !out.includes(f)) out.push(f)
+  }
+  if (meta.lang && meta.lang !== 'und') {
+    try {
+      out.push(englishNames.of(meta.lang).toLowerCase())
+      const native = new Intl.DisplayNames([meta.lang], { type: 'language' }).of(meta.lang)
+      if (native && !out.includes(native.toLowerCase())) out.push(native.toLowerCase())
+    } catch {
+      // unknown code: skip the language facet
+    }
+  }
+  return out
 }
 
 const metas = []
@@ -74,7 +138,9 @@ for (const fname of readdirSync(templatesDir)
     palette: t.palette,
     author: t.author,
     // only names stay in the eager index; descriptions and i18n tags live in search-data.json
-    i18n: Object.fromEntries(Object.entries(t.i18n ?? {}).map(([loc, e]) => [loc, { name: e.name }])),
+    i18n: Object.fromEntries(
+      Object.entries(t.i18n ?? {}).map(([loc, e]) => [loc, { name: e.name }]),
+    ),
     // derived: the language the design is written in, and what the user must supply
     lang: detectLanguage(text),
     pageCount: t.pages.length,

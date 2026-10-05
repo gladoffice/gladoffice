@@ -48,6 +48,8 @@ export function loadSearchResources(): Promise<SearchResources> {
     import('./search-lexicon.json')
       .then((m) => m.default as SearchResources['lexicon'])
       .catch(() => ({})),
-  ]).then(([extras, lexicon]) => ({ extras, lexicon }))
+    // dynamic: a static import anywhere would pull the table into the main chunk
+    import('./category-synonyms').then((m) => m.CATEGORY_SYNONYMS as Record<string, string[]>),
+  ]).then(([extras, lexicon, categoryTerms]) => ({ extras, lexicon, categoryTerms }))
   return resources
 }
