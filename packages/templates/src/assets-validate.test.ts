@@ -63,3 +63,84 @@ describe('image src rules', () => {
     ).toMatch(/missing file|not registered/)
   })
 })
+
+describe('pages, links and animations', () => {
+  const text = (over: Record<string, unknown> = {}) => ({
+    id: 't1',
+    type: 'text',
+    x: 10,
+    y: 10,
+    width: 300,
+    height: 40,
+    rotation: 0,
+    opacity: 1,
+    text: 'Hi',
+    fontFamily: 'Inter',
+    fontSize: 20,
+    fontWeight: 400,
+    italic: false,
+    underline: false,
+    strike: false,
+    align: 'left',
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    color: '#000000',
+    ...over,
+  })
+  const site = (els: unknown[], pageOver: Record<string, unknown> = {}) => ({
+    ...tpl(''),
+    pages: [
+      {
+        id: 'home',
+        name: 'Home',
+        height: 3000,
+        background: '#ffffff',
+        elements: [text(), ...els],
+        ...pageOver,
+      },
+      {
+        id: 'about',
+        name: 'About',
+        background: '#ffffff',
+        elements: [text({ id: 'a1' }), text({ id: 'a2' })],
+      },
+    ],
+  })
+  const errs = (t: unknown) => validateTemplate(t, 'poster-asset-test.json', cat).join(' | ')
+  it('accepts page height/name/transition, links and animations', () => {
+    expect(
+      errs(
+        site(
+          [
+            text({
+              id: 't2',
+              link: { page: 'about' },
+              animation: { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 1 },
+            }),
+          ],
+          { transition: { effect: 'fade', duration: 500 } },
+        ),
+      ),
+    ).toBe('')
+    expect(errs(site([text({ id: 't2', link: { url: 'https://example.com' } })]))).toBe('')
+  })
+  it('checks element bounds against the page height of long pages', () => {
+    expect(errs(site([text({ id: 't2', y: 2800 })]))).toBe('')
+  })
+  it('rejects broken links, unsafe urls and bad animation values', () => {
+    expect(errs(site([text({ id: 't2', link: { page: 'nope' } })]))).toMatch(/link/)
+    expect(errs(site([text({ id: 't2', link: { url: 'javascript:alert(1)' } })]))).toMatch(/link/)
+    expect(
+      errs(
+        site([
+          text({
+            id: 't2',
+            animation: { effect: 'spin', duration: 600, delay: 0, trigger: 'auto', order: 1 },
+          }),
+        ]),
+      ),
+    ).toMatch(/animation/)
+    expect(errs(site([], { height: 50 }))).toMatch(/height/)
+    expect(errs(site([], { transition: { effect: 'cube', duration: 500 } }))).toMatch(/transition/)
+  })
+})

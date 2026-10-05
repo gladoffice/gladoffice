@@ -10,6 +10,7 @@ import type {
 } from '../types'
 import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
+import { docKindFor, remapPageLinks } from './pages'
 
 export function createDocument(opts: {
   name?: string
@@ -42,13 +43,18 @@ export function docFromTemplate(t: Template): ArtboardDocument {
       if (el.type === 'group') reId(el.children)
     }
   }
+  const idMap = new Map<string, string>()
   const pages = (JSON.parse(JSON.stringify(t.pages)) as Page[]).map((p) => {
-    p.id = uid()
+    const id = uid()
+    idMap.set(p.id, id)
+    p.id = id
     reId(p.elements)
     return p
   })
+  remapPageLinks(pages, idMap)
   const doc = createDocument({ name: t.name, width: t.width, height: t.height })
   doc.pages = pages
+  doc.kind = docKindFor(t.category)
   return doc
 }
 

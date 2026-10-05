@@ -28,6 +28,41 @@ export interface Shadow {
   color: string
 }
 
+/** where clicking an element goes: another page of this document, or a URL */
+export type ElementLink = { page: string } | { url: string }
+
+export type AnimationEffect =
+  | 'fade'
+  | 'fly-left'
+  | 'fly-right'
+  | 'fly-up'
+  | 'fly-down'
+  | 'zoom'
+  | 'wipe'
+  | 'typewriter'
+
+/** entrance animation, played in present mode and exported HTML */
+export interface ElementAnimation {
+  effect: AnimationEffect
+  /** ms */
+  duration: number
+  /** ms after the previous animation of the same trigger group starts */
+  delay: number
+  /** 'auto': plays when the page appears · 'click': waits for a click / next key */
+  trigger: 'auto' | 'click'
+  /** play order on the page (ascending) */
+  order: number
+}
+
+export interface PageTransition {
+  effect: 'fade' | 'push' | 'zoom'
+  /** ms */
+  duration: number
+}
+
+/** what the document is, which decides how it exports and presents */
+export type DocKind = 'deck' | 'site' | 'app' | 'design'
+
 interface ElementBase {
   id: string
   x: number
@@ -41,6 +76,8 @@ interface ElementBase {
   locked?: boolean
   hidden?: boolean
   name?: string
+  link?: ElementLink
+  animation?: ElementAnimation
 }
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
@@ -177,6 +214,11 @@ export interface Page {
   id: string
   background: Fill
   elements: CanvasElement[]
+  /** overrides the document height for this page (long web pages) */
+  height?: number
+  /** page name (web page / app screen), used for navigation and export file names */
+  name?: string
+  transition?: PageTransition
 }
 
 export interface ArtboardDocument {
@@ -185,8 +227,10 @@ export interface ArtboardDocument {
   id: string
   name: string
   width: number
+  /** default page height; a page may override it (`Page.height`) */
   height: number
   pages: Page[]
+  kind?: DocKind
   createdAt: number
   updatedAt: number
 }

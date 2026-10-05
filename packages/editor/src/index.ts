@@ -19,6 +19,11 @@ export type {
   Template,
   TemplateMeta,
   SizePreset,
+  ElementLink,
+  ElementAnimation,
+  AnimationEffect,
+  PageTransition,
+  DocKind,
 } from './types'
 
 // factories & files
@@ -32,6 +37,7 @@ export {
   createLine,
 } from './utils/factory'
 export { inlineTemplateImages } from './utils/inlineImages'
+export { docKindFor, forEachElement, pageHeight, remapPageLinks } from './utils/pages'
 export { serializeDoc, parseOab, downloadBlob, safeFileName } from './export/oab'
 export { rasterizePage } from './export/rasterize'
 export { exportPdf } from './export/pdf'

@@ -17,6 +17,17 @@ const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const STROKE_STYLES = new Set(['solid', 'dashed', 'dotted'])
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
+const ANIMATION_EFFECTS = new Set([
+  'fade',
+  'fly-left',
+  'fly-right',
+  'fly-up',
+  'fly-down',
+  'zoom',
+  'wipe',
+  'typewriter',
+])
+const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
 
 // Writing-system coverage: which catalog `s` script tags satisfy each script a
 // text run may contain. A font lacking the tag renders that text as tofu boxes.
@@ -81,6 +92,30 @@ function checkElement(errors, el, W, H, path, cat) {
   // layout sanity: allow bleed of 60% page size for decorative shapes
   if (el.x + el.width < -0.6 * W || el.x > 1.6 * W || el.y + el.height < -0.6 * H || el.y > 1.6 * H)
     errors.push(`${where}: completely off-page (x=${el.x}, y=${el.y})`)
+
+  if (el.link !== undefined) {
+    const l = el.link
+    if (typeof l !== 'object' || l === null) errors.push(`${where}: link must be an object`)
+    else if ('page' in l) {
+      if (!cat.pageIds?.has(l.page))
+        errors.push(`${where}: link points to missing page "${l.page}"`)
+    } else if ('url' in l) {
+      if (typeof l.url !== 'string' || !/^(https:\/\/|mailto:|tel:)/.test(l.url))
+        errors.push(`${where}: link url must start with https://, mailto: or tel:`)
+    } else errors.push(`${where}: link needs page or url`)
+  }
+  if (el.animation !== undefined) {
+    const a = el.animation
+    if (
+      !a ||
+      !ANIMATION_EFFECTS.has(a.effect) ||
+      !(a.duration >= 100 && a.duration <= 5000) ||
+      !(a.delay >= 0 && a.delay <= 10000) ||
+      !['auto', 'click'].includes(a.trigger) ||
+      !Number.isInteger(a.order)
+    )
+      errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
+  }
 
   switch (el.type) {
     case 'text': {
@@ -208,16 +243,29 @@ export function validateTemplate(t, fname, cat) {
   }
   // per-template view of the catalog that records which assets the pages use
   const usedAssets = new Set()
-  const catWithUsage = { ...cat, usedAssets }
+  const catWithUsage = { ...cat, usedAssets, pageIds: new Set(t.pages.map((p) => p.id)) }
   for (let i = 0; i < t.pages.length; i++) {
     const p = t.pages[i]
     if (!p.id) errors.push(`page ${i} missing id`)
+    if (
+      p.height !== undefined &&
+      !(typeof p.height === 'number' && p.height >= 300 && p.height <= 20000)
+    )
+      errors.push(`page ${i}: height must be a number in 300–20000`)
+    if (p.name !== undefined && (typeof p.name !== 'string' || !p.name.trim()))
+      errors.push(`page ${i}: name must be a non-empty string`)
+    if (
+      p.transition !== undefined &&
+      (!TRANSITIONS.has(p.transition?.effect) ||
+        !(p.transition.duration >= 100 && p.transition.duration <= 3000))
+    )
+      errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
     checkFill(errors, p.background, `page ${i} background`)
     if (!Array.isArray(p.elements) || p.elements.length < 2)
       errors.push(`page ${i}: needs at least 2 elements`)
     else
       p.elements.forEach((el) =>
-        checkElement(errors, el, t.width, t.height, `page${i}`, catWithUsage),
+        checkElement(errors, el, t.width, p.height ?? t.height, `page${i}`, catWithUsage),
       )
   }
   let assetBytes = 0
