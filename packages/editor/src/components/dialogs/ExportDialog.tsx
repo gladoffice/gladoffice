@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { Check, ClipboardCopy, FileBox, FileImage, FileText, Image } from 'lucide-react'
+import {
+  Check,
+  ClipboardCopy,
+  Code2,
+  FileBox,
+  FileImage,
+  FileText,
+  Image,
+  PenTool,
+} from 'lucide-react'
 import { Modal, Segmented, toast } from '../ui'
 import { useT } from '../../i18n'
 import { useEditor } from '../../store/editorStore'
@@ -7,10 +16,14 @@ import { rasterizePage } from '../../export/rasterize'
 import { exportPdf } from '../../export/pdf'
 import { downloadBlob, safeFileName, serializeDoc } from '../../export/oab'
 import { useUi } from '../uiState'
-import type { Page } from '../../types'
+import type { DocKind, Page } from '../../types'
+import { exportHtml, resolveKind } from '../../export/html/bundle'
+import { exportSvg } from '../../export/svg'
+import { measureTextLines } from '../../export/measureText'
+import { fontsSettled } from '../../fonts/loader'
 import { pageHeight } from '../../utils/pages'
 
-type Format = 'png' | 'jpeg' | 'pdf' | 'oab'
+type Format = 'png' | 'jpeg' | 'pdf' | 'html' | 'svg' | 'oab'
 type Scale = '1' | '2' | '3'
 type Range = 'current' | 'all'
 
@@ -18,8 +31,18 @@ const FORMATS: { id: Format; title: string; caption: string; icon: typeof Image 
   { id: 'png', title: 'PNG', caption: 'Best for sharing', icon: Image },
   { id: 'jpeg', title: 'JPG', caption: 'Smaller file', icon: FileImage },
   { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
+  { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
+  { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
   { id: 'oab', title: 'Project file', caption: 'Re-editable .oab', icon: FileBox },
 ]
+
+/** what the HTML export becomes, by document kind */
+const HTML_CAPTION: Record<DocKind, string> = {
+  deck: 'Presentation with animations',
+  site: 'Website, page by page',
+  app: 'Clickable app prototype',
+  design: 'Web page',
+}
 
 /** the page as exported: optionally without its background */
 function exportPage(page: Page, transparent: boolean): Page {
@@ -46,6 +69,7 @@ export function ExportDialog() {
   const [transparent, setTransparent] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [progress, setProgress] = useState<string | null>(null)
+  const [kind, setKind] = useState<DocKind>(() => resolveKind(useEditor.getState().doc))
 
   const multiPage = doc.pages.length > 1
   const currentH = pageHeight(doc, doc.pages[pageIndex])
@@ -65,7 +89,14 @@ export function ExportDialog() {
       const sc = parseInt(scale, 10)
       const clear = transparent && format === 'png'
 
-      if (format === 'oab') {
+      if (format === 'html') {
+        downloadBlob(await exportHtml(doc, kind), `${name}-html.zip`)
+      } else if (format === 'svg') {
+        await fontsSettled()
+        const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
+        const blob = await exportSvg(doc, pages, { measure: measureTextLines })
+        downloadBlob(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
+      } else if (format === 'oab') {
         downloadBlob(new Blob([serializeDoc(doc)], { type: 'application/json' }), `${name}.oab`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
@@ -159,13 +190,38 @@ export function ExportDialog() {
                 <Icon size={15} className={selected ? 'text-brand-600' : 'text-ink-400'} />
                 <span className="text-[13px] font-semibold text-ink-900">{t(f.title)}</span>
               </div>
-              <div className="mt-0.5 text-[11px] text-ink-400">{t(f.caption)}</div>
+              <div className="mt-0.5 text-[11px] text-ink-400">
+                {t(f.id === 'html' ? HTML_CAPTION[kind] : f.caption)}
+              </div>
             </button>
           )
         })}
       </div>
 
-      {format !== 'oab' && (
+      {format === 'html' && (
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-ink-700">{t('Export as')}</span>
+            <Segmented<DocKind>
+              options={[
+                { value: 'deck', label: t('Slides') },
+                { value: 'site', label: t('Website') },
+                { value: 'app', label: t('App') },
+                { value: 'design', label: t('Pages') },
+              ]}
+              value={kind}
+              onChange={setKind}
+            />
+          </div>
+          <p className="text-[11px] leading-relaxed text-ink-400">
+            {t(
+              'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
+            )}
+          </p>
+        </div>
+      )}
+
+      {format !== 'oab' && format !== 'html' && format !== 'svg' && (
         <div className="mt-4 flex items-center justify-between">
           <span className="text-xs font-medium text-ink-700">{t('Quality')}</span>
           <Segmented<Scale>
@@ -202,7 +258,7 @@ export function ExportDialog() {
         </label>
       )}
 
-      {format !== 'oab' && multiPage && (
+      {format !== 'oab' && format !== 'html' && multiPage && (
         <div className="mt-3 flex items-center justify-between">
           <span className="text-xs font-medium text-ink-700">{t('Pages')}</span>
           <Segmented<Range>
@@ -224,7 +280,7 @@ export function ExportDialog() {
       >
         {exporting ? (progress ?? t('Exporting…')) : t('Export')}
       </button>
-      {canCopyImage && format !== 'oab' && format !== 'pdf' && (
+      {canCopyImage && (format === 'png' || format === 'jpeg') && (
         <button
           type="button"
           disabled={exporting}

@@ -83,6 +83,14 @@ describe('renderPageMarkup', () => {
     expect(box.querySelector('[data-el-id="dead"]')?.tagName).toBe('DIV')
     expect(box.querySelector('[data-oab-page]')).not.toBeNull()
   })
+
+  it('pictures load from files (no CORS mode, which file:// pages cannot satisfy)', () => {
+    const d = doc()
+    d.pages[0].elements = [createImage({ src: 'assets/1.png' })]
+    const html = renderPageMarkup(d, 0, () => null)
+    expect(html).toContain('src="assets/1.png"')
+    expect(html).not.toContain('crossorigin')
+  })
 })
 
 describe('buildHtmlFiles', () => {

@@ -82,7 +82,12 @@ export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: Rea
     if (links.size) lines.push(`- Links to: ${[...links].join(', ')}`)
     if (p.transition)
       lines.push(`- Transition: ${p.transition.effect}, ${p.transition.duration} ms`)
-    if (animated.length) lines.push(`- Entrance animations: ${animated.join(', ')}`)
+    if (animated.length) {
+      const counts = new Map<string, number>()
+      for (const a of animated) counts.set(a, (counts.get(a) ?? 0) + 1)
+      const summary = [...counts].map(([a, c]) => (c > 1 ? `${a} ×${c}` : a)).join(', ')
+      lines.push(`- Entrance animations: ${summary}`)
+    }
     if (words.length)
       lines.push(
         `- Text: ${words

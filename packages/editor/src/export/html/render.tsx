@@ -19,6 +19,11 @@ export function renderPageMarkup(
   )
   const tpl = document.createElement('template')
   tpl.innerHTML = markup
+  // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
+  for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
+    img.removeAttribute('crossorigin')
+  // React's image preload hints don't belong inside a page body
+  for (const link of Array.from(tpl.content.querySelectorAll('link[rel="preload"]'))) link.remove()
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
   )) {

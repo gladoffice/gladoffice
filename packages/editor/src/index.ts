@@ -41,6 +41,9 @@ export { docKindFor, forEachElement, pageHeight, remapPageLinks } from './utils/
 export { serializeDoc, parseOab, downloadBlob, safeFileName } from './export/oab'
 export { rasterizePage } from './export/rasterize'
 export { exportPdf } from './export/pdf'
+export { buildHtmlFiles, exportHtml, resolveKind } from './export/html/bundle'
+export { exportSvg, pageToSvg } from './export/svg'
+export { measureTextLines } from './export/measureText'
 
 // read-only renderers (galleries, previews)
 export { PageRenderer, PageThumbnail } from './components/canvas/renderers'

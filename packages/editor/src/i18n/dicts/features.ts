@@ -325,6 +325,21 @@ registerLocaleDict('fr', {
   'Page transition': 'Transition de page',
   None: 'Aucune',
   Push: 'Poussée',
+  // ── html / svg export
+  HTML: 'HTML',
+  SVG: 'SVG',
+  'Export as HTML': 'Exporter en HTML',
+  'Export as SVG': 'Exporter en SVG',
+  'Web page': 'Page web',
+  'Editable vector': 'Vectoriel modifiable',
+  'Export as': 'Exporter comme',
+  Slides: 'Diapositives',
+  Website: 'Site web',
+  App: 'Appli',
+  'Presentation with animations': 'Présentation animée',
+  'Website, page by page': 'Site web, page par page',
+  'Clickable app prototype': "Prototype d'appli cliquable",
+  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.': 'Un zip avec les fichiers HTML, les images, les tokens de design et un README — ouvrez index.html, ou confiez-le à un développeur ou à un agent IA pour construire à partir de celui-ci.',
 })
 
 registerLocaleDict('zh', {
@@ -641,4 +656,19 @@ registerLocaleDict('zh', {
   'Page transition': '翻页转场',
   None: '无',
   Push: '推入',
+  // ── html / svg export
+  HTML: 'HTML',
+  SVG: 'SVG',
+  'Export as HTML': '导出为 HTML',
+  'Export as SVG': '导出为 SVG',
+  'Web page': '网页',
+  'Editable vector': '可编辑矢量',
+  'Export as': '导出为',
+  Slides: '演示',
+  Website: '网站',
+  App: 'App',
+  'Presentation with animations': '带动画的演示文稿',
+  'Website, page by page': '网站，逐页导出',
+  'Clickable app prototype': '可点击的 App 原型',
+  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.': '一个 zip 包：HTML 文件、图片、设计令牌和 README —— 打开 index.html 即可查看，也可以交给开发者或 AI agent 照着搭建。',
 })
