@@ -9,6 +9,9 @@ export default defineConfig({
   // the dev server compiles the editor and the 3k-template gallery on demand
   timeout: 60_000,
   fullyParallel: true,
+  // locally one worker: parallel cold-starts of the dev server (compiling the editor and the
+  // 3k-template gallery) time out on busy machines
+  workers: process.env.CI ? undefined : 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
