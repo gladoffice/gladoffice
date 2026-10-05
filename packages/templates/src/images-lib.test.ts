@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { assertNewName, registerAsset } from '../tools/images/lib.mjs'
+import { assertNewName, assertNewSource, registerAsset } from '../tools/images/lib.mjs'
 
 const WEBP_1x1 = Buffer.from(
   'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=',
@@ -38,5 +38,16 @@ describe('registerAsset', () => {
     expect(() => assertNewName('dot.webp', { root: r })).toThrow(/exists/)
     expect(() => assertNewName('Bad Name.webp', { root: r })).toThrow(/name/)
     expect(() => assertNewName('dot.webp', { root: r, force: true })).not.toThrow()
+  })
+})
+
+describe('assertNewSource', () => {
+  it("refuses to overwrite another asset's code source without force", () => {
+    const r = root()
+    mkdirSync(join(r, 'src'))
+    writeFileSync(join(r, 'src', 'x.svg'), '<svg/>')
+    expect(() => assertNewSource('src/x.svg', { root: r })).toThrow(/exists/)
+    expect(() => assertNewSource('src/x.svg', { root: r, force: true })).not.toThrow()
+    expect(() => assertNewSource('src/y.html', { root: r })).not.toThrow()
   })
 })

@@ -11,7 +11,14 @@ import { basename, extname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ASSETS_ROOT } from '../../scripts/assets-core.mjs'
 import { withBrowser } from '../lib/browser.mjs'
-import { assertNewName, encodeWebp, parseArgs, registerAsset, today } from './lib.mjs'
+import {
+  assertNewName,
+  assertNewSource,
+  encodeWebp,
+  parseArgs,
+  registerAsset,
+  today,
+} from './lib.mjs'
 
 const a = parseArgs(process.argv.slice(2))
 const src = a._[0]
@@ -27,6 +34,7 @@ const keepSvg = ext === 'svg' && a['keep-svg']
 const name = `${a.name}.${keepSvg ? 'svg' : 'webp'}`
 assertNewName(name, { force: !!a.force })
 const sourceRel = `src/${a.name}.${ext}`
+assertNewSource(sourceRel, { force: !!a.force })
 copyFileSync(resolve(src), join(ASSETS_ROOT, sourceRel))
 
 let file

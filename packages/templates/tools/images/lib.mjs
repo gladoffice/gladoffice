@@ -16,6 +16,14 @@ export function assertNewName(name, { force = false, root = ASSETS_ROOT } = {}) 
     throw new Error(`asset "${name}" exists — pick a new name or pass --force`)
 }
 
+/** code-art sources live in assets/src; never clobber one that belongs to another asset */
+export function assertNewSource(rel, { force = false, root = ASSETS_ROOT } = {}) {
+  if (!force && existsSync(join(root, rel)))
+    throw new Error(
+      `source "${rel}" exists (another asset's source?) — pick a new name or pass --force`,
+    )
+}
+
 export function registerAsset(name, file, entry, { force = false, root = ASSETS_ROOT } = {}) {
   assertNewName(name, { force, root })
   if (name.endsWith('.svg')) {
