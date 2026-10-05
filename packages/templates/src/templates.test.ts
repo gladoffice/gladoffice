@@ -40,6 +40,19 @@ describe('template catalog', () => {
     expect(templates.length).toBeGreaterThan(50)
   })
 
+  it('every asset file is registered and every registered asset has a file', () => {
+    const assets = catalog.ASSETS
+    for (const name of assets.files.keys()) expect(assets.manifest[name], name).toBeDefined()
+    for (const name of Object.keys(assets.manifest)) expect(assets.files.has(name), name).toBe(true)
+  })
+
+  it('index.json carries images (filled frames) separately from photos (empty frames)', () => {
+    for (const m of index as unknown as { id: string; photos?: number; images?: number }[]) {
+      expect(typeof m.photos, m.id).toBe('number')
+      expect(typeof m.images, m.id).toBe('number')
+    }
+  })
+
   it('index.json is in sync with template files', () => {
     const fileIds = new Set(files.map((f) => f.replace(/\.json$/, '')))
     const indexIds = new Set(index.map((m) => m.id))

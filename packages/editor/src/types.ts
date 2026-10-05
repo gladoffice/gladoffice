@@ -220,6 +220,8 @@ export interface TemplateMeta {
   pageCount?: number
   /** empty photo frames the user is expected to fill */
   photos?: number
+  /** image elements that already carry artwork (derived by the catalog build) */
+  images?: number
 }
 
 export interface Template extends TemplateMeta {

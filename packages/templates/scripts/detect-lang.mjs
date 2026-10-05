@@ -202,3 +202,16 @@ export function photoCount(template) {
   for (const p of template.pages) visit(p.elements)
   return n
 }
+
+/** image elements that already carry artwork (asset:/data:) */
+export function imageCount(template) {
+  let n = 0
+  const visit = (els) => {
+    for (const el of els) {
+      if (el.type === 'image' && el.src) n++
+      else if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const p of template.pages) visit(p.elements)
+  return n
+}

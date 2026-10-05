@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const editorSrc = join(here, '..', '..', 'editor', 'src')
@@ -44,7 +45,7 @@ export function loadCatalog() {
   const FONT_SCRIPTS = new Map(catalog.map((f) => [f.f, new Set(f.s || [])]))
   const categoriesSource = readFileSync(join(here, '..', 'src', 'categories.ts'), 'utf8')
   const CATEGORIES = new Set([...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].map((m) => m[1]))
-  return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES }
+  return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES, ASSETS: loadAssets() }
 }
 
 function checkColor(errors, c, where) {
@@ -142,9 +143,13 @@ function checkElement(errors, el, W, H, path, cat) {
     }
     case 'image': {
       if (typeof el.src !== 'string') errors.push(`${where}: src must be a string`)
-      if (el.src && !el.src.startsWith('data:'))
+      else if (el.src.startsWith('asset:')) {
+        const name = el.src.slice('asset:'.length)
+        for (const e of checkAsset(name, cat.ASSETS)) errors.push(`${where}: ${e}`)
+        cat.usedAssets?.add(name)
+      } else if (el.src && !el.src.startsWith('data:'))
         errors.push(
-          `${where}: image src must be empty (placeholder) or a data URL — no remote URLs in templates`,
+          `${where}: image src must be "" (placeholder), "asset:<file>" or a data URL — no remote/relative URLs`,
         )
       for (const k of ['cropX', 'cropY', 'cropScale']) {
         if (typeof el[k] !== 'number') errors.push(`${where}: ${k} must be number`)
@@ -201,13 +206,23 @@ export function validateTemplate(t, fname, cat) {
     errors.push('pages required')
     return errors
   }
+  // per-template view of the catalog that records which assets the pages use
+  const usedAssets = new Set()
+  const catWithUsage = { ...cat, usedAssets }
   for (let i = 0; i < t.pages.length; i++) {
     const p = t.pages[i]
     if (!p.id) errors.push(`page ${i} missing id`)
     checkFill(errors, p.background, `page ${i} background`)
     if (!Array.isArray(p.elements) || p.elements.length < 2)
       errors.push(`page ${i}: needs at least 2 elements`)
-    else p.elements.forEach((el) => checkElement(errors, el, t.width, t.height, `page${i}`, cat))
+    else
+      p.elements.forEach((el) =>
+        checkElement(errors, el, t.width, t.height, `page${i}`, catWithUsage),
+      )
   }
+  let assetBytes = 0
+  for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
+  if (assetBytes > ASSET_LIMITS.templateBytes)
+    errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
   return errors
 }

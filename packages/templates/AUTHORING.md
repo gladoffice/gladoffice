@@ -108,7 +108,7 @@ through the box center; use `rotation` to angle it.
 ### image (placeholder frames — users drop their own photos in)
 ```jsonc
 { "id":"img1","type":"image","x":340,"y":286,"width":400,"height":400,"rotation":0,"opacity":1,
-  "src":"",                              // MUST be "" (or a data: URL — never http)
+  "src":"",                              // "" = placeholder frame · "asset:<file>" = shipped artwork (see IMAGES.md) · never http
   "cropX":0.5,"cropY":0.5,"cropScale":1, // all three REQUIRED numbers
   "radius":24,                           // px or "circle"
   "flipH":false,"flipV":false,
