@@ -81,4 +81,26 @@ describe('inlineTemplateImages', () => {
     )
     expect((out.pages[0].elements[0] as unknown as El).src).toBe('')
   })
+
+  it("keeps a host's cross-origin image URL when it cannot be fetched (e.g. no CORS)", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    const out = await inlineTemplateImages(
+      doc([
+        {
+          id: 'p',
+          background: '#fff',
+          elements: [
+            image('a', 'https://cdn.example.com/photo.jpg'),
+            image('b', '/assets/bundled.webp'),
+          ] as Page['elements'],
+        },
+      ]),
+      fetchImpl as unknown as typeof fetch,
+    )
+    const els = out.pages[0].elements as unknown as El[]
+    expect(els[0].src).toBe('https://cdn.example.com/photo.jpg')
+    expect(els[1].src).toBe('')
+  })
 })

@@ -49,13 +49,24 @@ The editor fills its container — give it a height.
       await myStore.put(doc)
       if (open) router.push(`/edit/${doc.id}`)
     },
+    // optional: heavy multilingual search data for the Templates panel, loaded on the
+    // first query (descriptions, i18n tags, canvas text, category synonyms, lexicon)
+    loadSearchResources: async () => await fetchSearchResources(),
   }}
 />
 ```
 
 Template metadata may carry derived fields that power the panel: `lang` (the
 language the design is written in — "my language first" ordering and the
-language filter), `pageCount`, and `photos` (empty photo frames to fill).
+language filter), `pageCount`, `photos` (empty photo frames to fill) and
+`images` (image elements that already carry artwork).
+
+When a template is applied, the panel copies its images into the document as
+`data:` URLs (`inlineTemplateImages`) so documents stay self-contained for
+export, backup and offline use. Serve template images same-origin or with CORS
+headers: a same-origin image that cannot be fetched becomes an empty photo
+frame, and a cross-origin one that cannot be fetched (no CORS) is kept as a
+plain URL.
 
 ## Useful exports
 
@@ -68,6 +79,9 @@ import {
   resizedCopy, resizePageContent,    // layout-aware resizing
   parseCsv, pageFields, bulkPages,   // bulk create from spreadsheet data
   OverlayHost, toast, confirmDialog, // the editor's toasts & dialogs, for host pages
+  buildTemplateSearch,               // template search (sync); 2nd arg: SearchResources
+  buildTemplateSearchAsync,          // same, indexed in chunks without blocking the UI
+  inlineTemplateImages,              // copy a template's images in as data: URLs
   SIZE_PRESETS, SHAPES, FONT_CATALOG // data
 } from 'artboard'
 ```
