@@ -12,7 +12,8 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     zhTwPlugin(),
-    react(),
+    // React Compiler: automatic memoization of components and hooks
+    react({ babel: { plugins: ['babel-plugin-react-compiler'] } }),
     tailwindcss(),
     VitePWA({
       // The desktop build ships its own files; the service worker is for the web.
