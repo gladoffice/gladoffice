@@ -11,12 +11,11 @@ import { blobToDataUrl } from '../images'
 import { extractAssets, pageSlugs } from './assets'
 import { buildReadme } from './readme'
 import { renderPageMarkup } from './render'
+import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 
-/** how a document exports when it doesn't say: several landscape pages read as slides */
-export function resolveKind(doc: ArtboardDocument): DocKind {
-  return doc.kind ?? (doc.pages.length > 1 && doc.width > doc.height ? 'deck' : 'design')
-}
+export { resolveKind }
+
 
 function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }[] {
   const byFamily = new Map<string, Set<number>>()

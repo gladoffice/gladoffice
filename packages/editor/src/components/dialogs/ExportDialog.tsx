@@ -17,9 +17,7 @@ import { exportPdf } from '../../export/pdf'
 import { downloadBlob, safeFileName, serializeDoc } from '../../export/oab'
 import { useUi } from '../uiState'
 import type { DocKind, Page } from '../../types'
-import { exportHtml, resolveKind } from '../../export/html/bundle'
-import { exportSvg } from '../../export/svg'
-import { measureTextLines } from '../../export/measureText'
+import { resolveKind } from '../../export/html/kind'
 import { fontsSettled } from '../../fonts/loader'
 import { pageHeight } from '../../utils/pages'
 
@@ -90,8 +88,14 @@ export function ExportDialog() {
       const clear = transparent && format === 'png'
 
       if (format === 'html') {
+        // export code (and react-dom/server) loads on demand
+        const { exportHtml } = await import('../../export/html/bundle')
         downloadBlob(await exportHtml(doc, kind), `${name}-html.zip`)
       } else if (format === 'svg') {
+        const [{ exportSvg }, { measureTextLines }] = await Promise.all([
+          import('../../export/svg'),
+          import('../../export/measureText'),
+        ])
         await fontsSettled()
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
         const blob = await exportSvg(doc, pages, { measure: measureTextLines })

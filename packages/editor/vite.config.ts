@@ -15,7 +15,8 @@ export default defineConfig({
       cssFileName: 'artboard',
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client'],
+      // every react / react-dom entry point (incl. react-dom/server, used by the HTML export)
+      external: /^react(-dom)?(\/.*)?$/,
     },
     cssCodeSplit: false,
     outDir: 'dist',
