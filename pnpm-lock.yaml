@@ -87,6 +87,9 @@ importers:
 
   packages/editor:
     dependencies:
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
       idb-keyval:
         specifier: ^6.2.5
         version: 6.2.5

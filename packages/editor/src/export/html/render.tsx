@@ -1,0 +1,46 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { PageRenderer } from '../../components/canvas/renderers'
+import type { ArtboardDocument } from '../../types'
+import { pageHeight } from '../../utils/pages'
+
+/**
+ * Static markup of one page (the same renderer as the canvas). Elements with a link become
+ * `<a>`: page links get `hrefFor(pageId)` (null = the page is gone: no link), web links
+ * open in a new tab.
+ */
+export function renderPageMarkup(
+  doc: ArtboardDocument,
+  pageIndex: number,
+  hrefFor: (pageId: string) => string | null,
+): string {
+  const page = doc.pages[pageIndex]
+  const markup = renderToStaticMarkup(
+    <PageRenderer page={page} width={doc.width} height={pageHeight(doc, page)} />,
+  )
+  const tpl = document.createElement('template')
+  tpl.innerHTML = markup
+  for (const el of Array.from(
+    tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
+  )) {
+    const pageId = el.getAttribute('data-link-page')
+    const url = el.getAttribute('data-link-url')
+    const href = pageId ? hrefFor(pageId) : url
+    if (!href) {
+      el.removeAttribute('data-link-page')
+      continue
+    }
+    const a = document.createElement('a')
+    for (const attr of Array.from(el.attributes)) a.setAttribute(attr.name, attr.value)
+    a.setAttribute('href', href)
+    if (url) {
+      a.setAttribute('target', '_blank')
+      a.setAttribute('rel', 'noopener')
+    }
+    a.style.display = 'block'
+    a.style.color = 'inherit'
+    a.style.textDecoration = 'none'
+    while (el.firstChild) a.appendChild(el.firstChild)
+    el.replaceWith(a)
+  }
+  return tpl.innerHTML
+}

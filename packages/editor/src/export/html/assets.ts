@@ -1,0 +1,79 @@
+import type { ArtboardDocument, CanvasElement } from '../../types'
+
+const EXT: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+  'image/svg+xml': 'svg',
+}
+
+/** bytes and mime type of a data URL, or null when it isn't one */
+export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null {
+  const m = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(url)
+  if (!m) return null
+  const mime = m[1] || 'text/plain'
+  if (/;base64/i.test(m[2])) {
+    const bin = atob(m[3])
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return { mime, bytes }
+  }
+  return { mime, bytes: new TextEncoder().encode(decodeURIComponent(m[3])) }
+}
+
+/**
+ * Moves every embedded (data URL) picture into its own file: `assets/1.png`, … The same
+ * picture used several times is stored once. Returns a copy of the document whose images
+ * point at those files; web (https) images are left as they are.
+ */
+export function extractAssets(doc: ArtboardDocument): {
+  doc: ArtboardDocument
+  files: Map<string, Uint8Array>
+} {
+  const out = structuredClone(doc)
+  const files = new Map<string, Uint8Array>()
+  const byUrl = new Map<string, string>()
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'group') visit(el.children)
+      if (el.type !== 'image' || !el.src.startsWith('data:')) continue
+      let path = byUrl.get(el.src)
+      if (!path) {
+        const data = decodeDataUrl(el.src)
+        if (!data) continue
+        path = `assets/${byUrl.size + 1}.${EXT[data.mime] ?? 'bin'}`
+        byUrl.set(el.src, path)
+        files.set(path, data.bytes)
+      }
+      el.src = path
+    }
+  }
+  for (const page of out.pages) visit(page.elements)
+  return { doc: out, files }
+}
+
+/** a file-name-safe ASCII stem: accents dropped, anything else non-alphanumeric removed */
+function slugify(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+}
+
+/** one unique file stem per page: the first page is `index`, the rest come from page names
+ * (`page-<n>` when a name is missing or has no ASCII letters) */
+export function pageSlugs(doc: Pick<ArtboardDocument, 'pages'>): string[] {
+  const used = new Set<string>()
+  return doc.pages.map((page, i) => {
+    const base = i === 0 ? 'index' : slugify(page.name ?? '') || `page-${i + 1}`
+    let slug = base
+    for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`
+    used.add(slug)
+    return slug
+  })
+}
