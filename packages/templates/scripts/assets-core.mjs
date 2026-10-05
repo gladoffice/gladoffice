@@ -1,0 +1,137 @@
+/**
+ * Template image assets: files in assets/img, provenance in assets/manifest.json.
+ * Shared by validate-core.mjs (CLI + tests) and the image tools. Pure checks,
+ * no network.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const here = dirname(fileURLToPath(import.meta.url))
+export const ASSETS_ROOT = join(here, '..', 'assets')
+
+export const ASSET_NAME_RE = /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/
+export const ASSET_LIMITS = {
+  rasterBytes: 400_000,
+  svgBytes: 200_000,
+  maxSide: 2400,
+  templateBytes: 1_500_000,
+}
+const KINDS = new Set(['photo', 'illustration', 'texture', 'pattern', 'graphic'])
+const METHODS = new Set(['native', 'api', 'code'])
+
+export function loadAssets(root = ASSETS_ROOT) {
+  const manifestPath = join(root, 'manifest.json')
+  const manifest = existsSync(manifestPath)
+    ? (JSON.parse(readFileSync(manifestPath, 'utf8')).assets ?? {})
+    : {}
+  const files = new Map()
+  const imgDir = join(root, 'img')
+  if (existsSync(imgDir)) {
+    for (const name of readdirSync(imgDir)) {
+      if (name.startsWith('.')) continue
+      const path = join(imgDir, name)
+      files.set(name, { bytes: statSync(path).size, path })
+    }
+  }
+  return { root, manifest, files }
+}
+
+/** Width/height from the file header (png, jpg, webp, svg); null when unknown */
+export function imageSize(buf, name) {
+  const ext = name.split('.').pop()
+  if (ext === 'png' && buf.length >= 24)
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+  if (ext === 'webp' && buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF') {
+    const chunk = buf.toString('ascii', 12, 16)
+    if (chunk === 'VP8 ')
+      return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff }
+    if (chunk === 'VP8L') {
+      const b = buf.readUInt32LE(21)
+      return { width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1 }
+    }
+    if (chunk === 'VP8X')
+      return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 }
+    return null
+  }
+  if (ext === 'jpg') {
+    let i = 2
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) return null
+      const marker = buf[i + 1]
+      const len = buf.readUInt16BE(i + 2)
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+        return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) }
+      i += 2 + len
+    }
+    return null
+  }
+  if (ext === 'svg') {
+    const text = buf.toString('utf8', 0, Math.min(buf.length, 4096))
+    const vb = text.match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/)
+    if (vb) return { width: Math.round(+vb[1]), height: Math.round(+vb[2]) }
+    const w = text.match(/\bwidth\s*=\s*["']([\d.]+)/)
+    const h = text.match(/\bheight\s*=\s*["']([\d.]+)/)
+    if (w && h) return { width: Math.round(+w[1]), height: Math.round(+h[1]) }
+  }
+  return null
+}
+
+/** Reasons an SVG is unsafe or non-portable inside <img> / exports */
+export function svgProblems(text) {
+  const out = []
+  if (/<script\b/i.test(text)) out.push('svg contains <script>')
+  if (/\son[a-z]+\s*=/i.test(text)) out.push('svg contains an on* event handler')
+  if (/<foreignObject\b/i.test(text)) out.push('svg contains <foreignObject>')
+  for (const m of text.matchAll(/(?:xlink:)?href\s*=\s*["']([^"']*)["']/gi)) {
+    if (!m[1].startsWith('#') && !m[1].startsWith('data:'))
+      out.push(`svg references external "${m[1]}"`)
+  }
+  return out
+}
+
+export function checkAsset(name, assets) {
+  const errors = []
+  if (!ASSET_NAME_RE.test(name))
+    return [`asset "${name}": bad name (lowercase slug + .webp/.svg/.png/.jpg)`]
+  const file = assets.files.get(name)
+  const meta = assets.manifest[name]
+  if (!file) errors.push(`asset "${name}": missing file in assets/img`)
+  if (!meta) errors.push(`asset "${name}": not registered in assets/manifest.json`)
+  if (!file || !meta) return errors
+  const isSvg = name.endsWith('.svg')
+  const limit = isSvg ? ASSET_LIMITS.svgBytes : ASSET_LIMITS.rasterBytes
+  if (file.bytes > limit) errors.push(`asset "${name}": too large (${file.bytes} > ${limit} bytes)`)
+  const buf = readFileSync(file.path)
+  const size = imageSize(buf, name)
+  if (!size) errors.push(`asset "${name}": cannot read image size`)
+  else {
+    if (!isSvg && Math.max(size.width, size.height) > ASSET_LIMITS.maxSide)
+      errors.push(
+        `asset "${name}": longest side ${Math.max(size.width, size.height)} > ${ASSET_LIMITS.maxSide}px`,
+      )
+    if (meta.width !== size.width)
+      errors.push(`asset "${name}": manifest width ${meta.width} ≠ ${size.width}`)
+    if (meta.height !== size.height)
+      errors.push(`asset "${name}": manifest height ${meta.height} ≠ ${size.height}`)
+  }
+  if (meta.bytes !== file.bytes)
+    errors.push(`asset "${name}": manifest bytes ${meta.bytes} ≠ ${file.bytes}`)
+  if (isSvg) for (const p of svgProblems(buf.toString('utf8'))) errors.push(`asset "${name}": ${p}`)
+  if (!KINDS.has(meta.kind))
+    errors.push(`asset "${name}": kind must be one of ${[...KINDS].join('|')}`)
+  if (!METHODS.has(meta.method)) errors.push(`asset "${name}": method must be native|api|code`)
+  for (const k of ['generator', 'author', 'license']) {
+    if (typeof meta[k] !== 'string' || !meta[k].trim())
+      errors.push(`asset "${name}": ${k} required`)
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.createdAt ?? ''))
+    errors.push(`asset "${name}": createdAt YYYY-MM-DD required`)
+  if ((meta.method === 'api' || meta.method === 'native') && !meta.prompt?.trim())
+    errors.push(`asset "${name}": prompt required for ${meta.method} images`)
+  if (meta.method === 'code' && (!meta.source || !existsSync(join(assets.root, meta.source))))
+    errors.push(
+      `asset "${name}": source file required for code images (got "${meta.source ?? ''}")`,
+    )
+  return errors
+}
