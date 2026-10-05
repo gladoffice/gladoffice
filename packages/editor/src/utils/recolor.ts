@@ -239,7 +239,10 @@ export function fixTextContrast(doc: ArtboardDocument, candidates: string[]): vo
       const cx = x + el.width / 2
       const cy = y + el.height / 2
       let backdrop: string | null = null
-      for (let k = i - 1; k >= 0; k--) {
+      // a solid highlight behind the text is its backdrop
+      const own = el.backgroundColor ? parseColor(el.backgroundColor) : null
+      if (own && own.a >= OPAQUE_ENOUGH) backdrop = formatColor({ ...own, a: 1 })
+      for (let k = i - 1; k >= 0 && !backdrop; k--) {
         const b = placed[k]
         if (cx < b.x || cx > b.x + b.el.width || cy < b.y || cy > b.y + b.el.height) continue
         if (b.el.hidden) continue

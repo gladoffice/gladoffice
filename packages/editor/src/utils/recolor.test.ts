@@ -125,6 +125,14 @@ describe('fixTextContrast', () => {
     fixTextContrast(d, ['#ffffff', '#111111'])
     expect((d.pages[0].elements[2] as TextElement).color).toBe('#eeeeee')
   })
+  it('uses the text highlight as its backdrop', () => {
+    const doc = createDocument({ width: 200, height: 200 })
+    doc.pages[0].background = '#ffffff'
+    doc.pages[0].elements = [text({ color: '#f5f5f5', backgroundColor: '#1a1a1a' })]
+    fixTextContrast(doc, ['#ffffff', '#111111'])
+    expect((doc.pages[0].elements[0] as TextElement).color).toBe('#f5f5f5')
+  })
+
   it('leaves text over an image alone', () => {
     const d = doc()
     d.pages[0].background = '#ffffff'
