@@ -111,8 +111,9 @@ Code art can be gorgeous when it commits to a medium:
 
 ## 8. Using images in a layout
 
-- `cropX` / `cropY` (0–1) pick the focal point; `cropScale` ≥ 1 zooms in. Frame the image to the box,
-  don't letterbox it.
+- Set `naturalAspect` = asset `width / height` (from the manifest) on every artwork element, or the
+  image is stretched to the frame. `cropX` / `cropY` (0 = left/top edge, 1 = right/bottom edge) pick
+  the focal point; `cropScale` ≥ 1 zooms in. The image always covers its frame.
 - Text over an image needs contrast: place it on the image's own dark/quiet area, or put a
   semi-transparent colour block (opacity .35–.7) behind it.
 - Use `filters` to grade a whole template consistently (e.g. every image `saturate: 85`, `contrast: 105`).

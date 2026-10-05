@@ -124,10 +124,13 @@ Templates can ship their own images. The file lives once in `assets/img/` (regis
 `assets/manifest.json` by the tools in `tools/images/`), and the element points at it:
 ```jsonc
 { "id":"hero","type":"image","x":0,"y":0,"width":1920,"height":1080,"rotation":0,"opacity":1,
-  "src":"asset:tidal-marsh-dawn.webp",
+  "src":"asset:tidal-marsh-dawn.webp","naturalAspect":1.7778,   // = asset width / height (manifest)
   "cropX":0.5,"cropY":0.62,"cropScale":1.08,"radius":0,"flipH":false,"flipV":false,
   "filters":{"brightness":100,"contrast":104,"saturate":88,"blur":0,"grayscale":0,"sepia":0,"hueRotate":0} }
 ```
+**Always set `naturalAspect`** (the asset's `width / height` from `assets/manifest.json`) — without
+it the renderer assumes the frame's own aspect and stretches the image. The image then covers the
+frame: `cropX`/`cropY` (0 = left/top edge, 1 = right/bottom edge) pick which part shows.
 `""` = a photo frame the user fills; `asset:<file>` = artwork the template ships. Both can appear in
 one template. How to make the artwork (and the size limits) is in **[IMAGES.md](IMAGES.md)**. The
 gallery shows assets by URL; creating a design inlines them as data URLs so documents stay
