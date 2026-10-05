@@ -52,6 +52,18 @@ function run(make: typeof oabPlayer) {
     expect(p.next()).toBe(false)
   })
 
+  it('drops the animation once it has played, so wipes leave nothing clipped', () => {
+    const { root, timeline, el } = setup()
+    const p = make(root, timeline)
+    p.reset()
+    p.next()
+    p.next()
+    expect(el('c').style.animation).toContain('oab-typewriter')
+    el('c').dispatchEvent(new Event('animationend'))
+    expect(el('c').style.animation).toBe('')
+    expect(el('c').classList.contains('oab-anim-hidden')).toBe(false)
+  })
+
   it('finish shows the end state immediately', () => {
     const { root, timeline, el } = setup()
     const p = make(root, timeline)

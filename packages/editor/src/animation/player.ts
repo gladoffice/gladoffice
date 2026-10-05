@@ -22,6 +22,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
   let clickIndex = 0
   let timers: ReturnType<typeof setTimeout>[] = []
   const all = timeline.auto.concat(...timeline.clicks)
+  const ends = new Map<HTMLElement, (e: Event) => void>()
 
   function nodes(id: string): HTMLElement[] {
     return Array.prototype.slice.call(root.querySelectorAll(`[data-el-id="${id}"]`))
@@ -46,6 +47,18 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
         void el.offsetWidth
         el.style.animation = `oab-${s.effect} ${s.duration}ms ${easing} ${start}ms both`
         el.classList.remove('oab-anim-hidden')
+        // once played, drop the animation: its end state is the element itself, and a
+        // lingering wipe would keep clipping shadows and italic overhangs
+        const previous = ends.get(el)
+        if (previous) el.removeEventListener('animationend', previous)
+        const done = (e: Event) => {
+          if (e.target !== el) return
+          el.style.animation = ''
+          el.removeEventListener('animationend', done)
+          ends.delete(el)
+        }
+        ends.set(el, done)
+        el.addEventListener('animationend', done)
       }
       end = Math.max(end, start + s.duration)
     }
