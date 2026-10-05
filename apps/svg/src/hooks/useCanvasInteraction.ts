@@ -225,8 +225,8 @@ export function penPath(anchors: PenAnchor[], closed = false): string {
 }
 
 export function useCanvasInteraction(
-  workspaceRef: RefObject<HTMLDivElement>,
-  svgRef: RefObject<SVGSVGElement>,
+  workspaceRef: RefObject<HTMLDivElement | null>,
+  svgRef: RefObject<SVGSVGElement | null>,
   displayProject: Project,
 ) {
   const project = useDocumentStore((state) => state.project)
