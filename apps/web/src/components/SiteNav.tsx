@@ -1,28 +1,41 @@
+import { useId } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LOCALES, useLocale, useT, type Locale } from 'artboard'
 import { newBlankDoc, saveDoc } from '../lib/docs'
 
+/** The Artboard mark: an artboard's crop marks with one stroke of color (same as favicon.svg) */
 export function Logo({ size = 28 }: { size?: number }) {
+  const id = useId().replace(/:/g, '')
   return (
-    <span
-      className="inline-block rounded-lg bg-gradient-to-br from-brand-500 via-brand-600 to-pink-500 shadow-sm"
-      style={{ width: size, height: size }}
-      aria-hidden
-    >
-      <svg viewBox="0 0 64 64" className="h-full w-full p-1">
-        <circle cx="24" cy="26" r="9" fill="#ffd166" />
-        <rect
-          x="34"
-          y="32"
-          width="18"
-          height="18"
-          rx="4"
-          fill="#ff9ec6"
-          transform="rotate(8 43 41)"
-        />
-        <path d="M14 48 L26 36 L34 44 L24 52 Z" fill="#7ae0c3" />
-      </svg>
-    </span>
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
+      <defs>
+        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2a2366" />
+          <stop offset="1" stopColor="#0f0c29" />
+        </linearGradient>
+        <linearGradient id={`${id}ink`} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#6d6bff" />
+          <stop offset=".5" stopColor="#ff4fa3" />
+          <stop offset="1" stopColor="#ffc24b" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="15" fill={`url(#${id}bg)`} />
+      <path
+        d="M13 23V13h10M41 13h10v10M51 41v10H41M23 51H13V41"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17 44c9 0 10-11 16-14s13-1 15-11"
+        fill="none"
+        stroke={`url(#${id}ink)`}
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+    </svg>
   )
 }
 

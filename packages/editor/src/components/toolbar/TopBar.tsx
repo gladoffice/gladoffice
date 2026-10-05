@@ -62,7 +62,36 @@ export function TopBar() {
         className="hidden shrink-0 select-none items-center gap-2 pr-1 sm:flex"
         title="Artboard"
       >
-        <span className="h-4 w-4 shrink-0 rounded bg-gradient-to-br from-brand-500 to-pink-400 shadow-sm" />
+        {/* the Artboard mark (same drawing as the site favicon) */}
+        <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden className="shrink-0">
+          <defs>
+            <linearGradient id="oab-mark-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#2a2366" />
+              <stop offset="1" stopColor="#0f0c29" />
+            </linearGradient>
+            <linearGradient id="oab-mark-ink" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor="#6d6bff" />
+              <stop offset=".5" stopColor="#ff4fa3" />
+              <stop offset="1" stopColor="#ffc24b" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="url(#oab-mark-bg)" />
+          <path
+            d="M13 23V13h10M41 13h10v10M51 41v10H41M23 51H13V41"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M17 44c9 0 10-11 16-14s13-1 15-11"
+            fill="none"
+            stroke="url(#oab-mark-ink)"
+            strokeWidth="9"
+            strokeLinecap="round"
+          />
+        </svg>
         <span className="hidden text-sm font-bold tracking-tight text-ink-900 lg:inline">
           Artboard
         </span>
