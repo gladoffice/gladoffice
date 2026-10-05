@@ -65,6 +65,10 @@ registerLocaleDict('fr', {
   'Click a swatch to change that color on every page.':
     'Cliquez sur une pastille pour changer cette couleur sur toutes les pages.',
   'Try a palette': 'Essayer une palette',
+  'Whole design': 'Tout le design',
+  'Accents only': 'Accents seulement',
+  'Backgrounds follow the palette and text stays readable. Images keep their own colors.':
+    'Les fonds suivent la palette et le texte reste lisible. Les images gardent leurs couleurs.',
   'Shuffle accent colors': 'Mélanger les couleurs d’accent',
   Shuffle: 'Mélanger',
   'Palettes swap the accent colors and keep light and dark neutrals for legibility.':
@@ -345,6 +349,10 @@ registerLocaleDict('zh', {
   'Click a swatch to change that color on every page.':
     '点击色块，所有页面上的这种颜色会一起改变。',
   'Try a palette': '试试配色方案',
+  'Whole design': '整体换色',
+  'Accents only': '只换强调色',
+  'Backgrounds follow the palette and text stays readable. Images keep their own colors.':
+    '背景也会跟着换色，文字自动保持清晰可读。图片不会变色。',
   'Shuffle accent colors': '随机交换强调色',
   Shuffle: '换一换',
   'Palettes swap the accent colors and keep light and dark neutrals for legibility.':

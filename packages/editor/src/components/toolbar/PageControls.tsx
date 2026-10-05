@@ -2,18 +2,21 @@ import { useState } from 'react'
 import { Copy, FilePlus2, Palette, Shuffle, Table2, Trash2 } from 'lucide-react'
 import { useCurrentPage, useEditor } from '../../store/editorStore'
 import { useT } from '../../i18n'
-import { IconBtn, Popover, ToolbarDivider } from '../ui'
+import { IconBtn, Popover, Segmented, ToolbarDivider } from '../ui'
 import { ColorPickerPopover } from '../pickers/ColorPickerPopover'
 import { deletePageWithUndo } from '../actions'
 import { useUi } from '../uiState'
 import {
   designPalette,
+  extendedPalette,
+  fixTextContrast,
   mapDocColors,
   mappingFn,
   paletteMapping,
   PRESET_PALETTES,
   isNeutral,
   replaceColorFn,
+  wholePaletteMapping,
 } from '../../utils/recolor'
 import { colorKey } from '../../utils/color'
 
@@ -108,10 +111,23 @@ function RecolorBody() {
     setLive({})
   }
 
+  // whole design (backgrounds and neutrals too, text kept readable) or accents only
+  const [mode, setMode] = useState<'whole' | 'accents'>('whole')
+
   const applyPalette = (palette: string[]) => {
-    const map = paletteMapping(designPalette(useEditor.getState().doc), palette)
-    if (!map.size) return
-    mapDocument((d) => mapDocColors(d, mappingFn(map)))
+    const colorsNow = designPalette(useEditor.getState().doc)
+    if (mode === 'accents') {
+      const map = paletteMapping(colorsNow, palette)
+      if (!map.size) return
+      mapDocument((d) => mapDocColors(d, mappingFn(map)))
+    } else {
+      const map = wholePaletteMapping(colorsNow, palette)
+      if (!map.size) return
+      mapDocument((d) => {
+        mapDocColors(d, mappingFn(map))
+        fixTextContrast(d, extendedPalette(palette))
+      })
+    }
     refresh()
   }
 
@@ -167,6 +183,16 @@ function RecolorBody() {
           {t('Shuffle')}
         </button>
       </div>
+      <div className="mb-2">
+        <Segmented
+          options={[
+            { value: 'whole', label: t('Whole design') },
+            { value: 'accents', label: t('Accents only') },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
+      </div>
       <div className="grid grid-cols-2 gap-1.5">
         {PRESET_PALETTES.map((p) => (
           <button
@@ -186,7 +212,11 @@ function RecolorBody() {
         ))}
       </div>
       <p className="mt-2 text-[11px] leading-snug text-ink-400">
-        {t('Palettes swap the accent colors and keep light and dark neutrals for legibility.')}
+        {mode === 'whole'
+          ? t(
+              'Backgrounds follow the palette and text stays readable. Images keep their own colors.',
+            )
+          : t('Palettes swap the accent colors and keep light and dark neutrals for legibility.')}
       </p>
     </div>
   )
