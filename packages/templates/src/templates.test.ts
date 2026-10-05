@@ -62,9 +62,11 @@ describe('template catalog', () => {
     expect(new Set(moreCats).size).toBe(moreCats.length)
   })
 
-  it('index.json marks long, scrolling pages', () => {
-    for (const m of index as unknown as { id: string; scroll?: boolean }[])
+  it('index.json marks long, scrolling pages; every website scrolls', () => {
+    for (const m of index as unknown as { id: string; category: string; scroll?: boolean }[]) {
       expect(typeof m.scroll, m.id).toBe('boolean')
+      if (m.category === 'website') expect(m.scroll, m.id).toBe(true)
+    }
   })
 
   it('index.json carries images (filled frames) separately from photos (empty frames)', () => {

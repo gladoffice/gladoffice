@@ -6,8 +6,8 @@ import { expect, type Page, test } from '@playwright/test'
 import { unzipSync } from 'fflate'
 
 /** open the first presentation template matching `q` in the editor */
-async function openTemplate(page: Page, q: string) {
-  await page.goto(`/#/templates/presentation?q=${q}`)
+async function openTemplate(page: Page, q: string, category = 'presentation') {
+  await page.goto(`/#/templates/${category}?q=${q}`)
   const card = page.getByTestId('template-card').first()
   await expect(card.locator('img').first()).toBeVisible({ timeout: 30_000 })
   await card.click()
@@ -60,6 +60,23 @@ test('the same document exports as website pages', async ({ page }) => {
   expect(Math.round(box?.width ?? 0)).toBe(page.viewportSize()?.width)
   await page.goto(pathToFileURL(join(dir, 'page-2.html')).href)
   await expect(page.locator('.oab-frame [data-oab-page]')).toBeVisible()
+})
+
+test('a website exports as linked pages: its navigation reaches the other files', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openTemplate(page, 'olive vine', 'website')
+  const dir = unzipTo(await exportAs(page, 'HTML'))
+  await page.goto(pathToFileURL(join(dir, 'index.html')).href)
+  const nav = page.locator('a[href$=".html"]:not([href="index.html"])').first()
+  const href = await nav.getAttribute('href')
+  expect(href).toBeTruthy()
+  // a button's shape and its label both link; the label is on top
+  await page.locator(`a[href="${href}"]`).last().click()
+  await expect(page).toHaveURL(new RegExp(`/${href}$`))
+  await expect(page.locator('.oab-frame [data-oab-page]')).toBeVisible()
+  // and back home through the shared nav
+  await page.locator('a[href="index.html"]').last().click()
+  await expect(page).toHaveURL(/\/index\.html$/)
 })
 
 test('a page exports as an SVG with real text', async ({ page }) => {
