@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -22,6 +23,15 @@ export function assertNewSource(rel, { force = false, root = ASSETS_ROOT } = {})
     throw new Error(
       `source "${rel}" exists (another asset's source?) — pick a new name or pass --force`,
     )
+}
+
+/** cache file stem for an API generation: the same request reuses it, any change misses */
+export function generationCacheKey({ name, provider, model, prompt, size }) {
+  const hash = createHash('sha256')
+    .update(JSON.stringify([provider, model, prompt, size]))
+    .digest('hex')
+    .slice(0, 12)
+  return `${name}-${hash}`
 }
 
 export function registerAsset(name, file, entry, { force = false, root = ASSETS_ROOT } = {}) {

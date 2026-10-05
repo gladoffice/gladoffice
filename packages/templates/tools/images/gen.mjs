@@ -4,8 +4,9 @@
  *   node tools/images/gen.mjs --provider openai|google|fal --prompt "<prompt>" \
  *     --name <slug> --kind photo --author "<model>" [--size 1536x1024] [--model <id>] [--force]
  * Keys: OPENAI_API_KEY | GEMINI_API_KEY | FAL_KEY. Model: --model or OAB_IMAGE_MODEL.
- * Raw responses are cached in .cache/images/<name>.<ext> so a crash never costs a re-generation
- * (re-running with the same --name reuses the cached file instead of calling the API again).
+ * Raw responses are cached in .cache/images/<name>-<hash>.<ext>, keyed by provider, model, prompt
+ * and size: re-running the same request after a crash reuses the file instead of paying again,
+ * while any change to the request generates a new image.
  *
  * API shapes, checked against the official docs on 2026-10-05:
  * - OpenAI  POST https://api.openai.com/v1/images/generations, `Authorization: Bearer`,
@@ -23,7 +24,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES_ROOT } from '../lib/browser.mjs'
-import { assertNewName, encodeWebp, parseArgs, registerAsset, today } from './lib.mjs'
+import {
+  assertNewName,
+  encodeWebp,
+  generationCacheKey,
+  parseArgs,
+  registerAsset,
+  today,
+} from './lib.mjs'
 
 const PROVIDERS = {
   openai: { key: 'OPENAI_API_KEY', model: 'gpt-image-2.5-sunburst', call: openai },
@@ -60,8 +68,15 @@ const [w, h] = String(a.size ?? '1536x1024')
 
 const cacheDir = join(TEMPLATES_ROOT, '.cache', 'images')
 mkdirSync(cacheDir, { recursive: true })
+const cacheStem = generationCacheKey({
+  name: a.name,
+  provider: a.provider,
+  model,
+  prompt: a.prompt,
+  size: `${w}x${h}`,
+})
 const cached = ['png', 'jpg', 'webp']
-  .map((ext) => join(cacheDir, `${a.name}.${ext}`))
+  .map((ext) => join(cacheDir, `${cacheStem}.${ext}`))
   .find(existsSync)
 let bytes
 let mime
@@ -72,7 +87,7 @@ if (cached) {
 } else {
   ;({ bytes, mime } = await provider.call({ prompt: a.prompt, w, h, model, key }))
   const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png'
-  writeFileSync(join(cacheDir, `${a.name}.${ext}`), bytes)
+  writeFileSync(join(cacheDir, `${cacheStem}.${ext}`), bytes)
 }
 
 const webp = await encodeWebp(bytes, { mime })

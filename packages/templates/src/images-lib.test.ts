@@ -2,7 +2,12 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { assertNewName, assertNewSource, registerAsset } from '../tools/images/lib.mjs'
+import {
+  assertNewName,
+  assertNewSource,
+  generationCacheKey,
+  registerAsset,
+} from '../tools/images/lib.mjs'
 
 const WEBP_1x1 = Buffer.from(
   'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=',
@@ -49,5 +54,27 @@ describe('assertNewSource', () => {
     expect(() => assertNewSource('src/x.svg', { root: r })).toThrow(/exists/)
     expect(() => assertNewSource('src/x.svg', { root: r, force: true })).not.toThrow()
     expect(() => assertNewSource('src/y.html', { root: r })).not.toThrow()
+  })
+})
+
+describe('generationCacheKey', () => {
+  it('changes with provider, model, prompt or size so a cached image never gets a new prompt', () => {
+    const base = {
+      name: 'marsh',
+      provider: 'openai',
+      model: 'm1',
+      prompt: 'dawn marsh',
+      size: '1536x1024',
+    }
+    const k = generationCacheKey(base)
+    expect(generationCacheKey({ ...base })).toBe(k)
+    expect(k.startsWith('marsh-')).toBe(true)
+    for (const over of [
+      { provider: 'fal' },
+      { model: 'm2' },
+      { prompt: 'dusk marsh' },
+      { size: '1024x1024' },
+    ])
+      expect(generationCacheKey({ ...base, ...over })).not.toBe(k)
   })
 })
