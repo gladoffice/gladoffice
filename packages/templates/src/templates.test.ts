@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -128,5 +128,33 @@ describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {
     const word = index[0].name.split(' ')[0]
     const hits = mini.search(word.slice(0, Math.max(3, word.length - 2)))
     expect(hits.length).toBeGreaterThan(0)
+  })
+})
+
+describe('catalog payloads', () => {
+  it('keeps the eagerly-loaded index small', () => {
+    expect(statSync(join(here, 'index.json')).size).toBeLessThanOrEqual(1_800_000)
+  })
+  it('puts heavy search fields in search-data.json, one entry per template', () => {
+    const data = JSON.parse(readFileSync(join(here, 'search-data.json'), 'utf8')) as Record<
+      string,
+      { x?: string }
+    >
+    expect(statSync(join(here, 'search-data.json')).size).toBeLessThanOrEqual(3_500_000)
+    expect(Object.keys(data).sort()).toEqual(index.map((m) => m.id).sort())
+    for (const [id, e] of Object.entries(data))
+      expect((e.x ?? '').length, id).toBeLessThanOrEqual(200)
+  })
+  it('light index has no descriptions or i18n tags', () => {
+    for (const m of index as unknown as {
+      description?: string
+      i18n?: Record<string, { tags?: unknown; description?: unknown }>
+    }[]) {
+      expect(m.description).toBeUndefined()
+      for (const loc of Object.values(m.i18n ?? {})) {
+        expect(loc.tags).toBeUndefined()
+        expect(loc.description).toBeUndefined()
+      }
+    }
   })
 })

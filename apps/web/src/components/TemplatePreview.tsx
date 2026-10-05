@@ -30,7 +30,7 @@ export function TemplatePreview({
 }) {
   const t = useT()
   const [locale] = useLocale()
-  const loc = localized(meta, locale)
+  const loc = localized(template ?? meta, locale)
   const [page, setPage] = useState(0)
   const stageRef = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState({ w: 0, h: 0 })

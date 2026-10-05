@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { TEMPLATE_INDEX } from '@artboard/templates'
@@ -64,18 +64,25 @@ describe('TemplatesPage', () => {
     expect(cards().every((c) => c.getAttribute('data-cat') === 'logo')).toBe(true)
   })
 
-  it('search narrows the results', async () => {
+  it('search narrows the results', { timeout: 30_000 }, async () => {
     const user = userEvent.setup()
     renderAt('/templates')
     await user.type(screen.getByPlaceholderText(/search by name/i), 'resume')
+    // the multilingual index loads on first search
+    await waitFor(() => expect(screen.getByText(/^\d+ templates?$/)).toBeTruthy(), {
+      timeout: 15_000,
+    })
     expect(cards().length).toBeGreaterThan(0)
     expect(screen.queryByText(`${TEMPLATE_INDEX.length} templates`)).toBeNull()
   })
 
-  it('shows the empty state when nothing matches', async () => {
+  it('shows the empty state when nothing matches', { timeout: 30_000 }, async () => {
     const user = userEvent.setup()
     renderAt('/templates')
     await user.type(screen.getByPlaceholderText(/search by name/i), 'zzzqqxnotarealthing')
+    await waitFor(() => expect(screen.getByText(/^\d+ templates?$/)).toBeTruthy(), {
+      timeout: 15_000,
+    })
     expect(cards()).toHaveLength(0)
     expect(screen.getByText('No templates found')).toBeTruthy()
   })

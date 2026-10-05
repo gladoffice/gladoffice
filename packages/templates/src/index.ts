@@ -1,4 +1,4 @@
-import type { Template, TemplateMeta } from 'artboard'
+import type { SearchResources, Template, TemplateMeta } from 'artboard'
 import metas from './index.json'
 import featured from './featured.json'
 import { resolveAssetRefs } from './assets'
@@ -38,4 +38,16 @@ export async function loadTemplate(id: string): Promise<Template> {
   if (!load) throw new Error(`Unknown template: ${id}`)
   const mod = await load()
   return resolveAssetRefs(mod.default)
+}
+
+let resources: Promise<SearchResources> | null = null
+/** Heavy search data, fetched on first search (never in the main chunk) */
+export function loadSearchResources(): Promise<SearchResources> {
+  resources ??= Promise.all([
+    import('./search-data.json').then((m) => m.default as SearchResources['extras']),
+    import('./search-lexicon.json')
+      .then((m) => m.default as SearchResources['lexicon'])
+      .catch(() => ({})),
+  ]).then(([extras, lexicon]) => ({ extras, lexicon }))
+  return resources
 }

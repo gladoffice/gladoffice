@@ -74,16 +74,37 @@ export function tokenize(text: string): string[] {
   return tokens
 }
 
+export interface SearchExtra {
+  /** descriptions in every locale (stored as word bags) */
+  d?: string[]
+  /** i18n tags (all locales) */
+  t?: string[]
+  /** on-canvas text excerpt (≤200 chars) */
+  x?: string
+  /** derived English facet keywords */
+  f?: string[]
+}
+
+export interface SearchResources {
+  extras?: Record<string, SearchExtra>
+  /** category id → synonyms in many languages */
+  categoryTerms?: Record<string, string[]>
+  /** concept (English) → terms in many languages */
+  lexicon?: Record<string, string[]>
+}
+
 interface IndexedTemplate {
   id: string
   names: string
   tagsText: string
   category: string
+  facets: string
   descriptions: string
+  text: string
   author: string
 }
 
-function toIndexed(meta: TemplateMeta): IndexedTemplate {
+function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
   const names = [meta.name]
   const tags = [...meta.tags]
   const descriptions = [meta.description ?? '']
@@ -92,12 +113,16 @@ function toIndexed(meta: TemplateMeta): IndexedTemplate {
     if (loc.tags) tags.push(...loc.tags)
     if (loc.description) descriptions.push(loc.description)
   }
+  if (extra?.t) tags.push(...extra.t)
+  if (extra?.d) descriptions.push(...extra.d)
   return {
     id: meta.id,
     names: names.join(' '),
     tagsText: tags.join(' '),
     category: meta.category.replace(/-/g, ' '),
+    facets: (extra?.f ?? []).join(' '),
     descriptions: descriptions.join(' '),
+    text: extra?.x ?? '',
     author: meta.author ?? '',
   }
 }
@@ -107,13 +132,16 @@ export interface TemplateSearch {
   search: (query: string) => string[]
 }
 
-export function buildTemplateSearch(metas: TemplateMeta[]): TemplateSearch {
+export function buildTemplateSearch(
+  metas: TemplateMeta[],
+  resources?: SearchResources,
+): TemplateSearch {
   const mini = new MiniSearch<IndexedTemplate>({
-    fields: ['names', 'tagsText', 'category', 'descriptions', 'author'],
+    fields: ['names', 'tagsText', 'category', 'facets', 'descriptions', 'text', 'author'],
     storeFields: ['id'],
     tokenize,
     searchOptions: {
-      boost: { names: 3, tagsText: 2.2, category: 2 },
+      boost: { names: 3, tagsText: 2.2, category: 2, facets: 1.2, descriptions: 1, text: 0.6 },
       prefix: true,
       // fuzzy typo-tolerance only helps alphabetic terms; single CJK chars
       // must match exactly or everything matches everything
@@ -121,7 +149,7 @@ export function buildTemplateSearch(metas: TemplateMeta[]): TemplateSearch {
       combineWith: 'AND',
     },
   })
-  mini.addAll(metas.map(toIndexed))
+  mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id])))
 
   return {
     search: (query: string) => {

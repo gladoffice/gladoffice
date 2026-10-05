@@ -30,6 +30,7 @@ import {
   snoozeBackupReminder,
 } from '../lib/docs'
 import { pickOnePerCategory, pickShelf } from '../lib/shelves'
+import { prefetchCatalogSearch } from '../lib/catalogSearch'
 
 // homepage shelves: one per headline category, then one template from each other kind
 const SHELVES = [
@@ -76,6 +77,7 @@ export default function HomePage() {
 
   useEffect(() => {
     listDocs().then(setRecent)
+    prefetchCatalogSearch()
   }, [])
 
   const startBlank = async (width: number, height: number, name?: string) => {

@@ -57,7 +57,14 @@ export {
 } from './i18n'
 
 // search (shared by the gallery and the editor's templates panel)
-export { buildTemplateSearch, tokenize, type TemplateSearch } from './search/templateSearch'
+export {
+  buildTemplateSearch,
+  foldDiacritics,
+  tokenize,
+  type SearchExtra,
+  type SearchResources,
+  type TemplateSearch,
+} from './search/templateSearch'
 
 // data
 export { SIZE_PRESETS } from './data/presets'

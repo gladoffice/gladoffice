@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
-  buildTemplateSearch,
   catalogLanguages,
   chroma,
   hue,
@@ -15,6 +14,7 @@ import {
 import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'
+import { useCatalogSearch } from '../lib/catalogSearch'
 
 type Orientation = 'all' | 'portrait' | 'landscape' | 'square'
 
@@ -29,7 +29,6 @@ const ORIENTATION_LABELS: Record<Orientation, string> = {
  * Shared, non-AI template search engine (prefix + fuzzy + CJK-aware, indexes
  * every locale at once) — built once over the whole catalog.
  */
-const templateSearch = buildTemplateSearch(TEMPLATE_INDEX)
 
 const byId = new Map(TEMPLATE_INDEX.map((t) => [t.id, t]))
 
@@ -104,10 +103,14 @@ export default function TemplatesPage() {
     }
   }, [query])
 
+  const engine = useCatalogSearch()
+  const searching = !!query.trim() && !engine
   const results = useMemo(() => {
     let list: TemplateMeta[]
     if (query.trim()) {
-      list = templateSearch
+      // the multilingual index loads on first search; show nothing until it is ready
+      if (!engine) return []
+      list = engine
         .search(query)
         .map((id) => byId.get(id))
         .filter((meta): meta is TemplateMeta => !!meta)
@@ -126,7 +129,7 @@ export default function TemplatesPage() {
     // relevance order while searching; otherwise designs in your language first
     if (!query.trim() && lang === 'mine') list = rankByLanguage(list, locale)
     return list
-  }, [query, category, orientation, author, lang, color, noPhotos, locale])
+  }, [engine, query, category, orientation, author, lang, color, noPhotos, locale])
 
   useEffect(() => setShown(PAGE), [results])
 
@@ -287,10 +290,12 @@ export default function TemplatesPage() {
           </div>
 
           <p className="mt-4 text-xs font-medium text-ink-400">
-            {results.length} {results.length === 1 ? t('template') : t('templates')}
+            {searching
+              ? t('Searching…')
+              : `${results.length} ${results.length === 1 ? t('template') : t('templates')}`}
           </p>
 
-          {results.length ? (
+          {searching ? null : results.length ? (
             <>
               <div className="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {results.slice(0, shown).map((meta) => (

@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
+import type { SearchResources } from '../search/templateSearch'
 
 /**
  * Host-app integration. The editor is embeddable: the host provides templates,
@@ -24,6 +25,8 @@ export interface EditorConfig {
    * The copies feature is hidden when absent.
    */
   onCreateDocument?: (doc: ArtboardDocument, opts: { open: boolean }) => void | Promise<void>
+  /** heavy multilingual search data, loaded on first search in the Templates panel */
+  loadSearchResources?: () => Promise<SearchResources>
 }
 
 export const EditorConfigContext = createContext<EditorConfig>({})

@@ -40,6 +40,7 @@ registerLocaleDict('fr', {
   // TemplateCard
   'Opening…': 'Ouverture…',
   'Click to edit': 'Cliquer pour modifier',
+  'Searching…': 'Recherche…',
   Presentations: 'Présentations',
   Websites: 'Sites web',
   'Mobile apps': 'Applis mobiles',
@@ -104,6 +105,7 @@ registerLocaleDict('zh', {
   // TemplateCard
   'Opening…': '打开中…',
   'Click to edit': '点击编辑',
+  'Searching…': '搜索中…',
   Presentations: '演示文稿',
   Websites: '网页',
   'Mobile apps': '手机应用',

@@ -15,6 +15,10 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
   the gallery doesn't show until the preview dialog opens. Target: main
   chunk under 1 MB. Entry points: `packages/templates/src/index.ts`
   (`TEMPLATE_INDEX`), `apps/web/src/pages/*`, `EditorPage.tsx`.
+  *Progress (2026-10-05):* the index is split — `index.json` keeps names, tags
+  and derived fields (1.67 MB); descriptions, i18n tags and on-canvas text moved
+  to `search-data.json`, a separate chunk loaded on first search. The main chunk
+  went from ~6 MB to 2.94 MB; still above the 1 MB target.
 - [ ] **Built-in photo & illustration library.** 1,791 of 3,363 templates
   (53%) contain empty photo frames, and the catalog ships zero images, so
   galleries look unfinished and users have nothing to drop in. Bundle a
