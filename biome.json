@@ -16,6 +16,10 @@
       "!apps/web/public",
       "!packages/templates/templates",
       "!packages/templates/src/index.json",
+      "!packages/templates/src/search-data.json",
+      "!packages/templates/src/search-lexicon.json",
+      "!packages/templates/lexicon/concepts.json",
+      "!packages/templates/assets",
       "!packages/editor/src/fonts/catalog.json",
       "!**/*.css"
     ]

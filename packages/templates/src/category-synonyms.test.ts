@@ -9,7 +9,9 @@ describe('category synonyms', () => {
   })
   it('contain the key cross-language sentinels', () => {
     const has = (id: keyof typeof CATEGORY_SYNONYMS, ...terms: string[]) =>
-      terms.forEach((t) => expect(CATEGORY_SYNONYMS[id], `${id}:${t}`).toContain(t))
+      terms.forEach((t) => {
+        expect(CATEGORY_SYNONYMS[id], `${id}:${t}`).toContain(t)
+      })
     has(
       'presentation',
       'ppt',

@@ -31,6 +31,8 @@ const image = (id: string, src: string) =>
   }) as const
 
 const doc = (pages: Page[]) => ({ pages })
+/** loose view of an element for assertions */
+type El = { src: string; children: El[] }
 
 describe('inlineTemplateImages', () => {
   it('turns URLs into data URLs, once per unique URL, leaving placeholders and data URLs alone', async () => {
@@ -61,22 +63,22 @@ describe('inlineTemplateImages', () => {
       },
     ])
     const out = await inlineTemplateImages(t, fetchImpl as unknown as typeof fetch)
-    const els = out.pages[0].elements as any[]
+    const els = out.pages[0].elements as unknown as El[]
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     expect(els[0].src).toBe('data:image/webp;base64,AQID')
     expect(els[1].src).toBe(els[0].src)
     expect(els[2].src).toBe('')
     expect(els[3].src).toBe('data:image/png;base64,AA')
     expect(els[4].children[0].src).toBe(els[0].src)
-    expect((t.pages[0].elements[0] as any).src).toBe('/assets/x.webp') // input untouched
+    expect((t.pages[0].elements[0] as unknown as El).src).toBe('/assets/x.webp') // input untouched
   })
 
   it('falls back to an empty placeholder when a fetch fails', async () => {
     const fetchImpl = vi.fn(async () => new Response('nope', { status: 404 }))
     const out = await inlineTemplateImages(
-      doc([{ id: 'p', background: '#fff', elements: [image('a', '/x.webp')] as any }]),
-      fetchImpl as any,
+      doc([{ id: 'p', background: '#fff', elements: [image('a', '/x.webp')] as Page['elements'] }]),
+      fetchImpl as unknown as typeof fetch,
     )
-    expect((out.pages[0].elements[0] as any).src).toBe('')
+    expect((out.pages[0].elements[0] as unknown as El).src).toBe('')
   })
 })

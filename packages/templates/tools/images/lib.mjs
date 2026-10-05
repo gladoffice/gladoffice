@@ -32,7 +32,7 @@ export function registerAsset(name, file, entry, { force = false, root = ASSETS_
   manifest.assets = Object.fromEntries(
     Object.entries(manifest.assets).sort(([a], [b]) => a.localeCompare(b)),
   )
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   return full
 }
 
