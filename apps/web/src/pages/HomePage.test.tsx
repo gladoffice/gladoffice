@@ -57,7 +57,12 @@ describe('HomePage shelves', () => {
       .getAllByTestId('card')
       .map((c) => c.dataset.cat)
     expect(new Set(cats).size).toBe(cats.length)
-    expect(cats.length).toBeGreaterThanOrEqual(8)
+    const others = TEMPLATE_CATEGORIES.filter(
+      (c) =>
+        !['presentation', 'website', 'mobile-app'].includes(c.id) &&
+        TEMPLATE_INDEX.some((t) => t.category === c.id),
+    ).map((c) => c.id)
+    expect([...cats].sort()).toEqual([...others].sort())
     expect(within(shelf).getAllByRole('link').length).toBeGreaterThanOrEqual(cats.length)
   })
 

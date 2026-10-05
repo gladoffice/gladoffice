@@ -43,7 +43,8 @@ const SHELVES = [
   { category: 'website', title: 'Websites', count: 3, columns: 'grid-cols-1 sm:grid-cols-3' },
   { category: 'mobile-app', title: 'Mobile apps', count: 4, columns: 'grid-cols-2 sm:grid-cols-4' },
 ] as const
-const MORE_CATEGORIES = [
+// "More kinds": one template from every other category, the most-used kinds first
+const POPULAR_FIRST = [
   'social-post',
   'social-story',
   'poster',
@@ -54,6 +55,13 @@ const MORE_CATEGORIES = [
   'infographic',
   'flyer',
   'logo',
+]
+const SHELF_CATEGORIES = new Set<string>(SHELVES.map((s) => s.category))
+const MORE_CATEGORIES = [
+  ...POPULAR_FIRST,
+  ...TEMPLATE_CATEGORIES.map((c) => c.id as string).filter(
+    (id) => !SHELF_CATEGORIES.has(id) && !POPULAR_FIRST.includes(id),
+  ),
 ]
 
 const QUICK_SIZES = [
