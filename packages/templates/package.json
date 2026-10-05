@@ -9,7 +9,10 @@
   "scripts": {
     "test": "vitest run",
     "validate": "node scripts/validate.mjs",
-    "render": "node tools/render.mjs"
+    "render": "node tools/render.mjs",
+    "img:art": "node tools/images/art.mjs",
+    "img:gen": "node tools/images/gen.mjs",
+    "img:import": "node tools/images/import.mjs"
   },
   "devDependencies": {
     "minisearch": "^7.2.0",
