@@ -103,3 +103,12 @@ export { parseColor, colorKey, luminance, chroma, hue } from './utils/color'
 // layout-aware resizing and bulk data
 export { resizedCopy, resizePageContent } from './utils/resize'
 export { parseCsv, pageFields, bulkPages } from './utils/bulk'
+export {
+  ANIMATION_CSS,
+  ANIMATION_EFFECTS,
+  buildTimeline,
+  oabPlayer,
+  PLAYER_SOURCE,
+  type Step,
+  type Timeline,
+} from './animation'
