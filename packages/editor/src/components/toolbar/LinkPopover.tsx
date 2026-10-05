@@ -15,6 +15,14 @@ export function LinkPopover({ els, ids }: { els: CanvasElement[]; ids: string[] 
   const target = linkTarget({ pages }, link)
   const [url, setUrl] = useState(link && 'url' in link ? link.url : '')
   const [invalid, setInvalid] = useState(false)
+  // the selection changed while the popover stays mounted: show the new element's address
+  const selectionKey = ids.join(',')
+  const [shownFor, setShownFor] = useState(selectionKey)
+  if (shownFor !== selectionKey) {
+    setShownFor(selectionKey)
+    setUrl(link && 'url' in link ? link.url : '')
+    setInvalid(false)
+  }
 
   const setLink = (next: CanvasElement['link']) =>
     updateElements(ids, (el) => {
