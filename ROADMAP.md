@@ -39,6 +39,14 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
 - [ ] **Continuous multi-page canvas.** Only one page is visible at a time;
   decks and multi-page documents would read better as a vertically
   scrolling stack (the page strip then becomes optional).
+- [ ] **Structured-code HTML export.** Today's HTML export
+  (`packages/editor/src/export/html/`) is pixel-faithful: every element is
+  absolutely positioned and the page is scaled. A second mode should emit
+  semantic, responsive code (header/nav/section/footer, flex/grid, real
+  `<button>`s and lists, CSS from `tokens.css`) by inferring rows, columns
+  and repeated cards from element geometry — or by handing the README +
+  visual export to an AI agent. Start from `buildHtmlFiles` and the page
+  data in `readme.ts`.
 - [ ] **Desktop app: native open/save.** `apps/desktop` only wraps the web
   app (IndexedDB storage). Wire `@tauri-apps/plugin-dialog` / `plugin-fs`
   (already registered in `src-tauri/src/lib.rs`) through `EditorConfig.onSave`
@@ -47,6 +55,10 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
 
 ## Smaller improvements
 
+- [ ] SVG export: optional **text to outlines** (convert `<text>` to paths
+  with the font's glyphs, e.g. via opentype.js) so the file looks identical
+  without Google Fonts and opens correctly in tools that don't load web fonts.
+  Entry point: `textSvg()` in `packages/editor/src/export/svg.ts`.
 - [ ] Persist undo history across reloads (last N steps in IndexedDB); today
   a refresh empties it.
 - [ ] Manually verify in a real browser: **Copy this page as an image** and
