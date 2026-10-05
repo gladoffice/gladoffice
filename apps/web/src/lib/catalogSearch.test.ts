@@ -6,7 +6,11 @@ afterEach(() => {
 })
 
 describe('getCatalogSearch', () => {
-  it('falls back to the basic index when the search data fails to load, and retries next time', async () => {
+  // the dynamic import below transforms the template catalog and the editor source on first use
+  // (slower with the React Compiler), so give it more than the default 5 s
+  it('falls back to the basic index when the search data fails to load, and retries next time', {
+    timeout: 20_000,
+  }, async () => {
     const load = vi.fn().mockRejectedValueOnce(new Error('chunk gone')).mockResolvedValue({})
     vi.doMock('@artboard/templates', async (orig) => ({
       ...(await orig<object>()),

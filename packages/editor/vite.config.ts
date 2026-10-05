@@ -1,12 +1,15 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 
 // Library build for the npm package. Outputs:
 //   dist/index.js          — ESM bundle (react externalized)
 //   dist/artboard.css  — complete stylesheet (tokens + utilities + canvas css)
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // React Compiler for the published bundle. Target 18 because embedders may run React 18
+  // (see peerDependencies): it then uses the small react-compiler-runtime shim, bundled here.
+  plugins: [react(), babel({ presets: [reactCompilerPreset({ target: '18' })] }), tailwindcss()],
   build: {
     lib: {
       entry: 'src/publish.ts',
