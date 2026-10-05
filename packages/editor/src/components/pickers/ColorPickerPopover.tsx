@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react'
+import type React from 'react'
+import { useMemo, useState } from 'react'
 import { HexAlphaColorPicker, HexColorInput } from 'react-colorful'
 import { Popover } from '../ui'
 import { useT } from '../../i18n'

@@ -14,7 +14,7 @@ const HISTORY_LIMIT = 100
 
 export type AlignOp = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
 export type ReorderOp = 'front' | 'back' | 'forward' | 'backward'
-export type PanelId = 'templates' | 'elements' | 'text' | 'uploads' | 'layers'
+export type PanelId = 'templates' | 'elements' | 'text' | 'uploads' | 'animate' | 'layers'
 
 interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */

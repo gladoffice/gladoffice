@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import type React from 'react'
+import { useState } from 'react'
 import { useEditor, useSelectedElements } from '../../store/editorStore'
 import type { CanvasElement, TextElement } from '../../types'
 import {

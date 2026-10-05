@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ImageUp, Layers, LayoutTemplate, Shapes, Type, X } from 'lucide-react'
+import { ImageUp, Layers, LayoutTemplate, Shapes, Sparkles, Type, X } from 'lucide-react'
 import { useEditor, type PanelId } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { TemplatesPanel } from './TemplatesPanel'
@@ -7,6 +7,7 @@ import { ElementsPanel } from './ElementsPanel'
 import { TextPanel } from './TextPanel'
 import { UploadsPanel } from './UploadsPanel'
 import { LayersPanel } from './LayersPanel'
+import { AnimatePanel } from './AnimatePanel'
 
 /** Left edge: icon rail + the active panel drawer next to it (phones: bottom tabs + sheet). */
 
@@ -15,6 +16,7 @@ const TABS: { id: PanelId; label: string; Icon: typeof Shapes }[] = [
   { id: 'elements', label: 'Elements', Icon: Shapes },
   { id: 'text', label: 'Text', Icon: Type },
   { id: 'uploads', label: 'Uploads', Icon: ImageUp },
+  { id: 'animate', label: 'Animate', Icon: Sparkles },
   { id: 'layers', label: 'Layers', Icon: Layers },
 ]
 
@@ -25,6 +27,7 @@ function PanelContent({ id }: { id: PanelId }) {
       {id === 'elements' && <ElementsPanel />}
       {id === 'text' && <TextPanel />}
       {id === 'uploads' && <UploadsPanel />}
+      {id === 'animate' && <AnimatePanel />}
       {id === 'layers' && <LayersPanel />}
     </>
   )

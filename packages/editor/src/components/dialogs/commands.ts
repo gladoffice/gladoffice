@@ -1,5 +1,7 @@
 import { useEditor, type AlignOp } from '../../store/editorStore'
 import { createLine, createShape, createText } from '../../utils/factory'
+import { autoAnimate } from '../../animation/auto'
+import { pageHeight } from '../../utils/pages'
 import { createQrImage } from '../../utils/generated'
 import { tr } from '../../i18n'
 import {
@@ -154,6 +156,23 @@ export function buildCommands(): Command[] {
       group: 'Design',
       keywords: 'csv data merge certificates badges',
       run: () => ui().openDialog('bulk'),
+    },
+    {
+      id: 'animate',
+      label: 'Animate…',
+      group: 'Design',
+      keywords: 'animation entrance fly fade transition',
+      run: () => s().setActivePanel('animate'),
+    },
+    {
+      id: 'autoanimate',
+      label: 'Auto-animate all pages',
+      group: 'Design',
+      keywords: 'animation entrance magic',
+      run: () =>
+        s().mapDocument((d) => {
+          d.pages = d.pages.map((p) => autoAnimate(p, { width: d.width, height: pageHeight(d, p) }))
+        }),
     },
     {
       id: 'layers',

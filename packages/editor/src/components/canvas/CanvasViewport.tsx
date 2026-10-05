@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type React from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useEditor, findElement } from '../../store/editorStore'
 import { PageRenderer, RenderBridgeContext, type RenderBridge } from './renderers'
 import { SelectionLayer } from './SelectionLayer'

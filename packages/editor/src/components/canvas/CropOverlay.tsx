@@ -1,4 +1,5 @@
-import React, { useMemo, useRef } from 'react'
+import type React from 'react'
+import { useMemo, useRef } from 'react'
 import { useEditor, findElement } from '../../store/editorStore'
 import { useT } from '../../i18n'
 import { cropGeometry } from './renderers'
