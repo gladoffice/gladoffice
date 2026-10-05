@@ -50,3 +50,17 @@ test('my designs lists what was created and backs it up', async ({ page }) => {
   await page.getByRole('button', { name: 'Back up all' }).click()
   expect((await download).suggestedFilename()).toMatch(/^artboard-backup-.*\.json$/)
 })
+
+test('a template with artwork opens with self-contained images', async ({ page }) => {
+  await page.goto('/#/templates/presentation?q=tidal')
+  const card = page.getByTestId('template-card').first()
+  await expect(card.locator('img').first()).toBeVisible({ timeout: 15_000 })
+  // before plan B lands the card has an explicit "Use" button; after plan B the card itself opens the editor
+  const useButton = card.getByRole('button', { name: /^Use$/ })
+  if (await useButton.count()) await useButton.click({ force: true })
+  else await card.click()
+  await expect(page).toHaveURL(/#\/editor\//)
+  const img = page.locator('.oab-viewport img').first()
+  await expect(img).toBeVisible({ timeout: 15_000 })
+  expect(await img.getAttribute('src')).toMatch(/^data:image\//)
+})
