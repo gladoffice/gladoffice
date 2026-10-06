@@ -19,8 +19,8 @@ export interface ArtboardProps {
  * The Artboard editor as an embeddable React component.
  *
  * ```tsx
- * import { Artboard, createDocument } from 'artboard'
- * import 'artboard/styles.css'
+ * import { Artboard, createDocument } from '@artboard/editor'
+ * import '@artboard/editor/styles.css'
  *
  * <Artboard document={createDocument({ width: 1080, height: 1080 })} />
  * ```

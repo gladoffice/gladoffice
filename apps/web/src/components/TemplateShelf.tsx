@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useLocale, useT, type TemplateMeta } from 'artboard'
+import { useLocale, useT, type TemplateMeta } from '@artboard/editor'
 import { categoryLabel } from '@artboard/templates'
 import { TemplateCard } from './TemplateCard'
 

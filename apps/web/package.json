@@ -14,10 +14,10 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@artboard/editor": "workspace:*",
     "@artboard/templates": "workspace:*",
     "idb-keyval": "^6.2.5",
     "minisearch": "^7.2.0",
-    "artboard": "workspace:*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.17.0"

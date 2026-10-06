@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Artboard, useT, type ArtboardDocument, type EditorConfig } from 'artboard'
+import { Artboard, useT, type ArtboardDocument, type EditorConfig } from '@artboard/editor'
 import {
   TEMPLATE_INDEX,
   categoryLabel,

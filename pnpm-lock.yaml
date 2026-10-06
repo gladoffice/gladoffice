@@ -23,6 +23,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@artboard/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
       '@artboard/templates':
         specifier: workspace:*
         version: link:../../packages/templates
@@ -32,9 +35,6 @@ importers:
       minisearch:
         specifier: ^7.2.0
         version: 7.2.0
-      artboard:
-        specifier: workspace:*
-        version: link:../../packages/editor
       react:
         specifier: ^19.3.0
         version: 19.3.0
@@ -187,7 +187,7 @@ importers:
 
   packages/templates:
     dependencies:
-      artboard:
+      '@artboard/editor':
         specifier: workspace:*
         version: link:../editor
     devDependencies:

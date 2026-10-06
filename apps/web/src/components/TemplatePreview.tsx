@@ -9,7 +9,7 @@ import {
   useT,
   type Template,
   type TemplateMeta,
-} from 'artboard'
+} from '@artboard/editor'
 import { categoryLabel } from '@artboard/templates'
 
 /**

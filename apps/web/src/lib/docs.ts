@@ -1,9 +1,9 @@
 import { del, get, keys, set } from 'idb-keyval'
-import type { ArtboardDocument } from 'artboard'
-import { createDocument, tr, useLocaleStore } from 'artboard'
+import type { ArtboardDocument } from '@artboard/editor'
+import { createDocument, tr, useLocaleStore } from '@artboard/editor'
 
 /** Build a fresh editable document from a template (deep-cloned, new ids). */
-export { docFromTemplate } from 'artboard'
+export { docFromTemplate } from '@artboard/editor'
 
 const PREFIX = 'oab:doc:'
 

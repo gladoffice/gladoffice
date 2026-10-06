@@ -10,7 +10,7 @@ import {
   useT,
   type Template,
   type TemplateMeta,
-} from 'artboard'
+} from '@artboard/editor'
 import { categoryLabel, loadTemplate } from '@artboard/templates'
 import { docFromTemplate, saveDoc } from '../lib/docs'
 import { TemplatePreview } from './TemplatePreview'

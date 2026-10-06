@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LOCALES, useLocale, useT, type Locale } from 'artboard'
+import { LOCALES, useLocale, useT, type Locale } from '@artboard/editor'
 import { newBlankDoc, saveDoc } from '../lib/docs'
 
 /** The Artboard mark: an artboard's crop marks with one stroke of color (same as favicon.svg) */

@@ -1,4 +1,4 @@
-import type { SearchResources, Template, TemplateMeta } from 'artboard'
+import type { SearchResources, Template, TemplateMeta } from '@artboard/editor'
 import metas from './index.json'
 import featured from './featured.json'
 import { resolveAssetRefs } from './assets'

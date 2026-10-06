@@ -1,4 +1,4 @@
-import type { CanvasElement, Page } from 'artboard'
+import type { CanvasElement, Page } from '@artboard/editor'
 
 // Every shipped asset as a bundled URL (eager: only URL strings, no image bytes)
 const urls = import.meta.glob('../assets/img/*.{webp,svg,png,jpg}', {

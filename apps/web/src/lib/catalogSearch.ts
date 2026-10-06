@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { buildTemplateSearch, buildTemplateSearchAsync, type TemplateSearch } from 'artboard'
+import { buildTemplateSearch, buildTemplateSearchAsync, type TemplateSearch } from '@artboard/editor'
 import { TEMPLATE_INDEX, loadSearchResources } from '@artboard/templates'
 
 // one multilingual engine per page load, built when the heavy search data arrives

@@ -9,7 +9,7 @@ import {
   useT,
   type ArtboardDocument,
   SIZE_PRESETS,
-} from 'artboard'
+} from '@artboard/editor'
 import {
   FEATURED,
   TEMPLATE_CATEGORIES,

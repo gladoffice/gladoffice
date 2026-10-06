@@ -9,7 +9,7 @@ import {
   toast,
   useT,
   type ArtboardDocument,
-} from 'artboard'
+} from '@artboard/editor'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { DocThumb } from '../components/DocThumb'
 import {

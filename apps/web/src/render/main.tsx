@@ -2,8 +2,8 @@
 // production build (vite only builds index.html unless told otherwise).
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { PageRenderer, ensureDocumentFonts, fontAvailability, type Template } from 'artboard'
-import 'artboard/styles.css'
+import { PageRenderer, ensureDocumentFonts, fontAvailability, type Template } from '@artboard/editor'
+import '@artboard/editor/styles.css'
 
 type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }
 

@@ -10,7 +10,7 @@ import {
   useLocale,
   useT,
   type TemplateMeta,
-} from 'artboard'
+} from '@artboard/editor'
 import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
 import { SiteFooter, SiteNav } from '../components/SiteNav'
 import { TemplateCard } from '../components/TemplateCard'

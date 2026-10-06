@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Page } from 'artboard'
+import type { Page } from '@artboard/editor'
 import { resolveAssetRefs } from './assets'
 
 /** loose view of an element for assertions */

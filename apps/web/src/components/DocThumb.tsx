@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PageThumbnail, type ArtboardDocument } from 'artboard'
+import { PageThumbnail, type ArtboardDocument } from '@artboard/editor'
 
 /**
  * Live render of a stored document's first page, fitted (never cropped) inside

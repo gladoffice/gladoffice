@@ -1,4 +1,4 @@
-import { registerLocaleDict } from 'artboard'
+import { registerLocaleDict } from '@artboard/editor'
 
 /**
  * Translations for every UI string used by the web app (gallery, home page,
