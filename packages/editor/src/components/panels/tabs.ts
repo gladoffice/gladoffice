@@ -1,0 +1,12 @@
+import { ImageUp, Layers, LayoutTemplate, Shapes, Sparkles, Type } from 'lucide'
+import type { PanelId } from '../../store/editorStore.svelte'
+
+/** The left rail's panels (phones: bottom tabs) */
+export const TABS: { id: PanelId; label: string; icon: typeof Shapes }[] = [
+  { id: 'templates', label: 'Templates', icon: LayoutTemplate },
+  { id: 'elements', label: 'Elements', icon: Shapes },
+  { id: 'text', label: 'Text', icon: Type },
+  { id: 'uploads', label: 'Uploads', icon: ImageUp },
+  { id: 'animate', label: 'Animate', icon: Sparkles },
+  { id: 'layers', label: 'Layers', icon: Layers },
+]

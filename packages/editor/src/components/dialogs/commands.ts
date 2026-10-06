@@ -1,9 +1,9 @@
-import { useEditor, type AlignOp } from '../../store/editorStore'
+import { editor, type AlignOp } from '../../store/editorStore.svelte'
 import { createLine, createShape, createText } from '../../utils/factory'
 import { autoAnimate } from '../../animation/auto'
 import { pageHeight } from '../../utils/pages'
 import { createQrImage } from '../../utils/generated'
-import { tr } from '../../i18n'
+import { t } from '../../i18n'
 import {
   copyStyleAction,
   deletePageWithUndo,
@@ -12,7 +12,7 @@ import {
   insertElements,
   pasteStyleAction,
 } from '../actions'
-import { useUi } from '../uiState'
+import { ui } from '../uiState.svelte'
 
 /** A command in the palette. `label` is an English source string (translated at display). */
 export interface Command {
@@ -27,15 +27,13 @@ export interface Command {
   run: () => void
 }
 
-const hasSelection = () => useEditor.getState().selection.length > 0
+const hasSelection = () => editor.selection.length > 0
 
 function align(op: AlignOp) {
-  return () => useEditor.getState().alignSelection(op)
+  return () => editor.alignSelection(op)
 }
 
 export function buildCommands(): Command[] {
-  const s = useEditor.getState
-  const ui = useUi.getState
   const k = designScale
   return [
     // ── insert
@@ -50,9 +48,9 @@ export function buildCommands(): Command[] {
         insertElements(
           [
             createText({
-              text: tr('Add your text'),
+              text: t('Add your text'),
               fontSize,
-              width: Math.round(Math.min(s().doc.width * 0.7, 640 * k())),
+              width: Math.round(Math.min(editor.doc.width * 0.7, 640 * k())),
               height: Math.round(fontSize * 1.25),
             }),
           ],
@@ -110,21 +108,21 @@ export function buildCommands(): Command[] {
       label: 'Browse icons',
       group: 'Insert',
       keywords: 'icon symbol pictogram graphic',
-      run: () => s().setActivePanel('elements'),
+      run: () => (editor.activePanel = 'elements'),
     },
     {
       id: 'upload',
       label: 'Upload images',
       group: 'Insert',
       keywords: 'photo picture image file',
-      run: () => s().setActivePanel('uploads'),
+      run: () => (editor.activePanel = 'uploads'),
     },
     {
       id: 'templates',
       label: 'Browse templates',
       group: 'Insert',
       keywords: 'layout design start',
-      run: () => s().setActivePanel('templates'),
+      run: () => (editor.activePanel = 'templates'),
     },
 
     // ── design
@@ -133,14 +131,14 @@ export function buildCommands(): Command[] {
       label: 'Export…',
       group: 'Design',
       keywords: 'download png pdf jpg save',
-      run: () => ui().openDialog('export'),
+      run: () => (ui.dialog = 'export'),
     },
     {
       id: 'resize',
       label: 'Resize design…',
       group: 'Design',
       keywords: 'size format magic copies',
-      run: () => ui().openDialog('resize'),
+      run: () => (ui.dialog = 'resize'),
     },
     {
       id: 'present',
@@ -148,21 +146,21 @@ export function buildCommands(): Command[] {
       group: 'Design',
       shortcut: 'Ctrl+Alt+P',
       keywords: 'slideshow fullscreen play',
-      run: () => ui().setPresenting(true),
+      run: () => (ui.presenting = true),
     },
     {
       id: 'bulk',
       label: 'Bulk create from spreadsheet…',
       group: 'Design',
       keywords: 'csv data merge certificates badges',
-      run: () => ui().openDialog('bulk'),
+      run: () => (ui.dialog = 'bulk'),
     },
     {
       id: 'animate',
       label: 'Animate…',
       group: 'Design',
       keywords: 'animation entrance fly fade transition',
-      run: () => s().setActivePanel('animate'),
+      run: () => (editor.activePanel = 'animate'),
     },
     {
       id: 'autoanimate',
@@ -170,7 +168,7 @@ export function buildCommands(): Command[] {
       group: 'Design',
       keywords: 'animation entrance magic',
       run: () =>
-        s().mapDocument((d) => {
+        editor.mapDocument((d) => {
           d.pages = d.pages.map((p) => autoAnimate(p, { width: d.width, height: pageHeight(d, p) }))
         }),
     },
@@ -179,7 +177,7 @@ export function buildCommands(): Command[] {
       label: 'Show layers',
       group: 'Design',
       keywords: 'order stack',
-      run: () => s().setActivePanel('layers'),
+      run: () => (editor.activePanel = 'layers'),
     },
     {
       id: 'shortcuts',
@@ -187,18 +185,24 @@ export function buildCommands(): Command[] {
       group: 'Design',
       shortcut: '?',
       keywords: 'keys help',
-      run: () => ui().openDialog('shortcuts'),
+      run: () => (ui.dialog = 'shortcuts'),
     },
 
     // ── edit
-    { id: 'undo', label: 'Undo', group: 'Edit', shortcut: 'Ctrl+Z', run: () => s().undo() },
-    { id: 'redo', label: 'Redo', group: 'Edit', shortcut: 'Ctrl+Shift+Z', run: () => s().redo() },
+    { id: 'undo', label: 'Undo', group: 'Edit', shortcut: 'Ctrl+Z', run: () => editor.undo() },
+    {
+      id: 'redo',
+      label: 'Redo',
+      group: 'Edit',
+      shortcut: 'Ctrl+Shift+Z',
+      run: () => editor.redo(),
+    },
     {
       id: 'all',
       label: 'Select all',
       group: 'Edit',
       shortcut: 'Ctrl+A',
-      run: () => s().selectAll(),
+      run: () => editor.selectAll(),
     },
     {
       id: 'dup',
@@ -206,7 +210,7 @@ export function buildCommands(): Command[] {
       group: 'Edit',
       shortcut: 'Ctrl+D',
       when: hasSelection,
-      run: () => s().duplicateSelection(),
+      run: () => editor.duplicateSelection(),
     },
     {
       id: 'del',
@@ -215,7 +219,7 @@ export function buildCommands(): Command[] {
       shortcut: 'Del',
       when: hasSelection,
       keywords: 'remove',
-      run: () => deleteWithUndo(s().selection),
+      run: () => deleteWithUndo(editor.selection),
     },
     {
       id: 'copystyle',
@@ -231,7 +235,7 @@ export function buildCommands(): Command[] {
       label: 'Paste style',
       group: 'Edit',
       shortcut: 'Ctrl+Alt+V',
-      when: () => hasSelection() && !!s().copiedStyle,
+      when: () => hasSelection() && !!editor.copiedStyle,
       keywords: 'format painter',
       run: pasteStyleAction,
     },
@@ -240,8 +244,8 @@ export function buildCommands(): Command[] {
       label: 'Group',
       group: 'Edit',
       shortcut: 'Ctrl+G',
-      when: () => s().selection.length > 1,
-      run: () => s().groupSelection(),
+      when: () => editor.selection.length > 1,
+      run: () => editor.groupSelection(),
     },
     {
       id: 'ungroup',
@@ -249,21 +253,21 @@ export function buildCommands(): Command[] {
       group: 'Edit',
       shortcut: 'Ctrl+Shift+G',
       when: hasSelection,
-      run: () => s().ungroupSelection(),
+      run: () => editor.ungroupSelection(),
     },
     {
       id: 'lock',
       label: 'Lock',
       group: 'Edit',
       when: hasSelection,
-      run: () => s().updateElements(s().selection, { locked: true }),
+      run: () => editor.updateElements(editor.selection, { locked: true }),
     },
     {
       id: 'unlock',
       label: 'Unlock',
       group: 'Edit',
       when: hasSelection,
-      run: () => s().updateElements(s().selection, { locked: false }),
+      run: () => editor.updateElements(editor.selection, { locked: false }),
     },
 
     // ── arrange
@@ -273,7 +277,7 @@ export function buildCommands(): Command[] {
       group: 'Arrange',
       shortcut: 'Ctrl+Shift+]',
       when: hasSelection,
-      run: () => s().reorderElements(s().selection, 'front'),
+      run: () => editor.reorderElements(editor.selection, 'front'),
     },
     {
       id: 'back',
@@ -281,7 +285,7 @@ export function buildCommands(): Command[] {
       group: 'Arrange',
       shortcut: 'Ctrl+Shift+[',
       when: hasSelection,
-      run: () => s().reorderElements(s().selection, 'back'),
+      run: () => editor.reorderElements(editor.selection, 'back'),
     },
     { id: 'al', label: 'Align left', group: 'Arrange', when: hasSelection, run: align('left') },
     {
@@ -305,52 +309,52 @@ export function buildCommands(): Command[] {
       id: 'dh',
       label: 'Distribute horizontally',
       group: 'Arrange',
-      when: () => s().selection.length > 2,
-      run: () => s().distributeSelection('h'),
+      when: () => editor.selection.length > 2,
+      run: () => editor.distributeSelection('h'),
     },
     {
       id: 'dv',
       label: 'Distribute vertically',
       group: 'Arrange',
-      when: () => s().selection.length > 2,
-      run: () => s().distributeSelection('v'),
+      when: () => editor.selection.length > 2,
+      run: () => editor.distributeSelection('v'),
     },
 
     // ── pages
-    { id: 'addpage', label: 'Add page', group: 'Pages', run: () => s().addPage() },
+    { id: 'addpage', label: 'Add page', group: 'Pages', run: () => editor.addPage() },
     {
       id: 'duppage',
       label: 'Duplicate page',
       group: 'Pages',
-      run: () => s().duplicatePage(s().pageIndex),
+      run: () => editor.duplicatePage(editor.pageIndex),
     },
     {
       id: 'delpage',
       label: 'Delete page',
       group: 'Pages',
-      when: () => s().doc.pages.length > 1,
-      run: () => deletePageWithUndo(s().pageIndex),
+      when: () => editor.doc.pages.length > 1,
+      run: () => deletePageWithUndo(editor.pageIndex),
     },
     {
       id: 'next',
       label: 'Next page',
       group: 'Pages',
-      when: () => s().pageIndex < s().doc.pages.length - 1,
-      run: () => s().setPageIndex(s().pageIndex + 1),
+      when: () => editor.pageIndex < editor.doc.pages.length - 1,
+      run: () => editor.setPageIndex(editor.pageIndex + 1),
     },
     {
       id: 'prev',
       label: 'Previous page',
       group: 'Pages',
-      when: () => s().pageIndex > 0,
-      run: () => s().setPageIndex(s().pageIndex - 1),
+      when: () => editor.pageIndex > 0,
+      run: () => editor.setPageIndex(editor.pageIndex - 1),
     },
     {
       id: 'strip',
       label: 'Show or hide the page strip',
       group: 'Pages',
       keywords: 'thumbnails filmstrip',
-      run: () => ui().togglePages(),
+      run: () => ui.togglePages(),
     },
 
     // ── view
@@ -359,23 +363,23 @@ export function buildCommands(): Command[] {
       label: 'Zoom in',
       group: 'View',
       shortcut: 'Ctrl+=',
-      run: () => s().requestZoom(1.25),
+      run: () => editor.zoomBy(1.25),
     },
     {
       id: 'zout',
       label: 'Zoom out',
       group: 'View',
       shortcut: 'Ctrl+-',
-      run: () => s().requestZoom(1 / 1.25),
+      run: () => editor.zoomBy(1 / 1.25),
     },
     {
       id: 'fit',
       label: 'Fit page to screen',
       group: 'View',
       shortcut: 'Ctrl+0',
-      run: () => s().requestFit(),
+      run: () => editor.fit(),
     },
-    { id: 'z100', label: 'Zoom to 100%', group: 'View', run: () => s().requestZoom(1 / s().zoom) },
+    { id: 'z100', label: 'Zoom to 100%', group: 'View', run: () => editor.zoomBy(1 / editor.zoom) },
   ]
 }
 

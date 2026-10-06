@@ -1,0 +1,32 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { editor } from '../../store/editorStore.svelte'
+  import PanelContent from './PanelContent.svelte'
+
+  /** Phones: the active panel as a bottom sheet over the canvas. */
+
+  // a real edit (not derived syncs like text auto-height) bumps updatedAt
+  const version = $derived(`${editor.doc.id}:${editor.doc.updatedAt}:${editor.pageIndex}`)
+  let lastVersion = untrack(() => version)
+
+  // anything the sheet added or applied is shown right away: close on change
+  $effect(() => {
+    if (version !== lastVersion && editor.activePanel && editor.activePanel !== 'layers')
+      editor.activePanel = null
+    lastVersion = version
+  })
+</script>
+
+{#if editor.activePanel}
+  <div
+    class="absolute inset-0 z-30 bg-ink-950/20"
+    onpointerdown={() => (editor.activePanel = null)}
+    aria-hidden="true"
+  ></div>
+  <div
+    class="oab-sheet absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] min-h-[45%] flex-col rounded-t-2xl bg-white shadow-[0_-12px_40px_-12px_rgba(31,35,45,0.35)]"
+  >
+    <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-ink-200" aria-hidden="true"></div>
+    <PanelContent id={editor.activePanel} />
+  </div>
+{/if}
