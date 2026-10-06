@@ -62,7 +62,9 @@ test('the same document exports as website pages', async ({ page }) => {
   await expect(page.locator('.oab-frame [data-oab-page]')).toBeVisible()
 })
 
-test('a website exports as linked pages: its navigation reaches the other files', async ({ page }) => {
+test('a website exports as linked pages: its navigation reaches the other files', async ({
+  page,
+}) => {
   test.setTimeout(120_000)
   await openTemplate(page, 'olive vine', 'website')
   const dir = unzipTo(await exportAs(page, 'HTML'))

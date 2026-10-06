@@ -339,7 +339,8 @@ registerLocaleDict('fr', {
   'Presentation with animations': 'Présentation animée',
   'Website, page by page': 'Site web, page par page',
   'Clickable app prototype': "Prototype d'appli cliquable",
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.': 'Un zip avec les fichiers HTML, les images, les tokens de design et un README — ouvrez index.html, ou confiez-le à un développeur ou à un agent IA pour construire à partir de celui-ci.',
+  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+    'Un zip avec les fichiers HTML, les images, les tokens de design et un README — ouvrez index.html, ou confiez-le à un développeur ou à un agent IA pour construire à partir de celui-ci.',
 })
 
 registerLocaleDict('zh', {
@@ -670,5 +671,6 @@ registerLocaleDict('zh', {
   'Presentation with animations': '带动画的演示文稿',
   'Website, page by page': '网站，逐页导出',
   'Clickable app prototype': '可点击的 App 原型',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.': '一个 zip 包：HTML 文件、图片、设计令牌和 README —— 打开 index.html 即可查看，也可以交给开发者或 AI agent 照着搭建。',
+  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+    '一个 zip 包：HTML 文件、图片、设计令牌和 README —— 打开 index.html 即可查看，也可以交给开发者或 AI agent 照着搭建。',
 })
