@@ -11,6 +11,7 @@
     "desktop:build": "pnpm --filter @artboard/desktop build",
     "format": "biome format --write .",
     "lint": "biome check .",
+    "knip": "knip",
     "typecheck": "pnpm -r --if-present typecheck",
     "validate": "pnpm --filter @artboard/templates validate",
     "checkall": "pnpm run lint && pnpm run typecheck && pnpm run validate && pnpm run test"
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.0",
-    "@types/node": "^25.9.3"
+    "@types/node": "^25.9.3",
+    "knip": "^6.39.0"
   }
 }

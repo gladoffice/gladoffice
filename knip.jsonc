@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/web": {
+      // render.html is a second page, loaded for exports.
+      "entry": ["src/render/main.ts"]
+    },
+    "packages/editor": {
+      // vitest.config.ts uses the default test pattern, which knip does not see here.
+      "entry": ["src/**/*.test.ts"]
+    },
+    "packages/templates": {
+      // Template tooling run by hand (README, .claude/skills/make-templates).
+      "entry": ["scripts/*.mjs", "src/**/*.test.ts"]
+    },
+    "packages/*": {}
+  },
+  // Unused exports are reported but do not fail the run.
+  "rules": { "exports": "warn", "types": "warn", "duplicates": "warn" }
+}
