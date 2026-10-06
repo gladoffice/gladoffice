@@ -17,7 +17,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) {
       if (name !== 'i18n') sourceFiles(p, out)
-    } else if (/\.tsx?$/.test(name) && !/\.test\./.test(name)) out.push(p)
+    } else if (/\.(tsx?|svelte)$/.test(name) && !/\.test\./.test(name)) out.push(p)
   }
   return out
 }

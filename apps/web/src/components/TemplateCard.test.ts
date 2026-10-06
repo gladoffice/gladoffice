@@ -1,7 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/svelte'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import '../i18n/dict'
 
 const template = {
@@ -23,7 +22,7 @@ vi.mock('../lib/docs', () => ({
   saveDoc: (...a: unknown[]) => saveDoc(...(a as [])),
   docFromTemplate: () => ({ id: 'doc-1' }),
 }))
-vi.mock('./TemplatePreview', () => ({ TemplatePreview: () => <div>PREVIEW-DIALOG</div> }))
+vi.mock('./TemplatePreview.svelte', async () => await import('../test/PreviewStub.svelte'))
 
 beforeAll(() => {
   // jsdom has no IntersectionObserver / ResizeObserver
@@ -33,32 +32,27 @@ beforeAll(() => {
   } as never
   globalThis.ResizeObserver = class {
     observe() {}
+    unobserve() {}
     disconnect() {}
   } as never
 })
 afterEach(() => {
   cleanup()
   saveDoc.mockClear()
+  location.hash = ''
 })
 
-const { TemplateCard } = await import('./TemplateCard')
+const { default: TemplateCard } = await import('./TemplateCard.svelte')
 
-function renderCard() {
-  return render(
-    <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route path="/" element={<TemplateCard meta={template as never} />} />
-        <Route path="/editor/:id" element={<div>EDITOR</div>} />
-      </Routes>
-    </MemoryRouter>,
-  )
-}
+const renderCard = () => render(TemplateCard, { meta: template as never })
+/** the card opens a design by routing to the editor */
+const editorOpened = () => waitFor(() => expect(location.hash).toBe('#/editor/doc-1'))
 
 describe('TemplateCard', () => {
   it('opens the editor when the card is clicked', async () => {
     renderCard()
     await userEvent.click(screen.getByTestId('template-card'))
-    expect(await screen.findByText('EDITOR')).toBeTruthy()
+    await editorOpened()
     expect(saveDoc).toHaveBeenCalledTimes(1)
   })
 
@@ -66,21 +60,21 @@ describe('TemplateCard', () => {
     renderCard()
     screen.getByTestId('template-card').focus()
     await userEvent.keyboard('{Enter}')
-    expect(await screen.findByText('EDITOR')).toBeTruthy()
+    await editorOpened()
   })
 
   it('previews without opening the editor', async () => {
     renderCard()
     await userEvent.click(screen.getByRole('button', { name: 'Preview' }))
     expect(screen.getByText('PREVIEW-DIALOG')).toBeTruthy()
-    expect(screen.queryByText('EDITOR')).toBeNull()
+    expect(location.hash).not.toContain('/editor/')
     expect(saveDoc).not.toHaveBeenCalled()
   })
 
   it('creates one design on a double click', async () => {
     renderCard()
     await userEvent.dblClick(screen.getByTestId('template-card'))
-    await screen.findByText('EDITOR')
+    await editorOpened()
     expect(saveDoc).toHaveBeenCalledTimes(1)
   })
 })

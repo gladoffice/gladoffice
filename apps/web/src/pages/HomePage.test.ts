@@ -1,17 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { cleanup, render, screen, within } from '@testing-library/svelte'
 import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX } from '@artboard/templates'
 import '../i18n/dict'
 
-vi.mock('../components/SiteNav', () => ({ SiteNav: () => null, SiteFooter: () => null }))
-vi.mock('../components/TemplateCard', () => ({
-  TemplateCard: ({ meta }: { meta: { id: string; category: string } }) => (
-    <div data-testid="card" data-cat={meta.category}>
-      {meta.id}
-    </div>
-  ),
-}))
+vi.mock('../components/SiteNav.svelte', async () => await import('../test/Empty.svelte'))
+vi.mock('../components/SiteFooter.svelte', async () => await import('../test/Empty.svelte'))
+vi.mock('../components/TemplateCard.svelte', async () => await import('../test/CardStub.svelte'))
 vi.mock('../lib/docs', async (orig) => ({ ...(await orig<object>()), listDocs: async () => [] }))
 const loadSearchResources = vi.fn(async () => ({}))
 vi.mock('@artboard/templates', async (orig) => ({
@@ -19,15 +13,10 @@ vi.mock('@artboard/templates', async (orig) => ({
   loadSearchResources: () => loadSearchResources(),
 }))
 
-const { default: HomePage } = await import('./HomePage')
+const { default: HomePage } = await import('./HomePage.svelte')
 afterEach(cleanup)
 
-const renderHome = () =>
-  render(
-    <MemoryRouter>
-      <HomePage />
-    </MemoryRouter>,
-  )
+const renderHome = () => render(HomePage)
 
 describe('HomePage shelves', () => {
   it('shows presentation, website and mobile-app shelves with only their category', () => {
@@ -46,7 +35,7 @@ describe('HomePage shelves', () => {
         within(shelf)
           .getByRole('link', { name: new RegExp(`See all ${total}`) })
           .getAttribute('href'),
-      ).toBe(`/templates/${cat}`)
+      ).toBe(`#/templates/${cat}`)
     }
   })
 

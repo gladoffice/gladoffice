@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe('getCatalogSearch', () => {
   // the dynamic import below transforms the template catalog and the editor source on first use
-  // (slower with the React Compiler), so give it more than the default 5 s
+  // (slow on a cold cache), so give it more than the default 5 s
   it('falls back to the basic index when the search data fails to load, and retries next time', {
     timeout: 20_000,
   }, async () => {

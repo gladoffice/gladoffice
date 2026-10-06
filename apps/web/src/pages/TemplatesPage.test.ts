@@ -1,44 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/svelte'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { TEMPLATE_INDEX } from '@artboard/templates'
 import '../i18n/dict'
 
 // canvas-heavy children stubbed out — we test the page's search/filter logic
-vi.mock('../components/SiteNav', () => ({ SiteNav: () => null, SiteFooter: () => null }))
-vi.mock('../components/TemplateCard', () => ({
-  TemplateCard: ({
-    meta,
-  }: {
-    meta: { name: string; category: string; author?: string; lang?: string; photos?: number }
-  }) => (
-    <div
-      data-testid="card"
-      data-cat={meta.category}
-      data-author={meta.author}
-      data-lang={meta.lang}
-      data-photos={meta.photos}
-    >
-      {meta.name}
-    </div>
-  ),
-}))
+vi.mock('../components/SiteNav.svelte', async () => await import('../test/Empty.svelte'))
+vi.mock('../components/SiteFooter.svelte', async () => await import('../test/Empty.svelte'))
+vi.mock('../components/TemplateCard.svelte', async () => await import('../test/CardStub.svelte'))
 
 // import after the mocks are registered
-const { default: TemplatesPage } = await import('./TemplatesPage')
+const { default: TemplatesPage } = await import('./TemplatesPage.svelte')
+const { navigate } = await import('../lib/router.svelte')
 
 afterEach(cleanup)
 
+/** the page at a route: /templates or /templates/:category */
 function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/templates" element={<TemplatesPage />} />
-        <Route path="/templates/:category" element={<TemplatesPage />} />
-      </Routes>
-    </MemoryRouter>,
-  )
+  navigate(path, { replace: true })
+  const [, , category] = path.split('/')
+  return render(TemplatesPage, { category })
 }
 
 const cards = () => screen.queryAllByTestId('card')

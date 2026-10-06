@@ -1,16 +1,12 @@
 // @vitest-environment jsdom
-import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useEditor } from '../../store/editorStore'
+import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage, createText } from '../../utils/factory'
-import { useUi } from '../uiState'
-import { PresentMode } from './PresentMode'
+import { ui } from '../uiState.svelte'
+import PresentMode from './PresentMode.svelte'
 
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-
-let root: Root
-let host: HTMLDivElement
 const built = createText({
   id: 'built',
   animation: { effect: 'fade', duration: 300, delay: 0, trigger: 'click', order: 0 },
@@ -25,26 +21,24 @@ beforeEach(() => {
   second.elements = [createText({ id: 'on-two' })]
   doc.pages[0].elements = [built, { ...linker, link: { page: second.id } }, web, script]
   doc.pages.push(second)
-  useEditor.getState().loadDoc(doc)
-  useEditor.getState().setPageIndex(0)
-  host = document.createElement('div')
-  document.body.appendChild(host)
-  root = createRoot(host)
-  act(() => {
-    useUi.getState().setPresenting(true)
-    root.render(<PresentMode />)
-  })
+  editor.loadDoc(doc)
+  editor.setPageIndex(0)
+  ui.presenting = true
+  render(PresentMode)
+  flushSync()
 })
 afterEach(() => {
-  act(() => {
-    useUi.getState().setPresenting(false)
-    root.unmount()
-  })
-  host.remove()
+  ui.presenting = false
 })
 
-const key = (k: string) =>
-  act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: k })))
+const key = (k: string) => {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
+  flushSync()
+}
+const click = (id: string) => {
+  node(id)?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 }))
+  flushSync()
+}
 const node = (id: string) => document.querySelector(`[data-el-id="${id}"]`) as HTMLElement | null
 const counter = () => document.body.textContent?.match(/(\d+) \/ 2/)?.[1]
 
@@ -68,20 +62,16 @@ describe('PresentMode', () => {
   })
 
   it('follows a link to another page', () => {
-    act(() =>
-      node('linker')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })),
-    )
+    click('linker')
     expect(counter()).toBe('2')
   })
 
   it('opens web links in a new tab, never script links', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
-    act(() => node('web')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })))
+    click('web')
     expect(open).toHaveBeenCalledWith('https://example.com', '_blank', 'noopener')
     open.mockClear()
-    act(() =>
-      node('script')?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10 })),
-    )
+    click('script')
     expect(open).not.toHaveBeenCalled()
     open.mockRestore()
   })
@@ -99,7 +89,8 @@ describe('PresentMode', () => {
       set: (v: number) => void scrolled.push(v),
     })
     try {
-      act(() => useEditor.getState().loadDoc(doc))
+      editor.loadDoc(doc)
+      flushSync()
       key('ArrowDown')
       expect(counter()).toBe('1')
       key('ArrowRight')

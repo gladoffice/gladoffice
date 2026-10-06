@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = 5179
 
 // e2e for the web app: Playwright boots a Vite server and drives a real browser.
-// Unit/component tests live in src/**.test.tsx (vitest); e2e lives in e2e/**.spec.ts.
+// Unit/component tests live in src/**.test.ts (vitest); e2e lives in e2e/**.spec.ts.
 export default defineConfig({
   testDir: './e2e',
   // the dev server compiles the editor and the 3k-template gallery on demand
