@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 
 export interface PlaybackState {
   currentTime: number
@@ -10,7 +10,7 @@ export interface PlaybackState {
   setLoop(b: boolean): void
 }
 
-export const usePlaybackStore = create<PlaybackState>((set) => ({
+export const usePlaybackStore = createStore<PlaybackState>((set) => ({
   currentTime: 0,
   playing: false,
   loop: false,

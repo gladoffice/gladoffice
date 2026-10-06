@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import { createIntroSample } from '../samples/intro'
 import type { Project } from '../model/types'
 import type { FileHandle } from '../platform/types'
@@ -38,7 +38,7 @@ let undoStack: HistoryEntry[] = []
 let redoStack: HistoryEntry[] = []
 let revisionSequence = 0
 
-export const useDocumentStore = create<DocumentState>((set, get) => ({
+export const useDocumentStore = createStore<DocumentState>((set, get) => ({
   project: createIntroSample(),
   commandRevision: 0,
   historyRevision: 0,

@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import type { NodeId } from '../model/types'
 
 export interface SelectionState {
@@ -11,7 +11,7 @@ function unique(ids: NodeId[]): NodeId[] {
   return [...new Set(ids)]
 }
 
-export const useSelectionStore = create<SelectionState>((set) => ({
+export const useSelectionStore = createStore<SelectionState>((set) => ({
   selectedIds: [],
   select(ids, additive = false) {
     set((state) => ({

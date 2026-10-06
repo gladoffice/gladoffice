@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import type { TranslationMessage } from '../i18n'
 
 /**
@@ -22,7 +22,7 @@ export interface ToastState {
 
 let toastSequence = 0
 
-export const useToastStore = create<ToastState>((set) => ({
+export const useToastStore = createStore<ToastState>((set) => ({
   messages: [],
   add(messages, tone) {
     const additions = messages.filter((message) => typeof message !== 'string' || Boolean(message)).map((message) => ({

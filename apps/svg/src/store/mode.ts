@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import type { Project } from '../model/types'
 import { usePlaybackStore } from './playback'
 import { useTimelineStore } from './timeline'
@@ -15,7 +15,7 @@ export interface ModeState {
  * project file, and the store never infers it — the action that loads a
  * document decides (see `defaultModeForProject`).
  */
-export const useModeStore = create<ModeState>((set) => ({
+export const useModeStore = createStore<ModeState>((set) => ({
   mode: 'animate',
   setMode: (mode) => set({ mode }),
 }))

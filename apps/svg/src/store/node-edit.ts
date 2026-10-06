@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import type { AnchorRef } from '../engine/path-edit'
 import type { NodeId } from '../model/types'
 
@@ -31,7 +31,7 @@ function unique(refs: AnchorSelection[]): AnchorSelection[] {
  * holds layers): the two never replace each other, and leaving the Node tool
  * clears this one.
  */
-export const useNodeEditStore = create<NodeEditState>((set) => ({
+export const useNodeEditStore = createStore<NodeEditState>((set) => ({
   selected: [],
   select(refs, additive = false) {
     set((state) => ({ selected: unique(additive ? [...state.selected, ...refs] : refs) }))

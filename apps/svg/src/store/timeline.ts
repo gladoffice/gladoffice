@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import type { NodeId } from '../model/types'
 
 interface TimelineState {
@@ -16,7 +16,7 @@ function unique<T>(values: T[]): T[] {
   return [...new Set(values)]
 }
 
-export const useTimelineStore = create<TimelineState>((set) => ({
+export const useTimelineStore = createStore<TimelineState>((set) => ({
   autoKey: false,
   selectedKeyframeIds: [],
   expandedNodeIds: [],

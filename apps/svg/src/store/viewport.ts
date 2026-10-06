@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 
 export interface ViewportState {
   zoom: number; panX: number; panY: number;
@@ -14,7 +14,7 @@ export function setViewportFitHandler(handler: FitViewport | null): void {
   fitViewport = handler
 }
 
-export const useViewportStore = create<ViewportState>((set) => ({
+export const useViewportStore = createStore<ViewportState>((set) => ({
   zoom: 1,
   panX: 0,
   panY: 0,
