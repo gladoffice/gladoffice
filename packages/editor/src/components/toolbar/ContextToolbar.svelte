@@ -1,0 +1,266 @@
+<script lang="ts">
+  import {
+    AlignCenterHorizontal,
+    AlignCenterVertical,
+    AlignEndHorizontal,
+    AlignEndVertical,
+    AlignHorizontalDistributeCenter,
+    AlignStartHorizontal,
+    AlignStartVertical,
+    AlignVerticalDistributeCenter,
+    Blend,
+    ChevronDown,
+    ChevronsDown,
+    ChevronsUp,
+    ChevronUp,
+    Copy,
+    Group,
+    Lock,
+    LockOpen,
+    PaintBucket,
+    Paintbrush,
+    Trash2,
+    Ungroup,
+  } from 'lucide'
+  import { editor, type AlignOp, type ReorderOp } from '../../store/editorStore.svelte'
+  import type { ImageElement, LineElement, ShapeElement, TextElement } from '../../types'
+  import { t } from '../../i18n'
+  import { copyStyleAction, deleteWithUndo, pasteStyleAction } from '../actions'
+  import Icon from '../ui/Icon.svelte'
+  import IconBtn from '../ui/IconBtn.svelte'
+  import NumberField from '../ui/NumberField.svelte'
+  import Popover from '../ui/Popover.svelte'
+  import ToolbarDivider from '../ui/ToolbarDivider.svelte'
+  import ImageControls from './ImageControls.svelte'
+  import LineControls from './LineControls.svelte'
+  import LinkPopover from './LinkPopover.svelte'
+  import PageControls from './PageControls.svelte'
+  import ShapeControls from './ShapeControls.svelte'
+  import SliderRow from './SliderRow.svelte'
+  import TextControls from './TextControls.svelte'
+  import { GHOST_BTN } from './shared'
+
+  /**
+   * Context-sensitive properties bar under the TopBar. Shows page controls with
+   * nothing selected, otherwise the controls common to the selected element
+   * type(s) plus the shared arrange/opacity/lock/duplicate/delete cluster.
+   */
+  const els = $derived(editor.selectedElements)
+  const ids = $derived(els.map((e) => e.id))
+  const first = $derived(els[0])
+  const single = $derived(els.length === 1)
+  const allOf = (type: string) => els.every((e) => e.type === type)
+
+  const ALIGN_BUTTONS: { op: AlignOp; label: string; icon: typeof Copy }[] = [
+    { op: 'left', label: 'Align left', icon: AlignStartVertical },
+    { op: 'centerH', label: 'Align center', icon: AlignCenterVertical },
+    { op: 'right', label: 'Align right', icon: AlignEndVertical },
+    { op: 'top', label: 'Align top', icon: AlignStartHorizontal },
+    { op: 'centerV', label: 'Align middle', icon: AlignCenterHorizontal },
+    { op: 'bottom', label: 'Align bottom', icon: AlignEndHorizontal },
+  ]
+
+  const ORDER_BUTTONS: { op: ReorderOp; label: string; icon: typeof Copy }[] = [
+    { op: 'front', label: 'Bring to front', icon: ChevronsUp },
+    { op: 'forward', label: 'Bring forward', icon: ChevronUp },
+    { op: 'backward', label: 'Send backward', icon: ChevronDown },
+    { op: 'back', label: 'Send to back', icon: ChevronsDown },
+  ]
+
+  const SECTION = 'mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
+  const DISTRIBUTE =
+    'flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50'
+</script>
+
+<div
+  class="oab-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-white px-3"
+>
+  {#if !first}
+    <PageControls />
+  {:else if els.some((e) => e.locked)}
+    <!-- locked elements expose only the unlock affordance -->
+    <span class="shrink-0 text-xs font-semibold text-ink-400">{t('Locked — unlock to edit')}</span>
+    <div class="ml-auto">
+      <IconBtn
+        label={t('Unlock')}
+        active
+        onclick={() => editor.updateElements(ids, { locked: false })}
+      >
+        <Icon icon={Lock} size={15} />
+      </IconBtn>
+    </div>
+  {:else}
+    {#if allOf('text')}
+      <TextControls els={els as TextElement[]} {ids} />
+    {:else if allOf('shape')}
+      <ShapeControls els={els as ShapeElement[]} {ids} />
+    {:else if allOf('image')}
+      <ImageControls els={els as ImageElement[]} {ids} />
+    {:else if allOf('line')}
+      <LineControls els={els as LineElement[]} {ids} />
+    {/if}
+
+    {#if single && first.type === 'group'}
+      <button
+        type="button"
+        title={t('Ungroup elements')}
+        class={GHOST_BTN}
+        onclick={() => editor.ungroupSelection()}
+      >
+        <Icon icon={Ungroup} size={14} />
+        {t('Ungroup')}
+      </button>
+    {/if}
+    {#if !single}
+      <button
+        type="button"
+        title={t('Group elements')}
+        class={GHOST_BTN}
+        onclick={() => editor.groupSelection()}
+      >
+        <Icon icon={Group} size={14} />
+        {t('Group')}
+      </button>
+    {/if}
+
+    <div class="ml-auto flex shrink-0 items-center gap-1.5">
+      <LinkPopover {els} {ids} />
+      <IconBtn label={t('Copy style (Ctrl+Alt+C)')} onclick={copyStyleAction}>
+        <Icon icon={Paintbrush} size={15} />
+      </IconBtn>
+      {#if editor.copiedStyle}
+        <IconBtn label={t('Paste style (Ctrl+Alt+V)')} onclick={pasteStyleAction}>
+          <Icon icon={PaintBucket} size={15} />
+        </IconBtn>
+      {/if}
+      <Popover align="end" width={224}>
+        {#snippet trigger(open)}
+          <IconBtn label={t('Opacity')} active={open}>
+            <Icon icon={Blend} size={15} />
+          </IconBtn>
+        {/snippet}
+        {#snippet children()}
+          <div class="p-3">
+            <SliderRow
+              label={t('Opacity')}
+              display="{Math.round(first.opacity * 100)}%"
+              value={Math.round(first.opacity * 100)}
+              min={0}
+              max={100}
+              onChange={(v) => editor.updateElements(ids, { opacity: v / 100 }, { transient: true })}
+            />
+          </div>
+        {/snippet}
+      </Popover>
+
+      <Popover align="end" width={264}>
+        {#snippet trigger(open)}
+          <button
+            type="button"
+            title={t('Position, alignment & layer order')}
+            class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+          >
+            {t('Position')}
+          </button>
+        {/snippet}
+        {#snippet children()}
+          <div class="p-3">
+            <div class={SECTION}>{single ? t('Align to page') : t('Align')}</div>
+            <div class="grid grid-cols-6 gap-1">
+              {#each ALIGN_BUTTONS as b (b.op)}
+                <IconBtn label={t(b.label)} onclick={() => editor.alignSelection(b.op)}>
+                  <Icon icon={b.icon} size={15} />
+                </IconBtn>
+              {/each}
+            </div>
+
+            {#if ids.length >= 3}
+              <div class="mt-2 grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  title={t('Distribute horizontally')}
+                  class={DISTRIBUTE}
+                  onclick={() => editor.distributeSelection('h')}
+                >
+                  <Icon icon={AlignHorizontalDistributeCenter} size={13} />
+                  {t('Distribute H')}
+                </button>
+                <button
+                  type="button"
+                  title={t('Distribute vertically')}
+                  class={DISTRIBUTE}
+                  onclick={() => editor.distributeSelection('v')}
+                >
+                  <Icon icon={AlignVerticalDistributeCenter} size={13} />
+                  {t('Distribute V')}
+                </button>
+              </div>
+            {/if}
+
+            <div class="{SECTION} mt-3">{t('Layer order')}</div>
+            <div class="flex gap-1">
+              {#each ORDER_BUTTONS as b (b.op)}
+                <IconBtn label={t(b.label)} onclick={() => editor.reorderElements(ids, b.op)}>
+                  <Icon icon={b.icon} size={15} />
+                </IconBtn>
+              {/each}
+            </div>
+
+            {#if single}
+              <div class="{SECTION} mt-3">{t('Transform')}</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <NumberField
+                  label="X"
+                  value={first.x}
+                  width={56}
+                  onCommit={(v) => editor.updateElements([first.id], { x: v })}
+                />
+                <NumberField
+                  label="Y"
+                  value={first.y}
+                  width={56}
+                  onCommit={(v) => editor.updateElements([first.id], { y: v })}
+                />
+                <NumberField
+                  label={t('W')}
+                  value={first.width}
+                  min={1}
+                  width={56}
+                  onCommit={(v) => editor.updateElements([first.id], { width: v })}
+                />
+                <NumberField
+                  label={t('H')}
+                  value={first.height}
+                  min={1}
+                  width={56}
+                  onCommit={(v) => editor.updateElements([first.id], { height: v })}
+                />
+                <NumberField
+                  label={t('Rotate')}
+                  value={first.rotation}
+                  min={-360}
+                  max={360}
+                  suffix="°"
+                  width={40}
+                  onCommit={(v) => editor.updateElements([first.id], { rotation: v })}
+                />
+              </div>
+            {/if}
+          </div>
+        {/snippet}
+      </Popover>
+
+      <ToolbarDivider />
+
+      <IconBtn label={t('Lock')} onclick={() => editor.updateElements(ids, { locked: true })}>
+        <Icon icon={LockOpen} size={15} />
+      </IconBtn>
+      <IconBtn label={t('Duplicate (Ctrl+D)')} onclick={() => editor.duplicateSelection()}>
+        <Icon icon={Copy} size={15} />
+      </IconBtn>
+      <IconBtn label={t('Delete')} onclick={() => deleteWithUndo(ids)}>
+        <Icon icon={Trash2} size={15} />
+      </IconBtn>
+    </div>
+  {/if}
+</div>
