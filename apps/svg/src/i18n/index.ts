@@ -14,17 +14,13 @@ export interface TranslationMessage {
 }
 
 const locales = new Map<string, LocaleMap>()
-const listeners = new Set<() => void>()
 
 export function registerLocale(code: string, map: LocaleMap): void {
   locales.set(code, map)
-  listeners.forEach((listener) => listener())
 }
 
 export function setLocale(code: string): void {
-  if (code === locale.current) return
   locale.current = code
-  listeners.forEach((listener) => listener())
 }
 
 export function getLocale(): string {
@@ -37,11 +33,6 @@ export function getRegisteredLocales(): string[] {
 
 export function getLocaleMap(code: string): LocaleMap | undefined {
   return locales.get(code)
-}
-
-export function subscribeLocale(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
 }
 
 export function t(key: string, vars: TranslationVars = {}): string {
