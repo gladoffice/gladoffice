@@ -1,5 +1,5 @@
 import type { ArtboardDocument } from '../types'
-import type { EditorStore } from './editorStore'
+import type { EditorStore } from './editorStore.svelte'
 
 /** Minimal slice of the store the autosave coordinator needs. */
 export interface AutosaveStore {

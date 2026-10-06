@@ -2,8 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-// editor source modules — all side-effect-free (no React / CSS / DOM at import time)
-import { useEditor } from '../../editor/src/store/editorStore'
+// editor source modules — all side-effect-free (no components / CSS / DOM at import time)
+import { editor } from '../../editor/src/store/editorStore.svelte'
 import { createDocument, docFromTemplate } from '../../editor/src/utils/factory'
 import { parseOab, serializeDoc } from '../../editor/src/export/oab'
 import type { CanvasElement, Template } from '../../editor/src/types'
@@ -27,7 +27,7 @@ function countElements(els: CanvasElement[]): number {
 }
 
 beforeEach(() => {
-  useEditor.getState().loadDoc(createDocument({ width: 100, height: 100 }))
+  editor.loadDoc(createDocument({ width: 100, height: 100 }))
 })
 
 describe('every template loads into the real editor store and survives an .oab round-trip', () => {
@@ -35,8 +35,8 @@ describe('every template loads into the real editor store and survives an .oab r
     const doc = docFromTemplate(template)
 
     // 1) loads cleanly into the actual editor store
-    useEditor.getState().loadDoc(doc)
-    const s = useEditor.getState()
+    editor.loadDoc(doc)
+    const s = editor
     expect(s.doc.id).toBe(doc.id)
     expect(s.doc.pages).toHaveLength(template.pages.length)
     expect(s.past).toHaveLength(0)

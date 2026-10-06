@@ -1,0 +1,175 @@
+<script lang="ts">
+  import { t } from '../i18n'
+  import { closeContextMenu, finishDialog, overlays } from './overlays.svelte'
+
+  let menuNode = $state<HTMLElement>()
+  let menuPos = $state({ left: 0, top: 0 })
+
+  const stacked = $derived(
+    !!overlays.dialog &&
+      (overlays.dialog.choices.length > 2 || overlays.dialog.choices.some((c) => c.hint)),
+  )
+
+  $effect(() => {
+    if (!overlays.dialog) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        e.preventDefault()
+        finishDialog(null)
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  })
+
+  $effect(() => {
+    const menu = overlays.menu
+    if (!menu || !menuNode) return
+    const r = menuNode.getBoundingClientRect()
+    menuPos = {
+      left: Math.max(8, Math.min(menu.x, window.innerWidth - r.width - 8)),
+      top: Math.max(8, Math.min(menu.y, window.innerHeight - r.height - 8)),
+    }
+    const onDown = (e: PointerEvent) => {
+      if (!menuNode?.contains(e.target as Node)) closeContextMenu()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        closeContextMenu()
+      }
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('blur', closeContextMenu)
+    window.addEventListener('wheel', closeContextMenu, { passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('blur', closeContextMenu)
+      window.removeEventListener('wheel', closeContextMenu)
+    }
+  })
+</script>
+
+{#if overlays.toast}
+  {@const { action } = overlays.toast}
+  {#key overlays.toast.id}
+    <div
+      role="status"
+      class="oab-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink-950/90 py-2 pl-4 text-sm font-medium text-white shadow-lg"
+      style:padding-right={action ? '6px' : '16px'}
+      style:pointer-events={action ? 'auto' : 'none'}
+    >
+      <span>{overlays.toast.message}</span>
+      {#if action}
+        <button
+          type="button"
+          onclick={() => {
+            overlays.toast = null
+            action.onClick()
+          }}
+          class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+        >
+          {action.label}
+        </button>
+      {/if}
+    </div>
+  {/key}
+{/if}
+
+{#if overlays.dialog}
+  {@const dialog = overlays.dialog}
+  <div
+    role="presentation"
+    class="fixed inset-0 z-[95] flex items-center justify-center bg-ink-950/40 p-4"
+    onpointerdown={(e) => {
+      if (e.target === e.currentTarget) finishDialog(null)
+    }}
+  >
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={dialog.title}
+      class="oab-pop w-full max-w-[420px] rounded-2xl bg-white p-5 shadow-2xl"
+    >
+      <h2 class="text-base font-bold text-ink-900">{dialog.title}</h2>
+      {#if dialog.message}
+        <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-500">
+          {dialog.message}
+        </p>
+      {/if}
+      <div class="mt-5 flex gap-2 {stacked ? 'flex-col' : 'justify-end'}">
+        {#each dialog.choices as c (c.id)}
+          <button
+            type="button"
+            {@attach c.primary && ((node) => node.focus())}
+            onclick={() => finishDialog(c.id)}
+            class="rounded-xl px-4 py-2 text-sm font-semibold transition-colors {stacked
+              ? 'text-left'
+              : ''} {c.primary
+              ? c.danger
+                ? 'bg-red-600 text-white hover:bg-red-700'
+                : 'bg-brand-600 text-white hover:bg-brand-700'
+              : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
+          >
+            {c.label}
+            {#if c.hint}
+              <span
+                class="mt-0.5 block text-xs font-normal {c.primary
+                  ? 'text-white/80'
+                  : 'text-ink-400'}">{c.hint}</span
+              >
+            {/if}
+          </button>
+        {/each}
+        {#if stacked}
+          <button
+            type="button"
+            onclick={() => finishDialog(null)}
+            class="mt-1 self-center text-xs font-medium text-ink-400 hover:text-ink-700"
+          >
+            {t('Cancel')}
+          </button>
+        {/if}
+      </div>
+    </div>
+  </div>
+{/if}
+
+{#if overlays.menu}
+  <div
+    bind:this={menuNode}
+    role="menu"
+    tabindex="-1"
+    class="oab-pop fixed z-[96] min-w-[220px] rounded-xl border border-ink-100 bg-white py-1 shadow-[0_12px_40px_-8px_rgba(31,35,45,0.35)]"
+    style:left="{menuPos.left}px"
+    style:top="{menuPos.top}px"
+    oncontextmenu={(e) => e.preventDefault()}
+  >
+    {#each overlays.menu.items as item, i (item === 'divider' ? `d${i}` : item.label)}
+      {#if item === 'divider'}
+        <div class="my-1 h-px bg-ink-100"></div>
+      {:else}
+        <button
+          type="button"
+          role="menuitem"
+          disabled={item.disabled}
+          onclick={() => {
+            closeContextMenu()
+            item.onClick()
+          }}
+          class="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-ink-50 disabled:pointer-events-none disabled:opacity-40 {item.danger
+            ? 'text-red-600'
+            : 'text-ink-800'}"
+        >
+          <span>{item.label}</span>
+          {#if item.shortcut}
+            <span class="text-[11px] tabular-nums text-ink-400">{item.shortcut}</span>
+          {/if}
+        </button>
+      {/if}
+    {/each}
+  </div>
+{/if}

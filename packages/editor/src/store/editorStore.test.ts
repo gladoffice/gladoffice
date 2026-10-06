@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useEditor, findElement } from './editorStore'
+import { editor, findElement } from './editorStore.svelte'
 import { createDocument, createShape, createText } from '../utils/factory'
 import type { GroupElement, ShapeElement, TextElement } from '../types'
 
-const store = () => useEditor.getState()
+const store = () => editor
 
 beforeEach(() => {
   store().loadDoc(createDocument({ width: 1000, height: 800 }))

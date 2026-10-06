@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { locale } from './locale.svelte'
 
 /**
  * Minimal, dependency-free i18n.
@@ -43,52 +43,30 @@ function detectLocale(): Locale {
   return 'en'
 }
 
-interface LocaleState {
-  locale: Locale
-  setLocale: (l: Locale) => void
-}
+locale.current = detectLocale()
+export { locale }
 
-export const useLocaleStore = create<LocaleState>((set) => ({
-  locale: detectLocale(),
-  setLocale: (locale) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, locale)
-    } catch {
-      /* ignore */
-    }
-    set({ locale })
-    document.documentElement.lang = locale
-  },
-}))
+export function setLocale(next: Locale): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, next)
+  } catch {
+    /* ignore */
+  }
+  locale.current = next
+  document.documentElement.lang = next
+}
 
 /** Whether a locale has its own translation of a source string (tests, tooling). */
 export function hasTranslation(locale: string, source: string): boolean {
   return tables[locale]?.[source] !== undefined
 }
 
-/** Translate with the CURRENT locale (non-reactive — toasts, one-shot strings). */
-export function tr(source: string): string {
-  const { locale } = useLocaleStore.getState()
-  return tables[locale]?.[source] ?? source
-}
-
 /**
- * Reactive translator for components: re-renders when the locale changes.
- *
- * ```tsx
- * const t = useT()
- * <button>{t('Export')}</button>
- * ```
+ * Translate into the active locale. Reactive where Svelte tracks it (markup, `$derived`),
+ * a plain lookup elsewhere (toasts, event handlers).
  */
-export function useT(): (source: string) => string {
-  const locale = useLocaleStore((s) => s.locale)
-  return (source: string) => tables[locale]?.[source] ?? source
-}
-
-export function useLocale(): [Locale, (l: Locale) => void] {
-  const locale = useLocaleStore((s) => s.locale)
-  const setLocale = useLocaleStore((s) => s.setLocale)
-  return [locale, setLocale]
+export function t(source: string): string {
+  return tables[locale.current]?.[source] ?? source
 }
 
 /** Localized field accessor for template metadata. */

@@ -1,11 +1,8 @@
-import { createContext, useContext } from 'react'
+import { createContext } from 'svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 
-/**
- * Host-app integration. The editor is embeddable: the host provides templates,
- * persistence and navigation; everything else is self-contained.
- */
+/** What the web app provides to the editor: templates, persistence and navigation. */
 export interface EditorConfig {
   /** template catalog shown in the Templates panel (metadata only) */
   templates?: TemplateMeta[]
@@ -17,8 +14,6 @@ export interface EditorConfig {
   onSave?: (doc: ArtboardDocument) => void | Promise<void>
   /** back/home navigation from the top bar; hidden when absent */
   onBack?: () => void
-  /** open a saved .oab file (desktop apps can override with a native dialog) */
-  onOpenFile?: () => void
   /**
    * store a brand-new document the editor derived from the open one (e.g.
    * "create resized copies"); `open: true` asks the host to switch to it.
@@ -29,5 +24,4 @@ export interface EditorConfig {
   loadSearchResources?: () => Promise<SearchResources>
 }
 
-export const EditorConfigContext = createContext<EditorConfig>({})
-export const useEditorConfig = () => useContext(EditorConfigContext)
+export const [getEditorConfig, setEditorConfig] = createContext<EditorConfig>()

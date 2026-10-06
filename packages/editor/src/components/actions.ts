@@ -1,8 +1,8 @@
-import { useEditor, findElement } from '../store/editorStore'
+import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement } from '../types'
-import { tr } from '../i18n'
+import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
-import { toast } from './overlays'
+import { toast } from './overlays.svelte'
 import { pageHeight } from '../utils/pages'
 
 /**
@@ -14,14 +14,14 @@ const CASCADE = 24
 
 /** Size factor for defaults (type size, shape size) relative to a 1080px design */
 export function designScale(): number {
-  const { doc } = useEditor.getState()
+  const { doc } = editor
   return clamp(Math.min(doc.width, doc.height) / 1080, 0.35, 3)
 }
 
 /** Center of the part of the page currently visible on screen (page coords). */
 export function visibleCenter(): { x: number; y: number } {
-  const { doc, zoom, pan, viewportSize, pageIndex } = useEditor.getState()
-  const height = pageHeight(doc, doc.pages[pageIndex])
+  const { doc, page, zoom, pan, viewportSize } = editor
+  const height = pageHeight(doc, page)
   if (!viewportSize.width || !zoom) return { x: doc.width / 2, y: height / 2 }
   const x0 = clamp(-pan.x / zoom, 0, doc.width)
   const y0 = clamp(-pan.y / zoom, 0, height)
@@ -38,13 +38,11 @@ export function visibleCenter(): { x: number; y: number } {
  */
 export function placeNew<T extends CanvasElement>(els: T[]): T[] {
   if (!els.length) return els
-  const { doc, pageIndex } = useEditor.getState()
-  const page = doc.pages[pageIndex]
   const box = unionRects(els.map(elementAabb))
   const c = visibleCenter()
   let dx = c.x - (box.x + box.width / 2)
   let dy = c.y - (box.y + box.height / 2)
-  const taken = page.elements.map(elementAabb)
+  const taken = editor.page.elements.map(elementAabb)
   for (let i = 0; i < 30; i++) {
     const x = box.x + dx
     const y = box.y + dy
@@ -61,41 +59,36 @@ export function placeNew<T extends CanvasElement>(els: T[]): T[] {
 
 /** Add elements at a sensible spot; text can open straight into editing. */
 export function insertElements(els: CanvasElement[], opts: { edit?: boolean } = {}) {
-  const s = useEditor.getState()
-  s.addElements(placeNew(els))
-  if (opts.edit && els.length === 1 && els[0].type === 'text') s.startTextEdit(els[0].id)
+  editor.addElements(placeNew(els))
+  if (opts.edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
 /** Delete with an "Undo" affordance in the toast. */
 export function deleteWithUndo(ids: string[]) {
-  const s = useEditor.getState()
-  const page = s.doc.pages[s.pageIndex]
-  const count = ids.filter((id) => findElement(page, id)).length
+  const count = ids.filter((id) => findElement(editor.page, id)).length
   if (!count) return
-  s.deleteElements(ids)
-  toast(count === 1 ? tr('Element deleted') : `${count} ${tr('elements deleted')}`, {
-    action: { label: tr('Undo'), onClick: () => useEditor.getState().undo() },
+  editor.deleteElements(ids)
+  toast(count === 1 ? t('Element deleted') : `${count} ${t('elements deleted')}`, {
+    action: { label: t('Undo'), onClick: () => editor.undo() },
   })
 }
 
 export function copyStyleAction() {
-  if (useEditor.getState().copyStyle()) toast(tr('Style copied — select elements and paste style'))
+  if (editor.copyStyle()) toast(t('Style copied — select elements and paste style'))
 }
 
 export function pasteStyleAction() {
-  const s = useEditor.getState()
-  if (!s.copiedStyle) {
-    toast(tr('Copy a style first'))
+  if (!editor.copiedStyle) {
+    toast(t('Copy a style first'))
     return
   }
-  s.pasteStyle()
+  editor.pasteStyle()
 }
 
 export function deletePageWithUndo(index: number) {
-  const s = useEditor.getState()
-  if (s.doc.pages.length <= 1) return
-  s.deletePage(index)
-  toast(tr('Page deleted'), {
-    action: { label: tr('Undo'), onClick: () => useEditor.getState().undo() },
+  if (editor.doc.pages.length <= 1) return
+  editor.deletePage(index)
+  toast(t('Page deleted'), {
+    action: { label: t('Undo'), onClick: () => editor.undo() },
   })
 }

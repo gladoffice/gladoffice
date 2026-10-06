@@ -1,0 +1,641 @@
+import { produce } from 'immer'
+import type { ArtboardDocument, CanvasElement, Fill, GroupElement, Page } from '../types'
+import { createDocument, createPage, cloneElement } from '../utils/factory'
+import { uid } from '../utils/id'
+import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
+import type { SnapLine } from '../utils/snapping'
+import { resizePageContent } from '../utils/resize'
+import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
+import { pageHeight } from '../utils/pages'
+
+const HISTORY_LIMIT = 100
+/** room (screen px) kept around the page when fitting it to the viewport */
+export const FIT_MARGIN = 56
+
+export type AlignOp = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
+export type ReorderOp = 'front' | 'back' | 'forward' | 'backward'
+export type PanelId = 'templates' | 'elements' | 'text' | 'uploads' | 'animate' | 'layers'
+
+interface UpdateOpts {
+  /** part of an ongoing gesture — no new history entry */
+  transient?: boolean
+  /** derived data sync (auto-height, natural aspect) — never makes history */
+  noHistory?: boolean
+}
+
+/** Find an element by id anywhere in a page (including inside groups) */
+export function findElement(page: Page, id: string): CanvasElement | undefined {
+  const visit = (els: CanvasElement[]): CanvasElement | undefined => {
+    for (const el of els) {
+      if (el.id === id) return el
+      if (el.type === 'group') {
+        const hit = visit(el.children)
+        if (hit) return hit
+      }
+    }
+    return undefined
+  }
+  return visit(page.elements)
+}
+
+/** Find the array containing an element + its index (supports nesting) */
+function findContainer(
+  page: Page,
+  id: string,
+): { list: CanvasElement[]; index: number } | undefined {
+  const visit = (list: CanvasElement[]): { list: CanvasElement[]; index: number } | undefined => {
+    for (let i = 0; i < list.length; i++) {
+      const el = list[i]
+      if (el.id === id) return { list, index: i }
+      if (el.type === 'group') {
+        const hit = visit(el.children)
+        if (hit) return hit
+      }
+    }
+    return undefined
+  }
+  return visit(page.elements)
+}
+
+function allIds(page: Page): Set<string> {
+  const ids = new Set<string>()
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      ids.add(el.id)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  visit(page.elements)
+  return ids
+}
+
+// internal clipboard (module scope — survives doc switches, not reloads)
+let clipboard: CanvasElement[] = []
+let pasteCount = 0
+
+/**
+ * The editor's state. Documents are immutable (immer), so `doc` and its history are raw
+ * state replaced on every change: unchanged pages and elements keep their identity and
+ * only the parts of the UI that render a changed element update.
+ */
+export class EditorStore {
+  doc = $state.raw(createDocument({ width: 1080, height: 1080 }))
+  pageIndex = $state(0)
+  selection = $state.raw<string[]>([])
+  editingTextId = $state<string | null>(null)
+  croppingId = $state<string | null>(null)
+  zoom = $state(1)
+  pan = $state.raw({ x: 0, y: 0 })
+  /** on-screen canvas viewport size (px), kept current by the viewport */
+  viewportSize = $state.raw({ width: 0, height: 0 })
+  /** style captured by "Copy style", ready to paste */
+  copiedStyle = $state.raw<CopiedStyle | null>(null)
+  activePanel = $state<PanelId | null>('templates')
+  snapLines = $state.raw<SnapLine[]>([])
+  past = $state.raw<ArtboardDocument[]>([])
+  future = $state.raw<ArtboardDocument[]>([])
+  /** unsaved changes flag for autosave */
+  dirty = $state(false)
+
+  page = $derived(this.doc.pages[this.pageIndex])
+  selectedElements = $derived(
+    this.selection.map((id) => findElement(this.page, id)).filter((e): e is CanvasElement => !!e),
+  )
+
+  /** snapshot taken at gesture start; it becomes an undo step in endGesture only if the
+   * gesture actually changed the document */
+  #gestureStart: ArtboardDocument | null = null
+
+  /** Push the current doc onto past (unless mid-gesture), clear future */
+  #checkpoint() {
+    if (this.#gestureStart) return
+    this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), this.doc]
+    this.future = []
+  }
+
+  /** Mutate the document immutably via immer */
+  #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
+    if (!opts.noHistory && !opts.transient) this.#checkpoint()
+    this.doc = produce(this.doc, (draft) => {
+      fn(draft)
+      if (!opts.noHistory) draft.updatedAt = Date.now()
+    })
+    // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
+    if (!opts.noHistory) this.dirty = true
+  }
+
+  #clearModes() {
+    this.editingTextId = null
+    this.croppingId = null
+  }
+
+  // ───────────────────────── document lifecycle
+
+  loadDoc(doc: ArtboardDocument) {
+    this.#gestureStart = null
+    this.doc = doc
+    this.pageIndex = 0
+    this.selection = []
+    this.#clearModes()
+    this.past = []
+    this.future = []
+    this.dirty = false
+    this.snapLines = []
+  }
+
+  renameDoc(name: string) {
+    this.#mutate((d) => {
+      d.name = name
+    })
+  }
+
+  resizeDoc(width: number, height: number, scaleContent: boolean) {
+    this.#mutate((d) => {
+      const from = { width: d.width, height: d.height }
+      d.width = width
+      d.height = height
+      if (!scaleContent) return
+      // layout-aware: uniform scale + edge anchoring, never stretched
+      for (const p of d.pages) resizePageContent(p, from, { width, height })
+    })
+  }
+
+  markSaved() {
+    this.dirty = false
+  }
+
+  // ───────────────────────── history
+
+  #restore(doc: ArtboardDocument) {
+    const pi = clamp(this.pageIndex, 0, doc.pages.length - 1)
+    const valid = allIds(doc.pages[pi])
+    this.doc = doc
+    this.pageIndex = pi
+    this.selection = this.selection.filter((id) => valid.has(id))
+    this.#clearModes()
+    this.dirty = true
+  }
+
+  undo() {
+    const prev = this.past.at(-1)
+    if (!prev) return
+    this.future = [this.doc, ...this.future].slice(0, HISTORY_LIMIT)
+    this.past = this.past.slice(0, -1)
+    this.#restore(prev)
+  }
+
+  redo() {
+    const next = this.future[0]
+    if (!next) return
+    this.past = [...this.past, this.doc].slice(-HISTORY_LIMIT)
+    this.future = this.future.slice(1)
+    this.#restore(next)
+  }
+
+  beginGesture() {
+    this.#gestureStart ??= this.doc
+  }
+
+  endGesture() {
+    const start = this.#gestureStart
+    this.#gestureStart = null
+    this.snapLines = []
+    // a no-op gesture (no mutation) must NOT create a phantom undo step,
+    // wipe the redo stack, or flip the dirty flag
+    if (start && this.doc !== start) {
+      this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
+      this.future = []
+      this.dirty = true
+    }
+  }
+
+  // ───────────────────────── selection
+
+  select(ids: string[], opts?: { additive?: boolean }) {
+    if (opts?.additive) {
+      const merged = new Set(this.selection)
+      for (const id of ids) {
+        if (merged.has(id)) merged.delete(id)
+        else merged.add(id)
+      }
+      this.selection = [...merged]
+    } else {
+      this.selection = ids
+    }
+    this.#clearModes()
+  }
+
+  clearSelection() {
+    this.select([])
+  }
+
+  selectAll() {
+    this.selection = this.page.elements.filter((e) => !e.locked && !e.hidden).map((e) => e.id)
+  }
+
+  // ───────────────────────── elements
+
+  addElements(els: CanvasElement[], opts?: { select?: boolean; pageIndex?: number }) {
+    const pageIndex = opts?.pageIndex ?? this.pageIndex
+    this.#mutate((d) => {
+      d.pages[pageIndex].elements.push(...els)
+    })
+    if (opts?.select !== false) this.selection = els.map((e) => e.id)
+  }
+
+  updateElements(
+    ids: string[],
+    patch: Partial<CanvasElement> | ((el: CanvasElement) => void),
+    opts: UpdateOpts = {},
+  ) {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      for (const id of ids) {
+        const el = findElement(page, id)
+        if (!el) continue
+        if (typeof patch === 'function') patch(el)
+        else Object.assign(el, patch)
+      }
+    }, opts)
+  }
+
+  /** capture the first selected element's look */
+  copyStyle(): boolean {
+    const el = this.selectedElements[0]
+    if (!el) return false
+    this.copiedStyle = extractStyle(el)
+    return true
+  }
+
+  /** apply the captured look to the selection */
+  pasteStyle(): boolean {
+    const style = this.copiedStyle
+    if (!style || !this.selection.length) return false
+    this.updateElements(this.selection, (el) => {
+      applyStyle(el, style)
+    })
+    return true
+  }
+
+  /** rewrite the whole document (recolor, templates, animations) in one undo step */
+  mapDocument(fn: (doc: ArtboardDocument) => void, opts?: UpdateOpts) {
+    this.#mutate(fn, opts)
+  }
+
+  /** insert pages (already sized for the document) after `afterIndex` */
+  insertPages(pages: Page[], afterIndex: number, opts: { replaceIndex?: number } = {}) {
+    if (!pages.length) return
+    const at = afterIndex + 1
+    this.#mutate((d) => {
+      d.pages.splice(at, 0, ...pages)
+      if (opts.replaceIndex !== undefined) d.pages.splice(opts.replaceIndex, 1)
+    })
+    this.pageIndex = opts.replaceIndex !== undefined && opts.replaceIndex < at ? at - 1 : at
+    this.select([])
+  }
+
+  /** swap the picture inside image elements (fills placeholders), re-centering the crop */
+  setImageSource(ids: string[], src: string, aspect: number) {
+    this.updateElements(ids, (el) => {
+      if (el.type !== 'image') return
+      el.generated = undefined
+      el.src = src
+      el.naturalAspect = aspect
+      el.cropX = 0.5
+      el.cropY = 0.5
+      el.cropScale = 1
+    })
+  }
+
+  deleteElements(ids: string[]) {
+    if (!ids.length) return
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      for (const id of ids) {
+        const hit = findContainer(page, id)
+        if (hit) hit.list.splice(hit.index, 1)
+      }
+    })
+    const gone = new Set(ids)
+    this.select(this.selection.filter((id) => !gone.has(id)))
+  }
+
+  duplicateSelection() {
+    const copies = this.selectedElements.map((e) => cloneElement(e, 16))
+    if (copies.length) this.addElements(copies)
+  }
+
+  reorderElements(ids: string[], op: ReorderOp) {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      const sel = new Set(ids)
+      // operate on top-level order; nested children keep their group order
+      const list = page.elements
+      const selected = list.filter((e) => sel.has(e.id))
+      if (!selected.length) return
+      const rest = list.filter((e) => !sel.has(e.id))
+      if (op === 'front') {
+        page.elements = [...rest, ...selected]
+      } else if (op === 'back') {
+        page.elements = [...selected, ...rest]
+      } else if (op === 'forward') {
+        for (let i = list.length - 2; i >= 0; i--) {
+          if (sel.has(list[i].id) && !sel.has(list[i + 1].id)) {
+            ;[list[i], list[i + 1]] = [list[i + 1], list[i]]
+          }
+        }
+      } else {
+        for (let i = 1; i < list.length; i++) {
+          if (sel.has(list[i].id) && !sel.has(list[i - 1].id)) {
+            ;[list[i], list[i - 1]] = [list[i - 1], list[i]]
+          }
+        }
+      }
+    })
+  }
+
+  groupSelection() {
+    const selection = this.selection
+    if (selection.length < 2) return
+    const groupId = uid()
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      const sel = new Set(selection)
+      const members = page.elements.filter((e) => sel.has(e.id))
+      if (members.length < 2) return
+      const bbox = unionRects(members.map(elementAabb))
+      const topIndex = page.elements.findIndex((e) => e.id === members[members.length - 1].id)
+      const children = members.map((m) => ({ ...m, x: m.x - bbox.x, y: m.y - bbox.y }))
+      const group: GroupElement = {
+        id: groupId,
+        type: 'group',
+        x: bbox.x,
+        y: bbox.y,
+        width: bbox.width,
+        height: bbox.height,
+        rotation: 0,
+        opacity: 1,
+        children,
+      }
+      page.elements = page.elements.filter((e) => !sel.has(e.id))
+      const insertAt = Math.min(topIndex - (members.length - 1), page.elements.length)
+      page.elements.splice(Math.max(0, insertAt), 0, group)
+    })
+    this.selection = [groupId]
+  }
+
+  ungroupSelection() {
+    const freed: string[] = []
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      for (const id of this.selection) {
+        const idx = page.elements.findIndex((e) => e.id === id)
+        if (idx < 0) continue
+        const el = page.elements[idx]
+        if (el.type !== 'group') continue
+        const gCenter = rectCenter(el)
+        const children = el.children.map((c) => {
+          const abs = { ...c, x: c.x + el.x, y: c.y + el.y }
+          if (el.rotation) {
+            const cCenter = rectCenter(abs)
+            const moved = rotatePoint(cCenter, gCenter, el.rotation)
+            abs.x += moved.x - cCenter.x
+            abs.y += moved.y - cCenter.y
+            abs.rotation = (abs.rotation + el.rotation) % 360
+          }
+          abs.opacity = abs.opacity * el.opacity
+          return abs
+        })
+        page.elements.splice(idx, 1, ...children)
+        freed.push(...children.map((c) => c.id))
+      }
+    })
+    if (freed.length) this.selection = freed
+  }
+
+  alignSelection(op: AlignOp) {
+    const selection = this.selection
+    if (!selection.length) return
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      const els = selection
+        .map((id) => {
+          const hit = findContainer(page, id)
+          // only top-level alignment (children move with groups)
+          return hit && hit.list === page.elements ? hit.list[hit.index] : undefined
+        })
+        .filter((e): e is CanvasElement => !!e)
+      if (!els.length) return
+      // single element aligns to the page; multiple align to their bbox
+      const ref =
+        els.length === 1
+          ? { x: 0, y: 0, width: d.width, height: pageHeight(d, page) }
+          : unionRects(els.map(elementAabb))
+      for (const el of els) {
+        const box = elementAabb(el)
+        let dx = 0
+        let dy = 0
+        if (op === 'left') dx = ref.x - box.x
+        if (op === 'centerH') dx = ref.x + ref.width / 2 - (box.x + box.width / 2)
+        if (op === 'right') dx = ref.x + ref.width - (box.x + box.width)
+        if (op === 'top') dy = ref.y - box.y
+        if (op === 'centerV') dy = ref.y + ref.height / 2 - (box.y + box.height / 2)
+        if (op === 'bottom') dy = ref.y + ref.height - (box.y + box.height)
+        el.x += dx
+        el.y += dy
+      }
+    })
+  }
+
+  distributeSelection(axis: 'h' | 'v') {
+    const selection = this.selection
+    if (selection.length < 3) return
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      const sel = new Set(selection)
+      const els = page.elements.filter((e) => sel.has(e.id))
+      if (els.length < 3) return
+      const boxes = els.map((el) => ({ el, box: elementAabb(el) }))
+      const key = axis === 'h' ? 'x' : 'y'
+      const size = axis === 'h' ? 'width' : 'height'
+      boxes.sort((a, b) => a.box[key] - b.box[key])
+      const first = boxes[0]
+      const last = boxes[boxes.length - 1]
+      const totalSize = boxes.reduce((s, b) => s + b.box[size], 0)
+      const span = last.box[key] + last.box[size] - first.box[key]
+      const gap = (span - totalSize) / (boxes.length - 1)
+      let cursor = first.box[key] + first.box[size] + gap
+      for (let i = 1; i < boxes.length - 1; i++) {
+        const b = boxes[i]
+        b.el[key] += cursor - b.box[key]
+        cursor += b.box[size] + gap
+      }
+    })
+  }
+
+  // ───────────────────────── clipboard
+
+  copySelection() {
+    clipboard = this.selectedElements.map((e) => JSON.parse(JSON.stringify(e)))
+    pasteCount = 0
+  }
+
+  cutSelection() {
+    this.copySelection()
+    this.deleteElements(this.selection)
+  }
+
+  /** returns false when the internal clipboard is empty */
+  paste(): boolean {
+    if (!clipboard.length) return false
+    pasteCount++
+    this.addElements(clipboard.map((e) => cloneElement(e, 16 * pasteCount)))
+    return true
+  }
+
+  // ───────────────────────── pages
+
+  setPageIndex(i: number) {
+    this.pageIndex = clamp(i, 0, this.doc.pages.length - 1)
+    this.select([])
+  }
+
+  addPage(afterIndex = this.pageIndex) {
+    const at = afterIndex + 1
+    const { background, height } = this.page
+    this.#mutate((d) => {
+      const page = createPage(typeof background === 'string' ? background : '#ffffff')
+      // pages of a long web page stay long
+      if (height !== undefined) page.height = height
+      d.pages.splice(at, 0, page)
+    })
+    this.pageIndex = at
+    this.selection = []
+  }
+
+  duplicatePage(i: number) {
+    this.#mutate((d) => {
+      const copy: Page = JSON.parse(JSON.stringify(d.pages[i]))
+      copy.id = uid()
+      const reId = (els: CanvasElement[]) => {
+        for (const e of els) {
+          e.id = uid()
+          if (e.type === 'group') reId(e.children)
+        }
+      }
+      reId(copy.elements)
+      d.pages.splice(i + 1, 0, copy)
+    })
+    this.pageIndex = i + 1
+    this.selection = []
+  }
+
+  deletePage(i: number) {
+    if (this.doc.pages.length <= 1) return
+    this.#mutate((d) => {
+      d.pages.splice(i, 1)
+    })
+    this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
+    this.selection = []
+  }
+
+  movePage(from: number, to: number) {
+    const n = this.doc.pages.length
+    if (from === to || from < 0 || to < 0 || from >= n || to >= n) return
+    this.#mutate((d) => {
+      const [pg] = d.pages.splice(from, 1)
+      d.pages.splice(to, 0, pg)
+    })
+    this.pageIndex = to
+  }
+
+  setPageBackground(fill: Fill, opts?: UpdateOpts) {
+    this.#mutate((d) => {
+      d.pages[this.pageIndex].background = fill
+    }, opts)
+  }
+
+  /** explicit top-level z-order (topmost last), for the layers panel */
+  setElementOrder(ids: string[]) {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      const byId = new Map(page.elements.map((e) => [e.id, e]))
+      const next: CanvasElement[] = []
+      for (const id of ids) {
+        const el = byId.get(id)
+        if (el) {
+          next.push(el)
+          byId.delete(id)
+        }
+      }
+      // anything missing from ids keeps its place at the bottom
+      page.elements = [...byId.values(), ...next]
+    })
+  }
+
+  // ───────────────────────── viewport
+
+  setViewport(zoom: number, pan: { x: number; y: number }) {
+    this.zoom = clamp(zoom, 0.1, 5)
+    this.pan = pan
+  }
+
+  /** fit the current page to the viewport (a long web page fits its width, from the top) */
+  fit() {
+    const { width: vw, height: vh } = this.viewportSize
+    if (!vw || !vh) return
+    const { width } = this.doc
+    const height = pageHeight(this.doc, this.page)
+    const long = height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6
+    const z = clamp(
+      long
+        ? (vw - FIT_MARGIN * 2) / width
+        : Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height),
+      0.05,
+      2,
+    )
+    this.zoom = z
+    this.pan = { x: (vw - width * z) / 2, y: long ? FIT_MARGIN : (vh - height * z) / 2 }
+  }
+
+  /** zoom about a viewport point (default: its center) */
+  zoomBy(factor: number, at = { x: this.viewportSize.width / 2, y: this.viewportSize.height / 2 }) {
+    const nz = clamp(this.zoom * factor, 0.1, 5)
+    const k = nz / this.zoom
+    this.setViewport(nz, { x: at.x - (at.x - this.pan.x) * k, y: at.y - (at.y - this.pan.y) * k })
+  }
+
+  // ───────────────────────── modes
+
+  /** text edit session = one undo step; empty text deletes the element */
+  startTextEdit(id: string) {
+    this.beginGesture()
+    this.selection = [id]
+    this.croppingId = null
+    this.editingTextId = id
+  }
+
+  stopTextEdit() {
+    const id = this.editingTextId
+    if (!id) return
+    this.editingTextId = null
+    const el = findElement(this.page, id)
+    this.endGesture()
+    if (el?.type === 'text' && !el.text.trim()) this.deleteElements([id])
+  }
+
+  startCrop(id: string) {
+    this.beginGesture()
+    this.selection = [id]
+    this.editingTextId = null
+    this.croppingId = id
+  }
+
+  stopCrop() {
+    if (!this.croppingId) return
+    this.croppingId = null
+    this.endGesture()
+  }
+}
+
+export const editor = new EditorStore()

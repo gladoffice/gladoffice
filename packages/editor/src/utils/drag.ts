@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-
 export interface DragHandlers {
   /** called once when movement exceeds the threshold */
   onStart?: (e: PointerEvent) => void
@@ -18,7 +16,7 @@ export function cancelAllDrags() {
 }
 
 /**
- * Returns a pointerdown handler that tracks a drag on window. Deltas are in
+ * Track a drag on window from a pointerdown. Deltas are in
  * client px from the drag origin. Touch/pen/mouse via pointer events.
  */
 export function startDrag(downEvent: { clientX: number; clientY: number }, h: DragHandlers) {
@@ -58,11 +56,4 @@ export function startDrag(downEvent: { clientX: number; clientY: number }, h: Dr
   window.addEventListener('pointermove', move)
   window.addEventListener('pointerup', up)
   window.addEventListener('pointercancel', up)
-}
-
-/** Stable callback ref helper for drag handlers built in render */
-export function useLatest<T>(value: T) {
-  const ref = useRef(value)
-  ref.current = value
-  return ref
 }
