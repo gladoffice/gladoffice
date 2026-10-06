@@ -1,0 +1,32 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+
+  let {
+    label,
+    active = false,
+    disabled = false,
+    onclick,
+    class: className = '',
+    children,
+  }: {
+    label: string
+    active?: boolean
+    disabled?: boolean
+    onclick?: (e: MouseEvent) => void
+    class?: string
+    children: Snippet
+  } = $props()
+</script>
+
+<button
+  type="button"
+  title={label}
+  aria-label={label}
+  {disabled}
+  {onclick}
+  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-35 {active
+    ? 'bg-brand-50 text-brand-600 hover:bg-brand-100'
+    : ''} {className}"
+>
+  {@render children()}
+</button>

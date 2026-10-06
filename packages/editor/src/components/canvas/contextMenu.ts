@@ -1,9 +1,9 @@
-import { findElement, useEditor } from '../../store/editorStore'
-import { tr } from '../../i18n'
-import { showContextMenu, type MenuItem } from '../overlays'
+import { editor } from '../../store/editorStore.svelte'
+import { t } from '../../i18n'
+import { showContextMenu, type MenuItem } from '../overlays.svelte'
 import { copyStyleAction, deletePageWithUndo, deleteWithUndo, pasteStyleAction } from '../actions'
-import { useUi } from '../uiState'
-import { pickAndFillImage } from './PlaceholderUpload'
+import { ui } from '../uiState.svelte'
+import { pickAndFillImage } from './placeholders'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -12,12 +12,9 @@ const SHIFT = isMac ? '⇧' : 'Shift+'
 
 /** Right-click menu for the canvas: element actions, or page actions on empty space. */
 export function openCanvasMenu(x: number, y: number, targetId: string | null) {
-  const s = useEditor.getState()
-  const page = s.doc.pages[s.pageIndex]
-
-  if (targetId && !s.selection.includes(targetId)) s.select([targetId])
-  const ids = targetId ? useEditor.getState().selection : []
-  const els = ids.map((id) => findElement(page, id)).filter((e) => !!e)
+  if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
+  const ids = targetId ? editor.selection : []
+  const els = targetId ? editor.selectedElements : []
 
   if (!els.length) {
     showContextMenu(x, y, pageItems())
@@ -26,90 +23,88 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
 
   const single = els.length === 1 ? els[0] : null
   const locked = els.some((e) => e.locked)
-  const store = useEditor.getState
-
   const items: MenuItem[] = []
   if (single?.type === 'text' && !locked)
-    items.push({ label: tr('Edit text'), onClick: () => store().startTextEdit(single.id) })
+    items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
   if (single?.type === 'image' && !locked) {
     if (single.src && !single.generated)
-      items.push({ label: tr('Crop image'), onClick: () => store().startCrop(single.id) })
+      items.push({ label: t('Crop image'), onClick: () => editor.startCrop(single.id) })
     if (!single.generated)
       items.push({
-        label: single.src ? tr('Replace image') : tr('Upload image'),
+        label: single.src ? t('Replace image') : t('Upload image'),
         onClick: () => void pickAndFillImage(single.id),
       })
   }
   items.push(
     'divider',
-    { label: tr('Copy'), shortcut: `${MOD}C`, onClick: () => store().copySelection() },
+    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => editor.copySelection() },
     {
-      label: tr('Cut'),
+      label: t('Cut'),
       shortcut: `${MOD}X`,
       disabled: locked,
-      onClick: () => store().cutSelection(),
+      onClick: () => editor.cutSelection(),
     },
-    { label: tr('Paste'), shortcut: `${MOD}V`, onClick: () => store().paste() },
+    { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     {
-      label: tr('Duplicate'),
+      label: t('Duplicate'),
       shortcut: `${MOD}D`,
-      onClick: () => store().duplicateSelection(),
+      onClick: () => editor.duplicateSelection(),
     },
     'divider',
-    { label: tr('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
+    { label: t('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
     {
-      label: tr('Paste style'),
+      label: t('Paste style'),
       shortcut: `${MOD}${ALT}V`,
-      disabled: !s.copiedStyle || locked,
+      disabled: !editor.copiedStyle || locked,
       onClick: pasteStyleAction,
     },
     'divider',
     {
-      label: tr('Bring to front'),
+      label: t('Bring to front'),
       shortcut: `${MOD}${SHIFT}]`,
-      onClick: () => store().reorderElements(ids, 'front'),
+      onClick: () => editor.reorderElements(ids, 'front'),
     },
     {
-      label: tr('Bring forward'),
+      label: t('Bring forward'),
       shortcut: `${MOD}]`,
-      onClick: () => store().reorderElements(ids, 'forward'),
+      onClick: () => editor.reorderElements(ids, 'forward'),
     },
     {
-      label: tr('Send backward'),
+      label: t('Send backward'),
       shortcut: `${MOD}[`,
-      onClick: () => store().reorderElements(ids, 'backward'),
+      onClick: () => editor.reorderElements(ids, 'backward'),
     },
     {
-      label: tr('Send to back'),
+      label: t('Send to back'),
       shortcut: `${MOD}${SHIFT}[`,
-      onClick: () => store().reorderElements(ids, 'back'),
+      onClick: () => editor.reorderElements(ids, 'back'),
     },
     'divider',
   )
   if (!locked) {
     items.push({
-      label: single ? tr('Center on page') : tr('Align centers'),
+      label: single ? t('Center on page') : t('Align centers'),
       onClick: () => {
-        store().alignSelection('centerH')
-        store().alignSelection('centerV')
+        editor.alignSelection('centerH')
+        editor.alignSelection('centerV')
       },
     })
   }
   if (els.length > 1)
-    items.push({ label: tr('Group'), shortcut: `${MOD}G`, onClick: () => store().groupSelection() })
+    items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
   if (single?.type === 'group')
     items.push({
-      label: tr('Ungroup'),
+      label: t('Ungroup'),
       shortcut: `${MOD}${SHIFT}G`,
-      onClick: () => store().ungroupSelection(),
+      onClick: () => editor.ungroupSelection(),
     })
   items.push(
     locked
-      ? { label: tr('Unlock'), onClick: () => store().updateElements(ids, { locked: false }) }
-      : { label: tr('Lock'), onClick: () => store().updateElements(ids, { locked: true }) },
+      ? { label: t('Unlock'), onClick: () => editor.updateElements(ids, { locked: false }) }
+      : { label: t('Lock'), onClick: () => editor.updateElements(ids, { locked: true }) },
     'divider',
     {
-      label: tr('Delete'),
+      label: t('Delete'),
       shortcut: isMac ? '⌫' : 'Del',
       danger: true,
       disabled: locked,
@@ -120,24 +115,21 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
 }
 
 function pageItems(): MenuItem[] {
-  const store = useEditor.getState
-  const s = store()
-  const ui = useUi.getState()
   return [
-    { label: tr('Paste'), shortcut: `${MOD}V`, onClick: () => store().paste() },
-    { label: tr('Select all'), shortcut: `${MOD}A`, onClick: () => store().selectAll() },
+    { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
+    { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
     'divider',
-    { label: tr('Add page'), onClick: () => store().addPage() },
-    { label: tr('Duplicate page'), onClick: () => store().duplicatePage(s.pageIndex) },
+    { label: t('Add page'), onClick: () => editor.addPage() },
+    { label: t('Duplicate page'), onClick: () => editor.duplicatePage(editor.pageIndex) },
     {
-      label: tr('Delete page'),
+      label: t('Delete page'),
       danger: true,
-      disabled: s.doc.pages.length <= 1,
-      onClick: () => deletePageWithUndo(store().pageIndex),
+      disabled: editor.doc.pages.length <= 1,
+      onClick: () => deletePageWithUndo(editor.pageIndex),
     },
     'divider',
-    { label: tr('Resize design'), onClick: () => ui.openDialog('resize') },
-    { label: tr('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => ui.setPresenting(true) },
-    { label: tr('All commands…'), shortcut: `${MOD}K`, onClick: () => ui.openDialog('commands') },
+    { label: t('Resize design'), onClick: () => (ui.dialog = 'resize') },
+    { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
+    { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
   ]
 }

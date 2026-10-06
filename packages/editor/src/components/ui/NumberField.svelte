@@ -1,0 +1,57 @@
+<script lang="ts">
+  let {
+    value,
+    onCommit,
+    min = -99999,
+    max = 99999,
+    step = 1,
+    suffix,
+    width = 64,
+    label,
+  }: {
+    value: number
+    onCommit: (v: number) => void
+    min?: number
+    max?: number
+    step?: number
+    suffix?: string
+    width?: number
+    label?: string
+  } = $props()
+
+  /** what the user is typing; null shows the value */
+  let text = $state<string | null>(null)
+
+  const commit = (raw: string) => {
+    const v = parseFloat(raw)
+    if (!Number.isNaN(v)) onCommit(Math.max(min, Math.min(max, v)))
+    text = null
+  }
+</script>
+
+<label
+  class="flex items-center gap-1 rounded-lg border border-ink-200 bg-white px-2 py-1 text-xs text-ink-700 focus-within:border-brand-400"
+>
+  {#if label}<span class="text-ink-400">{label}</span>{/if}
+  <input
+    type="text"
+    inputmode="decimal"
+    value={text ?? String(Math.round(value * 100) / 100)}
+    style:width="{width}px"
+    oninput={(e) => (text = e.currentTarget.value)}
+    onblur={(e) => commit(e.currentTarget.value)}
+    onkeydown={(e) => {
+      if (e.key === 'Enter') commit(e.currentTarget.value)
+      if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        onCommit(Math.min(max, value + step))
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        onCommit(Math.max(min, value - step))
+      }
+    }}
+    class="bg-transparent text-right font-medium outline-none"
+  />
+  {#if suffix}<span class="text-ink-400">{suffix}</span>{/if}
+</label>
