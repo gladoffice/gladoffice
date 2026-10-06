@@ -1,0 +1,56 @@
+<script lang="ts">
+  import { t } from '../../i18n'
+  import { nextMergeKey } from './fields'
+  import type { KeyframeControl } from './fields'
+  import KeyframeButton from './KeyframeButton.svelte'
+
+  let {
+    label,
+    value,
+    onChange,
+    step = 1,
+    min,
+    max,
+    suffix,
+    fieldKey,
+    keyframe,
+    disabled,
+  }: {
+    label: string
+    value: number | ''
+    onChange(value: number, mergeKey: string): void
+    step?: number
+    min?: number
+    max?: number
+    suffix?: string
+    fieldKey: string
+    keyframe?: KeyframeControl
+    disabled?: boolean
+  } = $props()
+
+  let mergeKey = ''
+</script>
+
+<div class={['property-field', keyframe && 'is-animatable', keyframe?.animated && 'is-animated']}>
+  <span>{label}</span>
+  <span class="property-input-wrap"><input
+      aria-label={label}
+      type="number"
+      inputmode="decimal"
+      {value}
+      {min}
+      {max}
+      {step}
+      {disabled}
+      placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
+      onfocus={() => { mergeKey = nextMergeKey(fieldKey) }}
+      oninput={(event) => {
+        if (event.currentTarget.value === '') return
+        const nextValue = Number(event.currentTarget.value)
+        if (!Number.isFinite(nextValue)) return
+        if (!mergeKey) mergeKey = nextMergeKey(fieldKey)
+        onChange(nextValue, mergeKey)
+      }}
+    />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span>
+  {#if keyframe}<KeyframeButton {...keyframe} />{/if}
+</div>

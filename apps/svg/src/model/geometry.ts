@@ -414,3 +414,13 @@ export function unionBBoxes(boxes: BBox[]): BBox | null {
   if (boxes.length === 0) return null
   return unionBounds(boxes)
 }
+
+/** The box spanned by two corners, whichever way it was dragged. */
+export function normalizedBox(start: Vec2, end: Vec2): BBox {
+  return {
+    x: Math.min(start.x, end.x),
+    y: Math.min(start.y, end.y),
+    width: Math.abs(end.x - start.x),
+    height: Math.abs(end.y - start.y),
+  }
+}

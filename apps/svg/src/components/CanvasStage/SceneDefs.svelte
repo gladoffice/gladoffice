@@ -1,0 +1,30 @@
+<svelte:options namespace="svg" />
+
+<script lang="ts">
+  import type { Paint, Project } from '../../model/types'
+  import { gradientId } from './scene'
+
+  let { project }: { project: Project } = $props()
+
+  type LinearGradient = Extract<Paint, { kind: 'linear-gradient' }>
+
+  const gradients = $derived(Object.values(project.nodes).flatMap((node) => {
+    const result: Array<{ id: string; paint: LinearGradient }> = []
+    if (node.fill.kind === 'linear-gradient') result.push({ id: gradientId(node.id, 'fill'), paint: node.fill })
+    if (node.stroke?.paint.kind === 'linear-gradient') result.push({ id: gradientId(node.id, 'stroke'), paint: node.stroke.paint })
+    return result
+  }))
+</script>
+
+{#if project.preserved?.defs}
+  <defs>{@html project.preserved.defs}</defs>
+{/if}
+<defs>
+  {#each gradients as { id, paint } (id)}
+    <linearGradient {id} gradientUnits="userSpaceOnUse" x1={paint.from.x} y1={paint.from.y} x2={paint.to.x} y2={paint.to.y}>
+      {#each paint.stops as stop, index (`${stop.offset}-${index}`)}
+        <stop offset={stop.offset} stop-color={stop.color} stop-opacity={stop.opacity} />
+      {/each}
+    </linearGradient>
+  {/each}
+</defs>

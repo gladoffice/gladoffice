@@ -1,0 +1,70 @@
+import type { Paint, SceneNode, Stroke, Transform } from '../../model/types'
+import { keepsPreservedPaint } from '../../io/svg-serialization'
+
+type Attributes = Record<string, string | number | undefined>
+
+function number(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(4)))
+}
+
+export function transformToSvg(transform: Transform): string {
+  const { x, y, rotation, scaleX, scaleY, anchorX, anchorY } = transform
+  const skewX = transform.skewX ?? 0
+  return [
+    `translate(${number(x)} ${number(y)})`,
+    `rotate(${number(rotation)} ${number(anchorX)} ${number(anchorY)})`,
+    `translate(${number(anchorX)} ${number(anchorY)})`,
+    `scale(${number(scaleX)} ${number(scaleY)})`,
+    ...(skewX === 0 ? [] : [`skewX(${number(skewX)})`]),
+    `translate(${number(-anchorX)} ${number(-anchorY)})`,
+  ].join(' ')
+}
+
+export function gradientId(nodeId: string, target: 'fill' | 'stroke'): string {
+  return `paint-${target}-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+}
+
+function paintValue(paint: Paint, nodeId: string, target: 'fill' | 'stroke'): string {
+  if (paint.kind === 'none') return 'none'
+  if (paint.kind === 'solid') return paint.color
+  return `url(#${gradientId(nodeId, target)})`
+}
+
+function strokeAttributes(stroke: Stroke | null, nodeId: string): Attributes {
+  if (!stroke) return { stroke: 'none' }
+  return {
+    stroke: paintValue(stroke.paint, nodeId, 'stroke'),
+    'stroke-width': stroke.width,
+    'stroke-linecap': stroke.cap,
+    'stroke-linejoin': stroke.join,
+    'stroke-dasharray': stroke.dash.length > 0 ? stroke.dash.join(' ') : undefined,
+    'stroke-dashoffset': stroke.dashOffset,
+  }
+}
+
+/**
+ * Preserved attributes render as written — `clip-path`, `filter`, `mask` and the
+ * original `id` resolve against the injected `preserved.defs`. Callers put them
+ * first and the mapped attributes last, so the mapped value always wins, exactly
+ * as in the exporter.
+ */
+export function preservedAttributes(node: SceneNode): Record<string, string> {
+  const { style: _style, ...attributes } = node.attrs ?? {}
+  return attributes
+}
+
+/** Preserved attributes, then the modelled paint and opacity of a shape. */
+export function shapeAttributes(node: SceneNode): Attributes {
+  return {
+    ...preservedAttributes(node),
+    // A paint the importer could not map stays in `attrs`; the canvas lets it show
+    // through exactly like the exporter does.
+    ...(keepsPreservedPaint(node, 'fill') ? {} : { fill: paintValue(node.fill, node.id, 'fill') }),
+    opacity: node.opacity,
+    ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeAttributes(node.stroke, node.id)),
+  }
+}
+
+export function polygonPoints(points: Array<{ x: number; y: number }>): string {
+  return points.map((point) => `${number(point.x)},${number(point.y)}`).join(' ')
+}

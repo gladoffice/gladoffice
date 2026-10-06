@@ -1,0 +1,160 @@
+<!--
+  @component
+  The Path section: it replaces the geometry fields while the Node tool is
+  active. Kind, insert, delete and close/open are structural edits (they rewrite
+  the compatible `pathD` keyframes too); X and Y are a plain geometric edit and
+  therefore follow the playhead like an anchor drag.
+-->
+<script module lang="ts">
+  import { untrack } from 'svelte'
+  import { t } from '../../i18n'
+  import { moveAnchors, parseEditablePath, serializeEditablePath } from '../../engine/path-edit'
+  import type { AnchorKind, EditablePath, PathAnchor } from '../../engine/path-edit'
+  import { applyMatrix, getNodeWorldMatrix, invertMatrix } from '../../model/geometry'
+  import type { NodeId, Project, SceneNode } from '../../model/types'
+  import { SetNodePropsCommand } from '../../store/commands'
+  import { useDocumentStore } from '../../store/document'
+  import type { AnchorSelection } from '../../store/node-edit'
+  import {
+    addNodeBetweenSelectedAnchors,
+    adjacentSelectedSegments,
+    deleteSelectedAnchors,
+    setSelectedAnchorKind,
+    setSelectedSubpathsClosed,
+  } from '../../store/node-edit-actions'
+  import { nodeEditState } from '../../store/reactive.svelte'
+  import Icon from '../Icon.svelte'
+  import type { IconName } from '../Icon.svelte'
+  import NumericProperty from './NumericProperty.svelte'
+
+  const KINDS: Array<{ kind: AnchorKind; icon: IconName; labelKey: string }> = [
+    { kind: 'corner', icon: 'anchorCorner', labelKey: 'nodeEdit.corner' },
+    { kind: 'smooth', icon: 'anchorSmooth', labelKey: 'nodeEdit.smooth' },
+    { kind: 'symmetric', icon: 'anchorSymmetric', labelKey: 'nodeEdit.symmetric' },
+  ]
+
+  interface EditedPath {
+    nodeId: NodeId
+    path: EditablePath
+  }
+
+  interface ResolvedAnchor extends AnchorSelection {
+    path: EditablePath
+    anchor: PathAnchor
+  }
+
+  function resolveAnchor(paths: EditedPath[], selection: AnchorSelection): ResolvedAnchor | null {
+    const edited = paths.find((candidate) => candidate.nodeId === selection.nodeId)
+    const anchor = edited?.path.subpaths[selection.subpath]?.anchors[selection.index]
+    return edited && anchor ? { ...selection, path: edited.path, anchor } : null
+  }
+
+  function parsePaths(nodes: SceneNode[]): { paths: EditedPath[]; unparsable: boolean } {
+    const paths: EditedPath[] = []
+    let unparsable = false
+    for (const node of nodes) {
+      if (node.type !== 'path') continue
+      const path = parseEditablePath(node.d)
+      if (path) paths.push({ nodeId: node.id, path })
+      else unparsable = true
+    }
+    return { paths, unparsable }
+  }
+</script>
+
+<script lang="ts">
+  let { project, nodes }: { project: Project; nodes: SceneNode[] } = $props()
+
+  // Parsing is keyed by the path data so panel updates during a drag stay cheap.
+  const signature = $derived(nodes.map((node) => (node.type === 'path' ? `${node.id}:${node.d}` : '')).join('|'))
+  const parsed = $derived.by(() => {
+    void signature
+    return untrack(() => parsePaths(nodes))
+  })
+  const paths = $derived(parsed.paths)
+  const anchors = $derived(nodeEditState.current.selected.flatMap((selection) => resolveAnchor(paths, selection) ?? []))
+  const kinds = $derived(new Set(anchors.map((entry) => entry.anchor.kind)))
+  const activeKind = $derived(kinds.size === 1 ? [...kinds][0] : null)
+  const canAdd = $derived(paths.some((edited) => adjacentSelectedSegments(
+    edited.path,
+    anchors.filter((entry) => entry.nodeId === edited.nodeId),
+  ).length > 0))
+
+  // Close / Open reports the state of the first subpath holding a selected anchor.
+  const firstSubpath = $derived(paths.flatMap((edited) => (
+    edited.path.subpaths.flatMap((subpath, index) => (
+      anchors.some((entry) => entry.nodeId === edited.nodeId && entry.subpath === index)
+        ? [subpath]
+        : []
+    ))
+  ))[0])
+
+  const single = $derived(anchors.length === 1 ? anchors[0] : null)
+  const matrix = $derived(single ? getNodeWorldMatrix(project, single.nodeId) : null)
+  const documentPoint = $derived(single && matrix ? applyMatrix(matrix, single.anchor.point) : null)
+
+  function moveAnchorTo(axis: 'x' | 'y', value: number, mergeKey: string) {
+    if (!single || !matrix || !documentPoint) return
+    const inverse = invertMatrix(matrix)
+    if (!inverse) return
+    const target = applyMatrix(inverse, {
+      x: axis === 'x' ? value : documentPoint.x,
+      y: axis === 'y' ? value : documentPoint.y,
+    })
+    const moved = moveAnchors(
+      single.path,
+      [{ subpath: single.subpath, index: single.index }],
+      { x: target.x - single.anchor.point.x, y: target.y - single.anchor.point.y },
+    )
+    const command = SetNodePropsCommand([single.nodeId], { d: serializeEditablePath(moved) })
+    command.label = 'Move anchor'
+    command.mergeKey = mergeKey
+    useDocumentStore.getState().execute(command)
+  }
+</script>
+
+<section class="property-section shape-property-section path-node-section" aria-labelledby="path-node-heading">
+  <h2 id="path-node-heading">{t('props.path')}</h2>
+  {#if paths.length === 0}
+    <p class="path-node-hint">{t(parsed.unparsable ? 'nodeEdit.hintUnparsable' : 'nodeEdit.hintSelectPath')}</p>
+  {:else}
+    <div class="arrange-buttons path-node-kinds">
+      {#each KINDS as { kind, icon, labelKey } (kind)}
+        <button
+          type="button"
+          class={activeKind === kind ? 'is-active' : undefined}
+          disabled={anchors.length === 0}
+          aria-pressed={activeKind === kind}
+          aria-label={t(labelKey)}
+          title={t(labelKey)}
+          onclick={() => setSelectedAnchorKind(kind)}
+        ><Icon name={icon} /></button>
+      {/each}
+    </div>
+    <div class="path-node-actions">
+      <button type="button" disabled={!canAdd} onclick={addNodeBetweenSelectedAnchors}>{t('nodeEdit.addNode')}</button>
+      <button type="button" disabled={anchors.length === 0} onclick={deleteSelectedAnchors}>{t('nodeEdit.deleteNode')}</button>
+      <button
+        type="button"
+        disabled={!firstSubpath}
+        onclick={() => setSelectedSubpathsClosed(!firstSubpath?.closed)}
+      >{t(firstSubpath?.closed ? 'nodeEdit.openPath' : 'nodeEdit.closePath')}</button>
+    </div>
+    <div class="property-grid">
+      <NumericProperty
+        fieldKey="anchor-x"
+        label={t('props.x')}
+        value={documentPoint ? Number(documentPoint.x.toFixed(3)) : ''}
+        disabled={!documentPoint}
+        onChange={(value, mergeKey) => moveAnchorTo('x', value, mergeKey)}
+      />
+      <NumericProperty
+        fieldKey="anchor-y"
+        label={t('props.y')}
+        value={documentPoint ? Number(documentPoint.y.toFixed(3)) : ''}
+        disabled={!documentPoint}
+        onChange={(value, mergeKey) => moveAnchorTo('y', value, mergeKey)}
+      />
+    </div>
+  {/if}
+</section>

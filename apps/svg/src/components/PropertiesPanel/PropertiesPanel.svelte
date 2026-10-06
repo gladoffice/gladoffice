@@ -1,0 +1,543 @@
+<script module lang="ts">
+  import { t } from '../../i18n'
+  import { alignNodes, distributeNodes } from '../../model/align'
+  import type { AlignMode, DistributionAxis } from '../../model/align'
+  import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
+  import type { AnimatableProperty, KeyframeValue, Paint, Project, SceneNode, Stroke } from '../../model/types'
+  import { SetNodePropsCommand } from '../../store/commands'
+  import type { Command, NodePropsPatch } from '../../store/commands'
+  import { useDocumentStore } from '../../store/document'
+  import { documentState, getDisplayProject, playbackState, selectionState, toolState } from '../../store/reactive.svelte'
+  import { useTimelineStore } from '../../store/timeline'
+  import { SetKeyframeCommand } from '../../store/track-commands'
+  import ColorPicker from '../ColorPicker/ColorPicker.svelte'
+  import Icon, { NODE_ICONS } from '../Icon.svelte'
+  import { nextMergeKey } from './fields'
+  import type { KeyframeControl } from './fields'
+  import ForeignSection from './ForeignSection.svelte'
+  import KeyframeButton from './KeyframeButton.svelte'
+  import NumericProperty from './NumericProperty.svelte'
+  import PathSection from './PathSection.svelte'
+
+  type FieldName = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'skewX' | 'scaleX' | 'scaleY' | 'opacity'
+
+  interface FieldDefinition {
+    name: FieldName
+    labelKey: string
+    step: number
+    min?: number
+    max?: number
+    suffix?: string
+    animationProperty?: AnimatableProperty
+  }
+
+  /** Skew stays inside the range where the matrix is still invertible. */
+  const SKEW_LIMIT = 89
+
+  const TRANSFORM_FIELDS: FieldDefinition[] = [
+    { name: 'x', labelKey: 'props.x', step: 1, animationProperty: 'x' },
+    { name: 'y', labelKey: 'props.y', step: 1, animationProperty: 'y' },
+    { name: 'width', labelKey: 'props.widthShort', step: 1, min: 0.01 },
+    { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
+    { name: 'rotation', labelKey: 'props.rotationShort', step: 1, suffix: '°', animationProperty: 'rotation' },
+    { name: 'skewX', labelKey: 'props.skewXShort', step: 1, min: -SKEW_LIMIT, max: SKEW_LIMIT, suffix: '°' },
+    { name: 'scaleX', labelKey: 'props.scaleXShort', step: 0.01, animationProperty: 'scaleX' },
+    { name: 'scaleY', labelKey: 'props.scaleYShort', step: 0.01, animationProperty: 'scaleY' },
+  ]
+
+  const OPACITY_FIELD: FieldDefinition = {
+    name: 'opacity', labelKey: 'props.opacity', step: 1, min: 0, suffix: '%', animationProperty: 'opacity',
+  }
+
+  const DEFAULT_STROKE: Stroke = {
+    paint: { kind: 'solid', color: '#4f8cff' },
+    width: 2,
+    cap: 'round',
+    join: 'round',
+    dash: [],
+    dashOffset: 0,
+  }
+
+  function rounded(value: number): number {
+    return Number(value.toFixed(3))
+  }
+
+  function dimension(project: Project, node: SceneNode, axis: 'width' | 'height'): number {
+    if (node.type === 'rect' || node.type === 'image') return node[axis]
+    if (node.type === 'ellipse') return axis === 'width' ? node.rx * 2 : node.ry * 2
+    if (node.type === 'line') return Math.abs(axis === 'width' ? node.x2 : node.y2)
+    return getNodeWorldBBox(project, node.id)[axis]
+  }
+
+  function fieldValue(project: Project, node: SceneNode, field: FieldName): number {
+    if (field === 'width' || field === 'height') return dimension(project, node, field)
+    if (field === 'opacity') return node.opacity * 100
+    if (field === 'skewX') return node.transform.skewX ?? 0
+    return node.transform[field]
+  }
+
+  function dimensionPatch(project: Project, node: SceneNode, axis: 'width' | 'height', value: number): NodePropsPatch {
+    const safeValue = Math.max(0.01, value)
+    if (node.type === 'rect' || node.type === 'image') return { [axis]: safeValue }
+    if (node.type === 'ellipse') return axis === 'width' ? { rx: safeValue / 2 } : { ry: safeValue / 2 }
+    if (node.type === 'line') {
+      if (axis === 'width') return { x2: (node.x2 < 0 ? -1 : 1) * safeValue }
+      return { y2: (node.y2 < 0 ? -1 : 1) * safeValue }
+    }
+
+    const current = dimension(project, node, axis)
+    if (current === 0) return {}
+    return {
+      transform: axis === 'width'
+        ? { scaleX: node.transform.scaleX * (safeValue / current) }
+        : { scaleY: node.transform.scaleY * (safeValue / current) },
+    }
+  }
+
+  function patchForField(project: Project, node: SceneNode, field: FieldName, value: number): NodePropsPatch {
+    if (field === 'width' || field === 'height') return dimensionPatch(project, node, field, value)
+    if (field === 'opacity') return { opacity: Math.min(1, Math.max(0, value / 100)) }
+    if (field === 'skewX') return { transform: { skewX: Math.min(SKEW_LIMIT, Math.max(-SKEW_LIMIT, value)) } }
+    return { transform: { [field]: value } }
+  }
+
+  function sharedValue(values: number[]): number | '' {
+    if (values.length === 0) return ''
+    return values.every((value) => Math.abs(value - values[0]) < 0.0001) ? rounded(values[0]) : ''
+  }
+
+  function sharedString(values: string[]): string {
+    if (values.length === 0) return ''
+    return values.every((value) => value === values[0]) ? values[0] : ''
+  }
+
+  function resultCommand(label: string, transform: (project: Project) => Project): Command {
+    return {
+      label,
+      apply: transform,
+      invert(preApplyProject) { return preApplyProject },
+    }
+  }
+
+  function sameType<T extends SceneNode['type']>(nodes: SceneNode[], type: T): nodes is Array<Extract<SceneNode, { type: T }>> {
+    return nodes.length > 0 && nodes.every((node) => node.type === type)
+  }
+
+  function animationValue(node: SceneNode, property: AnimatableProperty): KeyframeValue | undefined {
+    switch (property) {
+      case 'x':
+      case 'y':
+      case 'rotation':
+      case 'scaleX':
+      case 'scaleY':
+        return node.transform[property]
+      case 'opacity':
+        return node.opacity
+      case 'fillColor':
+        return node.fill.kind === 'solid' ? node.fill.color : undefined
+      case 'strokeColor':
+        return node.stroke?.paint.kind === 'solid' ? node.stroke.paint.color : undefined
+      case 'strokeWidth':
+        return node.stroke?.width
+      case 'dashOffset':
+        return node.stroke?.dashOffset
+      case 'pathD':
+        return node.type === 'path' ? node.d : undefined
+    }
+  }
+</script>
+
+<script lang="ts">
+  const project = $derived(documentState.current.project)
+  const currentTime = $derived(playbackState.current.currentTime)
+  const selectedIds = $derived(selectionState.current.selectedIds)
+  // The Node tool edits anchors, so the Path section takes the geometry slot.
+  const nodeTool = $derived(toolState.current.active === 'node')
+  const sampledProject = $derived(getDisplayProject())
+  const nodes = $derived(selectedIds.flatMap((id) => sampledProject.nodes[id] ? [sampledProject.nodes[id]] : []))
+  const first = $derived(nodes[0])
+  const stroke = $derived(first?.stroke)
+  // Foreign nodes paint themselves through their own markup.
+  const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
+  const anchorMergeKeys = { x: '', y: '' }
+
+  function executePatches(patches: NodePropsPatch | Record<string, NodePropsPatch>, label: string, mergeKey?: string) {
+    const command = SetNodePropsCommand(selectedIds, patches)
+    command.label = label
+    command.mergeKey = mergeKey
+    useDocumentStore.getState().execute(command)
+  }
+
+  function changeField(field: FieldName, value: number, mergeKey: string) {
+    executePatches(
+      Object.fromEntries(nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value)])),
+      `Set ${field}`,
+      mergeKey,
+    )
+  }
+
+  function changeAnchor(axis: 'x' | 'y', value: number, mergeKey: string) {
+    executePatches(
+      Object.fromEntries(nodes.map((node) => {
+        const compensated = compensateTransformForAnchor(
+          node.transform,
+          axis === 'x' ? value : node.transform.anchorX,
+          axis === 'y' ? value : node.transform.anchorY,
+        )
+        return [node.id, {
+          transform: {
+            x: compensated.x,
+            y: compensated.y,
+            anchorX: compensated.anchorX,
+            anchorY: compensated.anchorY,
+          },
+        }]
+      })),
+      `Set anchor ${axis.toUpperCase()}`,
+      mergeKey,
+    )
+  }
+
+  function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
+    executePatches(
+      Object.fromEntries(nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }])),
+      label,
+      mergeKey,
+    )
+  }
+
+  function hasKeyframe(property: AnimatableProperty): boolean {
+    return nodes.some((node) => project.tracks.some((track) => (
+      track.nodeId === node.id
+      && track.property === property
+      && track.keyframes.some((keyframe) => Math.abs(keyframe.time - currentTime) < 1e-6)
+    )))
+  }
+
+  function hasAnimatedTrack(property: AnimatableProperty): boolean {
+    return nodes.some((node) => project.tracks.some((track) => (
+      track.nodeId === node.id && track.property === property && track.keyframes.length > 0
+    )))
+  }
+
+  function setKeyframes(property: AnimatableProperty) {
+    for (const node of nodes) {
+      const value = animationValue(node, property)
+      if (value === undefined) continue
+      useDocumentStore.getState().execute(SetKeyframeCommand(node.id, property, currentTime, value))
+      useTimelineStore.getState().revealNode(node.id)
+    }
+  }
+
+  function keyframeControl(property: AnimatableProperty, disabled = false): KeyframeControl {
+    return {
+      active: hasKeyframe(property),
+      animated: hasAnimatedTrack(property),
+      disabled,
+      property,
+      onSet: () => setKeyframes(property),
+    }
+  }
+
+  function align(mode: AlignMode) {
+    useDocumentStore.getState().execute(resultCommand(`Align ${mode}`, (current) => alignNodes(current, selectedIds, mode)))
+  }
+
+  function distribute(axis: DistributionAxis) {
+    useDocumentStore.getState().execute(resultCommand(`Distribute ${axis}`, (current) => distributeNodes(current, selectedIds, axis)))
+  }
+
+  function sharedField(field: FieldName): number | '' {
+    return sharedValue(nodes.map((node) => fieldValue(sampledProject, node, field)))
+  }
+</script>
+
+{#snippet transformField(definition: FieldDefinition)}
+  <NumericProperty
+    fieldKey={definition.name}
+    label={t(definition.labelKey)}
+    value={sharedField(definition.name)}
+    min={definition.min}
+    max={definition.max}
+    step={definition.step}
+    suffix={definition.suffix}
+    keyframe={definition.animationProperty ? keyframeControl(definition.animationProperty) : undefined}
+    onChange={(value, mergeKey) => changeField(definition.name, value, mergeKey)}
+  />
+{/snippet}
+
+{#snippet anchorInput(axis: 'x' | 'y', value: number | '')}
+  <input
+    aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
+    type="number"
+    inputmode="decimal"
+    {value}
+    step={1}
+    placeholder={value === '' ? t('props.mixed') : undefined}
+    onfocus={() => { anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`) }}
+    oninput={(event) => {
+      if (event.currentTarget.value === '') return
+      const nextValue = Number(event.currentTarget.value)
+      if (!Number.isFinite(nextValue)) return
+      if (!anchorMergeKeys[axis]) anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
+      changeAnchor(axis, nextValue, anchorMergeKeys[axis])
+    }}
+  />
+{/snippet}
+
+{#if nodes.length === 0}
+  <div class="empty-panel">
+    <p>{t('props.noSelection')}</p>
+    <span>{t('props.noSelectionHint')}</span>
+  </div>
+{:else}
+  <div class="properties-panel">
+    <div class="selection-summary">
+      <span class="selection-type-icon"><Icon name={nodes.length === 1 ? NODE_ICONS[first.type] : 'group'} /></span>
+      <strong>{nodes.length === 1 ? first.name : t('props.objects', { count: nodes.length })}</strong>
+      <span>{nodes.length === 1 ? t(`props.type.${first.type}`) : t('props.multipleSelection')}</span>
+    </div>
+
+    {#if nodes.length >= 2}
+      <section class="property-section" aria-labelledby="arrange-properties-heading">
+        <h2 id="arrange-properties-heading">{t('props.alignDistribute')}</h2>
+        <div class="arrange-buttons">
+          <button type="button" title={t('props.alignLeft')} aria-label={t('props.alignLeft')} onclick={() => align('left')}><Icon name="alignLeft" /></button>
+          <button type="button" title={t('props.alignHorizontalCenters')} aria-label={t('props.alignHorizontalCenters')} onclick={() => align('centerX')}><Icon name="alignCenterX" /></button>
+          <button type="button" title={t('props.alignRight')} aria-label={t('props.alignRight')} onclick={() => align('right')}><Icon name="alignRight" /></button>
+          <button type="button" title={t('props.alignTop')} aria-label={t('props.alignTop')} onclick={() => align('top')}><Icon name="alignTop" /></button>
+          <button type="button" title={t('props.alignVerticalCenters')} aria-label={t('props.alignVerticalCenters')} onclick={() => align('centerY')}><Icon name="alignCenterY" /></button>
+          <button type="button" title={t('props.alignBottom')} aria-label={t('props.alignBottom')} onclick={() => align('bottom')}><Icon name="alignBottom" /></button>
+          {#if nodes.length >= 3}
+            <button type="button" title={t('props.distributeHorizontally')} aria-label={t('props.distributeHorizontally')} onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button>
+            <button type="button" title={t('props.distributeVertically')} aria-label={t('props.distributeVertically')} onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button>
+          {/if}
+        </div>
+      </section>
+    {/if}
+
+    {#if nodeTool}
+      <PathSection project={sampledProject} {nodes} />
+    {:else}
+      <section class="property-section" aria-labelledby="transform-properties-heading">
+        <h2 id="transform-properties-heading">{t('props.transform')}</h2>
+        <div class="property-grid">
+          {#each TRANSFORM_FIELDS.slice(0, 6) as definition (definition.name)}
+            {@render transformField(definition)}
+          {/each}
+          <div class="property-field anchor-property-field">
+            <span>{t('props.anchor')}</span>
+            <span class="anchor-input-pair">
+              {@render anchorInput('x', sharedValue(nodes.map((node) => node.transform.anchorX)))}
+              <span aria-hidden="true">×</span>
+              {@render anchorInput('y', sharedValue(nodes.map((node) => node.transform.anchorY)))}
+            </span>
+          </div>
+          {#each TRANSFORM_FIELDS.slice(6) as definition (definition.name)}
+            {@render transformField(definition)}
+          {/each}
+        </div>
+      </section>
+    {/if}
+
+    <section class="property-section" aria-labelledby="appearance-properties-heading">
+      <h2 id="appearance-properties-heading">{t('props.appearance')}</h2>
+      <div class="property-grid property-grid-single">
+        <NumericProperty
+          fieldKey={OPACITY_FIELD.name}
+          label={t(OPACITY_FIELD.labelKey)}
+          value={sharedField('opacity')}
+          min={OPACITY_FIELD.min}
+          max={100}
+          step={OPACITY_FIELD.step}
+          suffix={OPACITY_FIELD.suffix}
+          keyframe={keyframeControl('opacity')}
+          onChange={(value, mergeKey) => changeField('opacity', value, mergeKey)}
+        />
+      </div>
+    </section>
+
+    {#if paintable}
+      <section class="property-section paint-section" aria-labelledby="fill-properties-heading">
+        <h2 id="fill-properties-heading">{t('props.fill')}</h2>
+        <div class="animatable-property-row">
+          <ColorPicker
+            label={t('props.fill')}
+            paint={first.fill}
+            animated={hasAnimatedTrack('fillColor')}
+            onChange={(paint: Paint, mergeKey) => executePatches({ fill: paint }, 'Change fill', mergeKey)}
+          />
+          <KeyframeButton {...keyframeControl('fillColor', nodes.some((node) => node.fill.kind !== 'solid'))} />
+        </div>
+      </section>
+
+      <section class="property-section paint-section" aria-labelledby="stroke-properties-heading">
+        <div class="property-section-heading">
+          <h2 id="stroke-properties-heading">{t('props.stroke')}</h2>
+          <button
+            class={['section-toggle', stroke && 'is-on']}
+            type="button"
+            aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+            title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+            onclick={() => executePatches({ stroke: stroke ? null : DEFAULT_STROKE }, stroke ? 'Remove stroke' : 'Add stroke')}
+          ><Icon name={stroke ? 'minus' : 'plus'} /></button>
+        </div>
+        {#if stroke}
+          <div class="animatable-property-row">
+            <ColorPicker
+              label={t('props.stroke')}
+              paint={stroke.paint}
+              animated={hasAnimatedTrack('strokeColor')}
+              onChange={(paint, mergeKey) => changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+            />
+            <KeyframeButton {...keyframeControl('strokeColor', nodes.some((node) => node.stroke?.paint.kind !== 'solid'))} />
+          </div>
+          <div class="property-grid property-grid-wide-labels stroke-grid">
+            <NumericProperty
+              fieldKey="stroke-width"
+              label={t('props.strokeWidth')}
+              value={stroke.width}
+              min={0}
+              step={0.5}
+              keyframe={keyframeControl('strokeWidth', nodes.some((node) => !node.stroke))}
+              onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, width: Math.max(0, value) }), 'Set stroke width', mergeKey)}
+            />
+            <NumericProperty
+              fieldKey="dash-offset"
+              label={t('props.dashOffset')}
+              value={stroke.dashOffset}
+              keyframe={keyframeControl('dashOffset', nodes.some((node) => !node.stroke))}
+              onChange={(value, mergeKey) => changeStroke((current) => ({ ...current, dashOffset: value }), 'Set dash offset', mergeKey)}
+            />
+          </div>
+          <label class="wide-property-field">
+            <span>{t('props.cap')}</span>
+            <select
+              value={stroke.cap}
+              onchange={(event) => changeStroke((current) => ({ ...current, cap: event.currentTarget.value as Stroke['cap'] }), 'Set stroke cap')}
+            >
+              <option value="butt">{t('props.cap.butt')}</option><option value="round">{t('props.cap.round')}</option><option value="square">{t('props.cap.square')}</option>
+            </select>
+          </label>
+          <label class="wide-property-field">
+            <span>{t('props.join')}</span>
+            <select
+              value={stroke.join}
+              onchange={(event) => changeStroke((current) => ({ ...current, join: event.currentTarget.value as Stroke['join'] }), 'Set stroke join')}
+            >
+              <option value="miter">{t('props.join.miter')}</option><option value="round">{t('props.join.round')}</option><option value="bevel">{t('props.join.bevel')}</option>
+            </select>
+          </label>
+          <label class="wide-property-field">
+            <span>{t('props.dash')}</span>
+            <input
+              value={stroke.dash.join(' ')}
+              placeholder={t('props.dashExample')}
+              onblur={(event) => {
+                const dash = event.currentTarget.value.split(/[ ,]+/).filter(Boolean).map(Number).filter((value) => Number.isFinite(value) && value >= 0)
+                changeStroke((current) => ({ ...current, dash }), 'Set stroke dash')
+              }}
+              onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+            />
+          </label>
+        {/if}
+      </section>
+    {/if}
+
+    {#if nodes.length === 1 && first.type === 'foreign'}
+      {#key `${first.id}:${first.markup}`}
+        <ForeignSection node={first} />
+      {/key}
+    {/if}
+
+    {#if sameType(nodes, 'rect')}
+      <section class="property-section shape-property-section">
+        <h2>{t('props.rectangle')}</h2>
+        <div class="property-grid property-grid-wide-labels">
+          <NumericProperty
+            fieldKey="rect-rx" label={t('props.radius')} value={sharedValue(nodes.map((node) => node.rx))} min={0}
+            onChange={(value, mergeKey) => executePatches({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if sameType(nodes, 'ellipse')}
+      <section class="property-section shape-property-section">
+        <h2>{t('props.ellipse')}</h2>
+        <div class="property-grid property-grid-wide-labels">
+          <NumericProperty
+            fieldKey="ellipse-rx" label={t('props.radiusX')} value={sharedValue(nodes.map((node) => node.rx))} min={0.01}
+            onChange={(value, mergeKey) => executePatches({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
+          />
+          <NumericProperty
+            fieldKey="ellipse-ry" label={t('props.radiusY')} value={sharedValue(nodes.map((node) => node.ry))} min={0.01}
+            onChange={(value, mergeKey) => executePatches({ ry: Math.max(0.01, value) }, 'Set ellipse radius Y', mergeKey)}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if sameType(nodes, 'polygon')}
+      <section class="property-section shape-property-section shape-readout">
+        <h2>{t('props.polygon')}</h2>
+        <span>{t('props.pointCount')}</span><output>{nodes.length === 1 ? nodes[0].points.length : t('props.mixed')}</output>
+      </section>
+    {/if}
+
+    {#if !nodeTool && sameType(nodes, 'path')}
+      <section class="property-section shape-property-section path-properties">
+        <h2>{t('props.path')}</h2>
+        <div class="animatable-property-row">
+          <label class="wide-property-field is-stacked path-data-field">
+            <span>{t('props.pathData')}</span>
+            <textarea
+              value={sharedString(nodes.map((node) => node.d))}
+              placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
+              spellcheck={false}
+              oninput={(event) => executePatches({ d: event.currentTarget.value }, 'Set path data', 'property-path-data')}
+            ></textarea>
+          </label>
+          <KeyframeButton {...keyframeControl('pathD')} />
+        </div>
+      </section>
+    {/if}
+
+    {#if sameType(nodes, 'text')}
+      <section class="property-section shape-property-section text-properties">
+        <h2>{t('props.text')}</h2>
+        <label class="wide-property-field is-stacked">
+          <span>{t('props.content')}</span>
+          <textarea
+            value={nodes.length === 1 ? nodes[0].text : ''}
+            placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
+            oninput={(event) => executePatches({ text: event.currentTarget.value }, 'Edit text', 'property-text-content')}
+          ></textarea>
+        </label>
+        <label class="wide-property-field">
+          <span>{t('props.font')}</span>
+          <input value={nodes[0].fontFamily} oninput={(event) => executePatches({ fontFamily: event.currentTarget.value }, 'Set font family', 'property-font-family')} />
+        </label>
+        <div class="property-grid property-grid-wide-labels">
+          <NumericProperty
+            fieldKey="font-size" label={t('props.size')} value={sharedValue(nodes.map((node) => node.fontSize))} min={1}
+            onChange={(value, mergeKey) => executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
+          />
+          <NumericProperty
+            fieldKey="font-weight" label={t('props.weight')} value={sharedValue(nodes.map((node) => node.fontWeight))} min={1} max={1000}
+            onChange={(value, mergeKey) => executePatches({ fontWeight: Math.round(value) }, 'Set font weight', mergeKey)}
+          />
+        </div>
+        <label class="wide-property-field">
+          <span>{t('props.anchor')}</span>
+          <select
+            value={nodes[0].textAnchor}
+            onchange={(event) => executePatches({ textAnchor: event.currentTarget.value as 'start' | 'middle' | 'end' }, 'Set text anchor')}
+          >
+            <option value="start">{t('props.textAnchor.start')}</option><option value="middle">{t('props.textAnchor.middle')}</option><option value="end">{t('props.textAnchor.end')}</option>
+          </select>
+        </label>
+      </section>
+    {/if}
+  </div>
+{/if}
