@@ -137,7 +137,6 @@
   const selectedNodeIds = $derived(selectionState.current.selectedIds)
   const selectedKeyframeIds = $derived(timelineState.current.selectedKeyframeIds)
   const expandedNodeIds = $derived(timelineState.current.expandedNodeIds)
-  let root = $state<HTMLElement>()
   let scroll = $state<HTMLDivElement>()
   let content = $state<HTMLDivElement>()
   let contextMenuElement = $state<HTMLDivElement>()
@@ -397,7 +396,6 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <section
   class={['timeline-dock', pointerFocused && 'is-pointer-focused']}
-  bind:this={root}
   aria-label={t('timeline.label')}
   tabindex="0"
   onkeydown={(event) => {
@@ -410,7 +408,7 @@
   onpointerdowncapture={(event) => {
     if (!isEditableTarget(event.target)) {
       pointerFocused = true
-      root?.focus({ preventScroll: true })
+      event.currentTarget.focus({ preventScroll: true })
     }
   }}
 >

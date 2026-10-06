@@ -1,3 +1,7 @@
+<!--
+  @component
+  Desktop close guard: Save / Don't save / Cancel, styled like the export dialog.
+-->
 <script lang="ts">
   import { on } from 'svelte/events'
   import { t } from '../../i18n'
@@ -14,7 +18,6 @@
   }))
 </script>
 
-<!-- Desktop close guard: Save / Don't save / Cancel, styled like the export dialog. -->
 <div class="export-dialog-backdrop">
   <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
   <section
