@@ -42,31 +42,16 @@ Tests:
 pnpm test
 ```
 
-## Embed the editor in your app
-
-The editor ships on npm as a single React component:
+## Install the desktop app
 
 ```bash
-npm install artboard
+npx artboard
 ```
 
-```tsx
-import { Artboard, createDocument } from 'artboard'
-import 'artboard/styles.css'
-
-export default function App() {
-  return (
-    <div style={{ height: '100vh' }}>
-      <Artboard
-        document={createDocument({ width: 1080, height: 1080 })}
-        config={{ onSave: (doc) => localStorage.setItem('design', JSON.stringify(doc)) }}
-      />
-    </div>
-  )
-}
-```
-
-See [`packages/editor/README.md`](packages/editor/README.md) for the full embedding API (templates, persistence hooks, file loading).
+This downloads the desktop app for your system (macOS, Windows or Linux, x64 or arm64) from
+[GitHub Releases](https://github.com/artboard/artboard/releases), checks its SHA-256 and
+installs it for your user account. See [`packages/artboard`](packages/artboard/README.md)
+for the options, where the app goes and how to uninstall it.
 
 ## Repository layout
 
