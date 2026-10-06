@@ -1,5 +1,5 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import { ElementNode } from '../components/canvas/renderers'
+import { flushSync, mount, unmount } from 'svelte'
+import ElementNode from '../components/canvas/ElementNode.svelte'
 import type { TextElement } from '../types'
 import type { TextLine } from './svg'
 
@@ -57,12 +57,14 @@ export function groupGlyphs(
 export function measureTextLines(el: TextElement): TextLine[] {
   const host = document.createElement('div')
   host.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1'
-  host.innerHTML = renderToStaticMarkup(
-    <ElementNode
-      el={{ ...el, x: 0, y: 0, rotation: 0, opacity: 1, animation: undefined, link: undefined }}
-    />,
-  )
   document.body.appendChild(host)
+  const app = mount(ElementNode, {
+    target: host,
+    props: {
+      el: { ...el, x: 0, y: 0, rotation: 0, opacity: 1, animation: undefined, link: undefined },
+    },
+  })
+  flushSync()
   try {
     const box = host.firstElementChild as HTMLElement
     const origin = box.getBoundingClientRect()
@@ -107,6 +109,7 @@ export function measureTextLines(el: TextElement): TextLine[] {
         .filter((s) => s.text),
     }))
   } finally {
+    void unmount(app)
     host.remove()
   }
 }

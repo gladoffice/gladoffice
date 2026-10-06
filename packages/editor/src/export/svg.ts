@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { cropGeometry } from '../components/canvas/renderers'
+import { cropGeometry } from '../utils/crop'
 import { shapeById } from '../data/shapes'
 import { fontAvailability } from '../fonts/catalog'
 import { googleFontsHref } from '../fonts/loader'

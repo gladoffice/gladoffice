@@ -1,9 +1,7 @@
-import { createElement } from 'react'
-import { flushSync } from 'react-dom'
-import { createRoot } from 'react-dom/client'
+import { flushSync, mount, unmount } from 'svelte'
 import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
-import { PageRenderer } from '../components/canvas/renderers'
+import PageRenderer from '../components/canvas/PageRenderer.svelte'
 
 // modern-screenshot is only needed when the user actually exports —
 // loading it lazily keeps it out of the editor's initial bundle
@@ -47,16 +45,11 @@ async function withRenderedPage<T>(
   container.style.left = '-100000px'
   container.style.top = '0'
   document.body.appendChild(container)
-  const root = createRoot(container)
+  const app = mount(PageRenderer, { target: container, props: { page, width, height } })
 
   try {
-    // commit synchronously so the DOM exists before we start waiting on it
-    flushSync(() => {
-      root.render(createElement(PageRenderer, { page, width, height }))
-    })
-
-    // let passive effects run (font loading kicks off in useEffect)
-    await new Promise((r) => setTimeout(r, 0))
+    // render (and start font loading) synchronously so the DOM exists before we wait on it
+    flushSync()
     await document.fonts.ready
 
     // wait for every image to finish loading (or fail — export anyway)
@@ -79,7 +72,7 @@ async function withRenderedPage<T>(
     if (!node) throw new Error('Page failed to render')
     return await capture(node)
   } finally {
-    root.unmount()
+    void unmount(app)
     container.remove()
   }
 }

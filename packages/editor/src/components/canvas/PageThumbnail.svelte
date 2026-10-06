@@ -1,0 +1,30 @@
+<script lang="ts">
+  import type { Page } from '../../types'
+  import PageRenderer from './PageRenderer.svelte'
+
+  /** Scaled-down, read-only page preview (pages bar, gallery, export preview) */
+  let {
+    page,
+    width,
+    height,
+    targetWidth,
+    class: className,
+  }: { page: Page; width: number; height: number; targetWidth: number; class?: string } = $props()
+
+  const scale = $derived(targetWidth / width)
+</script>
+
+<div
+  class={className}
+  style:width="{targetWidth}px"
+  style:height="{height * scale}px"
+  style:overflow="hidden"
+  style:position="relative"
+  style:pointer-events="none"
+  style:user-select="none"
+  aria-hidden="true"
+>
+  <div style:transform="scale({scale})" style:transform-origin="0 0">
+    <PageRenderer {page} {width} {height} />
+  </div>
+</div>

@@ -1,5 +1,5 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import { PageRenderer } from '../../components/canvas/renderers'
+import { flushSync, mount, unmount } from 'svelte'
+import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument } from '../../types'
 import { safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
@@ -24,11 +24,16 @@ export function renderPageMarkup(
   hrefFor: (pageId: string) => string | null,
 ): string {
   const page = doc.pages[pageIndex]
-  const markup = renderToStaticMarkup(
-    <PageRenderer page={page} width={doc.width} height={pageHeight(doc, page)} />,
-  )
+  const host = document.createElement('div')
+  const app = mount(PageRenderer, {
+    target: host,
+    props: { page, width: doc.width, height: pageHeight(doc, page) },
+  })
+  flushSync()
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  // without the empty comments Svelte keeps as block anchors
+  tpl.innerHTML = host.innerHTML.replace(/<!---->/g, '')
+  void unmount(app)
   // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
   for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
     img.removeAttribute('crossorigin')
@@ -41,8 +46,6 @@ export function renderPageMarkup(
     node.classList.add('oab-el', `oab-${el.type}`)
     node.setAttribute('data-name', layerName(el))
   }
-  // React's image preload hints don't belong inside a page body
-  for (const link of Array.from(tpl.content.querySelectorAll('link[rel="preload"]'))) link.remove()
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
   )) {
