@@ -1,6 +1,7 @@
 import { en } from './en'
 import { fr } from './fr'
 import { zhCN } from './zh-CN'
+import { locale } from './locale.svelte'
 
 export const LOCALE_STORAGE_KEY = 'svg-editor.locale'
 
@@ -14,21 +15,20 @@ export interface TranslationMessage {
 
 const locales = new Map<string, LocaleMap>()
 const listeners = new Set<() => void>()
-let currentLocale = 'en'
 
 export function registerLocale(code: string, map: LocaleMap): void {
   locales.set(code, map)
   listeners.forEach((listener) => listener())
 }
 
-export function setLocale(locale: string): void {
-  if (locale === currentLocale) return
-  currentLocale = locale
+export function setLocale(code: string): void {
+  if (code === locale.current) return
+  locale.current = code
   listeners.forEach((listener) => listener())
 }
 
 export function getLocale(): string {
-  return currentLocale
+  return locale.current
 }
 
 export function getRegisteredLocales(): string[] {
@@ -45,7 +45,7 @@ export function subscribeLocale(listener: () => void): () => void {
 }
 
 export function t(key: string, vars: TranslationVars = {}): string {
-  const template = locales.get(currentLocale)?.[key] ?? locales.get('en')?.[key] ?? key
+  const template = locales.get(locale.current)?.[key] ?? locales.get('en')?.[key] ?? key
   return template.replace(/\{([a-zA-Z][\w]*)\}/g, (placeholder, name: string) => (
     Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : placeholder
   ))
@@ -83,10 +83,10 @@ export function initLocale(): void {
 }
 
 /** Applies and persists an explicit choice from the View → Language switcher. */
-export function chooseLocale(locale: string): void {
-  setLocale(locale)
+export function chooseLocale(code: string): void {
+  setLocale(code)
   try {
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale)
+    localStorage.setItem(LOCALE_STORAGE_KEY, code)
   } catch {
     // A read-only or unavailable storage area only costs the preference.
   }
