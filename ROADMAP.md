@@ -14,7 +14,7 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
   (fetch a static JSON, or split per category/locale) and/or drop fields
   the gallery doesn't show until the preview dialog opens. Target: main
   chunk under 1 MB. Entry points: `packages/templates/src/index.ts`
-  (`TEMPLATE_INDEX`), `apps/web/src/pages/*`, `EditorPage.tsx`.
+  (`TEMPLATE_INDEX`), `apps/web/src/pages/*`, `EditorPage.svelte`.
   *Progress (2026-10-05):* the index is split — `index.json` keeps names, tags
   and derived fields (1.67 MB); descriptions, i18n tags and on-canvas text moved
   to `search-data.json`, a separate chunk loaded on first search. The main chunk
@@ -25,7 +25,7 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
   small curated CC0 set (works offline) and optionally an opt-in online
   source (e.g. Openverse). Consider showing sample photos inside gallery
   thumbnails only (never written into the document). Photo frames already
-  accept click / drop / paste — see `components/canvas/PlaceholderUpload.tsx`.
+  accept click / drop / paste — see `components/canvas/placeholders.ts`.
   The tooling is ready: templates can ship `asset:` images (`packages/templates/assets/`), made with
   `tools/images/{art,gen,import}.mjs` — see `packages/templates/IMAGES.md`.
 
@@ -34,7 +34,7 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
 - [ ] **Rich text (per-character styling).** `TextElement.text` is a plain
   string, so users can't bold or recolor a single word — the most common
   wall for people coming from Canva. Needs a span/run model, a migration
-  for existing documents (`schema` bump), editing in `renderers.tsx`
+  for existing documents (`schema` bump), editing in `components/canvas/TextBody.svelte`
   (`EditableText`), and export parity.
 - [ ] **Continuous multi-page canvas.** Only one page is visible at a time;
   decks and multi-page documents would read better as a vertically
@@ -64,7 +64,7 @@ _Last updated: 2026-09-26, after the UX overhaul (commits `255edbe`,
 - [ ] Manually verify in a real browser: **Copy this page as an image** and
   **transparent PNG** export (not verifiable headless).
 - [ ] Icon search is English-only — add FR/ZH keywords for the featured icons
-  (`components/panels/IconsSection.tsx`).
+  (`components/panels/IconsSection.svelte`).
 - [ ] "Resized copies created" toast: add an **Open** action (needs a host
   callback that navigates to a document).
 - [ ] Language detection leaves ~6% of templates `und` (mostly name-only
