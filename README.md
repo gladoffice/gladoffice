@@ -72,7 +72,7 @@ See [`packages/editor/README.md`](packages/editor/README.md) for the full embedd
 
 | Path                 | What it is                                                              |
 | -------------------- | ----------------------------------------------------------------------- |
-| `packages/editor`    | The editor itself — published to npm as **`artboard`**               |
+| `packages/editor`    | The editor, a private workspace package used by the web and desktop app |
 | `packages/templates` | Template library + validator + search index build                       |
 | `apps/web`           | The web app (artboard.com): home, gallery, document manager          |
 | `apps/desktop`       | Tauri 2 desktop shell with native save dialogs                          |
