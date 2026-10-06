@@ -28,8 +28,9 @@ jobs:
         run: pnpm -r test
       - name: Build web app
         run: pnpm --filter @artboard/web build
-      - name: Build npm package
-        run: pnpm --filter artboard build
+      - name: Pack the npm installer
+        working-directory: packages/artboard
+        run: npm pack --dry-run
 
   e2e:
     runs-on: ubuntu-latest
