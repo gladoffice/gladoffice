@@ -1,7 +1,0 @@
-/* Standalone stylesheet for the published npm package: Tailwind utilities
-   generated from this package's source, plus tokens and canvas styles. */
-
-@import 'tailwindcss';
-@import './theme.css';
-@import './styles.css';
-@source './';
