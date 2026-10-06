@@ -1,8 +1,12 @@
 // Dev-only page driven by packages/templates/tools/render.mjs. Not part of the
 // production build (vite only builds index.html unless told otherwise).
-import { createRoot } from 'react-dom/client'
-import { flushSync } from 'react-dom'
-import { PageRenderer, ensureDocumentFonts, fontAvailability, type Template } from '@artboard/editor'
+import { flushSync, mount, unmount } from 'svelte'
+import {
+  PageRenderer,
+  ensureDocumentFonts,
+  fontAvailability,
+  type Template,
+} from '@artboard/editor'
 import '@artboard/editor/styles.css'
 
 type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }
@@ -14,25 +18,23 @@ declare global {
   }
 }
 
-const root = createRoot(document.getElementById('root')!)
+const root = document.getElementById('root')!
 let current: Template | null = null
 let currentPage = 0
+let rendered: ReturnType<typeof mount> | null = null
 
 window.__renderPage = async (t, pageIndex) => {
   current = t
   currentPage = pageIndex
   // long web pages are taller than the template's first screen
   const height = t.pages[pageIndex].height ?? t.height
-  flushSync(() =>
-    root.render(
-      <div
-        id="oab-page"
-        style={{ width: t.width, height, position: 'relative', overflow: 'hidden' }}
-      >
-        <PageRenderer page={t.pages[pageIndex]} width={t.width} height={height} />
-      </div>,
-    ),
-  )
+  if (rendered) void unmount(rendered)
+  root.innerHTML = `<div id="oab-page" style="width:${t.width}px;height:${height}px;position:relative;overflow:hidden"></div>`
+  rendered = mount(PageRenderer, {
+    target: document.getElementById('oab-page')!,
+    props: { page: t.pages[pageIndex], width: t.width, height },
+  })
+  flushSync()
   ensureDocumentFonts(
     { pages: t.pages } as Parameters<typeof ensureDocumentFonts>[0],
     fontAvailability,

@@ -1,27 +1,19 @@
-import { defineConfig } from 'vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import babel from '@rolldown/plugin-babel'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
-
-// React Compiler (automatic memoization) on our own source only: the template catalog is
-// thousands of data modules with no components, and compiling them only slows builds and tests.
-const preset = reactCompilerPreset()
-const compiler = {
-  ...preset,
-  rolldown: {
-    ...preset.rolldown,
-    filter: {
-      ...preset.rolldown?.filter,
-      id: { exclude: [/node_modules/, /packages\/templates\//] },
-    },
-  },
-}
+import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [react(), babel({ presets: [compiler] }), tailwindcss()],
+  plugins: [svelte(), tailwindcss()],
   server: {
     port: 5173,
     strictPort: false,
+  },
+  // dependencies the editor loads on demand: pre-bundled up front, so the dev server never
+  // discovers them mid-session and reloads the page
+  optimizeDeps: {
+    include: ['fflate', 'jspdf', 'modern-screenshot', 'lucide/dist/esm/iconsAndAliases.mjs'].map(
+      (dep) => `@artboard/editor > ${dep}`,
+    ),
   },
   build: {
     outDir: 'dist',

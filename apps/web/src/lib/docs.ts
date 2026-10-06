@@ -1,6 +1,6 @@
 import { del, get, keys, set } from 'idb-keyval'
 import type { ArtboardDocument } from '@artboard/editor'
-import { createDocument, tr, useLocaleStore } from '@artboard/editor'
+import { createDocument, locale, t } from '@artboard/editor'
 
 /** Build a fresh editable document from a template (deep-cloned, new ids). */
 export { docFromTemplate } from '@artboard/editor'
@@ -99,7 +99,7 @@ export async function exportBackup(): Promise<{ blob: Blob; count: number }> {
 export async function importBackup(text: string): Promise<{ added: number; skipped: number }> {
   const data = JSON.parse(text) as Partial<BackupFile>
   if (data.kind !== BACKUP_KIND || !Array.isArray(data.documents)) {
-    throw new Error(tr('This is not an Artboard backup file.'))
+    throw new Error(t('This is not an Artboard backup file.'))
   }
   let added = 0
   let skipped = 0
@@ -157,17 +157,16 @@ export function newBlankDoc(width: number, height: number, name?: string): Artbo
   return createDocument({ width, height, name })
 }
 
-/** Locale-aware "x ago" label (reads the current locale; non-reactive). */
+/** Locale-aware "x ago" label in the current locale. */
 export function relativeTime(ts: number): string {
-  const { locale } = useLocaleStore.getState()
   const diff = Date.now() - ts
   const m = Math.floor(diff / 60000)
-  if (m < 1) return tr('just now')
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'always', style: 'narrow' })
+  if (m < 1) return t('just now')
+  const rtf = new Intl.RelativeTimeFormat(locale.current, { numeric: 'always', style: 'narrow' })
   if (m < 60) return rtf.format(-m, 'minute')
   const h = Math.floor(m / 60)
   if (h < 24) return rtf.format(-h, 'hour')
   const d = Math.floor(h / 24)
   if (d < 30) return rtf.format(-d, 'day')
-  return new Date(ts).toLocaleDateString(locale)
+  return new Date(ts).toLocaleDateString(locale.current)
 }
