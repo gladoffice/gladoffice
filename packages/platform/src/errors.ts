@@ -50,7 +50,6 @@ function errorName(error: unknown): string | undefined {
 export function platformError(error: unknown, operation: string): PlatformError {
   if (error instanceof PlatformError) return error
   const name = errorName(error)
-  if (name === 'AbortError') return new PlatformCancelledError(operation, error)
   if (name === 'QuotaExceededError') {
     return new PlatformError(
       'Browser storage is full. Download your document before clearing storage or closing this tab.',
