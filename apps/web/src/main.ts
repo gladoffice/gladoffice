@@ -67,6 +67,7 @@ const requests = new Map<
   }
 >()
 let active = 'home'
+let navigationVersion = 0
 let theme = 'system'
 let opening = false
 let recentFiles: OfficeFile[] = []
@@ -171,6 +172,7 @@ function updateTab(tab: Tab): void {
 }
 
 function activate(id: string, updateRoute = true): void {
+  if (updateRoute) navigationVersion += 1
   if (id !== 'home' && !tabs.has(id)) id = 'home'
   active = id
   home.hidden = id !== 'home'
@@ -388,7 +390,7 @@ function createTab(
   if (file) {
     const existing = [...tabs.values()].find((tab) => tab.file?.id === file.id)
     if (existing) {
-      activate(existing.id)
+      if (activateOnCreate) activate(existing.id)
       return existing
     }
   }
@@ -781,6 +783,7 @@ document.querySelector<HTMLButtonElement>('#ai-button')!.onclick = async () => {
 }
 
 async function initialize(): Promise<void> {
+  const navigationAtStart = navigationVersion
   try {
     applyTheme(await platform.settings.get('theme', 'system'))
   } catch (error) {
@@ -792,8 +795,14 @@ async function initialize(): Promise<void> {
       tabs: [],
       active: 'home',
     })
+    // Session restoration is also lazy: even a warm cached document must not
+    // start an editor or WASM request before the home page has painted.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
     let recovered = 0
     for (const saved of session.tabs) {
+      if (!editorKinds.includes(saved.kind)) continue
       const original = await platform.files.get(saved.fileId)
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
@@ -821,7 +830,8 @@ async function initialize(): Promise<void> {
       })
     }
     const routed = startupRoute
-    activate(tabs.has(routed) || routed === 'home' ? routed : session.active, false)
+    if (navigationVersion === navigationAtStart)
+      activate(tabs.has(routed) || routed === 'home' ? routed : session.active, false)
     if (recovered)
       notice(
         `Restored ${recovered} ${recovered === 1 ? 'file' : 'files'} from local recovery. Save a copy to keep your work outside this browser.`,
