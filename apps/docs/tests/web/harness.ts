@@ -59,6 +59,20 @@ const harness = {
       text: new TextDecoder('utf-8', { ignoreBOM: true }).decode(file.bytes),
     }
   },
+  async fixtureDocx() {
+    const { buildKitchenSinkDocx } =
+      await import('../../../../packages/docx-engine/tests/helpers/build-docx')
+    return [...(await buildKitchenSinkDocx())]
+  },
+  async zipEntries(bytes: number[]) {
+    const { default: JSZip } = await import('jszip')
+    const zip = await JSZip.loadAsync(new Uint8Array(bytes))
+    const entries: Record<string, number[]> = {}
+    for (const [name, entry] of Object.entries(zip.files)) {
+      if (!entry.dir) entries[name] = [...(await entry.async('uint8array'))]
+    }
+    return entries
+  },
   async blankDocx() {
     const { buildBlankDocx } = await import('@genoffice/docx-engine')
     return [...(await buildBlankDocx())]

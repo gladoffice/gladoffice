@@ -32,6 +32,7 @@ test('HTML source and sandboxed preview survive edit and reopen', async ({ page 
   expect((await page.evaluate(() => window.harness.save())).text).toBe(source)
   await expect(page.frameLocator('.preview-frame').locator('h1')).toHaveText('Browser HTML')
   expect(await page.evaluate(() => document.body.dataset.escape)).toBeUndefined()
+  await page.getByRole('tab', { name: 'Source', exact: true }).click()
   await page.locator('.cm-content').click()
   await page.keyboard.press('ControlOrMeta+End')
   await page.keyboard.type('\n<!-- Browser edit -->')
@@ -61,12 +62,37 @@ test('DOCX clean bytes are exact and edited output reopens in the actual word pr
   expect(await page.evaluate(() => window.harness.calls)).toEqual({ save: 0, open: 0 })
 })
 
+test('upstream kitchen-sink DOCX fixture retains untouched ZIP parts after a browser edit', async ({
+  page,
+}) => {
+  const source = await page.evaluate(() => window.harness.fixtureDocx())
+  await page.evaluate((bytes) => window.harness.open('docs', undefined, bytes), source)
+  const editor = page.locator('.tiptap').first()
+  await expect(editor).toContainText('尾段。')
+  expect((await page.evaluate(() => window.harness.save())).bytes).toEqual(source)
+  await editor.locator('p').first().click()
+  await page.keyboard.press('Home')
+  await page.keyboard.type('Browser fixture edit. ')
+  const saved = await page.evaluate(() => window.harness.save())
+  const before = await page.evaluate((bytes) => window.harness.zipEntries(bytes), source)
+  const after = await page.evaluate((bytes) => window.harness.zipEntries(bytes), saved.bytes)
+  expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort())
+  for (const [name, bytes] of Object.entries(before)) {
+    if (name !== 'word/document.xml') expect(after[name], name).toEqual(bytes)
+  }
+  expect(await page.evaluate((bytes) => window.harness.readDocx(bytes), saved.bytes)).toContain(
+    'Browser fixture edit.',
+  )
+})
+
 declare global {
   interface Window {
     harness: {
       open(kind: 'docs' | 'markdown' | 'html', text?: string, bytes?: number[]): Promise<void>
       save(): Promise<{ bytes: number[]; text: string }>
       blankDocx(): Promise<number[]>
+      fixtureDocx(): Promise<number[]>
+      zipEntries(bytes: number[]): Promise<Record<string, number[]>>
       readDocx(bytes: number[]): Promise<string>
       calls: { save: number; open: number }
       dirty: boolean[]

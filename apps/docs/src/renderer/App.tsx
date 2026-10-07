@@ -1511,7 +1511,10 @@ export function App() {
   useEffect(
     () =>
       subscribeSubEditorState((docChanged) => {
-        if (docChanged) dirtyRef.current = true
+        if (docChanged) {
+          dirtyRef.current = true
+          getDocsWebHost()?.onDirty(true)
+        }
         forceRender()
       }),
     [],
@@ -2180,10 +2183,13 @@ export function App() {
   )
 
   /** new document from the built-in blank template (AI can then generate into it) */
-  const newFile = useCallback(
-    () => runGuardedDocumentAction(() => window.desktop.confirmDocumentReplace(), resetFile),
-    [resetFile],
-  )
+  const newFile = useCallback(() => {
+    if (getDocsWebHost()) {
+      window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'docs' } }))
+      return Promise.resolve(true)
+    }
+    return runGuardedDocumentAction(() => window.desktop.confirmDocumentReplace(), resetFile)
+  }, [resetFile])
 
   const openRecent = useCallback(
     (path: string) =>
@@ -5143,7 +5149,41 @@ export function App() {
   anyDirtyRef.current = hasUnsavedChanges
 
   // The web shell owns persistence; serialization must never mark the document saved.
-  useEffect(() => { getDocsWebHost()?.onDirty(hasUnsavedChanges) }, [hasUnsavedChanges])
+  useEffect(() => {
+    getDocsWebHost()?.onDirty(hasUnsavedChanges)
+  }, [
+    hasUnsavedChanges,
+    section,
+    sections,
+    trailingStartType,
+    pageColor,
+    header,
+    footer,
+    hfVariants,
+    sectionHfEdits,
+    hfLinks,
+    titlePg,
+    evenOddHf,
+    mirrorMargins,
+    pgNumEdit,
+    pendingNumbering,
+    styleUpserts,
+    defaultFonts,
+    comments,
+    watermark,
+    watermarkStyle,
+    watermarkPicture,
+    inkAnnotations,
+    footnotes,
+    endnotes,
+    sources,
+    zoteroDocumentData,
+    themeFonts,
+    themeColors,
+    protection,
+    writeProtection,
+    removePersonalInfo,
+  ])
   useEffect(() => {
     if (!editor || !doc || docLoading) return
     return getDocsWebHost()?.register(async () => {
