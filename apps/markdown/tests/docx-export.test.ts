@@ -160,11 +160,11 @@ describe('docx export', () => {
   })
 
   it('links survive as hyperlink runs', async () => {
-    const parsed = await exportAndParse('Visit [LegacyCloud](about:blank#removed-cloud-service now.')
+    const parsed = await exportAndParse('Visit [Example](https://example.org/) now.')
     const para = parsed.blocks.find((b) => b.type === 'paragraph')
     const link = para?.runs?.find((r) => r.link)
-    expect(link?.text).toBe('LegacyCloud')
-    expect(link?.link?.href).toBe('about:blank#removed-cloud-service')
+    expect(link?.text).toBe('Example')
+    expect(link?.link?.href).toBe('https://example.org/')
   })
 
   it('unresolvable images fall back to alt text', async () => {
