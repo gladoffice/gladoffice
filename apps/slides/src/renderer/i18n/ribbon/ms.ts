@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const ms = {
-  ribbonAiCreditNote: 'Menggunakan AI dan menggunakan kredit',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'Tindakan ini memanggil AI: menggunakan kredit dan mungkin menulis semula keseluruhan kandungan. Teruskan? (Tidak akan ditanya lagi.)',
   ribbonTabFile: 'Fail',
@@ -182,7 +182,7 @@ export const ms = {
   ribbonFlipH: 'Balik mengufuk',
   ribbonFlipV: 'Balik menegak',
   ribbonDistributeHint: '{title} (pilih 3 elemen atau lebih)',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'Tunjukkan atau sembunyikan panel Pembantu AI',
   ribbonGroupTable: 'Jadual',
   ribbonInsertTableTip: 'Sisipkan jadual (gaya lalai; pilih baris dan lajur)',

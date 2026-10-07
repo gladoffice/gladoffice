@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const nl = {
-  ribbonAiCreditNote: 'Gebruikt AI en verbruikt tegoed',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'Deze actie roept AI aan: het verbruikt tegoed en kan de volledige inhoud herschrijven. Doorgaan? (U wordt niet opnieuw gevraagd.)',
   ribbonTabFile: 'Bestand',
@@ -189,7 +189,7 @@ export const nl = {
   ribbonReplaceTip: 'Tekst zoeken en vervangen',
   ribbonSelectAll: 'Alles selecteren',
   ribbonSelectAllTip: 'Het hele document selecteren',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'De AI-assistent openen',
   ribbonRemoveTableStyleTip: 'Tabelstijl verwijderen',
   ribbonNoStyle: 'Geen stijl',

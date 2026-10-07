@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const th = {
-  ribbonAiCreditNote: 'เรียกใช้ AI และใช้เครดิต',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'การดำเนินการนี้จะเรียกใช้ AI: ใช้เครดิตและอาจเขียนเนื้อหาทั้งหมดใหม่ ดำเนินการต่อหรือไม่ (จะไม่ถามอีก)',
   ribbonTabFile: 'ไฟล์',
@@ -185,7 +185,7 @@ export const th = {
   ribbonReplaceTip: 'ค้นหาและแทนที่ข้อความ',
   ribbonSelectAll: 'เลือกทั้งหมด',
   ribbonSelectAllTip: 'เลือกทั้งเอกสาร',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'เปิดผู้ช่วย AI',
   ribbonRemoveTableStyleTip: 'เอาสไตล์ตารางออก',
   ribbonNoStyle: 'ไม่มีสไตล์',

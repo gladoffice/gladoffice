@@ -6,7 +6,7 @@ export const nl = {
   aiCollapsePanel: 'Paneel inklappen',
   aiComposerPlaceholder: 'Vraag AI te schrijven of bewerken…',
   aiCopyReplyTitle: 'Antwoord kopiëren',
-  aiCreditsExhausted: 'Credits op — waardeer op via legacyCloud.ai',
+  aiCreditsExhausted: "Your selected provider rejected the request. Check its API key and billing settings.",
   aiEmptyTitle: 'Ontwerp een pagina met AI',
   aiEmptyBody:
     'Landingspagina, rapport, poster: zeg waarvoor en voor wie; de AI stelt eerst een briefing voor en bouwt daarna de pagina',

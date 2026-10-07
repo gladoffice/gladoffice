@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const th = {
-  ribbonAiCreditNote: 'เรียกใช้ AI และใช้เครดิต',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'การดำเนินการนี้จะเรียกใช้ AI: ใช้เครดิตและอาจเขียนเนื้อหาทั้งหมดใหม่ ดำเนินการต่อหรือไม่ (จะไม่ถามอีก)',
   // tabs
@@ -181,7 +181,7 @@ export const th = {
   ribbonFlipH: 'พลิกแนวนอน',
   ribbonFlipV: 'พลิกแนวตั้ง',
   ribbonDistributeHint: '{title} (ต้องเลือกองค์ประกอบอย่างน้อย 3 รายการ)',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'แสดง/ซ่อนแผงผู้ช่วย AI',
   ribbonGroupTable: 'ตาราง',
   ribbonInsertTableTip: 'แทรกตาราง (สไตล์เริ่มต้น เลือกจำนวนแถวและคอลัมน์ได้)',

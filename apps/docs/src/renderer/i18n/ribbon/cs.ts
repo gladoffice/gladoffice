@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const cs = {
-  ribbonAiCreditNote: 'Používá AI a spotřebovává kredity',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'Tato akce volá asistenta AI: spotřebovává kredity a může přepsat celý obsah. Pokračovat? (Znovu se už nezeptáme.)',
   ribbonTabFile: 'Soubor',
@@ -186,7 +186,7 @@ export const cs = {
   ribbonReplaceTip: 'Najít a nahradit text',
   ribbonSelectAll: 'Vybrat vše',
   ribbonSelectAllTip: 'Vybrat celý dokument',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'Otevřít asistenta AI',
   ribbonRemoveTableStyleTip: 'Odebrat styl tabulky',
   ribbonNoStyle: 'Bez stylu',

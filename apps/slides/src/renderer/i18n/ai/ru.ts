@@ -19,8 +19,8 @@ export const ru = {
   aiQcPageSkipped: 'Страница {n}: автоматическая проверка макета пропущена',
   aiQcStopped: 'Проверка макета остановлена',
   aiQcCapped: 'Ещё {count} стр. не проверено (лимит за один запуск)',
-  aiGskLoginBtn: 'Войти в LegacyCloud',
-  aiPanelTitle: 'LegacyCloud',
+  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
+  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: 'Открыть ИИ-помощника',
   aiFactCheckBtn: 'ИИ-фактчекинг',
   aiFactCheckPrompt:

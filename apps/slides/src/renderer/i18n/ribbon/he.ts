@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const he = {
-  ribbonAiCreditNote: 'משתמש ב-AI וצורך קרדיטים',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'פעולה זו מפעילה AI: היא צורכת קרדיטים ועשויה לשכתב את כל התוכן. להמשיך? (לא תישאל שוב.)',
   ribbonTabFile: 'קובץ',
@@ -178,7 +178,7 @@ export const he = {
   ribbonFlipH: 'היפוך אופקי',
   ribbonFlipV: 'היפוך אנכי',
   ribbonDistributeHint: '{title} (בחר 3 רכיבים או יותר)',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'הצגה או הסתרה של חלונית עוזר ה-AI',
   ribbonGroupTable: 'טבלה',
   ribbonInsertTableTip: 'הוספת טבלה (סגנון ברירת מחדל; בחר שורות ועמודות)',

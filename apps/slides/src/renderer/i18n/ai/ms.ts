@@ -19,8 +19,8 @@ export const ms = {
   aiQcPageSkipped: 'Halaman {n}: semakan susun atur automatik dilangkau',
   aiQcStopped: 'Semakan susun atur dihentikan',
   aiQcCapped: '{count} halaman lagi tidak disemak (had setiap larian)',
-  aiGskLoginBtn: 'Log masuk ke LegacyCloud',
-  aiPanelTitle: 'LegacyCloud',
+  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
+  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: 'Buka pembantu AI',
   aiFactCheckBtn: 'Semak Fakta AI',
   aiFactCheckPrompt:

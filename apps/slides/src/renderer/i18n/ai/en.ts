@@ -19,8 +19,8 @@ export const en = {
   aiQcPageSkipped: 'Page {n}: automatic layout check skipped',
   aiQcStopped: 'Layout check stopped',
   aiQcCapped: '{count} more page(s) not checked (per-run cap)',
-  aiGskLoginBtn: 'Sign in to LegacyCloud',
-  aiPanelTitle: 'LegacyCloud',
+  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
+  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: 'Open AI assistant',
   aiFactCheckBtn: 'AI Fact Check',
   aiFactCheckPrompt:

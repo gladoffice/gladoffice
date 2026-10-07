@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const it = {
-  ribbonAiCreditNote: "Usa l'IA e consuma crediti",
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     "Questa azione richiama l'IA: consuma crediti e può riscrivere l'intero contenuto. Continuare? (Non verrà più chiesto.)",
   ribbonTabFile: 'File',
@@ -189,7 +189,7 @@ export const it = {
   ribbonReplaceTip: 'Trova e sostituisci testo',
   ribbonSelectAll: 'Seleziona tutto',
   ribbonSelectAllTip: 'Seleziona l’intero documento',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: "Apri l'assistente IA",
   ribbonRemoveTableStyleTip: 'Rimuovi stile tabella',
   ribbonNoStyle: 'Nessuno stile',

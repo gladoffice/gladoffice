@@ -19,8 +19,8 @@ export const nl = {
   aiQcPageSkipped: 'Pagina {n}: automatische lay-outcontrole overgeslagen',
   aiQcStopped: 'Lay-outcontrole gestopt',
   aiQcCapped: 'Nog {count} pagina(’s) niet gecontroleerd (limiet per run)',
-  aiGskLoginBtn: 'Aanmelden bij LegacyCloud',
-  aiPanelTitle: 'LegacyCloud',
+  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
+  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: 'AI-assistent openen',
   aiFactCheckBtn: 'AI-factcheck',
   aiFactCheckPrompt:

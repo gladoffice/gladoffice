@@ -6,7 +6,7 @@ export const ru = {
   aiCollapsePanel: 'Свернуть панель',
   aiComposerPlaceholder: 'Попросите ИИ написать или изменить…',
   aiCopyReplyTitle: 'Копировать ответ',
-  aiCreditsExhausted: 'Кредиты закончились — пополните на legacyCloud.ai',
+  aiCreditsExhausted: "Your selected provider rejected the request. Check its API key and billing settings.",
   aiEmptyTitle: 'Создайте страницу с помощью ИИ',
   aiEmptyBody:
     'Лендинг, отчёт, постер: скажите, для чего и для кого; ИИ сначала предложит бриф, затем соберёт страницу',

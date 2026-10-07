@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const zhTW = {
-  ribbonAiCreditNote: '將呼叫 AI 並消耗額度',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     '此操作將呼叫 AI：會消耗額度，並可能改寫整篇內容。是否繼續？（確認後不再提示）',
   ribbonTabFile: '檔案',
@@ -183,7 +183,7 @@ export const zhTW = {
   ribbonReplaceTip: '尋找並取代文字',
   ribbonSelectAll: '全選',
   ribbonSelectAllTip: '選取整份文件',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: '開啟 AI 助理',
   ribbonRemoveTableStyleTip: '移除表格樣式',
   ribbonNoStyle: '無樣式',

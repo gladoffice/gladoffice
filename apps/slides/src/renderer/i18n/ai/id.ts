@@ -19,8 +19,8 @@ export const id = {
   aiQcPageSkipped: 'Halaman {n}: pemeriksaan tata letak otomatis dilewati',
   aiQcStopped: 'Pemeriksaan tata letak dihentikan',
   aiQcCapped: '{count} halaman lagi tidak diperiksa (batas per proses)',
-  aiGskLoginBtn: 'Masuk ke LegacyCloud',
-  aiPanelTitle: 'LegacyCloud',
+  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
+  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: 'Buka asisten AI',
   aiFactCheckBtn: 'Cek Fakta AI',
   aiFactCheckPrompt:

@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const en = {
-  ribbonAiCreditNote: 'Uses AI and consumes credits',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'This action calls the AI assistant: it consumes credits and may rewrite the entire content. Continue? (You will not be asked again.)',
   ribbonTabFile: 'File',
@@ -180,7 +180,7 @@ export const en = {
   ribbonFlipH: 'Flip Horizontal',
   ribbonFlipV: 'Flip Vertical',
   ribbonDistributeHint: '{title} (select 3 or more elements)',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'Show or hide the AI Assistant panel',
   ribbonGroupTable: 'Table',
   ribbonInsertTableTip: 'Insert a table (default style; choose rows and columns)',

@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 /** ribbon strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
-  ribbonAiCreditNote: '将调用 AI 并消耗额度',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     '此操作将调用 AI：会消耗额度，并可能改写整篇内容。是否继续？（确认后不再提示）',
   // tabs
@@ -181,7 +181,7 @@ export const zh = {
   ribbonFlipH: '水平翻转',
   ribbonFlipV: '垂直翻转',
   ribbonDistributeHint: '{title}（需选中 ≥3 个元素）',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: '打开/收起 AI 助手面板',
   // Insert
   ribbonGroupTable: '表格',

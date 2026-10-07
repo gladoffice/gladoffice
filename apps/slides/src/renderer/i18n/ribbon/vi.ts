@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const vi = {
-  ribbonAiCreditNote: 'Sử dụng AI và tiêu tốn tín dụng',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'Thao tác này sẽ gọi trợ lý AI: tiêu tốn tín dụng và có thể viết lại toàn bộ nội dung. Bạn có muốn tiếp tục? (Sau khi xác nhận sẽ không hỏi lại nữa.)',
   ribbonTabFile: 'Tệp',
@@ -181,7 +181,7 @@ export const vi = {
   ribbonFlipH: 'Lật ngang',
   ribbonFlipV: 'Lật dọc',
   ribbonDistributeHint: '{title} (chọn từ 3 phần tử trở lên)',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'Hiện hoặc ẩn ngăn Trợ lý AI',
   ribbonGroupTable: 'Bảng',
   ribbonInsertTableTip: 'Chèn bảng (kiểu mặc định; chọn số hàng và cột)',

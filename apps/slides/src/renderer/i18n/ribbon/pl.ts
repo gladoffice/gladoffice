@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const pl = {
-  ribbonAiCreditNote: 'Używa AI i zużywa kredyty',
+  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
     'Ta akcja wywołuje AI: zużywa kredyty i może przepisać całą treść. Kontynuować? (Nie zapytamy ponownie.)',
   ribbonTabFile: 'Plik',
@@ -184,7 +184,7 @@ export const pl = {
   ribbonFlipH: 'Odbij w poziomie',
   ribbonFlipV: 'Odbij w pionie',
   ribbonDistributeHint: '{title} (zaznacz co najmniej 3 elementy)',
-  ribbonAiAssistant: 'LegacyCloud',
+  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
   ribbonAiAssistantTip: 'Pokaż lub ukryj panel Asystenta AI',
   ribbonGroupTable: 'Tabela',
   ribbonInsertTableTip: 'Wstaw tabelę (styl domyślny; wybierz wiersze i kolumny)',

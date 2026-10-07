@@ -6,7 +6,7 @@ export const ja = {
   aiCollapsePanel: 'パネルを折りたたむ',
   aiComposerPlaceholder: 'AI に執筆・編集を依頼…',
   aiCopyReplyTitle: '返信をコピー',
-  aiCreditsExhausted: 'クレジット不足です。legacyCloud.ai でチャージしてください',
+  aiCreditsExhausted: "Your selected provider rejected the request. Check its API key and billing settings.",
   aiEmptyTitle: 'AI でページをデザイン',
   aiEmptyBody:
     'ランディングページ、レポート、ポスターなど。用途と対象を伝えると、AI がまず概要を提案し、確認後にページを生成します',
