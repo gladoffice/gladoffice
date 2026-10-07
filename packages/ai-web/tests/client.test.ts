@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { buildRequest, complete } from '../src/client'
+import {
+  forgetConfiguration,
+  getConfiguration,
+  setConfiguration,
+  validateConfiguration,
+} from '../src/settings'
+import { createLegacyAiBridge } from '../src/legacy'
+import type { AiConfiguration, CompletionRequest } from '../src/types'
+const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
+vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
+const config: AiConfiguration = {
+  provider: 'openai',
+  apiKey: 'private-test-value',
+  model: 'model-test',
+  remember: false,
+}
+const request: CompletionRequest = {
+  system: 'Office helper',
+  messages: [{ role: 'user', text: 'Private prompt' }],
+}
+const response = (data: unknown) =>
+  new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } })
+afterEach(async () => {
+  vi.unstubAllGlobals()
+  store.set.mockReset()
+  store.get.mockReset()
+  await forgetConfiguration()
+})
+
+describe('browser-direct provider protocol', () => {
+  it('uses fixed HTTPS endpoints and never puts keys in URLs or request bodies', () => {
+    for (const provider of ['anthropic', 'openai', 'gemini'] as const) {
+      const built = buildRequest({ ...config, provider, baseUrl: 'https://evil.invalid' }, request)
+      expect(built.url).toMatch(/^https:/)
+      expect(built.url + JSON.stringify(built.body)).not.toContain(config.apiKey)
+      expect(built.url).not.toContain('evil')
+    }
+  })
+  it('sets the Anthropic direct-browser-access header', () => {
+    const built = buildRequest({ ...config, provider: 'anthropic' }, request)
+    expect(built.headers['anthropic-dangerous-direct-browser-access']).toBe('true')
+    expect(built.headers['x-api-key']).toBe(config.apiKey)
+  })
+  it('uses Gemini header authentication, encoded model IDs, and correct content roles', () => {
+    const built = buildRequest(
+      { ...config, provider: 'gemini', model: 'models/test?key=not-a-key' },
+      request,
+    )
+    expect(new URL(built.url).search).toBe('')
+    expect(built.headers['x-goog-api-key']).toBe(config.apiKey)
+    expect(built.body.contents).toEqual([{ role: 'user', parts: [{ text: 'Private prompt' }] }])
+  })
+  it('rejects credentials, queries, fragments, insecure or unsupported schemes', () => {
+    for (const baseUrl of [
+      'http://example.com',
+      'https://x:y@example.com',
+      'https://example.com?key=x',
+      'https://example.com/#fragment',
+      'file:///tmp',
+      'javascript:alert(1)',
+    ]) {
+      expect(() => validateConfiguration({ ...config, provider: 'custom', baseUrl })).toThrow()
+    }
+    expect(
+      validateConfiguration({
+        ...config,
+        provider: 'custom',
+        baseUrl: 'http://localhost:11434/v1/',
+      }).baseUrl,
+    ).toBe('http://localhost:11434/v1')
+  })
+  it('sends one POST with no cookies, cache, redirects or referrer and parses OpenAI tool calls', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(
+        response({
+          choices: [
+            {
+              message: {
+                content: 'Done',
+                tool_calls: [
+                  { id: 'call1', function: { name: 'edit', arguments: '{"text":"hello"}' } },
+                ],
+              },
+              finish_reason: 'tool_calls',
+            },
+          ],
+        }),
+      )
+    const result = await complete(config, request, { fetch })
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch.mock.calls[0]![1]).toMatchObject({
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      mode: 'cors',
+      method: 'POST',
+    })
+    expect(result.toolCalls).toEqual([{ id: 'call1', name: 'edit', input: { text: 'hello' } }])
+  })
+  it('preserves Anthropic tool results and vision payloads', async () => {
+    const built = buildRequest(
+      { ...config, provider: 'anthropic' },
+      {
+        system: '',
+        messages: [
+          { role: 'user', text: 'Read', images: [{ mime: 'image/png', base64: 'AA==' }] },
+          { role: 'assistant', text: '', toolCalls: [{ id: 'x', name: 'read', input: {} }] },
+          { role: 'tool', results: [{ id: 'x', name: 'read', output: 'Text' }] },
+        ],
+      },
+    )
+    expect(JSON.stringify(built.body)).toContain('tool_result')
+    expect(JSON.stringify(built.body)).toContain('media_type')
+    const fetch = vi.fn().mockResolvedValue(
+      response({
+        content: [
+          { type: 'text', text: 'Hi' },
+          { type: 'tool_use', id: 'x', name: 'read', input: {} },
+        ],
+        stop_reason: 'tool_use',
+      }),
+    )
+    expect(
+      (await complete({ ...config, provider: 'anthropic' }, request, { fetch })).toolCalls[0]?.name,
+    ).toBe('read')
+  })
+  it('preserves Gemini thought signatures for multi-turn function calls', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(
+        response({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: 'private reasoning' },
+                  { text: 'Hello' },
+                  {
+                    thoughtSignature: 'opaque-token',
+                    functionCall: { name: 'edit', args: { value: 1 } },
+                  },
+                ],
+              },
+              finishReason: 'STOP',
+            },
+          ],
+        }),
+      )
+    const result = await complete({ ...config, provider: 'gemini' }, request, { fetch })
+    expect(result.text).toBe('Hello')
+    expect(result.toolCalls[0]?.signature).toBe('opaque-token')
+    const next = buildRequest(
+      { ...config, provider: 'gemini' },
+      { ...request, messages: [{ role: 'assistant', text: '', toolCalls: result.toolCalls }] },
+    )
+    expect(JSON.stringify(next.body)).toContain('opaque-token')
+  })
+  it('reports CORS honestly without retry or proxy fallback', async () => {
+    const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    await expect(complete(config, request, { fetch })).rejects.toThrow(
+      'Possible causes include CORS',
+    )
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('does not reflect provider bodies that could echo keys or document data', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(`error: ${config.apiKey} ${request.messages[0]!.role}`, { status: 403 }),
+      )
+    await expect(complete(config, request, { fetch })).rejects.toThrow('HTTP 403')
+    await expect(complete(config, request, { fetch })).rejects.not.toThrow(config.apiKey)
+  })
+})
+
+describe('explicit local key storage', () => {
+  function storage() {
+    const data = new Map<string, unknown>()
+    store.get.mockImplementation(
+      async (key: string, fallback: unknown) => data.get(key) ?? fallback,
+    )
+    store.set.mockImplementation(async (key: string, value: unknown) => {
+      data.set(key, value)
+    })
+    return store
+  }
+  it('stores keys only in memory by default and clears a previous remembered copy', async () => {
+    const store = storage()
+    await setConfiguration(config)
+    expect(store.set).toHaveBeenCalledWith('gladoffice.ai.configuration.v1', null)
+    expect((await getConfiguration())?.apiKey).toBe(config.apiKey)
+  })
+  it('writes a key only after the user chooses remember and forget removes it', async () => {
+    const store = storage()
+    await setConfiguration({ ...config, remember: true })
+    expect(store.set).toHaveBeenCalledWith(
+      'gladoffice.ai.configuration.v1',
+      expect.objectContaining({ remember: true }),
+    )
+    await forgetConfiguration()
+    expect(await getConfiguration()).toBeNull()
+    expect(store.set).toHaveBeenLastCalledWith('gladoffice.ai.configuration.v1', null)
+  })
+  it('reports quota failure rather than pretending the key was saved', async () => {
+    const store = storage()
+    store.set.mockImplementation(() => {
+      throw new DOMException('Quota', 'QuotaExceededError')
+    })
+    await expect(setConfiguration({ ...config, remember: true })).rejects.toThrow('Quota')
+    expect(await getConfiguration()).toBeNull()
+  })
+  it('does not fetch while loading or saving settings', async () => {
+    storage()
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    await setConfiguration(config)
+    await getConfiguration()
+    await forgetConfiguration()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+  it('legacy bridge keeps actual keys out of settings and rejects unconfigured sends', async () => {
+    storage()
+    const bridge = createLegacyAiBridge()
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const result = await bridge.aiChat({ system: '', user: 'Hi', settings: {} as never })
+    expect(result.ok).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+    await setConfiguration(config)
+    expect(JSON.stringify(await bridge.getAiSettings())).not.toContain(config.apiKey)
+    bridge.dispose()
+  })
+})
