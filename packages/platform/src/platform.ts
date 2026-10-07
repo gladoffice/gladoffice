@@ -4,6 +4,7 @@ import { IndexedDbStorage } from './storage'
 import {
   isPlatformCancellation,
   PlatformError,
+  PlatformCancelledError,
   platformError,
   UnsupportedCapabilityError,
 } from './errors'
@@ -203,14 +204,22 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
     let handle: BrowserFileHandle | undefined
     const picker = pickers().showSaveFilePicker
+    const selectTarget = async () => {
+      try {
+        return await picker!.call(pickers(), { suggestedName: input.name })
+      } catch (error) {
+        if (isPlatformCancellation(error)) throw new PlatformCancelledError('Save file', error)
+        throw error
+      }
+    }
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && picker) {
-      handle = await picker.call(pickers(), { suggestedName: input.name })
+      handle = await selectTarget()
     } else if (!saveOptions.saveAs) {
       handle = handles.get(input.id) ?? undefined
       if (!handles.has(input.id))
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
-      if (!handle && picker) handle = await picker.call(pickers(), { suggestedName: input.name })
+      if (!handle && picker) handle = await selectTarget()
     }
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']

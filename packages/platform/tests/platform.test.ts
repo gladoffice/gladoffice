@@ -269,6 +269,24 @@ describe('browser platform', () => {
     expect(await platform.autosave.get(file().id)).toEqual(file())
   })
 
+  it('does not misreport interrupted writes or storage aborts as user cancellation', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle()
+    const events: PlatformEvent[] = []
+    writer.write.mockRejectedValue(new DOMException('Device interrupted', 'AbortError'))
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    platform.subscribe((event) => events.push(event))
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject({
+      code: 'io-error',
+    })
+    expect(events).toContainEqual(expect.objectContaining({ type: 'error' }))
+    storage.fail = new DOMException('Transaction aborted', 'AbortError')
+    await expect(platform.autosave.put(file())).rejects.toMatchObject({ code: 'io-error' })
+  })
+
   it('explicitly distinguishes download initiation from an in-place save', async () => {
     const { platform, download } = fixture()
     const events: PlatformEvent[] = []
