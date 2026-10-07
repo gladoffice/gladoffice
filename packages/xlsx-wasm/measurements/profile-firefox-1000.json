@@ -1,0 +1,485 @@
+{
+  "license": "Apache-2.0",
+  "sourceCommit": "2027f5501efc7bdcf77d2e54d89fee418bf2a840",
+  "coordinatorQuietWindowUtc": "2026-10-07T22:45:25Z/2026-10-07T22:49:17Z",
+  "recordedAt": "2026-10-07T22:46:52.743Z",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cores": 9,
+  "platform": "linux",
+  "node": "v24.19.0",
+  "method": "Fresh browser process per trial; no-store loopback HTTP; actual dedicated module Worker; unthrottled CPU/network. Cold load includes glue import, fetch, streaming compile/instantiate and constructor, excludes browser startup. Not an internet-load prediction.",
+  "measurements": [
+    {
+      "profile": "release",
+      "rawBytes": 4532631,
+      "gzipBytes": 1465970,
+      "brotliBytes": 983082,
+      "browser": "firefox",
+      "browserVersion": "153.0",
+      "fixtureRows": 1000,
+      "fixtureBytes": 24458,
+      "trials": 5,
+      "medianLoadMs": 170,
+      "medianParseMs": 56,
+      "medianColdRecalcMs": 47,
+      "medianWarmRecalcMs": 4.0,
+      "samples": [
+        {
+          "loadMs": 170,
+          "parseMs": 53,
+          "coldRecalcMs": 43,
+          "warmRecalcMs": [
+            4,
+            3,
+            4,
+            4,
+            3,
+            4,
+            4,
+            3,
+            5,
+            2
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 513
+        },
+        {
+          "loadMs": 171,
+          "parseMs": 56,
+          "coldRecalcMs": 47,
+          "warmRecalcMs": [
+            4,
+            4,
+            4,
+            4,
+            3,
+            4,
+            3,
+            4,
+            4,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 502
+        },
+        {
+          "loadMs": 186,
+          "parseMs": 67,
+          "coldRecalcMs": 43,
+          "warmRecalcMs": [
+            4,
+            4,
+            4,
+            3,
+            4,
+            3,
+            4,
+            4,
+            3,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 547
+        },
+        {
+          "loadMs": 162,
+          "parseMs": 81,
+          "coldRecalcMs": 52,
+          "warmRecalcMs": [
+            3,
+            5,
+            3,
+            5,
+            4,
+            4,
+            3,
+            5,
+            4,
+            5
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 562
+        },
+        {
+          "loadMs": 129,
+          "parseMs": 56,
+          "coldRecalcMs": 47,
+          "warmRecalcMs": [
+            4,
+            4,
+            4,
+            4,
+            3,
+            5,
+            4,
+            3,
+            4,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 493
+        }
+      ],
+      "wasmSha256": "77508118a9476f47c53b18a9768fe0a1f28ba340afde65fa6b67937f41ec7434"
+    },
+    {
+      "profile": "small",
+      "rawBytes": 4146170,
+      "gzipBytes": 1301946,
+      "brotliBytes": 902161,
+      "browser": "firefox",
+      "browserVersion": "153.0",
+      "fixtureRows": 1000,
+      "fixtureBytes": 24458,
+      "trials": 5,
+      "medianLoadMs": 157,
+      "medianParseMs": 82,
+      "medianColdRecalcMs": 70,
+      "medianWarmRecalcMs": 5.0,
+      "samples": [
+        {
+          "loadMs": 157,
+          "parseMs": 76,
+          "coldRecalcMs": 68,
+          "warmRecalcMs": [
+            5,
+            5,
+            5,
+            6,
+            5,
+            5,
+            6,
+            5,
+            5,
+            5
+          ],
+          "memoryBytes": 5570560,
+          "assertions": 9,
+          "workerRoundtripMs": 628
+        },
+        {
+          "loadMs": 105,
+          "parseMs": 82,
+          "coldRecalcMs": 70,
+          "warmRecalcMs": [
+            5,
+            6,
+            5,
+            4,
+            6,
+            5,
+            5,
+            5,
+            5,
+            6
+          ],
+          "memoryBytes": 5570560,
+          "assertions": 9,
+          "workerRoundtripMs": 653
+        },
+        {
+          "loadMs": 144,
+          "parseMs": 74,
+          "coldRecalcMs": 68,
+          "warmRecalcMs": [
+            5,
+            5,
+            6,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6
+          ],
+          "memoryBytes": 5570560,
+          "assertions": 9,
+          "workerRoundtripMs": 607
+        },
+        {
+          "loadMs": 164,
+          "parseMs": 87,
+          "coldRecalcMs": 70,
+          "warmRecalcMs": [
+            5,
+            5,
+            6,
+            5,
+            5,
+            7,
+            5,
+            5,
+            5,
+            6
+          ],
+          "memoryBytes": 5570560,
+          "assertions": 9,
+          "workerRoundtripMs": 637
+        },
+        {
+          "loadMs": 165,
+          "parseMs": 88,
+          "coldRecalcMs": 81,
+          "warmRecalcMs": [
+            6,
+            6,
+            5,
+            6,
+            5,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "memoryBytes": 5570560,
+          "assertions": 9,
+          "workerRoundtripMs": 663
+        }
+      ],
+      "wasmSha256": "1d5dbc0c57b47184374140e551f67b18cef9324f3d98deefe8952de22027dec4"
+    },
+    {
+      "profile": "speed",
+      "rawBytes": 4981908,
+      "gzipBytes": 1640009,
+      "brotliBytes": 1087643,
+      "browser": "firefox",
+      "browserVersion": "153.0",
+      "fixtureRows": 1000,
+      "fixtureBytes": 24458,
+      "trials": 5,
+      "medianLoadMs": 165,
+      "medianParseMs": 44,
+      "medianColdRecalcMs": 37,
+      "medianWarmRecalcMs": 3.0,
+      "samples": [
+        {
+          "loadMs": 160,
+          "parseMs": 44,
+          "coldRecalcMs": 37,
+          "warmRecalcMs": [
+            3,
+            3,
+            4,
+            3,
+            3,
+            4,
+            3,
+            4,
+            3,
+            3
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 442
+        },
+        {
+          "loadMs": 196,
+          "parseMs": 44,
+          "coldRecalcMs": 35,
+          "warmRecalcMs": [
+            3,
+            4,
+            4,
+            3,
+            3,
+            4,
+            3,
+            3,
+            3,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 484
+        },
+        {
+          "loadMs": 165,
+          "parseMs": 44,
+          "coldRecalcMs": 35,
+          "warmRecalcMs": [
+            3,
+            4,
+            3,
+            4,
+            3,
+            4,
+            3,
+            3,
+            4,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 459
+        },
+        {
+          "loadMs": 186,
+          "parseMs": 48,
+          "coldRecalcMs": 37,
+          "warmRecalcMs": [
+            3,
+            4,
+            3,
+            4,
+            3,
+            4,
+            3,
+            3,
+            4,
+            3
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 478
+        },
+        {
+          "loadMs": 118,
+          "parseMs": 46,
+          "coldRecalcMs": 39,
+          "warmRecalcMs": [
+            4,
+            3,
+            3,
+            4,
+            3,
+            3,
+            4,
+            3,
+            4,
+            3
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 421
+        }
+      ],
+      "wasmSha256": "c2fcc7d257ed4a8959f4f184033d41674e00941385c0803d2376bd9ea5c8274b"
+    },
+    {
+      "profile": "release-oz",
+      "rawBytes": 4184763,
+      "gzipBytes": 1498829,
+      "brotliBytes": 1030757,
+      "browser": "firefox",
+      "browserVersion": "153.0",
+      "fixtureRows": 1000,
+      "fixtureBytes": 24458,
+      "trials": 5,
+      "medianLoadMs": 159,
+      "medianParseMs": 54,
+      "medianColdRecalcMs": 47,
+      "medianWarmRecalcMs": 4.0,
+      "samples": [
+        {
+          "loadMs": 153,
+          "parseMs": 60,
+          "coldRecalcMs": 41,
+          "warmRecalcMs": [
+            4,
+            4,
+            4,
+            3,
+            3,
+            4,
+            4,
+            4,
+            2,
+            3
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 480
+        },
+        {
+          "loadMs": 160,
+          "parseMs": 53,
+          "coldRecalcMs": 49,
+          "warmRecalcMs": [
+            3,
+            4,
+            4,
+            3,
+            4,
+            3,
+            6,
+            3,
+            5,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 498
+        },
+        {
+          "loadMs": 136,
+          "parseMs": 53,
+          "coldRecalcMs": 47,
+          "warmRecalcMs": [
+            4,
+            4,
+            3,
+            4,
+            3,
+            4,
+            4,
+            4,
+            3,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 488
+        },
+        {
+          "loadMs": 159,
+          "parseMs": 55,
+          "coldRecalcMs": 41,
+          "warmRecalcMs": [
+            4,
+            4,
+            4,
+            3,
+            5,
+            3,
+            4,
+            4,
+            3,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 529
+        },
+        {
+          "loadMs": 162,
+          "parseMs": 54,
+          "coldRecalcMs": 47,
+          "warmRecalcMs": [
+            3,
+            5,
+            3,
+            4,
+            3,
+            5,
+            3,
+            3,
+            4,
+            4
+          ],
+          "memoryBytes": 5505024,
+          "assertions": 9,
+          "workerRoundtripMs": 507
+        }
+      ],
+      "wasmSha256": "4d358c5e450ac3a190b6d4982920dde4e19ba63e241d3f8297a4eddc482c374c"
+    }
+  ]
+}

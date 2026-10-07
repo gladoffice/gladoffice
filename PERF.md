@@ -1,42 +1,117 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # GladOffice performance and native-dependency audit
 
-## Status
+## Decision
 
-The XLSX native engine has been compiled successfully for `wasm32-unknown-unknown` and exercised in an actual Firefox dedicated Worker. Final isolated timing/profile comparison is in progress; no whole-suite Lighthouse score or cross-browser completion is implied by these focused results.
+Ship the **Rust `speed` profile (`opt-level=3`)** for XLSX. At 10,000 rows it parsed/indexed 29% faster and performed a cold recalculation 29% faster than `s`, with a 15% lower cached recalculation time. The cost is **104,561 additional Brotli bytes** (10.6%), paid only when the spreadsheet worker is loaded. The shell never waits for that module.
 
-## Verified design
+Keep **the upstream PDF.js codec binaries**. Re-optimization changed compressed size by only about 0–0.5%, and no codec-specific semantic fixture suite has yet been run. A tiny compile-only timing difference does not justify replacing these tested vendor binaries.
 
-- The shell and client constructors do not request XLSX WASM. The real Vite-bundled worker smoke test observed zero WASM requests before user intent and zero main-thread compile/instantiate calls.
-- Shared upstream Rust parsers preserve workbook metadata, styles, formulas, visual definitions and range JSON. Memory-backed seekable sources replace OS files; worker-local chunk maps replace native temporary caches; parsing executes synchronously inside a dedicated Worker instead of spawning native threads.
-- Calamine conversion and IronCalc recalculation are real Rust/WASM calls. Browser-local IronCalc models persist across edits and rebuild for undo. The upstream native sidecar remains supported.
-- A no-edit XLSX archive save is byte-identical. Edited saves copy untouched compressed members; the existing gateway owns XML mutations.
-- No WASI imports, SharedArrayBuffer, COOP or COEP are required. Browser ZIP expansion is bounded and checked against actual decoded length.
+These are focused engine measurements, not a whole-suite Lighthouse result or a claim that every editor/browser acceptance gate passed.
 
-## Reproducible profiles
+## Test environment and method
 
-`packages/xlsx-wasm/scripts/build.mjs --all` builds Rust `s`, `z` and `3` profiles with LTO, one codegen unit, panic=abort and stripping. `WASM_OPT` optionally emits separate Binaryen `-Oz`/`-O3` variants. `scripts/profile.mjs` records raw/gzip-9/Brotli-11 sizes, fresh-worker load, parse/index, cold IronCalc and cached recalculation times with raw samples. It checks semantic and archive assertions during each trial. `scripts/profile-codecs.mjs` compares PDF.js codec sizes and worker compilation only; codec-specific decoding fixtures are not yet available.
+- 2026-10-07, coordinator-confirmed quiet window **22:45:25–22:49:17 UTC**. The other five workers and integration owner acknowledged pausing builds/tests. The execution namespace cannot independently inspect unrelated host processes, so this is not a claim of global host idleness.
+- Linux, AMD EPYC 9V74, **9 visible logical CPUs**, Node 24.19.0, actual **Firefox 153.0**, Rust/cargo 1.99.0, wasm-bindgen CLI/crate 0.2.114, Binaryen 123 for comparison candidates.
+- Fresh browser process per trial; fresh dedicated module Worker; no-store loopback HTTP; no CPU/network throttling. `application/wasm` enabled streaming compilation. No SharedArrayBuffer, COOP or COEP.
+- Cold load is worker-local glue import, binary fetch, streaming compile/instantiate and engine construction. It excludes browser startup and is **not an internet/broadband latency prediction**. The server intentionally served uncompressed WASM locally; compressed sizes were measured separately.
+- Synthetic deterministic XLSX: two numeric inputs and one formula per row. **1,000 rows / 3,000 cells**, 24,458 compressed fixture bytes, **5 trials** per profile; **10,000 rows / 30,000 cells**, 217,935 bytes, **3 trials** per profile. Ten incremental recalculations per trial; the warm column is the median of all 50 or 30 observations. Timer resolution is 1 ms.
+- Parse includes open, full-sheet indexing, and serialization of the requested cells inside the worker. Recalculation includes IronCalc import/evaluation for cold, and cached-model evaluation for warm. These do not include full editor rendering or structured-clone delivery of the cell grid to the main thread.
+- Every XLSX trial also asserted workbook metadata/nullable shapes, cell/formula counts, exact clean save bytes, edited save/reopen, preservation of an unrelated ZIP part, Calamine conversion, and invalid-ZIP rejection. **All 32 trials passed.**
 
-Final numbers and default-profile decision will be appended after a quiet benchmark window. Loopback measurements are not estimates of real broadband latency.
+Raw samples, SHA-256 fingerprints and environment metadata are committed in:
+
+- [1,000-row measurements](packages/xlsx-wasm/measurements/profile-firefox-1000.json)
+- [10,000-row measurements](packages/xlsx-wasm/measurements/profile-firefox-10000.json)
+- [PDF codec compilation measurements](packages/xlsx-wasm/measurements/profile-pdf-codecs.json)
+
+## XLSX binary and 1,000-row results
+
+Sizes are exact bytes. All timings are medians in milliseconds. All Rust profiles use LTO, one codegen unit, `panic=abort`, and stripping.
+
+| Profile                     |           Raw |        gzip-9 |     Brotli-11 | Cold load | Parse/index | Cold recalc | Warm recalc |
+| --------------------------- | ------------: | ------------: | ------------: | --------: | ----------: | ----------: | ----------: |
+| `s` (`release`)             |     4,532,631 |     1,465,970 |       983,082 |       170 |          56 |          47 |           4 |
+| `z` (`small`)               |     4,146,170 |     1,301,946 |       902,161 |       157 |          82 |          70 |           5 |
+| **`3` (`speed`, selected)** | **4,981,908** | **1,640,009** | **1,087,643** |   **165** |      **44** |      **37** |       **3** |
+| `s` + Binaryen `-Oz`        |     4,184,763 |     1,498,829 |     1,030,757 |       159 |          54 |          47 |           4 |
+
+Binaryen `-Oz` reduced raw size but **increased gzip and Brotli size** relative to the same Rust `s` input. The `z` profile saved another 80,921 Brotli bytes versus `s` but made 10,000-row cold recalculation 43% slower. Neither is the default.
+
+## 10,000-row results
+
+| Profile              | Cold load | Parse/index | Cold recalc | Warm recalc |
+| -------------------- | --------: | ----------: | ----------: | ----------: |
+| `s`                  |       196 |         446 |         493 |          39 |
+| `z`                  |       170 |         531 |         707 |          52 |
+| **`3`, selected**    |   **177** |     **316** |     **350** |      **33** |
+| `s` + Binaryen `-Oz` |       172 |         394 |         410 |        35.5 |
+
+Selected-profile WASM linear memory after the complete scripted workload was **5,505,024 bytes** at 1,000 rows and **25,493,504 bytes** at 10,000 rows. This excludes JavaScript objects, main-thread document state and browser overhead, and is not a peak-RSS measurement.
+
+Selected binary SHA-256: `c2fcc7d257ed4a8959f4f184033d41674e00941385c0803d2376bd9ea5c8274b`.
+
+## Retained PDF.js 6.2.108 codec modules
+
+Each timing is the median of **3 fresh-browser trials** using `WebAssembly.compileStreaming` in a dedicated Worker. These measure fetch/compile, **not decode/render throughput or fidelity**. All **27 compilation trials passed**. No JPX/JBIG2/ICC-specific semantic fixtures were available, so those benchmarks are explicitly **not run**.
+
+| Module   | Variant            |     Raw | gzip-9 | Brotli-11 | Fetch/compile ms |
+| -------- | ------------------ | ------: | -----: | --------: | ---------------: |
+| OpenJPEG | upstream, selected | 252,032 | 82,944 |    68,190 |               14 |
+| OpenJPEG | `-Oz`              | 251,248 | 83,002 |    68,308 |               13 |
+| OpenJPEG | `-O3`              | 251,950 | 82,987 |    68,199 |               13 |
+| JBIG2    | upstream, selected | 104,852 | 40,466 |    32,420 |               12 |
+| JBIG2    | `-Oz`              | 104,248 | 40,495 |    32,455 |               11 |
+| JBIG2    | `-O3`              | 104,856 | 40,444 |    32,318 |                8 |
+| QCMS     | upstream, selected |  96,589 | 35,810 |    29,090 |               13 |
+| QCMS     | `-Oz`              |  95,980 | 36,146 |    29,229 |               12 |
+| QCMS     | `-O3`              |  96,327 | 36,120 |    29,159 |               10 |
+
+The baseline codec total is **453,473 raw / 159,220 gzip / 129,700 Brotli bytes**, loaded only for PDFs that need them. QuickJS is not used because PDF document scripting is disabled; its 469,105-byte WASM should not be copied into the web assets.
+
+## Verified loading and engine design
+
+- Real production-Vite-bundled client smoke observed **zero WASM requests before intent**, and **zero main-thread compile/instantiate calls** while opening, recalculating and saving a workbook. The shell/client constructor never awaits WASM; use `prewarm()` after paint/idle or on intent. Shell first-contentful-paint and Lighthouse remain separate integration measurements.
+- Existing Rust parsers remain shared with the native sidecar. A seekable immutable memory source replaces OS files; worker-local chunk maps replace temporary disk caches. The same metadata/styles/visuals/formula parser runs synchronously inside a dedicated Worker instead of spawning native threads.
+- Calamine conversion and IronCalc recalculation are actual Rust/WASM calls. Models persist across edits and rebuild when undo shrinks the complete pending edit set. Legacy-format conversion preserves the native converter's limitations and does not claim byte fidelity.
+- Clean XLSX archive saves return identical original bytes. Edited saves raw-copy untouched compressed members; the existing gateway owns XML mutations. The memory adapter tests reject unsafe edit paths and under-declared DEFLATE expansion.
+- No WASI/system import namespaces occur in the generated module. The only WASM imports are generated wasm-bindgen JavaScript bindings. No Electron or Node runtime is part of this client/worker graph.
+- Browser input caps: **128 MiB compressed workbook**, **64 MiB per decoded entry**, **256 MiB total decoded archive**. Actual decoded lengths are checked, not only ZIP declarations. Full-sheet indexes live in worker memory; extremely large books are less scalable than the native disk-streaming design.
+- A panic/trap, crash or timeout terminates the worker and invalidates its sessions. The client rejects pending work and signals recovery; the editor retains its original bytes and must reopen/reapply edits. Without shared memory, a synchronous WASM call cannot cooperate with cancellation; disposing the worker terminates it from the caller.
 
 ## Native/Node dependency decisions
 
-| Capability | Browser decision | Limitation |
-| --- | --- | --- |
-| Rust XLSX sidecar | wasm-bindgen dedicated Worker; same parser + Calamine + IronCalc | Memory-indexed; input 128 MiB, entry 64 MiB, expanded archive 256 MiB caps |
-| IronCalc ZIP importer | Preserve source; disable unused bzip2/zstd/AES features in scoped vendor manifest | Password-encrypted/non-DEFLATE files unsupported |
-| Slides HarfBuzz | Browser Canvas/FontFace shapes and draws matching font aliases | Cross-platform font/line-break equivalence needs visual testing |
-| Font filesystem scans | Embedded font bytes and lazy browser FontFace loading | No OS-font enumeration; packaged CJK unicode-range subsets absent |
-| SQLite full-device search | Exclude desktop crawler/index; browser-local recent files and editor search | No whole-device content search |
-| PDF.js OpenJPEG/JBIG2/QCMS | Retain on-demand codec WASM in PDF.js Worker | Codec-specific semantic benchmarks not run |
-| PDF QuickJS | Omit unused scripting runtime; PDF document scripting disabled | Interactive document scripts/XFA unsupported |
-| PDFium / HarfBuzz font subsetter | Exclude native-font-dependent content rewrite; use PDF.js + pdf-lib for supported operations | Existing PDF content rewrite, secure redaction, PDF-to-Word unavailable in browser adapter |
-| Swift Vision / Windows OCR | Drop native helper processes; visible unsupported capability | No OCR model download in baseline |
-| Desktop CLI / updater / OS menus / process tools | Exclude from web graph; browser shell/platform substitutes | Desktop-specific functions intentionally unavailable |
-| Desktop AI subprocess tools | Exclude; user-initiated BYOK browser provider adapters | Provider CORS restrictions still apply |
+| Capability                                       | Browser decision                                                                         | Limitation                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Rust XLSX sidecar                                | wasm-bindgen worker; shared parser + Calamine + IronCalc                                 | Memory-indexed, bounded input sizes                                                           |
+| IronCalc ZIP importer                            | Unchanged source; scoped vendor manifest disables unused bzip2/zstd/AES                  | Password-encrypted/non-DEFLATE files unsupported                                              |
+| Slides HarfBuzz                                  | Canvas/FontFace shapes and draws matching font aliases                                   | Cross-platform font/line-break equivalence needs visual testing                               |
+| Font filesystem scans                            | Embedded font bytes and lazy browser FontFace loading                                    | No OS-font enumeration; bundled CJK unicode-range subsets absent                              |
+| SQLite full-device search                        | Exclude desktop crawler/index; browser-local recent files and editor search              | No whole-device content search                                                                |
+| PDF.js OpenJPEG/JBIG2/QCMS                       | Retain lazy codec WASM in PDF.js Worker                                                  | Codec semantic/throughput benchmarks not run                                                  |
+| PDF QuickJS                                      | Omit unused scripting runtime; PDF scripting disabled                                    | Interactive document scripts/XFA unsupported                                                  |
+| PDFium / HarfBuzz subsetter                      | Exclude native-font-dependent content rewrite; PDF.js + pdf-lib for supported operations | Existing PDF content rewrite, secure redaction and PDF-to-Word unavailable in browser adapter |
+| Swift Vision / Windows OCR                       | Drop native helper processes; visible unsupported capability                             | No OCR language-model download in baseline                                                    |
+| Desktop CLI / updater / OS menus / process tools | Exclude from web graph; browser shell/platform substitutes                               | Desktop-only functions intentionally unavailable                                              |
+| Desktop AI subprocess tools                      | Exclude; user-initiated BYOK browser adapters                                            | Provider CORS restrictions still apply                                                        |
 
-The inventory script found 563 native-oriented imports in 218 source files in this pre-integration checkout. These include intentionally retained desktop code and build tools, so the count does not imply those dependencies are bundled. The shell's generated-module graph check must separately reject Electron/Node in the actual web build.
+The source inventory found 563 native-oriented imports in 218 files in the pre-integration checkout. It includes retained desktop code and build tools and **does not mean those files are bundled**. The shell's module-graph gate separately rejects Electron/Node dependencies in the actual browser build.
 
-## Verification limits
+## Reproduction and remaining gates
 
-Existing native Rust tests passed (208), and five additional memory/archive/recalc/conversion/bomb tests passed. Worker client tests passed (5). Package TypeScript checking and production-bundled Firefox smoke passed. Full shell integration, upstream OOXML fixture corpus, Chromium/WebKit suite gates, font fidelity and Lighthouse remain integration-owner checks; do not infer them from these worker results.
+`packages/xlsx-wasm/scripts/build.mjs --all` builds all three Rust profiles. Set `WASM_OPT` to Binaryen 123 to create separate optimizer candidates. No optimizer is required for the selected default `speed` build. See [the package README](packages/xlsx-wasm/README.md) for toolchain prerequisites and client contracts.
+
+```
+npm run build:profiles -w @gladoffice/xlsx-wasm
+XLSX_WASM_PROFILE=release WASM_OPT=/path/to/wasm-opt npm run build -w @gladoffice/xlsx-wasm
+XLSX_WASM_PROFILE=speed npm run build -w @gladoffice/xlsx-wasm
+XLSX_BROWSER=firefox XLSX_PROFILES=release,small,speed,release-oz XLSX_TRIALS=5 XLSX_ROWS=1000 npm run profile -w @gladoffice/xlsx-wasm
+XLSX_BROWSER=firefox XLSX_PROFILES=release,small,speed,release-oz XLSX_TRIALS=3 XLSX_ROWS=10000 npm run profile -w @gladoffice/xlsx-wasm
+WASM_OPT=/path/to/wasm-opt node packages/xlsx-wasm/scripts/profile-codecs.mjs --prepare
+node packages/xlsx-wasm/scripts/profile-codecs.mjs
+```
+
+The `release-oz` candidate requires a build with `WASM_OPT` set. Browser executables and required system libraries must be installed independently.
+
+Passed: existing native Rust suite (208 tests), five new memory-path/archive/recalc/conversion/bomb tests, five client lifecycle tests, package TypeScript and ESLint, actual production-bundled Firefox client smoke, and the measurements above. Full-suite integration, upstream browser OOXML fixture corpus, Chromium/WebKit, font fidelity, initial JS budget and Lighthouse are **separate integration-owner gates**. Environment launch/library failures must not be recorded as passing browser tests.
