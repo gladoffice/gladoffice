@@ -196,11 +196,43 @@ test('shell theme and completed saves do not reset Markdown content or suppress 
   expect(await page.evaluate(() => window.harness.dirty.at(-1))).toBe(true)
 })
 
+test('plaintext files serialize the visible source editor without Markdown conversion', async ({
+  page,
+}) => {
+  const source = '\uFEFFLine one.\r\nKeep *literal* characters and spacing.\r\n'
+  await page.evaluate(
+    (text) => window.harness.open('markdown', text, undefined, 'Notes.txt'),
+    source,
+  )
+  // A shell save can arrive before the source editor's first paint.
+  expect((await page.evaluate(() => window.harness.save())).text).toBe(source)
+  const editor = page.locator('.cm-content')
+  await expect(editor).toContainText('Keep *literal* characters')
+  await editor.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('Additional text.')
+  const saved = await page.evaluate(() => window.harness.save())
+  expect(saved.text).toContain('Keep *literal* characters and spacing.\r\nAdditional text.')
+  expect(saved.text.startsWith('\uFEFF')).toBe(true)
+  expect(saved.mimeType).toBe('text/plain')
+  await page.evaluate(
+    (bytes) => window.harness.open('markdown', undefined, bytes, 'Notes.txt'),
+    saved.bytes,
+  )
+  await expect(page.locator('.cm-content')).toContainText('Additional text.')
+  expect((await page.evaluate(() => window.harness.save())).bytes).toEqual(saved.bytes)
+})
+
 declare global {
   interface Window {
     harness: {
-      open(kind: 'docs' | 'markdown' | 'html', text?: string, bytes?: number[]): Promise<void>
-      save(): Promise<{ bytes: number[]; text: string }>
+      open(
+        kind: 'docs' | 'markdown' | 'html',
+        text?: string,
+        bytes?: number[],
+        name?: string,
+      ): Promise<void>
+      save(): Promise<{ bytes: number[]; text: string; mimeType: string }>
       blankDocx(): Promise<number[]>
       fixtureDocx(): Promise<number[]>
       zipEntries(bytes: number[]): Promise<Record<string, number[]>>

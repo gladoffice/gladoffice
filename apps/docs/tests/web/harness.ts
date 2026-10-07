@@ -11,17 +11,19 @@ const calls = { save: 0, open: 0 }
 const harness = {
   dirty,
   calls,
-  async open(kind: keyof typeof modules, text?: string, bytes?: number[]) {
+  async open(kind: keyof typeof modules, text?: string, bytes?: number[], name?: string) {
     handle?.dispose()
     const file: OfficeFile | undefined =
       text === undefined && bytes === undefined
         ? undefined
         : {
             id: 'browser-contract-file',
-            name: `Fixture.${kind === 'docs' ? 'docx' : kind === 'markdown' ? 'md' : 'html'}`,
+            name:
+              name ?? `Fixture.${kind === 'docs' ? 'docx' : kind === 'markdown' ? 'md' : 'html'}`,
             bytes: bytes ? new Uint8Array(bytes) : new TextEncoder().encode(text),
-            mimeType:
-              kind === 'docs'
+            mimeType: name?.endsWith('.txt')
+              ? 'text/plain'
+              : kind === 'docs'
                 ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
                 : `text/${kind}`,
             lastModified: 12345,

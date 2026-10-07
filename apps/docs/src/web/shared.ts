@@ -49,6 +49,7 @@ export function exactBuffer(bytes: Uint8Array): ArrayBuffer {
 
 export function createSession(context: EditorContext, extension: string, mimeType: string) {
   const id = context.file?.id ?? crypto.randomUUID()
+  const contentType = context.file?.mimeType || mimeType
   let name = context.file?.name ?? `Untitled.${extension}`
   let current: OfficeFile | undefined = context.file
     ? { ...context.file, bytes: context.file.bytes.slice() }
@@ -73,7 +74,7 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
     ) {
       return { ...current, bytes: current.bytes.slice() }
     }
-    return { id, name, bytes: bytes.slice(), mimeType, lastModified: Date.now() }
+    return { id, name, bytes: bytes.slice(), mimeType: contentType, lastModified: Date.now() }
   }
   return {
     id,
@@ -87,7 +88,7 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
       return `${id}/${name}`
     },
     makeFile,
-    objectUrl(bytes: Uint8Array, type = mimeType) {
+    objectUrl(bytes: Uint8Array, type = contentType) {
       const url = URL.createObjectURL(new Blob([exactBuffer(bytes)], { type }))
       urls.add(url)
       return url
