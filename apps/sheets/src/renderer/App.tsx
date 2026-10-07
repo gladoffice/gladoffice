@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: route browser saves through the suite persistence boundary.
+import { hostedAccountUiAllowed } from '../shared/web-capabilities'
 import { focusWorksheet } from './sheet-focus'
 import {
   activateFormulaClosure,
@@ -1415,22 +1416,24 @@ export function App({
             }
             return next
           })
-          // Signed-out failures get an inline sign-in button; detected via
-          // gsk status rather than matching the localized error text
-          void window.desktopApi
-            .aiGskStatus()
-            .then((status) => {
-              if (status.loggedIn) return
-              setChat((previous) => {
-                const next = [...previous]
-                const last = next.at(-1)
-                if (last?.role === 'assistant' && last.isError) {
-                  next[next.length - 1] = { ...last, loginRequired: true }
-                }
-                return next
+          if (hostedAccountUiAllowed()) {
+            // Signed-out failures get an inline sign-in button; detected via
+            // gsk status rather than matching the localized error text
+            void window.desktopApi
+              .aiGskStatus()
+              .then((status) => {
+                if (status.loggedIn) return
+                setChat((previous) => {
+                  const next = [...previous]
+                  const last = next.at(-1)
+                  if (last?.role === 'assistant' && last.isError) {
+                    next[next.length - 1] = { ...last, loginRequired: true }
+                  }
+                  return next
+                })
               })
-            })
-            .catch(() => {})
+              .catch(() => {})
+          }
           setAiRunScope(undefined)
           void autoSaveCompletedAiRun().finally(() => setAiBusy(false))
         },
@@ -4267,7 +4270,9 @@ export function App({
   ): Promise<SaveOutcome> {
     const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
     if (web && !web.serializing && mode !== 'recovery' && !quiet) {
-      window.dispatchEvent(new CustomEvent('gladoffice-save-request', { detail: { saveAs: mode === 'save-as' } }))
+      window.dispatchEvent(
+        new CustomEvent('gladoffice-save-request', { detail: { saveAs: mode === 'save-as' } }),
+      )
       return { ok: true }
     }
     if (!(await commitActiveEditor())) return { ok: false }
