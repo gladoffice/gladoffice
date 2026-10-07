@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: mock the replacement neutral icon export.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -6,7 +8,7 @@ import { buildExtensions } from '../src/renderer/editor/extensions'
 import { Ribbon } from '../src/renderer/components/Ribbon'
 
 // The assistant is unrelated to quick-access file actions.
-vi.mock('../src/renderer/ai/AiPanel', () => ({ GensparkMark: () => null }))
+vi.mock('../src/renderer/ai/AiPanel', () => ({ GladOfficeMark: () => null }))
 
 beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
 const cleanups: Array<() => void> = []
