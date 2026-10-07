@@ -1882,7 +1882,7 @@ export function App() {
   // copy to the main process every 30s; a normal save (or discarding on close) removes
   // it, and reopening the file offers Restore/Discard when a newer copy exists.
   useEffect(() => {
-    if (tornDown) return
+    if (tornDown || getDocsWebHost()) return
     const timer = window.setInterval(() => {
       void writeRecoveryCopyImpl(fileCtxRef.current)
     }, 30_000)
