@@ -24,10 +24,16 @@ import {
 const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
 export async function createSheetsBridge(context: EditorContext) {
-  const client = new XlsxWorkerClient()
   const services = createBrowserServices(context)
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
+  const client = new XlsxWorkerClient({
+    onFatalError: () => {
+      for (const id of snapshotSessions) sessions.delete(id)
+      snapshotSessions.clear()
+      services.emit('onSidecarCrashed')
+    },
+  })
   let saveTail: Promise<unknown> = Promise.resolve()
   let useOriginal = false
   const transfers = new Map<
@@ -155,8 +161,19 @@ export async function createSheetsBridge(context: EditorContext) {
         }),
       ),
     reopenWorkbook: async (id: string) => {
-      const file = await context.platform.files.get(id)
-      return file ? (await open(file)).metadata : null
+      // Recover from the same immutable input the cumulative journal targets,
+      // not a newer saved snapshot that would replay structural edits twice.
+      const original = [...sessions.values()].find(
+        (session) => session.file.id === id && !snapshotSessions.has(session.metadata.sessionId),
+      )
+      const file = original?.file ?? (await context.platform.files.get(id))
+      if (!file) return null
+      const reopened = await open(file, original?.metadata.unsavedNew === true)
+      if (original === current) {
+        sessions.delete(current.metadata.sessionId)
+        current = reopened
+      }
+      return reopened.metadata
     },
     readWorkbookRange: async (request: any) => {
       sessionFor(request.sessionId)
