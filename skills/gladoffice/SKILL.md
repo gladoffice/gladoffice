@@ -1,3 +1,4 @@
+<!-- Modified by GladOffice: rebrand inherited upstream source. -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 ---
 name: gladoffice

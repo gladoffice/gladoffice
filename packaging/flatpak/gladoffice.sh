@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modified by GladOffice: rebrand inherited upstream source.
 # SPDX-License-Identifier: Apache-2.0
 # GladOffice Flatpak launcher (packaging/flatpak, gladoffice#1858). The first
 # launch unpacks the extra-data deb into /app/extra/app, then Zypak runs the
