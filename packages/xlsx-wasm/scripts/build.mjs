@@ -6,7 +6,7 @@ import path from 'node:path'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const profiles = process.argv.includes('--all')
   ? ['release', 'small', 'speed']
-  : [process.env.XLSX_WASM_PROFILE ?? 'release']
+  : [process.env.XLSX_WASM_PROFILE ?? 'speed']
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' })
   if (result.error)
@@ -56,7 +56,7 @@ for (const profile of profiles) {
     ])
   }
 }
-const selected = process.env.XLSX_WASM_PROFILE ?? 'release'
+const selected = process.env.XLSX_WASM_PROFILE ?? 'speed'
 mkdirSync(path.join(root, 'generated'), { recursive: true })
 for (const file of [
   'gladoffice_xlsx_wasm.js',

@@ -1,0 +1,147 @@
+{
+  "license": "Apache-2.0",
+  "sourceCommit": "2027f5501efc7bdcf77d2e54d89fee418bf2a840",
+  "coordinatorQuietWindowUtc": "2026-10-07T22:45:25Z/2026-10-07T22:49:17Z",
+  "pdfjsVersion": "6.2.108",
+  "recordedAt": "2026-10-07T22:49:04.623Z",
+  "trials": 3,
+  "browser": "Firefox",
+  "method": "Fresh browser per trial, dedicated Worker compileStreaming, no-store loopback HTTP. Compilation only; codec decode/render semantic benchmarks NOT RUN.",
+  "files": [
+    {
+      "name": "openjpeg.wasm",
+      "variant": "upstream",
+      "relative": "upstream/openjpeg.wasm",
+      "rawBytes": 252032,
+      "gzipBytes": 82944,
+      "brotliBytes": 68190,
+      "samples": [
+        13,
+        14,
+        65
+      ],
+      "medianLoadCompileMs": 14,
+      "wasmSha256": "004a0e62db930ba9ff2a22212f4554d0bb57a0635a8287caf70f98117cee14ba"
+    },
+    {
+      "name": "openjpeg.wasm",
+      "variant": "oz",
+      "relative": "oz/openjpeg.wasm",
+      "rawBytes": 251248,
+      "gzipBytes": 83002,
+      "brotliBytes": 68308,
+      "samples": [
+        18,
+        12,
+        13
+      ],
+      "medianLoadCompileMs": 13,
+      "wasmSha256": "eee90187001412082c0df4d201c97ab3c459c0df869e3178c8d8a5d76847f5d9"
+    },
+    {
+      "name": "openjpeg.wasm",
+      "variant": "o3",
+      "relative": "o3/openjpeg.wasm",
+      "rawBytes": 251950,
+      "gzipBytes": 82987,
+      "brotliBytes": 68199,
+      "samples": [
+        16,
+        13,
+        11
+      ],
+      "medianLoadCompileMs": 13,
+      "wasmSha256": "d1f579894964c086a0202bd4e9ae4113aa64b138ff33f819ad3e3572c8020185"
+    },
+    {
+      "name": "jbig2.wasm",
+      "variant": "upstream",
+      "relative": "upstream/jbig2.wasm",
+      "rawBytes": 104852,
+      "gzipBytes": 40466,
+      "brotliBytes": 32420,
+      "samples": [
+        22,
+        12,
+        11
+      ],
+      "medianLoadCompileMs": 12,
+      "wasmSha256": "e6bee67724a7b5436fe8162638e3708cfc8d52b6342db69a49715e30ff27cfdc"
+    },
+    {
+      "name": "jbig2.wasm",
+      "variant": "oz",
+      "relative": "oz/jbig2.wasm",
+      "rawBytes": 104248,
+      "gzipBytes": 40495,
+      "brotliBytes": 32455,
+      "samples": [
+        8,
+        26,
+        11
+      ],
+      "medianLoadCompileMs": 11,
+      "wasmSha256": "7dda7f20dbbfadcdb4f3561d3b14e00336bb64c4d7df8aa278cd2cd10b76b3a8"
+    },
+    {
+      "name": "jbig2.wasm",
+      "variant": "o3",
+      "relative": "o3/jbig2.wasm",
+      "rawBytes": 104856,
+      "gzipBytes": 40444,
+      "brotliBytes": 32318,
+      "samples": [
+        8,
+        8,
+        24
+      ],
+      "medianLoadCompileMs": 8,
+      "wasmSha256": "8ee4dee586c18ba4e10101867e745dc228540b0aa1f722ab718d08bf8ecd2e09"
+    },
+    {
+      "name": "qcms_bg.wasm",
+      "variant": "upstream",
+      "relative": "upstream/qcms_bg.wasm",
+      "rawBytes": 96589,
+      "gzipBytes": 35810,
+      "brotliBytes": 29090,
+      "samples": [
+        10,
+        13,
+        14
+      ],
+      "medianLoadCompileMs": 13,
+      "wasmSha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
+    },
+    {
+      "name": "qcms_bg.wasm",
+      "variant": "oz",
+      "relative": "oz/qcms_bg.wasm",
+      "rawBytes": 95980,
+      "gzipBytes": 36146,
+      "brotliBytes": 29229,
+      "samples": [
+        8,
+        12,
+        15
+      ],
+      "medianLoadCompileMs": 12,
+      "wasmSha256": "3b6e1a7d5fd0cd689a37a2253c4fc7ab8798e1c1d2e4fb7f17c53c8c9a229153"
+    },
+    {
+      "name": "qcms_bg.wasm",
+      "variant": "o3",
+      "relative": "o3/qcms_bg.wasm",
+      "rawBytes": 96327,
+      "gzipBytes": 36120,
+      "brotliBytes": 29159,
+      "samples": [
+        70,
+        9,
+        10
+      ],
+      "medianLoadCompileMs": 10,
+      "wasmSha256": "480d4e602f1614b4a986892b70993cdf1aaddaece95fd8ff07d5aa03cff6130a"
+    }
+  ]
+}
