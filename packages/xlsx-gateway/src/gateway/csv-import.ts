@@ -5,6 +5,7 @@
 /// (leading zeros survive). The converted file is a fresh workbook.
 
 import JSZip from 'jszip'
+import { Buffer } from 'buffer'
 
 import { encodeXlsxEscapes } from './xlsx-escapes'
 import { DEFAULT_THEME_XML } from './xlsx-default-theme'

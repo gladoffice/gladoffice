@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FontMetricsProvider, FontMetrics, RunStyle } from '@genoffice/pptx-render'
+import { displayFontFamily } from '../renderer/konva-adapter'
+import { documentFallbackFamily, loadDocumentSubsets } from '../../../sheets/src/web/lazy-fonts'
 import type { OpenedPptx } from '@genoffice/pptx-engine'
 
 /** Browser Canvas uses the browser's native shaping engine, including RTL,
@@ -7,15 +9,17 @@ import type { OpenedPptx } from '@genoffice/pptx-engine'
 export class BrowserFontMetrics implements FontMetricsProvider {
   private readonly canvas = document.createElement('canvas')
   private readonly ctx = this.canvas.getContext('2d')!
-  displayFamily(style: RunStyle): string {
+  displayFamily(style: RunStyle, text = ''): string {
+    const scriptFamily = documentFallbackFamily(text)
+    if (scriptFamily) return scriptFamily
     return /^(Calibri|Aptos|Aptos Narrow)$/i.test(style.fontFamily) ? 'Carlito' : style.fontFamily
   }
-  private prepare(style: RunStyle): void {
-    this.ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? 'bold ' : ''}${style.fontSizePx}px ${JSON.stringify(this.displayFamily(style))}`
+  private prepare(style: RunStyle, text = ''): void {
+    this.ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? 'bold ' : ''}${style.fontSizePx}px ${displayFontFamily(this.displayFamily(style, text))}`
     this.ctx.fontKerning = style.kerning === false ? 'none' : 'normal'
   }
   measure(text: string, style: RunStyle): number {
-    this.prepare(style)
+    this.prepare(style, text)
     return this.ctx.measureText(text).width
   }
   metrics(style: RunStyle): FontMetrics {
@@ -48,6 +52,7 @@ export async function loadDeckFonts(opened: OpenedPptx): Promise<void> {
     for (const [key, v] of Object.entries(obj)) if (key !== 'anchor') collect(v)
   }
   collect(opened.deck.slides)
+  await loadDocumentSubsets(JSON.stringify(opened.deck.slides))
   if (faces.size === 0) faces.set('16px Carlito', 'BESbswy')
   await Promise.all(
     [...faces].map(([font, text]) => document.fonts.load(font, text).catch(() => [])),

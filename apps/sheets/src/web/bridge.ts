@@ -5,6 +5,7 @@ import { blankXlsxBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
 import { sha256 } from '@genoffice/xlsx-gateway/gateway/xlsx-core'
 import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { Buffer } from 'buffer'
+import { loadDocumentSubsets } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
 import { planWorkbookChanges } from './save-plan'
@@ -130,9 +131,11 @@ export async function createSheetsBridge(context: EditorContext) {
       const file = await context.platform.files.get(id)
       return file ? (await open(file)).metadata : null
     },
-    readWorkbookRange: (request: any) => {
+    readWorkbookRange: async (request: any) => {
       sessionFor(request.sessionId)
-      return client.readRange(request)
+      const result = await client.readRange(request)
+      await loadDocumentSubsets(JSON.stringify(result))
+      return result
     },
     readWorkbookFormulas: (request: any) => {
       sessionFor(request.sessionId)

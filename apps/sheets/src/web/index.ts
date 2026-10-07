@@ -6,6 +6,7 @@ import { applyAiPanelPrefs, installScreenTips } from '@genoffice/ui'
 import { App } from '../renderer/App'
 import { LocaleProvider, setModuleLang } from '../renderer/i18n/locale'
 import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/cell-font-fallback'
+import { installDocumentFontTail } from './lazy-fonts'
 import { createSheetsBridge } from './bridge'
 import '@genoffice/ui/tokens.css'
 import '@genoffice/ui/screentip.css'
@@ -17,6 +18,7 @@ import '@genoffice/ui/ai-panel-prefs.css'
 import '@genoffice/ui/ai-scope-quote.css'
 import '@univerjs/preset-sheets-core/lib/index.css'
 import '../renderer/styles.css'
+import '../../../docs/src/renderer/fonts/fonts.css'
 
 /** Executed in the shell's per-tab iframe; no global styles/API leak to another tab. */
 export async function mountEditor(
@@ -30,6 +32,7 @@ export async function mountEditor(
   document.documentElement.dir = 'ltr'
   installScreenTips()
   installCanvasFontFallback()
+  installDocumentFontTail()
   await registerCellFontAliases()
   await document.fonts.load('16px Calibri', '0123456789')
   const bridge = await createSheetsBridge(context)
