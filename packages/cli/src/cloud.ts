@@ -40,8 +40,16 @@ export async function prepareCloud(env: NodeJS.ProcessEnv): Promise<void> {
   const proxy = proxyUrlFromEnv(env)
   if (proxy) {
     setGskProxyUrl(proxy)
-    const { ProxyAgent, setGlobalDispatcher } = await import('undici')
-    setGlobalDispatcher(new ProxyAgent(proxy))
+    const { EnvHttpProxyAgent, setGlobalDispatcher } = await import('undici')
+    // Preserve the selected external proxy, but keep NO_PROXY destinations
+    // (including local MCP servers) direct. Use the caller's environment only.
+    setGlobalDispatcher(
+      new EnvHttpProxyAgent({
+        httpProxy: proxy,
+        httpsProxy: proxy,
+        noProxy: env.no_proxy ?? env.NO_PROXY ?? '',
+      }),
+    )
   }
   const packaged = packagedResourcesDir()
   if (packaged && !env.GSK_CLI_PATH) {
