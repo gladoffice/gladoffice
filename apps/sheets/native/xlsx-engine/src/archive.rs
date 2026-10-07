@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
 //! Session-less archive commands backing the streaming save channel: the
 //! TypeScript gateway generates patched entry contents, this module reads
 //! individual entries and reassembles the package. Untouched entries are
 //! copied as raw compressed bytes, so preservation holds by construction.
 
+use crate::source_file::SourceFile as File;
 use std::collections::HashSet;
-use std::fs::{self, File};
+use std::fs;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
@@ -90,7 +93,10 @@ pub fn scan_entries_for_text(
     Ok(matches)
 }
 
-fn entry_text_contains(entry: impl std::io::Read, needle: &str) -> Result<bool, SidecarError> {
+pub(crate) fn entry_text_contains(
+    entry: impl std::io::Read,
+    needle: &str,
+) -> Result<bool, SidecarError> {
     use quick_xml::events::Event;
     // Text runs are searched when the element closes; the tail keeps needle
     // matches alive across the accumulation cap.
@@ -236,7 +242,7 @@ fn write_entry(
     Ok(())
 }
 
-fn validate_edit_sets(
+pub(crate) fn validate_edit_sets(
     source_names: &HashSet<&str>,
     replacements: &[EntryContent],
     removals: &[String],
@@ -416,7 +422,7 @@ fn open_validated(path: &Path) -> Result<ZipArchive<File>, SidecarError> {
 
 /// Canonical name of every entry, first occurrence winning when two raw
 /// names collapse to the same canonical one (matches `zip_entry` lookup).
-fn canonical_names(archive: &ZipArchive<File>) -> Vec<Option<String>> {
+pub(crate) fn canonical_names(archive: &ZipArchive<File>) -> Vec<Option<String>> {
     let mut seen = HashSet::new();
     (0..archive.len())
         .map(|index| {
@@ -426,7 +432,9 @@ fn canonical_names(archive: &ZipArchive<File>) -> Vec<Option<String>> {
         .collect()
 }
 
-fn manifest_of(archive: &mut ZipArchive<File>) -> Result<Vec<ArchiveEntry>, SidecarError> {
+pub(crate) fn manifest_of(
+    archive: &mut ZipArchive<File>,
+) -> Result<Vec<ArchiveEntry>, SidecarError> {
     let names = canonical_names(archive);
     let mut entries = Vec::with_capacity(archive.len());
     for (index, name) in names.into_iter().enumerate() {

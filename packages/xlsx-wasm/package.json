@@ -1,0 +1,29 @@
+{
+  "name": "@gladoffice/xlsx-wasm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Dedicated-worker, byte-only browser port of the Apache-2.0 XLSX sidecar",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:profiles": "node scripts/build.mjs --all",
+    "profile": "node scripts/profile.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:rust": "cargo test --manifest-path ../../apps/sheets/native/xlsx-engine/Cargo.toml --lib",
+    "test:browser": "node scripts/smoke-browser.mjs",
+    "audit:native": "node scripts/audit-native.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11",
+    "jszip": "^3.10.1",
+    "vite": "^7.3.1",
+    "playwright-core": "^1.61.1"
+  }
+}

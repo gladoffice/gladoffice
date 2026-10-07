@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
+use crate::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
-use std::fs::{self, File};
+use std::fs;
 use std::io::{BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -14,12 +17,16 @@ use uuid::Uuid;
 use zip::ZipArchive;
 
 pub mod archive;
+pub mod browser;
 pub mod convert;
 pub mod recalc;
 mod richdata;
 mod shared_formulas;
+mod source_file;
 mod visuals;
 
+#[cfg(test)]
+mod browser_tests;
 mod cell_images;
 mod refs;
 mod sparklines;
@@ -51,7 +58,7 @@ const RANGE_WAIT: Duration = Duration::from_millis(750);
 const RANGE_WAIT_MAX_LAG_ROWS: usize = 16 * CHUNK_ROW_COUNT;
 const MAX_FORMULA_CELLS: usize = 100_000;
 
-#[derive(Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 struct ChunkData {
     cells: Vec<CellRecord>,
     rows: Vec<RowProperty>,
@@ -206,7 +213,54 @@ impl WorkbookSessions {
         }
         let canonical_path = path.canonicalize()?;
         let file = File::open(&canonical_path)?;
-        let mut archive = ZipArchive::new(file)?;
+        let name = canonical_path
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or("workbook.xlsx")
+            .to_owned();
+        self.open_source(
+            ZipArchive::new(file)?,
+            canonical_path,
+            None,
+            name,
+            locale,
+            short_date_format,
+            cancelled,
+        )
+    }
+
+    /// The byte boundary used exclusively by a dedicated browser worker.
+    pub fn open_bytes(
+        &mut self,
+        bytes: Vec<u8>,
+        name: &str,
+        locale: &str,
+        short_date_format: Option<&str>,
+    ) -> Result<WorkbookMetadata, SidecarError> {
+        browser::open_archive(&bytes)?;
+        let bytes: Arc<[u8]> = bytes.into();
+        self.open_source(
+            ZipArchive::new(File::memory(Arc::clone(&bytes)))?,
+            PathBuf::new(),
+            Some(bytes),
+            name.to_owned(),
+            locale,
+            short_date_format,
+            &AtomicBool::new(false),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn open_source(
+        &mut self,
+        mut archive: ZipArchive<File>,
+        canonical_path: PathBuf,
+        source_bytes: Option<Arc<[u8]>>,
+        name: String,
+        locale: &str,
+        short_date_format: Option<&str>,
+        cancelled: &AtomicBool,
+    ) -> Result<WorkbookMetadata, SidecarError> {
         archive::validate_entries(&mut archive)?;
         // The archive is open and validated and nothing has been written to
         // disk yet, so abandoning here costs only the parse already done.
@@ -399,30 +453,35 @@ impl WorkbookSessions {
             return Err(SidecarError::cancelled());
         }
         let session_id = Uuid::new_v4().to_string();
-        let mut cache_directory = create_cache_directory(&session_id, cancelled)?;
-        let name = canonical_path
-            .file_name()
-            .and_then(|value| value.to_str())
-            .unwrap_or("workbook.xlsx")
-            .to_owned();
+        let mut cache_directory = if source_bytes.is_none() {
+            Some(create_cache_directory(&session_id, cancelled)?)
+        } else {
+            None
+        };
         self.sessions.insert(
             session_id.clone(),
             WorkbookSession {
                 path: canonical_path,
+                source_bytes,
                 sheets: sheets.clone(),
                 runtimes,
                 shared_strings,
                 styled_xfs,
                 color_context: Arc::new(color_context),
                 visuals: visual_objects.clone(),
-                cache_directory: cache_directory.path().to_path_buf(),
+                cache_directory: cache_directory
+                    .as_ref()
+                    .map(|dir| dir.path().to_path_buf())
+                    .unwrap_or_default(),
                 cancelled: Arc::new(AtomicBool::new(false)),
             },
         );
         // The session now owns the directory; Close reclaims it. Committing
         // only after the insert keeps the two in lockstep, so a directory
         // that survives the open always has a session behind it.
-        cache_directory.commit();
+        if let Some(directory) = &mut cache_directory {
+            directory.commit();
+        }
         Ok(WorkbookMetadata {
             session_id,
             name,
@@ -526,7 +585,7 @@ impl WorkbookSessions {
             .map(str::to_owned)
             .or_else(|| session.header_footer_picture_path(visual_id))
             .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook image.".into()))?;
-        let file = File::open(&session.path)?;
+        let file = session.source()?;
         let mut archive = ZipArchive::new(file)?;
         visuals::read_media(&mut archive, &media_path)
     }
@@ -548,6 +607,7 @@ impl Drop for WorkbookSessions {
 
 struct WorkbookSession {
     path: PathBuf,
+    source_bytes: Option<Arc<[u8]>>,
     sheets: Vec<SheetMetadata>,
     runtimes: Vec<SheetRuntime>,
     shared_strings: Arc<Vec<SharedString>>,
@@ -559,6 +619,13 @@ struct WorkbookSession {
 }
 
 impl WorkbookSession {
+    fn source(&self) -> Result<File, SidecarError> {
+        match &self.source_bytes {
+            Some(bytes) => Ok(File::memory(Arc::clone(bytes))),
+            None => Ok(File::open(&self.path)?),
+        }
+    }
+
     /// Media path behind a header/footer picture id (`&G` slots live on the
     /// indexed sheet state, so only completed sheets can resolve one).
     fn header_footer_picture_path(&self, picture_id: &str) -> Option<String> {
@@ -576,6 +643,43 @@ impl WorkbookSession {
     }
 
     fn ensure_parser(&mut self, sheet_index: usize) -> Result<(), SidecarError> {
+        if self.source_bytes.is_some() {
+            let mut archive = ZipArchive::new(self.source()?)?;
+            let runtime = &mut self.runtimes[sheet_index];
+            if runtime
+                .state
+                .0
+                .lock()
+                .map_err(|_| SidecarError::Io("Worksheet lock failed".into()))?
+                .complete
+            {
+                return Ok(());
+            }
+            runtime.state.0.lock().unwrap().memory_chunks = Some(HashMap::new());
+            let rich_image_cells = self.sheets[sheet_index]
+                .cell_images
+                .iter()
+                .map(|image| (image.row, image.column))
+                .collect();
+            let result = index_worksheet_archive(
+                &mut archive,
+                &runtime.worksheet_path,
+                sheet_index,
+                &self.cache_directory,
+                &self.shared_strings,
+                &self.styled_xfs,
+                &self.color_context,
+                &rich_image_cells,
+                &runtime.state,
+                &self.cancelled,
+            );
+            let mut index = runtime.state.0.lock().unwrap();
+            match &result {
+                Ok(()) => index.complete = true,
+                Err(error) => index.error = Some(error.to_string()),
+            }
+            return result;
+        }
         let runtime = &mut self.runtimes[sheet_index];
         if runtime.handle.is_some() {
             return Ok(());
@@ -641,7 +745,7 @@ impl WorkbookSession {
                 .indexed_through_row
                 .map_or(range.start_row, |row| range.start_row.saturating_sub(row))
                 >= RANGE_WAIT_MAX_LAG_ROWS;
-        let index = if far_ahead {
+        let index = if far_ahead || index.complete || self.source_bytes.is_some() {
             index
         } else {
             condition
@@ -739,13 +843,26 @@ impl WorkbookSession {
                 .filter_map(|chunk| index.chunk_files.get(&chunk).cloned())
                 .collect::<Vec<_>>()
         };
+        let memory_chunks = index.memory_chunks.as_ref().map(|chunks| {
+            (first_chunk..=last_chunk)
+                .filter_map(|i| chunks.get(&i).cloned())
+                .collect::<Vec<_>>()
+        });
         drop(index);
 
         let mut cells = Vec::new();
         let mut rows = Vec::new();
-        for path in paths {
-            let file = File::open(path)?;
-            let chunk: ChunkData = serde_json::from_reader(BufReader::new(file))?;
+        let chunks = match memory_chunks {
+            Some(chunks) => chunks,
+            None => paths
+                .into_iter()
+                .map(|path| {
+                    let file = File::open(path)?;
+                    Ok(serde_json::from_reader(BufReader::new(file))?)
+                })
+                .collect::<Result<Vec<ChunkData>, SidecarError>>()?,
+        };
+        for chunk in chunks {
             cells.extend(chunk.cells.into_iter().filter(|cell| {
                 cell.row >= range.start_row
                     && cell.row <= range.end_row
@@ -807,7 +924,7 @@ impl WorkbookSession {
                 let _ = handle.join();
             }
         }
-        if self.cache_directory.exists() {
+        if self.source_bytes.is_none() && self.cache_directory.exists() {
             fs::remove_dir_all(&self.cache_directory)?;
         }
         Ok(())
@@ -836,6 +953,7 @@ struct SheetIndex {
     complete: bool,
     error: Option<String>,
     chunk_files: HashMap<usize, PathBuf>,
+    memory_chunks: Option<HashMap<usize, ChunkData>>,
     merges: Vec<MergedRange>,
     hyperlinks: Vec<HyperlinkRecord>,
     conditional_rules: Vec<ConditionalRule>,

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Modified by GladOffice: enable browser random UUID generation.
 [package]
 name = "xlsx-sidecar"
 version = "0.1.0"
@@ -13,7 +15,7 @@ quick-xml = { version = "0.38", features = ["encoding"] }
 roxmltree = "0.21.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-uuid = { version = "1", features = ["v4"] }
+uuid = { version = "1", features = ["v4", "js"] }
 zip = { version = "4", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]

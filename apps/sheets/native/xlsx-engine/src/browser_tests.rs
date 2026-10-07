@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: Apache-2.0
+use super::*;
+use crate::browser::{self, BytesEntry};
+const FIXTURE: &[u8] = include_bytes!("../../../../../packages/xlsx-wasm/tests/fixture.xlsx");
+
+#[test]
+fn browser_open_reads_shared_parser_metadata_and_cells_without_files() {
+    let mut sessions = WorkbookSessions::new();
+    let book = sessions
+        .open_bytes(FIXTURE.to_vec(), "fixture.xlsx", "en", None)
+        .unwrap();
+    assert_eq!(book.name, "fixture.xlsx");
+    assert_eq!(book.sheets.len(), 1);
+    assert!(
+        sessions.sessions[&book.session_id]
+            .cache_directory
+            .as_os_str()
+            .is_empty()
+    );
+    let range = CellRange {
+        start_row: 0,
+        end_row: 2,
+        start_column: 0,
+        end_column: 2,
+    };
+    let result = sessions
+        .read_range(&book.session_id, &book.sheets[0].id, &range)
+        .unwrap();
+    assert_eq!(result.cells.len(), 9);
+    assert!(result.indexing_complete);
+    let formulas = sessions
+        .read_formula_cells(&book.session_id, &book.sheets[0].id)
+        .unwrap();
+    assert_eq!(formulas.cells.len(), 1000);
+    sessions.close(&book.session_id).unwrap();
+    assert!(
+        sessions
+            .read_range(&book.session_id, &book.sheets[0].id, &range)
+            .is_err()
+    );
+}
+
+#[test]
+fn browser_clean_archive_is_byte_identical_and_edited_archive_preserves_other_entries() {
+    assert_eq!(
+        browser::save_archive(FIXTURE, &[], &[], &[]).unwrap(),
+        FIXTURE
+    );
+    let names = vec!["customXml/untouched.xml".to_owned()];
+    let before = browser::read_entries(FIXTURE, &names).unwrap();
+    let output = browser::save_archive(
+        FIXTURE,
+        &[BytesEntry {
+            name: "xl/worksheets/sheet1.xml".into(),
+            bytes: b"<worksheet/>".to_vec(),
+        }],
+        &[],
+        &[],
+    )
+    .unwrap();
+    assert_eq!(
+        browser::read_entries(&output, &names).unwrap()[0].bytes,
+        before[0].bytes
+    );
+    let before_manifest = browser::manifest(FIXTURE).unwrap();
+    let after_manifest = browser::manifest(&output).unwrap();
+    for entry in before_manifest
+        .iter()
+        .filter(|e| e.name != "xl/worksheets/sheet1.xml")
+    {
+        assert_eq!(
+            after_manifest.iter().find(|after| after.name == entry.name),
+            Some(entry)
+        );
+    }
+    assert!(
+        browser::save_archive(
+            FIXTURE,
+            &[],
+            &[],
+            &[BytesEntry {
+                name: "../escape.xml".into(),
+                bytes: vec![]
+            }]
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn browser_ironcalc_reuses_model_and_rebuilds_for_undo() {
+    let mut cache = recalc::BrowserRecalcCache::default();
+    let read = recalc::RecalcRead {
+        sheet: "Sheet1".into(),
+        range: CellRange {
+            start_row: 0,
+            end_row: 0,
+            start_column: 2,
+            end_column: 2,
+        },
+    };
+    let edits = vec![recalc::RecalcEdit {
+        sheet: "Sheet1".into(),
+        row: 0,
+        column: 0,
+        input: "21".into(),
+    }];
+    let result = cache
+        .recalc(
+            "id",
+            FIXTURE,
+            "fixture.xlsx",
+            &edits,
+            std::slice::from_ref(&read),
+        )
+        .unwrap();
+    assert_eq!(result.cells[0].number, Some(42.0));
+    assert!(!result.cached);
+    assert!(
+        cache
+            .recalc(
+                "id",
+                FIXTURE,
+                "fixture.xlsx",
+                &edits,
+                std::slice::from_ref(&read)
+            )
+            .unwrap()
+            .cached
+    );
+    let undo = cache
+        .recalc("id", FIXTURE, "fixture.xlsx", &[], &[read])
+        .unwrap();
+    assert_eq!(undo.cells[0].number, Some(2.0));
+    assert!(!undo.cached);
+}
+
+#[test]
+fn browser_calamine_conversion_is_a_real_readable_workbook() {
+    let bytes = convert::convert_to_xlsx_bytes(FIXTURE).unwrap();
+    let mut sessions = WorkbookSessions::new();
+    let book = sessions
+        .open_bytes(bytes, "converted.xlsx", "en", None)
+        .unwrap();
+    assert_eq!(book.sheets[0].row_count, 1000);
+}
+
+#[test]
+fn browser_rejects_underdeclared_decompression_and_empty_archives() {
+    let mut malicious = FIXTURE.to_vec();
+    // Under-declare an actual worksheet in its central-directory record.
+    let mut changed = false;
+    for i in 0..malicious.len().saturating_sub(46) {
+        if &malicious[i..i + 4] == b"PK\x01\x02" {
+            let length = u16::from_le_bytes([malicious[i + 28], malicious[i + 29]]) as usize;
+            if malicious.get(i + 46..i + 46 + length) == Some(b"xl/worksheets/sheet1.xml") {
+                malicious[i + 24..i + 28].copy_from_slice(&1u32.to_le_bytes());
+                changed = true;
+                break;
+            }
+        }
+    }
+    assert!(changed);
+    assert!(browser::open_archive(&malicious).is_err());
+    assert!(
+        WorkbookSessions::new()
+            .open_bytes(vec![], "bad.xlsx", "en", None)
+            .is_err()
+    );
+}
