@@ -81,20 +81,26 @@ export async function mountAiPanel(
     model.value = ''
     updateHelp()
   })
+  let settingsRevision = 0
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
+    const revision = ++settingsRevision
     try {
-      await setConfiguration({
+      const result = await setConfiguration({
         provider: provider.value as Provider,
         apiKey: key.value,
         model: model.value,
         remember: remember.checked,
         ...(provider.value === 'custom' ? { baseUrl: endpoint.value } : {}),
       })
-      get('settings-status').textContent = remember.checked
-        ? 'Saved in this browser. No network request was made.'
-        : 'Ready for this session. No network request was made.'
+      if (revision !== settingsRevision) return
+      get('settings-status').textContent =
+        result.warning ??
+        (result.configuration.remember
+          ? 'Saved in this browser. No network request was made.'
+          : 'Ready for this session. No network request was made.')
     } catch (error) {
+      if (revision !== settingsRevision) return
       get('settings-status').textContent =
         error instanceof Error ? error.message : 'Could not save settings.'
     }
@@ -103,14 +109,18 @@ export async function mountAiPanel(
   let disposed = false
   let messages: Message[] = []
   get('forget').addEventListener('click', async () => {
+    const revision = ++settingsRevision
     controller?.abort()
+    key.value = ''
+    messages = []
+    get('history').replaceChildren()
     try {
-      await forgetConfiguration()
-      key.value = ''
-      messages = []
-      get('history').replaceChildren()
-      get('settings-status').textContent = 'Key and this conversation were cleared.'
+      const result = await forgetConfiguration()
+      if (revision !== settingsRevision) return
+      get('settings-status').textContent =
+        result.warning ?? 'Key and this conversation were cleared.'
     } catch {
+      if (revision !== settingsRevision) return
       get('settings-status').textContent =
         'Browser storage could not be cleared. Clear this site’s data in browser settings.'
     }

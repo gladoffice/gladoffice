@@ -216,6 +216,85 @@ describe('explicit local key storage', () => {
     await expect(setConfiguration({ ...config, remember: true })).rejects.toThrow('Quota')
     expect(await getConfiguration()).toBeNull()
   })
+  it('uses a new memory-only key when storage fails and discloses an older saved copy', async () => {
+    storage()
+    await setConfiguration({ ...config, apiKey: 'older-test-key', remember: true })
+    store.set.mockRejectedValue(new Error('Storage denied'))
+    store.get.mockRejectedValue(new Error('Storage denied'))
+    const result = await setConfiguration(config)
+    expect(result.warning).toContain('previously saved key may remain')
+    expect(result.warning).toContain('return after reload')
+    const reads = store.get.mock.calls.length
+    expect(await getConfiguration()).toEqual(config)
+    expect(await getConfiguration()).toEqual(config)
+    expect(store.get).toHaveBeenCalledTimes(reads)
+    const fetch = vi.fn().mockResolvedValue(
+      response({
+        choices: [{ message: { content: 'Memory key worked' }, finish_reason: 'stop' }],
+      }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const bridge = createLegacyAiBridge()
+    expect(await bridge.aiChat({ system: '', user: 'Hi', settings: {} as never })).toEqual({
+      ok: true,
+      content: 'Memory key worked',
+    })
+    expect(fetch.mock.calls[0]![1].headers.authorization).toBe(`Bearer ${config.apiKey}`)
+    bridge.dispose()
+  })
+  it('revokes the memory key immediately when persistent forgetting fails', async () => {
+    storage()
+    await setConfiguration({ ...config, remember: true })
+    store.set.mockRejectedValue(new Error('Storage denied'))
+    const forgotten = forgetConfiguration()
+    expect(await getConfiguration()).toBeNull()
+    expect((await forgotten).warning).toContain('previously saved key may remain')
+    const reads = store.get.mock.calls.length
+    expect(await getConfiguration()).toBeNull()
+    expect(await getConfiguration()).toBeNull()
+    expect(store.get).toHaveBeenCalledTimes(reads)
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const bridge = createLegacyAiBridge()
+    const result = await bridge.aiChat({ system: '', user: 'Hi', settings: {} as never })
+    expect(result.ok).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+    bridge.dispose()
+  })
+  it('does not resurrect a forgotten key from a previously started storage read', async () => {
+    storage()
+    vi.stubGlobal('__gladofficeAiSessionVault', undefined)
+    let resolve!: (configuration: AiConfiguration) => void
+    store.get.mockImplementation(
+      () =>
+        new Promise<AiConfiguration>((done) => {
+          resolve = done
+        }),
+    )
+    const reading = getConfiguration()
+    store.set.mockRejectedValue(new Error('Storage denied'))
+    expect((await forgetConfiguration()).warning).toBeDefined()
+    resolve({ ...config, remember: true })
+    expect(await reading).toBeNull()
+    expect(await getConfiguration()).toBeNull()
+    expect(store.get).toHaveBeenCalledOnce()
+  })
+  it('does not revive a key when an earlier remember request finishes after Forget', async () => {
+    storage()
+    let resolve!: () => void
+    store.set.mockImplementationOnce(
+      () =>
+        new Promise<void>((done) => {
+          resolve = done
+        }),
+    )
+    const remembering = setConfiguration({ ...config, remember: true })
+    store.set.mockRejectedValue(new Error('Storage denied'))
+    expect((await forgetConfiguration()).warning).toBeDefined()
+    resolve()
+    await remembering
+    expect(await getConfiguration()).toBeNull()
+  })
   it('does not fetch while loading or saving settings', async () => {
     storage()
     const fetch = vi.fn()
