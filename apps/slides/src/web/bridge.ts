@@ -29,7 +29,10 @@ export async function createSlidesBridge(context: EditorContext) {
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
-  const opened = await openPptx(file.bytes)
+  const opened = await openPptx(file.bytes).catch((error) => {
+    services.dispose()
+    throw error
+  })
   const embedded = listEmbeddedFonts(opened.archive)
   await Promise.all(
     embedded.map(async (face) => {
