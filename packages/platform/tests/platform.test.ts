@@ -139,6 +139,7 @@ describe('browser platform', () => {
     const events: PlatformEvent[] = []
     platform.subscribe((event) => events.push(event))
     expect(await platform.files.open()).toEqual([])
+    expect(cancel).toHaveBeenCalledWith({ multiple: false })
     await expect(platform.files.save(file(), { saveAs: true })).rejects.toBeInstanceOf(
       PlatformCancelledError,
     )

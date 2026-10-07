@@ -164,10 +164,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       return records.map(copyOfficeFile)
     }
     let selected: BrowserFileHandle[]
+    const types = pickerTypes(openOptions.accept)
     try {
       selected = await picker.call(pickers(), {
         multiple: openOptions.multiple ?? false,
-        types: pickerTypes(openOptions.accept),
+        ...(types ? { types } : {}),
       })
     } catch (error) {
       if (isPlatformCancellation(error)) return []
