@@ -57,18 +57,26 @@ export async function createSheetsBridge(context: EditorContext) {
     sessions.set(metadata.sessionId, session)
     return session
   }
-  let current = await open(
-    (context.file && context.file.bytes.byteLength === 0
-      ? { ...context.file, bytes: new Uint8Array(await blankXlsxBuffer()) }
-      : context.file) ?? {
-      id: crypto.randomUUID(),
-      name: 'Untitled spreadsheet.xlsx',
-      bytes: new Uint8Array(await blankXlsxBuffer()),
-      mimeType: MIME,
-      lastModified: Date.now(),
-    },
-    !context.file || context.file.bytes.byteLength === 0,
-  )
+  let current: Session
+  try {
+    current = await open(
+      (context.file && context.file.bytes.byteLength === 0
+        ? { ...context.file, bytes: new Uint8Array(await blankXlsxBuffer()) }
+        : context.file) ?? {
+        id: crypto.randomUUID(),
+        name: 'Untitled spreadsheet.xlsx',
+        bytes: new Uint8Array(await blankXlsxBuffer()),
+        mimeType: MIME,
+        lastModified: Date.now(),
+      },
+      !context.file || context.file.bytes.byteLength === 0,
+    )
+  } catch (error) {
+    client.dispose()
+    services.dispose()
+    throw error
+  }
+
   const sessionFor = (id: string) => {
     const session = sessions.get(id)
     if (!session || closed) throw new Error('This workbook session is no longer open.')

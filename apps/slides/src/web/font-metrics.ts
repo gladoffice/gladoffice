@@ -4,6 +4,19 @@ import { displayFontFamily } from '../renderer/konva-adapter'
 import { documentFallbackFamily, loadValueFonts } from '../../../sheets/src/web/lazy-fonts'
 import type { OpenedPptx } from '@gladoffice/pptx-engine'
 
+const BUNDLED_FAMILIES: Readonly<Record<string, string>> = {
+  calibri: 'Carlito',
+  aptos: 'Aptos GO',
+  'aptos display': 'Aptos Display GO',
+  'aptos narrow': 'Carlito',
+  cambria: 'Caladea',
+  arial: 'Liberation Sans',
+  'times new roman': 'Liberation Serif',
+  'courier new': 'Liberation Mono',
+  consolas: 'Consolas GO',
+}
+const bundledFamily = (family: string): string => BUNDLED_FAMILIES[family.toLowerCase()] ?? family
+
 /** Browser Canvas uses the browser's native shaping engine, including RTL,
  * ligatures, combining marks, and CJK fallback. Measure and paint use one face. */
 export class BrowserFontMetrics implements FontMetricsProvider {
@@ -12,7 +25,7 @@ export class BrowserFontMetrics implements FontMetricsProvider {
   displayFamily(style: RunStyle, text = ''): string {
     const scriptFamily = documentFallbackFamily(text)
     if (scriptFamily) return scriptFamily
-    return /^(Calibri|Aptos|Aptos Narrow)$/i.test(style.fontFamily) ? 'Carlito' : style.fontFamily
+    return bundledFamily(style.fontFamily)
   }
   private prepare(style: RunStyle, text = ''): void {
     this.ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? 'bold ' : ''}${style.fontSizePx}px ${displayFontFamily(this.displayFamily(style, text))}`
@@ -42,9 +55,7 @@ export async function loadDeckFonts(opened: OpenedPptx): Promise<void> {
     }
     const obj = value as Record<string, unknown>
     if (typeof obj.fontFamily === 'string') {
-      const family = /^(Calibri|Aptos|Aptos Narrow)$/i.test(obj.fontFamily)
-        ? 'Carlito'
-        : obj.fontFamily
+      const family = bundledFamily(obj.fontFamily)
       const font = `${obj.italic ? 'italic ' : ''}${obj.bold ? 'bold ' : ''}16px ${JSON.stringify(family)}`
       const text = typeof obj.text === 'string' ? obj.text.slice(0, 512) : 'BESbswy'
       faces.set(font, (faces.get(font) ?? '') + text)

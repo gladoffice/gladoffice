@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: never expose hosted sign-in buttons in browser editors.
+import { hostedAccountUiAllowed } from '../../shared/web-capabilities'
 import { aiPanelWidthAtPointer, AiPanelSideButton } from '@gladoffice/ui'
 import React, { useEffect, useRef, useState } from 'react'
 import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@gladoffice/ui'
@@ -637,7 +638,7 @@ export function AiChatPanel({
                     )}
                   </div>
                 )}
-                {entry.loginRequired && (
+                {entry.loginRequired && hostedAccountUiAllowed() && (
                   <button
                     className="ai-login-btn"
                     onClick={() => void window.desktopApi.aiGskLogin()}

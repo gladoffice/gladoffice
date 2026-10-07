@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: remove hosted sign-in prompts from browser BYOK failures.
+import { hostedAccountUiAllowed } from '../../../../sheets/src/shared/web-capabilities'
 import { aiPanelWidthAtPointer, AiPanelSideButton } from '@gladoffice/ui'
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import {
@@ -1483,22 +1484,24 @@ export function AiPanel({
             }
             return next
           })
-          // Signed-out failures get an inline sign-in button; detected via
-          // gsk status rather than matching the localized error text
-          void window.slidesApi
-            .aiGskStatus()
-            .then((status) => {
-              if (status.loggedIn) return
-              setChat((prev) => {
-                const next = [...prev]
-                const last = next.at(-1)
-                if (last?.role === 'assistant' && last.error) {
-                  next[next.length - 1] = { ...last, loginRequired: true }
-                }
-                return next
+          if (hostedAccountUiAllowed()) {
+            // Signed-out failures get an inline sign-in button; detected via
+            // gsk status rather than matching the localized error text
+            void window.slidesApi
+              .aiGskStatus()
+              .then((status) => {
+                if (status.loggedIn) return
+                setChat((prev) => {
+                  const next = [...prev]
+                  const last = next.at(-1)
+                  if (last?.role === 'assistant' && last.error) {
+                    next[next.length - 1] = { ...last, loginRequired: true }
+                  }
+                  return next
+                })
               })
-            })
-            .catch(() => {})
+              .catch(() => {})
+          }
           void finishHistoryBatch().finally(() => {
             setBusy(false)
             const resolveQueueRun = queueRunResolverRef.current
@@ -2205,7 +2208,7 @@ export function AiPanel({
               {entry.error && (
                 <div className="ai-msg-error">{t('aiMsgError', { error: entry.error })}</div>
               )}
-              {entry.loginRequired && (
+              {entry.loginRequired && hostedAccountUiAllowed() && (
                 <button className="ai-login-btn" onClick={() => void window.slidesApi.aiGskLogin()}>
                   {t('aiGskLoginBtn')}
                 </button>
