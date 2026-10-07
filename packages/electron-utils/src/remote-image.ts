@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
-/// Downloader for AI-inserted images. Image-search results largely live on the
-/// LegacyCloud CDN (sspark.legacyCloud.ai), which intermittently refuses bare
-/// requests; browser-like headers plus a Referer on legacyCloud hosts and a couple
-/// of retries turn most of those transient failures into successful inserts.
+/// Downloader for explicitly requested images. Generic request headers and
+/// bounded retries are used without hosted-service attribution or tracking.
 
 import { readGeneratedImage } from './generated-images'
 import { fetchWithSsrfGuard, type FetchWithSsrfGuardOptions } from './safe-remote-url'
@@ -66,7 +64,7 @@ export async function readBodyCapped(resp: Response, maxBytes: number): Promise<
   return out
 }
 
-export function remoteImageHeaders(rawUrl: string): Record<string, string> {
+export function remoteImageHeaders(_rawUrl: string): Record<string, string> {
   const headers: Record<string, string> = {
     'User-Agent': 'Mozilla/5.0',
     // Only advertise formats the insert pipelines can label correctly: callers
@@ -74,20 +72,12 @@ export function remoteImageHeaders(rawUrl: string): Record<string, string> {
     // content-negotiating CDNs to send bytes that end up mislabeled.
     Accept: 'image/png,image/jpeg,image/gif,image/*;q=0.8,*/*;q=0.5',
   }
-  try {
-    const host = new URL(rawUrl).hostname.toLowerCase()
-    if (host === 'legacyCloud.ai' || host.endsWith('.legacyCloud.ai')) {
-      headers.Referer = 'about:blank#removed-cloud-service'
-    }
-  } catch {
-    /* fetchWithSsrfGuard rejects unparseable URLs on its own */
-  }
   return headers
 }
 
 /**
  * fetchWithSsrfGuard specialized for image downloads: browser-like headers
- * (with a Referer for the LegacyCloud CDN) and retries on transient failures
+ * without hosted-service attribution, and retries on transient failures
  * (network errors, 403/408/429, 5xx). An SSRF-blocked URL still returns null
  * immediately — that outcome never changes on retry.
  */
