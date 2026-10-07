@@ -379,7 +379,12 @@ function editorFailure(tab: Tab, message: string): void {
   loading.append(heading, text, retry)
 }
 
-function createTab(kind: EditorKind, file?: OfficeFile, saved?: SessionTab): Tab {
+function createTab(
+  kind: EditorKind,
+  file?: OfficeFile,
+  saved?: SessionTab,
+  activateOnCreate = true,
+): Tab {
   if (file) {
     const existing = [...tabs.values()].find((tab) => tab.file?.id === file.id)
     if (existing) {
