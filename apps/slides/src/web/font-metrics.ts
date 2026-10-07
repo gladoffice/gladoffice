@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FontMetricsProvider, FontMetrics, RunStyle } from '@genoffice/pptx-render'
 import { displayFontFamily } from '../renderer/konva-adapter'
-import { documentFallbackFamily, loadDocumentSubsets } from '../../../sheets/src/web/lazy-fonts'
+import { documentFallbackFamily, loadValueFonts } from '../../../sheets/src/web/lazy-fonts'
 import type { OpenedPptx } from '@genoffice/pptx-engine'
 
 /** Browser Canvas uses the browser's native shaping engine, including RTL,
@@ -52,7 +52,7 @@ export async function loadDeckFonts(opened: OpenedPptx): Promise<void> {
     for (const [key, v] of Object.entries(obj)) if (key !== 'anchor') collect(v)
   }
   collect(opened.deck.slides)
-  await loadDocumentSubsets(JSON.stringify(opened.deck.slides))
+  await loadValueFonts(opened.deck.slides)
   if (faces.size === 0) faces.set('16px Carlito', 'BESbswy')
   await Promise.all(
     [...faces].map(([font, text]) => document.fonts.load(font, text).catch(() => [])),
