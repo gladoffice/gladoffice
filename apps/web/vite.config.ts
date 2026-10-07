@@ -384,7 +384,16 @@ const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
 const SCOPE = new URL(self.registration.scope);
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
-self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL))));
+let warned = false;
+async function warnCacheUnavailable() {
+  if (warned) return;
+  warned = true;
+  try {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) client.postMessage({ type: 'OFFLINE_CACHE_UNAVAILABLE' });
+  } catch { /* Reporting cannot break an otherwise usable online editor. */ }
+}
+self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
   // Keep one prior release for other open suite windows that still reference
@@ -406,20 +415,30 @@ self.addEventListener('fetch', event => {
     // fresh network HTML file with an older asset allowlist breaks offline use.
     // Browser worker-update checks still discover and offer each new release.
     event.respondWith((async () => {
-      const cache = await caches.open(SHELL_CACHE);
-      const page = new URL(url.pathname.endsWith('/editor.html') ? 'editor.html' : 'index.html', SCOPE).href;
-      return await cache.match(page) || fetch(request);
+      try {
+        const cache = await caches.open(SHELL_CACHE);
+        const page = new URL(url.pathname.endsWith('/editor.html') ? 'editor.html' : 'index.html', SCOPE).href;
+        const cached = await cache.match(page);
+        if (cached) return cached;
+      } catch { await warnCacheUnavailable(); }
+      return fetch(request);
     })());
     return;
   }
   if (!ALLOWED.has(url.href)) return;
   event.respondWith((async () => {
-    const shell = await caches.open(SHELL_CACHE);
-    const assets = await caches.open(ASSET_CACHE);
-    const cached = await shell.match(request) || await assets.match(request);
-    if (cached) return cached;
+    let assets;
+    try {
+      const shell = await caches.open(SHELL_CACHE);
+      assets = await caches.open(ASSET_CACHE);
+      const cached = await shell.match(request) || await assets.match(request);
+      if (cached) return cached;
+    } catch { await warnCacheUnavailable(); }
     const response = await fetch(request);
-    if (response.ok && response.type === 'basic') await assets.put(request, response.clone());
+    if (response.ok && response.type === 'basic' && assets) {
+      try { await assets.put(request, response.clone()); }
+      catch { await warnCacheUnavailable(); }
+    }
     return response;
   })());
 });
