@@ -203,6 +203,11 @@ function samePublishedRevision(first, second) {
 function versionedSupplement(name, version) {
   const manifest = json(join(HERE, 'web-notices/provenance.json'))
   const entry = manifest.packages[`${name}@${version}`]
+  if (!entry && Object.keys(manifest.packages).some((key) => key.startsWith(`${name}@`))) {
+    throw new Error(
+      `Unreviewed supplemental licenses for ${name}@${version}; review the new version and update provenance.`,
+    )
+  }
   if (!entry) return []
   return entry.map(({ file, sha256, source }) => {
     const text = read(join(HERE, 'web-notices', file))

@@ -164,3 +164,18 @@ test('resolves NUL-prefixed Rollup proxy IDs to the actual installed package', (
     '?commonjs-proxy'
   assert.equal(npmPackages(root, [id])[0].pkg.name, 'proxied')
 })
+
+test('includes pinned native runtime notices and rejects unaudited package upgrades', (t) => {
+  const root = fixture(t)
+  copyFileSync(join(repo, 'LICENSE-UNICODE.txt'), join(root, 'LICENSE-UNICODE.txt'))
+  const module = pkg(root, 'harfbuzzjs', '1.5.0')
+  const graph = { modules: { worker: [module] } }
+  const result = generateWebNotices({ root, graph })
+  const text = readFileSync(result.output, 'utf8')
+  assert.match(text, /Old MIT/)
+  assert.match(text, /Emscripten authors/)
+  assert.match(text, /musl/)
+  assert.match(text, /Unicode Character Database 17.0.0/)
+  pkg(root, 'harfbuzzjs', '2.0.0')
+  assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
+})

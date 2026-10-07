@@ -83,3 +83,11 @@ attribution/reserved names are additionally retained from the existing
 the original license/source and refreshing hashes plus embedded records; never
 just replace hashes to bypass a changed-font failure. Normal builds need only
 Node and the WASM Cargo environment, not Python or FontTools.
+
+HarfBuzz's `v1.5.0` release workflow pins Emscripten 4.0.13. Its generated
+runtime is covered by the exact Emscripten, musl, libc++, libc++abi and
+compiler-rt license/copyright texts saved here. These inventories are retained
+conservatively even where link-time optimization excludes portions. HarfBuzz's
+Unicode 17 tables also trigger inclusion of the original Unicode license.
+A registered package with a new version fails closed until its supplements
+are reviewed, even if the new package still publishes a wrapper LICENSE.

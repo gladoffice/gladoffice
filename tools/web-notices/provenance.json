@@ -13,6 +13,31 @@
         "file": "licenses/harfbuzz-COPYING.txt",
         "source": "https://github.com/harfbuzz/harfbuzz/blob/4de187dd0a915d13c976fa8bd474c084229f3aab/COPYING",
         "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+      },
+      {
+        "file": "licenses/emscripten-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/LICENSE (Git blob 70cabe388d27da221bd769c50b427a35354f4f1d)",
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "file": "licenses/emscripten-musl-COPYRIGHT.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/system/lib/libc/musl/COPYRIGHT (Git blob c1628e9ac84f927fe791124ec172fb61c760bb9b)",
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      {
+        "file": "licenses/emscripten-libcxx-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/system/lib/libcxx/LICENSE.TXT (Git blob e159d283443f92ac78b964d2bccebe8f95d5d445)",
+        "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+      },
+      {
+        "file": "licenses/emscripten-libcxxabi-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/system/lib/libcxxabi/LICENSE.TXT (Git blob b75c0441bcd5be32b5a07e2a1ffc7e67b6d99f16)",
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "file": "licenses/emscripten-compiler-rt-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/system/lib/compiler-rt/LICENSE.TXT (Git blob 5a79a1b9d5cb0af9a779751f07033e44ca3b14d8)",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
     ]
   }
