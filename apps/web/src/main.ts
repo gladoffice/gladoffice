@@ -403,6 +403,8 @@ function createTab(
     '<div class="editor-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Opening your workspace…</span></div>'
   const frame = document.createElement('iframe')
   frame.className = 'editor-frame'
+  frame.allowFullscreen = true
+  frame.allow = 'clipboard-read; clipboard-write; fullscreen'
   frame.dataset.editorKind = kind
   frame.title = `${editors[kind].label} editor: ${title}`
   frame.src = new URL('editor.html', document.baseURI).href
