@@ -5,36 +5,33 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // fail if the predicate ever drifts (review point 2).
 import { isAllowedAuthUrl, startGladOfficeLogin } from '../src/gladoffice-auth'
 
-describe('isAllowedAuthUrl', () => {
-  const BASE = 'about:blank#removed-cloud-service'
+// Reserved hosts exercise the real URL guard without configuring a production service.
+const BASE = 'https://www.example.test'
+const AUTH_URL = 'https://auth.example.test/device'
 
+describe('isAllowedAuthUrl', () => {
   it('accepts https on the endpoint host', () => {
-    expect(isAllowedAuthUrl('about:blank#removed-cloud-service', BASE)).toBeTruthy()
+    expect(isAllowedAuthUrl('https://www.example.test/device', BASE)).toBeTruthy()
   })
 
   it('accepts sibling hosts on the endpoint registrable domain (review point 1)', () => {
     // the verify page may move between the auth service's own hosts
-    expect(isAllowedAuthUrl('about:blank#removed-cloud-service', BASE)).toBeTruthy()
-    expect(isAllowedAuthUrl('about:blank#removed-cloud-service', BASE)).toBeTruthy()
+    expect(isAllowedAuthUrl(AUTH_URL, BASE)).toBeTruthy()
+    expect(isAllowedAuthUrl('https://example.test/device', BASE)).toBeTruthy()
   })
 
   it('accepts siblings of a non-www staging base', () => {
     expect(
-      isAllowedAuthUrl(
-        'about:blank#removed-cloud-service',
-        'about:blank#removed-cloud-service',
-      ),
+      isAllowedAuthUrl('https://auth.staging.example.test/device', 'https://staging.example.test'),
     ).toBeTruthy()
   })
 
   it('still refuses a different registrable domain', () => {
-    // a staging endpoint must not be able to send the browser to production,
-    // and no host outside the endpoint's registrable domain passes
-    expect(
-      isAllowedAuthUrl('about:blank#removed-cloud-service', 'about:blank#removed-cloud-service'),
-    ).toBeFalsy()
-    expect(isAllowedAuthUrl('about:blank#removed-cloud-service', BASE)).toBeFalsy()
-    expect(isAllowedAuthUrl('about:blank#removed-cloud-service', BASE)).toBeFalsy()
+    // A staging endpoint cannot redirect to the production tree, and a suffix
+    // lookalike or a separate domain must never pass the host boundary.
+    expect(isAllowedAuthUrl(AUTH_URL, 'https://staging.example.test')).toBeFalsy()
+    expect(isAllowedAuthUrl('https://example.test.attacker.test/device', BASE)).toBeFalsy()
+    expect(isAllowedAuthUrl('https://not-example.test/device', BASE)).toBeFalsy()
   })
 
   it('refuses other protocols and unparseable input', () => {
@@ -42,6 +39,7 @@ describe('isAllowedAuthUrl', () => {
       'file:///etc/passwd',
       'smb://share/x',
       'ms-msdt:-foo',
+      'http://www.example.test/device',
       'about:blank#removed-cloud-service',
       'javascript:alert(1)',
       'not a url',
@@ -88,7 +86,7 @@ describe('startGladOfficeLogin auth_url allowlist', () => {
         headers: { 'content-type': 'application/json' },
       })
     }) as typeof fetch
-    process.env.GSK_BASE_URL = 'about:blank#removed-cloud-service'
+    process.env.GSK_BASE_URL = BASE
   }
 
   afterEach(() => {
@@ -106,14 +104,14 @@ describe('startGladOfficeLogin auth_url allowlist', () => {
     expect(events).toEqual([{ phase: 'error', error: 'auth_url_rejected' }])
   })
 
-  it('opens a sibling-host auth_url (auth.legacyCloud.ai) end-to-end', async () => {
-    stubDeviceCode('about:blank#removed-cloud-service')
+  it('opens a sibling-host auth_url against the mocked endpoint end-to-end', async () => {
+    stubDeviceCode(AUTH_URL)
     const events: { phase: string; url?: string }[] = []
     startGladOfficeLogin((p) => events.push(p))
     await vi.waitFor(() => expect(events.at(-1)?.phase).toBe('error')) // poll stub answers 'expired'
     expect(events[0]).toEqual({
       phase: 'url',
-      url: 'about:blank#removed-cloud-service',
+      url: AUTH_URL,
       expiresInSec: 1,
     })
   })

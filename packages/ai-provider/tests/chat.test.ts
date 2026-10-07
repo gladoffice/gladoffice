@@ -140,35 +140,26 @@ describe('chatForProvider', () => {
     )
   })
 
-  it('legacyCloud: routes by model prefix to the proxy endpoints', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(jsonResponse({ content: [{ type: 'text', text: 'ok' }] }))
+  it('legacyCloud: rejects both former protocol routes without sending a request', async () => {
+    const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await chatForProvider('legacyCloud', { apiKey: 'gsk-k', model: 'claude-opus-4-7' }, 'sys', 'hi')
-    expect(fetchMock).toHaveBeenCalledWith(
-      'about:blank#removed-cloud-service',
-      expect.anything(),
-    )
-    fetchMock.mockResolvedValue(jsonResponse({ choices: [{ message: { content: 'ok' } }] }))
-    await chatForProvider('legacyCloud', { apiKey: 'gsk-k', model: 'gpt-5.2' }, 'sys', 'hi')
-    expect(fetchMock).toHaveBeenLastCalledWith(
-      'about:blank#removed-cloud-service',
-      expect.anything(),
-    )
+    for (const model of ['claude-opus-4-7', 'gpt-5.2']) {
+      const result = await chatForProvider('legacyCloud', { apiKey: 'gsk-k', model }, 'sys', 'hi')
+      expect(result).toEqual({
+        ok: false,
+        error: 'The hosted AI provider has been removed. Configure a direct BYOK provider.',
+      })
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('legacyCloud: stamps X-Agent-Type; direct vendors do not get it', async () => {
+  it('direct vendors never receive retired hosted-provider attribution headers', async () => {
     const fetchMock = vi
       .fn()
       .mockImplementation(async () => jsonResponse({ content: [{ type: 'text', text: 'ok' }] }))
     vi.stubGlobal('fetch', fetchMock)
-    await chatForProvider('legacyCloud', { apiKey: 'gsk-k', model: 'claude-opus-4-7' }, 'sys', 'hi')
-    expect((fetchMock.mock.calls[0]![1].headers as Record<string, string>)['X-Agent-Type']).toBe(
-      'gladoffice',
-    )
-    fetchMock.mockClear()
     await chatForProvider('anthropic', { apiKey: 'k', model: 'claude-opus-4-7' }, 'sys', 'hi')
+    expect(fetchMock).toHaveBeenCalledOnce()
     expect(
       (fetchMock.mock.calls[0]![1].headers as Record<string, string>)['X-Agent-Type'],
     ).toBeUndefined()
