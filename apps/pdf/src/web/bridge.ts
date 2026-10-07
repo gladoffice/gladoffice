@@ -268,8 +268,17 @@ export async function createPdfBridge(context: EditorContext) {
     onFileRenamed: unsubscribe,
     getLanguage: async () => 'en',
     onLanguageChanged: unsubscribe,
-    getTheme: async () => context.platform.settings.get('shell.theme', 'system'),
-    onThemeChanged: unsubscribe,
+    getTheme: async () => context.platform.settings.get('theme', 'system'),
+    onThemeChanged: (handler) => {
+      const changed = (event: Event) => {
+        const theme = (event as CustomEvent<{ theme?: string }>).detail?.theme
+        if (theme === 'light' || theme === 'dark' || theme === 'system') handler(theme)
+      }
+      window.addEventListener('gladoffice-theme-changed', changed)
+      const initial = document.documentElement.dataset.theme
+      handler(initial === 'light' || initial === 'dark' ? initial : 'system')
+      return () => window.removeEventListener('gladoffice-theme-changed', changed)
+    },
     getAiPanelPrefs: async () => ({
       side: 'left',
       fontSize: 'default',

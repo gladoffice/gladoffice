@@ -73,23 +73,21 @@ describe('browser-direct provider protocol', () => {
     ).toBe('http://localhost:11434/v1')
   })
   it('sends one POST with no cookies, cache, redirects or referrer and parses OpenAI tool calls', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(
-        response({
-          choices: [
-            {
-              message: {
-                content: 'Done',
-                tool_calls: [
-                  { id: 'call1', function: { name: 'edit', arguments: '{"text":"hello"}' } },
-                ],
-              },
-              finish_reason: 'tool_calls',
+    const fetch = vi.fn().mockResolvedValue(
+      response({
+        choices: [
+          {
+            message: {
+              content: 'Done',
+              tool_calls: [
+                { id: 'call1', function: { name: 'edit', arguments: '{"text":"hello"}' } },
+              ],
             },
-          ],
-        }),
-      )
+            finish_reason: 'tool_calls',
+          },
+        ],
+      }),
+    )
     const result = await complete(config, request, { fetch })
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(fetch.mock.calls[0]![1]).toMatchObject({
@@ -130,27 +128,25 @@ describe('browser-direct provider protocol', () => {
     ).toBe('read')
   })
   it('preserves Gemini thought signatures for multi-turn function calls', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(
-        response({
-          candidates: [
-            {
-              content: {
-                parts: [
-                  { thought: true, text: 'private reasoning' },
-                  { text: 'Hello' },
-                  {
-                    thoughtSignature: 'opaque-token',
-                    functionCall: { name: 'edit', args: { value: 1 } },
-                  },
-                ],
-              },
-              finishReason: 'STOP',
+    const fetch = vi.fn().mockResolvedValue(
+      response({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { thought: true, text: 'private reasoning' },
+                { text: 'Hello' },
+                {
+                  thoughtSignature: 'opaque-token',
+                  functionCall: { name: 'edit', args: { value: 1 } },
+                },
+              ],
             },
-          ],
-        }),
-      )
+            finishReason: 'STOP',
+          },
+        ],
+      }),
+    )
     const result = await complete({ ...config, provider: 'gemini' }, request, { fetch })
     expect(result.text).toBe('Hello')
     expect(result.toolCalls[0]?.signature).toBe('opaque-token')
@@ -166,6 +162,12 @@ describe('browser-direct provider protocol', () => {
       'Possible causes include CORS',
     )
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('does not echo an invalid successful response body into an error', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response('synthetic-private-response-text', { status: 200 }))
+    await expect(complete(config, request, { fetch })).rejects.toThrow('invalid JSON response')
   })
   it('does not reflect provider bodies that could echo keys or document data', async () => {
     const fetch = vi
