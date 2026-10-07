@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Browser shell
 
 The homepage is the working office suite. It opens directly into file creation, file import, drag-and-drop, and recent files. No account, telemetry, remote file service or desktop process is involved.
@@ -8,7 +9,7 @@ The homepage is the working office suite. It opens directly into file creation, 
 From the repository root, after installing the pinned dependencies and building the spreadsheet WASM package:
 
 - `npm run dev -w @gladoffice/web` starts the browser development server.
-- `npm run build -w @gladoffice/web` writes the root static `dist/`.
+- `npm run build -w @gladoffice/web` writes the root static `dist/`. Its portable Node wrapper allocates a 4 GiB heap for the full office-engine bundle; set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
 - `npm run preview -w @gladoffice/web` serves the built distribution locally.
 - `npm run test -w @gladoffice/web` checks file routing and recovery ordering.
 - `npm run typecheck -w @gladoffice/web` checks the shell and its typed platform/editor boundary.

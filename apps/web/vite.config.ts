@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { builtinModules, createRequire } from 'node:module'
 import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync, cpSync } from 'node:fs'
-import { resolve, dirname, relative } from 'node:path'
+import { resolve, dirname, relative, isAbsolute } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
@@ -117,14 +117,20 @@ function webBoundary(): Plugin {
   }
 }
 
+function moduleProvenance(id: string): string {
+  const source = id.split('\0').join('')
+  if (isAbsolute(source)) return relative(repoRoot, source)
+  return id.includes('\0') ? `virtual:${source}` : relative(repoRoot, source)
+}
+
 function captureWorkerGraph(): Plugin {
   return {
     name: 'gladoffice-worker-provenance',
     generateBundle(_options, bundle) {
       for (const entry of Object.values(bundle)) {
         if (entry.type === 'chunk')
-          workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map((id) =>
-            relative(repoRoot, id),
+          workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map(
+            moduleProvenance,
           )
       }
     },
@@ -170,10 +176,7 @@ function staticOutput(): Plugin {
       moduleGraph = {
         ...workerModuleGraph,
         ...Object.fromEntries(
-          chunks.map((chunk) => [
-            chunk.fileName,
-            Object.keys(chunk.modules).map((id) => relative(repoRoot, id)),
-          ]),
+          chunks.map((chunk) => [chunk.fileName, Object.keys(chunk.modules).map(moduleProvenance)]),
         ),
       }
       editorAssets = Object.fromEntries(
