@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { findSourceChunk, hasLazyProvenance, type SourceChunk } from '../build/chunk-graph'
+import { findSourceChunk, hasLazyProvenance, type SourceChunk } from '../config/chunk-graph'
 
 function chunk(fileName: string, patch: Partial<SourceChunk> = {}): SourceChunk {
   return {

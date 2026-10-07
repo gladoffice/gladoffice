@@ -15,8 +15,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
-import { findSourceChunk, hasLazyProvenance } from './build/chunk-graph'
-import { headersForPath, parseStaticHeaders } from './build/static-headers'
+import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
+import { headersForPath, parseStaticHeaders } from './config/static-headers'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')

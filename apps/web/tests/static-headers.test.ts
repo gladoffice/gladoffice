@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { headersForPath, parseStaticHeaders } from '../build/static-headers'
+import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 
 describe('shipped static headers', () => {
   const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))

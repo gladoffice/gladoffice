@@ -13,9 +13,16 @@ function sourceMatches(id: string, suffix: string): boolean {
 }
 
 /** Rollup can choose a shared facade while retaining the true source module. */
-export function findSourceChunk<T extends SourceChunk>(chunks: T[], sourceSuffix: string): T | undefined {
-  return chunks.find((chunk) => chunk.facadeModuleId && sourceMatches(chunk.facadeModuleId, sourceSuffix))
-    ?? chunks.find((chunk) => Object.keys(chunk.modules).some((id) => sourceMatches(id, sourceSuffix)))
+export function findSourceChunk<T extends SourceChunk>(
+  chunks: T[],
+  sourceSuffix: string,
+): T | undefined {
+  return (
+    chunks.find(
+      (chunk) => chunk.facadeModuleId && sourceMatches(chunk.facadeModuleId, sourceSuffix),
+    ) ??
+    chunks.find((chunk) => Object.keys(chunk.modules).some((id) => sourceMatches(id, sourceSuffix)))
+  )
 }
 
 /** Check reachability from an actual dynamic entry, including shared chunks. */
