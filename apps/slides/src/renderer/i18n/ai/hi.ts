@@ -116,7 +116,7 @@ export const hi = {
   aiErrNetwork:
     'नेटवर्क समस्या: AI सेवा से कनेक्ट नहीं हो सका। कनेक्शन जांचें और फिर से प्रयास करें',
   aiCreditsExhausted:
-    'आपके LegacyCloud क्रेडिट समाप्त हो गए हैं। legacyCloud.ai/pricing पर रिचार्ज करें और फिर से प्रयास करें',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'अनुरोध भेजने में विफल: {msg}',
   aiErrGenerateFailed: 'जनरेशन विफल',
   aiErrRegenFailed: 'स्लाइड फिर से बनाने में विफल',

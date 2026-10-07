@@ -69,7 +69,7 @@ export const pt = {
   aiNetworkError:
     'Problema de rede: não foi possível conectar ao serviço de IA. Verifique sua conexão e tente novamente',
   aiCreditsExhausted:
-    'Seus créditos LegacyCloud acabaram. Recarregue em legacyCloud.ai/pricing e tente novamente',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiToolWorkbookContext: 'Ler informações da pasta de trabalho',
   aiToolReadRange: 'Ler intervalo',
   aiToolReadRangeOf: 'Ler intervalo {range}',

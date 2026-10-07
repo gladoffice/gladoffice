@@ -119,7 +119,7 @@ export const es = {
   aiErrNetwork:
     'Problema de red: no se pudo conectar con el servicio de IA. Comprueba tu conexión e inténtalo de nuevo',
   aiCreditsExhausted:
-    'Tus créditos de LegacyCloud se han agotado. Recarga en legacyCloud.ai/pricing e inténtalo de nuevo',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'No se pudo enviar la solicitud: {msg}',
   aiErrGenerateFailed: 'Error de generación',
   aiErrRegenFailed: 'No se pudo rehacer la diapositiva',

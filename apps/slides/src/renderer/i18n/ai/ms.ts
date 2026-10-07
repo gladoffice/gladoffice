@@ -116,7 +116,7 @@ export const ms = {
   aiErrNetwork:
     'Masalah rangkaian: tidak dapat menghubungi perkhidmatan AI. Semak sambungan anda dan cuba lagi',
   aiCreditsExhausted:
-    'Kredit LegacyCloud anda telah habis. Tambah nilai di legacyCloud.ai/pricing dan cuba lagi',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'Gagal menghantar permintaan: {msg}',
   aiErrGenerateFailed: 'Penjanaan gagal',
   aiErrRegenFailed: 'Gagal membuat semula slaid',

@@ -114,7 +114,7 @@ export const ar = {
   aiErrNetwork:
     'مشكلة في الشبكة: تعذّر الوصول إلى خدمة الذكاء الاصطناعي. تحقق من الاتصال وحاول مجددًا',
   aiCreditsExhausted:
-    'نفدت أرصدة LegacyCloud لديك. يرجى إعادة الشحن عبر legacyCloud.ai/pricing ثم المحاولة مجددًا',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'فشل إرسال الطلب: {msg}',
   aiErrGenerateFailed: 'فشل الإنشاء',
   aiErrRegenFailed: 'فشلت إعادة إنشاء الصفحة',

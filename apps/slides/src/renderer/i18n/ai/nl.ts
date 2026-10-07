@@ -118,7 +118,7 @@ export const nl = {
   aiErrNetwork:
     'Netwerkprobleem: kan de AI-service niet bereiken. Controleer je verbinding en probeer het opnieuw',
   aiCreditsExhausted:
-    'Je LegacyCloud-credits zijn op. Waardeer op via legacyCloud.ai/pricing en probeer het opnieuw',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'Verzenden van verzoek mislukt: {msg}',
   aiErrGenerateFailed: 'Genereren mislukt',
   aiErrRegenFailed: 'Dia opnieuw genereren mislukt',

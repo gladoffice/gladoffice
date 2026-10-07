@@ -689,7 +689,7 @@ export const strings = {
     aiNetworkError:
       'Network problem: could not reach the AI service. Check your connection and try again',
     aiCreditsExhausted:
-      'Your LegacyCloud credits have run out. Visit legacyCloud.ai/pricing to top up, then try again',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Read pages {start}-{end}',
     aiToolSearch: 'Search "{query}" ({count} hits)',
     aiToolGoto: 'Go to page {page}',
@@ -1030,7 +1030,7 @@ export const strings = {
     aiNetworkError:
       'Sự cố mạng: không thể kết nối tới dịch vụ AI. Kiểm tra kết nối của bạn và thử lại',
     aiCreditsExhausted:
-      'LegacyCloud credits của bạn đã hết. Hãy truy cập legacyCloud.ai/pricing để nạp thêm rồi thử lại',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Đọc các trang {start}-{end}',
     aiToolSearch: 'Tìm kiếm "{query}" ({count} kết quả)',
     aiToolGoto: 'Đi tới trang {page}',
@@ -1370,7 +1370,7 @@ export const strings = {
     aiNetworkError:
       'ネットワークに問題があり、AI サービスに接続できません。接続を確認して再試行してください',
     aiCreditsExhausted:
-      'LegacyCloudクレジットを使い切りました。legacyCloud.ai/pricing でチャージしてから再試行してください',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'ページ {start}-{end} を読む',
     aiToolSearch: '「{query}」を検索（{count} 件）',
     aiToolGoto: 'ページ {page} へ移動',
@@ -1710,7 +1710,7 @@ export const strings = {
     aiNetworkError:
       '네트워크에 문제가 있어 AI 서비스에 연결할 수 없습니다. 연결을 확인한 후 다시 시도해 주세요',
     aiCreditsExhausted:
-      'LegacyCloud 크레딧을 모두 사용했습니다. legacyCloud.ai/pricing에서 충전한 후 다시 시도해 주세요',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: '{start}-{end}쪽 읽기',
     aiToolSearch: '"{query}" 검색 ({count}건)',
     aiToolGoto: '{page}쪽으로 이동',
@@ -2053,7 +2053,7 @@ export const strings = {
     aiNetworkError:
       'Problème réseau : impossible de joindre le service IA. Vérifiez votre connexion et réessayez',
     aiCreditsExhausted:
-      'Vos crédits LegacyCloud sont épuisés. Rechargez sur legacyCloud.ai/pricing puis réessayez',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Lire les pages {start}-{end}',
     aiToolSearch: 'Rechercher « {query} » ({count} occurrences)',
     aiToolGoto: 'Aller à la page {page}',
@@ -2400,7 +2400,7 @@ export const strings = {
     aiNetworkError:
       'Netzwerkproblem: Der KI-Dienst ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut',
     aiCreditsExhausted:
-      'Deine LegacyCloud-Credits sind aufgebraucht. Lade unter legacyCloud.ai/pricing auf und versuche es erneut',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Seiten {start}-{end} lesen',
     aiToolSearch: '„{query}" suchen ({count} Treffer)',
     aiToolGoto: 'Zu Seite {page} springen',
@@ -2746,7 +2746,7 @@ export const strings = {
     aiNetworkError:
       'Problema de red: no se pudo conectar con el servicio de IA. Comprueba tu conexión e inténtalo de nuevo',
     aiCreditsExhausted:
-      'Tus créditos de LegacyCloud se han agotado. Recarga en legacyCloud.ai/pricing e inténtalo de nuevo',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Leer páginas {start}-{end}',
     aiToolSearch: 'Buscar «{query}» ({count} resultados)',
     aiToolGoto: 'Ir a la página {page}',
@@ -3088,7 +3088,7 @@ export const strings = {
     aiNetworkError:
       'เครือข่ายมีปัญหา ไม่สามารถเชื่อมต่อบริการ AI ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่',
     aiCreditsExhausted:
-      'เครดิต LegacyCloud ของคุณหมดแล้ว โปรดเติมเครดิตที่ legacyCloud.ai/pricing แล้วลองใหม่',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'อ่านหน้า {start}-{end}',
     aiToolSearch: 'ค้นหา "{query}" ({count} แห่ง)',
     aiToolGoto: 'ไปที่หน้า {page}',
@@ -3428,7 +3428,7 @@ export const strings = {
     aiNetworkError:
       'Masalah jaringan: tidak dapat terhubung ke layanan AI. Periksa koneksi Anda lalu coba lagi',
     aiCreditsExhausted:
-      'Kredit LegacyCloud Anda telah habis. Isi ulang di legacyCloud.ai/pricing lalu coba lagi',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Baca halaman {start}-{end}',
     aiToolSearch: 'Cari "{query}" ({count} temuan)',
     aiToolGoto: 'Ke halaman {page}',
@@ -3771,7 +3771,7 @@ export const strings = {
     aiNetworkError:
       'Проблема с сетью: не удалось подключиться к сервису ИИ. Проверьте подключение и повторите попытку',
     aiCreditsExhausted:
-      'Кредиты LegacyCloud исчерпаны. Пополните баланс на legacyCloud.ai/pricing и повторите попытку',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Чтение страниц {start}-{end}',
     aiToolSearch: 'Поиск «{query}» ({count} совпадений)',
     aiToolGoto: 'Перейти на страницу {page}',
@@ -4112,7 +4112,7 @@ export const strings = {
     aiNetworkError:
       'مشكلة في الشبكة: تعذّر الوصول إلى خدمة الذكاء الاصطناعي. تحقق من الاتصال وحاول مجددًا',
     aiCreditsExhausted:
-      'نفدت أرصدة LegacyCloud لديك. يرجى إعادة الشحن عبر legacyCloud.ai/pricing ثم المحاولة مجددًا',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'قراءة الصفحات {start}-{end}',
     aiToolSearch: 'بحث عن "{query}" ({count} نتيجة)',
     aiToolGoto: 'الانتقال إلى الصفحة {page}',
@@ -4454,7 +4454,7 @@ export const strings = {
     aiNetworkError:
       'Problema de rede: não foi possível conectar ao serviço de IA. Verifique sua conexão e tente novamente',
     aiCreditsExhausted:
-      'Seus créditos LegacyCloud acabaram. Recarregue em legacyCloud.ai/pricing e tente novamente',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Ler páginas {start}-{end}',
     aiToolSearch: 'Pesquisar "{query}" ({count} ocorrências)',
     aiToolGoto: 'Ir para a página {page}',
@@ -4800,7 +4800,7 @@ export const strings = {
     aiNetworkError:
       'Problema di rete: impossibile raggiungere il servizio IA. Controlla la connessione e riprova',
     aiCreditsExhausted:
-      'I tuoi crediti LegacyCloud sono esauriti. Ricarica su legacyCloud.ai/pricing e riprova',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Leggi le pagine {start}-{end}',
     aiToolSearch: 'Cerca "{query}" ({count} risultati)',
     aiToolGoto: 'Vai alla pagina {page}',
@@ -5144,7 +5144,7 @@ export const strings = {
     aiNetworkError:
       'Problem z siecią: nie można połączyć się z usługą AI. Sprawdź połączenie i spróbuj ponownie',
     aiCreditsExhausted:
-      'Twoje kredyty LegacyCloud wyczerpały się. Doładuj konto na legacyCloud.ai/pricing i spróbuj ponownie',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Czytaj strony {start}-{end}',
     aiToolSearch: 'Szukaj „{query}" ({count} wyników)',
     aiToolGoto: 'Przejdź do strony {page}',
@@ -5486,7 +5486,7 @@ export const strings = {
     aiNetworkError:
       'Problém se sítí: službu AI se nepodařilo kontaktovat. Zkontrolujte připojení a zkuste to znovu',
     aiCreditsExhausted:
-      'Vaše kredity LegacyCloud byly vyčerpány. Navštivte legacyCloud.ai/pricing, dobijte je a zkuste to znovu',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Číst stránky {start}-{end}',
     aiToolSearch: 'Hledat „{query}“ ({count} výskytů)',
     aiToolGoto: 'Přejít na stránku {page}',
@@ -5829,7 +5829,7 @@ export const strings = {
     aiNetworkError:
       'Netwerkprobleem: kan de AI-service niet bereiken. Controleer je verbinding en probeer het opnieuw',
     aiCreditsExhausted:
-      'Je LegacyCloud-credits zijn op. Waardeer op via legacyCloud.ai/pricing en probeer het opnieuw',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: "Pagina's {start}-{end} lezen",
     aiToolSearch: 'Zoeken naar "{query}" ({count} resultaten)',
     aiToolGoto: 'Ga naar pagina {page}',
@@ -6171,7 +6171,7 @@ export const strings = {
     aiNetworkError:
       'Masalah rangkaian: tidak dapat menghubungi perkhidmatan AI. Semak sambungan anda dan cuba lagi',
     aiCreditsExhausted:
-      'Kredit LegacyCloud anda telah habis. Tambah nilai di legacyCloud.ai/pricing dan cuba lagi',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'Baca halaman {start}-{end}',
     aiToolSearch: 'Cari "{query}" ({count} padanan)',
     aiToolGoto: 'Pergi ke halaman {page}',
@@ -6845,7 +6845,7 @@ export const strings = {
     aiNetworkError:
       'नेटवर्क समस्या: AI सेवा से कनेक्ट नहीं हो सका। कनेक्शन जांचें और फिर से प्रयास करें',
     aiCreditsExhausted:
-      'आपके LegacyCloud क्रेडिट समाप्त हो गए हैं। legacyCloud.ai/pricing पर रिचार्ज करें और फिर से प्रयास करें',
+      "Your selected provider rejected the request. Check its API key and billing settings.",
     aiToolReadPages: 'पृष्ठ {start}-{end} पढ़ें',
     aiToolSearch: '"{query}" खोजें ({count} परिणाम)',
     aiToolGoto: 'पृष्ठ {page} पर जाएँ',

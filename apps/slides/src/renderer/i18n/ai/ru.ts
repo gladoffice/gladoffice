@@ -117,7 +117,7 @@ export const ru = {
   aiErrNetwork:
     'Проблема с сетью: не удалось подключиться к сервису ИИ. Проверьте подключение и повторите попытку',
   aiCreditsExhausted:
-    'Кредиты LegacyCloud исчерпаны. Пополните баланс на legacyCloud.ai/pricing и повторите попытку',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'Не удалось отправить запрос: {msg}',
   aiErrGenerateFailed: 'Сбой генерации',
   aiErrRegenFailed: 'Не удалось переделать слайд',

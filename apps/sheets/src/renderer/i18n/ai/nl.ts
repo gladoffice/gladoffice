@@ -69,7 +69,7 @@ export const nl = {
   aiNetworkError:
     'Netwerkprobleem: kan de AI-service niet bereiken. Controleer je verbinding en probeer het opnieuw',
   aiCreditsExhausted:
-    'Je LegacyCloud-credits zijn op. Waardeer op via legacyCloud.ai/pricing en probeer het opnieuw',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiToolWorkbookContext: 'Werkmapgegevens lezen',
   aiToolReadRange: 'Bereik lezen',
   aiToolReadRangeOf: 'Bereik {range} lezen',

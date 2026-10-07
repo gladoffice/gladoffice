@@ -68,7 +68,7 @@ export const cs = {
   aiNetworkError:
     'Problém se sítí: službu AI se nepodařilo kontaktovat. Zkontrolujte připojení a zkuste to znovu',
   aiCreditsExhausted:
-    'Vaše kredity LegacyCloud jsou vyčerpány. Dobijte je na legacyCloud.ai/pricing a zkuste to znovu',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiToolWorkbookContext: 'Načtení informací o sešitu',
   aiToolReadRange: 'Načtení oblasti',
   aiToolReadRangeOf: 'Načtení oblasti {range}',

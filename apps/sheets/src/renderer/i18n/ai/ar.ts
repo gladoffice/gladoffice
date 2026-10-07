@@ -67,7 +67,7 @@ export const ar = {
   aiNetworkError:
     'مشكلة في الشبكة: تعذّر الوصول إلى خدمة الذكاء الاصطناعي. تحقق من الاتصال وحاول مجددًا',
   aiCreditsExhausted:
-    'نفدت أرصدة LegacyCloud لديك. يرجى إعادة الشحن عبر legacyCloud.ai/pricing ثم المحاولة مجددًا',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiToolWorkbookContext: 'قراءة معلومات المصنف',
   aiToolReadRange: 'قراءة النطاق',
   aiToolReadRangeOf: 'قراءة النطاق {range}',

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser fork adaptation and branding.
 /**
  * Aggregates licenses of third-party components shipped with the installer
  * into apps/shell/build/THIRD-PARTY-NOTICES.txt.

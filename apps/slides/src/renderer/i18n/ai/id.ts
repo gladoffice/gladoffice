@@ -117,7 +117,7 @@ export const id = {
   aiErrNetwork:
     'Masalah jaringan: tidak dapat terhubung ke layanan AI. Periksa koneksi Anda lalu coba lagi',
   aiCreditsExhausted:
-    'Kredit LegacyCloud Anda telah habis. Isi ulang di legacyCloud.ai/pricing lalu coba lagi',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'Gagal mengirim permintaan: {msg}',
   aiErrGenerateFailed: 'Pembuatan gagal',
   aiErrRegenFailed: 'Gagal membuat ulang halaman',

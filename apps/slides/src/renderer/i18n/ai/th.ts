@@ -114,7 +114,7 @@ export const th = {
   aiErrNetwork:
     'เครือข่ายมีปัญหา ไม่สามารถเชื่อมต่อบริการ AI ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่',
   aiCreditsExhausted:
-    'เครดิต LegacyCloud ของคุณหมดแล้ว โปรดเติมเครดิตที่ legacyCloud.ai/pricing แล้วลองใหม่',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'ส่งคำขอไม่สำเร็จ: {msg}',
   aiErrGenerateFailed: 'สร้างไม่สำเร็จ',
   aiErrRegenFailed: 'ทำหน้าใหม่ไม่สำเร็จ',

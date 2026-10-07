@@ -118,7 +118,7 @@ export const fr = {
   aiErrNetwork:
     'Problème réseau : impossible de joindre le service IA. Vérifiez votre connexion et réessayez',
   aiCreditsExhausted:
-    'Vos crédits LegacyCloud sont épuisés. Rechargez sur legacyCloud.ai/pricing puis réessayez',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: "Échec de l'envoi de la requête : {msg}",
   aiErrGenerateFailed: 'Échec de la génération',
   aiErrRegenFailed: 'Échec de la régénération de la diapositive',

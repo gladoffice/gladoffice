@@ -256,7 +256,7 @@ export const it = {
   appSettingsLoggedIn: 'Accesso effettuato',
   appSettingsLoggedInEmail: 'Accesso effettuato: {email}',
   appSettingsLoggedOut:
-    'Accesso non effettuato (le funzionalità IA richiedono un account LegacyCloud)',
+    "Use your own AI provider and API key in Settings.",
   appSettingsLoginPending: "In attesa dell'accesso dal browser…",
   appSettingsLogin: "Use your own AI provider and API key in Settings.",
   appSettingsModel: 'Modello',

@@ -121,7 +121,7 @@ export const it = {
   aiNetworkError:
     'Problema di rete: impossibile raggiungere il servizio IA. Controlla la connessione e riprova',
   aiCreditsExhausted:
-    'I tuoi crediti LegacyCloud sono esauriti. Ricarica su legacyCloud.ai/pricing e riprova',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiSumReadAttachment: 'Lettura allegato',
   aiSumImageAttachment: 'Immagine allegata {name}',
   aiSumRead: 'Lettura di {name}',

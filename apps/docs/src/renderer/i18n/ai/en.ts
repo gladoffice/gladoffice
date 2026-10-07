@@ -116,7 +116,7 @@ export const en = {
   aiNetworkError:
     'Network problem: could not reach the AI service. Check your connection and try again',
   aiCreditsExhausted:
-    'Your LegacyCloud credits have run out. Visit legacyCloud.ai/pricing to top up, then try again',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiSumReadAttachment: 'Read attachment',
   aiSumImageAttachment: 'Image attachment {name}',
   aiSumRead: 'Read {name}',

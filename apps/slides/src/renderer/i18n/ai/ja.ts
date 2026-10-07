@@ -115,7 +115,7 @@ export const ja = {
   aiErrNetwork:
     'ネットワークに問題があり、AI サービスに接続できません。接続を確認して再試行してください',
   aiCreditsExhausted:
-    'LegacyCloudクレジットを使い切りました。legacyCloud.ai/pricing でチャージしてから再試行してください',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiErrRequestFailed: 'リクエストの送信に失敗しました: {msg}',
   aiErrGenerateFailed: '生成に失敗しました',
   aiErrRegenFailed: 'ページの再生成に失敗しました',

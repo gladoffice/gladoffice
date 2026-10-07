@@ -117,7 +117,7 @@ export const vi = {
   aiNetworkError:
     'Sự cố mạng: không thể kết nối tới dịch vụ AI. Kiểm tra kết nối của bạn và thử lại',
   aiCreditsExhausted:
-    'Điểm tín dụng LegacyCloud của bạn đã hết. Truy cập legacyCloud.ai/pricing để nạp thêm rồi thử lại',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiSumReadAttachment: 'Đọc tệp đính kèm',
   aiSumImageAttachment: 'Hình ảnh đính kèm {name}',
   aiSumRead: 'Đọc {name}',

@@ -118,7 +118,7 @@ export const cs = {
   aiNetworkError:
     'Problém se sítí: nepodařilo se připojit ke službě AI. Zkontrolujte připojení a zkuste to znovu',
   aiCreditsExhausted:
-    'Vaše kredity LegacyCloud byly vyčerpány. Navštivte legacyCloud.ai/pricing pro dobití a zkuste to znovu',
+    "Your selected provider rejected the request. Check its API key and billing settings.",
   aiSumReadAttachment: 'Přečtena příloha',
   aiSumImageAttachment: 'Obrázková příloha {name}',
   aiSumRead: 'Přečteno {name}',
