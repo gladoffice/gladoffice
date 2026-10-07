@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
-import { builtinModules } from 'node:module'
+import { builtinModules, createRequire } from 'node:module'
 import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync, cpSync } from 'node:fs'
 import { resolve, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +8,8 @@ import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
 
+const require = createRequire(import.meta.url)
+const browserBuffer = require.resolve('buffer/')
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
@@ -72,6 +74,9 @@ function webBoundary(): Plugin {
     name: 'gladoffice-browser-boundary',
     enforce: 'pre',
     resolveId(source, importer) {
+      // The explicit npm buffer implementation is browser JavaScript, not the
+      // Node built-in. Keep node:buffer forbidden to prevent accidental fallback.
+      if (source === 'buffer') return browserBuffer
       if (
         builtins.has(source) ||
         source === 'electron' ||
