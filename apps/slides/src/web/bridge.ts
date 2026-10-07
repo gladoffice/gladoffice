@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import {
-  openPptx,
-  savePptx,
-  createBlankPptx,
-  commitSaved,
-  listEmbeddedFonts,
-} from '@genoffice/pptx-engine'
+import { openPptx, createBlankPptx, listEmbeddedFonts } from '@genoffice/pptx-engine'
 import type { SlidesApi } from '../shared/ipc'
 import { createBrowserServices } from '../../../sheets/src/web/browser-services'
 import { sessions, stateEvents, buildAllRenderSlides } from './session-state'
 import { invokeEdit, supportedEditChannels } from './operation-adapters'
 import { METHOD_CHANNELS } from './method-channels'
 import { loadDeckFonts } from './font-metrics'
+import { PresentationSerializer } from './serialize-session'
 import { Buffer } from 'buffer'
 
 const MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
@@ -25,9 +20,11 @@ export async function createSlidesBridge(context: EditorContext) {
     mimeType: MIME,
     lastModified: Date.now(),
   }
+  if (file.bytes.byteLength === 0) file = { ...file, bytes: await createBlankPptx() }
   let pending = true
   let exporting = false
-  let dirty = !context.file
+  let dirty = !context.file || context.file.bytes.byteLength === 0
+  const serializer = new PresentationSerializer(file)
   let closed = false
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
@@ -65,15 +62,13 @@ export async function createSlidesBridge(context: EditorContext) {
   }
   const serialize = async () => {
     const s = session()
-    const edited = !!invokeEdit('slides:is-dirty')
-    const bytes = edited ? await savePptx(s.opened) : file.bytes.slice()
-    file = { ...file, bytes, lastModified: edited ? Date.now() : file.lastModified }
-    if (edited) {
-      commitSaved(s.opened)
-      s.metaDirty = false
-    }
-    return { ...file, bytes: file.bytes.slice() }
+    const metaRevisionAtStart = s.metaRev ?? 0
+    const result = await serializer.serialize(s.opened, !!invokeEdit('slides:is-dirty'))
+    file = result
+    if ((s.metaRev ?? 0) === metaRevisionAtStart) s.metaDirty = false
+    return result
   }
+
   const api: Record<string, any> = { ...services.api }
   for (const [method, channel] of Object.entries(METHOD_CHANNELS)) {
     if (supportedEditChannels.includes(channel)) {
@@ -92,6 +87,7 @@ export async function createSlidesBridge(context: EditorContext) {
           after.redoStack.length !== redoDepth ||
           (result != null && after.transformPreview === true)
         if (changed) {
+          serializer.markChanged()
           dirty = true
           context.onDirty(true)
         }
@@ -192,7 +188,13 @@ export async function createSlidesBridge(context: EditorContext) {
     presenterEnd: async () => {},
     presenterSwap: async () => false,
     audienceReady: async () => null,
-    listStyleTemplates: () => context.platform.settings.get('slideStyles', []),
+    listStyleTemplates: async () =>
+      Object.entries(
+        await context.platform.settings.get<Record<string, { topic?: string; createdAt?: string }>>(
+          'slideStyleData',
+          {},
+        ),
+      ).map(([name, data]) => ({ name, topic: data.topic ?? '', createdAt: data.createdAt ?? '' })),
     saveStyleTemplate: async (name: string, data: object) => {
       const templates = await context.platform.settings.get<Record<string, unknown>>(
         'slideStyleData',
@@ -207,6 +209,29 @@ export async function createSlidesBridge(context: EditorContext) {
         await context.platform.settings.get<Record<string, object>>('slideStyleData', {})
       )[name]
       return data ? { ok: true, ...data } : { ok: false, error: 'Template not found.' }
+    },
+    insertImage: async (slideIndex: number, fitWidthPx: number) => {
+      const image = (await context.platform.files.open({ accept: ['image/*'] }))[0]
+      if (!image) return null
+      const ext = image.name.split('.').pop()?.toLowerCase() ?? 'png'
+      let naturalPx: { width: number; height: number } | null = null
+      try {
+        const bitmap = await createImageBitmap(
+          new Blob([new Uint8Array(image.bytes)], { type: image.mimeType }),
+        )
+        naturalPx = { width: bitmap.width, height: bitmap.height }
+        bitmap.close()
+      } catch {
+        return { error: 'unsupported', ext }
+      }
+      return api.addImageBytes({
+        slideIndex,
+        fitWidthPx,
+        ext,
+        naturalPx,
+        base64: Buffer.from(image.bytes).toString('base64'),
+        name: image.name,
+      })
     },
     pickPictureFile: async () => {
       const image = (await context.platform.files.open({ accept: ['image/*'] }))[0]
@@ -234,6 +259,7 @@ export async function createSlidesBridge(context: EditorContext) {
     const detail = (event as CustomEvent<{ file: OfficeFile; clean: boolean }>).detail
     file = { ...file, id: detail.file.id, name: detail.file.name }
     session().path = file.name
+    serializer.updateIdentity(file)
     if (detail.clean) dirty = false
   }
   window.addEventListener('gladoffice-save-complete', saved)

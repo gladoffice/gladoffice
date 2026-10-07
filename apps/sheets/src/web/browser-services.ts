@@ -19,6 +19,13 @@ export function createBrowserServices(context: EditorContext) {
     await context.platform.dialogs.alert(message)
     throw new Error(message)
   }
+  const themeChanged = (event: Event) => {
+    const theme = (event as CustomEvent<{ theme: 'light' | 'dark' | 'system' }>).detail.theme
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme')
+    else document.documentElement.setAttribute('data-theme', theme)
+    emit('theme', theme)
+  }
+  window.addEventListener('gladoffice-theme-changed', themeChanged)
   const addFiles = (files: OfficeFile[]) => {
     files.forEach((file) => attachments.set(file.id, file))
     return {
@@ -43,7 +50,10 @@ export function createBrowserServices(context: EditorContext) {
     getLanguage: async () => 'en',
     onLanguageChanged: (handler: (lang: any) => void) => subscribe('language', handler),
     getTheme: () => context.platform.settings.get('theme', 'system'),
-    onThemeChanged: (handler: (theme: any) => void) => subscribe('theme', handler),
+    onThemeChanged: (handler: (theme: any) => void) => {
+      queueMicrotask(() => handler(document.documentElement.dataset.theme ?? 'system'))
+      return subscribe('theme', handler)
+    },
     getDocumentTheme: () => context.platform.settings.get('documentTheme', 'follow'),
     onDocumentThemeChanged: (handler: (theme: any) => void) => subscribe('documentTheme', handler),
     getAutoSaveDefault: async () => ({ on: false, updatedAt: 0 }),
@@ -109,5 +119,14 @@ export function createBrowserServices(context: EditorContext) {
       throw new Error('Desktop file paths do not exist in the browser. Use Open file.')
     },
   }
-  return { api, emit, subscribe, unsupported, dispose: () => ai.dispose() }
+  return {
+    api,
+    emit,
+    subscribe,
+    unsupported,
+    dispose: () => {
+      ai.dispose()
+      window.removeEventListener('gladoffice-theme-changed', themeChanged)
+    },
+  }
 }

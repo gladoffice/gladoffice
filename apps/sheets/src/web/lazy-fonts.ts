@@ -17,7 +17,10 @@ export async function loadDocumentSubsets(text: string): Promise<void> {
     families.map((family) => {
       let load = pending.get(family)
       if (!load) {
-        load = document.fonts.load(`16px ${JSON.stringify(family)}`, text)
+        load = document.fonts.load(`16px ${JSON.stringify(family)}`, text).catch(() => {
+          console.warn(`GladOffice: ${family} is unavailable; the browser will use a local fallback.`)
+          return []
+        })
         pending.set(family, load)
       }
       return load
@@ -41,4 +44,29 @@ export function installDocumentFontTail(): void {
       previous.call(this, next)
     },
   })
+}
+
+/** Inspect text without serializing a whole OOXML model (anchors can be huge). */
+export async function loadValueFonts(value: unknown): Promise<void> {
+  let cjk = false
+  let arabic = false
+  const visit = (part: unknown): void => {
+    if (cjk && arabic) return
+    if (typeof part === 'string') {
+      cjk ||= /[\u2e80-\u9fff\uac00-\ud7a3\uf900-\ufaff\uff00-\uffef]/u.test(part)
+      arabic ||= /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/u.test(part)
+    } else if (Array.isArray(part)) {
+      for (const child of part) {
+        visit(child)
+        if (cjk && arabic) break
+      }
+    } else if (part && typeof part === 'object') {
+      for (const [key, child] of Object.entries(part)) {
+        if (!['anchor', 'originalXml', 'base64', 'bytes'].includes(key)) visit(child)
+        if (cjk && arabic) break
+      }
+    }
+  }
+  visit(value)
+  await loadDocumentSubsets((cjk ? '中' : '') + (arabic ? 'ع' : ''))
 }

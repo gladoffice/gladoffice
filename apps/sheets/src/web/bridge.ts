@@ -5,7 +5,7 @@ import { blankXlsxBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
 import { sha256 } from '@genoffice/xlsx-gateway/gateway/xlsx-core'
 import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { Buffer } from 'buffer'
-import { loadDocumentSubsets } from './lazy-fonts'
+import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
 import { planWorkbookChanges } from './save-plan'
@@ -33,7 +33,7 @@ export async function createSheetsBridge(context: EditorContext) {
   let queued = true
   let exporting = false
   let closed = false
-  let dirty = !context.file
+  let dirty = !context.file || context.file.bytes.byteLength === 0
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
@@ -58,14 +58,16 @@ export async function createSheetsBridge(context: EditorContext) {
     return session
   }
   let current = await open(
-    context.file ?? {
+    (context.file && context.file.bytes.byteLength === 0
+      ? { ...context.file, bytes: new Uint8Array(await blankXlsxBuffer()) }
+      : context.file) ?? {
       id: crypto.randomUUID(),
       name: 'Untitled spreadsheet.xlsx',
       bytes: new Uint8Array(await blankXlsxBuffer()),
       mimeType: MIME,
       lastModified: Date.now(),
     },
-    !context.file,
+    !context.file || context.file.bytes.byteLength === 0,
   )
   const sessionFor = (id: string) => {
     const session = sessions.get(id)
@@ -93,8 +95,16 @@ export async function createSheetsBridge(context: EditorContext) {
       return { ok: true }
     }
     const next = await open(nextFile)
+    if (!exporting) {
+      try {
+        await context.platform.autosave.put(nextFile)
+      } catch (error) {
+        sessions.delete(next.metadata.sessionId)
+        await client.close(next.metadata.sessionId)
+        throw error
+      }
+    }
     current = next
-    await context.platform.autosave.put(nextFile)
     dirty = true
     if (!exporting) context.onDirty(true)
     return { canceled: false, file: next.metadata, touchedEntries: [...plan.touchedEntries] }
@@ -134,7 +144,7 @@ export async function createSheetsBridge(context: EditorContext) {
     readWorkbookRange: async (request: any) => {
       sessionFor(request.sessionId)
       const result = await client.readRange(request)
-      await loadDocumentSubsets(JSON.stringify(result))
+      await loadValueFonts(result)
       return result
     },
     readWorkbookFormulas: (request: any) => {
