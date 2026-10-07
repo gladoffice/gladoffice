@@ -6,6 +6,7 @@ The shell mounts the existing editors in a separate same-origin iframe per tab. 
 ## Reused engines and editing
 
 - Sheets retains the upstream Univer editor, edit journal, lazy viewport reader, rich cell styling, formulas, charts, pivots, worksheet operations and save planner. Reads and recalculation use the Rust engine in a dedicated worker through `@gladoffice/xlsx-wasm`.
+- Browser spreadsheet saves are non-destructive snapshots: the live editor and cumulative journal remain in place, so late edits during worker calls survive. Two-phase temporary worker sessions are released after capture.
 - Edited spreadsheet saves run the original complete write planner. Archive assembly copies untouched compressed members through the WASM worker. No-op export returns the original complete ZIP bytes.
 - Slides retains the upstream Konva editor and 97 canonical edit operations: text, formatting, geometry, grouping, charts, tables, layout/master editing, speaker notes, comments, animations, sections and history. Edit transactions keep the upstream validation and rollback behavior.
 - Slides preserves the original complete ZIP when untouched. Edited saves retain the engine's surgical OOXML patching. Serialization revisions also track undo/redo, including undo back to a historically clean model after a newer save.
@@ -30,6 +31,7 @@ At the first integration checkpoint:
 - Full Sheets/Slides browser bundle built successfully with actual WASM worker assets.
 - Existing PPTX engine suite: 1,180 passed, 17 skipped by upstream fixtures/environment guards.
 - Existing XLSX gateway suite: 193 passed.
+- Browser snapshot regression tests cover delayed same-cell/other-cell edits, repeated saves, failed saves, two-phase failures, and undo to the original ZIP; these plus the legacy save/recovery tests pass (18 tests).
 - Four added portable-engine tests passed, including execution in a bundled browser-like realm with no `Buffer` or Node globals.
 - New web adapter code passed ESLint.
 - Actual Firefox UI testing found two boot errors (a native picture-DPI platform reference and a missing CSV byte import), both fixed in subsequent commits. Full updated UI and cross-browser round-trip results must be established by the integration run; the initial build is not a UI pass.

@@ -8,6 +8,7 @@ import { Buffer } from 'buffer'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
+import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { planWorkbookChanges } from './save-plan'
 import {
   workbookFileSchema,
@@ -26,6 +27,9 @@ export async function createSheetsBridge(context: EditorContext) {
   const client = new XlsxWorkerClient()
   const services = createBrowserServices(context)
   const sessions = new Map<string, Session>()
+  const snapshotSessions = new Set<string>()
+  let saveTail: Promise<unknown> = Promise.resolve()
+  let useOriginal = false
   const transfers = new Map<
     string,
     { sessionId: string; total: number; seq: number; edits: WorkbookCellEdit[] }
@@ -77,6 +81,10 @@ export async function createSheetsBridge(context: EditorContext) {
     throw error
   }
 
+  // The live viewport and cumulative journal continue to address this original
+  // session. Snapshot sessions exist only for a multi-phase save and must never
+  // replace the live model while asynchronous worker calls are in flight.
+  let serializedFile = current.file
   const sessionFor = (id: string) => {
     const session = sessions.get(id)
     if (!session || closed) throw new Error('This workbook session is no longer open.')
@@ -112,7 +120,8 @@ export async function createSheetsBridge(context: EditorContext) {
         throw error
       }
     }
-    current = next
+    snapshotSessions.add(next.metadata.sessionId)
+    serializedFile = nextFile
     dirty = true
     if (!exporting) context.onDirty(true)
     return { canceled: false, file: next.metadata, touchedEntries: [...plan.touchedEntries] }
@@ -227,8 +236,9 @@ export async function createSheetsBridge(context: EditorContext) {
     },
     reportCloseSaveResult: (ok: boolean) => {
       if (!exporting) return
-      if (ok) saveResolve?.({ ...current.file, bytes: current.file.bytes.slice() })
-      else
+      if (ok) {
+        saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, useOriginal))
+      } else
         saveReject?.(new Error('The spreadsheet could not be serialized. Your edits remain open.'))
     },
     confirmCsvSave: async () => 'xlsx',
@@ -272,6 +282,25 @@ export async function createSheetsBridge(context: EditorContext) {
   Object.assign(window, {
     desktopApi: api as unknown as DesktopApi,
     gladofficeWeb: {
+      snapshots: true,
+      useOriginalBytes: () => {
+        useOriginal = true
+      },
+      runSave: <T>(run: () => Promise<T>): Promise<T> => {
+        const result = saveTail
+          .catch(() => undefined)
+          .then(run)
+          .finally(async () => {
+            const released = [...snapshotSessions]
+            snapshotSessions.clear()
+            for (const id of released) {
+              sessions.delete(id)
+              await client.close(id).catch(() => undefined)
+            }
+          })
+        saveTail = result
+        return result
+      },
       get serializing() {
         return exporting
       },
@@ -282,6 +311,7 @@ export async function createSheetsBridge(context: EditorContext) {
   const saved = (event: Event) => {
     const detail = (event as CustomEvent<{ file: OfficeFile; clean: boolean }>).detail
     current.file = { ...current.file, id: detail.file.id, name: detail.file.name }
+    serializedFile = { ...serializedFile, id: detail.file.id, name: detail.file.name }
     if (detail.clean) dirty = false
   }
   window.addEventListener('gladoffice-save-complete', saved)
@@ -290,6 +320,7 @@ export async function createSheetsBridge(context: EditorContext) {
       if (savePromise) return savePromise
       if (queued) return { ...current.file, bytes: current.file.bytes.slice() }
       exporting = true
+      useOriginal = false
       savePromise = new Promise<OfficeFile>((resolve, reject) => {
         saveResolve = resolve
         saveReject = reject
@@ -315,6 +346,7 @@ export async function createSheetsBridge(context: EditorContext) {
       client.dispose()
       services.dispose()
       sessions.clear()
+      snapshotSessions.clear()
       transfers.clear()
       window.removeEventListener('gladoffice-save-complete', saved)
     },
