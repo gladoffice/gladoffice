@@ -1,0 +1,425 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it, vi } from 'vitest'
+import { createPlatform, SavePersistenceError } from '../src/platform'
+import {
+  isPlatformCancellation,
+  PlatformCancelledError,
+  UnsupportedCapabilityError,
+} from '../src/errors'
+import { equalFileContent } from '../src/storage'
+import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
+import type {
+  BrowserFileHandle,
+  OfficeFile,
+  PlatformEvent,
+  PlatformStorage,
+  StorageMutation,
+  StoreName,
+} from '../src/types'
+
+class MemoryStorage implements PlatformStorage {
+  stores = new Map<StoreName, Map<string, unknown>>()
+  fail?: unknown
+  private store(name: StoreName) {
+    if (!this.stores.has(name)) this.stores.set(name, new Map())
+    return this.stores.get(name)!
+  }
+  async get<T>(store: StoreName, key: string) {
+    return this.store(store).get(key) as T | undefined
+  }
+  async all<T>(store: StoreName) {
+    return [...this.store(store).values()] as T[]
+  }
+  async write(mutations: StorageMutation[]) {
+    if (this.fail) throw this.fail
+    for (const mutation of mutations) {
+      const store = this.store(mutation.store)
+      if (mutation.delete) {
+        if (
+          !mutation.ifFileEquals ||
+          equalFileContent(store.get(mutation.key) as OfficeFile | undefined, mutation.ifFileEquals)
+        )
+          store.delete(mutation.key)
+      } else store.set(mutation.key, mutation.value)
+    }
+  }
+}
+const bytes = [0, 255, 128, 80, 75, 3, 4]
+function file(overrides: Partial<OfficeFile> = {}): OfficeFile {
+  return {
+    id: 'document-1',
+    name: 'original.docx',
+    bytes: new Uint8Array(bytes),
+    mimeType: mimeTypeForName('original.docx'),
+    lastModified: 10,
+    ...overrides,
+  }
+}
+function browserFile(name = 'original.docx', data = bytes) {
+  return new File([new Uint8Array(data)], name, { lastModified: 10 })
+}
+function fixture() {
+  const storage = new MemoryStorage()
+  const download = vi.fn<(file: OfficeFile) => Promise<void>>().mockResolvedValue(undefined)
+  let count = 0
+  const platform = createPlatform({
+    storage,
+    download,
+    pickers: () => ({}),
+    createId: () => `id-${++count}`,
+    now: () => 100,
+  })
+  return { storage, download, platform }
+}
+function mockHandle(name = 'original.docx') {
+  const writer = {
+    write: vi.fn().mockResolvedValue(undefined),
+    close: vi.fn().mockResolvedValue(undefined),
+    abort: vi.fn().mockResolvedValue(undefined),
+  }
+  const handle: BrowserFileHandle = {
+    name,
+    getFile: vi.fn().mockResolvedValue(browserFile(name)),
+    createWritable: vi.fn().mockResolvedValue(writer),
+    queryPermission: vi.fn().mockResolvedValue('granted'),
+    requestPermission: vi.fn().mockResolvedValue('granted'),
+  }
+  handle.isSameEntry = vi.fn(async (other) => other === handle)
+  return { handle, writer }
+}
+
+describe('browser platform', () => {
+  it('does not open storage or invoke permissions during construction', () => {
+    const storage = { get: vi.fn(), all: vi.fn(), write: vi.fn() }
+    const pickers = vi.fn(() => ({}))
+    createPlatform({ storage, pickers })
+    expect(storage.get).not.toHaveBeenCalled()
+    expect(storage.write).not.toHaveBeenCalled()
+    expect(pickers).not.toHaveBeenCalled()
+  })
+
+  it('preserves original binary bytes and isolates caller mutations', async () => {
+    const { platform } = fixture()
+    const imported = await platform.files.fromFile(browserFile())
+    expect(imported.bytes).toEqual(new Uint8Array(bytes))
+    expect(imported.mimeType).toContain('wordprocessingml')
+    imported.bytes[0] = 99
+    const read = await platform.files.get(imported.id)
+    expect(read?.bytes).toEqual(new Uint8Array(bytes))
+    read!.bytes[1] = 22
+    expect((await platform.files.recent())[0].bytes).toEqual(new Uint8Array(bytes))
+  })
+
+  it('reuses an imported File object without merging unrelated same-name files', async () => {
+    const { platform } = fixture()
+    const original = browserFile()
+    const first = await platform.files.fromFile(original)
+    const second = await platform.files.fromFile(original)
+    const distinct = await platform.files.fromFile(browserFile())
+    expect(first.id).toBe(second.id)
+    expect(distinct.id).not.toBe(first.id)
+  })
+
+  it('input fallback returns cancellation with no phantom recent file', async () => {
+    const { storage } = fixture()
+    const inputFiles = vi.fn().mockResolvedValue([])
+    const platform = createPlatform({ storage, pickers: () => ({}), inputFiles })
+    expect(await platform.files.open({ multiple: true, accept: ['.pdf'] })).toEqual([])
+    expect(inputFiles).toHaveBeenCalledWith({ multiple: true, accept: ['.pdf'] })
+    expect(await platform.files.recent()).toEqual([])
+  })
+
+  it('reports picker cancellation without an error event or modifying state', async () => {
+    const { storage } = fixture()
+    const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showOpenFilePicker: cancel, showSaveFilePicker: cancel }),
+    })
+    const events: PlatformEvent[] = []
+    platform.subscribe((event) => events.push(event))
+    expect(await platform.files.open()).toEqual([])
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toBeInstanceOf(
+      PlatformCancelledError,
+    )
+    expect(events).toEqual([])
+    expect(await platform.files.recent()).toEqual([])
+  })
+
+  it('deduplicates repeated native opens by handle identity', async () => {
+    const { storage } = fixture()
+    const { handle } = mockHandle()
+    let nextId = 0
+    const platform = createPlatform({
+      storage,
+      createId: () => String(++nextId),
+      pickers: () => ({ showOpenFilePicker: async () => [handle] }),
+    })
+    const [first] = await platform.files.open()
+    const [again] = await platform.files.open()
+    expect(again.id).toBe(first.id)
+    expect(await platform.files.recent()).toHaveLength(1)
+  })
+
+  it('writes native bytes unchanged and commits only after close', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle()
+    let finish!: () => void
+    writer.close.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+    )
+    const platform = createPlatform({
+      storage,
+      now: () => 123,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    const source = file()
+    const promise = platform.files.save(source, { saveAs: true })
+    source.bytes.fill(22)
+    await vi.waitFor(() => expect(writer.close).toHaveBeenCalled())
+    expect(await platform.files.get(source.id)).toBeUndefined()
+    finish()
+    const saved = await promise
+    expect(writer.write).toHaveBeenCalledWith(new Uint8Array(bytes))
+    expect(saved.bytes).toEqual(new Uint8Array(bytes))
+    expect(saved.lastModified).toBe(123)
+    expect(platform.files.lastSaveResult(saved.id)?.method).toBe('file-system')
+  })
+
+  it('Save As retargets the handle and then ordinary Save reuses it', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle('renamed.docx')
+    const picker = vi.fn().mockResolvedValue(handle)
+    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+    const saved = await platform.files.save(file(), { saveAs: true })
+    expect(saved.name).toBe('renamed.docx')
+    await platform.files.save({ ...saved, bytes: new Uint8Array([1, 2, 3]) })
+    expect(picker).toHaveBeenCalledTimes(1)
+    expect(writer.write).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not overwrite an old native target after Save As falls back to download', async () => {
+    const { storage, download } = fixture()
+    const { handle, writer } = mockHandle()
+    let native = true
+    const platform = createPlatform({
+      storage,
+      download,
+      pickers: () => (native ? { showSaveFilePicker: async () => handle } : {}),
+    })
+    const saved = await platform.files.save(file(), { saveAs: true })
+    native = false
+    await platform.files.save(saved, { saveAs: true })
+    await platform.files.save(saved)
+    expect(writer.write).toHaveBeenCalledTimes(1)
+    expect(download).toHaveBeenCalledTimes(2)
+    expect(await storage.get('handles', saved.id)).toBeUndefined()
+  })
+
+  it('reads the stored native handle after a platform restart', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle()
+    const first = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    await first.files.save(file(), { saveAs: true })
+    const second = createPlatform({ storage, pickers: () => ({}) })
+    await second.files.save(file())
+    expect(writer.write).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not download or overwrite recovery after denied native permission', async () => {
+    const { storage, download } = fixture()
+    const { handle, writer } = mockHandle()
+    vi.mocked(handle.queryPermission!).mockResolvedValue('prompt')
+    vi.mocked(handle.requestPermission!).mockResolvedValue('denied')
+    const platform = createPlatform({
+      storage,
+      download,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    await platform.autosave.put(file())
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject({
+      code: 'permission-denied',
+    })
+    expect(writer.write).not.toHaveBeenCalled()
+    expect(download).not.toHaveBeenCalled()
+    expect(await platform.autosave.get(file().id)).toEqual(file())
+  })
+
+  it('aborts an incomplete native write and retains old recents/recovery', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle()
+    writer.write.mockRejectedValue(new Error('Device disconnected'))
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    await platform.autosave.put(file())
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toThrow(
+      'Device disconnected',
+    )
+    expect(writer.abort).toHaveBeenCalledOnce()
+    expect(writer.close).not.toHaveBeenCalled()
+    expect(await platform.files.get(file().id)).toBeUndefined()
+    expect(await platform.autosave.get(file().id)).toEqual(file())
+  })
+
+  it('explicitly distinguishes download initiation from an in-place save', async () => {
+    const { platform, download } = fixture()
+    const events: PlatformEvent[] = []
+    const unsubscribe = platform.subscribe((event) => events.push(event))
+    const saved = await platform.files.save(file())
+    expect(download).toHaveBeenCalledExactlyOnceWith(saved)
+    expect(platform.files.lastSaveResult(saved.id)).toEqual({
+      file: saved,
+      method: 'download',
+      persistedLocally: true,
+    })
+    expect(events[0]).toMatchObject({
+      type: 'saved',
+      result: { method: 'download', persistedLocally: true },
+    })
+    unsubscribe()
+    await platform.files.save(file())
+    expect(events).toHaveLength(1)
+  })
+
+  it('preserves a typed-array slice rather than its entire backing buffer', async () => {
+    const { platform, download } = fixture()
+    const backing = new Uint8Array([9, 8, 1, 2, 3, 7])
+    await platform.files.save(file({ bytes: backing.subarray(2, 5) }))
+    expect(download.mock.calls[0][0].bytes).toEqual(new Uint8Array([1, 2, 3]))
+  })
+
+  it('surfaces local quota errors even after external download starts', async () => {
+    const { platform, storage, download } = fixture()
+    await platform.autosave.put(file())
+    storage.fail = new DOMException('Full', 'QuotaExceededError')
+    await expect(platform.files.save(file())).rejects.toMatchObject({
+      name: 'SavePersistenceError',
+      code: 'quota-exceeded',
+      result: { method: 'download', persistedLocally: false },
+    })
+    expect(download).toHaveBeenCalledOnce()
+    expect(platform.files.lastSaveResult(file().id)?.persistedLocally).toBe(false)
+    storage.fail = undefined
+    expect(await platform.autosave.get(file().id)).toEqual(file())
+  })
+
+  it('keeps newer recovery content when an older save completes', async () => {
+    const { storage } = fixture()
+    let release!: () => void
+    const download = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    const platform = createPlatform({ storage, download, pickers: () => ({}) })
+    await platform.autosave.put(file())
+    const saving = platform.files.save(file())
+    await vi.waitFor(() => expect(download).toHaveBeenCalled())
+    const newer = file({ bytes: new Uint8Array([42]), lastModified: 200 })
+    await platform.autosave.put(newer)
+    release()
+    await saving
+    expect(await platform.autosave.get(file().id)).toEqual(newer)
+  })
+
+  it('removes recovery atomically when it matches the successfully saved content', async () => {
+    const { platform } = fixture()
+    await platform.autosave.put(file())
+    await platform.files.save(file())
+    expect(await platform.autosave.get(file().id)).toBeUndefined()
+  })
+
+  it('serializes concurrent saves in request order and recovers after failure', async () => {
+    const { platform, download } = fixture()
+    const order: number[] = []
+    download.mockImplementation(async (current) => {
+      order.push(current.bytes[0])
+      if (current.bytes[0] === 2) throw new Error('Once')
+    })
+    const first = platform.files.save(file({ bytes: new Uint8Array([1]) }))
+    const second = platform.files.save(file({ bytes: new Uint8Array([2]) }))
+    const third = platform.files.save(file({ bytes: new Uint8Array([3]) }))
+    const results = await Promise.allSettled([first, second, third])
+    expect(order).toEqual([1, 2, 3])
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'rejected', 'fulfilled'])
+    expect((await platform.files.get(file().id))?.bytes).toEqual(new Uint8Array([3]))
+  })
+
+  it('supports settings with falsy values and exact fallback semantics', async () => {
+    const { platform } = fixture()
+    expect(await platform.settings.get('missing', 42)).toBe(42)
+    for (const value of [false, 0, '', null, undefined]) {
+      await platform.settings.set('preference', value)
+      expect(await platform.settings.get('preference', 42)).toBe(value)
+    }
+  })
+
+  it('keeps permission failure and unsupported clipboard explicit', async () => {
+    const { storage } = fixture()
+    const denied = createPlatform({
+      storage,
+      clipboard: () => ({
+        readText: async () => {
+          throw new DOMException('Denied', 'NotAllowedError')
+        },
+        writeText: async () => {},
+      }),
+    })
+    await expect(denied.clipboard.readText()).rejects.toMatchObject({ code: 'permission-denied' })
+    const unsupported = createPlatform({ storage, clipboard: () => undefined })
+    await expect(unsupported.clipboard.writeText('hello')).rejects.toBeInstanceOf(
+      UnsupportedCapabilityError,
+    )
+  })
+
+  it('deletes only the chosen local document and its recovery, never other files or settings', async () => {
+    const { platform } = fixture()
+    const original = await platform.files.fromFile(browserFile())
+    const other = await platform.files.fromFile(browserFile('other.xlsx'))
+    await platform.autosave.put(original)
+    await platform.settings.set('theme', 'dark')
+    await platform.files.remove(original.id)
+    expect(await platform.files.get(original.id)).toBeUndefined()
+    expect(await platform.autosave.get(original.id)).toBeUndefined()
+    expect(await platform.files.get(other.id)).toEqual(other)
+    expect(await platform.settings.get('theme', 'light')).toBe('dark')
+  })
+
+  it('returns dialog decisions rather than assuming approval', async () => {
+    const platform = createPlatform({ confirm: () => false, alert: vi.fn() })
+    expect(await platform.dialogs.confirm('Discard?')).toBe(false)
+    await platform.dialogs.alert('Information')
+  })
+})
+
+describe('boundary helpers', () => {
+  it('maps known extensions without case sensitivity', () => {
+    expect(mimeTypeForName('DECK.PPTX')).toContain('presentationml')
+    expect(mimeTypeForName('unknown')).toBe('application/octet-stream')
+  })
+  it('sanitizes download names without accepting paths', () =>
+    expect(safeDownloadName('../../a\u0000.docx')).toBe('.._.._a_.docx'))
+  it('validates extension and MIME accept filters', () => {
+    expect(pickerTypes(['.docx', '.xlsx'])?.[0].accept).toHaveProperty(mimeTypeForName('a.docx'))
+    expect(pickerTypes(['image/*'])?.[0].accept).toEqual({ 'image/*': [] })
+    expect(() => pickerTypes(['../secret'])).toThrow()
+  })
+  it('recognizes cancellation and preserves actionable saved outcome', () => {
+    expect(isPlatformCancellation(new DOMException('', 'AbortError'))).toBe(true)
+    expect(isPlatformCancellation(new Error('No'))).toBe(false)
+    const error = new SavePersistenceError(
+      { file: file(), method: 'download', persistedLocally: false },
+      new Error('disk'),
+    )
+    expect(error.message).toContain('download was started')
+  })
+})

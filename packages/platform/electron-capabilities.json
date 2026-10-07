@@ -1,0 +1,4570 @@
+{
+  "SPDX": "SPDX-License-Identifier: Apache-2.0",
+  "description": "Static preload IPC inventory. Symbolic channels must be resolved from each app shared IPC declarations. Presence here is not a claim of browser support.",
+  "entries": [
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 22,
+      "operation": "invoke",
+      "channel": "'app:get-language'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 23,
+      "operation": "invoke",
+      "channel": "'docs:system-locale'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 29,
+      "operation": "on",
+      "channel": "'app:language-changed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 32,
+      "operation": "invoke",
+      "channel": "'app:get-theme'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 35,
+      "operation": "on",
+      "channel": "'app:theme-changed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 39,
+      "operation": "invoke",
+      "channel": "'app:get-document-theme'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 44,
+      "operation": "on",
+      "channel": "'app:document-theme-changed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 47,
+      "operation": "invoke",
+      "channel": "'app:get-auto-save-default'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 50,
+      "operation": "on",
+      "channel": "'app:auto-save-default-changed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 53,
+      "operation": "invoke",
+      "channel": "'app:get-ai-panel-prefs'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 54,
+      "operation": "invoke",
+      "channel": "'app:set-ai-panel-prefs'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 57,
+      "operation": "on",
+      "channel": "'app:ai-panel-prefs-changed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 62,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 65,
+      "operation": "invoke",
+      "channel": "'zotero:command'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 68,
+      "operation": "on",
+      "channel": "'zotero:request'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 71,
+      "operation": "send",
+      "channel": "'zotero:response'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 72,
+      "operation": "invoke",
+      "channel": "'docs:open'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 73,
+      "operation": "invoke",
+      "channel": "'docs:open-path'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 74,
+      "operation": "invoke",
+      "channel": "'docs:confirm-document-replace'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 75,
+      "operation": "invoke",
+      "channel": "'docs:altchunk-html-to-docx'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 77,
+      "operation": "invoke",
+      "channel": "'docs:open-decrypt'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 79,
+      "operation": "invoke",
+      "channel": "'docs:set-password'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 81,
+      "operation": "invoke",
+      "channel": "'docs:password-intent-revision'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 87,
+      "operation": "invoke",
+      "channel": "'docs:discard-password-intents'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 88,
+      "operation": "invoke",
+      "channel": "'docs:consume-pending-open'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 89,
+      "operation": "invoke",
+      "channel": "'docs:consume-new-blank'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 90,
+      "operation": "invoke",
+      "channel": "'docs:consume-ai-doc-content'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 91,
+      "operation": "invoke",
+      "channel": "'docs:consume-headless-export'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 93,
+      "operation": "send",
+      "channel": "'docs:headless-export-done'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 94,
+      "operation": "invoke",
+      "channel": "'docs:create-document'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 98,
+      "operation": "on",
+      "channel": "'docs:opened'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 104,
+      "operation": "on",
+      "channel": "'docs:renamed'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 108,
+      "operation": "invoke",
+      "channel": "'docs:save'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 110,
+      "operation": "invoke",
+      "channel": "'docs:write-recovery'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 113,
+      "operation": "on",
+      "channel": "'docs:teardown'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 116,
+      "operation": "invoke",
+      "channel": "'docs:respell-kick'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 117,
+      "operation": "send",
+      "channel": "'docs:spell-diag'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 118,
+      "operation": "send",
+      "channel": "'docs:context-menu-arm'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 120,
+      "operation": "sendSync",
+      "channel": "'docs:context-menu-claim'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 124,
+      "operation": "on",
+      "channel": "'docs:context-menu'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 127,
+      "operation": "invoke",
+      "channel": "'docs:spell-add-word'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 128,
+      "operation": "invoke",
+      "channel": "'docs:spell-ignore-word'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 129,
+      "operation": "invoke",
+      "channel": "'docs:spell-replace'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 130,
+      "operation": "invoke",
+      "channel": "'docs:spell-languages'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 131,
+      "operation": "invoke",
+      "channel": "'docs:spell-set-languages'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 133,
+      "operation": "invoke",
+      "channel": "'docs:save-as'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 135,
+      "operation": "invoke",
+      "channel": "'docs:save-new'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 137,
+      "operation": "invoke",
+      "channel": "'docs:save-to'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 141,
+      "operation": "on",
+      "channel": "'docs:mcp-command'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 144,
+      "operation": "send",
+      "channel": "'docs:mcp-result'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 145,
+      "operation": "send",
+      "channel": "'docs:mcp-ready'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 146,
+      "operation": "invoke",
+      "channel": "'docs:recent'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 147,
+      "operation": "invoke",
+      "channel": "'docs:pick-image'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 148,
+      "operation": "invoke",
+      "channel": "'docs:font-metrics'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 149,
+      "operation": "invoke",
+      "channel": "'docs:print'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 157,
+      "operation": "invoke",
+      "channel": "'docs:export-pdf'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 166,
+      "operation": "invoke",
+      "channel": "'docs:export-html'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 168,
+      "operation": "invoke",
+      "channel": "'docs:print-pdf-buffer'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 170,
+      "operation": "invoke",
+      "channel": "'docs:save-merged-pdf'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 171,
+      "operation": "invoke",
+      "channel": "'docs:pick-export-images-target'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 172,
+      "operation": "invoke",
+      "channel": "'docs:take-export-pdf'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 174,
+      "operation": "invoke",
+      "channel": "'docs:write-export-image'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 175,
+      "operation": "invoke",
+      "channel": "'docs:save-image-as'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 178,
+      "operation": "on",
+      "channel": "VIEW_IMAGE_CHANNEL"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 181,
+      "operation": "invoke",
+      "channel": "'ai:get-settings'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 182,
+      "operation": "invoke",
+      "channel": "'ai:set-settings'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 183,
+      "operation": "invoke",
+      "channel": "'ai:chat'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 184,
+      "operation": "invoke",
+      "channel": "'ai:stream'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 185,
+      "operation": "invoke",
+      "channel": "'ai:stream-cancel'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 186,
+      "operation": "invoke",
+      "channel": "'ai:gsk-status'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 187,
+      "operation": "invoke",
+      "channel": "'ai:gsk-login'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 189,
+      "operation": "invoke",
+      "channel": "'ai:web-search'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 191,
+      "operation": "invoke",
+      "channel": "'ai:image-search'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 193,
+      "operation": "invoke",
+      "channel": "'docs:analyze-media'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 194,
+      "operation": "invoke",
+      "channel": "'ai:fetch-image'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 196,
+      "operation": "invoke",
+      "channel": "'docs:ai-generate-image'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 197,
+      "operation": "invoke",
+      "channel": "'files:pick'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 198,
+      "operation": "invoke",
+      "channel": "'files:add'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 200,
+      "operation": "invoke",
+      "channel": "'files:add-pasted-image'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 202,
+      "operation": "invoke",
+      "channel": "'docs:copy-image-to-clipboard'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 204,
+      "operation": "invoke",
+      "channel": "'files:read'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 205,
+      "operation": "invoke",
+      "channel": "'files:read-image'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 207,
+      "operation": "invoke",
+      "channel": "'win:new'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 208,
+      "operation": "invoke",
+      "channel": "'win:list'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 209,
+      "operation": "invoke",
+      "channel": "'win:focus'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 212,
+      "operation": "on",
+      "channel": "'ai:stream-chunk'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 218,
+      "operation": "on",
+      "channel": "'menu:command'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 223,
+      "operation": "on",
+      "channel": "'docs:close-check'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 227,
+      "operation": "send",
+      "channel": "'docs:view-menu-state'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 232,
+      "operation": "send",
+      "channel": "'docs:close-check-result'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 239,
+      "operation": "on",
+      "channel": "'docs:close-save-request'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 242,
+      "operation": "send",
+      "channel": "'docs:close-save-result'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 246,
+      "operation": "invoke",
+      "channel": "'project:resolveChat'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 247,
+      "operation": "invoke",
+      "channel": "'project:appendChat'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 248,
+      "operation": "invoke",
+      "channel": "'project:loadChat'"
+    },
+    {
+      "app": "docs",
+      "source": "apps/docs/src/preload/index.ts",
+      "line": 249,
+      "operation": "invoke",
+      "channel": "'project:rebindChat'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 60,
+      "operation": "invoke",
+      "channel": "'app:get-language'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 66,
+      "operation": "on",
+      "channel": "'app:language-changed'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 69,
+      "operation": "invoke",
+      "channel": "'app:get-theme'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 72,
+      "operation": "on",
+      "channel": "'app:theme-changed'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 76,
+      "operation": "invoke",
+      "channel": "'app:get-document-theme'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 81,
+      "operation": "on",
+      "channel": "'app:document-theme-changed'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 84,
+      "operation": "invoke",
+      "channel": "'app:get-auto-save-default'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 87,
+      "operation": "on",
+      "channel": "'app:auto-save-default-changed'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 90,
+      "operation": "invoke",
+      "channel": "'app:get-ai-panel-prefs'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 91,
+      "operation": "invoke",
+      "channel": "'app:set-ai-panel-prefs'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 94,
+      "operation": "on",
+      "channel": "'app:ai-panel-prefs-changed'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 99,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 103,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.selectWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 107,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.selectWorkbooksForMerge"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 116,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.openWorkbooksForMerge"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 125,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.reopenWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 132,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.sidecarCrashed"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 137,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.readWorkbookRange"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 145,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.readWorkbookFormulas"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 153,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.recalcWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 158,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.readWorkbookMedia"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 173,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.readLocalImage"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 186,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.captureScreenSources"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 200,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.captureScreenSource"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 218,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.readPivotDefinition"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 226,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.saveWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 243,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.saveEditsBegin"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 264,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.saveEditsChunk"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 275,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.saveEditsAbort"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 282,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.writeWorkbookRecovery"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 293,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.autoRenameWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 305,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.exportPdf"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 317,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.printWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 343,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.exportCsv"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 358,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.csvSaveConfirm"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 388,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.createDocument"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 401,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.closeWorkbook"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 407,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.openExternal"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 423,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.menuAction"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 430,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.workbookRenamed"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 435,
+      "operation": "send",
+      "channel": "IPC_CHANNELS.pendingEditsChanged"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 439,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.closeSaveRequest"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 443,
+      "operation": "send",
+      "channel": "IPC_CHANNELS.closeSaveResult"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 460,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.recoveryPrompt"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 464,
+      "operation": "send",
+      "channel": "IPC_CHANNELS.recoveryPromptReply"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 467,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiGetSettings"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 472,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiSetSettings"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 475,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiChat"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 482,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiStream"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 486,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiStreamCancel"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 489,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiGskStatus"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 496,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiGskLogin"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 502,
+      "operation": "invoke",
+      "channel": "'ai:web-search'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 512,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiImageSearch"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 522,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiGenerateImage"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 530,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.aiFetchImage"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 547,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.aiStreamChunk"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 551,
+      "operation": "invoke",
+      "channel": "'sheets:consume-new-blank'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 564,
+      "operation": "on",
+      "channel": "IPC_CHANNELS.mcpCommand"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 569,
+      "operation": "send",
+      "channel": "IPC_CHANNELS.mcpResult"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 572,
+      "operation": "send",
+      "channel": "IPC_CHANNELS.mcpReady"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 575,
+      "operation": "invoke",
+      "channel": "'sheets:has-queued-workbook'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 579,
+      "operation": "invoke",
+      "channel": "'sheets:consume-headless-export'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 583,
+      "operation": "send",
+      "channel": "'sheets:headless-export-done'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 589,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.filesPick"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 601,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.filesAdd"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 615,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.filesAddPastedImage"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 622,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.filesRead"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 646,
+      "operation": "invoke",
+      "channel": "IPC_CHANNELS.filesReadImage"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 698,
+      "operation": "invoke",
+      "channel": "'project:resolveChat'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 699,
+      "operation": "invoke",
+      "channel": "'project:appendChat'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 700,
+      "operation": "invoke",
+      "channel": "'project:loadChat'"
+    },
+    {
+      "app": "sheets",
+      "source": "apps/sheets/src/preload/index.ts",
+      "line": 701,
+      "operation": "invoke",
+      "channel": "'project:rebindChat'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 102,
+      "operation": "invoke",
+      "channel": "'app:get-language'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 108,
+      "operation": "on",
+      "channel": "'app:language-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 111,
+      "operation": "invoke",
+      "channel": "'app:get-theme'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 114,
+      "operation": "on",
+      "channel": "'app:theme-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 117,
+      "operation": "invoke",
+      "channel": "'app:get-auto-save-default'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 120,
+      "operation": "on",
+      "channel": "'app:auto-save-default-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 123,
+      "operation": "invoke",
+      "channel": "'app:get-ai-panel-prefs'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 124,
+      "operation": "invoke",
+      "channel": "'app:set-ai-panel-prefs'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 127,
+      "operation": "on",
+      "channel": "'app:ai-panel-prefs-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 132,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 135,
+      "operation": "invoke",
+      "channel": "'slides:show-fullscreen'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 136,
+      "operation": "invoke",
+      "channel": "'slides:private-font-faces'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 137,
+      "operation": "invoke",
+      "channel": "'slides:private-font-data'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 138,
+      "operation": "invoke",
+      "channel": "'slides:font-catalog'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 139,
+      "operation": "invoke",
+      "channel": "'slides:font-download'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 140,
+      "operation": "invoke",
+      "channel": "'slides:font-install-local'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 141,
+      "operation": "invoke",
+      "channel": "'slides:font-missing'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 144,
+      "operation": "on",
+      "channel": "'slides:fonts-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 147,
+      "operation": "invoke",
+      "channel": "'slides:open'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 148,
+      "operation": "invoke",
+      "channel": "'slides:open-path'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 149,
+      "operation": "invoke",
+      "channel": "'slides:consume-pending-open'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 150,
+      "operation": "invoke",
+      "channel": "'slides:consume-headless-export'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 152,
+      "operation": "send",
+      "channel": "'slides:headless-export-done'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 153,
+      "operation": "invoke",
+      "channel": "'slides:new-blank'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 161,
+      "operation": "invoke",
+      "channel": "'slides:land-generated-pages'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 169,
+      "operation": "invoke",
+      "channel": "'slides:cloud-gen-status'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 170,
+      "operation": "invoke",
+      "channel": "'slides:cloud-page-cancel'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 179,
+      "operation": "invoke",
+      "channel": "'slides:cloud-page-generate'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 181,
+      "operation": "invoke",
+      "channel": "'slides:local-page-generate'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 182,
+      "operation": "invoke",
+      "channel": "'slides:edit-text'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 183,
+      "operation": "invoke",
+      "channel": "'slides:set-element-font'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 185,
+      "operation": "invoke",
+      "channel": "'slides:set-element-paragraph-format'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 186,
+      "operation": "invoke",
+      "channel": "'slides:find-replace'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 187,
+      "operation": "invoke",
+      "channel": "'slides:set-slide-layout'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 188,
+      "operation": "invoke",
+      "channel": "'slides:set-slide-size'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 189,
+      "operation": "invoke",
+      "channel": "'slides:get-slide-size'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 190,
+      "operation": "invoke",
+      "channel": "'slides:edit-transform'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 192,
+      "operation": "invoke",
+      "channel": "'slides:edit-transform-multi'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 194,
+      "operation": "invoke",
+      "channel": "'slides:edit-connector-endpoints'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 196,
+      "operation": "invoke",
+      "channel": "'slides:edit-picture-src-rect'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 198,
+      "operation": "invoke",
+      "channel": "'slides:edit-picture-opacity'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 199,
+      "operation": "invoke",
+      "channel": "'slides:edit-image-fill'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 201,
+      "operation": "invoke",
+      "channel": "'slides:change-shape'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 208,
+      "operation": "invoke",
+      "channel": "'slides:set-shape-adjust'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 209,
+      "operation": "invoke",
+      "channel": "'slides:set-shape-geometry'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 214,
+      "operation": "invoke",
+      "channel": "'slides:set-text-anchor'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 224,
+      "operation": "invoke",
+      "channel": "'slides:set-text-body-props'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 226,
+      "operation": "invoke",
+      "channel": "'slides:set-effects'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 227,
+      "operation": "invoke",
+      "channel": "'slides:clipboard-external'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 228,
+      "operation": "invoke",
+      "channel": "'slides:group-elements'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 229,
+      "operation": "invoke",
+      "channel": "'slides:ungroup-element'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 231,
+      "operation": "invoke",
+      "channel": "'slides:batch-edit-transform'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 232,
+      "operation": "invoke",
+      "channel": "'slides:get-render-slides'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 233,
+      "operation": "invoke",
+      "channel": "'slides:add-element'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 234,
+      "operation": "invoke",
+      "channel": "'slides:delete-element'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 235,
+      "operation": "invoke",
+      "channel": "'slides:delete-elements'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 236,
+      "operation": "invoke",
+      "channel": "'slides:add-slide'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 237,
+      "operation": "invoke",
+      "channel": "'slides:add-blank-slide'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 239,
+      "operation": "invoke",
+      "channel": "'slides:add-slide-with-layout'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 240,
+      "operation": "invoke",
+      "channel": "'slides:get-layouts'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 241,
+      "operation": "invoke",
+      "channel": "'slides:master-enter'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 242,
+      "operation": "invoke",
+      "channel": "'slides:master-open'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 243,
+      "operation": "invoke",
+      "channel": "'slides:master-close'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 244,
+      "operation": "invoke",
+      "channel": "'slides:master-edit-text'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 246,
+      "operation": "invoke",
+      "channel": "'slides:master-edit-transform'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 247,
+      "operation": "invoke",
+      "channel": "'slides:master-edit-fill'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 248,
+      "operation": "invoke",
+      "channel": "'slides:master-edit-stroke'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 250,
+      "operation": "invoke",
+      "channel": "'slides:master-delete-element'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 251,
+      "operation": "invoke",
+      "channel": "'slides:edit-fill'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 252,
+      "operation": "invoke",
+      "channel": "'slides:edit-stroke'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 253,
+      "operation": "invoke",
+      "channel": "'slides:flip-elements'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 254,
+      "operation": "invoke",
+      "channel": "'slides:edit-background'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 255,
+      "operation": "invoke",
+      "channel": "'slides:pick-picture-file'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 257,
+      "operation": "invoke",
+      "channel": "'slides:insert-image'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 258,
+      "operation": "invoke",
+      "channel": "'slides:copy-slides'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 259,
+      "operation": "invoke",
+      "channel": "'slides:paste-slide'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 260,
+      "operation": "invoke",
+      "channel": "'slides:repaste-slide'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 261,
+      "operation": "invoke",
+      "channel": "'slides:has-slide-clipboard'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 262,
+      "operation": "invoke",
+      "channel": "'slides:clipboard-probe'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 263,
+      "operation": "invoke",
+      "channel": "'slides:delete-slide'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 264,
+      "operation": "invoke",
+      "channel": "'slides:delete-slides'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 265,
+      "operation": "invoke",
+      "channel": "'slides:duplicate-slides'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 266,
+      "operation": "invoke",
+      "channel": "'slides:reorder-element'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 267,
+      "operation": "invoke",
+      "channel": "'slides:edit-table-cell'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 268,
+      "operation": "invoke",
+      "channel": "'slides:table-structure'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 269,
+      "operation": "invoke",
+      "channel": "'slides:table-merge'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 271,
+      "operation": "invoke",
+      "channel": "'slides:set-table-col-width'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 273,
+      "operation": "invoke",
+      "channel": "'slides:set-table-row-height'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 275,
+      "operation": "invoke",
+      "channel": "'slides:set-table-cell-anchor'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 276,
+      "operation": "invoke",
+      "channel": "'slides:edit-table-style'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 277,
+      "operation": "invoke",
+      "channel": "'slides:edit-chart'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 278,
+      "operation": "invoke",
+      "channel": "'slides:chart-color-schemes'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 280,
+      "operation": "invoke",
+      "channel": "'slides:get-chart-data'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 281,
+      "operation": "invoke",
+      "channel": "'slides:copy-elements'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 283,
+      "operation": "invoke",
+      "channel": "'slides:copy-elements-image'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 284,
+      "operation": "invoke",
+      "channel": "'slides:paste-elements'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 286,
+      "operation": "invoke",
+      "channel": "'slides:duplicate-elements'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 287,
+      "operation": "invoke",
+      "channel": "'slides:add-table'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 288,
+      "operation": "invoke",
+      "channel": "'slides:add-ink'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 289,
+      "operation": "invoke",
+      "channel": "'slides:add-chart'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 290,
+      "operation": "invoke",
+      "channel": "'slides:add-smartart'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 291,
+      "operation": "invoke",
+      "channel": "'slides:add-image-bytes'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 293,
+      "operation": "invoke",
+      "channel": "'slides:replace-picture-bytes'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 295,
+      "operation": "invoke",
+      "channel": "'slides:insert-media'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 296,
+      "operation": "invoke",
+      "channel": "'slides:add-media-bytes'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 298,
+      "operation": "invoke",
+      "channel": "'slides:media-data'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 300,
+      "operation": "invoke",
+      "channel": "'slides:insert-model3d'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 301,
+      "operation": "invoke",
+      "channel": "'slides:set-link'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 303,
+      "operation": "invoke",
+      "channel": "'slides:get-link'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 304,
+      "operation": "invoke",
+      "channel": "'slides:get-slide-links'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 305,
+      "operation": "invoke",
+      "channel": "'slides:get-run-links'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 306,
+      "operation": "invoke",
+      "channel": "'slides:apply-header-footer'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 308,
+      "operation": "invoke",
+      "channel": "'slides:get-header-footer'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 309,
+      "operation": "invoke",
+      "channel": "'slides:apply-theme'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 310,
+      "operation": "invoke",
+      "channel": "'slides:set-transition'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 311,
+      "operation": "invoke",
+      "channel": "'slides:get-transition'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 312,
+      "operation": "invoke",
+      "channel": "'slides:set-advance-times'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 313,
+      "operation": "invoke",
+      "channel": "'slides:get-animations'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 314,
+      "operation": "invoke",
+      "channel": "'slides:get-shape-keys'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 315,
+      "operation": "invoke",
+      "channel": "'slides:set-animations'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 316,
+      "operation": "invoke",
+      "channel": "'slides:set-hidden'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 317,
+      "operation": "invoke",
+      "channel": "'slides:set-slides-hidden'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 318,
+      "operation": "invoke",
+      "channel": "'slides:get-sections'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 319,
+      "operation": "invoke",
+      "channel": "'slides:set-sections'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 320,
+      "operation": "invoke",
+      "channel": "'slides:add-section'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 321,
+      "operation": "invoke",
+      "channel": "'slides:rename-section'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 322,
+      "operation": "invoke",
+      "channel": "'slides:remove-section'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 324,
+      "operation": "invoke",
+      "channel": "'slides:remove-section-slides'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 325,
+      "operation": "invoke",
+      "channel": "'slides:move-section'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 326,
+      "operation": "invoke",
+      "channel": "'slides:move-slide'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 327,
+      "operation": "invoke",
+      "channel": "'slides:move-slides'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 328,
+      "operation": "invoke",
+      "channel": "'slides:get-notes'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 329,
+      "operation": "invoke",
+      "channel": "'slides:set-notes'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 330,
+      "operation": "invoke",
+      "channel": "'slides:get-comments'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 331,
+      "operation": "invoke",
+      "channel": "'slides:add-comment'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 332,
+      "operation": "invoke",
+      "channel": "'slides:delete-comment'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 334,
+      "operation": "invoke",
+      "channel": "'slides:native-clipboard'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 335,
+      "operation": "invoke",
+      "channel": "'slides:history-batch-begin'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 336,
+      "operation": "invoke",
+      "channel": "'slides:history-batch-end'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 337,
+      "operation": "invoke",
+      "channel": "'slides:apply-edit-script'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 338,
+      "operation": "invoke",
+      "channel": "'slides:apply-txn'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 339,
+      "operation": "invoke",
+      "channel": "'slides:ai-snapshot-restore'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 340,
+      "operation": "invoke",
+      "channel": "'slides:undo'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 341,
+      "operation": "invoke",
+      "channel": "'slides:redo'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 342,
+      "operation": "invoke",
+      "channel": "'slides:pick-export-dir'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 343,
+      "operation": "invoke",
+      "channel": "'slides:export-images'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 345,
+      "operation": "invoke",
+      "channel": "'slides:pick-export-pdf-path'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 346,
+      "operation": "invoke",
+      "channel": "'slides:save-picture'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 347,
+      "operation": "invoke",
+      "channel": "'slides:export-pdf'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 348,
+      "operation": "invoke",
+      "channel": "'slides:print'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 349,
+      "operation": "invoke",
+      "channel": "'slides:save'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 350,
+      "operation": "invoke",
+      "channel": "'slides:save-as'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 353,
+      "operation": "on",
+      "channel": "'slides:close-save-request'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 359,
+      "operation": "on",
+      "channel": "'slides:history-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 369,
+      "operation": "on",
+      "channel": "'slides:deck-changed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 372,
+      "operation": "send",
+      "channel": "'slides:close-save-result'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 373,
+      "operation": "send",
+      "channel": "'slides:autosave-pref'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 374,
+      "operation": "invoke",
+      "channel": "'slides:is-dirty'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 375,
+      "operation": "invoke",
+      "channel": "'slides:recent'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 378,
+      "operation": "on",
+      "channel": "'slides:menu'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 383,
+      "operation": "on",
+      "channel": "'slides:opened'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 388,
+      "operation": "on",
+      "channel": "'slides:renamed'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 391,
+      "operation": "invoke",
+      "channel": "'ai:get-settings'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 392,
+      "operation": "invoke",
+      "channel": "'ai:set-settings'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 393,
+      "operation": "invoke",
+      "channel": "'ai:stream'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 394,
+      "operation": "invoke",
+      "channel": "'ai:stream-cancel'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 395,
+      "operation": "invoke",
+      "channel": "'ai:gsk-status'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 396,
+      "operation": "invoke",
+      "channel": "'ai:gsk-login'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 397,
+      "operation": "invoke",
+      "channel": "'ai:log-run-failure'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 399,
+      "operation": "invoke",
+      "channel": "'ai:web-search'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 401,
+      "operation": "invoke",
+      "channel": "'ai:image-search'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 413,
+      "operation": "invoke",
+      "channel": "'ai:insert-image-url'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 422,
+      "operation": "invoke",
+      "channel": "'ai:replace-picture-url'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 430,
+      "operation": "invoke",
+      "channel": "'ai:generate-image'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 432,
+      "operation": "invoke",
+      "channel": "'ai:analyze-media'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 433,
+      "operation": "invoke",
+      "channel": "'ai:gsk-status'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 436,
+      "operation": "on",
+      "channel": "'ai:stream-chunk'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 440,
+      "operation": "invoke",
+      "channel": "'ai:save-sidecar'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 444,
+      "operation": "invoke",
+      "channel": "'ai:save-style-template'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 445,
+      "operation": "invoke",
+      "channel": "'ai:list-style-templates'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 446,
+      "operation": "invoke",
+      "channel": "'ai:load-style-template'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 447,
+      "operation": "invoke",
+      "channel": "'slides:presenter-start'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 448,
+      "operation": "send",
+      "channel": "'slides:presenter-sync'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 449,
+      "operation": "send",
+      "channel": "'slides:presenter-ink'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 450,
+      "operation": "invoke",
+      "channel": "'slides:presenter-swap'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 451,
+      "operation": "invoke",
+      "channel": "'slides:presenter-end'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 452,
+      "operation": "invoke",
+      "channel": "'slides:audience-ready'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 453,
+      "operation": "send",
+      "channel": "'slides:audience-nav'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 456,
+      "operation": "on",
+      "channel": "'slides:show-sync'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 461,
+      "operation": "on",
+      "channel": "'slides:show-ink'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 466,
+      "operation": "on",
+      "channel": "'slides:audience-nav'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 475,
+      "operation": "invoke",
+      "channel": "'slides:files-pick'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 476,
+      "operation": "invoke",
+      "channel": "'slides:files-add'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 478,
+      "operation": "invoke",
+      "channel": "'slides:files-add-pasted-image'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 480,
+      "operation": "invoke",
+      "channel": "'slides:files-read'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 481,
+      "operation": "invoke",
+      "channel": "'slides:files-read-image'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 488,
+      "operation": "invoke",
+      "channel": "'project:resolveChat'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 489,
+      "operation": "invoke",
+      "channel": "'project:appendChat'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 490,
+      "operation": "invoke",
+      "channel": "'project:loadChat'"
+    },
+    {
+      "app": "slides",
+      "source": "apps/slides/src/preload/index.ts",
+      "line": 491,
+      "operation": "invoke",
+      "channel": "'project:rebindChat'"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 10,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.consumePending"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 11,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.readFile"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 12,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.save"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 13,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.requestRedactionCopy"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 14,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.autoRename"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 15,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.isUntitled"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 16,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.validateTextEdits"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 17,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.listEditFonts"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 19,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.canDrawText"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 20,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.listPageImages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 21,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.listStaticFormFills"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 22,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.ocrPage"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 23,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.pageImagePng"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 24,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.pagePreviewPng"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 25,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.extractPages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 26,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.insertPdf"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 27,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.insertBlankPage"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 28,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.splitPdf"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 29,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.mergePdf"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 30,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.mergePages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 31,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.replacePages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 32,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.setPageSize"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 33,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.splitPages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 34,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.cropPages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 35,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.exportImages"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 36,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.convertOffice"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 37,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.createDocument"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 39,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.imageSearch"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 40,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.fetchImage"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 41,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.generateImage"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 42,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.listSignatures"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 43,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.addSignature"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 44,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.removeSignature"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 45,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.getUsername"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 46,
+      "operation": "send",
+      "channel": "PDF_CHANNELS.dirtyChanged"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 49,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.closeSaveRequest"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 52,
+      "operation": "send",
+      "channel": "PDF_CHANNELS.closeSaveResult"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 55,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.saveAsRequest"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 58,
+      "operation": "send",
+      "channel": "PDF_CHANNELS.saveAsResult"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 61,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.saveAsFlow"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 66,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.printRequest"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 71,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.fileRenamed"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 74,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.getLanguage"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 77,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.languageChanged"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 80,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.getTheme"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 83,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.themeChanged"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 86,
+      "operation": "invoke",
+      "channel": "PDF_CHANNELS.getAiPanelPrefs"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 87,
+      "operation": "invoke",
+      "channel": "'app:set-ai-panel-prefs'"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 90,
+      "operation": "on",
+      "channel": "PDF_CHANNELS.aiPanelPrefsChanged"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 95,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 98,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.getSettings"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 99,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.gskStatus"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 100,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.stream"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 101,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.streamCancel"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 104,
+      "operation": "on",
+      "channel": "AI_CHANNELS.streamChunk"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 113,
+      "operation": "invoke",
+      "channel": "'project:resolveChat'"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 114,
+      "operation": "invoke",
+      "channel": "'project:appendChat'"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 116,
+      "operation": "invoke",
+      "channel": "'project:loadChat'"
+    },
+    {
+      "app": "pdf",
+      "source": "apps/pdf/src/preload/index.ts",
+      "line": 118,
+      "operation": "invoke",
+      "channel": "'project:rebindChat'"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 18,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.consumePending"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 19,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.consumeHeadlessExport"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 21,
+      "operation": "send",
+      "channel": "MARKDOWN_CHANNELS.headlessExportDone"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 22,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.readFile"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 23,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.save"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 24,
+      "operation": "send",
+      "channel": "MARKDOWN_CHANNELS.dirtyChanged"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 27,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.saveRequest"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 32,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.closeSaveRequest"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 35,
+      "operation": "send",
+      "channel": "MARKDOWN_CHANNELS.closeSaveResult"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 36,
+      "operation": "send",
+      "channel": "MARKDOWN_CHANNELS.saveRequestAck"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 39,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.readTextRequest"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 42,
+      "operation": "send",
+      "channel": "MARKDOWN_CHANNELS.readTextResult"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 45,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.fileRenamed"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 48,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.pickImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 49,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.saveImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 50,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.readImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 51,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.saveImageAs"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 54,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.viewImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 59,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.exportRequest"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 64,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.printRequest"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 67,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.exportDocx"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 68,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.exportPdf"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 70,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.prepareImageExport"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 72,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.writeExportImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 74,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.finishImageExport"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 75,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.getLanguage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 78,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.languageChanged"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 81,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.getTheme"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 84,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.themeChanged"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 88,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.getDocumentTheme"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 93,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.documentThemeChanged"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 96,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.getAutoSaveDefault"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 99,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.autoSaveDefaultChanged"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 102,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.getAiPanelPrefs"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 103,
+      "operation": "invoke",
+      "channel": "'app:set-ai-panel-prefs'"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 106,
+      "operation": "on",
+      "channel": "MARKDOWN_CHANNELS.aiPanelPrefsChanged"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 111,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 114,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.getSettings"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 115,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.gskStatus"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 116,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.stream"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 117,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.streamCancel"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 120,
+      "operation": "on",
+      "channel": "AI_CHANNELS.streamChunk"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 123,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.webSearch"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 125,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.imageSearch"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 126,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.fetchImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 127,
+      "operation": "invoke",
+      "channel": "MARKDOWN_CHANNELS.aiGenerateImage"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 132,
+      "operation": "invoke",
+      "channel": "'project:resolveChat'"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 133,
+      "operation": "invoke",
+      "channel": "'project:appendChat'"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 134,
+      "operation": "invoke",
+      "channel": "'project:loadChat'"
+    },
+    {
+      "app": "markdown",
+      "source": "apps/markdown/src/preload/index.ts",
+      "line": 135,
+      "operation": "invoke",
+      "channel": "'project:rebindChat'"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 11,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.consumePending"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 12,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.consumeHeadlessExport"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 14,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.headlessExportDone"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 15,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.readFile"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 16,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.previewUpdate"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 17,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.previewInfo"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 18,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.presentFullScreen"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 19,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.presentNewTab"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 20,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.save"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 21,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.dirtyChanged"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 24,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.saveRequest"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 29,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.closeSaveRequest"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 32,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.closeSaveResult"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 33,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.saveRequestAck"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 36,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.readTextRequest"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 39,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.readTextResult"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 42,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.fileRenamed"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 45,
+      "operation": "send",
+      "channel": "HTML_CHANNELS.provisionalTitle"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 46,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.pickImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 47,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.saveImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 48,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.readImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 49,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.filesPick"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 50,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.filesAdd"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 51,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.filesAddPastedImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 53,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.filesRead"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 54,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.filesReadImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 58,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.exportRequest"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 63,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.printRequest"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 66,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.exportDocx"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 67,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.exportPdf"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 68,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.exportHtml"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 69,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.printHtml"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 70,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.getLanguage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 73,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.languageChanged"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 76,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.getTheme"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 79,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.themeChanged"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 82,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.getAutoSaveDefault"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 85,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.autoSaveDefaultChanged"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 88,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.getAiPanelPrefs"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 89,
+      "operation": "invoke",
+      "channel": "'app:set-ai-panel-prefs'"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 92,
+      "operation": "on",
+      "channel": "HTML_CHANNELS.aiPanelPrefsChanged"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 97,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 100,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.getSettings"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 101,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.gskStatus"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 102,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.stream"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 103,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.streamCancel"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 106,
+      "operation": "on",
+      "channel": "AI_CHANNELS.streamChunk"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 109,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.webSearch"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 111,
+      "operation": "invoke",
+      "channel": "AI_CHANNELS.imageSearch"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 112,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.fetchImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 113,
+      "operation": "invoke",
+      "channel": "HTML_CHANNELS.aiGenerateImage"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 118,
+      "operation": "invoke",
+      "channel": "'project:resolveChat'"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 119,
+      "operation": "invoke",
+      "channel": "'project:appendChat'"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 120,
+      "operation": "invoke",
+      "channel": "'project:loadChat'"
+    },
+    {
+      "app": "html",
+      "source": "apps/html/src/preload/index.ts",
+      "line": 121,
+      "operation": "invoke",
+      "channel": "'project:rebindChat'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 102,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.recents"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 105,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.searchFiles"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 108,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.rerankSearch"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 114,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getFileSearchSettings"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 117,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setFileSearchSettings"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 123,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.testFileSearchRerank"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 132,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.starred"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 135,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.statPaths"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 140,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.toggleStar"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 144,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openPath"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 147,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.browse"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 150,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.newDoc"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 153,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.newSheet"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 156,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.newSlide"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 159,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.newMarkdown"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 162,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.newHtml"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 165,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.newPdf"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 168,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.removeRecent"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 172,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.revealPath"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 176,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.renameFile"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 181,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.duplicateFile"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 184,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.deleteFiles"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 187,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.folderRoots"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 190,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.addFolderRoot"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 193,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.dropFolderRoots"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 196,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.removeFolderRoot"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 202,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.listFolder"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 205,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.createFolder"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 208,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.renameFolder"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 211,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.movePaths"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 219,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.deleteFolder"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 225,
+      "operation": "on",
+      "channel": "HOME_CHANNELS.folderChanged"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 229,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openTrash"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 232,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getLanguage"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 237,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setLanguage"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 240,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getUpdateChannel"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 249,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setUpdateChannel"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 252,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.accountStatus"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 256,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.accountLogin"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 261,
+      "operation": "on",
+      "channel": "HOME_CHANNELS.accountLoginEvent"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 265,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.accountLoginOpenUrl"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 268,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.accountLogout"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 271,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getAppVersion"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 275,
+      "operation": "invoke",
+      "channel": "'update:get-state'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 279,
+      "operation": "invoke",
+      "channel": "'update:open-for-update'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 284,
+      "operation": "on",
+      "channel": "'update:state-changed'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 288,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.onboardingSeen"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 292,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setOnboardingSeen"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 296,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getTheme"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 302,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setTheme"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 305,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getDocumentTheme"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 311,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setDocumentTheme"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 314,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getAutoSaveDefault"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 323,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setAutoSaveDefault"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 326,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getMcpStatus"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 356,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setMcpSettings"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 381,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getMcpLogs"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 385,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.clearMcpLogs"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 388,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openMcpLogFile"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 391,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getAnalyticsEnabled"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 396,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setAnalyticsEnabled"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 400,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getAiPanelPrefs"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 403,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setAiPanelPrefs"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 406,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getDefaultSaveDir"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 410,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.getDefaultAppStatus"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 413,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.setDefaultApp"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 416,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.pickDefaultSaveDir"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 423,
+      "operation": "on",
+      "channel": "'app:theme-changed'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 430,
+      "operation": "on",
+      "channel": "'app:document-theme-changed'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 434,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openGenTeam"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 437,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openCreditUsage"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 440,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openGitHubRepo"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 443,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.githubStars"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 447,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.starPromptShouldShow"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 457,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.starPromptAction"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 460,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.cloudProjectsCached"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 466,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.cloudProjects"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 474,
+      "operation": "invoke",
+      "channel": "HOME_CHANNELS.openCloudProject"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 478,
+      "operation": "invoke",
+      "channel": "'ai:get-settings'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 481,
+      "operation": "invoke",
+      "channel": "'ai:set-settings'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 497,
+      "operation": "invoke",
+      "channel": "'ai:codex-models'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 500,
+      "operation": "invoke",
+      "channel": "'ai:custom-models'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 503,
+      "operation": "invoke",
+      "channel": "'ai:chat'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 520,
+      "operation": "invoke",
+      "channel": "'ai:search-test'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 529,
+      "operation": "invoke",
+      "channel": "'ai:media-test'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 554,
+      "operation": "invoke",
+      "channel": "INTEGRATIONS_CHANNELS.status"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 557,
+      "operation": "invoke",
+      "channel": "INTEGRATIONS_CHANNELS.installSkill"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 563,
+      "operation": "invoke",
+      "channel": "INTEGRATIONS_CHANNELS.uninstallSkill"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 569,
+      "operation": "invoke",
+      "channel": "INTEGRATIONS_CHANNELS.pickSkillDir"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 573,
+      "operation": "invoke",
+      "channel": "INTEGRATIONS_CHANNELS.saveSkillZip"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 577,
+      "operation": "invoke",
+      "channel": "INTEGRATIONS_CHANNELS.copyText"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 584,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.list"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 588,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.activate"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 591,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.close"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 594,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.showMenu"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 597,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.showNewMenu"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 600,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.showTabMenu"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 603,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.detach"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 606,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.tearOff"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 610,
+      "operation": "send",
+      "channel": "TABS_CHANNELS.dragTornWindow"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 613,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.dockTornWindow"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 616,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.endTornDrag"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 621,
+      "operation": "on",
+      "channel": "TABS_CHANNELS.dockPreview"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 625,
+      "operation": "send",
+      "channel": "TABS_CHANNELS.dockIndex"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 628,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.showAppMenu"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 631,
+      "operation": "invoke",
+      "channel": "TABS_CHANNELS.reorder"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 635,
+      "operation": "on",
+      "channel": "TABS_CHANNELS.changed"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 639,
+      "operation": "send",
+      "channel": "TABS_CHANNELS.chromePressed"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/index.ts",
+      "line": 643,
+      "operation": "on",
+      "channel": "'app:chrome-pressed'"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/pdf-password.ts",
+      "line": 8,
+      "operation": "invoke",
+      "channel": "PDF_PASSWORD_CHANNELS.getState"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/pdf-password.ts",
+      "line": 12,
+      "operation": "invoke",
+      "channel": "PDF_PASSWORD_CHANNELS.submit"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/pdf-password.ts",
+      "line": 15,
+      "operation": "invoke",
+      "channel": "PDF_PASSWORD_CHANNELS.cancel"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/pdf-password.ts",
+      "line": 19,
+      "operation": "on",
+      "channel": "PDF_PASSWORD_CHANNELS.changed"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/update.ts",
+      "line": 8,
+      "operation": "invoke",
+      "channel": "UPDATE_CHANNELS.getState"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/update.ts",
+      "line": 12,
+      "operation": "invoke",
+      "channel": "UPDATE_CHANNELS.download"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/update.ts",
+      "line": 15,
+      "operation": "invoke",
+      "channel": "UPDATE_CHANNELS.install"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/update.ts",
+      "line": 18,
+      "operation": "invoke",
+      "channel": "UPDATE_CHANNELS.later"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/update.ts",
+      "line": 21,
+      "operation": "invoke",
+      "channel": "UPDATE_CHANNELS.openDownload"
+    },
+    {
+      "app": "shell",
+      "source": "apps/shell/src/preload/update.ts",
+      "line": 25,
+      "operation": "on",
+      "channel": "UPDATE_CHANNELS.changed"
+    }
+  ]
+}

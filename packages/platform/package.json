@@ -1,0 +1,23 @@
+{
+  "name": "@gladoffice/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Browser-only files, recovery, settings and operating-system capabilities for GladOffice",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test --config tests/browser/playwright.config.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11",
+    "fake-indexeddb": "^6.2.4",
+    "@playwright/test": "^1.61.1",
+    "vite": "^7.3.7"
+  }
+}
