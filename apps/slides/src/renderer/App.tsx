@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: expose live editing state for safe browser background capture.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type {
   GroupRenderNode,
@@ -909,6 +909,18 @@ export function App() {
   // Save/export flows live in file-actions.ts; the editing-active flag lets ⌘S wait for the edit overlay to commit
   const editingActiveRef = useRef(false)
   editingActiveRef.current = !!editing || !!editingCell
+  useEffect(() => {
+    const web = (window as Window & { gladofficeWeb?: { isEditing?: () => boolean } }).gladofficeWeb
+    if (!web) return
+    web.isEditing = () => editingActiveRef.current
+    return () => {
+      delete web.isEditing
+    }
+  }, [])
+  useEffect(() => {
+    if ('gladofficeWeb' in window && !editing && !editingCell)
+      window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
+  }, [editing, editingCell])
   /** Set while the AI annotation popover is open (assigned below, next to askState) */
   const askOpenRef = useRef(false)
 

@@ -493,6 +493,14 @@ export function App({
   const [findReplaceService, setFindReplaceService] = useState<IFindReplaceService | null>(null)
   /// True while Univer's in-cell editor is open (AutoSave must not save-reload then).
   const editingCellRef = useRef(false)
+  useEffect(() => {
+    const web = (window as Window & { gladofficeWeb?: { isEditing?: () => boolean } }).gladofficeWeb
+    if (!web) return
+    web.isEditing = () => editingCellRef.current
+    return () => {
+      delete web.isEditing
+    }
+  }, [])
   const visualDisposablesRef = useRef<{ dispose(): void }[]>([])
   const traceArrowsRef = useRef<{ disposables: { dispose(): void }[]; nextId: number }>({
     disposables: [],
@@ -522,7 +530,17 @@ export function App({
   const [preview, setPreview] = useState<ChangePlan | null>(null)
   const [_revision, setRevision] = useState(0)
   const [workbookFile, setWorkbookFile] = useState<WorkbookFile | null>(null)
-  const [pendingEdits, setPendingEdits] = useState(0)
+  const [pendingEdits, setPendingEditsState] = useState(0)
+  const previousJournalCountRef = useRef(0)
+  const setPendingEdits = useCallback((count: number) => {
+    const previousCount = previousJournalCountRef.current
+    previousJournalCountRef.current = count
+    setPendingEditsState(count)
+    // React suppresses an equal count, but overwriting the same cell/shape is
+    // still a new edit that must advance the shell's save generation.
+    if ('gladofficeWeb' in window && (count > 0 || previousCount > 0))
+      window.desktopApi?.notifyPendingEdits?.(Math.max(1, count))
+  }, [])
   /// Whether any cell in the workbook has content — the ribbon's one-click AI
   /// action buttons are greyed out on a fully empty sheet.
   const [sheetHasContent, setSheetHasContent] = useState(false)
@@ -2015,6 +2033,7 @@ export function App({
       () => {
         editingCellRef.current = false
         syncCellEditorPending()
+        if ('gladofficeWeb' in window) window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
       },
     )
     const sheetDisposable = runtime.univerAPI.addEvent(
@@ -3100,7 +3119,7 @@ export function App({
       runtime.univer.dispose()
       univerRef.current = null
     }
-  }, [])
+  }, [setPendingEdits])
 
   // Canvas render state lives outside React; mirror the toggle into it.
   useEffect(() => {
@@ -4276,7 +4295,11 @@ export function App({
       return { ok: true }
     }
     if (!(await commitActiveEditor())) return { ok: false }
-    return handleSaveImpl(saveContext(), mode, quiet, explicitTarget)
+    const run = () => handleSaveImpl(saveContext(), mode, quiet, explicitTarget)
+    const browser = window as Window & {
+      gladofficeWeb?: { runSave?: (run: () => Promise<SaveOutcome>) => Promise<SaveOutcome> }
+    }
+    return browser.gladofficeWeb?.runSave ? browser.gladofficeWeb.runSave(run) : run()
   }
   closeSaveRef.current = async () => {
     if (!(await commitActiveEditor())) {
@@ -4285,10 +4308,17 @@ export function App({
     }
     const state = lazyWorkbookRef.current
     if (!state || journalSize(state.editJournal) === 0) {
+      ;(
+        window as Window & { gladofficeWeb?: { useOriginalBytes?: () => void } }
+      ).gladofficeWeb?.useOriginalBytes?.()
       window.desktopApi?.reportCloseSaveResult?.(true)
       return
     }
-    await handleSave('save')
+    const outcome = await handleSave('save')
+    if ((window as Window & { gladofficeWeb?: { snapshots?: boolean } }).gladofficeWeb?.snapshots) {
+      window.desktopApi?.reportCloseSaveResult?.(outcome.ok)
+      return
+    }
     // handleSave swallows errors into the status bar; a drained journal
     // (fresh state after openLazyWorkbook) is the success signal.
     const after = lazyWorkbookRef.current

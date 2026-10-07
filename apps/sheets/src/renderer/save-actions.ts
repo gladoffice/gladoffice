@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser saves snapshot the live journal without replacing the editor.
 /**
  * The ⌘S save flow: serializes the edit journal and Univer-owned states
  * (filters, CF, DV, notes, defined names) into one saveWorkbookEdits call,
@@ -97,6 +97,8 @@ export async function handleSave(
   quiet = false,
   explicitTarget?: { path: string; overwrite: boolean },
 ): Promise<SaveOutcome> {
+  const browserSnapshot =
+    (window as Window & { gladofficeWeb?: { snapshots?: boolean } }).gladofficeWeb?.snapshots === true
   const state = ctx.lazyWorkbookRef.current
   // Captured at save start (the Ctrl+S moment): the post-save session swap
   // reinstalls the workbook and would otherwise bounce the view to A1.
@@ -452,6 +454,12 @@ export async function handleSave(
       ctx.setMessage(t('appSaveCanceled'))
       return { ok: false }
     }
+    if (!splitSave && browserSnapshot) {
+      // The browser keeps the original archive as an immutable base. The full
+      // journal is serialized each time, so edits arriving during the worker
+      // call stay live and never get discarded by a saved-snapshot reopen.
+      return { ok: true, ...(result.file.path !== undefined ? { path: result.file.path } : {}) }
+    }
     if (!splitSave) {
       // Cross-save undo: carry the Univer undo stack over the session swap.
       // Saves with sheet add/remove/rename ops opt out — sheets created this
@@ -512,12 +520,16 @@ export async function handleSave(
       })
       if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
       if (second.canceled) {
+        if (browserSnapshot) return { ok: false }
         ctx.stashViewRestore(viewAtSave)
         if ((await ctx.openLazyWorkbook(result.file, { continueChat: true })) === false) {
           return { ok: false }
         }
         ctx.setMessage(t('appSaveSecondCanceled'))
         return { ok: false }
+      }
+      if (browserSnapshot) {
+        return { ok: true, ...(second.file.path !== undefined ? { path: second.file.path } : {}) }
       }
       ctx.stashViewRestore(viewAtSave)
       if ((await ctx.openLazyWorkbook(second.file, { continueChat: true })) === false) {
@@ -529,6 +541,11 @@ export async function handleSave(
       return { ok: true, ...(second.file.path !== undefined ? { path: second.file.path } : {}) }
     } catch (error: unknown) {
       if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
+      if (browserSnapshot) {
+        const errorText = error instanceof Error ? error.message : String(error)
+        ctx.setMessage(errorText)
+        return { ok: false, error: errorText }
+      }
       ctx.stashViewRestore(viewAtSave)
       if ((await ctx.openLazyWorkbook(result.file, { continueChat: true })) === false) {
         return { ok: false }
