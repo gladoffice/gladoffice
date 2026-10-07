@@ -52,6 +52,14 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
     ? { ...context.file, bytes: context.file.bytes.slice() }
     : undefined
   const urls = new Set<string>()
+  const saved = (event: Event) => {
+    const file = (event as CustomEvent<{ file?: OfficeFile }>).detail?.file
+    if (!file || file.id !== id || !(file.bytes instanceof Uint8Array)) return
+    current = { ...file, bytes: file.bytes.slice() }
+    name = file.name
+  }
+  window.addEventListener('gladoffice-save-complete', saved)
+
   const makeFile = (bytes: Uint8Array, nextName = name): OfficeFile => {
     name = nextName
     // Keep metadata and the original exact bytes when serializing a clean input.
@@ -93,6 +101,7 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
       await context.platform.autosave.put(makeFile(bytes))
     },
     dispose() {
+      window.removeEventListener('gladoffice-save-complete', saved)
       for (const url of urls) URL.revokeObjectURL(url)
       urls.clear()
     },

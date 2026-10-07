@@ -241,9 +241,9 @@ export async function mountEditor(
       if (disposed) throw new Error('This document is closed')
       await waitUntilReady()
       // A clean OOXML archive is never regenerated, including unknown XML parts.
-      if (!dirty && context.file) return session.makeFile(context.file.bytes, context.file.name)
+      if (!dirty && context.file) return session.makeFile(context.file.bytes, session.name)
       const result = await serializer!()
-      return session.makeFile(result.bytes, result.name)
+      return session.makeFile(result.bytes, session.file ? session.name : result.name)
     },
     focus() {
       container.querySelector<HTMLElement>('.tiptap')?.focus()
