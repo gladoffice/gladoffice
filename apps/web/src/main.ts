@@ -23,6 +23,7 @@ import { setTheme, type EditorToShell } from './protocol'
 import { registerServiceWorker } from './service-worker'
 import { RecoveryQueue, hasRecoveryChanges, saveBeforeClose } from './recovery'
 import { needsFreshSaveGesture } from './save-intent'
+import { BackgroundCaptureDeferred } from './capture-state'
 
 interface Tab {
   id: string
@@ -220,7 +221,7 @@ function scheduleSession(): void {
   }, 250)
 }
 
-function serialize(tab: Tab): Promise<OfficeFile> {
+function serialize(tab: Tab, background = false): Promise<OfficeFile> {
   if (tab.serialization) return tab.serialization
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error('The editor is not ready.'))
@@ -233,7 +234,7 @@ function serialize(tab: Tab): Promise<OfficeFile> {
       )
     }, 120_000)
     requests.set(requestId, { tabId: tab.id, resolve, reject, timer })
-    tab.channel!.postMessage({ type: 'serialize', requestId })
+    tab.channel!.postMessage({ type: 'serialize', requestId, background })
   })
   tab.serialization = promise
   void promise
@@ -251,13 +252,14 @@ function autosave(tab: Tab): Promise<void> {
 
 async function persistRecovery(tab: Tab): Promise<void> {
   try {
-    const file = await serialize(tab)
+    const file = await serialize(tab, true)
     if (tab.closed) return
     await platform.autosave.put(file)
     tab.file = file
     tab.lastAutosaveError = undefined
     scheduleSession()
   } catch (error) {
+    if (error instanceof BackgroundCaptureDeferred) return
     const message = messageForError(error)
     if (message !== tab.lastAutosaveError)
       notice(
@@ -518,6 +520,18 @@ window.addEventListener('message', (event: MessageEvent<EditorToShell>) => {
       updateTab(tab)
       tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
       if (active === tab.id) tab.channel?.postMessage({ type: 'focus' })
+    } else if (data.type === 'capture-deferred') {
+      const request = requests.get(data.requestId)
+      if (request?.tabId === tab.id) {
+        clearTimeout(request.timer)
+        requests.delete(data.requestId)
+        request.reject(new BackgroundCaptureDeferred())
+      }
+    } else if (data.type === 'capture-ready') {
+      if (tab.dirty || !tab.file) {
+        clearTimeout(tab.autosaveTimer)
+        tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 200)
+      }
     } else if (data.type === 'dirty') {
       // Serialization can cause legacy renderers to emit a clean notification.
       // Only an explicit successful shell save clears the shell's dirty state.

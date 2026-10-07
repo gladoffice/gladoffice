@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform, type EditorHandle, type EditorKind, type EditorContext } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
+import { shouldDeferBackgroundCapture } from './capture-state'
 import { setTheme, type EditorToShell, type ShellToEditor } from './protocol'
 
 interface EditorModule {
@@ -31,6 +32,32 @@ const loaders = Object.fromEntries(
 let handle: EditorHandle | undefined
 let port: MessagePort | undefined
 let disposed = false
+let captureDeferred = false
+const activePointers = new Set<number>()
+const resumeCapture = () => {
+  if (captureDeferred) {
+    captureDeferred = false
+    send({ type: 'capture-ready' })
+  }
+}
+window.addEventListener('pointerdown', (event) => activePointers.add(event.pointerId), {
+  capture: true,
+})
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+  window.addEventListener(
+    name,
+    (event) => {
+      activePointers.delete(event.pointerId)
+      if (!activePointers.size) setTimeout(resumeCapture, 0)
+    },
+    { capture: true },
+  )
+window.addEventListener('focusout', () => setTimeout(resumeCapture, 0), { capture: true })
+window.addEventListener('blur', () => {
+  activePointers.clear()
+  setTimeout(resumeCapture, 0)
+})
+window.addEventListener('gladoffice-edit-finished', () => setTimeout(resumeCapture, 0))
 function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
@@ -47,6 +74,31 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   setTheme(currentTheme)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (data.type === 'serialize') {
+      if (data.background) {
+        const active = document.activeElement
+        let editing: boolean | undefined
+        try {
+          editing = (
+            window as Window & { gladofficeWeb?: { isEditing?: () => boolean } }
+          ).gladofficeWeb?.isEditing?.()
+        } catch {
+          /* Fall back to the visible edit widget. */
+        }
+        if (
+          shouldDeferBackgroundCapture(message.kind, {
+            pointerActive: activePointers.size > 0,
+            focused: document.hasFocus(),
+            editableActive:
+              active instanceof HTMLElement &&
+              (active.isContentEditable || active.matches('input, textarea')),
+            editing,
+          })
+        ) {
+          captureDeferred = true
+          send({ type: 'capture-deferred', requestId: data.requestId })
+          return
+        }
+      }
       try {
         if (!handle) throw new Error('The editor is still loading. Please try again in a moment.')
         send({ type: 'serialized', requestId: data.requestId, file: await handle.save() })
