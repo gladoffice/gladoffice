@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const ko = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    '이 작업은 AI를 호출합니다. 크레딧이 소모되며 전체 내용이 다시 작성될 수 있습니다. 계속하시겠습니까? (확인 후 다시 묻지 않습니다)',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   // Tabs
   ribbonTabFile: '파일',
   ribbonTabHome: '홈',

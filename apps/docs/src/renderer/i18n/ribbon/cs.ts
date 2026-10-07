@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const cs = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    'Tato akce volá asistenta AI: spotřebovává kredity a může přepsat celý obsah. Pokračovat? (Znovu se už nezeptáme.)',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   ribbonTabFile: 'Soubor',
   ribbonTabHome: 'Domů',
   ribbonTabInsert: 'Vložení',

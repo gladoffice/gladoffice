@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const nl = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    'Deze actie roept AI aan: het verbruikt tegoed en kan de volledige inhoud herschrijven. Doorgaan? (U wordt niet opnieuw gevraagd.)',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   ribbonTabFile: 'Bestand',
   ribbonTabHome: 'Start',
   ribbonTabInsert: 'Invoegen',

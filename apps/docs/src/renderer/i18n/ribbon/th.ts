@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const th = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    'การดำเนินการนี้จะเรียกใช้ AI: ใช้เครดิตและอาจเขียนเนื้อหาทั้งหมดใหม่ ดำเนินการต่อหรือไม่ (จะไม่ถามอีก)',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   ribbonTabFile: 'ไฟล์',
   ribbonTabHome: 'หน้าแรก',
   ribbonTabInsert: 'แทรก',

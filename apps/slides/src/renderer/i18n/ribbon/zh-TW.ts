@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const zhTW = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    '此操作將呼叫 AI：會消耗額度，並可能改寫整篇內容。是否繼續？（確認後不再提示）',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   ribbonTabFile: '檔案',
   ribbonTabHome: '常用',
   ribbonTabInsert: '插入',

@@ -5,7 +5,7 @@ import type { zh } from './zh'
 export const es = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    'Esta acción llama a la IA: consume créditos y puede reescribir todo el contenido. ¿Continuar? (No se volverá a preguntar.)',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   // tabs
   ribbonTabFile: 'Archivo',
   ribbonTabHome: 'Inicio',

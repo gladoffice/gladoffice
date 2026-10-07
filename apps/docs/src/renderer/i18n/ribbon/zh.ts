@@ -4,7 +4,7 @@
 export const zh = {
   ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
   ribbonAiRewriteConfirm:
-    '此操作将调用 AI：会消耗额度，并可能改写整篇内容。是否继续？（确认后不再提示）',
+    "Send this content to your selected AI provider? Provider charges may apply.",
   // Tabs
   ribbonTabFile: '文件',
   ribbonTabHome: '开始',
