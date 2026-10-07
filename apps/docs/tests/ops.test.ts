@@ -725,8 +725,15 @@ describe('setImageProperties', () => {
 })
 
 describe('partial selection (character-precise scope)', () => {
-  // block 1 = 'LegacyCloud intro,' + bold 'LegacyCloud is great'; content starts at pos 21
-  const BLOCK1_CONTENT = 21
+  // Calculate the intended span from the fixture rather than a branded name's length.
+  const block1Selection = (editor: Editor, needle: string) => {
+    const offset = editor.state.doc.child(1).textContent.indexOf(needle)
+    expect(offset).toBeGreaterThanOrEqual(0)
+    const from = editor.state.doc.child(0).nodeSize + 1 + offset
+    const to = from + needle.length
+    expect(editor.state.doc.textBetween(from, to)).toBe(needle)
+    return { from, to }
+  }
   const styleOfText = (editor: Editor, blockIndex: number, needle: string) => {
     const block = editor.state.doc.child(blockIndex)
     let found: Record<string, unknown> | null | undefined
@@ -741,8 +748,7 @@ describe('partial selection (character-precise scope)', () => {
 
   it('updateTextStyle with scope selection styles only the selected characters', () => {
     const editor = createEditor(fixtureDoc())
-    // 'is great' = offsets 24..32 of the block text
-    editor.commands.setTextSelection({ from: BLOCK1_CONTENT + 24, to: BLOCK1_CONTENT + 32 })
+    editor.commands.setTextSelection(block1Selection(editor, 'is great'))
     const outcome = executeOps(editor, [
       { op: 'setFont', target: { scope: 'selection' }, color: 'FF0000' },
     ])
@@ -762,8 +768,7 @@ describe('partial selection (character-precise scope)', () => {
 
   it('boolean marks on a partial selection split the run at the selection edges', () => {
     const editor = createEditor(fixtureDoc())
-    // 'intro' = offsets 9..14
-    editor.commands.setTextSelection({ from: BLOCK1_CONTENT + 9, to: BLOCK1_CONTENT + 14 })
+    editor.commands.setTextSelection(block1Selection(editor, 'intro'))
     executeOps(editor, [{ op: 'setFont', target: { scope: 'selection' }, bold: true }])
     const block = editor.state.doc.child(1)
     expect(block.childCount).toBe(4)
@@ -775,7 +780,7 @@ describe('partial selection (character-precise scope)', () => {
 
   it('a caret (no range) keeps the whole-block behaviour', () => {
     const editor = createEditor(fixtureDoc())
-    editor.commands.setTextSelection(BLOCK1_CONTENT + 9)
+    editor.commands.setTextSelection(block1Selection(editor, 'intro').from)
     executeOps(editor, [{ op: 'setFont', target: { scope: 'selection' }, color: 'FF0000' }])
     const block = editor.state.doc.child(1)
     expect(block.childCount).toBe(2)
@@ -788,7 +793,7 @@ describe('partial selection (character-precise scope)', () => {
 
   it('paragraph-level commands ignore the character clip and format the whole block', () => {
     const editor = createEditor(fixtureDoc())
-    editor.commands.setTextSelection({ from: BLOCK1_CONTENT + 24, to: BLOCK1_CONTENT + 32 })
+    editor.commands.setTextSelection(block1Selection(editor, 'is great'))
     const outcome = executeOps(editor, [
       { op: 'setParagraphFormat', target: { scope: 'selection' }, align: 'right' },
     ])
@@ -808,8 +813,7 @@ describe('partial selection (character-precise scope)', () => {
       selection: {
         startIndex: 1,
         endIndex: 1,
-        from: BLOCK1_CONTENT + 24,
-        to: BLOCK1_CONTENT + 32,
+        ...block1Selection(editor, 'is great'),
       },
     })
     expect(styleOfText(editor, 1, 'is great')).toMatchObject({ color: 'FF0000' })
@@ -828,8 +832,7 @@ describe('partial selection (character-precise scope)', () => {
 
   it('replaceAllText scoped to a partial selection skips matches outside the selected span', () => {
     const editor = createEditor(fixtureDoc())
-    // select the second run 'LegacyCloud is great' (offsets 15..32)
-    editor.commands.setTextSelection({ from: BLOCK1_CONTENT + 15, to: BLOCK1_CONTENT + 32 })
+    editor.commands.setTextSelection(block1Selection(editor, 'LegacyCloud is great'))
     const outcome = executeOps(editor, [
       { op: 'findReplace', find: 'LegacyCloud', replace: 'Acme', target: { scope: 'selection' } },
     ])
@@ -839,7 +842,7 @@ describe('partial selection (character-precise scope)', () => {
 
   it('updateMatchedTextStyle scoped to a partial selection styles only matches inside the span', () => {
     const editor = createEditor(fixtureDoc())
-    editor.commands.setTextSelection({ from: BLOCK1_CONTENT + 15, to: BLOCK1_CONTENT + 32 })
+    editor.commands.setTextSelection(block1Selection(editor, 'LegacyCloud is great'))
     executeOps(editor, [
       { op: 'setMatchedFont', text: 'LegacyCloud', target: { scope: 'selection' }, italic: true },
     ])
