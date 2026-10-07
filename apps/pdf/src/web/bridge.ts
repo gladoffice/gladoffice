@@ -42,6 +42,7 @@ export async function createPdfBridge(context: EditorContext) {
   const path = `browser:${current.id}/${current.name.replace(/[\\/]/g, '_')}`
   let closeHandler: (() => void) | undefined
   let pendingSave: { resolve: () => void; reject: (e: Error) => void } | undefined
+  let serializing = false
   let disposed = false
   const ai = createLegacyAiBridge()
   const onSaveComplete = (event: Event) => {
@@ -56,9 +57,9 @@ export async function createPdfBridge(context: EditorContext) {
   const requireCurrent = (candidate: string) => {
     if (candidate !== path) throw new Error('This PDF is not open in this tab.')
   }
-  const commit = async (bytes: Uint8Array, notifyEdit = true) => {
+  const commit = async (bytes: Uint8Array, notifyEdit = true, persistRecovery = true) => {
     const next = { ...current, bytes: bytes.slice(), lastModified: Date.now() }
-    await context.platform.autosave.put(next)
+    if (persistRecovery) await context.platform.autosave.put(next)
     current = next
     if (notifyEdit) context.onDirty(true)
   }
@@ -106,7 +107,10 @@ export async function createPdfBridge(context: EditorContext) {
           return { ok: false, error: 'Use the shell Save As button to choose a destination.' }
         const result = await applySaveRequest(current.bytes, request)
         // Pending renderer edits already emitted dirty; serialization is not a new edit.
-        await commit(result.bytes, false)
+        // The shell owns persistence while serializing. A full/denied recovery
+        // store must not prevent downloading the only remaining copy of edits.
+        // Ordinary renderer autosaves still fail visibly before changing bytes.
+        await commit(result.bytes, false, !serializing)
         return { ok: true }
       } catch (error) {
         return { ok: false, error: errorText(error) }
@@ -306,31 +310,35 @@ export async function createPdfBridge(context: EditorContext) {
     api,
     async serialize(): Promise<OfficeFile> {
       if (disposed) throw new Error('This PDF tab is closed.')
-      if (pendingSave) throw new Error('A PDF save is already running.')
-      if (closeHandler) {
-        await new Promise<void>((resolve, reject) => {
-          const timer = setTimeout(() => {
-            pendingSave = undefined
-            reject(
-              new Error(
-                'The PDF editor did not finish saving. Your pending edits remain in this tab.',
-              ),
-            )
-          }, 60_000)
-          pendingSave = {
-            resolve: () => {
-              clearTimeout(timer)
-              resolve()
-            },
-            reject: (e) => {
-              clearTimeout(timer)
-              reject(e)
-            },
-          }
-          closeHandler!()
-        })
+      if (serializing) throw new Error('A PDF save is already running.')
+      serializing = true
+      try {
+        if (closeHandler)
+          await new Promise<void>((resolve, reject) => {
+            const timer = setTimeout(() => {
+              pendingSave = undefined
+              reject(
+                new Error(
+                  'The PDF editor did not finish saving. Your pending edits remain in this tab.',
+                ),
+              )
+            }, 60_000)
+            pendingSave = {
+              resolve: () => {
+                clearTimeout(timer)
+                resolve()
+              },
+              reject: (e) => {
+                clearTimeout(timer)
+                reject(e)
+              },
+            }
+            closeHandler!()
+          })
+        return { ...current, bytes: current.bytes.slice() }
+      } finally {
+        serializing = false
       }
-      return { ...current, bytes: current.bytes.slice() }
     },
     dispose() {
       disposed = true
