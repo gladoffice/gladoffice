@@ -4,10 +4,9 @@ export function focusClickedEditable(event: PointerEvent): void {
   if (!event.isTrusted || !event.isPrimary || event.button !== 0) return
   const target = event.target
   if (!(target instanceof Element)) return
-  const editable = target.closest<HTMLElement>(
-    '[contenteditable="true"], [contenteditable="plaintext-only"], input, textarea',
-  )
-  if (!editable || editable === document.activeElement) return
+  const editable = target.closest<HTMLElement>('[contenteditable], input, textarea')
+  if (!editable || (editable === document.activeElement && document.hasFocus())) return
+  if (!editable.matches('input, textarea') && !editable.isContentEditable) return
   if (
     editable.matches(':disabled, [readonly], [aria-readonly="true"]') ||
     editable.closest('[inert]')
