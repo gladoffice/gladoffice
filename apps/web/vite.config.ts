@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: Apache-2.0
+import { createHash } from 'node:crypto'
+import { builtinModules } from 'node:module'
+import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync, cpSync } from 'node:fs'
+import { resolve, dirname, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
+import { defineConfig, type Plugin, type Alias } from 'vite'
+import type { OutputBundle, OutputChunk } from 'rollup'
+
+const appRoot = dirname(fileURLToPath(import.meta.url))
+const repoRoot = resolve(appRoot, '../..')
+const outDir = resolve(repoRoot, 'dist')
+const editorKinds = ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']
+const builtins = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]))
+const forbidden =
+  /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|\/src\/(?:main|preload)\//
+
+// Resolve every workspace export against this checkout rather than following a
+// shared node_modules symlink into another worktree. Preserve browser conditions.
+function workspaceAliases(): Alias[] {
+  const aliases: Alias[] = []
+  const packages = resolve(repoRoot, 'packages')
+  for (const directory of readdirSync(packages)) {
+    const manifest = resolve(packages, directory, 'package.json')
+    if (!existsSync(manifest)) continue
+    const pkg = JSON.parse(readFileSync(manifest, 'utf8')) as {
+      name: string
+      exports?: Record<string, unknown> | string
+    }
+    const select = (entry: unknown): string | undefined => {
+      if (typeof entry === 'string') return entry
+      if (!entry || typeof entry !== 'object') return undefined
+      const conditions = entry as Record<string, unknown>
+      return select(conditions.browser) ?? select(conditions.import) ?? select(conditions.default)
+    }
+    const entries =
+      typeof pkg.exports === 'string'
+        ? { '.': pkg.exports }
+        : (pkg.exports ?? { '.': './src/index.ts' })
+    for (const [subpath, entry] of Object.entries(entries)) {
+      const destination = select(entry)
+      if (!destination) continue
+      const source = `${pkg.name}${subpath === '.' ? '' : subpath.slice(1)}`
+      if (source.includes('*')) {
+        const escaped = source
+          .split('*')
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('(.*)')
+        aliases.push({
+          find: new RegExp(`^${escaped}$`),
+          replacement: resolve(packages, directory, destination).replace('*', '$1'),
+        })
+      } else aliases.push({ find: source, replacement: resolve(packages, directory, destination) })
+    }
+  }
+  // Specific exports precede package roots (Vite string aliases match subpaths).
+  return aliases.sort((a, b) => String(b.find).length - String(a.find).length)
+}
+
+function webBoundary(): Plugin {
+  return {
+    name: 'gladoffice-browser-boundary',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (
+        builtins.has(source) ||
+        source === 'electron' ||
+        source.startsWith('electron/') ||
+        source === 'electron-updater'
+      ) {
+        this.error(
+          `Browser graph cannot import ${source}${importer ? ` from ${relative(repoRoot, importer)}` : ''}. Provide a real browser adapter.`,
+        )
+      }
+      return null
+    },
+    moduleParsed(info) {
+      if (
+        forbidden.test(info.id.replaceAll('\\', '/')) ||
+        info.id.includes('__vite-browser-external')
+      ) {
+        this.error(`Forbidden desktop module in browser graph: ${info.id}`)
+      }
+    },
+  }
+}
+
+function chunksFor(bundle: OutputBundle, file: string, result = new Set<string>()): Set<string> {
+  if (result.has(file)) return result
+  result.add(file)
+  const chunk = bundle[file]
+  if (!chunk || chunk.type !== 'chunk') return result
+  for (const imported of chunk.imports) chunksFor(bundle, imported, result)
+  const metadata = (
+    chunk as OutputChunk & {
+      viteMetadata?: { importedCss: Set<string>; importedAssets: Set<string> }
+    }
+  ).viteMetadata
+  for (const css of metadata?.importedCss ?? []) result.add(css)
+  for (const asset of metadata?.importedAssets ?? []) result.add(asset)
+  return result
+}
+
+function walk(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walk(resolve(directory, entry.name)) : [resolve(directory, entry.name)],
+  )
+}
+
+function staticOutput(): Plugin {
+  let initialAssets: string[] = []
+  let moduleGraph: Record<string, string[]> = {}
+  let editorAssets: Record<string, string[]> = {}
+  return {
+    name: 'gladoffice-static-output',
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter(
+        (entry): entry is OutputChunk => entry.type === 'chunk',
+      )
+      const shell = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/index.html'))
+      if (!shell) this.error('The initial shell entry is missing.')
+      initialAssets = [...chunksFor(bundle, shell.fileName)]
+      moduleGraph = Object.fromEntries(
+        chunks.map((chunk) => [
+          chunk.fileName,
+          Object.keys(chunk.modules).map((id) => relative(repoRoot, id)),
+        ]),
+      )
+      editorAssets = Object.fromEntries(
+        editorKinds.map((kind) => {
+          const chunk = chunks.find((candidate) =>
+            candidate.facadeModuleId?.endsWith(`/apps/${kind}/src/web/index.ts`),
+          )
+          if (!chunk) this.error(`Missing lazy editor entry: ${kind}`)
+          // Fonts remain demand-loaded, including CJK unicode-range subsets.
+          return [
+            kind,
+            [...chunksFor(bundle, chunk.fileName)].filter((file) =>
+              /\.(?:js|css|wasm)$/.test(file),
+            ),
+          ]
+        }),
+      )
+      this.emitFile({
+        type: 'asset',
+        fileName: 'editor-preload.json',
+        source: JSON.stringify({ license: 'SPDX-License-Identifier: Apache-2.0', editors: editorAssets }),
+      })
+    },
+    closeBundle() {
+      if (!initialAssets.length) return
+      const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')
+      if (existsSync(resolve(pdfRoot, 'package.json'))) {
+        const version = JSON.parse(readFileSync(resolve(pdfRoot, 'package.json'), 'utf8')).version
+        for (const directory of ['cmaps', 'standard_fonts', 'wasm']) {
+          const source = resolve(pdfRoot, directory)
+          if (existsSync(source)) {
+            const destination = resolve(outDir, 'pdfjs', version, directory)
+            mkdirSync(dirname(destination), { recursive: true })
+            cpSync(source, destination, { recursive: true })
+          }
+        }
+      }
+      const files = walk(outDir).filter(
+        (file) =>
+          !file.endsWith('.br') &&
+          !file.endsWith('.gz') &&
+          !file.endsWith('/sw.js') &&
+          !file.endsWith('/gladoffice-build.json'),
+      )
+      const version = createHash('sha256')
+      for (const file of files.sort())
+        version.update(relative(outDir, file)).update(readFileSync(file))
+      const hash = version.digest('hex').slice(0, 16)
+      const shellFiles = [
+        'index.html',
+        'editor.html',
+        'favicon.svg',
+        'editor-preload.json',
+        ...initialAssets,
+      ]
+      const allAssets = files
+        .map((file) => relative(outDir, file).replaceAll('\\', '/'))
+        .filter((file) => !file.startsWith('.') && !file.endsWith('.map'))
+      writeFileSync(resolve(outDir, 'sw.js'), serviceWorkerSource(hash, shellFiles, allAssets))
+      const sizes = files
+        .filter((file) => /\.(?:js|css|wasm|html|json|svg)$/.test(file))
+        .map((file) => {
+          const bytes = readFileSync(file)
+          const brotli = brotliCompressSync(bytes, {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+          })
+          const gzip = gzipSync(bytes, { level: 9 })
+          writeFileSync(`${file}.br`, brotli)
+          writeFileSync(`${file}.gz`, gzip)
+          return {
+            file: relative(outDir, file),
+            raw: bytes.length,
+            gzip: gzip.length,
+            brotli: brotli.length,
+          }
+        })
+      const initialJavaScript = sizes.filter(
+        (entry) => initialAssets.includes(entry.file) && entry.file.endsWith('.js'),
+      )
+      const report = {
+        license: 'SPDX-License-Identifier: Apache-2.0',
+        version: hash,
+        initialJavaScript,
+        initialJavaScriptBrotli: initialJavaScript.reduce(
+          (total, entry) => total + entry.brotli,
+          0,
+        ),
+        editors: editorAssets,
+        sizes,
+        modules: moduleGraph,
+      }
+      writeFileSync(resolve(outDir, 'gladoffice-build.json'), JSON.stringify(report, null, 2))
+      if (report.initialJavaScriptBrotli > 150 * 1024)
+        throw new Error(
+          `Initial JavaScript exceeds 150 KB Brotli: ${report.initialJavaScriptBrotli} bytes`,
+        )
+      console.log(
+        `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
+      )
+    },
+  }
+}
+
+function serviceWorkerSource(version: string, shellFiles: string[], assets: string[]): string {
+  return `// SPDX-License-Identifier: Apache-2.0
+// Generated from the exact build graph. No user documents, API requests, tokens,
+// cross-origin responses, or URLs with query parameters are ever cached.
+const VERSION = ${JSON.stringify(version)};
+const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
+const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
+const SCOPE = new URL(self.registration.scope);
+const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
+const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
+self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL))));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await self.clients.claim();
+  // Old cache versions are removed only once the new worker is activated.
+  const names = await caches.keys();
+  await Promise.all(names.filter(name => name.startsWith('gladoffice-') && name !== SHELL_CACHE && name !== ASSET_CACHE).map(name => caches.delete(name)));
+})()));
+self.addEventListener('message', event => {
+  if (event.data?.type === 'APPLY_UPDATE') self.skipWaiting();
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
+  if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
+    event.respondWith(fetch(request).catch(async () => (await caches.open(SHELL_CACHE)).match(url.pathname.endsWith('/editor.html') ? new URL('editor.html', SCOPE).href : new URL('index.html', SCOPE).href)));
+    return;
+  }
+  if (!ALLOWED.has(url.href)) return;
+  event.respondWith((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+    const assets = await caches.open(ASSET_CACHE);
+    const cached = await shell.match(request) || await assets.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok && response.type === 'basic') await assets.put(request, response.clone());
+    return response;
+  })());
+});
+`
+}
+
+export default defineConfig({
+  root: appRoot,
+  base: './',
+  publicDir: resolve(appRoot, 'public'),
+  plugins: [webBoundary(), staticOutput()],
+  resolve: { alias: workspaceAliases(), conditions: ['browser', 'module', 'import', 'default'] },
+  esbuild: { jsx: 'automatic' },
+  worker: { format: 'es' },
+  build: {
+    outDir,
+    emptyOutDir: true,
+    target: ['es2022', 'chrome120', 'firefox120', 'safari17'],
+    assetsInlineLimit: 0,
+    sourcemap: false,
+    manifest: true,
+    rollupOptions: {
+      input: { home: resolve(appRoot, 'index.html'), editor: resolve(appRoot, 'editor.html') },
+    },
+  },
+  server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },
+  preview: { host: '127.0.0.1', port: 4173, strictPort: true },
+})
