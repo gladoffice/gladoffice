@@ -50,12 +50,17 @@ script, tests, documentation and inventory metadata, not the reproduced texts.
 wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   resolved normal/build dependencies, excluding dev-only edges. It includes
   code-generators conservatively and does not claim they are statically linked.
+  The active toolchain's complete standard-library copyright inventory and
+  license files are also included; this covers Rust runtime attribution that
+  Cargo metadata does not enumerate. The inventory is conservative across
+  platforms and is clearly labeled as such.
   Use the same `PATH`, `CARGO_HOME`, `RUSTUP_HOME` and optional `CARGO` as the WASM
   build. There is no silent native-sidecar Cargo.lock or SPDX-only fallback.
 - `ironcalc_base` 0.7.1 omits its repository license files from the published
   crate; the matching vendored IronCalc root supplies the original MIT and
   Apache texts. `bitcode_derive` 0.6.9 likewise uses its matching parent crate's
-  MIT license. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
+  MIT license (selected from its dual-license offer). Matching published Git
+  revisions are verified before either fallback is used. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
   commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned Apache-2.0.
 
 ## Reviewed supplements

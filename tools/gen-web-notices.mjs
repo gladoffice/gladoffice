@@ -77,8 +77,7 @@ export function graphModules(graph) {
 }
 
 function modulePath(root, id) {
-  const clean = id
-    .replaceAll('\0', '')
+  const clean = (id.includes('\0') ? id.slice(id.lastIndexOf('\0') + 1) : id)
     .replace(/\?.*$/, '')
     .replace(/^commonjs-(?:proxy|external):/, '')
   return isAbsolute(clean) ? clean : resolve(root, clean)
@@ -156,6 +155,49 @@ function cargoMetadata(root) {
       { cause: error },
     )
   }
+}
+
+function rustStandardLibrary(root) {
+  const rustc =
+    process.env.RUSTC ||
+    (process.env.CARGO?.includes('/') ? join(dirname(process.env.CARGO), 'rustc') : 'rustc')
+  const run = (args) =>
+    execFileSync(rustc, args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
+  const sysroot = run(['--print', 'sysroot'])
+  const directory = join(sysroot, 'share/doc/rust')
+  const copyright = join(directory, 'COPYRIGHT-library.html')
+  if (!existsSync(copyright)) {
+    throw new Error(
+      `Missing Rust standard-library copyright inventory in ${directory}. Install the matching Rust distribution legal documentation.`,
+    )
+  }
+  const licenses = join(directory, 'licenses')
+  return {
+    name: `Rust standard library: ${run(['--version'])}`,
+    texts: [
+      {
+        file: 'COPYRIGHT-library.html (original compiler-distribution inventory)',
+        text: read(copyright),
+      },
+      ...sorted(walk(licenses)).map((path) => ({
+        file: `LICENSE-${basename(path)}`,
+        text: read(path),
+      })),
+    ],
+  }
+}
+
+function samePublishedRevision(first, second) {
+  const revision = (directory) => {
+    const path = join(directory, '.cargo_vcs_info.json')
+    return existsSync(path) ? json(path).git?.sha1 : undefined
+  }
+  const expected = revision(first)
+  return Boolean(expected && expected === revision(second))
 }
 
 function versionedSupplement(name, version) {
@@ -290,6 +332,14 @@ export function generateWebNotices({
   if (wasm) {
     const metadata = cargoMetadata(root)
     crates = rustPackages(metadata)
+    const standardLibrary = rustStandardLibrary(root)
+    add(
+      standardLibrary.name,
+      'MIT OR Apache-2.0, with original third-party exceptions',
+      'https://github.com/rust-lang/rust',
+      standardLibrary.texts,
+      'Complete standard-library notice inventory from the active Rust toolchain, conservatively including its platform-specific components. The wasm32 binary uses a subset.',
+    )
     const byName = new Map(crates.map((pkg) => [pkg.name, pkg]))
     for (const pkg of crates) {
       // The new wrapper and Apache-licensed upstream sidecar are covered by
@@ -306,20 +356,24 @@ export function generateWebNotices({
       if (pkg.name === 'ironcalc_base' && pkg.version === '0.7.1' && !texts.length) {
         // Both crates belong to the same upstream 0.7.1 source tree. The
         // published base crate omits the repository's two root license files.
-        texts = textsAt(join(root, 'packages/xlsx-wasm/vendor/ironcalc'))
+        const parent = join(root, 'packages/xlsx-wasm/vendor/ironcalc')
+        if (samePublishedRevision(directory, parent)) texts = textsAt(parent)
       }
       if (pkg.name === 'bitcode_derive' && pkg.version === '0.6.9' && !texts.length) {
         const parent = byName.get('bitcode')
         if (
           parent?.version === pkg.version &&
-          parent.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, '')
+          parent.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, '') &&
+          samePublishedRevision(directory, dirname(parent.manifest_path))
         ) {
           texts = textsAt(dirname(parent.manifest_path))
         }
       }
       add(
         `Rust/WASM: ${pkg.name}@${pkg.version}`,
-        spdx(pkg),
+        ['bitcode', 'bitcode_derive'].includes(pkg.name) && pkg.version === '0.6.9'
+          ? 'MIT (selected from MIT OR Apache-2.0)'
+          : spdx(pkg),
         repository(pkg),
         texts,
         'Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.',
@@ -327,11 +381,14 @@ export function generateWebNotices({
     }
   }
 
-  if (modules.some((id) => /apps\/pdf\/src\/shared\/radicals\.ts(?:\?|$)/.test(slash(id)))) {
+  if (
+    packages.some(({ pkg }) => pkg.name === 'harfbuzzjs') ||
+    modules.some((id) => /apps\/pdf\/src\/shared\/radicals\.ts(?:\?|$)/.test(slash(id)))
+  ) {
     add(
       'Unicode Character Database 17.0.0',
       'Unicode-3.0',
-      'https://www.unicode.org/Public/17.0.0/ucd/EquivalentUnifiedIdeograph.txt',
+      'https://www.unicode.org/Public/17.0.0/ucd/ (HarfBuzz character tables and/or PDF radical mappings)',
       [{ file: 'LICENSE-UNICODE.txt', text: read(join(root, 'LICENSE-UNICODE.txt')) }],
     )
   }

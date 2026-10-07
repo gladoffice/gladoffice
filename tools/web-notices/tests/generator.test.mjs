@@ -154,3 +154,13 @@ test('Cargo inventory follows resolved non-dev dependency edges', () => {
     ['codegen', 'root', 'runtime'],
   )
 })
+
+test('resolves NUL-prefixed Rollup proxy IDs to the actual installed package', (t) => {
+  const root = fixture(t)
+  pkg(root, 'proxied')
+  const id =
+    '../synthetic-relative-prefix/\0' +
+    join(root, 'node_modules/proxied/index.js') +
+    '?commonjs-proxy'
+  assert.equal(npmPackages(root, [id])[0].pkg.name, 'proxied')
+})
