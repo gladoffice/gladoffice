@@ -34,8 +34,12 @@ jobs:
         run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - name: Build spreadsheet engine
         run: npm run build -w @gladoffice/xlsx-wasm
-      - name: Shell unit tests
-        run: npm run test -w @gladoffice/web
+      - name: Typecheck all upstream and browser workspaces
+        run: npm run typecheck:all
+      - name: All upstream and browser unit tests
+        run: npm run test:all
+      - name: Lint source
+        run: npm run lint
       - name: Build static distribution
         run: npm run build
       - name: Enforce browser-only graph and initial JS budget

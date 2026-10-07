@@ -22,6 +22,7 @@ import { prefetchEditor, startIdlePrefetch } from './prefetch'
 import { setTheme, type EditorToShell } from './protocol'
 import { registerServiceWorker } from './service-worker'
 import { RecoveryQueue, hasRecoveryChanges, saveBeforeClose } from './recovery'
+import { needsFreshSaveGesture } from './save-intent'
 
 interface Tab {
   id: string
@@ -97,6 +98,7 @@ root.innerHTML = `
   <div id="notices" class="notices" aria-live="polite"></div>
   <div id="drop-overlay" class="drop-overlay" hidden><div>${icon('open')}<h2>Drop your files here</h2><p>They stay on your device.</p></div></div>
   <dialog id="close-dialog" class="shell-dialog"><form method="dialog"><h2>Save your changes?</h2><p id="close-message"></p><div class="dialog-actions"><button value="cancel" class="quiet-button">Cancel</button><button value="discard" class="quiet-button">Discard changes</button><button value="save" class="primary-button">Save</button></div></form></dialog>
+  <dialog id="save-dialog" class="shell-dialog"><form method="dialog"><h2>Your file is ready</h2><p id="save-ready-message"></p><div class="dialog-actions"><button value="cancel" class="quiet-button">Cancel</button><button type="button" id="continue-save" class="primary-button" autofocus>Continue saving</button></div></form></dialog>
   <dialog id="ai-dialog" class="shell-dialog ai-dialog"><div class="ai-dialog-heading"><h2>AI with your own key</h2><button id="ai-close" class="icon-button" aria-label="Close AI settings">${icon('close')}</button></div><div id="ai-panel"></div></dialog>`
 
 const home = document.querySelector<HTMLElement>('#home-panel')!
@@ -266,6 +268,42 @@ async function persistRecovery(tab: Tab): Promise<void> {
   }
 }
 
+function saveWithUserGesture(file: OfficeFile, saveAs: boolean): Promise<OfficeFile> {
+  const nativePicker =
+    typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
+  if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
+    return platform.files.save(file, { saveAs })
+  const dialog = document.querySelector<HTMLDialogElement>('#save-dialog')!
+  const button = document.querySelector<HTMLButtonElement>('#continue-save')!
+  document.querySelector('#save-ready-message')!.textContent =
+    `“${file.name}” is ready. Continue to let your browser choose a location or confirm file access.`
+  return new Promise<OfficeFile>((resolve, reject) => {
+    let started = false
+    const cleanup = () => {
+      dialog.removeEventListener('close', cancel)
+      button.removeEventListener('click', save)
+    }
+    const cancel = () => {
+      if (!started) {
+        cleanup()
+        reject(new DOMException('Save canceled', 'AbortError'))
+      }
+    }
+    const save = () => {
+      started = true
+      cleanup()
+      // Invoke directly inside this trusted click, before any await. This is a
+      // fresh browser user gesture, not an automatic retry of a denied picker.
+      const result = platform.files.save(file, { saveAs })
+      dialog.close()
+      result.then(resolve, reject)
+    }
+    dialog.addEventListener('close', cancel)
+    button.addEventListener('click', save)
+    dialog.showModal()
+  })
+}
+
 async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   if (!tab.mounted || tab.saving) return false
   tab.saving = true
@@ -275,7 +313,7 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     if (tab.serialization) await tab.serialization
     const generation = tab.generation
     const file = await serialize(tab)
-    const saved = await platform.files.save(file, { saveAs })
+    const saved = await saveWithUserGesture(file, saveAs)
     tab.file = saved
     tab.title = saved.name
     if (tab.generation === generation) tab.dirty = false

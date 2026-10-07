@@ -15,7 +15,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
-import { findSourceChunk, hasLazyProvenance } from './build/chunk-graph'
+import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
+import { headersForPath, parseStaticHeaders } from './config/static-headers'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
@@ -165,6 +166,24 @@ function walk(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? walk(resolve(directory, entry.name)) : [resolve(directory, entry.name)],
   )
+}
+
+function productionPreviewHeaders(): Plugin {
+  return {
+    name: 'gladoffice-production-preview-headers',
+    configurePreviewServer(server) {
+      const path = resolve(outDir, '_headers')
+      if (!existsSync(path))
+        throw new Error('Build the static distribution before previewing its security headers.')
+      const rules = parseStaticHeaders(readFileSync(path, 'utf8'))
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        for (const [name, value] of Object.entries(headersForPath(rules, pathname)))
+          response.setHeader(name, value)
+        next()
+      })
+    },
+  }
 }
 
 function staticOutput(): Plugin {
@@ -404,7 +423,7 @@ export default defineConfig({
   root: appRoot,
   base: './',
   publicDir: resolve(appRoot, 'public'),
-  plugins: [webBoundary(), staticOutput()],
+  plugins: [webBoundary(), staticOutput(), productionPreviewHeaders()],
   resolve: { alias: workspaceAliases(), conditions: ['browser', 'module', 'import', 'default'] },
   esbuild: { jsx: 'automatic' },
   worker: { format: 'es', plugins: () => [webBoundary(), captureWorkerGraph()] },
