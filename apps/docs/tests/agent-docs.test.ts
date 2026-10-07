@@ -627,12 +627,20 @@ describe('selection scope freezing', () => {
 })
 
 describe('partial selection: context markers and replace_selection', () => {
-  // block 1 'LegacyCloud is an AI office suite.' starts at pos 20, content at 21; 'AI office' = offsets 15..24
-  const SEL = { from: 36, to: 45 }
+  const officeSelection = (editor: Editor) => {
+    const needle = 'AI office'
+    const offset = editor.state.doc.child(1).textContent.indexOf(needle)
+    expect(offset).toBeGreaterThanOrEqual(0)
+    const from = editor.state.doc.child(0).nodeSize + 1 + offset
+    const to = from + needle.length
+    expect(editor.state.doc.textBetween(from, to)).toBe(needle)
+    return { from, to }
+  }
 
   it('the context marks the selected span with <sel> and repeats it as "Selected text"', () => {
     const editor = createEditor(fixture())
-    editor.commands.setTextSelection(SEL)
+    const selection = officeSelection(editor)
+    editor.commands.setTextSelection(selection)
     const context = buildDocContext(editor)
     expect(context).toContain('<p>LegacyCloud is an <sel>AI office</sel> suite.</p>')
     expect(context).toContain('Selected text (9 characters): "AI office"')
@@ -641,9 +649,10 @@ describe('partial selection: context markers and replace_selection', () => {
 
   it('a selection covering whole blocks carries no markers', () => {
     const editor = createEditor(fixture())
+    const from = editor.state.doc.child(0).nodeSize + 1
     editor.commands.setTextSelection({
-      from: 21,
-      to: 21 + 'LegacyCloud is an AI office suite.'.length,
+      from,
+      to: from + editor.state.doc.child(1).content.size,
     })
     const context = buildDocContext(editor)
     expect(context).toContain('<p>LegacyCloud is an AI office suite.</p>')
@@ -678,7 +687,8 @@ describe('partial selection: context markers and replace_selection', () => {
       () => editor,
       () => NUM_IDS,
     )
-    editor.commands.setTextSelection(SEL)
+    const selection = officeSelection(editor)
+    editor.commands.setTextSelection(selection)
     skill.buildContext!()
     editor.commands.setTextSelection(editor.state.doc.content.size - 3)
     const exec = await skill.executeTool({
@@ -694,8 +704,8 @@ describe('partial selection: context markers and replace_selection', () => {
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(true)
     expect(editor.state.doc.child(3).textContent).toBe('This document is for reference only.')
     // the new text is selected so a follow-up scope:'selection' command targets it
-    expect(editor.state.selection.from).toBe(SEL.from)
-    expect(editor.state.selection.to).toBe(SEL.from + 'AI-native productivity'.length)
+    expect(editor.state.selection.from).toBe(selection.from)
+    expect(editor.state.selection.to).toBe(selection.from + 'AI-native productivity'.length)
   })
 
   it('replace_selection inherits the formatting of the replaced text unless the fragment styles it', async () => {
@@ -749,7 +759,8 @@ describe('partial selection: context markers and replace_selection', () => {
 
   it('replace_selection in tracking mode keeps the old text struck through and inserts the new text as ins', async () => {
     const editor = createEditor(fixture())
-    editor.commands.setTextSelection(SEL)
+    const selection = officeSelection(editor)
+    editor.commands.setTextSelection(selection)
     const exec = await executeTool(
       editor,
       { id: 't', name: 'replace_selection', input: { html: 'AI-native' } },
@@ -790,7 +801,8 @@ describe('partial selection: context markers and replace_selection', () => {
     expect(multi.isError).toBe(true)
     expect(multi.output).toContain('replace_blocks')
 
-    editor.commands.setTextSelection(SEL)
+    const selection = officeSelection(editor)
+    editor.commands.setTextSelection(selection)
     const block = await executeTool(
       editor,
       { id: '3', name: 'replace_selection', input: { html: '<p>a</p><p>b</p>' } },
@@ -818,7 +830,8 @@ describe('partial selection: context markers and replace_selection', () => {
 
   it('a single <p> wrapper and plain text are both accepted as inline replacements', async () => {
     const editor = createEditor(fixture())
-    editor.commands.setTextSelection(SEL)
+    const selection = officeSelection(editor)
+    editor.commands.setTextSelection(selection)
     const exec = await executeTool(
       editor,
       {
