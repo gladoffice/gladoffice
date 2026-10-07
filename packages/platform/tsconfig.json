@@ -1,6 +1,9 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0",
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noUncheckedIndexedAccess": true
+  },
   "include": ["src", "tests", "vitest.config.ts"]
 }

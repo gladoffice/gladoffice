@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import type {} from './harness'
 
 const binary = Buffer.from([80, 75, 3, 4, 0, 255, 128, 1, 2, 3, 4, 5, 6])
@@ -161,3 +162,23 @@ test('dropping same-named files preserves both byte streams as separate document
   })
   expect(result).toEqual({ distinct: true, removed: true, remaining: [[2, 0, 128]] })
 })
+
+// These exercise platform transport only; editor parse/edit roundtrips have separate gates.
+for (const [extension, relativePath] of [
+  ['docx', '../../../../fixtures/generated/kitchen-sink.docx'],
+  ['xlsx', '../../../../apps/shell/build/shell-new/blank.xlsx'],
+  ['pptx', '../../../../apps/shell/build/shell-new/blank.pptx'],
+] as const) {
+  test(`platform preserves complete upstream ${extension} fixture bytes`, async ({ page }) => {
+    const path = fileURLToPath(new URL(relativePath, import.meta.url))
+    const original = await readFile(path)
+    const chooser = page.waitForEvent('filechooser')
+    await page.locator('#open').click()
+    await (await chooser).setFiles(path)
+    await expect(page.locator('#status')).toContainText('Opened')
+    const downloading = page.waitForEvent('download')
+    await page.locator('#save').click()
+    const output = await downloading
+    expect(await readFile((await output.path())!)).toEqual(original)
+  })
+}

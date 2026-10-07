@@ -149,7 +149,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (!picker) {
       const files = await (options.inputFiles ?? inputFiles)(openOptions)
       // Persist the whole selection atomically; one unreadable file cannot partly replace recents.
-      const records = await Promise.all(files.map((file) => readInput(file)))
+      const imports = await Promise.all(
+        files.map(async (source) => ({ source, file: await readInput(source) })),
+      )
+      const records = imports.map((entry) => entry.file)
       await storage.write(
         records.map((file) => ({
           store: 'files',
@@ -157,7 +160,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           value: { id: file.id, file, accessedAt: now() } satisfies StoredFile,
         })),
       )
-      files.forEach((file, index) => imported.set(file, records[index].id))
+      imports.forEach(({ source, file }) => imported.set(source, file.id))
       return records.map(copyOfficeFile)
     }
     let selected: BrowserFileHandle[]
@@ -172,7 +175,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     if (!selected.length) return []
     const known = await storage.all<StoredHandle>('handles')
-    const selectedIds: string[] = []
+    const selectedHandles: StoredHandle[] = []
     const records: OfficeFile[] = []
     const mutations: StorageMutation[] = []
     for (const handle of selected) {
@@ -188,7 +191,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       id ??= createId()
       const file = await readInput(await handle.getFile(), id)
       records.push(file)
-      selectedIds.push(id)
+      selectedHandles.push({ id, handle })
       mutations.push(
         { store: 'files', key: id, value: { id, file, accessedAt: now() } satisfies StoredFile },
         { store: 'handles', key: id, value: { id, handle } satisfies StoredHandle },
@@ -197,7 +200,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (!known.some((entry) => entry.id === id)) known.push({ id, handle })
     }
     await storage.write(mutations)
-    selected.forEach((handle, index) => handles.set(selectedIds[index], handle))
+    selectedHandles.forEach(({ id, handle }) => handles.set(id, handle))
     return records.map(copyOfficeFile)
   }
 

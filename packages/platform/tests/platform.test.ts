@@ -107,7 +107,7 @@ describe('browser platform', () => {
     const read = await platform.files.get(imported.id)
     expect(read?.bytes).toEqual(new Uint8Array(bytes))
     read!.bytes[1] = 22
-    expect((await platform.files.recent())[0].bytes).toEqual(new Uint8Array(bytes))
+    expect((await platform.files.recent())[0]!.bytes).toEqual(new Uint8Array(bytes))
   })
 
   it('reuses an imported File object without merging unrelated same-name files', async () => {
@@ -157,7 +157,7 @@ describe('browser platform', () => {
     })
     const [first] = await platform.files.open()
     const [again] = await platform.files.open()
-    expect(again.id).toBe(first.id)
+    expect(again!.id).toBe(first!.id)
     expect(await platform.files.recent()).toHaveLength(1)
   })
 
@@ -311,7 +311,7 @@ describe('browser platform', () => {
     const { platform, download } = fixture()
     const backing = new Uint8Array([9, 8, 1, 2, 3, 7])
     await platform.files.save(file({ bytes: backing.subarray(2, 5) }))
-    expect(download.mock.calls[0][0].bytes).toEqual(new Uint8Array([1, 2, 3]))
+    expect(download.mock.calls[0]![0].bytes).toEqual(new Uint8Array([1, 2, 3]))
   })
 
   it('surfaces local quota errors even after external download starts', async () => {
@@ -360,7 +360,7 @@ describe('browser platform', () => {
     const { platform, download } = fixture()
     const order: number[] = []
     download.mockImplementation(async (current) => {
-      order.push(current.bytes[0])
+      order.push(current.bytes[0]!)
       if (current.bytes[0] === 2) throw new Error('Once')
     })
     const first = platform.files.save(file({ bytes: new Uint8Array([1]) }))
@@ -427,8 +427,8 @@ describe('boundary helpers', () => {
   it('sanitizes download names without accepting paths', () =>
     expect(safeDownloadName('../../a\u0000.docx')).toBe('.._.._a_.docx'))
   it('validates extension and MIME accept filters', () => {
-    expect(pickerTypes(['.docx', '.xlsx'])?.[0].accept).toHaveProperty(mimeTypeForName('a.docx'))
-    expect(pickerTypes(['image/*'])?.[0].accept).toEqual({ 'image/*': [] })
+    expect(pickerTypes(['.docx', '.xlsx'])?.[0]?.accept).toHaveProperty(mimeTypeForName('a.docx'))
+    expect(pickerTypes(['image/*'])?.[0]?.accept).toEqual({ 'image/*': [] })
     expect(() => pickerTypes(['../secret'])).toThrow()
   })
   it('recognizes cancellation and preserves actionable saved outcome', () => {
