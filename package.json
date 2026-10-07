@@ -46,7 +46,26 @@
   },
   "overrides": {
     "nanoid@3": "^3.3.17",
-    "nanoid@5": "^5.1.16"
+    "nanoid@5": "^5.1.16",
+    "@tiptap/extension-mathematics": "3.31.0",
+    "@tiptap/core": "3.31.0",
+    "@tiptap/extension-bold": "3.31.0",
+    "@tiptap/extension-code-block": "3.31.0",
+    "@tiptap/extension-hard-break": "3.31.0",
+    "@tiptap/extension-heading": "3.31.0",
+    "@tiptap/extension-horizontal-rule": "3.31.0",
+    "@tiptap/extension-image": "3.31.0",
+    "@tiptap/extension-italic": "3.31.0",
+    "@tiptap/extension-link": "3.31.0",
+    "@tiptap/extension-list": "3.31.0",
+    "@tiptap/extension-paragraph": "3.31.0",
+    "@tiptap/extension-table": "3.31.0",
+    "@tiptap/extensions": "3.31.0",
+    "@tiptap/markdown": "3.31.0",
+    "@tiptap/pm": "3.31.0",
+    "@tiptap/react": "3.31.0",
+    "@tiptap/starter-kit": "3.31.0",
+    "@tiptap/suggestion": "3.31.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -60,7 +79,11 @@
     "playwright-core": "^1.61.1",
     "pngjs": "^7.0.0",
     "prettier": "^3.9.6",
-    "typescript-eslint": "^8.65.0"
+    "typescript-eslint": "^8.65.0",
+    "fake-indexeddb": "^6.2.4",
+    "buffer": "^6.0.3",
+    "fflate": "^0.8.2",
+    "@noble/hashes": "^2.0.1"
   },
   "gladofficeNotice": "Modified by GladOffice; SPDX-License-Identifier: Apache-2.0"
 }
