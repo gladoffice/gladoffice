@@ -44,6 +44,22 @@ describe('browser-direct provider protocol', () => {
     expect(built.headers['anthropic-dangerous-direct-browser-access']).toBe('true')
     expect(built.headers['x-api-key']).toBe(config.apiKey)
   })
+  it('rejects unsupported IPv6 HTTP but preserves valid HTTPS IPv6 endpoints', () => {
+    expect(() =>
+      validateConfiguration({
+        ...config,
+        provider: 'custom',
+        baseUrl: 'http://[::1]:11434/v1',
+      }),
+    ).toThrow('use http://localhost or http://127.0.0.1')
+    expect(
+      validateConfiguration({
+        ...config,
+        provider: 'custom',
+        baseUrl: 'https://[::1]:11434/v1',
+      }).baseUrl,
+    ).toBe('https://[::1]:11434/v1')
+  })
   it('uses Gemini header authentication, encoded model IDs, and correct content roles', () => {
     const built = buildRequest(
       { ...config, provider: 'gemini', model: 'models/test?key=not-a-key' },

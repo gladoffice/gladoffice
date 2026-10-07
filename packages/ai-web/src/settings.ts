@@ -50,7 +50,11 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     } catch {
       throw new Error('Enter the full custom API base URL.')
     }
-    const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+    if (url.protocol === 'http:' && url.hostname === '[::1]')
+      throw new Error(
+        'For local HTTP endpoints, use http://localhost or http://127.0.0.1. IPv6 HTTP is blocked by the browser security policy.',
+      )
+    const loopback = ['localhost', '127.0.0.1'].includes(url.hostname)
     if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))
       throw new Error('Custom endpoints must use HTTPS (or HTTP on localhost).')
     if (url.username || url.password || url.search || url.hash)
