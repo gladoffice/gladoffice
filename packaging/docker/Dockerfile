@@ -1,3 +1,5 @@
+# Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+# SPDX-License-Identifier: Apache-2.0
 # GladOffice headless batch conversion image (the batch-conversion slice of
 # the Docker ask, gladoffice#1808; sibling of packaging/flatpak and
 # packaging/nix): wraps the official release deb and drives the app's own

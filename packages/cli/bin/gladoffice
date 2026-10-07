@@ -1,4 +1,6 @@
 #!/bin/sh
+# Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+# SPDX-License-Identifier: Apache-2.0
 # gladoffice launcher. Inside a packaged GladOffice it runs the bundled CLI on the
 # app's own Node runtime (ELECTRON_RUN_AS_NODE); in a dev checkout it falls
 # back to the system node and the local build output. Usually reached through

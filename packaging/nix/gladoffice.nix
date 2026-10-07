@@ -1,3 +1,5 @@
+# Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+# SPDX-License-Identifier: Apache-2.0
 # Community NixOS packaging (gladoffice#1858): wrap the upstream AppImage with
 # appimageTools instead of rebuilding the Electron/Rust source tree under nix.
 # The AppImage is self-contained, so this runs the same bits the README ships.

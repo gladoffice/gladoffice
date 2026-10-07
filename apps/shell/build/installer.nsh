@@ -1,3 +1,5 @@
+; Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+; SPDX-License-Identifier: Apache-2.0
 ; Keeps the gladoffice command line (resources\cli, holding gladoffice.cmd and the
 ; extension-less gladoffice for Git Bash) on the installing user's PATH for the
 ; lifetime of the install. The value is read and written unexpanded

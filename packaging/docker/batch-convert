@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+# SPDX-License-Identifier: Apache-2.0
 # GladOffice headless batch conversion (packaging/docker, gladoffice#1808's
 # batch slice). Walks /data for convertible documents and drives the app's
 # own --headless-export entry point once per file, so every conversion is

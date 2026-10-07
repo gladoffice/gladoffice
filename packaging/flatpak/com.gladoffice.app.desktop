@@ -1,3 +1,5 @@
+# Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+# SPDX-License-Identifier: Apache-2.0
 [Desktop Entry]
 Name=GladOffice
 Exec=gladoffice %U

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Modified by GladOffice: browser fork adaptation and branding; original licensing retained.
+# SPDX-License-Identifier: Apache-2.0
 """Unpack the extra-data GladOffice deb into /app/extra/app (gladoffice#1858).
 
 The deb is fetched by flatpak at install time (see the extra-data source in
