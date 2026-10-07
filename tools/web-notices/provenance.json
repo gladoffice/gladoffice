@@ -39,6 +39,67 @@
         "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/system/lib/compiler-rt/LICENSE.TXT (Git blob 5a79a1b9d5cb0af9a779751f07033e44ca3b14d8)",
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
+    ],
+    "@nodable/entities@3.0.0": [
+      {
+        "file": "licenses/nodable-entities-MIT.txt",
+        "source": "https://github.com/nodable/val-parsers/blob/main/LICENSE (Git blob 561468f111a66df52cc0f1934642bb9fdd22a212)",
+        "sha256": "750cb3fb6362804957ef52caaf9b5c824015be44d494637330d7cd8834d31d40"
+      }
+    ],
+    "@univerjs/protocol@0.25.1": [
+      {
+        "file": "licenses/univer-protocol-Apache.txt",
+        "source": "https://github.com/dream-num/univer/blob/v0.25.1/LICENSE (Git blob d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe)",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      {
+        "file": "licenses/univer-protocol-COPYRIGHT.txt",
+        "source": "Original copyright header from npm @univerjs/protocol@0.25.1 lib/es/index.js",
+        "sha256": "8d6da0d97cbff139eb3526f01821d5e7410e5b928d183cb24b56cb308ffd5b37"
+      }
+    ],
+    "franc-min@6.2.0": [
+      {
+        "file": "licenses/franc-MIT.txt",
+        "source": "https://github.com/wooorm/franc/blob/6.2.0/license (Git blob d16dea3af3b3c28930889e04ec08058ddc10e761)",
+        "sha256": "f5e0c5c44706ddda7ac2f9096f848222f1e0e90f88643955041c2735be84592b"
+      }
+    ],
+    "react-remove-scroll-bar@2.3.8": [
+      {
+        "file": "licenses/react-remove-scroll-bar-MIT.txt",
+        "source": "https://github.com/theKashey/react-remove-scroll-bar/blob/master/LICENSE (Git blob 7c08c3990396ecefd90f99ff5d9a34f26f5b5616)",
+        "sha256": "a79aae0c0f21990d9d963bb3c5a79cdcea9a46f8523ba55c58d7fe776b6ebc84"
+      }
+    ],
+    "fastdom@1.0.12": [
+      {
+        "file": "licenses/fastdom-README-LICENSE.txt",
+        "source": "node_modules/fastdom/README.md in npm fastdom@1.0.12; README sha256 cc5669ab6f7741bb061c8a7244addc8e3af1f84ec7d2445744b59d0169a87d11",
+        "sha256": "df2ae14f12f31864acef768195afe4584b08a257f25925f49884619279f02f37"
+      }
+    ],
+    "ot-json1@1.0.2": [
+      {
+        "file": "licenses/ot-json1-README-LICENSE.txt",
+        "source": "node_modules/ot-json1/README.md in npm ot-json1@1.0.2; README sha256 b4724312356fc700f0044c0ccc0ac4eba002cc3f9834bf180ff7d0c594c373f5",
+        "sha256": "72cc460db08941dd0405d8bb6f60417d41b8cef31731395a63e21665776b30c0"
+      }
+    ],
+    "ot-text-unicode@4.0.0": [
+      {
+        "file": "licenses/ot-text-unicode-README-LICENSE.txt",
+        "source": "node_modules/ot-text-unicode/README.md in npm ot-text-unicode@4.0.0; README sha256 2bf9650ed6fb0614f4d830ad27f2c4033c4052204b352bf78469a45c5a7569df",
+        "sha256": "ce371ee133dd63ccd80ddc3cca171fdf119e5351995a6f0c372de3763fd44735"
+      }
+    ],
+    "unicount@1.1.0": [
+      {
+        "file": "licenses/unicount-README-LICENSE.txt",
+        "source": "node_modules/unicount/README.md in npm unicount@1.1.0; README sha256 bda82c37fba4443f9acb8d311afc4c7c07aed00435d52331a54e6d7f3e5dd28b",
+        "sha256": "3c470608c44791c4b31540d24235012f5a362a3c007e37c7ea00f5e4968788d1"
+      }
     ]
   }
 }
