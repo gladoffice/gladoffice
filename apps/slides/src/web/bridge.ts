@@ -217,7 +217,7 @@ export async function createSlidesBridge(context: EditorContext) {
       const image = (await context.platform.files.open({ accept: ['image/*'] }))[0]
       if (!image) return null
       const ext = image.name.split('.').pop()?.toLowerCase() ?? 'png'
-      let naturalPx: { width: number; height: number } | null = null
+      let naturalPx: { width: number; height: number }
       try {
         const bitmap = await createImageBitmap(
           new Blob([new Uint8Array(image.bytes)], { type: image.mimeType }),
@@ -264,6 +264,7 @@ export async function createSlidesBridge(context: EditorContext) {
     session().path = file.name
     serializer.updateIdentity(file)
     if (detail.clean) dirty = false
+    services.emit('onRenamed', file.name)
   }
   window.addEventListener('gladoffice-save-complete', saved)
   return {

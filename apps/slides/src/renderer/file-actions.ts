@@ -102,12 +102,17 @@ export async function save(getCtx: () => ActionCtx, quiet = false): Promise<bool
     await ctx.flushNotes()
     const r = await window.slidesApi.save()
     if (r.ok) {
-      if (r.slides) adoptSavedSlides(ctx, r.slides)
-      if (r.path) ctx.setPath(r.path)
-      ctx.setDirty(false)
-      const saved = t('appStatusSaved')
-      ctx.setStatus(saved)
-      if (!quiet) showToast(saved)
+      // Browser serialization keeps all element ids stable. Re-adopting with
+      // the pre-await context could clear a new edit target created while the
+      // save was in flight. The shell acknowledges persistence separately.
+      if (!web) {
+        if (r.slides) adoptSavedSlides(ctx, r.slides)
+        if (r.path) ctx.setPath(r.path)
+        ctx.setDirty(false)
+        const saved = t('appStatusSaved')
+        ctx.setStatus(saved)
+        if (!quiet) showToast(saved)
+      }
     } else {
       const failed = t('appStatusSaveFailed', { error: r.error ?? t('appErrorCanceled') })
       ctx.setStatus(failed)
