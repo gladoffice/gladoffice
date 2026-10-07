@@ -2,6 +2,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import {
+  commonApi,
   createSession,
   exactBuffer,
   fromBase64,
@@ -46,6 +47,20 @@ function context(text?: string): EditorContext {
 }
 
 describe('browser file adapters', () => {
+  it('forwards live shell theme changes and removes listeners on disposal', async () => {
+    const api = commonApi(context())
+    const listener = vi.fn()
+    const off = api.onThemeChanged(listener)
+    await Promise.resolve()
+    window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'dark' } }))
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(listener).toHaveBeenLastCalledWith('dark')
+    off(); api.dispose()
+    window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'light' } }))
+    expect(listener).toHaveBeenLastCalledWith('dark')
+    delete document.documentElement.dataset.theme
+  })
+
   it('keeps untouched source bytes, identity and timestamp without a picker', () => {
     const ctx = context('\uFEFF# Heading\r\n')
     const session = createSession(ctx, 'md', 'text/markdown')

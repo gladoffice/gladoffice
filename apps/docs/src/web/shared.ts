@@ -2,6 +2,8 @@
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
+import { htmlDir, htmlLang, type Lang } from '@genoffice/i18n'
+type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS } from '@genoffice/ui'
 
 export function signal<T extends unknown[] = []>() {
@@ -116,12 +118,30 @@ export function requestShellSave(saveAs = false) {
 export function commonApi(context: EditorContext) {
   const prefs = signal<[typeof DEFAULT_AI_PANEL_PREFS]>()
   const ai = createLegacyAiBridge()
+  const themes = signal<[BrowserTheme]>()
+  const currentTheme = (): BrowserTheme => {
+    const theme = document.documentElement.dataset.theme
+    return theme === 'light' || theme === 'dark' ? theme : 'system'
+  }
+  const themeChanged = (event: Event) => {
+    const theme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme
+    if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return
+    if (theme === 'system') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = theme
+    themes.emit(theme)
+  }
+  window.addEventListener('gladoffice-theme-changed', themeChanged)
   return {
     ...ai,
-    getLanguage: async () => context.platform.settings.get('language', 'en' as const),
+    getLanguage: async () => context.platform.settings.get<Lang>('language', 'en'),
     onLanguageChanged: noEvent,
-    getTheme: async () => context.platform.settings.get('theme', 'system' as const),
-    onThemeChanged: noEvent,
+    getTheme: async () => context.platform.settings.get<BrowserTheme>('theme', 'system'),
+    onThemeChanged(handler: (theme: BrowserTheme) => void) {
+      let subscribed = true
+      const off = themes.subscribe(handler)
+      queueMicrotask(() => { if (subscribed) handler(currentTheme()) })
+      return () => { subscribed = false; off() }
+    },
     getDocumentTheme: async () => context.platform.settings.get('documentTheme', 'follow' as const),
     onDocumentThemeChanged: noEvent,
     // The outer shell owns recovery autosaves, including tabs in the background.
@@ -210,6 +230,12 @@ export function commonApi(context: EditorContext) {
     readAttachmentImage: async () => failure('Legacy filesystem chat attachments'),
     setAiSettings: async () =>
       unsupported('Legacy AI settings; configure BYOK in the suite Settings'),
+    dispose() {
+      window.removeEventListener('gladoffice-theme-changed', themeChanged)
+      themes.clear()
+      prefs.clear()
+      ai.dispose()
+    },
   }
 }
 
@@ -219,7 +245,8 @@ export async function applyBrowserPreferences(api: ReturnType<typeof commonApi>)
     api.getTheme(),
     api.getDocumentTheme(),
   ])
-  document.documentElement.lang = lang
+  document.documentElement.lang = htmlLang(lang)
+  document.documentElement.dir = htmlDir(lang)
   if (theme === 'system') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = theme
   if (docTheme === 'follow') delete document.documentElement.dataset.docTheme
