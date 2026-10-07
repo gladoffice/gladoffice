@@ -3,7 +3,7 @@
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import {
   documentMediaRoots,
   isLocalMediaPathAllowed,
@@ -16,15 +16,22 @@ import {
 // is opt-in: with no roots the extension check alone applies (the pre-allowlist
 // behaviour), and a caller that knows where the open document lives passes its
 // own roots. `outside` is deliberately under neither the working tree nor the
-// temp dir (homedir is the one writable place a test may use that is
-// guaranteed to sit outside both), so it exercises the no-roots path.
+// temp dir. Isolate HOME and the runtime temp directory as siblings inside a
+// disposable sandbox, so this guard works even when the real HOME is read-only.
+const sandbox = mkdtempSync(join(tmpdir(), 'gladoffice-aisearch-paths-'))
+const testHome = join(sandbox, 'home')
+const testTmp = join(sandbox, 'tmp')
+mkdirSync(testHome)
+mkdirSync(testTmp)
+for (const name of ['HOME', 'USERPROFILE']) vi.stubEnv(name, testHome)
+for (const name of ['TMPDIR', 'TMP', 'TEMP']) vi.stubEnv(name, testTmp)
 const outside = mkdtempSync(join(homedir(), '.gladoffice-aisearch-outside-'))
 const inside = mkdtempSync(join(tmpdir(), 'gladoffice-aisearch-inside-'))
 const secret = join(outside, 'private.png')
 
 afterAll(() => {
-  rmSync(outside, { recursive: true, force: true })
-  rmSync(inside, { recursive: true, force: true })
+  vi.unstubAllEnvs()
+  rmSync(sandbox, { recursive: true, force: true })
 })
 
 function writePng(path: string): string {
@@ -63,6 +70,7 @@ describe('loadMediaReference with no roots (extension-only)', () => {
     // removed [cwd, tmpdir] default.
     const path = writePng(secret)
     expect(outside.startsWith(process.cwd())).toBe(false)
+    expect(outside.startsWith(tmpdir())).toBe(false)
     const blob = await loadMediaReference(path)
     expect(blob.mime).toBe('image/png')
     expect(blob.bytes.byteLength).toBe(16)

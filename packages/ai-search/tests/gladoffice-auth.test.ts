@@ -18,22 +18,26 @@ import {
 import { gskApiKey, setGskProxyUrl, watchGskApiKey } from '../src/gsk'
 
 const CODE = 'a'.repeat(64)
-const AUTH_URL = `about:blank#removed-cloud-service`
+// Reserved domains are fixture inputs only; every request is intercepted by a fetch stub.
+const BASE_URL = 'https://www.example.test'
+const AUTH_URL = `https://auth.example.test/device?code=${CODE}`
 
 let dir: string
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'gladoffice-auth-'))
-  process.env.GLADOFFICE_AUTH_DIR = dir
-  delete process.env.GSK_API_KEY
+  vi.stubEnv('HOME', dir)
+  vi.stubEnv('USERPROFILE', dir)
+  vi.stubEnv('GLADOFFICE_AUTH_DIR', dir)
+  vi.stubEnv('GSK_BASE_URL', BASE_URL)
+  vi.stubEnv('GSK_API_KEY', undefined)
   resetGladOfficeAuthCache()
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
   rmSync(dir, { recursive: true, force: true })
-  delete process.env.GLADOFFICE_AUTH_DIR
-  delete process.env.GSK_API_KEY
+  vi.unstubAllEnvs()
   setGskProxyUrl('')
   resetGladOfficeAuthCache()
 })
@@ -70,6 +74,7 @@ function stubFlow(
   let tokenPolls = 0
   const fetchMock = vi.fn(async (input: string | URL, _init?: RequestInit) => {
     const url = String(input)
+    expect(new URL(url).origin).toBe(BASE_URL)
     if (url.includes('/office_addin_auth/device_code')) {
       return jsonResponse({ ...deviceCodeOk, ...opts.deviceCode })
     }
