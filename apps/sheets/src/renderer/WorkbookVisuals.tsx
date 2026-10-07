@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { BooleanNumber, numfmt } from '@univerjs/core'
-import { isMetafileMime, metafileToDataUrl } from '@genoffice/docx-engine/metafile'
-import { Dropdown, shapePreviewPath, useDismissablePopover } from '@genoffice/ui'
+import { isMetafileMime, metafileToDataUrl } from '@gladoffice/docx-engine/metafile'
+import { Dropdown, shapePreviewPath, useDismissablePopover } from '@gladoffice/ui'
 
 import type { createUniver } from './create-univer'
 
@@ -14,8 +16,8 @@ import {
   scatterAxisBounds,
   splitSheetRef,
   valueAxisScale,
-} from '@genoffice/xlsx-gateway/domain/chart-visual'
-import { parseAddress } from '@genoffice/xlsx-gateway/domain/cell-address'
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { ColorDropdown } from './ColorDropdown'
 import { t } from './i18n/locale'
 import { oleCaption, oleFrameStyle, oleRenderKind } from './ole-visual'

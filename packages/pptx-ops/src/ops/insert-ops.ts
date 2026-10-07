@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Content-bearing add ops: every additive op carries its full content and
  * style in one op (the generation subset of the vocabulary). New element ids
@@ -20,7 +22,7 @@ import {
   type NewElementOptions,
   type NewTableOptions,
   type Paragraph,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import {
   coerceBytes,
   dataUrlExt,

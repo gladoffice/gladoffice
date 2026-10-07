@@ -1,32 +1,32 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // the docs/markdown editor modules are typed against the DOM even though genoffice runs them under jsdom
+    // the docs/markdown editor modules are typed against the DOM even though gladoffice runs them under jsdom
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["node"],
     // resolve sibling source packages by path (worktree-safe, see pdf2docx/tsconfig.json)
     "paths": {
-      "@genoffice/docx-engine": ["../docx-engine/src/index.ts"],
-      "@genoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
-      "@genoffice/pdf2docx": ["../pdf2docx/src/index.ts"],
-      "@genoffice/pptx-ops": ["../pptx-ops/src/index.ts"],
-      "@genoffice/pptx-render": ["../pptx-render/src/index.ts"],
-      "@genoffice/pipelines/slides": ["../pipelines/src/slides/index.ts"],
-      "@genoffice/pptx-ops/op-docs": ["../pptx-ops/src/op-docs.ts"],
-      "@genoffice/pptx-ops/font-size": ["../pptx-ops/src/font-size.ts"],
-      "@genoffice/xlsx-gateway/*": ["../xlsx-gateway/src/*"],
-      "@genoffice/font-metrics": ["../font-metrics/src/index.ts"],
-      "@genoffice/electron-utils": ["../electron-utils/src/index.ts"],
-      "@genoffice/electron-utils/*": ["../electron-utils/src/*"],
-      "@genoffice/ai-search": ["../ai-search/src/index.ts"],
-      "@genoffice/ai-provider": ["../ai-provider/src/index.ts"],
-      "@genoffice/ai-provider/browser": ["../ai-provider/src/browser.ts"],
-      "@genoffice/i18n": ["../i18n/src/index.ts"],
-      "@genoffice/ui": ["../ui/src/index.ts"]
+      "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],
+      "@gladoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
+      "@gladoffice/pdf2docx": ["../pdf2docx/src/index.ts"],
+      "@gladoffice/pptx-ops": ["../pptx-ops/src/index.ts"],
+      "@gladoffice/pptx-render": ["../pptx-render/src/index.ts"],
+      "@gladoffice/pipelines/slides": ["../pipelines/src/slides/index.ts"],
+      "@gladoffice/pptx-ops/op-docs": ["../pptx-ops/src/op-docs.ts"],
+      "@gladoffice/pptx-ops/font-size": ["../pptx-ops/src/font-size.ts"],
+      "@gladoffice/xlsx-gateway/*": ["../xlsx-gateway/src/*"],
+      "@gladoffice/font-metrics": ["../font-metrics/src/index.ts"],
+      "@gladoffice/electron-utils": ["../electron-utils/src/index.ts"],
+      "@gladoffice/electron-utils/*": ["../electron-utils/src/*"],
+      "@gladoffice/ai-search": ["../ai-search/src/index.ts"],
+      "@gladoffice/ai-provider": ["../ai-provider/src/index.ts"],
+      "@gladoffice/ai-provider/browser": ["../ai-provider/src/browser.ts"],
+      "@gladoffice/i18n": ["../i18n/src/index.ts"],
+      "@gladoffice/ui": ["../ui/src/index.ts"]
     }
   },
-  // ambient declarations travel with the sources genoffice reuses: package module shims and the
+  // ambient declarations travel with the sources gladoffice reuses: package module shims and the
   // renderer window globals (window.desktop / window.markdownApi) the editor modules reference
   "include": [
     "src",

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * AI color readback: read_slide lines carry fill/text/stroke hex colors, the deck outline
  * summarizes each page's main fills, and layout-script els expose the same read-only fields.
@@ -9,7 +11,7 @@ import type {
   ShapeRenderNode,
   PictureRenderNode,
   PlacedBox,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 import { runLayoutScript, type LayoutScriptElement } from '../src/renderer/ai/layout-script'
 import { createSlidesSkill, type DeckAccess } from '../src/renderer/ai/slides-skill'
 

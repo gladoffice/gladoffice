@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   areasOverlap,
   buildPivotLayout,
   PivotLayoutError,
   pivotOutputArea,
-} from '@genoffice/xlsx-gateway/domain/pivot-layout'
+} from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { readPivotSourceGrid } from '../src/renderer/workbook-ops'
 
 const GRID = [

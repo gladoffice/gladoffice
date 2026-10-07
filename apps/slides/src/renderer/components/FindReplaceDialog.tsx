@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Find/replace floating panel (⌘F) — modeled on PowerPoint "Home → Find/Replace".
  * Find works on render-tree text (element-granularity hits, page jump + select); replace goes
@@ -13,7 +15,7 @@ import type {
   RenderTextLayout,
   ShapeRenderNode,
   TableRenderNode,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 
 export interface FindMatch {
   slideIndex: number

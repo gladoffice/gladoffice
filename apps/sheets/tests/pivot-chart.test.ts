@@ -1,15 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { buildPivotChartData } from '@genoffice/xlsx-gateway/domain/pivot-chart'
+import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
 import {
   parsePivotDefinition,
   type PivotDefinition,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import type { SheetVisualAddition } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { SheetVisualAddition } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { buildEditFixture } from './fixture-builder'
 
 /// Minimal pivot definition: single row field (Region: East/West/South) + Sum of Sales,

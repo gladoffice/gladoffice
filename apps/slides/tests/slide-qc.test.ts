@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Post-generation layout QC helpers:
  *  - generatedPageRange / mergeQcPages: which pages a landing marks for QC (incl. insert_at shifting)
  *  - createSlideFixSkill: tool allowlist wraps the full slides skill without losing the executor
  */
 import { describe, it, expect } from 'vitest'
-import type { AgentStreamRequest, AgentTransport } from '@genoffice/agent-core'
+import type { AgentStreamRequest, AgentTransport } from '@gladoffice/agent-core'
 import {
   generatedPageRange,
   mergeQcPages,
@@ -14,7 +16,7 @@ import {
   qcSlidePage,
   settingsSupportVision,
 } from '../src/renderer/ai/slide-qc'
-import { defaultAiSettings, type AiProviderId } from '@genoffice/ai-provider'
+import { defaultAiSettings, type AiProviderId } from '@gladoffice/ai-provider'
 import type { DeckAccess } from '../src/renderer/ai/slides-skill'
 
 const access: DeckAccess = {
@@ -124,9 +126,9 @@ describe('vision capability fallback', () => {
 
   it('does not send screenshots to text-only models under a vision-capable provider', () => {
     const settings = defaultAiSettings()
-    settings.providers.genspark.model = 'deep-seek-v4-flash'
+    settings.providers.legacyCloud.model = 'deep-seek-v4-flash'
     expect(settingsSupportVision(settings)).toBe(false)
-    settings.providers.genspark.model = 'claude-opus-4-7'
+    settings.providers.legacyCloud.model = 'claude-opus-4-7'
     expect(settingsSupportVision(settings)).toBe(true)
   })
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { copyFile, mkdtemp } from 'node:fs/promises'
@@ -34,7 +36,7 @@ function sheetXml(workbookPath: string): string {
 test.describe('sheets: the grid grows ahead of the viewport', () => {
   test('the cursor can travel past column Z, and a cell written there survives save', async () => {
     test.setTimeout(180_000)
-    const scratch = await mkdtemp(join(tmpdir(), 'genoffice-e2e-grid-'))
+    const scratch = await mkdtemp(join(tmpdir(), 'gladoffice-e2e-grid-'))
     const workbook = join(scratch, 'grid-growth.xlsx')
     await copyFile(FIXTURE, workbook)
 

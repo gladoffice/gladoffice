@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Unified dropdown/popover dismissal (the slides PR #505 model, generalized):
  *
@@ -11,8 +13,8 @@
  * additionally suspend that region while a popover is open (drag regions
  * swallow mouse events, so no listener can see presses on the blank band).
  * While any popover installed here is open, `<html>` carries the
- * `genoffice-popover-open` class — suspend the drag region with
- * `html.genoffice-popover-open .your-drag-row { -webkit-app-region: no-drag; }`.
+ * `gladoffice-popover-open` class — suspend the drag region with
+ * `html.gladoffice-popover-open .your-drag-row { -webkit-app-region: no-drag; }`.
  */
 import { useEffect, useRef } from 'react'
 
@@ -40,7 +42,7 @@ export function subscribeChromePressed(handler: () => void): (() => void) | unde
 let openPopovers = 0
 function bumpOpenPopovers(delta: 1 | -1): void {
   openPopovers = Math.max(0, openPopovers + delta)
-  document.documentElement.classList.toggle('genoffice-popover-open', openPopovers > 0)
+  document.documentElement.classList.toggle('gladoffice-popover-open', openPopovers > 0)
 }
 
 export interface PopoverDismissOptions {

@@ -1,4 +1,6 @@
-import type { AgentSkill } from '@genoffice/agent-core'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { AgentSkill } from '@gladoffice/agent-core'
 import type { AttachmentMeta } from '../../shared/desktop-api'
 import { ATTACHMENT_IMAGE_EXTS } from '../../shared/desktop-api'
 import { t } from '../i18n/locale'

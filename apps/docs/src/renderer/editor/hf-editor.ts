@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Rich header/footer editing: a nested TipTap editor (textbox sub-editor
  * schema + tab stops) hosts the part's text paragraphs, so ribbon formatting
@@ -14,7 +16,7 @@ import {
   type HeaderFooter,
   type HfParagraph,
   type Run,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'

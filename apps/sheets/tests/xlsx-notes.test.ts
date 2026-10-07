@@ -1,11 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import type { SheetNoteState } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { SheetNoteState } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { buildEditFixture, buildKitchenSinkFixture } from './fixture-builder'
 
 async function planNotes(noteStates: SheetNoteState[], fixture?: Buffer) {

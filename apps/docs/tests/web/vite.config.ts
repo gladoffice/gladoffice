@@ -21,7 +21,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4194,
     strictPort: true,
-    fs: { allow: [resolve(root, '..'), realpathSync(resolve(root, 'node_modules/@genoffice/ui'))] },
+    fs: { allow: [resolve(root, '..'), realpathSync(resolve(root, 'node_modules/@gladoffice/ui'))] },
   },
   build: {
     outDir: resolve(root, 'apps/docs/.web-test-dist'),

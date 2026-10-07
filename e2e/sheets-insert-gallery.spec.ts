@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { copyFile, mkdtemp } from 'node:fs/promises'
@@ -35,7 +37,7 @@ function cellPoint(origin: { x: number; y: number }, row: number, column: number
 
 test.describe('sheets: Insert → Recommended Charts and Icons', () => {
   test('recommends charts for a time series and inserts an icon', async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'genoffice-gallery-e2e-'))
+    const scratch = await mkdtemp(join(tmpdir(), 'gladoffice-gallery-e2e-'))
     const workbook = join(scratch, 'gallery.xlsx')
     await copyFile(FIXTURE, workbook)
 

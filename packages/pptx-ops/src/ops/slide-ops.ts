@@ -58,7 +58,7 @@ import {
   type SlideAnimation,
   type SlideTransitionKind,
   type TextElement,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import {
   coerceBytes,
   dataUrlExt,

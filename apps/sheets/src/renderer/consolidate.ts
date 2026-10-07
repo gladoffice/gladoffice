@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Data → Consolidate: aggregates several source areas into a target range,
 /// either by position or by left-column labels. Output cells are live
 /// formulas referencing the sources, so they journal and save like any edit.
 
-import { columnLabel, parseRange } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { t } from './i18n/locale'
 
 export type ConsolidateFn = 'sum' | 'count' | 'average' | 'max' | 'min'

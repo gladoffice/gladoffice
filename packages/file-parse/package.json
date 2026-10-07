@@ -1,5 +1,5 @@
 {
-  "name": "@genoffice/file-parse",
+  "name": "@gladoffice/file-parse",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -14,7 +14,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@genoffice/docx-engine": "*",
+    "@gladoffice/docx-engine": "*",
     "cfb": "^1.2.2",
     "fast-xml-parser": "^5.3.4",
     "jszip": "^3.10.1",
@@ -26,5 +26,6 @@
     "@types/node": "^24.10.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

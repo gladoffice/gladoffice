@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect } from 'vitest'
 import { imageDpiFromDataUrl, imageSizeFromBytes } from '../src/image-dpi'
 import { resolveFill } from '../src/fill'
 import { makeViewport } from '../src/coords'
-import type { Fill } from '@genoffice/pptx-engine'
+import type { Fill } from '@gladoffice/pptx-engine'
 
 function pngWithPhys(ppmX: number, ppmY: number, unit = 1, withPhys = true): string {
   const chunk = (type: string, data: number[]) => {

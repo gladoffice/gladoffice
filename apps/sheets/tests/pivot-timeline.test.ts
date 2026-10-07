@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,7 +7,7 @@ import {
   monthKeyParts,
   timelineDomainOf,
   timelineSelection,
-} from '@genoffice/xlsx-gateway/domain/pivot-timeline'
+} from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
 
 const item = (x: number | null, hidden = false) => ({ x, hidden })
 

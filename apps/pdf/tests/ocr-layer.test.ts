@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { AUTO_OCR_PAGE_CAP, buildOcrPageData, runAutoOcr } from '../src/renderer/ocr-layer'
@@ -155,7 +157,7 @@ describe('buildOcrPageData word joining', () => {
     expect(data.entry.text.slice(shang.start, shang.end)).toBe('商')
   })
 
-  it('folds case length-preservingly so OCR offsets agree with text-layer search (genoffice#1130)', () => {
+  it('folds case length-preservingly so OCR offsets agree with text-layer search (gladoffice#1130)', () => {
     const line: PdfOcrLine = {
       text: '\u0130stanbul Ankara',
       confidence: 1,

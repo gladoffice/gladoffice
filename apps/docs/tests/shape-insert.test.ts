@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Shape insertion tests - Item 2: insert shape → save → re-parse
  *
@@ -17,7 +19,7 @@ import {
   parseDocx,
   saveDocx,
   type TextboxDisplay,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'

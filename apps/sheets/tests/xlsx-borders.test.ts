@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 
-import { StylesheetEditor } from '@genoffice/xlsx-gateway/gateway/xlsx-styles'
+import { StylesheetEditor } from '@gladoffice/xlsx-gateway/gateway/xlsx-styles'
 import { XlsxSidecarClient } from '../src/main/xlsx-sidecar-client'
 import { workbookRangeResultSchema } from '../src/shared/desktop-api'
 import { fromNeutralStyle, toNeutralStyle } from '../src/renderer/edit-journal'

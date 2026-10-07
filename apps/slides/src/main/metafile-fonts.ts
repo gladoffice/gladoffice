@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Facenames requested by a deck's EMF/WMF pictures (Excel/Word OLE previews). Metafile text is
  * drawn through canvas fonts, so Office-private faces (DFonts) must be resolved and registered
  * before the pictures rasterize — the deck's own runs never mention these families.
  */
 import { gunzipSync } from 'node:zlib'
-import type { PackageArchive } from '@genoffice/pptx-engine'
+import type { PackageArchive } from '@gladoffice/pptx-engine'
 
 export interface MetafileFontRequest {
   family: string

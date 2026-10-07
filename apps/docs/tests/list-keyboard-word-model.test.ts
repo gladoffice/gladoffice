@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Word's list keys: Backspace at the start of an item removes the marker, then
  * the indent, then joins; Tab changes the level only from the item start;
@@ -6,7 +8,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import type { NumberingDef } from '@genoffice/docx-engine'
+import type { NumberingDef } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 
 interface JsonNode {

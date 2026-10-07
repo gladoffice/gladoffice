@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { isInstallableSkillDir } from '../src/main/skill-target'
 
@@ -18,7 +20,7 @@ describe('isInstallableSkillDir', () => {
     expect(isInstallableSkillDir('/etc/cron.d', vouched)).toBe(false)
     expect(isInstallableSkillDir('/Users/me/.ssh', vouched)).toBe(false)
     expect(isInstallableSkillDir('/home/me/.claude/skills-extra', vouched)).toBe(false)
-    expect(isInstallableSkillDir('/home/me/.claude/skills/genoffice', vouched)).toBe(false)
+    expect(isInstallableSkillDir('/home/me/.claude/skills/gladoffice', vouched)).toBe(false)
   })
 
   it('tolerates malformed input defensively', () => {

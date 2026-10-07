@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { Block, GeneratedBlock, SectionInfo, TableModel } from '@genoffice/docx-engine'
+import type { Block, GeneratedBlock, SectionInfo, TableModel } from '@gladoffice/docx-engine'
 import {
   blocksToPmDoc,
   capTableRowHeights,

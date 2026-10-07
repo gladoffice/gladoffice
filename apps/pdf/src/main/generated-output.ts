@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
-/** Pick a safe, unused PDF path inside the configured GenOffice save directory. */
+/** Pick a safe, unused PDF path inside the configured GladOffice save directory. */
 export function uniqueGeneratedPdfPath(
   dir: string,
   suggestedName: string,

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Tests for pivot layout growth: when source data gains new row/column items,
  * applyPivotLayoutExpansions() widens the pivotTableDefinition location ref
@@ -10,10 +12,10 @@ import {
   PivotExpandError,
   createBufferEntrySource,
   planCellEditsToXlsx,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import type { PivotRefreshUpdate } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
-import { recomputePivotData } from '@genoffice/xlsx-gateway/domain/pivot-engine'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { PivotRefreshUpdate } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { recomputePivotData } from '@gladoffice/xlsx-gateway/domain/pivot-engine'
 
 // ─── Minimal workbook fixture with one pivot table ───────────────────────────
 

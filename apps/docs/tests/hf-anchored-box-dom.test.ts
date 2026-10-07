@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { HfParagraph, HfTextBox } from '@genoffice/docx-engine'
+import type { HfParagraph, HfTextBox } from '@gladoffice/docx-engine'
 import {
   hfTextBoxClass,
   hfTextBoxStyle,

@@ -1,6 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. */
 /* Per-app accent (word-blue family) + markdown-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
- * @genoffice/ui/tokens.css; nothing here may shadow those names. */
+ * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
 :root {
   --accent: #185abd;
   --accent-dark: #124a9e;
@@ -397,7 +398,7 @@ html[data-doc-theme='light'] .doc-page {
 
 /* While a popover is open the row must deliver presses (drag regions swallow
    them), so outside-press dismissal can see presses on the blank band */
-html.genoffice-popover-open .ribbon-tabs {
+html.gladoffice-popover-open .ribbon-tabs {
   -webkit-app-region: no-drag;
 }
 
@@ -644,7 +645,7 @@ html.genoffice-popover-open .ribbon-tabs {
   font-size: 11.5px;
 }
 
-/* block-style picker (shared @genoffice/ui gs-dd dropdown): same box as the
+/* block-style picker (shared @gladoffice/ui gs-dd dropdown): same box as the
  * docs/slides font pickers (28px tall, 3px radius, 13px label, 7px inline
  * padding, strong border) */
 .rb-style.gs-dd {
@@ -1040,15 +1041,15 @@ html.genoffice-popover-open .ribbon-tabs {
   white-space: nowrap;
 }
 
-/* Genspark brand logo (shared by the collapsed entry and the AI panel title) */
-.genspark-badge {
+/* LegacyCloud brand logo (shared by the collapsed entry and the AI panel title) */
+.legacyCloud-badge {
   display: block;
   width: 22px;
   height: 22px;
   border-radius: 50%;
 }
 
-.ai-panel-title .genspark-badge {
+.ai-panel-title .legacyCloud-badge {
   width: 18px;
   height: 18px;
 }
@@ -2184,7 +2185,7 @@ html.genoffice-popover-open .ribbon-tabs {
   opacity: 1;
 }
 
-/* language picker (shared @genoffice/ui gs-dd dropdown), sized like the copy
+/* language picker (shared @gladoffice/ui gs-dd dropdown), sized like the copy
    button beside it */
 .md-codeblock-lang .gs-dd-btn {
   height: 22px;

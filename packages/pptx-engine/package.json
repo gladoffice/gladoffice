@@ -1,5 +1,5 @@
 {
-  "name": "@genoffice/pptx-engine",
+  "name": "@gladoffice/pptx-engine",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -22,7 +22,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@genoffice/zip-gate": "*",
+    "@gladoffice/zip-gate": "*",
     "fast-xml-parser": "^5.3.4",
     "jszip": "^3.10.1",
     "buffer": "^6.0.3",
@@ -35,5 +35,6 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.11",
     "esbuild": "^0.25.12"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

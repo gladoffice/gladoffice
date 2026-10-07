@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { measureBlocks } from '../src/renderer/pagination'
 
@@ -26,7 +28,7 @@ function flowOf(specs: Array<{ top: number; height: number; inner: string; tag?:
   return pm
 }
 
-describe('measureBlocks — whole-flow break scan (genoffice#526 bucketing)', () => {
+describe('measureBlocks — whole-flow break scan (gladoffice#526 bucketing)', () => {
   it('a page-type break in a body paragraph forces the next block to a new page', () => {
     const pm = flowOf([
       { top: 0, height: 20, inner: 'one' },

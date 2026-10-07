@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Chart/shape edit handlers (the chartEditRef/chartVectorRef/shapeEditRef
  * implementations) and the live chart↔data sync. Extracted from App.tsx;
  * the App component passes a VisualSyncContext built fresh per call so refs
  * and state never go stale.
  */
-import { parseRange } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
   applyChartStateEdit,
@@ -13,8 +15,8 @@ import {
   type CellBounds,
   type ChartVisualState,
   type SheetVisual,
-} from '@genoffice/xlsx-gateway/domain/chart-visual'
-import type { InMemoryWorkbookAdapter } from '@genoffice/xlsx-gateway/domain/in-memory-workbook'
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   cacheLessRefs,

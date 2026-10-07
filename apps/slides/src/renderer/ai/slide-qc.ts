@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Post-generation layout QC: each generated page gets one focused pass. Vision-capable
  * models receive screenshot + element inventory; text-only models receive deterministic
@@ -9,13 +11,13 @@ import {
   type AgentImage,
   type AgentSkill,
   type AgentTransport,
-} from '@genoffice/agent-core'
+} from '@gladoffice/agent-core'
 import {
   getProviderAdapter,
   modelLacksVision,
   type AiSettings,
-} from '@genoffice/ai-provider/browser'
-import { auditSlideLayout } from '@genoffice/pipelines/slides/layout-audit'
+} from '@gladoffice/ai-provider/browser'
+import { auditSlideLayout } from '@gladoffice/pipelines/slides/layout-audit'
 import { createSlidesSkill, formatSlideDump, type DeckAccess } from './slides-skill'
 import qcVisualPrompt from './prompts/qc-visual.md?raw'
 import qcGeometryPrompt from './prompts/qc-geometry.md?raw'

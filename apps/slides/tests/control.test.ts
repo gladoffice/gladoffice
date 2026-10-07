@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it, vi } from 'vitest'
-import type { RenderNode, RenderSlide } from '@genoffice/pptx-render'
+import type { RenderNode, RenderSlide } from '@gladoffice/pptx-render'
 import { handleSlidesControl, type SlidesControlState } from '../src/renderer/control'
 
 const node = (id: string, extra: Partial<RenderNode> = {}): RenderNode =>

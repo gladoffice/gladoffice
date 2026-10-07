@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import {
   clearRangeOpLabel,
   convertToValuesOpLabel,
@@ -12,8 +14,8 @@ import {
   sortOpLabel,
   structuralOpLabel,
   type WorkbookCommandBatch,
-} from '@genoffice/xlsx-gateway/domain/workbook-dsl'
-import type { CellState, ChangePlan } from '@genoffice/xlsx-gateway/domain/workbook.types'
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import type { CellState, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
 /// Builds an AI change preview against a live (imported) workbook: "before"
 /// states come from the current on-screen cells, and the same reader is used

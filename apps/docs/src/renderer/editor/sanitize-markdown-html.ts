@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Sanitiser for the HTML `marked` produced from a plain-text Markdown paste.
  *
@@ -13,7 +15,7 @@
  * the rest of the suite already applies to `shell.openExternal`: a target
  * this app would refuse to open is never stored in the first place.
  */
-import { safeExternalUrl } from '@genoffice/electron-utils/safe-external-url'
+import { safeExternalUrl } from '@gladoffice/electron-utils/safe-external-url'
 
 /// Protocol allowlist for a link target, matching the open-external gate.
 const LINK_PROTOCOLS = ['http:', 'https:', 'mailto:'] as const

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import { collectArrayFollowers, formulaCellKeepsCache } from '../src/renderer/univer-sync'
@@ -98,7 +100,7 @@ describe('collectArrayFollowers', () => {
 
   it('adds no followers when the array extent was fully deleted', () => {
     const followers = new Set<string>()
-    // genspark-ai/genoffice#135 op stack: file rows 6-7 are both removed, but
+    // legacyCloud-ai/gladoffice#135 op stack: file rows 6-7 are both removed, but
     // box-envelope tracking reported screen row 8 (unrelated content) as a
     // survivor and blanked it.
     collectArrayFollowers(

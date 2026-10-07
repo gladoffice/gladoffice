@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -7,8 +9,8 @@ import {
   Dropdown,
   aiPanelFontPx,
   clampAiCustomFontSize,
-} from '@genoffice/ui'
-import type { AiFontSize, AiPanelPrefs, AiPanelSide } from '@genoffice/ui'
+} from '@gladoffice/ui'
+import type { AiFontSize, AiPanelPrefs, AiPanelSide } from '@gladoffice/ui'
 import type { DecisionEndpoint, DefaultAppStatus, FileSearchSettings } from '../../shared/home-api'
 import type { UpdateUiState } from '../../shared/update-api'
 import {
@@ -16,7 +18,7 @@ import {
   MAX_MAX_OUTPUT_TOKENS,
   MIN_MAX_OUTPUT_TOKENS,
   clampMaxOutputTokens,
-} from '@genoffice/ai-provider/browser'
+} from '@gladoffice/ai-provider/browser'
 import type {
   AiMediaProviderId,
   AiMediaProviderMeta,
@@ -24,7 +26,7 @@ import type {
   AiSearchProviderMeta,
   AiSearchSettings,
   AiSettings,
-} from '@genoffice/ai-provider'
+} from '@gladoffice/ai-provider'
 import { useI18n } from './locale'
 import type { StringKey, TFunc } from './locale'
 import type { AccountStatus, AiCatalogEntry, DocTheme, UiTheme } from '../../shared/home-api'
@@ -33,7 +35,7 @@ import { IntegrationsPane, skillUpdateDue } from './IntegrationsPane'
 import './settings.css'
 
 // ── Settings modal (opened from the account menu) ─────────
-// Genspark-style two-pane dialog: section nav on the left, fields on the right.
+// LegacyCloud-style two-pane dialog: section nav on the left, fields on the right.
 // All values go through the existing home IPC; nothing is stored locally.
 
 // sorted by ISO 639 language code — native-script labels have no natural
@@ -314,12 +316,12 @@ function AiModelPane({ t }: { t: TFunc }) {
     let alive = true
     void window.aiOffice.getAiSettings?.().then((s) => {
       if (!alive || !s) return
-      // The switch is disabled with genspark, so never present it stranded
+      // The switch is disabled with legacyCloud, so never present it stranded
       // off. Display-only: s.provider may be the activeProvider fallback for
       // a half-configured BYOK selection, so writing anything back here would
       // clobber the stored choice — the main process heals a genuine legacy
-      // genspark+off file itself, judged on the raw stored provider.
-      if (s.provider === 'genspark' && s.gskToolsEnabled === false) {
+      // legacyCloud+off file itself, judged on the raw stored provider.
+      if (s.provider === 'legacyCloud' && s.gskToolsEnabled === false) {
         s = { ...s, gskToolsEnabled: true }
       }
       setSettings(s)
@@ -337,7 +339,7 @@ function AiModelPane({ t }: { t: TFunc }) {
   // endpoint itself. Keyed on the catalog's `needsBaseUrl` flag rather than on
   // the literal 'custom' id, so it follows the slot rather than the name, and
   // stays a no-op while any other provider is selected — a local server saved
-  // months ago is never contacted while Genspark is in use.
+  // months ago is never contacted while LegacyCloud is in use.
   const endpointProvider = catalog.find(
     (entry) => entry.id === settings?.provider && entry.needsBaseUrl,
   )?.id
@@ -400,7 +402,7 @@ function AiModelPane({ t }: { t: TFunc }) {
     baseUrl: undefined,
     cliPath: undefined,
   }
-  const isGenspark = provider === 'genspark'
+  const isLegacyCloud = provider === 'legacyCloud'
   const isCodex = provider === 'codex'
 
   const touch = () => {
@@ -425,11 +427,11 @@ function AiModelPane({ t }: { t: TFunc }) {
     touch()
   }
   const selectProvider = (id: AiSettings['provider']) => {
-    // cloud tools cannot be off with genspark (chat runs through gsk anyway)
+    // cloud tools cannot be off with legacyCloud (chat runs through gsk anyway)
     setSettings({
       ...settings,
       provider: id,
-      ...(id === 'genspark' ? { gskToolsEnabled: true } : {}),
+      ...(id === 'legacyCloud' ? { gskToolsEnabled: true } : {}),
     })
     touch()
   }
@@ -509,7 +511,7 @@ function AiModelPane({ t }: { t: TFunc }) {
         />
       </div>
       <div className="set-field-desc set-ai-note">
-        {isGenspark ? t('setAiGensparkHint') : isCodex ? t('setAiCodexHint') : t('setAiByokNote')}
+        {isLegacyCloud ? t('setAiLegacyCloudHint') : isCodex ? t('setAiCodexHint') : t('setAiByokNote')}
       </div>
       <div className="set-field">
         <div className="set-field-text">
@@ -560,7 +562,7 @@ function AiModelPane({ t }: { t: TFunc }) {
             }}
           />
         </div>
-      ) : !isGenspark ? (
+      ) : !isLegacyCloud ? (
         <>
           <div className="set-field">
             <div className="set-field-text">
@@ -633,13 +635,13 @@ function AiModelPane({ t }: { t: TFunc }) {
             <div className="set-field-desc">{t('setAiGskToolsDesc')}</div>
           </div>
         </div>
-        {/* locked on with the genspark provider — chat runs through gsk anyway */}
+        {/* locked on with the legacyCloud provider — chat runs through gsk anyway */}
         <button
           className="set-switch"
           role="switch"
           aria-checked={settings.gskToolsEnabled !== false}
           aria-label={t('setAiGskTools')}
-          disabled={isGenspark}
+          disabled={isLegacyCloud}
           onClick={() => {
             setSettings({ ...settings, gskToolsEnabled: settings.gskToolsEnabled === false })
             touch()
@@ -799,7 +801,7 @@ function AiMediaPane({
           window.aiOffice.testAiSearchSettings?.({
             provider: search.provider,
             apiKey:
-              search.provider === 'genspark'
+              search.provider === 'legacyCloud'
                 ? ''
                 : (search.providers[search.provider]?.apiKey ?? ''),
           }) ?? Promise.resolve(fallback),
@@ -1071,9 +1073,9 @@ function AiMediaPane({
         {subhead(cap, title)}
         {providerRow(title, id, options, pick)}
         <div className="set-field-desc set-ai-note">
-          {id === 'genspark' ? t('setAiMediaGensparkHint') : meta.description}
+          {id === 'legacyCloud' ? t('setAiMediaLegacyCloudHint') : meta.description}
         </div>
-        {id !== 'genspark' && (
+        {id !== 'legacyCloud' && (
           <>
             {modelRow(
               `set-ai-${cap}-model`,
@@ -1096,7 +1098,7 @@ function AiMediaPane({
 
   const searchMeta = searchCatalog.find((m) => m.id === search.provider)
   const searchKey =
-    search.provider === 'genspark' ? '' : (search.providers[search.provider]?.apiKey ?? '')
+    search.provider === 'legacyCloud' ? '' : (search.providers[search.provider]?.apiKey ?? '')
 
   return (
     <>
@@ -1119,8 +1121,8 @@ function AiMediaPane({
           setSearch({ ...search, provider: v as AiSearchSettings['provider'] }),
         )}
         <div className="set-field-desc set-ai-note">
-          {search.provider === 'genspark'
-            ? t('setAiSearchGensparkHint')
+          {search.provider === 'legacyCloud'
+            ? t('setAiSearchLegacyCloudHint')
             : search.provider === 'parallel'
               ? t('setAiSearchParallelHint')
               : search.provider === 'serply'
@@ -1129,7 +1131,7 @@ function AiMediaPane({
                   ? t('setAiSearchSerperHint')
                   : t('setAiSearchTavilyHint')}
         </div>
-        {search.provider !== 'genspark' &&
+        {search.provider !== 'legacyCloud' &&
           keyRow('set-ai-search-key', searchKey, searchMeta?.keyPlaceholder ?? 'API Key', (v) =>
             setSearch({
               ...search,
@@ -1292,7 +1294,7 @@ export interface SettingsModalProps {
   onClose: () => void
   /** the decision-model search settings were saved; the home search re-judges or drops its current order */
   onFileSearchChange?: () => void
-  /** closes the modal and launches the Genspark login flow (progress shows on the account entry) */
+  /** closes the modal and launches the LegacyCloud login flow (progress shows on the account entry) */
   onLogin: () => void
   onLogout: () => void
   /** an installed skill is older than the bundled one: dot on the Integrations entry */
@@ -1533,7 +1535,7 @@ export function SettingsModal({
                         </>
                       )}
                       <button className="set-btn primary" onClick={onLogin}>
-                        {loginWaiting ? t('waitingShort') : t('loginGenspark')}
+                        {loginWaiting ? t('waitingShort') : t('loginLegacyCloud')}
                       </button>
                     </>
                   )}
@@ -1794,8 +1796,8 @@ export function SettingsModal({
                   label={t('setGithub')}
                   value={
                     githubStars === null
-                      ? 'github.com/genspark-ai/genoffice'
-                      : `github.com/genspark-ai/genoffice · ★ ${formatStars(githubStars)}`
+                      ? 'github.com/legacyCloud-ai/gladoffice'
+                      : `github.com/legacyCloud-ai/gladoffice · ★ ${formatStars(githubStars)}`
                   }
                   action={
                     <button

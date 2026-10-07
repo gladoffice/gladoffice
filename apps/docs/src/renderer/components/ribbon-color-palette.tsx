@@ -1,4 +1,6 @@
-import { ColorPicker } from '@genoffice/ui'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { ColorPicker } from '@gladoffice/ui'
 import { useI18n, type StringKey } from '../i18n/locale'
 
 const THEME_COLORS: Array<{ nameKey: StringKey; hex: string }> = [

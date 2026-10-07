@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it, vi } from 'vitest'
-import { parseRange } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   getSourceRange,
   handleCreatePivot,

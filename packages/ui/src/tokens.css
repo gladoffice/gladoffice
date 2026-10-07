@@ -1,4 +1,5 @@
-/* GenOffice design tokens — the single source of truth for UI chrome colors.
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. */
+/* GladOffice design tokens — the single source of truth for UI chrome colors.
  * Theme switching: light defaults in :root, [data-theme='dark'] overrides,
  * prefers-color-scheme fallback for system mode (no data-theme attribute).
  * Per-app accents (--accent / --accent-dark / --accent-soft) live in each

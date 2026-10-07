@@ -1,4 +1,6 @@
-import type { ShapeRenderNode } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { ShapeRenderNode } from '@gladoffice/pptx-render'
 
 /** Text frames need a full-box hit target because their glyph runs do not cover spacing/insets. */
 export function needsTextFrameHitArea(shape: ShapeRenderNode): boolean {

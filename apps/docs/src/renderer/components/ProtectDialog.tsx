@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Word-style "Protect Document" dialog (Review > Protect), modeled on Word for
  * Mac's Password Protect sheet. One dialog covers all protection features:
@@ -17,7 +19,7 @@ import {
   verifyProtectionPassword,
   type DocProtection,
   type WriteProtection,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import { useI18n } from '../i18n/locale'
 import { FieldError, PasswordInput } from './PasswordInput'
 

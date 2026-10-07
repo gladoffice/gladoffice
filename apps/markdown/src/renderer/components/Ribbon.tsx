@@ -10,7 +10,7 @@ import {
   RibbonExpandButton,
   useDismissablePopover,
   useRibbonCollapse,
-} from '@genoffice/ui'
+} from '@gladoffice/ui'
 import { useI18n } from '../i18n/locale'
 import type { StringKey } from '../i18n/locale'
 import { GladOfficeMark } from '../ai/AiPanel'
@@ -362,7 +362,7 @@ export function Ribbon({
               <span className="rb-big-icon">
                 <GladOfficeMark size={26} />
               </span>
-              <span>Genspark AI</span>
+              <span>LegacyCloud AI</span>
             </button>
             {aiPresets.map(({ kind, btn, prompt }) => (
               <button

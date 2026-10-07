@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import type { ZoteroCommand } from '../../shared/ipc'
@@ -10,8 +12,8 @@ import {
   type Block,
   type SourceInfo,
   type TocEntry,
-} from '@genoffice/docx-engine'
-import { Dropdown } from '@genoffice/ui'
+} from '@gladoffice/docx-engine'
+import { Dropdown } from '@gladoffice/ui'
 import { PromptModal } from './PromptModal'
 import { collectHeadings } from '../editor/headings'
 import { t, useI18n, type StringKey } from '../i18n/locale'

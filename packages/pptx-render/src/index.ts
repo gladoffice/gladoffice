@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
- * @genoffice/pptx-render — high-fidelity pptx render layer (Phase 2).
+ * @gladoffice/pptx-render — high-fidelity pptx render layer (Phase 2).
  *
  * Layering (approach A: data-driven + thin adapters):
  *   coords      2.1 EMU→px coordinate system + viewport

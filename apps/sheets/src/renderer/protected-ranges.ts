@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Allow-edit ranges are kept in current screen coordinates on
 /// LazyWorkbookState: mapped from file space once when a sheet finishes
 /// indexing, then incrementally through each recorded structural op — so the
 /// dialog and the save read them without further translation (the save's
 /// protectedRanges rewrite runs after structural replay).
 
-import { columnLabel, parseRange } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { StructuralJournalOp } from './edit-journal'
 import { fileRangeToScreenRange, fileToScreen } from './view-transform'
 

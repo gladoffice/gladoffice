@@ -1,4 +1,6 @@
-import type { ExecutedToolCall } from '@genoffice/agent-core'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { ExecutedToolCall } from '@gladoffice/agent-core'
 
 /**
  * Claimed-selection guard for the sheets skill (AgentSkill.verifyResponse):

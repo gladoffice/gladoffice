@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { EmbeddedFont } from '@genoffice/docx-engine'
+import type { EmbeddedFont } from '@gladoffice/docx-engine'
 import { adoptEmbeddedFonts } from '../src/renderer/embedded-fonts'
 
 const setEmbeddedLineMetrics = vi.fn()

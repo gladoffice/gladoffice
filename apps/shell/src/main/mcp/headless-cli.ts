@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cliErrorMessage, type CliRunOutcome, type CliRunner } from './cli-runner'
 
 /**
- * Thin helpers that turn an MCP tool's arguments into a `genoffice` CLI
+ * Thin helpers that turn an MCP tool's arguments into a `gladoffice` CLI
  * invocation. The headless MCP tools are a client of the CLI, not a second
  * implementation of the engines: input that arrives inline (markdown, a row
  * matrix, an ops array) is staged to a temp file, the CLI writes the output,
@@ -13,7 +15,7 @@ import { cliErrorMessage, type CliRunOutcome, type CliRunner } from './cli-runne
 
 /** run `fn` with a scratch directory that is always removed afterwards */
 async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'genoffice-mcp-'))
+  const dir = await mkdtemp(join(tmpdir(), 'gladoffice-mcp-'))
   try {
     return await fn(dir)
   } finally {

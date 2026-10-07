@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { shiftFormulaRefs } from '@genoffice/xlsx-gateway/domain/formula-shift'
-import type { StructuralOperation } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
+import { shiftFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
+import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 const insertRows = (row: number, count = 1): StructuralOperation => ({
   op: 'insert_rows',

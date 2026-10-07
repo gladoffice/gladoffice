@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Drawing (freehand ink) round-trip verification:
  * one stroke = one transparent PNG picture element (cNvPr name carries the aislides-ink prefix;
@@ -6,8 +8,8 @@
  * encode/decode plus hit testing.
  */
 import { describe, it, expect } from 'vitest'
-import { addPicture, createBlankPptx, openPptx, savePptx } from '@genoffice/pptx-engine'
-import { buildRenderSlide, type PictureRenderNode } from '@genoffice/pptx-render'
+import { addPicture, createBlankPptx, openPptx, savePptx } from '@gladoffice/pptx-engine'
+import { buildRenderSlide, type PictureRenderNode } from '@gladoffice/pptx-render'
 import {
   decodeInkPayload,
   encodeInkPayload,

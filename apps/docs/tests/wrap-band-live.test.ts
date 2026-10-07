@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { TextboxDisplay } from '@genoffice/docx-engine'
+import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { textboxBandBottom, textboxBandTop } from '../src/renderer/editor/extensions'
 
 describe('wrapTopAndBottom band vs live box height', () => {

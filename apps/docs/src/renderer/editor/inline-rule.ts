@@ -1,4 +1,6 @@
-import type { Run } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Run } from '@gladoffice/docx-engine'
 
 export type InlineRule = NonNullable<NonNullable<Run['image']>['rule']>
 

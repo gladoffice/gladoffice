@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { parseRange } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { aggregateWorkbookRange } from '../src/renderer/ai/aggregate-range'
 import type { WorkbookReadContext } from '../src/renderer/ai/workbook-readers'
 

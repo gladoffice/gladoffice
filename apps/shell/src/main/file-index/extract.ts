@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { parseFileToText } from '@genoffice/file-parse'
+import { parseFileToText } from '@gladoffice/file-parse'
 
 /** larger files are indexed by name and folder only */
 export const MAX_EXTRACT_BYTES = 64 * 1024 * 1024

@@ -1,4 +1,6 @@
-import type { AgentSkill } from '@genoffice/agent-core'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { AgentSkill } from '@gladoffice/agent-core'
 
 /** what the user picked on the blank-document card: a designed page or written content */
 export type PageIntent = 'design' | 'write'

@@ -1,18 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { createRoot } from 'react-dom/client'
-import { htmlDir, htmlLang, type Lang } from '@genoffice/i18n'
+import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
 import App from './App'
 import { LocaleProvider } from './i18n/locale'
 import type { UiTheme } from '../shared/ipc'
-import '@genoffice/ui/tokens.css'
-import '@genoffice/ui/screentip.css'
-import '@genoffice/ui/color-picker.css'
-import '@genoffice/ui/dropdown.css'
-import '@genoffice/ui/ribbon-collapse.css'
-import '@genoffice/ui/markdown.css'
-import '@genoffice/ui/ai-panel-prefs.css'
-import '@genoffice/ui/ai-scope-quote.css'
+import '@gladoffice/ui/tokens.css'
+import '@gladoffice/ui/screentip.css'
+import '@gladoffice/ui/color-picker.css'
+import '@gladoffice/ui/dropdown.css'
+import '@gladoffice/ui/ribbon-collapse.css'
+import '@gladoffice/ui/markdown.css'
+import '@gladoffice/ui/ai-panel-prefs.css'
+import '@gladoffice/ui/ai-scope-quote.css'
 import './styles.css'
-import { applyAiPanelPrefs, installScreenTips } from '@genoffice/ui'
+import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
 
 installScreenTips()
 

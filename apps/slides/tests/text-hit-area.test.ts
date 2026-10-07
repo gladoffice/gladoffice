@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect } from 'vitest'
-import type { ShapeRenderNode } from '@genoffice/pptx-render'
+import type { ShapeRenderNode } from '@gladoffice/pptx-render'
 import { isPromptPlaceholder, textHitAtPoint } from '../src/renderer/text-hit-area'
 
 const run = (text: string, x: number, widthPx: number) => ({

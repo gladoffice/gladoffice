@@ -1,9 +1,11 @@
-import type { AiPanelPrefs } from '@genoffice/ui'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { AiPanelPrefs } from '@gladoffice/ui'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { IpcRendererEvent } from 'electron'
-import type { RenderSlide } from '@genoffice/pptx-render'
-import type { ProjectApi } from '@genoffice/project-store'
-import { installDropOpenBridge } from '@genoffice/electron-utils/drop-open'
+import type { RenderSlide } from '@gladoffice/pptx-render'
+import type { ProjectApi } from '@gladoffice/project-store'
+import { installDropOpenBridge } from '@gladoffice/electron-utils/drop-open'
 import type {
   AddChartOp,
   AddElementOp,

@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect } from 'vitest'
-import { addElement, createBlankPptx, openPptx } from '@genoffice/pptx-engine'
-import { runTxn } from '@genoffice/pptx-ops'
+import { addElement, createBlankPptx, openPptx } from '@gladoffice/pptx-engine'
+import { runTxn } from '@gladoffice/pptx-ops'
 
 describe('setEffects op end-to-end probe', () => {
   it('applies an outer shadow through the op registry', async () => {

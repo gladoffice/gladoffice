@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,10 +10,10 @@ import { EXIT } from '../src/result'
 
 describe('resolveOutput', () => {
   it('refuses an empty --out rather than falling back onto the input file', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'genoffice-out-'))
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-out-'))
     const input = join(dir, 'deck.pptx')
     writeFileSync(input, 'source')
-    const ctx = { cwd: dir, env: { ...process.env, GENOFFICE_ALLOWED_ROOTS: '' } }
+    const ctx = { cwd: dir, env: { ...process.env, GLADOFFICE_ALLOWED_ROOTS: '' } }
     // `--out=` is an empty value, not an absent flag
     const args = parseArgs(['slides', 'apply', 'deck.pptx', '--ops', 'ops.json', '--out='])
     const out = flagString(args, 'out')

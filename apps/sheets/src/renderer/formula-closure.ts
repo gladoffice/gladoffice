@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Closure-mode analysis for streamed workbooks: given every formula cell,
 /// compute the set of cells the Univer engine needs (formulas plus their
 /// referenced precedents) so a large, formula-light workbook can recalculate
@@ -6,7 +8,7 @@
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-structure'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { swapPosition, toSwapSpans } from './edit-journal'
 
 export interface ClosureSheetInput {

@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as ProseNode } from '@tiptap/pm/model'
-import type { Run } from '@genoffice/docx-engine'
+import type { Run } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 import { inlineToRuns, runsToInline, type PmNode } from '../src/renderer/editor/convert'
 import {

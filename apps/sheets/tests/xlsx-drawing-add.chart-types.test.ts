@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { buildChartXml, type ChartAdd } from '@genoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+import { buildChartXml, type ChartAdd } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 
 const chart = (chartType: ChartAdd['chartType'], categories: readonly string[]): ChartAdd => ({
   chartType,

@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Insert > Zoom: Slide Zoom / Section Zoom / Summary Zoom. Every tile is a snapshot picture
  * of its target slide (what PowerPoint writes as the fallback image for older viewers) with a
  * jump link to it; the whole insert is one undo step.
  */
-import type { RenderSlide } from '@genoffice/pptx-render'
+import type { RenderSlide } from '@gladoffice/pptx-render'
 import type { GetLayoutsResult, SectionInfo } from '../shared/ipc'
 import type { ActionCtx } from './action-context'
 import { FIT_WIDTH } from './app-constants'

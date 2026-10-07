@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { gskListPastProjects, type GskPastProjectsPage } from '@genoffice/ai-search'
+import { gskListPastProjects, type GskPastProjectsPage } from '@gladoffice/ai-search'
 import {
   cloudStoreOwner,
   clearCloudProjectsStore,
@@ -10,8 +12,8 @@ import {
   syncCloudProjects,
 } from '../src/main/cloud-projects'
 
-vi.mock('@genoffice/ai-search', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@genoffice/ai-search')>()
+vi.mock('@gladoffice/ai-search', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@gladoffice/ai-search')>()
   return { ...actual, gskListPastProjects: vi.fn() }
 })
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Cell-font fallback for the grid canvas (document data, theme-independent).
  * Univer draws/measures with a bare `italic bold 11pt "Family"` string, so an
@@ -11,8 +13,8 @@
  * names always fall to sans, matching Excel's substitution.
  */
 
-import carlitoBoldUrl from '@genoffice/ui/fonts/Carlito-Bold.ttf?url'
-import carlitoRegularUrl from '@genoffice/ui/fonts/Carlito-Regular.ttf?url'
+import carlitoBoldUrl from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
+import carlitoRegularUrl from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 
 const GENERIC_FAMILY =
   /(?:^|[\s,])(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|math|ui-serif|ui-sans-serif|ui-monospace|ui-rounded)$/i
@@ -679,7 +681,7 @@ function faceSrc(items: readonly string[]): string {
 
 function genuineLocalExists(names: readonly string[]): Promise<boolean> {
   const probes = names.map((n) =>
-    new FontFace('__genoffice-font-probe', `local('${n}')`).load().then(
+    new FontFace('__gladoffice-font-probe', `local('${n}')`).load().then(
       () => true,
       () => false,
     ),

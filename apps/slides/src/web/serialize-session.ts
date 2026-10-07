@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile } from '@gladoffice/platform'
-import { commitSaved, savePptx, type OpenedPptx } from '@genoffice/pptx-engine'
+import { commitSaved, savePptx, type OpenedPptx } from '@gladoffice/pptx-engine'
 
 /** Serialization revisions are distinct from the renderer's dirty flags: an undo
  * may restore a clean historical model that still differs from the latest bytes. */

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * '>' is legal inside XML attribute values, and real sheet names carry it
  * (only \ / ? * [ ] : are forbidden). The [^>]* element scans truncated at
@@ -8,13 +10,13 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
-import { applyCellEditsToXlsx } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   maxSheetIdInWorkbook,
   parseSheetElements,
   pivotCacheReadsFromSheet,
   renameSheetInPivotCacheSource,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-sheets'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 
 const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'

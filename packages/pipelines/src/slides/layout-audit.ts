@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type {
   GroupRenderNode,
   PictureRenderNode,
   RenderNode,
   RenderSlide,
   ShapeRenderNode,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 
 /**
  * Deterministic layout audit (modeled on the Google Slides add-in review_google_slides_addin geometry-only checks):

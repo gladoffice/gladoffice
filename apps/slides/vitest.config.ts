@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
@@ -9,41 +11,41 @@ export default defineConfig({
   resolve: {
     alias: {
       // Subpath before the bare name: string aliases are prefix replacements
-      '@genoffice/pptx-engine/table-grid': resolve(
+      '@gladoffice/pptx-engine/table-grid': resolve(
         here,
         '../../packages/pptx-engine/src/table-grid.ts',
       ),
-      '@genoffice/pptx-engine/identity': resolve(
+      '@gladoffice/pptx-engine/identity': resolve(
         here,
         '../../packages/pptx-engine/src/identity.ts',
       ),
-      '@genoffice/pptx-engine/named-action': resolve(
+      '@gladoffice/pptx-engine/named-action': resolve(
         here,
         '../../packages/pptx-engine/src/named-action.ts',
       ),
-      '@genoffice/pptx-engine/background-promote': resolve(
+      '@gladoffice/pptx-engine/background-promote': resolve(
         here,
         '../../packages/pptx-engine/src/background-promote.ts',
       ),
-      '@genoffice/pptx-engine/custgeom': resolve(
+      '@gladoffice/pptx-engine/custgeom': resolve(
         here,
         '../../packages/pptx-engine/src/custgeom.ts',
       ),
-      '@genoffice/pptx-engine': resolve(here, '../../packages/pptx-engine/src/index.ts'),
-      '@genoffice/pptx-ops/op-docs': resolve(here, '../../packages/pptx-ops/src/op-docs.ts'),
-      '@genoffice/pptx-ops/font-size': resolve(here, '../../packages/pptx-ops/src/font-size.ts'),
-      '@genoffice/pptx-ops': resolve(here, '../../packages/pptx-ops/src/index.ts'),
-      '@genoffice/pptx-render/preset-geometry': resolve(
+      '@gladoffice/pptx-engine': resolve(here, '../../packages/pptx-engine/src/index.ts'),
+      '@gladoffice/pptx-ops/op-docs': resolve(here, '../../packages/pptx-ops/src/op-docs.ts'),
+      '@gladoffice/pptx-ops/font-size': resolve(here, '../../packages/pptx-ops/src/font-size.ts'),
+      '@gladoffice/pptx-ops': resolve(here, '../../packages/pptx-ops/src/index.ts'),
+      '@gladoffice/pptx-render/preset-geometry': resolve(
         here,
         '../../packages/pptx-render/src/preset-geometry.ts',
       ),
-      '@genoffice/pptx-render': resolve(here, '../../packages/pptx-render/src/index.ts'),
-      '@genoffice/pipelines/slides/layout-audit': resolve(
+      '@gladoffice/pptx-render': resolve(here, '../../packages/pptx-render/src/index.ts'),
+      '@gladoffice/pipelines/slides/layout-audit': resolve(
         here,
         '../../packages/pipelines/src/slides/layout-audit.ts',
       ),
-      '@genoffice/pipelines/slides': resolve(here, '../../packages/pipelines/src/slides/index.ts'),
-      '@genoffice/docx-engine/metafile': resolve(
+      '@gladoffice/pipelines/slides': resolve(here, '../../packages/pipelines/src/slides/index.ts'),
+      '@gladoffice/docx-engine/metafile': resolve(
         here,
         '../../packages/docx-engine/src/metafile.ts',
       ),

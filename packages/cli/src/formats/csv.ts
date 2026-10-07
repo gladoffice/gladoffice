@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import {
   csvToXlsxBuffer,
   decodeCsvBuffer,
   parseCsv,
   sniffDelimiter,
-} from '@genoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/gateway/csv-import'
 
 export interface CsvInfo {
   rows: number

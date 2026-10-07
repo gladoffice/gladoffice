@@ -59,9 +59,9 @@ import {
   type TxnRequest,
   type TxnResult,
   mapScriptOps,
-} from '@genoffice/pptx-ops'
+} from '@gladoffice/pptx-ops'
 
-import { matchesElementRef } from '@genoffice/pptx-engine/identity'
+import { matchesElementRef } from '@gladoffice/pptx-engine/identity'
 
 import {
   findGroupChild,
@@ -96,7 +96,7 @@ import {
   type Paragraph,
   type Slide,
   type TextElement,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 
 import {
   buildRenderSlide,
@@ -106,7 +106,7 @@ import {
   imageDpiFromBytes,
   type RenderSlide,
   type RenderTextLayout,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 
 import { DEFAULT_PICTURE_DPI, pictureFrame } from '../shared/picture-frame'
 

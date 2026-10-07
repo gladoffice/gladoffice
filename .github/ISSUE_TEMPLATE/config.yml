@@ -1,5 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Modified by GladOffice: browser adaptation and branding.
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/genspark-ai/genoffice/security/advisories/new
+    url: about:blank#removed-cloud-service
     about: Please report security issues privately, never as a public issue.

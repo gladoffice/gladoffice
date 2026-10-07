@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /** Figure-provenance gate: chart data and data-dense briefs must declare dataSource; 'search' requires a real web_search first. */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createSlidesSkill, type DeckAccess } from '../src/renderer/ai/slides-skill'
-import type { RenderSlide, PlacedBox, ShapeRenderNode } from '@genoffice/pptx-render'
+import type { RenderSlide, PlacedBox, ShapeRenderNode } from '@gladoffice/pptx-render'
 import type { AgentToolCall } from '../src/shared/ipc'
 
 const box = (x: number, y: number, w: number, h: number): PlacedBox => ({

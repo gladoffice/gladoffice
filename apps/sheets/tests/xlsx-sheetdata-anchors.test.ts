@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * A save reported "Worksheet has no sheetData element." with no hint which
  * part or why. Two causes: the table header sync's patchCell only knew the
@@ -6,7 +8,7 @@
  */
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { blankXlsxBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
   assembleWithJsZip,
   createBufferEntrySource,
@@ -14,8 +16,8 @@ import {
   type CellEdit,
   type SheetStructuralOps,
   type SheetTableAddition,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import type { SheetEditPlan } from '@genoffice/xlsx-gateway/gateway/xlsx-sheets'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 
 async function save(
   source: Buffer,

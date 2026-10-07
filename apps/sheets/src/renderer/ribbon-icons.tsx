@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { ReactElement, ReactNode } from 'react'
 
 /// Ribbon icon set drawn to the shared icon standard: 24×24 canvas with
@@ -834,9 +836,9 @@ export const RIBBON_GLYPH_ICONS: Record<string, ReactElement> = {
   ),
 }
 
-/** Genspark brand mark (rounded-square sparkle badge), inline so it renders
+/** LegacyCloud brand mark (rounded-square sparkle badge), inline so it renders
  * crisply at device resolution instead of going through <img> rasterization */
-export function GensparkMark({ size = 18 }: { readonly size?: number }): ReactElement {
+export function LegacyCloudMark({ size = 18 }: { readonly size?: number }): ReactElement {
   return (
     <svg
       width={size}

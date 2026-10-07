@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { gskApiKey, gskListPastProjects, hasGskAuth } from '@genoffice/ai-search'
+import { gskApiKey, gskListPastProjects, hasGskAuth } from '@gladoffice/ai-search'
 import type { CloudProjectEntry, CloudProjectKind, CloudProjectsSnapshot } from '../shared/home-api'
 
 const SYNC_PAGE = 100
@@ -14,7 +16,7 @@ export function kindFromType(type: string): CloudProjectKind | 'other' {
   return KINDS.find((k) => type.startsWith(k)) ?? 'other'
 }
 
-export const GENSPARK_ORIGIN = 'https://www.genspark.ai'
+export const LEGACY_CLOUD_ORIGIN = 'about:blank#removed-cloud-service'
 
 /** API ctime carries no timezone marker and is UTC; append Z before parsing */
 function ctimeToMs(ctime: string): number {
@@ -33,7 +35,7 @@ function ctimeToMs(ctime: string): number {
 export function cloudStoreOwner(): string {
   const key = gskApiKey()
   if (!key) return ''
-  return createHash('sha256').update(`genoffice-cloud-store:${key}`).digest('hex').slice(0, 16)
+  return createHash('sha256').update(`gladoffice-cloud-store:${key}`).digest('hex').slice(0, 16)
 }
 
 /** disk shape: the snapshot plus the owner tag (stripped before it reaches the renderer) */
@@ -154,9 +156,9 @@ async function doSync(storePath: string, owner: string): Promise<CloudProjectsSn
   return snapshot
 }
 
-/** Only relative genspark paths may be opened externally (renderer input is untrusted). */
+/** Only relative legacyCloud paths may be opened externally (renderer input is untrusted). */
 export function cloudProjectExternalUrl(projectUrl: unknown): string | null {
   if (typeof projectUrl !== 'string') return null
   if (!projectUrl.startsWith('/') || projectUrl.startsWith('//')) return null
-  return `${GENSPARK_ORIGIN}${projectUrl}`
+  return `${LEGACY_CLOUD_ORIGIN}${projectUrl}`
 }

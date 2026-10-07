@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,7 +11,7 @@ import {
   openPptx,
   savePptx,
   setSlideAnimations,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
 
 /**
@@ -41,7 +43,7 @@ async function clickSequenceVideoDeck(): Promise<string> {
       mediaKind: 'video',
     },
   ])
-  const dir = await mkdtemp(join(tmpdir(), 'genoffice-media-show-'))
+  const dir = await mkdtemp(join(tmpdir(), 'gladoffice-media-show-'))
   const file = join(dir, 'click-video.pptx')
   await writeFile(file, await savePptx(opened))
   return file

@@ -1,4 +1,6 @@
-import { createIpcTransport, type AgentTransport } from '@genoffice/agent-core'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { createIpcTransport, type AgentTransport } from '@gladoffice/agent-core'
 import type { AiSettings } from '../../shared/ipc'
 import { t } from '../i18n/locale'
 

@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { Editor } from '@tiptap/core'
-import { parseDocx, saveDocx, type ChartDisplay, type NewChart } from '@genoffice/docx-engine'
+import { parseDocx, saveDocx, type ChartDisplay, type NewChart } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'

@@ -1,4 +1,6 @@
-import type { NoteInfo } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { NoteInfo } from '@gladoffice/docx-engine'
 import { noteMarkText } from '../note-format'
 import { useI18n } from '../i18n/locale'
 

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   spillsDynamicArray,
   withFutureFunctionMarkers,
-} from '@genoffice/xlsx-gateway/gateway/future-functions'
-import { dynamicArrayCellMetaIndex } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+} from '@gladoffice/xlsx-gateway/gateway/future-functions'
+import { dynamicArrayCellMetaIndex } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 
 describe('withFutureFunctionMarkers', () => {
   it('prefixes future functions for storage', () => {

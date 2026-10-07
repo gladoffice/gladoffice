@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const ru = {
   aiComposerPlaceholderBuild: 'Опишите таблицу, данные или диаграмму для создания…',
   aiEmptyBuildTitle: 'Пусть ИИ построит эту книгу за вас',
   aiEmptyBuildBody: 'Опишите нужную таблицу, данные или диаграмму — ИИ создаст их на месте.',
-  aiGskLoginBtn: 'Войти в Genspark',
+  aiGskLoginBtn: 'Войти в LegacyCloud',
   aiUndelivered: 'Не отправлено',
   aiRetry: 'Повторить',
   aiOpenAssistant: 'Открыть ИИ-помощника',
@@ -49,13 +51,13 @@ export const ru = {
   aiFileTooltip:
     'SHA-256 {sha}\nПри сохранении перезаписываются только изменённые элементы; всё остальное сохраняется без изменений.',
   aiFileMeta: 'Листов: {sheets} · элементов: {entries}',
-  aiGensparkAccount: 'Учётная запись Genspark',
+  aiLegacyCloudAccount: 'Учётная запись LegacyCloud',
   aiAccountChecking: 'Проверка…',
   aiLoggedIn: 'Вход выполнен',
   aiLoggedInAs: 'Вход выполнен: {email}',
-  aiNotLoggedIn: 'Вход не выполнен (для функций ИИ требуется учётная запись Genspark)',
+  aiNotLoggedIn: 'Вход не выполнен (для функций ИИ требуется учётная запись LegacyCloud)',
   aiWaitingBrowserLogin: 'Ожидание входа в браузере…',
-  aiLoginGenspark: 'Войти в Genspark',
+  aiLoginLegacyCloud: 'Войти в LegacyCloud',
   aiModel: 'Модель',
   aiCancel: 'Отмена',
   aiSave: 'Сохранить',
@@ -66,7 +68,7 @@ export const ru = {
   aiNetworkError:
     'Проблема с сетью: не удалось подключиться к сервису ИИ. Проверьте подключение и повторите попытку',
   aiCreditsExhausted:
-    'Кредиты Genspark исчерпаны. Пополните баланс на genspark.ai/pricing и повторите попытку',
+    'Кредиты LegacyCloud исчерпаны. Пополните баланс на legacyCloud.ai/pricing и повторите попытку',
   aiToolWorkbookContext: 'Чтение сведений о книге',
   aiToolReadRange: 'Чтение диапазона',
   aiToolReadRangeOf: 'Чтение диапазона {range}',

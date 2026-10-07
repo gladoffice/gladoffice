@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Excel's Ctrl+drag on the fill handle (Cmd on Mac): a lone number fills a
  * series (1008, 1009, …) instead of repeating, and a source that would fill
  * a series repeats instead. Univer's default hook picks COPY for a single
  * numeric cell and SERIES otherwise; an APPEND hook's answer outranks it,
  * so this one flips the choice whenever the modifier was down when the drag
- * ended (public issue genoffice#808).
+ * ended (public issue gladoffice#808).
  */
 import {
   CellValueType,
@@ -53,7 +55,7 @@ export function installCtrlDragFill(runtime: UniverRuntime): { dispose(): void }
   window.addEventListener('pointerup', onPointerUp, true)
   const injector = runtime.univer.__getInjector()
   const hook = injector.get(IAutoFillService).addHook({
-    id: 'genoffice.ctrl-drag-fill',
+    id: 'gladoffice.ctrl-drag-fill',
     type: AUTO_FILL_HOOK_TYPE.APPEND,
     onBeforeFillData: (location) => {
       if (!modifier) return undefined

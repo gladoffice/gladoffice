@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * OCR text layer for scanned pages (issue #119): the platform system engine
  * returns line/word boxes; this module converts them into (a) a synthetic,
@@ -16,7 +18,7 @@ import type { PageGeom } from './annotations'
 import type { PageEntry } from './search'
 import type { SearchIndexCache } from './search'
 import { measurePt } from './text-wrap'
-import { foldCase } from '@genoffice/ui'
+import { foldCase } from '@gladoffice/ui'
 import { isNoSpaceScript, scriptOf } from '../../../../packages/pdf2docx/src/script'
 
 export interface OcrWord {

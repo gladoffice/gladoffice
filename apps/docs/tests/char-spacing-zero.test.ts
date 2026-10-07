@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * A run's explicit `w:spacing w:val="0"` must reach the DOM as letter-spacing:0
  * on every render path so it overrides the paragraph style's spacing (sas2 058:
@@ -7,7 +9,7 @@
 import { Editor } from '@tiptap/core'
 import { DOMSerializer } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
-import type { TextboxDisplay } from '@genoffice/docx-engine'
+import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 import { inlineToRuns, runsToInline } from '../src/renderer/editor/convert'
 import { renderTextboxSpec } from '../src/renderer/editor/protected-render'

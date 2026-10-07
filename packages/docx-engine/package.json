@@ -1,5 +1,5 @@
 {
-  "name": "@genoffice/docx-engine",
+  "name": "@gladoffice/docx-engine",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -19,8 +19,8 @@
     "fixtures": "tsx scripts/generate-fixtures.ts"
   },
   "dependencies": {
-    "@genoffice/pptx-engine": "*",
-    "@genoffice/zip-gate": "*",
+    "@gladoffice/pptx-engine": "*",
+    "@gladoffice/zip-gate": "*",
     "fast-xml-parser": "^5.3.4",
     "jszip": "^3.10.1",
     "utif2": "^4.1.0"
@@ -30,5 +30,6 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

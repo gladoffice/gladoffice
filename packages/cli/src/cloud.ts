@@ -1,18 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { setGskProxyUrl } from '@genoffice/ai-search'
-import { genofficeUserDataDir } from './gui'
+import { setGskProxyUrl } from '@gladoffice/ai-search'
+import { gladofficeUserDataDir } from './gui'
 import { packagedResourcesDir } from './resources'
 
 /**
  * The cloud commands (search / image / media) reuse the editors' provider
- * routing: Genspark when signed in (~/.genoffice/auth.json) and cloud tools
+ * routing: LegacyCloud when signed in (~/.gladoffice/auth.json) and cloud tools
  * are on, otherwise the BYOK provider chosen in the app's AI settings. That
- * settings file lives in the shell's Electron userData directory, which genoffice
+ * settings file lives in the shell's Electron userData directory, which gladoffice
  * has to locate without Electron.
  */
 export function aiSettingsPath(env: NodeJS.ProcessEnv): string {
-  return env.GENOFFICE_AI_SETTINGS || join(genofficeUserDataDir(env), 'ai-settings.json')
+  return env.GLADOFFICE_AI_SETTINGS || join(gladofficeUserDataDir(env), 'ai-settings.json')
 }
 
 /** First http(s) proxy in the usual environment variables, as the app's main process reads them. */
@@ -43,7 +45,7 @@ export async function prepareCloud(env: NodeJS.ProcessEnv): Promise<void> {
   }
   const packaged = packagedResourcesDir()
   if (packaged && !env.GSK_CLI_PATH) {
-    const entry = join(packaged, 'gsk', 'node_modules', '@genspark', 'cli', 'dist', 'index.js')
+    const entry = join(packaged, 'gsk', 'node_modules', '@legacyCloud', 'cli', 'dist', 'index.js')
     if (existsSync(entry)) process.env.GSK_CLI_PATH = entry
   }
 }

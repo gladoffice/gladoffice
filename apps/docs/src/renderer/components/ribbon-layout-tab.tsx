@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useRef, useState } from 'react'
-import { type SectionSettings, type TextboxDisplay } from '@genoffice/docx-engine'
+import { type SectionSettings, type TextboxDisplay } from '@gladoffice/docx-engine'
 import { WRAP_OPTIONS } from './ContextMenu'
 import { MarginDialog, marginsFitPage, type PageMargins } from './MarginDialog'
 import { LengthInput } from './LengthInput'

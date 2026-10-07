@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
-import { applyCellEditsToXlsx, type CellEdit } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { translateSharedFormula } from '@genoffice/xlsx-gateway/gateway/xlsx-structure'
+import { applyCellEditsToXlsx, type CellEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { translateSharedFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 
 describe('translateSharedFormula', () => {
   it('shifts relative references by the follower offset', () => {

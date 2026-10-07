@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createServer, get as httpGet, request as httpRequest } from 'node:http'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -6,8 +8,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { parseDocx } from '@genoffice/docx-engine'
-import { openPptx } from '@genoffice/pptx-engine'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { openPptx } from '@gladoffice/pptx-engine'
 import JSZip from 'jszip'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import {
@@ -41,7 +43,7 @@ const DEFAULT_NAMES = [
   'get_app_info',
   'insert_content',
   'open_documents',
-  'open_in_genoffice',
+  'open_in_gladoffice',
   'read_deck',
   'read_document',
   'read_docx',
@@ -172,7 +174,7 @@ async function waitForHealth(p: number, timeoutMs = 10_000): Promise<void> {
 
 async function connect(): Promise<Client> {
   await waitForHealth(port)
-  const client = new Client({ name: 'genoffice-acceptance', version: '1.0.0' })
+  const client = new Client({ name: 'gladoffice-acceptance', version: '1.0.0' })
   // exactly the shape in the mcpServers entry under test
   await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`)))
   return client
@@ -199,7 +201,7 @@ async function call(
 
 beforeAll(async () => {
   port = await freePort()
-  workDir = await mkdtemp(join(tmpdir(), 'genoffice-acceptance-'))
+  workDir = await mkdtemp(join(tmpdir(), 'gladoffice-acceptance-'))
   logPath = join(workDir, 'mcp-log.txt')
   configureMcpRuntime({
     version: '0.9.0-acceptance',
@@ -242,7 +244,7 @@ describe('MCP surface over Streamable HTTP (/mcp)', () => {
         formats: string[]
         families: Array<{ family: string; editor: { open: string[] }; mcp?: unknown }>
       }
-      expect(infoJson.name).toBe('GenOffice')
+      expect(infoJson.name).toBe('GladOffice')
       expect(infoJson.version).toBe('0.9.0-acceptance')
       expect(infoJson.defaultSaveDir).toBe(workDir)
       // background generation is off here, so create_docx/create_pptx/create_xlsx
@@ -371,16 +373,16 @@ describe('MCP surface over Streamable HTTP (/mcp)', () => {
       expect(savedSheet.isError).toBe(false)
       expect(sheets.saved).toEqual([join(workDir, 'book.xlsx')])
 
-      // ── 8. open_in_genoffice routes .docx, refuses others ────────────────
+      // ── 8. open_in_gladoffice routes .docx, refuses others ────────────────
       const openableDocx = join(workDir, 'open-me.docx')
       await writeFile(openableDocx, 'placeholder')
-      const opened = await call(client, 'open_in_genoffice', { path: openableDocx })
+      const opened = await call(client, 'open_in_gladoffice', { path: openableDocx })
       expect(opened.isError).toBe(false)
       expect(openedPaths).toContain(openableDocx)
 
       const notOpenable = join(workDir, 'note.txt')
       await writeFile(notOpenable, 'x')
-      const refusedOpen = await call(client, 'open_in_genoffice', { path: notOpenable })
+      const refusedOpen = await call(client, 'open_in_gladoffice', { path: notOpenable })
       expect(refusedOpen.isError).toBe(true)
       expect(refusedOpen.text).toMatch(/could not open/)
 
@@ -542,7 +544,7 @@ describe('MCP surface over Streamable HTTP (/mcp)', () => {
       result?: { content?: Array<{ text?: string }> }
     }
     const infoText = (callBody.result?.content ?? []).map((c) => c.text ?? '').join('')
-    expect(infoText).toContain('GenOffice')
+    expect(infoText).toContain('GladOffice')
     console.log('[tools/call get_app_info] ok,', infoText.length, 'chars')
 
     // a bad session id is refused, not silently accepted

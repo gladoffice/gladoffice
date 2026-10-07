@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { CommentInfo } from '@genoffice/docx-engine'
+import type { CommentInfo } from '@gladoffice/docx-engine'
 import { measureCommentSpots } from '../src/renderer/components/PaginationPreview'
 
 /** stub layout: jsdom has no layout engine, so anchors declare their rects */

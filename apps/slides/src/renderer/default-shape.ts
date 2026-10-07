@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * "Set as Default Shape": the fill/line that new gallery shapes start with.
  * PowerPoint stores it per deck; ours is per install (localStorage).
  */
-import type { RenderNode } from '@genoffice/pptx-render'
+import type { RenderNode } from '@gladoffice/pptx-render'
 
 export interface DefaultShapeStyle {
   fillColor?: string

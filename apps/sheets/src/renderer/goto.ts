@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Reference resolution for the Name Box and the Go To dialog, kept pure so
 /// it unit-tests without Univer. Turns user input (an A1 address like `C5`,
 /// a range like `B2:D5`, or a defined name like `SalesData`) into an
@@ -5,7 +7,7 @@
 /// tolerates `$` markers and `Sheet1!` prefixes but silently yields NaN rows
 /// for garbage, so validity is decided here, not by try/catch alone.
 
-import { columnIndex } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { columnIndex } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 export interface GoToNameEntry {
   readonly name: string

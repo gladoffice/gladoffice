@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /** @vitest-environment jsdom */
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ImageViewer, type ImageViewerLabels } from '../src/image-viewer'
 import { IMAGE_VIEWER_TITLES } from '../src/strings-image-viewer'
-import { LANGS } from '@genoffice/i18n'
+import { LANGS } from '@gladoffice/i18n'
 
 const LABELS: ImageViewerLabels = {
   zoomIn: 'Zoom in',

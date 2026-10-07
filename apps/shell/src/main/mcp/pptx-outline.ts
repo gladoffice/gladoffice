@@ -1,11 +1,13 @@
-import type { Op } from '@genoffice/pptx-ops'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Op } from '@gladoffice/pptx-ops'
 
 /**
  * Headless pptx generation for the MCP server: outline -> op sequence.
  *
  * Pure functions over data — no DOM, no Electron, no filesystem. The ops use
- * the canonical `@genoffice/pptx-ops` vocabulary and are handed to the
- * `genoffice` CLI (`create --type pptx --ops`), which builds and saves the deck
+ * the canonical `@gladoffice/pptx-ops` vocabulary and are handed to the
+ * `gladoffice` CLI (`create --type pptx --ops`), which builds and saves the deck
  * through the same engine the app uses — so this module carries only the
  * ergonomic outline→ops adapter, not any deck-building code.
  *

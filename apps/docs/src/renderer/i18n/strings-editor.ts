@@ -1,4 +1,6 @@
-import { defineStrings } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { defineStrings } from '@gladoffice/i18n'
 
 /** Strings for editor/, pagination, and line-metrics */
 export const editorStrings = defineStrings({

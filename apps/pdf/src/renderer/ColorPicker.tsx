@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useLayoutEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
-import { ColorPicker } from '@genoffice/ui'
+import { ColorPicker } from '@gladoffice/ui'
 import { useI18n } from './i18n/locale'
 import { isHexColor } from './color-presets'
 

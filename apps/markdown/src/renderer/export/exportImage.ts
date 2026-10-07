@@ -1,4 +1,6 @@
-import type { NewImage } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { NewImage } from '@gladoffice/docx-engine'
 import type { ImageData } from '../../shared/ipc'
 import { exportImageMime } from '../../shared/export-image-mime'
 import { parseSvgViewBox, pinSvgIntrinsicSize } from '../editor/diagrams'

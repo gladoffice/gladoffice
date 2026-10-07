@@ -1,4 +1,6 @@
-import { LAZY_MEDIA_SCHEME } from '@genoffice/docx-engine/lazy-media'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { LAZY_MEDIA_SCHEME } from '@gladoffice/docx-engine/lazy-media'
 
 /**
  * Exported HTML leaves the app: every lazily served picture it references

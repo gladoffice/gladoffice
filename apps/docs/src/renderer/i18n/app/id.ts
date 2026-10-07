@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const id = {
@@ -302,13 +304,13 @@ export const id = {
   appTabBar: 'Batang',
   appTabClear: 'Hapus',
   appAiSettings: 'Pengaturan AI',
-  appGensparkAccount: 'Akun Genspark',
+  appLegacyCloudAccount: 'Akun LegacyCloud',
   appChecking: 'Memeriksa…',
   appLoggedIn: 'Sudah masuk',
   appLoggedInEmail: 'Sudah masuk: {email}',
-  appNotLoggedIn: 'Belum masuk (fitur AI memerlukan akun Genspark)',
+  appNotLoggedIn: 'Belum masuk (fitur AI memerlukan akun LegacyCloud)',
   appWaitingBrowserLogin: 'Menunggu masuk lewat browser…',
-  appLoginGenspark: 'Masuk ke Genspark',
+  appLoginLegacyCloud: 'Masuk ke LegacyCloud',
   appModel: 'Model',
   appCut: 'Potong',
   appCopy: 'Salin',

@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import type { PictureWatermarkSpec, StyleUpsert, WatermarkSpec } from '@genoffice/docx-engine'
+import type { PictureWatermarkSpec, StyleUpsert, WatermarkSpec } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 import { pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
 import { executeTool, type AiDocExtras } from '../src/renderer/ai/tools'

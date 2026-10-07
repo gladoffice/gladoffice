@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { Extension } from '@tiptap/core'
 import type { Editor } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import { installPopoverDismiss } from '@genoffice/ui'
+import { installPopoverDismiss } from '@gladoffice/ui'
 import { t } from '../i18n/locale'
 import { moveSelectedBlocks, uiOp } from './ops'
 

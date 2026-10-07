@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const vi = {
   aiComposerPlaceholderBuild: 'Mô tả bảng, dữ liệu hoặc biểu đồ cần tạo…',
   aiEmptyBuildTitle: 'Để AI xây dựng sổ làm việc này cho bạn',
   aiEmptyBuildBody: 'Mô tả bảng, dữ liệu hoặc biểu đồ bạn cần — AI sẽ tạo trực tiếp tại chỗ.',
-  aiGskLoginBtn: 'Đăng nhập vào Genspark',
+  aiGskLoginBtn: 'Đăng nhập vào LegacyCloud',
   aiUndelivered: 'Chưa gửi',
   aiRetry: 'Thử lại',
   aiOpenAssistant: 'Mở trợ lý AI',
@@ -49,13 +51,13 @@ export const vi = {
   aiFileTooltip:
     'SHA-256 {sha}\nLưu chỉ ghi đè các mục đã chỉnh sửa; tất cả nội dung khác được giữ nguyên.',
   aiFileMeta: '{sheets} trang tính · {entries} mục',
-  aiGensparkAccount: 'Tài khoản Genspark',
+  aiLegacyCloudAccount: 'Tài khoản LegacyCloud',
   aiAccountChecking: 'Đang kiểm tra…',
   aiLoggedIn: 'Đã đăng nhập',
   aiLoggedInAs: 'Đã đăng nhập: {email}',
-  aiNotLoggedIn: 'Chưa đăng nhập (Tính năng AI yêu cầu tài khoản Genspark)',
+  aiNotLoggedIn: 'Chưa đăng nhập (Tính năng AI yêu cầu tài khoản LegacyCloud)',
   aiWaitingBrowserLogin: 'Đang chờ đăng nhập trên trình duyệt…',
-  aiLoginGenspark: 'Đăng nhập vào Genspark',
+  aiLoginLegacyCloud: 'Đăng nhập vào LegacyCloud',
   aiModel: 'Mô hình',
   aiCancel: 'Hủy',
   aiSave: 'Lưu',
@@ -65,7 +67,7 @@ export const vi = {
   aiOverloadedError: 'Dịch vụ AI hiện đang bận — vui lòng thử lại sau giây lát',
   aiNetworkError: 'Sự cố mạng: không thể kết nối với dịch vụ AI. Hãy kiểm tra kết nối và thử lại',
   aiCreditsExhausted:
-    'Điểm tín dụng Genspark của bạn đã hết. Hãy truy cập genspark.ai/pricing để nạp thêm rồi thử lại',
+    'Điểm tín dụng LegacyCloud của bạn đã hết. Hãy truy cập legacyCloud.ai/pricing để nạp thêm rồi thử lại',
   aiToolWorkbookContext: 'Đọc thông tin sổ làm việc',
   aiToolReadRange: 'Đọc dải ô',
   aiToolReadRangeOf: 'Đọc dải ô {range}',

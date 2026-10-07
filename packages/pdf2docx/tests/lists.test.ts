@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   analyzeChars,
@@ -297,7 +299,7 @@ describe('rebuild: list items become real docx numbering', () => {
     }
     const result = pagesToSaveBlocks([page])
     const generated = result.blocks.filter(
-      (b): b is { kind: 'generated'; block: import('@genoffice/docx-engine').GeneratedBlock } =>
+      (b): b is { kind: 'generated'; block: import('@gladoffice/docx-engine').GeneratedBlock } =>
         b.kind === 'generated',
     )
     const listItems = generated.filter((g) => g.block.type === 'listItem')

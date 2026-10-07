@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Format painter (renderer side) — extracts formatting from a RenderNode and converts it into
  * IPC call parameters.
@@ -14,7 +16,7 @@ import type {
   PictureRenderNode,
   RenderNode,
   RenderFill,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 import type { EditParagraph, EditRun } from '../shared/ipc'
 
 /** Format container captured by the render layer (pure data, serializable) */

@@ -1,4 +1,6 @@
-import { parseDocx } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { parseDocx } from '@gladoffice/docx-engine'
 
 /** flatten a parsed docx into readable text (structure markers preserved) */
 export async function docxToText(bytes: Uint8Array): Promise<string> {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -17,7 +19,7 @@ import {
   type SkillLedger,
 } from '../agent-skills'
 import { flagBool, flagString } from '../args'
-import { genofficeUserDataDir } from '../gui'
+import { gladofficeUserDataDir } from '../gui'
 import type { CommandContext, CommandDef } from '../registry'
 import { bundledSkillPath } from '../resources'
 import { CliError, EXIT, type Warning } from '../result'
@@ -32,7 +34,7 @@ import { didYouMean } from '../suggest'
 export const skillCommand: CommandDef = {
   name: 'skill',
   summary:
-    'List the coding agents found on this machine and install or update the bundled genoffice skill for them.',
+    'List the coding agents found on this machine and install or update the bundled gladoffice skill for them.',
   usage: 'skill list | skill install <agent|all> [--dir <path>] [--force] | skill path',
   options: [
     { name: 'list', description: 'same as `skill list`' },
@@ -214,7 +216,7 @@ function install(
 }
 
 function refusal(state: SkillInstallState, force: boolean): string | null {
-  if (state.status === 'occupied') return 'the genoffice folder there holds something else'
+  if (state.status === 'occupied') return 'the gladoffice folder there holds something else'
   if (force) return null
   if (state.status === 'newer')
     return `a newer skill ${state.installedVersion} is installed; not downgrading`
@@ -232,7 +234,7 @@ function row(target: AgentTarget | null, detected: boolean, state: SkillInstallS
     agent: target?.id ?? null,
     label: target?.label ?? state.path,
     detected,
-    skills_dir: target?.skillsDir ?? state.path.replace(/[\\/]genoffice[\\/]SKILL\.md$/, ''),
+    skills_dir: target?.skillsDir ?? state.path.replace(/[\\/]gladoffice[\\/]SKILL\.md$/, ''),
     status: state.status,
     installed_version: state.installedVersion ?? null,
     up_to_date: state.status === 'installed' || state.status === 'newer',
@@ -241,13 +243,13 @@ function row(target: AgentTarget | null, detected: boolean, state: SkillInstallS
 
 /** test seam: the home the agent dotfolders are probed under */
 function home(env: NodeJS.ProcessEnv): string {
-  return env.GENOFFICE_HOME || homedir()
+  return env.GLADOFFICE_HOME || homedir()
 }
 
 function skillFile(): string {
   const path = bundledSkillPath()
   if (!path)
-    throw new CliError(EXIT.app, 'the bundled skill (skills/genoffice/SKILL.md) was not found')
+    throw new CliError(EXIT.app, 'the bundled skill (skills/gladoffice/SKILL.md) was not found')
   return path
 }
 
@@ -256,7 +258,7 @@ function bundled(): BundledSkill {
 }
 
 function settingsPath(env: NodeJS.ProcessEnv): string {
-  return join(genofficeUserDataDir(env), 'app-settings.json')
+  return join(gladofficeUserDataDir(env), 'app-settings.json')
 }
 
 function readSettings(env: NodeJS.ProcessEnv): Record<string, unknown> {

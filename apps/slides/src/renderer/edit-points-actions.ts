@@ -1,4 +1,6 @@
-import type { ShapeRenderNode } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { ShapeRenderNode } from '@gladoffice/pptx-render'
 import type { ActionCtx } from './action-context'
 import { deleteVertex, shapeToEditablePath, vertices, type PathCmd } from './edit-points'
 

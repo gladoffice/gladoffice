@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import React, { useState } from 'react'
-import type { Lang } from '@genoffice/i18n'
+import type { Lang } from '@gladoffice/i18n'
 import { AI_PANEL_SIDE_LABELS } from './strings-ai-panel-side'
 import type { AiPanelPrefs, AiPanelSide } from './ai-panel-prefs'
 import { applyAiPanelPrefs, useAiPanelPrefs } from './ai-panel-prefs-store'

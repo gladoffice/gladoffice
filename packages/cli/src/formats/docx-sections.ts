@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import {
   applySectionStartType,
   sectionFromSectPr,
   type SaveBlock,
   type SaveOptions,
   type SectionInfo,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import type { OpenDocument } from './docx'
 
 import type {

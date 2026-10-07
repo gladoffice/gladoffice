@@ -1,4 +1,6 @@
-import type { Lang } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Lang } from '@gladoffice/i18n'
 import type { CropEdge } from './image-dialogs'
 
 // Shared accessible names for the crop edge handles, so every edge is reachable

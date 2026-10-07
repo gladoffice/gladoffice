@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Editor } from '@tiptap/core'
-import type { SectionSettings } from '@genoffice/docx-engine'
+import type { SectionSettings } from '@gladoffice/docx-engine'
 import {
   Ruler,
   applyIndentDrag,

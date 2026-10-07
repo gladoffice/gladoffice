@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import type { Lang } from '@genoffice/i18n'
+import type { Lang } from '@gladoffice/i18n'
 import type { TFunc } from './i18n/locale'
 import { NOTE_FALLBACK_COLOR, cssRgb } from './DrawLayer'
 import { flattenThread } from './note-threads'
@@ -165,7 +167,7 @@ function NoteCard({
             className={`pdf-note-comment${depth > 0 ? ' pdf-note-comment-reply' : ''}`}
           >
             <div className="pdf-note-comment-head">
-              <span className="pdf-note-author">{item.author || 'GenOffice'}</span>
+              <span className="pdf-note-author">{item.author || 'GladOffice'}</span>
               <span className="pdf-note-time">
                 {item.timeMs !== null ? timeFmt.format(item.timeMs) : ''}
               </span>
@@ -299,7 +301,7 @@ function NoteDraftCard({
       style={{ top, borderTopColor: cssRgb(color) }}
     >
       <div className="pdf-note-card-head">
-        <span className="pdf-note-author">{author || 'GenOffice'}</span>
+        <span className="pdf-note-author">{author || 'GladOffice'}</span>
         <span className="pdf-note-time">{timeFmt.format(createdMs)}</span>
       </div>
       <div className="pdf-note-draft-box">

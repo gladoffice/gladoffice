@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useState } from 'react'
 import type { Editor } from '@tiptap/core'
-import type { StyleInfo } from '@genoffice/docx-engine'
-import { Dropdown } from '@genoffice/ui'
+import type { StyleInfo } from '@gladoffice/docx-engine'
+import { Dropdown } from '@gladoffice/ui'
 import { useI18n, type StringKey } from '../i18n/locale'
 import { setParaAttrs, activeParaAttrs } from './ribbon-tabs'
 import { setSelectionAlign } from '../editor/direction'

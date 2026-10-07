@@ -1,11 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
 import {
   applyCellEditsToXlsx,
   assertOnlyTouchedEntriesChanged,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { relsPathFor, resolveRelTarget } from '@genoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { relsPathFor, resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import {
   classifyRemovedSheetRels,
   definedNamesUseToken,
@@ -20,7 +22,7 @@ import {
   stripPageSetupRelIds,
   tableDisplayName,
   validateSheetName,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-sheets'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import {
   buildCompatibilityFixture,
   buildSatelliteSheetFixture,

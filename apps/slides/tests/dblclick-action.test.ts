@@ -1,4 +1,6 @@
-import type { RenderNode } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { RenderNode } from '@gladoffice/pptx-render'
 import { describe, expect, it } from 'vitest'
 import { dblClickActionFor, type DblClickContext } from '../src/renderer/dblclick-action'
 

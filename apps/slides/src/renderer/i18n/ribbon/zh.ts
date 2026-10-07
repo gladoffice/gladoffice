@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /** ribbon strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   ribbonAiCreditNote: '将调用 AI 并消耗额度',
@@ -179,7 +181,7 @@ export const zh = {
   ribbonFlipH: '水平翻转',
   ribbonFlipV: '垂直翻转',
   ribbonDistributeHint: '{title}（需选中 ≥3 个元素）',
-  ribbonAiAssistant: 'Genspark',
+  ribbonAiAssistant: 'LegacyCloud',
   ribbonAiAssistantTip: '打开/收起 AI 助手面板',
   // Insert
   ribbonGroupTable: '表格',

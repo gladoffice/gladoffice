@@ -1,4 +1,6 @@
-import type { ParaFrame, TextFlowDirection } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { ParaFrame, TextFlowDirection } from '@gladoffice/docx-engine'
 
 /** CSS writing mode for a w:textDirection value (frames and section blocks share it) */
 export function textFlowCss(dir: TextFlowDirection | null | undefined): string[] {

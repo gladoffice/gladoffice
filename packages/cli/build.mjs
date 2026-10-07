@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 // Bundles the CLI into one CommonJS file so the packaged app can run it with
 // ELECTRON_RUN_AS_NODE (no node_modules ship with the app). Runtime assets
 // (pdfium wasm, xlsx sidecar, OCR helper) are located by src/resources.ts.
@@ -11,12 +13,12 @@ const { version } = JSON.parse(await readFile(join(here, 'package.json'), 'utf8'
 
 /**
  * A packaged build overrides the app version through electron-builder
- * extraMetadata, which never reaches this file; GENOFFICE_APP_VERSION carries
- * it in, so the bundled `genoffice --version` cannot drift from the app that
+ * extraMetadata, which never reaches this file; GLADOFFICE_APP_VERSION carries
+ * it in, so the bundled `gladoffice --version` cannot drift from the app that
  * shipped it. Unset (a plain workspace build) keeps the CLI package version.
  */
-export const CLI_VERSION_ENV = 'GENOFFICE_APP_VERSION'
-export const CLI_BUNDLE = join(here, 'dist/genoffice.cjs')
+export const CLI_VERSION_ENV = 'GLADOFFICE_APP_VERSION'
+export const CLI_BUNDLE = join(here, 'dist/gladoffice.cjs')
 export const CLI_VERSION_BANNER_PREFIX = 'const __cliAppVersion = '
 
 export function resolveCliVersion(env, packageVersion) {
@@ -90,7 +92,7 @@ async function bundle() {
     // for asset lookups, so give them the bundle's own location.
     define: {
       'import.meta.url': '__cliImportMetaUrl',
-      __GENOFFICE_VERSION__: JSON.stringify(cliVersion),
+      __GLADOFFICE_VERSION__: JSON.stringify(cliVersion),
     },
     banner: {
       js: [

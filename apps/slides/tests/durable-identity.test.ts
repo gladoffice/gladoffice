@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Durable identity (design step 0): elements born through the op layer mint an
  * a16:creationId in their bytes; durable ids ("e_<guid8>", falling back to
@@ -13,9 +15,9 @@ import {
   savePptx,
   type OpenedPptx,
   type TextElement,
-} from '@genoffice/pptx-engine'
-import { runTxn, elementDurableId, slideDurableId } from '@genoffice/pptx-ops'
-import { elementCNvPrId, groupChildDurableId, patchSlideXml } from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
+import { runTxn, elementDurableId, slideDurableId } from '@gladoffice/pptx-ops'
+import { elementCNvPrId, groupChildDurableId, patchSlideXml } from '@gladoffice/pptx-engine'
 
 let opened: OpenedPptx
 

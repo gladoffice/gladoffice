@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -25,7 +27,7 @@ export async function printSlidesHtml(
 ): Promise<{ ok: boolean; error?: string }> {
   let tempDir: string | null = null
   try {
-    tempDir = await mkdtemp(join(tmpdir(), 'genoffice-slides-print-'))
+    tempDir = await mkdtemp(join(tmpdir(), 'gladoffice-slides-print-'))
     const htmlPath = join(tempDir, 'slides.html')
     await writeFile(htmlPath, html, 'utf8')
     await win.loadFile(htmlPath)

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const pt = {
   aiCollapsePanel: 'Recolher painel',
   aiComposerPlaceholder: 'Peça à IA para escrever ou editar…',
   aiCopyReplyTitle: 'Copiar resposta',
-  aiCreditsExhausted: 'Créditos esgotados — recarregue em genspark.ai',
+  aiCreditsExhausted: 'Créditos esgotados — recarregue em legacyCloud.ai',
   aiEmptyTitle: 'Crie uma página com IA',
   aiEmptyBody:
     'Landing page, relatório, cartaz: diga para que serve e para quem; a IA propõe primeiro um briefing e depois monta a página',

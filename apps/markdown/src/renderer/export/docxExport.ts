@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { JSONContent } from '@tiptap/core'
 import {
   BLANK_BULLET_NUM_ID,
@@ -8,7 +10,7 @@ import {
   mathParagraphXml,
   parseDocx,
   saveDocx,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import type {
   GeneratedBlock,
   NewImage,
@@ -19,7 +21,7 @@ import type {
   TableCell,
   TableModel,
   TableParagraph,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import { diagramLanguage } from '../editor/diagrams'
 import type { DiagramLanguage } from '../editor/diagrams'
 

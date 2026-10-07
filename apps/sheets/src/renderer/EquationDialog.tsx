@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useMemo, useRef, useState } from 'react'
 
-import { latexToOmml, ommlToMathML } from '@genoffice/docx-engine/math'
+import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
 import { useI18n } from './i18n/locale'
 import { useModalDialog } from './modal-dialog'
 

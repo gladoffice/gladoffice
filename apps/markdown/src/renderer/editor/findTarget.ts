@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { Editor } from '@tiptap/core'
-import { findInText, type FindOptions, type FindTarget } from '@genoffice/ui'
+import { findInText, type FindOptions, type FindTarget } from '@gladoffice/ui'
 import { searchPluginKey, type SearchRange } from './searchHighlight'
 
 /** collect matches inside textblocks; inline content is flattened so matches spanning marks are found */

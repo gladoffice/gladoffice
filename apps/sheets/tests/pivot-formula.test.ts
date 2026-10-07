@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,9 +7,9 @@ import {
   evaluatePivotFormula,
   formatPivotFormula,
   parsePivotFormula,
-} from '@genoffice/xlsx-gateway/domain/pivot-formula'
-import { recomputePivotData } from '@genoffice/xlsx-gateway/domain/pivot-engine'
-import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+} from '@gladoffice/xlsx-gateway/domain/pivot-formula'
+import { recomputePivotData } from '@gladoffice/xlsx-gateway/domain/pivot-engine'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 const FIELDS = ['Revenue', 'Cost', 'Order Count']
 

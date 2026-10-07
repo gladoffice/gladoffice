@@ -1,13 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it, vi } from 'vitest'
 
-import { InMemoryWorkbookAdapter } from '@genoffice/xlsx-gateway/domain/in-memory-workbook'
+import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import {
   expandToPrimitiveOps,
   filteredCopySourceRows,
   matchableCellText,
   workbookOperationSchema,
   type WorkbookOperation,
-} from '@genoffice/xlsx-gateway/domain/workbook-dsl'
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { proposeOperations, type PlanContext } from '../src/renderer/plan-operations'
 
 /// copy_range filterColumn/filterValues: row extraction for splitting data

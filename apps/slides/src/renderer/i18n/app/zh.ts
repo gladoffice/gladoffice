@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   appPhPromptTitle: '单击此处添加标题',
@@ -222,13 +224,13 @@ export const zh = {
   appRehearseDiscard: '不保存',
   appRehearseSave: '保存',
   appSettingsTitle: 'AI 设置',
-  appSettingsAccount: 'Genspark 账号',
+  appSettingsAccount: 'LegacyCloud 账号',
   appSettingsChecking: '检测中…',
   appSettingsLoggedIn: '已登录',
   appSettingsLoggedInEmail: '已登录：{email}',
-  appSettingsLoggedOut: '未登录（AI 功能需要登录 Genspark 账号）',
+  appSettingsLoggedOut: '未登录（AI 功能需要登录 LegacyCloud 账号）',
   appSettingsLoginPending: '等待浏览器登录…',
-  appSettingsLogin: '登录 Genspark',
+  appSettingsLogin: '登录 LegacyCloud',
   appSettingsModel: '模型',
   appSettingsCancel: '取消',
   appSettingsSave: '保存',

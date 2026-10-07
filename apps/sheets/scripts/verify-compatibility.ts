@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { applyPlanToXlsx } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import type { CellState, ChangePlan } from '@genoffice/xlsx-gateway/domain/workbook.types'
+import { applyPlanToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { CellState, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
 interface CorpusCase {
   fixture: string

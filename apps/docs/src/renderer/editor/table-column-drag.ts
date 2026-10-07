@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { EditorView } from '@tiptap/pm/view'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { columnResizingPluginKey } from '@tiptap/pm/tables'
@@ -107,7 +109,7 @@ function restorePreview(preview: Preview): void {
 /**
  * Starts a Word-style border drag when prosemirror-tables has a live resize
  * handle. Runs before the library's own mousedown so its single-column preview
- * (which let the whole table shrink or spill past the margin, genoffice#1156)
+ * (which let the whole table shrink or spill past the margin, gladoffice#1156)
  * never starts; the library still owns hover detection and the handle widget.
  */
 function startDrag(view: EditorView, event: MouseEvent): boolean {

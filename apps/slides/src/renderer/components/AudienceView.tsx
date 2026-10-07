@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Audience show window — the presenter view's external-screen full-screen playback end
  * (?mode=audience entry).
@@ -11,7 +13,7 @@
  * the whole show.
  */
 import React, { useEffect, useRef, useState } from 'react'
-import type { RenderFill, RenderNode, RenderSlide } from '@genoffice/pptx-render'
+import type { RenderFill, RenderNode, RenderSlide } from '@gladoffice/pptx-render'
 import type { AnimationItem, ShapeKey, ShowSyncState, TransitionKind } from '../../shared/ipc'
 import { AnimatedSlideStage, useAnimPlayer } from './AnimatedSlide'
 import { ShowMediaLayer } from './ShowMediaLayer'

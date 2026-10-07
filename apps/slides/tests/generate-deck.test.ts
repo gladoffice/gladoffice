@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * generate_deck self-driving pipeline verification:
  * the AI calls generate_deck once with the whole plan; the tool's internal code loops page by page,
@@ -10,7 +12,7 @@ import {
   MAX_APPROX_PAGES,
   type DeckAccess,
 } from '../src/renderer/ai/slides-skill'
-import type { RenderSlide } from '@genoffice/pptx-render'
+import type { RenderSlide } from '@gladoffice/pptx-render'
 import type { AgentToolCall } from '../src/shared/ipc'
 
 function makeAccess(opts?: {
@@ -88,7 +90,7 @@ function makeAccess(opts?: {
       if (opts?.cloudDown)
         return {
           ok: false,
-          error: 'tool_cli /slide_generate failed: the Genspark CLI requires a paid plan',
+          error: 'tool_cli /slide_generate failed: the LegacyCloud CLI requires a paid plan',
         }
       if (failPages.has(args.pageIndex)) return { ok: false, error: 'mock fail' }
       if (failAttempts[args.pageIndex] && failAttempts[args.pageIndex] > 0) {
@@ -287,7 +289,7 @@ describe('generate_deck local page generation (cloud/gsk unavailable)', () => {
     expect(res.output).toContain('https://img.example/broken.jpg')
   })
 
-  it('cloud fails (e.g. Genspark free plan) → falls back to the local pipeline and still produces the deck', async () => {
+  it('cloud fails (e.g. LegacyCloud free plan) → falls back to the local pipeline and still produces the deck', async () => {
     const { access, localPageCalls, getPages } = makeAccess({ cloudDown: true })
     const skill = createSlidesSkill(access)
     const res = (await skill.executeTool(deckCall(3))) as { output: string }
@@ -350,7 +352,7 @@ describe('generate_deck batched planning (topic mode)', () => {
     expect(ctx).toContain('all generated')
   })
 
-  it('clamps an absurd approx_pages to MAX_APPROX_PAGES planner work (genoffice#1100)', async () => {
+  it('clamps an absurd approx_pages to MAX_APPROX_PAGES planner work (gladoffice#1100)', async () => {
     const { access, getPages } = makeAccess()
     let planCalls = 0
     const plan = access.planDeckOutline!

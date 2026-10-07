@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   GAP_BAND,
@@ -355,7 +357,7 @@ describe('alignTableGapFills', () => {
   })
 })
 
-describe('page frames and sheets (differing-width documents, genoffice#246)', () => {
+describe('page frames and sheets (differing-width documents, gladoffice#246)', () => {
   const rect = (top: number, height: number, left = 0, width = 1056) =>
     ({ top, height, left, width, bottom: top + height, right: left + width }) as DOMRect
   /** wrap holding a paper and two gaps: page 0 (portrait) → page 1 (landscape) → page 2 (portrait) */

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useEffect, useMemo, useState } from 'react'
 import type {
   CommentInfo,
@@ -6,8 +8,8 @@ import type {
   HfPartInfo,
   SectionInfo,
   SectionSettings,
-} from '@genoffice/docx-engine'
-import { decodeEntities } from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
+import { decodeEntities } from '@gladoffice/docx-engine'
 import {
   appendEndnotesBlock,
   appendFloatSpillBlock,

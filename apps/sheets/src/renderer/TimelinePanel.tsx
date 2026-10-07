@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import {
   monthKeyParts,
   type MonthKey,
   type TimelineMember,
-} from '@genoffice/xlsx-gateway/domain/pivot-timeline'
+} from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
 import { useI18n } from './i18n/locale'
 import { useModalDialog } from './modal-dialog'
 

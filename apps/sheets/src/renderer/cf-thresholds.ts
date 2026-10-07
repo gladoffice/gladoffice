@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Scale thresholds (cfvo) for colorScale / dataBar / iconSet conditional
  * formats, resolved against the sidecar's cached cell values, plus the
@@ -20,7 +22,7 @@
  * icon set's even percent split) — never to a stop Univer cannot compute,
  * which would leave the rule unpainted.
  */
-import { parseAddress, type RangeBounds } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { parseAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 export interface ScaleCfvo {
   kind: string

@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type {
   ChartRecommendations,
   RecommendedKind,
-} from '@genoffice/xlsx-gateway/domain/chart-recommend'
+} from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import { useI18n, type StringKey } from './i18n/locale'
 import { useModalDialog } from './modal-dialog'
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Insert-tab actions extracted from App.tsx: shapes/text boxes,
  * images, tables, icons, charts, SmartArt, WordArt, fields, links, Zoom,
@@ -9,7 +11,7 @@ import type { ActionCtx } from './action-context'
 import { applySelectionLink, saveEditSelection, selectionLink } from './TextEditOverlay'
 import { FIT_WIDTH } from './app-constants'
 import { fileExt } from '../shared/media-kinds'
-import type { WordArtPreset } from '@genoffice/ui'
+import type { WordArtPreset } from '@gladoffice/ui'
 import {
   chartSampleData,
   iconSvg,

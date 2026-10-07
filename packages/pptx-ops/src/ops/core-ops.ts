@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Core op set, batch 1: the smallest handler cores moved down into the
  * registry (deleteElement / setFill / setStroke). The matching IPC handlers
@@ -15,7 +17,7 @@ import {
   type GradientFillPatch,
   type StrokePatch,
   type TextElement,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import {
   GuidedError,
   register,

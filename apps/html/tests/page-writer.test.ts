@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { AgentStreamCallbacks, AgentTransport } from '@genoffice/agent-core'
+import type { AgentStreamCallbacks, AgentTransport } from '@gladoffice/agent-core'
 import {
   buildPageWriterRequest,
   extractPageHtml,

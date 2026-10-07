@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { Editor } from '@tiptap/core'
-import type { TabStop } from '@genoffice/docx-engine'
+import type { TabStop } from '@gladoffice/docx-engine'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeAll, describe, expect, it } from 'vitest'

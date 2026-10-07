@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useMemo, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
-import { Dropdown } from '@genoffice/ui'
-import { formatNumber, type CustomNumberingLevel, type StyleInfo } from '@genoffice/docx-engine'
+import { Dropdown } from '@gladoffice/ui'
+import { formatNumber, type CustomNumberingLevel, type StyleInfo } from '@gladoffice/docx-engine'
 import { useI18n, type StringKey } from '../i18n/locale'
 import { fontFamiliesFor } from '../font-list'
 import { useSystemFontFamilies } from '../system-fonts'

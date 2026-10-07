@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
   addElement,
@@ -7,8 +9,8 @@ import {
   savePptx,
   type OpenedPptx,
   type TextElement,
-} from '@genoffice/pptx-engine'
-import { listSlideAnimations, runTxn } from '@genoffice/pptx-ops'
+} from '@gladoffice/pptx-engine'
+import { listSlideAnimations, runTxn } from '@gladoffice/pptx-ops'
 
 let opened: OpenedPptx
 let titleId: string

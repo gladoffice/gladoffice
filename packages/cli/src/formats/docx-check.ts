@@ -1,4 +1,6 @@
-import type { Block, FieldDisplay } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Block, FieldDisplay } from '@gladoffice/docx-engine'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import { headerFooterState, listComments, listRevisions, type OpenDocument } from './docx'
 
@@ -85,7 +87,7 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
       level: 'info',
       path: `block[${revisions[0]!.blockIndex}]`,
       blockIndex: revisions[0]!.blockIndex,
-      message: `${revisions.length} tracked change(s) pending (${[...kinds].map(([k, n]) => `${k} ${n}`).join(', ')}); \`genoffice docs read --revisions\` lists them`,
+      message: `${revisions.length} tracked change(s) pending (${[...kinds].map(([k, n]) => `${k} ${n}`).join(', ')}); \`gladoffice docs read --revisions\` lists them`,
     })
   }
   const open = listComments(doc).filter((c) => !c.done)
@@ -96,7 +98,7 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
       level: 'info',
       path: first?.blockIndex !== undefined ? `block[${first.blockIndex}]` : 'comments',
       ...(first?.blockIndex !== undefined ? { blockIndex: first.blockIndex } : {}),
-      message: `${open.length} comment thread(s) unresolved; \`genoffice docs read --comments\` lists them`,
+      message: `${open.length} comment thread(s) unresolved; \`gladoffice docs read --comments\` lists them`,
     })
   }
   return issues
@@ -151,7 +153,7 @@ function checkFields(
         'field_not_evaluated',
         'warning',
         blank[0]!,
-        `table of contents: ${blank.length} of ${toc.length} entries have no page number; Word computes them on open, or open and save in GenOffice`,
+        `table of contents: ${blank.length} of ${toc.length} entries have no page number; Word computes them on open, or open and save in GladOffice`,
       ),
     )
   }

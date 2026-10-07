@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { randomUUID } from 'node:crypto'
-import { LAZY_MEDIA_SCHEME } from '@genoffice/docx-engine/lazy-media'
+import { LAZY_MEDIA_SCHEME } from '@gladoffice/docx-engine/lazy-media'
 
 /**
  * Document bytes cross to the renderer over the media protocol instead of an

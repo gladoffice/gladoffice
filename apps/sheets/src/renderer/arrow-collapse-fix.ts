@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Excel collapse-then-move for arrow navigation on a multi-cell selection.
  *
@@ -28,8 +30,8 @@ import {
 import { MOVE_SELECTION_COMMAND } from './selection-wrap-fix'
 import type { UniverRuntime } from './univer-state'
 
-/** genoffice's Ctrl+Arrow data-edge jump (excel-jump-nav.ts) — same rule */
-const JUMP_MOVE_COMMAND = 'genoffice.command.move-selection-excel-jump'
+/** gladoffice's Ctrl+Arrow data-edge jump (excel-jump-nav.ts) — same rule */
+const JUMP_MOVE_COMMAND = 'gladoffice.command.move-selection-excel-jump'
 
 export interface PrimaryBlock {
   startRow: number

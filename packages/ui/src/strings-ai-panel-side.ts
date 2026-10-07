@@ -1,4 +1,6 @@
-import type { Lang } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Lang } from '@gladoffice/i18n'
 import type { AiPanelSide } from './ai-panel-prefs'
 
 // Shared by every editor's AI header; each label names the destination side.

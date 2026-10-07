@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   formatAddress,
   parseAddress,
   parseRange,
-} from '@genoffice/xlsx-gateway/domain/cell-address'
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 describe('parseAddress', () => {
   it('parses plain and $-anchored A1 notation alike', () => {

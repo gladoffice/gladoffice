@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 // Implementation lives in the engine (parse-time TOC numbering reuses it);
 // this module keeps the historical import path for the editor.
 export {
@@ -8,4 +10,4 @@ export {
   markerTabAdvance,
   type ListItemRef,
   type ListMarkerInfo,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'

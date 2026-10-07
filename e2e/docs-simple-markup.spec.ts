@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Word's Simple Markup review view: a document carrying tracked changes opens
  * with final text (deletions hidden, insertions plain), a red changed-line bar
@@ -69,7 +71,7 @@ test.describe('docs Simple Markup view', () => {
   let docPath: string
 
   test.beforeEach(async () => {
-    dir = realpathSync(mkdtempSync(join(tmpdir(), 'genoffice-e2e-simple-markup-')))
+    dir = realpathSync(mkdtempSync(join(tmpdir(), 'gladoffice-e2e-simple-markup-')))
     docPath = join(dir, 'tracked.docx')
     writeFileSync(docPath, await trackedDocx())
   })

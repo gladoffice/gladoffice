@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import {
   PAGE_MARK,
   TOTAL_PAGES_MARK,
@@ -10,7 +12,7 @@ import {
   type HfTextBox,
   type Run,
   type SectionSettings,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import {
   cssLineHeight,
   cssRunFontFamily,

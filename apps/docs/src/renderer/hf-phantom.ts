@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Page color (w:background) makes Word lay out one extra empty paragraph in
  * the default paragraph style after the header content of section 1 (every
@@ -13,7 +15,7 @@ import type {
   HfParagraph,
   StyleDisplay,
   StyleInfo,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import { hfParasOf } from './editor/hf-text'
 import type { HfKind, HfResolved } from './hf-sections'
 

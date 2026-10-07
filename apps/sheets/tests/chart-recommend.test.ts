@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { recommendCharts } from '@genoffice/xlsx-gateway/domain/chart-recommend'
+import { recommendCharts } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 
 describe('recommendCharts', () => {
   it('puts line first for a time series', () => {

@@ -1,14 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   parsePivotDefinition,
   setPivotRefreshOnLoad,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import {
   PivotRefreshError,
   growPivotDefinition,
   recomputePivotData,
-} from '@genoffice/xlsx-gateway/domain/pivot-engine'
+} from '@gladoffice/xlsx-gateway/domain/pivot-engine'
 
 const PIVOT_XML =
   '<pivotTableDefinition name="PivotTable1" cacheId="1">' +

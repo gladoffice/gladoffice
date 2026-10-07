@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { FieldDisplay } from '@genoffice/docx-engine'
+import type { FieldDisplay } from '@gladoffice/docx-engine'
 import { renderFieldSpec } from '../src/renderer/editor/protected-render'
 
 type Span = [string, Record<string, string>, string]

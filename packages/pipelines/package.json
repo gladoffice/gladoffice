@@ -1,10 +1,10 @@
 {
-  "name": "@genoffice/pipelines",
+  "name": "@gladoffice/pipelines",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "Electron-free generation stages and agent guides shared by the apps' AI pipelines and the genoffice CLI (slides today; docs and html to follow)",
+  "description": "Electron-free generation stages and agent guides shared by the apps' AI pipelines and the gladoffice CLI (slides today; docs and html to follow)",
   "exports": {
     ".": "./src/index.ts",
     "./slides": "./src/slides/index.ts",
@@ -16,12 +16,13 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@genoffice/pptx-engine": "*",
-    "@genoffice/pptx-render": "*"
+    "@gladoffice/pptx-engine": "*",
+    "@gladoffice/pptx-render": "*"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

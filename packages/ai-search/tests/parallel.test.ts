@@ -1,13 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defaultAiSettings } from '@genoffice/ai-provider'
+import { defaultAiSettings } from '@gladoffice/ai-provider'
 import { imageSearch, webSearch } from '../src/index'
 import { searchOptionsFromSettings, testSearchProvider, webSearchTool } from '../src/search-tools'
 
 const endpoint = 'https://api.parallel.ai/v1/search'
-const result = { title: 'GenOffice', url: 'https://example.com', excerpts: ['First.', 'Second.'] }
+const result = { title: 'GladOffice', url: 'https://example.com', excerpts: ['First.', 'Second.'] }
 const response = () =>
   Response.json({ search_id: 'test-search', session_id: 'test-session', results: [result] })
 const fallback = () =>
@@ -18,7 +20,7 @@ beforeEach(() => {
   vi.stubEnv('AI_SEARCH_DISABLE_GSK', '1')
   for (const key of ['SERPER_API_KEY', 'SERPLY_API_KEY', 'TAVILY_API_KEY', 'PARALLEL_API_KEY'])
     vi.stubEnv(key, '')
-  dir = mkdtempSync(join(tmpdir(), 'genoffice-parallel-'))
+  dir = mkdtempSync(join(tmpdir(), 'gladoffice-parallel-'))
 })
 
 afterEach(() => {
@@ -45,7 +47,7 @@ describe('Parallel search', () => {
       }),
     ).toEqual({
       method: 'parallel',
-      results: [{ title: 'GenOffice', url: 'https://example.com', snippet: 'First.\nSecond.' }],
+      results: [{ title: 'GladOffice', url: 'https://example.com', snippet: 'First.\nSecond.' }],
     })
     expect(fetch).toHaveBeenCalledTimes(1)
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]

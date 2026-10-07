@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * alignElements / distributeElements / addConnector, built-in table styles by
  * name, and layout-by-name slide ops — against a real in-memory deck.
@@ -11,8 +13,8 @@ import {
   savePptx,
   type OpenedPptx,
   type SlideElement,
-} from '@genoffice/pptx-engine'
-import { runTxn } from '@genoffice/pptx-ops'
+} from '@gladoffice/pptx-engine'
+import { runTxn } from '@gladoffice/pptx-ops'
 
 let opened: OpenedPptx
 let a: string

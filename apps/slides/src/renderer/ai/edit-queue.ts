@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Element-scoped AI edit queue: the user annotates individual elements with a
  * short instruction, the annotations pile up in the AI panel, and the batch is
@@ -17,7 +19,7 @@ import type {
   RenderSlide,
   ShapeRenderNode,
   TableRenderNode,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 import type { StringKey } from '../i18n/locale'
 
 /** Localized noun for an element kind, shared by the popover title and the queue rows */

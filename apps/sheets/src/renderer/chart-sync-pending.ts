@@ -1,4 +1,6 @@
-import type { CellBounds } from '@genoffice/xlsx-gateway/domain/chart-visual'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 
 export interface FormulaCellLike {
   readonly f?: string | null | undefined | void

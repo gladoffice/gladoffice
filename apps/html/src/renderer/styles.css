@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. */
 :root {
   --accent: #232425;
   --accent-dark: #000000;
@@ -147,7 +148,7 @@ body,
   -webkit-app-region: drag;
 }
 
-html.genoffice-popover-open .ribbon-tabs {
+html.gladoffice-popover-open .ribbon-tabs {
   -webkit-app-region: no-drag;
 }
 
@@ -667,15 +668,15 @@ html.genoffice-popover-open .ribbon-tabs {
   white-space: nowrap;
 }
 
-/* Genspark brand logo (shared by the collapsed entry and the AI panel title) */
-.genspark-badge {
+/* LegacyCloud brand logo (shared by the collapsed entry and the AI panel title) */
+.legacyCloud-badge {
   display: block;
   width: 22px;
   height: 22px;
   border-radius: 50%;
 }
 
-.ai-panel-title .genspark-badge {
+.ai-panel-title .legacyCloud-badge {
   width: 18px;
   height: 18px;
 }

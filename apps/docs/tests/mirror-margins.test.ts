@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { SectionInfo, SectionSettings } from '@genoffice/docx-engine'
+import type { SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
 import { mirrorShiftPx, pageMargins } from '../src/renderer/page-margins'
 import {
   insertParityBlanks,

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { copyFile, mkdtemp } from 'node:fs/promises'
@@ -37,7 +39,7 @@ function rowHeaderPoint(origin: { x: number; y: number }, row: number) {
 
 test.describe('sheets: whole-row move', () => {
   test('drag-moving a row persists the new order and undo restores it', async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'genoffice-moverows-e2e-'))
+    const scratch = await mkdtemp(join(tmpdir(), 'gladoffice-moverows-e2e-'))
     const workbook = join(scratch, 'move.xlsx')
     await copyFile(FIXTURE, workbook)
 

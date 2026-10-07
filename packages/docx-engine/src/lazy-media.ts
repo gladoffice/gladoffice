@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Lazy media: a large document's browser-renderable pictures stay in the file
  * on disk instead of travelling into the renderer. The zip handed to the
@@ -7,9 +9,9 @@
  * original bytes (see zip-splice.ts).
  */
 
-export const LAZY_MEDIA_SCHEME = 'genoffice-docx-media'
+export const LAZY_MEDIA_SCHEME = 'gladoffice-docx-media'
 
-const MAGIC = 'GENOFFICE-LAZY-MEDIA\n'
+const MAGIC = 'GLADOFFICE-LAZY-MEDIA\n'
 const HASH_RE = /^[0-9a-f]{64}$/
 
 export const LAZY_MEDIA_PLACEHOLDER_BYTES = MAGIC.length + 64 + 1

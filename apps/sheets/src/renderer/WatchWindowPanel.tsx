@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useEffect, useState } from 'react'
 
-import { formatAddress } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { useI18n } from './i18n/locale'
 
 /// One watched cell, addressed by stable ids so sheet renames survive.

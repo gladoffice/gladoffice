@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Normalize GenOffice Sans KR Basic Latin advances to Malgun Gothic.
+# SPDX-License-Identifier: Apache-2.0
+# Modified by GladOffice: browser adaptation and branding.
+"""Normalize GladOffice Sans KR Basic Latin advances to Malgun Gothic.
 
 Word substitutes missing Korean sans families with Malgun Gothic; the bundled
 subset (Noto Sans CJK KR) ships hangul already normalized to 1.0em but keeps
@@ -16,7 +18,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-DEFAULT = "apps/docs/src/renderer/fonts/GenOfficeSansKR-Regular-subset.woff2"
+DEFAULT = "apps/docs/src/renderer/fonts/GladOfficeSansKR-Regular-subset.woff2"
 
 # ord -> advance in 1/1000 em, from Malgun Gothic Regular
 MALGUN_ADVANCES = {

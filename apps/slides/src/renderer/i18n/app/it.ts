@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const it = {
@@ -249,14 +251,14 @@ export const it = {
   appRehearseDiscard: 'Non salvare',
   appRehearseSave: 'Salva',
   appSettingsTitle: 'Impostazioni IA',
-  appSettingsAccount: 'Account Genspark',
+  appSettingsAccount: 'Account LegacyCloud',
   appSettingsChecking: 'Verifica in corso…',
   appSettingsLoggedIn: 'Accesso effettuato',
   appSettingsLoggedInEmail: 'Accesso effettuato: {email}',
   appSettingsLoggedOut:
-    'Accesso non effettuato (le funzionalità IA richiedono un account Genspark)',
+    'Accesso non effettuato (le funzionalità IA richiedono un account LegacyCloud)',
   appSettingsLoginPending: "In attesa dell'accesso dal browser…",
-  appSettingsLogin: 'Accedi a Genspark',
+  appSettingsLogin: 'Accedi a LegacyCloud',
   appSettingsModel: 'Modello',
   appSettingsCancel: 'Annulla',
   appSettingsSave: 'Salva',

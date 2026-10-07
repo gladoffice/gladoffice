@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Ctrl/Cmd+Arrow data-edge jumps must use Excel's emptiness rule: a cell
  * with a formula (even one whose computed value is an empty string, or one
@@ -68,7 +70,7 @@ describe('findNextGapRange (DOWN)', () => {
     expect(range.startRow).toBe(999)
   })
 
-  it('stops at a formula block whose values are empty strings (r-genoffice-6#1)', () => {
+  it('stops at a formula block whose values are empty strings (r-gladoffice-6#1)', () => {
     const sheet = makeSheet({
       0: { 0: { v: 10 } },
       6: { 0: { f: '=IF(B6,"","")', v: '' } },

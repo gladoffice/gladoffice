@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Word-style dark page: authored document colors get a remapped `--dk-*` twin
  * next to the untouched authored declaration, and the generated document
@@ -14,7 +16,7 @@ import type {
   StyleDisplay,
   StyleInfo,
   TableStyleDisplay,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import {
   DARK_PAPER_HEX,
   darkPageBorderCss,

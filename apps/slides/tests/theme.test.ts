@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Design-tab theme gallery round-trip verification (= the engine path of the slides:apply-theme handler):
  * bake unsaved edits -> rewrite theme*.xml + remap explicit colors (entry surgery) ->
@@ -19,8 +21,8 @@ import {
   savePptx,
   setSlideBackground,
   type TextElement,
-} from '@genoffice/pptx-engine'
-import { buildRenderSlide } from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-engine'
+import { buildRenderSlide } from '@gladoffice/pptx-render'
 import { THEME_PRESETS } from '../src/renderer/themes'
 
 const FIT = 1280

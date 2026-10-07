@@ -1,6 +1,8 @@
-import type { RenderNode, RenderSlide } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { RenderNode, RenderSlide } from '@gladoffice/pptx-render'
 
-/** Request/reply the shell relays from `genoffice open --slide/--el` and `genoffice selection`. */
+/** Request/reply the shell relays from `gladoffice open --slide/--el` and `gladoffice selection`. */
 export type ControlRequest =
   { cmd: 'goto'; target: { kind: string; slide?: number; el?: string } } | { cmd: 'selection' }
 

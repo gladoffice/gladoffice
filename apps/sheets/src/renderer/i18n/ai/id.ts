@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const id = {
   aiComposerPlaceholderBuild: 'Jelaskan tabel, data, atau bagan yang akan dibuat…',
   aiEmptyBuildTitle: 'Biarkan AI membangun buku kerja ini untuk Anda',
   aiEmptyBuildBody: 'Jelaskan tabel, data, atau bagan yang Anda perlukan — AI langsung membuatnya.',
-  aiGskLoginBtn: 'Masuk ke Genspark',
+  aiGskLoginBtn: 'Masuk ke LegacyCloud',
   aiUndelivered: 'Tidak terkirim',
   aiRetry: 'Coba lagi',
   aiOpenAssistant: 'Buka asisten AI',
@@ -48,13 +50,13 @@ export const id = {
   aiFileTooltip:
     'SHA-256 {sha}\nPenyimpanan hanya menulis ulang entri yang diedit; sisanya tetap dipertahankan.',
   aiFileMeta: '{sheets} lembar · {entries} entri',
-  aiGensparkAccount: 'Akun Genspark',
+  aiLegacyCloudAccount: 'Akun LegacyCloud',
   aiAccountChecking: 'Memeriksa…',
   aiLoggedIn: 'Sudah masuk',
   aiLoggedInAs: 'Sudah masuk: {email}',
-  aiNotLoggedIn: 'Belum masuk (fitur AI memerlukan akun Genspark)',
+  aiNotLoggedIn: 'Belum masuk (fitur AI memerlukan akun LegacyCloud)',
   aiWaitingBrowserLogin: 'Menunggu proses masuk di browser…',
-  aiLoginGenspark: 'Masuk ke Genspark',
+  aiLoginLegacyCloud: 'Masuk ke LegacyCloud',
   aiModel: 'Model',
   aiCancel: 'Batal',
   aiSave: 'Simpan',
@@ -65,7 +67,7 @@ export const id = {
   aiNetworkError:
     'Masalah jaringan: tidak dapat terhubung ke layanan AI. Periksa koneksi Anda lalu coba lagi',
   aiCreditsExhausted:
-    'Kredit Genspark Anda telah habis. Isi ulang di genspark.ai/pricing lalu coba lagi',
+    'Kredit LegacyCloud Anda telah habis. Isi ulang di legacyCloud.ai/pricing lalu coba lagi',
   aiToolWorkbookContext: 'Baca info buku kerja',
   aiToolReadRange: 'Baca rentang',
   aiToolReadRangeOf: 'Baca rentang {range}',

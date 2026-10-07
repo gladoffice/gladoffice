@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { ParsedArgs } from './args'
 import type { CommandResult, Warning } from './result'
 
@@ -45,7 +47,7 @@ export class CommandRegistry {
 }
 
 export function commandHelp(def: CommandDef): string {
-  const lines = [`Usage: genoffice ${def.usage}`, '', def.summary]
+  const lines = [`Usage: gladoffice ${def.usage}`, '', def.summary]
   if (def.options?.length) {
     lines.push('', 'Options:')
     const width = Math.max(...def.options.map((o) => optionLabel(o).length))

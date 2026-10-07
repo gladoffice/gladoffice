@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { tmpdir } from 'node:os'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -13,12 +15,12 @@ vi.mock('electron', () => ({
   webContents: {},
 }))
 
-vi.mock('@genoffice/file-parse', () => ({
+vi.mock('@gladoffice/file-parse', () => ({
   parseFileToText: vi.fn(async () => ({ ok: false, error: 'mocked' })),
 }))
-vi.mock('@genoffice/cli/agent-skills', () => ({}))
-vi.mock('@genoffice/cli/install', () => ({}))
-vi.mock('@genoffice/electron-utils', () => ({ showOpenDialogWithMemory: vi.fn() }))
+vi.mock('@gladoffice/cli/agent-skills', () => ({}))
+vi.mock('@gladoffice/cli/install', () => ({}))
+vi.mock('@gladoffice/electron-utils', () => ({ showOpenDialogWithMemory: vi.fn() }))
 // session-state pulls the font/shaping chain (harfbuzz wasm) which cannot
 // load in the unit-test env; the paste handler under test never reaches it.
 vi.mock('../src/main/session-state', () => ({ dialogParent: vi.fn(() => null) }))

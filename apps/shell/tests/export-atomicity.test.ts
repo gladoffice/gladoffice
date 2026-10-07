@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +21,7 @@ const section = (source: string, start: string, end: string) =>
 
 describe('atomic export destinations', () => {
   it('keeps an existing destination intact when a temporary write fails', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'genoffice-export-atomic-'))
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-export-atomic-'))
     const target = join(dir, 'report.docx')
     writeFileSync(target, 'old')
     try {
@@ -34,7 +36,7 @@ describe('atomic export destinations', () => {
   })
 
   it('keeps the destination intact when publishing the temporary file fails', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'genoffice-export-rename-'))
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-export-rename-'))
     const target = join(dir, 'report.docx')
     writeFileSync(target, 'old')
     mockedRename.mockRejectedValue(Object.assign(new Error('busy'), { code: 'EPERM' }))

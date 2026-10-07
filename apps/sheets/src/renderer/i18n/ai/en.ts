@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const en = {
   aiComposerPlaceholderBuild: 'Describe the table, data, or chart to create…',
   aiEmptyBuildTitle: 'Let AI build this workbook for you',
   aiEmptyBuildBody: 'Describe the table, data, or chart you need — AI creates it in place.',
-  aiGskLoginBtn: 'Sign in to Genspark',
+  aiGskLoginBtn: 'Sign in to LegacyCloud',
   aiUndelivered: 'Not sent',
   aiRetry: 'Retry',
   aiOpenAssistant: 'Open AI assistant',
@@ -49,13 +51,13 @@ export const en = {
   aiFileTooltip:
     'SHA-256 {sha}\nSaving rewrites only the edited entries; everything else is preserved.',
   aiFileMeta: '{sheets} sheets · {entries} entries',
-  aiGensparkAccount: 'Genspark account',
+  aiLegacyCloudAccount: 'LegacyCloud account',
   aiAccountChecking: 'Checking…',
   aiLoggedIn: 'Signed in',
   aiLoggedInAs: 'Signed in: {email}',
-  aiNotLoggedIn: 'Not signed in (AI features require a Genspark account)',
+  aiNotLoggedIn: 'Not signed in (AI features require a LegacyCloud account)',
   aiWaitingBrowserLogin: 'Waiting for browser sign-in…',
-  aiLoginGenspark: 'Sign in to Genspark',
+  aiLoginLegacyCloud: 'Sign in to LegacyCloud',
   aiModel: 'Model',
   aiCancel: 'Cancel',
   aiSave: 'Save',
@@ -66,7 +68,7 @@ export const en = {
   aiNetworkError:
     'Network problem: could not reach the AI service. Check your connection and try again',
   aiCreditsExhausted:
-    'Your Genspark credits have run out. Visit genspark.ai/pricing to top up, then try again',
+    'Your LegacyCloud credits have run out. Visit legacyCloud.ai/pricing to top up, then try again',
   aiToolWorkbookContext: 'Read workbook info',
   aiToolReadRange: 'Read range',
   aiToolReadRangeOf: 'Read range {range}',

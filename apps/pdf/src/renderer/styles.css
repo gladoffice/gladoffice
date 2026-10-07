@@ -1,4 +1,5 @@
-/* Shared chrome/AI-panel tokens come from @genoffice/ui/tokens.css (imported
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. */
+/* Shared chrome/AI-panel tokens come from @gladoffice/ui/tokens.css (imported
  * before this file in main.tsx); only pdf-specific values live here. */
 :root {
   --accent: #c43e1c;
@@ -302,7 +303,7 @@ button {
   overflow-x: scroll;
   overflow-y: hidden;
   /* Slim visible scrollbar so mouse users can reach overflowed groups
-     (genspark-ai/genoffice#55). Its 5px lane is carved out of the bottom
+     (legacyCloud-ai/gladoffice#55). Its 5px lane is carved out of the bottom
      padding, keeping the 80px band and the content area unchanged; Chromium
      paints a thumb only while the row actually overflows. */
   padding-bottom: 1px;
@@ -906,7 +907,7 @@ button {
   color: transparent;
 }
 
-/* Choice widget: shared dropdown (@genoffice/ui gs-dd) sized to the AcroForm
+/* Choice widget: shared dropdown (@gladoffice/ui gs-dd) sized to the AcroForm
  * rect — the wrapper carries the absolute position, the trigger the field look */
 .pdf-form-select {
   position: absolute;
@@ -1181,8 +1182,8 @@ button {
 
 /* ── Encrypted document password ── */
 
-/* ---- encrypted-PDF password dialog (Genspark DS form dialog, matching the
-   docs PasswordDialog and mockups/protect-dialogs-genspark.html §1/2) ---- */
+/* ---- encrypted-PDF password dialog (LegacyCloud DS form dialog, matching the
+   docs PasswordDialog and mockups/protect-dialogs-legacyCloud.html §1/2) ---- */
 
 /* base .pdf-modal-mask (defined below) top-aligns dialogs; this one centers */
 .pdf-modal-mask.pdf-pwd-mask {
@@ -1452,7 +1453,7 @@ button {
   gap: 8px;
 }
 
-/* Genspark DS modal footer buttons: secondary = bg-subtle, primary = black (#232425) */
+/* LegacyCloud DS modal footer buttons: secondary = bg-subtle, primary = black (#232425) */
 .pdf-modal-btn {
   display: inline-flex;
   align-items: center;
@@ -2116,7 +2117,7 @@ button {
   font-size: 12px;
 }
 
-/* Font picker: shared dropdown (@genoffice/ui gs-dd) sized to the 22px bar row */
+/* Font picker: shared dropdown (@gladoffice/ui gs-dd) sized to the 22px bar row */
 .pdf-textedit-fontsel {
   max-width: 130px;
 }
@@ -2368,7 +2369,7 @@ button {
   min-width: 0;
 }
 
-/* Shared dropdown (@genoffice/ui gs-dd) in modal field rows: matches the
+/* Shared dropdown (@gladoffice/ui gs-dd) in modal field rows: matches the
  * .pdf-modal-input frame (28px, radius 4, 13px) */
 .pdf-field .pdf-modal-dd {
   flex: 1;
@@ -2450,7 +2451,7 @@ button {
   z-index: 8;
 }
 
-/* Positioning-only wrapper: the shared @genoffice/ui .gcp-palette inside
+/* Positioning-only wrapper: the shared @gladoffice/ui .gcp-palette inside
    draws the panel chrome (background, border, radius, shadow). */
 .pdf-color-popover {
   position: absolute;
@@ -3364,15 +3365,15 @@ button {
   white-space: nowrap;
 }
 
-/* Genspark brand logo (shared by the collapsed entry and the AI panel title) */
-.genspark-badge {
+/* LegacyCloud brand logo (shared by the collapsed entry and the AI panel title) */
+.legacyCloud-badge {
   display: block;
   width: 22px;
   height: 22px;
   border-radius: 50%;
 }
 
-.ai-panel-title .genspark-badge {
+.ai-panel-title .legacyCloud-badge {
   width: 18px;
   height: 18px;
 }

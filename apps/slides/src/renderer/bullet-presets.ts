@@ -1,4 +1,6 @@
-import { formatAutoNum } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { formatAutoNum } from '@gladoffice/pptx-render'
 
 /**
  * PowerPoint's Bullets gallery (WPS ships the same seven). Each preset is the font + code

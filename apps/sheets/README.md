@@ -1,4 +1,5 @@
-# GenOffice Sheets
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+# GladOffice Sheets
 
 An AI-native spreadsheet app for macOS and Windows.
 

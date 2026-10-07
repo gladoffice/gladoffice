@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { docToText } from './doc'
@@ -17,7 +19,7 @@ export interface ParsedFile {
   error?: string
 }
 
-/** No text extraction for images: callers read raw bytes and go multimodal (see @genoffice/ai-provider images support) */
+/** No text extraction for images: callers read raw bytes and go multimodal (see @gladoffice/ai-provider images support) */
 const IMAGE_MIMES: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',

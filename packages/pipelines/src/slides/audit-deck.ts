@@ -1,11 +1,13 @@
-import { elementDurableId, openPptx, slideDurableId } from '@genoffice/pptx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { elementDurableId, openPptx, slideDurableId } from '@gladoffice/pptx-engine'
 import {
   buildRenderSlide,
   EMU_PER_PX_96,
   imageSizeFromBytes,
   type FontMetricsProvider,
   type ImageSize,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 import { auditSlideFindings, type AuditFinding } from './layout-audit'
 
 export interface DeckAuditPage {

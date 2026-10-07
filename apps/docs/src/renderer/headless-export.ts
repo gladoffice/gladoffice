@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Headless export mode: the renderer is hosted in a hidden window created by
  * `exportDocsHeadless` (main), with no user to open the document, watch
@@ -12,7 +14,7 @@ import {
   runHeadlessRendererExport,
   type HeadlessExportReport,
   type HeadlessWaitOptions,
-} from '@genoffice/electron-utils/headless-export'
+} from '@gladoffice/electron-utils/headless-export'
 
 /** Pagination publishes its slice list here on every remeasure (App.tsx). */
 interface PageDebug {

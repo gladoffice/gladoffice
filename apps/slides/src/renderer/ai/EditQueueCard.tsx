@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Pending element-scoped edits, shown above the composer. Rows are resolved
  * against the live deck on every render, so the element summary follows the
  * current content instead of a snapshot taken at annotation time.
  */
 import React, { useState } from 'react'
-import type { RenderSlide } from '@genoffice/pptx-render'
+import type { RenderSlide } from '@gladoffice/pptx-render'
 import { useI18n } from '../i18n/locale'
 import {
   describeNode,

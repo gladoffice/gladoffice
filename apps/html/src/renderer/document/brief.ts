@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * The generation brief: core hook + style + sections, agreed with the user
  * before the page is generated and then pinned into the document head so later edits
@@ -37,9 +39,9 @@ export interface Brief {
   version: 1
 }
 
-export const BRIEF_META_NAME = 'genoffice:brief'
+export const BRIEF_META_NAME = 'gladoffice:brief'
 
-const META_RE = /<meta\s+[^>]*name\s*=\s*["']genoffice:brief["'][^>]*>/i
+const META_RE = /<meta\s+[^>]*name\s*=\s*["']gladoffice:brief["'][^>]*>/i
 
 function decodeAttr(value: string): string {
   return value

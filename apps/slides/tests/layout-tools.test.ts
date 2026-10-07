@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Tests for the layout tool trio (benchmarked against the Google Slides plugin approach):
  *  - runLayoutScript: sandbox-execute the AI layout script, collecting setBox operations
@@ -5,9 +7,9 @@
  *  - execute_layout_script tool chain: script -> one applyEditScript transaction -> audit report back
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { RenderSlide, RenderNode, ShapeRenderNode, PlacedBox } from '@genoffice/pptx-render'
+import type { RenderSlide, RenderNode, ShapeRenderNode, PlacedBox } from '@gladoffice/pptx-render'
 import { runLayoutScript, type LayoutScriptElement } from '../src/renderer/ai/layout-script'
-import { auditSlideLayout } from '@genoffice/pipelines/slides/layout-audit'
+import { auditSlideLayout } from '@gladoffice/pipelines/slides/layout-audit'
 import { createSlidesSkill, type DeckAccess } from '../src/renderer/ai/slides-skill'
 
 const box = (x: number, y: number, w: number, h: number, rot = 0): PlacedBox => ({

@@ -10,7 +10,7 @@ import { Buffer } from 'buffer'
  * This module only handles reading and metadata.
  */
 import JSZip from 'jszip'
-import { assertZipInflatesWithinLimits } from '@genoffice/zip-gate'
+import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { XMLParser } from 'fast-xml-parser'

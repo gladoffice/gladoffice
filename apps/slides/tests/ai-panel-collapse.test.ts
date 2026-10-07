@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 // Slides: the AI panel stays mounted while collapsed (rail only),
 // so the conversation, draft, and in-flight runs survive collapse/expand.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -26,7 +28,7 @@ vi.mock('react-konva', () => {
 
 import { AiPanel } from '../src/renderer/ai/AiPanel'
 import { AI_PROVIDERS, type AiSettings } from '../src/shared/ipc'
-import { applyAiPanelPrefs } from '@genoffice/ui'
+import { applyAiPanelPrefs } from '@gladoffice/ui'
 
 const settings: AiSettings = {
   provider: 'anthropic',

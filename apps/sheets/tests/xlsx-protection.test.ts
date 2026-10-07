@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,7 +7,7 @@ import {
   applySheetProtection,
   applyWorkbookProtection,
   SheetProtectionError,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-protection'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-protection'
 
 const BARE = '<worksheet><sheetData/><autoFilter ref="A1:C4"/></worksheet>'
 

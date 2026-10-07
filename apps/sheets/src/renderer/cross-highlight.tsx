@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Cross-highlight ("reading mode"): a lightweight canvas extension paints
  * the active cell's visible row and column. Drawing inside the grid avoids
@@ -188,7 +190,7 @@ let renderState: CrossHighlightRenderState = {
  * fonts/borders. It renders no document content and is disabled for print.
  */
 export class CrossHighlightExtension extends SheetExtension {
-  readonly uKey = 'GenOfficeCrossHighlightExtension'
+  readonly uKey = 'GladOfficeCrossHighlightExtension'
   protected Z_INDEX = 22
 
   override draw(

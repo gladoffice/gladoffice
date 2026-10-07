@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
@@ -13,7 +15,7 @@ async function part(path: string, name: string): Promise<string> {
   return zip.file(name)!.async('string')
 }
 
-describe('genoffice create --type xlsx / sheet', () => {
+describe('gladoffice create --type xlsx / sheet', () => {
   it('builds a workbook from a JSON table with formulas', async () => {
     const dir = tempDir()
     const table = join(dir, 'table.json')
@@ -368,7 +370,7 @@ describe('genoffice create --type xlsx / sheet', () => {
   )
 })
 
-describe('genoffice sheet read: --cols, --max-rows, --where, --stats', () => {
+describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
   async function book(dir: string): Promise<string> {
     const table = join(dir, 'r.json')
     writeFileSync(
@@ -481,7 +483,7 @@ describe('genoffice sheet read: --cols, --max-rows, --where, --stats', () => {
   })
 })
 
-describe('genoffice convert xlsx → csv', () => {
+describe('gladoffice convert xlsx → csv', () => {
   it.skipIf(!sidecar)('writes the active sheet as displayed text with a BOM', async () => {
     const dir = tempDir()
     const table = join(dir, 'table.json')

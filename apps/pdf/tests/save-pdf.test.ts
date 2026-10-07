@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -833,7 +835,7 @@ describe('applySaveRequest', () => {
 
     for (const [index, fieldName] of ['signature.image', 'signature.ink'].entries()) {
       expect(
-        annots[index]!.lookup(PDFName.of('GenOfficeFormField'), PDFHexString).decodeText(),
+        annots[index]!.lookup(PDFName.of('GladOfficeFormField'), PDFHexString).decodeText(),
       ).toBe(fieldName)
       expect(annots[index]!.lookup(PDFName.of('Contents'), PDFHexString).decodeText()).toBe(
         `${VISUAL_SIGNATURE_CONTENT_PREFIX}${fieldName}`,

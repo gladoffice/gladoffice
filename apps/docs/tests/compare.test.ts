@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { parseDocx, type Block } from '@genoffice/docx-engine'
+import { parseDocx, type Block } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   blockTexts,

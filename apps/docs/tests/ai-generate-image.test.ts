@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/renderer/editor/extensions'
@@ -76,7 +78,7 @@ describe('generate_image', () => {
 
   it('surfaces the channel error (not logged in / cloud tools off / generation failure)', async () => {
     const { exec, editor } = await runWithDesktop(
-      { aiGenerateImage: () => Promise.resolve({ error: 'Genspark account is not logged in' }) },
+      { aiGenerateImage: () => Promise.resolve({ error: 'LegacyCloud account is not logged in' }) },
       { prompt: 'a watercolor fox' },
     )
     expect(exec.isError).toBe(true)

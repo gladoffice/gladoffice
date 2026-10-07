@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import { imageDpiFromBytes } from '@genoffice/pptx-render'
+import { imageDpiFromBytes } from '@gladoffice/pptx-render'
 import { pictureFrame } from '../src/main/picture-frame'
 
 const PT = 12700

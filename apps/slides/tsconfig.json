@@ -7,23 +7,23 @@
     // Pin resolution to this repo's workspace sources (avoids stale types when node_modules links point elsewhere)
     "baseUrl": ".",
     "paths": {
-      "@genoffice/pptx-engine": ["../../packages/pptx-engine/src/index.ts"],
-      "@genoffice/pptx-engine/table-grid": ["../../packages/pptx-engine/src/table-grid.ts"],
-      "@genoffice/pptx-engine/identity": ["../../packages/pptx-engine/src/identity.ts"],
-      "@genoffice/pptx-engine/named-action": ["../../packages/pptx-engine/src/named-action.ts"],
-      "@genoffice/pptx-engine/background-promote": [
+      "@gladoffice/pptx-engine": ["../../packages/pptx-engine/src/index.ts"],
+      "@gladoffice/pptx-engine/table-grid": ["../../packages/pptx-engine/src/table-grid.ts"],
+      "@gladoffice/pptx-engine/identity": ["../../packages/pptx-engine/src/identity.ts"],
+      "@gladoffice/pptx-engine/named-action": ["../../packages/pptx-engine/src/named-action.ts"],
+      "@gladoffice/pptx-engine/background-promote": [
         "../../packages/pptx-engine/src/background-promote.ts"
       ],
-      "@genoffice/pptx-ops": ["../../packages/pptx-ops/src/index.ts"],
-      "@genoffice/pptx-ops/op-docs": ["../../packages/pptx-ops/src/op-docs.ts"],
-      "@genoffice/pptx-ops/font-size": ["../../packages/pptx-ops/src/font-size.ts"],
-      "@genoffice/pptx-render": ["../../packages/pptx-render/src/index.ts"],
-      "@genoffice/pipelines/slides": ["../../packages/pipelines/src/slides/index.ts"],
-      "@genoffice/pipelines/slides/layout-audit": [
+      "@gladoffice/pptx-ops": ["../../packages/pptx-ops/src/index.ts"],
+      "@gladoffice/pptx-ops/op-docs": ["../../packages/pptx-ops/src/op-docs.ts"],
+      "@gladoffice/pptx-ops/font-size": ["../../packages/pptx-ops/src/font-size.ts"],
+      "@gladoffice/pptx-render": ["../../packages/pptx-render/src/index.ts"],
+      "@gladoffice/pipelines/slides": ["../../packages/pipelines/src/slides/index.ts"],
+      "@gladoffice/pipelines/slides/layout-audit": [
         "../../packages/pipelines/src/slides/layout-audit.ts"
       ],
-      "@genoffice/docx-engine/metafile": ["../../packages/docx-engine/src/metafile.ts"],
-      "@genoffice/docx-engine/math": ["../../packages/docx-engine/src/math.ts"]
+      "@gladoffice/docx-engine/metafile": ["../../packages/docx-engine/src/metafile.ts"],
+      "@gladoffice/docx-engine/math": ["../../packages/docx-engine/src/math.ts"]
     }
   },
   "include": ["src", "tests", "electron.vite.config.ts", "vitest.config.ts"]

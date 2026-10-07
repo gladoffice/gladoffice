@@ -1,4 +1,6 @@
-/** bidi-js has no types (pptx-render sources compile into this project via the @genoffice/ui source export; its local shim does not come along) */
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+/** bidi-js has no types (pptx-render sources compile into this project via the @gladoffice/ui source export; its local shim does not come along) */
 declare module 'bidi-js' {
   interface BidiApi {
     getEmbeddingLevels(

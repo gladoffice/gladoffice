@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { request as httpRequest } from 'node:http'
@@ -64,7 +66,7 @@ describe('MCP server core', () => {
     expect(res.status).toBe(200)
     const body = (await res.json()) as { status: string; server: string }
     expect(body.status).toBe('ok')
-    expect(body.server).toBe('GenOffice')
+    expect(body.server).toBe('GladOffice')
   })
 
   it('completes initialize and lists the registered tools', async () => {

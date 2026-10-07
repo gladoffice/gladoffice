@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Chart layouter — ChartModel (pptx-engine parse) → ChartRenderNode (draw primitives).
  *
@@ -9,7 +11,7 @@
  * independent right-side range + tick labels). Unrecognized types fall back to a
  * placeholder chip upstream.
  */
-import type { ChartModel, Fill } from '@genoffice/pptx-engine'
+import type { ChartModel, Fill } from '@gladoffice/pptx-engine'
 import type { ChartRenderNode } from './render-tree'
 import type { PlacedBox } from './coords'
 import { emuToPx, ptToPx, type Viewport } from './coords'

@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it, vi } from 'vitest'
-import type { OpenedPptx } from '@genoffice/pptx-engine'
+import type { OpenedPptx } from '@gladoffice/pptx-engine'
 import { retintThemedSvg } from '../src/main/session-state'
 
 vi.mock('electron', () => ({

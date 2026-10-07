@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect } from 'vitest'
 import {
   emuToPx,
@@ -9,7 +11,7 @@ import {
   placeTransform,
   EMU_PER_PX_96,
 } from '../src/coords'
-import type { Transform } from '@genoffice/pptx-engine'
+import type { Transform } from '@gladoffice/pptx-engine'
 
 describe('2.1 coordinate system', () => {
   it('emuToPx: 1px = 9525 EMU at scale 1', () => {

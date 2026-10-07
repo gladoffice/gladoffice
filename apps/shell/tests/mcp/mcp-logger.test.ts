@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -12,7 +14,7 @@ let logPath: string
 let logger: McpLogger
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'genoffice-mcp-log-'))
+  dir = await mkdtemp(join(tmpdir(), 'gladoffice-mcp-log-'))
   logPath = join(dir, 'mcp-log.txt')
   logger = new McpLogger(logPath)
 })

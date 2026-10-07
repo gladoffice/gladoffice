@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * TOC page-number persistence: an editor-generated TOC line whose fieldDisplay
  * page was auto-refreshed after repagination must save the refreshed number
@@ -5,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { generateTocFieldXml, parseDocx } from '@genoffice/docx-engine'
+import { generateTocFieldXml, parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
 import { editorExtensions } from '../src/renderer/editor/extensions'

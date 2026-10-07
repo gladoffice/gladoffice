@@ -1,4 +1,6 @@
-import type { SectionSettings } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { SectionSettings } from '@gladoffice/docx-engine'
 
 export type SideMargins = Pick<SectionSettings, 'marginLeft' | 'marginRight'>
 

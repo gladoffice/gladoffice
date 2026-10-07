@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { SearchQuery } from '@codemirror/search'
 import { StateEffect, StateField, type Text } from '@codemirror/state'
 import { Decoration, EditorView, type DecorationSet } from '@codemirror/view'
-import type { FindOptions } from '@genoffice/ui'
+import type { FindOptions } from '@gladoffice/ui'
 
 export interface FindRange {
   from: number

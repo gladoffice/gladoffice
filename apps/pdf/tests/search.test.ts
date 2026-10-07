@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { foldCase } from '@genoffice/ui'
+import { foldCase } from '@gladoffice/ui'
 import { buildSearchIndex, searchInIndex, type SearchIndex } from '../src/renderer/search'
 
 interface FakeItem {

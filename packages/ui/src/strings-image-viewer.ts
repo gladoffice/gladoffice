@@ -1,4 +1,6 @@
-import type { Lang } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Lang } from '@gladoffice/i18n'
 
 // Accessible name for the full-window picture viewer, so the modal is announced
 // by name in the editor's own language. Same pattern as the AI panel side labels.

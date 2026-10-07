@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { CliError, EXIT } from './result'
 
 export interface ParsedArgs {
@@ -7,7 +9,7 @@ export interface ParsedArgs {
 
 /**
  * `--key value`, `--key=value`, `--flag`, `-h`; a lone `--` ends flag parsing.
- * Names in `booleans` never take a value, so `genoffice --json info a.docx` keeps
+ * Names in `booleans` never take a value, so `gladoffice --json info a.docx` keeps
  * `info` as the command.
  */
 export function parseArgs(

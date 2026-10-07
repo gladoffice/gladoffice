@@ -1,11 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   applyPlanToXlsx,
   inventoryXlsx,
   readBasicWorkbook,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import type { ChangePlan } from '@genoffice/xlsx-gateway/domain/workbook.types'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { buildCompatibilityFixture } from './fixture-builder'
 
 describe('XLSX preservation gateway', () => {

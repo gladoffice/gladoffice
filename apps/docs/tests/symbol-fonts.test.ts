@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { isSymbolFontFamily } from '@genoffice/ui'
+import { isSymbolFontFamily } from '@gladoffice/ui'
 
 describe('isSymbolFontFamily (font pickers show symbol-font names in the UI font)', () => {
   it('flags the classic symbol-encoded families', () => {

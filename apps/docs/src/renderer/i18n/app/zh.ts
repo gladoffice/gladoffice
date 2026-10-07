@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   appScTitle: '键盘快捷键',
@@ -307,13 +309,13 @@ export const zh = {
   appTabClear: '清除',
   // AI settings
   appAiSettings: 'AI 设置',
-  appGensparkAccount: 'Genspark 账号',
+  appLegacyCloudAccount: 'LegacyCloud 账号',
   appChecking: '检测中…',
   appLoggedIn: '已登录',
   appLoggedInEmail: '已登录：{email}',
-  appNotLoggedIn: '未登录（AI 功能需要登录 Genspark 账号）',
+  appNotLoggedIn: '未登录（AI 功能需要登录 LegacyCloud 账号）',
   appWaitingBrowserLogin: '等待浏览器登录…',
-  appLoginGenspark: '登录 Genspark',
+  appLoginLegacyCloud: '登录 LegacyCloud',
   appModel: '模型',
   // Context menu
   appCut: '剪切',

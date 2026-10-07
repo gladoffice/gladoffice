@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Presenter-view multi-screen show, extracted from slides-main.ts: audience
  * window on the external display + presenter->audience state forwarding.
@@ -6,7 +8,7 @@
  * get-transition…) works naturally, and it sees the in-memory document
  * (including unsaved changes) without re-reading from disk.
  */
-import { rendererUrl } from '@genoffice/electron-utils'
+import { rendererUrl } from '@gladoffice/electron-utils'
 import { BrowserWindow, ipcMain, screen } from 'electron'
 import type { WebContents } from 'electron'
 import type { AudienceNavAction, ShowInkEvent, ShowSyncState } from '../shared/ipc'

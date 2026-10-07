@@ -1,18 +1,18 @@
 import { GladOfficeMark } from '../../../../docs/src/web/GladOfficeMark'
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: remove cloud-account UI and upstream trademark artwork.
-import { aiPanelWidthAtPointer, AiPanelSideButton } from '@genoffice/ui'
+import { aiPanelWidthAtPointer, AiPanelSideButton } from '@gladoffice/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from 'react'
-import { AgentLoop, composeSkills, streamText } from '@genoffice/agent-core'
-import { imageGenerationAvailable, type AiSettings } from '@genoffice/ai-provider/browser'
+import { AgentLoop, composeSkills, streamText } from '@gladoffice/agent-core'
+import { imageGenerationAvailable, type AiSettings } from '@gladoffice/ai-provider/browser'
 import {
   AiComposer,
   AiScopeQuote,
   AiTypingIndicator,
   Markdown,
   type AiScopeQuoteData,
-} from '@genoffice/ui'
+} from '@gladoffice/ui'
 import type { Editor } from '@tiptap/core'
 import { aiLangDirective, t as tGlobal, useI18n } from '../i18n/locale'
 import sendEnterOn from '../assets/send-enter-on.png'

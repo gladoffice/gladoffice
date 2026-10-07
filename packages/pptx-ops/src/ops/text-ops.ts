@@ -37,7 +37,7 @@ import {
   type ParagraphFormatPatch,
   type TextBody,
   type TextElement,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import type { EditParagraph } from '../types'
 import {
   applyEditParagraphs,

@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { Editor } from '@tiptap/core'
 import { navigateToBlock } from './ai/doc-nav'
 
-/** Request/reply the shell relays from `genoffice open --block` and `genoffice selection`. */
+/** Request/reply the shell relays from `gladoffice open --block` and `gladoffice selection`. */
 export type ControlRequest =
   { cmd: 'goto'; target: { kind: string; block?: number } } | { cmd: 'selection' }
 

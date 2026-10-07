@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { buildBlankDocx, parseDocx } from '@genoffice/docx-engine'
+import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '../src/renderer/editor/convert'
 import { AUTOCORRECT_KEY, setAutocorrectPref } from '../src/renderer/autocorrect-pref'
 import { autocorrectKey, parseListPrefix } from '../src/renderer/editor/autocorrect'

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Copy materializes its selection first. On streamed workbooks the
  * clipboard serializes whatever the lazy loader has put in the cell matrix:
@@ -14,7 +16,7 @@
 import { CellValueType, numfmt } from '@univerjs/core'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
 
-import { formatAddress } from '@genoffice/xlsx-gateway/domain/cell-address'
+import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { FULL_LOAD_MAX_CELLS } from './app-constants'
 import { clipboardField } from './clipboard-tsv'
 import { t } from './i18n/locale'

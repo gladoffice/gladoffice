@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Drag & drop a local document file anywhere in the app window to open it.
 ///
 /// Renderers share one main process (the shell hosts every editor view), so the
@@ -99,7 +101,7 @@ export function partitionDropPayload(raw: unknown): {
 
 /** Symbol.for keeps repeated installs idempotent when several bundled copies of
  *  this module end up in one process (mirrors navigation-guard). */
-const INSTALLED = Symbol.for('genoffice.drop-open-installed')
+const INSTALLED = Symbol.for('gladoffice.drop-open-installed')
 
 /**
  * Preload-side hook: makes `drop` fire for document drags anywhere in the

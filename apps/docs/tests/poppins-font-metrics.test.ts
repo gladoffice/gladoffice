@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Contract of the bundled Poppins subsets (fonts/README.md): Word downloads
  * the real M365 cloud face and lays out with a 1.5em line box and Poppins'
@@ -9,10 +11,10 @@ import { describe, expect, it } from 'vitest'
 import { advanceEm, readWoff2 } from './helpers/woff2-metrics'
 
 const FONTS = join(__dirname, '../src/renderer/fonts')
-const regular = readWoff2(join(FONTS, 'GenOfficePoppins-Regular-subset.woff2'))
-const bold = readWoff2(join(FONTS, 'GenOfficePoppins-Bold-subset.woff2'))
+const regular = readWoff2(join(FONTS, 'GladOfficePoppins-Regular-subset.woff2'))
+const bold = readWoff2(join(FONTS, 'GladOfficePoppins-Bold-subset.woff2'))
 
-describe('GenOffice Poppins (real-metric M365 cloud face)', () => {
+describe('GladOffice Poppins (real-metric M365 cloud face)', () => {
   it('keeps the upstream 1.5em hhea line box', () => {
     for (const font of [regular, bold]) {
       const hhea = font.tables.get('hhea')!

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -33,7 +35,7 @@ describe('generated image store', () => {
     expect(readGeneratedImage(pathToFileURL(stray).toString())).toBeNull()
     expect(
       readGeneratedImage(
-        pathToFileURL(join(GENERATED_IMAGE_DIR, '..', 'genoffice-ai-images', 'x.png')).toString(),
+        pathToFileURL(join(GENERATED_IMAGE_DIR, '..', 'gladoffice-ai-images', 'x.png')).toString(),
       ),
     ).toBeNull()
     expect(readGeneratedImage('https://example.com/a.png')).toBeNull()

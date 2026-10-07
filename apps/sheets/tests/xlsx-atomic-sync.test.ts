@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   syncFileBestEffort,
   writeXlsxAtomically,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 
 describe('syncFileBestEffort', () => {
   let directory: string

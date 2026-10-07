@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Presenter view for slide shows.
  *
@@ -15,7 +17,7 @@
  * screen, W/, white screen; digits + Enter go to that slide number; Esc exit.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { RenderSlide } from '@genoffice/pptx-render'
+import type { RenderSlide } from '@gladoffice/pptx-render'
 import type { AnimationItem, ShowSyncState } from '../../shared/ipc'
 import { AnimatedSlideStage, useAnimPlayer } from './AnimatedSlide'
 import { ShowMediaLayer } from './ShowMediaLayer'

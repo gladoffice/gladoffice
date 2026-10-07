@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Pivot layout growth: when a refresh sends an expanded output area (new row
 /// or column items entered the source data), the pivotTableDefinition's
 /// <location ref="…"> must be widened to match, and the new cells must be
@@ -377,7 +379,7 @@ const MODELLED_ELEMENTS: Readonly<Record<string, { attrs: string; children: stri
   ext: { attrs: 'uri', children: 'aio:aioPivotGroupings' },
   'aio:aioPivotGroupings': { attrs: 'v', children: '' },
   // refreshOnLoad: set by setPivotRefreshOnLoad on every recompute/relayout
-  // save, so a pivot GenOffice itself relaid out carries it on reopen.
+  // save, so a pivot GladOffice itself relaid out carries it on reopen.
   pivotCacheDefinition: {
     attrs:
       'r:id refreshedBy createdVersion refreshedVersion minRefreshableVersion recordCount ' +

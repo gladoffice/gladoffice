@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /// Native right-click menu for surfaces without a self-drawn one (AI panel,
 /// inputs, chrome). Renderer-drawn menus call preventDefault() on the DOM
 /// contextmenu event, which suppresses this webContents event entirely
@@ -6,7 +8,7 @@ import type { App, ContextMenuParams, MenuItemConstructorOptions, WebContents } 
 import { saveImageFromUrl } from './save-image'
 
 /** Native "View Image" hands the src to the renderer, which owns the viewer overlay */
-export const VIEW_IMAGE_CHANNEL = 'genoffice:view-image'
+export const VIEW_IMAGE_CHANNEL = 'gladoffice:view-image'
 
 export interface ContextMenuLabels {
   cut: string
@@ -276,8 +278,8 @@ function buildEditItems(params: BuildParams, labels: ContextMenuLabels): Context
 }
 
 // Symbol.for: survives multiple bundled copies (see navigation-guard.ts).
-const INSTALLED = Symbol.for('genoffice.context-menu-installed')
-const INTERCEPTORS = Symbol.for('genoffice.context-menu-interceptors')
+const INSTALLED = Symbol.for('gladoffice.context-menu-installed')
+const INTERCEPTORS = Symbol.for('gladoffice.context-menu-interceptors')
 
 /** Resolves true when the renderer showed its own menu for this right-click. */
 export type ContextMenuInterceptor = (

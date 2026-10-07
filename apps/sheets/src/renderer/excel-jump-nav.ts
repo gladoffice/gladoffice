@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Excel-semantics Ctrl/Cmd+Arrow (and +Shift) data-edge navigation.
  *
@@ -41,8 +43,8 @@ import type { ISelectionWithStyle } from '@univerjs/sheets'
 import { whenSheetEditorFocused } from '@univerjs/sheets-ui'
 import type { UniverRuntime } from './univer-state'
 
-const MOVE_JUMP_COMMAND_ID = 'genoffice.command.move-selection-excel-jump'
-const EXPAND_JUMP_COMMAND_ID = 'genoffice.command.expand-selection-excel-jump'
+const MOVE_JUMP_COMMAND_ID = 'gladoffice.command.move-selection-excel-jump'
+const EXPAND_JUMP_COMMAND_ID = 'gladoffice.command.expand-selection-excel-jump'
 
 interface IJumpParams {
   direction: Direction

@@ -1,5 +1,5 @@
 {
-  "name": "@genoffice/zip-gate",
+  "name": "@gladoffice/zip-gate",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -18,5 +18,6 @@
     "jszip": "^3.10.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * End-to-end conversion through the real PDFium wasm: fixture PDF (generated
  * on the fly) → convertPdfToDocx → docx-engine parseDocx assertions.
  */
-import { parseDocx } from '@genoffice/docx-engine'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { convertPdfToDocx } from '../src'
 import { extractPage, withPdfDocument } from '../src/extract'
@@ -262,7 +264,7 @@ describe('integration: columns (P3, pdf-lib fixture)', () => {
     expect(result.warnings).toEqual([])
     const parsed = await parseDocx(result.docx)
 
-    const { readSectionSettings } = await import('@genoffice/docx-engine')
+    const { readSectionSettings } = await import('@gladoffice/docx-engine')
     const settings = readSectionSettings(parsed)
     expect(settings.columns).toBe(2)
 

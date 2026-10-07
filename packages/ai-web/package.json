@@ -18,5 +18,6 @@
   },
   "dependencies": {
     "@gladoffice/platform": "*"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
 }

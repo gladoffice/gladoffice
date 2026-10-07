@@ -1,8 +1,10 @@
-import type { AiPanelPrefs } from '@genoffice/ui'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { AiPanelPrefs } from '@gladoffice/ui'
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Lang } from '@genoffice/i18n'
-import type { AiStreamChunk } from '@genoffice/ai-provider'
-import { installDropOpenBridge } from '@genoffice/electron-utils/drop-open'
+import type { Lang } from '@gladoffice/i18n'
+import type { AiStreamChunk } from '@gladoffice/ai-provider'
+import { installDropOpenBridge } from '@gladoffice/electron-utils/drop-open'
 import { AI_CHANNELS, PDF_CHANNELS } from '../shared/ipc'
 import type { PdfApi, UiTheme } from '../shared/ipc'
 

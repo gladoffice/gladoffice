@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * 2.1 Coordinate system — EMU → px conversion + slide viewport mapping.
  *
@@ -8,7 +10,7 @@
  *
  * Angles: OOXML rot unit = 1/60000 degree; clockwise positive (matching Canvas/CSS).
  */
-import type { EmuRect, Transform, SlideSize } from '@genoffice/pptx-engine'
+import type { EmuRect, Transform, SlideSize } from '@gladoffice/pptx-engine'
 
 export const EMU_PER_INCH = 914400
 export const EMU_PER_PX_96 = 9525 // 914400 / 96

@@ -1,15 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type {
   AgentId,
   AgentTarget,
   SkillInstallState,
   SkillInstallStatus,
-} from '@genoffice/cli/agent-skills'
-import type { InstallOutcome } from '@genoffice/cli/install'
+} from '@gladoffice/cli/agent-skills'
+import type { InstallOutcome } from '@gladoffice/cli/install'
 
 export type { AgentId, AgentTarget, SkillInstallState, SkillInstallStatus }
 
 export interface CliStatus extends InstallOutcome {
-  /** directory holding the genoffice launcher (what `~/.genoffice/launcher` points at) */
+  /** directory holding the gladoffice launcher (what `~/.gladoffice/launcher` points at) */
   launcherDir: string
   /** app runs from a dmg / AppImage mount: the launcher path will not survive a restart */
   ephemeral: boolean
@@ -19,7 +21,7 @@ export interface CliStatus extends InstallOutcome {
 
 export interface IntegrationsStatus {
   cli: CliStatus
-  /** version of the bundled skill (skills/genoffice/SKILL.md front matter) */
+  /** version of the bundled skill (skills/gladoffice/SKILL.md front matter) */
   skillVersion: string
   /** lowest CLI version that skill describes */
   skillNeedsCli: string
@@ -35,7 +37,7 @@ export interface IntegrationsApi {
   uninstallSkill(agentId: AgentId): Promise<SkillInstallState>
   /** folder picker for "install elsewhere"; null when cancelled */
   pickSkillDir(title: string): Promise<string | null>
-  /** save dialog + write of genoffice-skill-<version>.zip; the saved path, null when cancelled */
+  /** save dialog + write of gladoffice-skill-<version>.zip; the saved path, null when cancelled */
   saveSkillZip(title: string): Promise<string | null>
   /** put text on the clipboard (paths, the manual PATH command) */
   copyText(text: string): Promise<void>

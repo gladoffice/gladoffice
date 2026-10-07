@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { Editor } from '@tiptap/core'
-import type { ImageWrap, TextboxDisplay } from '@genoffice/docx-engine'
+import type { ImageWrap, TextboxDisplay } from '@gladoffice/docx-engine'
 
 const EMU_PER_PX = 9525
 

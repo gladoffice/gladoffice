@@ -1,5 +1,5 @@
 {
-  "name": "@genoffice/ai-provider",
+  "name": "@gladoffice/ai-provider",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -17,10 +17,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@genoffice/agent-core": "*"
+    "@gladoffice/agent-core": "*"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

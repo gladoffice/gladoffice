@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   AI_PROVIDER_ADAPTERS,
@@ -7,7 +9,7 @@ import {
   modelLacksVision,
 } from '../src/registry'
 import { endpointUrl } from '../src/protocols/shared'
-import { AI_PROVIDERS, GENSPARK_LLM_BASE_URLS } from '../src/providers'
+import { AI_PROVIDERS, LEGACY_CLOUD_LLM_BASE_URLS } from '../src/providers'
 import type { AiProviderConfig, AiProviderId } from '../src/types'
 
 function config(model: string, baseUrl?: string): AiProviderConfig {
@@ -22,16 +24,16 @@ describe('provider registry', () => {
     expect(Object.keys(AI_PROVIDER_ADAPTERS).sort()).toEqual(AI_PROVIDERS.map((m) => m.id).sort())
   })
 
-  it('routes genspark by model id prefix onto the two proxy endpoints', () => {
-    const resolve = (model: string) => AI_PROVIDER_ADAPTERS.genspark.resolveEndpoint(config(model))
+  it('routes legacyCloud by model id prefix onto the two proxy endpoints', () => {
+    const resolve = (model: string) => AI_PROVIDER_ADAPTERS.legacyCloud.resolveEndpoint(config(model))
     expect(resolve('claude-opus-4-7')).toEqual({
       protocol: 'anthropic',
-      baseUrl: GENSPARK_LLM_BASE_URLS.anthropic,
+      baseUrl: LEGACY_CLOUD_LLM_BASE_URLS.anthropic,
     })
     // gpt-5.x fixes sampling, so the proxy's OpenAI route also drops temperature
     expect(resolve('gpt-5.2')).toEqual({
       protocol: 'openai-compatible',
-      baseUrl: GENSPARK_LLM_BASE_URLS.openai,
+      baseUrl: LEGACY_CLOUD_LLM_BASE_URLS.openai,
       omitTemperature: true,
     })
   })
@@ -331,10 +333,10 @@ describe('provider registry', () => {
     ).toBe('https://mirror/v1')
   })
 
-  it('only genspark authenticates through the gsk login', () => {
+  it('only legacyCloud authenticates through the gsk login', () => {
     for (const [id, adapter] of Object.entries(AI_PROVIDER_ADAPTERS)) {
       expect(adapter.capabilities.auth).toBe(
-        id === 'genspark' ? 'gsk-login' : id === 'codex' ? 'codex-chatgpt' : 'api-key',
+        id === 'legacyCloud' ? 'gsk-login' : id === 'codex' ? 'codex-chatgpt' : 'api-key',
       )
     }
   })

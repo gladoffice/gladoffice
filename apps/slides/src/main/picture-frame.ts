@@ -1,4 +1,6 @@
-import type { ImageDpi } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { ImageDpi } from '@gladoffice/pptx-render'
 import type { Size } from './video-size'
 
 /** PowerPoint for Mac lays untagged bitmaps out at 2 px per point; Windows at 96 dpi. */

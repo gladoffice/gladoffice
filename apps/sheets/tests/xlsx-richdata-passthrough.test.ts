@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -5,7 +7,7 @@ import {
   applyCellEditsToXlsx,
   assertOnlyTouchedEntriesChanged,
   type CellEdit,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 
 const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">

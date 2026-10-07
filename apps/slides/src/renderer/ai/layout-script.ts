@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Slide edit script sandbox (modeled on the Google Slides add-in's execute_apps_script idea):
  * instead of blindly sending absolute coordinates / calling fine-grained tools attribute by
@@ -13,7 +15,7 @@
  */
 
 import type { EditParagraph } from '../../shared/ipc'
-import { FONT_SIZE_PT_MIN, FONT_SIZE_PT_MAX } from '@genoffice/pptx-ops/font-size'
+import { FONT_SIZE_PT_MIN, FONT_SIZE_PT_MAX } from '@gladoffice/pptx-ops/font-size'
 import { interpretLayoutScript } from './layout-script-interpreter'
 import { boundedJsonStringify, truncateString } from './bounded-json'
 // Debug output that flows into the next model request, per script run.

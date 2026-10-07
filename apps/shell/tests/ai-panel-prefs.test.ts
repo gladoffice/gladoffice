@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_AI_PANEL_PREFS,
@@ -5,7 +7,7 @@ import {
   aiPanelZoom,
   normalizeAiPanelPrefs,
   sameAiPanelPrefs,
-} from '@genoffice/ui/ai-panel-prefs'
+} from '@gladoffice/ui/ai-panel-prefs'
 
 describe('normalizeAiPanelPrefs', () => {
   it('falls back to defaults for missing or malformed input', () => {

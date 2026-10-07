@@ -1,4 +1,6 @@
-import { getSystemShortDate } from '@genoffice/xlsx-gateway/shared/short-date'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { getSystemShortDate } from '@gladoffice/xlsx-gateway/shared/short-date'
 import { DEFAULT_NUMFMT_OPTIONS, numfmtPattern, type NumfmtOptions } from './numfmt-dialog'
 import { numberFormatLabel } from './selection-format'
 

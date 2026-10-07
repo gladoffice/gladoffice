@@ -2,7 +2,7 @@
 // Modified by GladOffice: use neutral document icon.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { Lang } from '@genoffice/i18n'
+import type { Lang } from '@gladoffice/i18n'
 import type {
   ChangeEvent,
   KeyboardEvent as ReactKeyboardEvent,
@@ -40,13 +40,13 @@ import type {
   TextboxParaDisplay,
   ThemeColors,
   ThemeFonts,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import {
   Dropdown,
   isSymbolFontFamily,
   useDismissablePopover,
   useRibbonCollapse,
-} from '@genoffice/ui'
+} from '@gladoffice/ui'
 import { HIGHLIGHT_CSS } from '../editor/extensions'
 import { applyCase, type CaseMode } from '../editor/case-transform'
 import { isRtlUiLang, setParagraphDirection, setSelectionAlign } from '../editor/direction'
@@ -3018,7 +3018,7 @@ function RibbonInner({
           </div>
         ) : tab === 'home' ? (
           <>
-            {/* ---- Genspark AI (first slot: entry + one-click AI actions) ---- */}
+            {/* ---- LegacyCloud AI (first slot: entry + one-click AI actions) ---- */}
             <div className="ribbon-group">
               <div className="ribbon-group-items">
                 <button
@@ -3029,7 +3029,7 @@ function RibbonInner({
                   <span className="rb-big-icon">
                     <GladOfficeMark size={26} />
                   </span>
-                  <span>Genspark AI</span>
+                  <span>LegacyCloud AI</span>
                 </button>
                 <button
                   className="rb-big ai-entry"
@@ -3129,7 +3129,7 @@ function RibbonInner({
                   <span>{t('aiTidyBtn')}</span>
                 </button>
               </div>
-              <div className="ribbon-group-label">Genspark AI</div>
+              <div className="ribbon-group-label">LegacyCloud AI</div>
             </div>
 
             <div className="ribbon-sep" />

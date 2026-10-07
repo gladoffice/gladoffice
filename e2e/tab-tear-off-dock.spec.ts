@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -25,7 +27,7 @@ interface TabsApiOnWindow {
 
 test.describe('tab tear-off and dock', () => {
   test('a torn-off markdown tab docks back without a reload; Open in New Window covers it too', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'genoffice-tear-'))
+    const dir = await mkdtemp(join(tmpdir(), 'gladoffice-tear-'))
     const mdPath = join(dir, 'notes.md')
     await writeFile(mdPath, '# Tear me off\n\nA paragraph.\n')
     const launched = await launchShell({

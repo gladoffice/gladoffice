@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Pure mapping logic for slides:edit-text: paragraph/run structures sent by the editor -> model
  * paragraphs. Paragraphs/runs trace back to the original paragraph/run via the source indices the
@@ -12,7 +14,7 @@ import {
   type Paragraph,
   type ParagraphFormatPatch,
   type TextRun,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import type { EditParagraph } from './types'
 
 /** Normalize a color to 6-digit uppercase hex (strip #/alpha), for comparison. */

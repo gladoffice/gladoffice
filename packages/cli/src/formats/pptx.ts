@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { existsSync, readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 import { assertAllowed, type PathContext } from '../fs'
@@ -15,7 +17,7 @@ import {
   type Paragraph,
   type Slide,
   type SlideElement,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import {
   elementDurableId,
   listSlideAnimations,
@@ -24,7 +26,7 @@ import {
   type AnimationEntry,
   type Op,
   type TxnResult,
-} from '@genoffice/pptx-ops'
+} from '@gladoffice/pptx-ops'
 import { CliError, EXIT } from '../result'
 import { clipText } from '../preview'
 import { fromEmu, type ReadUnit } from '../length-units'

@@ -1,11 +1,13 @@
-import { aiPanelWidthAtPointer, AiPanelSideButton } from '@genoffice/ui'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { aiPanelWidthAtPointer, AiPanelSideButton } from '@gladoffice/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react'
-import { AgentLoop } from '@genoffice/agent-core'
-import { imageGenerationAvailable, type AiSettings } from '@genoffice/ai-provider/browser'
-import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@genoffice/ui'
+import { AgentLoop } from '@gladoffice/agent-core'
+import { imageGenerationAvailable, type AiSettings } from '@gladoffice/ai-provider/browser'
+import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@gladoffice/ui'
 import { aiLangDirective, t as tGlobal, useI18n } from '../i18n/locale'
-import { Markdown } from '@genoffice/ui'
+import { Markdown } from '@gladoffice/ui'
 import sendEnterOn from '../assets/send-enter-on.png'
 import sendEnterOff from '../assets/send-enter-off.png'
 import sendStop from '../assets/send-stop.png'
@@ -621,8 +623,8 @@ export function AiPanel({
       />
       <header className="ai-panel-header">
         <span className="ai-panel-title">
-          <GensparkMark size={22} />
-          Genspark
+          <LegacyCloudMark size={22} />
+          LegacyCloud
         </span>
         <div className="ai-panel-header-actions">
           <AiPanelSideButton
@@ -1003,9 +1005,9 @@ function IconCollapse(): ReactElement {
   )
 }
 
-/** Genspark brand mark (rounded-square sparkle badge), inline so it renders
+/** LegacyCloud brand mark (rounded-square sparkle badge), inline so it renders
  * crisply at device resolution instead of going through <img> rasterization */
-export function GensparkMark({ size = 18 }: { size?: number }): React.JSX.Element {
+export function LegacyCloudMark({ size = 18 }: { size?: number }): React.JSX.Element {
   return (
     <svg
       width={size}

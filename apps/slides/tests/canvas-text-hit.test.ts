@@ -1,4 +1,6 @@
-import type { ShapeRenderNode } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { ShapeRenderNode } from '@gladoffice/pptx-render'
 import { describe, expect, it } from 'vitest'
 import { needsTextFrameHitArea } from '../src/renderer/text-hit-area'
 

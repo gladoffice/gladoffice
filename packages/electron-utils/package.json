@@ -1,5 +1,5 @@
 {
-  "name": "@genoffice/electron-utils",
+  "name": "@gladoffice/electron-utils",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -30,5 +30,6 @@
   },
   "dependencies": {
     "parse5": "^8.0.1"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

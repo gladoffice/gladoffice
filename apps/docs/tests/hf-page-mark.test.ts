@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import { PAGE_MARK, TOTAL_PAGES_MARK, type HeaderFooter } from '@genoffice/docx-engine'
+import { PAGE_MARK, TOTAL_PAGES_MARK, type HeaderFooter } from '@gladoffice/docx-engine'
 import {
   hfHasPageField,
   hfSegLeftCss,

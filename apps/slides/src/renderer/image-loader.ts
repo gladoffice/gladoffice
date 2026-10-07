@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Incremental image loading: each decoded image is surfaced in small batches
  * instead of waiting for the whole deck (385 pictures used to render nothing
  * until the last one settled). Loaded/in-flight urls are tracked across calls
  * so re-collecting urls after an edit never reloads or discards progress.
  */
-import { metafileToDataUrl } from '@genoffice/docx-engine/metafile'
+import { metafileToDataUrl } from '@gladoffice/docx-engine/metafile'
 
 export type ApplyImages = (entries: ReadonlyArray<readonly [string, HTMLImageElement]>) => void
 
@@ -27,12 +29,12 @@ export const MAX_METAFILE_BASE64_CHARS = 56 * 1024 * 1024
  * Meiryo UI came out in the browser's default sans). `false` = a sync is in flight.
  */
 function waitForDocFonts(timeoutMs = 4000): Promise<void> {
-  if (typeof window === 'undefined' || window.__genofficeDocFontsSynced !== false)
+  if (typeof window === 'undefined' || window.__gladofficeDocFontsSynced !== false)
     return Promise.resolve()
   return new Promise((resolve) => {
     const started = Date.now()
     const tick = () => {
-      if (window.__genofficeDocFontsSynced !== false || Date.now() - started >= timeoutMs) resolve()
+      if (window.__gladofficeDocFontsSynced !== false || Date.now() - started >= timeoutMs) resolve()
       else setTimeout(tick, 50)
     }
     setTimeout(tick, 50)

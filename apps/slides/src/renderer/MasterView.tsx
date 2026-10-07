@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Slide master editing view (modeled on PowerPoint View → Slide Master).
  * Full-screen overlay: [master, ...layouts] thumbnails on the left, editable canvas for the
@@ -5,7 +7,7 @@
  * refreshes all slides after exit.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { RenderFill, RenderNode, RenderSlide, ShapeRenderNode } from '@genoffice/pptx-render'
+import type { RenderFill, RenderNode, RenderSlide, ShapeRenderNode } from '@gladoffice/pptx-render'
 import { SlideCanvas } from './SlideCanvas'
 import { SlideThumb } from './SlideThumb'
 import { TextEditOverlay } from './TextEditOverlay'

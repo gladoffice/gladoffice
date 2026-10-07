@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { existsSync } from 'node:fs'
 import { basename, extname, isAbsolute, join } from 'node:path'
 import { z } from 'zod'
@@ -12,7 +14,7 @@ import type { CliRunner } from '../cli-runner'
  * Docx MCP tool surface.
  *
  * Headless generation/reading (create_docx, read_docx) delegates to the
- * bundled `genoffice` CLI — the same engines the app ships — instead of
+ * bundled `gladoffice` CLI — the same engines the app ships — instead of
  * reimplementing conversion here (see ../headless-cli.ts, ../cli-runner.ts).
  * The visible document session is the part the CLI cannot do: driving the
  * editor tab the user has open. Dependencies are injected so this module stays
@@ -26,13 +28,13 @@ export interface DocToolDeps {
   /** expose the headless create_docx tool (generation without opening the UI);
    *  default true — the shell passes the user's "background generation" setting */
   background?: boolean
-  /** open a file in the GenOffice UI; wired in M4 (optional in tests) */
+  /** open a file in the GladOffice UI; wired in M4 (optional in tests) */
   openInTab?: (filePath: string) => Promise<void> | void
   /** visible-editor control for the MCP-driven document session (optional in tests) */
   docs?: DocsControl
   /** extra formats other tool families can generate (reported by get_app_info) */
   extraFormats?: string[]
-  /** the bundled genoffice CLI, used by the headless tools */
+  /** the bundled gladoffice CLI, used by the headless tools */
   cli?: CliRunner
   /**
    * Resolve a caller-supplied document reference (tab id or path) to the
@@ -143,7 +145,7 @@ function createHeadlessDocxTool(deps: DocToolDeps): McpToolDefinition {
       'Create a Word .docx file from content and save it to disk without opening the app UI. ' +
       'Content is Markdown (headings, lists, bold/italic, links, code blocks, tables) or a ' +
       'restricted-HTML fragment (format:"html"), converted by the same docx engine the app and ' +
-      'the genoffice CLI use. Returns the absolute path of the written file.',
+      'the gladoffice CLI use. Returns the absolute path of the written file.',
     inputSchema: {
       title: z.string().describe('document title, used as the file name'),
       content: z.string().describe('Markdown source (default) or a restricted-HTML fragment'),
@@ -206,8 +208,8 @@ export function createDocumentTools(deps: DocToolDeps, host: SessionHost): McpTo
       },
     },
     {
-      name: 'open_in_genoffice',
-      description: 'Open an existing file in the running GenOffice app, focusing its tab.',
+      name: 'open_in_gladoffice',
+      description: 'Open an existing file in the running GladOffice app, focusing its tab.',
       inputSchema: {
         path: z.string().describe('absolute path to the file to open'),
       },
@@ -223,11 +225,11 @@ export function createDocumentTools(deps: DocToolDeps, host: SessionHost): McpTo
     {
       name: 'get_app_info',
       description:
-        'Report GenOffice version, the default save folder, the document formats this server can ' +
+        'Report GladOffice version, the default save folder, the document formats this server can ' +
         "generate, and the editor's full open/save/export format matrix per family.",
       inputSchema: {},
       handler: () => ({
-        name: 'GenOffice',
+        name: 'GladOffice',
         version: deps.version,
         defaultSaveDir: deps.defaultSaveDir(),
         // Every format listed here is written by a headless create/read tool, and

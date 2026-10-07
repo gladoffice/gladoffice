@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Excel-style Format Painter button semantics on top of Univer's painter
  * service: a single click paints the next selection once, a double-click
@@ -16,7 +18,7 @@ import type { UniverRuntime } from './univer-state'
 
 export type FormatPainterClick = 'once' | 'lock' | 'cancel' | 'ignore'
 
-const CANCEL_FORMAT_PAINTER_ID = 'genoffice.command.cancel-format-painter'
+const CANCEL_FORMAT_PAINTER_ID = 'gladoffice.command.cancel-format-painter'
 
 /**
  * Maps a ribbon click to the painter transition. A double-click reaches

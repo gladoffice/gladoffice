@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * PowerPoint for Windows: Ctrl+Enter while editing commits the text and moves the
  * caret into the next placeholder in spTree order; past the last one it inserts a
  * slide with the same layout and enters that slide's first placeholder.
  */
-import type { RenderNode } from '@genoffice/pptx-render'
+import type { RenderNode } from '@gladoffice/pptx-render'
 import type { ActionCtx } from './action-context'
 import type { EditParagraph } from '../shared/ipc'
 import { FIT_WIDTH } from './app-constants'

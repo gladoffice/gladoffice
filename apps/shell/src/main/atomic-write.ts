@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { randomBytes } from 'node:crypto'
 import { rename, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
@@ -10,7 +12,7 @@ import { basename, dirname, join } from 'node:path'
 /// a refused flush (EPERM/EINVAL/ENOSYS) on cloud-sync and AV-locked folders.
 /// The copy itself stays in the kernel there, so a multi-hundred-MB file is
 /// still never read into RAM.
-export { atomicCopyFile } from '@genoffice/electron-utils/atomic-write'
+export { atomicCopyFile } from '@gladoffice/electron-utils/atomic-write'
 
 const RETRYABLE_RENAME_CODES = new Set(['EPERM', 'EACCES', 'EBUSY'])
 const RENAME_RETRIES = 4

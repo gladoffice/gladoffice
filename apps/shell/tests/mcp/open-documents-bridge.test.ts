@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it, vi } from 'vitest'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -36,7 +38,7 @@ async function controlWith(
   call: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
   deps: OpenDocumentsBridgeDeps
 }> {
-  const dir = await mkdtemp(join(tmpdir(), 'genoffice-mcp-bridge-'))
+  const dir = await mkdtemp(join(tmpdir(), 'gladoffice-mcp-bridge-'))
   const deps: OpenDocumentsBridgeDeps = {
     list: async () => documents,
     webContentsFor: () => contentsFor(),

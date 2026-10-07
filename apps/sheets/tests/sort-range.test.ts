@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { computeSortChanges } from '@genoffice/xlsx-gateway/domain/sort-range'
-import type { CellState } from '@genoffice/xlsx-gateway/domain/workbook.types'
+import { computeSortChanges } from '@gladoffice/xlsx-gateway/domain/sort-range'
+import type { CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
 function reader(cells: Record<string, CellState>) {
   return (address: string): CellState => cells[address] ?? { value: null }

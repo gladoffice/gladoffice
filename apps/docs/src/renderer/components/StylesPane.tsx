@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import type { Editor } from '@tiptap/core'
 import {
@@ -5,7 +7,7 @@ import {
   type DocDefaults,
   type StyleInfo,
   type StyleUpsert,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import { useI18n } from '../i18n/locale'
 import {
   activeStyleKey,

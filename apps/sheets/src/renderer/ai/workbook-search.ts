@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Workbook-wide search and view navigation for the AI skill layer
  * (find_cells / select_range). Demo workbooks scan the in-memory snapshot;
@@ -5,8 +7,8 @@
  * structural ops translated, session cell edits overlaid from the journal —
  * so the search never has to stream the whole workbook into Univer.
  */
-import { formatAddress, type RangeBounds } from '@genoffice/xlsx-gateway/domain/cell-address'
-import type { CellScalar } from '@genoffice/xlsx-gateway/domain/workbook.types'
+import { formatAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../univer-sync'
 import type { LazyWorkbookState } from '../univer-state'
 import { netAxisDelta } from '../view-transform'

@@ -8,12 +8,12 @@ import {
   resolveSchemeColor,
   type OpenedPptx,
   type Slide,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import {
   buildRenderSlide,
   type FontMetricsProvider,
   type RenderSlide,
-} from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
 import { neutralizeJpegOrientation } from '../shared/jpeg-orientation'
 import { displayMime } from '../shared/media-mime'
 import { BrowserFontMetrics } from './font-metrics'

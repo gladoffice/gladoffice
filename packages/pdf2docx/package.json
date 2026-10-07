@@ -1,10 +1,10 @@
 {
-  "name": "@genoffice/pdf2docx",
+  "name": "@gladoffice/pdf2docx",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "local PDF → DOCX conversion: PDFium char-level extraction, pure-geometry layout analysis, docx-engine rebuild",
+  "description": "local PDF \u2192 DOCX conversion: PDFium char-level extraction, pure-geometry layout analysis, docx-engine rebuild",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.0",
-    "@genoffice/docx-engine": "*",
-    "@genoffice/font-metrics": "*",
-    "@genoffice/pptx-engine": "*",
+    "@gladoffice/docx-engine": "*",
+    "@gladoffice/font-metrics": "*",
+    "@gladoffice/pptx-engine": "*",
     "bidi-js": "^1.0.3",
     "jszip": "^3.10.1"
   },
@@ -25,5 +25,6 @@
     "@types/node": "^24.10.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
-  }
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

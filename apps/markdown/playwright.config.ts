@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { defineConfig } from '@playwright/test'
 
 const port = Number(process.env.MARKDOWN_DEV_PORT) || 5177
@@ -10,7 +12,7 @@ export default defineConfig({
   timeout: 30_000,
   workers: 1,
   webServer: {
-    command: 'npm run dev:renderer -w @genoffice/markdown',
+    command: 'npm run dev:renderer -w @gladoffice/markdown',
     url: `http://localhost:${port}`,
     reuseExistingServer: true,
     timeout: 60_000,

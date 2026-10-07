@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HomeApi } from '../src/shared/home-api'
 import { HOME_CHANNELS } from '../src/shared/home-api'
@@ -20,7 +22,7 @@ vi.mock('electron', () => ({
     on: electronMocks.on,
     removeListener: electronMocks.removeListener,
   },
-  // the preload imports @genoffice/electron-utils (drop-open bridge), which
+  // the preload imports @gladoffice/electron-utils (drop-open bridge), which
   // binds webUtils at module scope even though node env never installs it
   webUtils: { getPathForFile: () => '' },
 }))

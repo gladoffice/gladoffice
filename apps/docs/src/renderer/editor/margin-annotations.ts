@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Word-style margin annotations, drawn as an absolute overlay on the page wrap
  * (same pattern as .page-cut-overlays: zero layout height, rebuilt after each
@@ -21,7 +23,7 @@
  *   the right page margin instead of the bubble column; click focuses the
  *   thread in the Comments panel.
  */
-import type { CommentInfo } from '@genoffice/docx-engine'
+import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { EditorView } from '@tiptap/pm/view'
 import type { Mark as PmMark, Node as PmNode } from '@tiptap/pm/model'
 import { t } from '../i18n/locale'

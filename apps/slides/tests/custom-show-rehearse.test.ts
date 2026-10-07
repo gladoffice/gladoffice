@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Pure-logic tests for custom shows + rehearsal timing:
  * - computePlayOrder: hidden-page and out-of-range filtering for default/custom order
@@ -16,7 +18,7 @@ import {
   patchSlideAdvanceTimeXml,
   patchSlideTransitionXml,
   readSlideAdvanceTimeXml,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 
 describe('computePlayOrder (playback order)', () => {
   const slides = [{}, { hidden: true }, {}, {}, { hidden: true }]

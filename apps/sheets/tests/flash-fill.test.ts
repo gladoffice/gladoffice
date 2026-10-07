@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   applyFlashFillTemplate,
   inferFlashFillTemplate,
-} from '@genoffice/xlsx-gateway/domain/flash-fill'
+} from '@gladoffice/xlsx-gateway/domain/flash-fill'
 
 describe('inferFlashFillTemplate', () => {
   it('learns a join with literal glue from one example', () => {

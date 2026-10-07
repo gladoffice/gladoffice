@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { randomUUID } from 'node:crypto'
 import { renameSync, unlinkSync, writeFileSync } from 'node:fs'
 
 /**
  * userData/open-documents.json: the files the running shell has open in tabs,
- * for other processes — the genoffice CLI refuses to rewrite a document in place
+ * for other processes — the gladoffice CLI refuses to rewrite a document in place
  * while the editor shows it, since the editor would either warn at its next
  * save (docs, sheets) or silently overwrite the change (slides). Rewritten on
  * every tab change, emptied at startup, removed on quit; the pid lets a reader

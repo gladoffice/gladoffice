@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const ar = {
@@ -295,13 +297,13 @@ export const ar = {
   appTabBar: 'شريط',
   appTabClear: 'مسح',
   appAiSettings: 'إعدادات الذكاء الاصطناعي',
-  appGensparkAccount: 'حساب Genspark',
+  appLegacyCloudAccount: 'حساب LegacyCloud',
   appChecking: 'جارٍ التحقق…',
   appLoggedIn: 'تم تسجيل الدخول',
   appLoggedInEmail: 'تم تسجيل الدخول: {email}',
-  appNotLoggedIn: 'لم يتم تسجيل الدخول (تتطلب ميزات الذكاء الاصطناعي حساب Genspark)',
+  appNotLoggedIn: 'لم يتم تسجيل الدخول (تتطلب ميزات الذكاء الاصطناعي حساب LegacyCloud)',
   appWaitingBrowserLogin: 'في انتظار تسجيل الدخول عبر المتصفح…',
-  appLoginGenspark: 'تسجيل الدخول إلى Genspark',
+  appLoginLegacyCloud: 'تسجيل الدخول إلى LegacyCloud',
   appModel: 'النموذج',
   appCut: 'قص',
   appCopy: 'نسخ',

@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 // Section geometry: page box, margins, columns, doc-grid pitch and the
 // per-block column / width / vertical-alignment specs derived from sections.
-import type { SectionInfo, SectionSettings, TextFlowDirection } from '@genoffice/docx-engine'
+import type { SectionInfo, SectionSettings, TextFlowDirection } from '@gladoffice/docx-engine'
 
 import { mirrorShiftPx } from './page-margins'
 import { columnLineSplits } from './pagination-slices'

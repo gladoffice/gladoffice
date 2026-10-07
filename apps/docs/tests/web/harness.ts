@@ -74,11 +74,11 @@ const harness = {
     return entries
   },
   async blankDocx() {
-    const { buildBlankDocx } = await import('@genoffice/docx-engine')
+    const { buildBlankDocx } = await import('@gladoffice/docx-engine')
     return [...(await buildBlankDocx())]
   },
   async readDocx(bytes: number[]) {
-    const { parseDocx } = await import('@genoffice/docx-engine')
+    const { parseDocx } = await import('@gladoffice/docx-engine')
     return JSON.stringify((await parseDocx(new Uint8Array(bytes))).blocks)
   },
 }

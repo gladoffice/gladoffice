@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { McpStatus } from '../../shared/home-api'
@@ -10,11 +12,11 @@ import type { TFunc } from './locale'
 
 /**
  * mcp.json snippet a client needs to reach the local server. Named apart from
- * the stdio `genoffice` entry (part A) so both can live in one config file.
+ * the stdio `gladoffice` entry (part A) so both can live in one config file.
  */
 export function mcpConfigExample(port: string): string {
   return JSON.stringify(
-    { mcpServers: { 'genoffice-editor': { url: `http://127.0.0.1:${port}/mcp` } } },
+    { mcpServers: { 'gladoffice-editor': { url: `http://127.0.0.1:${port}/mcp` } } },
     null,
     2,
   )

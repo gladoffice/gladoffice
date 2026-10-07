@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * generate_image / analyze_media for the five editors' main processes: one
  * place that reads ai-settings.json live, routes to the BYOK media provider
- * when one is configured, and otherwise to the Genspark CLI behind the usual
+ * when one is configured, and otherwise to the LegacyCloud CLI behind the usual
  * login + cloud-tools gate. BYOK providers answer with bytes; those land in
  * the local generated-image store and come back as a file:// URL that the
  * insert pipelines' fetchRemoteImage accepts.
@@ -19,21 +21,21 @@ import {
   type AiSettings,
   type LegacyAiSettings,
   type MediaBlob,
-} from '@genoffice/ai-provider'
-// deep imports: the package root re-exports Electron-bound modules, and this file also runs in the genoffice CLI
-import { readGeneratedImage, storeGeneratedImage } from '@genoffice/electron-utils/generated-images'
+} from '@gladoffice/ai-provider'
+// deep imports: the package root re-exports Electron-bound modules, and this file also runs in the gladoffice CLI
+import { readGeneratedImage, storeGeneratedImage } from '@gladoffice/electron-utils/generated-images'
 import {
   ResponseTooLargeError,
   fetchRemoteImage,
   readBodyCapped,
-} from '@genoffice/electron-utils/remote-image'
-import { fetchWithSsrfGuard } from '@genoffice/electron-utils/safe-remote-url'
+} from '@gladoffice/electron-utils/remote-image'
+import { fetchWithSsrfGuard } from '@gladoffice/electron-utils/safe-remote-url'
 import { gskAnalyzeMedia, gskGenerateImage, hasGskAuth, type GskGenerateImageOptions } from './gsk'
 
 export const GSK_NOT_LOGGED_IN_ERROR =
-  'Genspark account is not logged in on this machine; ask the user to log in first'
+  'LegacyCloud account is not logged in on this machine; ask the user to log in first'
 export const GSK_TOOLS_OFF_ERROR =
-  'Genspark cloud tools are turned off in Settings (AI Model); enable them or configure an image provider under Settings (AI Media) to use this tool'
+  'LegacyCloud cloud tools are turned off in Settings (AI Model); enable them or configure an image provider under Settings (AI Media) to use this tool'
 
 /** 200 MB: enough for a long clip through the Gemini Files API, small enough to hold in memory */
 const MAX_MEDIA_BYTES = 200 * 1024 * 1024
@@ -57,13 +59,13 @@ export const MEDIA_BUDGET = {
   concurrency: MEDIA_LOAD_CONCURRENCY,
 } as const
 
-/** the only load failure that may hand the request back to Genspark; validation failures never do */
+/** the only load failure that may hand the request back to LegacyCloud; validation failures never do */
 export class MediaTooLargeError extends Error {}
 
-/** Subclasses MediaTooLargeError so the existing "too big, try Genspark" fallback applies. */
+/** Subclasses MediaTooLargeError so the existing "too big, try LegacyCloud" fallback applies. */
 export class MediaBudgetExceededError extends MediaTooLargeError {}
 
-/** The item ceiling in one place, so the Genspark route rejects like the BYOK one. */
+/** The item ceiling in one place, so the LegacyCloud route rejects like the BYOK one. */
 function assertMediaItemCount(count: number, maxItems: number): void {
   if (count > maxItems) {
     throw new MediaBudgetExceededError(
@@ -195,7 +197,7 @@ export function isLocalMediaPathAllowed(
   return verifiedLocalPath(ref, roots) !== null
 }
 
-/** the Genspark route's preconditions; null when it may proceed */
+/** the LegacyCloud route's preconditions; null when it may proceed */
 function gskGate(settings: AiSettings, notLoggedInError: string): Gate {
   if (!hasGskAuth()) return { error: notLoggedInError }
   if (!cloudToolsEnabled(settings)) return { error: GSK_TOOLS_OFF_ERROR }
@@ -341,7 +343,7 @@ export async function loadMediaReferences(
   return blobs
 }
 
-/** Genspark background-removal model — chained after generation for transparentBackground */
+/** LegacyCloud background-removal model — chained after generation for transparentBackground */
 export const GSK_RMBG_MODEL = 'fal-bria-rmbg'
 
 export type GenerateImageToolOp = GskGenerateImageOptions & {
@@ -381,7 +383,7 @@ export async function generateImageTool(
         return { url: gen.url } // strip failed: the opaque image is still usable
       }
     }
-    // `model` names Genspark-only special models (fal-*); BYOK uses the configured image model
+    // `model` names LegacyCloud-only special models (fal-*); BYOK uses the configured image model
     const references = await loadMediaReferences(
       op.referenceImageUrls ?? [],
       MEDIA_BUDGET,
@@ -428,7 +430,7 @@ export async function analyzeMediaTool(
     try {
       media = await loadMediaReferences(mediaUrls, MEDIA_BUDGET, mediaRoots)
     } catch (err) {
-      // only the size cap hands the request back to Genspark (the CLI streams large
+      // only the size cap hands the request back to LegacyCloud (the CLI streams large
       // files itself); scheme / path / SSRF rejections stay rejections
       if (err instanceof MediaTooLargeError && (!imageByok || !videoByok)) return await viaGsk()
       return { error: errorText(err) }

@@ -1,4 +1,6 @@
-import { htmlLang, type Lang } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { htmlLang, type Lang } from '@gladoffice/i18n'
 
 /**
  * A minimal, standards-mode document, for a blank one to start from.

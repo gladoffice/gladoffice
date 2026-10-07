@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -254,7 +256,7 @@ describe('SearchReranker', () => {
   })
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'genoffice-decision-'))
+    dir = mkdtempSync(join(tmpdir(), 'gladoffice-decision-'))
     store = new FileIndexStore(join(dir, 'index.db'))
     store.upsert(meta('/n/first.md'), 'budget notes and more budget', 'ok')
     store.upsert(meta('/n/second.md'), 'the budget answer is here', 'ok')

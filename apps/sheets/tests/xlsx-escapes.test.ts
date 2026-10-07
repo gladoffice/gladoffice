@@ -1,11 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
 import {
   applyCellEditsToXlsx,
   readBasicWorkbook,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { decodeXlsxEscapes, encodeXlsxEscapes } from '@genoffice/xlsx-gateway/gateway/xlsx-escapes'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { decodeXlsxEscapes, encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 
 describe('_xHHHH_ cell text escapes (ECMA-376 22.4.2.4)', () => {
   it('decodes CR, TAB and the _x005F_ literal marker; leaves non-matches alone', () => {

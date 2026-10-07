@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import { openPptx, createBlankPptx, listEmbeddedFonts } from '@genoffice/pptx-engine'
+import { openPptx, createBlankPptx, listEmbeddedFonts } from '@gladoffice/pptx-engine'
 import type { SlidesApi } from '../shared/ipc'
 import { createBrowserServices } from '../../../sheets/src/web/browser-services'
 import { sessions, stateEvents, buildAllRenderSlides } from './session-state'

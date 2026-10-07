@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { CellValueType } from '@univerjs/core'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
@@ -7,8 +9,8 @@ import {
   assertOnlyTouchedEntriesChanged,
   toA1Address,
   type CellEdit,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { blankXlsxBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { createEditJournal, recordSetRangeValues, toSaveEdits } from '../src/renderer/edit-journal'
 import { buildEditFixture } from './fixture-builder'
 

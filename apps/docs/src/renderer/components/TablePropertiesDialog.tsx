@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import type { Command } from '@tiptap/pm/state'
 import { isInTable, selectedRect } from '@tiptap/pm/tables'
-import type { TableAutoFitMode } from '@genoffice/docx-engine'
+import type { TableAutoFitMode } from '@gladoffice/docx-engine'
 import { useI18n, type StringKey } from '../i18n/locale'
 import { setTableAutoFit, updateSelectedTableAttrs } from '../editor/table-properties'
 import { setSelectedColumnWidth } from '../editor/table-sizing'

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import {
   applyPageNumType,
   applySectionSettings,
   applyTitlePg,
   type SectionInfo,
   type SectionSettings,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 import type { AgentToolDef } from '../../shared/ipc'
 
 /**

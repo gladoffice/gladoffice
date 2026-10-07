@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { copyFile, mkdtemp } from 'node:fs/promises'
@@ -42,7 +44,7 @@ function cellPoint(origin: { x: number; y: number }, row: number, column: number
 
 test.describe('sheets: Insert → Equation and Checkbox', () => {
   test('renders LaTeX to a picture and saves it into the workbook', async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'genoffice-tier2-e2e-'))
+    const scratch = await mkdtemp(join(tmpdir(), 'gladoffice-tier2-e2e-'))
     const workbook = join(scratch, 'equation.xlsx')
     await copyFile(FIXTURE, workbook)
 
@@ -84,7 +86,7 @@ test.describe('sheets: Insert → Equation and Checkbox', () => {
   })
 
   test('inserts a checkbox rule that saves as a two-value list validation', async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'genoffice-tier2-e2e-'))
+    const scratch = await mkdtemp(join(tmpdir(), 'gladoffice-tier2-e2e-'))
     const workbook = join(scratch, 'checkbox.xlsx')
     await copyFile(FIXTURE, workbook)
 
@@ -116,7 +118,7 @@ test.describe('sheets: Insert → Equation and Checkbox', () => {
 
 test.describe('sheets: Insert → Timeline', () => {
   test('filters a pivot by month range through the timeline panel', async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'genoffice-tier2-e2e-'))
+    const scratch = await mkdtemp(join(tmpdir(), 'gladoffice-tier2-e2e-'))
     const workbook = join(scratch, 'timeline.xlsx')
     await copyFile(FIXTURE, workbook)
 

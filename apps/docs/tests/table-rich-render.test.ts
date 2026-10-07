@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { DOMSerializer } from '@tiptap/pm/model'
-import type { TableModel } from '@genoffice/docx-engine'
+import type { TableModel } from '@gladoffice/docx-engine'
 import { renderTableSpec } from '../src/renderer/editor/protected-render'
 
 function renderTable(model: TableModel): HTMLElement {

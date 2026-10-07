@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { parseDocx } from '@genoffice/docx-engine'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { buildExtensions } from '../src/renderer/editor/extensions'
 import { exportDocxBytes, mapDocToSaveBlocks } from '../src/renderer/export/docxExport'
 
@@ -158,11 +160,11 @@ describe('docx export', () => {
   })
 
   it('links survive as hyperlink runs', async () => {
-    const parsed = await exportAndParse('Visit [Genspark](https://genspark.ai) now.')
+    const parsed = await exportAndParse('Visit [LegacyCloud](about:blank#removed-cloud-service now.')
     const para = parsed.blocks.find((b) => b.type === 'paragraph')
     const link = para?.runs?.find((r) => r.link)
-    expect(link?.text).toBe('Genspark')
-    expect(link?.link?.href).toBe('https://genspark.ai')
+    expect(link?.text).toBe('LegacyCloud')
+    expect(link?.link?.href).toBe('about:blank#removed-cloud-service')
   })
 
   it('unresolvable images fall back to alt text', async () => {

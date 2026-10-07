@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { LineNumbering, SectionInfo } from '@genoffice/docx-engine'
+import type { LineNumbering, SectionInfo } from '@gladoffice/docx-engine'
 import {
   columnAt,
   columnLefts,

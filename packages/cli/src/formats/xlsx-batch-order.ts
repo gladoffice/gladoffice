@@ -1,12 +1,14 @@
-import type { RangeBounds } from '@genoffice/xlsx-gateway/domain/cell-address'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   shiftIndex,
   shiftSpecForOp,
   type ShiftSpec,
-} from '@genoffice/xlsx-gateway/domain/formula-shift'
-import { InMemoryWorkbookAdapter } from '@genoffice/xlsx-gateway/domain/in-memory-workbook'
-import type { StructuralOperation } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
-import type { WorkbookSnapshot } from '@genoffice/xlsx-gateway/domain/workbook.types'
+} from '@gladoffice/xlsx-gateway/domain/formula-shift'
+import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
 export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
@@ -43,7 +45,7 @@ export function replayStructure(
     if (!REPLAYED_OPS.has(op.op) && op.op !== 'rename_sheet') continue
     const plan = adapter.plan({
       dslVersion: 1,
-      transactionId: `genoffice-structure-${index}`,
+      transactionId: `gladoffice-structure-${index}`,
       baseRevision: adapter.getSnapshot().revision,
       summary: 'structural replay',
       operations: [op as unknown as StructuralOperation],

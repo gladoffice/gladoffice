@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Connector geometry tests:
  * - bent elbow positions (controlled by adj)
@@ -6,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { connectorPoints, connectorBezier } from '../src/preset-geometry'
-import { openPptx } from '@genoffice/pptx-engine'
+import { openPptx } from '@gladoffice/pptx-engine'
 import { buildRenderSlide } from '../src/index'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

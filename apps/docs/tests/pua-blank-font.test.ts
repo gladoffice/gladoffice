@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Contract of the bundled PUA blanker (tools/build-pua-blank-font.py): every
  * BMP Private Use codepoint maps to a blank 1em glyph, so AI-residue PUA
@@ -8,9 +10,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { advanceEm, readWoff2 } from './helpers/woff2-metrics'
 
-const font = readWoff2(join(__dirname, '../src/renderer/fonts/GenOfficePUABlank.woff2'))
+const font = readWoff2(join(__dirname, '../src/renderer/fonts/GladOfficePUABlank.woff2'))
 
-describe('GenOffice PUA Blank', () => {
+describe('GladOffice PUA Blank', () => {
   it('covers the whole BMP Private Use Area at a 1em advance', () => {
     for (const cp of [0xe000, 0xe200, 0xe202, 0xf0b7, 0xf8ff]) {
       expect(font.cmap.get(cp)).toBeDefined()

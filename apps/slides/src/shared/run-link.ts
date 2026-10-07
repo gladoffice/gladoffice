@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Run-hyperlink string encoding shared by renderer and main: external url, "slide:N"
  * (0-based) for in-doc jumps, "action:<name>" for named show actions — same encoding as
  * the engine's TextRun.hyperlink.
  */
-import { NAMED_ACTIONS, type NamedAction } from '@genoffice/pptx-engine/named-action'
+import { NAMED_ACTIONS, type NamedAction } from '@gladoffice/pptx-engine/named-action'
 import type { LinkTargetOp } from './ipc'
 
 export function encodeLinkTarget(target: LinkTargetOp): string {

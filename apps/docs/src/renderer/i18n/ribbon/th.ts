@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const th = {
@@ -183,7 +185,7 @@ export const th = {
   ribbonReplaceTip: 'ค้นหาและแทนที่ข้อความ',
   ribbonSelectAll: 'เลือกทั้งหมด',
   ribbonSelectAllTip: 'เลือกทั้งเอกสาร',
-  ribbonAiAssistant: 'Genspark',
+  ribbonAiAssistant: 'LegacyCloud',
   ribbonAiAssistantTip: 'เปิดผู้ช่วย AI',
   ribbonRemoveTableStyleTip: 'เอาสไตล์ตารางออก',
   ribbonNoStyle: 'ไม่มีสไตล์',

@@ -1,4 +1,6 @@
-import type { Lang, Params } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Lang, Params } from '@gladoffice/i18n'
 import type { RecentPage } from '../../shared/home-api'
 import type { StringKey } from './locale'
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   BLANK_BULLET_NUM_ID,
@@ -6,7 +8,7 @@ import {
   parseDocx,
   saveDocx,
   type SaveBlock,
-} from '@genoffice/docx-engine'
+} from '@gladoffice/docx-engine'
 
 /**
  * M0 de-risking spike: the whole docx generation recipe

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
@@ -9,41 +11,41 @@ const here = dirname(fileURLToPath(import.meta.url))
 // avoids bundling stale implementations when node_modules links point elsewhere)
 const workspaceAlias = {
   // Subpath before the bare name: string aliases are prefix replacements
-  '@genoffice/pptx-engine/table-grid': resolve(
+  '@gladoffice/pptx-engine/table-grid': resolve(
     here,
     '../../packages/pptx-engine/src/table-grid.ts',
   ),
-  '@genoffice/pptx-engine/identity': resolve(here, '../../packages/pptx-engine/src/identity.ts'),
-  '@genoffice/pptx-engine/named-action': resolve(
+  '@gladoffice/pptx-engine/identity': resolve(here, '../../packages/pptx-engine/src/identity.ts'),
+  '@gladoffice/pptx-engine/named-action': resolve(
     here,
     '../../packages/pptx-engine/src/named-action.ts',
   ),
-  '@genoffice/pptx-engine/custgeom': resolve(here, '../../packages/pptx-engine/src/custgeom.ts'),
-  '@genoffice/pptx-engine/background-promote': resolve(
+  '@gladoffice/pptx-engine/custgeom': resolve(here, '../../packages/pptx-engine/src/custgeom.ts'),
+  '@gladoffice/pptx-engine/background-promote': resolve(
     here,
     '../../packages/pptx-engine/src/background-promote.ts',
   ),
-  '@genoffice/pptx-engine': resolve(here, '../../packages/pptx-engine/src/index.ts'),
-  '@genoffice/pptx-ops/op-docs': resolve(here, '../../packages/pptx-ops/src/op-docs.ts'),
-  '@genoffice/pptx-ops/font-size': resolve(here, '../../packages/pptx-ops/src/font-size.ts'),
-  '@genoffice/pptx-ops': resolve(here, '../../packages/pptx-ops/src/index.ts'),
-  '@genoffice/pptx-render/preset-geometry': resolve(
+  '@gladoffice/pptx-engine': resolve(here, '../../packages/pptx-engine/src/index.ts'),
+  '@gladoffice/pptx-ops/op-docs': resolve(here, '../../packages/pptx-ops/src/op-docs.ts'),
+  '@gladoffice/pptx-ops/font-size': resolve(here, '../../packages/pptx-ops/src/font-size.ts'),
+  '@gladoffice/pptx-ops': resolve(here, '../../packages/pptx-ops/src/index.ts'),
+  '@gladoffice/pptx-render/preset-geometry': resolve(
     here,
     '../../packages/pptx-render/src/preset-geometry.ts',
   ),
-  '@genoffice/pptx-render': resolve(here, '../../packages/pptx-render/src/index.ts'),
-  '@genoffice/pipelines/slides/layout-audit': resolve(
+  '@gladoffice/pptx-render': resolve(here, '../../packages/pptx-render/src/index.ts'),
+  '@gladoffice/pipelines/slides/layout-audit': resolve(
     here,
     '../../packages/pipelines/src/slides/layout-audit.ts',
   ),
-  '@genoffice/pipelines/slides': resolve(here, '../../packages/pipelines/src/slides/index.ts'),
+  '@gladoffice/pipelines/slides': resolve(here, '../../packages/pipelines/src/slides/index.ts'),
   // Metafile (EMF/WMF) rasterizer shared with the docs engine (renderer-only: needs canvas)
-  '@genoffice/docx-engine/metafile': resolve(here, '../../packages/docx-engine/src/metafile.ts'),
-  '@genoffice/docx-engine/math': resolve(here, '../../packages/docx-engine/src/math.ts'),
+  '@gladoffice/docx-engine/metafile': resolve(here, '../../packages/docx-engine/src/metafile.ts'),
+  '@gladoffice/docx-engine/math': resolve(here, '../../packages/docx-engine/src/math.ts'),
 }
 
 export default defineConfig({
-  // Main process/preload must bundle @genoffice/* sources (they are pulled in as TS
+  // Main process/preload must bundle @gladoffice/* sources (they are pulled in as TS
   // source with extensionless relative imports; externalizing them under Node
   // yields ERR_MODULE_NOT_FOUND).
   main: {
@@ -52,13 +54,13 @@ export default defineConfig({
     plugins: [
       externalizeDepsPlugin({
         exclude: [
-          '@genoffice/pptx-engine',
-          '@genoffice/pptx-ops',
-          '@genoffice/pptx-render',
-          '@genoffice/pipelines',
-          '@genoffice/ai-search',
-          '@genoffice/file-parse',
-          '@genoffice/electron-utils',
+          '@gladoffice/pptx-engine',
+          '@gladoffice/pptx-ops',
+          '@gladoffice/pptx-render',
+          '@gladoffice/pipelines',
+          '@gladoffice/ai-search',
+          '@gladoffice/file-parse',
+          '@gladoffice/electron-utils',
           'opentype.js',
         ],
       }),
@@ -66,7 +68,7 @@ export default defineConfig({
   },
   preload: {
     // electron-utils ships raw TS source — must be bundled, not left external
-    plugins: [externalizeDepsPlugin({ exclude: ['@genoffice/electron-utils'] })],
+    plugins: [externalizeDepsPlugin({ exclude: ['@gladoffice/electron-utils'] })],
   },
   renderer: {
     resolve: { alias: workspaceAlias },

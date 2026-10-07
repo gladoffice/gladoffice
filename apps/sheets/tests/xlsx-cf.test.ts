@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,7 +7,7 @@ import {
   buildDxfXml,
   cfRuleUnsaveableReason,
   iconSetSaveable,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-cf'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 
 const SHEET =
   '<worksheet><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>' +

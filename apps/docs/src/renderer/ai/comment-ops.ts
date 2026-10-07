@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Anchor resolution for the add_comment tool: a block index plus an optional
  * exact text match inside that block, turned into a document range the
@@ -7,7 +9,7 @@
  */
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import type { CommentInfo } from '@genoffice/docx-engine'
+import type { CommentInfo } from '@gladoffice/docx-engine'
 import { liveText } from './doc-utils'
 
 export interface CommentAnchorInput {

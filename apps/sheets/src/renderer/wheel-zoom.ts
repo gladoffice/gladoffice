@@ -1,4 +1,6 @@
-import { createZoomWheelClassifier, notchStep } from '@genoffice/ui'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { createZoomWheelClassifier, notchStep } from '@gladoffice/ui'
 
 import { SHEET_ZOOM_MAX as MAX_PERCENT, SHEET_ZOOM_MIN as MIN_PERCENT } from './zoom-range'
 

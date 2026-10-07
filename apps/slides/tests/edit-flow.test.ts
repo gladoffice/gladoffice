@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Phase 3 edit round-trip verification (no GUI; runs the engine+render paths the main process uses):
  * open -> build RenderTree -> edit text/geometry -> patch save -> reopen and read back.
@@ -7,8 +9,8 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { openPptx, savePptx, type TextElement } from '@genoffice/pptx-engine'
-import { buildRenderSlide, EMU_PER_PX_96, type RenderSlide } from '@genoffice/pptx-render'
+import { openPptx, savePptx, type TextElement } from '@gladoffice/pptx-engine'
+import { buildRenderSlide, EMU_PER_PX_96, type RenderSlide } from '@gladoffice/pptx-render'
 import {
   fillToKonva,
   glyphToDraw,

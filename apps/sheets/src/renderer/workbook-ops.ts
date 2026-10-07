@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Workbook operation appliers for the sheets renderer.
  *
@@ -14,9 +16,9 @@ import type {
   AddTableRowOperation,
   DeleteTableColumnOperation,
   DeleteTableRowOperation,
-} from '@genoffice/xlsx-gateway/domain/workbook-dsl'
-import { columnLabel, parseAddress, parseRange } from '@genoffice/xlsx-gateway/domain/cell-address'
-import { renameRefSheet } from '@genoffice/xlsx-gateway/domain/chart-visual'
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { columnLabel, parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
   areasOverlap,
   buildPivotLayout,
@@ -26,7 +28,7 @@ import {
   pivotOutputArea,
   type PivotLayout,
   type PivotLayoutErrorCode,
-} from '@genoffice/xlsx-gateway/domain/pivot-layout'
+} from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
   recordPivotAdd,
@@ -37,7 +39,7 @@ import {
 } from './edit-journal'
 import { t } from './i18n/locale'
 import type { OoXmlPivotConfig, PivotField } from './PivotDialog'
-import type { PivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange, nextSessionPivotName, nextSessionTableName } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 

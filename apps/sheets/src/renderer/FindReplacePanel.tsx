@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Observable } from 'rxjs'
 import type { Workbook } from '@univerjs/core'
@@ -10,7 +12,7 @@ import {
   type IFindReplaceState,
   type IReplaceAllResult,
 } from '@univerjs/find-replace'
-import type { RangeBounds } from '@genoffice/xlsx-gateway/domain/cell-address'
+import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
 import { useI18n } from './i18n/locale'
 import {

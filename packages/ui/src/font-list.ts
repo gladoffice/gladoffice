@@ -1,11 +1,13 @@
-import type { Lang } from '@genoffice/i18n'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Lang } from '@gladoffice/i18n'
 import {
   CJK_FAMILY_ALIASES,
   JAPANESE_FAMILIES,
   KOREAN_FAMILIES,
   SIMPLIFIED_CJK_FAMILIES,
   TRADITIONAL_CJK_FAMILIES,
-} from '@genoffice/i18n'
+} from '@gladoffice/i18n'
 
 /**
  * Font dropdown candidates grouped by script, ordered per UI language so the

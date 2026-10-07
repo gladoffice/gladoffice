@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * P9 B: a page-covering background stack (wallpaper image / gradient shading)
  * is rendered to a bitmap at extraction and rebuilt as a full-page behindDoc
  * float pinned to the page box — white text on gradient covers stays visible.
  */
-import { parseDocx } from '@genoffice/docx-engine'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { convertPdfToDocx } from '../src'
 import { encodeRgbaPng, extractPage, withPdfDocument } from '../src/extract'

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
@@ -7,7 +9,7 @@ export default defineConfig({
       // resolve the sibling source package by path (not via node_modules), so a
       // git worktree whose node_modules is linked to another checkout still
       // tests against the local docx-engine edits
-      '@genoffice/docx-engine': fileURLToPath(
+      '@gladoffice/docx-engine': fileURLToPath(
         new URL('../docx-engine/src/index.ts', import.meta.url),
       ),
     },

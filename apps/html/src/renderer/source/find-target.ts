@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { EditorView } from '@codemirror/view'
-import type { FindOptions, FindTarget } from '@genoffice/ui'
+import type { FindOptions, FindTarget } from '@gladoffice/ui'
 import { collectMatches, setFindHits, type FindRange } from './cm-find'
 import { External } from './cm-setup'
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Read back the values of formulas a batch just wrote.
  *
@@ -14,7 +16,7 @@
  * a batch of plain values triggers no recalculation at all, and must not hold
  * the response for a timeout that will never be met.
  */
-import type { CellState } from '@genoffice/xlsx-gateway/domain/workbook.types'
+import type { CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { EXCEL_ERROR_LITERALS, modelCellValue } from './univer-sync'
 
 /** one `set_formula` target extracted from a batch */

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const he = {
   aiComposerPlaceholderBuild: 'תארו את הטבלה, הנתונים או התרשים ליצירה…',
   aiEmptyBuildTitle: 'תנו ל-AI לבנות את חוברת העבודה הזו עבורכם',
   aiEmptyBuildBody: 'תארו את הטבלה, הנתונים או התרשים הדרושים — ה-AI יוצר אותם במקום.',
-  aiGskLoginBtn: 'התחבר ל-Genspark',
+  aiGskLoginBtn: 'התחבר ל-LegacyCloud',
   aiUndelivered: 'לא נשלח',
   aiRetry: 'נסה שוב',
   aiOpenAssistant: 'פתיחת עוזר ה-AI',
@@ -47,13 +49,13 @@ export const he = {
   aiInstructionAria: 'הוראה ל-AI',
   aiFileTooltip: 'SHA-256 {sha}\nבשמירה נכתבים מחדש רק הפריטים שנערכו; כל השאר נשמר כפי שהוא.',
   aiFileMeta: '{sheets} גיליונות · {entries} פריטים',
-  aiGensparkAccount: 'חשבון Genspark',
+  aiLegacyCloudAccount: 'חשבון LegacyCloud',
   aiAccountChecking: 'בודק…',
   aiLoggedIn: 'מחובר',
   aiLoggedInAs: 'מחובר: {email}',
-  aiNotLoggedIn: 'לא מחובר (תכונות AI דורשות חשבון Genspark)',
+  aiNotLoggedIn: 'לא מחובר (תכונות AI דורשות חשבון LegacyCloud)',
   aiWaitingBrowserLogin: 'ממתין לכניסה בדפדפן…',
-  aiLoginGenspark: 'כניסה ל-Genspark',
+  aiLoginLegacyCloud: 'כניסה ל-LegacyCloud',
   aiModel: 'מודל',
   aiCancel: 'ביטול',
   aiSave: 'שמירה',
@@ -61,7 +63,7 @@ export const he = {
   aiTimeoutError: 'תם הזמן לבקשת ה-AI: אין תגובה מהרשת וההרצה הופסקה. בדוק את החיבור ונסה שוב',
   aiOverloadedError: 'שירות ה-AI עמוס כרגע — נסו שוב בעוד רגע',
   aiNetworkError: 'בעיית רשת: לא ניתן להתחבר לשירות ה-AI. בדוק את החיבור ונסה שוב',
-  aiCreditsExhausted: 'קרדיטי Genspark שלך אזלו. טען מחדש ב-genspark.ai/pricing ונסה שוב',
+  aiCreditsExhausted: 'קרדיטי LegacyCloud שלך אזלו. טען מחדש ב-legacyCloud.ai/pricing ונסה שוב',
   aiToolWorkbookContext: 'קריאת פרטי חוברת העבודה',
   aiToolReadRange: 'קריאת טווח',
   aiToolReadRangeOf: 'קריאת הטווח {range}',

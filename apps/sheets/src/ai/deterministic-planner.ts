@@ -1,4 +1,6 @@
-import type { WorkbookCommandBatch } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { WorkbookCommandBatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 export class UnsupportedPromptError extends Error {
   constructor() {

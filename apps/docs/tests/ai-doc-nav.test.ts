@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Editor } from '@tiptap/core'
-import { Markdown } from '@genoffice/ui'
+import { Markdown } from '@gladoffice/ui'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from '../src/renderer/ai/doc-nav'
 import { AGENT_SYSTEM_PROMPT } from '../src/renderer/ai/protocol'

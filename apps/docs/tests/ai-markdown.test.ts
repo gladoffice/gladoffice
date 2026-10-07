@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Markdown } from '@genoffice/ui'
+import { Markdown } from '@gladoffice/ui'
 
 const render = (text: string): string => renderToStaticMarkup(createElement(Markdown, { text }))
 

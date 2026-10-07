@@ -1,4 +1,6 @@
-import type { AgentSkill } from '@genoffice/agent-core'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { AgentSkill } from '@gladoffice/agent-core'
 import { t } from '../i18n/locale'
 
 const SEARCH_SYSTEM_PROMPT = `## Web search

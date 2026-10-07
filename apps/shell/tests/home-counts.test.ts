@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createI18n, LANGS, type Lang } from '@genoffice/i18n'
+import { createI18n, LANGS, type Lang } from '@gladoffice/i18n'
 import { normalizeRecentQuery, pageRecentPaths } from '../src/main/recent-files'
 import { fileCountLabel, visiblePageCount } from '../src/renderer/src/counts'
 import { strings } from '../src/renderer/src/strings'

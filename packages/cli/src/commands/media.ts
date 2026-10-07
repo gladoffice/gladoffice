@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { analyzeMediaTool, localMediaRoots } from '@genoffice/ai-search'
+import { analyzeMediaTool, localMediaRoots } from '@gladoffice/ai-search'
 import { flagString } from '../args'
 import { aiSettingsPath, prepareCloud } from '../cloud'
 import { resolveInput } from '../fs'
@@ -41,7 +43,7 @@ export const mediaCommand: CommandDef = {
     if (r.text === undefined)
       throw new CliError(EXIT.app, r.error ?? 'media analysis failed', undefined, {
         suggestion:
-          'retry once later; if it persists, check the Genspark login in the GenOffice app or configure a BYOK analysis provider under Settings (AI Media)',
+          'retry once later; if it persists, check the LegacyCloud login in the GladOffice app or configure a BYOK analysis provider under Settings (AI Media)',
       })
     const failure = providerFailure(r.text)
     if (failure) throw new CliError(EXIT.conversion, `media analysis failed: ${failure}`)
@@ -53,7 +55,7 @@ export const mediaCommand: CommandDef = {
   },
 }
 
-/** Genspark reports a fetch/analysis failure as { status: "error", error|message } per file. */
+/** LegacyCloud reports a fetch/analysis failure as { status: "error", error|message } per file. */
 export function providerFailure(text: string): string | null {
   if (!text.trimStart().startsWith('{')) return null
   try {
@@ -68,7 +70,7 @@ export function providerFailure(text: string): string | null {
   }
 }
 
-/** Genspark answers with a JSON map of upload → { analysis }; BYOK providers with prose. */
+/** LegacyCloud answers with a JSON map of upload → { analysis }; BYOK providers with prose. */
 export function analysisText(text: string): string {
   if (!text.trimStart().startsWith('{')) return text
   try {

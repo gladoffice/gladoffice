@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * setTableCell (the op behind edit_table_cell, the cell editor and script
  * setTableCell) used to write the caller's paragraphs into the cell verbatim.
@@ -14,8 +16,8 @@ import {
   savePptx,
   type OpenedPptx,
   type TableElement,
-} from '@genoffice/pptx-engine'
-import { runTxn } from '@genoffice/pptx-ops'
+} from '@gladoffice/pptx-engine'
+import { runTxn } from '@gladoffice/pptx-ops'
 
 let opened: OpenedPptx
 let tableId: string

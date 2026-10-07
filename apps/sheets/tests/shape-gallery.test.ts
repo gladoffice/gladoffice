@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -6,7 +8,7 @@ import {
   presetPolygon,
 } from '../../../packages/pptx-render/src/preset-geometry'
 import { SHAPE_GALLERY_GROUPS } from '../../../packages/ui/src/shape-gallery'
-import { ADDABLE_SHAPE_TYPES } from '@genoffice/xlsx-gateway/shared/shape-types'
+import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 
 // The ribbon gallery (ExcelShell's SHEET_SHAPE_GROUPS) is the shared groups minus Lines
 const galleryPrsts = SHAPE_GALLERY_GROUPS.filter(

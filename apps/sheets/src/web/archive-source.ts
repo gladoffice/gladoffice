@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EntrySource, MutationPlan } from '@genoffice/xlsx-gateway/gateway/xlsx-core'
-import { normalizeOoxmlPartPrefix } from '@genoffice/xlsx-gateway/gateway/xlsx-namespace'
+import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 
 /** Only selected XML parts cross the worker boundary. Untouched compressed ZIP

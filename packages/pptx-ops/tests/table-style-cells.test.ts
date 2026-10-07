@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * setTableStyle "cells" validation (packages/pptx-ops/src/ops/table-ops.ts
  * resolveStyleCells). The field used to pass straight through to the engine,
@@ -6,7 +8,7 @@
  * malformed shape must now come back as a guided validation error.
  */
 import { describe, it, expect, beforeAll } from 'vitest'
-import { createBlankPptx, openPptx, type OpenedPptx } from '@genoffice/pptx-engine'
+import { createBlankPptx, openPptx, type OpenedPptx } from '@gladoffice/pptx-engine'
 import { runTxn } from '../src/ops/executor'
 import '../src/ops/index'
 

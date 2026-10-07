@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
-import type { HeaderFooter, HfTableCell, HfTableRow } from '@genoffice/docx-engine'
+import type { HeaderFooter, HfTableCell, HfTableRow } from '@gladoffice/docx-engine'
 import {
   hfCellGeometry,
   hfCellParaStyle,

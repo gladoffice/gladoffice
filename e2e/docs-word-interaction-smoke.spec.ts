@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -248,7 +250,7 @@ test.describe.serial('docs Word interaction smoke', () => {
 
   test.beforeAll(async () => {
     test.setTimeout(90_000)
-    dir = realpathSync(mkdtempSync(join(tmpdir(), 'genoffice-e2e-word-smoke-')))
+    dir = realpathSync(mkdtempSync(join(tmpdir(), 'gladoffice-e2e-word-smoke-')))
     launched = await launchShell({
       onboardingSeen: true,
       videoDir: 'docs-word-interaction-smoke',

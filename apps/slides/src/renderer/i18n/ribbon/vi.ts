@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const vi = {
@@ -179,7 +181,7 @@ export const vi = {
   ribbonFlipH: 'Lật ngang',
   ribbonFlipV: 'Lật dọc',
   ribbonDistributeHint: '{title} (chọn từ 3 phần tử trở lên)',
-  ribbonAiAssistant: 'Genspark',
+  ribbonAiAssistant: 'LegacyCloud',
   ribbonAiAssistantTip: 'Hiện hoặc ẩn ngăn Trợ lý AI',
   ribbonGroupTable: 'Bảng',
   ribbonInsertTableTip: 'Chèn bảng (kiểu mặc định; chọn số hàng và cột)',

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Vector export backend: a RenderSlide → one SVG document per page.
  *
@@ -26,8 +28,8 @@ import type {
   ShapeRenderNode,
   TableCellRender,
   TableRenderNode,
-} from '@genoffice/pptx-render'
-import { extrusionFrontFace } from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
+import { extrusionFrontFace } from '@gladoffice/pptx-render'
 import {
   anchoredTileCanvas,
   averageColor,

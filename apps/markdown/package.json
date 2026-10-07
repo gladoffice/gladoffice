@@ -1,6 +1,6 @@
 {
-  "name": "@genoffice/markdown",
-  "productName": "GenOffice Markdown",
+  "name": "@gladoffice/markdown",
+  "productName": "GladOffice Markdown",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -21,14 +21,14 @@
     "@codemirror/search": "^6.7.2",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
-    "@genoffice/agent-core": "*",
-    "@genoffice/ai-provider": "*",
-    "@genoffice/ai-search": "*",
-    "@genoffice/docx-engine": "*",
-    "@genoffice/electron-utils": "*",
-    "@genoffice/i18n": "*",
-    "@genoffice/project-store": "*",
-    "@genoffice/ui": "*",
+    "@gladoffice/agent-core": "*",
+    "@gladoffice/ai-provider": "*",
+    "@gladoffice/ai-search": "*",
+    "@gladoffice/docx-engine": "*",
+    "@gladoffice/electron-utils": "*",
+    "@gladoffice/i18n": "*",
+    "@gladoffice/project-store": "*",
+    "@gladoffice/ui": "*",
     "@lezer/highlight": "^1.2.5",
     "@tiptap/core": "3.31.0",
     "@tiptap/extension-bold": "3.31.0",
@@ -61,7 +61,7 @@
     "vitest": "^4.1.11",
     "@tiptap/extension-code": "3.31.0"
   },
-  "author": "GenOffice",
+  "author": "GladOffice",
   "dependencies": {
     "@tiptap/extension-mathematics": "3.31.0",
     "katex": "^0.16.47",
@@ -72,5 +72,6 @@
     "@gladoffice/platform": "*",
     "@gladoffice/ai-web": "*"
   },
-  "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved."
+  "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved.",
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

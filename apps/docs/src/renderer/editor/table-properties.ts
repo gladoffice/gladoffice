@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Command, EditorState, Transaction } from '@tiptap/pm/state'
 import { isInTable, selectedRect } from '@tiptap/pm/tables'
-import type { TableAutoFitMode, TableLook } from '@genoffice/docx-engine'
+import type { TableAutoFitMode, TableLook } from '@gladoffice/docx-engine'
 
 interface SelectedTable {
   node: PmNode

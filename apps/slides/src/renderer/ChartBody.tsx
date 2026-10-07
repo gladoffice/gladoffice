@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Chart drawing primitives (ChartRenderNode → Konva shapes).
  * Shared by SlideCanvas and SlideThumb; coordinates are already relative to the chart box
@@ -5,7 +7,7 @@
  */
 import React from 'react'
 import { Rect, Text, Line, Circle, Arc, Path } from 'react-konva'
-import type { ChartRenderNode } from '@genoffice/pptx-render'
+import type { ChartRenderNode } from '@gladoffice/pptx-render'
 
 const CHART_FONT = 'Calibri, Carlito, Arial, sans-serif'
 import { displayFontFamily, fillToKonva, smoothTension } from './konva-adapter'

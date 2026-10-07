@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -41,7 +43,7 @@ test.describe('docs measurement unit preference', () => {
   let docPath: string
 
   test.beforeEach(async () => {
-    dir = realpathSync(mkdtempSync(join(tmpdir(), 'genoffice-e2e-units-')))
+    dir = realpathSync(mkdtempSync(join(tmpdir(), 'gladoffice-e2e-units-')))
     docPath = join(dir, 'units.docx')
     writeFileSync(docPath, await minimalDocx())
   })

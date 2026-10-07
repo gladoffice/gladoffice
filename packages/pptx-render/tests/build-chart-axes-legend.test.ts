@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect } from 'vitest'
-import type { ChartModel } from '@genoffice/pptx-engine'
+import type { ChartModel } from '@gladoffice/pptx-engine'
 import { buildChartNode } from '../src/build-chart'
 import type { ChartRenderNode } from '../src/render-tree'
 import { HeuristicMetrics } from '../src/metrics'

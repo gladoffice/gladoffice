@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createBlankPptx, openPptx, getSlideNotes, setSlideNotes } from '@genoffice/pptx-engine'
+import { createBlankPptx, openPptx, getSlideNotes, setSlideNotes } from '@gladoffice/pptx-engine'
 import { PresentationSerializer } from '../src/web/serialize-session'
 
 const create = async () => {

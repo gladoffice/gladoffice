@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: share portable presentation helpers outside the desktop process.
-import type { ImageDpi } from '@genoffice/pptx-render'
+import type { ImageDpi } from '@gladoffice/pptx-render'
 interface Size {
   width: number
   height: number

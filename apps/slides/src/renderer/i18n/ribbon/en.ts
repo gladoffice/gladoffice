@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const en = {
@@ -178,7 +180,7 @@ export const en = {
   ribbonFlipH: 'Flip Horizontal',
   ribbonFlipV: 'Flip Vertical',
   ribbonDistributeHint: '{title} (select 3 or more elements)',
-  ribbonAiAssistant: 'Genspark',
+  ribbonAiAssistant: 'LegacyCloud',
   ribbonAiAssistantTip: 'Show or hide the AI Assistant panel',
   ribbonGroupTable: 'Table',
   ribbonInsertTableTip: 'Insert a table (default style; choose rows and columns)',

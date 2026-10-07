@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * project-store core implementation
  *
@@ -849,7 +851,7 @@ export class ProjectStore {
 
   /**
    * Lists files that currently exist for a project. Stored paths are historical
-   * records and may outlive files deleted or moved outside GenOffice.
+   * records and may outlive files deleted or moved outside GladOffice.
    */
   listProjectFiles(projectId: string): string[] {
     const proj = this.readProject(projectId)

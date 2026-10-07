@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
@@ -20,7 +22,7 @@ afterEach(async () => {
 })
 
 async function tempRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'genoffice-sheets-temp-test-'))
+  const root = await mkdtemp(join(tmpdir(), 'gladoffice-sheets-temp-test-'))
   roots.push(root)
   return root
 }
@@ -28,8 +30,8 @@ async function tempRoot(): Promise<string> {
 describe('session temporary resources', () => {
   it('closes the sidecar before removing the snapshot and converted import directory', async () => {
     const root = await tempRoot()
-    const snapshotDir = join(root, 'genoffice-sheets-sessions')
-    const importDir = join(root, 'genoffice-imports', randomUUID())
+    const snapshotDir = join(root, 'gladoffice-sheets-sessions')
+    const importDir = join(root, 'gladoffice-imports', randomUUID())
     const snapshotPath = join(snapshotDir, `${randomUUID()}.xlsx`)
     await mkdir(importDir, { recursive: true })
     await mkdir(snapshotDir, { recursive: true })
@@ -67,7 +69,7 @@ describe('session temporary resources', () => {
 describe('pasted-image TTL cleanup', () => {
   it('removes only expired app-owned files from the direct pasted temp directory', async () => {
     const root = await tempRoot()
-    const pastedDir = join(root, 'genoffice-pasted')
+    const pastedDir = join(root, 'gladoffice-pasted')
     const oldOwned = join(pastedDir, 'pasted-20260101-010203-1.png')
     const recentOwned = join(pastedDir, 'pasted-20260101-010203-2.jpeg')
     const arbitrary = join(pastedDir, 'vacation.png')

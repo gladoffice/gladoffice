@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -6,10 +8,10 @@ import {
   echoStyleColor,
   normalizeStyleColor,
   resolveStyleColor,
-} from '@genoffice/xlsx-gateway/domain/style-color'
-import { StylesheetEditor } from '@genoffice/xlsx-gateway/gateway/xlsx-styles'
-import { parseStylesheetFormats } from '@genoffice/xlsx-gateway/gateway/xlsx-style-read'
-import { formatOpLabel } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
+} from '@gladoffice/xlsx-gateway/domain/style-color'
+import { StylesheetEditor } from '@gladoffice/xlsx-gateway/gateway/xlsx-styles'
+import { parseStylesheetFormats } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
+import { formatOpLabel } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { fromNeutralStyle } from '../src/renderer/edit-journal'
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8"?>

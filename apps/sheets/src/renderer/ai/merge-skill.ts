@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * AI-driven workbook merging: the user
  * attaches spreadsheet files in the chat and asks the assistant to combine
@@ -6,7 +8,7 @@
  * as Data ▸ Merge Workbooks, and the model then works on the merged data with
  * the normal workbook tools (and create_document for new output files).
  */
-import type { AgentSkill } from '@genoffice/agent-core'
+import type { AgentSkill } from '@gladoffice/agent-core'
 import type { AttachmentMeta } from '../../shared/desktop-api'
 import type { MergeSourcesResult } from '../merge-workbooks'
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * PowerPoint-style yellow adjust handles: per-preset specs mapping a shape's
  * avLst adjust values to draggable points in box-local px and back.
@@ -12,7 +14,7 @@
  * mathNotEqual, circularArrow (approximated multi-adj geometries where a
  * faithful inverse doesn't exist).
  */
-import type { ShapeRenderNode } from '@genoffice/pptx-render'
+import type { ShapeRenderNode } from '@gladoffice/pptx-render'
 
 /** Raw adjust getter: current value or the preset default. */
 type AdjVal = (name: string, def: number) => number

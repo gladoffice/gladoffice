@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.genoffice.app</id>
+  <id>com.gladoffice.app</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>Apache-2.0</project_license>
-  <name>GenOffice</name>
+  <name>GladOffice</name>
   <summary>AI-native office suite — Word, Excel, PowerPoint, PDF and Markdown in one app</summary>
   <description>
     <p>
-      GenOffice is a unified, AI-native office suite. One local app hosts the
+      GladOffice is a unified, AI-native office suite. One local app hosts the
       word processor, spreadsheet, presentation and PDF modules behind a home
       launcher, reads and writes the standard Office file formats, and puts an
       AI copilot beside every editor.
@@ -21,12 +21,12 @@
       <li>A local-first design: files stay on disk, working offline</li>
     </ul>
   </description>
-  <developer id="ai.genspark">
+  <developer id="ai.legacy-cloud">
     <name>Mainfunc, Inc.</name>
   </developer>
-  <launchable type="desktop-id">com.genoffice.app.desktop</launchable>
-  <url type="homepage">https://github.com/genspark-ai/genoffice</url>
-  <url type="bugtracker">https://github.com/genspark-ai/genoffice/issues</url>
+  <launchable type="desktop-id">com.gladoffice.app.desktop</launchable>
+  <url type="homepage">about:blank#removed-cloud-service</url>
+  <url type="bugtracker">about:blank#removed-cloud-service</url>
   <content_rating type="oars-1.1" />
   <provides>
     <mediatype type="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
@@ -42,7 +42,7 @@
   </provides>
   <releases>
     <release version="0.11.0" date="2026-09-28">
-      <url type="details">https://github.com/genspark-ai/genoffice/releases/tag/v0.11.0</url>
+      <url type="details">about:blank#removed-cloud-service</url>
     </release>
   </releases>
 </component>

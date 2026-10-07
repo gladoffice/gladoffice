@@ -7,9 +7,9 @@ import {
   type EntrySource,
   type MutationPlan,
   type SheetStructuralOps,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-core'
-import type { SheetEditPlan } from '@genoffice/xlsx-gateway/gateway/xlsx-sheets'
-import type { StreamingSaveRequest } from '@genoffice/xlsx-gateway/gateway/xlsx-package-io'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import type { StreamingSaveRequest } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
 
 type BrowserPlanRequest = Omit<StreamingSaveRequest, 'client' | 'sourcePath' | 'targetPath'>
 function planChanges(source: EntrySource, request: BrowserPlanRequest): Promise<MutationPlan> {

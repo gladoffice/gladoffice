@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const vi = {
@@ -298,13 +300,13 @@ export const vi = {
   appTabBar: 'Thanh dọc',
   appTabClear: 'Xóa',
   appAiSettings: 'Cài đặt AI',
-  appGensparkAccount: 'Tài khoản Genspark',
+  appLegacyCloudAccount: 'Tài khoản LegacyCloud',
   appChecking: 'Đang kiểm tra…',
   appLoggedIn: 'Đã đăng nhập',
   appLoggedInEmail: 'Đã đăng nhập: {email}',
-  appNotLoggedIn: 'Chưa đăng nhập (tính năng AI yêu cầu tài khoản Genspark)',
+  appNotLoggedIn: 'Chưa đăng nhập (tính năng AI yêu cầu tài khoản LegacyCloud)',
   appWaitingBrowserLogin: 'Đang chờ đăng nhập trên trình duyệt…',
-  appLoginGenspark: 'Đăng nhập Genspark',
+  appLoginLegacyCloud: 'Đăng nhập LegacyCloud',
   appModel: 'Mô hình',
   appCut: 'Cắt',
   appCopy: 'Sao chép',

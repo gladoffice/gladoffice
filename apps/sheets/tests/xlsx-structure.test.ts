@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
 import {
   applyCellEditsToXlsx,
   assertOnlyTouchedEntriesChanged,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   applyStructuralOps,
   shiftCellArea,
@@ -17,7 +19,7 @@ import {
   shiftVmlObjectAnchors,
   StructuralShiftError,
   type TableColumnInsertion,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-structure'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { buildStructureFixture } from './fixture-builder'
 
 const SHEET = 'Data'

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Static node rendering — draws a RenderNode as Konva shapes (no interaction logic).
  *
@@ -21,8 +23,8 @@ import type {
   GroupRenderNode,
   ArrowEndRender,
   RenderReflection,
-} from '@genoffice/pptx-render'
-import { extrusionFrontFace } from '@genoffice/pptx-render'
+} from '@gladoffice/pptx-render'
+import { extrusionFrontFace } from '@gladoffice/pptx-render'
 import {
   featheredImage,
   featheredShapeCanvas,

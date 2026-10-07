@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import { numberFormatCategories } from '../src/renderer/number-format'
-import { getSystemShortDate, setSystemShortDate } from '@genoffice/xlsx-gateway/shared/short-date'
+import { getSystemShortDate, setSystemShortDate } from '@gladoffice/xlsx-gateway/shared/short-date'
 import {
   DATE_PATTERNS,
   datePatterns,

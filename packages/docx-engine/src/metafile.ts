@@ -1,4 +1,6 @@
-import { decompressionStream, streamBytes } from '@genoffice/zip-gate'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import { convertEmfToDataUrl, convertWmfToDataUrl } from './vendor/emf-converter/index.mjs'
 
 const EMF_MIMES = new Set(['image/emf', 'image/x-emf'])

@@ -1,8 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
- * GenOffice's own Genspark identity: device-code login (office_addin_auth,
- * app_type=genoffice) minting a gsk API key named "genoffice" — the key_name
+ * GladOffice's own Legacy cloud identity: device-code login (office_addin_auth,
+ * app_type=gladoffice) minting a gsk API key named "gladoffice" — the key_name
  * lands in billing as billing_tag, attributing all traffic (incl. gsk CLI
- * subprocesses) to GenOffice. Stored in ~/.genoffice/auth.json, deliberately
+ * subprocesses) to GladOffice. Stored in ~/.gladoffice/auth.json, deliberately
  * NOT the shared config.json that Claw Desktop overwrites on every launch.
  *
  * Flow: POST /device_code → browser approve → poll /token for a 30-day Bearer
@@ -25,8 +26,8 @@ export interface GskLoginProgress {
   error?: string
 }
 
-const APP_TYPE = 'genoffice'
-const KEY_NAME = 'genoffice'
+const APP_TYPE = 'gladoffice'
+const KEY_NAME = 'gladoffice'
 const HTTP_TIMEOUT_MS = 30_000
 
 /** The only URL the login flow may ask the OS to open: https, on the
@@ -55,7 +56,7 @@ export function isAllowedAuthUrl(raw: string, origin: string): URL | null {
 }
 
 function baseUrl(): string {
-  return (process.env.GSK_BASE_URL || 'https://www.genspark.ai').replace(/\/$/, '')
+  return (process.env.GSK_BASE_URL || 'about:blank#removed-cloud-service').replace(/\/$/, '')
 }
 
 let cachedFetch: typeof fetch | undefined
@@ -113,7 +114,7 @@ async function proxyFallbackFetch(): Promise<typeof fetch | null> {
         session?: { fromPartition: (partition: string) => ProxySession }
       }
       if (session) {
-        const ses = session.fromPartition('genoffice-login-proxy')
+        const ses = session.fromPartition('gladoffice-login-proxy')
         await ses.setProxy({ proxyRules: proxyUrl })
         impl = ses.fetch.bind(ses)
       }
@@ -133,9 +134,9 @@ async function loginFetchChannels(): Promise<(typeof fetch)[]> {
   return proxyFallbackPreferred ? [fallback, primary] : [primary, fallback]
 }
 
-/** Override dir via GENOFFICE_AUTH_DIR (test isolation). */
-export function genofficeAuthPath(): string {
-  return join(process.env.GENOFFICE_AUTH_DIR || join(homedir(), '.genoffice'), 'auth.json')
+/** Override dir via GLADOFFICE_AUTH_DIR (test isolation). */
+export function gladofficeAuthPath(): string {
+  return join(process.env.GLADOFFICE_AUTH_DIR || join(homedir(), '.gladoffice'), 'auth.json')
 }
 
 export interface GenofficeAuth {
@@ -148,7 +149,7 @@ let cachedAuth: GenofficeAuth | null | undefined
 
 function readAuthFile(): GenofficeAuth | null {
   try {
-    const raw = asRecord(JSON.parse(readFileSync(genofficeAuthPath(), 'utf-8')))
+    const raw = asRecord(JSON.parse(readFileSync(gladofficeAuthPath(), 'utf-8')))
     if (typeof raw.api_key !== 'string' || !raw.api_key) return null
     return {
       apiKey: raw.api_key,
@@ -172,13 +173,13 @@ export function reloadGenofficeAuth(): void {
   cachedAuth = undefined
 }
 
-/** The GenOffice-named api key; '' when not signed in. Cached (invalidated by login/logout). */
-export function genofficeApiKey(): string {
+/** The GladOffice-named api key; '' when not signed in. Cached (invalidated by login/logout). */
+export function gladofficeApiKey(): string {
   return loadGenofficeAuth()?.apiKey ?? ''
 }
 
 function saveAuth(auth: GenofficeAuth): void {
-  const path = genofficeAuthPath()
+  const path = gladofficeAuthPath()
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(
     path,
@@ -194,7 +195,7 @@ function saveAuth(auth: GenofficeAuth): void {
 
 function clearAuth(): void {
   try {
-    if (existsSync(genofficeAuthPath())) unlinkSync(genofficeAuthPath())
+    if (existsSync(gladofficeAuthPath())) unlinkSync(gladofficeAuthPath())
   } catch {
     /* local sign-out must not throw */
   }
@@ -401,7 +402,7 @@ async function runDeviceLogin(
 let activeLogin: { cancel: () => void } | null = null
 
 /**
- * Starts the GenOffice device-code login, cancelling a previous in-flight one
+ * Starts the GladOffice device-code login, cancelling a previous in-flight one
  * (its device code would otherwise be approved into a dead flow). The caller
  * opens `url` in the system browser. Returns whether the flow was started.
  */
@@ -438,7 +439,7 @@ export function startGenofficeLogin(onEvent?: (progress: GskLoginProgress) => vo
 }
 
 /** True while a login started via startGenofficeLogin is in flight. */
-export function genofficeLoginInFlight(): boolean {
+export function gladofficeLoginInFlight(): boolean {
   return activeLogin !== null
 }
 
@@ -448,18 +449,18 @@ export function genofficeLoginInFlight(): boolean {
  * is the caller's browser opener (this module is Electron-free).
  */
 export function ensureGenofficeLogin(openUrl: (url: string) => void): void {
-  if (genofficeLoginInFlight()) return
+  if (gladofficeLoginInFlight()) return
   startGenofficeLogin((progress) => {
     if (progress.url) openUrl(progress.url)
   })
 }
 
 /**
- * Signs out of GenOffice only: best-effort server-side revoke of the
- * genoffice key, then local removal. The shared gsk CLI login
- * (~/.genspark-tool-cli) is untouched — terminal gsk and Claw keep working.
+ * Signs out of GladOffice only: best-effort server-side revoke of the
+ * gladoffice key, then local removal. The shared gsk CLI login
+ * (~/.legacy-cloud-tool-cli) is untouched — terminal gsk and Claw keep working.
  */
-export async function genofficeLogout(): Promise<void> {
+export async function gladofficeLogout(): Promise<void> {
   const auth = loadGenofficeAuth()
   if (auth?.accessToken && auth.keyId) {
     const controller = new AbortController()
@@ -484,6 +485,6 @@ export function resetGenofficeAuthCache(): void {
 }
 
 /** Test hook: whether the proxy fallback channel is currently preferred. */
-export function genofficeProxyFallbackPreferred(): boolean {
+export function gladofficeProxyFallbackPreferred(): boolean {
   return proxyFallbackPreferred
 }

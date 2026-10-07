@@ -2,9 +2,9 @@
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
-import { htmlDir, htmlLang, type Lang } from '@genoffice/i18n'
+import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
 type BrowserTheme = 'light' | 'dark' | 'system'
-import { DEFAULT_AI_PANEL_PREFS } from '@genoffice/ui'
+import { DEFAULT_AI_PANEL_PREFS } from '@gladoffice/ui'
 
 export function signal<T extends unknown[] = []>() {
   const listeners = new Set<(...args: T) => void>()

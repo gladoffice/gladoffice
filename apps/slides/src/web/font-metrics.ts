@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { FontMetricsProvider, FontMetrics, RunStyle } from '@genoffice/pptx-render'
+import type { FontMetricsProvider, FontMetrics, RunStyle } from '@gladoffice/pptx-render'
 import { displayFontFamily } from '../renderer/konva-adapter'
 import { documentFallbackFamily, loadValueFonts } from '../../../sheets/src/web/lazy-fonts'
-import type { OpenedPptx } from '@genoffice/pptx-engine'
+import type { OpenedPptx } from '@gladoffice/pptx-engine'
 
 /** Browser Canvas uses the browser's native shaping engine, including RTL,
  * ligatures, combining marks, and CJK fallback. Measure and paint use one face. */

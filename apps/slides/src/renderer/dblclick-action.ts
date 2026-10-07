@@ -1,4 +1,6 @@
-import type { RenderNode } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { RenderNode } from '@gladoffice/pptx-render'
 import { contextualTabFor, type ContextTab } from './components/context-tabs'
 
 export type DblClickAction =

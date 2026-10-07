@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -25,7 +27,7 @@ function hugePagePdf(): Buffer {
 }
 
 test('image-sized PDF opens at true fit-to-width, not the old 50% zoom floor', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'genoffice-pdf-fit-'))
+  const dir = await mkdtemp(join(tmpdir(), 'gladoffice-pdf-fit-'))
   const pdfPath = join(dir, 'huge.pdf')
   await writeFile(pdfPath, hugePagePdf())
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Weight contract of the JP Mincho fallback alias (fonts.css): Word's
  * Japanese serif faces ship no bold and Word synthesizes uniform thick
@@ -17,7 +19,7 @@ function facesOf(family: string): string[] {
 }
 
 describe('JP Mincho fallback aliases synthesize bold', () => {
-  for (const family of ['GenOffice Hiragino Mincho', 'GenOffice MS Mincho']) {
+  for (const family of ['GladOffice Hiragino Mincho', 'GladOffice MS Mincho']) {
     it(`${family} registers weight-normal faces only`, () => {
       const faces = facesOf(family)
       expect(faces.length).toBeGreaterThan(0)

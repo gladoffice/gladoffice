@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Modified by GladOffice: browser adaptation and branding.
 name: Bug report
 description: Something is broken or behaves unexpectedly
 labels: [bug]
@@ -8,11 +10,11 @@ body:
       label: App
       description: Which part of the suite is affected?
       options:
-        - GenOffice Docs (docs)
-        - GenOffice Sheets (sheets)
-        - GenOffice Slides (slides)
-        - GenOffice PDF (pdf)
-        - GenOffice Markdown (markdown)
+        - GladOffice Docs (docs)
+        - GladOffice Sheets (sheets)
+        - GladOffice Slides (slides)
+        - GladOffice PDF (pdf)
+        - GladOffice Markdown (markdown)
         - Shell / home screen
         - AI panel / providers
         - Build / packaging

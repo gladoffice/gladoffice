@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * In Electron main processes AI requests run on Node's fetch (undici), which
  * connects directly instead of going through Chromium's network stack. Under
@@ -22,7 +24,7 @@ export function setRescueFetch(fn: FetchLike | null): void {
  * clients to identify themselves and flags "broad" user agents). Main
  * processes refine the default with the app version.
  */
-export const AI_DEFAULT_USER_AGENT = 'GenOffice'
+export const AI_DEFAULT_USER_AGENT = 'GladOffice'
 
 let userAgent = AI_DEFAULT_USER_AGENT
 

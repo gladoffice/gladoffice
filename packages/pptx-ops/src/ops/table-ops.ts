@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Table and chart edit ops. Structure changes (merge/insert/delete) and style
  * edits reparse the slide, which regenerates element ids — those ops report
@@ -21,12 +23,12 @@ import {
   type TableMergeOp,
   type TableStructureOp,
   type TableStyleEdit,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import {
   BUILTIN_TABLE_STYLES,
   editTableStyle,
   resolveBuiltinTableStyleId,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import type { EditParagraph } from '../types'
 import { applyEditParagraphs, collectParagraphFormatPatches } from '../edit-text'
 import { GuidedError, register, resolveElement, type Op, type OpRecord } from './registry'

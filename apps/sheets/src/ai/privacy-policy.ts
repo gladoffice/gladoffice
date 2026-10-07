@@ -1,4 +1,6 @@
-import type { CellScalar } from '@genoffice/xlsx-gateway/domain/workbook.types'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
 export type UploadPolicy = 'allow' | 'redact' | 'statistics-only' | 'deny'
 

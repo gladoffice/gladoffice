@@ -1,4 +1,6 @@
-import { parseChartPartXml, type ChartDisplay } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import { parseChartPartXml, type ChartDisplay } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import {
   CHART_TITLE_ROW_PX,

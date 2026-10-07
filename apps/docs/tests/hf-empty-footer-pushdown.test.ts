@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import type { HfPartInfo, SectionSettings } from '@genoffice/docx-engine'
+import type { HfPartInfo, SectionSettings } from '@gladoffice/docx-engine'
 import { hfFromPart } from '../src/renderer/doc-state'
 import { hfHasVisibleContent } from '../src/renderer/editor/hf-dom'
 import { estimateHfHeight } from '../src/renderer/line-metrics'

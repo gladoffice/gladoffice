@@ -1,4 +1,6 @@
-import type { Block, TableModel } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { Block, TableModel } from '@gladoffice/docx-engine'
 
 /**
  * Opening tiers by document weight = blocks + characters / CHARS_PER_BLOCK.

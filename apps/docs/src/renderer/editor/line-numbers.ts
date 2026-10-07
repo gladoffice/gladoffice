@@ -1,4 +1,6 @@
-import type { LineNumbering, SectionInfo } from '@genoffice/docx-engine'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { LineNumbering, SectionInfo } from '@gladoffice/docx-engine'
 import { sectionBidi, sectionColGeom } from '../pagination-sections'
 import type { BlockBox, BlockMetaOf } from '../pagination-types'
 import { pageFramesFromGaps } from './pagination-gaps'

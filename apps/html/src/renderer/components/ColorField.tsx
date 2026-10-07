@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { createPortal } from 'react-dom'
-import { ColorPicker, useDismissablePopover } from '@genoffice/ui'
+import { ColorPicker, useDismissablePopover } from '@gladoffice/ui'
 import { useI18n } from '../i18n/locale'
 
 const POP_WIDTH = 260

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Shape Format Arrange: the stacking commands the ribbon and the object
  * context menu share. Ranks are document-global among floating anchors, and
@@ -7,7 +9,7 @@
 import { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { describe, expect, it } from 'vitest'
-import { parseDocx, type TextboxDisplay } from '@genoffice/docx-engine'
+import { parseDocx, type TextboxDisplay } from '@gladoffice/docx-engine'
 import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,

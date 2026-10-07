@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Element/style actions extracted from App.tsx: fonts, paragraph
  * format, fill/stroke, background, theme, table style, and chart edits.
  * Functions read the latest App state through ActionCtx.
  */
-import type { ShapeRenderNode } from '@genoffice/pptx-render'
+import type { ShapeRenderNode } from '@gladoffice/pptx-render'
 import type {
   EditBackgroundOp,
   EditChartOp,
@@ -11,7 +13,7 @@ import type {
   EditTableStyleOp,
   GradientFillSpec,
 } from '../shared/ipc'
-import type { FontSizeStep } from '@genoffice/pptx-ops/font-size'
+import type { FontSizeStep } from '@gladoffice/pptx-ops/font-size'
 import type { ActionCtx } from './action-context'
 import { FIT_WIDTH } from './app-constants'
 import {

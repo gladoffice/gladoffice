@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
-import { applyDvRules } from '@genoffice/xlsx-gateway/gateway/xlsx-dv'
+import { applyDvRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import { toUniverDvRule } from '../src/renderer/univer-sync'
 
 const SHEET =

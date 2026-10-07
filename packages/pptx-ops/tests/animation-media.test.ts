@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, it, expect, beforeAll } from 'vitest'
 import {
   addElement,
@@ -6,7 +8,7 @@ import {
   openPptx,
   getSlideAnimations,
   type OpenedPptx,
-} from '@genoffice/pptx-engine'
+} from '@gladoffice/pptx-engine'
 import { runTxn } from '../src/ops/executor'
 import '../src/ops/index'
 

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Connector lines with a gradient stroke (<a:ln><a:gradFill>): theme divider
  * rules fade in from transparent ends, so drawing them in the first stop's
  * color alone made them vanish from the canvas while PowerPoint shows them.
  */
 import { describe, expect, it } from 'vitest'
-import type { RenderStroke } from '@genoffice/pptx-render'
+import type { RenderStroke } from '@gladoffice/pptx-render'
 import {
   connectorHeadColor,
   connectorStrokeProps,

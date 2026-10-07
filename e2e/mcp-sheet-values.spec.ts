@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
 import { existsSync } from 'node:fs'
@@ -139,9 +141,9 @@ async function connect(port: number) {
 test.describe('MCP sheet values and addressing', () => {
   test('a repeating formula stays a number in the result, the read and the file', async () => {
     const port = await freePort()
-    const outDir = await mkdtemp(join(tmpdir(), 'genoffice-sheet-values-'))
+    const outDir = await mkdtemp(join(tmpdir(), 'gladoffice-sheet-values-'))
     const outFile = join(outDir, 'values.xlsx')
-    const userDataDir = await mkdtemp(join(tmpdir(), 'genoffice-sheet-values-userdata-'))
+    const userDataDir = await mkdtemp(join(tmpdir(), 'gladoffice-sheet-values-userdata-'))
     // seed settings that skip onboarding and turn MCP on (launchShell only
     // writes its own file when onboardingSeen/settings are passed)
     const { writeFile } = await import('node:fs/promises')
@@ -165,7 +167,7 @@ test.describe('MCP sheet values and addressing', () => {
 
       const created = await call('create_session', { family: 'xlsx' })
       expect(created.isError, created.text).toBeFalsy()
-      await waitForPageWithUrl(app, 'genoffice-app://sheets')
+      await waitForPageWithUrl(app, 'gladoffice-app://sheets')
 
       // =1/3 in a default-width column is the case that rendered as "0.333333"
       const applied = await call('apply_sheet_ops', {
@@ -213,7 +215,7 @@ test.describe('MCP sheet values and addressing', () => {
 
   test('addresses worksheets by name after a reopen (ids do not survive)', async () => {
     const port = await freePort()
-    const outDir = await mkdtemp(join(tmpdir(), 'genoffice-sheet-names-'))
+    const outDir = await mkdtemp(join(tmpdir(), 'gladoffice-sheet-names-'))
     const workbookPath = join(outDir, 'two-sheets.xlsx')
     // build a two-sheet workbook with the repo's CLI, the way a user's file exists
     const { execFileSync } = await import('node:child_process')
@@ -231,7 +233,7 @@ test.describe('MCP sheet values and addressing', () => {
     execFileSync(
       process.execPath,
       [
-        join(APP_ROOT, 'packages', 'cli', 'dist', 'genoffice.cjs'),
+        join(APP_ROOT, 'packages', 'cli', 'dist', 'gladoffice.cjs'),
         'create',
         '--type',
         'xlsx',
@@ -244,7 +246,7 @@ test.describe('MCP sheet values and addressing', () => {
     )
     expect(existsSync(workbookPath)).toBe(true)
 
-    const userDataDir = await mkdtemp(join(tmpdir(), 'genoffice-sheet-names-userdata-'))
+    const userDataDir = await mkdtemp(join(tmpdir(), 'gladoffice-sheet-names-userdata-'))
     await writeFile(
       join(userDataDir, 'app-settings.json'),
       JSON.stringify({ onboardingSeen: true, mcpEnabled: true, mcpPort: port }),
@@ -252,7 +254,7 @@ test.describe('MCP sheet values and addressing', () => {
     const launched = await launchShell({
       videoDir: 'mcp-sheet-names',
       userDataDir,
-      env: { GENOFFICE_DEBUG_HOOKS: '1' },
+      env: { GLADOFFICE_DEBUG_HOOKS: '1' },
     })
     const { app, page } = launched
     try {
@@ -261,17 +263,17 @@ test.describe('MCP sheet values and addressing', () => {
 
       // open the user's file through the app's own routing — NOT a session,
       // so its sheet ids are whatever that open produced
-      const opened = await call('open_in_genoffice', { path: workbookPath })
+      const opened = await call('open_in_gladoffice', { path: workbookPath })
       expect(opened.isError, opened.text).toBeFalsy()
       const editorTab = page.locator('.tab-bar .tab-item:not(.tab-home)')
       await expect(editorTab).toHaveCount(1)
-      const editorPage = await waitForPageWithUrl(app, 'genoffice-app://sheets')
+      const editorPage = await waitForPageWithUrl(app, 'gladoffice-app://sheets')
 
       const activeSheetName = async (): Promise<string | null> =>
         editorPage.evaluate(() => {
           const api = (
             window as unknown as {
-              __genofficeDebug?: {
+              __gladofficeDebug?: {
                 univerAPI?: {
                   getActiveWorkbook(): {
                     getActiveSheet(): { getSheetName(): string } | null
@@ -279,7 +281,7 @@ test.describe('MCP sheet values and addressing', () => {
                 }
               }
             }
-          ).__genofficeDebug?.univerAPI
+          ).__gladofficeDebug?.univerAPI
           return api?.getActiveWorkbook()?.getActiveSheet()?.getSheetName() ?? null
         })
 

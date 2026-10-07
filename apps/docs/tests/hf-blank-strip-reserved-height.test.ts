@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { HfParagraph } from '@genoffice/docx-engine'
+import type { HfParagraph } from '@gladoffice/docx-engine'
 import { hfHasVisibleContent, hfReservedHeightPx } from '../src/renderer/editor/hf-dom'
 import { estimateHfHeight } from '../src/renderer/line-metrics'
 

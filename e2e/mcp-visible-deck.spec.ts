@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { test, expect } from '@playwright/test'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
 import { existsSync } from 'node:fs'
@@ -104,9 +106,9 @@ async function waitForHealth(port: number, timeoutMs = 20_000): Promise<void> {
 test.describe('MCP visible deck session', () => {
   test('creates, edits and saves a pptx through a visible slides tab', async () => {
     const port = await freePort()
-    const outDir = await mkdtemp(join(tmpdir(), 'genoffice-mcp-deck-'))
+    const outDir = await mkdtemp(join(tmpdir(), 'gladoffice-mcp-deck-'))
     const outFile = join(outDir, 'mcp-deck.pptx')
-    const userDataDir = await mkdtemp(join(tmpdir(), 'genoffice-mcp-deck-userdata-'))
+    const userDataDir = await mkdtemp(join(tmpdir(), 'gladoffice-mcp-deck-userdata-'))
     await writeFile(
       join(userDataDir, 'app-settings.json'),
       JSON.stringify({ onboardingSeen: true, mcpEnabled: true, mcpPort: port }),
@@ -156,7 +158,7 @@ test.describe('MCP visible deck session', () => {
       // the shell UI shows a real slides tab (the visible half of the feature)
       const editorTab = page.locator('.tab-bar .tab-item:not(.tab-home)')
       await expect(editorTab).toHaveCount(1)
-      const editorPage = await waitForPageWithUrl(app, 'genoffice-app://slides')
+      const editorPage = await waitForPageWithUrl(app, 'gladoffice-app://slides')
 
       // the visible tab really renders the deck (slide canvas mounted, blank
       // slide painted). Snapshot every painted canvas: MCP edits live in the

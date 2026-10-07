@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
 
 export const it = {
   aiComposerPlaceholderBuild: 'Descrivi la tabella, i dati o il grafico da creare…',
   aiEmptyBuildTitle: "Lascia che l'IA costruisca questa cartella di lavoro",
   aiEmptyBuildBody: 'Descrivi la tabella, i dati o il grafico che ti servono: l’IA li crea subito.',
-  aiGskLoginBtn: 'Accedi a Genspark',
+  aiGskLoginBtn: 'Accedi a LegacyCloud',
   aiUndelivered: 'Non inviato',
   aiRetry: 'Riprova',
   aiOpenAssistant: "Apri l'assistente IA",
@@ -49,13 +51,13 @@ export const it = {
   aiFileTooltip:
     'SHA-256 {sha}\nIl salvataggio riscrive solo le voci modificate; tutto il resto viene conservato.',
   aiFileMeta: '{sheets} fogli · {entries} voci',
-  aiGensparkAccount: 'Account Genspark',
+  aiLegacyCloudAccount: 'Account LegacyCloud',
   aiAccountChecking: 'Verifica in corso…',
   aiLoggedIn: 'Accesso effettuato',
   aiLoggedInAs: 'Accesso effettuato: {email}',
-  aiNotLoggedIn: 'Accesso non effettuato (le funzioni IA richiedono un account Genspark)',
+  aiNotLoggedIn: 'Accesso non effettuato (le funzioni IA richiedono un account LegacyCloud)',
   aiWaitingBrowserLogin: "In attesa dell'accesso nel browser…",
-  aiLoginGenspark: 'Accedi a Genspark',
+  aiLoginLegacyCloud: 'Accedi a LegacyCloud',
   aiModel: 'Modello',
   aiCancel: 'Annulla',
   aiSave: 'Salva',
@@ -66,7 +68,7 @@ export const it = {
   aiNetworkError:
     'Problema di rete: impossibile raggiungere il servizio IA. Controlla la connessione e riprova',
   aiCreditsExhausted:
-    'I tuoi crediti Genspark sono esauriti. Ricarica su genspark.ai/pricing e riprova',
+    'I tuoi crediti LegacyCloud sono esauriti. Ricarica su legacyCloud.ai/pricing e riprova',
   aiToolWorkbookContext: 'Lettura delle informazioni della cartella di lavoro',
   aiToolReadRange: "Lettura dell'intervallo",
   aiToolReadRangeOf: "Lettura dell'intervallo {range}",

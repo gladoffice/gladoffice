@@ -1,4 +1,6 @@
-import type { PictureRenderNode, RenderNode, RenderSlide } from '@genoffice/pptx-render'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { PictureRenderNode, RenderNode, RenderSlide } from '@gladoffice/pptx-render'
 
 /**
  * Freehand ink (Draw tab) — editor-side model. Same mechanism as apps/docs ink, but a

@@ -1,14 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   allowedByValueFilter,
   matchesLabelFilter,
-} from '@genoffice/xlsx-gateway/domain/pivot-filters'
+} from '@gladoffice/xlsx-gateway/domain/pivot-filters'
 import {
   growPivotDefinition,
   recomputePivotData,
-} from '@genoffice/xlsx-gateway/domain/pivot-engine'
-import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+} from '@gladoffice/xlsx-gateway/domain/pivot-engine'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 describe('pivot filter primitives', () => {
   it('matches labels case-insensitively', () => {

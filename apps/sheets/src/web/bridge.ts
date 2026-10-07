@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { blankXlsxBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
-import { sha256 } from '@genoffice/xlsx-gateway/gateway/xlsx-core'
-import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { sha256 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { Buffer } from 'buffer'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'

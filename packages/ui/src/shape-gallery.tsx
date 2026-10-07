@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 /**
  * Shared shape-gallery definitions for the office apps: one list of preset
  * shapes (grouped like PowerPoint's Shapes dropdown) and one geometry source
@@ -7,7 +9,7 @@
  */
 // Deep import: preset-geometry is dependency-free, keeping the heavy render/engine
 // sources out of every consumer app's type graph
-import { isPillPreset, presetPath, presetPolygon } from '@genoffice/pptx-render/preset-geometry'
+import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
 
 export interface ShapeGalleryShape {
   prst: string

@@ -1,4 +1,6 @@
-import type { TxnResult } from '@genoffice/pptx-ops'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
+import type { TxnResult } from '@gladoffice/pptx-ops'
 import { classifyOpError, opSuggestion } from '../op-errors'
 import { CliError, EXIT } from '../result'
 

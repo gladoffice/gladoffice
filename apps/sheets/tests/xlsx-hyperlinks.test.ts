@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 
 import {
   applyHyperlinkEdits,
   ensureRelationshipNamespace,
-} from '@genoffice/xlsx-gateway/gateway/xlsx-hyperlinks'
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-hyperlinks'
 
 const WORKSHEET =
   '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"' +

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import {
   CLI_BUNDLE,
@@ -42,7 +44,7 @@ describe('packaged CLI version', () => {
   })
 
   it('builds into the bundle packaging ships', () => {
-    expect(CLI_BUNDLE.endsWith('genoffice.cjs')).toBe(true)
+    expect(CLI_BUNDLE.endsWith('gladoffice.cjs')).toBe(true)
   })
 })
 

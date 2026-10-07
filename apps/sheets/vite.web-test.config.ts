@@ -21,7 +21,7 @@ export default defineConfig({
           const local = resolve(root, 'packages', id.split('/')[1]!, 'src/index.ts')
           return existsSync(local) ? local : resolve(root, other[id])
         }
-        if (!id.startsWith('@genoffice/')) return
+        if (!id.startsWith('@gladoffice/')) return
         const [, name, ...rest] = id.split('/')
         const dir = resolve(root, 'packages', name!)
         if (!existsSync(resolve(dir, 'package.json'))) return
