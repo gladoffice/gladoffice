@@ -56,4 +56,30 @@ describe('browser-only shared provider compatibility', () => {
     )
     expect(source).not.toContain('node:')
   })
+  it('matches the production policy for local HTTP and HTTPS IPv6 providers', () => {
+    const provider = getProviderAdapter('custom')
+    expect(() =>
+      provider.resolveEndpoint({
+        apiKey: '',
+        model: '',
+        baseUrl: 'http://[::1]:11434/v1',
+      }),
+    ).toThrow('use http://localhost or http://127.0.0.1')
+    expect(
+      provider.resolveEndpoint({
+        apiKey: '',
+        model: '',
+        baseUrl: 'https://[::1]:11434/v1',
+      }).baseUrl,
+    ).toBe('https://[::1]:11434/v1')
+    for (const host of ['localhost', '127.0.0.1']) {
+      expect(
+        provider.resolveEndpoint({
+          apiKey: '',
+          model: '',
+          baseUrl: `http://${host}:11434/v1`,
+        }).baseUrl,
+      ).toBe(`http://${host}:11434/v1`)
+    }
+  })
 })

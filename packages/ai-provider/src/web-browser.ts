@@ -119,7 +119,11 @@ export function getProviderAdapter(provider: AiProviderId) {
       } catch {
         throw new Error('A custom provider requires a full API base URL.')
       }
-      const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+      if (url.protocol === 'http:' && url.hostname === '[::1]')
+        throw new Error(
+          'For local HTTP endpoints, use http://localhost or http://127.0.0.1. IPv6 HTTP is blocked by the browser security policy.',
+        )
+      const local = ['localhost', '127.0.0.1'].includes(url.hostname)
       if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local))
         throw new Error('Custom providers require HTTPS or local HTTP.')
       if (url.username || url.password || url.search || url.hash)

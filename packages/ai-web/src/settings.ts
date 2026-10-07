@@ -5,7 +5,26 @@ import { PROVIDERS } from './types'
 
 const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
 const VAULT_KEY = '__gladofficeAiSessionVault'
-type VaultHost = typeof globalThis & { [VAULT_KEY]?: AiConfiguration | null }
+const REVISION_KEY = '__gladofficeAiSessionRevision'
+type VaultHost = typeof globalThis & {
+  [VAULT_KEY]?: AiConfiguration | null
+  [REVISION_KEY]?: number
+}
+export interface ConfigurationUpdateResult {
+  configuration: AiConfiguration
+  warning?: string
+}
+export interface ForgetConfigurationResult {
+  warning?: string
+}
+
+function nextRevision(host: VaultHost): number {
+  return (host[REVISION_KEY] = (host[REVISION_KEY] ?? 0) + 1)
+}
+function copyVault(host: VaultHost): AiConfiguration | null {
+  const configuration = host[VAULT_KEY]
+  return configuration ? { ...configuration } : null
+}
 
 /** Same-origin editor frames share only this in-memory vault. Keys never use postMessage. */
 function vault(): VaultHost {
@@ -31,7 +50,11 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     } catch {
       throw new Error('Enter the full custom API base URL.')
     }
-    const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+    if (url.protocol === 'http:' && url.hostname === '[::1]')
+      throw new Error(
+        'For local HTTP endpoints, use http://localhost or http://127.0.0.1. IPv6 HTTP is blocked by the browser security policy.',
+      )
+    const loopback = ['localhost', '127.0.0.1'].includes(url.hostname)
     if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))
       throw new Error('Custom endpoints must use HTTPS (or HTTP on localhost).')
     if (url.username || url.password || url.search || url.hash)
@@ -53,8 +76,13 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
 }
 export async function getConfiguration(): Promise<AiConfiguration | null> {
   const host = vault()
-  if (host[VAULT_KEY] !== undefined) return host[VAULT_KEY] ? { ...host[VAULT_KEY] } : null
+  if (host[VAULT_KEY] !== undefined) return copyVault(host)
+  const revision = host[REVISION_KEY] ?? 0
   const saved = await platform.settings.get<AiConfiguration | null>(STORAGE_KEY, null)
+  // A slow persisted read must not resurrect a key the user has just forgotten
+  // or replace a newly chosen memory-only key in another editor frame.
+  if ((host[REVISION_KEY] ?? 0) !== revision || host[VAULT_KEY] !== undefined)
+    return copyVault(host)
   if (!saved) return null
   try {
     const configuration = validateConfiguration(saved)
@@ -65,14 +93,38 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
     return null
   }
 }
-/** Persistence is never implicit. Unchecking remember also removes an older remembered key. */
-export async function setConfiguration(input: AiConfiguration): Promise<AiConfiguration> {
+/** Persistence is never implicit; failed removal of an older key is disclosed. */
+export async function setConfiguration(input: AiConfiguration): Promise<ConfigurationUpdateResult> {
   const config = validateConfiguration(input)
-  await platform.settings.set(STORAGE_KEY, config.remember ? config : null)
-  vault()[VAULT_KEY] = config
-  return { ...config }
+  const host = vault()
+  const revision = nextRevision(host)
+  if (!config.remember) host[VAULT_KEY] = config
+  try {
+    await platform.settings.set(STORAGE_KEY, config.remember ? config : null)
+  } catch (error) {
+    if (config.remember) throw error
+    return {
+      configuration: { ...config },
+      warning:
+        'Ready for this session. The new key was not stored, but a previously saved key may remain in browser storage and return after reload. Clear this site’s data in browser settings to remove it.',
+    }
+  }
+  if ((host[REVISION_KEY] ?? 0) === revision) host[VAULT_KEY] = config
+  return { configuration: { ...config } }
 }
-export async function forgetConfiguration(): Promise<void> {
-  await platform.settings.set(STORAGE_KEY, null)
-  vault()[VAULT_KEY] = null
+export async function forgetConfiguration(): Promise<ForgetConfigurationResult> {
+  const host = vault()
+  nextRevision(host)
+  // Revocation takes effect immediately, even while storage is blocked or a
+  // prior settings read/write is pending. Null also suppresses future reloads.
+  host[VAULT_KEY] = null
+  try {
+    await platform.settings.set(STORAGE_KEY, null)
+    return {}
+  } catch {
+    return {
+      warning:
+        'The key is disabled for this page, but a previously saved key may remain in browser storage. Clear this site’s data in browser settings to remove it.',
+    }
+  }
 }
