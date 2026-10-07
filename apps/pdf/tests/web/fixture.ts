@@ -10,9 +10,11 @@ declare global {
     testSave(): Promise<number[]>
     testReopen(): Promise<void>
     testDirty: boolean
+    testDirtyGeneration: number
   }
 }
 let file: OfficeFile
+window.testDirtyGeneration = 0
 window.testReady = (async () => {
   const doc = await PDFDocument.create()
   const page = doc.addPage([595, 842])
@@ -33,6 +35,7 @@ window.testReady = (async () => {
       platform,
       onDirty: (dirty) => {
         window.testDirty = dirty
+        if (dirty) window.testDirtyGeneration += 1
       },
       onTitle: (title) => {
         document.title = title

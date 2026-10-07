@@ -48,7 +48,13 @@ try {
   await page.getByPlaceholder('Enter comment…').fill('Browser saved annotation')
   await page.locator('.pdf-note-draft-actions button.primary').click()
   assert.equal(await page.evaluate(() => window.testDirty), true)
+  const generationBeforeSave = await page.evaluate(() => window.testDirtyGeneration)
   const saved = await page.evaluate(() => window.testSave())
+  assert.equal(
+    await page.evaluate(() => window.testDirtyGeneration),
+    generationBeforeSave,
+    'Serialization must not count as a new edit',
+  )
   const doc = await PDFDocument.load(Uint8Array.from(saved))
   const annotations = doc.getPage(0).node.lookup(PDFName.of('Annots'), PDFArray)
   const comments = annotations

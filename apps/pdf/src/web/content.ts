@@ -88,14 +88,12 @@ export async function applyBrowserContent(
     if (edit.kind !== 'insertImage')
       throw new Error('Existing image editing is unavailable in this browser build.')
     const image = await doc.embedPng(edit.image)
-    doc
-      .getPage(edit.pageIndex)
-      .drawImage(image, {
-        x: edit.rect[0],
-        y: edit.rect[1],
-        width: edit.rect[2] - edit.rect[0],
-        height: edit.rect[3] - edit.rect[1],
-      })
+    doc.getPage(edit.pageIndex).drawImage(image, {
+      x: edit.rect[0],
+      y: edit.rect[1],
+      width: edit.rect[2] - edit.rect[0],
+      height: edit.rect[3] - edit.rect[1],
+    })
   }
 }
 /** Match complete annotation identity before deletion. Never use object number alone. */
