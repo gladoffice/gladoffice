@@ -58,7 +58,8 @@
     "react-dom": "^19.2.4",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "@tiptap/extension-code": "3.31.0"
   },
   "author": "GenOffice",
   "dependencies": {
@@ -67,6 +68,9 @@
     "json5": "^2.2.3",
     "mermaid": "^11.17.2",
     "wavedrom": "^3.7.0",
-    "pdfjs-dist": "^6.2.108"
-  }
+    "pdfjs-dist": "^6.2.108",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ai-web": "*"
+  },
+  "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved."
 }

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: sandboxed srcdoc replaces the desktop preview protocol.
+import { getBrowserPreview } from '../../web/preview'
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import { isFromInspector, type FromInspector, type ToInspector } from './inspector-protocol'
 import { DraftPreview } from './DraftPreview'
@@ -57,7 +60,8 @@ export const PreviewFrame = forwardRef<PreviewFrameHandle, Props>(function Previ
         ref={frameRef}
         className="preview-frame"
         title={t('viewPreview')}
-        src={src}
+        src={getBrowserPreview() === undefined ? src : undefined}
+        srcDoc={getBrowserPreview()}
         onLoad={onLoad}
         sandbox="allow-scripts allow-forms allow-popups allow-modals"
         referrerPolicy="no-referrer"

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser serialization and dirty-state integration.
+import { getDocsWebHost } from '../web/host'
 import { scriptFontHtml } from './editor/script-fonts'
 import { DOC_CSS_COMMITTED_EVENT } from './editor/cjk-punct-shrink'
 import { justifyShrinkPluginKey } from './editor/justify-shrink'
@@ -372,6 +375,7 @@ import {
   type PendingNumbering,
 } from './doc-state'
 import {
+  buildDocBytes,
   applyAiDocContent as applyAiDocContentImpl,
   exportPdf as exportPdfImpl,
   exportHtml as exportHtmlImpl,
@@ -385,7 +389,7 @@ import {
   type PendingPdfExport,
 } from './file-actions'
 import { BlockIndex } from './pagination-index'
-import { isPhasedContentPending } from './phased-content'
+import { isPhasedContentPending, waitForFullContent } from './phased-content'
 import { sameSectionInfos } from './pagination-sections'
 import {
   blocksKeepSlicing,
@@ -1032,7 +1036,8 @@ export function App() {
     otherName: string
     entries: CompareEntry[]
   } | null>(null)
-  const [autoSave, setAutoSave] = useAutoSavePref('aidocs.autoSave', window.desktop)
+  const [desktopAutoSave, setAutoSave] = useAutoSavePref('aidocs.autoSave', window.desktop)
+  const autoSave = getDocsWebHost() ? false : desktopAutoSave
   // tab closed but this renderer kept alive (shell freeze workaround): go inert
   const [tornDown, setTornDown] = useState(false)
   const [aiPreset, setAiPreset] = useState<{
@@ -1388,6 +1393,7 @@ export function App() {
     // typing in the main document takes ribbon routing back from any textbox
     onFocus: () => setActiveSubEditor(null),
     onUpdate: () => {
+      getDocsWebHost()?.onDirty(true)
       dirtyRef.current = true
       forceRender()
     },
@@ -5135,6 +5141,19 @@ export function App() {
   const anyDirtyRef = useRef(false)
   const hasUnsavedChanges = isDocDirty(fileCtxRef.current)
   anyDirtyRef.current = hasUnsavedChanges
+
+  // The web shell owns persistence; serialization must never mark the document saved.
+  useEffect(() => { getDocsWebHost()?.onDirty(hasUnsavedChanges) }, [hasUnsavedChanges])
+  useEffect(() => {
+    if (!editor || !doc || docLoading) return
+    return getDocsWebHost()?.register(async () => {
+      await waitForFullContent()
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      const bytes = await buildDocBytes(fileCtxRef.current)
+      if (!bytes) throw new Error('The document is not ready to save')
+      return { bytes, name: fileCtxRef.current.doc?.fileName ?? 'Untitled.docx' }
+    })
+  }, [editor, doc, docLoading])
 
   // close guard: the main process queries dirty state before closing a tab/window; choosing "Save" runs a full save and reports back
   useEffect(() => {
