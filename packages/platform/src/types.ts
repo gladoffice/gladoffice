@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'markdown' | 'html'
+
+/** IDs are opaque browser-local references. They are never operating-system paths. */
+export interface OfficeFile {
+  id: string
+  name: string
+  bytes: Uint8Array
+  mimeType: string
+  lastModified: number
+}
+
+export interface EditorContext {
+  file?: OfficeFile
+  platform: Platform
+  onDirty(dirty: boolean): void
+  onTitle(title: string): void
+}
+
+export interface EditorHandle {
+  save(): Promise<OfficeFile>
+  dispose(): void
+  focus?(): void
+}
+
+export interface OpenOptions {
+  accept?: string[]
+  multiple?: boolean
+}
+export interface SaveOptions {
+  saveAs?: boolean
+}
+export interface SaveResult {
+  file: OfficeFile
+  /** Download means the browser download was requested, not that disk persistence was verified. */
+  method: 'file-system' | 'download'
+  persistedLocally: boolean
+}
+export type PlatformEvent =
+  | { type: 'saved'; result: SaveResult }
+  | { type: 'error'; error: Error; operation: string }
+  | { type: 'settings-changed'; key: string; value: unknown }
+
+export interface Platform {
+  files: {
+    open(options?: OpenOptions): Promise<OfficeFile[]>
+    fromFile(file: File): Promise<OfficeFile>
+    save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
+    get(id: string): Promise<OfficeFile | undefined>
+    recent(): Promise<OfficeFile[]>
+    remove(id: string): Promise<void>
+    lastSaveResult(id: string): SaveResult | undefined
+  }
+  settings: {
+    get<T>(key: string, fallback: T): Promise<T>
+    set<T>(key: string, value: T): Promise<void>
+  }
+  autosave: {
+    put(file: OfficeFile): Promise<void>
+    get(id: string): Promise<OfficeFile | undefined>
+    list(): Promise<OfficeFile[]>
+    remove(id: string): Promise<void>
+  }
+  clipboard: { readText(): Promise<string>; writeText(text: string): Promise<void> }
+  dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
+  subscribe(listener: (event: PlatformEvent) => void): () => void
+}
+
+/** Structural subset: browsers without File System Access still compile and run this package. */
+export interface BrowserFileHandle {
+  readonly name: string
+  getFile(): Promise<File>
+  isSameEntry?(other: unknown): Promise<boolean>
+  queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
+  requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
+  createWritable(): Promise<{
+    write(bytes: Uint8Array<ArrayBuffer>): Promise<void>
+    close(): Promise<void>
+    abort?(reason?: unknown): Promise<void>
+  }>
+}
+
+export interface PickerType {
+  description?: string
+  accept: Record<string, string[]>
+}
+export interface BrowserPickers {
+  showOpenFilePicker?(options: {
+    multiple: boolean
+    types?: PickerType[]
+  }): Promise<BrowserFileHandle[]>
+  showSaveFilePicker?(options: {
+    suggestedName: string
+    types?: PickerType[]
+  }): Promise<BrowserFileHandle>
+}
+
+export interface StoredFile {
+  id: string
+  file: OfficeFile
+  accessedAt: number
+}
+export interface StoredHandle {
+  id: string
+  handle: BrowserFileHandle
+}
+export type StoreName = 'files' | 'handles' | 'autosaves' | 'settings'
+export interface StorageMutation {
+  store: StoreName
+  key: string
+  value?: unknown
+  delete?: boolean
+  ifFileEquals?: OfficeFile
+}
+/** Injectable storage contract used by unit tests; browser default is durable IndexedDB. */
+export interface PlatformStorage {
+  get<T>(store: StoreName, key: string): Promise<T | undefined>
+  all<T>(store: StoreName): Promise<T[]>
+  write(mutations: StorageMutation[]): Promise<void>
+}

@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: Apache-2.0
+import { PlatformError, platformError } from './errors'
+import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from './types'
+
+/** Compare recovery content, not timestamps: a later identical recovery is still redundant. */
+export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile): boolean {
+  return Boolean(
+    left &&
+    left.id === right.id &&
+    left.name === right.name &&
+    left.mimeType === right.mimeType &&
+    left.bytes.length === right.bytes.length &&
+    left.bytes.every((byte, index) => byte === right.bytes[index]),
+  )
+}
+
+/** Every write resolves after transaction completion, never just after a request succeeds. */
+export class IndexedDbStorage implements PlatformStorage {
+  private database?: Promise<IDBDatabase>
+  constructor(
+    private readonly name = 'gladoffice-browser-v1',
+    private readonly factory: () => IDBFactory | undefined = () => globalThis.indexedDB,
+  ) {}
+
+  private open(): Promise<IDBDatabase> {
+    if (this.database) return this.database
+    const factory = this.factory()
+    if (!factory)
+      return Promise.reject(
+        new PlatformError(
+          'This browser cannot open local storage. Documents cannot be recovered after closing the tab.',
+          'storage-unavailable',
+          'Open local storage',
+        ),
+      )
+    this.database = new Promise<IDBDatabase>((resolve, reject) => {
+      let request: IDBOpenDBRequest
+      try {
+        request = factory.open(this.name, 1)
+      } catch (error) {
+        reject(platformError(error, 'Open local storage'))
+        return
+      }
+      let settled = false
+      request.onupgradeneeded = () => {
+        const db = request.result
+        for (const store of ['files', 'handles', 'autosaves', 'settings']) {
+          if (!db.objectStoreNames.contains(store)) db.createObjectStore(store)
+        }
+      }
+      request.onerror = () => {
+        settled = true
+        reject(platformError(request.error, 'Open local storage'))
+      }
+      request.onblocked = () => {
+        settled = true
+        reject(
+          new PlatformError(
+            'Another GladOffice tab is blocking a storage update. Close that tab and retry.',
+            'storage-unavailable',
+            'Open local storage',
+          ),
+        )
+      }
+      request.onsuccess = () => {
+        const db = request.result
+        if (settled) {
+          db.close()
+          return
+        }
+        db.onversionchange = () => {
+          db.close()
+          this.database = undefined
+        }
+        db.onclose = () => {
+          this.database = undefined
+        }
+        resolve(db)
+      }
+    }).catch((error: unknown) => {
+      this.database = undefined
+      throw error
+    })
+    return this.database
+  }
+
+  async get<T>(store: StoreName, key: string): Promise<T | undefined> {
+    const db = await this.open()
+    return this.read<T | undefined>(db, store, (objectStore) => objectStore.get(key))
+  }
+
+  async all<T>(store: StoreName): Promise<T[]> {
+    const db = await this.open()
+    return this.read<T[]>(db, store, (objectStore) => objectStore.getAll())
+  }
+
+  private read<T>(
+    db: IDBDatabase,
+    store: StoreName,
+    query: (store: IDBObjectStore) => IDBRequest,
+  ): Promise<T> {
+    return new Promise((resolve, reject) => {
+      let tx: IDBTransaction
+      try {
+        tx = db.transaction(store, 'readonly')
+      } catch (error) {
+        reject(platformError(error, 'Read local storage'))
+        return
+      }
+      let value: T
+      let request: IDBRequest
+      try {
+        request = query(tx.objectStore(store))
+      } catch (error) {
+        tx.abort()
+        reject(platformError(error, 'Read local storage'))
+        return
+      }
+      request.onsuccess = () => {
+        value = request.result as T
+      }
+      tx.oncomplete = () => resolve(value)
+      tx.onabort = () =>
+        reject(
+          platformError(
+            tx.error ?? request.error ?? new Error('Transaction aborted'),
+            'Read local storage',
+          ),
+        )
+      tx.onerror = () => {
+        /* The abort event carries the final transaction error. */
+      }
+    })
+  }
+
+  async write(mutations: StorageMutation[]): Promise<void> {
+    if (!mutations.length) return
+    const db = await this.open()
+    return new Promise((resolve, reject) => {
+      let tx: IDBTransaction
+      try {
+        tx = db.transaction([...new Set(mutations.map((entry) => entry.store))], 'readwrite')
+      } catch (error) {
+        reject(platformError(error, 'Write local storage'))
+        return
+      }
+      tx.oncomplete = () => resolve()
+      tx.onabort = () =>
+        reject(platformError(tx.error ?? new Error('Transaction aborted'), 'Write local storage'))
+      tx.onerror = () => {
+        /* Do not preventDefault: failing requests must abort the entire write. */
+      }
+      try {
+        for (const entry of mutations) {
+          const store = tx.objectStore(entry.store)
+          if (entry.delete && entry.ifFileEquals) {
+            const request = store.get(entry.key)
+            request.onsuccess = () => {
+              if (equalFileContent(request.result as OfficeFile | undefined, entry.ifFileEquals!))
+                store.delete(entry.key)
+            }
+          } else if (entry.delete) store.delete(entry.key)
+          else store.put(entry.value, entry.key)
+        }
+      } catch (error) {
+        tx.abort()
+        reject(platformError(error, 'Write local storage'))
+      }
+    })
+  }
+
+  async close(): Promise<void> {
+    const database = this.database
+    this.database = undefined
+    if (database) (await database).close()
+  }
+}

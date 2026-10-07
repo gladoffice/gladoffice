@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+import { IDBFactory } from 'fake-indexeddb'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { IndexedDbStorage } from '../src/storage'
+import { createPlatform } from '../src/platform'
+import type { OfficeFile } from '../src/types'
+
+const document = (): OfficeFile => ({
+  id: 'opaque-id',
+  name: 'binary.xlsx',
+  bytes: new Uint8Array([0, 255, 128, 127, 80, 75]),
+  mimeType: 'application/octet-stream',
+  lastModified: 12,
+})
+let factory: IDBFactory
+beforeEach(() => {
+  factory = new IDBFactory()
+})
+
+describe('IndexedDB durability', () => {
+  it('roundtrips binary bytes through a closed database and new platform instance', async () => {
+    const firstStorage = new IndexedDbStorage('binary-test', () => factory)
+    const first = createPlatform({
+      storage: firstStorage,
+      pickers: () => ({}),
+      download: async () => {},
+    })
+    const saved = await first.files.save(document())
+    await first.autosave.put({
+      ...document(),
+      bytes: new Uint8Array([42, 0, 255]),
+      lastModified: 99,
+    })
+    await first.settings.set('appearance', { theme: 'dark', locale: 'en' })
+    await firstStorage.close()
+    const secondStorage = new IndexedDbStorage('binary-test', () => factory)
+    const second = createPlatform({ storage: secondStorage })
+    expect(await second.files.get(saved.id)).toEqual(saved)
+    expect((await second.autosave.get(saved.id))?.bytes).toEqual(new Uint8Array([42, 0, 255]))
+    expect(await second.settings.get('appearance', {})).toEqual({ theme: 'dark', locale: 'en' })
+    await secondStorage.close()
+  })
+
+  it('rolls back every store if any mutation is not structured-cloneable', async () => {
+    const storage = new IndexedDbStorage('rollback-test', () => factory)
+    await storage.write([{ store: 'settings', key: 'existing', value: 'old' }])
+    await expect(
+      storage.write([
+        { store: 'settings', key: 'existing', value: 'new' },
+        { store: 'files', key: 'invalid', value: () => 'cannot-clone' },
+      ]),
+    ).rejects.toThrow()
+    expect(await storage.get('settings', 'existing')).toBe('old')
+    expect(await storage.get('files', 'invalid')).toBeUndefined()
+    await storage.close()
+  })
+
+  it('uses structured-clone isolation for byte arrays and nested settings', async () => {
+    const storage = new IndexedDbStorage('isolation-test', () => factory)
+    const input = document()
+    await storage.write([{ store: 'autosaves', key: input.id, value: input }])
+    input.bytes.fill(9)
+    const read = await storage.get<OfficeFile>('autosaves', input.id)
+    expect(read?.bytes).toEqual(document().bytes)
+    read!.bytes.fill(8)
+    expect((await storage.get<OfficeFile>('autosaves', input.id))?.bytes).toEqual(document().bytes)
+    await storage.close()
+  })
+
+  it('does not delete a newer recovery during an atomic save transaction', async () => {
+    const storage = new IndexedDbStorage('recovery-test', () => factory)
+    const original = document()
+    const newer = { ...original, bytes: new Uint8Array([99]) }
+    await storage.write([{ store: 'autosaves', key: original.id, value: newer }])
+    await storage.write([
+      { store: 'files', key: original.id, value: original },
+      { store: 'autosaves', key: original.id, delete: true, ifFileEquals: original },
+    ])
+    expect(await storage.get('autosaves', original.id)).toEqual(newer)
+    await storage.write([
+      { store: 'autosaves', key: original.id, delete: true, ifFileEquals: newer },
+    ])
+    expect(await storage.get('autosaves', original.id)).toBeUndefined()
+    await storage.close()
+  })
+
+  it('fails visibly when IndexedDB is unavailable, without ephemeral success', async () => {
+    const storage = new IndexedDbStorage('unavailable', () => undefined)
+    await expect(storage.write([{ store: 'settings', key: 'x', value: 1 }])).rejects.toMatchObject({
+      code: 'storage-unavailable',
+    })
+    await expect(storage.get('settings', 'x')).rejects.toMatchObject({
+      code: 'storage-unavailable',
+    })
+  })
+
+  it('can reopen after close and safely handles empty writes', async () => {
+    const storage = new IndexedDbStorage('reopen-test', () => factory)
+    await storage.write([])
+    await storage.write([{ store: 'settings', key: 'x', value: 1 }])
+    await storage.close()
+    expect(await storage.get('settings', 'x')).toBe(1)
+    await storage.close()
+  })
+})
