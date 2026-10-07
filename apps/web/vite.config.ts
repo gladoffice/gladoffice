@@ -269,12 +269,18 @@ function staticOutput(): Plugin {
           dist: string
         }): unknown
       }
+      const noticeGraphPath = resolve(outDir, '.gladoffice-notice-graph.json')
+      writeFileSync(
+        noticeGraphPath,
+        JSON.stringify({ license: 'SPDX-License-Identifier: Apache-2.0', modules: moduleGraph }),
+      )
       generateWebNotices({
         root: repoRoot,
         graph: { modules: moduleGraph },
         output: resolve(licenses, 'THIRD-PARTY-NOTICES.txt'),
         dist: outDir,
       })
+      rmSync(noticeGraphPath)
       const files = walk(outDir).filter(
         (file) =>
           !file.endsWith('.br') &&
