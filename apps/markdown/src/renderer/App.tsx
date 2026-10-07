@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-owned saves and repeated edit notifications.
 import {
   captureMarkdownSource,
   roundTripMarkdownEnabled,
@@ -157,7 +159,8 @@ export default function App() {
   const editQueueRef = useRef(editQueue)
   editQueueRef.current = editQueue
   const queueSeqRef = useRef(0)
-  const [autoSave, setAutoSave] = useAutoSavePref('mdapp.autoSave', window.markdownApi)
+  const [desktopAutoSave, setAutoSave] = useAutoSavePref('mdapp.autoSave', window.markdownApi)
+  const autoSave = document.documentElement.dataset.gladofficeWeb ? false : desktopAutoSave
   const [showFind, setShowFind] = useState(false)
   const [findFocus, setFindFocus] = useState<FindFocusRequest>({ field: 'find', nonce: 0 })
   const [outlineOpen, setOutlineOpen] = useState(false)
@@ -214,7 +217,9 @@ export default function App() {
   )
 
   const markDirty = useCallback(() => {
-    if (statusRef.current !== 'ready' || dirtyRef.current) return
+    if (statusRef.current !== 'ready') return
+    if (document.documentElement.dataset.gladofficeWeb) window.markdownApi.setDirty(true)
+    if (dirtyRef.current) return
     dirtyRef.current = true
     setDirty(true)
     setSaveState('idle')

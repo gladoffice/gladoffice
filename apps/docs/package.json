@@ -96,6 +96,9 @@
     "electron-updater": "^6.8.9",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.2.108",
-    "@genoffice/pptx-render": "*"
-  }
+    "@genoffice/pptx-render": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ai-web": "*"
+  },
+  "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved."
 }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser contract harness is checked separately.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
@@ -22,5 +24,6 @@
       "@genoffice/ui": ["../../packages/ui/src/index.ts"]
     }
   },
+  "exclude": ["tests/web"],
   "include": ["src", "tests", "electron.vite.config.ts", "vitest.config.ts"]
 }

@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Local recovery autosave belongs to the outer suite, never the legacy disk-save toggle. */
+[data-gladoffice-web] .autosave-toggle {
+  display: none !important;
+}

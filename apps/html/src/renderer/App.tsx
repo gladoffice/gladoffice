@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-owned saves and repeated edit notifications.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Dropdown,
@@ -130,7 +132,8 @@ export default function App() {
   /** Present → Fullscreen: the presenting view also takes the whole screen */
   const [presentFull, setPresentFull] = useState(false)
   const [zoom, setZoom] = useState(100)
-  const [autoSave, setAutoSave] = useAutoSavePref('htmlapp.autoSave', window.htmlApi)
+  const [desktopAutoSave, setAutoSave] = useAutoSavePref('htmlapp.autoSave', window.htmlApi)
+  const autoSave = document.documentElement.dataset.gladofficeWeb ? false : desktopAutoSave
   const [findTarget, setFindTarget] = useState<FindTarget | null>(null)
   const [findFocus, setFindFocus] = useState<FindFocusRequest>({ field: 'find', nonce: 0 })
   const [cursor, setCursor] = useState<CursorInfo>({ line: 1, col: 1, pos: 0 })
@@ -291,7 +294,7 @@ export default function App() {
   useEffect(() => {
     if (status !== 'ready') return
     window.htmlApi.setDirty(dirty || pendingCount > 0)
-  }, [dirty, pendingCount, status])
+  }, [dirty, pendingCount, status, text])
 
   /**
    * Serve the current source to html-preview://. `reload` = false for a commit the frame already
