@@ -1,0 +1,22 @@
+{
+  "name": "@gladoffice/ai-web",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Explicit, browser-direct bring-your-own-key AI with no proxy or tracking",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "dependencies": {
+    "@gladoffice/platform": "*"
+  }
+}
