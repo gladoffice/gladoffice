@@ -90,7 +90,7 @@ root.innerHTML = `
       <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${icon(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
       <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">Recent files <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="Find a recent file" aria-label="Find a recent file" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">Loading your files…</p></div></section>
       <div class="drop-hint">${icon('open')}<div><strong>A place for all your files</strong><span>Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.</span></div><button class="quiet-button" data-action="open">Browse files</button></div>
-      <footer class="home-footer"><span class="privacy-indicator"><span aria-hidden="true">◉</span> Local files. No account. No tracking.</span><span id="storage-note">Recent files and recovery copies stay in this browser.</span></footer>
+      <footer class="home-footer"><span class="privacy-indicator"><span aria-hidden="true">◉</span> Local files. No account. No tracking.</span><span id="storage-note">Recent files and recovery copies stay in this browser.</span><span class="license-links"><a href="./licenses/LICENSE" target="_blank" rel="noopener noreferrer">Licenses</a><a href="./licenses/NOTICE" target="_blank" rel="noopener noreferrer">Attribution</a></span></footer>
     </section>
   </main>
   <div id="notices" class="notices" aria-live="polite"></div>
@@ -704,7 +704,14 @@ window.addEventListener('blur', () => {
 async function acceptDroppedFiles(files: File[]): Promise<void> {
   for (const file of files) {
     const kind = fileKind(file.name, file.type)
-    if (kind) void prefetchEditor(kind, true)
+    if (!kind) {
+      notice(
+        `“${file.name}” is not a supported file type. Open DOCX, XLSX, PPTX, PDF, Markdown or HTML.`,
+        true,
+      )
+      continue
+    }
+    void prefetchEditor(kind, true)
     try {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {
@@ -740,7 +747,7 @@ document.querySelector<HTMLButtonElement>('#theme-button')!.onclick = () => {
   const choices = ['system', 'light', 'dark']
   applyTheme(choices[(choices.indexOf(theme) + 1) % choices.length])
   void platform.settings
-    .set('shell.theme', theme)
+    .set('theme', theme)
     .catch((error) => notice(`Could not save theme: ${messageForError(error)}`, true))
 }
 document.querySelector<HTMLButtonElement>('#ai-close')!.onclick = () => aiDialog.close()
@@ -773,7 +780,7 @@ document.querySelector<HTMLButtonElement>('#ai-button')!.onclick = async () => {
 
 async function initialize(): Promise<void> {
   try {
-    applyTheme(await platform.settings.get('shell.theme', 'system'))
+    applyTheme(await platform.settings.get('theme', 'system'))
   } catch (error) {
     notice(`Preferences could not load: ${messageForError(error)}`, true)
   }
