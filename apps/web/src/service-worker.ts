@@ -4,6 +4,15 @@ export function registerServiceWorker(
   onError: (message: string) => void,
 ): void {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
+  let cacheWarningShown = false
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type === 'OFFLINE_CACHE_UNAVAILABLE' && !cacheWarningShown) {
+      cacheWarningShown = true
+      onError(
+        'Offline caching is unavailable or full. You can keep working online; save important files to your device.',
+      )
+    }
+  })
   window.addEventListener(
     'load',
     () => {
