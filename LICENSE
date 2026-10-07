@@ -7,3 +7,6 @@ Per-file SPDX notices identify the applicable license where the format supports
 comments; JSON package metadata uses license fields. Third-party notices and
 asset licenses retain their original terms. NOTICE retains upstream attribution.
 The enterprise ee/ sources are excluded from this distribution.
+
+Strict/generated JSON modification notices are recorded in MODIFICATIONS.json.
+Binary artwork/font changes and retained asset terms are in ASSET-MODIFICATIONS.md.

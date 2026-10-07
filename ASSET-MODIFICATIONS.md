@@ -24,3 +24,17 @@ Original Apache-2.0 document symbol by GladOffice contributors replaces inherite
 - apps/shell/build/icons/1024x1024.png
 
 The shell SVG is replaced by this new symbol. Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF branding changed. Outlines and original copyright/license records remain unchanged; original font licenses still apply.
+
+## Modified by GladOffice: font identities
+
+Only naming/CFF identity fields changed; original glyphs, copyright and license records are preserved.
+- apps/docs/src/renderer/fonts/GladOfficeCheLatinKR.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficeGothicKR-Regular-subset.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2 (Apache-2.0 blank PUA font)
+- apps/docs/src/renderer/fonts/GladOfficePoppins-Bold-subset.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficePoppins-Regular-subset.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficeSansKR-Regular-subset.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficeSerifKR-Regular-subset.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficeTamil-Regular.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficeUIKanaJP-Bold.woff2 (original font license retained, see OFL notices)
+- apps/docs/src/renderer/fonts/GladOfficeUIKanaJP-Regular.woff2 (original font license retained, see OFL notices)

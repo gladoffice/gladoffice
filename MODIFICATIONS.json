@@ -1,0 +1,19 @@
+{
+  "license": "Apache-2.0",
+  "notice": "SPDX-License-Identifier: Apache-2.0",
+  "purpose": "Companion modification notices for strict/generated JSON whose schema is preserved. Original applicable licenses remain unchanged.",
+  "files": [
+    {
+      "path": "package-lock.json",
+      "modificationNotice": "Modified by GladOffice: browser fork package scope, dependencies and branding.",
+      "originalLicense": "Apache-2.0",
+      "sha256AtInventory": "008fb2bfa98c2fd913893fd10c952824f1c30b190a272df5d3b81ab940a31c0c"
+    },
+    {
+      "path": "packaging/flatpak/com.gladoffice.app.json",
+      "modificationNotice": "Modified by GladOffice: browser fork package scope, dependencies and branding.",
+      "originalLicense": "Apache-2.0",
+      "sha256AtInventory": "6ac446b0b4a398f7314ed4151a5ca408128a4146bce9d23c7c8e61574b220de5"
+    }
+  ]
+}
