@@ -8,7 +8,7 @@
     "dev": "vite --config vite.config.ts",
     "build": "node scripts/build.mjs",
     "preview": "vite preview --config vite.config.ts",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p ../../e2e/web/tsconfig.json",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {

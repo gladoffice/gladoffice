@@ -15,7 +15,7 @@ export const editors: Record<
   sheets: {
     label: 'Spreadsheet',
     action: 'New Sheet',
-    extensions: ['xlsx', 'xlsm', 'xls', 'csv', 'tsv', 'ods'],
+    extensions: ['xlsx'],
     description: 'Bring your numbers together',
   },
   slides: {
@@ -50,6 +50,7 @@ export const supportedExtensions = editorKinds.flatMap((kind) =>
 
 export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
+  if (['xls', 'xlsm', 'csv', 'tsv', 'ods'].includes(extension)) return undefined
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
   const mimeKinds: Record<string, EditorKind> = {
@@ -59,7 +60,6 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/pdf': 'pdf',
     'text/markdown': 'markdown',
     'text/html': 'html',
-    'text/csv': 'sheets',
     'text/plain': 'markdown',
   }
   return mimeKinds[mimeType.toLowerCase()]
