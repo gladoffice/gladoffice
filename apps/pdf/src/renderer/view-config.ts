@@ -34,6 +34,9 @@ export interface PageSize {
 export type FitMode = 'width' | 'page' | null
 
 export const DOC_OPTS = {
+  // PDF form scripts are never executed; dynamic font eval is disabled as well.
+  isEvalSupported: false,
+  enableXfa: false,
   cMapUrl: `${ASSET_BASE}cmaps/`,
   cMapPacked: true,
   standardFontDataUrl: `${ASSET_BASE}standard_fonts/`,

@@ -49,3 +49,10 @@ WASM is part of the web graph. Rendering remains in the PDF.js worker.
 - `vite --config apps/pdf/vite.web-test.config.ts`: open `http://127.0.0.1:4196`.
 
 The standalone fixture is test-only and is not an additional production app entry.
+
+Verified 2026-10-07: Firefox 153.0 renders the real editor, adds a comment through
+the toolbar, saves a true PDF annotation, reopens it visibly, and re-exports clean
+bytes identically. No external network requests or page errors occurred. The test
+runner is `node apps/pdf/tests/web/roundtrip.mjs` (PDF_TEST_BROWSER selects a
+Playwright browser). Chromium launch is blocked by this environment’s Unix-socket
+restriction; WebKit has not yet been run. Unit suite: 880 PDF tests pass.
