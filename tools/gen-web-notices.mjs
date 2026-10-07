@@ -1,0 +1,385 @@
+// SPDX-License-Identifier: Apache-2.0
+/** Reproduce notices from the shipped web graph, never the desktop dependency tree. */
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const LEGAL = /^(?:licen[cs]e|copying|notice|copyright|ofl|patents)(?:[._-]|$)/i
+const FONT = /\.(?:otf|ttf|woff2?|pfb)$/i
+const slash = (path) => path.replaceAll('\\', '/')
+const sorted = (items) => [...items].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+const read = (path) => readFileSync(path, 'utf8')
+const json = (path) => JSON.parse(read(path))
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
+
+function walk(directory, skip = new Set()) {
+  if (!existsSync(directory)) return []
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (skip.has(entry.name) || entry.isSymbolicLink()) return []
+    const path = join(directory, entry.name)
+    return entry.isDirectory() ? walk(path, skip) : [path]
+  })
+}
+
+function textsAt(directory, recursive = false) {
+  const paths = recursive
+    ? walk(directory, new Set(['node_modules', '.git', 'target', 'tests', 'test', '__tests__']))
+    : readdirSync(directory, { withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(directory, entry.name))
+  return sorted(paths.filter((path) => LEGAL.test(basename(path))))
+    .map((path) => ({ file: slash(relative(directory, path)), text: read(path) }))
+    .filter(({ text }) => text.trim())
+}
+
+function requireLicense(label, texts) {
+  // A metadata SPDX identifier, URL, copyright line, or NOTICE is not a license.
+  const licenses = texts.filter(({ file }) =>
+    /^(?:licen[cs]e|copying|ofl)(?:[._-]|$)/i.test(basename(file)),
+  )
+  if (!licenses.some(({ text }) => text.trim().length > 200)) {
+    throw new Error(
+      `Missing full license text for ${label}. Add a verified, version-bound upstream license; no SPDX-only fallback is allowed.`,
+    )
+  }
+}
+
+export function graphModules(graph) {
+  if (
+    !graph ||
+    !graph.modules ||
+    typeof graph.modules !== 'object' ||
+    Array.isArray(graph.modules)
+  ) {
+    throw new Error('A successful web build graph with a modules object is required.')
+  }
+  const groups = Object.values(graph.modules)
+  if (
+    !groups.length ||
+    groups.some((group) => !Array.isArray(group) || group.some((id) => typeof id !== 'string'))
+  ) {
+    throw new Error('Web graph modules must contain nonempty chunk-to-module arrays.')
+  }
+  const modules = sorted(new Set(groups.flat()))
+  if (!modules.length) throw new Error('Refusing an empty or failed web build graph.')
+  return modules
+}
+
+function modulePath(root, id) {
+  const clean = id
+    .replaceAll('\0', '')
+    .replace(/\?.*$/, '')
+    .replace(/^commonjs-(?:proxy|external):/, '')
+  return isAbsolute(clean) ? clean : resolve(root, clean)
+}
+
+export function npmPackages(root, modules) {
+  const packages = new Map()
+  for (const id of modules) {
+    const path = slash(modulePath(root, id))
+    const match = /^(.*\/node_modules\/)((?:@[^/]+\/)?[^/]+)(?:\/|$)/.exec(path)
+    if (!match) continue
+    const directory = resolve(match[1], match[2])
+    const manifest = join(directory, 'package.json')
+    if (!existsSync(manifest))
+      throw new Error(`Cannot resolve bundled npm package from module: ${id}`)
+    const pkg = json(manifest)
+    const canonical = realpathSync(directory)
+    if (!packages.has(canonical)) packages.set(canonical, { directory, pkg })
+  }
+  return [...packages.values()].sort((a, b) =>
+    `${a.pkg.name}@${a.pkg.version}`.localeCompare(`${b.pkg.name}@${b.pkg.version}`),
+  )
+}
+
+/** Include target-selected dependencies and code generators, excluding dev-only edges. */
+export function rustPackages(metadata) {
+  if (!metadata.resolve?.root || !Array.isArray(metadata.resolve.nodes)) {
+    throw new Error('Cargo metadata must include the resolved WASM root and dependency graph.')
+  }
+  const nodes = new Map(metadata.resolve.nodes.map((node) => [node.id, node]))
+  const seen = new Set()
+  const queue = [metadata.resolve.root]
+  while (queue.length) {
+    const id = queue.shift()
+    if (seen.has(id)) continue
+    seen.add(id)
+    const node = nodes.get(id)
+    if (!node) throw new Error(`Cargo resolve node missing: ${id}`)
+    for (const dep of node.deps) {
+      if (dep.dep_kinds.some(({ kind }) => kind !== 'dev')) queue.push(dep.pkg)
+    }
+  }
+  return metadata.packages
+    .filter((pkg) => seen.has(pkg.id))
+    .sort((a, b) => `${a.name}@${a.version}`.localeCompare(`${b.name}@${b.version}`))
+}
+
+function cargoMetadata(root) {
+  try {
+    return JSON.parse(
+      execFileSync(
+        process.env.CARGO || 'cargo',
+        [
+          'metadata',
+          '--format-version',
+          '1',
+          '--locked',
+          '--offline',
+          '--filter-platform',
+          'wasm32-unknown-unknown',
+          '--manifest-path',
+          join(root, 'packages/xlsx-wasm/rust/Cargo.toml'),
+        ],
+        {
+          cwd: root,
+          encoding: 'utf8',
+          maxBuffer: 64 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        },
+      ),
+    )
+  } catch (error) {
+    throw new Error(
+      `WASM notices require cargo metadata and the exact locked crate sources. Use the same Cargo environment as build:wasm. ${error.stderr?.toString().trim() || error.message}`,
+      { cause: error },
+    )
+  }
+}
+
+function versionedSupplement(name, version) {
+  const manifest = json(join(HERE, 'web-notices/provenance.json'))
+  const entry = manifest.packages[`${name}@${version}`]
+  if (!entry) return []
+  return entry.map(({ file, sha256, source }) => {
+    const text = read(join(HERE, 'web-notices', file))
+    if (hash(text) !== sha256)
+      throw new Error(`Changed supplemental license ${file}; review provenance before shipping.`)
+    return { file: `LICENSE-supplement-${basename(file)}`, text: `Source: ${source}\n\n${text}` }
+  })
+}
+
+function spdx(pkg) {
+  return typeof pkg.license === 'string'
+    ? pkg.license
+    : pkg.license?.type || 'See original license texts'
+}
+
+function repository(pkg) {
+  return (
+    (typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url) ||
+    pkg.homepage ||
+    ''
+  )
+}
+
+export function generateWebNotices({
+  root = resolve(HERE, '..'),
+  graph,
+  output,
+  dist = join(root, 'dist'),
+}) {
+  root = resolve(root)
+  dist = resolve(dist)
+  output = resolve(output || join(dist, 'licenses/THIRD-PARTY-NOTICES.txt'))
+  graph = typeof graph === 'string' ? json(resolve(graph)) : graph
+  const modules = graphModules(graph)
+  const files = sorted(walk(dist))
+  const components = []
+  const add = (name, license, source, texts, description = '') => {
+    requireLicense(name, texts)
+    components.push({ name, license, source, texts, description })
+  }
+  const packages = npmPackages(root, modules)
+  const pdfCopied = files.filter((path) => slash(relative(dist, path)).startsWith('pdfjs/'))
+  if (pdfCopied.length && !packages.some(({ pkg }) => pkg.name === 'pdfjs-dist')) {
+    const directory = join(root, 'node_modules/pdfjs-dist')
+    packages.push({ directory, pkg: json(join(directory, 'package.json')) })
+  }
+  for (const { directory, pkg } of packages) {
+    const texts = [...textsAt(directory, true), ...versionedSupplement(pkg.name, pkg.version)]
+    add(`npm: ${pkg.name}@${pkg.version}`, spdx(pkg), repository(pkg), texts)
+  }
+
+  // PDF.js copies CMaps, standard fonts and codec binaries, each with its own
+  // copyright/license. Read the files actually copied into this distribution.
+  for (const directory of sorted(
+    new Set(pdfCopied.filter((path) => LEGAL.test(basename(path))).map(dirname)),
+  )) {
+    add(
+      `PDF.js assets: ${slash(relative(dist, directory))}`,
+      'See original license texts',
+      'https://github.com/mozilla/pdf.js',
+      textsAt(directory),
+    )
+  }
+  for (const path of pdfCopied.filter(
+    (path) => FONT.test(path) || path.endsWith('.wasm') || path.endsWith('.bcmap'),
+  )) {
+    if (!textsAt(dirname(path)).some(({ file }) => /^(?:license|copying)/i.test(file))) {
+      throw new Error(`Copied PDF.js asset has no accompanying license: ${relative(dist, path)}`)
+    }
+  }
+
+  // Vendored source has its own license; it is not relicensed as GladOffice MIT.
+  const vendors = new Set()
+  for (const id of modules) {
+    const path = modulePath(root, id)
+    const local = slash(relative(root, path))
+    const match = /^(.*\/vendor\/[^/]+)(?:\/|$)/.exec(local)
+    if (match && !local.startsWith('..')) vendors.add(match[1])
+  }
+  for (const directory of sorted(vendors)) {
+    const absolute = join(root, directory)
+    const texts = textsAt(absolute, true)
+    const readme = join(absolute, 'README.md')
+    if (existsSync(readme))
+      texts.push({ file: 'README.md (source and modification history)', text: read(readme) })
+    add(`Vendored source: ${directory}`, 'See original license texts', directory, texts)
+  }
+
+  const fontAssets = files.filter(
+    (path) => FONT.test(path) && !slash(relative(dist, path)).startsWith('pdfjs/'),
+  )
+  if (fontAssets.length) {
+    const catalog = json(join(HERE, 'web-notices/font-provenance.json'))
+    const byHash = new Map(catalog.fonts.map((font) => [font.sha256, font]))
+    const used = new Map()
+    for (const path of fontAssets) {
+      const digest = hash(readFileSync(path))
+      const font = byHash.get(digest)
+      if (!font)
+        throw new Error(
+          `Unreviewed bundled font ${relative(dist, path)} (sha256 ${digest}); update verified font provenance.`,
+        )
+      if (!used.has(font.source)) used.set(font.source, font)
+    }
+    for (const font of [...used.values()].sort((a, b) => a.source.localeCompare(b.source))) {
+      const licenseFile =
+        font.license === 'OFL-1.1'
+          ? 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'
+          : 'LICENSE-APACHE'
+      add(
+        `Font: ${basename(font.source)}`,
+        font.license,
+        font.source,
+        [
+          { file: 'Embedded font copyright and license records', text: font.notices },
+          { file: licenseFile, text: read(join(root, licenseFile)) },
+        ],
+        font.description || '',
+      )
+    }
+  }
+
+  const wasm =
+    files.some((path) => /gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(path)) ||
+    modules.some((id) => /packages\/xlsx-wasm\//.test(slash(id)))
+  let crates = []
+  if (wasm) {
+    const metadata = cargoMetadata(root)
+    crates = rustPackages(metadata)
+    const byName = new Map(crates.map((pkg) => [pkg.name, pkg]))
+    for (const pkg of crates) {
+      // The new wrapper and Apache-licensed upstream sidecar are covered by
+      // the distribution's root licenses, not presented as third-party MIT.
+      if (pkg.name === 'gladoffice-xlsx-wasm' || pkg.name === 'xlsx-sidecar') continue
+      const directory = dirname(pkg.manifest_path)
+      let texts = textsAt(directory, true)
+      if (pkg.license_file && !texts.some(({ file }) => file === pkg.license_file)) {
+        texts.push({
+          file: `LICENSE (${pkg.license_file})`,
+          text: read(resolve(directory, pkg.license_file)),
+        })
+      }
+      if (pkg.name === 'ironcalc_base' && pkg.version === '0.7.1' && !texts.length) {
+        // Both crates belong to the same upstream 0.7.1 source tree. The
+        // published base crate omits the repository's two root license files.
+        texts = textsAt(join(root, 'packages/xlsx-wasm/vendor/ironcalc'))
+      }
+      if (pkg.name === 'bitcode_derive' && pkg.version === '0.6.9' && !texts.length) {
+        const parent = byName.get('bitcode')
+        if (
+          parent?.version === pkg.version &&
+          parent.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, '')
+        ) {
+          texts = textsAt(dirname(parent.manifest_path))
+        }
+      }
+      add(
+        `Rust/WASM: ${pkg.name}@${pkg.version}`,
+        spdx(pkg),
+        repository(pkg),
+        texts,
+        'Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.',
+      )
+    }
+  }
+
+  if (modules.some((id) => /apps\/pdf\/src\/shared\/radicals\.ts(?:\?|$)/.test(slash(id)))) {
+    add(
+      'Unicode Character Database 17.0.0',
+      'Unicode-3.0',
+      'https://www.unicode.org/Public/17.0.0/ucd/EquivalentUnifiedIdeograph.txt',
+      [{ file: 'LICENSE-UNICODE.txt', text: read(join(root, 'LICENSE-UNICODE.txt')) }],
+    )
+  }
+  components.sort((a, b) => a.name.localeCompare(b.name))
+  const rule = '='.repeat(78)
+  let text = `GladOffice web distribution: third-party software notices\n\nGenerated from the emitted browser module graph, copied assets, and locked\nwasm32 Cargo dependency graph. Desktop runtimes and installer-only packages\nare not seeds. Original license and copyright texts follow unchanged.\nThe inventory includes Rust code-generation dependencies conservatively; it\ndoes not claim every build-time crate is statically linked.\n\nComponents: ${components.length}\n\n`
+  for (const component of components) {
+    text += `${rule}\n${component.name}\nLicense: ${component.license}\n`
+    if (component.source) text += `Source: ${component.source}\n`
+    if (component.description) text += `${component.description}\n`
+    for (const { file, text: original } of component.texts) {
+      text += `\n--- ${file} ---\n${original}${original.endsWith('\n') ? '' : '\n'}`
+    }
+    text += '\n'
+  }
+  // Do not replace a previous artifact with partial or invalid output.
+  mkdirSync(dirname(output), { recursive: true })
+  const temporary = `${output}.tmp-${process.pid}`
+  writeFileSync(temporary, text)
+  renameSync(temporary, output)
+  return {
+    output,
+    npmPackages: packages.length,
+    rustCrates: crates.filter((pkg) => !['gladoffice-xlsx-wasm', 'xlsx-sidecar'].includes(pkg.name))
+      .length,
+    components: components.length,
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const options = {}
+  for (let index = 2; index < process.argv.length; index += 2) {
+    const flag = process.argv[index]
+    if (!['--root', '--graph', '--output', '--dist'].includes(flag) || !process.argv[index + 1]) {
+      console.error(
+        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--output FILE]',
+      )
+      process.exit(1)
+    }
+    options[flag.slice(2)] = resolve(process.argv[index + 1])
+  }
+  options.root ||= resolve(HERE, '..')
+  options.dist ||= join(options.root, 'dist')
+  options.graph ||= join(options.dist, 'gladoffice-build.json')
+  try {
+    console.log(JSON.stringify(generateWebNotices(options)))
+  } catch (error) {
+    console.error(`Web notice generation failed: ${error.message}`)
+    process.exit(1)
+  }
+}
