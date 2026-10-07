@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: Apache-2.0",
+  "packages": {
+    "@fluentui/react-icons@2.0.333": [
+      {
+        "file": "licenses/fluentui-icons-MIT.txt",
+        "source": "https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE (Git blob bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3)",
+        "sha256": "69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f"
+      }
+    ],
+    "harfbuzzjs@1.5.0": [
+      {
+        "file": "licenses/harfbuzz-COPYING.txt",
+        "source": "https://github.com/harfbuzz/harfbuzz/blob/4de187dd0a915d13c976fa8bd474c084229f3aab/COPYING",
+        "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+      }
+    ]
+  }
+}

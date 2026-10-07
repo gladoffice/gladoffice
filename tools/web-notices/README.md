@@ -1,0 +1,80 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Web-distribution notices
+
+`tools/gen-web-notices.mjs` is the web build's mandatory, offline legal inventory.
+It deliberately does not run the desktop installer generator or infer shipped
+packages from dependency declarations. It accepts the exact Vite/Rollup main
+and worker module graphs, resolves each installed npm package/version, and
+reads all published license, copyright and notice files without rewriting them.
+
+The synchronous build integration is:
+
+```js
+generateWebNotices({
+  root: repoRoot,
+  graph: { modules: moduleGraph },
+  output: `${outDir}/licenses/THIRD-PARTY-NOTICES.txt`,
+  dist: outDir,
+})
+```
+
+Run after copied PDF.js resources exist and before hashing the distribution.
+The command-line equivalent, after a successful web build, is:
+
+```sh
+node tools/gen-web-notices.mjs --root . --graph dist/gladoffice-build.json \
+  --dist dist --output THIRD-PARTY-NOTICES.txt
+node --test tools/web-notices/tests/generator.test.mjs
+```
+
+A malformed/empty graph, unresolvable package, missing full license, unreviewed
+font binary, or unavailable Cargo source is a build error. Output is replaced
+atomically only after the complete inventory succeeds. An SPDX identifier or a
+repository URL never substitutes for the full license. Original legal documents
+are copied verbatim; the MIT SPDX in this directory applies only to the new
+script, tests, documentation and inventory metadata, not the reproduced texts.
+
+## Browser assets and Rust
+
+- Copied PDF.js CMaps, standard fonts and WASM codec directories contribute their
+  own full license texts, in addition to PDF.js's Apache license.
+- Vendored engine code contributes its original licenses and source/modification
+  README, including the MPL-2.0 MTX decoder. This generator does not relicense it.
+- Every emitted font is matched by SHA-256 against `font-provenance.json`.
+  Its name-table copyright/license records are reproduced and the full OFL or
+  Apache text is included. These are independently licensed font assets, not
+  licensed by the npm package that carries the stylesheet. The blank PUA font
+  is original upstream Apache-2.0 work, not GladOffice MIT or a third-party font.
+- Rust inventory uses `cargo metadata --locked --offline --filter-platform
+wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
+  resolved normal/build dependencies, excluding dev-only edges. It includes
+  code-generators conservatively and does not claim they are statically linked.
+  Use the same `PATH`, `CARGO_HOME`, `RUSTUP_HOME` and optional `CARGO` as the WASM
+  build. There is no silent native-sidecar Cargo.lock or SPDX-only fallback.
+- `ironcalc_base` 0.7.1 omits its repository license files from the published
+  crate; the matching vendored IronCalc root supplies the original MIT and
+  Apache texts. `bitcode_derive` 0.6.9 likewise uses its matching parent crate's
+  MIT license. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
+  commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned Apache-2.0.
+
+## Reviewed supplements
+
+`provenance.json` binds each supplemental text to an exact npm version and a
+SHA-256 of the saved legal file. Changing a dependency version requires review.
+
+- `@fluentui/react-icons` 2.0.333 omits LICENSE from its npm package. Its upstream
+  root MIT text is preserved here, verified Git blob
+  `bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3`.
+- `harfbuzzjs` 1.5.0 includes the JavaScript wrapper's MIT license but its compiled
+  HarfBuzz also needs the native engine's COPYING. Tag `v1.5.0` points its HarfBuzz
+  submodule to `4de187dd0a915d13c976fa8bd474c084229f3aab`; the exact COPYING at that
+  revision is retained. The npm license is preserved alongside it.
+
+Font metadata was extracted with FontTools from the checked-in fonts and
+installed KaTeX font bytes (name IDs 0, 13 and 14, all unique records). OFL
+attribution/reserved names are additionally retained from the existing
+`apps/docs/src/renderer/fonts/LICENSE-OFL.txt`. Font upgrades require inspecting
+the original license/source and refreshing hashes plus embedded records; never
+just replace hashes to bypass a changed-font failure. Normal builds need only
+Node and the WASM Cargo environment, not Python or FontTools.

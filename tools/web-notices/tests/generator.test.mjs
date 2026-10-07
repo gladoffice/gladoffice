@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: Apache-2.0
+import assert from 'node:assert/strict'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test } from 'node:test'
+import {
+  generateWebNotices,
+  graphModules,
+  npmPackages,
+  rustPackages,
+} from '../../gen-web-notices.mjs'
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+const mit = readFileSync(join(repo, 'LICENSE-MIT'), 'utf8')
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-web-notices-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(join(root, 'dist'))
+  return root
+}
+function put(root, path, value) {
+  mkdirSync(dirname(join(root, path)), { recursive: true })
+  writeFileSync(join(root, path), value)
+}
+function pkg(root, name, version = '1.0.0', license = mit) {
+  const directory = `node_modules/${name}`
+  put(root, `${directory}/package.json`, JSON.stringify({ name, version, license: 'MIT' }))
+  if (license) put(root, `${directory}/LICENSE`, license)
+  return `${directory}/index.js`
+}
+
+test('requires a populated successful graph', () => {
+  assert.throws(() => graphModules({}), /modules object/)
+  assert.throws(() => graphModules({ modules: {} }), /nonempty/)
+  assert.throws(() => graphModules({ modules: { empty: [] } }), /empty/)
+  assert.deepEqual(graphModules({ modules: { b: ['z', 'a'], a: ['a'] } }), ['a', 'z'])
+})
+
+test('uses exact parent and worker graph packages, excluding unbundled desktop/build dependencies', (t) => {
+  const root = fixture(t)
+  const first = pkg(root, 'one')
+  const second = pkg(root, '@scope/two', '2.0.0')
+  pkg(root, 'electron')
+  pkg(root, 'vite')
+  const result = generateWebNotices({
+    root,
+    graph: { modules: { home: [first], worker: [second, first] } },
+  })
+  const text = readFileSync(result.output, 'utf8')
+  assert.equal(result.npmPackages, 2)
+  assert.match(text, /npm: one@1.0.0/)
+  assert.match(text, /npm: @scope\/two@2.0.0/)
+  assert.ok(text.includes(mit))
+  assert.doesNotMatch(text, /npm: (?:electron|vite)@/)
+  assert.equal(
+    generateWebNotices({ root, graph: { modules: { worker: [second], home: [first] } } })
+      .components,
+    2,
+  )
+  assert.equal(readFileSync(result.output, 'utf8'), text)
+})
+
+test('retains distinct versions in nested node_modules', (t) => {
+  const root = fixture(t)
+  const first = pkg(root, 'one')
+  put(
+    root,
+    'node_modules/parent/node_modules/one/package.json',
+    JSON.stringify({ name: 'one', version: '2.0.0' }),
+  )
+  put(root, 'node_modules/parent/node_modules/one/LICENSE', mit)
+  assert.equal(
+    npmPackages(root, [first, 'node_modules/parent/node_modules/one/deep/index.js?commonjs-proxy'])
+      .length,
+    2,
+  )
+})
+
+test('missing full text fails without overwriting an existing artifact', (t) => {
+  const root = fixture(t)
+  const first = pkg(root, 'missing', '1.0.0', '')
+  put(root, 'dist/licenses/THIRD-PARTY-NOTICES.txt', 'previous complete notices')
+  assert.throws(
+    () => generateWebNotices({ root, graph: { modules: { entry: [first] } } }),
+    /Missing full license text for npm: missing/,
+  )
+  assert.equal(
+    readFileSync(join(root, 'dist/licenses/THIRD-PARTY-NOTICES.txt'), 'utf8'),
+    'previous complete notices',
+  )
+})
+
+test('preserves all nested licenses, NOTICE and copyright texts byte for byte', (t) => {
+  const root = fixture(t)
+  const first = pkg(root, 'nested')
+  put(root, 'node_modules/nested/NOTICE', 'Copyright original owner\r\nDo not rewrite.\r\n')
+  put(
+    root,
+    'node_modules/nested/dist/LICENSE.extra',
+    mit.replace('GladOffice contributors', 'Another original owner'),
+  )
+  const result = generateWebNotices({ root, graph: { modules: { entry: [first] } } })
+  const text = readFileSync(result.output, 'utf8')
+  assert.ok(text.includes('Copyright original owner\r\nDo not rewrite.\r\n'))
+  assert.match(text, /Another original owner/)
+})
+
+test('copied PDF.js resources have their own complete licenses', (t) => {
+  const root = fixture(t)
+  pkg(root, 'pdfjs-dist')
+  put(root, 'dist/pdfjs/1.0.0/wasm/codec.wasm', 'fixture')
+  const graph = { modules: { home: ['apps/web/main.ts'] } }
+  assert.throws(() => generateWebNotices({ root, graph }), /no accompanying license/)
+  put(root, 'dist/pdfjs/1.0.0/wasm/LICENSE_CODEC', mit)
+  const result = generateWebNotices({ root, graph })
+  assert.match(readFileSync(result.output, 'utf8'), /PDF.js assets: pdfjs\/1.0.0\/wasm/)
+})
+
+test('unreviewed font bytes fail closed; reviewed bytes use original font license', (t) => {
+  const root = fixture(t)
+  put(root, 'dist/assets/unknown.woff2', 'invalid font')
+  const graph = { modules: { home: ['apps/web/main.ts'] } }
+  assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed bundled font/)
+  copyFileSync(
+    join(repo, 'apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2'),
+    join(root, 'dist/assets/unknown.woff2'),
+  )
+  copyFileSync(join(repo, 'LICENSE-APACHE'), join(root, 'LICENSE-APACHE'))
+  const result = generateWebNotices({ root, graph })
+  const text = readFileSync(result.output, 'utf8')
+  assert.match(text, /Font: GladOfficePUABlank.woff2\nLicense: Apache-2.0/)
+  assert.match(text, /Generated by the upstream suite/)
+})
+
+test('Cargo inventory follows resolved non-dev dependency edges', () => {
+  const packageFor = (id) => ({ id, name: id, version: '1' })
+  const edge = (pkg, kind) => ({ pkg, dep_kinds: [{ kind }] })
+  const metadata = {
+    packages: ['root', 'runtime', 'codegen', 'dev', 'unused'].map(packageFor),
+    resolve: {
+      root: 'root',
+      nodes: [
+        { id: 'root', deps: [edge('runtime', null), edge('codegen', 'build'), edge('dev', 'dev')] },
+        { id: 'runtime', deps: [] },
+        { id: 'codegen', deps: [] },
+        { id: 'dev', deps: [] },
+      ],
+    },
+  }
+  assert.deepEqual(
+    rustPackages(metadata).map(({ name }) => name),
+    ['codegen', 'root', 'runtime'],
+  )
+})
