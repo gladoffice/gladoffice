@@ -89,6 +89,21 @@ describe('PDF shell persistence contract', () => {
     bridge.dispose()
     await expect(bridge.serialize()).rejects.toThrow('closed')
   })
+  it('subscribes to shell theme events and cleans up the listener', async () => {
+    const { bridge } = await setup()
+    document.documentElement.dataset.theme = 'dark'
+    const listener = vi.fn()
+    const stop = bridge.api.onThemeChanged(listener)
+    expect(listener).toHaveBeenCalledWith('dark')
+    window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'light' } }))
+    expect(listener).toHaveBeenLastCalledWith('light')
+    stop()
+    listener.mockClear()
+    window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'dark' } }))
+    expect(listener).not.toHaveBeenCalled()
+    delete document.documentElement.dataset.theme
+    bridge.dispose()
+  })
   it('adopts a saved filename without overwriting the current working bytes', async () => {
     const { bridge, file, onTitle } = await setup()
     window.dispatchEvent(

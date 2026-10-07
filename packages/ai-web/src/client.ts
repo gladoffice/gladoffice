@@ -281,5 +281,13 @@ export async function complete(
           : 'Check the model ID and endpoint in AI settings.'
     throw new Error(`Provider returned HTTP ${response.status}. ${reason}`)
   }
-  return normalizeResponse(config, await response.json())
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw new Error(
+      'The provider returned an invalid JSON response. Check the endpoint and model settings.',
+    )
+  }
+  return normalizeResponse(config, data)
 }

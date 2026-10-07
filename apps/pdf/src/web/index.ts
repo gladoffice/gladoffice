@@ -2,6 +2,7 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import type { UiTheme } from '../shared/ipc'
 import App from '../renderer/App'
 import { LocaleProvider } from '../renderer/i18n/locale'
 import { createPdfBridge } from './bridge'
@@ -25,8 +26,12 @@ export async function mountEditor(
   const bridge = await createPdfBridge(context)
   window.pdfApi = bridge.api
   document.documentElement.lang = 'en'
-  const theme = await bridge.api.getTheme()
-  if (theme !== 'system') document.documentElement.dataset.theme = theme
+  const applyTheme = (theme: UiTheme) => {
+    if (theme === 'system') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = theme
+  }
+  applyTheme(await bridge.api.getTheme())
+  const stopTheme = bridge.api.onThemeChanged(applyTheme)
   applyAiPanelPrefs(await bridge.api.getAiPanelPrefs())
   const stopScreenTips = installScreenTips()
   container.classList.add('gladoffice-pdf-root')
@@ -50,6 +55,7 @@ export async function mountEditor(
     dispose() {
       root.unmount()
       stopScreenTips()
+      stopTheme()
       bridge.dispose()
       container.replaceChildren()
       container.classList.remove('gladoffice-pdf-root')
