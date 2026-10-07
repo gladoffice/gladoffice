@@ -15,6 +15,7 @@ export const repoRoot = resolve(__dirname, '../..')
 export async function fallbackFileApis(page: Page): Promise<void> {
   // Deliberately exercise the real input + download path on every engine.
   await page.addInitScript(() => {
+    ;(window as Window & { __gladofficeDebugHooks?: boolean }).__gladofficeDebugHooks = true
     Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true })
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
   })

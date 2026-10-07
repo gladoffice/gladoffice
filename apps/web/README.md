@@ -42,3 +42,5 @@ Initial HTML/CSS/JS contains only the shell and browser platform. Editor code, A
 The versioned service worker caches built application assets only. Provider API requests, user files, credential headers, query-string URLs and cross-origin responses are excluded. An editor must load once online before it can work offline. Updates wait for user consent and retain one prior asset-cache version for other open suite windows. Always save important files before clearing browser storage.
 
 See [static hosting](STATIC-HOSTING.md) for HTTPS, headers, MIME types, compression and subdirectory deployment. The build includes verbatim license, notice, vendor and font attribution under `dist/licenses/`, linked from the suite home. PDF.js scripting is disabled, so QuickJS runtime assets are excluded; image/color codecs remain available.
+
+The browser spreadsheet entry accepts XLSX. Legacy XLS, XLSM macros, CSV/TSV and ODS conversion/save-name flows are not exposed until verified; unsupported extensions are rejected rather than saved with a mismatched format. Slides accepts PPTX.

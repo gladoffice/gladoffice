@@ -14,8 +14,6 @@ describe('file routing', () => {
   it.each([
     ['Draft.DOCX', 'docs'],
     ['Budget.xlsx', 'sheets'],
-    ['Macros.xlsm', 'sheets'],
-    ['Data.csv', 'sheets'],
     ['Talk.pptx', 'slides'],
     ['Notes.MD', 'markdown'],
     ['page.htm', 'html'],
@@ -30,6 +28,9 @@ describe('file routing', () => {
     expect(fileKind('archive.zip')).toBeUndefined()
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
+    for (const extension of ['xls', 'xlsm', 'csv', 'tsv', 'ods']) {
+      expect(fileKind(`unported.${extension}`, 'text/plain')).toBeUndefined()
+    }
   })
   it('has six independent editors and an explicit picker extension list', () => {
     expect(editorKinds).toHaveLength(6)
