@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { realpathSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
@@ -16,7 +17,12 @@ export default defineConfig({
     },
     dedupe: ['react', 'react-dom', '@tiptap/core', '@tiptap/pm'],
   },
-  server: { host: '127.0.0.1', port: 4194, strictPort: true, fs: { allow: [resolve(root, '..')] } },
+  server: {
+    host: '127.0.0.1',
+    port: 4194,
+    strictPort: true,
+    fs: { allow: [resolve(root, '..'), realpathSync(resolve(root, 'node_modules/@genoffice/ui'))] },
+  },
   build: {
     outDir: resolve(root, 'apps/docs/.web-test-dist'),
     emptyOutDir: true,

@@ -34,6 +34,11 @@ export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<EditorHandle> {
+  if (context.file && context.file.bytes[0] === 0xd0 && context.file.bytes[1] === 0xcf) {
+    throw new Error(
+      'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
+    )
+  }
   const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   document.documentElement.dataset.gladofficeWeb = 'true'
   const session = createSession(context, 'docx', mime)
