@@ -15,6 +15,7 @@ import '@genoffice/ui/markdown.css'
 import '@genoffice/ui/ai-panel-prefs.css'
 import '@genoffice/ui/ai-scope-quote.css'
 import '../renderer/styles.css'
+import '../../../docs/src/renderer/fonts/fonts.css'
 
 export async function mountEditor(
   container: HTMLElement,
