@@ -923,3 +923,15 @@ h2 {
     animation-duration: 2s !important;
   }
 }
+
+.license-links {
+  display: flex;
+  gap: 12px;
+}
+.license-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.license-links a:hover {
+  text-decoration: underline;
+}

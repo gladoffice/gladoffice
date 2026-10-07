@@ -16,3 +16,6 @@
   Service-Worker-Allowed: /
 /*.wasm
   Content-Type: application/wasm
+
+/licenses/*
+  Content-Type: text/plain; charset=utf-8

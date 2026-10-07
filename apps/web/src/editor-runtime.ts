@@ -3,19 +3,30 @@ import { platform, type EditorHandle, type EditorKind, type EditorContext } from
 import { messageForError } from './file-kind'
 import { setTheme, type EditorToShell, type ShellToEditor } from './protocol'
 
-const loaders = {
-  docs: () => import('../../docs/src/web/index'),
-  sheets: () => import('../../sheets/src/web/index'),
-  slides: () => import('../../slides/src/web/index'),
-  pdf: () => import('../../pdf/src/web/index'),
-  markdown: () => import('../../markdown/src/web/index'),
-  html: () => import('../../html/src/web/index'),
-} satisfies Record<
-  EditorKind,
-  () => Promise<{
-    mountEditor: (container: HTMLElement, context: EditorContext) => Promise<EditorHandle>
-  }>
->
+interface EditorModule {
+  mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
+}
+// Each renderer has its own browser global types and is typechecked by its app.
+// This typed boundary avoids merging six iframe Window namespaces in shell tsc.
+// Vite expands these explicit globs into six independent dynamic imports.
+const entries = import.meta.glob<EditorModule>([
+  '../../docs/src/web/index.ts',
+  '../../sheets/src/web/index.ts',
+  '../../slides/src/web/index.ts',
+  '../../pdf/src/web/index.ts',
+  '../../markdown/src/web/index.ts',
+  '../../html/src/web/index.ts',
+])
+const loaders = Object.fromEntries(
+  (['docs', 'sheets', 'slides', 'pdf', 'markdown', 'html'] as const).map((kind) => [
+    kind,
+    async (): Promise<EditorModule> => {
+      const load = entries[`../../${kind}/src/web/index.ts`]
+      if (!load) throw new Error(`The ${kind} editor is missing from this build.`)
+      return load()
+    },
+  ]),
+) as Record<EditorKind, () => Promise<EditorModule>>
 
 let handle: EditorHandle | undefined
 let port: MessagePort | undefined
@@ -32,7 +43,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   if (message?.type !== 'initialize' || !Object.hasOwn(loaders, message.kind) || !event.ports[0])
     return
   port = event.ports[0]
-  setTheme(message.theme)
+  let currentTheme = message.theme
+  setTheme(currentTheme)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (data.type === 'serialize') {
       try {
@@ -47,8 +59,13 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
           detail: { file: data.file, result: data.result, clean: data.clean },
         }),
       )
-    else if (data.type === 'theme') setTheme(data.theme)
-    else if (data.type === 'focus') handle?.focus?.()
+    else if (data.type === 'theme') {
+      currentTheme = data.theme
+      setTheme(currentTheme)
+      window.dispatchEvent(
+        new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
+      )
+    } else if (data.type === 'focus') handle?.focus?.()
     else if (data.type === 'dispose') {
       disposed = true
       handle?.dispose()
@@ -68,6 +85,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       handle?.dispose()
       return
     }
+    setTheme(currentTheme)
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),
+    )
     send({ type: 'mounted' })
   } catch (error) {
     send({ type: 'failed', message: messageForError(error) })

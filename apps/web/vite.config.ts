@@ -178,8 +178,41 @@ function staticOutput(): Plugin {
           if (existsSync(source)) {
             const destination = resolve(outDir, 'pdfjs', version, directory)
             mkdirSync(dirname(destination), { recursive: true })
-            cpSync(source, destination, { recursive: true })
+            cpSync(source, destination, {
+              recursive: true,
+              filter: (path) => !/(?:^|[/\\])quickjs-eval\.(?:wasm|js)$/.test(path),
+            })
           }
+        }
+      }
+      const licenses = resolve(outDir, 'licenses')
+      mkdirSync(licenses, { recursive: true })
+      for (const filename of [
+        'LICENSE',
+        'LICENSE-APACHE',
+        'LICENSE-APACHE',
+        'NOTICE',
+        'LICENSE-UNICODE.txt',
+      ]) {
+        const source = resolve(repoRoot, filename)
+        if (existsSync(source)) cpSync(source, resolve(licenses, filename))
+      }
+      const thirdParty = resolve(repoRoot, 'apps/shell/build/THIRD-PARTY-NOTICES.txt')
+      if (existsSync(thirdParty)) cpSync(thirdParty, resolve(licenses, 'THIRD-PARTY-NOTICES.txt'))
+      for (const directory of [
+        'apps/docs/src/renderer/fonts',
+        'packages/ui/src/fonts',
+        'packages/docx-engine/src/vendor',
+        'packages/pptx-engine/src/vendor',
+      ]) {
+        const sourceRoot = resolve(repoRoot, directory)
+        if (!existsSync(sourceRoot)) continue
+        for (const file of walk(sourceRoot).filter((path) =>
+          /[/\\](?:LICENSE|NOTICE|OFL|COPYING)(?:[.-]|$)/i.test(path),
+        )) {
+          const destination = resolve(licenses, relative(repoRoot, file))
+          mkdirSync(dirname(destination), { recursive: true })
+          cpSync(file, destination)
         }
       }
       const files = walk(outDir).filter(

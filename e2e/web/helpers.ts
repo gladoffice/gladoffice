@@ -50,6 +50,7 @@ export async function saveDownload(
   const path = testInfo.outputPath(filename)
   await download.saveAs(path)
   expect(await download.failure()).toBeNull()
+  await expect(page.locator('#save')).toBeEnabled()
   return { path, bytes: await readFile(path), download }
 }
 
