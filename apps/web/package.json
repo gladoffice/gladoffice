@@ -6,7 +6,7 @@
   "description": "GladOffice static browser suite shell",
   "scripts": {
     "dev": "vite --config vite.config.ts",
-    "build": "vite build --config vite.config.ts",
+    "build": "node scripts/build.mjs",
     "preview": "vite preview --config vite.config.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --config vitest.config.ts"
