@@ -156,6 +156,12 @@ function staticOutput(): Plugin {
           ]
         }),
       )
+      // Vite worker binaries are emitted assets and may not appear in the
+      // parent chunk's importedAssets metadata. Include the known engine binary
+      // explicitly so precompile remains after-paint and off the main thread.
+      for (const file of Object.keys(bundle)) {
+        if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) editorAssets.sheets.push(file)
+      }
       this.emitFile({
         type: 'asset',
         fileName: 'editor-preload.json',
@@ -255,9 +261,12 @@ const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOP
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
-  // Old cache versions are removed only once the new worker is activated.
+  // Keep one prior release for other open suite windows that still reference
+  // its hashed lazy chunks. No user document data lives in these caches.
   const names = await caches.keys();
-  await Promise.all(names.filter(name => name.startsWith('gladoffice-') && name !== SHELL_CACHE && name !== ASSET_CACHE).map(name => caches.delete(name)));
+  const versions = [...new Set(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name)).map(name => name.replace(/^gladoffice-(?:shell|assets)-/, '')))];
+  const previous = versions.filter(version => version !== VERSION).at(-1);
+  await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith(VERSION) && (!previous || !name.endsWith(previous))).map(name => caches.delete(name)));
 })()));
 self.addEventListener('message', event => {
   if (event.data?.type === 'APPLY_UPDATE') self.skipWaiting();

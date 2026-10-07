@@ -7,6 +7,7 @@ import {
   formatBytes,
   messageForError,
   supportedExtensions,
+  readHashRoute,
 } from '../src/file-kind'
 
 describe('file routing', () => {
@@ -47,5 +48,13 @@ describe('safe display helpers', () => {
   it('shows the real error rather than generic success', () => {
     expect(messageForError(new Error('Quota exceeded'))).toBe('Quota exceeded')
     expect(messageForError('Permission denied')).toBe('Permission denied')
+  })
+})
+
+describe('route safety', () => {
+  it('handles malformed and empty fragment routes without breaking the homepage', () => {
+    expect(readHashRoute('#/%')).toBe('home')
+    expect(readHashRoute('')).toBe('home')
+    expect(readHashRoute('#/document-id')).toBe('document-id')
   })
 })
