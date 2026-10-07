@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
+import { findSourceChunk, hasLazyProvenance } from './build/chunk-graph'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
@@ -144,10 +145,12 @@ function staticOutput(): Plugin {
       )
       editorAssets = Object.fromEntries(
         editorKinds.map((kind) => {
-          const chunk = chunks.find((candidate) =>
-            candidate.facadeModuleId?.endsWith(`/apps/${kind}/src/web/index.ts`),
-          )
-          if (!chunk) this.error(`Missing lazy editor entry: ${kind}`)
+          const chunk = findSourceChunk(chunks, `/apps/${kind}/src/web/index.ts`)
+          if (!chunk) this.error(`Missing editor source in emitted graph: ${kind}`)
+          if (!hasLazyProvenance(chunks, chunk.fileName))
+            this.error(`Editor ${kind} has no dynamic-import provenance.`)
+          if (initialAssets.includes(chunk.fileName))
+            this.error(`Editor ${kind} entered the initial shell dependency graph.`)
           // Fonts remain demand-loaded, including CJK unicode-range subsets.
           return [
             kind,
