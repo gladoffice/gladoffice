@@ -95,7 +95,7 @@ export async function createSheetsBridge(context: EditorContext) {
     current = next
     await context.platform.autosave.put(nextFile)
     dirty = true
-    context.onDirty(true)
+    if (!exporting) context.onDirty(true)
     return { canceled: false, file: next.metadata, touchedEntries: [...plan.touchedEntries] }
   }
   const api = {

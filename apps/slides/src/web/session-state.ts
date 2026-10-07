@@ -14,8 +14,8 @@ import {
   type FontMetricsProvider,
   type RenderSlide,
 } from '@genoffice/pptx-render'
-import { neutralizeJpegOrientation } from '../main/jpeg-orientation'
-import { displayMime } from '../main/media-mime'
+import { neutralizeJpegOrientation } from '../shared/jpeg-orientation'
+import { displayMime } from '../shared/media-mime'
 import { BrowserFontMetrics } from './font-metrics'
 export const stateEvents = new EventTarget()
 const webContents = {

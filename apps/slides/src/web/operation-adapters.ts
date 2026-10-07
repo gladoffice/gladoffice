@@ -23,7 +23,7 @@ import {
   rebuildSlide,
   rebuildSlideWithReparse,
 } from './session-state'
-import { tm } from '../main/i18n-main'
+import { tm } from '../shared/dialog-strings'
 interface BrowserInvokeEvent {
   sender: { id: number }
 }
@@ -108,7 +108,7 @@ import {
   type RenderTextLayout,
 } from '@genoffice/pptx-render'
 
-import { DEFAULT_PICTURE_DPI, pictureFrame } from '../main/picture-frame'
+import { DEFAULT_PICTURE_DPI, pictureFrame } from '../shared/picture-frame'
 
 import type {
   AddChartOp,

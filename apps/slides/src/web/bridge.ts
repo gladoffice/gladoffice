@@ -78,8 +78,20 @@ export async function createSlidesBridge(context: EditorContext) {
   for (const [method, channel] of Object.entries(METHOD_CHANNELS)) {
     if (supportedEditChannels.includes(channel)) {
       api[method] = async (...args: unknown[]) => {
+        const before = session()
+        const revision = before.opSeq ?? 0
+        const metaRevision = before.metaRev ?? 0
+        const undoDepth = before.undoStack.length
+        const redoDepth = before.redoStack.length
         const result = await invokeEdit(channel, ...args)
-        if (invokeEdit('slides:is-dirty')) {
+        const after = session()
+        const changed =
+          (after.opSeq ?? 0) !== revision ||
+          (after.metaRev ?? 0) !== metaRevision ||
+          after.undoStack.length !== undoDepth ||
+          after.redoStack.length !== redoDepth ||
+          (result != null && after.transformPreview === true)
+        if (changed) {
           dirty = true
           context.onDirty(true)
         }
