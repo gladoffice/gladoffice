@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { isGenofficeLauncher, mcpSnippet, readMcpEntry, writeMcpEntry } from '../src/agent-mcp'
+import { isGladOfficeLauncher, mcpSnippet, readMcpEntry, writeMcpEntry } from '../src/agent-mcp'
 import { mcpLaunch, mcpLaunchFromLauncher, type McpLaunch } from '../src/mcp-launch'
 import { tempDir } from './helpers'
 
@@ -47,15 +47,15 @@ describe('mcp launch entry', () => {
   })
 
   it('recognises every launcher shape as ours', () => {
-    expect(isGenofficeLauncher('/opt/GladOffice/resources/cli/gladoffice')).toBe(true)
-    expect(isGenofficeLauncher('C:\\GladOffice\\resources\\cli\\gladoffice.cmd')).toBe(true)
-    expect(isGenofficeLauncher('C:\\Program Files\\GladOffice\\GladOffice.exe')).toBe(true)
-    expect(isGenofficeLauncher(WIN_APP.command, WIN_APP.args)).toBe(true)
+    expect(isGladOfficeLauncher('/opt/GladOffice/resources/cli/gladoffice')).toBe(true)
+    expect(isGladOfficeLauncher('C:\\GladOffice\\resources\\cli\\gladoffice.cmd')).toBe(true)
+    expect(isGladOfficeLauncher('C:\\Program Files\\GladOffice\\GladOffice.exe')).toBe(true)
+    expect(isGladOfficeLauncher(WIN_APP.command, WIN_APP.args)).toBe(true)
     expect(
-      isGenofficeLauncher('node', ['C:\\src\\packages\\cli\\dist\\gladoffice.cjs', 'mcp']),
+      isGladOfficeLauncher('node', ['C:\\src\\packages\\cli\\dist\\gladoffice.cjs', 'mcp']),
     ).toBe(true)
-    expect(isGenofficeLauncher('npx', ['-y', 'other-mcp'])).toBe(false)
-    expect(isGenofficeLauncher(null)).toBe(false)
+    expect(isGladOfficeLauncher('npx', ['-y', 'other-mcp'])).toBe(false)
+    expect(isGladOfficeLauncher(null)).toBe(false)
   })
 
   it('carries env in every config format', () => {

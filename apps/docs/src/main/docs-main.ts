@@ -111,7 +111,7 @@ import {
 import { listCodexModels, shutdownCodexAppServers } from '@gladoffice/ai-provider/codex-app-server'
 import { listCustomModelsForIpc } from '@gladoffice/ai-provider/custom-models'
 import {
-  ensureGenofficeLogin,
+  ensureGladOfficeLogin,
   gskApiKey,
   generateImageTool,
   testSearchProvider,
@@ -3807,7 +3807,7 @@ export function registerAiIpc(): void {
   )
 
   ipcMain.handle('ai:gsk-login', () => {
-    ensureGenofficeLogin((url) => void shell.openExternal(url))
+    ensureGladOfficeLogin((url) => void shell.openExternal(url))
   })
 
   ipcMain.handle('ai:set-settings', (_event, settings: AiSettings) => {

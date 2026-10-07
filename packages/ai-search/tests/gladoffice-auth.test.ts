@@ -10,9 +10,9 @@ import {
   gladofficeLoginInFlight,
   gladofficeLogout,
   gladofficeProxyFallbackPreferred,
-  loadGenofficeAuth,
-  resetGenofficeAuthCache,
-  startGenofficeLogin,
+  loadGladOfficeAuth,
+  resetGladOfficeAuthCache,
+  startGladOfficeLogin,
   type GskLoginProgress,
 } from '../src/gladoffice-auth'
 import { gskApiKey, setGskProxyUrl, watchGskApiKey } from '../src/gsk'
@@ -26,7 +26,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'gladoffice-auth-'))
   process.env.GLADOFFICE_AUTH_DIR = dir
   delete process.env.GSK_API_KEY
-  resetGenofficeAuthCache()
+  resetGladOfficeAuthCache()
 })
 
 afterEach(() => {
@@ -35,7 +35,7 @@ afterEach(() => {
   delete process.env.GLADOFFICE_AUTH_DIR
   delete process.env.GSK_API_KEY
   setGskProxyUrl('')
-  resetGenofficeAuthCache()
+  resetGladOfficeAuthCache()
 })
 
 function jsonResponse(json: unknown, opts: { status?: number; setCookie?: string } = {}): Response {
@@ -103,14 +103,14 @@ function stubFlow(
 
 async function loginAndCollect(): Promise<GskLoginProgress[]> {
   const events: GskLoginProgress[] = []
-  startGenofficeLogin((progress) => events.push(progress))
+  startGladOfficeLogin((progress) => events.push(progress))
   await vi.waitFor(() => {
     expect(['success', 'error']).toContain(events.at(-1)?.phase)
   })
   return events
 }
 
-describe('startGenofficeLogin', () => {
+describe('startGladOfficeLogin', () => {
   it('runs device_code → poll → session → key create and stores the key', async () => {
     const fetchMock = stubFlow({ pendingPolls: 2 })
     const events = await loginAndCollect()
@@ -148,7 +148,7 @@ describe('startGenofficeLogin', () => {
     vi.stubGlobal('fetch', fetchMock)
     const events = await loginAndCollect()
     expect(events).toEqual([{ phase: 'error', error: 'network' }])
-    expect(loadGenofficeAuth()).toBeNull()
+    expect(loadGladOfficeAuth()).toBeNull()
     // no proxy registered → nothing better to retry through
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -233,7 +233,7 @@ describe('startGenofficeLogin', () => {
     stubFlow({ createResponse: { status: -1, message: 'Invalid API key name.' } })
     const events = await loginAndCollect()
     expect(events.at(-1)).toEqual({ phase: 'error', error: 'Invalid API key name.' })
-    expect(loadGenofficeAuth()).toBeNull()
+    expect(loadGladOfficeAuth()).toBeNull()
   })
 
   // The device-code endpoint chooses the poll interval and the expiry, so one odd
@@ -244,7 +244,7 @@ describe('startGenofficeLogin', () => {
     try {
       stubFlow({ pendingPolls: 0, deviceCode: { ...deviceCodeOk, poll_interval: 2_000_000 } })
       const events: GskLoginProgress[] = []
-      startGenofficeLogin((progress) => events.push(progress))
+      startGladOfficeLogin((progress) => events.push(progress))
       // 10s is the clamped ceiling; the ~23 days the server asked for never elapse
       await vi.advanceTimersByTimeAsync(0) // let the device_code reply land and arm the sleep
       await vi.advanceTimersByTimeAsync(10_000)
@@ -265,7 +265,7 @@ describe('startGenofficeLogin', () => {
         deviceCode: { ...deviceCodeOk, expires_in: 1e9, poll_interval: 2_000_000 },
       })
       const events: GskLoginProgress[] = []
-      startGenofficeLogin((progress) => events.push(progress))
+      startGladOfficeLogin((progress) => events.push(progress))
       // 1h is the clamped ceiling: still waiting one second before it
       await vi.advanceTimersByTimeAsync(3_599_000)
       expect(events.some((e) => e.phase === 'error')).toBe(false)
@@ -289,7 +289,7 @@ describe('startGenofficeLogin', () => {
         deviceCode: { ...deviceCodeOk, expires_in: 1800, poll_interval: 2_000 },
       })
       const events: GskLoginProgress[] = []
-      startGenofficeLogin((progress) => events.push(progress))
+      startGladOfficeLogin((progress) => events.push(progress))
       await vi.advanceTimersByTimeAsync(0)
       expect(events.at(-1)).toEqual({ phase: 'url', url: AUTH_URL, expiresInSec: 1800 })
       // still alive well past the old 900s ceiling
@@ -308,7 +308,7 @@ describe('startGenofficeLogin', () => {
       createResponse: { status: 0, data: { key_id: 'kid-2', token: 'gsk-gladoffice-key-2' } },
     })
     await loginAndCollect()
-    expect(loadGenofficeAuth()).toMatchObject({ apiKey: 'gsk-gladoffice-key-2', keyId: 'kid-2' })
+    expect(loadGladOfficeAuth()).toMatchObject({ apiKey: 'gsk-gladoffice-key-2', keyId: 'kid-2' })
     await vi.waitFor(() => {
       const revoke = fetchMock.mock.calls.find(([u]) => String(u).includes('/api_tokens/revoke'))
       expect(revoke).toBeDefined()
@@ -334,7 +334,7 @@ describe('startGenofficeLogin', () => {
       }),
     )
     const first: GskLoginProgress[] = []
-    startGenofficeLogin((progress) => first.push(progress))
+    startGladOfficeLogin((progress) => first.push(progress))
     await vi.waitFor(() => expect(first.length).toBeGreaterThan(0))
     expect(gladofficeLoginInFlight()).toBe(true)
 
@@ -365,7 +365,7 @@ describe('gladofficeLogout', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
     await gladofficeLogout()
     expect(existsSync(gladofficeAuthPath())).toBe(false)
-    expect(loadGenofficeAuth()).toBeNull()
+    expect(loadGladOfficeAuth()).toBeNull()
   })
 
   it('is a no-op network-wise when not signed in', async () => {

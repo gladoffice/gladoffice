@@ -140,15 +140,15 @@ export function gladofficeAuthPath(): string {
   return join(process.env.GLADOFFICE_AUTH_DIR || join(homedir(), '.gladoffice'), 'auth.json')
 }
 
-export interface GenofficeAuth {
+export interface GladOfficeAuth {
   apiKey: string
   keyId?: string
   accessToken?: string
 }
 
-let cachedAuth: GenofficeAuth | null | undefined
+let cachedAuth: GladOfficeAuth | null | undefined
 
-function readAuthFile(): GenofficeAuth | null {
+function readAuthFile(): GladOfficeAuth | null {
   try {
     const raw = asRecord(JSON.parse(readFileSync(gladofficeAuthPath(), 'utf-8')))
     if (typeof raw.api_key !== 'string' || !raw.api_key) return null
@@ -164,22 +164,22 @@ function readAuthFile(): GenofficeAuth | null {
   }
 }
 
-export function loadGenofficeAuth(): GenofficeAuth | null {
+export function loadGladOfficeAuth(): GladOfficeAuth | null {
   if (cachedAuth === undefined) cachedAuth = readAuthFile()
   return cachedAuth
 }
 
 /** Drop the cache so the next read sees a key written by another process. */
-export function reloadGenofficeAuth(): void {
+export function reloadGladOfficeAuth(): void {
   cachedAuth = undefined
 }
 
 /** The GladOffice-named api key; '' when not signed in. Cached (invalidated by login/logout). */
 export function gladofficeApiKey(): string {
-  return loadGenofficeAuth()?.apiKey ?? ''
+  return loadGladOfficeAuth()?.apiKey ?? ''
 }
 
-function saveAuth(auth: GenofficeAuth): void {
+function saveAuth(auth: GladOfficeAuth): void {
   const path = gladofficeAuthPath()
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(
@@ -382,7 +382,7 @@ async function runDeviceLogin(
   if (!apiKey) {
     throw new LoginFlowError(String(created.message ?? 'API key creation failed'))
   }
-  const previousKeyId = loadGenofficeAuth()?.keyId
+  const previousKeyId = loadGladOfficeAuth()?.keyId
   saveAuth({
     apiKey,
     ...(typeof data.key_id === 'string' ? { keyId: data.key_id } : {}),
@@ -407,7 +407,7 @@ let activeLogin: { cancel: () => void } | null = null
  * (its device code would otherwise be approved into a dead flow). The caller
  * opens `url` in the system browser. Returns whether the flow was started.
  */
-export function startGenofficeLogin(onEvent?: (progress: GskLoginProgress) => void): boolean {
+export function startGladOfficeLogin(onEvent?: (progress: GskLoginProgress) => void): boolean {
   activeLogin?.cancel()
   const emit = onEvent ?? (() => {})
   const controller = new AbortController()
@@ -439,7 +439,7 @@ export function startGenofficeLogin(onEvent?: (progress: GskLoginProgress) => vo
   return true
 }
 
-/** True while a login started via startGenofficeLogin is in flight. */
+/** True while a login started via startGladOfficeLogin is in flight. */
 export function gladofficeLoginInFlight(): boolean {
   return activeLogin !== null
 }
@@ -449,9 +449,9 @@ export function gladofficeLoginInFlight(): boolean {
  * in-flight flow (restarting would strand it on a dead device code); openUrl
  * is the caller's browser opener (this module is Electron-free).
  */
-export function ensureGenofficeLogin(openUrl: (url: string) => void): void {
+export function ensureGladOfficeLogin(openUrl: (url: string) => void): void {
   if (gladofficeLoginInFlight()) return
-  startGenofficeLogin((progress) => {
+  startGladOfficeLogin((progress) => {
     if (progress.url) openUrl(progress.url)
   })
 }
@@ -462,7 +462,7 @@ export function ensureGenofficeLogin(openUrl: (url: string) => void): void {
  * (~/.legacy-cloud-tool-cli) is untouched — terminal gsk and Claw keep working.
  */
 export async function gladofficeLogout(): Promise<void> {
-  const auth = loadGenofficeAuth()
+  const auth = loadGladOfficeAuth()
   if (auth?.accessToken && auth.keyId) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS)
@@ -479,7 +479,7 @@ export async function gladofficeLogout(): Promise<void> {
 }
 
 /** Test hook: drop the auth cache and fetch-channel state. */
-export function resetGenofficeAuthCache(): void {
+export function resetGladOfficeAuthCache(): void {
   cachedAuth = undefined
   proxyFetchCache = undefined
   proxyFallbackPreferred = false

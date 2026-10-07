@@ -27,7 +27,7 @@ import {
   type ImageSearchResult,
   type WebSearchResult,
 } from './shared'
-import { gladofficeApiKey, gladofficeAuthPath, reloadGenofficeAuth } from './gladoffice-auth'
+import { gladofficeApiKey, gladofficeAuthPath, reloadGladOfficeAuth } from './gladoffice-auth'
 // deep import: the package root re-exports Electron-bound modules, and this file also runs in the gladoffice CLI
 import { readBodyCapped } from '@gladoffice/electron-utils/remote-image'
 import { createStreamWatchdog } from '@gladoffice/ai-provider'
@@ -112,7 +112,7 @@ export function gskApiKey(): string {
 export function watchGskApiKey(onChange: (key: string) => void, intervalMs = 2000): () => void {
   let last = gskApiKey()
   const check = (): void => {
-    reloadGenofficeAuth()
+    reloadGladOfficeAuth()
     const key = gskApiKey()
     if (key === last) return
     last = key

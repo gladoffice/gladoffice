@@ -907,7 +907,7 @@ html.gladoffice-popover-open .ribbon-tabs {
   background: var(--active-bg);
 }
 
-/* The LegacyCloud AI entry keeps a black label even while the panel is open. */
+/* The AI assistant entry keeps a black label even while the panel is open. */
 .rb-big.ai-entry.active {
   color: var(--text);
 }
@@ -1335,7 +1335,7 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 /* line spacing dropdown */
-/* Home-tab LegacyCloud AI entry: black circular "+" badge with a dropdown caret,
+/* Home-tab AI assistant entry: black circular "+" badge with a dropdown caret,
    brand label below (mirrors the sheets Home ribbon). */
 /* AI feature buttons next to the entry: purple glyphs, label below */
 .ai-feature-icon {

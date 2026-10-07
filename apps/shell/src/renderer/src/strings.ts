@@ -10,7 +10,7 @@ export const strings = {
     navRecent: '最近',
     navStarred: '收藏',
     navCloud: 'LegacyCloud Projects',
-    cloudSubtitle: '在网页端用 LegacyCloud AI 创建的项目。编辑在浏览器中继续——点击任意项目即可打开。',
+    cloudSubtitle: '在网页端用 AI assistant 创建的项目。编辑在浏览器中继续——点击任意项目即可打开。',
     cloudSearchPlaceholder: '搜索 {n} 个项目…',
     cloudNoResults: '没有匹配的项目。',
     cloudGroupThisWeek: '本周',
@@ -401,7 +401,7 @@ export const strings = {
     navStarred: 'Starred',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Projects created on the web with LegacyCloud AI. Editing continues in your browser — click any project to open it.',
+      'Projects created on the web with AI assistant. Editing continues in your browser — click any project to open it.',
     cloudSearchPlaceholder: 'Search {n} projects…',
     cloudNoResults: 'No matching projects.',
     cloudGroupThisWeek: 'This week',
@@ -801,7 +801,7 @@ export const strings = {
     navStarred: 'Đã gắn sao',
     navCloud: 'Dự án LegacyCloud',
     cloudSubtitle:
-      'Các dự án được tạo trên web với LegacyCloud AI. Tiếp tục chỉnh sửa trên trình duyệt của bạn — nhấp vào bất kỳ dự án nào để mở.',
+      'Các dự án được tạo trên web với AI assistant. Tiếp tục chỉnh sửa trên trình duyệt của bạn — nhấp vào bất kỳ dự án nào để mở.',
     cloudSearchPlaceholder: 'Tìm kiếm {n} dự án…',
     cloudNoResults: 'Không có dự án phù hợp.',
     cloudGroupThisWeek: 'Tuần này',
@@ -1204,7 +1204,7 @@ export const strings = {
     navStarred: 'お気に入り',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Web で LegacyCloud AI を使って作成したプロジェクト。編集はブラウザで続行します。クリックで開きます。',
+      'Web で AI assistant を使って作成したプロジェクト。編集はブラウザで続行します。クリックで開きます。',
     cloudSearchPlaceholder: '{n} 件のプロジェクトを検索…',
     cloudNoResults: '一致するプロジェクトはありません。',
     cloudGroupThisWeek: '今週',
@@ -1619,7 +1619,7 @@ export const strings = {
     navStarred: '즐겨찾기',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'LegacyCloud AI로 웹에서 만든 프로젝트입니다. 편집은 브라우저에서 계속됩니다. 프로젝트를 클릭하면 열립니다.',
+      'AI assistant로 웹에서 만든 프로젝트입니다. 편집은 브라우저에서 계속됩니다. 프로젝트를 클릭하면 열립니다.',
     cloudSearchPlaceholder: '프로젝트 {n}개 검색…',
     cloudNoResults: '일치하는 프로젝트가 없습니다.',
     cloudGroupThisWeek: '이번 주',
@@ -2024,7 +2024,7 @@ export const strings = {
     navStarred: 'Favoris',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      "Projets créés sur le web avec LegacyCloud AI. L'édition continue dans votre navigateur — cliquez sur un projet pour l'ouvrir.",
+      "Projets créés sur le web avec AI assistant. L'édition continue dans votre navigateur — cliquez sur un projet pour l'ouvrir.",
     cloudSearchPlaceholder: 'Rechercher parmi {n} projets…',
     cloudNoResults: 'Aucun projet correspondant.',
     cloudGroupThisWeek: 'Cette semaine',
@@ -2445,7 +2445,7 @@ export const strings = {
     navStarred: 'Favoriten',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Mit LegacyCloud AI im Web erstellte Projekte. Die Bearbeitung läuft im Browser weiter – klicken Sie auf ein Projekt, um es zu öffnen.',
+      'Mit AI assistant im Web erstellte Projekte. Die Bearbeitung läuft im Browser weiter – klicken Sie auf ein Projekt, um es zu öffnen.',
     cloudSearchPlaceholder: '{n} Projekte durchsuchen…',
     cloudNoResults: 'Keine passenden Projekte.',
     cloudGroupThisWeek: 'Diese Woche',
@@ -2868,7 +2868,7 @@ export const strings = {
     navStarred: 'Destacados',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Proyectos creados en la web con LegacyCloud AI. La edición continúa en tu navegador: haz clic en un proyecto para abrirlo.',
+      'Proyectos creados en la web con AI assistant. La edición continúa en tu navegador: haz clic en un proyecto para abrirlo.',
     cloudSearchPlaceholder: 'Buscar entre {n} proyectos…',
     cloudNoResults: 'No hay proyectos coincidentes.',
     cloudGroupThisWeek: 'Esta semana',
@@ -3287,7 +3287,7 @@ export const strings = {
     navStarred: 'รายการโปรด',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'โปรเจกต์ที่สร้างบนเว็บด้วย LegacyCloud AI แก้ไขต่อได้ในเบราว์เซอร์ — คลิกโปรเจกต์เพื่อเปิด',
+      'โปรเจกต์ที่สร้างบนเว็บด้วย AI assistant แก้ไขต่อได้ในเบราว์เซอร์ — คลิกโปรเจกต์เพื่อเปิด',
     cloudSearchPlaceholder: 'ค้นหา {n} โปรเจกต์…',
     cloudNoResults: 'ไม่มีโปรเจกต์ที่ตรงกัน',
     cloudGroupThisWeek: 'สัปดาห์นี้',
@@ -3689,7 +3689,7 @@ export const strings = {
     navStarred: 'Berbintang',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Proyek yang dibuat di web dengan LegacyCloud AI. Pengeditan berlanjut di browser — klik proyek untuk membukanya.',
+      'Proyek yang dibuat di web dengan AI assistant. Pengeditan berlanjut di browser — klik proyek untuk membukanya.',
     cloudSearchPlaceholder: 'Cari {n} proyek…',
     cloudNoResults: 'Tidak ada proyek yang cocok.',
     cloudGroupThisWeek: 'Minggu ini',
@@ -4102,7 +4102,7 @@ export const strings = {
     navStarred: 'Избранное',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Проекты, созданные в вебе с LegacyCloud AI. Редактирование продолжается в браузере — нажмите на проект, чтобы открыть его.',
+      'Проекты, созданные в вебе с AI assistant. Редактирование продолжается в браузере — нажмите на проект, чтобы открыть его.',
     cloudSearchPlaceholder: 'Поиск среди {n} проектов…',
     cloudNoResults: 'Нет подходящих проектов.',
     cloudGroupThisWeek: 'На этой неделе',
@@ -4513,7 +4513,7 @@ export const strings = {
     navStarred: 'المفضلة',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'مشاريع أُنشئت على الويب باستخدام LegacyCloud AI. يستمر التحرير في المتصفح — انقر على أي مشروع لفتحه.',
+      'مشاريع أُنشئت على الويب باستخدام AI assistant. يستمر التحرير في المتصفح — انقر على أي مشروع لفتحه.',
     cloudSearchPlaceholder: 'ابحث في {n} مشروعًا…',
     cloudNoResults: 'لا توجد مشاريع مطابقة.',
     cloudGroupThisWeek: 'هذا الأسبوع',
@@ -4915,7 +4915,7 @@ export const strings = {
     navStarred: 'Favoritos',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Projetos criados na web com o LegacyCloud AI. A edição continua no navegador — clique em um projeto para abri-lo.',
+      'Projetos criados na web com o AI assistant. A edição continua no navegador — clique em um projeto para abri-lo.',
     cloudSearchPlaceholder: 'Pesquisar {n} projetos…',
     cloudNoResults: 'Nenhum projeto correspondente.',
     cloudGroupThisWeek: 'Esta semana',
@@ -5323,7 +5323,7 @@ export const strings = {
     navStarred: 'Preferiti',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Progetti creati sul web con LegacyCloud AI. La modifica continua nel browser: fai clic su un progetto per aprirlo.',
+      'Progetti creati sul web con AI assistant. La modifica continua nel browser: fai clic su un progetto per aprirlo.',
     cloudSearchPlaceholder: 'Cerca tra {n} progetti…',
     cloudNoResults: 'Nessun progetto corrispondente.',
     cloudGroupThisWeek: 'Questa settimana',
@@ -5730,7 +5730,7 @@ export const strings = {
     navStarred: 'Ulubione',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Projekty utworzone w sieci za pomocą LegacyCloud AI. Edycja jest kontynuowana w przeglądarce — kliknij projekt, aby go otworzyć.',
+      'Projekty utworzone w sieci za pomocą AI assistant. Edycja jest kontynuowana w przeglądarce — kliknij projekt, aby go otworzyć.',
     cloudSearchPlaceholder: 'Szukaj wśród {n} projektów…',
     cloudNoResults: 'Brak pasujących projektów.',
     cloudGroupThisWeek: 'W tym tygodniu',
@@ -6132,7 +6132,7 @@ export const strings = {
     navStarred: 'Oblíbené',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Projekty vytvořené na webu pomocí LegacyCloud AI. Úpravy pokračují v prohlížeči — klikněte na projekt a otevřete ho.',
+      'Projekty vytvořené na webu pomocí AI assistant. Úpravy pokračují v prohlížeči — klikněte na projekt a otevřete ho.',
     cloudSearchPlaceholder: 'Hledat mezi {n} projekty…',
     cloudNoResults: 'Žádné odpovídající projekty.',
     cloudGroupThisWeek: 'Tento týden',
@@ -6534,7 +6534,7 @@ export const strings = {
     navStarred: 'Favorieten',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Projecten gemaakt op het web met LegacyCloud AI. Bewerken gaat verder in je browser — klik op een project om het te openen.',
+      'Projecten gemaakt op het web met AI assistant. Bewerken gaat verder in je browser — klik op een project om het te openen.',
     cloudSearchPlaceholder: 'Zoek in {n} projecten…',
     cloudNoResults: 'Geen overeenkomende projecten.',
     cloudGroupThisWeek: 'Deze week',
@@ -6939,7 +6939,7 @@ export const strings = {
     navStarred: 'Berbintang',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'Projek yang dicipta di web dengan LegacyCloud AI. Penyuntingan diteruskan dalam pelayar — klik projek untuk membukanya.',
+      'Projek yang dicipta di web dengan AI assistant. Penyuntingan diteruskan dalam pelayar — klik projek untuk membukanya.',
     cloudSearchPlaceholder: 'Cari {n} projek…',
     cloudNoResults: 'Tiada projek sepadan.',
     cloudGroupThisWeek: 'Minggu ini',
@@ -7347,7 +7347,7 @@ export const strings = {
     navStarred: 'מועדפים',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'פרויקטים שנוצרו באינטרנט עם LegacyCloud AI. העריכה נמשכת בדפדפן — לחצו על פרויקט כדי לפתוח אותו.',
+      'פרויקטים שנוצרו באינטרנט עם AI assistant. העריכה נמשכת בדפדפן — לחצו על פרויקט כדי לפתוח אותו.',
     cloudSearchPlaceholder: 'חיפוש בין {n} פרויקטים…',
     cloudNoResults: 'אין פרויקטים תואמים.',
     cloudGroupThisWeek: 'השבוע',
@@ -7737,7 +7737,7 @@ export const strings = {
     navStarred: 'तारांकित',
     navCloud: 'LegacyCloud Projects',
     cloudSubtitle:
-      'LegacyCloud AI के साथ वेब पर बनाए गए प्रोजेक्ट। संपादन ब्राउज़र में जारी रहता है — खोलने के लिए किसी प्रोजेक्ट पर क्लिक करें।',
+      'AI assistant के साथ वेब पर बनाए गए प्रोजेक्ट। संपादन ब्राउज़र में जारी रहता है — खोलने के लिए किसी प्रोजेक्ट पर क्लिक करें।',
     cloudSearchPlaceholder: '{n} प्रोजेक्ट खोजें…',
     cloudNoResults: 'कोई मिलान वाला प्रोजेक्ट नहीं।',
     cloudGroupThisWeek: 'इस सप्ताह',
@@ -8138,7 +8138,7 @@ export const strings = {
     navRecent: '最近',
     navStarred: '收藏',
     navCloud: 'LegacyCloud Projects',
-    cloudSubtitle: '在網頁端用 LegacyCloud AI 建立的專案。編輯在瀏覽器中繼續——點擊任意專案即可開啟。',
+    cloudSubtitle: '在網頁端用 AI assistant 建立的專案。編輯在瀏覽器中繼續——點擊任意專案即可開啟。',
     cloudSearchPlaceholder: '搜尋 {n} 個專案…',
     cloudNoResults: '沒有符合的專案。',
     cloudGroupThisWeek: '本週',

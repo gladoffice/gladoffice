@@ -362,7 +362,7 @@ export function Ribbon({
               <span className="rb-big-icon">
                 <GladOfficeMark size={26} />
               </span>
-              <span>LegacyCloud AI</span>
+              <span>AI assistant</span>
             </button>
             {aiPresets.map(({ kind, btn, prompt }) => (
               <button

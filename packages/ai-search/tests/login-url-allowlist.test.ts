@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // The real guard, not a mirror: isAllowedAuthUrl is exported so these pins
 // fail if the predicate ever drifts (review point 2).
-import { isAllowedAuthUrl, startGenofficeLogin } from '../src/gladoffice-auth'
+import { isAllowedAuthUrl, startGladOfficeLogin } from '../src/gladoffice-auth'
 
 describe('isAllowedAuthUrl', () => {
   const BASE = 'about:blank#removed-cloud-service'
@@ -63,7 +63,7 @@ describe('isAllowedAuthUrl', () => {
 
 // Real-module pass: run the real login flow against a stubbed endpoint; the
 // allowlist decision must surface in the emitted events.
-describe('startGenofficeLogin auth_url allowlist', () => {
+describe('startGladOfficeLogin auth_url allowlist', () => {
   let savedBase: string | undefined
   let savedFetch: typeof fetch | undefined
 
@@ -101,7 +101,7 @@ describe('startGenofficeLogin auth_url allowlist', () => {
   it('emits error "auth_url_rejected" and never a url event for a file:// auth_url', async () => {
     stubDeviceCode('file:///etc/passwd')
     const events: { phase: string; error?: string }[] = []
-    startGenofficeLogin((p) => events.push(p))
+    startGladOfficeLogin((p) => events.push(p))
     await vi.waitFor(() => expect(events.at(-1)?.phase).toBe('error'))
     expect(events).toEqual([{ phase: 'error', error: 'auth_url_rejected' }])
   })
@@ -109,7 +109,7 @@ describe('startGenofficeLogin auth_url allowlist', () => {
   it('opens a sibling-host auth_url (auth.legacyCloud.ai) end-to-end', async () => {
     stubDeviceCode('about:blank#removed-cloud-service')
     const events: { phase: string; url?: string }[] = []
-    startGenofficeLogin((p) => events.push(p))
+    startGladOfficeLogin((p) => events.push(p))
     await vi.waitFor(() => expect(events.at(-1)?.phase).toBe('error')) // poll stub answers 'expired'
     expect(events[0]).toEqual({
       phase: 'url',

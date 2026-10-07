@@ -290,7 +290,7 @@ export function Ribbon(p: Props) {
               <span className="rb-big-icon">
                 <GladOfficeMark size={26} />
               </span>
-              <span>LegacyCloud AI</span>
+              <span>AI assistant</span>
             </button>
             <button
               type="button"

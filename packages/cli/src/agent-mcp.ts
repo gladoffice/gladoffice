@@ -186,7 +186,7 @@ export function readMcpEntry(id: AgentId, file: string, launch: McpLaunch): McpE
   if (JSON.stringify(entry) === JSON.stringify(def.shape.entry(launch))) {
     return { status: 'registered', command }
   }
-  return { status: isGenofficeLauncher(command, args) ? 'stale' : 'occupied', command }
+  return { status: isGladOfficeLauncher(command, args) ? 'stale' : 'occupied', command }
 }
 
 /** Set the gladoffice entry (replacing any existing one); the caller has already decided that is allowed. */
@@ -234,7 +234,7 @@ const LAUNCHER_NAMES = new Set(['gladoffice', 'gladoffice.cmd', 'gladoffice.exe'
  * Any gladoffice launcher, whatever install it came from (an older app path is
  * ours to update): the launcher scripts, or the app run as Node on gladoffice.cjs.
  */
-export function isGenofficeLauncher(command: string | null, args: string[] = []): boolean {
+export function isGladOfficeLauncher(command: string | null, args: string[] = []): boolean {
   if (command && LAUNCHER_NAMES.has(fileName(command))) return true
   return args.some((a) => fileName(a) === 'gladoffice.cjs')
 }
@@ -329,7 +329,7 @@ function tomlState(text: string, launch: McpLaunch): McpEntryState {
     return { status: 'registered', command }
   }
   const args = tomlStrings(block, 'args')
-  return { status: isGenofficeLauncher(command, args) ? 'stale' : 'occupied', command }
+  return { status: isGladOfficeLauncher(command, args) ? 'stale' : 'occupied', command }
 }
 
 function tomlValue(block: string[], key: string): string | null {

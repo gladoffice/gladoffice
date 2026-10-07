@@ -112,9 +112,9 @@ import { collectLaunchPaths } from './launch-paths'
 import {
   gladofficeLogout,
   gskLoginInfo,
-  loadGenofficeAuth,
+  loadGladOfficeAuth,
   setGskProxyUrl,
-  startGenofficeLogin,
+  startGladOfficeLogin,
   watchGskApiKey,
 } from '@gladoffice/ai-search'
 
@@ -3727,7 +3727,7 @@ function registerHomeIpc(): void {
   // signed-in means GladOffice's own device-code login; the shared gsk CLI key
   // is only a silent fallback, deliberately not shown here to nudge users onto our key
   ipcMain.handle(HOME_CHANNELS.accountStatus, async () => {
-    if (!loadGenofficeAuth()) return { loggedIn: false }
+    if (!loadGladOfficeAuth()) return { loggedIn: false }
     await proxyBootstrap
     const info = await gskLoginInfo()
     return info
@@ -3748,7 +3748,7 @@ function registerHomeIpc(): void {
     }
     // open the browser on the first url event only; later events refresh the rescue URL
     let opened = false
-    const launched = startGenofficeLogin((progress) => {
+    const launched = startGladOfficeLogin((progress) => {
       if (progress.url) {
         pendingLoginUrl = progress.url
         if (!opened) {
@@ -5697,7 +5697,7 @@ app.whenReady().then(async () => {
   // home page re-reads its account status. A logout that leaves only the
   // gsk CLI fallback key is not a login
   stopAuthWatch = watchGskApiKey(() => {
-    if (!loadGenofficeAuth()) return
+    if (!loadGladOfficeAuth()) return
     for (const w of BrowserWindow.getAllWindows())
       w.webContents.send(HOME_CHANNELS.accountLoginEvent, { phase: 'success' })
   })

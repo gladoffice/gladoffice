@@ -87,7 +87,7 @@ import {
   sheetCsvToXlsxBuffer,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
-  ensureGenofficeLogin,
+  ensureGladOfficeLogin,
   gskApiKey,
   gskLoginInfo,
   hasGskAuth,
@@ -3619,7 +3619,7 @@ export function registerSheetsAiIpc(): void {
   )
 
   ipcMain.handle(IPC_CHANNELS.aiGskLogin, () => {
-    ensureGenofficeLogin((url) => void shell.openExternal(url))
+    ensureGladOfficeLogin((url) => void shell.openExternal(url))
   })
 
   ipcMain.handle(IPC_CHANNELS.aiSetSettings, async (event, input: unknown) => {

@@ -2620,7 +2620,7 @@ function Ribbon({
             <LegacyCloudMark size={26} />
           </span>
           <span>
-            <strong>LegacyCloud AI</strong>
+            <strong>AI assistant</strong>
           </span>
         </button>
         <button

@@ -228,7 +228,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
   }
   return (
     <>
-      <Group label="LegacyCloud AI">
+      <Group label="AI assistant">
         <button
           className={`rb-big ai-entry${aiOpen ? ' active' : ''}`}
           data-tip={t('aiOpenAssistant')}
@@ -237,7 +237,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
           <span className="rb-big-icon">
             <LegacyCloudMark size={26} />
           </span>
-          <span>LegacyCloud AI</span>
+          <span>AI assistant</span>
         </button>
         <button
           className="rb-big ai-entry"

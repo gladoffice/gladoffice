@@ -3018,7 +3018,7 @@ function RibbonInner({
           </div>
         ) : tab === 'home' ? (
           <>
-            {/* ---- LegacyCloud AI (first slot: entry + one-click AI actions) ---- */}
+            {/* ---- AI assistant (first slot: entry + one-click AI actions) ---- */}
             <div className="ribbon-group">
               <div className="ribbon-group-items">
                 <button
@@ -3029,7 +3029,7 @@ function RibbonInner({
                   <span className="rb-big-icon">
                     <GladOfficeMark size={26} />
                   </span>
-                  <span>LegacyCloud AI</span>
+                  <span>AI assistant</span>
                 </button>
                 <button
                   className="rb-big ai-entry"
@@ -3129,7 +3129,7 @@ function RibbonInner({
                   <span>{t('aiTidyBtn')}</span>
                 </button>
               </div>
-              <div className="ribbon-group-label">LegacyCloud AI</div>
+              <div className="ribbon-group-label">AI assistant</div>
             </div>
 
             <div className="ribbon-sep" />
