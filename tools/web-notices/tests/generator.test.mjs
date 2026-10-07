@@ -179,3 +179,13 @@ test('includes pinned native runtime notices and rejects unaudited package upgra
   pkg(root, 'harfbuzzjs', '2.0.0')
   assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
 })
+
+test('a nested component license does not hide a missing parent package license', (t) => {
+  const root = fixture(t)
+  const module = pkg(root, 'missing-parent', '1.0.0', '')
+  put(root, 'node_modules/missing-parent/vendor/other/LICENSE', mit)
+  assert.throws(
+    () => generateWebNotices({ root, graph: { modules: { home: [module] } } }),
+    /Missing full license text for npm: missing-parent/,
+  )
+})
