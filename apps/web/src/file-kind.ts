@@ -74,3 +74,11 @@ export function formatBytes(bytes: number): string {
 export function messageForError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
+
+export function readHashRoute(hash: string): string {
+  try {
+    return decodeURIComponent(hash.replace(/^#\/?/, '')) || 'home'
+  } catch {
+    return 'home'
+  }
+}

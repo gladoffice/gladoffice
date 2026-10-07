@@ -15,6 +15,7 @@ import {
   formatBytes,
   messageForError,
   supportedExtensions,
+  readHashRoute,
 } from './file-kind'
 import { icon } from './icons'
 import { prefetchEditor, startIdlePrefetch } from './prefetch'
@@ -41,6 +42,7 @@ interface Tab {
   channel?: MessagePort
   serialization?: Promise<OfficeFile>
   autosaveTimer?: number
+  loadingTimer?: number
   lastAutosaveError?: string
 }
 interface SessionTab {
@@ -73,7 +75,7 @@ let aiDispose: (() => void) | undefined
 let aiGeneration = 0
 let sessionTimer: number | undefined
 let dragDepth = 0
-const startupRoute = decodeURIComponent(location.hash.slice(2))
+const startupRoute = readHashRoute(location.hash)
 const root = document.querySelector<HTMLDivElement>('#app')!
 root.innerHTML = `
   <header class="shell-bar">
@@ -340,6 +342,7 @@ async function closeTab(tab: Tab): Promise<void> {
   tab.closed = true
   tab.recovery.close()
   clearTimeout(tab.autosaveTimer)
+  clearTimeout(tab.loadingTimer)
   tab.channel?.postMessage({ type: 'dispose' })
   tab.channel?.close()
   for (const [id, request] of requests) {
@@ -421,6 +424,13 @@ function createTab(kind: EditorKind, file?: OfficeFile, saved?: SessionTab): Tab
     button,
   }
   tabs.set(id, tab)
+  tab.loadingTimer = window.setTimeout(() => {
+    if (!tab.closed && !tab.channel)
+      editorFailure(
+        tab,
+        'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
+      )
+  }, 15_000)
   button.onclick = (event) => {
     if ((event.target as Element).closest('.tab-close')) void closeTab(tab)
     else activate(id)
@@ -450,6 +460,7 @@ window.addEventListener('message', (event: MessageEvent<EditorToShell>) => {
   if (event.origin !== location.origin || event.data?.type !== 'ready') return
   const tab = [...tabs.values()].find((candidate) => candidate.frame.contentWindow === event.source)
   if (!tab || tab.channel || tab.closed) return
+  clearTimeout(tab.loadingTimer)
   const channel = new MessageChannel()
   tab.channel = channel.port1
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => {
@@ -624,9 +635,7 @@ saveAsButton.onclick = () => {
   const tab = tabs.get(active)
   if (tab) void saveTab(tab, true)
 }
-window.addEventListener('hashchange', () =>
-  activate(decodeURIComponent(location.hash.slice(2)) || 'home', false),
-)
+window.addEventListener('hashchange', () => activate(readHashRoute(location.hash), false))
 window.addEventListener('keydown', (event) => {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) return
   const key = event.key.toLowerCase()
