@@ -1,0 +1,17 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Static hosting
+
+`npm run build` writes the self-contained root `dist/`. This project does not deploy it. Serve through HTTPS (localhost works for development). Both the root and a subdirectory work because assets, editor frames, service-worker scope, and hash routes are relative. No application backend, account, environment secret, COOP/COEP or SharedArrayBuffer is required.
+
+The generated `gladoffice-build.json` records initial JavaScript Brotli sizes, lazy editor chunks, and their exact browser module graph. The Vite plugin rejects Electron, Node built-ins, main/preload code, and enterprise code while building. `node tools/check-web-build.mjs` independently verifies output and the initial 150 KiB budget.
+
+Use `_headers` as a Netlify/Cloudflare-style starting point. Hosts differ in wildcard matching; configure all `.wasm` resources as `application/wasm`, including nested PDF.js paths. Serve `.js` as JavaScript MIME, `.css` as `text/css`, and `.woff2` as `font/woff2`. The build emits `.br` and `.gz` beside compressible originals. Enable precompressed negotiation, set `Content-Encoding: br` / `gzip` only on compressed responses, and add `Vary: Accept-Encoding`. Do not serve a `.br` file without its encoding header. For nginx, use `gzip_static on;` and `brotli_static on;` if the Brotli module is installed. The original files always remain available.
+
+Cache `/assets/` (content-hashed) and `/pdfjs/<version>/` immutably for a year. Revalidate HTML, service worker, manifest, and other unhashed paths. Never rewrite `.wasm` or missing assets to `index.html`; a missing binary must return 404. Hash routing needs no SPA rewrite.
+
+The service worker precaches only the shell. Editor assets are cached after requests, so an editor must have been opened or prefetched online before it is available offline. No provider API responses, user files, API keys, query-string URLs, or cross-origin resources enter service-worker caches. User documents and settings use the separate browser-local platform store. Updates wait for consent before reloading. Save important work before clearing site storage or switching browsers.
+
+The default CSP allows arbitrary HTTPS connections for user-selected direct AI providers and external document images. It never embeds a credential or a fixed proxy. Keep `script-src 'self' 'wasm-unsafe-eval'` for local workers and WASM; do not add `unsafe-eval` to paper over a desktop dependency. Data and blob images/fonts support office media. If serving the app inside another site, adjust `frame-ancestors` intentionally.
+
+Fonts are loaded with the editor that needs them; CJK font CSS must retain `unicode-range` declarations. Speculative prefetch waits until after two animation frames and respects Save-Data / 2G. WASM precompilation uses a dedicated worker. The first paint path contains no editor, React, PDF.js or WASM initialization.

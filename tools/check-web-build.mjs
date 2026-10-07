@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync, existsSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const dist = resolve(root, process.argv[2] ?? 'dist')
+const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
+const errors = []
+if (report.initialJavaScriptBrotli > 150 * 1024)
+  errors.push(`Initial JS is ${report.initialJavaScriptBrotli} bytes Brotli, over 150 KiB.`)
+const banned =
+  /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
+for (const [chunk, modules] of Object.entries(report.modules)) {
+  for (const id of modules)
+    if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
+}
+for (const initial of report.initialJavaScript) {
+  for (const id of report.modules[initial.file] ?? []) {
+    if (
+      /apps\/(?:docs|sheets|slides|pdf|markdown|html)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist)\//.test(
+        id,
+      )
+    )
+      errors.push(`Editor dependency entered the initial shell: ${id}`)
+  }
+}
+for (const kind of ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']) {
+  if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
+    errors.push(`No lazy bundle recorded for ${kind}`)
+}
+for (const file of ['index.html', 'editor.html', 'sw.js', 'editor-preload.json', '_headers'])
+  if (!existsSync(resolve(dist, file))) errors.push(`Missing static output ${file}`)
+const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
+for (const requirement of [
+  'request.method',
+  'url.origin',
+  'url.search',
+  "headers.has('authorization')",
+  'ALLOWED.has',
+])
+  if (!worker.includes(requirement))
+    errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
+if (errors.length) {
+  console.error(errors.join('\n'))
+  process.exitCode = 1
+} else
+  console.log(
+    `Browser graph clean; ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KiB Brotli initial JavaScript; all six editors lazy; static output complete.`,
+  )
