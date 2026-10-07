@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import { editor, fallbackFileApis, dropFile } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+test('home is an immediately useful suite without accounts or external requests', async ({
+  page,
+}) => {
+  const external: string[] = []
+  page.on('request', (request) => {
+    if (!request.url().startsWith('http://127.0.0.1:4173') && !request.url().startsWith('data:'))
+      external.push(request.url())
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'What will you make today?' })).toBeVisible()
+  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New Markdown', 'New HTML', 'Open PDF'])
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  expect(external).toEqual([])
+  const paints = await page.evaluate(() => ({
+    fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0,
+    wasm: performance
+      .getEntriesByType('resource')
+      .filter((entry) => entry.name.includes('.wasm'))
+      .map((entry) => entry.startTime),
+  }))
+  expect(paints.fcp).toBeGreaterThan(0)
+  expect(paints.wasm.every((start) => start > paints.fcp)).toBe(true)
+})
+
+test('mobile home fits the viewport and keeps all six editors reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'New Doc', exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: 'Open PDF', exact: true }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Open PDF', exact: true })).toBeInViewport()
+})
+
+test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', async ({ page }) => {
+  await page.goto('/')
+  await dropFile(
+    page,
+    'work.md',
+    Buffer.from('# Working note\n\nOriginal text.\n'),
+    'text/markdown',
+  )
+  const frame = await editor(page, 'markdown')
+  const text = frame.locator('.tiptap').first()
+  await expect(text).toContainText('Working note')
+  await text.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(' Unsaved browser edit')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page.getByRole('button', { name: 'New HTML', exact: true }).click()
+  await editor(page, 'html')
+  await page.getByRole('tab').filter({ hasText: 'work.md' }).click()
+  await expect(text).toContainText('Unsaved browser edit')
+  await page.locator('.tab[aria-selected="true"] .tab-close').click()
+  await expect(page.getByRole('dialog').filter({ hasText: 'Save your changes?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(text).toContainText('Unsaved browser edit')
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page
+    .getByRole('button')
+    .filter({ has: page.locator('.recent-file-name', { hasText: 'work.md' }) })
+    .click()
+  await expect(page.locator('iframe[data-editor-kind="markdown"]')).toHaveCount(1)
+  await expect(text).toContainText('Unsaved browser edit')
+})
+
+test('unsupported drops are reported without opening an empty editor', async ({ page }) => {
+  await page.goto('/')
+  await dropFile(page, 'archive.zip', Buffer.from([0x50, 0x4b]), 'application/zip')
+  await expect(page.getByRole('alert')).toContainText('not a supported file type')
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('settings stay local and AI settings require explicit intent', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Theme: system', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  await expect(page.locator('#ai-dialog')).toBeVisible()
+  await expect(page.locator('#ai-panel')).not.toContainText('could not load')
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await expect(page.locator('#ai-dialog')).not.toBeVisible()
+})

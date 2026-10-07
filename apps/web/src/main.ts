@@ -20,6 +20,7 @@ import { icon } from './icons'
 import { prefetchEditor, startIdlePrefetch } from './prefetch'
 import { setTheme, type EditorToShell } from './protocol'
 import { registerServiceWorker } from './service-worker'
+import { RecoveryQueue, hasRecoveryChanges, saveBeforeClose } from './recovery'
 
 interface Tab {
   id: string
@@ -30,6 +31,9 @@ interface Tab {
   generation: number
   mounted: boolean
   closed: boolean
+  closing: boolean
+  recovery: RecoveryQueue
+  saveMethod?: 'file-system' | 'download'
   saving: boolean
   frame: HTMLIFrameElement
   panel: HTMLElement
@@ -66,8 +70,10 @@ let opening = false
 let recentFiles: OfficeFile[] = []
 let restoreFinished = false
 let aiDispose: (() => void) | undefined
+let aiGeneration = 0
 let sessionTimer: number | undefined
 let dragDepth = 0
+const startupRoute = decodeURIComponent(location.hash.slice(2))
 const root = document.querySelector<HTMLDivElement>('#app')!
 root.innerHTML = `
   <header class="shell-bar">
@@ -152,7 +158,11 @@ function updateTab(tab: Tab): void {
         ? 'Saving…'
         : tab.dirty
           ? 'Unsaved changes · local recovery on'
-          : 'All changes saved'
+          : tab.saveMethod === 'download'
+            ? 'Download started · check Downloads'
+            : tab.saveMethod === 'file-system'
+              ? 'Saved to file'
+              : 'No unsaved changes'
     saveButton.disabled = !tab.mounted || tab.saving
     saveAsButton.disabled = !tab.mounted || tab.saving
   }
@@ -228,8 +238,12 @@ function serialize(tab: Tab): Promise<OfficeFile> {
   return promise
 }
 
-async function autosave(tab: Tab): Promise<void> {
-  if (tab.closed || !tab.mounted || tab.saving) return
+function autosave(tab: Tab): Promise<void> {
+  if (tab.closed || tab.closing || !tab.mounted || tab.saving) return Promise.resolve()
+  return tab.recovery.run(() => persistRecovery(tab))
+}
+
+async function persistRecovery(tab: Tab): Promise<void> {
   try {
     const file = await serialize(tab)
     if (tab.closed) return
@@ -253,6 +267,7 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   tab.saving = true
   updateTab(tab)
   try {
+    await tab.recovery.pause()
     if (tab.serialization) await tab.serialization
     const generation = tab.generation
     const file = await serialize(tab)
@@ -260,8 +275,8 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     tab.file = saved
     tab.title = saved.name
     if (tab.generation === generation) tab.dirty = false
-    if (tab.dirty) await autosave(tab)
     const result = platform.files.lastSaveResult(saved.id)
+    tab.saveMethod = result?.method
     tab.channel?.postMessage({ type: 'saved', file: saved, result, clean: !tab.dirty })
     notice(
       result?.method === 'download'
@@ -282,7 +297,9 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     return false
   } finally {
     tab.saving = false
+    tab.recovery.resume()
     updateTab(tab)
+    if (tab.dirty && !tab.closed) void autosave(tab)
   }
 }
 
@@ -297,17 +314,31 @@ async function closeTab(tab: Tab): Promise<void> {
     )
     closeDialog.showModal()
     const answer = await choice
-    if (answer === 'cancel' || !answer || (answer === 'save' && !(await saveTab(tab)))) return
+    if (
+      answer === 'cancel' ||
+      !answer ||
+      (answer === 'save' &&
+        !(await saveBeforeClose(
+          () => saveTab(tab),
+          () => tab.dirty,
+        )))
+    )
+      return
     if (answer === 'discard') {
+      tab.closing = true
       try {
-        if (tab.file) await platform.autosave.remove(tab.file.id)
+        await tab.recovery.discard(async () => {
+          if (tab.file) await platform.autosave.remove(tab.file.id)
+        })
       } catch (error) {
         notice(`Could not remove the recovery copy: ${messageForError(error)}`, true)
+        tab.closing = false
         return
       }
     }
   }
   tab.closed = true
+  tab.recovery.close()
   clearTimeout(tab.autosaveTimer)
   tab.channel?.postMessage({ type: 'dispose' })
   tab.channel?.close()
@@ -382,6 +413,8 @@ function createTab(kind: EditorKind, file?: OfficeFile, saved?: SessionTab): Tab
     generation: 0,
     mounted: false,
     closed: false,
+    closing: false,
+    recovery: new RecoveryQueue(),
     saving: false,
     frame,
     panel,
@@ -408,7 +441,8 @@ function createTab(kind: EditorKind, file?: OfficeFile, saved?: SessionTab): Tab
   panel.append(frame)
   document.querySelector('#panels')!.append(panel)
   updateTab(tab)
-  activate(id)
+  if (activateOnCreate) activate(id)
+  else panel.hidden = true
   return tab
 }
 
@@ -484,16 +518,16 @@ async function openFile(file: OfficeFile): Promise<void> {
   void prefetchEditor(kind, true)
   try {
     const recovery = await platform.autosave.get(file.id)
-    if (recovery && recovery.lastModified > file.lastModified) {
+    if (hasRecoveryChanges(file, recovery)) {
       const recover = await platform.dialogs.confirm(
         `A newer local recovery copy of “${file.name}” is available. Restore it?`,
       )
       if (recover) {
-        createTab(kind, recovery, {
+        createTab(kind, recovery!, {
           id: crypto.randomUUID(),
           kind,
           fileId: file.id,
-          title: recovery.name,
+          title: recovery!.name,
           dirty: true,
         })
         return
@@ -697,6 +731,7 @@ document.querySelector<HTMLButtonElement>('#theme-button')!.onclick = () => {
 }
 document.querySelector<HTMLButtonElement>('#ai-close')!.onclick = () => aiDialog.close()
 aiDialog.addEventListener('close', () => {
+  aiGeneration += 1
   aiDispose?.()
   aiDispose = undefined
   document.querySelector('#ai-panel')!.replaceChildren()
@@ -704,14 +739,15 @@ aiDialog.addEventListener('close', () => {
 document.querySelector<HTMLButtonElement>('#ai-button')!.onclick = async () => {
   if (aiDialog.open) return
   aiDialog.showModal()
+  const generation = ++aiGeneration
   const container = document.querySelector<HTMLElement>('#ai-panel')!
   container.textContent = 'Loading local AI settings…'
   try {
     const { mountAiPanel } = await import('@gladoffice/ai-web')
-    if (!aiDialog.open) return
+    if (!aiDialog.open || generation !== aiGeneration) return
     container.replaceChildren()
     const handle = await mountAiPanel(container)
-    if (!aiDialog.open) {
+    if (!aiDialog.open || generation !== aiGeneration) {
       handle.dispose()
       return
     }
@@ -735,13 +771,33 @@ async function initialize(): Promise<void> {
     })
     let recovered = 0
     for (const saved of session.tabs) {
-      const file =
-        (await platform.autosave.get(saved.fileId)) ?? (await platform.files.get(saved.fileId))
+      const original = await platform.files.get(saved.fileId)
+      const recovery = await platform.autosave.get(saved.fileId)
+      const file = recovery ?? original
       if (!file) continue
-      createTab(saved.kind, file, saved)
-      if (saved.dirty) recovered += 1
+      const dirty = saved.dirty || hasRecoveryChanges(original, recovery)
+      createTab(saved.kind, file, { ...saved, dirty }, false)
+      if (dirty) recovered += 1
     }
-    const routed = decodeURIComponent(location.hash.slice(2))
+    for (const recovery of await platform.autosave.list()) {
+      if ([...tabs.values()].some((tab) => tab.file?.id === recovery.id)) continue
+      const original = await platform.files.get(recovery.id)
+      const kind = fileKind(recovery.name, recovery.mimeType)
+      if (!kind || !hasRecoveryChanges(original, recovery)) continue
+      notice(`A local recovery copy of “${recovery.name}” is available.`, false, {
+        label: 'Restore',
+        run: () => {
+          createTab(kind, recovery, {
+            id: crypto.randomUUID(),
+            kind,
+            fileId: recovery.id,
+            title: recovery.name,
+            dirty: true,
+          })
+        },
+      })
+    }
+    const routed = startupRoute
     activate(tabs.has(routed) || routed === 'home' ? routed : session.active, false)
     if (recovered)
       notice(

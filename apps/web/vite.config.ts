@@ -55,7 +55,16 @@ function workspaceAliases(): Alias[] {
     }
   }
   // Specific exports precede package roots (Vite string aliases match subpaths).
-  return aliases.sort((a, b) => String(b.find).length - String(a.find).length)
+  const sorted = aliases.sort((a, b) => String(b.find).length - String(a.find).length)
+  const webAiProvider = resolve(repoRoot, 'packages/ai-provider/src/web-browser.ts')
+  if (existsSync(webAiProvider)) {
+    sorted.unshift({ find: /^@gladoffice\/ai-provider\/browser$/, replacement: webAiProvider })
+    const legacyName = JSON.parse(
+      readFileSync(resolve(repoRoot, 'packages/ai-provider/package.json'), 'utf8'),
+    ).name
+    sorted.unshift({ find: `${legacyName}/browser`, replacement: webAiProvider })
+  }
+  return sorted
 }
 
 function webBoundary(): Plugin {

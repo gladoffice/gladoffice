@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { PDFDocument, PDFName, PDFArray, PDFDict, PDFString, PDFHexString } from 'pdf-lib'
+import {
+  closeActive,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  saveDownload,
+  type Kind,
+} from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+const fixtures: { kind: Kind; path: string }[] = [
+  { kind: 'docs', path: 'fixtures/generated/simple.docx' },
+  { kind: 'sheets', path: 'apps/shell/build/shell-new/blank.xlsx' },
+  { kind: 'slides', path: 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx' },
+]
+for (const fixture of fixtures) {
+  test(`${fixture.kind}: unchanged upstream OOXML is byte-identical through browser open/save/reopen`, async ({
+    page,
+  }, testInfo) => {
+    const original = await readFile(resolve(repoRoot, fixture.path))
+    await openFile(page, resolve(repoRoot, fixture.path))
+    await editor(page, fixture.kind)
+    const extension = fixture.path.split('.').pop()!
+    const saved = await saveDownload(page, testInfo, `roundtrip.${extension}`)
+    expect(saved.bytes.equals(original)).toBe(true)
+    await closeActive(page)
+    await openFile(page, saved.path)
+    await editor(page, fixture.kind)
+    const second = await saveDownload(page, testInfo, `reopened.${extension}`)
+    expect(second.bytes.equals(original)).toBe(true)
+  })
+}
+
+for (const item of [
+  { kind: 'docs' as const, action: 'New Doc', selector: '.tiptap', extension: 'docx' },
+  { kind: 'markdown' as const, action: 'New Markdown', selector: '.tiptap', extension: 'md' },
+  { kind: 'html' as const, action: 'New HTML', selector: '.cm-content', extension: 'html' },
+]) {
+  test(`${item.kind}: create, edit, save, and reopen real editor content`, async ({
+    page,
+  }, testInfo) => {
+    await page.getByRole('button', { name: item.action, exact: true }).click()
+    const frame = await editor(page, item.kind)
+    const input = frame.locator(item.selector).first()
+    await expect(input).toBeVisible()
+    await input.click()
+    await page.keyboard.press('ControlOrMeta+End')
+    await page.keyboard.type('GladOffice browser roundtrip')
+    await expect(input).toContainText('GladOffice browser roundtrip')
+    const saved = await saveDownload(page, testInfo, `edited.${item.extension}`)
+    expect(saved.bytes.byteLength).toBeGreaterThan(20)
+    await closeActive(page)
+    await openFile(page, saved.path)
+    const reopened = await editor(page, item.kind)
+    await expect(reopened.locator(item.selector).first()).toContainText('GladOffice browser roundtrip')
+  })
+}
+
+test('sheets: edit A1, save and reopen workbook with the new value', async ({ page }, testInfo) => {
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  const input = frame.locator('#univer-container [contenteditable="true"]').first()
+  await input.focus()
+  await page.keyboard.type('424242')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  const saved = await saveDownload(page, testInfo, 'edited.xlsx')
+  await closeActive(page)
+  await openFile(page, saved.path)
+  const reopened = await editor(page, 'sheets')
+  await expect(reopened.locator('#univer-container canvas').first()).toBeVisible()
+  // The real renderer exposes its current sheet to accessibility through formula
+  // input on A1; use its documented debug API only to inspect persisted content.
+  await expect
+    .poll(async () =>
+      reopened.locator('body').evaluate(() => {
+        const debug = (
+          window as unknown as {
+            __gladofficeDebug?: {
+              univerAPI?: {
+                getActiveWorkbook(): {
+                  getActiveSheet(): { getRange(range: string): { getValue(): unknown } }
+                }
+              }
+            }
+          }
+        ).__gladofficeDebug
+        return debug?.univerAPI?.getActiveWorkbook()?.getActiveSheet()?.getRange('A1').getValue()
+      }),
+    )
+    .toBe(424242)
+})
+
+test('slides: insert text, save and reopen presentation content', async ({ page }, testInfo) => {
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  const frame = await editor(page, 'slides')
+  const canvas = frame.locator('.konvajs-content canvas').first()
+  await expect(canvas).toBeVisible()
+  await frame.getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
+  await canvas.click({ position: { x: 130, y: 130 } })
+  const text = frame.locator('[contenteditable="true"]').first()
+  await expect(text).toBeVisible()
+  await text.fill('GladOffice slide roundtrip')
+  await page.keyboard.press('Escape')
+  const saved = await saveDownload(page, testInfo, 'edited.pptx')
+  await closeActive(page)
+  await openFile(page, saved.path)
+  const reopened = await editor(page, 'slides')
+  await expect(reopened.locator('.konvajs-content canvas').first()).toBeVisible()
+  const result = await reopened.locator('body').evaluate(async () => {
+    const api = (window as unknown as { slidesApi: { getRenderSlides(): Promise<unknown> } })
+      .slidesApi
+    return JSON.stringify(await api.getRenderSlides())
+  })
+  expect(result).toContain('GladOffice slide roundtrip')
+})
+
+test('pdf: annotate, save and reopen a valid PDF', async ({ page }, testInfo) => {
+  const document = await PDFDocument.create()
+  document.addPage([500, 650]).drawText('GladOffice PDF browser test', { x: 50, y: 580, size: 20 })
+  const input = testInfo.outputPath('original.pdf')
+  await writeFile(input, await document.save())
+  await openFile(page, input)
+  const frame = await editor(page, 'pdf')
+  await expect(frame.locator('.pdf-page canvas').first()).toBeVisible()
+  await frame.getByRole('button', { name: 'Annotate', exact: true }).click()
+  await frame.getByRole('button', { name: 'Note', exact: true }).click()
+  await frame
+    .locator('.pdf-draw-layer')
+    .first()
+    .click({ position: { x: 100, y: 100 } })
+  await frame.getByPlaceholder('Enter comment…').fill('Browser saved annotation')
+  await frame.locator('.pdf-note-draft-actions button.primary').click()
+  const saved = await saveDownload(page, testInfo, 'annotated.pdf')
+  const parsed = await PDFDocument.load(saved.bytes)
+  const annotations = parsed.getPages()[0].node.lookup(PDFName.of('Annots'), PDFArray)
+  const contents = annotations.asArray().map((ref) => {
+    const annotation = parsed.context.lookup(ref, PDFDict)
+    const value = annotation.lookup(PDFName.of('Contents'))
+    return value instanceof PDFString || value instanceof PDFHexString ? value.decodeText() : ''
+  })
+  expect(contents).toContain('Browser saved annotation')
+  await closeActive(page)
+  await openFile(page, saved.path)
+  await editor(page, 'pdf')
+})

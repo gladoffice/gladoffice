@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Browser build and round trips
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, web-shell]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust and WASM target
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Install browser dependencies without desktop lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Install matching WASM bindings generator
+        run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
+      - name: Build spreadsheet engine
+        run: npm run build -w @gladoffice/xlsx-wasm
+      - name: Shell unit tests
+        run: npm run test -w @gladoffice/web
+      - name: Build static distribution
+        run: npm run build
+      - name: Enforce browser-only graph and initial JS budget
+        run: node tools/check-web-build.mjs
+      - name: Install three browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Real editor browser round trips
+        run: npx playwright test -c e2e/web/playwright.config.ts
+      - name: Lighthouse desktop performance
+        shell: bash
+        run: |
+          npm run preview -w @gladoffice/web > /tmp/gladoffice-preview.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          export CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          npx lighthouse http://127.0.0.1:4173/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse.json
+          node tools/check-web-performance.mjs lighthouse.json
