@@ -23,7 +23,7 @@ import {
   BorderThickOuterIcon,
   BorderTopIcon,
   CaretIcon,
-  LegacyCloudMark,
+  GladOfficeAiMark,
   RIBBON_GLYPH_ICONS,
   RedoIcon,
   SaveAsIcon,
@@ -2617,7 +2617,7 @@ function Ribbon({
           onClick={onAiToggle}
         >
           <span className="tool-icon-row">
-            <LegacyCloudMark size={26} />
+            <GladOfficeAiMark size={26} />
           </span>
           <span>
             <strong>AI assistant</strong>

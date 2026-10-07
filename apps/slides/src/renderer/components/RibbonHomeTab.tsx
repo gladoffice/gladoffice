@@ -10,7 +10,7 @@ import { displayFontFamily } from '../konva-adapter'
 import { useSystemFontFamilies } from '../system-fonts'
 import { useFontCatalog } from '../font-manager'
 import {
-  LegacyCloudMark,
+  GladOfficeAiMark,
   IconAiBeautify,
   IconAiFactCheck,
   IconAiImage,
@@ -235,7 +235,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
           onClick={onToggleAi}
         >
           <span className="rb-big-icon">
-            <LegacyCloudMark size={26} />
+            <GladOfficeAiMark size={26} />
           </span>
           <span>AI assistant</span>
         </button>

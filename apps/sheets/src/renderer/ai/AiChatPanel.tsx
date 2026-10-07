@@ -4,7 +4,7 @@ import { hostedAccountUiAllowed } from '../../shared/web-capabilities'
 import { aiPanelWidthAtPointer, AiPanelSideButton } from '@gladoffice/ui'
 import React, { useEffect, useRef, useState } from 'react'
 import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@gladoffice/ui'
-import { LegacyCloudMark } from '../ribbon-icons'
+import { GladOfficeAiMark } from '../ribbon-icons'
 import type { ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { ATTACHMENT_IMAGE_EXTS, type AttachmentMeta } from '../../shared/desktop-api'
 import { useI18n, type TFunc } from '../i18n/locale'
@@ -448,7 +448,7 @@ export function AiChatPanel({
           data-tip={t('aiOpenAssistant')}
           aria-label={t('aiOpenAssistant')}
         >
-          <LegacyCloudMark size={22} />
+          <GladOfficeAiMark size={22} />
         </button>
       </aside>
     )
@@ -517,7 +517,7 @@ export function AiChatPanel({
       />
       <header className="ai-panel-header">
         <span className="ai-panel-title">
-          <LegacyCloudMark size={22} />
+          <GladOfficeAiMark size={22} />
           LegacyCloud
         </span>
         <div className="ai-panel-header-actions">

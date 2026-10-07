@@ -107,7 +107,7 @@ import {
   rememberAiPanelOpen,
 } from '@gladoffice/ui'
 import type { ChartPresetDef, IconDef, SmartArtDef } from './insert-presets'
-import { LegacyCloudMark, IconAiBeautify, IconAiFactCheck, IconAiImage } from './components/icons'
+import { GladOfficeAiMark, IconAiBeautify, IconAiFactCheck, IconAiImage } from './components/icons'
 import { ToastHost } from './components/toast'
 import { showToast } from './components/toast-bus'
 import { t, useI18n } from './i18n/locale'
@@ -3513,7 +3513,7 @@ export function App() {
                 data-tip={t('appAiRailExpand')}
                 aria-label={t('appAiRailExpand')}
               >
-                <LegacyCloudMark size={22} />
+                <GladOfficeAiMark size={22} />
               </button>
             )}
           </div>
@@ -3856,7 +3856,7 @@ export function App() {
                               data-tip={t('aiOpenAssistant')}
                               onClick={toggleAi}
                             >
-                              <LegacyCloudMark size={14} />
+                              <GladOfficeAiMark size={14} />
                               <span>AI assistant</span>
                             </button>
                             {/* Same one-click presets as the Home tab; hidden instead of
