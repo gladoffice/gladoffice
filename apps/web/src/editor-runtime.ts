@@ -2,6 +2,7 @@
 import { platform, type EditorHandle, type EditorKind, type EditorContext } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
+import { focusClickedEditable } from './editable-focus'
 import { setTheme, type EditorToShell, type ShellToEditor } from './protocol'
 
 interface EditorModule {
@@ -40,9 +41,14 @@ const resumeCapture = () => {
     send({ type: 'capture-ready' })
   }
 }
-window.addEventListener('pointerdown', (event) => activePointers.add(event.pointerId), {
-  capture: true,
-})
+window.addEventListener(
+  'pointerdown',
+  (event) => {
+    if (event.isTrusted) activePointers.add(event.pointerId)
+    focusClickedEditable(event)
+  },
+  { capture: true },
+)
 for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
   window.addEventListener(
     name,
