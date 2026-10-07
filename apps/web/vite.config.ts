@@ -263,6 +263,8 @@ function staticOutput(): Plugin {
         'LICENSE-APACHE',
         'NOTICE',
         'LICENSE-UNICODE.txt',
+        'ASSET-MODIFICATIONS.md',
+        'MODIFICATIONS.json',
       ]) {
         const source = resolve(repoRoot, filename)
         if (existsSync(source)) cpSync(source, resolve(licenses, filename))
