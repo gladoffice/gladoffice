@@ -51,6 +51,7 @@ for (const item of [
   }, testInfo) => {
     await page.getByRole('button', { name: item.action, exact: true }).click()
     const frame = await editor(page, item.kind)
+    if (item.kind === 'html') await frame.getByRole('tab', { name: 'Source', exact: true }).click()
     const input = frame.locator(item.selector).first()
     await expect(input).toBeVisible()
     await input.click()
@@ -62,6 +63,8 @@ for (const item of [
     await closeActive(page)
     await openFile(page, saved.path)
     const reopened = await editor(page, item.kind)
+    if (item.kind === 'html')
+      await reopened.getByRole('tab', { name: 'Source', exact: true }).click()
     await expect(reopened.locator(item.selector).first()).toContainText('GladOffice browser roundtrip')
   })
 }
