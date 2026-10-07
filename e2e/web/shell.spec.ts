@@ -55,7 +55,7 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
   await expect(text).toContainText('Working note')
   await page.getByRole('button', { name: 'Theme: system', exact: true }).click()
   await expect(frame.locator('html')).toHaveAttribute('data-theme', 'light')
-  await text.click()
+  await text.locator('p').last().click()
   await page.keyboard.press('ControlOrMeta+End')
   await page.keyboard.type(' Unsaved browser edit')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
