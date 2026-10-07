@@ -28,6 +28,7 @@ describe('shipped static headers', () => {
   })
   it('permits explicit loopback AI endpoints without allowing arbitrary insecure HTTP', () => {
     const policy = headersForPath(rules, '/')['Content-Security-Policy']
+    expect(policy).toContain("connect-src 'self' blob: https:")
     expect(policy).toContain('http://localhost:*')
     expect(policy).toContain('http://127.0.0.1:*')
     expect(policy).not.toContain(' https: http:;')

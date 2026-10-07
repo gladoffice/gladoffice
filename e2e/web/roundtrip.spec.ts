@@ -95,7 +95,7 @@ test('sheets: edit A1, save and reopen workbook with the new value', async ({ pa
 test('slides: insert text, save and reopen presentation content', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')
-  const canvas = frame.locator('.konvajs-content canvas').first()
+  const canvas = frame.locator('.stage-wrap .konvajs-content').first()
   await expect(canvas).toBeVisible()
   await frame.getByRole('button', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
