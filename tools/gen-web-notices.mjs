@@ -255,7 +255,11 @@ export function generateWebNotices({
     packages.push({ directory, pkg: json(join(directory, 'package.json')) })
   }
   for (const { directory, pkg } of packages) {
-    const texts = [...textsAt(directory, true), ...versionedSupplement(pkg.name, pkg.version)]
+    const supplements = versionedSupplement(pkg.name, pkg.version)
+    // A nested dependency's LICENSE cannot stand in for the containing npm
+    // package's own license. Additional embedded notices are still retained.
+    requireLicense(`npm: ${pkg.name}@${pkg.version}`, [...textsAt(directory), ...supplements])
+    const texts = [...textsAt(directory, true), ...supplements]
     add(`npm: ${pkg.name}@${pkg.version}`, spdx(pkg), repository(pkg), texts)
   }
 
