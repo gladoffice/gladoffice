@@ -139,8 +139,13 @@ export function commonApi(context: EditorContext) {
     onThemeChanged(handler: (theme: BrowserTheme) => void) {
       let subscribed = true
       const off = themes.subscribe(handler)
-      queueMicrotask(() => { if (subscribed) handler(currentTheme()) })
-      return () => { subscribed = false; off() }
+      queueMicrotask(() => {
+        if (subscribed) handler(currentTheme())
+      })
+      return () => {
+        subscribed = false
+        off()
+      }
     },
     getDocumentTheme: async () => context.platform.settings.get('documentTheme', 'follow' as const),
     onDocumentThemeChanged: noEvent,

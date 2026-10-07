@@ -216,6 +216,23 @@ export default function App() {
     [],
   )
 
+  // Only an acknowledged outer-shell save clears chrome state; serialization never does.
+  useEffect(() => {
+    if (!document.documentElement.dataset.gladofficeWeb) return
+    const saved = (event: Event) => {
+      const result = (
+        event as CustomEvent<{ clean?: boolean; file?: { id: string; name: string } }>
+      ).detail
+      if (result?.file) setFilePath(`${result.file.id}/${result.file.name}`)
+      if (result?.clean !== true) return
+      dirtyRef.current = false
+      setDirty(false)
+      setSaveState('saved')
+    }
+    window.addEventListener('gladoffice-save-complete', saved)
+    return () => window.removeEventListener('gladoffice-save-complete', saved)
+  }, [])
+
   const markDirty = useCallback(() => {
     if (statusRef.current !== 'ready') return
     if (document.documentElement.dataset.gladofficeWeb) window.markdownApi.setDirty(true)

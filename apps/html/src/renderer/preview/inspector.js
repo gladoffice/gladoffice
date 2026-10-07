@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: trusted external inspector reads its app-supplied version.
 /* global window, document */
 /* Injected into the sandboxed preview frame. Plain ES2020, no imports: this
  * file is loaded as a raw string and appended as a <script>. It never mutates
@@ -8,7 +10,7 @@
   const SID = 'data-gx-sid'
   const MARK = 'data-gx-inspector'
   // replaced by instrumentForPreview with the parse-map version this copy was built from
-  const VERSION = Number('__GX_VERSION__')
+  const VERSION = Number(document.currentScript?.dataset.gladofficeVersion ?? '__GX_VERSION__')
   const post = (msg) => window.parent.postMessage({ ...msg, version: VERSION }, '*')
   const TEXT_TAGS = new Set([
     'p',

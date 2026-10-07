@@ -270,7 +270,10 @@ export default function App() {
         textRef.current = doc.text
         // the frame must never race the first push: serve the buffer before the URL is known to React
         const map0 = getMap()
-        window.htmlApi.updatePreview(instrumentForPreview(doc.text, map0, inspectorSource))
+        window.htmlApi.updatePreview(
+          instrumentForPreview(doc.text, map0, inspectorSource),
+          map0.version,
+        )
         pushedTextRef.current = doc.text
         pushedVersionRef.current = map0.version
         frameVersionsRef.current = new Set([map0.version])
@@ -289,6 +292,23 @@ export default function App() {
       cancelled = true
     }
   }, [getMap])
+
+  // An acknowledged shell save updates chrome only after its edit-generation check.
+  useEffect(() => {
+    if (!document.documentElement.dataset.gladofficeWeb) return
+    const saved = (event: Event) => {
+      const result = (
+        event as CustomEvent<{ clean?: boolean; file?: { id: string; name: string } }>
+      ).detail
+      if (result?.file) setPath(`${result.file.id}/${result.file.name}`)
+      if (result?.clean !== true) return
+      savedTextRef.current = textRef.current
+      setSavedText(textRef.current)
+      setSaveState('saved')
+    }
+    window.addEventListener('gladoffice-save-complete', saved)
+    return () => window.removeEventListener('gladoffice-save-complete', saved)
+  }, [])
 
   // mirror dirtiness to the main process (close prompt) — untitled blank docs never count
   useEffect(() => {
@@ -310,7 +330,10 @@ export default function App() {
       }
       if (pushedTextRef.current === nextText) return
       const map = getMap()
-      window.htmlApi.updatePreview(instrumentForPreview(nextText, map, inspectorSource))
+      window.htmlApi.updatePreview(
+        instrumentForPreview(nextText, map, inspectorSource),
+        map.version,
+      )
       pushedTextRef.current = nextText
       pushedVersionRef.current = map.version
       if (reload) {

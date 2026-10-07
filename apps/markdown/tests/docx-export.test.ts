@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: neutral hyperlink fixture preserves the original assertions.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
@@ -160,11 +160,11 @@ describe('docx export', () => {
   })
 
   it('links survive as hyperlink runs', async () => {
-    const parsed = await exportAndParse('Visit [Example](https://example.org/) now.')
+    const parsed = await exportAndParse('Visit [Example](https://example.com) now.')
     const para = parsed.blocks.find((b) => b.type === 'paragraph')
     const link = para?.runs?.find((r) => r.link)
     expect(link?.text).toBe('Example')
-    expect(link?.link?.href).toBe('https://example.org/')
+    expect(link?.link?.href).toBe('https://example.com')
   })
 
   it('unresolvable images fall back to alt text', async () => {

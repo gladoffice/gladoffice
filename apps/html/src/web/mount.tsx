@@ -27,7 +27,7 @@ export async function mountEditor(
   const bridge = createTextBridge(context, 'html')
   const previous = window.htmlApi
   window.htmlApi = bridge.api as unknown as HtmlApi
-  setBrowserPreview(bridge.getPreview)
+  setBrowserPreview(() => ({ html: bridge.getPreview(), version: bridge.getPreviewVersion() }))
   document.documentElement.dataset.gladofficeWeb = 'true'
   const lang = await applyBrowserPreferences(bridge.common)
   applyAiPanelPrefs(await bridge.common.getAiPanelPrefs())

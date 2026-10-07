@@ -3,3 +3,24 @@
 [data-gladoffice-web] .autosave-toggle {
   display: none !important;
 }
+
+.web-preview-policy {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  max-width: min(90%, 520px);
+  pointer-events: none;
+  z-index: 2;
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  font:
+    12px/1.5 system-ui,
+    sans-serif;
+}
+
+[data-gladoffice-web] .md-diagram-preview img {
+  max-width: 100%;
+  height: auto;
+}

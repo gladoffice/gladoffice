@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: offline, script-free browser draft previews.
+import { safePreviewHtml } from '../../web/safe-preview'
 import { useEffect, useRef, type ReactElement } from 'react'
 import { useI18n } from '../i18n/locale'
 
@@ -11,10 +14,12 @@ import { useI18n } from '../i18n/locale'
  */
 export function DraftPreview({ html }: { html: string }): ReactElement {
   const { t } = useI18n()
+  const browser = document.documentElement.dataset.gladofficeWeb === 'true'
   const frameRef = useRef<HTMLIFrameElement>(null)
   const writtenRef = useRef('')
 
   useEffect(() => {
+    if (browser) return
     const doc = frameRef.current?.contentDocument
     if (!doc) return
     const written = writtenRef.current
@@ -25,7 +30,7 @@ export function DraftPreview({ html }: { html: string }): ReactElement {
       doc.write(html)
     }
     writtenRef.current = html
-  }, [html])
+  }, [html, browser])
 
   return (
     <div className="draft-preview" aria-hidden>
@@ -33,7 +38,8 @@ export function DraftPreview({ html }: { html: string }): ReactElement {
         ref={frameRef}
         className="draft-preview-frame"
         title={t('viewPreview')}
-        sandbox="allow-same-origin"
+        sandbox={browser ? '' : 'allow-same-origin'}
+        srcDoc={browser ? safePreviewHtml(html) : undefined}
       />
     </div>
   )

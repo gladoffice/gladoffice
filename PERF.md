@@ -115,3 +115,7 @@ node packages/xlsx-wasm/scripts/profile-codecs.mjs
 The `release-oz` candidate requires a build with `WASM_OPT` set. Browser executables and required system libraries must be installed independently.
 
 Passed: existing native Rust suite (208 tests), five new memory-path/archive/recalc/conversion/bomb tests, five client lifecycle tests, package TypeScript and ESLint, actual production-bundled Firefox client smoke, and the measurements above. Full-suite integration, upstream browser OOXML fixture corpus, Chromium/WebKit, font fidelity, initial JS budget and Lighthouse are **separate integration-owner gates**. Environment launch/library failures must not be recorded as passing browser tests.
+
+## Later integration update
+
+Sheets and Slides now reuse the bundled Docs `unicode-range` font subsets on demand. Earlier native-audit notes describing missing shared subsets apply to the initial port checkpoint, not this later implementation. The final emitted distribution must still be checked for actual font requests and size.
