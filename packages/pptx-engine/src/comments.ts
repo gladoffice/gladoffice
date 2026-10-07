@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Slide comments (classic comments part) read/write — archive surgery.
  *
@@ -7,7 +10,7 @@
  * land in archive.entries: savePptx persists automatically, and the main process's
  * snapshot-style undo covers them automatically.
  */
-import type { OpenedPptx } from './index'
+import type { OpenedPptx } from './core'
 import { resolveTarget, type PackageArchive } from './zip'
 import { escapeXmlAttr, escapeXmlText, hasContentTypeOverride } from './xml-utils'
 import { appendRelationship, unescapeXml } from './notes'

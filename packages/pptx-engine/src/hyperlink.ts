@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Element-level hyperlinks — <a:hlinkClick> under <p:cNvPr>.
  *
@@ -16,7 +19,7 @@ import { escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { sliceGroupChildXmls } from './parse'
 import { relsPathFor, resolveTarget } from './zip'
 import { cleanupSupersededSlideResources } from './resource-cleanup'
-import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './index'
+import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './core'
 import { namedActionAttr, namedActionOf, type NamedAction } from './named-action'
 
 const HYPERLINK_REL_TYPE =

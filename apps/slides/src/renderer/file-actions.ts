@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: route browser saves through the suite persistence boundary.
 /**
  * File actions extracted from App.tsx: save / save-as, image & PDF
  * export. Each function takes the ActionCtx built fresh per call.
@@ -88,6 +90,11 @@ async function runSerialized<T>(pass: () => Promise<T>): Promise<T> {
 }
 
 export async function save(getCtx: () => ActionCtx, quiet = false): Promise<boolean> {
+  const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
+  if (web && !web.serializing && !quiet) {
+    window.dispatchEvent(new CustomEvent('gladoffice-save-request', { detail: { saveAs: false } }))
+    return true
+  }
   return runSerialized(async () => {
     // resolved only now: a queued pass must remap selection against the tree the prior save adopted
     const ctx = getCtx()
@@ -113,6 +120,10 @@ export async function save(getCtx: () => ActionCtx, quiet = false): Promise<bool
 }
 
 export async function saveAs(getCtx: () => ActionCtx): Promise<void> {
+  if ((window as Window & { gladofficeWeb?: unknown }).gladofficeWeb) {
+    window.dispatchEvent(new CustomEvent('gladoffice-save-request', { detail: { saveAs: true } }))
+    return
+  }
   // Same queue as save(): Save + Save As (or double Save As) write through
   // the same main-process pipe and would interleave without it.
   await runSerialized(async () => {

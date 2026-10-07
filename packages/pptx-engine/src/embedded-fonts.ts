@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Embedded font extraction — <p:embeddedFontLst> declares document-embedded faces whose
  * fntdata parts are EOT containers. PowerPoint renders missing families with these faces,

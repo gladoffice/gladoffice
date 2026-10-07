@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Section read/write — modeled after PowerPoint's "sections".
  *
@@ -19,11 +22,11 @@
  * unsectioned — an intuitive rule that naturally self-heals stale
  * references.
  */
-import { randomUUID } from 'node:crypto'
+const randomUUID = () => globalThis.crypto.randomUUID()
 import { resolveTarget } from './zip'
 import { escapeXmlAttr } from './xml-utils'
 import { unescapeXml } from './notes'
-import type { OpenedPptx } from './index'
+import type { OpenedPptx } from './core'
 
 export interface SectionInfo {
   /** Section GUID (with braces, PowerPoint style) */

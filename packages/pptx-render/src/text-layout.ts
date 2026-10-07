@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * 2.3 Text layout — replicates PPT text-box layout: wrapping / line spacing /
  * paragraph spacing / vertical alignment / autofit.

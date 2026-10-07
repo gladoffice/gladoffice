@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Chart insertion — writes the chart part (ppt/charts/chartN.xml) + Content_Types
  * Override + slide rels + graphicFrame fragment, going through appendRawElements to
@@ -16,7 +19,7 @@ import {
   maxRelationshipIdNumber,
 } from './xml-utils'
 import { relsPathFor } from './zip'
-import { appendRawElements, type OpenedPptx } from './index'
+import { appendRawElements, type OpenedPptx } from './core'
 import { nextCNvPrId } from './insert'
 
 export type NewChartKind =

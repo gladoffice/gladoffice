@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Canonical edit-op registry — the first slice of the unified write contract:
  * the model is the executor's private property, the op is the public contract.

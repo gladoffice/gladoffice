@@ -1,6 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Modified by GladOffice: ignore local browser-test output.
 node_modules/
 out/
 .vite/
 fixtures/generated/
 reports/
 native/xlsx-engine/target
+
+.web-test-dist/
+tsconfig.web-test.json

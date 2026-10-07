@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Slide- and deck-level ops: slide lifecycle (add/duplicate/paste/delete/
  * move/layout), backgrounds, transitions/animations/hidden, sections,

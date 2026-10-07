@@ -6,7 +6,10 @@
   "type": "module",
   "description": "pptx parsing (Slide element tree with byte anchors + inheritance resolution), OOXML fragment generation, element-patch save",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "browser": "./src/browser.ts",
+      "default": "./src/index.ts"
+    },
     "./custgeom": "./src/custgeom.ts",
     "./table-grid": "./src/table-grid.ts",
     "./identity": "./src/identity.ts",
@@ -21,7 +24,10 @@
   "dependencies": {
     "@genoffice/zip-gate": "*",
     "fast-xml-parser": "^5.3.4",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "buffer": "^6.0.3",
+    "@noble/hashes": "^2.0.1",
+    "fflate": "^0.8.2"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

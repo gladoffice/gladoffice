@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Audio/video / 3D model insertion — media part surgery.
  *
@@ -11,11 +14,11 @@
  * no am3d extension XML is written (the schema is complex and easily triggers
  * repair); shows as the poster image in PowerPoint.
  */
-import { deflateSync } from 'node:zlib'
+import { zlibSync as deflateSync } from 'fflate'
 import type { EmuRect, Slide } from './types'
 import { creationIdXml, escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { relsPathFor } from './zip'
-import { appendRawElements, type OpenedPptx } from './index'
+import { appendRawElements, type OpenedPptx } from './core'
 import { nextCNvPrId } from './insert'
 
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
