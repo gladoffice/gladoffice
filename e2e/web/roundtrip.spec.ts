@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import JSZip from 'jszip'
 import { PDFDocument, PDFName, PDFArray, PDFDict, PDFString, PDFHexString } from 'pdf-lib'
 import {
   closeActive,
@@ -83,26 +84,12 @@ test('sheets: edit A1, save and reopen workbook with the new value', async ({ pa
   await openFile(page, saved.path)
   const reopened = await editor(page, 'sheets')
   await expect(reopened.locator('#univer-container canvas').first()).toBeVisible()
-  // The real renderer exposes its current sheet to accessibility through formula
-  // input on A1; use its documented debug API only to inspect persisted content.
-  await expect
-    .poll(async () =>
-      reopened.locator('body').evaluate(() => {
-        const debug = (
-          window as unknown as {
-            __gladofficeDebug?: {
-              univerAPI?: {
-                getActiveWorkbook(): {
-                  getActiveSheet(): { getRange(range: string): { getValue(): unknown } }
-                }
-              }
-            }
-          }
-        ).__gladofficeDebug
-        return debug?.univerAPI?.getActiveWorkbook()?.getActiveSheet()?.getRange('A1').getValue()
-      }),
-    )
-    .toBe(424242)
+  // Inspect the workbook exported after a real browser reopen. This exercises
+  // the real engine without relying on development-only renderer debug globals.
+  const exported = await saveDownload(page, testInfo, 'reopened-edited.xlsx')
+  const workbook = await JSZip.loadAsync(exported.bytes)
+  const worksheet = await workbook.file('xl/worksheets/sheet1.xml')?.async('string')
+  expect(worksheet).toMatch(/<c\b[^>]*\br="A1"[^>]*>[\s\S]*?<v>424242<\/v>/)
 })
 
 test('slides: insert text, save and reopen presentation content', async ({ page }, testInfo) => {
@@ -113,7 +100,7 @@ test('slides: insert text, save and reopen presentation content', async ({ page 
   await frame.getByRole('button', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
   await canvas.click({ position: { x: 130, y: 130 } })
-  const text = frame.locator('[contenteditable="true"]').first()
+  const text = frame.locator('.slide-text-editor[contenteditable="true"]').first()
   await expect(text).toBeVisible()
   await text.fill('GladOffice slide roundtrip')
   await page.keyboard.press('Escape')

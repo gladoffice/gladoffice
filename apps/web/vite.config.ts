@@ -126,6 +126,7 @@ function staticOutput(): Plugin {
   let initialAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
+  let bundleWritten = false
   return {
     name: 'gladoffice-static-output',
     generateBundle(_options, bundle) {
@@ -168,8 +169,11 @@ function staticOutput(): Plugin {
         source: JSON.stringify({ license: 'SPDX-License-Identifier: Apache-2.0', editors: editorAssets }),
       })
     },
+    writeBundle() {
+      bundleWritten = true
+    },
     closeBundle() {
-      if (!initialAssets.length) return
+      if (!bundleWritten || !initialAssets.length) return
       const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')
       if (existsSync(resolve(pdfRoot, 'package.json'))) {
         const version = JSON.parse(readFileSync(resolve(pdfRoot, 'package.json'), 'utf8')).version
