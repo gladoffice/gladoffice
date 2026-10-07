@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Browser XLSX engine
+
+`@gladoffice/xlsx-wasm` runs the existing Apache-2.0 spreadsheet parser, Calamine converter and IronCalc formula engine in a dedicated Web Worker. Importing or constructing the client performs no network request. `prewarm()` can be scheduled after first paint or on user intent. No Node API, WASI runtime, virtual operating-system filesystem, SharedArrayBuffer or cross-origin isolation is required.
+
+## Build
+
+Install Rust stable with `wasm32-unknown-unknown` and `wasm-bindgen-cli` **0.2.114**:
+
+```
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.114 --locked
+npm run build -w @gladoffice/xlsx-wasm
+```
+
+Run this before the Vite web build. Generated glue and binaries under `generated/` are intentionally not committed. Vite discovers the worker and emits its `.wasm` URL as a hashed asset. Static hosts must serve it with `Content-Type: application/wasm`.
+
+`npm run build:profiles -w @gladoffice/xlsx-wasm` builds size (`s`), minimum-size (`z`), and speed (`3`) profiles, all with LTO, one codegen unit, aborting panics, and stripped output. Optional `WASM_OPT=/path/to/wasm-opt` writes comparison variants to separate profile directories; the Rust-only build has no Binaryen prerequisite. Set `XLSX_WASM_PROFILE=small` or `speed` to choose another Rust profile. The default selection and measurements are explained in the repository `PERF.md`.
+
+## Client API
+
+`new XlsxWorkerClient({ timeoutMs?, onFatalError?, workerFactory? })` exposes:
+
+- `prewarm(): Promise<void>`
+- `open(bytes, name?, locale?, shortDateFormat?): Promise<WorkbookMetadata>`
+- `readRange({ sessionId, sheetId, range })`
+- `readFormulaCells({ sessionId, sheetId })`
+- `readMedia({ sessionId, visualId })`
+- `recalcCells({ sessionId, edits, reads })`
+- `close(sessionId)` and `dispose()`
+- `archiveManifest(bytes): Promise<ArchiveEntry[]>`
+- `readEntries(bytes, names): Promise<{ name, bytes: Uint8Array }[]>`
+- `scanEntries(bytes, names, needle)`
+- `saveArchive(bytes, { replacements?, removals?, additions? }): Promise<Uint8Array>`
+- `convertWorkbook(bytes): Promise<Uint8Array>` for Calamine-supported legacy formats
+
+Read/open/recalculation response fields exactly follow the native camelCase JSON protocol, including nullable fields. They expose a generic return type so consumers can use existing schema validation without importing renderer dependencies. Coordinates are zero-based. Recalculation edit arrays are the complete pending edit set; shrinking that set rebuilds the cached original model so undo restores original values. Sessions are opaque IDs, never filesystem paths.
+
+Archive replacements/additions contain `{ name, bytes: Uint8Array }`. A clean archive save returns identical original bytes. Edited saves raw-copy unchanged compressed entries and validate edit sets; modified XML parts are the responsibility of the existing XLSX gateway. Converting legacy formats is deliberately a fresh minimal XLSX, preserving the original converter's limitations rather than claiming byte fidelity.
+
+## Lifecycle and limits
+
+Messages are ordered even while initialization is asynchronous. Main-thread original buffers are never detached; returned byte buffers are transferred back. Ordinary malformed-document errors reject only the request. A WASM trap, worker crash or timeout terminates the worker, rejects outstanding requests and calls `onFatalError`; the editor must reopen its preserved original and reapply its pending edits. Closing/disposal releases sessions, models and worker memory.
+
+Browser inputs are capped at 128 MiB compressed, 64 MiB per decoded ZIP entry, and 256 MiB total decoded content. Actual decompression lengths are checked before shared parsers run, including under-declared ZIP entries. The full indexed worksheet resides in worker memory instead of native temporary files. Very large workbooks can exceed practical browser memory earlier than the native streaming sidecar. A synchronous WASM call cannot be cooperatively cancelled without shared memory; `dispose()` terminates the worker immediately from the caller.
+
+## Verification and profiling
+
+```
+npm run test -w @gladoffice/xlsx-wasm
+npm run typecheck -w @gladoffice/xlsx-wasm
+npm run test:rust -w @gladoffice/xlsx-wasm
+npm run test:browser -w @gladoffice/xlsx-wasm
+XLSX_BROWSER=firefox npm run profile -w @gladoffice/xlsx-wasm
+node packages/xlsx-wasm/scripts/audit-native.mjs
+```
+
+The browser smoke test builds a real Vite worker bundle, checks exact clean roundtrip and formula results, and asserts zero main-thread WASM calls and zero WASM requests before intent. The profiling harness runs actual engine assertions inside a fresh browser process per trial. It does not mistake a successful compilation for semantic correctness. Browser binaries and environment permissions must be installed independently; launch failures are not test passes.
+
+The deterministic `tests/fixture.xlsx` is generated by the Apache-2.0-licensed fixture script. It is binary test data and cannot contain a comment header. JSON files use their license metadata or are generated lock/results data. The `vendor/` directory is unchanged, separately licensed third-party source except for its clearly marked ZIP dependency configuration; see `vendor/README.md`.

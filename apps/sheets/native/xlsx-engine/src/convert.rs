@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: share Calamine conversion between native files and browser bytes.
 //! Legacy-format import: reads an .xls (or anything calamine understands)
 //! and writes a minimal .xlsx with values, formulas, and date number formats.
 //! Styles beyond date formats are not carried over — the converted file is a
@@ -5,10 +7,10 @@
 
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::Write;
+use std::io::{Cursor, Read, Seek, Write};
 use std::path::Path;
 
-use calamine::{Data, Reader, open_workbook_auto};
+use calamine::{Data, Reader, Sheets, open_workbook_auto, open_workbook_auto_from_rs};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
@@ -22,6 +24,27 @@ pub struct ConvertResult {
 pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, SidecarError> {
     let mut workbook = open_workbook_auto(source)
         .map_err(|error| SidecarError::Workbook(format!("Unable to read the workbook: {error}")))?;
+    let (file, result) = convert_workbook(&mut workbook, File::create(target)?)?;
+    file.sync_all()?;
+    Ok(result)
+}
+
+pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
+    if source.len() > crate::browser::MAX_WORKBOOK_BYTES {
+        return Err(SidecarError::Workbook(
+            "Legacy workbook exceeds the browser input limit".into(),
+        ));
+    }
+    let mut workbook = open_workbook_auto_from_rs(Cursor::new(source))
+        .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
+    let (target, _) = convert_workbook(&mut workbook, Cursor::new(Vec::new()))?;
+    Ok(target.into_inner())
+}
+
+fn convert_workbook<R: Read + Seek, W: Write + Seek>(
+    workbook: &mut Sheets<R>,
+    target: W,
+) -> Result<(W, ConvertResult), SidecarError> {
     let names: Vec<String> = workbook.sheet_names().to_vec();
     if names.is_empty() {
         return Err(SidecarError::Workbook("The workbook has no sheets.".into()));
@@ -51,8 +74,7 @@ pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, Si
         sheet_xmls.push(xml);
     }
 
-    let file = File::create(target)?;
-    let mut writer = ZipWriter::new(file);
+    let mut writer = ZipWriter::new(target);
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
     let mut add = |name: &str, content: &str| -> Result<(), SidecarError> {
         writer.start_file(name, options)?;
@@ -71,11 +93,14 @@ pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, Si
     for (index, xml) in sheet_xmls.iter().enumerate() {
         add(&format!("xl/worksheets/sheet{}.xml", index + 1), xml)?;
     }
-    writer.finish()?.sync_all()?;
-    Ok(ConvertResult {
-        sheets: names.len(),
-        cells,
-    })
+    let target = writer.finish()?;
+    Ok((
+        target,
+        ConvertResult {
+            sheets: names.len(),
+            cells,
+        },
+    ))
 }
 
 fn worksheet_xml(

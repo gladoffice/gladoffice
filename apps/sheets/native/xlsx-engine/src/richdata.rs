@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
 //! Excel in-cell rich-value pictures ("place picture in cell"). The cell
 //! carries a `vm` index and a cached #VALUE! error; the picture itself lives
 //! behind xl/metadata.xml → xl/richData/richValueRel.xml → xl/media/*.
 
+use crate::source_file::SourceFile as File;
 use std::collections::HashMap;
-use std::fs::File;
 
 use roxmltree::Node;
 use zip::ZipArchive;

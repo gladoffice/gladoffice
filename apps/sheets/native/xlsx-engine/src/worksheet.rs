@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
 //! Streaming worksheet indexer: walks `sheetN.xml` once, emitting cell
 //! chunks, row properties, merges, validations, conditional formats, page
 //! setup and header/footer text into the session's `SheetIndex`.
@@ -19,6 +21,33 @@ pub(crate) fn index_worksheet(
 ) -> Result<(), SidecarError> {
     let file = File::open(workbook_path)?;
     let mut archive = ZipArchive::new(file)?;
+    index_worksheet_archive(
+        &mut archive,
+        worksheet_path,
+        sheet_index,
+        cache_directory,
+        shared_strings,
+        styled_xfs,
+        colors,
+        rich_image_cells,
+        state,
+        cancelled,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn index_worksheet_archive(
+    mut archive: &mut ZipArchive<File>,
+    worksheet_path: &str,
+    sheet_index: usize,
+    cache_directory: &Path,
+    shared_strings: &[SharedString],
+    styled_xfs: &[bool],
+    colors: &ColorContext,
+    rich_image_cells: &HashSet<(usize, usize)>,
+    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+    cancelled: &AtomicBool,
+) -> Result<(), SidecarError> {
     let link_targets = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
     let entry = zip_entry(&mut archive, worksheet_path)?;
     let mut reader = Reader::from_reader(BufReader::new(entry));
@@ -1204,20 +1233,22 @@ pub(crate) fn flush_chunk(
 ) -> Result<(), SidecarError> {
     let path = cache_directory.join(format!("sheet-{sheet_index}-chunk-{chunk_index}.json"));
     let has_data = !chunk.cells.is_empty() || !chunk.rows.is_empty();
-    if has_data {
-        let file = File::create(&path)?;
-        let mut writer = BufWriter::new(file);
-        serde_json::to_writer(&mut writer, chunk)?;
-        writer.flush()?;
-        chunk.cells.clear();
-        chunk.rows.clear();
-    }
     let (lock, condition) = &**state;
     let mut index = lock
         .lock()
         .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
     if has_data {
-        index.chunk_files.insert(chunk_index, path);
+        if let Some(chunks) = &mut index.memory_chunks {
+            chunks.insert(chunk_index, std::mem::take(chunk));
+        } else {
+            let file = File::create(&path)?;
+            let mut writer = BufWriter::new(file);
+            serde_json::to_writer(&mut writer, chunk)?;
+            writer.flush()?;
+            chunk.cells.clear();
+            chunk.rows.clear();
+            index.chunk_files.insert(chunk_index, path);
+        }
     }
     if !pending_formulas.is_empty() {
         let room = MAX_FORMULA_CELLS.saturating_sub(index.formula_cells.len());

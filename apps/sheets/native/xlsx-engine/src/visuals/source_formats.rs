@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
 //! Number formats of the cells a chart's `c:f` ranges point at. Excel's
 //! `c:numFmt sourceLinked="1"` means "use the source cells' format"; the
 //! attribute's own formatCode is a stale copy some writers (Numbers) never
 //! refresh, and their numCache carries no formatCode either.
 
+use crate::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
 use std::io::BufReader;
 
 use quick_xml::Reader;
@@ -327,7 +329,8 @@ mod tests {
             std::io::Write::write_all(&mut writer, sheet.as_bytes()).unwrap();
             writer.finish().unwrap();
         }
-        let mut archive = ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let mut archive =
+            ZipArchive::new(crate::source_file::SourceFile::open(&path).unwrap()).unwrap();
         let mut formats = SourceFormats::new(
             vec![("Data".into(), "xl/worksheets/sheet1.xml".into())],
             &[

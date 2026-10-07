@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: byte-based IronCalc imports and worker-resident model caching.
 //! IronCalc-backed formula recalculation with a session-resident model cache.
 //!
 //! The first request for a workbook loads it into IronCalc's model; later
@@ -320,6 +322,101 @@ fn run(
         }
     }
     Ok((entry, cells))
+}
+
+/// Browser-local cache bound to opaque session IDs, never filesystem paths.
+#[derive(Default)]
+pub struct BrowserRecalcCache {
+    entries: HashMap<String, ResidentModel>,
+    tick: u64,
+}
+impl BrowserRecalcCache {
+    pub fn purge(&mut self, session_id: &str) {
+        self.entries.remove(session_id);
+    }
+    pub fn recalc(
+        &mut self,
+        session_id: &str,
+        bytes: &[u8],
+        name: &str,
+        edits: &[RecalcEdit],
+        reads: &[RecalcRead],
+    ) -> Result<RecalcResult, SidecarError> {
+        if edits.len() > MAX_RECALC_EDITS {
+            return Err(SidecarError::InvalidRequest("Too many recalc edits".into()));
+        }
+        let mut read_cells = 0u64;
+        for read in reads {
+            let r = &read.range;
+            if r.end_row < r.start_row
+                || r.end_column < r.start_column
+                || r.end_row >= 1_048_576
+                || r.end_column >= 16_384
+            {
+                return Err(SidecarError::InvalidRequest("Invalid recalc range".into()));
+            }
+            read_cells +=
+                (r.end_row - r.start_row + 1) as u64 * (r.end_column - r.start_column + 1) as u64;
+        }
+        if read_cells > MAX_RECALC_READ_CELLS as u64
+            || edits
+                .iter()
+                .any(|e| e.row >= 1_048_576 || e.column >= 16_384)
+        {
+            return Err(SidecarError::InvalidRequest(
+                "Recalc request exceeds workbook limits".into(),
+            ));
+        }
+        let resident = self.entries.remove(session_id).filter(|entry| {
+            entry.applied.keys().all(|key| {
+                edits
+                    .iter()
+                    .any(|edit| edit.sheet == key.0 && edit.row == key.1 && edit.column == key.2)
+            })
+        });
+        let cached = resident.is_some();
+        let resident = match resident {
+            Some(entry) => entry,
+            None => {
+                let workbook = ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", "UTC")
+                    .map_err(|error| {
+                        SidecarError::Workbook(format!("Formula engine import failed: {error}"))
+                    })?;
+                let mut model =
+                    Model::from_workbook(workbook, "en").map_err(SidecarError::Workbook)?;
+                requote_bare_sheet_names(&mut model);
+                pin_unparsable_formulas(&mut model);
+                ResidentModel {
+                    model,
+                    mtime: SystemTime::UNIX_EPOCH,
+                    size: bytes.len() as u64,
+                    applied: HashMap::new(),
+                    last_used: 0,
+                }
+            }
+        };
+        let (mut entry, cells) = run(
+            Some(resident),
+            Path::new(""),
+            SystemTime::UNIX_EPOCH,
+            bytes.len() as u64,
+            edits,
+            reads,
+        )?;
+        self.tick += 1;
+        entry.last_used = self.tick;
+        self.entries.insert(session_id.to_owned(), entry);
+        while self.entries.len() > MAX_RESIDENT_MODELS {
+            let oldest = self
+                .entries
+                .iter()
+                .min_by_key(|(_, e)| e.last_used)
+                .map(|(key, _)| key.clone())
+                .unwrap();
+            self.entries.remove(&oldest);
+        }
+        Ok(RecalcResult { cells, cached })
+    }
 }
 
 /// IronCalc writes a sheet name that needs quoting without its quotes when it
