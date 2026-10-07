@@ -1,20 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createRequire } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
-import { resolve } from 'node:path'
+import { resolve, dirname } from 'node:path'
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
+const require = createRequire(import.meta.url)
+const wavedromDirectory = dirname(require.resolve('wavedrom'))
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [react()],
   resolve: {
-    alias: {
-      '@gladoffice/platform':
-        process.env.GLADOFFICE_PLATFORM_SOURCE ?? resolve(root, 'packages/platform/src/index.ts'),
-      '@gladoffice/ai-web':
-        process.env.GLADOFFICE_AI_SOURCE ?? resolve(root, 'packages/ai-web/src/index.ts'),
-    },
+    alias: [
+      { find: /^wavedrom$/, replacement: resolve(root, 'apps/markdown/src/web/wavedrom-safe.ts') },
+      {
+        find: '@gladoffice/wavedrom-render-any',
+        replacement: resolve(wavedromDirectory, 'render-any.js'),
+      },
+      {
+        find: '@gladoffice/wavedrom-stringify',
+        replacement: require.resolve('onml/stringify.js', { paths: [wavedromDirectory] }),
+      },
+      {
+        find: '@gladoffice/platform',
+        replacement:
+          process.env.GLADOFFICE_PLATFORM_SOURCE ?? resolve(root, 'packages/platform/src/index.ts'),
+      },
+      {
+        find: '@gladoffice/ai-web',
+        replacement: process.env.GLADOFFICE_AI_SOURCE ?? resolve(root, 'packages/ai-web/src/index.ts'),
+      },
+    ],
     dedupe: ['react', 'react-dom', '@tiptap/core', '@tiptap/pm'],
   },
   server: {

@@ -24,16 +24,17 @@ interface Props {
 }
 
 /**
- * The document runs in a sandboxed frame with an opaque origin: scripts and
- * network are allowed (CDN-dependent pages must render), the app itself is out
- * of reach. Reloads go through the src attribute because the frame's window is
- * cross-origin to us; the inspector talks back over postMessage.
+ * The browser adapter prepares an offline, opaque-origin preview. Only the
+ * fixed nonce-authorized inspector runs; authored scripts and network resources
+ * are blocked. The legacy desktop preview URL keeps its existing policy.
+ * The inspector communicates through source-checked postMessage events.
  */
 export const PreviewFrame = forwardRef<PreviewFrameHandle, Props>(function PreviewFrame(
   { url, nonce, zoom, onMessage, onLoad, draft },
   ref,
 ) {
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const browserPreview = useMemo(() => getBrowserPreview(), [url, nonce])
   const { t } = useI18n()
   const onMessageRef = useRef(onMessage)
   onMessageRef.current = onMessage
@@ -56,14 +57,24 @@ export const PreviewFrame = forwardRef<PreviewFrameHandle, Props>(function Previ
 
   return (
     <div className="preview-host" style={{ zoom: zoom / 100 }}>
+      {browserPreview !== undefined && (
+        <div className="web-preview-policy" role="status">
+          Offline preview. Authored scripts and remote resources are blocked.
+        </div>
+      )}
       <iframe
+        key={browserPreview === undefined ? 'desktop' : nonce}
         ref={frameRef}
         className="preview-frame"
         title={t('viewPreview')}
-        src={getBrowserPreview() === undefined ? src : undefined}
-        srcDoc={getBrowserPreview()}
+        src={browserPreview === undefined ? src : undefined}
+        srcDoc={browserPreview}
         onLoad={onLoad}
-        sandbox="allow-scripts allow-forms allow-popups allow-modals"
+        sandbox={
+          browserPreview === undefined
+            ? 'allow-scripts allow-forms allow-popups allow-modals'
+            : 'allow-scripts'
+        }
         referrerPolicy="no-referrer"
       />
       {draft != null && <DraftPreview html={draft} />}

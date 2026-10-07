@@ -55,7 +55,8 @@ describe('browser file adapters', () => {
     window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'dark' } }))
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(listener).toHaveBeenLastCalledWith('dark')
-    off(); api.dispose()
+    off()
+    api.dispose()
     window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'light' } }))
     expect(listener).toHaveBeenLastCalledWith('dark')
     delete document.documentElement.dataset.theme

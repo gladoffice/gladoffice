@@ -25,6 +25,7 @@ export function createTextBridge(context: EditorContext, kind: 'markdown' | 'htm
   let disposed = false
   let sequence = Promise.resolve()
   let preview = ''
+  let previewVersion: number | undefined
   const api = {
     ...common,
     consumePending: async () => session.path,
@@ -63,9 +64,9 @@ export function createTextBridge(context: EditorContext, kind: 'markdown' | 'htm
       return `data:${type};base64,${data.base64}`
     },
     async readImage(src: string) {
-      if (!/^(data:|blob:|https?:)/i.test(src))
+      if (!/^(data:image\/|blob:)/i.test(src))
         throw new Error(
-          'Relative image files must be reinserted from your device. Browser files do not grant access to sibling folders.',
+          'Remote and sibling-folder images are blocked. Reinsert the image from your device to embed it locally.',
         )
       return common.fetchImage(src)
     },
@@ -102,8 +103,9 @@ export function createTextBridge(context: EditorContext, kind: 'markdown' | 'htm
       )
       return { ok: true, path: file.name }
     },
-    updatePreview: (text: string) => {
+    updatePreview: (text: string, version?: number) => {
       preview = text
+      previewVersion = version
     },
     getPreviewInfo: async () => ({ url: 'gladoffice-browser-preview' }),
     async setPresentFullScreen(on: boolean) {
@@ -125,7 +127,8 @@ export function createTextBridge(context: EditorContext, kind: 'markdown' | 'htm
       frame.style.width = '0'
       frame.style.height = '0'
       frame.style.border = '0'
-      frame.srcdoc = request.html
+      const { safePreviewHtml } = await import('../../../html/src/web/safe-preview')
+      frame.srcdoc = safePreviewHtml(request.html)
       document.body.append(frame)
       await new Promise<void>((resolve) =>
         frame.addEventListener('load', () => resolve(), { once: true }),
@@ -180,5 +183,12 @@ export function createTextBridge(context: EditorContext, kind: 'markdown' | 'htm
       common.dispose?.()
     },
   }
-  return { api, handle, common, session, getPreview: () => preview }
+  return {
+    api,
+    handle,
+    common,
+    session,
+    getPreview: () => preview,
+    getPreviewVersion: () => previewVersion,
+  }
 }

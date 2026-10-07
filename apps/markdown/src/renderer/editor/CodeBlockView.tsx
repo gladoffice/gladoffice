@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: render diagrams as passive images in the browser.
 import { useEffect, useRef, useState } from 'react'
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react'
 import type { NodeViewProps } from '@tiptap/react'
@@ -183,7 +185,16 @@ export function CodeBlockView({ node, updateAttributes, editor, getPos }: NodeVi
           }}
           role="button"
           tabIndex={0}
-          dangerouslySetInnerHTML={{ __html: diagram.svg }}
+          {...(document.documentElement.dataset.gladofficeWeb
+            ? {
+                children: (
+                  <img
+                    src={`data:image/svg+xml,${encodeURIComponent(diagram.svg)}`}
+                    alt={`${diagramLang} diagram`}
+                  />
+                ),
+              }
+            : { dangerouslySetInnerHTML: { __html: diagram.svg } })}
         />
       )}
     </NodeViewWrapper>

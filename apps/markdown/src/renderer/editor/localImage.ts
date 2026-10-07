@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: block passive remote images without changing source URLs.
 import type { JSONContent } from '@tiptap/core'
 import { Image } from '@tiptap/extension-image'
 import { Link } from '@tiptap/extension-link'
@@ -35,8 +37,23 @@ export function dirOf(path: string): string {
 /** renderer-local: double-click on a picture asks App to open the viewer */
 export const VIEW_IMAGE_EVENT = 'markdown-view-image'
 
+const BLOCKED_IMAGE =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="42"><rect x="1" y="1" width="238" height="40" rx="4" fill="none" stroke="currentColor"/><text x="12" y="26" font-size="13" font-family="sans-serif">Remote image blocked for privacy</text></svg>',
+  )
+
+function blockedBrowserImage(src: string): boolean {
+  return (
+    document.documentElement.dataset.gladofficeWeb === 'true' &&
+    !!src &&
+    !/^(data:image\/|blob:)/i.test(src)
+  )
+}
+
 export function resolveImageSrc(src: string, baseDir: string | null = imageBaseDir): string {
   if (!src) return src
+  if (blockedBrowserImage(src)) return BLOCKED_IMAGE
   // ':' is legal in URL path segments (RFC 3986) — restore it after encoding so
   // Windows drive prefixes stay `C:` instead of the `C%3A` Chromium rejects
   const encodeSegment = (seg: string) => encodeURIComponent(seg).replace(/%3A/gi, ':')
@@ -156,8 +173,23 @@ export const LocalImage = Image.extend({
       // md-asset:// URL while the stored value keeps the authored path
       src: {
         default: null,
-        parseHTML: (element) => unresolveImageSrc(element.getAttribute('src') ?? ''),
-        renderHTML: (attrs) => ({ src: resolveImageSrc(String(attrs.src ?? '')) }),
+        parseHTML: (element) =>
+          unresolveImageSrc(
+            element.getAttribute('data-gladoffice-source') ?? element.getAttribute('src') ?? '',
+          ),
+        renderHTML: (attrs) => {
+          const source = String(attrs.src ?? '')
+          return {
+            src: resolveImageSrc(source),
+            ...(blockedBrowserImage(source)
+              ? {
+                  'data-gladoffice-source': source,
+                  'data-gladoffice-blocked-remote': 'true',
+                  title: 'Remote image blocked for privacy',
+                }
+              : {}),
+          }
+        },
       },
     }
   },

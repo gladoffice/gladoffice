@@ -6,7 +6,9 @@ The suite creates a same-origin iframe per document and imports `mountEditor`. T
 
 `EditorHandle.save()` is serialization-only. It does not invoke a picker, download, write recovery data, or clear dirty state. The shell owns Save, Save As, recovery autosave and tabs. Upstream toolbar saves dispatch `gladoffice-save-request`. Docs invokes the original save-plan implementation, while an untouched imported DOCX returns the exact original archive. Markdown and HTML use the existing source-envelope serialization, retaining BOM, newline conventions and untouched source blocks.
 
-HTML preview runs in a nested, opaque-origin sandbox with the upstream visual inspector. Authored scripts cannot access the app or its keys. Preview instrumentation never enters saved HTML. New inserted images use portable data URLs. Relative image references from disk require reinserting the images because a browser-selected file grants no access to sibling files.
+HTML preview runs in a nested, opaque-origin sandbox. A preview-only CSP blocks outbound connections, remote images/styles, forms and authored scripts. Pure parse5 sanitization removes authored execution/navigation before adding the fixed visual inspector as a same-origin asset with a fresh nonce and an app-supplied numeric version. Draft and print previews run without scripts. None of these protections rewrite saved source.
+
+Markdown remote images display local placeholders while preserving their authored URLs in the document model and saved source. New inserted images use portable data URLs. Relative image references from disk require reinserting the images because a browser-selected file grants no access to sibling files. WaveDrom renders JSON5-parsed input through a narrow browser entry that excludes the library's unused eval-based DOM loaders.
 
 ## Browser limitations
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: pass a trusted inspector version outside authored preview HTML.
 import type { AiPanelPrefs } from '@genoffice/ui'
 import type { HeadlessExportTarget } from '@genoffice/electron-utils/headless-export'
 import type { Lang } from '@genoffice/i18n'
@@ -209,7 +211,7 @@ export interface HtmlApi {
   /** Read the file as UTF-8 text. Only paths granted to this view are allowed */
   readFile(path: string): Promise<string>
   /** Push the current buffer so html-preview:// serves it to the preview iframe */
-  updatePreview(text: string): void
+  updatePreview(text: string, browserInspectorVersion?: number): void
   /** The html-preview:// URL bound to this view (a present tab gets its owner's URL) */
   getPreviewInfo(): Promise<{ url: string }>
   /** Present → Fullscreen: cover the screen in one main-side call (tab-strip bleed, macOS simpleFullScreen) */
