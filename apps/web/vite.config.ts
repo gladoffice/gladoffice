@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { builtinModules, createRequire } from 'node:module'
 import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync, cpSync } from 'node:fs'
 import { resolve, dirname, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
@@ -15,6 +15,7 @@ const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
 const editorKinds = ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']
+const workerModuleGraph: Record<string, string[]> = {}
 const builtins = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]))
 const forbidden =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|\/src\/(?:main|preload)\//
@@ -101,6 +102,20 @@ function webBoundary(): Plugin {
   }
 }
 
+function captureWorkerGraph(): Plugin {
+  return {
+    name: 'gladoffice-worker-provenance',
+    generateBundle(_options, bundle) {
+      for (const entry of Object.values(bundle)) {
+        if (entry.type === 'chunk')
+          workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map((id) =>
+            relative(repoRoot, id),
+          )
+      }
+    },
+  }
+}
+
 function chunksFor(bundle: OutputBundle, file: string, result = new Set<string>()): Set<string> {
   if (result.has(file)) return result
   result.add(file)
@@ -137,12 +152,15 @@ function staticOutput(): Plugin {
       const shell = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/index.html'))
       if (!shell) this.error('The initial shell entry is missing.')
       initialAssets = [...chunksFor(bundle, shell.fileName)]
-      moduleGraph = Object.fromEntries(
-        chunks.map((chunk) => [
-          chunk.fileName,
-          Object.keys(chunk.modules).map((id) => relative(repoRoot, id)),
-        ]),
-      )
+      moduleGraph = {
+        ...workerModuleGraph,
+        ...Object.fromEntries(
+          chunks.map((chunk) => [
+            chunk.fileName,
+            Object.keys(chunk.modules).map((id) => relative(repoRoot, id)),
+          ]),
+        ),
+      }
       editorAssets = Object.fromEntries(
         editorKinds.map((kind) => {
           const chunk = findSourceChunk(chunks, `/apps/${kind}/src/web/index.ts`)
@@ -175,7 +193,7 @@ function staticOutput(): Plugin {
     writeBundle() {
       bundleWritten = true
     },
-    closeBundle() {
+    async closeBundle() {
       if (!bundleWritten || !initialAssets.length) return
       const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')
       if (existsSync(resolve(pdfRoot, 'package.json'))) {
@@ -204,8 +222,6 @@ function staticOutput(): Plugin {
         const source = resolve(repoRoot, filename)
         if (existsSync(source)) cpSync(source, resolve(licenses, filename))
       }
-      const thirdParty = resolve(repoRoot, 'apps/shell/build/THIRD-PARTY-NOTICES.txt')
-      if (existsSync(thirdParty)) cpSync(thirdParty, resolve(licenses, 'THIRD-PARTY-NOTICES.txt'))
       for (const directory of [
         'apps/docs/src/renderer/fonts',
         'packages/ui/src/fonts',
@@ -222,6 +238,25 @@ function staticOutput(): Plugin {
           cpSync(file, destination)
         }
       }
+      // The web distribution has a different dependency graph from desktop.
+      // Generate mandatory notices from exactly these main and worker modules,
+      // copied codecs/fonts, and the compiled WASM crate graph.
+      const { generateWebNotices } = (await import(
+        pathToFileURL(resolve(repoRoot, 'tools/gen-web-notices.mjs')).href
+      )) as {
+        generateWebNotices(options: {
+          root: string
+          graph: { modules: Record<string, string[]> }
+          output: string
+          dist: string
+        }): unknown
+      }
+      generateWebNotices({
+        root: repoRoot,
+        graph: { modules: moduleGraph },
+        output: resolve(licenses, 'THIRD-PARTY-NOTICES.txt'),
+        dist: outDir,
+      })
       const files = walk(outDir).filter(
         (file) =>
           !file.endsWith('.br') &&
@@ -340,7 +375,7 @@ export default defineConfig({
   plugins: [webBoundary(), staticOutput()],
   resolve: { alias: workspaceAliases(), conditions: ['browser', 'module', 'import', 'default'] },
   esbuild: { jsx: 'automatic' },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [webBoundary(), captureWorkerGraph()] },
   build: {
     outDir,
     emptyOutDir: true,
