@@ -1704,10 +1704,14 @@ export default function App() {
     metadata !== null
   const dirty = redactions.length > 0 || ordinaryDirty
 
-  // Mirror dirty state to the main process (close-tab/close-window guard)
+  // Report subsequent edits even while already dirty, so an asynchronous shell
+  // save never clears a newer edit that arrived while serialization was running.
   useEffect(() => {
     window.pdfApi.setDirty(dirty)
-  }, [dirty])
+  }, [
+    dirty, markups, annotDeletes, noteEdits, drawings, textEdits, textInserts,
+    imageEdits, stampCfg, formEdits, rotations, deleted, order, metadata, redactions,
+  ])
 
   // Existing images are listed while edit-image mode is on; `doc` in the deps refreshes
   // the list after a post-save reload (object rects may have changed on disk)

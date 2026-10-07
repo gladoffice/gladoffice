@@ -40,20 +40,27 @@ export async function createPdfBridge(context: EditorContext) {
   }
   let current: OfficeFile = { ...file, bytes: file.bytes.slice() }
   const path = `browser:${current.id}/${current.name.replace(/[\\/]/g, '_')}`
-  let staged = false
   let closeHandler: (() => void) | undefined
   let pendingSave: { resolve: () => void; reject: (e: Error) => void } | undefined
   let disposed = false
   const ai = createLegacyAiBridge()
+  const onSaveComplete = (event: Event) => {
+    const detail = (event as CustomEvent<{ file: OfficeFile; clean: boolean }>).detail
+    if (!detail?.file || typeof detail.file.name !== 'string') return
+    // Adopt the destination identity/name without overwriting edits made during disk save.
+    current = { ...current, id: detail.file.id, name: detail.file.name }
+    context.onTitle(current.name)
+  }
+  if (typeof window !== 'undefined')
+    window.addEventListener('gladoffice-save-complete', onSaveComplete)
   const requireCurrent = (candidate: string) => {
     if (candidate !== path) throw new Error('This PDF is not open in this tab.')
   }
-  const commit = async (bytes: Uint8Array) => {
+  const commit = async (bytes: Uint8Array, notifyEdit = true) => {
     const next = { ...current, bytes: bytes.slice(), lastModified: Date.now() }
     await context.platform.autosave.put(next)
     current = next
-    staged = true
-    context.onDirty(true)
+    if (notifyEdit) context.onDirty(true)
   }
   const saveGenerated = async (bytes: Uint8Array, name: string, mimeType = 'application/pdf') => {
     const generated = { id: crypto.randomUUID(), name, bytes, mimeType, lastModified: Date.now() }
@@ -98,7 +105,8 @@ export async function createPdfBridge(context: EditorContext) {
         if (request.targetPath && request.targetPath !== path)
           return { ok: false, error: 'Use the shell Save As button to choose a destination.' }
         const result = await applySaveRequest(current.bytes, request)
-        await commit(result.bytes)
+        // Pending renderer edits already emitted dirty; serialization is not a new edit.
+        await commit(result.bytes, false)
         return { ok: true }
       } catch (error) {
         return { ok: false, error: errorText(error) }
@@ -153,7 +161,7 @@ export async function createPdfBridge(context: EditorContext) {
         const chunks = await splitPdfBytes(current.bytes, r.chunkSize)
         for (let i = 0; i < chunks.length; i++)
           await saveGenerated(chunks[i]!, `${r.baseName}-${i + 1}.pdf`)
-        return { ok: true, savedDir: 'Browser downloads', count: chunks.length }
+        return { ok: true, savedDir: 'Browser save destinations', count: chunks.length }
       } catch (error) {
         return { ok: false, error: errorText(error) }
       }
@@ -207,7 +215,7 @@ export async function createPdfBridge(context: EditorContext) {
           const bytes = Uint8Array.from(atob(r.images[i]!), (c) => c.charCodeAt(0))
           await saveGenerated(bytes, `${r.baseName}-${r.pageNumbers[i]}.png`, 'image/png')
         }
-        return { ok: true, count: r.images.length, savedDir: 'Browser downloads' }
+        return { ok: true, count: r.images.length, savedDir: 'Browser save destinations' }
       } catch (error) {
         return { ok: false, error: errorText(error) }
       }
@@ -237,7 +245,7 @@ export async function createPdfBridge(context: EditorContext) {
     removeSavedSignature: async (id) =>
       saveSignatures((await signatures()).filter((item) => item.id !== id)),
     getUsername: async () => 'GladOffice',
-    setDirty: (dirty) => context.onDirty(dirty || staged),
+    setDirty: (dirty) => context.onDirty(dirty),
     onCloseSaveRequest: (handler) => {
       closeHandler = handler
       return () => {
@@ -260,7 +268,7 @@ export async function createPdfBridge(context: EditorContext) {
     onFileRenamed: unsubscribe,
     getLanguage: async () => 'en',
     onLanguageChanged: unsubscribe,
-    getTheme: async () => context.platform.settings.get('theme', 'system'),
+    getTheme: async () => context.platform.settings.get('shell.theme', 'system'),
     onThemeChanged: unsubscribe,
     getAiPanelPrefs: async () => ({
       side: 'left',
@@ -313,11 +321,12 @@ export async function createPdfBridge(context: EditorContext) {
           closeHandler!()
         })
       }
-      staged = false
       return { ...current, bytes: current.bytes.slice() }
     },
     dispose() {
       disposed = true
+      if (typeof window !== 'undefined')
+        window.removeEventListener('gladoffice-save-complete', onSaveComplete)
       ai.dispose()
       pendingSave?.reject(new Error('The PDF tab closed while saving.'))
       pendingSave = undefined

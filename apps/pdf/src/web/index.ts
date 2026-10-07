@@ -28,7 +28,7 @@ export async function mountEditor(
   const theme = await bridge.api.getTheme()
   if (theme !== 'system') document.documentElement.dataset.theme = theme
   applyAiPanelPrefs(await bridge.api.getAiPanelPrefs())
-  installScreenTips()
+  const stopScreenTips = installScreenTips()
   container.classList.add('gladoffice-pdf-root')
   const notice = document.createElement('details')
   notice.className = 'gladoffice-pdf-capabilities'
@@ -49,6 +49,7 @@ export async function mountEditor(
     focus: () => content.querySelector<HTMLElement>('.pdf-scroll')?.focus(),
     dispose() {
       root.unmount()
+      stopScreenTips()
       bridge.dispose()
       container.replaceChildren()
       container.classList.remove('gladoffice-pdf-root')

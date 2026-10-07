@@ -55,4 +55,4 @@ the toolbar, saves a true PDF annotation, reopens it visibly, and re-exports cle
 bytes identically. No external network requests or page errors occurred. The test
 runner is `node apps/pdf/tests/web/roundtrip.mjs` (PDF_TEST_BROWSER selects a
 Playwright browser). Chromium launch is blocked by this environment’s Unix-socket
-restriction; WebKit has not yet been run. Unit suite: 880 PDF tests pass.
+restriction; WebKit launch was attempted but required host libraries are missing. Unit suite: 885 tests across 61 files pass.
