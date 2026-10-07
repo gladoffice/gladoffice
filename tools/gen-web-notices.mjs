@@ -218,6 +218,9 @@ function versionedSupplement(name, version) {
 }
 
 function spdx(pkg) {
+  if (pkg.name === 'ot-text-unicode' && pkg.version === '4.0.0') {
+    return 'Published README terms (described there as MIT; package.json says ISC)'
+  }
   return typeof pkg.license === 'string'
     ? pkg.license
     : pkg.license?.type || 'See original license texts'

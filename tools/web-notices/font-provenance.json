@@ -124,9 +124,10 @@
     },
     {
       "source": "apps/docs/src/renderer/fonts/GladOfficeCheLatinKR.woff2",
-      "sha256": "6290b9fa9e9aa93fa8e940efbf3827f8ddffc9faa8db9fc1ef42bfee4e251d7c",
+      "sha256": "aae22d58b8152579fe142d82d83760427b9d666f390bb2170154f9ee52566e9f",
       "license": "OFL-1.1",
-      "notices": "© 2014-2021 Adobe (http://www.adobe.com/)."
+      "notices": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "description": "CFF internal font name rebranded by GladOffice. Copyright, outlines and metrics unchanged; original OFL terms retained."
     },
     {
       "source": "apps/docs/src/renderer/fonts/GladOfficeGothicKR-Regular-subset.woff2",
@@ -154,15 +155,17 @@
     },
     {
       "source": "apps/docs/src/renderer/fonts/GladOfficeSansKR-Regular-subset.woff2",
-      "sha256": "936e58a11f9618a53a342f007e58480e955fe2c2d2cc7fbf9229c97f066961b2",
+      "sha256": "4cc2f21cc4671a4ca9c120cfdb5227cf35e84660af5c51bd139ed88e30759cec",
       "license": "OFL-1.1",
-      "notices": "© 2014-2021 Adobe (http://www.adobe.com/)."
+      "notices": "© 2014-2021 Adobe (http://www.adobe.com/).",
+      "description": "CFF internal font name rebranded by GladOffice. Copyright, outlines and metrics unchanged; original OFL terms retained."
     },
     {
       "source": "apps/docs/src/renderer/fonts/GladOfficeSerifKR-Regular-subset.woff2",
-      "sha256": "972c91d14871749a7c56a012ad991bf1631dc051c2d8d74bfcb794c2c553cbe5",
+      "sha256": "8be687435f0b430359facd30a33edd104fe8c23b57b713ac752058625444c09f",
       "license": "OFL-1.1",
-      "notices": "© 2017-2024 Adobe (http://www.adobe.com/)."
+      "notices": "© 2017-2024 Adobe (http://www.adobe.com/).",
+      "description": "CFF internal font name rebranded by GladOffice. Copyright, outlines and metrics unchanged; original OFL terms retained."
     },
     {
       "source": "apps/docs/src/renderer/fonts/GladOfficeTamil-Regular.woff2",

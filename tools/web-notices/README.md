@@ -91,3 +91,36 @@ conservatively even where link-time optimization excludes portions. HarfBuzz's
 Unicode 17 tables also trigger inclusion of the original Unicode license.
 A registered package with a new version fails closed until its supplements
 are reviewed, even if the new package still publishes a wrapper LICENSE.
+
+## Exact web-graph package omissions
+
+The first complete browser graph contained 281 npm packages. The following
+version-bound supplements cover npm packaging omissions without substituting
+license identifiers for text:
+
+- `@nodable/entities` 3.0.0: root MIT license from its declared upstream
+  `nodable/val-parsers`. The upstream `Entity/package.json` matches version 3.0.0
+  (Git blob `a45f577462532b13ce4362d33c71d88787bee872`).
+- `@univerjs/protocol` 0.25.1: original Apache license at upstream tag `v0.25.1`,
+  plus the original DreamNum copyright header from the installed ES module.
+- `franc-min` 6.2.0: complete upstream MIT license at tag `6.2.0`, including all
+  four original copyright holders.
+- `react-remove-scroll-bar` 2.3.8: original MIT text from the package's declared
+  repository, including author Anton Korzunov. The installed package declares
+  the same MIT license and author. The upstream repository's package.json is
+  still 2.3.7 and has no matching 2.3.8 tag; provenance deliberately identifies
+  the verified license blob rather than inventing a release tag.
+- `fastdom` 1.0.12, `ot-json1` 1.0.2, `ot-text-unicode` 4.0.0 and `unicount` 1.1.0:
+  complete legal sections extracted verbatim from the exact installed README.
+  Both source README and extracted license SHA-256 are recorded.
+
+`ot-text-unicode` 4.0.0 has inconsistent upstream metadata: package.json says
+ISC, while the README labels its reproduced permission text MIT. The generated
+inventory explicitly reports both claims and preserves the exact published
+terms, including their wording; it does not synthesize a different license.
+
+Three reviewed Korean font hashes were refreshed after the root integration
+rebranded their internal CFF font names (commit `54bb3e4f`). FontTools comparison
+confirmed identical CFF bytes after replacing only the old internal font name,
+and identical copyright/license name records. Outlines and metrics did not
+change. These source bytes, rather than pre-rebrand font hashes, are recorded.
