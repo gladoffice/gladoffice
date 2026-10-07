@@ -142,6 +142,8 @@ export default function App() {
   const sourceTextRef = useRef('')
   const sourceFormatRef = useRef<SourceTextFormat>({ bom: false, eol: '\n', trailingNewline: true })
   const sourceMode = isSourceMode(textMode)
+  const sourceModeRef = useRef(sourceMode)
+  sourceModeRef.current = sourceMode
   const [dirty, setDirty] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const exportingImagesRef = useRef(false)
@@ -305,6 +307,7 @@ export default function App() {
   const loadFromPath = useCallback(
     (path: string, raw: string) => {
       const mode = textModeForPath(path)
+      sourceModeRef.current = isSourceMode(mode)
       setTextMode(mode)
       if (isSourceMode(mode)) {
         // source files keep their own bytes; the block editor never sees them
@@ -427,8 +430,11 @@ export default function App() {
 
   /** The exact text a save would write right now; null before the document is ready. */
   const currentFileText = useCallback((): string | null => {
+    if (statusRef.current !== 'ready') return null
+    if (sourceModeRef.current)
+      return writeSourceText(sourceTextRef.current, sourceFormatRef.current)
     const current = editorRef.current
-    if (!current || statusRef.current !== 'ready') return null
+    if (!current) return null
     return serializeMarkdown(
       envelopeRef.current,
       current.state.doc,
@@ -773,15 +779,9 @@ export default function App() {
     // editor is still loading keeps the main process retrying its request
     // instead of failing on a document that is merely not ready yet.
     const offReadText = window.markdownApi.onReadTextRequest(() => {
-      const current = editorRef.current
-      if (!current || statusRef.current !== 'ready') return
       try {
-        const text = serializeMarkdown(
-          envelopeRef.current,
-          current.state.doc,
-          () => bodyMarkdown(current),
-          originalSourceRef.current,
-        )
+        const text = currentFileText()
+        if (text === null) return
         window.markdownApi.sendReadTextResult({ text })
       } catch (err) {
         window.markdownApi.sendReadTextResult({
@@ -872,7 +872,7 @@ export default function App() {
       offRenamed()
       window.removeEventListener('keydown', onKeyDown, true)
     }
-  }, [doSave, printDoc, zoomIn, zoomOut, openFind, toggleSource, loadFromPath, t])
+  }, [doSave, printDoc, zoomIn, zoomOut, openFind, toggleSource, loadFromPath, currentFileText, t])
 
   // Chromium reports trackpad pinch as ctrl+wheel. Also support Cmd/Ctrl+scroll
   // while the pointer is over the document canvas.
