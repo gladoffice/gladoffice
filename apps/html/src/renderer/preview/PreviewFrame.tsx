@@ -34,7 +34,8 @@ export const PreviewFrame = forwardRef<PreviewFrameHandle, Props>(function Previ
   ref,
 ) {
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const browserPreview = useMemo(() => getBrowserPreview(), [url, nonce])
+  // Read the current prepared preview whenever URL/version props trigger a render.
+  const browserPreview = getBrowserPreview()
   const { t } = useI18n()
   const onMessageRef = useRef(onMessage)
   onMessageRef.current = onMessage

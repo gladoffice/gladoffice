@@ -23,7 +23,7 @@ describe('browser-only offline HTML previews', () => {
     expect(output.match(/<script\b/g)).toHaveLength(1)
     expect(output).toMatch(/script-src 'nonce-[a-f0-9]{32}'/)
     expect(output).toMatch(
-      /<script src="[^"]*inspector\.js[^\"]*" nonce="[a-f0-9]{32}" data-gladoffice-version="42"/,
+      /<script src="[^"]*inspector\.js[^"]*" nonce="[a-f0-9]{32}" data-gladoffice-version="42"/,
     )
     expect(output).not.toContain('steal()')
     expect(output).not.toContain('fetch(')
