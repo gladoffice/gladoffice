@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Transaction executor: plan-then-execute with snapshot rollback (semantics
  * modeled on genpptx's production-proven ops executor).

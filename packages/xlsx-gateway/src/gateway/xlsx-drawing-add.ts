@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /// Persists visuals created in the editor (charts for now) as brand-new
 /// OOXML parts: a chart part, a drawing part (created or extended), the
 /// worksheet/drawing relationships, and the [Content_Types].xml overrides.

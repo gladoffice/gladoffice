@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * pptx package management — open the zip, archive the original by SHA-256, and read
  * parts and .rels.
@@ -8,7 +11,8 @@
  */
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@genoffice/zip-gate'
-import { createHash } from 'node:crypto'
+import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
 import { XMLParser } from 'fast-xml-parser'
 import type { SlideSize } from './types'
 import { asXmlNode, xmlArray } from './xml-utils'
@@ -70,7 +74,7 @@ export class PackageArchive {
   ) {}
 
   static async open(bytes: Uint8Array): Promise<PackageArchive> {
-    const originalHash = createHash('sha256').update(bytes).digest('hex')
+    const originalHash = bytesToHex(sha256(bytes))
     // The declared-size pass below is advisory; this metered gate is the one
     // that holds when a part lies about its size (GH #759, measured at
     // 1.2 GB of RSS from a 1.1 MB deck).

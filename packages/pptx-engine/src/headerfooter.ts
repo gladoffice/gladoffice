@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
 /**
  * Header/footer — "Apply to All" writes dt / ftr / sldNum placeholder
  * entities into each slide, one slide at a time.
@@ -9,7 +11,7 @@
 import type { Paragraph, Slide, TextElement } from './types'
 import { generateParagraphXml } from './generate'
 import { cNvPrIdsInXml, pruneTimingForSpids } from './animation'
-import { materializeSlide, type OpenedPptx } from './index'
+import { materializeSlide, type OpenedPptx } from './core'
 import { nextCNvPrId } from './insert'
 
 export interface HeaderFooterOptions {

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Element insertion — synthesizes a raw <p:sp> fragment and hangs it on
  * slide.elements.
@@ -13,7 +16,7 @@ import type { EmuRect, Paragraph, PictureElement, Slide, SlideElement, TextEleme
 import { clampPosEmu, generateParagraphXml, generateXfrmXml } from './generate'
 import { creationIdXml, escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
 import { relsPathFor } from './zip'
-import type { OpenedPptx } from './index'
+import type { OpenedPptx } from './core'
 import { cleanupDeletedElementResources } from './resource-cleanup'
 
 /**

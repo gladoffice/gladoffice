@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { blankXlsxBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
+import { sha256 } from '@genoffice/xlsx-gateway/gateway/xlsx-core'
+import { parsePivotDefinition } from '@genoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { Buffer } from 'buffer'
+import { createBrowserServices } from './browser-services'
+import { applyBrowserPlan, browserEntrySource } from './archive-source'
+import { planWorkbookChanges } from './save-plan'
+import {
+  workbookFileSchema,
+  workbookSaveRequestSchema,
+  type DesktopApi,
+  type WorkbookFile,
+  type WorkbookSaveRequest,
+  type WorkbookCellEdit,
+  workbookSaveEditsChunkSchema,
+  workbookCellEditSchema,
+} from '../shared/desktop-api'
+
+const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
+export async function createSheetsBridge(context: EditorContext) {
+  const client = new XlsxWorkerClient()
+  const services = createBrowserServices(context)
+  const sessions = new Map<string, Session>()
+  const transfers = new Map<
+    string,
+    { sessionId: string; total: number; seq: number; edits: WorkbookCellEdit[] }
+  >()
+  let queued = true
+  let exporting = false
+  let closed = false
+  let dirty = !context.file
+  let savePromise: Promise<OfficeFile> | undefined
+  let saveResolve: ((file: OfficeFile) => void) | undefined
+  let saveReject: ((error: Error) => void) | undefined
+  const open = async (file: OfficeFile, isNew = false): Promise<Session> => {
+    const raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
+    const metadata = workbookFileSchema.parse({
+      ...raw,
+      name: file.name,
+      path: file.id,
+      sha256: sha256(Buffer.from(file.bytes)),
+      fileBytes: file.bytes.byteLength,
+      readOnly: false,
+      needsSaveAs: false,
+      unsavedNew: isNew,
+    })
+    const session = {
+      file,
+      metadata,
+      sheetNames: new Map(metadata.sheets.map((sheet) => [sheet.id, sheet.name])),
+    }
+    sessions.set(metadata.sessionId, session)
+    return session
+  }
+  let current = await open(
+    context.file ?? {
+      id: crypto.randomUUID(),
+      name: 'Untitled spreadsheet.xlsx',
+      bytes: new Uint8Array(await blankXlsxBuffer()),
+      mimeType: MIME,
+      lastModified: Date.now(),
+    },
+    !context.file,
+  )
+  const sessionFor = (id: string) => {
+    const session = sessions.get(id)
+    if (!session || closed) throw new Error('This workbook session is no longer open.')
+    return session
+  }
+  const expandRequest = (raw: WorkbookSaveRequest): WorkbookSaveRequest => {
+    const parsed = workbookSaveRequestSchema.parse(raw)
+    if (!parsed.editsTransferId) return parsed
+    const staged = transfers.get(parsed.editsTransferId)
+    if (!staged || staged.sessionId !== parsed.sessionId || staged.edits.length !== staged.total)
+      throw new Error('Incomplete spreadsheet edit transfer; nothing was saved.')
+    transfers.delete(parsed.editsTransferId)
+    return { ...parsed, edits: [...staged.edits, ...parsed.edits] }
+  }
+  const write = async (raw: WorkbookSaveRequest, recovery: boolean) => {
+    const request = expandRequest(raw)
+    const sourceSession = sessionFor(request.sessionId)
+    const source = await browserEntrySource(client, sourceSession.file.bytes)
+    const plan = await planWorkbookChanges(source, sourceSession, request)
+    const bytes = await applyBrowserPlan(client, sourceSession.file.bytes, plan)
+    const nextFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
+    if (recovery) {
+      await context.platform.autosave.put(nextFile)
+      return { ok: true }
+    }
+    const next = await open(nextFile)
+    current = next
+    await context.platform.autosave.put(nextFile)
+    dirty = true
+    context.onDirty(true)
+    return { canceled: false, file: next.metadata, touchedEntries: [...plan.touchedEntries] }
+  }
+  const api = {
+    ...services.api,
+    selectWorkbook: async () => {
+      if (queued) {
+        queued = false
+        return current.metadata
+      }
+      window.dispatchEvent(new CustomEvent('gladoffice-open-request'))
+      return null
+    },
+    hasQueuedWorkbook: async () => queued,
+    consumeNewBlankWorkbook: async () => false,
+    consumeHeadlessExport: async () => null,
+    headlessExportDone: services.unsupported('Desktop headless export'),
+    selectWorkbooksForMerge: async () =>
+      Promise.all(
+        (await context.platform.files.open({ accept: ['.xlsx'], multiple: true })).map(
+          async (file) => (await open(file)).metadata,
+        ),
+      ),
+    openWorkbooksForMerge: async (ids: string[]) =>
+      Promise.all(
+        ids.map(async (id) => {
+          const file = await context.platform.files.get(id)
+          if (!file) throw new Error('Workbook is no longer available.')
+          return (await open(file)).metadata
+        }),
+      ),
+    reopenWorkbook: async (id: string) => {
+      const file = await context.platform.files.get(id)
+      return file ? (await open(file)).metadata : null
+    },
+    readWorkbookRange: (request: any) => {
+      sessionFor(request.sessionId)
+      return client.readRange(request)
+    },
+    readWorkbookFormulas: (request: any) => {
+      sessionFor(request.sessionId)
+      return client.readFormulaCells(request)
+    },
+    recalcWorkbook: (request: any) => {
+      sessionFor(request.sessionId)
+      return client.recalcCells(request)
+    },
+    readWorkbookMedia: (request: any) => {
+      sessionFor(request.sessionId)
+      return client.readMedia(request)
+    },
+    readPivotDefinition: async (request: any) => {
+      const s = sessionFor(request.sessionId)
+      const source = await browserEntrySource(client, s.file.bytes)
+      return parsePivotDefinition(
+        await source.readText(request.path),
+        await source.readText(request.cachePath),
+      )
+    },
+    saveWorkbookEdits: (request: WorkbookSaveRequest) => write(request, false),
+    writeWorkbookRecovery: (request: WorkbookSaveRequest) => write(request, true),
+    beginSaveEditsTransfer: async (request: {
+      sessionId: string
+      transferId: string
+      total: number
+    }) => {
+      sessionFor(request.sessionId)
+      if (!Number.isSafeInteger(request.total) || request.total < 0 || request.total > 5000000)
+        throw new Error('Invalid edit transfer size.')
+      transfers.set(request.transferId, { ...request, seq: 0, edits: [] })
+    },
+    sendSaveEditsChunk: async (raw: {
+      sessionId: string
+      transferId: string
+      seq: number
+      editsJson: string
+    }) => {
+      const request = workbookSaveEditsChunkSchema.parse(raw)
+      const transfer = transfers.get(request.transferId)
+      const edits = workbookCellEditSchema.array().parse(JSON.parse(request.editsJson))
+      if (
+        !transfer ||
+        transfer.sessionId !== request.sessionId ||
+        transfer.seq !== request.seq ||
+        transfer.edits.length + edits.length > transfer.total
+      )
+        throw new Error('Spreadsheet edit transfer is out of order.')
+      transfer.edits.push(...edits)
+      transfer.seq += 1
+    },
+    abortSaveEditsTransfer: async (request: { transferId: string }) => {
+      transfers.delete(request.transferId)
+    },
+    closeWorkbook: async (id: string) => {
+      if (id === current.metadata.sessionId) return
+      sessions.delete(id)
+      await client.close(id)
+    },
+    autoRenameWorkbook: async (_id: string, name: string) => {
+      current.file = { ...current.file, name: name.endsWith('.xlsx') ? name : `${name}.xlsx` }
+      context.onTitle(current.file.name)
+      return { renamed: true, name: current.file.name }
+    },
+    notifyPendingEdits: (count: number) => {
+      if (count > 0) {
+        dirty = true
+        context.onDirty(true)
+      }
+    },
+    reportCloseSaveResult: (ok: boolean) => {
+      if (!exporting) return
+      if (ok) saveResolve?.({ ...current.file, bytes: current.file.bytes.slice() })
+      else
+        saveReject?.(new Error('The spreadsheet could not be serialized. Your edits remain open.'))
+    },
+    confirmCsvSave: async () => 'xlsx',
+    createDocument: services.unsupported(
+      'Creating another document inside this editor; use the suite Home action',
+    ),
+    readLocalImage: async ({ path }: { path: string }) => services.api.readAttachmentImage(path),
+    fetchImage: services.unsupported('Remote image downloads; open a local image instead'),
+    captureScreenSources: services.unsupported('Desktop screen capture'),
+    captureScreenSource: services.unsupported('Desktop screen capture'),
+    exportPdf: services.unsupported('Spreadsheet PDF export'),
+    printWorkbook: services.unsupported('Spreadsheet printing'),
+    exportCsv: async (request: { content: string }) => {
+      const exported = await context.platform.files.save(
+        {
+          id: crypto.randomUUID(),
+          name: current.file.name.replace(/\.xlsx$/i, '.csv'),
+          bytes: new TextEncoder().encode(request.content),
+          mimeType: 'text/csv',
+          lastModified: Date.now(),
+        },
+        { saveAs: true },
+      )
+      return { canceled: false, path: exported.name }
+    },
+    replyRecoveryPrompt: () => {},
+    reportMcpResult: services.unsupported('Desktop command integration'),
+    signalMcpReady: () => {},
+  }
+  for (const name of [
+    'onMenuAction',
+    'onWorkbookRenamed',
+    'onSidecarCrashed',
+    'onCloseSaveRequest',
+    'onRecoveryPrompt',
+    'onMcpCommand',
+  ])
+    Object.assign(api, {
+      [name]: (handler: (value: unknown) => void) => services.subscribe(name, handler),
+    })
+  Object.assign(window, {
+    desktopApi: api as unknown as DesktopApi,
+    gladofficeWeb: {
+      get serializing() {
+        return exporting
+      },
+    },
+  })
+  context.onTitle(current.file.name)
+  context.onDirty(dirty)
+  const saved = (event: Event) => {
+    const detail = (event as CustomEvent<{ file: OfficeFile; clean: boolean }>).detail
+    current.file = { ...current.file, id: detail.file.id, name: detail.file.name }
+    if (detail.clean) dirty = false
+  }
+  window.addEventListener('gladoffice-save-complete', saved)
+  return {
+    save: async (): Promise<OfficeFile> => {
+      if (savePromise) return savePromise
+      if (queued) return { ...current.file, bytes: current.file.bytes.slice() }
+      exporting = true
+      savePromise = new Promise<OfficeFile>((resolve, reject) => {
+        saveResolve = resolve
+        saveReject = reject
+      })
+      const timer = setTimeout(
+        () => saveReject?.(new Error('The editor did not finish saving. Your work remains open.')),
+        60000,
+      )
+      services.emit('onCloseSaveRequest')
+      try {
+        return await savePromise
+      } finally {
+        clearTimeout(timer)
+        exporting = false
+        savePromise = undefined
+        saveResolve = undefined
+        saveReject = undefined
+      }
+    },
+    dispose: () => {
+      closed = true
+      saveReject?.(new Error('Workbook closed.'))
+      client.dispose()
+      services.dispose()
+      sessions.clear()
+      transfers.clear()
+      window.removeEventListener('gladoffice-save-complete', saved)
+    },
+  }
+}

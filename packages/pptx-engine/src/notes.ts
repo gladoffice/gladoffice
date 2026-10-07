@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Speaker notes (notesSlide) read/write — archive surgery, same approach as
  * duplicateSlide.
@@ -9,7 +12,7 @@
  * All changes land in archive.entries: savePptx persists automatically, and the
  * main process's snapshot-style undo (shallow copy of entries) covers them.
  */
-import type { OpenedPptx } from './index'
+import type { OpenedPptx } from './core'
 import { relsPathFor, resolveTarget, type PackageArchive } from './zip'
 import {
   decodeNumericCharRefs,

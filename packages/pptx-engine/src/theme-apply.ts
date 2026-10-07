@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /**
  * Theme application (Design tab theme gallery) — rewrites <a:clrScheme> and
  * <a:fontScheme> of every ppt/theme/theme*.xml in the package, in place.
@@ -11,7 +14,7 @@
  * layout/master/theme" rule — the whole point of the theme gallery is to replace
  * the theme; layout/master themselves are still untouched.
  */
-import type { OpenedPptx } from './index'
+import type { OpenedPptx } from './core'
 import { escapeXmlAttr } from './xml-utils'
 
 /** One theme definition: 12 scheme colors + optional heading/body fonts. */

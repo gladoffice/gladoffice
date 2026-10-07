@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { FontMetricsProvider, FontMetrics, RunStyle } from '@genoffice/pptx-render'
+import type { OpenedPptx } from '@genoffice/pptx-engine'
+
+/** Browser Canvas uses the browser's native shaping engine, including RTL,
+ * ligatures, combining marks, and CJK fallback. Measure and paint use one face. */
+export class BrowserFontMetrics implements FontMetricsProvider {
+  private readonly canvas = document.createElement('canvas')
+  private readonly ctx = this.canvas.getContext('2d')!
+  displayFamily(style: RunStyle): string {
+    return /^(Calibri|Aptos|Aptos Narrow)$/i.test(style.fontFamily) ? 'Carlito' : style.fontFamily
+  }
+  private prepare(style: RunStyle): void {
+    this.ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? 'bold ' : ''}${style.fontSizePx}px ${JSON.stringify(this.displayFamily(style))}`
+    this.ctx.fontKerning = style.kerning === false ? 'none' : 'normal'
+  }
+  measure(text: string, style: RunStyle): number {
+    this.prepare(style)
+    return this.ctx.measureText(text).width
+  }
+  metrics(style: RunStyle): FontMetrics {
+    this.prepare(style)
+    const m = this.ctx.measureText('Hg国')
+    const ascent = m.fontBoundingBoxAscent || m.actualBoundingBoxAscent || style.fontSizePx * 0.8
+    const descent = m.fontBoundingBoxDescent || m.actualBoundingBoxDescent || style.fontSizePx * 0.2
+    return { ascent, descent, lineHeight: ascent + descent }
+  }
+}
+
+/** Demand-only font loads: no download until a deck/editor actually needs it. */
+export async function loadDeckFonts(opened: OpenedPptx): Promise<void> {
+  const faces = new Map<string, string>()
+  const collect = (value: unknown): void => {
+    if (!value || typeof value !== 'object') return
+    if (Array.isArray(value)) {
+      value.forEach(collect)
+      return
+    }
+    const obj = value as Record<string, unknown>
+    if (typeof obj.fontFamily === 'string') {
+      const family = /^(Calibri|Aptos|Aptos Narrow)$/i.test(obj.fontFamily)
+        ? 'Carlito'
+        : obj.fontFamily
+      const font = `${obj.italic ? 'italic ' : ''}${obj.bold ? 'bold ' : ''}16px ${JSON.stringify(family)}`
+      const text = typeof obj.text === 'string' ? obj.text.slice(0, 512) : 'BESbswy'
+      faces.set(font, (faces.get(font) ?? '') + text)
+    }
+    for (const [key, v] of Object.entries(obj)) if (key !== 'anchor') collect(v)
+  }
+  collect(opened.deck.slides)
+  if (faces.size === 0) faces.set('16px Carlito', 'BESbswy')
+  await Promise.all(
+    [...faces].map(([font, text]) => document.fonts.load(font, text).catch(() => [])),
+  )
+}

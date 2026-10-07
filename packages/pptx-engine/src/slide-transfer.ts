@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+import { Buffer } from 'buffer'
 /// Copying a slide between two decks. A bundle carries the slide's XML plus every
 /// package part it depends on (media, charts and their embedded workbooks, …) so
 /// the target deck can be a different file — or a different process.

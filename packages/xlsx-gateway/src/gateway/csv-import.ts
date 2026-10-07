@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
 /// CSV → minimal xlsx conversion for the open-file path. Values only: cells
 /// that look like plain numbers become numeric, everything else stays text
 /// (leading zeros survive). The converted file is a fresh workbook.
@@ -395,5 +397,5 @@ async function xlsxBufferFromRows(
   zip.file('xl/theme/theme1.xml', DEFAULT_THEME_XML)
   zip.file('xl/styles.xml', MINIMAL_STYLESHEET_XML)
   zip.file('xl/worksheets/sheet1.xml', buildWorksheetXml(rows))
-  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+  return Buffer.from(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }))
 }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: route browser saves through the suite persistence boundary.
 import { focusWorksheet } from './sheet-focus'
 import {
   activateFormulaClosure,
@@ -4263,6 +4265,11 @@ export function App({
     quiet = false,
     explicitTarget?: { path: string; overwrite: boolean },
   ): Promise<SaveOutcome> {
+    const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
+    if (web && !web.serializing && mode !== 'recovery' && !quiet) {
+      window.dispatchEvent(new CustomEvent('gladoffice-save-request', { detail: { saveAs: mode === 'save-as' } }))
+      return { ok: true }
+    }
     if (!(await commitActiveEditor())) return { ok: false }
     return handleSaveImpl(saveContext(), mode, quiet, explicitTarget)
   }
