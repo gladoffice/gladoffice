@@ -1344,59 +1344,63 @@ describe('streamForProvider: openai-compatible', () => {
 })
 
 describe('streamForProvider: legacyCloud', () => {
-  it('routes claude models to the Anthropic-compatible proxy endpoint', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(okResponse(sseStream([])))
+  it('rejects the removed Anthropic-compatible hosted route before fetching', async () => {
+    const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    const { cb } = collector()
-    await streamForProvider(
-      'legacyCloud',
-      { apiKey: 'gsk-k', model: 'claude-opus-4-7' },
-      'sys',
-      [],
-      [],
-      100,
-      cb,
-    ).catch(() => {})
-    expect(fetchMock).toHaveBeenCalledWith(
-      'about:blank#removed-cloud-service',
-      expect.objectContaining({ headers: expect.objectContaining({ 'x-api-key': 'gsk-k' }) }),
-    )
+    const { cb, deltas, toolCalls } = collector()
+    await expect(
+      streamForProvider(
+        'legacyCloud',
+        { apiKey: 'gsk-k', model: 'claude-opus-4-7' },
+        'sys',
+        [],
+        [],
+        100,
+        cb,
+      ),
+    ).rejects.toThrow('The hosted AI provider has been removed. Configure a direct BYOK provider.')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(deltas).toEqual([])
+    expect(toolCalls).toEqual([])
   })
 
-  it('routes other models to the OpenAI-compatible proxy', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(okResponse(sseStream(['data: [DONE]'])))
+  it('rejects the removed OpenAI-compatible hosted route before fetching', async () => {
+    const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    const { cb } = collector()
-    await streamForProvider(
-      'legacyCloud',
-      { apiKey: 'gsk-k', model: 'gpt-5.2' },
-      'sys',
-      [],
-      [],
-      100,
-      cb,
-    ).catch(() => {})
-    expect(fetchMock).toHaveBeenCalledWith(
-      'about:blank#removed-cloud-service',
-      expect.anything(),
-    )
+    const { cb, deltas, toolCalls } = collector()
+    await expect(
+      streamForProvider(
+        'legacyCloud',
+        { apiKey: 'gsk-k', model: 'gpt-5.2' },
+        'sys',
+        [],
+        [],
+        100,
+        cb,
+      ),
+    ).rejects.toThrow('The hosted AI provider has been removed. Configure a direct BYOK provider.')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(deltas).toEqual([])
+    expect(toolCalls).toEqual([])
   })
 
-  it('stamps X-Agent-Type on both proxy routes for billing attribution', async () => {
+  it('a custom base URL cannot reactivate hosted routing or send billing attribution', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
     for (const model of ['claude-opus-4-7', 'gpt-5.2']) {
-      const fetchMock = vi.fn().mockResolvedValue(okResponse(sseStream([])))
-      vi.stubGlobal('fetch', fetchMock)
-      const { cb } = collector()
-      await streamForProvider('legacyCloud', { apiKey: 'gsk-k', model }, 'sys', [], [], 100, cb).catch(
-        () => {},
-      )
-      expect(fetchMock).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({
-          headers: expect.objectContaining({ 'X-Agent-Type': 'gladoffice' }),
-        }),
-      )
+      await expect(
+        streamForProvider(
+          'legacyCloud',
+          { apiKey: 'gsk-k', model, baseUrl: 'https://api.example.test/v1' },
+          'sys',
+          [],
+          [],
+          100,
+          collector().cb,
+        ),
+      ).rejects.toThrow('The hosted AI provider has been removed.')
     }
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('never sends X-Agent-Type to direct vendor APIs', async () => {
@@ -1464,8 +1468,7 @@ describe('streamForProvider: legacyCloud', () => {
 })
 
 describe('streamForProvider: 200 + non-stream JSON instead of SSE', () => {
-  const creditsNotice =
-    'Your LegacyCloud credits have been exhausted. Please visit about:blank#removed-cloud-service to purchase more credits.'
+  const creditsNotice = 'Provider credits have been exhausted.'
   const json = (value: unknown) =>
     new Response(JSON.stringify(value), {
       status: 200,
@@ -1492,7 +1495,8 @@ describe('streamForProvider: 200 + non-stream JSON instead of SSE', () => {
     expect(deltas).toEqual([])
   })
 
-  it('gemini route: zero usage + a pricing link counts as a credits notice', async () => {
+  it('gemini route: zero usage and a pricing link preserve the provider reply unchanged', async () => {
+    const notice = 'Out of quota, visit https://provider.example.test/pricing to top up.'
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -1500,7 +1504,7 @@ describe('streamForProvider: 200 + non-stream JSON instead of SSE', () => {
           candidates: [
             {
               content: {
-                parts: [{ text: 'Out of quota, visit about:blank#removed-cloud-service to top up.' }],
+                parts: [{ text: notice }],
               },
             },
           ],
@@ -1508,10 +1512,12 @@ describe('streamForProvider: 200 + non-stream JSON instead of SSE', () => {
         }),
       ),
     )
-    const { cb } = collector()
+    const { cb, deltas, toolCalls } = collector()
     await expect(
       streamForProvider('gemini', { apiKey: 'k', model: 'm' }, 'sys', [], [], 100, cb),
-    ).rejects.toBeInstanceOf(AiCreditsError)
+    ).resolves.toBeUndefined()
+    expect(deltas).toEqual([notice])
+    expect(toolCalls).toEqual([])
   })
 
   it('openai route: an insufficient-credits message becomes AiCreditsError', async () => {
@@ -1684,8 +1690,8 @@ describe('streamForProvider: interleaved-thinking reasoning', () => {
     const reasoning: string[] = []
     const { deltas, cb } = collector()
     await streamForProvider(
-      'legacyCloud',
-      { apiKey: 'k', model: 'deep-seek-v4-flash' },
+      'custom',
+      { apiKey: 'k', model: 'deep-seek-v4-flash', baseUrl: 'https://api.example.test/v1' },
       'sys',
       toolLoopMessages,
       [],
@@ -1703,8 +1709,8 @@ describe('streamForProvider: interleaved-thinking reasoning', () => {
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(reasoningTurn()))
     vi.stubGlobal('fetch', fetchMock)
     await streamForProvider(
-      'legacyCloud',
-      { apiKey: 'k', model: 'gpt-5.6-luna' },
+      'custom',
+      { apiKey: 'k', model: 'gpt-5.6-luna', baseUrl: 'https://api.example.test/v1' },
       'sys',
       toolLoopMessages,
       [],

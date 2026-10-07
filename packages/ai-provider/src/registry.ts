@@ -2,15 +2,15 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { ANTHROPIC_BASE_URL } from './protocols/anthropic'
 import { GEMINI_BASE_URL } from './protocols/gemini'
-import { AI_PROVIDERS, DEEPSEEK_V41_FLASH, LEGACY_CLOUD_LLM_BASE_URLS } from './providers'
+import { AI_PROVIDERS, DEEPSEEK_V41_FLASH } from './providers'
 import type { AiProviderConfig, AiProviderId, AiProviderMeta } from './types'
 
 /** Wire protocols every provider maps onto, including the official Codex app-server bridge. */
 export type AiProtocol = 'anthropic' | 'gemini' | 'openai-compatible' | 'codex-app-server'
 
 export interface ProviderCapabilities {
-  /** How the provider authenticates: app login, user key, or the Codex CLI's existing login. */
-  auth: 'gsk-login' | 'api-key' | 'codex-chatgpt'
+  /** Removed providers fail closed; supported providers use a user key or the local Codex login. */
+  auth: 'disabled' | 'api-key' | 'codex-chatgpt'
   /** chat models accept image input (declarative; for custom endpoints it is assumed, not known) */
   vision: boolean
 }
@@ -201,19 +201,11 @@ function fixedEndpoint(
 export const AI_PROVIDER_ADAPTERS: Record<AiProviderId, ProviderAdapter> = {
   legacyCloud: {
     meta: metaOf('legacyCloud'),
-    capabilities: { auth: 'gsk-login', vision: true },
-    // Route by model id prefix: claude uses the Anthropic protocol (preserves image
-    // input fidelity), the rest OpenAI-compatible. The proxy's gemini endpoint was
-    // removed server-side (405 as of 2026-08-31) along with its gemini models.
-    resolveEndpoint(config) {
-      if (config.model.startsWith('claude')) {
-        return { protocol: 'anthropic', baseUrl: LEGACY_CLOUD_LLM_BASE_URLS.anthropic }
-      }
-      return {
-        protocol: 'openai-compatible',
-        baseUrl: LEGACY_CLOUD_LLM_BASE_URLS.openai,
-        ...(modelHasFixedSampling(config.model) ? { omitTemperature: true } : {}),
-      }
+    capabilities: { auth: 'disabled', vision: false },
+    // Retain the identifier so old settings receive an explicit error instead of
+    // silently routing document contents or credentials to a removed service.
+    resolveEndpoint() {
+      throw new Error('The hosted AI provider has been removed. Configure a direct BYOK provider.')
     },
   },
   codex: {

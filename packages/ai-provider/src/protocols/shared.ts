@@ -347,9 +347,8 @@ export class AiCreditsError extends Error {
 function creditsNoticeText(value: unknown): string | null {
   if (typeof value === 'string') {
     const t = value.toLowerCase()
-    const credits =
-      t.includes('legacyCloud.ai/pricing') ||
-      (t.includes('credit') && (t.includes('exhausted') || t.includes('insufficient')))
+    // Pricing links are ordinary provider output, not a removed broker's billing signal.
+    const credits = t.includes('credit') && (t.includes('exhausted') || t.includes('insufficient'))
     return credits ? value : null
   }
   if (Array.isArray(value) || (value && typeof value === 'object')) {

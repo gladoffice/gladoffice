@@ -9,7 +9,7 @@ import {
   modelLacksVision,
 } from '../src/registry'
 import { endpointUrl } from '../src/protocols/shared'
-import { AI_PROVIDERS, LEGACY_CLOUD_LLM_BASE_URLS } from '../src/providers'
+import { AI_PROVIDERS } from '../src/providers'
 import type { AiProviderConfig, AiProviderId } from '../src/types'
 
 function config(model: string, baseUrl?: string): AiProviderConfig {
@@ -24,18 +24,17 @@ describe('provider registry', () => {
     expect(Object.keys(AI_PROVIDER_ADAPTERS).sort()).toEqual(AI_PROVIDERS.map((m) => m.id).sort())
   })
 
-  it('routes legacyCloud by model id prefix onto the two proxy endpoints', () => {
-    const resolve = (model: string) => AI_PROVIDER_ADAPTERS.legacyCloud.resolveEndpoint(config(model))
-    expect(resolve('claude-opus-4-7')).toEqual({
-      protocol: 'anthropic',
-      baseUrl: LEGACY_CLOUD_LLM_BASE_URLS.anthropic,
-    })
-    // gpt-5.x fixes sampling, so the proxy's OpenAI route also drops temperature
-    expect(resolve('gpt-5.2')).toEqual({
-      protocol: 'openai-compatible',
-      baseUrl: LEGACY_CLOUD_LLM_BASE_URLS.openai,
-      omitTemperature: true,
-    })
+  it('keeps old hosted-provider settings recognizable but refuses every endpoint', () => {
+    const adapter = AI_PROVIDER_ADAPTERS.legacyCloud
+    expect(adapter.capabilities).toEqual({ auth: 'disabled', vision: false })
+    for (const model of ['claude-opus-4-7', 'gpt-5.2']) {
+      expect(() => adapter.resolveEndpoint(config(model))).toThrow(
+        'hosted AI provider has been removed',
+      )
+      expect(() => adapter.resolveEndpoint(config(model, 'https://api.example.test/v1'))).toThrow(
+        'hosted AI provider has been removed',
+      )
+    }
   })
 
   it('resolves direct providers to their official endpoints', () => {
@@ -333,10 +332,10 @@ describe('provider registry', () => {
     ).toBe('https://mirror/v1')
   })
 
-  it('only legacyCloud authenticates through the gsk login', () => {
+  it('marks the removed hosted provider disabled and preserves supported authentication', () => {
     for (const [id, adapter] of Object.entries(AI_PROVIDER_ADAPTERS)) {
       expect(adapter.capabilities.auth).toBe(
-        id === 'legacyCloud' ? 'gsk-login' : id === 'codex' ? 'codex-chatgpt' : 'api-key',
+        id === 'legacyCloud' ? 'disabled' : id === 'codex' ? 'codex-chatgpt' : 'api-key',
       )
     }
   })
