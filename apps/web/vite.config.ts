@@ -402,7 +402,14 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
-    event.respondWith(fetch(request).catch(async () => (await caches.open(SHELL_CACHE)).match(url.pathname.endsWith('/editor.html') ? new URL('editor.html', SCOPE).href : new URL('index.html', SCOPE).href)));
+    // Serve the shell version installed with this worker immediately. Mixing a
+    // fresh network HTML file with an older asset allowlist breaks offline use.
+    // Browser worker-update checks still discover and offer each new release.
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const page = new URL(url.pathname.endsWith('/editor.html') ? 'editor.html' : 'index.html', SCOPE).href;
+      return await cache.match(page) || fetch(request);
+    })());
     return;
   }
   if (!ALLOWED.has(url.href)) return;
