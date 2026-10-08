@@ -2,7 +2,7 @@
 
 # Desktop-to-browser capability inventory
 
-This is an audit of upstream preload boundaries, not a promise that every desktop operation exists in the browser. The generated `electron-capabilities.json` enumerates each static `ipcRenderer.invoke`, `send`, `sendSync`, `on` and `once` call with its source and line. It records symbolic channel references where preload imports channel constants. Regenerate the inventory after changes to desktop preload code.
+This is an audit of upstream preload boundaries, not a promise that every desktop operation exists in the browser. The Electron preload code and its generated call inventory were removed in phase 0; both remain in the `legacy-web-v0` tag.
 
 Initial scan: Docs 96 calls, Sheets 73, Slides 200, PDF 59, Markdown 50, HTML 55, Shell 119. These include subscriptions and repeated channels. They are not counts of independent features.
 

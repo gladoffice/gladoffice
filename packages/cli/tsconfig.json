@@ -19,12 +19,11 @@
       "@gladoffice/pptx-ops/font-size": ["../pptx-ops/src/font-size.ts"],
       "@gladoffice/xlsx-gateway/*": ["../xlsx-gateway/src/*"],
       "@gladoffice/font-metrics": ["../font-metrics/src/index.ts"],
-      "@gladoffice/electron-utils": ["../electron-utils/src/index.ts"],
-      "@gladoffice/electron-utils/*": ["../electron-utils/src/*"],
       "@gladoffice/ai-search": ["../ai-search/src/index.ts"],
       "@gladoffice/ai-provider": ["../ai-provider/src/index.ts"],
       "@gladoffice/ai-provider/browser": ["../ai-provider/src/browser.ts"],
       "@gladoffice/i18n": ["../i18n/src/index.ts"],
+      "@gladoffice/ui/safe-external-url": ["../ui/src/safe-external-url.ts"],
       "@gladoffice/ui": ["../ui/src/index.ts"]
     }
   },

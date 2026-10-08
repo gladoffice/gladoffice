@@ -28,5 +28,5 @@
       "@gladoffice/docx-engine/math": ["../../packages/docx-engine/src/math.ts"]
     }
   },
-  "include": ["src", "tests", "electron.vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "vitest.config.ts"]
 }
