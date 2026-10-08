@@ -2,46 +2,14 @@
 import type { EditorKind } from '@gladoffice/platform'
 
 export const editorKinds = ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf'] as const
-export const editors: Record<
-  EditorKind,
-  { label: string; action: string; extensions: string[]; description: string }
-> = {
-  docs: {
-    label: 'Document',
-    action: 'New Doc',
-    extensions: ['docx'],
-    description: 'A fresh page for your ideas',
-  },
-  sheets: {
-    label: 'Spreadsheet',
-    action: 'New Sheet',
-    extensions: ['xlsx'],
-    description: 'Bring your numbers together',
-  },
-  slides: {
-    label: 'Presentation',
-    action: 'New Slides',
-    extensions: ['pptx'],
-    description: 'Give your next idea a stage',
-  },
-  markdown: {
-    label: 'Markdown',
-    action: 'New Markdown',
-    extensions: ['md', 'markdown', 'txt'],
-    description: 'Just you and the words',
-  },
-  html: {
-    label: 'HTML',
-    action: 'New HTML',
-    extensions: ['html', 'htm'],
-    description: 'Make something for the web',
-  },
-  pdf: {
-    label: 'PDF',
-    action: 'Open PDF',
-    extensions: ['pdf'],
-    description: 'Read, annotate and edit',
-  },
+// Display names and actions live in the shell dictionaries under each kind.
+export const editors: Record<EditorKind, { extensions: string[] }> = {
+  docs: { extensions: ['docx'] },
+  sheets: { extensions: ['xlsx'] },
+  slides: { extensions: ['pptx'] },
+  markdown: { extensions: ['md', 'markdown', 'txt'] },
+  html: { extensions: ['html', 'htm'] },
+  pdf: { extensions: ['pdf'] },
 }
 
 export const supportedExtensions = editorKinds.flatMap((kind) =>

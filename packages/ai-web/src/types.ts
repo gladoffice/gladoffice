@@ -43,13 +43,3 @@ export interface Completion {
   stopReason: string
 }
 export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom']
-export const PROVIDER_HELP: Record<Provider, string> = {
-  anthropic:
-    'Direct requests include Anthropic’s required direct-browser-access header. Your key and chosen text go only to api.anthropic.com.',
-  openai:
-    'Direct requests go to api.openai.com. OpenAI recommends keeping keys server-side; personal BYOK in a browser exposes your key to scripts and extensions. CORS may vary by endpoint or account.',
-  gemini:
-    'Direct requests go to generativelanguage.googleapis.com, with the key in a header, never in the URL. Google recommends keeping production keys server-side.',
-  custom:
-    'Use an endpoint you trust. It must support POST /chat/completions and OPTIONS preflight with your origin, Content-Type, and Authorization allowed. GladOffice cannot bypass CORS. HTTP is allowed only for localhost or 127.0.0.1, subject to browser local-network permissions.',
-}

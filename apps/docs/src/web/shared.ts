@@ -2,7 +2,7 @@
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
-import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
+import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS } from '@gladoffice/ui'
 
@@ -134,7 +134,7 @@ export function commonApi(context: EditorContext) {
   window.addEventListener('gladoffice-theme-changed', themeChanged)
   return {
     ...ai,
-    getLanguage: async () => context.platform.settings.get<Lang>('language', 'en'),
+    getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: noEvent,
     getTheme: async () => context.platform.settings.get<BrowserTheme>('theme', 'system'),
     onThemeChanged(handler: (theme: BrowserTheme) => void) {

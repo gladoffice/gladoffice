@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { AiPanelStrings } from './en'
+
+export default {
+  settingsSummary: 'Dostawca AI i ustawienia klucza lokalnego',
+  byokTitle: 'Użyj własnego klucza',
+  byokNote:
+    'GladOffice nie ma serwera AI, konta ani kredytów. Tylko kliknięcie Wyślij łączy się z wybranym dostawcą i może wiązać się z opłatami za jego API.',
+  provider: 'Dostawca',
+  customProvider: 'Własny zgodny z OpenAI',
+  customBaseUrl: 'Bazowy adres URL własnego API',
+  modelId: 'Identyfikator modelu',
+  modelPlaceholder: 'Użyj identyfikatora modelu od dostawcy',
+  apiKey: 'Klucz API',
+  remember: 'Zapamiętaj mój klucz w tej przeglądarce',
+  rememberNote:
+    'Niezaznaczone: tylko w pamięci, usuwany po zamknięciu lub przeładowaniu strony. Zaznaczone: przechowywany bez szyfrowania w tym profilu przeglądarki, dopóki go nie zapomnisz lub nie wyczyścisz danych witryny. Skrypty z tego źródła i rozszerzenia przeglądarki mogą mieć do niego dostęp. Nigdy nie używaj wspólnego klucza.',
+  useSettings: 'Użyj tych ustawień',
+  forgetKey: 'Zapomnij klucz',
+  askTitle: 'Zapytaj AI',
+  askNote:
+    'Odpowiedzi to sugestie. Sprawdź je przed użyciem. Ten panel nie edytuje dokumentów automatycznie.',
+  conversation: 'Rozmowa z AI',
+  yourMessage: 'Twoja wiadomość',
+  promptPlaceholder: 'Napisz prośbę lub wklej tekst, przy którym potrzebujesz pomocy',
+  includeContext: 'Dołącz tekst bieżącego dokumentu do tej prośby',
+  send: 'Wyślij do dostawcy',
+  stop: 'Zatrzymaj',
+  storageUnavailable:
+    'Pamięć przeglądarki jest niedostępna. Klucze nadal mogą być używane w pamięci, jeśli jest to dozwolone.',
+  savedRemembered: 'Zapisano w tej przeglądarce. Nie wysłano żadnego żądania sieciowego.',
+  savedSession: 'Gotowe na tę sesję. Nie wysłano żadnego żądania sieciowego.',
+  sessionNotStored:
+    'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać w pamięci przeglądarki i wrócić po przeładowaniu. Aby go usunąć, wyczyść dane tej witryny w ustawieniach przeglądarki.',
+  saveFailed: 'Nie udało się zapisać ustawień.',
+  forgotten: 'Klucz i ta rozmowa zostały usunięte.',
+  forgetPartial:
+    'Klucz jest wyłączony dla tej strony, ale wcześniej zapisany klucz może pozostać w pamięci przeglądarki. Aby go usunąć, wyczyść dane tej witryny w ustawieniach przeglądarki.',
+  forgetFailed:
+    'Nie udało się wyczyścić pamięci przeglądarki. Wyczyść dane tej witryny w ustawieniach przeglądarki.',
+  chooseProviderFirst: 'Najpierw wybierz dostawcę i zastosuj powyżej ustawienia klucza.',
+  waitingFor: 'Oczekiwanie na {provider}…',
+  you: 'Ty',
+  ai: 'AI',
+  noText: 'Nie zwrócono żadnego tekstu.',
+  maxTokens: 'Dostawca zatrzymał się na limicie tokenów wyjściowych.',
+  requestFailed: 'Żądanie AI nie powiodło się.',
+  help_anthropic:
+    'Bezpośrednie żądania zawierają wymagany przez Anthropic nagłówek direct-browser-access. Twój klucz i wybrany tekst trafiają tylko do api.anthropic.com.',
+  help_openai:
+    'Bezpośrednie żądania trafiają do api.openai.com. OpenAI zaleca przechowywanie kluczy po stronie serwera; własny klucz w przeglądarce jest widoczny dla skryptów i rozszerzeń. Obsługa CORS może się różnić w zależności od punktu końcowego lub konta.',
+  help_gemini:
+    'Bezpośrednie żądania trafiają do generativelanguage.googleapis.com, z kluczem w nagłówku, nigdy w adresie URL. Google zaleca przechowywanie kluczy produkcyjnych po stronie serwera.',
+  help_custom:
+    'Używaj zaufanego punktu końcowego. Musi obsługiwać POST /chat/completions oraz żądania wstępne OPTIONS zezwalające na Twoje źródło, Content-Type i Authorization. GladOffice nie może obejść CORS. HTTP jest dozwolone tylko dla localhost lub 127.0.0.1, zgodnie z uprawnieniami przeglądarki do sieci lokalnej.',
+  error_provider: 'Wybierz obsługiwanego dostawcę AI.',
+  error_key: 'Wpisz własny klucz API.',
+  error_model: 'Wpisz identyfikator modelu od dostawcy.',
+  error_modelSpaces: 'Identyfikator modelu nie może zawierać spacji.',
+  error_baseUrl: 'Wpisz pełny bazowy adres URL własnego API.',
+  error_ipv6:
+    'Dla lokalnych punktów końcowych HTTP użyj http://localhost lub http://127.0.0.1. HTTP przez IPv6 jest blokowane przez zasady bezpieczeństwa przeglądarki.',
+  error_https: 'Własne punkty końcowe muszą używać HTTPS (lub HTTP na localhost).',
+  error_endpointParts:
+    'Punkt końcowy nie może zawierać danych logowania, parametrów zapytania ani fragmentu.',
+} satisfies AiPanelStrings

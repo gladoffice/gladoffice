@@ -9,7 +9,6 @@ import {
 import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import {
-  editors,
   editorKinds,
   fileKind,
   formatBytes,
@@ -17,8 +16,16 @@ import {
   supportedExtensions,
   readHashRoute,
 } from './file-kind'
+import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 import { gladofficeLogo } from './brand'
 import { fileTile, githubMark, icon } from './icons'
+import { loadShellStrings, t } from './i18n'
+import {
+  applyDocumentLanguage,
+  nativeLanguageNames,
+  resolveLanguage,
+  storeLanguage,
+} from './language'
 import { prefetchEditor, startIdlePrefetch } from './prefetch'
 import { setTheme, type EditorToShell } from './protocol'
 import { registerServiceWorker } from './service-worker'
@@ -69,6 +76,11 @@ const requests = new Map<
     timer: number
   }
 >()
+// Strings load before anything renders; English needs no extra request.
+const lang: Lang = await loadShellStrings(resolveLanguage())
+applyDocumentLanguage(lang)
+const kindLabel = (kind: EditorKind) => t(`label_${kind}`)
+const kindAction = (kind: EditorKind) => t(`action_${kind}`)
 let active = 'home'
 let navigationVersion = 0
 // The reader's explicit choice lives in localStorage so it applies before the
@@ -110,24 +122,24 @@ const startupRoute = readHashRoute(location.hash)
 const root = document.querySelector<HTMLDivElement>('#app')!
 root.innerHTML = `
   <header class="shell-bar">
-    <button class="brand" data-action="home" aria-label="GladOffice home">${gladofficeLogo}</button>
-    <div class="tab-strip" role="tablist" aria-label="Open files"></div>
-    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: ${effectiveTheme()}" title="Switch to ${effectiveTheme() === 'dark' ? 'light' : 'dark'} theme">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="icon-button" id="ai-button" aria-label="AI settings" title="AI with your own API key">${icon('ai')}</button><a class="icon-button" id="github-link" href="https://github.com/gladoffice/gladoffice" target="_blank" rel="noopener noreferrer" aria-label="GladOffice on GitHub" title="GladOffice on GitHub">${githubMark()}</a></div>
+    <button class="brand" data-action="home" aria-label="${t('brandHome')}">${gladofficeLogo}</button>
+    <div class="tab-strip" role="tablist" aria-label="${t('openTabs')}"></div>
+    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="${t('connectionStatus')}"></span><label class="icon-button language-picker" title="${t('language')}">${icon('language')}<select id="language-select" aria-label="${t('language')}">${LANGS.map((code) => `<option value="${code}" lang="${htmlLang(code)}"${code === lang ? ' selected' : ''}>${nativeLanguageNames[code]}</option>`).join('')}</select></label><button class="icon-button" id="theme-button" aria-label="${t(effectiveTheme() === 'dark' ? 'themeIsDark' : 'themeIsLight')}" title="${t(effectiveTheme() === 'dark' ? 'switchToLight' : 'switchToDark')}">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="icon-button" id="ai-button" aria-label="${t('aiSettings')}" title="${t('aiSettingsTip')}">${icon('ai')}</button><a class="icon-button" id="github-link" href="https://github.com/gladoffice/gladoffice" target="_blank" rel="noopener noreferrer" aria-label="${t('github')}" title="${t('github')}">${githubMark()}</a></div>
   </header>
   <main id="panels">
-    <section id="home-panel" aria-label="Home" class="home-panel">
-      <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Free Office directly in your browser, no account, no tracking.</p><p class="subtitle-note">Open-source, local, optional AI with your own key.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">${openShortcut}</span></button></div>
-      <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${fileTile(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
-      <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">Recent files <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="Find a recent file" aria-label="Find a recent file" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">Loading your files…</p></div></section>
-      <div class="drop-hint">${icon('open')}<div><strong>A place for all your files</strong><span>Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.</span></div><button class="quiet-button" data-action="open">Browse files</button></div>
-      <footer class="home-footer"><span class="privacy-indicator"><span aria-hidden="true">◉</span> Local files. No account. No tracking.</span><span id="storage-note">Recent files and recovery copies stay in this browser.</span><span class="license-links"><a href="./licenses/LICENSE" target="_blank" rel="noopener noreferrer">Licenses</a><a href="./licenses/NOTICE" target="_blank" rel="noopener noreferrer">Attribution</a></span></footer>
+    <section id="home-panel" aria-label="${t('home')}" class="home-panel">
+      <div class="home-heading"><div><p class="eyebrow">${t('eyebrow')}</p><h1>${t('heading')}</h1><p class="subtitle">${t('slogan')}</p><p class="subtitle-note">${t('sloganNote')}</p></div><button class="primary-button" data-action="open">${icon('open')}${t('openFile')}<span class="keyboard-hint" aria-hidden="true">${openShortcut}</span></button></div>
+      <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">${t('startNew')}</h2><span>${t('sixTools')}</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${kindAction(kind)}"><span class="file-icon">${fileTile(kind)}</span><span class="card-title">${kindLabel(kind)}</span><span class="card-description">${t(`description_${kind}`)}</span><span class="card-action">${kindAction(kind)}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
+      <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">${t('recentFiles')} <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="${t('findRecent')}" aria-label="${t('findRecent')}" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">${t('loadingFiles')}</p></div></section>
+      <div class="drop-hint">${icon('open')}<div><strong>${t('dropTitle')}</strong><span>${t('dropText')}</span></div><button class="quiet-button" data-action="open">${t('browseFiles')}</button></div>
+      <footer class="home-footer"><span class="privacy-indicator"><span aria-hidden="true">◉</span> ${t('footerPrivacy')}</span><span id="storage-note">${t('footerStorage')}</span><span class="license-links"><a href="./licenses/LICENSE" target="_blank" rel="noopener noreferrer">${t('licenses')}</a><a href="./licenses/NOTICE" target="_blank" rel="noopener noreferrer">${t('attribution')}</a></span></footer>
     </section>
   </main>
   <div id="notices" class="notices" aria-live="polite"></div>
-  <div id="drop-overlay" class="drop-overlay" hidden><div>${icon('open')}<h2>Drop your files here</h2><p>They stay on your device.</p></div></div>
-  <dialog id="close-dialog" class="shell-dialog"><form method="dialog"><h2>Save your changes?</h2><p id="close-message"></p><div class="dialog-actions"><button value="cancel" class="quiet-button">Cancel</button><button value="discard" class="quiet-button">Discard changes</button><button value="save" class="primary-button">Save</button></div></form></dialog>
-  <dialog id="save-dialog" class="shell-dialog"><form method="dialog"><h2>Your file is ready</h2><p id="save-ready-message"></p><div class="dialog-actions"><button value="cancel" class="quiet-button">Cancel</button><button type="button" id="continue-save" class="primary-button" autofocus>Continue saving</button></div></form></dialog>
-  <dialog id="ai-dialog" class="shell-dialog ai-dialog"><div class="ai-dialog-heading"><h2>AI with your own key</h2><button id="ai-close" class="icon-button" aria-label="Close AI settings">${icon('close')}</button></div><div id="ai-panel"></div></dialog>`
+  <div id="drop-overlay" class="drop-overlay" hidden><div>${icon('open')}<h2>${t('dropOverlayTitle')}</h2><p>${t('dropOverlayText')}</p></div></div>
+  <dialog id="close-dialog" class="shell-dialog"><form method="dialog"><h2>${t('closeTitle')}</h2><p id="close-message"></p><div class="dialog-actions"><button value="cancel" class="quiet-button">${t('cancel')}</button><button value="discard" class="quiet-button">${t('discard')}</button><button value="save" class="primary-button">${t('save')}</button></div></form></dialog>
+  <dialog id="save-dialog" class="shell-dialog"><form method="dialog"><h2>${t('saveReadyTitle')}</h2><p id="save-ready-message"></p><div class="dialog-actions"><button value="cancel" class="quiet-button">${t('cancel')}</button><button type="button" id="continue-save" class="primary-button" autofocus>${t('continueSaving')}</button></div></form></dialog>
+  <dialog id="ai-dialog" class="shell-dialog ai-dialog"><div class="ai-dialog-heading"><h2>${t('aiDialogTitle')}</h2><button id="ai-close" class="icon-button" aria-label="${t('closeAiSettings')}">${icon('close')}</button></div><div id="ai-panel"></div></dialog>`
 
 const home = document.querySelector<HTMLElement>('#home-panel')!
 const strip = document.querySelector<HTMLElement>('.tab-strip')!
@@ -156,7 +168,7 @@ function notice(message: string, error = false, action?: { label: string; run():
   const dismiss = document.createElement('button')
   dismiss.className = 'icon-button'
   dismiss.innerHTML = icon('close')
-  dismiss.setAttribute('aria-label', 'Dismiss notification')
+  dismiss.setAttribute('aria-label', t('dismiss'))
   dismiss.onclick = () => item.remove()
   item.append(dismiss)
   document.querySelector('#notices')!.append(item)
@@ -165,7 +177,7 @@ function notice(message: string, error = false, action?: { label: string; run():
 
 function updateNetwork(): void {
   const element = document.querySelector<HTMLElement>('#connection')!
-  element.textContent = navigator.onLine ? '' : 'Offline'
+  element.textContent = navigator.onLine ? '' : t('offline')
   element.classList.toggle('is-offline', !navigator.onLine)
 }
 window.addEventListener('online', updateNetwork)
@@ -173,12 +185,12 @@ window.addEventListener('offline', updateNetwork)
 updateNetwork()
 
 function tabStatus(tab: Tab): string {
-  if (!tab.mounted) return 'Opening…'
-  if (tab.saving) return 'Saving…'
-  if (tab.dirty) return 'Unsaved changes · local recovery on'
-  if (tab.saveMethod === 'download') return 'Download started · check Downloads'
-  if (tab.saveMethod === 'file-system') return 'Saved to file'
-  return 'No unsaved changes'
+  if (!tab.mounted) return t('statusOpening')
+  if (tab.saving) return t('statusSaving')
+  if (tab.dirty) return t('statusUnsaved')
+  if (tab.saveMethod === 'download') return t('statusDownloaded')
+  if (tab.saveMethod === 'file-system') return t('statusSaved')
+  return t('statusClean')
 }
 
 function updateTab(tab: Tab): void {
@@ -187,7 +199,9 @@ function updateTab(tab: Tab): void {
   // The document's save state lives in the tab tooltip; the dot marks unsaved work.
   tab.button.title = `${tab.title} — ${tabStatus(tab)}`
   tab.button.classList.toggle('is-dirty', tab.dirty)
-  tab.button.querySelector('.tab-close')!.setAttribute('aria-label', `Close ${tab.title}`)
+  tab.button
+    .querySelector('.tab-close')!
+    .setAttribute('aria-label', t('closeTab', { name: tab.title }))
   if (active === tab.id) document.title = `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice`
 }
 
@@ -211,7 +225,7 @@ function activate(id: string, updateRoute = true): void {
     }
   }
   if (id === 'home') {
-    document.title = 'GladOffice — Free Office directly in your browser'
+    document.title = t('pageTitle')
     void refreshRecent()
   }
   if (updateRoute && location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
@@ -236,21 +250,19 @@ function scheduleSession(): void {
     }
     void platform.settings
       .set('shell.session', session)
-      .catch((error) => notice(`Could not remember open tabs: ${messageForError(error)}`, true))
+      .catch((error) => notice(t('rememberTabsFailed', { error: messageForError(error) }), true))
   }, 250)
 }
 
 function serialize(tab: Tab, background = false): Promise<OfficeFile> {
   if (tab.serialization) return tab.serialization
   if (!tab.mounted || !tab.channel || tab.closed)
-    return Promise.reject(new Error('The editor is not ready.'))
+    return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
   const promise = new Promise<OfficeFile>((resolve, reject) => {
     const timer = window.setTimeout(() => {
       requests.delete(requestId)
-      reject(
-        new Error('The editor took too long to save. Your tab is still open; please try again.'),
-      )
+      reject(new Error(t('editorTimeout')))
     }, 120_000)
     requests.set(requestId, { tabId: tab.id, resolve, reject, timer })
     tab.channel!.postMessage({ type: 'serialize', requestId, background })
@@ -281,10 +293,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
     if (error instanceof BackgroundCaptureDeferred) return
     const message = messageForError(error)
     if (message !== tab.lastAutosaveError)
-      notice(
-        `Local recovery for “${tab.title}” failed: ${message}. Save a copy to keep your work.`,
-        true,
-      )
+      notice(t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
   }
 }
@@ -296,8 +305,9 @@ function saveWithUserGesture(file: OfficeFile, saveAs: boolean): Promise<OfficeF
     return platform.files.save(file, { saveAs })
   const dialog = document.querySelector<HTMLDialogElement>('#save-dialog')!
   const button = document.querySelector<HTMLButtonElement>('#continue-save')!
-  document.querySelector('#save-ready-message')!.textContent =
-    `“${file.name}” is ready. Continue to let your browser choose a location or confirm file access.`
+  document.querySelector('#save-ready-message')!.textContent = t('saveReadyMessage', {
+    name: file.name,
+  })
   return new Promise<OfficeFile>((resolve, reject) => {
     let started = false
     const cleanup = () => {
@@ -343,8 +353,8 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     tab.channel?.postMessage({ type: 'saved', file: saved, result, clean: !tab.dirty })
     notice(
       result?.method === 'download'
-        ? `Download started for “${saved.name}”. Check your browser's downloads to keep the file.`
-        : `Saved “${saved.name}”.`,
+        ? t('downloadStartedFor', { name: saved.name })
+        : t('savedName', { name: saved.name }),
     )
     scheduleSession()
     void refreshRecent()
@@ -352,11 +362,13 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   } catch (error) {
     if (error instanceof SavePersistenceError) {
       notice(
-        `${error.result.method === 'download' ? 'The download started' : 'The file was saved'}, but the browser recovery copy could not be updated: ${error.message}`,
+        t(error.result.method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
+          error: error.message,
+        }),
         true,
       )
     } else if (!isPlatformCancellation(error))
-      notice(`Could not save “${tab.title}”: ${messageForError(error)}`, true)
+      notice(t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
     tab.saving = false
@@ -369,8 +381,7 @@ async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
 async function closeTab(tab: Tab): Promise<void> {
   if (tab.closed || tab.saving || closeDialog.open) return
   if (tab.dirty) {
-    document.querySelector('#close-message')!.textContent =
-      `“${tab.title}” has changes that haven't been saved to a file.`
+    document.querySelector('#close-message')!.textContent = t('closeMessage', { name: tab.title })
     closeDialog.returnValue = 'cancel'
     const choice = new Promise<string>((resolve) =>
       closeDialog.addEventListener('close', () => resolve(closeDialog.returnValue), { once: true }),
@@ -394,7 +405,7 @@ async function closeTab(tab: Tab): Promise<void> {
           if (tab.file) await platform.autosave.remove(tab.file.id)
         })
       } catch (error) {
-        notice(`Could not remove the recovery copy: ${messageForError(error)}`, true)
+        notice(t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
         return
       }
@@ -409,7 +420,7 @@ async function closeTab(tab: Tab): Promise<void> {
   for (const [id, request] of requests) {
     if (request.tabId !== tab.id) continue
     clearTimeout(request.timer)
-    request.reject(new Error('The tab was closed.'))
+    request.reject(new Error(t('tabClosed')))
     requests.delete(id)
   }
   tab.panel.remove()
@@ -424,12 +435,12 @@ function editorFailure(tab: Tab, message: string): void {
   loading.classList.add('editor-error')
   loading.replaceChildren()
   const heading = document.createElement('h2')
-  heading.textContent = `Could not open ${tab.title}`
+  heading.textContent = t('couldNotOpenTitle', { name: tab.title })
   const text = document.createElement('p')
   text.textContent = message
   const retry = document.createElement('button')
   retry.className = 'primary-button'
-  retry.textContent = 'Try again'
+  retry.textContent = t('tryAgain')
   retry.onclick = () => {
     const file = tab.file
     const kind = tab.kind
@@ -454,27 +465,26 @@ function createTab(
     }
   }
   const id = saved?.id ?? crypto.randomUUID()
-  const title = saved?.title ?? file?.name ?? `Untitled ${editors[kind].label.toLowerCase()}`
+  const title = saved?.title ?? file?.name ?? t(`untitled_${kind}`)
   const panel = document.createElement('section')
   panel.id = `panel-${id}`
   panel.className = 'editor-panel'
   panel.setAttribute('role', 'tabpanel')
   panel.setAttribute('aria-labelledby', `tab-${id}`)
-  panel.innerHTML =
-    '<div class="editor-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Opening your workspace…</span></div>'
+  panel.innerHTML = `<div class="editor-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>${t('openingWorkspace')}</span></div>`
   const frame = document.createElement('iframe')
   frame.className = 'editor-frame'
   frame.allowFullscreen = true
   frame.allow = 'clipboard-read; clipboard-write; fullscreen'
   frame.dataset.editorKind = kind
-  frame.title = `${editors[kind].label} editor: ${title}`
+  frame.title = t('editorFrameTitle', { kind: kindLabel(kind), name: title })
   frame.src = new URL('editor.html', document.baseURI).href
   const button = document.createElement('button')
   button.id = `tab-${id}`
   button.className = `tab ${kind}`
   button.setAttribute('role', 'tab')
   button.setAttribute('aria-controls', panel.id)
-  button.innerHTML = `${fileTile(kind)}<span class="tab-title"></span><span class="dirty-dot" aria-label="Unsaved changes"></span><span class="tab-close" role="button" tabindex="-1">${icon('close')}</span>`
+  button.innerHTML = `${fileTile(kind)}<span class="tab-title"></span><span class="dirty-dot" aria-label="${t('unsavedChanges')}"></span><span class="tab-close" role="button" tabindex="-1">${icon('close')}</span>`
   const tab: Tab = {
     id,
     kind,
@@ -493,11 +503,7 @@ function createTab(
   }
   tabs.set(id, tab)
   tab.loadingTimer = window.setTimeout(() => {
-    if (!tab.closed && !tab.channel)
-      editorFailure(
-        tab,
-        'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
-      )
+    if (!tab.closed && !tab.channel) editorFailure(tab, t('editorLoadFailed'))
   }, 15_000)
   button.onclick = (event) => {
     if ((event.target as Element).closest('.tab-close')) void closeTab(tab)
@@ -586,7 +592,7 @@ window.addEventListener('message', (event: MessageEvent<EditorToShell>) => {
     }
   }
   tab.frame.contentWindow!.postMessage(
-    { type: 'initialize', kind: tab.kind, file: tab.file, theme, ai: aiAvailable },
+    { type: 'initialize', kind: tab.kind, file: tab.file, theme, lang, ai: aiAvailable },
     location.origin,
     [channel.port2],
   )
@@ -600,19 +606,14 @@ async function openFile(file: OfficeFile): Promise<void> {
   }
   const kind = fileKind(file.name, file.mimeType)
   if (!kind) {
-    notice(
-      `“${file.name}” is not a supported file type. Open DOCX, XLSX, PPTX, PDF, Markdown or HTML.`,
-      true,
-    )
+    notice(t('unsupportedType', { name: file.name }), true)
     return
   }
   void prefetchEditor(kind, true)
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
-      const recover = await platform.dialogs.confirm(
-        `A newer local recovery copy of “${file.name}” is available. Restore it?`,
-      )
+      const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))
       if (recover) {
         createTab(kind, recovery!, {
           id: crypto.randomUUID(),
@@ -626,7 +627,7 @@ async function openFile(file: OfficeFile): Promise<void> {
     }
     createTab(kind, file)
   } catch (error) {
-    notice(`Could not open “${file.name}”: ${messageForError(error)}`, true)
+    notice(t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
   }
 }
 
@@ -639,7 +640,7 @@ async function openFiles(accept = supportedExtensions): Promise<void> {
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notice(`Could not open the file: ${messageForError(error)}`, true)
+      notice(t('openFailed', { error: messageForError(error) }), true)
   } finally {
     opening = false
   }
@@ -656,12 +657,8 @@ function renderRecent(): void {
     const empty = document.createElement('div')
     empty.className = 'empty-recents'
     empty.innerHTML = `${icon(query ? 'search' : 'docs')}<strong></strong><span></span>`
-    empty.querySelector('strong')!.textContent = query
-      ? 'No matching files'
-      : 'Your next project starts here'
-    empty.querySelector('span')!.textContent = query
-      ? 'Try another name.'
-      : 'Create something new or open a file. Your recent work will appear here.'
+    empty.querySelector('strong')!.textContent = t(query ? 'noMatches' : 'emptyTitle')
+    empty.querySelector('span')!.textContent = t(query ? 'tryAnotherName' : 'emptyText')
     recentList.append(empty)
     return
   }
@@ -675,11 +672,14 @@ function renderRecent(): void {
     button.innerHTML = `${fileTile(kind)}<span class="recent-file-name"></span><span class="recent-file-meta"></span><span class="recent-file-date"></span>`
     button.querySelector('.recent-file-name')!.textContent = file.name
     button.querySelector('.recent-file-meta')!.textContent =
-      `${editors[kind].label} · ${formatBytes(file.bytes.byteLength)}`
-    button.querySelector('.recent-file-date')!.textContent = new Intl.DateTimeFormat(undefined, {
-      month: 'short',
-      day: 'numeric',
-    }).format(file.lastModified)
+      `${kindLabel(kind)} · ${formatBytes(file.bytes.byteLength)}`
+    button.querySelector('.recent-file-date')!.textContent = new Intl.DateTimeFormat(
+      htmlLang(lang),
+      {
+        month: 'short',
+        day: 'numeric',
+      },
+    ).format(file.lastModified)
     button.onclick = () => void openFile(file)
     button.onpointerenter = () => void prefetchEditor(kind, true)
     li.append(button)
@@ -693,8 +693,8 @@ async function refreshRecent(): Promise<void> {
     recentFiles = await platform.files.recent()
     renderRecent()
   } catch (error) {
-    recentList.textContent = 'Recent files are unavailable. You can still create or open a file.'
-    notice(`Browser storage is unavailable: ${messageForError(error)}`, true)
+    recentList.textContent = t('recentUnavailable')
+    notice(t('storageUnavailable', { error: messageForError(error) }), true)
   }
 }
 search.addEventListener('input', renderRecent)
@@ -772,17 +772,14 @@ async function acceptDroppedFiles(files: File[]): Promise<void> {
   for (const file of files) {
     const kind = fileKind(file.name, file.type)
     if (!kind) {
-      notice(
-        `“${file.name}” is not a supported file type. Open DOCX, XLSX, PPTX, PDF, Markdown or HTML.`,
-        true,
-      )
+      notice(t('unsupportedType', { name: file.name }), true)
       continue
     }
     void prefetchEditor(kind, true)
     try {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {
-      notice(`Could not read “${file.name}”: ${messageForError(error)}`, true)
+      notice(t('readFailed', { name: file.name, error: messageForError(error) }), true)
     }
   }
   await refreshRecent()
@@ -805,8 +802,8 @@ function updateThemeButton(): void {
   const current = effectiveTheme()
   const button = document.querySelector<HTMLButtonElement>('#theme-button')!
   button.innerHTML = icon(current === 'dark' ? 'moon' : 'sun')
-  button.setAttribute('aria-label', `Theme: ${current}`)
-  button.title = `Switch to ${current === 'dark' ? 'light' : 'dark'} theme`
+  button.setAttribute('aria-label', t(current === 'dark' ? 'themeIsDark' : 'themeIsLight'))
+  button.title = t(current === 'dark' ? 'switchToLight' : 'switchToDark')
 }
 function applyTheme(next: string): void {
   theme = next
@@ -827,7 +824,27 @@ document.querySelector<HTMLButtonElement>('#theme-button')!.onclick = () => {
   // Editor frames read the setting when they start.
   void platform.settings
     .set('theme', theme)
-    .catch((error) => notice(`Could not save theme: ${messageForError(error)}`, true))
+    .catch((error) => notice(t('themeSaveFailed', { error: messageForError(error) }), true))
+}
+// Reloading applies the new language everywhere; open tabs come back from the
+// session and recovery copies, so unsaved work is captured first.
+function confirmReload(): boolean {
+  return ![...tabs.values()].some((tab) => tab.dirty) || window.confirm(t('reloadConfirm'))
+}
+const languageSelect = document.querySelector<HTMLSelectElement>('#language-select')!
+languageSelect.onchange = async () => {
+  const next = languageSelect.value as Lang
+  if (!confirmReload()) {
+    languageSelect.value = lang
+    return
+  }
+  if (!storeLanguage(next)) {
+    languageSelect.value = lang
+    notice(t('languageSaveFailed'), true)
+    return
+  }
+  await Promise.allSettled([...tabs.values()].filter((tab) => tab.dirty).map(autosave))
+  location.reload()
 }
 document.querySelector<HTMLButtonElement>('#ai-close')!.onclick = () => aiDialog.close()
 aiDialog.addEventListener('close', () => {
@@ -841,19 +858,19 @@ document.querySelector<HTMLButtonElement>('#ai-button')!.onclick = async () => {
   aiDialog.showModal()
   const generation = ++aiGeneration
   const container = document.querySelector<HTMLElement>('#ai-panel')!
-  container.textContent = 'Loading local AI settings…'
+  container.textContent = t('aiLoading')
   try {
     const { mountAiPanel } = await import('@gladoffice/ai-web')
     if (!aiDialog.open || generation !== aiGeneration) return
     container.replaceChildren()
-    const handle = await mountAiPanel(container)
+    const handle = await mountAiPanel(container, { lang })
     if (!aiDialog.open || generation !== aiGeneration) {
       handle.dispose()
       return
     }
     aiDispose = () => handle.dispose()
   } catch (error) {
-    container.textContent = `AI settings could not load: ${messageForError(error)}`
+    container.textContent = t('aiLoadFailed', { error: messageForError(error) })
   }
 }
 
@@ -886,7 +903,7 @@ async function initialize(): Promise<void> {
       }
     }
   } catch (error) {
-    notice(`Preferences could not load: ${messageForError(error)}`, true)
+    notice(t('prefsFailed', { error: messageForError(error) }), true)
   }
   await refreshRecent()
   try {
@@ -915,8 +932,8 @@ async function initialize(): Promise<void> {
       const original = await platform.files.get(recovery.id)
       const kind = fileKind(recovery.name, recovery.mimeType)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      notice(`A local recovery copy of “${recovery.name}” is available.`, false, {
-        label: 'Restore',
+      notice(t('recoveryAvailable', { name: recovery.name }), false, {
+        label: t('restore'),
         run: () => {
           createTab(kind, recovery, {
             id: crypto.randomUUID(),
@@ -931,12 +948,9 @@ async function initialize(): Promise<void> {
     const routed = startupRoute
     if (navigationVersion === navigationAtStart)
       activate(tabs.has(routed) || routed === 'home' ? routed : session.active, false)
-    if (recovered)
-      notice(
-        `Restored ${recovered} ${recovered === 1 ? 'file' : 'files'} from local recovery. Save a copy to keep your work outside this browser.`,
-      )
+    if (recovered) notice(t('restored', { n: recovered }))
   } catch (error) {
-    notice(`Open tabs could not be restored: ${messageForError(error)}`, true)
+    notice(t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {
     restoreFinished = true
     scheduleSession()
@@ -945,19 +959,14 @@ async function initialize(): Promise<void> {
 
 registerServiceWorker(
   (apply) =>
-    notice('An GladOffice update is ready.', false, {
-      label: 'Reload',
+    notice(t('updateReady'), false, {
+      label: t('reload'),
       run: () => {
-        if (
-          ![...tabs.values()].some((tab) => tab.dirty) ||
-          window.confirm(
-            'Some files have unsaved changes. Save your work before reloading. Reload anyway?',
-          )
-        )
-          apply()
+        if (confirmReload()) apply()
       },
     }),
-  (message) => notice(message, true),
+  (error) =>
+    notice(error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error }), true),
 )
 startIdlePrefetch()
 void initialize()

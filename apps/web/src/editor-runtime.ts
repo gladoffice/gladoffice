@@ -3,7 +3,9 @@ import { platform, type EditorHandle, type EditorKind, type EditorContext } from
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
 import { focusClickedEditable } from './editable-focus'
+import { isLang } from '@gladoffice/i18n'
 import { setAiAvailable, setTheme, type EditorToShell, type ShellToEditor } from './protocol'
+import { applyDocumentLanguage } from './language'
 import './ai-gate.css'
 
 interface EditorModule {
@@ -81,6 +83,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     return
   port = event.ports[0]
   let currentTheme = message.theme
+  const lang = isLang(message.lang) ? message.lang : 'en'
+  applyDocumentLanguage(lang)
   setTheme(currentTheme)
   setAiAvailable(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
@@ -142,6 +146,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     handle = await mountEditor(document.querySelector<HTMLElement>('#editor-root')!, {
       file: message.file,
       platform,
+      lang,
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
     })

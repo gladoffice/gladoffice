@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorKind, OfficeFile, SaveResult } from '@gladoffice/platform'
+import type { Lang } from '@gladoffice/i18n'
 
 export type ShellToEditor =
-  | { type: 'initialize'; kind: EditorKind; file?: OfficeFile; theme: string; ai: boolean }
+  | {
+      type: 'initialize'
+      kind: EditorKind
+      file?: OfficeFile
+      theme: string
+      lang: Lang
+      ai: boolean
+    }
   | { type: 'serialize'; requestId: string; background?: boolean }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   | { type: 'focus' }

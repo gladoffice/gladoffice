@@ -2,6 +2,7 @@
 import { platform } from '@gladoffice/platform'
 import type { AiConfiguration } from './types'
 import { PROVIDERS } from './types'
+import { en } from './locales/en'
 
 const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
 const VAULT_KEY = '__gladofficeAiSessionVault'
@@ -55,27 +56,33 @@ function notifyChange(host: VaultHost): void {
     }
   }
 }
+export type AiConfigurationProblem =
+  'provider' | 'key' | 'model' | 'modelSpaces' | 'baseUrl' | 'ipv6' | 'https' | 'endpointParts'
+/** A rejected setting; the panel shows `problem` in the reader's language. */
+export class AiConfigurationError extends Error {
+  constructor(readonly problem: AiConfigurationProblem) {
+    super(en[`error_${problem}`])
+    this.name = 'AiConfigurationError'
+  }
+}
 export function validateConfiguration(value: AiConfiguration): AiConfiguration {
-  if (!PROVIDERS.includes(value.provider)) throw new Error('Choose a supported AI provider.')
-  if (!value.apiKey.trim()) throw new Error('Enter your own API key.')
-  if (!value.model.trim()) throw new Error('Enter a model ID from your provider.')
-  if (/\s/.test(value.model.trim())) throw new Error('A model ID cannot contain spaces.')
+  if (!PROVIDERS.includes(value.provider)) throw new AiConfigurationError('provider')
+  if (!value.apiKey.trim()) throw new AiConfigurationError('key')
+  if (!value.model.trim()) throw new AiConfigurationError('model')
+  if (/\s/.test(value.model.trim())) throw new AiConfigurationError('modelSpaces')
   if (value.provider === 'custom') {
     let url: URL
     try {
       url = new URL(value.baseUrl ?? '')
     } catch {
-      throw new Error('Enter the full custom API base URL.')
+      throw new AiConfigurationError('baseUrl')
     }
-    if (url.protocol === 'http:' && url.hostname === '[::1]')
-      throw new Error(
-        'For local HTTP endpoints, use http://localhost or http://127.0.0.1. IPv6 HTTP is blocked by the browser security policy.',
-      )
+    if (url.protocol === 'http:' && url.hostname === '[::1]') throw new AiConfigurationError('ipv6')
     const loopback = ['localhost', '127.0.0.1'].includes(url.hostname)
     if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))
-      throw new Error('Custom endpoints must use HTTPS (or HTTP on localhost).')
+      throw new AiConfigurationError('https')
     if (url.username || url.password || url.search || url.hash)
-      throw new Error('The endpoint cannot contain credentials, query parameters, or a fragment.')
+      throw new AiConfigurationError('endpointParts')
     return {
       provider: value.provider,
       apiKey: value.apiKey.trim(),
@@ -123,8 +130,7 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
     notifyChange(host)
     return {
       configuration: { ...config },
-      warning:
-        'Ready for this session. The new key was not stored, but a previously saved key may remain in browser storage and return after reload. Clear this site’s data in browser settings to remove it.',
+      warning: en.sessionNotStored,
     }
   }
   if ((host[REVISION_KEY] ?? 0) === revision) host[VAULT_KEY] = config
@@ -143,8 +149,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
     return {}
   } catch {
     return {
-      warning:
-        'The key is disabled for this page, but a previously saved key may remain in browser storage. Clear this site’s data in browser settings to remove it.',
+      warning: en.forgetPartial,
     }
   }
 }

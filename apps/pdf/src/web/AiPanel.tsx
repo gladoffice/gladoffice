@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { mountAiPanel } from '@gladoffice/ai-web'
 import type { PdfAppDeps } from '../renderer/ai/tools'
+import { useI18n } from '../renderer/i18n/locale'
 
 export function AiPanel({
   api,
@@ -15,6 +16,7 @@ export function AiPanel({
   onRunDone?: () => void
   onClearSelection?: () => void
 }) {
+  const { lang, t } = useI18n()
   const container = useRef<HTMLDivElement>(null)
   const latest = useRef(api)
   latest.current = api
@@ -23,6 +25,7 @@ export function AiPanel({
     let panel: { dispose(): void } | undefined
     if (container.current)
       void mountAiPanel(container.current, {
+        lang,
         getContext: async () => {
           const selected = latest.current.selection()
           if (selected) return selected.text
@@ -45,18 +48,18 @@ export function AiPanel({
       disposed = true
       panel?.dispose()
     }
-  }, [])
+  }, [lang])
   return (
     <aside className="ai-panel gladoffice-pdf-ai">
       <button
         className="gladoffice-pdf-ai-close"
         type="button"
         onClick={onCollapse}
-        aria-label="Close AI panel"
+        aria-label={t('aiCollapsePanel')}
       >
-        Close AI
+        {t('aiCollapsePanel')}
       </button>
-      {preset?.text && <p className="gladoffice-pdf-ai-preset">Suggested prompt: {preset.text}</p>}
+      {preset?.text && <p className="gladoffice-pdf-ai-preset">“{preset.text}”</p>}
       <div ref={container} />
     </aside>
   )

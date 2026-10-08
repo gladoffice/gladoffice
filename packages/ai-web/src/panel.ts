@@ -1,15 +1,42 @@
 // SPDX-License-Identifier: Apache-2.0
 import { complete } from './client'
-import { forgetConfiguration, getConfiguration, setConfiguration } from './settings'
-import { PROVIDERS, PROVIDER_HELP, type Provider, type Message } from './types'
+import { format } from '@gladoffice/i18n'
+import {
+  AiConfigurationError,
+  forgetConfiguration,
+  getConfiguration,
+  setConfiguration,
+} from './settings'
+import { PROVIDERS, type Provider, type Message } from './types'
+import { en, type AiPanelKey, type AiPanelStrings } from './locales/en'
 
 export interface AiPanelOptions {
   getContext?: () => Promise<string> | string
+  /** An @gladoffice/i18n language code; English when absent or not translated. */
+  lang?: string
 }
+
+async function panelStrings(lang = 'en'): Promise<AiPanelStrings> {
+  if (lang === 'en' || !/^[a-z]{2}(?:-TW)?$/.test(lang)) return en
+  try {
+    return ((await import(`./locales/${lang}.ts`)) as { default: AiPanelStrings }).default
+  } catch {
+    return en
+  }
+}
+
+// Every string written into markup is escaped, though the dictionaries are trusted.
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
 export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
 ): Promise<{ dispose(): void }> {
+  const strings = await panelStrings(options.lang)
+  const t = (key: AiPanelKey, params?: Record<string, string>) =>
+    format(strings[key] ?? en[key], params)
+  const h = (key: AiPanelKey) => escapeHtml(t(key))
   const host = document.createElement('div')
   container.append(host)
   const root = host.attachShadow({ mode: 'open' })
@@ -23,24 +50,24 @@ export async function mountAiPanel(
     #history {max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere} .message {padding:10px 0;border-bottom:1px solid var(--border,ButtonBorder)}
     textarea {resize:vertical;min-height:90px} details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
   </style>
-  <details open><summary>AI provider and local key settings</summary><form id="settings">
-    <h2>Bring your own key</h2>
-    <p class="muted">GladOffice has no AI server, account, or credits. Only clicking Send contacts your chosen provider and may incur its API charges.</p>
-    <label>Provider<select id="provider"></select></label>
-    <label id="endpoint-label" hidden>Custom API base URL<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off"></label>
-    <label>Model ID<input id="model" required placeholder="Use a model ID from your provider" autocomplete="off"></label>
-    <label>API key<input id="key" type="password" required autocomplete="off" spellcheck="false"></label>
-    <label><input id="remember" type="checkbox"> Remember my key in this browser</label>
-    <p class="muted">Unchecked: memory only, cleared when this page closes or reloads. Checked: stored unencrypted in this browser profile until forgotten or site data is cleared. Scripts on this origin and browser extensions may access it. Never use a shared key.</p>
+  <details open><summary>${h('settingsSummary')}</summary><form id="settings">
+    <h2>${h('byokTitle')}</h2>
+    <p class="muted">${h('byokNote')}</p>
+    <label>${h('provider')}<select id="provider"></select></label>
+    <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
+    <label>${h('modelId')}<input id="model" required placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
+    <label>${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
+    <label><input id="remember" type="checkbox"> ${h('remember')}</label>
+    <p class="muted">${h('rememberNote')}</p>
     <p id="provider-help" class="muted"></p>
-    <div class="buttons"><button type="submit">Use these settings</button><button id="forget" type="button">Forget key</button></div>
+    <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
   </form></details>
-  <section><h2>Ask AI</h2><p class="muted">Answers are suggestions. Check them before using them. This panel does not edit documents automatically.</p>
-    <div id="history" role="log" aria-label="AI conversation"></div>
-    <form id="chat" style="padding:0"><label>Your message<textarea id="prompt" required placeholder="Write a request or paste the text you want help with"></textarea></label>
-      <label id="context-label" hidden><input id="context" type="checkbox"> Include current document text in this request</label>
-      <div class="buttons"><button id="send" type="submit">Send to provider</button><button id="stop" type="button" disabled>Stop</button></div>
+  <section><h2>${h('askTitle')}</h2><p class="muted">${h('askNote')}</p>
+    <div id="history" role="log" aria-label="${h('conversation')}"></div>
+    <form id="chat" style="padding:0"><label>${h('yourMessage')}<textarea id="prompt" required placeholder="${h('promptPlaceholder')}"></textarea></label>
+      <label id="context-label" hidden><input id="context" type="checkbox"> ${h('includeContext')}</label>
+      <div class="buttons"><button id="send" type="submit">${h('send')}</button><button id="stop" type="button" disabled>${h('stop')}</button></div>
       <p id="chat-status" role="status"></p>
     </form>
   </section>`
@@ -53,12 +80,11 @@ export async function mountAiPanel(
   for (const id of PROVIDERS) {
     const option = document.createElement('option')
     option.value = id
-    option.textContent =
-      id === 'custom' ? 'Custom OpenAI-compatible' : id[0]!.toUpperCase() + id.slice(1)
+    option.textContent = id === 'custom' ? t('customProvider') : id[0]!.toUpperCase() + id.slice(1)
     provider.append(option)
   }
   const updateHelp = () => {
-    get('provider-help').textContent = PROVIDER_HELP[provider.value as Provider]
+    get('provider-help').textContent = t(`help_${provider.value as Provider}`)
     get('endpoint-label').hidden = provider.value !== 'custom'
   }
   try {
@@ -72,8 +98,7 @@ export async function mountAiPanel(
       ;(root.querySelector('details') as HTMLDetailsElement).open = false
     }
   } catch {
-    get('settings-status').textContent =
-      'Browser storage is unavailable. Keys can still be used in memory where permitted.'
+    get('settings-status').textContent = t('storageUnavailable')
   }
   updateHelp()
   provider.addEventListener('change', () => {
@@ -94,15 +119,21 @@ export async function mountAiPanel(
         ...(provider.value === 'custom' ? { baseUrl: endpoint.value } : {}),
       })
       if (revision !== settingsRevision) return
-      get('settings-status').textContent =
-        result.warning ??
-        (result.configuration.remember
-          ? 'Saved in this browser. No network request was made.'
-          : 'Ready for this session. No network request was made.')
+      get('settings-status').textContent = t(
+        result.warning
+          ? 'sessionNotStored'
+          : result.configuration.remember
+            ? 'savedRemembered'
+            : 'savedSession',
+      )
     } catch (error) {
       if (revision !== settingsRevision) return
       get('settings-status').textContent =
-        error instanceof Error ? error.message : 'Could not save settings.'
+        error instanceof AiConfigurationError
+          ? t(`error_${error.problem}`)
+          : error instanceof Error
+            ? error.message
+            : t('saveFailed')
     }
   })
   let controller: AbortController | undefined
@@ -117,12 +148,10 @@ export async function mountAiPanel(
     try {
       const result = await forgetConfiguration()
       if (revision !== settingsRevision) return
-      get('settings-status').textContent =
-        result.warning ?? 'Key and this conversation were cleared.'
+      get('settings-status').textContent = t(result.warning ? 'forgetPartial' : 'forgotten')
     } catch {
       if (revision !== settingsRevision) return
-      get('settings-status').textContent =
-        'Browser storage could not be cleared. Clear this site’s data in browser settings.'
+      get('settings-status').textContent = t('forgetFailed')
     }
   })
   get('context-label').hidden = !options.getContext
@@ -146,12 +175,13 @@ export async function mountAiPanel(
       const timeout = setTimeout(() => active.abort(), 180_000)
       try {
         const config = await getConfiguration()
-        if (!config) throw new Error('Choose a provider and use your key settings above first.')
+        if (!config) throw new Error(t('chooseProviderFirst'))
         let userText = text
         if (options.getContext && get<HTMLInputElement>('context').checked)
           userText += `\n\nDocument context:\n${await options.getContext()}`
-        get('chat-status').textContent =
-          `Waiting for ${config.provider === 'custom' ? new URL(config.baseUrl!).host : config.provider}…`
+        get('chat-status').textContent = t('waitingFor', {
+          provider: config.provider === 'custom' ? new URL(config.baseUrl!).host : config.provider,
+        })
         const next: Message[] = [...messages, { role: 'user', text: userText }]
         const result = await complete(
           config,
@@ -163,18 +193,15 @@ export async function mountAiPanel(
           { signal: active.signal },
         )
         if (disposed || active.signal.aborted) return
-        append('You', text)
-        append('AI', result.text || 'No text was returned.')
+        append(t('you'), text)
+        append(t('ai'), result.text || t('noText'))
         messages = [...next, { role: 'assistant', text: result.text }]
         get<HTMLTextAreaElement>('prompt').value = ''
-        get('chat-status').textContent =
-          result.stopReason === 'max_tokens'
-            ? 'The provider stopped at the output token limit.'
-            : ''
+        get('chat-status').textContent = result.stopReason === 'max_tokens' ? t('maxTokens') : ''
       } catch (error) {
         if (!disposed)
           get('chat-status').textContent =
-            error instanceof Error ? error.message : 'AI request failed.'
+            error instanceof Error ? error.message : t('requestFailed')
       } finally {
         clearTimeout(timeout)
         controller = undefined

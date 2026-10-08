@@ -2,6 +2,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
 import { App } from '../renderer/App'
 import { LocaleProvider, setModuleLang } from '../renderer/i18n/locale'
@@ -23,9 +24,10 @@ export async function mountEditor(
 ): Promise<EditorHandle> {
   container.id = 'root'
   container.textContent = 'Opening presentation…'
-  setModuleLang('en')
-  document.documentElement.lang = 'en'
-  document.documentElement.dir = 'ltr'
+  const lang = isLang(context.lang) ? context.lang : 'en'
+  setModuleLang(lang)
+  document.documentElement.lang = htmlLang(lang)
+  document.documentElement.dir = htmlDir(lang)
   installScreenTips()
   const bridge = await createSlidesBridge(context)
   const theme = await context.platform.settings.get('theme', 'system')
@@ -33,7 +35,7 @@ export async function mountEditor(
   applyAiPanelPrefs(await window.slidesApi.getAiPanelPrefs())
   const root = createRoot(container)
   root.render(
-    React.createElement(LocaleProvider, { initial: 'en', children: React.createElement(App) }),
+    React.createElement(LocaleProvider, { initial: lang, children: React.createElement(App) }),
   )
   return {
     save: bridge.save,

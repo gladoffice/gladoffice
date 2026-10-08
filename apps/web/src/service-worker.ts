@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
+/** onCacheError gets the browser's reason, or nothing when the cache is full. */
 export function registerServiceWorker(
   onUpdate: (apply: () => void) => void,
-  onError: (message: string) => void,
+  onCacheError: (reason?: string) => void,
 ): void {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
   let cacheWarningShown = false
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'OFFLINE_CACHE_UNAVAILABLE' && !cacheWarningShown) {
       cacheWarningShown = true
-      onError(
-        'Offline caching is unavailable or full. You can keep working online; save important files to your device.',
-      )
+      onCacheError()
     }
   })
   window.addEventListener(
@@ -37,11 +36,7 @@ export function registerServiceWorker(
             registration.installing?.addEventListener('statechange', offerUpdate)
           })
         })
-        .catch((error) =>
-          onError(
-            `Offline caching is unavailable: ${error instanceof Error ? error.message : String(error)}`,
-          ),
-        )
+        .catch((error) => onCacheError(error instanceof Error ? error.message : String(error)))
     },
     { once: true },
   )

@@ -2,6 +2,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { isLang } from '@gladoffice/i18n'
 import type { PdfApi, SavedSignature, SignatureData } from '../shared/ipc'
 import { canDrawBrowserText } from './content'
 import {
@@ -270,7 +271,7 @@ export async function createPdfBridge(context: EditorContext) {
     onSaveAsFlow: unsubscribe,
     onPrintRequest: unsubscribe,
     onFileRenamed: unsubscribe,
-    getLanguage: async () => 'en',
+    getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: unsubscribe,
     getTheme: async () => context.platform.settings.get('theme', 'system'),
     onThemeChanged: (handler) => {

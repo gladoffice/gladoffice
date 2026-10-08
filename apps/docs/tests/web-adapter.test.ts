@@ -25,6 +25,7 @@ function context(text?: string): EditorContext {
         }
   return {
     file,
+    lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     platform: {

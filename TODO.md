@@ -47,6 +47,36 @@
   - 详见证据目录的 README。
 - [x] XLSX WASM 在本机新二进制上补测（结果见 `PERF.md` 末尾一节）。
 
+## 已完成：界面与多语言（2026-10-08）
+
+- [x] 文件类型图标改回 GenOffice 风格的深色方块（Lucide 图形，只内嵌用到的几个，ISC 许可随包发布）。
+- [x] 首页去掉 Home 标签，字号加大；页头放 GladOffice 横版标志、语言、主题（太阳/月亮两档，首访跟随系统）、AI 设置、GitHub 链接。
+- [x] 六个编辑器都有同一个 File 菜单（Open / Save / Save As，快捷键按平台显示）；去掉了 shell 的文档工具栏。
+- [x] 未配置 AI 密钥时，所有 AI 界面都隐藏，只保留右上角的 AI 设置按钮。
+- [x] 标语：Free Office directly in your browser, no account, no tracking. / Open-source, local, optional AI with your own key.
+- [x] 多语言（21 种）：
+  - 首次访问跟随浏览器语言；在页头语言菜单中选择后存进 localStorage，并重新加载页面生效。
+  - 语言会传给全部六个编辑器。编辑器自带的上游词典原本就有 21 种语言。
+  - shell 和 AI 设置面板新增了 21 种语言的翻译。只有英文打进首屏包，其他语言按需加载，首屏 JS 为 19.6 KiB Brotli。
+  - 阿拉伯语和希伯来语从右到左排版。
+  - 三个浏览器引擎的 E2E 全部通过（204/204）。
+
+## 待办：多语言收尾
+
+- [ ] 翻译由 Opus 一次写成，没有母语者审校，尤其是 ar、he、hi、th。
+- [ ] 部分错误消息仍是英文，偶尔才会出现：
+  - 编辑器 Web 适配层抛出的错误，例如"某功能浏览器不支持"，约 77 处。
+  - AI 客户端的网络错误（`packages/ai-web/src/client.ts`）。
+  - 平台层的文件错误。
+- [ ] Docs 的"查找/替换"功能区分组在 macOS 上被上游隐藏（`apps/docs/src/renderer/components/Ribbon.tsx` 里的 `!IS_MAC`）。Web 版的 Mac 用户因此看不到功能区里的查找入口。
+
+## 以后再做（已评估，暂缓）
+
+- [ ] 合并 GladOffice PDF、Artboard、SVG Editor：用户已决定暂不合并。
+- [ ] 完整 PWA：现在有 Service Worker 离线缓存，但还没有 manifest，也没有"一次下载全部编辑器"。
+- [ ] 其他格式：xls、ods、csv 会被明确拒绝；odt、odp、rtf、doc、ppt 不支持。
+- [ ] 部署：Cloudflare Pages 免费版可以托管。构建命令 `npm run build:web`，输出目录 `dist/`，`_headers` 已在产物里。**仍禁止部署，等你决定。**
+
 ## 待办：需要你自己做或决定
 
 - [ ] **原生 File System Access 文件选择器**：需要真人在 Chrome 或 Edge 里点一遍，Playwright 无法驱动系统文件对话框。步骤：

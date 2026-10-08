@@ -2,10 +2,12 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import type { UiTheme } from '../shared/ipc'
 import App from '../renderer/App'
 import { LocaleProvider } from '../renderer/i18n/locale'
 import { createPdfBridge } from './bridge'
+import { capabilityNotice } from './strings'
 import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
 import '@gladoffice/ui/tokens.css'
 import '@gladoffice/ui/screentip.css'
@@ -25,7 +27,9 @@ export async function mountEditor(
 ): Promise<EditorHandle> {
   const bridge = await createPdfBridge(context)
   window.pdfApi = bridge.api
-  document.documentElement.lang = 'en'
+  const lang = isLang(context.lang) ? context.lang : 'en'
+  document.documentElement.lang = htmlLang(lang)
+  document.documentElement.dir = htmlDir(lang)
   const applyTheme = (theme: UiTheme) => {
     if (theme === 'system') delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = theme
@@ -38,16 +42,15 @@ export async function mountEditor(
   const notice = document.createElement('details')
   notice.className = 'gladoffice-pdf-capabilities'
   const summary = document.createElement('summary')
-  summary.textContent = 'Browser PDF tools and limits'
+  summary.textContent = capabilityNotice[lang].summary
   const text = document.createElement('p')
-  text.textContent =
-    'View, search, annotate, sign, fill forms, insert searchable Latin text, insert images, and rearrange pages locally. Rewriting existing text/images, permanent redaction, OCR, and conversion to Office formats are unavailable. Unsupported saves fail without changing the file. Encrypted PDFs are read-only.'
+  text.textContent = capabilityNotice[lang].text
   notice.append(summary, text)
   const content = document.createElement('div')
   content.className = 'gladoffice-pdf-content'
   container.append(notice, content)
   const root = createRoot(content)
-  root.render(createElement(LocaleProvider, { initial: 'en', children: createElement(App) }))
+  root.render(createElement(LocaleProvider, { initial: lang, children: createElement(App) }))
   context.onTitle(context.file?.name ?? 'Untitled.pdf')
   return {
     save: () => bridge.serialize(),

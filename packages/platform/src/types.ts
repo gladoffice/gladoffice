@@ -13,6 +13,8 @@ export interface OfficeFile {
 export interface EditorContext {
   file?: OfficeFile
   platform: Platform
+  /** The shell's UI language, one of the @gladoffice/i18n language codes. */
+  lang: string
   onDirty(dirty: boolean): void
   onTitle(title: string): void
 }

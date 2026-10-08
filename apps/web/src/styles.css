@@ -221,7 +221,7 @@ input:focus-visible {
   place-items: center;
   border-radius: 4px;
   padding: 3px;
-  margin-right: -6px;
+  margin-inline-end: -6px;
 }
 .tab-close:hover {
   background: var(--pressed);
@@ -260,6 +260,24 @@ input:focus-visible {
 .icon-button:hover {
   background: var(--hover);
   color: var(--text);
+}
+/* The native select covers the icon, so the browser draws its own picker. */
+.language-picker {
+  position: relative;
+  cursor: pointer;
+}
+.language-picker:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.language-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
 }
 .quiet-button {
   display: inline-flex;
@@ -304,7 +322,7 @@ input:focus-visible {
   opacity: 0.85;
   font-weight: 450;
   font-size: 12.5px;
-  margin-left: 14px;
+  margin-inline-start: 14px;
 }
 #panels {
   flex: 1;
@@ -331,6 +349,10 @@ input:focus-visible {
   font-weight: 750;
   color: var(--text-muted);
   margin: 0 0 12px;
+}
+/* Tracking breaks the joins between Arabic letters. */
+:lang(ar) .eyebrow {
+  letter-spacing: 0;
 }
 h1 {
   font-size: clamp(30px, 3.4vw, 44px);
@@ -406,7 +428,7 @@ h2 {
 .create-card {
   display: flex;
   flex-direction: column;
-  text-align: left;
+  text-align: start;
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--surface);
@@ -465,6 +487,11 @@ h2 {
   color: var(--text-tertiary);
   font-size: 17px;
 }
+/* The arrow points toward the end of the line. */
+[dir='rtl'] .card-action > span {
+  display: inline-block;
+  transform: scaleX(-1);
+}
 .create-card:hover .card-action {
   color: var(--file-color);
   background: var(--file-soft);
@@ -479,7 +506,7 @@ h2 {
   color: var(--text-muted);
   background: var(--surface-subtle);
   border-radius: 5px;
-  margin-left: 5px;
+  margin-inline-start: 5px;
   font-size: 12px;
   font-weight: 500;
 }
@@ -555,7 +582,7 @@ h2 {
   gap: 15px;
   align-items: center;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 15px 20px;
   background: transparent;
   border: none;
@@ -580,7 +607,7 @@ h2 {
   color: var(--text-tertiary);
 }
 .recent-file-date {
-  text-align: right;
+  text-align: end;
 }
 .drop-hint {
   display: flex;
@@ -680,7 +707,7 @@ h2 {
 .notices {
   position: fixed;
   bottom: 20px;
-  right: 22px;
+  inset-inline-end: 22px;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -844,10 +871,8 @@ h2 {
   }
   .card-action {
     width: calc(100% + 28px);
-    margin-left: -14px;
-    margin-right: -14px;
-    padding-left: 14px;
-    padding-right: 14px;
+    margin-inline: -14px;
+    padding-inline: 14px;
   }
   .card-description {
     min-height: 34px;
@@ -886,7 +911,7 @@ h2 {
   }
   .notices {
     bottom: 13px;
-    right: 16px;
+    inset-inline-end: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

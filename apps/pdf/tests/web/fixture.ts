@@ -33,6 +33,7 @@ window.testReady = (async () => {
     window.testHandle = await mountEditor(document.getElementById('editor')!, {
       file,
       platform,
+      lang: 'en',
       onDirty: (dirty) => {
         window.testDirty = dirty
         if (dirty) window.testDirtyGeneration += 1

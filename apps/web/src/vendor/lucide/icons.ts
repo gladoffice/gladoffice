@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: ISC
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.47.0 (file-text, sheet,
-// presentation, code-xml, folder-open, sun, moon, astroid); only
-// these are vendored, not the package. moon derives from Feather (MIT, also
-// in ./LICENSE).
+// presentation, code-xml, folder-open, sun, moon, astroid) and lucide-static
+// 1.41.0 (languages); only these are vendored, not the package. moon derives
+// from Feather (MIT, also in ./LICENSE).
 
 export type IconNode = [tag: string, attrs: Record<string, string>][]
 
@@ -77,4 +77,13 @@ export const Astroid: IconNode = [
       d: 'M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203',
     },
   ],
+]
+
+export const Languages: IconNode = [
+  ['path', { d: 'm5 8 6 6' }],
+  ['path', { d: 'm4 14 6-6 2-3' }],
+  ['path', { d: 'M2 5h12' }],
+  ['path', { d: 'M7 2h1' }],
+  ['path', { d: 'm22 22-5-10-5 10' }],
+  ['path', { d: 'M14 18h6' }],
 ]

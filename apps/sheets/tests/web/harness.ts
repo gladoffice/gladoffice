@@ -19,6 +19,7 @@ const container = document.getElementById('root')!
 const file = await platform.files.get(new URL(location.href).searchParams.get('file') ?? '')
 const handle = await kind.mountEditor(container, {
   platform,
+  lang: 'en',
   ...(file ? { file } : {}),
   onDirty: (dirty) => {
     document.documentElement.dataset.dirty = String(dirty)

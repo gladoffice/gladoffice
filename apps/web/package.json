@@ -12,6 +12,7 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*"
   },
   "devDependencies": {
