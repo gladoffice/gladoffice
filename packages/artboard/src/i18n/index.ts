@@ -11,18 +11,18 @@ import { locale } from './locale.svelte'
  * fetched by `setLang()` before the switch, so the UI never shows mixed languages.
  */
 
-export type Dict = Record<MessageKey, string>
+type Dict = Record<MessageKey, string>
 
 const loaders = import.meta.glob<{ default: Dict }>(['./locales/*.ts', '!./locales/*.test.ts'])
 const tables: Partial<Record<Lang, Dict>> = { en }
 
 /** Map any language code (an `@gladoffice/i18n` code, `fr-CA`, `zh-Hant`, …) to a UI language */
-export function uiLang(lang: string): Lang {
+function uiLang(lang: string): Lang {
   return isLang(lang) ? lang : normalizeLang(lang)
 }
 
 /** Fetch a language's dictionary (no-op when it is already loaded) and return its code */
-export async function loadLang(lang: string): Promise<Lang> {
+async function loadLang(lang: string): Promise<Lang> {
   const code = uiLang(lang)
   if (!tables[code]) {
     const load = loaders[`./locales/${code}.ts`]
@@ -34,11 +34,6 @@ export async function loadLang(lang: string): Promise<Lang> {
 /** Switch the UI language once its dictionary has arrived. */
 export async function setLang(lang: string): Promise<void> {
   locale.current = await loadLang(lang)
-}
-
-/** Whether a language has its own translation of a source string (tests, tooling). */
-export function hasTranslation(lang: Lang, source: string): boolean {
-  return tables[lang]?.[source as MessageKey] !== undefined
 }
 
 /**

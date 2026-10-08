@@ -15,7 +15,9 @@
   const scale = $derived(targetWidth / width)
 </script>
 
+<!-- document content: laid out left-to-right whatever the UI direction -->
 <div
+  dir="ltr"
   class={className}
   style:width="{targetWidth}px"
   style:height="{height * scale}px"

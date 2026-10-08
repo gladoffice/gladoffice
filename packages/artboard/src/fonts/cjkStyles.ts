@@ -19,7 +19,7 @@ export const CJK_STYLE_LABELS: Record<CjkStyle, string> = {
 }
 
 /** family name → style; families absent from this map fall back to category */
-export const CJK_STYLES: Record<string, CjkStyle> = {
+const CJK_STYLES: Record<string, CjkStyle> = {
   // ── Song / Ming / Mincho / Myeongjo (serif tradition)
   'Noto Serif SC': 'song',
   'Noto Serif TC': 'song',

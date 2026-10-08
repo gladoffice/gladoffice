@@ -40,7 +40,7 @@ function usage(pages: Page[]): Map<string, { weights: Set<number>; chars: Set<nu
 }
 
 /** Does a unicode-range value cover any of these code points? */
-export function rangeCovers(range: string, chars: Set<number>): boolean {
+function rangeCovers(range: string, chars: Set<number>): boolean {
   const spans = range.split(',').map((part) => {
     const [a, b] = part.trim().replace(/^U\+/i, '').split('-')
     if (a.includes('?'))

@@ -82,7 +82,7 @@ function anchor(start: number, size: number, oldLen: number, newLen: number, new
 }
 
 /** Re-layout one top-level element in place (works on immer drafts too). */
-export function resizeElement(
+function resizeElement(
   el: CanvasElement,
   from: { width: number; height: number },
   to: { width: number; height: number },

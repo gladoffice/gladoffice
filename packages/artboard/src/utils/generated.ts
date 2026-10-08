@@ -17,7 +17,7 @@ function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
-export function iconSrc(g: GeneratedIcon): string {
+function iconSrc(g: GeneratedIcon): string {
   return svgDataUrl(
     `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="${g.color}" stroke-width="${g.strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${g.markup}</svg>`,
   )
@@ -42,7 +42,7 @@ export function qrSrc(g: GeneratedQr): string {
   )
 }
 
-export function generatedSrc(g: GeneratedImage): string {
+function generatedSrc(g: GeneratedImage): string {
   return g.kind === 'icon' ? iconSrc(g) : qrSrc(g)
 }
 

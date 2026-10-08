@@ -80,7 +80,7 @@ let pasteCount = 0
  * state replaced on every change: unchanged pages and elements keep their identity and
  * only the parts of the UI that render a changed element update.
  */
-export class EditorStore {
+class EditorStore {
   doc = $state.raw(createDocument({ width: 1080, height: 1080 }))
   pageIndex = $state(0)
   selection = $state.raw<string[]>([])

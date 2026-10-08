@@ -18,7 +18,7 @@ export interface RotatedRect extends Rect {
   rotation: number
 }
 
-export const DEG = Math.PI / 180
+const DEG = Math.PI / 180
 
 export function rotatePoint(p: Point, center: Point, deg: number): Point {
   const rad = deg * DEG
@@ -70,7 +70,7 @@ export function rectsIntersect(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 }
 
-export function pointInRect(p: Point, r: Rect): boolean {
+function pointInRect(p: Point, r: Rect): boolean {
   return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height
 }
 

@@ -12,7 +12,7 @@ const EXT: Record<string, string> = {
 }
 
 /** bytes and mime type of a data URL, or null when it isn't one */
-export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null {
+function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null {
   const m = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(url)
   if (!m) return null
   const mime = m[1] || 'text/plain'

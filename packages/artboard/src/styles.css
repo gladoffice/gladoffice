@@ -1881,6 +1881,11 @@
   -webkit-user-select: none;
 }
 
+/* focused from code (EditorHandle.focus) to take the keyboard; the selection shows focus */
+.gladoffice-artboard .oab-viewport:focus {
+  outline: none;
+}
+
 .gladoffice-artboard .oab-page-shell {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ab-shadow) 6%, transparent),

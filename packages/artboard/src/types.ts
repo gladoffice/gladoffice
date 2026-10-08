@@ -10,7 +10,7 @@
 
 export type Fill = string | GradientFill
 
-export interface GradientStop {
+interface GradientStop {
   color: string
   /** 0..1 position along the gradient axis */
   offset: number
@@ -49,7 +49,7 @@ export interface ElementAnimation {
   order: number
 }
 
-export interface PageTransition {
+interface PageTransition {
   effect: 'fade' | 'push' | 'zoom'
   /** ms */
   duration: number
@@ -76,8 +76,8 @@ interface ElementBase {
 }
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
-export type TextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
-export type ListStyle = 'none' | 'bullet' | 'number'
+type TextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
+type ListStyle = 'none' | 'bullet' | 'number'
 
 export interface TextElement extends ElementBase {
   type: 'text'
@@ -231,7 +231,7 @@ export interface ArtboardDocument {
 }
 
 /** Localized template metadata (searchable in every locale) */
-export interface TemplateI18nEntry {
+interface TemplateI18nEntry {
   name?: string
   tags?: string[]
   description?: string

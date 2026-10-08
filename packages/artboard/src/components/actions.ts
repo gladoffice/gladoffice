@@ -38,7 +38,7 @@ export function visibleCenter(): { x: number; y: number } {
  * page, stepping diagonally until they no longer land exactly on top of an
  * element that is already there — repeated inserts cascade instead of stacking.
  */
-export function placeNew<T extends CanvasElement>(els: T[]): T[] {
+function placeNew<T extends CanvasElement>(els: T[]): T[] {
   if (!els.length) return els
   const box = unionRects(els.map(elementAabb))
   const c = visibleCenter()

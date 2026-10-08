@@ -133,7 +133,7 @@ function spanOf(r: Rect, axis: 'x' | 'y'): Span {
  * or repeats the gap already used between a neighbour and the next box over.
  * Only boxes sharing a row (column) with the moving box count as neighbours.
  */
-export function spacingSnap(
+function spacingSnap(
   rect: Rect,
   boxes: Rect[],
   threshold: number,

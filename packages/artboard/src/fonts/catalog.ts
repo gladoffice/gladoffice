@@ -29,11 +29,6 @@ export function fontInfo(family: string): FontInfo | undefined {
   return byFamily.get(family)
 }
 
-export function fontAvailability(family: string) {
-  const info = byFamily.get(family)
-  return info ? { weights: info.w, italic: info.i } : undefined
-}
-
 export const FONT_CATEGORIES = [
   { id: 'all', label: 'All' },
   { id: 'sans', label: 'Sans serif' },

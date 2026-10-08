@@ -63,7 +63,7 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
   }
 }
 
-export function mapPageColors(page: Page, fn: ColorFn) {
+function mapPageColors(page: Page, fn: ColorFn) {
   page.background = mapFill(page.background, fn)
   for (const el of page.elements) mapElementColors(el, fn)
 }
@@ -83,7 +83,7 @@ export function designPalette(doc: ArtboardDocument): string[] {
 }
 
 /** Read-only walk over every color a design uses (safe on frozen state). */
-export function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
+function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
   const fill = (f: Fill) => {
     if (isGradient(f)) for (const s of f.stops) cb(s.color)
     else cb(f)

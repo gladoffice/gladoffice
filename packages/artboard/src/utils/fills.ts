@@ -18,12 +18,6 @@ export function fillToCss(fill: Fill): string {
   return `linear-gradient(${fill.angle}deg, ${stops})`
 }
 
-/** A flat color representative of the fill (for swatches / palettes) */
-export function fillPrimaryColor(fill: Fill): string {
-  if (!isGradient(fill)) return fill
-  return fill.stops[0]?.color ?? '#000000'
-}
-
 /** SVG gradient definition props; used by shape rendering */
 export function gradientSvgStops(fill: GradientFill) {
   return fill.stops

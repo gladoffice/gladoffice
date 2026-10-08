@@ -76,7 +76,7 @@ export function tokenize(text: string): string[] {
   return tokens
 }
 
-export interface SearchExtra {
+interface SearchExtra {
   /** descriptions in every locale (stored as word bags) */
   d?: string[]
   /** i18n tags (all locales) */

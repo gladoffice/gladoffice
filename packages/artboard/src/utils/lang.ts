@@ -13,7 +13,7 @@ export function languageName(code: string, uiLocale: string): string {
 }
 
 /** The design language that matches a UI locale ('zh' UI prefers 'zh' designs, etc.) */
-export function preferredLang(uiLocale: string): string {
+function preferredLang(uiLocale: string): string {
   return uiLocale.split('-')[0]
 }
 

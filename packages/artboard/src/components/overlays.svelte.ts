@@ -79,25 +79,6 @@ export function finishDialog(id: string | null) {
   d?.resolve(id)
 }
 
-/** Yes/no confirmation. Resolves true only when confirmed. */
-export async function confirmDialog(opts: {
-  title: string
-  message?: string
-  confirmLabel: string
-  cancelLabel: string
-  danger?: boolean
-}): Promise<boolean> {
-  const id = await choiceDialog({
-    title: opts.title,
-    message: opts.message,
-    choices: [
-      { id: 'cancel', label: opts.cancelLabel },
-      { id: 'ok', label: opts.confirmLabel, primary: true, danger: opts.danger },
-    ],
-  })
-  return id === 'ok'
-}
-
 export function showContextMenu(x: number, y: number, items: MenuItem[]) {
   // drop leading/trailing/double dividers produced by conditional items
   const clean: MenuItem[] = []

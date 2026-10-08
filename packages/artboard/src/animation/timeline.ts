@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { AnimationEffect, CanvasElement, Page } from '../types'
 
-export interface Step {
+interface Step {
   id: string
   effect: AnimationEffect
   duration: number
@@ -47,8 +47,4 @@ export function buildTimeline(page: Page): Timeline {
     }
   }
   return timeline
-}
-
-export function hasAnimations(t: Timeline): boolean {
-  return t.auto.length > 0 || t.clicks.length > 0
 }
