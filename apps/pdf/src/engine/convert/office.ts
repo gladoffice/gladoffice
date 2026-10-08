@@ -17,7 +17,11 @@ export interface OfficeConversion {
 }
 
 /** `bytes` must be an unencrypted PDF (see PdfDocument.saveWithoutSecurity); it is transferred. */
-export function pdfToOffice(bytes: Uint8Array, target: OfficeTarget, options: OfficeConversionOptions = {}): Promise<OfficeConversion> {
+export function pdfToOffice(
+  bytes: Uint8Array,
+  target: OfficeTarget,
+  options: OfficeConversionOptions = {},
+): Promise<OfficeConversion> {
   return new Promise((resolve, reject) => {
     options.signal?.throwIfAborted();
     const worker = new Worker(new URL('./office.worker.ts', import.meta.url), { type: 'module' });

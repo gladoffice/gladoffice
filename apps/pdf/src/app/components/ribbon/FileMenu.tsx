@@ -22,8 +22,18 @@ export function FileMenu() {
       className="h-full"
       triggerClassName="pdf-file-menu-trigger"
       extraItems={[
-        { label: t('file.print'), shortcut: '⌘P', disabled: !hasDoc, separatorBefore: true, onSelect: () => openDialog('print') },
-        { label: t('file.properties'), disabled: !hasDoc, onSelect: () => openDialog('properties') },
+        {
+          label: t('file.print'),
+          shortcut: '⌘P',
+          disabled: !hasDoc,
+          separatorBefore: true,
+          onSelect: () => openDialog('print'),
+        },
+        {
+          label: t('file.properties'),
+          disabled: !hasDoc,
+          onSelect: () => openDialog('properties'),
+        },
       ]}
     />
   );

@@ -14,12 +14,16 @@ function leaves(obj: unknown, prefix = ''): Map<string, string> {
   return out;
 }
 
-const placeholders = (s: string) => [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]!).sort();
+const placeholders = (s: string) =>
+  [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]!).sort();
 const locales = join(process.cwd(), 'src', 'locales');
 
 describe('UI languages', () => {
   it('has one dictionary per GladOffice language and nothing else', () => {
-    const files = readdirSync(locales).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+    const files = readdirSync(locales)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.slice(0, -5))
+      .sort();
     expect(files).toEqual([...LANGS].sort());
   });
 });
@@ -33,7 +37,9 @@ describe.each(LANGS.filter((lang) => lang !== 'en'))('locale %s', (lng) => {
     const b = leaves(bundle);
     expect([...a.keys()].filter((k) => !b.has(k))).toEqual([]);
     expect([...b.keys()].filter((k) => !a.has(k))).toEqual([]);
-    const badPlaceholders = [...a].filter(([k, v]) => placeholders(v).join() !== placeholders(b.get(k)!).join()).map(([k]) => k);
+    const badPlaceholders = [...a]
+      .filter(([k, v]) => placeholders(v).join() !== placeholders(b.get(k)!).join())
+      .map(([k]) => k);
     expect(badPlaceholders).toEqual([]);
     const empty = [...b].filter(([, v]) => !v.trim()).map(([k]) => k);
     expect(empty).toEqual([]);

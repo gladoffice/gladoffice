@@ -25,5 +25,11 @@
       "@gladoffice/ui": ["../../packages/ui/src/index.ts"]
     }
   },
-  "include": ["src", "tests", "vite.gladoffice.ts", "vitest.config.ts", "../../packages/pdf2docx/src/bidi-js.d.ts"]
+  "include": [
+    "src",
+    "tests",
+    "vite.gladoffice.ts",
+    "vitest.config.ts",
+    "../../packages/pdf2docx/src/bidi-js.d.ts"
+  ]
 }

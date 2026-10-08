@@ -7,7 +7,9 @@
  * Windows and macOS both ship, which is where the converted file is opened.
  */
 const CORE_FAMILIES = new Set(
-  ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS'].map((f) => f.toLowerCase()),
+  ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS'].map(
+    (f) => f.toLowerCase(),
+  ),
 );
 
 export interface AdvanceStyle {
@@ -15,7 +17,12 @@ export interface AdvanceStyle {
   italic?: boolean;
 }
 
-export function advanceWidths(_family: string, _text: string, _sizePt: number, _style: AdvanceStyle = {}): number[] | null {
+export function advanceWidths(
+  _family: string,
+  _text: string,
+  _sizePt: number,
+  _style: AdvanceStyle = {},
+): number[] | null {
   return null;
 }
 

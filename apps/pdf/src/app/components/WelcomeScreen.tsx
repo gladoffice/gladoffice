@@ -7,7 +7,10 @@ export function WelcomeScreen() {
   const { t } = useTranslation();
   const actions = useFileActions();
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 bg-slate-200/60 text-slate-700" data-testid="welcome">
+    <div
+      className="flex h-full flex-col items-center justify-center gap-6 bg-slate-200/60 text-slate-700"
+      data-testid="welcome"
+    >
       <FileText size={56} strokeWidth={1.25} className="text-slate-400" aria-hidden />
       <div className="flex gap-3">
         <button

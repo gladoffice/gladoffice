@@ -8,7 +8,9 @@ import en from '@/locales/en.json';
  * English ships with the editor; any other language is fetched before the switch,
  * so the UI never shows mixed languages. A missing string falls back to English.
  */
-const bundles = import.meta.glob<Record<string, unknown>>('../locales/*.json', { import: 'default' });
+const bundles = import.meta.glob<Record<string, unknown>>('../locales/*.json', {
+  import: 'default',
+});
 
 /** Switch the UI language live. A failed fetch throws and keeps the current language. */
 export async function changeLanguage(lng: Lang): Promise<void> {

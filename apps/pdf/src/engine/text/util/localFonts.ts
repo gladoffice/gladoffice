@@ -1,9 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-// Installed-font access: a platform provider (desktop) when one is registered,
-// else the Local Font Access API (Chromium-only and permission-gated). Every
-// entry point degrades to null instead of throwing.
-import { getLocalFontProvider } from "@/engine/text/config";
+// Installed-font access through the Local Font Access API (Chromium-only and
+// permission-gated). Every entry point degrades to null instead of throwing.
 
 export interface LocalFont {
   family: string;
@@ -29,7 +27,7 @@ function localFontQuery(): QueryLocalFonts | null {
 
 /** Feature detection only - never prompts and has no side effects. */
 export function isLocalFontAccessSupported(): boolean {
-  return getLocalFontProvider() !== null || localFontQuery() !== null;
+  return localFontQuery() !== null;
 }
 
 function readString(value: unknown): string {
@@ -61,30 +59,6 @@ let resolved: LocalFont[] | null = null;
 const listeners = new Set<() => void>();
 
 async function queryOnce(): Promise<LocalFont[] | null> {
-  const provider = getLocalFontProvider();
-  if (provider) {
-    try {
-      const metas = await provider.list();
-      const entries: FaceEntry[] = metas.map((meta) => ({
-        font: {
-          family: meta.family,
-          fullName: meta.fullName || meta.family,
-          style: meta.style,
-          postscriptName: meta.postscriptName,
-        },
-        source: {
-          blob: async () =>
-            new Blob([((await provider.read(meta.id)) ?? new Uint8Array()) as BlobPart]),
-        },
-      }));
-      faceEntries = entries;
-      resolved = entries.map((entry) => entry.font);
-      for (const listener of [...listeners]) listener();
-      return resolved;
-    } catch {
-      return null;
-    }
-  }
   const query = localFontQuery();
   if (!query) return null;
   try {

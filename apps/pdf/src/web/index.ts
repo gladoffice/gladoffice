@@ -16,7 +16,13 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes, editorStore } from '@/app/editor/editorSession';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import { setCjkRegion, setFallbackFontSource, setRareHanFontSource, setRegionalFontSource, type CjkRegion } from '@/engine/text/config';
+import {
+  setCjkRegion,
+  setFallbackFontSource,
+  setRareHanFontSource,
+  setRegionalFontSource,
+  type CjkRegion,
+} from '@/engine/text/config';
 import { REGIONAL_FONTS, loadRegionalFont } from '@/engine/fonts/fallback';
 import { registerBundledFont } from '@/engine/text/util/localFonts';
 import { setPlatform } from '@/platform';
@@ -39,7 +45,11 @@ function cjkRegionFor(lang: Lang): CjkRegion {
   if (lang === 'zh') return 'SC';
   if (lang === 'zh-TW') return 'TC';
   if (lang === 'ja') return 'JP';
-  return /^ja/i.test(navigator.language) ? 'JP' : /^zh-(TW|HK|MO|Hant)/i.test(navigator.language) ? 'TC' : 'SC';
+  return /^ja/i.test(navigator.language)
+    ? 'JP'
+    : /^zh-(TW|HK|MO|Hant)/i.test(navigator.language)
+      ? 'TC'
+      : 'SC';
 }
 
 function configureEngine(): void {
@@ -52,7 +62,11 @@ function configureEngine(): void {
     setRegionalFontSource(region, { url: fontUrls[region], sha256: font.sha256, cache: true });
     registerBundledFont(font.family, async () => (await loadRegionalFont(region))?.bytes ?? null);
   }
-  setRareHanFontSource({ url: fontUrls.rareHan, cache: true, sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058' });
+  setRareHanFontSource({
+    url: fontUrls.rareHan,
+    cache: true,
+    sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
+  });
 }
 
 function applyTheme(theme: Theme): void {
@@ -60,7 +74,10 @@ function applyTheme(theme: Theme): void {
 }
 
 /** Called only inside the shell's dedicated same-origin editor frame. */
-export async function mountEditor(container: HTMLElement, context: EditorContext): Promise<PdfEditorHandle> {
+export async function mountEditor(
+  container: HTMLElement,
+  context: EditorContext,
+): Promise<PdfEditorHandle> {
   setPlatform(gladofficePlatform(context.platform));
   configureEngine();
   let lang: Lang = isLang(context.lang) ? context.lang : 'en';
@@ -84,8 +101,15 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
     context.onDirty(true);
   };
   const stopDocument = useDocumentStore.subscribe((state, previous) => {
-    if (state.dirty && (!previous.dirty || state.revision !== previous.revision || state.pageRevisions !== previous.pageRevisions)) changed();
-    if (state.file && state.file.name !== previous.file?.name && !adopting) context.onTitle(state.file.name);
+    if (
+      state.dirty &&
+      (!previous.dirty ||
+        state.revision !== previous.revision ||
+        state.pageRevisions !== previous.pageRevisions)
+    )
+      changed();
+    if (state.file && state.file.name !== previous.file?.name && !adopting)
+      context.onTitle(state.file.name);
   });
   let editorPages = '';
   const stopEditor = editorStore.subscribe((state) => {
@@ -100,7 +124,9 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
   // changed meanwhile, the saved bytes (an unchanged document then saves byte-identically).
   let lastSaved: { bytes: Uint8Array; changes: number } | undefined;
   const onSaveComplete = (event: Event) => {
-    const detail = (event as CustomEvent<{ file?: { id?: string; name?: string }; clean?: boolean }>).detail;
+    const detail = (
+      event as CustomEvent<{ file?: { id?: string; name?: string }; clean?: boolean }>
+    ).detail;
     const name = detail?.file?.name;
     if (typeof detail?.file?.id === 'string') identity.id = detail.file.id;
     const saved = lastSaved;
@@ -127,8 +153,13 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
   return {
     async save() {
       const st = useDocumentStore.getState();
-      // A new tab with nothing open yet saves as a blank page.
-      const bytes = st.doc ? await currentDocumentBytes() : await createBlankDocument();
+      // Until the document is open (a password prompt, an error) its bytes stay
+      // as they came; a new tab with nothing open yet saves as a blank page.
+      const bytes = st.doc
+        ? await currentDocumentBytes()
+        : context.file
+          ? context.file.bytes.slice()
+          : await createBlankDocument();
       if (!bytes) throw new Error(i18next.t('app.saveFailed'));
       lastSaved = { bytes, changes };
       return {
@@ -140,7 +171,9 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
       };
     },
     focus() {
-      container.querySelector<HTMLElement>('[data-testid="page-stage"]')?.focus({ preventScroll: true });
+      container
+        .querySelector<HTMLElement>('[data-testid="page-stage"]')
+        ?.focus({ preventScroll: true });
     },
     async setLang(next) {
       if (!isLang(next) || next === lang) return;

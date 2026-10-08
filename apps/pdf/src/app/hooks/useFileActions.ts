@@ -33,7 +33,10 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
     return;
   }
   if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES) {
-    ui.toast('info', t('app.largeFile', { name: file.name, size: Math.round(file.bytes.length / 2 ** 20) }));
+    ui.toast(
+      'info',
+      t('app.largeFile', { name: file.name, size: Math.round(file.bytes.length / 2 ** 20) }),
+    );
   }
   try {
     await useDocumentStore.getState().openBytes(file, password);
@@ -48,7 +51,10 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
       return;
     }
     if (isPdfError(e, 'UNSUPPORTED_SECURITY')) {
-      ui.showError(t('dialogs.error.title'), t('dialogs.error.unsupportedSecurity', { name: file.name }));
+      ui.showError(
+        t('dialogs.error.title'),
+        t('dialogs.error.unsupportedSecurity', { name: file.name }),
+      );
       return;
     }
     // A failed wasm malloc, or the browser refusing a big ArrayBuffer.

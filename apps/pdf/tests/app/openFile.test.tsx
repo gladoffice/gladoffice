@@ -8,7 +8,10 @@ import { LARGE_FILE_BYTES, useFileActions } from '@/app/hooks/useFileActions';
 import { initI18n } from '@/app/i18n';
 
 /** A file that reports `size` bytes without allocating them. */
-const fileOfSize = (size: number): OpenedFile => ({ name: 'big.pdf', bytes: { length: size } as Uint8Array });
+const fileOfSize = (size: number): OpenedFile => ({
+  name: 'big.pdf',
+  bytes: { length: size } as Uint8Array,
+});
 
 const openBytes = vi.fn<(file: OpenedFile, password?: string) => Promise<void>>();
 const saveAs = vi.fn<Platform['saveAs']>();
@@ -66,7 +69,8 @@ describe('one document per editor', () => {
 
   it('asks the shell to save and to open files', () => {
     const events: string[] = [];
-    const record = (event: Event) => events.push(`${event.type}:${JSON.stringify((event as CustomEvent).detail ?? null)}`);
+    const record = (event: Event) =>
+      events.push(`${event.type}:${JSON.stringify((event as CustomEvent).detail ?? null)}`);
     window.addEventListener('gladoffice-save-request', record);
     window.addEventListener('gladoffice-open-request', record);
     const { result } = renderHook(() => useFileActions());
@@ -75,6 +79,10 @@ describe('one document per editor', () => {
     result.current.open();
     window.removeEventListener('gladoffice-save-request', record);
     window.removeEventListener('gladoffice-open-request', record);
-    expect(events).toEqual(['gladoffice-save-request:{"saveAs":false}', 'gladoffice-save-request:{"saveAs":true}', 'gladoffice-open-request:null']);
+    expect(events).toEqual([
+      'gladoffice-save-request:{"saveAs":false}',
+      'gladoffice-save-request:{"saveAs":true}',
+      'gladoffice-open-request:null',
+    ]);
   });
 });

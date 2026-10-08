@@ -21,7 +21,8 @@ export const TESSDATA_PATH = 'pdf/tessdata';
 
 const posix = (path: string) => path.replaceAll('\\', '/');
 // The web config is bundled as CommonJS, where this ESM-only plugin arrives wrapped once more.
-const tailwindcss = ((tailwindModule as unknown as { default?: typeof tailwindModule }).default ?? tailwindModule) as typeof tailwindModule;
+const tailwindcss = ((tailwindModule as unknown as { default?: typeof tailwindModule }).default ??
+  tailwindModule) as typeof tailwindModule;
 
 /** `@/…` imports from this app, and browser builds of the conversion engines. */
 export function pdfResolve(): Plugin {
@@ -39,9 +40,11 @@ export function pdfResolve(): Plugin {
       if (!from.startsWith(`${packages}/pdf2docx/src/`)) return null;
       if (source === 'node:zlib') return `${src}/engine/convert/browser/zlib.ts`;
       const target = posix(resolve(dirname(from), source));
-      if (target === `${packages}/font-metrics/src/index`) return `${src}/engine/convert/browser/font-metrics.ts`;
+      if (target === `${packages}/font-metrics/src/index`)
+        return `${src}/engine/convert/browser/font-metrics.ts`;
       // pptx-engine's index adds a Node file writer; its browser entry has the rest.
-      if (target === `${packages}/pptx-engine/src/index`) return `${packages}/pptx-engine/src/browser.ts`;
+      if (target === `${packages}/pptx-engine/src/index`)
+        return `${packages}/pptx-engine/src/browser.ts`;
       return null;
     },
     load(id) {
@@ -57,7 +60,9 @@ function ocrLanguageFiles(): Plugin {
     name: 'gladoffice-pdf-tessdata',
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        const match = new RegExp(`^/${TESSDATA_PATH}/([a-z_]+\\.traineddata\\.gz)$`).exec(request.url ?? '');
+        const match = new RegExp(`^/${TESSDATA_PATH}/([a-z_]+\\.traineddata\\.gz)$`).exec(
+          request.url ?? '',
+        );
         if (!match) return next();
         try {
           const bytes = readFileSync(`${tessdata}/${match[1]}`);
@@ -70,7 +75,11 @@ function ocrLanguageFiles(): Plugin {
     },
     generateBundle() {
       for (const name of readdirSync(tessdata).filter((file) => file.endsWith('.traineddata.gz'))) {
-        this.emitFile({ type: 'asset', fileName: `${TESSDATA_PATH}/${name}`, source: readFileSync(`${tessdata}/${name}`) });
+        this.emitFile({
+          type: 'asset',
+          fileName: `${TESSDATA_PATH}/${name}`,
+          source: readFileSync(`${tessdata}/${name}`),
+        });
       }
     },
   };
@@ -80,7 +89,10 @@ function ocrLanguageFiles(): Plugin {
 export function gladofficePdf(): PluginOption[] {
   return [
     pdfResolve(),
-    react({ include: new RegExp(`^${appRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/src/.*\\.tsx?$`), babel: { plugins: ['babel-plugin-react-compiler'] } }),
+    react({
+      include: new RegExp(`^${appRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/src/.*\\.tsx?$`),
+      babel: { plugins: ['babel-plugin-react-compiler'] },
+    }),
     tailwindcss(),
     ocrLanguageFiles(),
   ];

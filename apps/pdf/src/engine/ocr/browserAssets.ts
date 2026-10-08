@@ -11,5 +11,9 @@ import type { OcrAssets } from './worker';
 
 export function browserOcrAssets(): OcrAssets {
   const absolute = (url: string) => new URL(url, document.baseURI).href;
-  return { workerPath: absolute(workerPath), corePath: absolute(corePath), langPath: absolute('pdf/tessdata') };
+  return {
+    workerPath: absolute(workerPath),
+    corePath: absolute(corePath),
+    langPath: absolute('pdf/tessdata'),
+  };
 }

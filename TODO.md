@@ -41,7 +41,7 @@
 - [x] 字体和 21 种语言的 OCR 数据都从自己的域名提供；Rare Han 字体 gzip 后 17.9 MB（原 30.7 MB 超过 25 MiB 限制）
 - [x] 界面 21 种语言（翻译由 Sonnet 子代理完成，键和占位符有单元测试）
 - [ ] 外壳实现 `setLang`/`setTheme` 调用（目前换语言会重新加载，主题走 `gladoffice-theme-changed`）
-- [ ] 验收用例补齐：编辑现有文字、转 pptx/xlsx、涂黑（redaction）的端到端测试
+- [ ] 验收用例补齐：编辑现有文字、涂黑（redaction）的端到端测试（转 docx/pptx/xlsx 已有）
 - [ ] gladoffice-pdf 原有的 Playwright 用例（编辑、表单、签名、CJK 等）只移植了打开/批注/保存/转换，其余待移植到 `e2e/web`
 - [ ] 转换时扫描页可接 tesseract OCR（现在扫描页保持图片）
 

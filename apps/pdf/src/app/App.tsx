@@ -30,14 +30,19 @@ export function App() {
   const annotSelected = useAnnotationStore((s) => s.selected !== null);
   const fieldSelected = useFormStore((s) => s.selected !== null);
   const tab = useViewStore((s) => s.tab);
-  const showProps = editing || (hasDoc && annotSelected) || (hasDoc && tab === 'forms' && fieldSelected);
+  const showProps =
+    editing || (hasDoc && annotSelected) || (hasDoc && tab === 'forms' && fieldSelected);
   useKeyboardShortcuts();
 
   return (
     <Tooltip.Provider>
-      <div className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900"
+      <div
+        className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900"
         onKeyDownCapture={(e) => {
-          if (useUiStore.getState().busy === 'textFonts') { e.preventDefault(); e.stopPropagation(); }
+          if (useUiStore.getState().busy === 'textFonts') {
+            e.preventDefault();
+            e.stopPropagation();
+          }
         }}
         onBeforeInputCapture={(e) => {
           if (useUiStore.getState().busy === 'textFonts') e.preventDefault();
@@ -48,7 +53,9 @@ export function App() {
           {hasDoc && <LeftPanel />}
           <main className="relative flex min-w-0 flex-1 flex-col">
             {hasDoc && <FindBar />}
-            <div className="relative min-h-0 flex-1">{hasDoc ? <PageStage /> : <WelcomeScreen />}</div>
+            <div className="relative min-h-0 flex-1">
+              {hasDoc ? <PageStage /> : <WelcomeScreen />}
+            </div>
           </main>
           {showProps && <PropertiesPanel />}
         </div>
@@ -58,13 +65,29 @@ export function App() {
         <ErrorDialog />
         <Dialogs />
         {busy && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white/40" data-testid="busy">
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-white/40"
+            data-testid="busy"
+          >
             <div className="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
               <span>
                 {busy === 'textFonts' ? t('status.loadingTextFont') : t('status.working')}
-                {busyDetail && <span className="block text-[12px] text-slate-500" data-testid="busy-detail">{busyDetail}</span>}
-                {busyCancel && <button type="button" onClick={busyCancel} className="mt-2 rounded border border-slate-300 px-3 py-1 text-sm" data-testid="busy-cancel">{t('common.cancel')}</button>}
+                {busyDetail && (
+                  <span className="block text-[12px] text-slate-500" data-testid="busy-detail">
+                    {busyDetail}
+                  </span>
+                )}
+                {busyCancel && (
+                  <button
+                    type="button"
+                    onClick={busyCancel}
+                    className="mt-2 rounded border border-slate-300 px-3 py-1 text-sm"
+                    data-testid="busy-cancel"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                )}
               </span>
             </div>
           </div>

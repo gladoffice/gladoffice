@@ -236,7 +236,7 @@ test('pdf: annotate, save and reopen a valid PDF', async ({ page }, testInfo) =>
   await expect(reopened.getByTestId('page-0').locator('canvas').first()).toBeVisible()
 })
 
-test('pdf converts to docx in the browser', async ({ page }, testInfo) => {
+test('pdf converts to docx, pptx and xlsx in the browser', async ({ page }, testInfo) => {
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
   await openFile(page, await samplePdf(testInfo, 'convert.pdf'))
@@ -253,6 +253,30 @@ test('pdf converts to docx in the browser', async ({ page }, testInfo) => {
   const body = await docx.file('word/document.xml')!.async('string')
   expect(body).toContain('GladOffice PDF browser test')
   expect(body).toContain('second line of body text')
+  const convert = async (testId: string, name: string) => {
+    const next = page.waitForEvent('download')
+    await frame.getByTestId(testId).click()
+    const result = await next
+    expect(result.suggestedFilename()).toBe(name)
+    const target = testInfo.outputPath(name)
+    await result.saveAs(target)
+    return JSZip.loadAsync(await readFile(target))
+  }
+  const pptx = await convert('convert-to-powerpoint', 'convert.pptx')
+  expect(await pptx.file('ppt/slides/slide1.xml')!.async('string')).toContain(
+    'GladOffice PDF browser test',
+  )
+  const xlsx = await convert('convert-to-excel', 'convert.xlsx')
+  const cells = await Promise.all(
+    Object.keys(xlsx.files)
+      .filter((path) => /^xl\/(?:sharedStrings|worksheets\/sheet\d+)\.xml$/.test(path))
+      .map((path) => xlsx.file(path)!.async('string')),
+  )
+  expect(cells.join('\n')).toContain('GladOffice PDF browser test')
   const origin = new URL(page.url()).origin
-  expect(requests.filter((url) => !url.startsWith(origin) && !url.startsWith('blob:') && !url.startsWith('data:'))).toEqual([])
+  expect(
+    requests.filter(
+      (url) => !url.startsWith(origin) && !url.startsWith('blob:') && !url.startsWith('data:'),
+    ),
+  ).toEqual([])
 })
