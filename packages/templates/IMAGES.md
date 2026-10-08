@@ -7,7 +7,7 @@ Commands below run from `packages/templates/`.
 ## 1. Why images matter
 
 A gallery is judged at thumbnail size, in half a second. A layout with a striking image reads as
-*finished*; the same layout with grey placeholder frames reads as a wireframe. Images are also where a
+_finished_; the same layout with grey placeholder frames reads as a wireframe. Images are also where a
 template gets its personality: the material world of its subject — salt marsh at dawn, glazed
 porcelain, hand-dyed alpaca yarn — is what makes it feel made for someone.
 
@@ -125,18 +125,18 @@ Code art can be gorgeous when it commits to a medium:
 
 `assets/manifest.json` records every file in `assets/img/`:
 
-| field | meaning |
-|---|---|
-| `kind` | `photo` · `illustration` · `texture` · `pattern` · `graphic` |
-| `method` | `native` (agent's own image tool) · `api` (`gen.mjs`) · `code` (`art.mjs`) |
-| `generator` | tool/model, e.g. `openai:gpt-image-2.5-sunburst`, `code-art (html) rendered in Chromium` |
-| `prompt` | exact prompt — required for `native` and `api` |
-| `source` | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code` |
-| `author` | the model that made the image |
-| `license` | default `CC0-1.0` |
-| `createdAt` | `YYYY-MM-DD` |
-| `width` · `height` · `bytes` | measured by the tools; the validator re-checks them |
-| `description` | optional alt-text style description |
+| field                        | meaning                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| `kind`                       | `photo` · `illustration` · `texture` · `pattern` · `graphic`                                   |
+| `method`                     | `native` (agent's own image tool) · `api` (`gen.mjs`) · `code` (`art.mjs`)                     |
+| `generator`                  | tool/model, e.g. `openai:gpt-image-2.5-sunburst`, `code-art (html) rendered in Chromium`       |
+| `prompt`                     | exact prompt — required for `native` and `api`                                                 |
+| `source`                     | code source path relative to `assets/`, e.g. `src/tidal-marsh-dawn.html` — required for `code` |
+| `author`                     | the model that made the image                                                                  |
+| `license`                    | default `CC0-1.0`                                                                              |
+| `createdAt`                  | `YYYY-MM-DD`                                                                                   |
+| `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                            |
+| `description`                | optional alt-text style description                                                            |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
