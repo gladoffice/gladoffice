@@ -1,0 +1,9 @@
+/* Class sources are this app's own files (the build runs from apps/web). */
+@import 'tailwindcss' source('../');
+
+html,
+body,
+#editor-root {
+  height: 100%;
+  margin: 0;
+}

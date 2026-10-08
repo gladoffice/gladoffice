@@ -1,0 +1,66 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The editor is styled with Tailwind's palette. In GladOffice its neutral and
+   accent scales point at the suite's chrome tokens (packages/ui/src/tokens.css),
+   so light and dark follow the shell's theme. The editor runs alone in its
+   frame, so the whole document (portalled menus and dialogs included) is chrome.
+   Document content (pages, signature pads) opts back out with .pdf-paper. */
+
+:root {
+  --accent: #c43e1c;
+  --accent-dark: #a33517;
+  --accent-soft: #fbeae5;
+  --pdf-on-accent: #ffffff;
+
+  --color-white: var(--surface);
+  --color-slate-50: var(--surface-subtle);
+  --color-slate-100: var(--bg-hover-subtle);
+  --color-slate-200: var(--border);
+  --color-slate-300: var(--border-strong);
+  --color-slate-400: var(--text-tertiary);
+  --color-slate-500: var(--text-muted);
+  --color-slate-600: var(--text-secondary);
+  --color-slate-700: var(--text);
+  --color-slate-800: var(--text);
+  --color-slate-900: var(--text-primary);
+  --color-blue-50: var(--accent-soft);
+  --color-blue-100: var(--accent-soft);
+  --color-blue-300: var(--accent);
+  --color-blue-400: var(--accent);
+  --color-blue-500: var(--accent);
+  --color-blue-600: var(--accent);
+  --color-blue-700: var(--accent-dark);
+  --color-blue-800: var(--accent-dark);
+  --color-blue-900: var(--accent-dark);
+  /* Edit-mode overlays (TextRunOverlay.css, AnnotationOutline.css). */
+  --c-primary: var(--accent);
+  --c-text-subtle: var(--text-muted);
+}
+
+[data-theme='dark'] {
+  --accent: #e8663f;
+  --accent-dark: #d4552f;
+  --accent-soft: #43261d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    --accent: #e8663f;
+    --accent-dark: #d4552f;
+    --accent-soft: #43261d;
+  }
+}
+
+/* Paper keeps Tailwind's own colours in both themes. */
+.pdf-paper {
+  --color-white: #ffffff;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+}

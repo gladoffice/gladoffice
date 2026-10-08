@@ -1,0 +1,153 @@
+/** Protect tab actions: security, redaction, signatures. */
+import { create } from 'zustand';
+import type { Rect } from '@/engine/pdfium/links';
+import { clearMetadata } from '@/engine/pdfium/metadata';
+import { applyRedactions, listRedactions, markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
+import { encryptDocument, isEncrypted, isOwnerUnlocked, removeEncryption } from '@/engine/pdfium/security';
+import { createSelfSignedId, loadPkcs12, signDocument, verifySignatures, type DigitalId, type SignatureReport } from '@/engine/sign';
+import type { SignOptions } from '@/engine/sign';
+import { getPlatform, type OpenedFile } from '@/platform';
+import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { useUiStore } from '@/app/stores/uiStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { trustedCertificateBytes } from './trustStore';
+
+export const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
+
+interface SignState {
+  /** The digital ID loaded or created in this session. */
+  id: DigitalId | null;
+  idLabel: string;
+  setId(id: DigitalId | null, label?: string): void;
+}
+
+export const useSignStore = create<SignState>((set) => ({
+  id: null,
+  idLabel: '',
+  setId(id, label = '') {
+    set({ id, idLabel: id ? label || id.subject : '' });
+  },
+}));
+
+export interface ProtectOptions {
+  userPassword: string;
+  ownerPassword: string;
+  permissions: number;
+}
+
+export const protectActions = {
+  // --- security ---------------------------------------------------------
+  async protect(opts: ProtectOptions): Promise<boolean> {
+    const owner = opts.ownerPassword || opts.userPassword;
+    return runDocumentOp('protect', (doc) => encryptDocument(doc, { userPassword: opts.userPassword, ownerPassword: owner, permissions: opts.permissions }), {
+      password: opts.userPassword || null,
+    });
+  },
+
+  /** True when the current document needs an owner password before its security can be removed. */
+  needsOwnerPassword(): boolean {
+    const doc = useDocumentStore.getState().doc;
+    return !!doc && isEncrypted(doc) && !isOwnerUnlocked(doc);
+  },
+
+  async removeSecurity(ownerPassword?: string): Promise<boolean> {
+    return runDocumentOp('removeSecurity', (doc) => removeEncryption(doc, ownerPassword), { save: (doc) => doc.saveWithoutSecurity(), password: null });
+  },
+
+  async removeMetadata(): Promise<boolean> {
+    return runDocumentOp('removeMetadata', (doc) => clearMetadata(doc));
+  },
+
+  // --- redaction --------------------------------------------------------
+  markText(pageIndex: number, quads: Rect[]): Promise<boolean> {
+    return runDocumentOp('redactMark', (doc) => {
+      markTextRedaction(doc, pageIndex, quads);
+    });
+  },
+
+  markArea(pageIndex: number, rect: Rect): Promise<boolean> {
+    return runDocumentOp('redactMark', (doc) => {
+      markAreaRedaction(doc, pageIndex, rect);
+    });
+  },
+
+  redactionCount(): number {
+    const doc = useDocumentStore.getState().doc;
+    if (!doc) return 0;
+    try {
+      return listRedactions(doc).length;
+    } catch {
+      return 0;
+    }
+  },
+
+  applyRedactions(rasterizePages: boolean): Promise<boolean> {
+    const password = useDocumentStore.getState().password;
+    return runBytesOp('redactApply', async (bytes) => {
+      // Work on a private document: a failed sanitisation cannot half-redact the viewer.
+      const doc = await PdfDocument.open(bytes, password);
+      try {
+        if (!applyRedactions(doc, { rasterizePages })) return bytes;
+        return doc.save();
+      } finally { doc.dispose(); }
+    });
+  },
+
+  // --- signatures -------------------------------------------------------
+  async pickIdFile(): Promise<OpenedFile | null> {
+    const files = await getPlatform().openFiles({ filters: [P12_FILTER] });
+    return files[0] ?? null;
+  },
+
+  loadId(file: OpenedFile, password: string): DigitalId {
+    const id = loadPkcs12(file.bytes, password);
+    useSignStore.getState().setId(id, `${id.subject} (${file.name})`);
+    return id;
+  },
+
+  async createId(opts: { name: string; email?: string; organization?: string; password: string; years: number }): Promise<DigitalId | null> {
+    const ui = useUiStore.getState();
+    ui.setBusy('createId');
+    try {
+      const { id, p12 } = await createSelfSignedId({ name: opts.name, email: opts.email, organization: opts.organization, password: opts.password, days: Math.round(opts.years * 365) });
+      useSignStore.getState().setId(id, id.subject);
+      const safe = opts.name.replace(/[^\w.-]+/g, '_') || 'digital-id';
+      await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER]);
+      return id;
+    } catch (e) {
+      ui.showError('Digital ID', e instanceof Error ? e.message : String(e));
+      return null;
+    } finally {
+      ui.setBusy(null);
+    }
+  },
+
+  async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
+    const id = useSignStore.getState().id;
+    if (!id) return false;
+    const ok = await runBytesOp('sign', (bytes) => signDocument(bytes, { ...opts, id, trustedCertificates: trustedCertificateBytes() }));
+    if (ok) {
+      useViewStore.getState().setTool('hand');
+      useViewStore.getState().setLeftPanel('signatures');
+    }
+    return ok;
+  },
+
+  verify(): SignatureReport[] {
+    const st = useDocumentStore.getState();
+    if (!st.doc || !st.file) return [];
+    try {
+      return verifySignatures(st.doc, st.file.bytes);
+    } catch {
+      return [];
+    }
+  },
+  async verifyDetailed(): Promise<SignatureReport[]> {
+    const { verifySignaturesDetailed } = await import('@/engine/sign/verifyDetailed');
+    const st = useDocumentStore.getState();
+    if (!st.doc || !st.file) return [];
+    return verifySignaturesDetailed(st.doc, st.file.bytes, trustedCertificateBytes());
+  },
+};

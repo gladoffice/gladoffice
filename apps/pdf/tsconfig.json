@@ -1,9 +1,35 @@
 {
-  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "useUnknownInCatchVariables": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@gladoffice/i18n": ["../../packages/i18n/src/index.ts"],
+      "@gladoffice/platform": ["../../packages/platform/src/index.ts"],
+      "@gladoffice/pdf2docx": ["../../packages/pdf2docx/src/index.ts"],
+      "@gladoffice/ui": ["../../packages/ui/src/index.ts"]
+    }
   },
-  "include": ["src", "vite.renderer.config.ts", "../../packages/pdf2docx/src/bidi-js.d.ts"]
+  "include": [
+    "src",
+    "tests",
+    "vite.gladoffice.ts",
+    "vitest.config.ts",
+    "../../packages/pdf2docx/src/bidi-js.d.ts"
+  ]
 }

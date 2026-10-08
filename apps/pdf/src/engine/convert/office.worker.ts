@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * PDF → Word / PowerPoint / Excel in the browser, off the UI thread, through
+ * the pdf2docx engine. The worker loads the editor's own PDFium WASM file (the
+ * same URL), so the build ships one PDFium binary for viewing and converting.
+ */
+import {
+  convertPdfToDocx,
+  convertPdfToPptx,
+  convertPdfToXlsx,
+  type PdfiumModule,
+} from '@gladoffice/pdf2docx';
+import { configurePdfium, getPdfium, type PdfiumSource } from '../pdfium/module';
+import type { OfficeTarget } from './office';
+
+export interface OfficeRequest {
+  bytes: Uint8Array;
+  target: OfficeTarget;
+  source: PdfiumSource;
+}
+
+export type OfficeResponse =
+  | { type: 'progress'; page: number; total: number }
+  | { type: 'done'; bytes: Uint8Array; scanned: boolean }
+  | { type: 'error'; message: string };
+
+const host = globalThis as unknown as {
+  onmessage: (event: MessageEvent<OfficeRequest>) => void;
+  postMessage(value: OfficeResponse, transfer?: Transferable[]): void;
+};
+
+// The engine reads optional debug switches from process.env, which workers lack.
+(globalThis as { process?: { env: Record<string, string | undefined> } }).process ??= { env: {} };
+
+host.onmessage = async ({ data }) => {
+  try {
+    configurePdfium(data.source);
+    const pdfium = (await getPdfium()).pdfium as unknown as PdfiumModule;
+    const options = {
+      pdfium,
+      onProgress: (page: number, total: number) =>
+        host.postMessage({ type: 'progress', page, total }),
+    };
+    const result =
+      data.target === 'docx'
+        ? await convertPdfToDocx(data.bytes, options).then((r) => ({
+            bytes: r.docx,
+            scanned: r.scannedDocument,
+          }))
+        : data.target === 'pptx'
+          ? await convertPdfToPptx(data.bytes, options).then((r) => ({
+              bytes: r.pptx,
+              scanned: r.scannedDocument,
+            }))
+          : await convertPdfToXlsx(data.bytes, options).then((r) => ({
+              bytes: r.xlsx,
+              scanned: r.scannedDocument,
+            }));
+    host.postMessage({ type: 'done', ...result }, [result.bytes.buffer as ArrayBuffer]);
+  } catch (error) {
+    host.postMessage({
+      type: 'error',
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+};

@@ -1,0 +1,41 @@
+/**
+ * What the editor needs from its host. In GladOffice the shell owns the open
+ * document, tabs, recent files and saving it; the editor only asks the host
+ * for extra input files and hands it derived output files (exports, copies).
+ */
+
+export interface OpenedFile {
+  name: string;
+  bytes: Uint8Array;
+}
+
+export interface SaveResult {
+  ok: boolean;
+  name?: string;
+  /** True when the user dismissed the dialog. */
+  cancelled?: boolean;
+}
+
+export interface FileFilter {
+  name: string;
+  extensions: string[];
+}
+
+export interface OpenOptions {
+  multiple?: boolean;
+  filters?: FileFilter[];
+}
+
+export interface Platform {
+  openFiles(opts?: OpenOptions): Promise<OpenedFile[]>;
+  /** Save a derived file (export, extracted pages, a converted copy) where the user chooses. */
+  saveAs(suggestedName: string, bytes: Uint8Array, filters?: FileFilter[]): Promise<SaveResult>;
+  /** Open a link from the document in a new browser tab. */
+  openExternal(url: string): Promise<void>;
+}
+
+export const PDF_FILTER: FileFilter = { name: 'PDF', extensions: ['pdf'] };
+export const IMAGE_FILTER: FileFilter = {
+  name: 'Images',
+  extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'],
+};

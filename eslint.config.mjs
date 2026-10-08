@@ -69,6 +69,15 @@ export default tseslint.config(
     },
   },
   {
+    // gladoffice-pdf's engine initialises state it then sets on every path
+    // (`let ok = false; try { …; ok = true }`); it was linted with oxlint,
+    // which has no such rule.
+    files: ['apps/pdf/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-useless-assignment': 'off',
+    },
+  },
+  {
     // Classic hooks rules only; the React-Compiler rule set (refs, purity,
     // immutability, …) is not adopted yet.
     files: ['**/*.tsx'],

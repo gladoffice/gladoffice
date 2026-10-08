@@ -1,0 +1,58 @@
+import { describe, expect, it, beforeAll } from 'vitest';
+import '../engine/helpers/pdfium';
+import { makeFixture } from '../engine/helpers/fixtures';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { useHistoryStore } from '@/app/stores/historyStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { pageActions } from '@/app/document/pageActions';
+import { redoDocumentOp, undoDocumentOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
+
+describe('document operations pipeline', () => {
+  beforeAll(async () => {
+    await useDocumentStore.getState().openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+  });
+
+  it.each(['mutation', 'serialization'])('preserves the open document and history when %s fails', async (stage) => {
+    const state = useDocumentStore.getState();
+    const original = state.doc!;
+    const count = readFields(original, 0).length;
+    const historyLength = useHistoryStore.getState().past.length;
+    const ok = await runDocumentOp('field', (doc) => {
+      createField(doc, 0, { type: FIELD.TEXTFIELD, name: 'Should not survive', rect: { left: 10, bottom: 10, right: 100, top: 30 } });
+      if (stage === 'mutation') throw new Error('Injected mutation failure');
+    }, stage === 'serialization' ? { save: () => { throw new Error('Injected serialization failure'); } } : {});
+    expect(ok).toBe(false);
+    expect(useDocumentStore.getState().doc).toBe(original);
+    expect(readFields(original, 0)).toHaveLength(count);
+    expect(useHistoryStore.getState().past).toHaveLength(historyLength);
+  });
+
+  it('rotates through the pipeline with undo/redo', async () => {
+    expect(await pageActions.rotate([0], 1)).toBe(true);
+    const st = useDocumentStore.getState();
+    expect(st.pages[0]!.rotation).toBe(1);
+    expect(st.dirty).toBe(true);
+    expect(useHistoryStore.getState().past).toHaveLength(1);
+    expect(await undoDocumentOp()).toBe(true);
+    expect(useDocumentStore.getState().pages[0]!.rotation).toBe(0);
+    expect(await redoDocumentOp()).toBe(true);
+    expect(useDocumentStore.getState().pages[0]!.rotation).toBe(1);
+  });
+
+  it('reorders, inserts and deletes', async () => {
+    await useDocumentStore.getState().openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+    useViewStore.getState().setSelectedPages([1]);
+    expect(await pageActions.moveTo([1], 0)).toBe(true);
+    let st = useDocumentStore.getState();
+    expect(Math.round(st.pages[0]!.width)).toBe(842);
+    expect(useViewStore.getState().selectedPages).toEqual([]);
+    expect(await pageActions.insertBlank(1, 2, { width: 300, height: 300 })).toBe(true);
+    st = useDocumentStore.getState();
+    expect(st.pages.map((p) => Math.round(p.width))).toEqual([842, 300, 300, 595]);
+    expect(await pageActions.delete([1, 2])).toBe(true);
+    expect(useDocumentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([842, 595]);
+    expect(await pageActions.duplicate([0])).toBe(true);
+    expect(useDocumentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([842, 842, 595]);
+  });
+});

@@ -64,8 +64,14 @@ provider is configured.
     (`rebuild`, `rebuild-pptx`, `rebuild-xlsx`). This replaces gladoffice-pdf's
     LibreOffice-only path.
   - One PDFium WASM file, shared with `pdf2docx`.
+- **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
+  A PDF made from the open one (combined, from images, from HTML) is saved as a new
+  file; it never replaces the open document.
+- **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
+  converter skips line fitting and assumes the common Windows/macOS families. Scanned
+  pages stay images (OCR first for editable text).
 - **OCR:** tesseract with English bundled. Other languages are fetched on demand from
-  our origin (tessdata `fast`).
+  our origin (tessdata `fast`, the 21 UI languages).
 - **Languages:** the UI is translated from 4 languages to 21.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`

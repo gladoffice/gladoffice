@@ -1,0 +1,99 @@
+import { Tooltip } from 'radix-ui';
+import { useTranslation } from 'react-i18next';
+import { Ribbon } from './components/ribbon/Ribbon';
+import { LeftPanel } from './components/panels/LeftPanel';
+import { PageStage } from './components/stage/PageStage';
+import { StatusBar } from './components/StatusBar';
+import { WelcomeScreen } from './components/WelcomeScreen';
+import { PasswordDialog } from './components/dialogs/PasswordDialog';
+import { ErrorDialog } from './components/dialogs/ErrorDialog';
+import { Dialogs } from './components/dialogs/Dialogs';
+import { FindBar } from './components/FindBar';
+import { useUiStore } from './stores/uiStore';
+import { useAnnotationStore } from './stores/annotationStore';
+import { useFormStore } from './forms/formActions';
+import { Toasts } from './components/Toasts';
+import { useDocumentStore } from './stores/documentStore';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useViewStore } from './stores/viewStore';
+import { PropertiesPanel } from './components/panels/PropertiesPanel';
+import { EditorHotkeys } from './editor/EditorHotkeys';
+
+export function App() {
+  const { t } = useTranslation();
+  const hasDoc = useDocumentStore((s) => s.doc !== null);
+  const tool = useViewStore((s) => s.tool);
+  const editing = hasDoc && (tool === 'edit' || tool === 'addText');
+  const busy = useUiStore((s) => s.busy);
+  const busyDetail = useUiStore((s) => s.busyDetail);
+  const busyCancel = useUiStore((s) => s.busyCancel);
+  const annotSelected = useAnnotationStore((s) => s.selected !== null);
+  const fieldSelected = useFormStore((s) => s.selected !== null);
+  const tab = useViewStore((s) => s.tab);
+  const showProps =
+    editing || (hasDoc && annotSelected) || (hasDoc && tab === 'forms' && fieldSelected);
+  useKeyboardShortcuts();
+
+  return (
+    <Tooltip.Provider>
+      <div
+        className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900"
+        onKeyDownCapture={(e) => {
+          if (useUiStore.getState().busy === 'textFonts') {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        onBeforeInputCapture={(e) => {
+          if (useUiStore.getState().busy === 'textFonts') e.preventDefault();
+        }}
+      >
+        <Ribbon />
+        <div className="flex min-h-0 flex-1">
+          {hasDoc && <LeftPanel />}
+          <main className="relative flex min-w-0 flex-1 flex-col">
+            {hasDoc && <FindBar />}
+            <div className="relative min-h-0 flex-1">
+              {hasDoc ? <PageStage /> : <WelcomeScreen />}
+            </div>
+          </main>
+          {showProps && <PropertiesPanel />}
+        </div>
+        {editing && <EditorHotkeys />}
+        <StatusBar />
+        <PasswordDialog />
+        <ErrorDialog />
+        <Dialogs />
+        {busy && (
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-white/40"
+            data-testid="busy"
+          >
+            <div className="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+              <span>
+                {busy === 'textFonts' ? t('status.loadingTextFont') : t('status.working')}
+                {busyDetail && (
+                  <span className="block text-[12px] text-slate-500" data-testid="busy-detail">
+                    {busyDetail}
+                  </span>
+                )}
+                {busyCancel && (
+                  <button
+                    type="button"
+                    onClick={busyCancel}
+                    className="mt-2 rounded border border-slate-300 px-3 py-1 text-sm"
+                    data-testid="busy-cancel"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                )}
+              </span>
+            </div>
+          </div>
+        )}
+        <Toasts />
+      </div>
+    </Tooltip.Provider>
+  );
+}

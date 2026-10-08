@@ -1,0 +1,15 @@
+import type { Platform } from './types';
+
+export * from './types';
+
+let platform: Platform | null = null;
+
+/** The host installs its file access before the app mounts (see src/web/index.ts). */
+export function setPlatform(p: Platform): void {
+  platform = p;
+}
+
+export function getPlatform(): Platform {
+  if (!platform) throw new Error('The PDF editor has no host platform.');
+  return platform;
+}

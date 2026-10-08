@@ -1,2 +1,6 @@
-# SPDX-License-Identifier: Apache-2.0
-/dist-web-test/
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+*.log

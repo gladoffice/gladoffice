@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { PdfDocument } from '@/engine/pdfium/document';
+import {
+  chunkRanges,
+  deletePages,
+  extractPages,
+  getPageBoxes,
+  importPages,
+  insertBlankPage,
+  mergeDocuments,
+  parsePageRanges,
+  replacePages,
+  rotatePages,
+  setCropBox,
+  splitByRanges,
+} from '@/engine/pdfium/pages';
+import { makeFixture } from './helpers/fixtures';
+import { getPdfium } from '@/engine/pdfium/module';
+import { saveDocumentBytes } from './helpers/fixtures';
+
+/** Pages of distinct widths 100, 200, 300 … so order is observable. */
+async function distinctPages(n: number): Promise<Uint8Array> {
+  const m = await getPdfium();
+  const doc = m.FPDF_CreateNewDocument();
+  for (let i = 0; i < n; i++) {
+    const p = m.FPDFPage_New(doc, i, 100 * (i + 1), 500);
+    m.FPDF_ClosePage(p);
+  }
+  const bytes = saveDocumentBytes(m, doc);
+  m.FPDF_CloseDocument(doc);
+  return bytes;
+}
+
+const widths = (doc: PdfDocument) => doc.allPageInfos().map((p) => Math.round(p.width));
+
+describe('page operations', () => {
+  it('inserts a blank page', async () => {
+    const doc = await PdfDocument.open(await distinctPages(2));
+    insertBlankPage(doc, 1, { width: 400, height: 400 });
+    expect(widths(doc)).toEqual([100, 400, 200]);
+    const saved = doc.save();
+    doc.dispose();
+    const re = await PdfDocument.open(saved);
+    expect(widths(re)).toEqual([100, 400, 200]);
+    re.dispose();
+  });
+
+  it('deletes pages and refuses to empty the document', async () => {
+    const doc = await PdfDocument.open(await distinctPages(4));
+    deletePages(doc, [0, 2]);
+    expect(widths(doc)).toEqual([200, 400]);
+    expect(() => deletePages(doc, [0, 1])).toThrow();
+    doc.dispose();
+  });
+
+  it('rotates pages relatively', async () => {
+    const doc = await PdfDocument.open(await distinctPages(2));
+    rotatePages(doc, [1], 1);
+    rotatePages(doc, [1], 1);
+    expect(doc.pageInfo(1).rotation).toBe(2);
+    rotatePages(doc, [1], -3);
+    expect(doc.pageInfo(1).rotation).toBe(3);
+    expect(doc.pageInfo(0).rotation).toBe(0);
+    doc.dispose();
+  });
+
+  it('imports, replaces and extracts pages', async () => {
+    const doc = await PdfDocument.open(await distinctPages(2));
+    const inserted = await importPages(doc, await makeFixture('two-pages'), 2);
+    expect(inserted).toBe(2);
+    expect(widths(doc)).toEqual([100, 200, 595, 842]);
+    await replacePages(doc, [0], await distinctPages(3), [2]);
+    expect(widths(doc)).toEqual([300, 200, 595, 842]);
+    const extracted = await extractPages(doc, [3, 1]);
+    const ex = await PdfDocument.open(extracted);
+    expect(widths(ex)).toEqual([842, 200]);
+    ex.dispose();
+    doc.dispose();
+  });
+
+  it('crops pages', async () => {
+    const doc = await PdfDocument.open(await distinctPages(1));
+    setCropBox(doc, [0], { left: 10, bottom: 20, right: 60, top: 120 });
+    expect(getPageBoxes(doc, 0).crop).toEqual({ left: 10, bottom: 20, right: 60, top: 120 });
+    const saved = doc.save();
+    doc.dispose();
+    const re = await PdfDocument.open(saved);
+    expect(Math.round(re.pageInfo(0).width)).toBe(50);
+    expect(Math.round(re.pageInfo(0).height)).toBe(100);
+    re.dispose();
+  });
+
+  it('parses page ranges', () => {
+    expect(parsePageRanges('1-3,5', 6)).toEqual([0, 1, 2, 4]);
+    expect(parsePageRanges('4-', 6)).toEqual([3, 4, 5]);
+    expect(parsePageRanges('-2', 6)).toEqual([0, 1]);
+    expect(parsePageRanges('2,2,1', 6)).toEqual([1, 0]);
+    expect(parsePageRanges('7', 6)).toBeNull();
+    expect(parsePageRanges('3-1', 6)).toBeNull();
+    expect(parsePageRanges('a', 6)).toBeNull();
+    expect(chunkRanges(5, 2)).toEqual([[0, 1], [2, 3], [4]]);
+  });
+
+  it('splits and merges', async () => {
+    const parts = await splitByRanges(await distinctPages(3), [[0, 1], [2]]);
+    expect(parts).toHaveLength(2);
+    const merged = await PdfDocument.open(await mergeDocuments([parts[1]!, parts[0]!]));
+    expect(widths(merged)).toEqual([300, 100, 200]);
+    merged.dispose();
+  });
+});
