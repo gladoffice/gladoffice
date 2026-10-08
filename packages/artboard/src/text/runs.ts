@@ -1,0 +1,337 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
+
+/**
+ * The rich-text model of a text element (docs/spec/editors.md, Rich text): paragraphs of
+ * runs that override the element's base style. `text` always mirrors the run texts joined
+ * by `\n`, and `paragraphs` is kept canonical (absent when nothing is overridden). Every
+ * change to styled text goes through this module so the two never drift.
+ */
+
+export const RUN_STYLE_KEYS = [
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'italic',
+  'underline',
+  'strike',
+  'color',
+  'letterSpacing',
+] as const satisfies readonly (keyof TextRunStyle)[]
+
+export type RunStyleKey = (typeof RUN_STYLE_KEYS)[number]
+
+/** a run's resolved look: the base style with its overrides applied */
+export type ResolvedRunStyle = Required<TextRunStyle>
+
+/** the element's base style */
+export function baseStyle(el: TextElement): ResolvedRunStyle {
+  return {
+    fontFamily: el.fontFamily,
+    fontSize: el.fontSize,
+    fontWeight: el.fontWeight,
+    italic: el.italic,
+    underline: el.underline,
+    strike: el.strike,
+    color: el.color,
+    letterSpacing: el.letterSpacing,
+  }
+}
+
+/** a run's overrides only (no text) */
+export function runOverrides(run: TextRunStyle): TextRunStyle {
+  const out: Record<string, unknown> = {}
+  for (const k of RUN_STYLE_KEYS) if (run[k] !== undefined) out[k] = run[k]
+  return out as TextRunStyle
+}
+
+export function hasOverrides(run: TextRunStyle): boolean {
+  return RUN_STYLE_KEYS.some((k) => run[k] !== undefined)
+}
+
+export function resolveStyle(el: TextElement, run: TextRunStyle): ResolvedRunStyle {
+  return { ...baseStyle(el), ...runOverrides(run) }
+}
+
+/** The element's paragraphs; plain text reads as one unstyled run per line. */
+export function textParagraphs(el: Pick<TextElement, 'text' | 'paragraphs'>): TextParagraph[] {
+  if (el.paragraphs?.length) return el.paragraphs
+  return el.text.split('\n').map((line) => ({ runs: [{ text: line }] }))
+}
+
+export function paragraphsText(paragraphs: TextParagraph[]): string {
+  return paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+}
+
+/** the font families a text element draws with */
+export function textFamilies(el: TextElement): string[] {
+  const out = new Set([el.fontFamily])
+  for (const p of el.paragraphs ?? []) for (const r of p.runs) if (r.fontFamily) out.add(r.fontFamily)
+  return [...out]
+}
+
+/** every run with a style, including the empty run of an empty paragraph */
+export function allRuns(el: TextElement): TextRun[] {
+  return textParagraphs(el).flatMap((p) => p.runs)
+}
+
+const sameOverrides = (a: TextRunStyle, b: TextRunStyle) =>
+  RUN_STYLE_KEYS.every((k) => a[k] === b[k])
+
+/**
+ * Bring `el.paragraphs` into canonical form and refresh `el.text` (mutates `el`):
+ * overrides equal to the base go, an override every run shares moves into the base,
+ * equal neighbours merge, empty runs go (an empty paragraph keeps one), and
+ * `paragraphs` is removed when no run overrides anything.
+ */
+export function normalizeText(el: TextElement): void {
+  if (!el.paragraphs) return
+  const paras = el.paragraphs.length ? el.paragraphs : [{ runs: [] }]
+  // the base and every override, without undefined keys (immer drafts keep them otherwise)
+  let runs = paras.map((p) =>
+    (p.runs.length ? p.runs : [{ text: '' }]).map((r) => ({ text: r.text, ...runOverrides(r) })),
+  )
+  const strip = () => {
+    const base = baseStyle(el)
+    for (const line of runs)
+      for (const r of line)
+        for (const k of RUN_STYLE_KEYS) if (r[k] === base[k]) delete (r as TextRunStyle)[k]
+  }
+  strip()
+  // an override every run shares belongs to the base
+  const flat = runs.flat()
+  for (const k of RUN_STYLE_KEYS) {
+    const v = flat[0][k]
+    if (v !== undefined && flat.every((r) => r[k] === v))
+      (el as unknown as Record<string, unknown>)[k] = v
+  }
+  strip()
+  runs = runs.map((line) => {
+    const kept = line.filter((r) => r.text.length > 0)
+    if (!kept.length) return [line[0]]
+    const merged: TextRun[] = []
+    for (const r of kept) {
+      const prev = merged[merged.length - 1]
+      if (prev && sameOverrides(prev, r)) prev.text += r.text
+      else merged.push(r)
+    }
+    return merged
+  })
+  const paragraphs = runs.map((line) => ({ runs: line }))
+  el.text = paragraphsText(paragraphs)
+  if (runs.some((line) => line.some(hasOverrides))) el.paragraphs = paragraphs
+  else delete el.paragraphs
+}
+
+/** Replace the element's content with these paragraphs (canonicalised; mutates `el`). */
+export function setParagraphs(el: TextElement, paragraphs: TextParagraph[]): void {
+  el.paragraphs = paragraphs.map((p) => ({ runs: p.runs.map((r) => ({ ...r })) }))
+  normalizeText(el)
+}
+
+/** Replace the content with plain text in the base style (mutates `el`). */
+export function setPlainText(el: TextElement, text: string): void {
+  el.text = text
+  delete el.paragraphs
+}
+
+/** split the runs at plain-text offsets so [start, end) is covered by whole runs */
+function splitAt(el: TextElement, start: number, end: number) {
+  let pos = 0
+  return textParagraphs(el).map((p, pi) => {
+    if (pi > 0) pos += 1 // the line break
+    const out: { run: TextRun; inside: boolean }[] = []
+    for (const run of p.runs) {
+      const a = pos
+      const b = pos + run.text.length
+      pos = b
+      const cuts = [a, Math.min(Math.max(start, a), b), Math.min(Math.max(end, a), b), b]
+      for (let i = 0; i < 3; i++) {
+        const [s, e] = [cuts[i], cuts[i + 1]]
+        if (e > s) out.push({ run: { ...run, text: run.text.slice(s - a, e - a) }, inside: i === 1 })
+      }
+      // an empty paragraph is inside a range that spans its line
+      if (a === b) out.push({ run: { ...run }, inside: start <= a && a <= end && start < end })
+    }
+    return out
+  })
+}
+
+/**
+ * Style the text between plain-text offsets [start, end): `patch` gives the overrides for
+ * a run from its resolved style (a constant patch sets them outright).
+ */
+export function styleRange(
+  el: TextElement,
+  start: number,
+  end: number,
+  patch: TextRunStyle | ((style: ResolvedRunStyle) => TextRunStyle),
+): void {
+  if (end <= start) return
+  const fn = typeof patch === 'function' ? patch : () => patch
+  const paragraphs = splitAt(el, start, end).map((pieces) => ({
+    runs: pieces.map(({ run, inside }) => (inside ? { ...run, ...fn(resolveStyle(el, run)) } : run)),
+  }))
+  setParagraphs(el, paragraphs)
+}
+
+/**
+ * Style the whole box: the base gets `patch` and every run that overrides one of the
+ * patched properties gets it from its own resolved style. A constant patch therefore
+ * clears those overrides; a relative one (size + 2) keeps mixed sizes mixed.
+ */
+export function styleWhole(
+  el: TextElement,
+  patch: TextRunStyle | ((style: ResolvedRunStyle) => TextRunStyle),
+): void {
+  const fn = typeof patch === 'function' ? patch : () => patch
+  const runs = el.paragraphs?.map((p) => ({
+    runs: p.runs.map((r) => {
+      const own = fn(resolveStyle(el, r))
+      const next: TextRun = { ...r }
+      for (const k of RUN_STYLE_KEYS)
+        if (own[k] !== undefined && r[k] !== undefined)
+          (next as unknown as Record<string, unknown>)[k] = own[k]
+      return next
+    }),
+  }))
+  Object.assign(el, runOverrides(fn(baseStyle(el))))
+  if (runs) setParagraphs(el, runs)
+}
+
+/** Remove the given overrides from every run (all of them by default). */
+export function clearRunStyles(el: TextElement, keys: readonly RunStyleKey[] = RUN_STYLE_KEYS) {
+  if (!el.paragraphs) return
+  setParagraphs(
+    el,
+    el.paragraphs.map((p) => ({
+      runs: p.runs.map((r) => {
+        const next: TextRun = { ...r }
+        for (const k of keys) delete next[k]
+        return next
+      }),
+    })),
+  )
+}
+
+/**
+ * The resolved style shared by all text in [start, end): a property is undefined where the
+ * range mixes values. A collapsed range reads the character before it.
+ */
+export function rangeStyle(el: TextElement, start: number, end: number): TextRunStyle {
+  const [s, e] = end > start ? [start, end] : [Math.max(0, start - 1), Math.max(0, start - 1) + 1]
+  const inside = splitAt(el, s, e)
+    .flat()
+    .filter((p) => p.inside && p.run.text.length > 0)
+    .map((p) => resolveStyle(el, p.run))
+  if (!inside.length) return baseStyle(el)
+  const out: Record<string, unknown> = {}
+  for (const k of RUN_STYLE_KEYS) {
+    const v = inside[0][k]
+    if (inside.every((st) => st[k] === v)) out[k] = v
+  }
+  return out as TextRunStyle
+}
+
+/** Multiply run font sizes by `factor` too (box scaling); `min` floors every size. */
+export function scaleRunSizes(el: TextElement, factor: number, min: number): void {
+  if (!el.paragraphs) return
+  el.paragraphs = el.paragraphs.map((p) => ({
+    runs: p.runs.map((r) =>
+      r.fontSize === undefined ? r : { ...r, fontSize: Math.max(min, r.fontSize * factor) },
+    ),
+  }))
+}
+
+/** Size `target` as `source` scaled by `factor` (a box scaled by its corner handle). */
+export function scaleTextFrom(
+  target: TextElement,
+  source: TextElement,
+  factor: number,
+  min: number,
+): void {
+  target.fontSize = Math.max(min, source.fontSize * factor)
+  if (!source.paragraphs) return
+  target.paragraphs = source.paragraphs
+  scaleRunSizes(target, factor, min)
+}
+
+/** Map every run colour override (recolour). */
+export function mapRunColors(el: TextElement, fn: (color: string) => string): void {
+  if (!el.paragraphs) return
+  setParagraphs(
+    el,
+    el.paragraphs.map((p) => ({
+      runs: p.runs.map((r) => (r.color === undefined ? r : { ...r, color: fn(r.color) })),
+    })),
+  )
+}
+
+/**
+ * Rewrite the text with a function that keeps line structure (field filling). Runs are
+ * rewritten one by one; when that does not give the same text as rewriting the whole
+ * string (a field split across runs), the element falls back to plain text.
+ */
+export function replaceText(el: TextElement, fn: (text: string) => string): void {
+  const whole = fn(el.text)
+  if (!el.paragraphs) {
+    el.text = whole
+    return
+  }
+  const paragraphs = el.paragraphs.map((p) => ({
+    runs: p.runs.map((r) => ({ ...r, text: fn(r.text) })),
+  }))
+  if (paragraphsText(paragraphs) === whole) setParagraphs(el, paragraphs)
+  else setPlainText(el, whole)
+}
+
+// ───────────────────────── reading untrusted files
+
+/** a CSS-safe string value: no quotes, semicolons, braces or angle brackets */
+const SAFE_VALUE = /^[^;"'\\{}<>]+$/
+
+function cleanOverride(k: RunStyleKey, v: unknown): unknown {
+  switch (k) {
+    case 'fontFamily':
+    case 'color':
+      return typeof v === 'string' && SAFE_VALUE.test(v) ? v : undefined
+    case 'fontSize':
+      return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 4000 ? v : undefined
+    case 'fontWeight':
+      return typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 1000 ? v : undefined
+    case 'letterSpacing':
+      return typeof v === 'number' && Number.isFinite(v) ? v : undefined
+    default:
+      return typeof v === 'boolean' ? v : undefined
+  }
+}
+
+/**
+ * Validate `paragraphs` read from a file (mutates `el`): malformed overrides are dropped,
+ * malformed structure or runs that do not join to `text` drop the runs (`text` wins).
+ */
+export function sanitizeParagraphs(el: TextElement): void {
+  const raw = (el as unknown as Record<string, unknown>).paragraphs
+  if (raw === undefined) return
+  const fail = () => void delete (el as unknown as Record<string, unknown>).paragraphs
+  if (typeof el.text !== 'string' || !Array.isArray(raw) || !raw.length) return fail()
+  const paragraphs: TextParagraph[] = []
+  for (const p of raw) {
+    const runs = (p as { runs?: unknown })?.runs
+    if (!Array.isArray(runs)) return fail()
+    const clean: TextRun[] = []
+    for (const r of runs) {
+      if (typeof r !== 'object' || r === null || typeof (r as TextRun).text !== 'string')
+        return fail()
+      const run: Record<string, unknown> = { text: (r as TextRun).text }
+      for (const k of RUN_STYLE_KEYS) {
+        const v = cleanOverride(k, (r as Record<string, unknown>)[k])
+        if (v !== undefined) run[k] = v
+      }
+      clean.push(run as unknown as TextRun)
+    }
+    paragraphs.push({ runs: clean })
+  }
+  if (paragraphsText(paragraphs) !== el.text) return fail()
+  setParagraphs(el, paragraphs)
+}

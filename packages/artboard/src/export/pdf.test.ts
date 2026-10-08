@@ -24,7 +24,7 @@ const { exportPdf } = await import('./pdf')
 describe('exportPdf', () => {
   it('sizes every PDF page to that page’s own height', async () => {
     await exportPdf({
-      schema: 1,
+      schema: 2,
       id: 'd',
       name: 'd',
       width: 1440,
