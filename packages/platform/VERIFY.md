@@ -18,7 +18,7 @@ Verified 2026-10-07 in the Linux task environment.
   - Same-named imports preserve distinct contents and independent deletion.
   - Complete upstream DOCX, XLSX and PPTX fixture bytes survive input and download unchanged.
 
-The three fixture tests exercise platform transport, not editor parse/edit/export roundtrips. Their sources are `fixtures/generated/kitchen-sink.docx`, `apps/shell/build/shell-new/blank.xlsx` and `apps/shell/build/shell-new/blank.pptx`. The native-handle browser test uses OPFS so it does not require automating an operating-system file chooser; OS-picker interaction is not claimed verified by that test.
+The three fixture tests exercise platform transport, not editor parse/edit/export roundtrips. Their sources are `fixtures/generated/kitchen-sink.docx`, `fixtures/blank/blank.xlsx` and `fixtures/blank/blank.pptx`. The native-handle browser test uses OPFS so it does not require automating an operating-system file chooser; OS-picker interaction is not claimed verified by that test.
 
 ## Environment-blocked
 

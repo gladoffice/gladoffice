@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: FontCatalogEntry inlined from the removed electron-utils font store.
 import type { AiPanelPrefs } from '@gladoffice/ui'
 /**
  * slides main-process <-> renderer IPC contract (Phase 3: open/save/edit, AI not included yet).
@@ -13,8 +14,6 @@ import type { AiPanelPrefs } from '@gladoffice/ui'
 import type { RenderSlide } from '@gladoffice/pptx-render'
 import type { CustGeomPathCmd, SlideComment, SectionInfo } from '@gladoffice/pptx-engine'
 import type { FontSizeStep } from '@gladoffice/pptx-ops/font-size'
-// the font catalog's shape is the store's to declare, not a copy kept in step by hand
-import type { CatalogEntry as FontCatalogEntry } from '@gladoffice/electron-utils/font-store'
 import type { LayoutSkeleton } from '../renderer/ai/layout-skeleton'
 import type {
   AiSettings,
@@ -1852,4 +1851,15 @@ declare global {
     slidesApi: SlidesApi
     desktop: DesktopFilesApi
   }
+}
+
+/** One family of the downloadable font catalog, as the desktop font store listed it. */
+export interface FontCatalogEntry {
+  readonly family: string
+  /** primary script, for grouping in the picker */
+  readonly script: 'latin' | 'ja' | 'ko' | 'sc' | 'tc'
+  readonly license: 'OFL-1.1' | 'Apache-2.0' | 'MIT'
+  readonly installed: boolean
+  /** total download size, so a UI can say what it is about to fetch */
+  readonly bytes: number
 }

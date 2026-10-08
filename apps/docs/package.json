@@ -5,23 +5,16 @@
   "license": "Apache-2.0",
   "private": true,
   "description": "AI-native streaming docx editor with paragraph-patch save",
-  "main": "out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
     "dev:renderer": "vite --config vite.renderer.config.ts",
-    "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "dist:mac": "electron-vite build && electron-builder --mac",
-    "dist:win": "electron-vite build && electron-builder --win",
-    "dist:dir": "electron-vite build && electron-builder --dir"
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@gladoffice/agent-core": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ai-provider": "*",
-    "@gladoffice/ai-search": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/file-parse": "*",
     "@gladoffice/project-store": "*",
@@ -34,12 +27,8 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.0.4",
-    "electron": "^43.3.0",
-    "electron-builder": "^26.0.12",
-    "electron-vite": "^5.0.0",
     "jsdom": "^28.0.0",
     "marked": "^17.0.6",
-    "officecrypto-tool": "^0.0.19",
     "opentype.js": "^2.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
@@ -48,53 +37,8 @@
     "vitest": "^4.1.11"
   },
   "author": "GladOffice",
-  "build": {
-    "appId": "com.gladoffice.docs",
-    "productName": "GladOffice Docs",
-    "electronVersion": "43.3.0",
-    "artifactName": "AIDocx-${version}-${arch}.${ext}",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "out/**"
-    ],
-    "fileAssociations": [
-      {
-        "ext": "docx",
-        "name": "Word Document",
-        "role": "Editor"
-      }
-    ],
-    "npmRebuild": false,
-    "mac": {
-      "target": [
-        "dmg",
-        "zip"
-      ],
-      "category": "public.app-category.productivity",
-      "identity": null
-    },
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
-  },
   "dependencies": {
-    "@gladoffice/electron-utils": "*",
     "@gladoffice/font-metrics": "*",
-    "electron-updater": "^6.8.9",
-    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.2.108",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/platform": "*",

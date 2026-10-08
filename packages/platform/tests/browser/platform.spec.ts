@@ -166,8 +166,8 @@ test('dropping same-named files preserves both byte streams as separate document
 // These exercise platform transport only; editor parse/edit roundtrips have separate gates.
 for (const [extension, relativePath] of [
   ['docx', '../../../../fixtures/generated/kitchen-sink.docx'],
-  ['xlsx', '../../../../apps/shell/build/shell-new/blank.xlsx'],
-  ['pptx', '../../../../apps/shell/build/shell-new/blank.pptx'],
+  ['xlsx', '../../../../fixtures/blank/blank.xlsx'],
+  ['pptx', '../../../../fixtures/blank/blank.pptx'],
 ] as const) {
   test(`platform preserves complete upstream ${extension} fixture bytes`, async ({ page }) => {
     const path = fileURLToPath(new URL(relativePath, import.meta.url))

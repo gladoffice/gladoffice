@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+
 # Contributing to GladOffice
 
 Thanks for your interest in contributing. This document covers the local
@@ -23,17 +24,18 @@ directly on this repository as usual.
 
 ## Repository layout
 
-- `apps/*` — the seven Electron apps (docs, sheets, slides, pdf, markdown, html, shell).
-  Each app is an npm workspace with its own `src/main` (Electron main
-  process), `src/renderer` (React UI), and `tests/`.
-- `packages/*` — pure TypeScript engine and shared packages (no Electron
-  dependency, unit-tested): docx/pptx engines, AI agent core, providers,
-  i18n, UI kit.
-- `apps/sheets/native/xlsx-engine` — Rust xlsx engine (runs as a sidecar process) for xlsx import/export.
+- `apps/web` — the web shell and static build. See `docs/spec/architecture.md`.
+- `apps/*` — the editors (docs, sheets, slides, pdf, markdown, html). Each is an
+  npm workspace with `src/renderer` (React UI), `src/web` (the web entry the
+  shell mounts), `src/shared` and `tests/`.
+- `packages/*` — pure TypeScript engine and shared packages: docx/pptx engines,
+  AI agent core, providers, i18n, UI kit, platform, CLI.
+- `apps/sheets/native/xlsx-engine` — Rust xlsx engine, compiled to WASM by
+  `packages/xlsx-wasm` and run as a sidecar process by the CLI.
 
 ## Engine packages
 
-All pure TypeScript, no Electron dependency, unit-tested (except the UI kit):
+All pure TypeScript, unit-tested (except the UI kit):
 
 - `packages/docx-engine` — docx parsing → block tree (with `docxIndex`
   anchors and passthrough), OOXML fragment generation, byte-level paragraph
@@ -52,10 +54,8 @@ All pure TypeScript, no Electron dependency, unit-tested (except the UI kit):
   every app.
 - `packages/ai-provider` — provider abstraction and streaming for the model
   backends.
-- `packages/ai-search` — LegacyCloud auth + web/image search tools.
-- `packages/i18n`, `packages/ui`, `packages/project-store`,
-  `packages/electron-utils` — shared i18n core, React UI kit, recent-files
-  store, and Electron main-process helpers.
+- `packages/i18n`, `packages/ui`, `packages/platform` — shared i18n core,
+  UI kit, and the browser file and storage boundary.
 
 ### Architecture notes (docx round trip)
 
@@ -76,13 +76,12 @@ editor didn't touch survives the round trip untouched.
 ## Getting started
 
 Prerequisites: Node 22+, npm 10+, and a Rust toolchain (`cargo` on PATH,
-needed only for the sheets xlsx sidecar).
+needed for the sheets xlsx engine tests and the WASM build).
 
 ```bash
 npm install
 npm run fixtures     # generate test .docx fixtures (one-time, and after docx-engine changes)
-npm run dev          # all editors + shell against Vite dev servers
-npm run dev:docs     # or run a single app
+npm run dev          # the web shell and every editor on one Vite dev server
 ```
 
 ## Checks every change must pass
@@ -110,73 +109,28 @@ CI supplies the PR or push base automatically and checks only files changed from
 that base. This keeps the formatter gate useful without creating a repository-wide
 formatting diff.
 
-## Building installers
-
-Run these from the repository root — they regenerate the third-party
-notices and build all seven apps before packaging:
-
-```bash
-npm run dist:mac   # dmg + zip
-npm run dist:win   # nsis installer
-```
-
-Without Apple or Windows signing credentials in the environment these produce
-unsigned artifacts: code signing and notarization are skipped with a warning
-rather than failing. That is the expected result for a contributor build.
-
-On macOS, packaging from a repository that lives on an exFAT/FAT32 volume (an
-external USB drive, for example) fails because the OS writes hidden `._`
-AppleDouble sidecar files next to the build output and electron-builder trips
-over them. Point the output directory at an APFS path instead of moving the
-repository:
-
-```bash
-BUILD_DIR=/tmp/gladoffice-release npm run dist:mac
-```
-
-`dist:win` additionally expects the xlsx sidecar at the MinGW cross-compilation
-path. Building on Windows leaves it under the MSVC target instead, so stage it
-first:
-
-```bash
-cargo build --release --target x86_64-pc-windows-gnu   # from apps/sheets/native/xlsx-engine
-```
-
-or copy an existing `target/release/xlsx-sidecar.exe` to
-`target/x86_64-pc-windows-gnu/release/`.
-
 ## Environment variables
 
 None are required — the apps run with all of these unset. They exist for
 testing and local overrides:
 
-| Variable                                                                                          | Effect                                                                           |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `BUILD_DIR`                                                                                       | Override the electron-builder output directory (default `apps/shell/release`)    |
-| `GLADOFFICE_USER_DATA`                                                                             | Override the Electron userData directory (test isolation)                        |
-| `GLADOFFICE_LANG`                                                                                  | Force the UI language instead of following the OS locale                         |
-| `GLADOFFICE_FAKE_UPDATE`                                                                           | Exercise the updater UI without a real release feed                              |
-| `GLADOFFICE_CLOUD_SLIDE`, `GLADOFFICE_CLOUD_SLIDE_TIER`                                             | Route slide generation through the cloud endpoint                                |
-| `GSK_API_KEY`, `GSK_CLI_PATH`                                                                     | LegacyCloud credentials / CLI location for the built-in AI provider                 |
-| `AI_SEARCH_DISABLE_GSK`, `SERPER_API_KEY`, `SERPLY_API_KEY`, `TAVILY_API_KEY`, `PARALLEL_API_KEY` | Disable the gsk search backend / supply a Serper, Serply, Tavily or Parallel key |
-| `XLSX_SIDECAR_PATH`, `XLSX_OPEN_PATH`, `XLSX_DEBUG_PORT`                                          | Point at a locally built xlsx sidecar and its debug port                         |
-| `*_DEV_PORT`, `*_RENDERER_URL`                                                                    | Per-app Vite dev server ports and renderer URLs (set by `npm run dev`)           |
+| Variable                                                 | Effect                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------- |
+| `GLADOFFICE_LANG`                                           | Force the UI language instead of following the OS locale |
+| `XLSX_SIDECAR_PATH`, `XLSX_OPEN_PATH`, `XLSX_DEBUG_PORT` | Point at a locally built xlsx sidecar and its debug port |
 
-AI features degrade rather than break without credentials: requests surface an
-inline sign-in prompt, and web search falls back to keyless backends (Parallel's
-free Search MCP, then DuckDuckGo).
+AI features stay hidden until the user configures a provider with their own key.
 
 ## Coding conventions
 
 - **English only** in code, comments, commit messages, and docs. User-facing
-  strings go through the i18n resources (`src/renderer/i18n/`, plus the inline
-  main-process dictionaries in `src/main/`), which are the only places
+  strings go through the i18n resources (`src/renderer/i18n/`), which are the only places
   non-English text belongs (plus test fixture text).
 - TypeScript everywhere; avoid adding new `any` surfaces where a precise type
   is cheap.
 - Tests live in `apps/*/tests` and `packages/*/tests` (vitest). New engine
   behavior needs a unit test; renderer-only UI tweaks generally don't.
-- Playwright/Electron acceptance drivers and Office-app comparison scripts
+- Office-app acceptance drivers and Office-app comparison scripts
   (anything that drives the built app or Word/Excel/PowerPoint on your
   machine) are local, on-demand tools: keep them out of the tree (they are
   gitignored) and never wire them into CI.

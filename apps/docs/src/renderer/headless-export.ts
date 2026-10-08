@@ -14,7 +14,7 @@ import {
   runHeadlessRendererExport,
   type HeadlessExportReport,
   type HeadlessWaitOptions,
-} from '@gladoffice/electron-utils/headless-export'
+} from '@gladoffice/ui/headless-export'
 
 /** Pagination publishes its slice list here on every remeasure (App.tsx). */
 interface PageDebug {

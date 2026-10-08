@@ -194,7 +194,6 @@ describe('mcp server', () => {
     expect(props.ops?.type).toBe('array')
     expect(apply.annotations?.readOnlyHint).toBe(false)
     expect(apply.annotations?.openWorldHint).toBe(false)
-    expect(tools.find((t) => t.name === 'search')!.annotations?.openWorldHint).toBe(true)
     expect(tools.find((t) => t.name === 'docs_read')!.annotations?.readOnlyHint).toBe(true)
     expect(tools.find((t) => t.name === 'pdf_read')!.annotations?.readOnlyHint).toBe(true)
   })

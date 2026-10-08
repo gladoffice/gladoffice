@@ -11,28 +11,6 @@ documented hosted-provider removal changes production acceptance deliberately.
 
 ## Retained security and isolation coverage
 
-- `packages/ai-search/tests/login-url-allowlist.test.ts`: replace mechanically
-  collapsed URL fixtures with distinct reserved `example.test` hosts. The real
-  allowlist still checks HTTPS, sibling hosts, staging boundaries, deceptive
-  suffixes, unrelated domains, IP literals, localhost, and invalid protocols.
-  The integration cases intercept every request with their existing fetch stub.
-- `packages/ai-search/tests/gladoffice-auth.test.ts`: explicitly configure the
-  helper's existing `GSK_BASE_URL` override to a reserved fixture origin. Fetch
-  remains mocked; the flow, cookie handling, file permissions, key replacement,
-  cancellation, proxy fallback, and polling/expiry assertions remain real.
-  Synthetic credentials are confined to temporary `HOME`, `USERPROFILE`, and
-  `GLADOFFICE_AUTH_DIR` locations; the real user's credentials are not inspected.
-- `packages/ai-search/tests/media-local-path.test.ts`: use disposable home and
-  temporary directories that are siblings. The “outside cwd and tmpdir” condition
-  is preserved and explicitly asserted, rather than requiring a writable real
-  home or accidentally placing the outside fixture within the runtime temp root.
-  Extension, traversal, and symlink-boundary assertions remain intact.
-- `apps/shell/tests/cloud-projects.test.ts`: configure a local CLI fixture through
-  the existing `GSK_CLI_PATH` override rather than relying on a removed installed
-  dependency. That fixture throws if executed; the list transport remains the
-  pre-existing mock. The real availability gate, account-derived owner tags,
-  account-switch rejection, cache deletion, and per-account concurrency logic
-  remain under test.
 - `packages/ai-web/tests/no-hosted-provider.test.ts`: new regression coverage
   requires exactly Anthropic, OpenAI, Gemini, and custom BYOK providers, rejects
   persisted legacy-provider identifiers, and requires the user's own key for each

@@ -14,7 +14,7 @@ import {
   runHeadlessRendererExport,
   type HeadlessExportReport,
   type HeadlessWaitOptions,
-} from '@gladoffice/electron-utils/headless-export'
+} from '@gladoffice/ui/headless-export'
 
 export interface DeckReadiness {
   /** pages built from a deck that came from disk */

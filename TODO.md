@@ -12,7 +12,7 @@
 
 | 阶段 | 内容                                                                              | 状态               |
 | ---- | --------------------------------------------------------------------------------- | ------------------ |
-| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 进行中（子 agent） |
+| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成 |
 | 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成             |
 | 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始             |
 | 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 未开始             |
@@ -28,9 +28,12 @@
 
 - [x] 打 tag `legacy-web-v0`，建分支 `next`
 - [x] `AGENTS.md`（`CLAUDE.md` 指向它），`docs/spec/*`
-- [ ] 删除 `apps/shell`、`packages/electron-utils`（仍在用的小工具先挪走）、`ai-search` 和 Genspark 云功能、各 app 的 `src/main` 和 `src/preload`、Electron 配置、`packaging/` 下的 Flatpak/Nix/Docker
-- [ ] 根 `package.json` 的脚本只列还存在的工作区
-- [ ] 门槛：`npm install`、`typecheck:all`、`test:all`、`build:web` 都通过，Chromium E2E 69/69
+- [x] 删除 `apps/shell`、`packages/electron-utils`（仍在用的小工具先挪走）、`ai-search` 和 Genspark 云功能、各 app 的 `src/main` 和 `src/preload`、Electron 配置、`packaging/` 下的 Flatpak/Nix/Docker（分支 `phase0-delete-electron`）
+  - `headless-export`（只留渲染端一半）和 `safe-external-url` 挪到 `@gladoffice/ui`；`remote-image`、`safe-remote-url`、`atomic-write` 和 Sheets 的 xlsx sidecar 客户端挪到 `packages/cli`
+  - `project-store` 只保留类型（编辑器渲染端的 `env.d.ts` 还引用 `ProjectApi`）
+- [x] 根 `package.json` 的脚本只列还存在的工作区
+- [x] 门槛：`npm install`、`typecheck:all`、`build:web`、`check-web-build`（19.7 KiB）、lint、licenses、英文注释检查都通过，Chromium E2E 69/69
+- [ ] `test:all`：除下面两处外全过。`apps/markdown` 和 `apps/html` 的 `ribbon-save-as` / `ribbon-source-mode` 共 5 个用例在 `next` 上本来就失败（提交 78590eb3 把另存为挪进了 File 菜单，测试没跟着改）；这两个编辑器会在阶段 2 被替换
 
 ## 阶段 1 结果
 
@@ -51,7 +54,7 @@
 
 ## 基线数字
 
-- 首屏 JS：36.0 KiB Brotli（阶段 1 Svelte 外壳；`legacy-web-v0` 时为 19.6）。预算 150 KB。
+- 首屏 JS：37.0 KiB Brotli（阶段 1 Svelte 外壳和 PWA；`legacy-web-v0` 时为 19.6）。预算 150 KB。
 - E2E：69 个用例，三引擎全绿（`legacy-web-v0`）。
 
 ## 需要你自己做或决定的（不阻塞开发）

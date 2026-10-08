@@ -50,8 +50,6 @@ export interface ToolSpec {
   /** the text content is the result's summary, not the JSON envelope (guides) */
   plainText?: boolean
   readOnly?: boolean
-  /** the call reaches the configured cloud provider (search, image, media) */
-  openWorld?: boolean
   /** needs the GladOffice window in front of the client, so not registered in http mode */
   localOnly?: boolean
 }
@@ -465,42 +463,6 @@ export const TOOLS: ToolSpec[] = [
       },
     ],
     options: ['index'],
-  },
-  {
-    name: 'capabilities',
-    command: 'capabilities',
-    readOnly: true,
-    description:
-      'Which cloud features are configured in GladOffice: web search, image search, image generation, media understanding. Check once before planning photos or live facts; everything else runs locally.',
-  },
-  {
-    name: 'search',
-    command: 'search',
-    openWorld: true,
-    readOnly: true,
-    description:
-      'Web search, or image search with images=true, through the provider configured in GladOffice (the query leaves the machine). Image results carry imageUrl, width and height for addPicture / insert_image.',
-    positionals: [{ key: 'query', description: 'the search query' }],
-    options: ['images', 'max'],
-  },
-  {
-    name: 'image',
-    command: 'image',
-    openWorld: true,
-    description:
-      'Generate an image from a prompt with the provider configured in GladOffice and save it; the result names the real format. ref images steer edits (background removal, upscale).',
-    positionals: [{ key: 'prompt', description: 'what to draw' }],
-    options: ['out', 'aspect', 'size', 'ref', 'model', 'force'],
-  },
-  {
-    name: 'media',
-    command: 'media',
-    openWorld: true,
-    readOnly: true,
-    description:
-      'Describe or extract from an image, audio or video file (or URL) with the configured provider; the file leaves the machine.',
-    positionals: [{ key: 'source', description: 'path or URL of the media' }],
-    options: ['ask'],
   },
   {
     name: 'open',

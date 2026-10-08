@@ -39,8 +39,8 @@ import {
   type StylesheetFormats,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
 import { readFile } from 'node:fs/promises'
-import { atomicWriteFile } from '../../../../apps/sheets/src/main/atomic-write'
-import { XlsxSidecarClient } from '../../../../apps/sheets/src/main/xlsx-sidecar-client'
+import { atomicWriteFile } from '../atomic-write'
+import { XlsxSidecarClient } from './xlsx-sidecar-client'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import { xlsxSidecarPath } from '../resources'

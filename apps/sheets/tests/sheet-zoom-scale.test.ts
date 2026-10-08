@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-
 import { describe, expect, it } from 'vitest'
 
 import { workbookFileSchema } from '../src/shared/desktop-api'
@@ -36,10 +34,5 @@ describe('sheet zoomScale wire field', () => {
     expect(() => sheetSchema.parse({ ...baseSheet, zoomScale: 5 })).toThrow()
     expect(() => sheetSchema.parse({ ...baseSheet, zoomScale: 500 })).toThrow()
     expect(() => sheetSchema.parse({ ...baseSheet, zoomScale: 70.5 })).toThrow()
-  })
-
-  it('is named by the preload whitelist', () => {
-    const preloadSource = readFileSync(new URL('../src/preload/index.ts', import.meta.url), 'utf8')
-    expect(preloadSource).toContain('zoomScale')
   })
 })

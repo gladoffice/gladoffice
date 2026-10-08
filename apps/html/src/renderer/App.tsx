@@ -12,10 +12,7 @@ import {
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
 } from '@gladoffice/ui'
-import {
-  pollUntilReady,
-  runHeadlessRendererExport,
-} from '@gladoffice/electron-utils/headless-export'
+import { pollUntilReady, runHeadlessRendererExport } from '@gladoffice/ui/headless-export'
 import { useI18n } from './i18n/locale'
 import { parseDocText, serializeDocText, type Envelope } from './document/envelope'
 import { SourceEditor, type CursorInfo, type SourceEditorHandle } from './source/SourceEditor'
