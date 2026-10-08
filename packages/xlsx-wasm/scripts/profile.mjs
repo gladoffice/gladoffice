@@ -117,7 +117,7 @@ try {
         headless: true,
         ...(browserKind === 'chromium'
           ? {
-              executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
+              executablePath: process.env.CHROMIUM_PATH,
               args: ['--no-sandbox'],
             }
           : process.env.FIREFOX_PATH && browserKind === 'firefox'

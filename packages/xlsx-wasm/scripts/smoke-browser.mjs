@@ -46,7 +46,7 @@ try {
   browser = await { firefox, chromium, webkit }[kind].launch({
     headless: true,
     ...(kind === 'chromium'
-      ? { executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] }
+      ? { executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] }
       : {}),
   })
   const page = await browser.newPage()
