@@ -9,6 +9,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { hashProtectionPassword, verifyProtectionPassword } from '@gladoffice/docx-engine'
 import { ProtectDialog, type ProtectDialogResult } from '../src/renderer/components/ProtectDialog'
 
+// Word-mandated 100,000-round SHA-512 hashing; see submit() below.
+vi.setConfig({ testTimeout: 60_000 })
+
 type Props = Parameters<typeof ProtectDialog>[0]
 
 const DEFAULTS: Omit<Props, 'onApply' | 'onCancel'> = {
@@ -45,12 +48,12 @@ async function mount(partial: Partial<Props>) {
   }
   // submit hashes/verifies passwords asynchronously (iterated SHA-512); keep
   // flushing until the expected outcome shows up instead of guessing a delay.
-  // Each hash takes ~1 s alone and several times that when the whole suite
-  // runs in parallel, so poll for nearly the package's 20 s test timeout.
+  // Each hash takes ~1 s alone but far longer while the whole suite runs in
+  // parallel, so this file allows 60 s per test and polls for nearly that.
   const submit = async (done: () => boolean) => {
     await click(host.querySelector('.btn-primary')!)
     const start = Date.now()
-    while (!done() && Date.now() - start < 18_000) {
+    while (!done() && Date.now() - start < 55_000) {
       await act(async () => {
         await new Promise((r) => setTimeout(r, 10))
       })
