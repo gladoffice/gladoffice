@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
 
@@ -64,5 +67,27 @@ describe('validator: text runs (schema 2)', () => {
     const runs = [{ runs: [{ text: 'Hello ' }, { text: '你好', fontFamily: 'Inter' }] }]
     const errors = validateDocument(doc(2, text({ text: 'Hello 你好', paragraphs: runs })), cat)
     expect(errors.join()).toMatch(/cannot render Han/)
+  })
+})
+
+describe('templates and text runs', () => {
+  it('templates stay plain and validate', () => {
+    // the runs migration covers templates: none needs (or carries) paragraphs
+    const dir = fileURLToPath(new URL('../templates', import.meta.url))
+    const styled: string[] = []
+    type El = { id?: string; type: string; paragraphs?: unknown; children?: El[] }
+    const visit = (file: string, els: El[]) => {
+      for (const el of els) {
+        if (el.type === 'text' && el.paragraphs !== undefined) styled.push(`${file}#${el.id}`)
+        if (el.children) visit(file, el.children)
+      }
+    }
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
+    for (const f of files) {
+      const t = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { pages: { elements: El[] }[] }
+      for (const p of t.pages) visit(f, p.elements)
+    }
+    expect(files.length).toBeGreaterThan(3000)
+    expect(styled).toEqual([])
   })
 })
