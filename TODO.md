@@ -50,7 +50,7 @@
    - 把 "Six tools" 文案改成七类。
 3. 阶段 5（Web & App）、7（Sheets 界面）、6（Docs 界面，先抽出 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
 
-正在进行的子 agent 分支（各自的 worktree 在 `.claude/worktrees/`，用 `git worktree list` 查看；做完后合并进 `next`）：阶段 7 Sheets 界面、阶段 8a artboard 富文本、阶段 6a 抽出 `packages/docs-core`。
+正在进行的子 agent 分支（各自的 worktree 在 `.claude/worktrees/`，用 `git worktree list` 查看；做完后合并进 `next`）：阶段 7 Sheets 界面、阶段 8a artboard 富文本（已完成，分支 `phase8a-rich-text`，待合并；CLI 的 `setText`/`fillFields` 需改用 `setPlainText`，见该分支 TODO）、阶段 6a 抽出 `packages/docs-core`。
 
 已知问题：
 
