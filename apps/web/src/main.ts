@@ -17,6 +17,7 @@ import {
   supportedExtensions,
   readHashRoute,
 } from './file-kind'
+import { gladofficeLogo } from './brand'
 import { fileTile, githubMark, icon } from './icons'
 import { prefetchEditor, startIdlePrefetch } from './prefetch'
 import { setTheme, type EditorToShell } from './protocol'
@@ -109,7 +110,7 @@ const startupRoute = readHashRoute(location.hash)
 const root = document.querySelector<HTMLDivElement>('#app')!
 root.innerHTML = `
   <header class="shell-bar">
-    <button class="brand" data-action="home" aria-label="GladOffice home"><span class="brand-mark">${icon('docs')}</span><span>GladOffice</span></button>
+    <button class="brand" data-action="home" aria-label="GladOffice home">${gladofficeLogo}</button>
     <div class="tab-strip" role="tablist" aria-label="Open files"></div>
     <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: ${effectiveTheme()}" title="Switch to ${effectiveTheme() === 'dark' ? 'light' : 'dark'} theme">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="icon-button" id="ai-button" aria-label="AI settings" title="AI with your own API key">${icon('ai')}</button><a class="icon-button" id="github-link" href="https://github.com/gladoffice/gladoffice" target="_blank" rel="noopener noreferrer" aria-label="GladOffice on GitHub" title="GladOffice on GitHub">${githubMark()}</a></div>
   </header>

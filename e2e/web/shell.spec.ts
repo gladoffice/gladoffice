@@ -8,10 +8,12 @@ test.beforeEach(async ({ page }) => {
 
 test('home is an immediately useful suite without accounts or external requests', async ({
   page,
+  baseURL,
 }) => {
+  const origin = new URL(baseURL!).origin
   const external: string[] = []
   page.on('request', (request) => {
-    if (!request.url().startsWith('http://127.0.0.1:4173') && !request.url().startsWith('data:'))
+    if (new URL(request.url()).origin !== origin && !request.url().startsWith('data:'))
       external.push(request.url())
   })
   await page.goto('/')

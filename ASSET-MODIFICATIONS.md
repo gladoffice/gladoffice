@@ -27,6 +27,10 @@ Original Apache-2.0 document symbol by GladOffice contributors replaces inherite
 
 The shell SVG is replaced by this new symbol. Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF branding changed. Outlines and original copyright/license records remain unchanged; original font licenses still apply.
 
+## GladOffice logo
+
+`apps/web/public/gladoffice-logo.svg` (horizontal) and `gladoffice-logo-v.svg` (vertical) are the GladOffice logo, optimized with svgo 4.1.0 (pixel-identical to the originals at 710 px wide). `favicon.svg` is the emblem alone, cropped square from the same artwork. The header inlines the horizontal logo with its wordmark in the current text colour. No license is stated for the logo here; it is the project's own mark.
+
 ## Web shell editor tiles
 
 `apps/web/src/icons.ts` draws each editor as a white glyph on a rounded square in that editor's colour. The glyphs are not upstream artwork:
