@@ -32,6 +32,10 @@
     })
   })
 
+  /** paragraph break and empty-box filler of styled text (white-space: pre-wrap) */
+  const LINE_BREAK = '\n'
+  const BLANK = ' '
+
   let node = $state<HTMLElement>()
 
   $effect(() => {
@@ -184,17 +188,17 @@
         ><span style:flex="1" style:min-width="0"
           >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
                   data-run={runData(run)}
-                  style={runCss(el, run)}>{run.text}</span
+                  style={runCss(el, run) || undefined}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
       </div>{/each}
   </div>
 {:else if paragraphs}
   <div bind:this={node} style={textCss(el)}>
-    {#each paragraphs as p, i (i)}{#if i > 0}{'\n'}{/if}{#each p.runs as run, j (j)}{#if run.text}<span
+    {#each paragraphs as p, i (i)}{#if i > 0}{LINE_BREAK}{/if}{#each p.runs as run, j (j)}{#if run.text}<span
             data-run={runData(run)}
-            style={runCss(el, run)}>{run.text}</span
-          >{/if}{/each}{/each}{#if !el.text}{' '}{/if}
+            style={runCss(el, run) || undefined}>{run.text}</span
+          >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>
 {:else}
   <div bind:this={node} style={textCss(el)}>{el.text || ' '}</div>

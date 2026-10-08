@@ -285,7 +285,10 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
   if (!el.paragraphs || !style) return ''
   const s = resolveStyle(el, style)
   const deco = [s.underline && 'underline', s.strike && 'line-through'].filter(Boolean).join(' ')
-  const spacing = style.letterSpacing !== undefined || style.fontSize !== undefined
+  // letter spacing is in em: a run with its own size needs its own spacing in px
+  const spacing =
+    (style.letterSpacing !== undefined || style.fontSize !== undefined) &&
+    (s.letterSpacing !== 0 || el.letterSpacing !== 0)
   return [
     style.fontFamily !== undefined && `font-family="'${esc(s.fontFamily)}', sans-serif"`,
     style.fontSize !== undefined && `font-size="${n(s.fontSize)}"`,
