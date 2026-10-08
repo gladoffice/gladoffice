@@ -188,6 +188,7 @@ function productionPreviewHeaders(): Plugin {
 
 function staticOutput(): Plugin {
   let initialAssets: string[] = []
+  let runtimeAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
   let bundleWritten = false
@@ -200,6 +201,9 @@ function staticOutput(): Plugin {
       const shell = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/index.html'))
       if (!shell) this.error('The initial shell entry is missing.')
       initialAssets = [...chunksFor(bundle, shell.fileName)]
+      const runtime = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/editor.html'))
+      if (!runtime) this.error('The isolated editor bootstrap entry is missing.')
+      runtimeAssets = [...chunksFor(bundle, runtime.fileName)]
       moduleGraph = {
         ...workerModuleGraph,
         ...Object.fromEntries(
@@ -322,11 +326,16 @@ function staticOutput(): Plugin {
         version.update(relative(outDir, file)).update(readFileSync(file))
       const hash = version.digest('hex').slice(0, 16)
       const shellFiles = [
-        'index.html',
-        'editor.html',
-        'favicon.svg',
-        'editor-preload.json',
-        ...initialAssets,
+        ...new Set([
+          'index.html',
+          'editor.html',
+          'favicon.svg',
+          'editor-preload.json',
+          ...initialAssets,
+          // Fetching editor.html alone does not fetch its module script. Cache
+          // the lightweight bootstrap too so prefetched editors can start offline.
+          ...runtimeAssets,
+        ]),
       ]
       const allAssets = files
         .map((file) => relative(outDir, file).replaceAll('\\', '/'))
