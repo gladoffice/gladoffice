@@ -165,7 +165,7 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 21px;
+  font-size: 23px;
   letter-spacing: -0.8px;
   font-weight: 730;
   background: none;
@@ -206,7 +206,7 @@ input:focus-visible {
   border: 0;
   border-bottom: 2px solid transparent;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .tab[aria-selected='true'] {
@@ -218,8 +218,8 @@ input:focus-visible {
   background: var(--hover);
 }
 .tab .icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 .tab-title {
   text-overflow: ellipsis;
@@ -283,7 +283,7 @@ input:focus-visible {
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--surface);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -305,7 +305,7 @@ input:focus-visible {
   border-radius: 8px;
   background: var(--accent);
   color: var(--surface);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -319,7 +319,7 @@ input:focus-visible {
 .keyboard-hint {
   opacity: 0.85;
   font-weight: 450;
-  font-size: 11px;
+  font-size: 12.5px;
   margin-left: 14px;
 }
 #panels {
@@ -342,21 +342,21 @@ input:focus-visible {
   margin-bottom: 44px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   font-weight: 750;
   color: var(--text-muted);
   margin: 0 0 12px;
 }
 h1 {
-  font-size: clamp(24px, 2.8vw, 34px);
+  font-size: clamp(30px, 3.4vw, 44px);
   line-height: 1.25;
   letter-spacing: -1.1px;
   font-weight: 650;
   margin: 0 0 10px;
 }
 .subtitle {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
   margin: 0;
   color: var(--text-secondary);
@@ -369,14 +369,14 @@ h1 {
   margin-bottom: 17px;
 }
 h2 {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.1px;
   margin: 0;
 }
 .section-heading > span {
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: 13.5px;
 }
 .create-grid {
   display: grid;
@@ -434,13 +434,13 @@ h2 {
 .file-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   margin-bottom: 24px;
 }
 .file-icon .icon {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
 }
 .file-tile {
   color: var(--gladoffice-tile-glyph);
@@ -449,12 +449,12 @@ h2 {
   fill: var(--file-tile);
 }
 .card-title {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 650;
   margin-bottom: 8px;
 }
 .card-description {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-tertiary);
   line-height: 1.55;
   min-height: 43px;
@@ -468,12 +468,12 @@ h2 {
   padding: 13px 16px;
   border-top: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 550;
 }
 .card-action > span {
   color: var(--text-tertiary);
-  font-size: 15px;
+  font-size: 17px;
 }
 .create-card:hover .card-action {
   color: var(--file-color);
@@ -490,7 +490,7 @@ h2 {
   background: var(--surface-subtle);
   border-radius: 5px;
   margin-left: 5px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 .count:empty {
@@ -512,7 +512,7 @@ h2 {
   border-radius: 4px;
   padding: 6px 0;
   background: transparent;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text);
 }
 .empty-recents {
@@ -532,11 +532,11 @@ h2 {
   color: var(--icon-muted);
 }
 .empty-recents strong {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 550;
 }
 .empty-recents span {
-  font-size: 11px;
+  font-size: 13.5px;
   color: var(--text-tertiary);
   text-align: center;
   padding: 0 16px;
@@ -544,7 +544,7 @@ h2 {
 .loading-recents {
   min-height: 158px;
   padding: 35px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .recent-files {
@@ -561,7 +561,7 @@ h2 {
 }
 .recent-file {
   display: grid;
-  grid-template-columns: 25px 1fr 180px 65px;
+  grid-template-columns: 30px 1fr 200px 80px;
   gap: 15px;
   align-items: center;
   width: 100%;
@@ -574,11 +574,11 @@ h2 {
   background: var(--hover);
 }
 .recent-file > .icon {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
 }
 .recent-file-name {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 550;
   overflow: hidden;
   white-space: nowrap;
@@ -586,7 +586,7 @@ h2 {
 }
 .recent-file-meta,
 .recent-file-date {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary);
 }
 .recent-file-date {
@@ -614,11 +614,11 @@ h2 {
   gap: 6px;
 }
 .drop-hint strong {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 550;
 }
 .drop-hint span {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary);
   line-height: 1.6;
 }
@@ -628,7 +628,7 @@ h2 {
   gap: 20px;
   margin-top: 30px;
   color: var(--text-tertiary);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .privacy-indicator {
@@ -647,7 +647,7 @@ h2 {
   padding: 0 18px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 #document-kind {
   font-weight: 650;
@@ -655,7 +655,7 @@ h2 {
 }
 #document-status {
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .toolbar-spacer {
   flex: 1;
@@ -742,7 +742,7 @@ h2 {
   flex-shrink: 0;
 }
 .connection {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 .drop-overlay {
@@ -851,7 +851,7 @@ h2 {
     padding: 0 12px;
   }
   .brand {
-    font-size: 18px;
+    font-size: 19px;
     gap: 7px;
   }
   .brand-mark {
@@ -911,7 +911,7 @@ h2 {
   }
   .search-field input {
     width: 116px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .drop-hint {
     padding: 19px 15px;
@@ -928,7 +928,7 @@ h2 {
     margin-bottom: 7px;
   }
   .recent-file {
-    grid-template-columns: 20px 1fr 52px;
+    grid-template-columns: 26px 1fr 60px;
     gap: 10px;
     padding: 15px 13px;
   }
@@ -943,14 +943,14 @@ h2 {
     display: none;
   }
   #document-kind {
-    font-size: 10px;
+    font-size: 12px;
   }
   .document-toolbar .quiet-button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 7px;
   }
   .document-toolbar .primary-button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px 10px;
   }
   .document-toolbar .icon {
