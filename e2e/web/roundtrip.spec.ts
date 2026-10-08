@@ -199,32 +199,60 @@ test('slides: insert text, save and reopen presentation content', async ({ page 
   await expect.poll(() => renderedSlideLines(reopened)).toContain('GladOffice slide roundtrip')
 })
 
-test('pdf: annotate, save and reopen a valid PDF', async ({ page }, testInfo) => {
+async function samplePdf(testInfo: import('@playwright/test').TestInfo, name: string) {
   const document = await PDFDocument.create()
-  document.addPage([500, 650]).drawText('GladOffice PDF browser test', { x: 50, y: 580, size: 20 })
-  const input = testInfo.outputPath('original.pdf')
-  await writeFile(input, await document.save())
-  await openFile(page, input)
+  const page = document.addPage([500, 650])
+  page.drawText('GladOffice PDF browser test', { x: 50, y: 580, size: 20 })
+  page.drawText('A second line of body text for the converter.', { x: 50, y: 540, size: 12 })
+  const path = testInfo.outputPath(name)
+  await writeFile(path, await document.save())
+  return path
+}
+
+test('pdf: annotate, save and reopen a valid PDF', async ({ page }, testInfo) => {
+  await openFile(page, await samplePdf(testInfo, 'original.pdf'))
   const frame = await editor(page, 'pdf')
-  await expect(frame.locator('.pdf-page canvas').first()).toBeVisible()
-  await frame.getByRole('button', { name: 'Annotate', exact: true }).click()
-  await frame.getByRole('button', { name: 'Note', exact: true }).click()
-  await frame
-    .locator('.pdf-draw-layer')
-    .first()
-    .click({ position: { x: 100, y: 100 } })
-  await frame.getByPlaceholder('Enter comment…').fill('Browser saved annotation')
-  await frame.locator('.pdf-note-draft-actions button.primary').click()
+  const sheet = frame.getByTestId('page-0')
+  await expect(sheet.locator('canvas').first()).toBeVisible()
+  await frame.getByTestId('tab-review').click()
+  await frame.getByTestId('tool-note').click()
+  await sheet.click({ position: { x: 120, y: 120 } })
+  const contents = frame.getByTestId('prop-contents')
+  await contents.fill('Browser saved annotation')
+  await contents.blur()
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
   const saved = await saveDownload(page, testInfo, 'annotated.pdf')
   const parsed = await PDFDocument.load(saved.bytes)
   const annotations = parsed.getPages()[0].node.lookup(PDFName.of('Annots'), PDFArray)
-  const contents = annotations.asArray().map((ref) => {
+  const texts = annotations.asArray().map((ref) => {
     const annotation = parsed.context.lookup(ref, PDFDict)
     const value = annotation.lookup(PDFName.of('Contents'))
     return value instanceof PDFString || value instanceof PDFHexString ? value.decodeText() : ''
   })
-  expect(contents).toContain('Browser saved annotation')
+  expect(texts).toContain('Browser saved annotation')
   await closeActive(page)
   await openFile(page, saved.path)
-  await editor(page, 'pdf')
+  const reopened = await editor(page, 'pdf')
+  await expect(reopened.getByTestId('page-0').locator('canvas').first()).toBeVisible()
+})
+
+test('pdf converts to docx in the browser', async ({ page }, testInfo) => {
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(request.url()))
+  await openFile(page, await samplePdf(testInfo, 'convert.pdf'))
+  const frame = await editor(page, 'pdf')
+  await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
+  await frame.getByTestId('tab-convert').click()
+  const download = page.waitForEvent('download')
+  await frame.getByTestId('convert-to-word').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('convert.docx')
+  const path = testInfo.outputPath('convert.docx')
+  await file.saveAs(path)
+  const docx = await JSZip.loadAsync(await readFile(path))
+  const body = await docx.file('word/document.xml')!.async('string')
+  expect(body).toContain('GladOffice PDF browser test')
+  expect(body).toContain('second line of body text')
+  const origin = new URL(page.url()).origin
+  expect(requests.filter((url) => !url.startsWith(origin) && !url.startsWith('blob:') && !url.startsWith('data:'))).toEqual([])
 })

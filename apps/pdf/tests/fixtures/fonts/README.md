@@ -10,6 +10,6 @@ covering supplementary ideographs including U+20000 and U+20BB7. Its original
 source archive is mirrored by Debian. Full font licenses are in `assets/fonts`.
 
 Unicode aliases have distinct glyph IDs so PDFium preserves original codepoints
-(for example `文` and the Kangxi radical `⽂`). Rebuild all programs and fixtures
+(for example U+6587 and the Kangxi radical U+2F42). Rebuild all programs and fixtures
 with `python3 scripts/build-cjk-font.py` (fonttools 4.63.0). The script pins source
 hashes; update application integrity hashes if shipped programs change.

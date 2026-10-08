@@ -34,16 +34,12 @@ Each downloaded file is verified against the sha256 recorded in the catalogue
 before it is installed, and the catalogue states each family's size so an app
 can ask before fetching tens of megabytes.
 
-Unicode Character Database
+PDF editor (gladoffice-pdf)
 
-apps/pdf/src/shared/radicals.ts contains a generated mapping derived from
-Unicode Character Database 17.0.0, EquivalentUnifiedIdeograph.txt
-(2025-08-01):
-https://www.unicode.org/Public/17.0.0/ucd/EquivalentUnifiedIdeograph.txt
-
-Copyright © 1991-2026 Unicode, Inc. This data is distributed under Unicode
-License v3. The complete copyright and permission notice is reproduced in
-LICENSE-UNICODE.txt.
+apps/pdf is gladoffice-pdf by Tom Chen, Apache-2.0 licensed (apps/pdf/LICENSE), imported
+with its history. Its in-place text editing core is derived from Stirling PDF
+(MIT). Its bundled fonts, OCR data and libraries are listed in
+apps/pdf/THIRD_PARTY_NOTICES.md.
 
 Office Open XML schemas
 

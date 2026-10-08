@@ -2,7 +2,8 @@
 // The interface follows the browser language until the reader picks one; the
 // choice reaches every editor, the AI settings and right-to-left layout.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { PDFDocument } from 'pdf-lib'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 
 async function newDocFile(page: Page, action: string) {
   await page.getByRole('button', { name: action, exact: true }).click()
@@ -80,4 +81,29 @@ test('switching language with unsaved work asks once and keeps the work', async 
   const restored = page.frameLocator('iframe[data-editor-kind="docs"]').last()
   await expect(restored.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
   await expect(restored.locator('.tiptap').first()).toContainText('kept across languages')
+})
+
+test.describe('a German browser', () => {
+  test.use({ locale: 'de-DE', colorScheme: 'light' })
+
+  test('PDF UI follows language and theme', async ({ page }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const document = await PDFDocument.create()
+    document.addPage([300, 300])
+    await dropFile(page, 'sprache.pdf', Buffer.from(await document.save()), 'application/pdf')
+    const frame = await editor(page, 'pdf')
+    await expect(frame.locator('.gladoffice-file-menu-trigger')).toHaveText('Datei')
+    await expect(frame.getByTestId('tab-home')).toHaveText('Start')
+    await expect(frame.getByTestId('tab-convert')).toHaveText('Konvertieren')
+    const ribbon = frame.getByRole('tablist').locator('..')
+    const light = await ribbon.evaluate((node) => getComputedStyle(node).backgroundColor)
+    await page.locator('#theme-button').click()
+    await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect
+      .poll(() => ribbon.evaluate((node) => getComputedStyle(node).backgroundColor))
+      .not.toBe(light)
+    // The page itself is document content and keeps its paper colour.
+    await expect(frame.getByTestId('page-0')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  })
 })

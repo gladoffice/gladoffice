@@ -1084,7 +1084,7 @@ export function applyPartialEditPlan(
       // Letters that font lacks are substituted one by one by emitTextLine.
       // A stand-in font (a letter the document font lacked, typed earlier) is
       // no style to keep: it would carry every later letter, and cannot draw
-      // most of them ("文" after a substituted "B" was dropped).
+      // most of them (U+6587 after a substituted "B" was dropped).
       const styleFontPtr = (() => {
         const n = plan.prevMergedFromPtrs.length;
         const order: number[] = [];

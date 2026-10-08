@@ -15,7 +15,7 @@
 | 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 进行中 |
 | 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 未开始 |
 | 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始 |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 未开始 |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 待合并 |
 | 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 未开始 |
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始 |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始 |
@@ -31,6 +31,19 @@
 - [ ] 删除 `apps/shell`、`packages/electron-utils`（仍在用的小工具先挪走）、`ai-search` 和 Genspark 云功能、各 app 的 `src/main` 和 `src/preload`、Electron 配置、`packaging/` 下的 Flatpak/Nix/Docker
 - [ ] 根 `package.json` 的脚本只列还存在的工作区
 - [ ] 门槛：`npm install`、`typecheck:all`、`test:all`、`build:web` 都通过，Chromium E2E 69/69
+
+## 阶段 3 明细（分支 `phase3-pdf-gladoffice-pdf`）
+
+- [x] `git subtree` 带历史导入 gladoffice-pdf 到 `apps/pdf`，删除 GenOffice PDF 编辑器
+- [x] 改成 npm 工作区 `@gladoffice/pdf`；删掉 Tauri、桌面工具（LibreOffice、Ghostscript、veraPDF、NAPS2）、官网、CI、pnpm
+- [x] `src/web/index.ts` 的 `mountEditor`：单文档、dirty/标题上报、`save()`、`setLang`、`setTheme`；文件菜单用 `@gladoffice/ui` 的 `FileMenu`
+- [x] 浏览器内转 Word/Excel/PowerPoint（`pdf2docx`，在 worker 里，和查看器共用一个 PDFium WASM）
+- [x] 字体和 21 种语言的 OCR 数据都从自己的域名提供；Rare Han 字体 gzip 后 17.9 MB（原 30.7 MB 超过 25 MiB 限制）
+- [x] 界面 21 种语言（翻译由 Sonnet 子代理完成，键和占位符有单元测试）
+- [ ] 外壳实现 `setLang`/`setTheme` 调用（目前换语言会重新加载，主题走 `gladoffice-theme-changed`）
+- [ ] 验收用例补齐：编辑现有文字、转 pptx/xlsx、涂黑（redaction）的端到端测试
+- [ ] gladoffice-pdf 原有的 Playwright 用例（编辑、表单、签名、CJK 等）只移植了打开/批注/保存/转换，其余待移植到 `e2e/web`
+- [ ] 转换时扫描页可接 tesseract OCR（现在扫描页保持图片）
 
 ## 基线数字
 

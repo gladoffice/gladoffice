@@ -34,7 +34,7 @@ def download(url, sha):
 def unique_unicode_glyphs(font):
     # PDFium builds a glyph-ID -> Unicode map when embedding TrueType fonts.
     # Noto shares glyphs between unified ideographs and Kangxi radicals, which
-    # otherwise makes e.g. 文 (U+6587) extract as ⽂ (U+2F42). Give each Unicode
+    # otherwise makes e.g. U+6587 extract as the Kangxi radical U+2F42. Give each Unicode
     # scalar its own glyph ID, preserving the outlines and horizontal/vertical metrics.
     used = set()
     order = list(font.getGlyphOrder())
