@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorKind } from '@gladoffice/platform'
+import { markGithub } from './vendor/octicons/mark-github'
 import {
+  Astroid,
   CodeXml,
   FileText,
   FolderOpen,
@@ -14,7 +16,7 @@ import {
 } from './vendor/lucide/icons'
 
 const paths: Record<
-  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'moon' | 'settings' | 'saveAs' | 'search',
+  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'moon' | 'ai' | 'saveAs' | 'search',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -31,8 +33,7 @@ const paths: Record<
   save: stroked(Save),
   sun: stroked(Sun),
   moon: stroked(Moon),
-  settings:
-    '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
+  ai: stroked(Astroid),
   saveAs: stroked(SavePen),
   search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
 }
@@ -70,4 +71,8 @@ const tileGlyphs: Record<EditorKind, string> = {
 
 export function fileTile(kind: EditorKind, className = ''): string {
   return `<svg class="icon file-tile ${kind} ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="file-tile-bg" width="24" height="24" rx="4.8"/>${tileGlyphs[kind]}</svg>`
+}
+
+export function githubMark(): string {
+  return `<svg class="icon" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path d="${markGithub}"/></svg>`
 }

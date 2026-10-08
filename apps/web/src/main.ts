@@ -17,7 +17,7 @@ import {
   supportedExtensions,
   readHashRoute,
 } from './file-kind'
-import { fileTile, icon } from './icons'
+import { fileTile, githubMark, icon } from './icons'
 import { prefetchEditor, startIdlePrefetch } from './prefetch'
 import { setTheme, type EditorToShell } from './protocol'
 import { registerServiceWorker } from './service-worker'
@@ -104,7 +104,7 @@ root.innerHTML = `
   <header class="shell-bar">
     <button class="brand" data-action="home" aria-label="GladOffice home"><span class="brand-mark">${icon('docs')}</span><span>GladOffice</span></button>
     <div class="tab-strip" role="tablist" aria-label="Open files"></div>
-    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: ${effectiveTheme()}" title="Switch to ${effectiveTheme() === 'dark' ? 'light' : 'dark'} theme">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="quiet-button" id="ai-button" title="AI with your own API key">${icon('settings')}<span>AI settings</span></button></div>
+    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: ${effectiveTheme()}" title="Switch to ${effectiveTheme() === 'dark' ? 'light' : 'dark'} theme">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="icon-button" id="ai-button" aria-label="AI settings" title="AI with your own API key">${icon('ai')}</button><a class="icon-button" id="github-link" href="https://github.com/gladoffice/gladoffice" target="_blank" rel="noopener noreferrer" aria-label="GladOffice on GitHub" title="GladOffice on GitHub">${githubMark()}</a></div>
   </header>
   <div class="document-toolbar" id="document-toolbar" hidden><span id="document-kind"></span><span id="document-status" role="status"></span><div class="toolbar-spacer"></div><button class="quiet-button" data-action="open">${icon('open')}Open</button><button class="quiet-button" id="save-as">${icon('saveAs')}Save as</button><button class="primary-button compact" id="save">${icon('save')}Save</button></div>
   <main id="panels">
