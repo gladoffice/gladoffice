@@ -73,6 +73,14 @@
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
 
+## 阶段 6a 明细（分支 `phase-6a-docs-core`）
+
+- [x] 新包 `@gladoffice/docs-core`（`packages/docs-core`，按子路径导入，如 `@gladoffice/docs-core/editor/convert`、`@gladoffice/docs-core/ai/ops`）：Tiptap schema 和扩展、DOCX 转换和保存、批注、修订、页眉页脚、域、页面设置、分页、AI 操作目录和执行器、docs 全部字符串表。194 个文件用 `git mv` 挪过来，历史可追
+- [x] `i18n/locale.tsx` 拆开：核心 `locale.ts`（字符串表、模块级语言、`t`）在包里；React 的 `LocaleProvider`/`useI18n` 留在 `apps/docs`，并转出核心，保证只有一个模块级语言
+- [x] 包里不许有 React：`tests/boundary.test.ts` 和 ESLint `no-restricted-imports` 双重检查；`@gladoffice/ui` 只能用无 React 的子路径（新增 `font-list`、`wordart-presets`、`shape-clip`）
+- [x] CLI 不再用 `../../../../apps/docs/...` 相对路径；CLI 打包后不再含 React
+- [ ] 留给 6b：`image-drop.ts`、`paste-actions.ts` 还依赖 React 功能区，留在 `apps/docs`；核心通过全局 `window.desktop`（`shared/ipc.ts`）访问宿主，Svelte 界面最好改成注入接口；只测核心的用例还在 `apps/docs/tests`
+
 ## 阶段 9a 明细（分支 `phase9a-cli`）
 
 - [x] `packages/cli` 改名为 npm 包 `gladoffice`（bin `gladoffice`，Node 22+），不再需要 Electron 或桌面版：删掉 `open`、`selection`、`install-cli`、控制通道、"文件已在 GUI 打开"检查、无头导出（所以转 PDF、`create --type pdf`、`slides render`、Office 文档的 `render` 一律返回 `unsupported`），退出码 4 也去掉了
