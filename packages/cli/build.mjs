@@ -71,6 +71,8 @@ async function bundle() {
   if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
   const { metafile } = await build({
     entryPoints: [join(here, 'src/cli.ts')],
+    // metafile paths (the license list) are relative to this folder, whatever the caller's cwd
+    absWorkingDir: here,
     outfile: CLI_BUNDLE,
     bundle: true,
     platform: 'node',
