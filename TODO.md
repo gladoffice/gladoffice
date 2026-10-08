@@ -10,19 +10,19 @@
 
 ## 阶段台账
 
-| 阶段 | 内容                                                                              | 状态               |
-| ---- | --------------------------------------------------------------------------------- | ------------------ |
-| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成 |
-| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成             |
-| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始             |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 未开始             |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 未开始             |
-| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始             |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始             |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始             |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始             |
-| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 未开始             |
-| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 未开始             |
+| 阶段 | 内容                                                                              | 状态                |
+| ---- | --------------------------------------------------------------------------------- | ------------------- |
+| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成              |
+| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成              |
+| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始              |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 未开始              |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 未开始              |
+| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始              |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始              |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始              |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始              |
+| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a（CLI/MCP）已完成 |
+| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 未开始              |
 
 ## 阶段 0 明细
 
@@ -51,6 +51,17 @@
 - PWA：新增 `manifest.webmanifest` 和图标。桌面版不注册 Service Worker。
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
+
+## 阶段 9a 明细（分支 `phase9a-cli`）
+
+- [x] `packages/cli` 改名为 npm 包 `gladoffice`（bin `gladoffice`，Node 22+），不再需要 Electron 或桌面版：删掉 `open`、`selection`、`install-cli`、控制通道、"文件已在 GUI 打开"检查、无头导出（所以转 PDF、`create --type pdf`、`slides render`、Office 文档的 `render` 一律返回 `unsupported`），退出码 4 也去掉了
+- [x] 打包：`build.mjs` 用 esbuild 打成 `dist/gladoffice.cjs`，旁边带 `pdfium.wasm`、表格引擎 wasm、技能文件、设计校验目录、许可证和 `THIRD-PARTY-LICENSES.txt`；运行时依赖只有 jsdom；`npm pack --dry-run` 通过
+- [x] 表格改用 `packages/xlsx-wasm` 在进程内运行（和浏览器同一个引擎），不再依赖原生 sidecar；原 sidecar 客户端挪到 `apps/sheets/tests`
+- [x] Markdown 转换不再引用 `apps/markdown`（阶段 2 会删掉它），改用 CLI 自带的无头 Tiptap 编辑器
+- [x] 新增 `design read|apply|check|create`（.oab）和 `text read|apply`，以及对应的 MCP 工具和 `guide design|text`
+- [x] 技能 `skills/gladoffice` 升到 3.0.0：读 → 改 → 检查 → 再读；README 重写
+- [ ] 模板库（约 80 MB）没有放进 npm 包；`design create --template <id>` 只在仓库里能用，其他地方要给模板 JSON 路径
+- [ ] 发布到 npm 需要你决定（包名 `gladoffice` 目前没人占）
 
 ## 阶段 4 明细（分支 `phase4-artboard`）
 

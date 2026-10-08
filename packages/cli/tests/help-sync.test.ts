@@ -57,13 +57,12 @@ async function helpFor(argv: string[]): Promise<string> {
 }
 
 /**
- * Host-only commands the agent skill legitimately omits: `install-cli` puts the
- * launcher on the PATH, not a document workflow an agent reads the skill for.
- * It must stay in `gladoffice help` and the CLI README. Enforced in both
- * directions below, so extending the skill (or dropping a command) fails loudly
- * instead of silently changing coverage.
+ * Host-only commands the agent skill may omit (none today); such a command must
+ * stay in `gladoffice help` and the CLI README. Enforced in both directions below,
+ * so extending the skill (or dropping a command) fails loudly instead of
+ * silently changing coverage.
  */
-const SKILL_COMMAND_OMISSIONS = new Map([['install-cli', 'host setup, not a document workflow']])
+const SKILL_COMMAND_OMISSIONS = new Map<string, string>()
 
 /**
  * Flags the README example fences legitimately omit: the fences show one common
@@ -74,7 +73,6 @@ const SKILL_COMMAND_OMISSIONS = new Map([['install-cli', 'host setup, not a docu
  */
 const README_FENCE_OPTION_OMISSIONS = new Set([
   'password',
-  'layouts',
   'max-chars',
   'best-effort',
   'stop-on-error',
@@ -90,7 +88,6 @@ const README_FENCE_OPTION_OMISSIONS = new Set([
   'author',
   'index',
   'fingerprint',
-  'block',
 ])
 
 /**

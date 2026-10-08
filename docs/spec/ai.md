@@ -63,21 +63,36 @@ interface AgentSurface {
 
 ## Outside agents: CLI and MCP
 
-`packages/cli` becomes a published npm package, `gladoffice` (`npx gladoffice …`). It runs on
-plain Node 22+, with no Electron.
+`packages/cli` is the npm package `gladoffice` (`npx gladoffice …`). It runs on plain Node
+22+, with no Electron and no desktop app.
 
+- **Package.** `build.mjs` bundles the CLI and the workspace engines into
+  `dist/gladoffice.cjs` and copies the runtime assets beside it (PDFium and the
+  spreadsheet WASM, the skill, the design validator catalog, licenses and
+  `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. Spreadsheets run
+  on `packages/xlsx-wasm` in process (the browser's engine), not the native sidecar.
 - **Kept:**
   - `info`, `convert`, `create`, `merge`;
-  - `docs`, `sheet` and `slides` (read, apply, check);
-  - `pdf read`, `guide`;
-  - `mcp` (stdio and HTTP), `mcp install` and `skill install`.
-- **Added:** `design read|apply|check|export` for `.oab`, and `text` for plain files.
+  - `docs`, `sheet` and `slides` (read, apply, check; `slides audit`);
+  - `pdf read`, `guide`, `render` for PDF pages (PDFium);
+  - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
+- **Added:**
+  - `design read|apply|check|create` for `.oab`. Ops: `addElement`, `updateElement`,
+    `removeElement`, `setText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
+    `fillFields`. `check` is `validateDocument` from
+    `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
+    `create` takes a template (library id in a checkout, or a template file) or
+    `--blank WxH`.
+  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
+    `applyDiff` (unified diff). Line endings, BOM and final newline are kept.
+  - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
 - **Removed:**
   - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
-  - `selection` and `open`, which needed the running desktop app.
-  - Electron-based `render`. It comes back on top of PDFium plus the artboard renderer
-    under jsdom only if that proves reliable; otherwise the CLI returns a clear
-    "unsupported" result.
+  - `selection`, `open` and `install-cli`, which needed the desktop app.
+  - Everything that printed through the app: PDF output (`convert --to pdf`,
+    `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
+    and `create --render`. They answer `unsupported`. Design export (PNG, PDF, HTML)
+    needs the artboard renderer in a browser and is not in the CLI.
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read.
 
