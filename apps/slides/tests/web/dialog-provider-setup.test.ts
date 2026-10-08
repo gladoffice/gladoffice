@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { LANGS } from '@genoffice/i18n'
+import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import { tMain } from '../../src/shared/dialog-strings'
 
