@@ -82,6 +82,19 @@ provider is configured.
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.
+- **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
+  shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
+  `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
+  or `blank` (size, name, kind). One artboard editor is mounted at a time; mounting a
+  second one disposes the first. Its CSS is scoped under `.gladoffice-artboard`.
+- **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip`, `TemplateGallery`,
+  `TemplateCard` and `DocThumb` take the template library and an `onOpen` callback; the
+  shell decides how a template opens.
+- **Fonts:** the families templates use are self-hosted in `packages/artboard/fonts`
+  (written by `packages/templates/tools/fonts/fetch.mjs`) and are the only ones the font
+  picker offers. Static CJK families ship one whole file per weight, limited to their
+  most used regular and bold weight; other weights render with the nearest one. Emoji
+  use the system font. HTML exports carry their font files; SVG exports embed them.
 - **AI (with a key):**
   - "Describe a design" creates a document that follows the template JSON schema, and
     it is validated before it opens.

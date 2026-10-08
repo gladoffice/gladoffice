@@ -32,6 +32,17 @@
 - [ ] 根 `package.json` 的脚本只列还存在的工作区
 - [ ] 门槛：`npm install`、`typecheck:all`、`test:all`、`build:web` 都通过，Chromium E2E 69/69
 
+## 阶段 4 明细（分支 `phase4-artboard`）
+
+- [x] artboard 连同历史导入：`packages/artboard`（编辑器 + 模板库组件）、`packages/templates`；其余（web、Tauri、npm 安装器、CI、Biome、pnpm、knip）删除
+- [x] `mountEditor` 按文件工作（`.oab`、模板 id、空白设计），语言和主题实时切换；样式只作用于 `.gladoffice-artboard`
+- [x] 自托管字体：356 个字体族，2,930 个 woff2，230.5 MiB；字体选择器只列自托管字体
+- [x] 界面 21 种语言（Sonnet 子代理翻译，未经母语者审校）
+- [ ] 外壳接入：首页模板条和模板库、打开模板、`.oab` 文件类型、`check-web-build` 预算
+- [ ] 同一时间只能挂载一个设计编辑器（store 是模块单例）；多个设计标签需要切换时保存并卸载
+- [ ] 导出仍走浏览器下载，没有经过 `@gladoffice/platform`
+- [ ] 设计的 AI 接口（描述生成、改风格、填内容）
+
 ## 基线数字
 
 - 首屏 JS：19.6 KiB Brotli（`legacy-web-v0`）。预算 150 KB。
