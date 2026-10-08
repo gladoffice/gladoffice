@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TEMPLATE_INDEX, templateLibrary } from './index'
 
 // the gallery's filter logic over the real catalog; cards without the canvas
@@ -14,6 +14,13 @@ const { default: TemplateGallery } =
   await import('../../artboard/src/gallery/TemplateGallery.svelte')
 
 afterEach(cleanup)
+
+// building the multilingual search engine takes seconds on a busy machine: do it once,
+// before the tests that search (the gallery reuses the same engine)
+beforeAll(async () => {
+  const { getCatalogSearch } = await import('../../artboard/src/gallery/catalogSearch')
+  await getCatalogSearch(templateLibrary)
+}, 120_000)
 
 function renderGallery(category?: string) {
   return render(TemplateGallery, { library: templateLibrary, onOpen: vi.fn(), category })
