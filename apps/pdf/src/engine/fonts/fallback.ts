@@ -51,6 +51,11 @@ export function fontCovers(font: FallbackFont, text: string): boolean {
   return [...text].every((ch) => /\s/u.test(ch) || !!font.coverage.get(ch.codePointAt(0)!));
 }
 
+async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 async function readProgram(source: FallbackFontSource): Promise<Uint8Array | null> {
   if (source.bytes?.length) return source.bytes;
   if (!source.url) return null;
@@ -71,7 +76,9 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
   }
   const response = await fetch(source.url, { signal: AbortSignal.timeout(60_000), credentials: 'omit' });
   if (!response.ok) return null;
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer());
+  // Programs over the hosting size limit are served gzipped (RareHan.ttf.gz).
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await gunzip(bytes);
   if (!validate(bytes)) return null;
   if (cache) {
     try {
@@ -146,7 +153,7 @@ export async function ensureFontsForText(text: string): Promise<void> {
   if (hasCjk(text)) {
     const source = getRareHanFontSource();
     if (source.bytes || source.url) {
-      if (!await load(source, '__rare_han', 'GladOffice PDF Rare Han')) throw new FallbackFontError('download');
+      if (!await load(source, '__rare_han', 'GladOffice Rare Han')) throw new FallbackFontError('download');
     }
   }
   if (!covered()) throw new FallbackFontError('coverage');

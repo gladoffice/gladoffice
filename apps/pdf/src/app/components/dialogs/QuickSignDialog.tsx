@@ -163,7 +163,7 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
               width={800}
               height={240}
               data-testid="quicksign-canvas"
-              className="h-[150px] w-full touch-none rounded border border-dashed border-slate-400 bg-white"
+              className="pdf-paper h-[150px] w-full touch-none rounded border border-dashed border-slate-400 bg-white"
               onPointerDown={(e) => {
                 drawing.current = true;
                 e.currentTarget.setPointerCapture(e.pointerId);
@@ -209,7 +209,7 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
             <Field label={t('quickSign.typeLabel')}>
               <TextInput value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Jane Doe" data-testid="quicksign-typed" autoFocus />
             </Field>
-            <div className="flex h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4" style={{ fontFamily: '"Segoe Script", "Brush Script MT", "Apple Chancery", cursive', fontStyle: 'italic', fontSize: 40, color }}>
+            <div className="pdf-paper flex h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4" style={{ fontFamily: '"Segoe Script", "Brush Script MT", "Apple Chancery", cursive', fontStyle: 'italic', fontSize: 40, color }}>
               {typed || <span className="text-base text-slate-300">{t('quickSign.preview')}</span>}
             </div>
             <label className="flex items-center gap-1 text-[12px] text-slate-600">
@@ -220,7 +220,7 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
         {tab === 'image' && (
           <div className="flex flex-col items-start gap-2">
             <Button onClick={() => void pickImage()}>{t('common.browse')}</Button>
-            {imageUrl && <img src={imageUrl} alt="" className="max-h-[120px] rounded border border-slate-300 bg-white" />}
+            {imageUrl && <img src={imageUrl} alt="" className="pdf-paper max-h-[120px] rounded border border-slate-300 bg-white" />}
           </div>
         )}
         {saved.length > 0 && (
@@ -229,7 +229,7 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
             <div className="flex flex-wrap gap-2">
               {saved.map((s) => (
                 <div key={s.id} className="group relative">
-                  <button type="button" className="h-12 rounded border border-slate-300 bg-white px-2 hover:border-blue-500" onClick={() => void place(s.dataUrl, false)} title={t('quickSign.use')}>
+                  <button type="button" className="pdf-paper h-12 rounded border border-slate-300 bg-white px-2 hover:border-blue-500" onClick={() => void place(s.dataUrl, false)} title={t('quickSign.use')}>
                     <img src={s.dataUrl} alt="" className="h-full" />
                   </button>
                   <button

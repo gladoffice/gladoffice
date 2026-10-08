@@ -33,7 +33,7 @@ const hasPoppler = (() => {
 })();
 
 async function open(path: string) {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
   const bytes = new Uint8Array(readFileSync(path));
   await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
   await enterEditMode();

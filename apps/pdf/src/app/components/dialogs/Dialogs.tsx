@@ -22,8 +22,6 @@ import { ToImagesDialog } from './ToImagesDialog';
 import { OcrDialog } from './OcrDialog';
 import { ExtractTextDialog } from './ExtractTextDialog';
 import { BatesDialog } from './BatesDialog';
-import { PdfaDialog } from './PdfaDialog';
-import { ScannerDialog } from './ScannerDialog';
 import { HtmlDialog } from './HtmlDialog';
 import { BatchDialog } from './BatchDialog';
 import { MeasureDialog } from './MeasureDialog';
@@ -39,8 +37,6 @@ export function Dialogs() {
   const props = { onClose: close, payload: dialog.payload };
   switch (dialog.kind) {
     case 'bates': return <BatesDialog {...props} />;
-    case 'pdfa': return <PdfaDialog {...props} />;
-    case 'scanner': return <ScannerDialog {...props} />;
     case 'html': return <HtmlDialog {...props} />;
     case 'batch': return <BatchDialog {...props} />;
     case 'measure': return <MeasureDialog {...props} />;

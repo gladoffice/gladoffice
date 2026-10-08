@@ -1442,7 +1442,6 @@ function probeFontCodes(
 ): Map<string, number> {
   const cached = probedCodes.get(font);
   if (cached) return cached;
-  const t0 = performance.now();
   const out = new Map<string, number>();
   probedCodes.set(font, out);
   const m2 = m as unknown as CreateTextObjModule;

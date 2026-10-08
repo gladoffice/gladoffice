@@ -11,7 +11,7 @@ const style = { font: 'Helvetica' as const, size: 10, color: { r: 0, g: 0, b: 0,
 
 describe('decorations', () => {
   beforeAll(() => {
-    setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+    setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
   });
 
   it('expands macros', () => {

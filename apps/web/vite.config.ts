@@ -17,6 +17,8 @@ import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
+// The PDF editor brings its own React Compiler, Tailwind and engine resolution.
+import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
@@ -526,11 +528,17 @@ export default defineConfig({
   root: appRoot,
   base: './',
   publicDir: resolve(appRoot, 'public'),
-  plugins: [webBoundary(), staticOutput(), productionPreviewHeaders(), retireServiceWorkerInDev()],
+  plugins: [
+    ...gladofficePdf(),
+    webBoundary(),
+    staticOutput(),
+    productionPreviewHeaders(),
+    retireServiceWorkerInDev(),
+  ],
   resolve: { alias: workspaceAliases(), conditions: ['browser', 'module', 'import', 'default'] },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },
-  worker: { format: 'es', plugins: () => [webBoundary(), captureWorkerGraph()] },
+  worker: { format: 'es', plugins: () => [pdfResolve(), webBoundary(), captureWorkerGraph()] },
   build: {
     outDir,
     emptyOutDir: true,

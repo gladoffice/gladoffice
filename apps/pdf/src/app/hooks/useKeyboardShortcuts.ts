@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useFileActions } from './useFileActions';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -8,7 +7,6 @@ import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { textRange } from '@/engine/pdfium/textsel';
 import { formActions, useFormStore } from '@/app/forms/formActions';
-import { activateAdjacentTab } from '@/app/document/tabs';
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -16,30 +14,15 @@ function isEditable(target: EventTarget | null): boolean {
 }
 
 export function useKeyboardShortcuts() {
-  const actions = useFileActions();
+  // Open, Save and Save As belong to the host shell, which catches their shortcuts first.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       const view = useViewStore.getState();
       const hasDoc = useDocumentStore.getState().doc !== null;
-      if ((e.ctrlKey && e.key === 'Tab') || (e.ctrlKey && (e.key === 'PageDown' || e.key === 'PageUp'))) {
-        e.preventDefault();
-        void activateAdjacentTab(e.key === 'PageUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1);
-      } else if (mod && !e.shiftKey && e.key.toLowerCase() === 'o') {
-        e.preventDefault();
-        void actions.open();
-      } else if (mod && !e.shiftKey && e.key.toLowerCase() === 'n') {
-        e.preventDefault();
-        void actions.newBlank();
-      } else if (mod && e.key.toLowerCase() === 's' && hasDoc) {
-        e.preventDefault();
-        void (e.shiftKey ? actions.saveAs() : actions.save());
-      } else if (mod && e.key.toLowerCase() === 'p' && hasDoc) {
+      if (mod && e.key.toLowerCase() === 'p' && hasDoc) {
         e.preventDefault();
         useUiStore.getState().openDialog('print');
-      } else if (mod && e.key.toLowerCase() === 'w' && hasDoc) {
-        e.preventDefault();
-        void actions.close();
       } else if (mod && e.key.toLowerCase() === 'z' && hasDoc && view.tool !== 'edit' && view.tool !== 'addText' && !isEditable(e.target)) {
         e.preventDefault();
         void (e.shiftKey ? redoDocumentOp() : undoDocumentOp());
@@ -88,5 +71,5 @@ export function useKeyboardShortcuts() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actions]);
+  }, []);
 }

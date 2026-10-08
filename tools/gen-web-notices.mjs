@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const LEGAL = /^(?:licen[cs]e|copying|notice|copyright|ofl|patents)(?:[._-]|$)/i
-const FONT = /\.(?:otf|ttf|woff2?|pfb)$/i
+const FONT = /\.(?:otf|ttf|woff2?|pfb)(?:\.gz)?$/i
 const slash = (path) => path.replaceAll('\\', '/')
 const sorted = (items) => [...items].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 const read = (path) => readFileSync(path, 'utf8')

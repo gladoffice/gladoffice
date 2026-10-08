@@ -1,44 +1,18 @@
 {
   "app": {
-    "name": "GladOffice PDF",
-    "tagline": "Not just a viewer. The one true editor.",
     "untitled": "Untitled.pdf",
-    "updateReady": "A new version of GladOffice PDF is ready.",
-    "reload": "Reload",
-    "largeFile": "\"{{name}}\" is a large file ({{size}} MB). Opening and editing it may be slow."
+    "largeFile": "\"{{name}}\" is a large file ({{size}} MB). Opening and editing it may be slow.",
+    "savedCopy": "Saved a copy as {{name}}",
+    "saveFailed": "The PDF could not be saved. Your edits are still open."
   },
   "welcome": {
     "open": "Open PDF",
     "new": "New blank PDF",
-    "dropHint": "or drop a PDF anywhere in this window",
-    "recent": "Recent files",
-    "noRecent": "No recent files yet",
-    "recentCopies": "Local copies are stored in this browser. Clear the recent list to remove them."
-  },
-  "tabs": {
-    "label": "Open documents",
-    "unsaved": "Unsaved changes",
-    "close": "Close {{name}}",
-    "open": "Open a document in a new tab"
+    "dropHint": "or drop a PDF anywhere in this window"
   },
   "file": {
-    "menu": "File",
-    "new": "New",
-    "newBlank": "Blank document",
-    "newFromImages": "From images",
-    "newFromFiles": "Combine files",
-    "open": "Open…",
-    "recent": "Recent",
-    "save": "Save",
-    "saveAs": "Save as…",
     "print": "Print…",
-    "properties": "Properties…",
-    "close": "Close",
-    "about": "About GladOffice PDF",
-    "noRecent": "No recent files",
-    "clearRecent": "Clear list",
-    "language": "Language",
-    "cjkForms": "CJK glyph forms"
+    "properties": "Properties…"
   },
   "ribbon": {
     "tabs": {
@@ -56,7 +30,6 @@
       "edit": "Edit",
       "sign": "Sign",
       "create": "Create",
-      "convert": "Convert",
       "markup": "Markup",
       "find": "Find",
       "toPdf": "To PDF",
@@ -97,7 +70,6 @@
       "find": "Find"
     },
     "convert": {
-      "fromFile": "From file",
       "fromImages": "From images",
       "toWord": "To Word",
       "toExcel": "To Excel",
@@ -178,7 +150,6 @@
     "signatures": "Signatures",
     "comments": "Comments",
     "properties": "Properties",
-    "collapse": "Collapse panel",
     "empty": "Nothing here yet",
     "bookmarkDefault": "Page {{page}}",
     "bookmarkAdd": "Add bookmark for the current page",
@@ -197,8 +168,6 @@
     "page": "Page",
     "of": "of",
     "zoom": "Zoom",
-    "loading": "Loading…",
-    "rendering": "Rendering…",
     "modified": "Modified",
     "working": "Working…",
     "loadingTextFont": "Loading text font…",
@@ -213,27 +182,13 @@
       "label": "Password",
       "open": "Open"
     },
-    "unsaved": {
-      "title": "Unsaved changes",
-      "body": "\"{{name}}\" has unsaved changes. Save before closing?",
-      "save": "Save",
-      "discard": "Don't save",
-      "cancel": "Cancel"
-    },
     "error": {
       "fontDownload": "The Chinese/Japanese font could not be loaded. The edit was not applied. Connect to the internet and try again.",
       "fontCoverage": "The font does not cover all of these characters. The edit was not applied.",
       "title": "Something went wrong",
       "invalidFile": "\"{{name}}\" is not a valid PDF file.",
       "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
-      "engine": "The PDF engine failed to load. Check your connection and reload.",
-      "recentMissing": "\"{{name}}\" could not be opened. It may have been moved or deleted.",
       "outOfMemory": "\"{{name}}\" is too large to open with the memory available. Close other tabs and try again."
-    },
-    "about": {
-      "version": "Version {{version}}",
-      "license": "Open source under the Apache-2.0 license.",
-      "website": "gladoffice-pdf.com"
     },
     "scope": {
       "title": "Pages",
@@ -503,10 +458,7 @@
     "ok": "OK",
     "close": "Close",
     "apply": "Apply",
-    "loading": "Loading…",
-    "comingSoon": "Coming soon",
     "yes": "Yes",
-    "no": "No",
     "browse": "Browse…",
     "remove": "Remove",
     "clear": "Clear"
@@ -598,9 +550,6 @@
       "height": "Height",
       "lines": "Lines",
       "locked": "Locked"
-    },
-    "toast": {
-      "substituted": "Some characters used a substitute font because the original font lacks them."
     }
   },
   "pdfTextEditor": {
@@ -758,16 +707,6 @@
       "absent": "No embedded revocation evidence"
     }
   },
-  "convert": {
-    "needsLibreOffice": "Install LibreOffice to convert Office documents.",
-    "desktopOnly": "Office conversion needs the desktop app with LibreOffice installed.",
-    "officeProgress": {
-      "preparing": "Preparing document…",
-      "converting": "Converting… {{seconds}} s",
-      "reading": "Reading converted file…",
-      "cancelling": "Cancelling…"
-    }
-  },
   "bates": {
     "title": "Bates numbering",
     "prefix": "Prefix",
@@ -843,43 +782,9 @@
     "convert": "Create PDF",
     "tooLarge": "HTML input must be at most 5 MB"
   },
-  "native": {
-    "listing": "Finding scanners",
-    "scanning": "Scanning",
-    "converting": "Converting",
-    "validating": "Validating"
-  },
-  "pdfa": {
-    "title": "PDF/A",
-    "help": "Validate this document, or convert a copy to PDF/A and validate it with veraPDF. Conversion flattens interactive content and invalidates signatures. Only a converted file that passes validation can be downloaded. Editing it afterwards requires validation again.",
-    "dependencies": "Install these local tools and restart the app:",
-    "profile": "Conformance profile",
-    "validate": "Validate current PDF",
-    "convert": "Convert and validate",
-    "report": "Validation report",
-    "saveReport": "Save report",
-    "savePdf": "Save validated PDF/A",
-    "compliant": "Passes {{profile}} validation.",
-    "nonCompliant": "Does not pass {{profile}} validation. See the report for failed checks.",
-    "encrypted": "PDF/A does not allow encryption. Remove password protection in Protect before converting or validating."
-  },
-  "scanner": {
-    "title": "From scanner",
-    "help": "Scan using NAPS2 and a locally installed scanner driver. Flatbed, document feeder and duplex availability depend on the device. The completed scan opens as a new PDF.",
-    "install": "Install NAPS2 from naps2.com and the scanner’s driver, then restart the app.",
-    "driver": "Driver",
-    "refresh": "Find scanners",
-    "device": "Scanner",
-    "noDevices": "No scanners were found with this driver. Check the connection or choose another driver.",
-    "source": "Paper source",
-    "glass": "Flatbed",
-    "feeder": "Document feeder",
-    "duplex": "Duplex feeder",
-    "resolution": "Resolution",
-    "colorMode": "Color mode",
-    "color": "Color",
-    "gray": "Grayscale",
-    "bw": "Black and white",
-    "scan": "Scan"
+  "convert": {
+    "pageProgress": "Page {{page}} of {{total}}",
+    "scannedNotice": "Most pages are scanned images, so they stay images in the new file. Run OCR first to get editable text.",
+    "noImages": "No images found"
   }
 }

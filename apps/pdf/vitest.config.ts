@@ -8,8 +8,6 @@ export default defineConfig({
   plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })],
   resolve: { alias: { '@': src } },
   test: {
-    // Generates src/locales/zh-TW.json from zh-CN.json (OpenCC) before any test runs.
-    globalSetup: ['scripts/generate-zh-tw.mjs'],
     projects: [
       {
         extends: true,

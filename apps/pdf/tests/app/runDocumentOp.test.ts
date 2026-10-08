@@ -30,7 +30,7 @@ describe('document operations pipeline', () => {
 
   it('rotates through the pipeline with undo/redo', async () => {
     expect(await pageActions.rotate([0], 1)).toBe(true);
-    let st = useDocumentStore.getState();
+    const st = useDocumentStore.getState();
     expect(st.pages[0]!.rotation).toBe(1);
     expect(st.dirty).toBe(true);
     expect(useHistoryStore.getState().past).toHaveLength(1);

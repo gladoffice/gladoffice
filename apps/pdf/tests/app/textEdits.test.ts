@@ -14,7 +14,7 @@ const original = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'))
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
 
 beforeEach(async () => {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
   setCjkFontSource({ url: 'https://fonts.test/cjk.ttf' });
   await useDocumentStore.getState().openBytes({ name: 'test.pdf', bytes: original });
   await enterEditMode();

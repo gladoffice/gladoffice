@@ -81,7 +81,7 @@ describe('annotations', () => {
     updateAnnotation(doc, 0, idx, { contents: 'second', color: { r: 0, g: 0, b: 0 }, rect: { left: 110, bottom: 110, right: 210, top: 210 }, opacity: 0.8 });
     const reply = addReply(doc, 0, idx, 'Looks good', 'Reviewer');
     doc = await reopen(doc);
-    let list = readAnnotations(doc, 0);
+    const list = readAnnotations(doc, 0);
     expect(list).toHaveLength(2);
     expect(list[0]).toMatchObject({ contents: 'second', color: { r: 0, g: 0, b: 0 } });
     expect(list[0]!.rect.left).toBeCloseTo(110, 0);

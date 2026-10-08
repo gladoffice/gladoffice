@@ -1,5 +1,4 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import clsx from 'clsx';
 import type { PageInfo } from '@/engine/pdfium/document';
 import { deviceScale, renderPage } from '@/engine/pdfium/render';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -95,7 +94,7 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
     <div
       data-page={info.index}
       data-testid={`page-${info.index}`}
-      className={clsx('relative mx-auto bg-white shadow-[0_1px_4px_rgba(0,0,0,0.25)]')}
+      className="pdf-paper relative mx-auto bg-white shadow-[0_1px_4px_rgba(0,0,0,0.25)]"
       style={{ width: cssWidth, height: cssHeight }}
     >
       <canvas

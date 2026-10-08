@@ -12,7 +12,7 @@ import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 
 beforeAll(async () => {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
   await preloadFallbackFontBytes();
 });
 

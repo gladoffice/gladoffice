@@ -12,13 +12,6 @@ export interface PasswordPrompt {
   wrong: boolean;
 }
 
-export type UnsavedChoice = 'save' | 'discard' | 'cancel';
-
-export interface UnsavedPrompt {
-  name: string;
-  resolve: (choice: UnsavedChoice) => void;
-}
-
 export type DialogKind =
   | 'trust'
   | 'bates'
@@ -26,8 +19,6 @@ export type DialogKind =
   | 'measure'
   | 'batch'
   | 'html'
-  | 'pdfa'
-  | 'scanner'
   | 'insertPages'
   | 'deletePages'
   | 'extractPages'
@@ -62,9 +53,7 @@ export interface DialogRequest {
 export interface UiState {
   passwordPrompt: PasswordPrompt | null;
   dialog: DialogRequest | null;
-  unsavedPrompt: UnsavedPrompt | null;
   errorDialog: { title: string; message: string } | null;
-  aboutOpen: boolean;
   toasts: Toast[];
   busy: string | null;
   /** Progress line shown under the busy spinner (e.g. "OCR page 2 of 5"). */
@@ -74,11 +63,8 @@ export interface UiState {
   setPasswordPrompt(p: PasswordPrompt | null): void;
   openDialog(kind: DialogKind, payload?: Record<string, unknown>): void;
   closeDialog(): void;
-  /** Ask what to do with unsaved changes; resolves with the user's choice. */
-  askUnsaved(name: string): Promise<UnsavedChoice>;
   showError(title: string, message: string): void;
   clearError(): void;
-  setAboutOpen(open: boolean): void;
   toast(kind: Toast['kind'], message: string): void;
   dismissToast(id: number): void;
   setBusy(label: string | null): void;
@@ -91,9 +77,7 @@ let toastId = 0;
 export const useUiStore = create<UiState>((set, get) => ({
   passwordPrompt: null,
   dialog: null,
-  unsavedPrompt: null,
   errorDialog: null,
-  aboutOpen: false,
   toasts: [],
   busy: null,
   busyDetail: null,
@@ -108,27 +92,11 @@ export const useUiStore = create<UiState>((set, get) => ({
   closeDialog() {
     set({ dialog: null });
   },
-  askUnsaved(name) {
-    return new Promise<UnsavedChoice>((resolve) => {
-      set({
-        unsavedPrompt: {
-          name,
-          resolve: (choice) => {
-            set({ unsavedPrompt: null });
-            resolve(choice);
-          },
-        },
-      });
-    });
-  },
   showError(title, message) {
     set({ errorDialog: { title, message } });
   },
   clearError() {
     set({ errorDialog: null });
-  },
-  setAboutOpen(aboutOpen) {
-    set({ aboutOpen });
   },
   toast(kind, message) {
     const id = ++toastId;

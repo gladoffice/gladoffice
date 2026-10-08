@@ -16,7 +16,7 @@ const FIXTURE = new Uint8Array(readFileSync('tests/fixtures/chromium-subset.pdf'
 const payment = () => editorStore.document!.page(1).runs.find((r) => r.text.includes('Payment is due'))!;
 
 beforeEach(async () => {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
   await useDocumentStore.getState().openBytes({ name: 'chromium.pdf', bytes: FIXTURE });
   await enterEditMode();
   readPage(editorStore, 1);

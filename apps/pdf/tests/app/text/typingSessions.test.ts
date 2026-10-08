@@ -147,7 +147,7 @@ function session(text: string): string[] {
 }
 
 async function open(bytes: Uint8Array) {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
   await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
   await enterEditMode();
   return readPage(editorStore, 0).runs;

@@ -503,11 +503,9 @@ export function planPartialEdit(
       continue;
     }
     let keptCount = 0;
-    let surviving = "";
     for (let c = range.start; c < range.end; c++) {
       if (keptA.has(c)) {
         keptCount += 1;
-        surviving += prevText[c];
       }
     }
     if (keptCount === 0) subRunStatus.push("all-deleted");

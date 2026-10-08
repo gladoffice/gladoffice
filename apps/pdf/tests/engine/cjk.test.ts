@@ -15,7 +15,7 @@ import { addHeaderFooter } from '@/engine/pdfium/decorations';
 import { makeFixture } from './helpers/fixtures';
 
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
-const latin = new Uint8Array(readFileSync('public/fonts/NotoSans-Regular.ttf'));
+const latin = new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf'));
 
 beforeEach(() => {
   setCjkRegion('SC');

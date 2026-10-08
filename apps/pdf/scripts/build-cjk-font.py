@@ -1,5 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rebuild the regular CJK font: python -m pip install fonttools==4.63.0."""
 import argparse
+import gzip
 import tarfile
 import hashlib
 import io
@@ -66,7 +68,7 @@ def build_region(region):
     font = TTFont(io.BytesIO(data), recalcTimestamp=False)
     font = instantiateVariableFont(font, {'wght': 400}, inplace=True, updateFontNames=True)
     unique_unicode_glyphs(font)
-    target = ROOT / f'public/fonts/NotoSans{region}-Regular.ttf'
+    target = ROOT / f'assets/fonts/NotoSans{region}-Regular.ttf'
     font.save(target)
     print(target.name, hashlib.sha256(target.read_bytes()).hexdigest(), flush=True)
     fixture(font, f'NotoSans{region}', FIXTURE_TEXT)
@@ -79,19 +81,23 @@ def build_rare():
             entry = next(m for m in archive.getmembers() if m.name == name or m.name.endswith('/' + name))
             return archive.extractfile(entry).read()
         source = read('HanaMinB.ttf')
-        (ROOT / 'public/fonts/Hanazono-LICENSE.txt').write_bytes(read('LICENSE.txt'))
+        (ROOT / 'assets/fonts/Hanazono-LICENSE.txt').write_bytes(read('LICENSE.txt'))
     font = TTFont(io.BytesIO(source), recalcTimestamp=False)
     unique_unicode_glyphs(font)
     # The derivative uses a new family name, respecting OFL reserved names.
-    names = {1: 'GladOffice PDF Rare Han', 2: 'Regular', 3: 'GladOffice PDFRareHan-Regular-20170904',
-             4: 'GladOffice PDF Rare Han Regular', 6: 'GladOffice PDFRareHan-Regular',
-             16: 'GladOffice PDF Rare Han', 17: 'Regular'}
+    names = {1: 'GladOffice Rare Han', 2: 'Regular', 3: 'GladOfficeRareHan-Regular-20170904',
+             4: 'GladOffice Rare Han Regular', 6: 'GladOfficeRareHan-Regular',
+             16: 'GladOffice Rare Han', 17: 'Regular'}
     for record in font['name'].names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    target = ROOT / 'public/fonts/RareHan.ttf'
-    font.save(target)
-    print(target.name, hashlib.sha256(target.read_bytes()).hexdigest(), flush=True)
+    buffer = io.BytesIO()
+    font.save(buffer)
+    program = buffer.getvalue()
+    # Served gzipped: the raw program is over the 25 MiB per-file hosting limit.
+    target = ROOT / 'assets/fonts/RareHan.ttf.gz'
+    target.write_bytes(gzip.compress(program, 9, mtime=0))
+    print('RareHan.ttf', hashlib.sha256(program).hexdigest(), flush=True)
     fixture(font, 'RareHan', ' 𠀀𠮷𪚥𫠝𬺡')
 
 
