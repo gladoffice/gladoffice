@@ -73,7 +73,10 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
   return f
 }
 
-export function opSuggestion(f: OpFailure, domain: 'slides' | 'docs' | 'sheets'): string {
+export function opSuggestion(
+  f: OpFailure,
+  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text',
+): string {
   switch (f.reason) {
     case 'unknown_op':
       return f.did_you_mean

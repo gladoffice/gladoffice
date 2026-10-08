@@ -67,6 +67,18 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'the slides_apply op groups and vocabulary',
   },
   {
+    uri: 'gladoffice://guide/design',
+    name: 'Design ops reference',
+    argv: ['guide', 'design'],
+    description: 'every design_apply op for .oab designs with its fields',
+  },
+  {
+    uri: 'gladoffice://guide/text',
+    name: 'Text ops reference',
+    argv: ['guide', 'text'],
+    description: 'the text_apply ops: line ranges, exact text, unified diffs',
+  },
+  {
     uri: 'gladoffice://guide/slides/design',
     name: 'Deck design guide',
     argv: ['guide', 'slides', 'design'],

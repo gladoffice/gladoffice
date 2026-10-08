@@ -7,6 +7,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["node"],
+    // the design validator is plain JavaScript (packages/templates/scripts/validate-core.mjs)
+    "allowJs": true,
     // resolve sibling source packages by path (worktree-safe, see pdf2docx/tsconfig.json)
     "paths": {
       "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],

@@ -2,7 +2,9 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { flagBool } from '../args'
 import type { CommandDef } from '../registry'
+import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
+import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
   opLines,
@@ -15,7 +17,7 @@ import {
 import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 
-const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets']
+const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text']
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -25,13 +27,13 @@ const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets']
 export const guideCommand: CommandDef = {
   name: 'guide',
   summary: 'Print the op reference and design guides an agent needs before writing ops or specs.',
-  usage: 'guide <slides|docs|sheets> [group|op|design|spec] [--index] [--fingerprint]',
+  usage: 'guide <slides|docs|sheets|design|text> [group|op|design|spec] [--index] [--fingerprint]',
   options: [
     { name: 'index', description: 'one-line signature of every op instead of a group guide' },
     {
       name: 'fingerprint',
       description:
-        'only the catalog fingerprint (changes with any op or field); no domain = all three',
+        'only the catalog fingerprint (changes with any op or field); no domain = every domain',
     },
   ],
   async run(args) {
@@ -43,11 +45,11 @@ export const guideCommand: CommandDef = {
     if (!isDomain(domain)) {
       throw new CliError(
         EXIT.usage,
-        'guides available for: slides, docs, sheets',
-        { usage: 'gladoffice guide slides | gladoffice guide docs | gladoffice guide sheets' },
+        'guides available for: slides, docs, sheets, design, text',
+        { usage: 'gladoffice guide slides|docs|sheets|design|text' },
         {
           reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-          suggestion: 'run `gladoffice guide slides|docs|sheets`',
+          suggestion: 'run `gladoffice guide slides|docs|sheets|design|text`',
         },
       )
     }
@@ -107,6 +109,8 @@ async function load(
   index: boolean,
 ): Promise<Loaded> {
   if (domain === 'sheets') return { catalog: sheetCatalog(), text: sheetGuideText }
+  if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
+  if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

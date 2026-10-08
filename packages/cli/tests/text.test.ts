@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { TOOLS } from '../src/mcp/tools'
+import { run, tempDir } from './helpers'
+
+function file(content: string | Buffer, name = 'notes.md'): string {
+  const path = join(tempDir(), name)
+  writeFileSync(path, content)
+  return path
+}
+
+async function apply(path: string, ops: unknown[], extra: string[] = []) {
+  const opsFile = join(tempDir(), 'ops.json')
+  writeFileSync(opsFile, JSON.stringify(ops))
+  return run(['text', 'apply', path, '--ops', opsFile, ...extra, '--json'])
+}
+
+describe('gladoffice text', () => {
+  it('reads numbered lines with the file conventions', async () => {
+    const path = file('one\r\ntwo\r\nthree\r\n')
+    const r = await run(['text', 'read', path, '--range', '2-3', '--json'])
+    expect(r.code).toBe(0)
+    expect(r.json().detail).toMatchObject({
+      lines: 3,
+      eol: 'crlf',
+      bom: false,
+      finalNewline: true,
+      range: [2, 3],
+      content: [
+        { line: 2, text: 'two' },
+        { line: 3, text: 'three' },
+      ],
+    })
+    const human = await run(['text', 'read', path])
+    expect(human.stdout).toContain('2│two')
+    const capped = await run(['text', 'read', path, '--max-lines', '1', '--json'])
+    expect(capped.json().detail.truncated).toBe(true)
+    expect((await run(['text', 'read', path, '--range', '9', '--json'])).json().error).toBe(
+      'out_of_range',
+    )
+    const binary = file(Buffer.from([0x50, 0x4b, 0x00, 0x01]), 'x.bin')
+    expect((await run(['text', 'read', binary, '--json'])).json().error).toBe('unsupported')
+  })
+
+  it('replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM', async () => {
+    const path = file('﻿a\r\nb\r\nc\r\n')
+    const r = await apply(path, [
+      { op: 'replaceLines', from: 2, to: 2, text: 'B1\nB2' },
+      { op: 'insert', line: 1, text: 'top' },
+      { op: 'insert', line: 6, text: 'end\n' },
+      { op: 'replaceText', find: 'c', replace: 'C' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('﻿top\r\na\r\nB1\r\nB2\r\nC\r\nend\r\n')
+
+    const del = await apply(path, [{ op: 'replaceLines', from: 1, to: 2, text: '' }])
+    expect(del.code).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('﻿B1\r\nB2\r\nC\r\nend\r\n')
+  })
+
+  it('applies a unified diff, also when the hunk moved', async () => {
+    const path = file('x\ny\nalpha\nbeta\ngamma\n')
+    const diff = [
+      '--- a/notes.md',
+      '+++ b/notes.md',
+      '@@ -1,3 +1,3 @@',
+      ' alpha',
+      '-beta',
+      '+BETA',
+      ' gamma',
+      '@@ -3,0 +4,1 @@',
+      '+delta',
+      '',
+    ].join('\n')
+    const r = await apply(path, [{ op: 'applyDiff', diff }])
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('x\ny\nalpha\nBETA\ngamma\ndelta\n')
+
+    const stale = await apply(path, [{ op: 'applyDiff', diff: '@@ -1,1 +1,1 @@\n-nope\n+yes\n' }])
+    expect(stale.json()).toMatchObject({ error: 'target_not_found' })
+  })
+
+  it('is atomic and explains rejected ops', async () => {
+    const path = file('same\nsame\n')
+    const twice = await apply(path, [
+      { op: 'insert', line: 1, text: 'new' },
+      { op: 'replaceText', find: 'same', replace: 'x' },
+    ])
+    expect(twice.code).toBe(1)
+    expect(twice.json().detail.failures[0]).toMatchObject({ index: 1, op: 'replaceText' })
+    expect(readFileSync(path, 'utf8')).toBe('same\nsame\n')
+    const all = await apply(path, [{ op: 'replaceText', find: 'same', replace: 'x', all: true }])
+    expect(all.code).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('x\nx\n')
+
+    const range = await apply(path, [{ op: 'replaceLines', from: 1, to: 9, text: '' }])
+    expect(range.json()).toMatchObject({ error: 'out_of_range' })
+    const unknown = await apply(path, [{ op: 'insrt', line: 1, text: '' }])
+    expect(unknown.json().detail.failures[0].did_you_mean).toBe('insert')
+    const out = join(tempDir(), 'copy.md')
+    expect((await apply(path, [{ op: 'insert', line: 1, text: 'h' }], ['--out', out])).code).toBe(0)
+    expect(readFileSync(out, 'utf8')).toBe('h\nx\nx\n')
+    expect(readFileSync(path, 'utf8')).toBe('x\nx\n')
+  })
+
+  it('has a guide and MCP tools', async () => {
+    const guide = (await run(['guide', 'text', '--json'])).json().detail
+    expect(guide.ops.map((o: { op: string }) => o.op)).toEqual([
+      'replaceLines',
+      'insert',
+      'replaceText',
+      'applyDiff',
+    ])
+    expect(TOOLS.map((t) => t.name)).toEqual(expect.arrayContaining(['text_read', 'text_apply']))
+  })
+})

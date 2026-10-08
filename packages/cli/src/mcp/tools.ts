@@ -405,14 +405,100 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'design_read',
+    command: 'design',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'Pages and elements of an GladOffice design (.oab: Design, Web & App, new Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
+    positionals: [{ key: 'file', description: 'path of the .oab' }],
+    options: ['page'],
+  },
+  {
+    name: 'design_apply',
+    command: 'design',
+    verb: 'apply',
+    description:
+      'Edit a .oab design with a batch of ops: addElement, updateElement, removeElement, setText, setFill, move, resize, addPage, removePage, fillFields (guide design, or the gladoffice://guide/design resource). ' +
+      READ_THEN_APPLY +
+      'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check. dry_run validates without writing.',
+    positionals: [{ key: 'file', description: 'path of the .oab' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'design-ops',
+        description: 'JSON array of design ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'design_check',
+    command: 'design',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Validate a .oab design with the validator the template library uses in CI: schema, colors and fills, self-hosted fonts and their script coverage, shape ids, links, animations, and estimated text overflow or off-page elements (warnings).',
+    positionals: [{ key: 'file', description: 'path of the .oab' }],
+  },
+  {
+    name: 'design_create',
+    command: 'design',
+    verb: 'create',
+    description:
+      'Create a .oab design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. Then design_read for the ids and design_apply to fill it.',
+    options: [
+      'template',
+      'blank',
+      'name',
+      { key: 'kind', choices: ['design', 'deck', 'site', 'app'] },
+      { key: 'out', description: 'output .oab path (required)', required: true },
+      'force',
+    ],
+  },
+  {
+    name: 'text_read',
+    command: 'text',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A plain text file (code, Markdown, CSV, config) as numbered lines, with its line ending, byte-order mark and final-newline state. range narrows to lines a-b.',
+    positionals: [{ key: 'file', description: 'path of the text file' }],
+    options: ['range', 'max-lines'],
+  },
+  {
+    name: 'text_apply',
+    command: 'text',
+    verb: 'apply',
+    description:
+      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. Atomic; the file keeps its line ending and BOM.',
+    positionals: [{ key: 'file', description: 'path of the text file' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'text-ops',
+        description: 'JSON array of text ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
     plainText: true,
     description:
-      'The op reference an agent reads before writing ops: guide("docs"), guide("sheets") or guide("slides") list the groups; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also available as gladoffice://guide/* resources.',
+      'The op reference an agent reads before writing ops: guide("docs"), guide("sheets"), guide("slides"), guide("design") or guide("text") list the groups; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both). Also available as gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text' },
       {
         key: 'topic',
         description: 'a group, an op name, or for slides: design | spec',

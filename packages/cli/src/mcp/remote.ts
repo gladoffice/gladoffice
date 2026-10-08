@@ -45,6 +45,10 @@ export function defaultOut(
     args.out = join(ctx.scratchDir, `render-${id}`)
     return
   }
+  if (tool.command === 'design' && tool.verb === 'create') {
+    args.out = join(ctx.scratchDir, `out-${id}`, 'design.oab')
+    return
+  }
   if (tool.command !== 'create') return
   const type = tool.fixed?.[tool.fixed.indexOf('--type') + 1] ?? 'docx'
   const from = typeof args.from === 'string' ? basename(args.from, extname(args.from)) : ''

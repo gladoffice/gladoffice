@@ -8,6 +8,7 @@ import { appendAudit } from './audit'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
 import { createCommand } from './commands/create'
+import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
 import { infoCommand } from './commands/info'
@@ -17,6 +18,7 @@ import { renderCommand } from './commands/render'
 import { sheetCommand } from './commands/sheet'
 import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
+import { textCommand } from './commands/text'
 import { CommandRegistry, commandHelp, type CommandContext } from './registry'
 import {
   CliError,
@@ -53,6 +55,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(slidesCommand)
     .register(sheetCommand)
     .register(docsCommand)
+    .register(designCommand)
+    .register(textCommand)
     .register(mergeCommand)
     .register(pdfCommand)
     .register(renderCommand)
