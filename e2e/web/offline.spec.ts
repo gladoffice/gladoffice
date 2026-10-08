@@ -69,3 +69,57 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   await expect(offline.locator('.tiptap').first()).toContainText('Offline document')
   await expect(page.locator('#connection')).toHaveText('Offline')
 })
+
+test('an editor prefetched on Home can be opened for the first time offline', async ({
+  page,
+  context,
+}) => {
+  await fallbackFileApis(page)
+  const completed = new Set<string>()
+  context.on('requestfinished', (request) => completed.add(request.url()))
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        }),
+      )
+  })
+  await page.getByRole('button', { name: 'New Markdown', exact: true }).hover()
+  const required = await page.evaluate(async () => {
+    const manifest = (await (await fetch('editor-preload.json')).json()) as {
+      editors: { markdown: string[] }
+    }
+    return manifest.editors.markdown.map((path) => new URL(path, document.baseURI).href)
+  })
+  await expect
+    .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
+    .toBe(true)
+  // Reading cached editor.html does not execute its script. The bootstrap must
+  // already be in the shell cache, before any editor frame has ever existed.
+  const bootstrapCached = await page.evaluate(async () => {
+    const response = await caches.match(new URL('editor.html', document.baseURI).href, {
+      ignoreVary: true,
+    })
+    if (!response) return false
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html')
+    const source = html
+      .querySelector<HTMLScriptElement>('script[type="module"][src]')
+      ?.getAttribute('src')
+    return (
+      !!source &&
+      !!(await caches.match(new URL(source, document.baseURI).href, { ignoreVary: true }))
+    )
+  })
+  expect(bootstrapCached).toBe(true)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'New Markdown', exact: true }).click()
+  const offline = await editor(page, 'markdown')
+  const text = offline.locator('.tiptap').first()
+  await text.click()
+  await page.keyboard.type('First open works offline')
+  await expect(text).toContainText('First open works offline')
+})
