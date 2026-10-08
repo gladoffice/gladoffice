@@ -1,0 +1,314 @@
+import MiniSearch from 'minisearch'
+import type { TemplateMeta } from '../types'
+
+/**
+ * One search engine for everywhere templates are searched (web gallery and the
+ * editor's Templates panel).
+ *
+ * - Indexes name + tags + category + description across EVERY locale at once,
+ *   so a French user typing "anniversaire", a Chinese user typing "海报" and an
+ *   English user typing "poster" all hit the same template.
+ * - Deterministic, fully client-side, no AI: prefix + fuzzy term matching with
+ *   field boosts.
+ * - CJK-aware tokenization: Chinese/Japanese/Korean text carries no spaces, so
+ *   we index unigrams + bigrams for CJK runs ("音乐海报" → 音 乐 海 报 音乐
+ *   乐海 海报) and plain words for everything else. Queries tokenize the same
+ *   way, which makes substring-style CJK search behave naturally.
+ */
+
+const CJK_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
+
+function cjkTokens(run: string): string[] {
+  const tokens: string[] = []
+  for (let i = 0; i < run.length; i++) {
+    tokens.push(run[i])
+    if (i + 1 < run.length) tokens.push(run.slice(i, i + 2))
+  }
+  return tokens
+}
+
+// Thai, Lao, Myanmar and Khmer write without spaces between words
+const SEA_RE = /[฀-໿က-႟ក-៿]/
+const SEA_RUN_RE = /([฀-໿က-႟ក-៿]+)/
+
+/** Strip combining diacritics (U+0300–036F only, so Indic/Thai vowel signs survive) */
+export function foldDiacritics(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC')
+}
+
+const segmenters = new Map<string, Intl.Segmenter | null>()
+function seaWords(run: string): string[] {
+  const lang = /[฀-๿]/.test(run) ? 'th' : /[຀-໿]/.test(run) ? 'lo' : /[က-႟]/.test(run) ? 'my' : 'km'
+  if (!segmenters.has(lang))
+    segmenters.set(
+      lang,
+      typeof Intl.Segmenter === 'function'
+        ? new Intl.Segmenter(lang, { granularity: 'word' })
+        : null,
+    )
+  const seg = segmenters.get(lang)
+  if (!seg) return cjkTokens(run) // no segmenter: unigrams + bigrams still match substrings
+  return [...seg.segment(run)].filter((s) => s.isWordLike).map((s) => s.segment)
+}
+
+export function tokenize(text: string): string[] {
+  const tokens: string[] = []
+  // split into CJK runs and non-CJK runs
+  for (const part of text.split(/([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/)) {
+    if (!part) continue
+    if (CJK_RE.test(part)) {
+      tokens.push(...cjkTokens(part))
+      continue
+    }
+    for (const sub of part.split(SEA_RUN_RE)) {
+      if (!sub) continue
+      if (SEA_RE.test(sub)) tokens.push(...seaWords(sub))
+      else
+        tokens.push(
+          ...foldDiacritics(sub.toLowerCase())
+            .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`]+/)
+            .filter(Boolean),
+        )
+    }
+  }
+  return tokens
+}
+
+export interface SearchExtra {
+  /** descriptions in every locale (stored as word bags) */
+  d?: string[]
+  /** i18n tags (all locales) */
+  t?: string[]
+  /** on-canvas text excerpt (≤200 chars) */
+  x?: string
+  /** derived English facet keywords */
+  f?: string[]
+}
+
+export interface SearchResources {
+  extras?: Record<string, SearchExtra>
+  /** category id → synonyms in many languages */
+  categoryTerms?: Record<string, string[]>
+  /** concept (English) → terms in many languages */
+  lexicon?: Record<string, string[]>
+}
+
+interface IndexedTemplate {
+  id: string
+  names: string
+  tagsText: string
+  category: string
+  facets: string
+  descriptions: string
+  text: string
+  author: string
+}
+
+function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
+  const names = [meta.name]
+  const tags = [...meta.tags]
+  const descriptions = [meta.description ?? '']
+  for (const loc of Object.values(meta.i18n ?? {})) {
+    if (loc.name) names.push(loc.name)
+    if (loc.tags) tags.push(...loc.tags)
+    if (loc.description) descriptions.push(loc.description)
+  }
+  if (extra?.t) tags.push(...extra.t)
+  if (extra?.d) descriptions.push(...extra.d)
+  return {
+    id: meta.id,
+    names: names.join(' '),
+    tagsText: tags.join(' '),
+    category: meta.category.replace(/-/g, ' '),
+    facets: (extra?.f ?? []).join(' '),
+    descriptions: descriptions.join(' '),
+    text: extra?.x ?? '',
+    author: meta.author ?? '',
+  }
+}
+
+// ── multilingual query expansion ────────────────────────────────────────────
+type Query = string | { combineWith: 'AND' | 'OR'; queries: Query[] }
+
+/** folded term → the English concepts it stands for (a concept maps to itself) */
+function buildReverse(lexicon: Record<string, string[]>): Map<string, string[]> {
+  const rev = new Map<string, string[]>()
+  const add = (term: string, concept: string) => {
+    const key = foldDiacritics(term.toLowerCase().trim())
+    if (!key) return
+    const list = rev.get(key) ?? []
+    if (!list.includes(concept)) list.push(concept)
+    rev.set(key, list)
+  }
+  for (const [concept, terms] of Object.entries(lexicon)) {
+    add(concept, concept)
+    for (const t of terms) add(t, concept)
+  }
+  return rev
+}
+
+// function words people type in natural queries ("flyer for a bakery"); never required terms
+const QUERY_STOPWORDS = new Set(
+  (
+    'a an the and or of for to in on with by at from as is are my our your this that ' + // en
+    'de la le les des du et un une en au aux pour par sur avec ' + // fr
+    'el los las y una del al para por con ' + // es
+    'do da dos das e um uma em no na nos nas com ' + // pt
+    'der die das und ein eine einen für mit von zu im am ' + // de
+    'di il lo gli per della dello ' + // it
+    'het een voor met van ' + // nl
+    'och för med av ' + // sv
+    'i w z na do dla ' + // pl
+    'на в и с для по к о ' + // ru/uk
+    've ile için bir'
+  ) // tr
+    .split(/\s+/),
+)
+
+const MAX_PHRASE_WORDS = 4
+const MAX_CJK_WORD = 8
+
+/** one query position: the typed text OR any concept it stands for */
+function slot(text: string, concepts: string[]): Query {
+  const alts = [text, ...concepts.filter((c) => c !== text)]
+  // each alternative is its own AND node: a string's terms are combined with the
+  // enclosing operator, and CJK text tokenizes into many unigrams/bigrams
+  return { combineWith: 'OR', queries: alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })) }
+}
+
+/** unspaced CJK: greedy longest dictionary words, leftovers kept as plain text */
+function splitCjk(seg: string, rev: Map<string, string[]>): Query[] {
+  const out: Query[] = []
+  let pending = ''
+  for (let i = 0; i < seg.length; ) {
+    let hit = 0
+    for (let n = Math.min(MAX_CJK_WORD, seg.length - i); n >= 2; n--) {
+      if (rev.has(seg.slice(i, i + n))) {
+        hit = n
+        break
+      }
+    }
+    if (!hit) {
+      pending += seg[i]
+      i++
+      continue
+    }
+    if (pending) out.push(slot(pending, []))
+    pending = ''
+    const word = seg.slice(i, i + hit)
+    out.push(slot(word, rev.get(word)!))
+    i += hit
+  }
+  if (pending) out.push(slot(pending, []))
+  return out
+}
+
+/** Greedy longest-phrase match over whitespace segments; each slot = the words + their concepts, ORed */
+function expandQuery(q: string, rev: Map<string, string[]>): Query[] {
+  const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
+  const slots: Query[] = []
+  for (let i = 0; i < segs.length; ) {
+    let matched = 0
+    let concepts: string[] = []
+    for (let n = Math.min(MAX_PHRASE_WORDS, segs.length - i); n >= 1; n--) {
+      const hit = rev.get(segs.slice(i, i + n).join(' '))
+      if (hit) {
+        matched = n
+        concepts = hit
+        break
+      }
+    }
+    if (!matched && CJK_RE.test(segs[i])) {
+      slots.push(...splitCjk(segs[i], rev))
+      i++
+      continue
+    }
+    const n = matched || 1
+    const text = segs.slice(i, i + n).join(' ')
+    if (matched || !QUERY_STOPWORDS.has(text)) slots.push(slot(text, concepts))
+    i += n
+  }
+  // a query of nothing but function words still searches for them
+  return slots.length ? slots : segs.map((w) => slot(w, []))
+}
+
+export interface TemplateSearch {
+  /** ranked ids for a free-text query (all locales, fuzzy, prefix, CJK-aware) */
+  search: (query: string) => string[]
+}
+
+function createIndex(resources?: SearchResources) {
+  return new MiniSearch<IndexedTemplate>({
+    fields: ['names', 'tagsText', 'category', 'facets', 'descriptions', 'text', 'author'],
+    storeFields: ['id'],
+    tokenize,
+    searchOptions: {
+      boost: { names: 3, tagsText: 2.2, category: 2, facets: 1.2, descriptions: 1, text: 0.6 },
+      // with the multilingual data loaded, 1–2 letter words must match whole words:
+      // as prefixes "a" or "d" match nearly every template
+      prefix: resources ? (term: string) => term.length > 2 : true,
+      // fuzzy typo-tolerance only helps alphabetic terms; single CJK chars
+      // must match exactly or everything matches everything.
+      // With the multilingual data loaded, short words are names ("ppt", "cv", "ui"): one
+      // typo would turn "ppt" into "app", so they match exactly or as a prefix only
+      fuzzy: (term) => (CJK_RE.test(term) || (resources && term.length < 4) ? false : 0.2),
+      combineWith: 'AND',
+    },
+  })
+}
+
+function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources): TemplateSearch {
+  // category synonyms expand at query time ("diapositivas" → "presentation"); copying ~70
+  // terms into every document would multiply the index build time
+  const expansions: Record<string, string[]> = { ...resources?.lexicon }
+  for (const [id, terms] of Object.entries(resources?.categoryTerms ?? {})) {
+    const name = id.replace(/-/g, ' ')
+    expansions[name] = [...(expansions[name] ?? []), ...terms]
+  }
+  const rev = Object.keys(expansions).length ? buildReverse(expansions) : null
+
+  return {
+    search: (query: string) => {
+      const q = query.trim()
+      if (!q) return []
+      if (!rev) return mini.search(q).map((r) => r.id as string)
+      const slots = expandQuery(q, rev)
+      // every part must match; if that leaves nothing, accept results missing any one part
+      // (one typo or unknown word) — never results matching just one word of a long query
+      const hits = mini.search({ combineWith: 'AND', queries: slots } as never)
+      if (hits.length || slots.length < 2) return hits.map((r) => r.id as string)
+      const best = new Map<string, number>()
+      for (let skip = 0; skip < slots.length; skip++) {
+        const rest = slots.filter((_, k) => k !== skip)
+        for (const r of mini.search({ combineWith: 'AND', queries: rest } as never))
+          best.set(r.id as string, Math.max(best.get(r.id as string) ?? 0, r.score))
+      }
+      return [...best.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
+    },
+  }
+}
+
+export function buildTemplateSearch(
+  metas: TemplateMeta[],
+  resources?: SearchResources,
+): TemplateSearch {
+  const mini = createIndex(resources)
+  mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id])))
+  return searcher(mini, resources)
+}
+
+/**
+ * Same engine, indexed in small chunks that yield to the event loop: building the
+ * full multilingual index takes seconds, which would freeze typing on the main thread.
+ */
+export async function buildTemplateSearchAsync(
+  metas: TemplateMeta[],
+  resources?: SearchResources,
+): Promise<TemplateSearch> {
+  const mini = createIndex(resources)
+  await mini.addAllAsync(
+    metas.map((m) => toIndexed(m, resources?.extras?.[m.id])),
+    { chunkSize: 200 },
+  )
+  return searcher(mini, resources)
+}

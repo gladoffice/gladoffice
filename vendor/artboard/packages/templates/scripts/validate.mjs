@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+/**
+ * Template validator CLI. Checks every templates/*.json against the document
+ * schema, catalog constraints (fonts, shapes, categories), script/font coverage
+ * and layout sanity. The actual rules live in validate-core.mjs (shared with the
+ * test suite). Exits non-zero with a report.
+ *
+ *   node scripts/validate.mjs                 # all templates
+ *   node scripts/validate.mjs poster-x.json   # only the named files
+ */
+import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { loadCatalog, validateTemplate } from './validate-core.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const templatesDir = join(here, '..', 'templates')
+const catalog = loadCatalog()
+
+// optional CLI args: validate only the named files
+const only = process.argv.slice(2).map((a) =>
+  a
+    .split('/')
+    .pop()
+    .replace(/\.json$/, ''),
+)
+const allFiles = readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
+const files = only.length
+  ? allFiles.filter((f) => only.includes(f.replace(/\.json$/, '')))
+  : allFiles
+
+const errors = []
+const seenIds = new Set()
+for (const fname of files) {
+  let t
+  try {
+    t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
+  } catch (e) {
+    errors.push(`${fname}: invalid JSON: ${e.message}`)
+    continue
+  }
+  if (seenIds.has(t.id)) errors.push(`${fname}: duplicate id`)
+  seenIds.add(t.id)
+  for (const msg of validateTemplate(t, fname, catalog)) errors.push(`${fname}: ${msg}`)
+}
+
+if (errors.length) {
+  console.error(`✗ ${errors.length} problem(s) across ${files.length} template(s):\n`)
+  for (const e of errors) console.error('  - ' + e)
+  process.exit(1)
+}
+console.log(`✓ ${files.length} templates valid`)

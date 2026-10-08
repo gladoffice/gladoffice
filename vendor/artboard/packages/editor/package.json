@@ -1,0 +1,36 @@
+{
+  "name": "@artboard/editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Artboard design editor, used by the web app (private workspace package)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "idb-keyval": "^6.2.5",
+    "immer": "^11.1.8",
+    "jspdf": "^4.2.1",
+    "lucide": "^1.48.0",
+    "minisearch": "^7.2.0",
+    "modern-screenshot": "^4.7.0",
+    "qrcode-generator": "^1.5.2",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@testing-library/svelte": "^5.4.2",
+    "jsdom": "^29.1.1",
+    "svelte-check": "^4.7.6",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.8"
+  }
+}

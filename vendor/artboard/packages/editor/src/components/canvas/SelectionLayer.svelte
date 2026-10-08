@@ -1,0 +1,324 @@
+<script lang="ts">
+  import { editor } from '../../store/editorStore.svelte'
+  import type { CanvasElement } from '../../types'
+  import {
+    angleFrom,
+    normalizeDeg,
+    rectCenter,
+    resizeRotatedRect,
+    unionRects,
+    aabbOf,
+    type Rect,
+  } from '../../utils/geometry'
+  import { pagePlacement, type Placement } from '../../utils/transform'
+  import { startDrag } from '../../utils/drag'
+
+  let { toPagePoint }: { toPagePoint: (x: number, y: number) => { x: number; y: number } } =
+    $props()
+
+  const HANDLE = 11 // screen px
+  const ROTATE_OFFSET = 28
+
+  type HandleId = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+
+  function handlesFor(el: CanvasElement, nested: boolean): HandleId[] {
+    if (nested) return []
+    switch (el.type) {
+      case 'text':
+        return el.autoHeight === false
+          ? ['nw', 'ne', 'se', 'sw', 'e', 'w', 'n', 's']
+          : ['nw', 'ne', 'se', 'sw', 'e', 'w']
+      case 'line':
+        return ['e', 'w']
+      case 'group':
+        return ['nw', 'ne', 'se', 'sw']
+      default:
+        return ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
+    }
+  }
+
+  function keepAspectFor(el: CanvasElement, handle: HandleId, shift: boolean): boolean {
+    const corner = handle.length === 2
+    if (el.type === 'text') return corner // corners scale the type size
+    if (corner) return !shift
+    return shift
+  }
+
+  const cursorFor: Record<HandleId, string> = {
+    n: 'ns-resize',
+    s: 'ns-resize',
+    e: 'ew-resize',
+    w: 'ew-resize',
+    nw: 'nwse-resize',
+    se: 'nwse-resize',
+    ne: 'nesw-resize',
+    sw: 'nesw-resize',
+  }
+
+  /** where a handle sits on the frame: corners are dots, edges are bars */
+  function handleStyle(h: HandleId): string {
+    const s: string[] = [`cursor:${cursorFor[h]}`, 'position:absolute']
+    if (h === 'n' || h === 's') {
+      s.push(
+        'left:50%',
+        `margin-left:${-HANDLE * 1.1}px`,
+        `width:${HANDLE * 2.2}px`,
+        `height:${HANDLE * 0.7}px`,
+        `${h === 'n' ? 'top' : 'bottom'}:${-HANDLE * 0.35}px`,
+      )
+    } else if (h === 'e' || h === 'w') {
+      s.push(
+        'top:50%',
+        `margin-top:${-HANDLE * 1.1}px`,
+        `height:${HANDLE * 2.2}px`,
+        `width:${HANDLE * 0.7}px`,
+        `${h === 'w' ? 'left' : 'right'}:${-HANDLE * 0.35}px`,
+      )
+    } else {
+      s.push(
+        `${h[0] === 'n' ? 'top' : 'bottom'}:${-HANDLE / 2}px`,
+        `${h[1] === 'w' ? 'left' : 'right'}:${-HANDLE / 2}px`,
+        `width:${HANDLE}px`,
+        `height:${HANDLE}px`,
+      )
+    }
+    return s.join(';')
+  }
+
+  let rotatingAngle = $state<number | null>(null)
+  let liveSize = $state<{ width: number; height: number } | null>(null)
+
+  const placements = $derived(
+    editor.croppingId
+      ? []
+      : editor.selection
+          .map((id) => ({ id, p: pagePlacement(editor.page, id) }))
+          .filter((x): x is { id: string; p: Placement } => !!x.p),
+  )
+  const single = $derived(placements.length === 1 ? placements[0] : null)
+  const singleEl = $derived(
+    single ? editor.selectedElements.find((e) => e.id === single.id) : undefined,
+  )
+
+  /** screen-space frame of a page-space box */
+  function frame(r: Rect, rotation: number): string {
+    const { zoom, pan } = editor
+    return [
+      'position:absolute',
+      `left:${pan.x + r.x * zoom}px`,
+      `top:${pan.y + r.y * zoom}px`,
+      `width:${r.width * zoom}px`,
+      `height:${r.height * zoom}px`,
+      rotation ? `transform:rotate(${rotation}deg)` : '',
+      'pointer-events:none',
+    ].join(';')
+  }
+
+  // ─────────────────────────── single-element transforms
+
+  const beginResize = (handle: HandleId, e: PointerEvent) => {
+    const el = singleEl
+    if (!el) return
+    e.stopPropagation()
+    const start = { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation }
+    const startFont = el.type === 'text' ? el.fontSize : 0
+    const startChildren: CanvasElement[] | null =
+      el.type === 'group' ? JSON.parse(JSON.stringify(el.children)) : null
+
+    startDrag(e, {
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        const pointer = toPagePoint(ev.clientX, ev.clientY)
+        const next = resizeRotatedRect(start, handle, pointer, {
+          keepAspect: keepAspectFor(el, handle, ev.shiftKey),
+          minW: el.type === 'line' ? 12 : 4,
+        })
+        const f = next.width / start.width
+        liveSize = { width: next.width, height: next.height }
+        editor.updateElements(
+          [el.id],
+          (draft) => {
+            draft.x = next.x
+            draft.y = next.y
+            draft.width = next.width
+            if (draft.type === 'text') {
+              if (handle.length === 2) {
+                draft.fontSize = Math.max(2, startFont * f)
+                draft.height = next.height
+              }
+              // e/w: width changed, auto-height re-syncs
+            } else {
+              draft.height = next.height
+            }
+            if (draft.type === 'group' && startChildren) {
+              const fy = next.height / start.height
+              draft.children = JSON.parse(JSON.stringify(startChildren))
+              const scaleEl = (c: CanvasElement, sx: number, sy: number) => {
+                c.x *= sx
+                c.y *= sy
+                c.width *= sx
+                c.height *= sy
+                if (c.type === 'text') c.fontSize = Math.max(2, c.fontSize * sx)
+                if (c.type === 'group') for (const g of c.children) scaleEl(g, sx, sy)
+              }
+              for (const c of draft.children) scaleEl(c, f, fy)
+            }
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => {
+        liveSize = null
+        editor.endGesture()
+      },
+    })
+  }
+
+  // ─────────────────────────── multi-selection scale (corners, uniform)
+
+  const beginMultiResize = (handle: HandleId, e: PointerEvent) => {
+    e.stopPropagation()
+    const startBox = unionRects(placements.map(({ p }) => aabbOf(p)))
+    const startEls = new Map(
+      editor.selectedElements.map((el) => [el.id, JSON.parse(JSON.stringify(el)) as CanvasElement]),
+    )
+    const anchor = {
+      x: handle.includes('w') ? startBox.x + startBox.width : startBox.x,
+      y: handle.includes('n') ? startBox.y + startBox.height : startBox.y,
+    }
+
+    startDrag(e, {
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        const pointer = toPagePoint(ev.clientX, ev.clientY)
+        const fx = Math.abs(pointer.x - anchor.x) / Math.max(startBox.width, 1)
+        const fy = Math.abs(pointer.y - anchor.y) / Math.max(startBox.height, 1)
+        const f = Math.max(0.02, Math.max(fx, fy))
+        editor.updateElements(
+          [...startEls.keys()],
+          (draft) => {
+            const s = startEls.get(draft.id)
+            if (!s) return
+            const scaleEl = (d: CanvasElement, src: CanvasElement) => {
+              d.width = src.width * f
+              d.height = src.height * f
+              if (d.type === 'text' && src.type === 'text') {
+                d.fontSize = Math.max(2, src.fontSize * f)
+              }
+              if (d.type === 'group' && src.type === 'group') {
+                d.children.forEach((c, i) => {
+                  const sc = src.children[i]
+                  c.x = sc.x * f
+                  c.y = sc.y * f
+                  scaleEl(c, sc)
+                })
+              }
+            }
+            const cx = s.x + s.width / 2
+            const cy = s.y + s.height / 2
+            const ncx = anchor.x + (cx - anchor.x) * f
+            const ncy = anchor.y + (cy - anchor.y) * f
+            scaleEl(draft, s)
+            draft.x = ncx - draft.width / 2
+            draft.y = ncy - draft.height / 2
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => editor.endGesture(),
+    })
+  }
+
+  // ─────────────────────────── rotation
+
+  const beginRotate = (e: PointerEvent) => {
+    const el = singleEl
+    if (!el) return
+    e.stopPropagation()
+    const center = rectCenter(el)
+    const startAngle = angleFrom(center, toPagePoint(e.clientX, e.clientY))
+    const startRotation = el.rotation
+
+    startDrag(e, {
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        const p = toPagePoint(ev.clientX, ev.clientY)
+        let next = normalizeDeg(startRotation + angleFrom(center, p) - startAngle)
+        if (!ev.shiftKey) {
+          // soft-snap to 15° stops
+          const snapped = Math.round(next / 15) * 15
+          if (Math.abs(next - snapped) < 3) next = normalizeDeg(snapped)
+        }
+        rotatingAngle = Math.round(next)
+        editor.updateElements([el.id], { rotation: next }, { transient: true })
+      },
+      onEnd: () => {
+        rotatingAngle = null
+        editor.endGesture()
+      },
+    })
+  }
+</script>
+
+{#snippet handles(list: HandleId[], onDown: (h: HandleId, e: PointerEvent) => void)}
+  {#each list as h (h)}
+    <div
+      role="presentation"
+      class="oab-handle"
+      style={handleStyle(h)}
+      onpointerdown={(e) => onDown(h, e)}
+    ></div>
+  {/each}
+{/snippet}
+
+{#if single && singleEl}
+  {#if editor.editingTextId === single.id}
+    <!-- thin frame only while editing text -->
+    <div class="oab-selection-frame editing" style={frame(single.p, single.p.rotation)}></div>
+  {:else}
+    {@const locked = singleEl.locked}
+    <div class="oab-selection-frame" style={frame(single.p, single.p.rotation)}>
+      {#if !locked}
+        {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
+        {#if singleEl.type === 'line'}
+          <div
+            role="presentation"
+            class="oab-rotate-handle"
+            style="right:{-ROTATE_OFFSET}px;top:50%;margin-top:-9px"
+            onpointerdown={beginRotate}
+            title="Rotate"
+          ></div>
+        {:else if !single.p.nested}
+          <div
+            role="presentation"
+            class="oab-rotate-handle"
+            style="left:50%;margin-left:-9px;bottom:{-ROTATE_OFFSET}px"
+            onpointerdown={beginRotate}
+            title="Rotate"
+          ></div>
+        {/if}
+      {/if}
+      {#if rotatingAngle !== null}
+        <div class="oab-angle-badge" style="left:50%;bottom:{-ROTATE_OFFSET - 26}px">
+          {rotatingAngle}°
+        </div>
+      {/if}
+      {#if liveSize}
+        <div class="oab-size-badge" style="top:-30px">
+          {Math.round(liveSize.width)} × {Math.round(liveSize.height)}
+        </div>
+      {/if}
+      {#if locked}<div class="oab-lock-hint">🔒</div>{/if}
+    </div>
+  {/if}
+{:else if placements.length > 1}
+  {#each placements as { id, p } (id)}
+    <div class="oab-selection-outline" style={frame(p, p.rotation)}></div>
+  {/each}
+  <div
+    class="oab-selection-frame multi"
+    style={frame(unionRects(placements.map(({ p }) => aabbOf(p))), 0)}
+  >
+    {@render handles(['nw', 'ne', 'se', 'sw'], beginMultiResize)}
+  </div>
+{/if}

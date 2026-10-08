@@ -1,0 +1,76 @@
+import type { CanvasElement, ElementType } from '../types'
+
+/**
+ * Copy style / paste style ("format painter"). A style is the look of an
+ * element without its content or geometry, so it can be applied to any
+ * element of the same type; opacity carries across types.
+ */
+
+const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
+  text: [
+    'fontFamily',
+    'fontSize',
+    'fontWeight',
+    'italic',
+    'underline',
+    'strike',
+    'align',
+    'lineHeight',
+    'letterSpacing',
+    'color',
+    'textTransform',
+    'listStyle',
+    'shadow',
+    'backgroundColor',
+    'strokeColor',
+    'strokeWidth',
+  ],
+  shape: ['fill', 'stroke', 'strokeWidth', 'strokeStyle', 'shadow'],
+  image: ['filters', 'radius', 'shadow', 'borderColor', 'borderWidth'],
+  line: ['stroke', 'strokeWidth', 'strokeStyle', 'startCap', 'endCap'],
+}
+
+export interface CopiedStyle {
+  type: ElementType
+  opacity: number
+  props: Record<string, unknown>
+}
+
+export function extractStyle(el: CanvasElement): CopiedStyle {
+  const keys = el.type === 'group' ? [] : STYLE_KEYS[el.type]
+  const props: Record<string, unknown> = {}
+  for (const k of keys) {
+    // keep explicit undefined so pasting also clears effects the source lacks
+    props[k] = structuredCloneSafe((el as unknown as Record<string, unknown>)[k])
+  }
+  return { type: el.type, opacity: el.opacity, props }
+}
+
+/** Apply a copied style in place. Returns true if anything changed. */
+export function applyStyle(el: CanvasElement, style: CopiedStyle): boolean {
+  let changed = el.opacity !== style.opacity
+  el.opacity = style.opacity
+  if (el.type === 'group') {
+    for (const child of el.children)
+      changed = applyStyle(child, { ...style, opacity: child.opacity }) || changed
+    return changed
+  }
+  if (el.type !== style.type) return changed
+  const target = el as unknown as Record<string, unknown>
+  for (const [k, v] of Object.entries(style.props)) {
+    if (v === undefined) {
+      if (k in target) {
+        delete target[k]
+        changed = true
+      }
+    } else {
+      target[k] = structuredCloneSafe(v)
+      changed = true
+    }
+  }
+  return changed
+}
+
+function structuredCloneSafe<T>(v: T): T {
+  return v === undefined || v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v))
+}

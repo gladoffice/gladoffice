@@ -1,0 +1,103 @@
+import type { CanvasElement, Page } from '../types'
+import { clonePageWithNewIds } from './resize'
+
+/**
+ * Bulk create: a page containing {{Field}} placeholders is duplicated once per
+ * data row with the placeholders filled in — certificates, name badges,
+ * invitations, price cards…
+ */
+
+const FIELD = /\{\{\s*([^{}]+?)\s*\}\}/g
+
+/** Parse CSV / TSV (RFC 4180 quoting; delimiter auto-detected). */
+export function parseCsv(text: string): string[][] {
+  const src = text.replace(/^﻿/, '')
+  const firstLine = src.split(/\r?\n/, 1)[0] ?? ''
+  const delimiter = [',', ';', '\t'].reduce((best, d) =>
+    firstLine.split(d).length > firstLine.split(best).length ? d : best,
+  )
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (quoted) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          cell += '"'
+          i++
+        } else quoted = false
+      } else cell += ch
+    } else if (ch === '"' && cell === '') {
+      quoted = true
+    } else if (ch === delimiter) {
+      row.push(cell)
+      cell = ''
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i++
+      row.push(cell)
+      rows.push(row)
+      row = []
+      cell = ''
+    } else cell += ch
+  }
+  if (cell !== '' || row.length) {
+    row.push(cell)
+    rows.push(row)
+  }
+  // drop fully empty lines, trim cells
+  return rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some((c) => c !== ''))
+}
+
+function texts(els: CanvasElement[], out: string[] = []): string[] {
+  for (const el of els) {
+    if (el.type === 'text') out.push(el.text)
+    else if (el.type === 'group') texts(el.children, out)
+  }
+  return out
+}
+
+/** Field names referenced by {{…}} placeholders on a page, in reading order. */
+export function pageFields(page: Page): string[] {
+  const seen = new Set<string>()
+  for (const t of texts(page.elements)) {
+    for (const m of t.matchAll(FIELD)) seen.add(m[1])
+  }
+  return [...seen]
+}
+
+/** Fill {{Field}} placeholders; unknown fields are left untouched. */
+export function fillFields(text: string, values: Record<string, string>): string {
+  return text.replace(FIELD, (whole, name: string) => {
+    const key = Object.keys(values).find((k) => k.toLowerCase() === name.toLowerCase())
+    return key !== undefined ? values[key] : whole
+  })
+}
+
+/** One filled copy of `page` per record. */
+export function bulkPages(page: Page, records: Record<string, string>[]): Page[] {
+  return records.map((values) => {
+    const copy = clonePageWithNewIds(page)
+    const visit = (els: CanvasElement[]) => {
+      for (const el of els) {
+        if (el.type === 'text') el.text = fillFields(el.text, values)
+        else if (el.type === 'group') visit(el.children)
+      }
+    }
+    visit(copy.elements)
+    return copy
+  })
+}
+
+/** Header row + data rows → records keyed by header. */
+export function toRecords(rows: string[][]): {
+  headers: string[]
+  records: Record<string, string>[]
+} {
+  const [headers = [], ...data] = rows
+  return {
+    headers,
+    records: data.map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? '']))),
+  }
+}

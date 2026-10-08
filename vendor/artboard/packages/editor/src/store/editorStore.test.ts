@@ -1,0 +1,248 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { editor, findElement } from './editorStore.svelte'
+import { createDocument, createShape, createText } from '../utils/factory'
+import type { GroupElement, ShapeElement, TextElement } from '../types'
+
+const store = () => editor
+
+beforeEach(() => {
+  store().loadDoc(createDocument({ width: 1000, height: 800 }))
+})
+
+describe('elements & history', () => {
+  it('adds elements and selects them', () => {
+    const el = createShape({})
+    store().addElements([el])
+    expect(store().doc.pages[0].elements).toHaveLength(1)
+    expect(store().selection).toEqual([el.id])
+  })
+
+  it('undo/redo restores documents exactly', () => {
+    const el = createShape({ x: 10 })
+    store().addElements([el])
+    const afterAdd = store().doc
+    store().updateElements([el.id], { x: 99 })
+    expect((findElement(store().doc.pages[0], el.id) as ShapeElement).x).toBe(99)
+
+    store().undo()
+    expect(store().doc).toBe(afterAdd)
+    store().undo()
+    expect(store().doc.pages[0].elements).toHaveLength(0)
+    store().redo()
+    store().redo()
+    expect((findElement(store().doc.pages[0], el.id) as ShapeElement).x).toBe(99)
+  })
+
+  it('a gesture collapses many updates into one undo step', () => {
+    const el = createShape({ x: 0 })
+    store().addElements([el])
+    store().beginGesture()
+    for (let i = 1; i <= 25; i++) {
+      store().updateElements([el.id], { x: i * 4 }, { transient: true })
+    }
+    store().endGesture()
+    expect((findElement(store().doc.pages[0], el.id) as ShapeElement).x).toBe(100)
+    store().undo()
+    expect((findElement(store().doc.pages[0], el.id) as ShapeElement).x).toBe(0)
+  })
+
+  it('noHistory updates leave the past untouched', () => {
+    const el = createText({})
+    store().addElements([el])
+    const pastLen = store().past.length
+    store().updateElements([el.id], { height: 222 }, { noHistory: true })
+    expect(store().past).toHaveLength(pastLen)
+    expect((findElement(store().doc.pages[0], el.id) as TextElement).height).toBe(222)
+  })
+
+  it('delete prunes the selection', () => {
+    const a = createShape({})
+    const b = createShape({})
+    store().addElements([a, b])
+    store().select([a.id, b.id])
+    store().deleteElements([a.id])
+    expect(store().selection).toEqual([b.id])
+    expect(store().doc.pages[0].elements).toHaveLength(1)
+  })
+})
+
+describe('grouping', () => {
+  it('group keeps page-space positions, ungroup restores them', () => {
+    const a = createShape({ x: 100, y: 100, width: 50, height: 50 })
+    const b = createShape({ x: 300, y: 200, width: 80, height: 40 })
+    store().addElements([a, b])
+    store().select([a.id, b.id])
+    store().groupSelection()
+
+    const page = store().doc.pages[0]
+    expect(page.elements).toHaveLength(1)
+    const group = page.elements[0] as GroupElement
+    expect(group.type).toBe('group')
+    expect(group.x).toBe(100)
+    expect(group.y).toBe(100)
+    expect(group.width).toBe(280)
+    expect(group.height).toBe(140)
+    // children are relative
+    const childA = group.children.find((c) => c.id === a.id)!
+    expect(childA.x).toBe(0)
+    expect(childA.y).toBe(0)
+
+    store().ungroupSelection()
+    const after = store().doc.pages[0]
+    expect(after.elements).toHaveLength(2)
+    const restoredB = findElement(after, b.id)!
+    expect(restoredB.x).toBe(300)
+    expect(restoredB.y).toBe(200)
+  })
+
+  it('ungrouping a rotated group preserves child page positions', () => {
+    const a = createShape({ x: 0, y: 0, width: 100, height: 100 })
+    const b = createShape({ x: 200, y: 0, width: 100, height: 100 })
+    store().addElements([a, b])
+    store().select([a.id, b.id])
+    store().groupSelection()
+    const gid = store().selection[0]
+    store().updateElements([gid], { rotation: 90 })
+    store().ungroupSelection()
+
+    const after = store().doc.pages[0]
+    const ra = findElement(after, a.id)!
+    // group center = (150,50); a's center (50,50) rotates 90° → (150,-50)
+    expect(ra.x + ra.width / 2).toBeCloseTo(150)
+    expect(ra.y + ra.height / 2).toBeCloseTo(-50)
+    expect(ra.rotation).toBeCloseTo(90)
+  })
+})
+
+describe('alignment & ordering', () => {
+  it('aligns a single element to the page', () => {
+    const el = createShape({ x: 10, y: 10, width: 100, height: 100 })
+    store().addElements([el])
+    store().alignSelection('centerH')
+    store().alignSelection('bottom')
+    const moved = findElement(store().doc.pages[0], el.id)!
+    expect(moved.x).toBe(450)
+    expect(moved.y).toBe(700)
+  })
+
+  it('distributes three elements evenly', () => {
+    const a = createShape({ x: 0, y: 0, width: 100, height: 10 })
+    const b = createShape({ x: 120, y: 0, width: 100, height: 10 })
+    const c = createShape({ x: 500, y: 0, width: 100, height: 10 })
+    store().addElements([a, b, c])
+    store().select([a.id, b.id, c.id])
+    store().distributeSelection('h')
+    const mb = findElement(store().doc.pages[0], b.id)!
+    expect(mb.x).toBeCloseTo(250)
+  })
+
+  it('reorders front/back/forward/backward', () => {
+    const a = createShape({})
+    const b = createShape({})
+    const c = createShape({})
+    store().addElements([a, b, c])
+    const order = () => store().doc.pages[0].elements.map((e) => e.id)
+
+    store().reorderElements([a.id], 'front')
+    expect(order()).toEqual([b.id, c.id, a.id])
+    store().reorderElements([a.id], 'back')
+    expect(order()).toEqual([a.id, b.id, c.id])
+    store().reorderElements([a.id], 'forward')
+    expect(order()).toEqual([b.id, a.id, c.id])
+    store().reorderElements([a.id], 'backward')
+    expect(order()).toEqual([a.id, b.id, c.id])
+  })
+
+  it('setElementOrder applies an explicit order', () => {
+    const a = createShape({})
+    const b = createShape({})
+    const c = createShape({})
+    store().addElements([a, b, c])
+    store().setElementOrder([c.id, a.id, b.id])
+    expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([c.id, a.id, b.id])
+  })
+})
+
+describe('pages', () => {
+  it('add/duplicate/delete/move pages', () => {
+    store().addElements([createText({ text: 'hello' })])
+    store().duplicatePage(0)
+    expect(store().doc.pages).toHaveLength(2)
+    expect(store().pageIndex).toBe(1)
+    // duplicated elements get fresh ids
+    const [p0, p1] = store().doc.pages
+    expect(p1.elements[0].id).not.toBe(p0.elements[0].id)
+    expect((p1.elements[0] as TextElement).text).toBe('hello')
+
+    store().addPage()
+    expect(store().doc.pages).toHaveLength(3)
+    store().movePage(2, 0)
+    expect(store().pageIndex).toBe(0)
+    store().deletePage(0)
+    expect(store().doc.pages).toHaveLength(2)
+  })
+
+  it('a new page inherits the current page height (long web pages)', () => {
+    store().mapDocument((d) => {
+      d.pages[0].height = 3000
+    })
+    store().addPage()
+    expect(store().doc.pages[1].height).toBe(3000)
+  })
+
+  it('refuses to delete the last page', () => {
+    store().deletePage(0)
+    expect(store().doc.pages).toHaveLength(1)
+  })
+})
+
+describe('clipboard', () => {
+  it('copy/paste clones with fresh ids and an offset', () => {
+    const el = createShape({ x: 50, y: 50 })
+    store().addElements([el])
+    store().select([el.id])
+    store().copySelection()
+    expect(store().paste()).toBe(true)
+    const els = store().doc.pages[0].elements
+    expect(els).toHaveLength(2)
+    expect(els[1].id).not.toBe(el.id)
+    expect(els[1].x).toBe(66)
+  })
+})
+
+describe('gesture history (lazy checkpoint)', () => {
+  it('a no-op gesture creates no history, preserves redo, and stays clean', () => {
+    const el = createShape({ x: 0 })
+    store().addElements([el])
+    store().updateElements([el.id], { x: 50 })
+    store().undo() // redo stack now holds the x:50 document
+    expect(store().future).toHaveLength(1)
+
+    const pastLen = store().past.length
+    store().markSaved()
+    store().beginGesture()
+    store().endGesture() // nothing changed during the gesture
+
+    expect(store().past).toHaveLength(pastLen) // no phantom undo step
+    expect(store().future).toHaveLength(1) // redo stack preserved
+    expect(store().dirty).toBe(false) // a clean doc is not falsely dirtied
+  })
+
+  it('a gesture that changes the doc records exactly one undo step', () => {
+    const el = createShape({ x: 0 })
+    store().addElements([el])
+    const before = store().doc
+    const pastLen = store().past.length
+
+    store().beginGesture()
+    store().updateElements([el.id], { x: 20 }, { transient: true })
+    store().updateElements([el.id], { x: 40 }, { transient: true })
+    store().endGesture()
+
+    expect(store().past).toHaveLength(pastLen + 1)
+    expect(store().past[store().past.length - 1]).toBe(before)
+    expect(store().dirty).toBe(true)
+    store().undo()
+    expect(store().doc).toBe(before)
+  })
+})

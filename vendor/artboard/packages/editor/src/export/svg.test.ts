@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import type { GroupElement } from '../types'
+import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
+import { pageToSvg, scalePath } from './svg'
+
+function parse(svg: string) {
+  const dom = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  expect(dom.querySelector('parsererror')).toBeNull()
+  return dom
+}
+
+describe('scalePath', () => {
+  it('scales absolute and relative commands, arcs keep their flags', () => {
+    expect(scalePath('M0,0H100V100H0Z', 2, 0.5)).toBe('M0 0H200V50H0Z')
+    expect(scalePath('M50,0 A50,50 0 1,1 49.99,0Z', 2, 1)).toBe('M100 0A100 50 0 1 1 99.98 0Z')
+    expect(scalePath('m10 10l-5.5-5e1c1 1 2 2 3 3', 2, 2)).toBe('m20 20l-11 -100c2 2 4 4 6 6')
+  })
+})
+
+describe('pageToSvg', () => {
+  const doc = () => createDocument({ width: 400, height: 300 })
+
+  it('a page is an svg with its size, background and fonts', () => {
+    const d = doc()
+    d.pages[0].background = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#ff0000', offset: 0 },
+        { color: '#0000ff', offset: 1 },
+      ],
+    }
+    d.pages[0].elements = [createText({ text: 'Hi', fontFamily: 'Inter' })]
+    const svg = pageToSvg(d, 0)
+    const dom = parse(svg)
+    expect(dom.documentElement.getAttribute('viewBox')).toBe('0 0 400 300')
+    expect(dom.documentElement.getAttribute('width')).toBe('400')
+    expect(svg).toContain('@import url(')
+    expect(svg).toContain('family=Inter')
+    expect(dom.querySelector('defs linearGradient')).not.toBeNull()
+  })
+
+  it('shapes are scaled paths with fill, stroke, rotation, opacity and shadow', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      createShape({
+        x: 10,
+        y: 20,
+        width: 100,
+        height: 50,
+        fill: '#336699',
+        stroke: '#000000',
+        strokeWidth: 2,
+        rotation: 30,
+        opacity: 0.5,
+        shadow: { x: 2, y: 4, blur: 8, color: 'rgba(0,0,0,0.3)' },
+      }),
+    ]
+    const dom = parse(pageToSvg(d, 0))
+    const path = dom.querySelector('path')!
+    expect(path.getAttribute('d')).toBe('M0 0H100V50H0Z')
+    expect(path.getAttribute('fill')).toBe('#336699')
+    expect(path.getAttribute('stroke-width')).toBe('2')
+    const g = path.closest('g[transform]')!
+    expect(g.getAttribute('transform')).toBe('translate(10 20) rotate(30 50 25)')
+    expect(g.getAttribute('opacity')).toBe('0.5')
+    expect(dom.querySelector('filter feDropShadow')?.getAttribute('stdDeviation')).toBe('4')
+  })
+
+  it('a gradient shape references a gradient in defs', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      createShape({
+        fill: {
+          type: 'radial',
+          angle: 0,
+          stops: [
+            { color: '#fff', offset: 0 },
+            { color: '#000', offset: 1 },
+          ],
+        },
+      }),
+    ]
+    const dom = parse(pageToSvg(d, 0))
+    const id = dom.querySelector('defs radialGradient')!.getAttribute('id')
+    expect(dom.querySelector('path')!.getAttribute('fill')).toBe(`url(#${id})`)
+  })
+
+  it('images are clipped to their frame with rounded corners', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      createImage({
+        width: 200,
+        height: 100,
+        src: 'data:image/png;base64,AAAA',
+        naturalAspect: 1,
+        radius: 12,
+      }),
+    ]
+    const dom = parse(pageToSvg(d, 0))
+    const image = dom.querySelector('image')!
+    expect(image.getAttribute('href')).toBe('data:image/png;base64,AAAA')
+    expect(image.getAttribute('width')).toBe('200')
+    expect(image.getAttribute('height')).toBe('200')
+    const clip = dom.querySelector('clipPath rect')!
+    expect(clip.getAttribute('rx')).toBe('12')
+  })
+
+  it('text is real text: one tspan per line, aligned, weighted, colored, spaced', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      createText({
+        x: 0,
+        y: 0,
+        width: 200,
+        text: 'One\nTwo',
+        fontSize: 20,
+        fontWeight: 700,
+        align: 'center',
+        color: '#112233',
+        letterSpacing: 0.1,
+      }),
+      createText({ width: 200, text: 'End', align: 'right' }),
+    ]
+    const dom = parse(pageToSvg(d, 0))
+    const [first, second] = Array.from(dom.querySelectorAll('text'))
+    expect(first.getAttribute('text-anchor')).toBe('middle')
+    expect(first.getAttribute('font-weight')).toBe('700')
+    expect(first.getAttribute('fill')).toBe('#112233')
+    expect(first.getAttribute('letter-spacing')).toBe('2')
+    expect(Array.from(first.querySelectorAll('tspan')).map((t) => t.textContent)).toEqual([
+      'One',
+      'Two',
+    ])
+    expect(first.querySelector('tspan')!.getAttribute('x')).toBe('100')
+    expect(second.getAttribute('text-anchor')).toBe('end')
+  })
+
+  it('uses an injected measure for wrapped lines', () => {
+    const d = doc()
+    d.pages[0].elements = [createText({ text: 'a long line' })]
+    const svg = pageToSvg(d, 0, {
+      measure: () => [
+        { y: 16, segments: [{ x: 0, text: 'a long' }] },
+        { y: 36, segments: [{ x: 0, text: 'line' }] },
+      ],
+    })
+    const dom = parse(svg)
+    expect(Array.from(dom.querySelectorAll('tspan')).map((t) => t.textContent)).toEqual([
+      'a long',
+      'line',
+    ])
+  })
+
+  it('groups translate their children; lines are drawn; escapes text', () => {
+    const d = doc()
+    const group = {
+      ...createShape({ x: 50, y: 60, width: 100, height: 100 }),
+      type: 'group',
+      children: [createText({ x: 5, y: 5, text: 'A & <B>' })],
+    } as unknown as GroupElement
+    d.pages[0].elements = [
+      group,
+      createLine({ x: 0, y: 100, width: 300, height: 4, strokeWidth: 2, stroke: '#ff0000' }),
+    ]
+    const dom = parse(pageToSvg(d, 0))
+    expect(dom.querySelector('g[transform="translate(50 60)"]')).not.toBeNull()
+    expect(dom.querySelector('text')!.textContent).toBe('A & <B>')
+    expect(dom.querySelector('line')!.getAttribute('stroke')).toBe('#ff0000')
+  })
+
+  it('long pages use their own height', () => {
+    const d = doc()
+    d.pages[0].height = 2000
+    expect(parse(pageToSvg(d, 0)).documentElement.getAttribute('viewBox')).toBe('0 0 400 2000')
+  })
+})

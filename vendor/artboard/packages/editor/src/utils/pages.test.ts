@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import { docKindFor, pageHeight, remapPageLinks } from './pages'
+import { createText, docFromTemplate } from './factory'
+import type { Page } from '../types'
+
+const linkOf = (el: unknown) => (el as { link?: { page?: string } }).link?.page
+
+describe('pages', () => {
+  it('uses the page height override, else the document height', () => {
+    expect(pageHeight({ height: 900 }, { id: 'p', background: '#fff', elements: [] })).toBe(900)
+    expect(
+      pageHeight({ height: 900 }, { id: 'p', background: '#fff', elements: [], height: 3200 }),
+    ).toBe(3200)
+  })
+  it('derives the document kind from the template category', () => {
+    expect(docKindFor('presentation')).toBe('deck')
+    expect(docKindFor('website')).toBe('site')
+    expect(docKindFor('mobile-app')).toBe('app')
+    expect(docKindFor('poster')).toBe('design')
+  })
+  it('rewrites page links when page ids change, including inside groups', () => {
+    const pages = [
+      { id: 'a', background: '#fff', elements: [createText({ link: { page: 'b' } })] },
+      {
+        id: 'b',
+        background: '#fff',
+        elements: [
+          {
+            id: 'g',
+            type: 'group',
+            x: 0,
+            y: 0,
+            width: 1,
+            height: 1,
+            rotation: 0,
+            opacity: 1,
+            children: [createText({ link: { page: 'a' } })],
+          },
+        ],
+      },
+    ] as Page[]
+    remapPageLinks(
+      pages,
+      new Map([
+        ['a', 'A'],
+        ['b', 'B'],
+      ]),
+    )
+    expect(linkOf(pages[0].elements[0])).toBe('B')
+    expect(linkOf((pages[1].elements[0] as unknown as { children: unknown[] }).children[0])).toBe(
+      'A',
+    )
+  })
+  it('docFromTemplate keeps page fields, sets kind and remaps links', () => {
+    const doc = docFromTemplate({
+      id: 't',
+      name: 'T',
+      category: 'website',
+      tags: [],
+      width: 1440,
+      height: 900,
+      palette: [],
+      pages: [
+        {
+          id: 'home',
+          name: 'Home',
+          height: 3000,
+          background: '#fff',
+          elements: [
+            createText({ link: { page: 'about' } }),
+            createText({ link: { url: 'https://x.y' } }),
+          ],
+        },
+        { id: 'about', name: 'About', background: '#fff', elements: [] },
+      ],
+    })
+    expect(doc.kind).toBe('site')
+    expect(doc.pages[0].height).toBe(3000)
+    expect(doc.pages[0].name).toBe('Home')
+    expect(linkOf(doc.pages[0].elements[0])).toBe(doc.pages[1].id)
+    expect((doc.pages[0].elements[1] as { link?: { url?: string } }).link?.url).toBe('https://x.y')
+  })
+})

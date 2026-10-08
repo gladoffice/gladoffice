@@ -1,0 +1,104 @@
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  ASSETS_ROOT,
+  ASSET_LIMITS,
+  ASSET_NAME_RE,
+  imageSize,
+  svgProblems,
+} from '../../scripts/assets-core.mjs'
+import { withBrowser } from '../lib/browser.mjs'
+
+export function assertNewName(name, { force = false, root = ASSETS_ROOT } = {}) {
+  if (!ASSET_NAME_RE.test(name))
+    throw new Error(`bad asset name "${name}" (lowercase-slug.webp|svg|png|jpg)`)
+  if (!force && existsSync(join(root, 'img', name)))
+    throw new Error(`asset "${name}" exists — pick a new name or pass --force`)
+}
+
+/** code-art sources live in assets/src; never clobber one that belongs to another asset */
+export function assertNewSource(rel, { force = false, root = ASSETS_ROOT } = {}) {
+  if (!force && existsSync(join(root, rel)))
+    throw new Error(
+      `source "${rel}" exists (another asset's source?) — pick a new name or pass --force`,
+    )
+}
+
+/** cache file stem for an API generation: the same request reuses it, any change misses */
+export function generationCacheKey({ name, provider, model, prompt, size }) {
+  const hash = createHash('sha256')
+    .update(JSON.stringify([provider, model, prompt, size]))
+    .digest('hex')
+    .slice(0, 12)
+  return `${name}-${hash}`
+}
+
+export function registerAsset(name, file, entry, { force = false, root = ASSETS_ROOT } = {}) {
+  assertNewName(name, { force, root })
+  if (name.endsWith('.svg')) {
+    const problems = svgProblems(file.toString('utf8'))
+    if (problems.length) throw new Error(problems.join('; '))
+  }
+  const size = imageSize(file, name)
+  if (!size) throw new Error(`cannot read image size of ${name}`)
+  writeFileSync(join(root, 'img', name), file)
+  const manifestPath = join(root, 'manifest.json')
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const full = { ...entry, width: size.width, height: size.height, bytes: file.length }
+  manifest.assets[name] = full
+  manifest.assets = Object.fromEntries(
+    Object.entries(manifest.assets).sort(([a], [b]) => a.localeCompare(b)),
+  )
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+  return full
+}
+
+/** Decode any browser-readable image, downscale to maxSide, encode WebP under the byte budget */
+export async function encodeWebp(
+  input,
+  { maxSide = 2400, quality = 0.86, mime = 'image/png' } = {},
+) {
+  return withBrowser(async (page) => {
+    const b64 = await page.evaluate(
+      async ({ data, mime, maxSide, quality, limit }) => {
+        const blob = await (await fetch(`data:${mime};base64,${data}`)).blob()
+        const bmp = await createImageBitmap(blob)
+        const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
+        const c = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k))
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
+        let q = quality
+        let out = await c.convertToBlob({ type: 'image/webp', quality: q })
+        while (out.size > limit && q > 0.6) {
+          q -= 0.06
+          out = await c.convertToBlob({ type: 'image/webp', quality: q })
+        }
+        if (out.type !== 'image/webp')
+          throw new Error(`browser encoded ${out.type}, not image/webp`)
+        const bytes = new Uint8Array(await out.arrayBuffer())
+        let bin = ''
+        for (let i = 0; i < bytes.length; i += 0x8000)
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+        return btoa(bin)
+      },
+      { data: input.toString('base64'), mime, maxSide, quality, limit: ASSET_LIMITS.rasterBytes },
+    )
+    return Buffer.from(b64, 'base64')
+  })
+}
+
+export const today = () => new Date().toISOString().slice(0, 10)
+
+export function parseArgs(argv) {
+  const out = { _: [] }
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a.startsWith('--')) {
+      const k = a.slice(2)
+      const next = argv[i + 1]
+      if (next === undefined || next.startsWith('--')) out[k] = true
+      else out[k] = argv[++i]
+    } else out._.push(a)
+  }
+  return out
+}

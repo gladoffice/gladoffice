@@ -1,0 +1,39 @@
+---
+name: make-templates
+description: Use when asked to create, generate or add Artboard templates (any category — slides/presentations, websites, mobile apps, posters, social…), alone or in batches, with or without images. Covers briefs, layout JSON, AI-generated artwork, real-renderer review loops, validation, translation rules and commits.
+---
+
+# Making Artboard templates
+
+All commands run from `packages/templates/`. Read first: `packages/templates/AUTHORING.md` (schema, fonts, quality bar) and
+`packages/templates/IMAGES.md` (artwork). They are authoritative; this skill is the workflow.
+
+## Per template
+1. **Brief** — category, language/locale, subject (diverse; avoid IT/AI seeds), audience, one
+   signature element, palette from the subject's own material world, page plan (presentation 4–8
+   pages; website 3–4 long pages, 1440 wide, first screen 900, each page 2400–4500 tall and
+   named, shared nav/footer with `link`s; mobile-app 4–5 named 390×844 screens with a linked
+   tab bar — see AUTHORING.md "Websites", "Mobile apps", "Links", "Animations").
+   Forbidden defaults: cream #F4F1EA + high-contrast serif + terracotta; near-black + acid
+   green/vermilion; broadsheet hairline columns — unless the culture genuinely calls for it.
+2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, then generate via
+   the decision tree (native → API → code-art). Register every image; never inline base64.
+3. **Layout** — write `templates/<slug>.json` (slug = `<category-prefix>-<stem>-g<N>`, next free N).
+   `author` = the model actually running (add an effort tier only if truly run at it).
+4. **Look** — `node tools/render.mjs <slug>`; Read every PNG; fix; re-render. At least 2 rounds.
+   (`--pages 1,3` renders a subset; `--scale 0.5` makes lighter PNGs for quick passes.)
+   Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.
+   Long web pages render at full height; also check the first 900 px alone (the gallery card).
+5. **Check** — `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
+6. **Language** — non-English on-canvas copy and the i18n.zh/fr blocks must be native-quality;
+   `i18n.zh` is ALWAYS Simplified Chinese. If the session model is Fable, ALL translation and
+   translation review goes to subagents with an explicit `model: 'opus'` or `model: 'sonnet'`.
+7. **Ship** — orchestrator only: `node scripts/build-index.mjs` → `node scripts/validate.mjs` →
+   `pnpm test` → typecheck → commit (one commit per template or per small batch).
+
+## Batches
+Pre-assign the whole slot table (category × language × subject × angle) yourself, weighting
+categories by popularity (social, story, presentation, youtube, resume, logo…). Only spawn
+subagents when the user has OK'd it; each subagent owns whole templates and never runs
+build-index. Reconcile against `ls` + validator, not agent reports. Add new templates to
+`src/featured.json` only when they are among the best in their category.

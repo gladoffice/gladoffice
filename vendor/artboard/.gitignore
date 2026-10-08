@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+*.local
+.DS_Store
+*.log
+.vite/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+packages/templates/.render/
+packages/templates/.cache/

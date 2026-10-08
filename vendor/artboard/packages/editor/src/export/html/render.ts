@@ -1,0 +1,74 @@
+import { flushSync, mount, unmount } from 'svelte'
+import PageRenderer from '../../components/canvas/PageRenderer.svelte'
+import type { ArtboardDocument } from '../../types'
+import { safeLinkUrl } from '../../utils/links'
+import { forEachElement, pageHeight } from '../../utils/pages'
+import type { CanvasElement } from '../../types'
+
+/** the element's layer name, or a readable stand-in */
+function layerName(el: CanvasElement): string {
+  if (el.name) return el.name
+  if (el.type === 'text') return el.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'text'
+  if (el.type === 'shape') return el.shapeId
+  return el.type
+}
+
+/**
+ * Static markup of one page (the same renderer as the canvas). Elements with a link become
+ * `<a>`: page links get `hrefFor(pageId)` (null = the page is gone: no link), web links
+ * open in a new tab.
+ */
+export function renderPageMarkup(
+  doc: ArtboardDocument,
+  pageIndex: number,
+  hrefFor: (pageId: string) => string | null,
+): string {
+  const page = doc.pages[pageIndex]
+  const host = document.createElement('div')
+  const app = mount(PageRenderer, {
+    target: host,
+    props: { page, width: doc.width, height: pageHeight(doc, page) },
+  })
+  flushSync()
+  const tpl = document.createElement('template')
+  // without the empty comments Svelte keeps as block anchors
+  tpl.innerHTML = host.innerHTML.replace(/<!---->/g, '')
+  void unmount(app)
+  // the canvas asks for CORS (to rasterise); exported pages load plain files, also from file://
+  for (const img of Array.from(tpl.content.querySelectorAll('img[crossorigin]')))
+    img.removeAttribute('crossorigin')
+  // layer names and stable classes, for whoever rebuilds the page from this export
+  const byId = new Map<string, CanvasElement>()
+  forEachElement(page, (el) => byId.set(el.id, el))
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    if (!el) continue
+    node.classList.add('oab-el', `oab-${el.type}`)
+    node.setAttribute('data-name', layerName(el))
+  }
+  for (const el of Array.from(
+    tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
+  )) {
+    const pageId = el.getAttribute('data-link-page')
+    const url = el.getAttribute('data-link-url')
+    const href = pageId ? hrefFor(pageId) : safeLinkUrl(url)
+    if (!href) {
+      el.removeAttribute('data-link-page')
+      el.removeAttribute('data-link-url')
+      continue
+    }
+    const a = document.createElement('a')
+    for (const attr of Array.from(el.attributes)) a.setAttribute(attr.name, attr.value)
+    a.setAttribute('href', href)
+    if (url) {
+      a.setAttribute('target', '_blank')
+      a.setAttribute('rel', 'noopener')
+    }
+    a.style.display = 'block'
+    a.style.color = 'inherit'
+    a.style.textDecoration = 'none'
+    while (el.firstChild) a.appendChild(el.firstChild)
+    el.replaceWith(a)
+  }
+  return tpl.innerHTML
+}

@@ -1,0 +1,308 @@
+import { ANIMATION_CSS } from '../../animation/keyframes'
+import { PLAYER_SOURCE } from '../../animation/player'
+import type { Timeline } from '../../animation/timeline'
+
+/** Complete HTML documents around rendered page markup, one shell per document kind. */
+
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+}
+
+export function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ESCAPES[c])
+}
+
+/** JSON that is safe inside a <script> element */
+function json(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+export interface HeadOptions {
+  title: string
+  fontsHref: string | null
+  css: string
+  background?: string
+}
+
+function head({ title, fontsHref, css }: HeadOptions): string {
+  const fonts = fontsHref
+    ? `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${escapeHtml(fontsHref)}">`
+    : ''
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="Artboard">
+<title>${escapeHtml(title)}</title>
+${fonts}
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+img{display:block}
+${ANIMATION_CSS}
+${css}
+</style>
+</head>`
+}
+
+// ───────────────────────────────────────────── deck
+
+export interface DeckSlide {
+  markup: string
+  height: number
+  /** CSS animation value of the page transition */
+  transition?: string
+}
+
+const DECK_CSS = `
+html,body{height:100%;background:#000;overflow:hidden}
+body.oab-long{overflow-y:auto;overflow-x:hidden}
+.oab-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.oab-slide{position:absolute;left:0;top:0;display:none}
+.oab-slide.is-current{display:block}
+.oab-progress{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.12);z-index:2}
+.oab-progress i{display:block;height:100%;width:0;background:rgba(255,255,255,.75);transition:width .3s}
+`
+
+const DECK_RUNTIME = `
+(function () {
+  var slides = [].slice.call(document.querySelectorAll('.oab-slide'));
+  var stage = document.querySelector('.oab-stage');
+  var bar = document.querySelector('.oab-progress i');
+  var W = +stage.getAttribute('data-width');
+  var index = -1, player = null, long = false;
+  function fit() {
+    var s = slides[index], h = +s.getAttribute('data-height');
+    // clientWidth leaves out a classic vertical scrollbar (long slides scroll)
+    var iw = document.documentElement.clientWidth, ih = innerHeight;
+    long = h / W > (ih / iw) * 1.6;
+    var k = long ? iw / W : Math.min(iw / W, ih / h);
+    document.body.classList.toggle('oab-long', long);
+    stage.style.width = W + 'px';
+    stage.style.height = h + 'px';
+    stage.style.transform = 'scale(' + k + ')';
+    stage.style.left = long ? '0px' : (iw - W * k) / 2 + 'px';
+    stage.style.top = long ? '0px' : (ih - h * k) / 2 + 'px';
+  }
+  function show(i, how) {
+    if (i < 0 || i >= slides.length || i === index) return;
+    if (index >= 0) slides[index].classList.remove('is-current');
+    index = i;
+    var s = slides[i];
+    s.classList.add('is-current');
+    fit();
+    window.scrollTo(0, 0);
+    player = oabPlayer(s, TIMELINES[i]);
+    if (how === 'back') player.finish();
+    else {
+      player.reset();
+      player.playAuto();
+      var tr = s.getAttribute('data-transition');
+      s.style.animation = 'none';
+      void s.offsetWidth;
+      s.style.animation = tr && how === 'forward' ? tr : '';
+    }
+    bar.style.width = ((i + 1) / slides.length) * 100 + '%';
+    if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function next() { if (player && player.next()) return; show(index + 1, 'forward'); }
+  function prev() { show(index - 1, 'back'); }
+  addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || (k === 'ArrowDown' && !long)) next();
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || (k === 'ArrowUp' && !long)) prev();
+    else if (k === 'Home') show(0, 'forward');
+    else if (k === 'End') show(slides.length - 1, 'back');
+    else if (k === 'f' || k === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } else return;
+    e.preventDefault();
+  });
+  addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (a) {
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) === '#') { e.preventDefault(); show(+href.slice(1) - 1, 'forward'); }
+      return;
+    }
+    if (e.clientX < innerWidth * 0.3) prev(); else next();
+  });
+  var x0 = null;
+  addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (dx < -40) next(); else if (dx > 40) prev();
+  });
+  addEventListener('resize', fit);
+  var start = parseInt(location.hash.slice(1), 10);
+  show(start > 0 && start <= slides.length ? start - 1 : 0, 'forward');
+})();
+`
+
+export function deckHtml(
+  opts: HeadOptions & { width: number; slides: DeckSlide[]; timelines: Timeline[] },
+): string {
+  const sections = opts.slides
+    .map(
+      (s, i) =>
+        `<section class="oab-slide" data-index="${i}" data-height="${s.height}"${
+          s.transition ? ` data-transition="${escapeHtml(s.transition)}"` : ''
+        }>${s.markup}</section>`,
+    )
+    .join('\n')
+  return `${head({ ...opts, css: DECK_CSS + opts.css })}
+<body>
+<div class="oab-stage" data-width="${opts.width}">
+${sections}
+</div>
+<div class="oab-progress"><i></i></div>
+<script>
+var TIMELINES = ${json(opts.timelines)};
+var oabPlayer = ${PLAYER_SOURCE};
+${DECK_RUNTIME}
+</script>
+</body>
+</html>
+`
+}
+
+// ───────────────────────────────────────────── single page (site / app screen / design)
+
+export type PageMode = 'site' | 'app' | 'design'
+
+const PAGE_CSS: Record<PageMode, string> = {
+  site: `
+html{overflow-x:hidden}
+.oab-frame{position:relative;overflow:hidden;width:100%}
+.oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+`,
+  app: `
+body{background:#eceef3;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
+.oab-frame{position:relative;overflow:hidden;margin:24px auto;border-radius:28px;box-shadow:0 30px 80px -30px rgba(20,24,40,.45)}
+.oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+@media (max-width:500px){.oab-frame{margin:0;border-radius:0;box-shadow:none}}
+`,
+  design: `
+body{background:#eceef3;min-height:100vh}
+.oab-frame{position:relative;overflow:hidden;margin:32px auto;box-shadow:0 20px 60px -24px rgba(20,24,40,.35)}
+.oab-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+`,
+}
+
+/** fits the page to the window width (sites fill it; apps and designs never upscale) */
+const PAGE_RUNTIME = `
+(function () {
+  var frame = document.querySelector('.oab-frame');
+  var inner = frame.querySelector('.oab-scale');
+  var W = +frame.getAttribute('data-width'), H = +frame.getAttribute('data-height');
+  var mode = frame.getAttribute('data-mode');
+  function fit() {
+    // the width without a classic vertical scrollbar, so long pages never scroll sideways
+    var vw = document.documentElement.clientWidth;
+    var avail = mode === 'site' ? vw : Math.min(vw - (mode === 'design' ? 64 : 0), W);
+    var k = mode === 'site' ? vw / W : Math.min(1, avail / W);
+    if (mode === 'app' && vw <= 500) k = vw / W;
+    inner.style.transform = 'scale(' + k + ')';
+    frame.style.width = W * k + 'px';
+    frame.style.height = H * k + 'px';
+  }
+  fit();
+  addEventListener('resize', fit);
+  var steps = TIMELINE.auto.concat.apply(TIMELINE.auto, TIMELINE.clicks);
+  if (mode !== 'site' || !('IntersectionObserver' in window)) {
+    var all = oabPlayer(inner, { auto: steps, clicks: [] });
+    all.reset();
+    all.playAuto();
+    return;
+  }
+  // websites: each element plays its entrance when it scrolls into view
+  steps.forEach(function (step) {
+    var el = inner.querySelector('[data-el-id="' + step.id + '"]');
+    if (!el) return;
+    var p = oabPlayer(inner, { auto: [{ id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400) }], clicks: [] });
+    p.reset();
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      p.playAuto();
+    }, { threshold: 0.15 });
+    io.observe(el);
+  });
+})();
+`
+
+export function pageHtml(
+  opts: HeadOptions & {
+    mode: PageMode
+    width: number
+    height: number
+    markup: string
+    timeline: Timeline
+  },
+): string {
+  return `${head({ ...opts, css: PAGE_CSS[opts.mode] + (opts.background ? `body{background:${opts.background}}` : '') + opts.css })}
+<body>
+<div class="oab-frame" data-mode="${opts.mode}" data-width="${opts.width}" data-height="${opts.height}" style="width:${opts.width}px;height:${opts.height}px">
+<div class="oab-scale">${opts.markup}</div>
+</div>
+<script>
+var TIMELINE = ${json(opts.timeline)};
+var oabPlayer = ${PLAYER_SOURCE};
+${PAGE_RUNTIME}
+</script>
+</body>
+</html>
+`
+}
+
+// ───────────────────────────────────────────── app overview
+
+export function appOverviewHtml(
+  opts: HeadOptions & { width: number; screens: { file: string; name: string; height: number }[] },
+): string {
+  const k = 0.5
+  const cards = opts.screens
+    .map(
+      (s, i) => `<figure>
+<a class="oab-screen" href="${escapeHtml(s.file)}" style="width:${opts.width * k}px;height:${Math.min(s.height, opts.width * 2.4) * k}px">
+<iframe src="${escapeHtml(s.file)}" title="${escapeHtml(s.name)}" loading="lazy" tabindex="-1" style="width:${opts.width}px;height:${s.height}px;transform:scale(${k})"></iframe>
+</a>
+<figcaption><a href="${escapeHtml(s.file)}">${i + 1}. ${escapeHtml(s.name)}</a></figcaption>
+</figure>`,
+    )
+    .join('\n')
+  return `${head({
+    ...opts,
+    css: `
+body{background:#eceef3;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f232d}
+h1{font-size:20px;margin:32px 32px 8px}
+p.lede{margin:0 32px 24px;color:#5b6170}
+.grid{display:flex;flex-wrap:wrap;gap:28px;padding:0 32px 48px}
+figure{margin:0}
+.oab-screen{display:block;position:relative;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 18px 40px -20px rgba(20,24,40,.4)}
+.oab-screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
+figcaption{margin-top:10px;font-weight:600}
+figcaption a{color:inherit;text-decoration:none}
+${opts.css}`,
+  })}
+<body>
+<h1>${escapeHtml(opts.title)}</h1>
+<p class="lede">${opts.screens.length} screens · open one to click through the prototype.</p>
+<div class="grid">
+${cards}
+</div>
+</body>
+</html>
+`
+}

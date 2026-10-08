@@ -1,0 +1,9 @@
+const ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+
+/** URL-safe random id, default 10 chars (~59 bits) */
+export function uid(length = 10): string {
+  let id = ''
+  const bytes = crypto.getRandomValues(new Uint8Array(length))
+  for (let i = 0; i < length; i++) id += ALPHABET[bytes[i] % ALPHABET.length]
+  return id
+}

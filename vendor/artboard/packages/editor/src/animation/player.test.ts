@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest'
+import type { Timeline } from './timeline'
+import { oabPlayer, PLAYER_SOURCE } from './player'
+
+function setup() {
+  const root = document.createElement('div')
+  root.innerHTML = ['a', 'b', 'c', 'd'].map((id) => `<div data-el-id="${id}">${id}</div>`).join('')
+  const timeline: Timeline = {
+    auto: [{ id: 'a', effect: 'fly-up', duration: 600, delay: 0 }],
+    clicks: [
+      [{ id: 'b', effect: 'fade', duration: 400, delay: 0 }],
+      [{ id: 'c', effect: 'typewriter', duration: 400, delay: 0 }],
+    ],
+  }
+  const el = (id: string) => root.querySelector(`[data-el-id="${id}"]`) as HTMLElement
+  return { root, timeline, el }
+}
+
+function run(make: typeof oabPlayer) {
+  it('reset hides every animated element and nothing else', () => {
+    const { root, timeline, el } = setup()
+    make(root, timeline).reset()
+    for (const id of ['a', 'b', 'c'])
+      expect(el(id).classList.contains('oab-anim-hidden')).toBe(true)
+    expect(el('d').classList.contains('oab-anim-hidden')).toBe(false)
+  })
+
+  it('playAuto reveals auto steps with their animation, and resolves', async () => {
+    vi.useFakeTimers()
+    const { root, timeline, el } = setup()
+    const p = make(root, timeline)
+    p.reset()
+    const done = p.playAuto()
+    expect(el('a').classList.contains('oab-anim-hidden')).toBe(false)
+    expect(el('a').style.animation).toContain('oab-fly-up')
+    expect(el('b').classList.contains('oab-anim-hidden')).toBe(true)
+    vi.advanceTimersByTime(700)
+    await done
+    vi.useRealTimers()
+  })
+
+  it('next reveals click steps one at a time, then returns false', () => {
+    const { root, timeline, el } = setup()
+    const p = make(root, timeline)
+    p.reset()
+    expect(p.next()).toBe(true)
+    expect(el('b').classList.contains('oab-anim-hidden')).toBe(false)
+    expect(el('c').classList.contains('oab-anim-hidden')).toBe(true)
+    expect(p.next()).toBe(true)
+    expect(el('c').classList.contains('oab-anim-hidden')).toBe(false)
+    expect(p.next()).toBe(false)
+  })
+
+  it('drops the animation once it has played, so wipes leave nothing clipped', () => {
+    const { root, timeline, el } = setup()
+    const p = make(root, timeline)
+    p.reset()
+    p.next()
+    p.next()
+    expect(el('c').style.animation).toContain('oab-typewriter')
+    el('c').dispatchEvent(new Event('animationend'))
+    expect(el('c').style.animation).toBe('')
+    expect(el('c').classList.contains('oab-anim-hidden')).toBe(false)
+  })
+
+  it('finish shows the end state immediately', () => {
+    const { root, timeline, el } = setup()
+    const p = make(root, timeline)
+    p.reset()
+    p.finish()
+    for (const id of ['a', 'b', 'c']) {
+      expect(el(id).classList.contains('oab-anim-hidden')).toBe(false)
+      expect(el(id).style.animation).toBe('')
+    }
+    expect(p.next()).toBe(false)
+  })
+}
+
+describe('oabPlayer', () => run(oabPlayer))
+
+describe('PLAYER_SOURCE (serialized, no closure)', () => {
+  // biome-ignore lint/security/noGlobalEval: proves the player survives toString()
+  const revived = new Function(`return ${PLAYER_SOURCE}`)() as typeof oabPlayer
+  run(revived)
+})

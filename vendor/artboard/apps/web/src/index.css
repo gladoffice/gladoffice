@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import '../../../packages/editor/src/theme.css';
+@source '../../../packages/editor/src';
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-50 text-ink-900 antialiased;
+  overscroll-behavior: none;
+}
+
+/* keyboard focus ring for site pages (never shown for mouse clicks) */
+:where(button, [role='button'], a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
