@@ -45,6 +45,21 @@ export async function mountEditor(
   const common = commonApi(context)
   let disposed = false
   let dirty = false
+  // Opening replays the document through the editor, which reports itself
+  // dirty while it settles, and the shell clears dirty state only on a save.
+  // Forward a dirty state once the reader has actually interacted with this
+  // document; `dirty` itself still tracks every report for byte-exact saves.
+  let interacted = false
+  const noteInteraction = (event: Event) => {
+    if (event.isTrusted) interacted = true
+  }
+  const interactionEvents = ['keydown', 'beforeinput', 'pointerdown', 'paste', 'cut', 'drop']
+  for (const type of interactionEvents)
+    document.addEventListener(type, noteInteraction, { capture: true })
+  const reportDirty = (value: boolean) => {
+    dirty = value
+    if (!value || interacted) context.onDirty(value)
+  }
   let serializer: (() => Promise<DocsSerialization>) | undefined
   const ready = signal()
   const closeCheck = signal()
@@ -175,10 +190,7 @@ export async function mountEditor(
     focusDocsTab: async () => unsupported('Native window switching; use suite tabs'),
     onMenuCommand: menu.subscribe,
     onCloseCheck: closeCheck.subscribe,
-    reportCloseCheck: (state: { dirty: boolean }) => {
-      dirty = state.dirty
-      context.onDirty(state.dirty)
-    },
+    reportCloseCheck: (state: { dirty: boolean }) => reportDirty(state.dirty),
     onCloseSaveRequest: noEvent,
     reportCloseSaveResult: () => {},
     reportViewMenuState: () => {},
@@ -200,10 +212,7 @@ export async function mountEditor(
         if (serializer === fn) serializer = undefined
       }
     },
-    onDirty(value) {
-      dirty = value
-      context.onDirty(value)
-    },
+    onDirty: reportDirty,
   })
   const lang = await applyBrowserPreferences(common)
   setModuleLang(lang)
@@ -256,6 +265,8 @@ export async function mountEditor(
     dispose() {
       if (disposed) return
       disposed = true
+      for (const type of interactionEvents)
+        document.removeEventListener(type, noteInteraction, { capture: true })
       teardown.emit()
       removeScreenTips()
       common.dispose()

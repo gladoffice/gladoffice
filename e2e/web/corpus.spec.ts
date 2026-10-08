@@ -176,3 +176,32 @@ test('pdf: editor opens at phone width without overflowing the shell', async ({
   await openFile(page, path)
   await expectFitsPhone(page, 'pdf')
 })
+
+for (const item of corpus.filter((entry) => entry.path.endsWith('.docx')).slice(0, 2)) {
+  test(`docs: opening ${basename(item.path)} leaves the tab clean until an edit`, async ({
+    page,
+  }) => {
+    await openFile(page, resolve(repoRoot, item.path))
+    const frame = await editor(page, 'docs')
+    await expectRendered(frame, 'docs')
+    // Give late layout passes time to report; none of them is a user edit.
+    await page.waitForTimeout(1500)
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+    await frame.locator('.tiptap p').first().click()
+    await page.keyboard.press('End')
+    await page.keyboard.type(' edited')
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  })
+}
+
+test('docs: an untouched document closes without asking to save', async ({ page }) => {
+  await openFile(
+    page,
+    resolve(repoRoot, 'apps/docs/tests/pagination-corpus/docx/kitchen-sink.docx'),
+  )
+  await expectRendered(await editor(page, 'docs'), 'docs')
+  await page.waitForTimeout(1500)
+  await page.locator('.tab[aria-selected="true"] .tab-close').click()
+  await expect(page.getByRole('dialog').filter({ hasText: 'Save your changes?' })).toHaveCount(0)
+  await expect(page.locator('iframe[data-editor-kind="docs"]')).toHaveCount(0)
+})
