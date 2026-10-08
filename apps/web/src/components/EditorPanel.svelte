@@ -1,17 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { t } from '../i18n/runtime.svelte'
   import { pageEditors } from '../page-editors'
   import { workspace, retryTab, mountInPage, type Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
-  const load = $derived(pageEditors[tab.kind])
+  // A panel never changes its tab or kind.
+  const load = untrack(() => pageEditors[tab.kind])
   // Created once: changing an iframe's src or moving it would reload the editor.
   const src = new URL('editor.html', document.baseURI).href
   let page = $state<HTMLElement>()
 
+  // Mount once, when the container exists; theme or language changes reach the
+  // editor through its handle, never by mounting it again.
   $effect(() => {
-    if (load && page) void mountInPage(tab, page, load)
+    const container = page
+    if (load && container) untrack(() => void mountInPage(tab, container, load))
   })
 </script>
 

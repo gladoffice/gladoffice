@@ -3,13 +3,17 @@ import {
   expect,
   type Download,
   type FrameLocator,
+  type Locator,
   type Page,
   type TestInfo,
 } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'markdown' | 'html'
+export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'code'
+/** React islands run in an iframe; Svelte editors mount directly in the page. */
+export type EditorRoot = FrameLocator | Locator
+const pageKinds: Kind[] = ['code']
 export const repoRoot = resolve(__dirname, '../..')
 
 export async function fallbackFileApis(page: Page): Promise<void> {
@@ -22,12 +26,15 @@ export async function fallbackFileApis(page: Page): Promise<void> {
 }
 
 // The editor shown in the active tab.
-function activeEditor(page: Page): FrameLocator {
-  return page.frameLocator('.editor-panel:not([hidden]) iframe').last()
+async function activeEditor(page: Page): Promise<EditorRoot> {
+  const panel = page.locator('.editor-panel:not([hidden])')
+  if (await panel.locator('iframe').count())
+    return page.frameLocator('.editor-panel:not([hidden]) iframe').last()
+  return panel.locator('.editor-page')
 }
 
 async function fileMenuItem(page: Page, name: RegExp): Promise<void> {
-  const frame = activeEditor(page)
+  const frame = await activeEditor(page)
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name }).click()
 }
@@ -40,10 +47,17 @@ export async function openFile(page: Page, path: string): Promise<void> {
   await (await chooser).setFiles(path)
 }
 
-export async function editor(page: Page, kind: Kind): Promise<FrameLocator> {
-  await expect(page.locator(`iframe[data-editor-kind="${kind}"]`).last()).toBeVisible()
+export type IslandKind = Exclude<Kind, 'code'>
+export async function editor(page: Page, kind: 'code'): Promise<Locator>
+export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
+export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
+export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
+  const host = pageKinds.includes(kind) ? '.editor-page' : 'iframe'
+  await expect(page.locator(`${host}[data-editor-kind="${kind}"]`).last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
-  const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+  const frame = pageKinds.includes(kind)
+    ? page.locator(`.editor-panel:not([hidden]) .editor-page[data-editor-kind="${kind}"]`)
+    : page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
   return frame

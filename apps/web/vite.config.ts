@@ -24,7 +24,14 @@ const browserBuffer = require.resolve('buffer/')
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
-const editorKinds = ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']
+// Islands load from apps/<kind>/src/web/index.ts; page editors from their package entry.
+const editorSources: Record<string, string> = {
+  docs: '/apps/docs/src/web/index.ts',
+  sheets: '/apps/sheets/src/web/index.ts',
+  slides: '/apps/slides/src/web/index.ts',
+  pdf: '/apps/pdf/src/web/index.ts',
+  code: '/apps/code/src/index.ts',
+}
 const workerModuleGraph: Record<string, string[]> = {}
 const builtins = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]))
 const forbidden =
@@ -255,8 +262,8 @@ function staticOutput(): Plugin {
           ),
         }
         editorAssets = Object.fromEntries(
-          editorKinds.map((kind) => {
-            const chunk = findSourceChunk(chunks, `/apps/${kind}/src/web/index.ts`)
+          Object.entries(editorSources).map(([kind, source]) => {
+            const chunk = findSourceChunk(chunks, source)
             if (!chunk) this.error(`Missing editor source in emitted graph: ${kind}`)
             if (!hasLazyProvenance(chunks, chunk.fileName))
               this.error(`Editor ${kind} has no dynamic-import provenance.`)

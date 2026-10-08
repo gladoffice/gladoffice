@@ -17,8 +17,7 @@ const created: { kind: Kind; action: string }[] = [
   { kind: 'docs', action: 'New Doc' },
   { kind: 'sheets', action: 'New Sheet' },
   { kind: 'slides', action: 'New Slides' },
-  { kind: 'markdown', action: 'New Markdown' },
-  { kind: 'html', action: 'New HTML' },
+  { kind: 'code', action: 'New Text' },
 ]
 
 for (const [platform, open, saveAs] of [
@@ -52,8 +51,8 @@ for (const [platform, open, saveAs] of [
 test('File > Open asks for a file from inside an editor', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'New Markdown', exact: true }).click()
-  const frame = await editor(page, 'markdown')
+  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  const frame = await editor(page, 'code')
   const chooser = page.waitForEvent('filechooser')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Open…/ }).click()

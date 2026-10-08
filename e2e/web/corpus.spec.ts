@@ -8,14 +8,22 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile, repoRoot, saveDownload, type Kind } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  saveDownload,
+  type IslandKind,
+  type Kind,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
 })
 
-const corpus: { kind: Kind; path: string }[] = [
+const corpus: { kind: IslandKind; path: string }[] = [
   { kind: 'docs', path: 'apps/docs/tests/pagination-corpus/docx/kitchen-sink.docx' },
   { kind: 'docs', path: 'apps/docs/tests/pagination-corpus/docx/02-chinese-long-docgrid.docx' },
   { kind: 'docs', path: 'apps/docs/tests/pagination-corpus/docx/05-long-table.docx' },
@@ -35,7 +43,7 @@ async function expectNoError(page: Page): Promise<void> {
 }
 
 // Untouched files save their original bytes, so prove the engine parsed them.
-async function expectRendered(frame: FrameLocator, kind: Kind): Promise<void> {
+async function expectRendered(frame: FrameLocator, kind: IslandKind): Promise<void> {
   if (kind === 'docs')
     await expect
       .poll(async () => (await frame.locator('.tiptap').first().innerText()).trim().length)
@@ -138,8 +146,7 @@ const created: { kind: Kind; action: string }[] = [
   { kind: 'docs', action: 'New Doc' },
   { kind: 'sheets', action: 'New Sheet' },
   { kind: 'slides', action: 'New Slides' },
-  { kind: 'markdown', action: 'New Markdown' },
-  { kind: 'html', action: 'New HTML' },
+  { kind: 'code', action: 'New Text' },
 ]
 
 async function expectFitsPhone(page: Page, kind: Kind): Promise<void> {
@@ -148,7 +155,10 @@ async function expectFitsPhone(page: Page, kind: Kind): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     phone.width,
   )
-  const frame = await page.locator(`iframe[data-editor-kind="${kind}"]`).last().boundingBox()
+  const frame = await page
+    .locator(`.editor-panel:not([hidden]) [data-editor-kind="${kind}"]`)
+    .last()
+    .boundingBox()
   expect(frame).not.toBeNull()
   expect(frame!.width).toBeGreaterThan(0)
   expect(frame!.height).toBeGreaterThan(0)

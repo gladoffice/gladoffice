@@ -119,24 +119,6 @@ export function createTextBridge(context: EditorContext, kind: 'markdown' | 'htm
       )
       return false
     },
-    async printHtml(request: { html: string }) {
-      const frame = document.createElement('iframe')
-      // No allow-scripts: arbitrary authored HTML must never execute in our origin.
-      frame.setAttribute('sandbox', 'allow-same-origin allow-modals')
-      frame.style.position = 'fixed'
-      frame.style.width = '0'
-      frame.style.height = '0'
-      frame.style.border = '0'
-      const { safePreviewHtml } = await import('../../../html/src/web/safe-preview')
-      frame.srcdoc = safePreviewHtml(request.html)
-      document.body.append(frame)
-      await new Promise<void>((resolve) =>
-        frame.addEventListener('load', () => resolve(), { once: true }),
-      )
-      frame.contentWindow?.print()
-      setTimeout(() => frame.remove(), 60_000)
-      return { ok: true }
-    },
   }
   async function readText(): Promise<string> {
     if (disposed) throw new Error('This document is closed')

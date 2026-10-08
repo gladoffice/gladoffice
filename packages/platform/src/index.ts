@@ -15,3 +15,5 @@ export { isTauri, onDesktopOpen } from './tauri'
 import { createPlatform } from './platform'
 import { isTauri, tauriPlatformOptions } from './tauri'
 export const platform = createPlatform(isTauri() ? tauriPlatformOptions() : {})
+export { decodeText, encodeText, isTextFile } from './text'
+export type { DecodedText, TextEncodingName } from './text'

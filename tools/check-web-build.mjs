@@ -18,14 +18,14 @@ for (const [chunk, modules] of Object.entries(report.modules)) {
 for (const initial of report.initialJavaScript) {
   for (const id of report.modules[initial.file] ?? []) {
     if (
-      /apps\/(?:docs|sheets|slides|pdf|markdown|html)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist)\//.test(
+      /apps\/(?:docs|sheets|slides|pdf|code)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror)\//.test(
         id,
       )
     )
       errors.push(`Editor dependency entered the initial shell: ${id}`)
   }
 }
-for (const kind of ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']) {
+for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'code']) {
   if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
     errors.push(`No lazy bundle recorded for ${kind}`)
 }
@@ -57,5 +57,5 @@ if (errors.length) {
   process.exitCode = 1
 } else
   console.log(
-    `Browser graph clean; ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KiB Brotli initial JavaScript; all six editors lazy; static output complete.`,
+    `Browser graph clean; ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KiB Brotli initial JavaScript; every editor lazy; static output complete.`,
   )

@@ -4,6 +4,7 @@ import {
   editorKinds,
   editors,
   fileKind,
+  kindForFile,
   formatBytes,
   messageForError,
   supportedExtensions,
@@ -15,25 +16,40 @@ describe('file routing', () => {
     ['Draft.DOCX', 'docs'],
     ['Budget.xlsx', 'sheets'],
     ['Talk.pptx', 'slides'],
-    ['Notes.MD', 'markdown'],
-    ['page.htm', 'html'],
-    ['page.html', 'html'],
+    ['Notes.MD', 'code'],
+    ['page.htm', 'code'],
+    ['logo.svg', 'code'],
+    ['data.csv', 'code'],
     ['Scan.PDF', 'pdf'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
-    expect(fileKind('download', 'text/html')).toBe('html')
+    expect(fileKind('download', 'text/html')).toBe('code')
+    expect(fileKind('notes', 'text/x-anything')).toBe('code')
   })
   it('never guesses an unsupported file is a document', () => {
     expect(fileKind('archive.zip')).toBeUndefined()
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
-    for (const extension of ['xls', 'xlsm', 'csv', 'tsv', 'ods']) {
+    for (const extension of ['xls', 'xlsm', 'xlsb', 'ods']) {
       expect(fileKind(`unported.${extension}`, 'text/plain')).toBeUndefined()
     }
   })
-  it('has six independent editors and an explicit picker extension list', () => {
-    expect(editorKinds).toHaveLength(6)
+  it('an unknown text file opens in Code & Text; binary data never does', () => {
+    const text = new TextEncoder().encode('key = value\n')
+    expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
+    expect(kindForFile({ name: 'Makefile', mimeType: '', bytes: text })).toBe('code')
+    const binary = new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0x00, 0x01])
+    expect(kindForFile({ name: 'program', mimeType: '', bytes: binary })).toBeUndefined()
+    expect(kindForFile({ name: 'old.xls', mimeType: '', bytes: text })).toBeUndefined()
+    // A short sample can look like text; the name or declared type settles it.
+    const sample = new Uint8Array([0x50, 0x4b])
+    expect(kindForFile({ name: 'archive.zip', mimeType: '', bytes: sample })).toBeUndefined()
+    expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBeUndefined()
+    expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
+  })
+  it('has five independent editors and an explicit picker extension list', () => {
+    expect(editorKinds).toHaveLength(5)
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')

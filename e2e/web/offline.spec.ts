@@ -36,21 +36,28 @@ test('loaded shell and editor reopen offline; service worker stores only build a
     Buffer.from('# Offline document\n\nKept in this browser.\n'),
     'text/markdown',
   )
-  const frame = await editor(page, 'markdown')
-  await expect(frame.locator('.tiptap').first()).toContainText('Offline document')
-  // Wait for the real local recovery/session write, not a timing approximation.
+  const frame = await editor(page, 'code')
+  await expect(frame.locator('.cm-content').first()).toContainText('Offline document')
+  // Wait until the service worker holds every chunk of this editor.
   await expect
     .poll(async () =>
       page.evaluate(async () => {
+        const manifest = (await (await fetch('editor-preload.json')).json()) as {
+          editors: { code: string[] }
+        }
         const names = await caches.keys()
-        const keys = (
-          await Promise.all(
-            names.map(async (name) =>
-              (await (await caches.open(name)).keys()).map((request) => request.url),
-            ),
-          )
-        ).flat()
-        return keys.some((url) => url.includes('editor') && url.endsWith('.js'))
+        const keys = new Set(
+          (
+            await Promise.all(
+              names.map(async (name) =>
+                (await (await caches.open(name)).keys()).map((request) => request.url),
+              ),
+            )
+          ).flat(),
+        )
+        return manifest.editors.code
+          .filter((path) => path.endsWith('.js'))
+          .every((path) => keys.has(new URL(path, document.baseURI).href))
       }),
     )
     .toBe(true)
@@ -86,8 +93,8 @@ test('loaded shell and editor reopen offline; service worker stores only build a
     .getByRole('button')
     .filter({ has: page.locator('.recent-file-name', { hasText: 'offline.md' }) })
     .click()
-  const offline = await editor(page, 'markdown')
-  await expect(offline.locator('.tiptap').first()).toContainText('Offline document')
+  const offline = await editor(page, 'code')
+  await expect(offline.locator('.cm-content').first()).toContainText('Offline document')
   await expect(page.locator('#connection')).toHaveText('Offline')
 })
 
@@ -109,12 +116,12 @@ test('an editor prefetched on Home can be opened for the first time offline', as
         }),
       )
   })
-  await page.getByRole('button', { name: 'New Markdown', exact: true }).hover()
+  await page.getByRole('button', { name: 'New Doc', exact: true }).hover()
   const required = await page.evaluate(async () => {
     const manifest = (await (await fetch('editor-preload.json')).json()) as {
-      editors: { markdown: string[] }
+      editors: { docs: string[] }
     }
-    return manifest.editors.markdown.map((path) => new URL(path, document.baseURI).href)
+    return manifest.editors.docs.map((path) => new URL(path, document.baseURI).href)
   })
   await expect
     .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
@@ -139,8 +146,8 @@ test('an editor prefetched on Home can be opened for the first time offline', as
   await expect(page.locator('iframe')).toHaveCount(0)
   if (webkitCannotEmulateOffline(browserName)) return
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'New Markdown', exact: true }).click()
-  const offline = await editor(page, 'markdown')
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  const offline = await editor(page, 'docs')
   const text = offline.locator('.tiptap').first()
   await text.click()
   await page.keyboard.type('First open works offline')
@@ -151,7 +158,7 @@ for (const item of [
   { kind: 'docs' as const, action: 'New Doc', ready: '.tiptap' },
   { kind: 'sheets' as const, action: 'New Sheet', ready: '#univer-container canvas' },
   { kind: 'slides' as const, action: 'New Slides', ready: '.stage-wrap .konvajs-content canvas' },
-  { kind: 'html' as const, action: 'New HTML', ready: '.cm-content, iframe' },
+  { kind: 'code' as const, action: 'New Text', ready: '.cm-content' },
 ]) {
   test(`${item.kind}: prefetched on Home, then created for the first time offline`, async ({
     page,
