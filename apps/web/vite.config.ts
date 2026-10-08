@@ -87,21 +87,6 @@ function workspaceAliases(): Alias[] {
     ).name
     sorted.unshift({ find: `${legacyName}/browser`, replacement: webAiProvider })
   }
-  const safeWaveDrom = resolve(repoRoot, 'apps/markdown/src/web/wavedrom-safe.ts')
-  if (existsSync(safeWaveDrom)) {
-    const waveDromDirectory = dirname(require.resolve('wavedrom'))
-    sorted.unshift(
-      { find: /^wavedrom$/, replacement: safeWaveDrom },
-      {
-        find: /^@gladoffice\/wavedrom-render-any$/,
-        replacement: resolve(waveDromDirectory, 'render-any.js'),
-      },
-      {
-        find: /^@gladoffice\/wavedrom-stringify$/,
-        replacement: require.resolve('onml/stringify.js', { paths: [waveDromDirectory] }),
-      },
-    )
-  }
   return sorted
 }
 

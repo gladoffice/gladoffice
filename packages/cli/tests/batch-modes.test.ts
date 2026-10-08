@@ -1,10 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { xlsxSidecarPath } from '../src/resources'
 import { run, tempDir } from './helpers'
-
-const sidecar = Boolean(xlsxSidecarPath())
 
 function opsFile(dir: string, name: string, ops: unknown[]): string {
   const path = join(dir, name)
@@ -157,7 +154,7 @@ describe('batch modes on slides apply', () => {
   })
 })
 
-describe.skipIf(!sidecar)('batch modes on sheet apply', () => {
+describe('batch modes on sheet apply', () => {
   const ops = (dir: string) =>
     opsFile(dir, 'ops.json', [
       { op: 'set_cell', sheet: 'table', address: 'C1', value: 'one' },

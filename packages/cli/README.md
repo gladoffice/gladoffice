@@ -1,231 +1,223 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: standalone npm package, no desktop app. -->
 
-# @gladoffice/cli
+# gladoffice
 
-`gladoffice` is the GladOffice command line. It exposes the suite's document engines
-to scripts and AI agents without opening a window: the packaged app runs the
-bundled CLI on its own Node runtime (`ELECTRON_RUN_AS_NODE`), so nothing extra
-has to be installed.
+`gladoffice` reads, creates and edits Word, Excel, PowerPoint, PDF, GladOffice
+design (`.oab`) and plain text files from the command line, and serves the
+same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
+Gemini CLI, …) can work on documents on disk. It runs the engines of the
+[GladOffice](https://gladoffice.org) office suite in plain Node: no desktop app, no
+account, no network.
+
+## Install
+
+Node 22.12 or newer.
+
+```bash
+npx -y gladoffice --version          # run without installing
+npm install -g gladoffice            # or put `gladoffice` on the PATH
+gladoffice skill install all         # teach the coding agents on this machine the workflow
+gladoffice mcp install all           # and/or register the MCP server with them
+```
+
+## Usage
+
+Every edit is the same loop: **read** (ids and indexes) → **apply** a batch
+of ops → **check** → **re-read**. `gladoffice guide <domain>` prints the op
+reference, generated from the same schemas `apply` validates against.
 
 ```
 gladoffice info report.docx
-gladoffice convert scan.pdf --to docx
-gladoffice convert data.csv --to xlsx --out out/data.xlsx
-gladoffice open report.docx
-gladoffice convert scan.pdf --to pptx --json
-gladoffice guide slides                         # op groups; `gladoffice guide slides insert` for one group, `gladoffice guide slides setText` for one op
-gladoffice slides read deck.pptx [--full] --json # durable ids + geometry an agent targets ops at; --full: whole text, tables, notes; text elements add `effective` (displayed style of the first run + `src` = the inheritance layer each value comes from)
-gladoffice slides read deck.pptx --units in --json # box and size in inches (or cm, pt, px at 96 dpi) with `unit` named; default emu
-gladoffice create --type pptx --ops deck.json --out deck.pptx
-gladoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck.pptx   # one page spec file per slide (`gladoffice guide slides design|spec`)
-gladoffice create --type pptx --spec deck.json --out deck.pptx --render deck/previews --audit   # plus one PNG per slide (detail.previews) and the geometry audit (detail.audit) in the same call
-gladoffice slides check deck/outline.json | deck/pages/03.json   # outline rules (exit 1 on errors) / build + audit one page file
-gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json   # rebuild one slide from its page file
-gladoffice slides apply deck.pptx --ops edit.json [--dry-run] [--out copy.pptx]
-gladoffice slides audit deck.pptx [--slide 0] --json            # out_of_bounds / off_slide / text_overflow / text_overflow_width / overlap / picture_distorted: typed issues with durable ids and a setTransform `suggest` where geometry fixes it
-gladoffice slides render deck.pptx --out shots/ [--scale 2]     # one PNG per slide through the app's PDF export
-gladoffice render report.docx|book.xlsx|page.html|file.pdf --out shots/ [--page 3] [--scale 2]   # one PNG per page of any document, to look at what was made
-gladoffice render deck.pptx --out shots/ --el e_12 [--pad 16]   # plus the page cropped to that element (<stem>-NN-e_12.png)
-gladoffice render deck.pptx --out shots/ --grid [--cols 4] [--tile 320]   # plus <stem>-grid.png: every page on one contact sheet
-gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas
-gladoffice create --type xlsx --from data.csv --out data.xlsx [--header] [--decimal ,]   # ISO dates become real dates; sep= lines are honoured
-gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--formats] --json   # values, formulas, sheet features; --formats adds styles, widths, heights
-gladoffice sheet apply book.xlsx --cells cells.json    # [{cell:"B2", value|formula, style?, sheet?}]
-gladoffice sheet apply book.xlsx --ops ops.json [--dry-run]   # workbook DSL: cells, formats, charts, tables, filters, conditional formats, validation, links, notes, panes, page setup, sheets (`gladoffice guide sheets`)
-gladoffice sheet check book.xlsx --json                # formula errors, missing-sheet references, broken defined names, chart ranges off the data, ### columns (suggest: set_col_width), placeholder text, existing rules; exit 0
-gladoffice create --type docx --from report.md --out report.docx      # or --from fragment.html (restricted HTML)
+gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xlsx, csv/xls/xlsb/ods→xlsx, md→docx/html, docx→md/html, xlsx→csv
+gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
+gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html
-gladoffice convert report.docx --to html               # the Word editor's standalone-HTML export
-gladoffice convert page.html --to docx                 # html2docx, same as the HTML app's Export as Word
-gladoffice convert report.docx --to md                 # GFM via the markdown editor's serializer
-gladoffice convert book.xlsx --to csv [--sheet Data]   # one sheet, cell text as displayed, UTF-8 BOM, CRLF
-gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json   # blocks (--full: whole text), comment threads, tracked changes, header/footer text
-gladoffice docs apply report.docx --ops ops.json [--dry-run]           # apply_ops entries + insert_content / replace_blocks / insert_image / insert_chart / edit_chart / set_header_footer / reply_comment / resolve_comment
-gladoffice docs check report.docx --json                               # fields without results, broken bookmark references, stale TOC, missing images, empty charts/headings, heading level skips, placeholder text, pending revisions, open comments; exit 0
-gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--force] [--strict]   # fill {{key}} placeholders in a docx/pptx/xlsx template; reports used, unused and unresolved keys (or --data '{"name":"Ada"}')
-gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json     # text layer page by page (pages 1-20 by default, 4000 characters each) with page sizes and metadata; headless pdfium, no app process
-gladoffice guide docs                                                   # op signatures + restricted-HTML rules (`guide <domain> --json` = the catalog with each op's schema and a fingerprint)
-gladoffice selection report.docx --json   # what the user has selected in the editor showing the file
-gladoffice skill list   # coding agents found on this machine and the skill version each has
-gladoffice skill install --dir ./skills --force   # copy the bundled skill into a skills directory
-gladoffice install-cli   # put gladoffice on the PATH
-gladoffice mcp --http 3000 [--host 127.0.0.1] [--token secret]   # Streamable HTTP for clients on other machines; omit --http for stdio
-gladoffice mcp --compact-schemas   # advertise ops/cells/data as plain arrays instead of the per-op schema (smaller tools/list; also GLADOFFICE_MCP_COMPACT_SCHEMAS=1)
-gladoffice mcp install all   # register the stdio server with every coding agent found (or one: claude-code, codex, cursor, gemini, copilot, opencode, windsurf)
-gladoffice mcp list          # each agent's MCP config and whether gladoffice is registered; `mcp uninstall <agent>` removes the entry
+gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
+
+gladoffice guide slides                                     # op groups; `guide slides setText` for one op
+gladoffice slides read deck.pptx [--slide 0] [--full] [--layouts] --units in --json   # ids, geometry, text, effective styles
+gladoffice slides apply deck.pptx --ops edit.json [--dry-run] [--out copy.pptx] [--force]
+gladoffice slides audit deck.pptx [--slide 0] --json        # overflow, off-slide, overlap, distorted pictures, with setTransform suggestions
+gladoffice create --type pptx --ops deck.json --out deck.pptx
+gladoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck.pptx --audit
+gladoffice slides check deck/outline.json | deck/pages/03.json [--page 2]   # outline rules / build + audit one page file
+gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json
+
+gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas
+gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
+gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
+gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
+gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
+gladoffice sheet check book.xlsx --json
+
+gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
+gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
+gladoffice docs apply report.docx --ops ops.json [--dry-run]
+gladoffice docs check report.docx --json
+
+gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.oab
+gladoffice design create --template mobile-app-food-delivery-home --out app.oab   # a library id (repository checkout) or a template .json
+gladoffice design read launch.oab [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
+gladoffice design apply launch.oab --ops ops.json [--dry-run] [--out copy.oab]
+gladoffice design check launch.oab --json                   # the template validator CI runs
+
+gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
+gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+
+gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
+gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
+gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages only
+
+gladoffice skill list
+gladoffice skill install --dir ./skills --force
+gladoffice mcp                                              # stdio
+gladoffice mcp --http 3000 [--host 127.0.0.1] [--token secret]
+gladoffice mcp --compact-schemas                            # ops/cells/data as plain arrays (also GLADOFFICE_MCP_COMPACT_SCHEMAS=1)
+gladoffice mcp install all                                  # or one agent: claude-code, codex, cursor, gemini, copilot, opencode, windsurf
+gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
 
-Word and Markdown commands run the docs and markdown editors under jsdom (installed once per process, loaded lazily). Those modules are imported from the app renderers by relative path until they move into packages of their own.
+Every command prints a short human summary, or one JSON object with `--json`:
+`{ status, command, summary, output_path?, warnings?, detail? }`. Errors are
+`{ status: "error", code, error, message, suggestion?, detail? }`: `error` is a
+stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
+`sheet_not_found`, `unsupported`, …), `suggestion` the next step (with
+`did you mean …?` for one-typo mistakes), and the facts needed to retry
+(valid ranges, available ids, usage lines) are fields in `detail`. Exit codes:
+`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Batches are
+atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
+write what applied and answer `status: "partial"`.
 
-Workbook writes go through `@gladoffice/xlsx-gateway` (the app's save path). The in-memory workbook validates and applies the cell, format and structure ops; ops the snapshot cannot hold (charts, images, tables, filters, conditional formats, validation, hyperlinks, notes, panes, page setup, protection, defined names, tab order) become the gateway's declarative save payloads, as the app's edit journal does. `add_pivot` and `add_sparkline` run headless too; only `refresh_pivot` and edits to objects created in an editor session (`add_table_row` / `add_table_column`, `delete_table_row` / `delete_table_column` / `delete_table`, `edit_shape`, `delete_visual`) are refused headless. After writing formulas gladoffice evaluates them with the xlsx sidecar and stores the results as cached values, so `sheet read` and plain readers see numbers, not blanks.
+### Designs (`.oab`)
 
-`create`/`slides apply` take the same ops the in-app AI uses (`@gladoffice/pptx-ops`), as a JSON array or `{ "ops": [...] }`; `--ops -` reads stdin. Image ops accept a local file path in their `bytes` field. A rejected op comes back with the guided error and its usage line so the caller can fix and retry; atomic transactions leave the file untouched.
+`.oab` is the JSON project the GladOffice Design, Web & App and new Slides
+editors save. `design apply` takes a JSON array of ops, run in order on one
+copy of the document (atomic):
 
-`create --type pptx --spec` is the CLI end of the app's deck generation pipeline (`@gladoffice/pipelines`): the caller's agent does the design work following `gladoffice guide slides design`, writing the style sheet, the outline and one page spec file per slide (`gladoffice guide slides spec`), and the same page builder the app uses turns them into a pptx, measuring every text box and growing it to its content. Where the app separates the stages into model calls, the CLI separates them into files: `slides check` validates the outline against the planning rules and builds and audits a single page file, then checks it against its outline entry and the style sheet's palette (both found beside the page files), `create --spec <dir>` runs the same checks on every file and refuses to assemble a deck with pages missing or disagreeing with the outline, and `slides replace` rebuilds one slide from its file. `slides audit` runs the app's deterministic layout audit; `slides render` gives the agent PNGs to look at. No model call happens inside gladoffice.
+| Op              | Fields                                                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `addElement`    | `page`, `element: { type: text\|shape\|image\|line, id?, x?, y?, width?, height?, …fields }`, `index?`                |
+| `updateElement` | `id`, `set: { field: value }` (not `id`, `type`, `children`)                                                          |
+| `removeElement` | `id`                                                                                                                  |
+| `setText`       | `id`, `text`                                                                                                          |
+| `setFill`       | `id` or `page`, `fill` (a color, or `{ type, angle, stops }`): shape fill, text color, line stroke or page background |
+| `move`          | `id`, `x?`, `y?`, `dx?`, `dy?`                                                                                        |
+| `resize`        | `id`, `width?`, `height?`                                                                                             |
+| `addPage`       | `after?`, `duplicate?`, `background?`, `name?`                                                                        |
+| `removePage`    | `page`                                                                                                                |
+| `fillFields`    | `values: { Field: value }`, `page?` (fills `{{Field}}` placeholders)                                                  |
 
-Every command prints a one-line human summary by default or a single JSON
-object with `--json` (`{ status, command, summary, output_path?, warnings?, detail? }`);
-`warnings[]` (`{ code, message, suggestion? }`) carries advisories about a
-result that still succeeded.
-Errors are `{ status: "error", code, error, message, suggestion?, detail? }`:
-`code` is the exit code, `error` a stable snake_case reason (`unknown_op`,
-`target_not_found`, `out_of_range`, `sheet_not_found`, `file_open_in_gui`, …)
-and `suggestion` the next step (with `did you mean …?` for one-typo
-mistakes); the facts an agent needs to retry (valid
-ranges, available ids, sheet names, usage lines) come back as fields in
-`detail` rather than only inside the message. Exit codes: `0` ok, `1` usage,
-`2` file, `3` conversion failed, `4` app not available.
+`page` is a 0-based index or a page id. `design check` runs
+`validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
+validator the template library runs in CI (fonts must be self-hosted families;
+text overflow and off-page elements are warnings). Template ids resolve inside
+a checkout of the GladOffice repository; the npm package does not carry the
+library (about 80 MB), so pass a template `.json` path elsewhere.
 
-## Template merge
+### Text files
 
-`gladoffice merge <template> --data <values> --out <file>` fills `{{key}}`
-placeholders in a `.docx`, `.pptx` or `.xlsx` template from a JSON object
-(a file, inline JSON or `-` for stdin). Nested objects flatten to dotted keys
-(`{{a.b}}`); arrays are not expanded and come back in `detail.ignored_keys`;
-whitespace inside the braces is tolerated. The fill runs on the engines' own
-find/replace paths: `findReplace` in the docs editor (a table block with a placeholder that has a
-value goes through `replace_blocks` on its restricted HTML, since `findReplace`
-does not reach cells; a table nothing fills is left untouched), deck-level `findReplace` plus `setNotes` in pptx-ops, and the workbook DSL's `set_cell`,
-one per placeholder cell: a cell that is exactly one placeholder takes the
-value's type (a number becomes a number cell), every other cell gets its
-substituted text as literal text (`type: "text"`, so a value starting with
-`=` does not become a formula).
+`text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,
+`replaceText { find, replace, all? }` (exact; unique unless `all`) and
+`applyDiff { diff }` (a unified diff; a hunk that moved is placed at the
+nearest exact match of its context). Line numbers are 1-based and live within
+a batch. A file keeps its line ending, byte-order mark and final newline;
+binary and UTF-16 files are refused.
 
-The result lists `used_keys`, `unused_keys` and `unresolved_placeholders`
-(`{ placeholder, key, reason, location }` with the block index, slide and
-element id, or sheet and cell). `reason: no_key` is a placeholder the data
-does not cover; `split_placeholder` is one Word or PowerPoint stored across
-runs with different formatting, which run-level replace cannot match (retype
-it in one run); `unreachable_nested` sits inside a nested pptx group or a
-table in a group, which deck-level `findReplace` does not reach (ungroup it). Unresolved placeholders stay in place and the result carries an
-`unresolved_placeholder` warning; `--strict` turns them into an error of the
-same name and writes nothing. The output is written atomically, an existing
-file needs `--force`, and the GUI-open check and `GLADOFFICE_ALLOWED_ROOTS`
-apply as for every other write.
+### Not available outside the app
+
+PDF output (`convert --to pdf`), pictures of Word, Excel, PowerPoint or design
+pages, and HTML→Word need the GladOffice app's layout engine. They answer
+`unsupported` with the routes that exist. `render` rasterizes PDF pages with
+PDFium.
 
 ## MCP server
 
-`gladoffice mcp` serves the same commands as Model Context Protocol tools on
-stdio, for clients that cannot run a shell or should not (Claude Desktop,
-Cursor, sandboxed agents). Nothing else is needed on the machine: the process
-runs on the app's Node runtime like every other command, and GladOffice itself
-only starts, hidden, for the conversions that need its renderer.
+`gladoffice mcp` serves the commands as Model Context Protocol tools on stdio:
 
 ```bash
-claude mcp add --transport stdio gladoffice -- gladoffice mcp
+claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp
 ```
 
 ```json
-{ "mcpServers": { "gladoffice": { "command": "gladoffice", "args": ["mcp"] } } }
+{ "mcpServers": { "gladoffice": { "command": "npx", "args": ["-y", "gladoffice", "mcp"] } } }
 ```
 
 `gladoffice mcp install <agent|all> [--dir <path>] [--force]` writes that entry
-for you, pointing at the absolute launcher path so it works without `gladoffice`
-on the PATH (on Windows, where MCP clients spawn without a shell, the entry
-runs `GladOffice.exe` as Node on the bundled `gladoffice.cjs` with
-`ELECTRON_RUN_AS_NODE=1`, the same entry the app's Settings snippet shows): `~/.claude.json` (Claude Code, user scope; `CLAUDE_CONFIG_DIR`
-honoured), `~/.codex/config.toml` (`[mcp_servers.gladoffice]`; `CODEX_HOME`),
-`~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.copilot/mcp-config.json`
-(Copilot CLI), `~/.config/opencode/opencode.json` and
-`~/.codeium/windsurf/mcp_config.json`. Only the `gladoffice` key is touched; an
-entry of that name starting another program is reported as `occupied` and left
-alone unless `--force`, a file that cannot be parsed is reported as `manual`
-with the snippet to paste. `--dir` names the agent's config folder for one
-agent; `mcp uninstall <agent|all>` removes the entry; `mcp list` shows every
-agent, detected or not, with its config path and state (`--json` for the
-structured rows).
+for you: the absolute `bin/gladoffice` of this installation (through `node` on
+Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice mcp`
+when it runs from the npx cache. Config files: `~/.claude.json` (Claude Code;
+`CLAUDE_CONFIG_DIR` honoured), `~/.codex/config.toml` (`CODEX_HOME`),
+`~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.copilot/mcp-config.json`,
+`~/.config/opencode/opencode.json` and `~/.codeium/windsurf/mcp_config.json`.
+Only the `gladoffice` key is touched; an entry of that name starting another
+program is reported as `occupied` and left alone unless `--force`.
 
-The tool table is `src/mcp/tools.ts`: one tool per command verb
-(`docs_read`, `docs_apply`, `sheet_apply`, `slides_render`, `convert`, …),
-each parameter taken from the command's own option list, so the two surfaces
-cannot drift. Ops, cell lists, specs and Markdown are passed inline and land
-in a scratch directory for the length of the call; `render` and
-`slides_render` return the PNGs as image content. Results are the same JSON
-envelope `--json` prints; an error comes back with `isError` and the same
-`error` reason. The `ops`, `cells` and `data` parameters carry the per-op
-schema of `guide <domain> --json` (one variant per op with its fields), so a
-client sees the fields without reading the guide; `gladoffice mcp
---compact-schemas` (or `GLADOFFICE_MCP_COMPACT_SCHEMAS=1`) advertises them as
-plain arrays for clients with a small context budget. The op references are
-also resources (`gladoffice://guide/docs`, `…/sheets`, `…/slides`,
-`…/slides/design`, `…/slides/spec`).
+The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
+`docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `text_apply`,
+`convert`, …), each parameter taken from the command's own option list. Ops,
+cell lists, specs and Markdown are passed inline. The `ops`, `cells` and
+`data` parameters carry the per-op schema of `guide <domain> --json`. The op
+references are also resources (`gladoffice://guide/docs`, `…/sheets`,
+`…/slides`, `…/design`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
+deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
+(`src/mcp/deck.ts`).
 
-A new deck goes through `deck_start` (style sheet + outline, returns the
-design and spec guides), `deck_page` (one page per call, checked against its
-outline entry and the palette), `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`). The deck directory is the state, laid out exactly as the
-command line's staged flow, so a deck started from either side can be finished
-from the other.
+`gladoffice mcp --http <port> [--host <addr>] [--token <secret>]` serves the same
+tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`
+uploads a file and returns a URL, every path parameter also takes an http(s)
+URL, and a tool that writes a file returns `output_url` plus the bytes when
+small. Behind a reverse proxy, set `GLADOFFICE_TRUST_PROXY_HEADERS=1`.
 
-Behind a reverse proxy, set `GLADOFFICE_TRUST_PROXY_HEADERS=1` so the download
-URLs the server hands out use the forwarded host and scheme; by default the
-`X-Forwarded-*` headers are ignored.
+## Agent skill
 
-`gladoffice mcp --http <port> [--host <addr>] [--token <secret>]` serves the
-same tools over Streamable HTTP for clients on other machines (`src/mcp/http.ts`).
-Files travel with the calls: `PUT /files/<name>` uploads one and returns a URL,
-every path parameter also takes an http(s) URL (fetched into the session's
-scratch directory, `src/mcp/files.ts`), and a tool that writes a file returns
-`output_url` plus the bytes as an embedded resource when small or a
-`resource_link` otherwise (`src/mcp/remote.ts`). Each session has its own
-scratch directory, working directory and deck state; `open` and `selection`
-are not registered;
-with `GLADOFFICE_ALLOWED_ROOTS` unset the tools are confined to the server's
-file store.
+`skills/gladoffice/SKILL.md` (shipped in the package) teaches an agent the
+read → apply → check → re-read loop and every command. `gladoffice skill list`
+shows the coding agents found and the skill version each has;
+`gladoffice skill install <agent|all>` copies or updates it (an install is
+remembered in `settings.json` under gladoffice's config folder, `GLADOFFICE_CONFIG_DIR`
+overrides it, so a hand-edited copy is not overwritten without `--force`);
+`gladoffice skill path` prints the bundled file.
 
-## Putting gladoffice on the PATH
+## Path policy and audit log
 
-- **macOS**: the app tries to symlink `/usr/local/bin/gladoffice` (or `/opt/homebrew/bin/gladoffice`) on every launch until one succeeds. If neither directory is writable it stays silent; run `gladoffice install-cli` from the launcher, or `sudo mkdir -p /usr/local/bin && sudo ln -sf "/Applications/GladOffice.app/Contents/Resources/cli/gladoffice" /usr/local/bin/gladoffice`.
-- **Windows**: the installer appends `<install dir>\resources\cli` to the user PATH (`apps/shell/build/installer.nsh`, REG_EXPAND_SZ preserved, removed on uninstall) and the app re-checks once per version; new terminals see `gladoffice`. The directory holds `gladoffice.cmd` for cmd / PowerShell and the extension-less `gladoffice` for Git Bash.
-- **Linux**: the deb/rpm post-install links `/usr/bin/gladoffice`; the AppImage relies on the first-launch symlink into `/usr/local/bin` when it is writable.
+- `GLADOFFICE_ALLOWED_ROOTS` (PATH-style list of directories) confines every file
+  gladoffice reads or writes to those trees; symlinks are resolved first.
+- `create` / `convert` and `apply --out` onto an existing file need `--force`;
+  editing in place never does. Unknown options are rejected.
+- Every command appends one JSON line to `~/.gladoffice/cli-audit.jsonl` (rotated
+  at 2 MB); `GLADOFFICE_AUDIT_LOG=<path>` moves it, `GLADOFFICE_AUDIT_LOG=off`
+  disables it.
 
-`gladoffice install-cli` repeats the attempt and prints the manual command when it cannot finish. jsdom (for Word/Markdown) ships beside the bundle as `Resources/cli/node_modules`, collected by `collect-deps.mjs` at build time.
+## Building from the repository
 
-Independently of the PATH, every launch of the packaged app writes the launcher directory to `~/.gladoffice/launcher` (`GLADOFFICE_AUTH_DIR` overrides the directory, as for `auth.json`). The `gladoffice` agent skill (`skills/gladoffice/SKILL.md`) reads it when `gladoffice` is not on the PATH. `gladoffice --version` prints this package's version, inlined by `build.mjs`.
+```bash
+npm install
+npm run build:wasm                 # the spreadsheet engine (Rust → WASM), once
+node packages/cli/bin/gladoffice info file.docx   # builds dist/ on first run and when sources change
+npm run build -w gladoffice           # or build explicitly
+npm test -w gladoffice
+cd packages/cli && npm pack --dry-run
+```
+
+`build.mjs` bundles the CLI and every workspace engine it uses
+(`docx-engine`, `pptx-engine`, `pptx-ops`, `xlsx-gateway`, `pdf2docx`,
+`pipelines`, the docs editor's Tiptap modules, the artboard document model)
+into `dist/gladoffice.cjs` and copies the runtime assets beside it: `pdfium.wasm`,
+the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`, the skill, the design
+validator's catalog (`design-catalog.json`), the licenses and
+`THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only
+runtime dependency. `GLADOFFICE_PDFIUM_WASM` and `GLADOFFICE_XLSX_WASM` point at
+other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
+`packages/pdf2docx/ocr-helper` for scanned PDFs.
 
 ## Layout
 
 - `src/cli.ts` — argv parsing, dispatch, output; `runCli()` is embeddable.
-- `src/registry.ts` — `CommandDef` table (`name`, `usage`, `run`), the single
-  place future entry points (in-app AI, MCP) dispatch through.
-- `src/commands/` — `info`, `convert`, `create`, `render`, `slides`, `sheet`, `docs`,
-  `guide`, `open`, `install-cli`.
-- `src/dom.ts` — the jsdom bootstrap the Word/Markdown paths need.
-- `src/formats/` — thin adapters over `@gladoffice/pdf2docx`, the xlsx sidecar
-  and the sheets CSV importer.
-- `src/resources.ts` — locates pdfium wasm, the xlsx sidecar and the OCR
-  helper in both the packaged `Resources/` layout and the dev checkout.
-- `bin/gladoffice`, `bin/gladoffice.cmd` — launchers copied next to `gladoffice.cjs` in the
-  packaged app.
-
-## Path policy and audit log
-
-- `GLADOFFICE_ALLOWED_ROOTS` (PATH-style list of directories) confines every file gladoffice
-  reads or writes to those trees; symlinks are resolved before the check. A path
-  outside exits 2 with the roots in `detail.allowed_roots`. Unset means
-  unrestricted.
-- `apply --out` onto another existing file needs `--force`, like `create` / `convert`;
-  editing in place never does. Unknown options are rejected instead of ignored.
-- A file the running GladOffice shell has open in a tab is not rewritten in place
-  (exit 2, `detail.gui_pid`): the shell publishes its open tabs to
-  `userData/open-documents.json` and gladoffice reads it (`GLADOFFICE_USER_DATA`
-  overrides the location). `--force` writes anyway; the editor then warns about
-  the on-disk change at its next save (Word, Excel) or may overwrite it (PowerPoint).
-- Every executed command appends one JSON line (`ts`, `command`, `argv`,
-  `status`, `code`, `output_path`, `ms`, `cwd`) to
-  `~/.gladoffice/cli-audit.jsonl`, rotated at 2 MB. `GLADOFFICE_AUDIT_LOG=<path>`
-  redirects it, `GLADOFFICE_AUDIT_LOG=off` disables it.
-
-## Build and run in a checkout
-
-```
-npm run build -w @gladoffice/cli       # esbuild → dist/gladoffice.cjs
-packages/cli/bin/gladoffice info file.docx  # falls back to the system node
-```
-
-Conversions that need an app renderer (Word/PowerPoint/Excel/HTML/Markdown → PDF,
-Word → HTML, HTML → Word, `create --type pdf`) run inside the GladOffice binary
-through its hidden `--headless-export` mode: gladoffice spawns it (Dock hidden, no
-window), reads the JSON envelope it prints and maps its exit code. Set
-`GLADOFFICE_APP_BIN` to point at a specific executable; in a checkout the dev Electron
-plus `apps/shell` is used, so `npm run build:all` first.
+- `src/registry.ts` — the `CommandDef` table every entry point (CLI, MCP) dispatches through.
+- `src/commands/` — one module per command.
+- `src/formats/` — adapters over the engines: `docx.ts` (the docs editor under
+  jsdom), `xlsx*.ts` (`@gladoffice/xlsx-gateway` plus the in-process WASM engine in
+  `xlsx-engine.ts`), `pptx.ts` / `slide-spec.ts`, `pdf.ts`, `markdown.ts`,
+  `design.ts`, `text.ts`.
+- `src/mcp/` — the MCP server, tool table, typed op schemas and HTTP transport.
+- `src/resources.ts` — finds the WASM binaries and the skill beside the bundle or in the checkout.

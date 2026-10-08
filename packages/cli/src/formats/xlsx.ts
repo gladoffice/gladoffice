@@ -40,10 +40,10 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
 import { readFile } from 'node:fs/promises'
 import { atomicWriteFile } from '../atomic-write'
-import { XlsxSidecarClient } from './xlsx-sidecar-client'
+import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
-import { xlsxSidecarPath } from '../resources'
+import { xlsxWasmPath } from '../resources'
 
 export type Scalar = string | number | boolean | null
 
@@ -126,7 +126,7 @@ const INDEXING_DEADLINE_MS = 120_000
  * with rows still missing and no error.
  */
 async function readRangeIndexed(
-  client: XlsxSidecarClient,
+  client: XlsxEngineClient,
   sessionId: string,
   sheetId: string,
   range: Bounds,
@@ -184,15 +184,9 @@ interface RecalcResult {
   }[]
 }
 
-/** One short-lived sidecar process per call; the CLI has no session to keep alive. */
-async function withSidecar<T>(fn: (client: XlsxSidecarClient) => Promise<T>): Promise<T> {
-  const binary = xlsxSidecarPath()
-  if (!binary) {
-    throw new CliError(EXIT.conversion, 'xlsx engine (xlsx-sidecar) not found', {
-      hint: 'set XLSX_SIDECAR_PATH or run a packaged GladOffice',
-    })
-  }
-  const client = new XlsxSidecarClient(binary)
+/** One engine instance per call (see xlsx-engine.ts); the CLI has no session to keep alive. */
+async function withSidecar<T>(fn: (client: XlsxEngineClient) => Promise<T>): Promise<T> {
+  const client = new XlsxEngineClient()
   try {
     return await fn(client)
   } finally {
@@ -202,7 +196,7 @@ async function withSidecar<T>(fn: (client: XlsxSidecarClient) => Promise<T>): Pr
 
 async function withOpenWorkbook<T>(
   path: string,
-  fn: (client: XlsxSidecarClient, wb: OpenedWorkbook) => Promise<T>,
+  fn: (client: XlsxEngineClient, wb: OpenedWorkbook) => Promise<T>,
 ): Promise<T> {
   return withSidecar(async (client) => {
     const wb = (await client.open(path, 'en')) as OpenedWorkbook
@@ -238,10 +232,8 @@ export async function workbookSummary(path: string): Promise<WorkbookSummary> {
 export async function convertLegacyWorkbook(
   path: string,
   targetPath: string,
-): Promise<{ sheets: number; cells: number }> {
-  return withSidecar(async (client) => {
-    return (await client.convertWorkbook({ path, targetPath })) as { sheets: number; cells: number }
-  })
+): Promise<{ sheets: number }> {
+  return withSidecar((client) => client.convertWorkbook({ path, targetPath }))
 }
 
 // ── reading ────────────────────────────────────────────────────────────
@@ -1197,7 +1189,7 @@ export async function writeWorkbook(
     ...(notes.length ? { notes } : {}),
   }
   if (formulaCells.length === 0) return { ...base, cachedValues: true }
-  if (!xlsxSidecarPath()) {
+  if (!xlsxWasmPath()) {
     return {
       ...base,
       cachedValues: false,
@@ -1346,7 +1338,7 @@ export function recalcBands(bounds: Bounds, cap = RECALC_CELL_CAP): Bounds[] {
 }
 
 async function recalcRange(
-  client: XlsxSidecarClient,
+  client: XlsxEngineClient,
   path: string,
   sheet: string,
   bounds: Bounds,

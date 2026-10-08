@@ -6,7 +6,6 @@ export const EXIT = {
   usage: 1,
   file: 2,
   conversion: 3,
-  app: 4,
 } as const
 
 export type ExitCode = (typeof EXIT)[keyof typeof EXIT]
@@ -32,12 +31,8 @@ export type ErrorReason =
   | 'file_not_found'
   | 'resource_limit'
   | 'output_exists'
-  | 'file_open_in_gui'
-  | 'file_not_open_in_gui'
   | 'outside_allowed_roots'
   | 'conversion_failed'
-  | 'app_unavailable'
-  | 'app_crashed'
   | 'invalid_usage'
 
 export interface ErrorHints {
@@ -51,7 +46,6 @@ const DEFAULT_REASON: Record<ExitCode, ErrorReason> = {
   [EXIT.usage]: 'invalid_usage',
   [EXIT.file]: 'file_not_found',
   [EXIT.conversion]: 'conversion_failed',
-  [EXIT.app]: 'app_unavailable',
 }
 
 export class CliError extends Error {

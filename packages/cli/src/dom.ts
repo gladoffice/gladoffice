@@ -1,7 +1,3 @@
-import { createRequire } from 'node:module'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { packagedResourcesDir, repoRoot } from './resources'
 import { CliError, EXIT } from './result'
 
 let installed = false
@@ -66,19 +62,15 @@ export async function ensureDom(): Promise<void> {
   installed = true
 }
 
+/** jsdom stays outside the bundle (it reads its own files at run time); it is a dependency of the package. */
 async function loadJsdom(): Promise<typeof import('jsdom')> {
-  const candidates: string[] = []
-  const packaged = packagedResourcesDir()
-  if (packaged) candidates.push(join(packaged, 'cli', 'node_modules', 'jsdom', 'package.json'))
-  const root = repoRoot()
-  if (root) candidates.push(join(root, 'package.json'))
-  for (const from of candidates) {
-    try {
-      const entry = createRequire(from).resolve('jsdom')
-      return (await import(pathToFileURL(entry).href)) as typeof import('jsdom')
-    } catch {}
+  try {
+    return await import('jsdom')
+  } catch (err) {
+    throw new CliError(
+      EXIT.conversion,
+      `jsdom could not be loaded (needed for Word and Markdown documents): ${err instanceof Error ? err.message : String(err)}`,
+      { hint: 'reinstall gladoffice so its dependencies are present' },
+    )
   }
-  throw new CliError(EXIT.conversion, 'jsdom not found (needed for Word and Markdown documents)', {
-    hint: 'run from a checkout with node_modules installed',
-  })
 }

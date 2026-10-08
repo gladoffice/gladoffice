@@ -89,13 +89,11 @@ describe('gladoffice mcp --http', () => {
     expect(mcp.status).toBe(401)
   })
 
-  it('tells the model it is remote, drops open, and makes out optional', async () => {
+  it('tells the model it is remote and makes out optional', async () => {
     expect(client.getInstructions()).toContain(`curl -T report.docx ${handle.url}/files/`)
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name)
     expect(names).toContain('docs_apply')
-    expect(names).not.toContain('open')
-    expect(names).not.toContain('selection')
     const create = tools.find((t) => t.name === 'create_docx')!
     expect(create.inputSchema.required ?? []).not.toContain('out')
     const props = create.inputSchema.properties as Record<string, { description?: string }>
@@ -242,14 +240,12 @@ describe('remote defaults', () => {
     const ctx = createContext({ cwd: tempDir(), env: process.env, log: () => {}, mode: 'http' })
     try {
       const tools = new Map(resolveTools(registry).map((t) => [t.name, t]))
-      for (const name of ['render', 'slides_render']) {
-        const args: Record<string, unknown> = { file: 'x.pptx' }
-        defaultOut(tools.get(name)!, args, ctx)
-        expect(String(args.out)).toMatch(new RegExp(`^${ctx.scratchDir}/render-`))
-      }
+      const args: Record<string, unknown> = { file: 'x.pdf' }
+      defaultOut(tools.get('render')!, args, ctx)
+      expect(String(args.out)).toMatch(new RegExp(`^${ctx.scratchDir}/render-`))
       const created: Record<string, unknown> = { from: 'notes.md' }
-      defaultOut(tools.get('create_pdf')!, created, ctx)
-      expect(String(created.out)).toMatch(/\/notes\.pdf$/)
+      defaultOut(tools.get('create_docx')!, created, ctx)
+      expect(String(created.out)).toMatch(/\/notes\.docx$/)
       const kept: Record<string, unknown> = { file: 'a.docx', out: 'b.docx' }
       defaultOut(tools.get('docs_apply')!, kept, ctx)
       expect(kept.out).toBe('b.docx')

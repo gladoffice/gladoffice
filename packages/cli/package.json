@@ -1,49 +1,74 @@
 {
-  "name": "@gladoffice/cli",
+  "name": "gladoffice",
   "version": "0.10.0",
-  "license": "Apache-2.0",
-  "private": true,
+  "license": "(Apache-2.0 AND MIT)",
   "type": "module",
-  "description": "gladoffice: the GladOffice command line (create, convert, read, edit and render documents) built on the same engines as the app; runs headless on the app's bundled Node runtime",
-  "exports": {
-    ".": "./src/index.ts",
-    "./install": "./src/install.ts",
-    "./agent-skills": "./src/agent-skills.ts",
-    "./mcp-launch": "./src/mcp-launch.ts",
-    "./control-protocol": "./src/control-protocol.ts"
+  "description": "Read, create and edit Word, Excel, PowerPoint, PDF, GladOffice design and text files from the command line or as an MCP server for coding agents",
+  "keywords": [
+    "docx",
+    "xlsx",
+    "pptx",
+    "pdf",
+    "mcp",
+    "cli",
+    "office",
+    "agent"
+  ],
+  "homepage": "https://gladoffice.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gladoffice/gladoffice.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "bin": {
-    "gladoffice": "./bin/gladoffice"
+    "gladoffice": "bin/gladoffice"
   },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
   "scripts": {
-    "build": "node build.mjs && node collect-deps.mjs",
+    "build": "node build.mjs",
+    "prepack": "node build.mjs --clean",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@gladoffice/ai-provider": "*",
+    "jsdom": "^28.0.0"
+  },
+  "devDependencies": {
+    "@embedpdf/pdfium": "*",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@gladoffice/artboard": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/pipelines": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/pptx-ops": "*",
     "@gladoffice/pptx-render": "*",
+    "@gladoffice/templates": "*",
     "@gladoffice/xlsx-gateway": "*",
-    "@modelcontextprotocol/sdk": "^1.30.0",
     "@tiptap/core": "3.31.0",
-    "jsdom": "^28.0.0",
-    "jszip": "^3.10.1",
-    "numfmt": "^3.2.6",
-    "pngjs": "^7.0.0",
-    "undici": "^6.28.0",
-    "zod": "^4.3.6"
-  },
-  "devDependencies": {
+    "@tiptap/extension-image": "3.31.0",
+    "@tiptap/extension-list": "3.31.0",
+    "@tiptap/extension-mathematics": "3.31.0",
+    "@tiptap/extension-table": "3.31.0",
+    "@tiptap/markdown": "3.31.0",
+    "@tiptap/starter-kit": "3.31.0",
     "@types/node": "^24.10.1",
     "esbuild": "^0.25.12",
+    "jszip": "^3.10.1",
+    "katex": "^0.16.47",
+    "numfmt": "^3.2.6",
+    "pngjs": "^7.0.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "zod": "^4.3.6"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: standalone npm package for outside agents."
 }

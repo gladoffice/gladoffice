@@ -6,15 +6,18 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
-import { exportViaApp, type AppExportTarget } from '../formats/app-export'
 import { htmlToMarkdown, markdownToDocx, markdownToHtml } from '../formats/markdown'
 import { closeDocument, documentHtml, openDocument } from '../formats/docx'
 import { extension, readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
-/** Conversions that run in this process. */
-const NODE_ROUTES: Record<string, readonly string[]> = {
+/**
+ * Conversions that run in this process. Targets that need a page layout
+ * engine (anything to PDF, HTML to Word) are not available outside the app;
+ * they answer `unsupported`.
+ */
+const ROUTES: Record<string, readonly string[]> = {
   pdf: ['docx', 'pptx', 'xlsx'],
   csv: ['xlsx'],
   xls: ['xlsx'],
@@ -22,39 +25,9 @@ const NODE_ROUTES: Record<string, readonly string[]> = {
   ods: ['xlsx'],
   md: ['docx', 'html'],
   markdown: ['docx', 'html'],
-  docx: ['md'],
+  docx: ['md', 'html'],
   xlsx: ['csv'],
   xlsm: ['csv'],
-}
-
-/**
- * Conversions the GladOffice binary runs for us in its hidden headless-export
- * mode: anything that needs an app renderer (page layout for pdf, the Word
- * editor's HTML export, html2docx). Mirrors HEADLESS_TARGETS in the shell.
- */
-const APP_ROUTES: Record<string, readonly AppExportTarget[]> = {
-  csv: ['pdf'],
-  xls: ['pdf'],
-  md: ['pdf'],
-  markdown: ['pdf'],
-  docx: ['pdf', 'html'],
-  xlsx: ['pdf'],
-  xlsm: ['pdf'],
-  pptx: ['pdf'],
-  html: ['pdf', 'docx'],
-  htm: ['pdf', 'docx'],
-}
-
-const ROUTES: Record<string, readonly string[]> = Object.fromEntries(
-  [...new Set([...Object.keys(NODE_ROUTES), ...Object.keys(APP_ROUTES)])].map((from) => [
-    from,
-    [...(NODE_ROUTES[from] ?? []), ...(APP_ROUTES[from] ?? [])],
-  ]),
-)
-
-function appTarget(from: string, to: string): AppExportTarget | null {
-  const target = APP_ROUTES[from]?.find((t) => t === to)
-  return target ?? null
 }
 
 export const convertCommand: CommandDef = {
@@ -84,12 +57,20 @@ export const convertCommand: CommandDef = {
     if (!targets?.includes(to)) {
       throw new CliError(
         EXIT.usage,
-        `cannot convert .${from} to .${to}`,
+        to === 'pdf'
+          ? `cannot convert .${from} to .pdf: PDF output needs the GladOffice app's page layout, which the CLI does not have`
+          : `cannot convert .${from} to .${to}`,
         { supported: describeRoutes() },
-        { reason: 'unsupported', suggestion: 'pick a route from detail.supported' },
+        {
+          reason: 'unsupported',
+          suggestion:
+            to === 'pdf'
+              ? 'export to PDF from the GladOffice app (https://gladoffice.org)'
+              : 'pick a route from detail.supported',
+        },
       )
     }
-    // before run(): the sidecar and app routes write the output themselves
+    // resolved before run(): the legacy-workbook route writes the output itself
     const output = resolveOutput(flagString(args, 'out'), ctx, {
       fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
       force: flagBool(args, 'force'),
@@ -119,11 +100,6 @@ async function run(
   ctx: CommandContext,
 ): Promise<Produced> {
   const password = flagString(args, 'password')
-  const viaApp = appTarget(from, to)
-  if (viaApp) {
-    const r = await exportViaApp(input, viaApp, output, { env: ctx.env, log: ctx.log })
-    return { detail: { via: 'gladoffice --headless-export', summary: r.summary } }
-  }
   if (from === 'pdf') {
     try {
       const r = await convertPdf(readInput(input), to as PdfTarget, {
@@ -156,6 +132,28 @@ async function run(
     // UTF-8 BOM, as the app writes it, so Excel opens the file without a wizard
     return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
   }
+  if (from === 'docx' && to === 'html') {
+    const doc = await openDocument(readInput(input))
+    try {
+      const exported = documentHtml(doc)
+      const title = basename(input, extname(input))
+      const html =
+        '<!doctype html>\n<html><head><meta charset="utf-8">' +
+        `<title>${escapeHtml(title)}</title></head>\n<body>\n${exported.html}\n</body></html>\n`
+      if (exported.skipped.images > 0) {
+        ctx.warn({
+          code: 'images_dropped',
+          message: `${exported.skipped.images} image(s) are not exported to HTML and were dropped`,
+        })
+      }
+      return {
+        bytes: Buffer.from(html, 'utf-8'),
+        detail: { blocks: doc.editor.state.doc.childCount, skipped: exported.skipped },
+      }
+    } finally {
+      closeDocument(doc)
+    }
+  }
   if (to === 'md') {
     const doc = await openDocument(readInput(input))
     try {
@@ -181,11 +179,18 @@ async function run(
     }
   }
   const r = await convertLegacyWorkbook(input, output)
-  return { detail: { sheets: r.sheets, cells: r.cells } }
+  return { detail: { sheets: r.sheets } }
 }
 
 function describeRoutes(): string {
   return Object.entries(ROUTES)
     .map(([from, tos]) => `${from}→${tos.join('/')}`)
     .join(', ')
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+  )
 }

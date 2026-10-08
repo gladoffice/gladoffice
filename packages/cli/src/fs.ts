@@ -23,7 +23,6 @@ import {
   resolve,
   sep,
 } from 'node:path'
-import { assertNotOpenInGui } from './gui'
 import { assertPackageWithinLimits } from './limits'
 import { CliError, EXIT, type ErrorHints } from './result'
 
@@ -150,8 +149,7 @@ export interface OutputOptions {
 
 /**
  * The single place an output path is resolved, policy-checked and its
- * directory created. A file the running GladOffice shell has open is refused
- * without --force, so a CLI edit cannot race the editor's own save.
+ * directory created.
  */
 export function resolveOutput(
   spec: string | undefined,
@@ -171,7 +169,6 @@ export function resolveOutput(
       suggestion: 'pass --force to overwrite, or choose another --out',
     })
   }
-  if (!opts.force) assertNotOpenInGui(abs, ctx.env)
   mkdirSync(dirname(abs), { recursive: true })
   return abs
 }

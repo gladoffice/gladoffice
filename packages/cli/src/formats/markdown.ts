@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: a headless Tiptap markdown editor of the CLI's own replaces the
+// markdown app's editor (removed in phase 2).
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,43 +9,48 @@ import { assertAllowed, type PathContext } from '../fs'
 import { imageSize } from './image-size'
 
 /**
- * Markdown → Word reuses the markdown app's editor: its Tiptap markdown parser
- * and its docx exporter (Tiptap JSON → docx-engine), both pure apart from the
- * DOM the editor needs. Local images next to the markdown file are embedded
- * (path policy applies); remote ones fall back to their alt text, mermaid
- * diagrams to their source.
+ * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM
+ * tables and task lists, inline images and `$…$` / `$$…$$` math, with
+ * @tiptap/markdown as the parser and serializer. Word output maps the editor
+ * JSON with markdown-docx.ts. Local images next to the markdown file are
+ * embedded (path policy applies); remote ones fall back to their alt text.
  */
 async function markdownModules() {
   await ensureDom()
-  const [{ Editor }, extensions, ops, docxExport] = await Promise.all([
+  const [core, starter, table, list, image, math, markdown, docx] = await Promise.all([
     import('@tiptap/core'),
-    import('../../../../apps/markdown/src/renderer/editor/extensions'),
-    import('../../../../apps/markdown/src/renderer/editor/ops'),
-    import('../../../../apps/markdown/src/renderer/export/docxExport'),
+    import('@tiptap/starter-kit'),
+    import('@tiptap/extension-table'),
+    import('@tiptap/extension-list'),
+    import('@tiptap/extension-image'),
+    import('@tiptap/extension-mathematics'),
+    import('@tiptap/markdown'),
+    import('./markdown-docx'),
   ])
-  return { Editor, extensions, ops, docxExport }
+  const extensions = [
+    starter.StarterKit.configure({ link: { openOnClick: false }, underline: false }),
+    table.TableKit,
+    list.TaskList,
+    list.TaskItem.configure({ nested: true }),
+    image.Image.configure({ inline: true, allowBase64: true }),
+    math.BlockMath,
+    math.InlineMath,
+    markdown.Markdown,
+  ]
+  return { Editor: core.Editor, extensions, docx }
 }
 
-const NO_SLASH_MENU = {
-  slashController: { onOpen() {}, onUpdate() {}, onKeyDown: () => false, onClose() {} },
-  slashItems: () => [],
-}
+type Mods = Awaited<ReturnType<typeof markdownModules>>
+type Editor = import('@tiptap/core').Editor
 
-async function withMarkdownEditor<T>(
-  markdown: string,
-  fn: (
-    editor: import('@tiptap/core').Editor,
-    mods: Awaited<ReturnType<typeof markdownModules>>,
-  ) => Promise<T>,
+async function withEditor<T>(
+  content: string,
+  contentType: 'markdown' | 'html',
+  fn: (editor: Editor, mods: Mods) => Promise<T> | T,
 ): Promise<T> {
   const mods = await markdownModules()
-  const editor = new mods.Editor({
-    extensions: mods.extensions.buildExtensions(NO_SLASH_MENU as never),
-    content: '',
-  })
+  const editor = new mods.Editor({ extensions: mods.extensions, content, contentType })
   try {
-    const nodes = mods.ops.parseMarkdownToNodes(editor, markdown)
-    editor.commands.setContent({ type: 'doc', content: nodes.map((n) => n.toJSON()) })
     return await fn(editor, mods)
   } finally {
     editor.destroy()
@@ -59,8 +67,8 @@ export async function markdownToDocx(
   markdown: string,
   images?: MarkdownImageSource,
 ): Promise<Uint8Array> {
-  return withMarkdownEditor(markdown, (editor, mods) =>
-    mods.docxExport.exportDocxBytes(editor.getJSON(), async (src) => loadLocalImage(src, images)),
+  return withEditor(markdown, 'markdown', (editor, mods) =>
+    mods.docx.exportDocxBytes(editor.getJSON(), async (src) => loadLocalImage(src, images)),
   )
 }
 
@@ -92,23 +100,13 @@ async function loadLocalImage(src: string, images?: MarkdownImageSource) {
   }
 }
 
-/** HTML (the docs editor's restricted subset or a plain page body) → GFM through the markdown editor's serializer. */
+/** HTML (the docs editor's restricted subset or a plain page body) → GFM. */
 export async function htmlToMarkdown(html: string): Promise<string> {
-  const mods = await markdownModules()
-  const editor = new mods.Editor({
-    extensions: mods.extensions.buildExtensions(NO_SLASH_MENU as never),
-    content: html,
-    contentType: 'html',
-  })
-  try {
-    return editor.getMarkdown()
-  } finally {
-    editor.destroy()
-  }
+  return withEditor(html, 'html', (editor) => editor.getMarkdown())
 }
 
 export async function markdownToHtml(markdown: string, title: string): Promise<string> {
-  return withMarkdownEditor(markdown, async (editor) => {
+  return withEditor(markdown, 'markdown', (editor) => {
     const body = editor.getHTML()
     return (
       '<!doctype html>\n<html><head><meta charset="utf-8">' +

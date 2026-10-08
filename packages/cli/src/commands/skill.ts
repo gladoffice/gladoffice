@@ -19,17 +19,17 @@ import {
   type SkillLedger,
 } from '../agent-skills'
 import { flagBool, flagString } from '../args'
-import { gladofficeUserDataDir } from '../gui'
+import { gladofficeConfigDir } from '../config-dir'
 import type { CommandContext, CommandDef } from '../registry'
 import { bundledSkillPath } from '../resources'
 import { CliError, EXIT, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
- * The headless twin of Settings → Integrations: list the coding agents on this
- * machine and copy the bundled skill into their skills directory. Writes go
- * into the same ledger the app keeps (userData/app-settings.json), so the pane
- * shows a CLI install as "installed", not "foreign".
+ * List the coding agents on this machine and copy the bundled skill into their
+ * skills directory. Every install is remembered in a ledger (settings.json in
+ * gladoffice's config folder), so a later update can tell our copy from one a
+ * person edited.
  */
 export const skillCommand: CommandDef = {
   name: 'skill',
@@ -249,7 +249,7 @@ function home(env: NodeJS.ProcessEnv): string {
 function skillFile(): string {
   const path = bundledSkillPath()
   if (!path)
-    throw new CliError(EXIT.app, 'the bundled skill (skills/gladoffice/SKILL.md) was not found')
+    throw new CliError(EXIT.file, 'the bundled skill (skills/gladoffice/SKILL.md) was not found')
   return path
 }
 
@@ -258,7 +258,7 @@ function bundled(): BundledSkill {
 }
 
 function settingsPath(env: NodeJS.ProcessEnv): string {
-  return join(gladofficeUserDataDir(env), 'app-settings.json')
+  return join(gladofficeConfigDir(env), 'settings.json')
 }
 
 function readSettings(env: NodeJS.ProcessEnv): Record<string, unknown> {

@@ -76,19 +76,18 @@ describe('mcp tool table', () => {
     expect(docx.argv).toEqual(['create', '--type', 'docx', '--out', 'x.docx'])
     expect(docx.inline).toEqual([{ option: 'from', ext: '.md', text: '# Hi' }])
 
-    const render = buildArgv(tools.get('slides_render')!, {
-      file: 'd.pptx',
+    const render = buildArgv(tools.get('render')!, {
+      file: 'd.pdf',
       out: 'shots',
-      slide: 2,
+      page: 2,
       scale: 1.5,
     })
     expect(render.argv).toEqual([
-      'slides',
       'render',
-      'd.pptx',
+      'd.pdf',
       '--out',
       'shots',
-      '--slide',
+      '--page',
       '2',
       '--scale',
       '1.5',
@@ -119,9 +118,11 @@ describe('mcp tool table', () => {
     expect(stop.argv).toEqual(['slides', 'apply', 'd.pptx', '--stop-on-error'])
   })
 
-  it('marks open and selection as stdio-only', () => {
-    const local = TOOLS.filter((t) => t.localOnly).map((t) => t.name)
-    expect(local.sort()).toEqual(['open', 'selection'])
+  it('registers no tool that needs the desktop app', () => {
+    const names = TOOLS.map((t) => t.name)
+    for (const gone of ['open', 'selection', 'create_pdf', 'slides_render']) {
+      expect(names).not.toContain(gone)
+    }
   })
 })
 
@@ -166,7 +167,7 @@ describe('mcp server', () => {
         'docs_apply',
         'pdf_read',
         'sheet_apply',
-        'slides_render',
+        'render',
         'guide',
         'deck_start',
         'deck_page',
@@ -176,10 +177,9 @@ describe('mcp server', () => {
     )
     expect(names).not.toContain('mcp')
     expect(names).not.toContain('install')
-    expect(names).toEqual(expect.arrayContaining(['open', 'selection']))
-    const selection = tools.find((t) => t.name === 'selection')!
-    expect(selection.annotations?.readOnlyHint).toBe(true)
-    expect(selection.inputSchema.required).toEqual(['file'])
+    const render = tools.find((t) => t.name === 'render')!
+    expect(render.annotations?.readOnlyHint).toBe(true)
+    expect(render.inputSchema.required).toEqual(expect.arrayContaining(['file', 'out']))
     const slides = tools.find((t) => t.name === 'slides_apply')!
     const slidesProps = slides.inputSchema.properties as Record<string, { type?: unknown }>
     expect(slidesProps.best_effort?.type).toBe('boolean')

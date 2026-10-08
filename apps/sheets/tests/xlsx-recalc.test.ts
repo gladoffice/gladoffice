@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { z } from 'zod'
 
-import { XlsxSidecarClient } from '../../../packages/cli/src/formats/xlsx-sidecar-client'
+import { XlsxSidecarClient } from './xlsx-sidecar-client'
 
 const recalcResultSchema = z
   .object({

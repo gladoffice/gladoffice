@@ -8,18 +8,17 @@ import { appendAudit } from './audit'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
 import { createCommand } from './commands/create'
+import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
-import { selectionCommand } from './commands/selection'
 import { infoCommand } from './commands/info'
-import { installCommand } from './commands/install'
 import { mcpCommand } from './commands/mcp'
-import { openCommand } from './commands/open'
 import { pdfCommand } from './commands/pdf'
 import { renderCommand } from './commands/render'
 import { sheetCommand } from './commands/sheet'
 import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
+import { textCommand } from './commands/text'
 import { CommandRegistry, commandHelp, type CommandContext } from './registry'
 import {
   CliError,
@@ -35,7 +34,7 @@ import { didYouMean } from './suggest'
 
 declare const __GLADOFFICE_VERSION__: string | undefined
 
-/** The @gladoffice/cli package version: inlined by build.mjs, read from disk when running from source. */
+/** The gladoffice package version: inlined by build.mjs, read from disk when running from source. */
 export const VERSION: string =
   typeof __GLADOFFICE_VERSION__ === 'string' ? __GLADOFFICE_VERSION__ : devVersion()
 
@@ -56,13 +55,12 @@ export function defaultRegistry(): CommandRegistry {
     .register(slidesCommand)
     .register(sheetCommand)
     .register(docsCommand)
+    .register(designCommand)
+    .register(textCommand)
     .register(mergeCommand)
     .register(pdfCommand)
     .register(renderCommand)
     .register(guideCommand)
-    .register(openCommand)
-    .register(selectionCommand)
-    .register(installCommand)
     .register(mcpCommand)
     .register(skillCommand)
 }
@@ -235,22 +233,26 @@ function globalHelp(registry: CommandRegistry): string {
     '  --help     show help for a command',
     '  --version  print the version',
     '',
-    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 app not available',
+    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed',
     'Errors (--json): { status, code, error, message, suggestion?, detail? }; error is a stable reason such as unknown_op or target_not_found',
     'Batches (<domain> apply --ops): atomic by default; --best-effort / --stop-on-error write what applied and answer status "partial" with detail.batch counts',
   ].join('\n')
 }
 
-const isMain =
-  typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module
-if (isMain) {
+/** The process entry (bin/gladoffice): runs one invocation and exits with its code. */
+export function main(argv: readonly string[]): void {
   // stdout is async on a pipe: exiting right after write() drops everything past the
   // 64 KiB pipe buffer, so a `--json` consumer would see a cut JSON object
   const exit = (code: number) => process.stdout.write('', () => process.exit(code))
-  runCli(process.argv.slice(2)).then(exit, (err) => {
+  runCli(argv).then(exit, (err) => {
     process.stderr.write(
       `gladoffice: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`,
     )
     exit(EXIT.conversion)
   })
+}
+
+// `node dist/gladoffice.cjs …` runs the bundle directly
+if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
+  main(process.argv.slice(2))
 }

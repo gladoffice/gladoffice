@@ -1,27 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createRequire } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
-import { resolve, dirname } from 'node:path'
+import { resolve } from 'node:path'
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const require = createRequire(import.meta.url)
-const wavedromDirectory = dirname(require.resolve('wavedrom'))
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [react()],
   resolve: {
     alias: [
-      { find: /^wavedrom$/, replacement: resolve(root, 'apps/markdown/src/web/wavedrom-safe.ts') },
-      {
-        find: '@gladoffice/wavedrom-render-any',
-        replacement: resolve(wavedromDirectory, 'render-any.js'),
-      },
-      {
-        find: '@gladoffice/wavedrom-stringify',
-        replacement: require.resolve('onml/stringify.js', { paths: [wavedromDirectory] }),
-      },
       {
         find: '@gladoffice/platform',
         replacement:

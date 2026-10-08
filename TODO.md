@@ -10,19 +10,19 @@
 
 ## 阶段台账
 
-| 阶段 | 内容                                                                              | 状态   |
-| ---- | --------------------------------------------------------------------------------- | ------ |
-| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成 |
-| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成 |
-| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始 |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 待合并 |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 未开始 |
-| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始 |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始 |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始 |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始 |
-| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 未开始 |
-| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 未开始 |
+| 阶段 | 内容                                                                              | 状态                                        |
+| ---- | --------------------------------------------------------------------------------- | ------------------------------------------- |
+| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                      |
+| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                      |
+| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成（4 个首页键和编辑器内文字待翻译）    |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成                                      |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 导入已合并；外壳集成未做                    |
+| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始                                      |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始                                      |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始                                      |
+| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
+| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
 
 ## 阶段 0 明细
 
@@ -35,27 +35,26 @@
 - [x] 门槛：`npm install`、`typecheck:all`、`build:web`、`check-web-build`（19.7 KiB）、lint、licenses、英文注释检查都通过，Chromium E2E 69/69
 - [ ] `test:all`：除下面两处外全过。`apps/markdown` 和 `apps/html` 的 `ribbon-save-as` / `ribbon-source-mode` 共 5 个用例在 `next` 上本来就失败（提交 78590eb3 把另存为挪进了 File 菜单，测试没跟着改）；这两个编辑器会在阶段 2 被替换
 
-## 接手须知（2026-10-08 晚，额度将尽时保存）
+## 接手须知（2026-10-08 深夜更新）
 
-`next` = `ea60d14d`，已合并阶段 0、1、2、artboard 导入和桌面版。Chromium E2E 74/74。下一步按顺序做：
+`next` 已合并阶段 0、1、2、3、9a、artboard 导入和桌面版。`apps/markdown`、`apps/html` 和旧 PDF 编辑器都已删除。Chromium E2E 76/76，首屏 JS 37.9 KiB。下一步按顺序做：
 
-1. **合并阶段 3**：分支 `phase3-pdf-gladoffice-pdf`（worktree 在 `.claude/worktrees/agent-ada16599fc8993a9a`，已完成，715 个单元测试、Chromium E2E 71/71 都过了）。预计在 `package.json`、`package-lock.json`、`apps/web/vite.config.ts`、`TODO.md`、`e2e/web/i18n.spec.ts` 上有冲突；lock 用 `git checkout --theirs package-lock.json && npm install` 重新生成。合并后跑 build、`check-web-build`、Chromium E2E，再 `git worktree remove` 并删除分支。
-2. **阶段 9a CLI/MCP**：子 agent 在 worktree 分支上做（`git worktree list` 可以看到）。若它没做完，从它的分支继续，规格见 `docs/spec/ai.md`。
-3. **补翻译**（交给 Sonnet 5.5 high；在 Codex 上用 Sol 6.1 high）：
-   - `apps/web/src/i18n/*.ts` 里标了 `// TODO(translate)` 的 4 个键：`label_code`、`action_code`、`description_code`、`untitled_code`；
+1. **补翻译**（交给 Sonnet 5.5 high；在 Codex 上用 Sol 6.1 high）：
+   - `apps/web/src/i18n/*.ts` 里标了 `// TODO(translate)` 的 4 个键；
    - `apps/code/src/strings.ts` 的 20 种语言（放到 `apps/code/src/i18n/<lang>.ts`）。
-4. **阶段 4 外壳集成**：
+2. **阶段 4 外壳集成**：
    - Design 用 iframe island 运行，因为 artboard 的状态在模块级 store 里，同一个页面里只能挂一个；
    - 加 `design` 类型和 `.oab`（`EditorKind`、`mimeTypeForName`、`file-kind.ts`）；
    - initialize 消息带上模板 id；
    - 首页加 `TemplateStrip` 和 `TemplateGallery`（`@gladoffice/artboard/gallery`，按需加载）；
    - 把 "Six tools" 文案改成七类。
-5. 然后做阶段 5（Web & App）、7（Sheets 界面）、6（Docs 界面，先抽出 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb；deb 的 `%F` 模板改了，还没重打）。
+3. 阶段 5（Web & App）、7（Sheets 界面）、6（Docs 界面，先抽出 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
 
 已知问题：
 
 - WebKit 下 "docs: unsaved edits survive a reload" 偶尔失败；
-- `apps/markdown` 保留着，因为 CLI 还用它的 Markdown 转换器（阶段 9 挪到包里后删除）。
+- `sheet apply` 之后，依赖改动单元格的公式不会重算（CLI，上游就有）；
+- npm 包 `gladoffice` 不含模板（约 80 MB）；在仓库外用 `design create --template` 时需要传模板 JSON 的路径。
 
 ## 阶段 1 结果
 
@@ -73,6 +72,17 @@
 - PWA：新增 `manifest.webmanifest` 和图标。桌面版不注册 Service Worker。
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
+
+## 阶段 9a 明细（分支 `phase9a-cli`）
+
+- [x] `packages/cli` 改名为 npm 包 `gladoffice`（bin `gladoffice`，Node 22+），不再需要 Electron 或桌面版：删掉 `open`、`selection`、`install-cli`、控制通道、"文件已在 GUI 打开"检查、无头导出（所以转 PDF、`create --type pdf`、`slides render`、Office 文档的 `render` 一律返回 `unsupported`），退出码 4 也去掉了
+- [x] 打包：`build.mjs` 用 esbuild 打成 `dist/gladoffice.cjs`，旁边带 `pdfium.wasm`、表格引擎 wasm、技能文件、设计校验目录、许可证和 `THIRD-PARTY-LICENSES.txt`；运行时依赖只有 jsdom；`npm pack --dry-run` 通过
+- [x] 表格改用 `packages/xlsx-wasm` 在进程内运行（和浏览器同一个引擎），不再依赖原生 sidecar；原 sidecar 客户端挪到 `apps/sheets/tests`
+- [x] Markdown 转换不再引用 `apps/markdown`（阶段 2 会删掉它），改用 CLI 自带的无头 Tiptap 编辑器
+- [x] 新增 `design read|apply|check|create`（.oab）和 `text read|apply`，以及对应的 MCP 工具和 `guide design|text`
+- [x] 技能 `skills/gladoffice` 升到 3.0.0：读 → 改 → 检查 → 再读；README 重写
+- [ ] 模板库（约 80 MB）没有放进 npm 包；`design create --template <id>` 只在仓库里能用，其他地方要给模板 JSON 路径
+- [ ] 发布到 npm 需要你决定（包名 `gladoffice` 目前没人占）
 
 ## 阶段 4 明细（分支 `phase4-artboard`）
 

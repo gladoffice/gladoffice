@@ -23,18 +23,17 @@ import {
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 
 const ABOUT =
-  'GladOffice: create, read, convert, edit and render Office documents locally (docx, xlsx, pptx, pdf, md, html, csv). The app need not be running; render, convert-to-pdf and create_pdf start a hidden GladOffice process for a few seconds.'
+  'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .oab, plain text). Everything runs in this process; nothing is sent anywhere.'
 const WORKFLOW = [
   'Editing: read the file with the *_read tool, write the ops with the op reference from guide (or the gladoffice://guide/* resources), then *_apply. A rejected op names its index and reason; fix that op and resend the whole batch.',
-  'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_render. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_render to look and slides_audit for geometry, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
+  'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
 /** What the client shows the model about this server before any tool is called. */
 export const INSTRUCTIONS = [
   ABOUT,
-  'Paths are absolute, or relative to the working directory the server was started in. Only search, image and media send data off the machine, to the provider configured in GladOffice.',
+  'Paths are absolute, or relative to the working directory the server was started in.',
   ...WORKFLOW,
-  'A file open in a GladOffice tab is not written unless force is set. Do not call open unless the user asks to see the file.',
 ].join('\n')
 
 /** The http-mode variant: the client is on another machine, so files travel as URLs and result content. */
@@ -66,6 +65,18 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     name: 'PowerPoint ops reference',
     argv: ['guide', 'slides'],
     description: 'the slides_apply op groups and vocabulary',
+  },
+  {
+    uri: 'gladoffice://guide/design',
+    name: 'Design ops reference',
+    argv: ['guide', 'design'],
+    description: 'every design_apply op for .oab designs with its fields',
+  },
+  {
+    uri: 'gladoffice://guide/text',
+    name: 'Text ops reference',
+    argv: ['guide', 'text'],
+    description: 'the text_apply ops: line ranges, exact text, unified diffs',
   },
   {
     uri: 'gladoffice://guide/slides/design',
@@ -103,7 +114,6 @@ export async function createMcpServer(
 
   for (const tool of resolveTools(registry)) {
     // there is no GladOffice window in front of a remote client
-    if (remote && tool.localOnly) continue
     server.registerTool(
       tool.name,
       {

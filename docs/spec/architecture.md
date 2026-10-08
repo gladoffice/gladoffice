@@ -19,7 +19,7 @@
 | `packages/i18n`       | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
 | `packages/ai-web`     | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
 | `packages/agent-core` | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
-| `packages/cli`        | Node CLI and MCP server for outside agents                                                                                                                                         | Apache-2.0       |
+| `packages/cli`        | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                                  | Apache-2.0 + MIT |
 | Engines               | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
 | `apps/desktop`        | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 

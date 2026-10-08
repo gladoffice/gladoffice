@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 
 import { z } from 'zod'
 
-import { XlsxSidecarClient } from '../../../packages/cli/src/formats/xlsx-sidecar-client'
+import { XlsxSidecarClient } from '../tests/xlsx-sidecar-client'
 import { workbookRangeResultSchema } from '../src/shared/desktop-api'
 
 const execFileAsync = promisify(execFile)

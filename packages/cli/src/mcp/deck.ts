@@ -155,7 +155,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_build',
     description:
-      'Stage 3: build the .pptx from the checked pages. Refuses while an outline page has no file or a page disagrees with its entry. Then look at the result with slides_render and slides_audit; fix a page with deck_replace. At most two fix rounds.',
+      'Stage 3: build the .pptx from the checked pages. Refuses while an outline page has no file or a page disagrees with its entry. Then check the result with slides_audit and slides_read; fix a page with deck_replace. At most two fix rounds.',
     shape: {
       dir: DIR,
       out: z
@@ -199,7 +199,7 @@ export const DECK_TOOLS: DeckTool[] = [
           detail: {
             ...built.ok.detail,
             deck: dir,
-            next: `slides_render ${out} to look at every page, slides_audit for geometry; deck_replace rebuilds one page from a corrected spec`,
+            next: `slides_audit ${out} for geometry, slides_read to confirm the text; deck_replace rebuilds one page from a corrected spec`,
           },
         },
       }
@@ -244,7 +244,7 @@ export const DECK_TOOLS: DeckTool[] = [
           detail: {
             ...replaced.ok.detail,
             check: check.ok.detail,
-            next: `slides_render ${pptx} with slide ${index} to confirm`,
+            next: `slides_audit ${pptx} with slide ${index} to confirm`,
           },
         },
       }

@@ -322,11 +322,11 @@ export function opNamesSchema(catalog: OpCatalog): JsonSchema {
 /** `{ type: "array", items: { anyOf: [one object per callable op] } }` for a loaded catalog. */
 export function opsSchemaFromCatalog(catalog: OpCatalog): JsonSchema {
   const build =
-    catalog.domain === 'sheets'
-      ? sheetsVariant
-      : catalog.domain === 'docs'
-        ? docsVariant
-        : slidesVariant
+    catalog.domain === 'docs'
+      ? docsVariant
+      : catalog.domain === 'slides'
+        ? slidesVariant
+        : sheetsVariant
   const items = catalog.ops.filter((e) => e.available !== false).map(build)
   return { type: 'array', items: { anyOf: items } }
 }
@@ -382,20 +382,30 @@ export function xlsxDataSchema(): JsonSchema {
 }
 
 export type TypedKey =
-  'docs-ops' | 'sheets-ops' | 'slides-ops' | 'slides-op-names' | 'cells' | 'xlsx-data' | 'object'
+  | 'docs-ops'
+  | 'sheets-ops'
+  | 'slides-ops'
+  | 'slides-op-names'
+  | 'design-ops'
+  | 'text-ops'
+  | 'cells'
+  | 'xlsx-data'
+  | 'object'
 
 export type TypedSchemas = Record<TypedKey, JsonSchema>
 
 /** Every typed parameter schema the tool table refers to; the catalogs load once per process. */
 export async function loadTypedSchemas(): Promise<TypedSchemas> {
-  const [docs, sheets, slides] = await Promise.all(
-    (['docs', 'sheets', 'slides'] as const).map(loadCatalog),
+  const [docs, sheets, slides, design, text] = await Promise.all(
+    (['docs', 'sheets', 'slides', 'design', 'text'] as const).map(loadCatalog),
   )
   return {
     'docs-ops': opsSchemaFromCatalog(docs),
     'sheets-ops': opsSchemaFromCatalog(sheets),
     'slides-ops': opsSchemaFromCatalog(slides),
     'slides-op-names': opNamesSchema(slides),
+    'design-ops': opsSchemaFromCatalog(design!),
+    'text-ops': opsSchemaFromCatalog(text!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
     object: { type: 'object' },

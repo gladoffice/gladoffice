@@ -3,10 +3,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // the docs/markdown editor modules are typed against the DOM even though gladoffice runs them under jsdom
+    // the docs editor modules are typed against the DOM even though gladoffice runs them under jsdom
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["node"],
+    // the design validator is plain JavaScript (packages/templates/scripts/validate-core.mjs)
+    "allowJs": true,
     // resolve sibling source packages by path (worktree-safe, see pdf2docx/tsconfig.json)
     "paths": {
       "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],
@@ -27,14 +29,12 @@
     }
   },
   // ambient declarations travel with the sources gladoffice reuses: package module shims and the
-  // renderer window globals (window.desktop / window.markdownApi) the editor modules reference
+  // renderer window globals the docs editor modules reference
   "include": [
     "src",
     "tests",
     "../pdf2docx/src/bidi-js.d.ts",
     "../pptx-ops/src/raw.d.ts",
-    "../../apps/docs/src/renderer/env.d.ts",
-    "../../apps/markdown/src/renderer/env.d.ts",
-    "../../apps/markdown/src/renderer/types/wavedrom.d.ts"
+    "../../apps/docs/src/renderer/env.d.ts"
   ]
 }

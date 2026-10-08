@@ -50,3 +50,28 @@ export function readOpsInput(args: ParsedArgs, ctx: PathContext): { text: string
   throwIfOpsOverBudget(size, path)
   return { text: readFileSync(path, 'utf-8'), source: path }
 }
+
+/** `[op, …]` or `{ "ops": [op, …] }` from --ops text: a non-empty array, else a usage error. */
+export function parseOpsArray(text: string, source: string): unknown[] {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch (err) {
+    throw new CliError(
+      EXIT.usage,
+      `${source}: not valid JSON (${(err as Error).message})`,
+      undefined,
+      { reason: 'invalid_json' },
+    )
+  }
+  const ops = Array.isArray(parsed)
+    ? parsed
+    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { ops?: unknown }).ops)
+      ? (parsed as { ops: unknown[] }).ops
+      : null
+  if (!ops?.length)
+    throw new CliError(EXIT.usage, `${source}: expected a non-empty array of ops`, undefined, {
+      reason: 'invalid_argument',
+    })
+  return ops
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runCli, type RunOptions } from '../src/cli'
@@ -29,17 +29,6 @@ export async function run(argv: string[], opts: Omit<RunOptions, 'io'> = {}): Pr
 
 export function tempDir(): string {
   return mkdtempSync(join(tmpdir(), 'gladoffice-test-'))
-}
-
-/** A stand-in for the GladOffice binary (GLADOFFICE_APP_BIN): copies a prepared PDF to --out and prints the envelope. */
-export function fakeApp(dir: string, pdf: string): string {
-  const fake = join(dir, 'fake-gladoffice.sh')
-  writeFileSync(
-    fake,
-    `#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = "--out" ]; then out="$2"; fi; if [ "$1" = "--to" ]; then to="$2"; fi; shift; done\n[ "$to" = "pdf" ] || exit 9\ncp "${pdf}" "$out"\necho '{"status":"ok","summary":"exported"}'\n`,
-  )
-  chmodSync(fake, 0o755)
-  return fake
 }
 
 /** A valid PDF with real Helvetica text, one page per entry; enough for page counting, text reading and conversion. */
@@ -79,4 +68,30 @@ export function writeMinimalPdf(
   body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R${infoRef} >>\nstartxref\n${xref}\n%%EOF\n`
   writeFileSync(path, body, 'latin1')
   return path
+}
+
+/** A two-sheet workbook built with `create --type xlsx`, so no generated fixture is needed. */
+export async function makeWorkbook(dir: string, name = 'book.xlsx'): Promise<string> {
+  const table = join(dir, `${name}.json`)
+  writeFileSync(
+    table,
+    JSON.stringify({
+      sheets: [
+        {
+          name: 'Sales',
+          rows: [
+            ['item', 'qty'],
+            ['Apple', 3],
+            ['Pear', 5],
+            ['total', '=SUM(B2:B3)'],
+          ],
+        },
+        { name: 'Notes', rows: [['note'], ['hello']] },
+      ],
+    }),
+  )
+  const out = join(dir, name)
+  const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
+  if (r.code !== 0) throw new Error(`create xlsx failed: ${r.stderr}`)
+  return out
 }
