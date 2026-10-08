@@ -5,7 +5,9 @@
  * and the per-template test suite (src/templates.test.ts) so the two can never
  * drift. `validateTemplate` returns an array of human-readable error strings
  * (empty = valid) for a single parsed template; it does NOT prefix the filename
- * (callers add their own context).
+ * (callers add their own context). `validateDocument` applies the same page and
+ * element rules to a saved design (.oab), without the catalog metadata a
+ * template needs (the gladoffice CLI's `design check`).
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -246,12 +248,28 @@ export function validateTemplate(t, fname, cat) {
         errors.push(`i18n.${loc}.tags needs >=3 entries`)
     }
   }
+  const usedAssets = new Set()
+  errors.push(...validatePages(t, cat, { minElements: 2, usedAssets }))
+  if (!Array.isArray(t.pages) || !t.pages.length) return errors
+  let assetBytes = 0
+  for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
+  if (assetBytes > ASSET_LIMITS.templateBytes)
+    errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
+  return errors
+}
+
+/**
+ * The page and element rules shared by templates and documents. `minElements`
+ * is the template floor (a template page needs at least two elements; a
+ * document page may be empty); `usedAssets` collects the `asset:` images.
+ */
+function validatePages(t, cat, { minElements, usedAssets = new Set() }) {
+  const errors = []
   if (!Array.isArray(t.pages) || !t.pages.length) {
     errors.push('pages required')
     return errors
   }
-  // per-template view of the catalog that records which assets the pages use
-  const usedAssets = new Set()
+  // per-document view of the catalog that records which assets the pages use
   const catWithUsage = { ...cat, usedAssets, pageIds: new Set(t.pages.map((p) => p.id)) }
   for (let i = 0; i < t.pages.length; i++) {
     const p = t.pages[i]
@@ -270,16 +288,34 @@ export function validateTemplate(t, fname, cat) {
     )
       errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
     checkFill(errors, p.background, `page ${i} background`)
-    if (!Array.isArray(p.elements) || p.elements.length < 2)
-      errors.push(`page ${i}: needs at least 2 elements`)
+    if (!Array.isArray(p.elements) || p.elements.length < minElements)
+      errors.push(
+        minElements > 0
+          ? `page ${i}: needs at least ${minElements} elements`
+          : `page ${i}: elements must be an array`,
+      )
     else
       p.elements.forEach((el) =>
         checkElement(errors, el, t.width, p.height ?? t.height, `page${i}`, catWithUsage),
       )
   }
-  let assetBytes = 0
-  for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
-  if (assetBytes > ASSET_LIMITS.templateBytes)
-    errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
+  return errors
+}
+
+/** Validate one saved design document (.oab content). Returns error strings. */
+export function validateDocument(doc, cat) {
+  const errors = []
+  if (doc?.schema !== 1) errors.push('schema must be 1')
+  if (typeof doc?.name !== 'string') errors.push('name must be a string')
+  if (
+    typeof doc?.width !== 'number' ||
+    typeof doc?.height !== 'number' ||
+    doc.width < 1 ||
+    doc.height < 1
+  )
+    errors.push('bad dimensions')
+  if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
+    errors.push(`unknown kind "${doc.kind}"`)
+  errors.push(...validatePages(doc ?? {}, cat, { minElements: 0 }))
   return errors
 }
