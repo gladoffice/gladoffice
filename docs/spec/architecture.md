@@ -1,0 +1,113 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Architecture
+
+## Repository layout (target)
+
+| Path                  | What                                                                                                                                                                               | License          |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `apps/web`            | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
+| `apps/docs`           | Word editor. React island now, Svelte UI in phase 6. Tiptap + `docx-engine`                                                                                                        | Apache-2.0 + MIT |
+| `apps/sheets`         | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
+| `apps/slides`         | GenOffice Slides, kept as the PPTX compatibility mode                                                                                                                              | Apache-2.0 + MIT |
+| `apps/pdf`            | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
+| `apps/code`           | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
+| `packages/artboard`   | artboard editor (Svelte 5): Design, Web & App and the new Slides canvas                                                                                                        | Apache-2.0              |
+| `packages/templates`  | artboard template library, validator, search index                                                                                                                             | MIT              |
+| `packages/platform`   | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
+| `packages/ui`         | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
+| `packages/i18n`       | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
+| `packages/ai-web`     | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
+| `packages/agent-core` | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
+| `packages/cli`        | Node CLI and MCP server for outside agents                                                                                                                                         | Apache-2.0       |
+| Engines               | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
+| `apps/desktop`        | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
+
+Removed:
+
+- The Electron shell `apps/shell` and `electron-utils`.
+- Every `src/main` and `src/preload`.
+- The GenOffice Markdown, HTML and PDF editors.
+- `ai-search`, Genspark cloud commands, and the Flatpak, Nix and Docker packaging.
+- The gladoffice-pdf and artboard Tauri shells, CI and npm installer.
+
+## Editor contract
+
+Every editor module exports one function. The contract is framework-free and lives in
+`@gladoffice/platform`:
+
+```ts
+interface EditorModule {
+  mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
+}
+interface EditorContext {
+  file?: OfficeFile // absent for a new document
+  platform: Platform
+  lang: Lang // current UI language
+  theme: 'light' | 'dark'
+  ai: boolean // a provider is configured; AI UI is hidden otherwise
+  onDirty(dirty: boolean): void
+  onTitle(title: string): void
+  request(command: 'save' | 'save-as' | 'open' | 'home'): void
+}
+interface EditorHandle {
+  save(): Promise<OfficeFile> // serialize only; the shell writes the file
+  dispose(): void
+  focus?(): void
+  setLang?(lang: Lang): void // live switch, no reload
+  setTheme?(theme: 'light' | 'dark'): void
+  setAi?(available: boolean): void
+  agent?: AgentSurface // see ai.md
+}
+```
+
+- **Svelte editors** (Code & Text, Design, Web & App, new Slides, and later Docs and
+  Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from
+  shared stores, so a switch reaches them without any messaging.
+- **React islands** (GenOffice Docs, Sheets and Slides, and gladoffice-pdf) run in a
+  same-origin iframe (`editor.html`). The shell talks to the island over one
+  `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
+  `focus` and `dispose`. The island runtime turns these into the `EditorHandle` calls
+  above. This is how their global CSS and `window.*` desktop bridges are kept away from
+  the shell.
+- An island is deleted as soon as its Svelte replacement passes the same acceptance
+  tests.
+
+## Build and hosting
+
+- **Vite 7 builds one static site.** The shell's initial JavaScript stays under
+  150 KB Brotli, measured by `tools/check-web-build.mjs`. Every editor, engine, WASM
+  file, font and template loads lazily.
+- **Service worker.** It precaches the shell, caches editor chunks after first use, and
+  never caches AI traffic. The PWA manifest makes GladOffice installable and registers file
+  handlers for its formats.
+- **Cloudflare Pages (free plan) limits:**
+  - at most 20,000 files;
+  - at most 25 MiB per file;
+  - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
+    assets.
+
+  The build fails if either limit is exceeded (`check-web-build`).
+
+- **Fonts.** Template fonts and gladoffice-pdf's regional fonts are served from our origin.
+  The font catalog lists only self-hosted families. A family is loaded when it is first
+  used.
+- **Large data.** Templates are stored one JSON file each, with a compact search index.
+  OCR language data uses tessdata `fast` models, fetched on demand from our origin.
+
+## Desktop (phase 10)
+
+- `apps/desktop` is a Tauri 2 shell that loads the same static build.
+- Native open and save go through `@gladoffice/platform`; the Tauri implementation of the
+  file API sits behind the same interface.
+- Bundles: Windows `nsis`, macOS `dmg` (arm64 and x64) and Linux `deb`. AppImage and rpm
+  are not built.
+- File associations: docx, xlsx, pptx, pdf, oab, md and txt.
+
+## Dependency rules
+
+- The shell never imports an editor, engine or WASM module statically.
+- An engine package never imports UI code, the DOM or the shell.
+- `apps/*` never import each other. Shared code moves to a package.
+- React appears only inside island editors. Svelte appears in the shell, `packages/ui`
+  and Svelte editors.

@@ -1,0 +1,54 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Quality
+
+## Tests
+
+| Level           | Tool                                  | Where                        | Runs                           |
+| --------------- | ------------------------------------- | ---------------------------- | ------------------------------ |
+| Unit            | Vitest                                | each package's `tests/`      | `npm run test:all`             |
+| Engine fidelity | Vitest and fixtures                   | engine packages, `fixtures/` | `npm run test:all`             |
+| Browser E2E     | Playwright: Chromium, Firefox, WebKit | `e2e/web/`                   | against a preview on port 4174 |
+| Build checks    | Node scripts                          | `tools/check-*.mjs`          | after every web build          |
+
+- **Test-driven.** A behaviour change starts with a failing test named after the spec's
+  acceptance line.
+- **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
+  suite. They keep passing, with only selector changes, through every phase.
+
+## CI (`.github/workflows`)
+
+- Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on
+  all three engines.
+- macOS and Windows: the build, unit tests, and E2E on Chromium plus the platform's own
+  engine (WebKit on macOS). The Tauri bundle is built on each OS in phase 10.
+- **Status:** these jobs exist but have never run, because the GitHub remote does not
+  exist yet. Locally only Linux is tested.
+
+## Budgets
+
+- Initial shell JavaScript: at most 150 KB Brotli. Today it is about 20 KB. Record the
+  new baseline in `TODO.md` whenever it moves by more than 5 KB.
+- No editor, engine, WASM or font request before first contentful paint.
+- Static output must fit Cloudflare Pages: no more than 20,000 files and no file over
+  25 MiB.
+- Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.
+
+## Code
+
+- **KISS.** One way to do a thing. A file over about 800 lines or a component with many
+  unrelated states is a smell; split it while you are working in it.
+- **Delete promptly.** `knip` runs in CI to report unused files, exports and
+  dependencies.
+- **Theme tokens only** in component CSS (`check-theme-colors`).
+- **English** in code and tracked docs (`check-english-comments`).
+- **Licence headers and inventory:** `npm run licenses` and
+  `tools/gen-third-party-notices.mjs`.
+
+## Release checks (manual, before each release)
+
+- Real BYOK CORS check with each provider (needs paid keys).
+- Native File System Access save in place in Chrome or Edge.
+- Install as a PWA, then open a `.docx` from the OS.
+- Desktop bundles install and open files on Windows, macOS and Linux (deb).

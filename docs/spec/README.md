@@ -1,0 +1,106 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# GladOffice v1 specification
+
+GladOffice is a free office suite that runs entirely in the browser, with no account and no
+tracking. It is open-source and local, and AI is optional with the user's own key. It is
+hosted as static files on Cloudflare Pages at https://gladoffice.org and is also packaged
+as a desktop app (Tauri).
+
+This directory is the source of truth for behaviour. Change a spec before changing the
+behaviour it describes, and phrase acceptance criteria as test names.
+
+| Spec                               | Covers                                                            |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| [architecture.md](architecture.md) | Repository layout, editor contract, build, hosting, packaging     |
+| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, settings     |
+| [editors.md](editors.md)           | Each editor category: scope, sources, acceptance                  |
+| [i18n.md](i18n.md)                 | Languages, live switching, glossary, translation process          |
+| [ai.md](ai.md)                     | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
+| [quality.md](quality.md)           | Tests, CI, budgets, licensing, release checks                     |
+
+## Strategy: new shell, same engines
+
+GenOffice's format engines (DOCX, PPTX, XLSX and PDF-to-DOCX) are kept. They are large,
+well tested and free of React and Electron. The shell and every editor UI are rewritten
+in Svelte 5, one editor at a time. Until an editor is rewritten, its existing React UI
+runs unchanged inside the new shell as an isolated island, so no feature regresses.
+
+## Decisions
+
+### Decided by the user (2026-10-08)
+
+1. Prune this repository in place and keep its history and the `upstream` remote.
+   Engine packages stay as close to GenOffice as possible, so upstream engine fixes can
+   be cherry-picked.
+2. gladoffice-pdf and artboard are imported with their history. GladOffice becomes their
+   only source. svg-editor is not merged in v1. No code is taken from bento.
+3. **PDF** is gladoffice-pdf. GenOffice PDF strengths (for example the browser PDF-to-DOCX
+   converter) are added to it.
+4. **Slides** is a new Svelte editor built on the artboard canvas, with rich text,
+   PPTX import and export through `pptx-engine`, and artboard's presentation
+   templates. The GenOffice Slides editor stays as a _compatibility mode_ for complex
+   PPTX files until the new editor reaches parity.
+5. **Design** (Canva-like) and **Web & App design** are artboard. Web & App design
+   exports pixel-accurate HTML, and with a configured AI key it can also produce
+   semantic, responsive code. The GenOffice HTML editor is dropped.
+6. **Code & Text** is CodeMirror 6, with a split preview (which can be turned off) for
+   Markdown, HTML and SVG. It is also the fallback editor for any text file. The
+   GenOffice Markdown editor is dropped.
+7. Genspark's AI features and cloud services are removed. The agent core stays. Each
+   editor gets an in-app agent panel that uses the user's own key. Outside agents use a
+   Node CLI and MCP server (`npx gladoffice`) that read and write files.
+8. Templates have AI hooks: generation in the app with the user's key, plus prompts and
+   skills so Claude Code or Codex can author templates during development.
+9. Theme: two states. The first visit follows the system.
+10. Language: the UI is in all 21 languages, including the gladoffice-pdf and artboard
+    UI. Template text stays in English, French and Chinese. The language menu opens on
+    hover or tap. Switching is live, without a reload.
+11. Fonts and OCR data are self-hosted. There are no third-party requests.
+12. Packaging: web and PWA first. Tauri desktop builds: Windows `nsis`, macOS `dmg` and
+    Linux `deb`. No AppImage and no rpm.
+13. Spec-driven and test-driven work. KISS. Reuse code and delete what is not needed.
+14. Testing runs on this Linux machine now. The macOS and Windows CI jobs are prepared
+    but have not been run yet.
+15. Commit freely but never push. The remote `gladoffice/gladoffice` does not exist yet.
+
+### Decided by the agent (change if you disagree)
+
+- **Package manager.** Stay on npm workspaces. The imported pnpm projects are converted;
+  `workspace:*` becomes `*`.
+- **Toolchain.** Stay on Vite 7 with `@sveltejs/vite-plugin-svelte` 6 and TypeScript 5.9.
+  artboard used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
+  separate later step.
+- **Editor isolation.**
+  - React islands (GenOffice Docs, Sheets and Slides compatibility mode, and gladoffice-pdf)
+    run in same-origin iframes. This keeps their global CSS and `window.*` bridges
+    contained.
+  - Svelte editors mount directly in the shell page.
+- **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`, `apps/slides`
+  and `apps/pdf` are the editors, and `apps/pdf` is gladoffice-pdf. `apps/code` is the new
+  CodeMirror editor. artboard's editor becomes `packages/artboard` and its templates
+  `packages/templates`.
+- **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
+  Web & App, Code & Text.
+- **Storage model.** Every editor works on files.
+  - Design, Web & App and new Slides documents are saved as `.oab` (an artboard JSON
+    project) or exported.
+  - Recent files and recovery copies live in IndexedDB, through `@gladoffice/platform`.
+
+## Phases
+
+The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
+
+| Phase | Deliverable                                                                                           |
+| ----- | ----------------------------------------------------------------------------------------------------- |
+| 0     | Specs, `AGENTS.md`, removal of the Electron, Genspark cloud and dead code; build and E2E still green  |
+| 1     | Svelte 5 shell; Docs, Sheets, Slides and the old PDF mounted unchanged; existing E2E ported and green |
+| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                                     |
+| 3     | gladoffice-pdf replaces the PDF editor; it gains GenOffice's browser conversions; 21 languages            |
+| 4     | Design (artboard) in the shell; template gallery on Home; self-hosted fonts; AI template hooks    |
+| 5     | Web & App design category with HTML export                                                            |
+| 6     | Docs UI rewritten in Svelte (Tiptap and docx-engine unchanged)                                        |
+| 7     | Sheets chrome in Svelte around Univer                                                                 |
+| 8     | New Slides on the artboard canvas with rich text and PPTX import and export                           |
+| 9     | In-app agent panels; CLI and MCP without cloud or Electron                                            |
+| 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                        |

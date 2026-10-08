@@ -1,0 +1,91 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Working in this repository
+
+Rules for every coding agent (Claude Code, Codex, others) and human contributor.
+Read `docs/spec/README.md` before changing behaviour, and `TODO.md` for where the
+work stands. The repository is the memory: record decisions in the specs and
+progress in `TODO.md`, never only in a chat.
+
+## Hard rules
+
+- **Never push, never deploy.** Commits are fine. The remote
+  (`https://github.com/gladoffice/gladoffice`) does not exist yet.
+- **Engine packages are upstream code.** `packages/{docx-engine,pptx-engine,pptx-render,
+pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-gate}`
+  stay at these paths and as close to GenOffice as possible, so upstream fixes can be
+  cherry-picked (`git cherry-pick` from the `upstream` remote). Put GladOffice additions
+  in other packages. Each unavoidable engine edit gets a `Modified by GladOffice:` header line.
+- **Spec first, test first.** Change or add the spec, write the failing test, then
+  the code. Acceptance criteria in the specs are phrased as test names.
+- **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,
+  dependencies and files as soon as nothing uses them.
+- **No third-party requests at runtime.** Fonts, OCR data and templates are served
+  from our own origin. The only outgoing requests are the user's own AI provider,
+  and only after they configure a key and press Send.
+- **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
+  first line. Files from GenOffice stay Apache-2.0 and say `Modified by GladOffice: …`
+  when changed. gladoffice-pdf and artboard code is Apache-2.0 (same author as GladOffice).
+  Record copied assets in `ASSET-MODIFICATIONS.md`.
+- **English** in code, comments, commit messages and tracked `.md` files
+  (`npm run check:english-comments`). Chat with the user in their language.
+
+## Who does what
+
+- Several agents may work at once. Give each one its own git worktree and a
+  disjoint set of files; merge through commits, not by editing the same tree.
+- **Translations are never written or reviewed by the coordinating model.**
+  Delegate them: Claude Code → a Sonnet 5.5 subagent at high effort
+  (`model: 'sonnet'`, `effort: 'high'`); Codex → Sol 6.1 at high effort.
+  Give the translator the English source, the glossary in `docs/spec/i18n.md`
+  and the placeholder rules.
+- Coding subagents on Claude Code use Opus 5.5.
+
+## Commands
+
+```bash
+npm install
+npm run dev                     # Vite dev server (the user's own, usually :4173)
+npm run build:web               # static build into dist/
+node tools/check-web-build.mjs  # bundle graph and initial-JS budget
+npm run typecheck:all
+npm run test:all
+```
+
+End-to-end tests run against a preview on **port 4174**, never the user's 4173:
+
+```bash
+(cd apps/web && npx vite preview --config vite.config.ts --port 4174 --strictPort &)
+GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwright.config.ts \
+  --project=chromium --timeout 60000 --max-failures 3
+```
+
+- Keep runs short: `--max-failures`, one project first, then the other engines.
+- WebKit on this Linux box needs
+  `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
+- Stop servers by port (`ss -ltnp | grep ':4174 '`, then `kill <pid>`), never with
+  `pkill -f`.
+- macOS and Windows run in CI only (`.github/workflows`); keep tests portable
+  (no hard-coded `/`, no Linux-only binaries).
+
+## UI rules
+
+- **Theme:** two states, light and dark. The first visit follows the system; a
+  choice is stored in `localStorage['gladoffice-theme']`. Colours come from the tokens
+  in `packages/ui/src/tokens.css`; never write raw colours in component CSS
+  (`npm run check:theme-colors`). Document content (page fills, slide content,
+  exports) never uses chrome tokens and exports identically in both themes.
+- **Language:** 21 languages (`@gladoffice/i18n`). Switching is live, with no reload.
+  English is in the initial bundle; other languages load on demand. Every UI
+  string has a key; dictionaries are checked with `satisfies` against the source
+  language so a missing key is a type error.
+- **AI:** every AI control is hidden until the user configures a provider. AI
+  edits go through the same undoable operations as the user's own edits.
+- Brand: GladOffice. Never show GenOffice, Genspark, GladOffice PDF or Artboard names
+  in the UI; attribution lives in NOTICE and README.
+
+## Repository map
+
+See `docs/spec/architecture.md`. In short: `apps/web` is the Svelte 5 shell and
+static build; `apps/*` are editors; `packages/*` are engines and shared libraries;
+`packages/cli` is the Node CLI and MCP server for outside agents.
