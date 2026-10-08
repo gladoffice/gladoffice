@@ -7,8 +7,9 @@
 // text, zh-UI matchers), as are the AI prompt guides (runtime resources that
 // legitimately show CJK examples), translated READMEs under an i18n directory,
 // the language-switcher line that names those translations, the maintainer's
-// own progress ledger (TODO.md) and the archived handoff notes (handoff/).
-// Modified by GladOffice: ledger and handoff exceptions.
+// own progress ledger (TODO.md), the archived handoff notes (handoff/) and the
+// language table in docs/spec/i18n.md, which names each language in itself.
+// Modified by GladOffice: ledger, handoff and language-table exceptions.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -42,7 +43,8 @@ for (const file of git.stdout.trim().split('\n')) {
         : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
             line.match(/^\s*\*(.*)$/) ??
             line.match(/\/\*(.*)$/))?.[1]
-    if (text !== undefined && HAN.test(text) && !line.includes('lang-switcher')) {
+    const languageTable = file === 'docs/spec/i18n.md' && line.trimStart().startsWith('|')
+    if (text !== undefined && HAN.test(text) && !line.includes('lang-switcher') && !languageTable) {
       violations.push(`  ${file}:${index + 1}: ${line.trim()}`)
     }
   })
