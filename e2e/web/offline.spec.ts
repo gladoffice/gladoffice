@@ -2,6 +2,18 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, dropFile } from './helpers'
 
+// Playwright's WebKit fails every navigation while context.setOffline(true) is
+// active, even one a service worker answers without touching the network (a
+// bare page reproduces it). Run the online half there, then stop explicitly.
+function webkitCannotEmulateOffline(browserName: string): boolean {
+  if (browserName !== 'webkit') return false
+  test.info().annotations.push({
+    type: 'limitation',
+    description: 'Offline navigation is not emulable in Playwright WebKit; offline half not run.',
+  })
+  return true
+}
+
 test('loaded shell and editor reopen offline; service worker stores only build assets', async ({
   page,
   context,
@@ -59,6 +71,7 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   ).toBe(true)
   expect(cached.some((url) => url.endsWith('offline.md'))).toBe(false)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
+  if (webkitCannotEmulateOffline(browserName)) return
   await context.setOffline(true)
   await page.reload()
   if (browserName === 'chromium') {
@@ -81,6 +94,7 @@ test('loaded shell and editor reopen offline; service worker stores only build a
 test('an editor prefetched on Home can be opened for the first time offline', async ({
   page,
   context,
+  browserName,
 }) => {
   await fallbackFileApis(page)
   const completed = new Set<string>()
@@ -123,6 +137,7 @@ test('an editor prefetched on Home can be opened for the first time offline', as
   })
   expect(bootstrapCached).toBe(true)
   await expect(page.locator('iframe')).toHaveCount(0)
+  if (webkitCannotEmulateOffline(browserName)) return
   await context.setOffline(true)
   await page.getByRole('button', { name: 'New Markdown', exact: true }).click()
   const offline = await editor(page, 'markdown')

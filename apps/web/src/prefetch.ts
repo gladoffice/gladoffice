@@ -55,6 +55,10 @@ export async function prefetchEditor(kind: EditorKind, intent = false): Promise<
           name: 'gladoffice-wasm-prefetch',
         })
         compiler.postMessage(url.href)
+      } else if (!document.createElement('link').relList.supports('prefetch')) {
+        // Safari has no rel=prefetch. A plain same-origin fetch still passes
+        // through the service worker, which caches the build asset for offline use.
+        void fetch(url, { priority: intent ? 'auto' : 'low' } as RequestInit).catch(() => {})
       } else {
         const link = document.createElement('link')
         link.rel = 'prefetch'
