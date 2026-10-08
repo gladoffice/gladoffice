@@ -33,6 +33,46 @@ provider is configured.
   - `formulas recalculate`
   - `Sheets chrome follows language and theme live`
 
+### Sheets chrome (phase 7)
+
+- **Scope.** The island stays an iframe and Univer stays the grid. Svelte 5 (runes) owns
+  the editor frame: the header (shared `FileMenu.svelte`, quick-access Save, Undo, Redo
+  and AutoSave), the ribbon tabs including the contextual Chart Design tab, every ribbon
+  menu, the status bar with its statistics menu and zoom, the Go To button in the
+  formula bar, and the dialogs the ribbon and the keyboard open.
+- **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
+  buttons and menu options as data. Every entry runs a command string; the ribbon,
+  its menus and the keyboard shortcuts all go through the same dispatcher. Strings that
+  open a dialog are handled by the chrome; every other string goes to the existing
+  dispatcher (`ribbon-actions.ts`), which edits the workbook through Univer's facade
+  and command API.
+- **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
+  exists before Univer starts. The React controller (`App.tsx`) then publishes a state
+  snapshot to a `$state` store and renders only what stays React into slots of the
+  frame.
+- **Stays React, for now:** the AI panel and selection prompt (phase 9b), the
+  find-and-replace panel (it registers with Univer's layout and find services), the
+  watch window, slicer and timeline panels and the chart format panes (floating grid
+  layers that edit workbook objects), and the grid overlays (charts, pictures,
+  cross-highlight, trace arrows, validation lists).
+- **Strings.** The chrome reuses the Sheets dictionaries (`zh` defines the key set, 21
+  languages). A string the dictionaries lack goes into `src/chrome/strings.ts` (English
+  source) with one shard per language under `src/chrome/i18n/`.
+- **Language and theme.** The chrome reads the language from its store; the island
+  runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
+  dictionaries. Colours come from the tokens, so the theme switch needs no code.
+  AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
+  provider is configured.
+- **Acceptance:**
+  - `Sheets chrome follows language and theme live`
+  - `the ribbon renders every tab from the command registry`
+  - `every registry command is handled by the chrome or the dispatcher`
+  - `Sheets dialogs: aria-modal, Escape closes, Tab stays inside`
+  - `ribbon header z-order lift` (a ribbon popover lifts the header; a dialog's does not)
+  - `every chrome dictionary has every English key with the same placeholders`
+  - The existing Sheets E2E: corpus round trips, cell edit keeps other ZIP members,
+    context menu, phone width, File menu on Linux and macOS, AI visibility.
+
 ## Presentation (Slides)
 
 - **New Slides (phase 8).** A Svelte editor on the `packages/artboard` canvas.
