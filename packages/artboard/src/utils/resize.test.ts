@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createImage, createPage, createShape, createText } from './factory'
 import { resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
+import { styleRange } from '../text/runs'
 
 const square = { width: 1080, height: 1080 }
 const story = { width: 1080, height: 1920 }
@@ -100,5 +101,17 @@ describe('copyPages (templates applied inside the editor)', () => {
     const pages = copyPages(site(), { width: 720, height: 450 })
     expect(pages[0].height).toBe(1800)
     expect(pages[1].height).toBe(1500)
+  })
+})
+
+describe('resize with text runs', () => {
+  it('scaling a text box scales run font sizes', () => {
+    const doc = createDocument(square)
+    const el = createText({ x: 0, y: 0, width: 1080, height: 40, fontSize: 24, text: 'Big word' })
+    styleRange(el, 4, 8, { fontSize: 48 })
+    doc.pages[0].elements.push(el)
+    resizePageContent(doc.pages[0], square, { width: 540, height: 540 })
+    expect(el.fontSize).toBe(12)
+    expect(el.paragraphs?.[0].runs[1].fontSize).toBe(24)
   })
 })

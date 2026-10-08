@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '../types'
 import { clonePageWithNewIds } from './resize'
+import { replaceText } from '../text/runs'
 
 /**
  * Bulk create: a page containing {{Field}} placeholders is duplicated once per
@@ -83,7 +84,7 @@ export function bulkPages(page: Page, records: Record<string, string>[]): Page[]
     const copy = clonePageWithNewIds(page)
     const visit = (els: CanvasElement[]) => {
       for (const el of els) {
-        if (el.type === 'text') el.text = fillFields(el.text, values)
+        if (el.type === 'text') replaceText(el, (text) => fillFields(text, values))
         else if (el.type === 'group') visit(el.children)
       }
     }

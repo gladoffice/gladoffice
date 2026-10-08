@@ -14,6 +14,7 @@ import {
 } from './recolor'
 import { colorKey, contrastRatio, formatColor, luminance, parseColor } from './color'
 import type { TextElement } from '../types'
+import { styleRange } from '../text/runs'
 
 describe('color parsing', () => {
   it('normalizes hex and rgba', () => {
@@ -180,5 +181,30 @@ describe('fixTextContrast', () => {
     expect((d.pages[0].elements[1] as never as { children: TextElement[] }).children[0].color).toBe(
       '#eeeeee',
     )
+  })
+})
+
+describe('recolour with text runs', () => {
+  const doc = () => {
+    const d = createDocument({ width: 100, height: 100 })
+    d.pages[0].background = '#ffffff'
+    const el = createText({ text: 'Hello world', color: '#1f232d' })
+    styleRange(el, 6, 11, { color: '#ff0000' })
+    d.pages[0].elements.push(el)
+    return { d, el: () => d.pages[0].elements[0] as TextElement }
+  }
+
+  it('recolour maps run colours and the palette lists them', () => {
+    const { d, el } = doc()
+    expect(designPalette(d)).toContain('#ff0000')
+    mapDocColors(d, replaceColorFn('#ff0000', '#00ff00'))
+    expect(el().paragraphs?.[0].runs[1].color).toBe('#00ff00')
+  })
+
+  it('makes run colours readable too', () => {
+    const { d, el } = doc()
+    mapDocColors(d, replaceColorFn('#ff0000', '#fefefe'))
+    fixTextContrast(d, ['#000000', '#ffffff'])
+    expect(el().paragraphs?.[0].runs[1].color).toBe('#000000')
   })
 })

@@ -2,6 +2,7 @@
 import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace } from './hosted'
 import { familyFaces, fontFaceRule } from './loader'
+import { allRuns, resolveStyle } from '../text/runs'
 
 /** A font file an export carries, with the rule that declares it. */
 export interface EmbeddedFont {
@@ -21,16 +22,27 @@ export interface EmbeddedLicense {
   bytes: Uint8Array
 }
 
-/** Text and weights per family on the given pages. */
-function usage(pages: Page[]): Map<string, { weights: Set<number>; chars: Set<number> }> {
+/** Text and weights per family on the given pages (each run counts in its own font). */
+export function usage(pages: Page[]): Map<string, { weights: Set<number>; chars: Set<number> }> {
   const out = new Map<string, { weights: Set<number>; chars: Set<number> }>()
+  const add = (family: string, weight: number, text: string) => {
+    if (!HOSTED[family]) return
+    let u = out.get(family)
+    if (!u) out.set(family, (u = { weights: new Set(), chars: new Set() }))
+    u.weights.add(weight)
+    for (const ch of text) u.chars.add(ch.codePointAt(0)!)
+  }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
-      if (el.type === 'text' && HOSTED[el.fontFamily]) {
-        let u = out.get(el.fontFamily)
-        if (!u) out.set(el.fontFamily, (u = { weights: new Set(), chars: new Set() }))
-        u.weights.add(el.fontWeight)
-        for (const ch of el.text) u.chars.add(ch.codePointAt(0)!)
+      if (el.type === 'text') {
+        // plain text and list markers render in the base font
+        if (!el.paragraphs) add(el.fontFamily, el.fontWeight, el.text)
+        else if (el.listStyle && el.listStyle !== 'none')
+          add(el.fontFamily, el.fontWeight, '•0123456789.')
+        for (const run of el.paragraphs ? allRuns(el) : []) {
+          const s = resolveStyle(el, run)
+          add(s.fontFamily, s.fontWeight, run.text)
+        }
       }
       if (el.type === 'group') visit(el.children)
     }
