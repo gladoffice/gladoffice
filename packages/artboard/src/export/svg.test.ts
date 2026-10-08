@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { GroupElement } from '../types'
 import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
 import { pageToSvg, scalePath } from './svg'
+import { styleRange } from '../text/runs'
 
 function parse(svg: string) {
   const dom = new DOMParser().parseFromString(svg, 'image/svg+xml')
@@ -164,6 +165,48 @@ describe('pageToSvg', () => {
       'a long',
       'line',
     ])
+  })
+
+  it('svg export writes a tspan per run', () => {
+    const d = doc()
+    const el = createText({ text: 'Hello world\nnext', fontSize: 20, underline: true })
+    styleRange(el, 6, 11, { fontWeight: 700, color: '#ff0000', fontSize: 40, underline: false })
+    d.pages[0].elements = [el]
+    const dom = parse(pageToSvg(d, 0))
+    const text = dom.querySelector('text')!
+    // with runs, decoration is per run
+    expect(text.getAttribute('text-decoration')).toBeNull()
+    const spans = Array.from(dom.querySelectorAll('tspan'))
+    expect(spans.map((t) => t.textContent)).toEqual(['Hello ', 'world', 'next'])
+    const [hello, world, next] = spans
+    expect(hello.getAttribute('x')).toBe('0')
+    expect(hello.getAttribute('text-decoration')).toBe('underline')
+    // the second run flows on from the first
+    expect(world.getAttribute('x')).toBeNull()
+    expect(world.getAttribute('font-weight')).toBe('700')
+    expect(world.getAttribute('fill')).toBe('#ff0000')
+    expect(world.getAttribute('font-size')).toBe('40')
+    expect(world.getAttribute('text-decoration')).toBeNull()
+    expect(next.getAttribute('x')).toBe('0')
+
+    // measured segments carry their run style and position
+    const measured = parse(
+      pageToSvg(d, 0, {
+        measure: () => [
+          {
+            y: 30,
+            segments: [
+              { x: 0, text: 'Hello', style: {} },
+              { x: 60, text: 'world', style: { fontWeight: 700, letterSpacing: 0.1 } },
+            ],
+          },
+        ],
+      }),
+    )
+    const [, bold] = Array.from(measured.querySelectorAll('tspan'))
+    expect(bold.getAttribute('x')).toBe('60')
+    expect(bold.getAttribute('font-weight')).toBe('700')
+    expect(bold.getAttribute('letter-spacing')).toBe('2')
   })
 
   it('groups translate their children; lines are drawn; escapes text', () => {

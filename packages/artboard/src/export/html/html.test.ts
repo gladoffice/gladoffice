@@ -7,6 +7,7 @@ import { createDocument, createImage, createPage, createText } from '../../utils
 import { extractAssets, pageSlugs } from './assets'
 import { renderPageMarkup } from './render'
 import { buildHtmlFiles, exportHtml } from './bundle'
+import { styleRange } from '../../text/runs'
 
 const PNG = `data:image/png;base64,${btoa('png-bytes')}`
 
@@ -101,6 +102,23 @@ describe('renderPageMarkup', () => {
     expect(box.querySelector('[data-el-id="b"]')?.getAttribute('data-name')).toBe(
       'Body copy that goes on',
     )
+  })
+
+  it('html export renders run spans', () => {
+    const d = doc()
+    const el = createText({ id: 'r', text: 'Hello world', listStyle: 'bullet' })
+    styleRange(el, 6, 11, { fontWeight: 700, color: '#ff0000', fontFamily: 'Lora' })
+    d.pages[0].elements = [el, createText({ id: 'p', text: 'plain' })]
+    const box = document.createElement('div')
+    box.innerHTML = renderPageMarkup(d, 0, () => null)
+    const spans = Array.from(box.querySelectorAll<HTMLElement>('[data-el-id="r"] [data-run]'))
+    expect(spans.map((s) => s.textContent)).toEqual(['Hello ', 'world'])
+    expect(spans[1].style.fontWeight).toBe('700')
+    expect(spans[1].style.color).toBe('rgb(255, 0, 0)')
+    expect(spans[1].style.fontFamily).toContain('Lora')
+    // the marker stays outside the runs; plain text has no run spans
+    expect(box.querySelector('[data-el-id="r"]')!.textContent).toContain('•')
+    expect(box.querySelector('[data-el-id="p"] [data-run]')).toBeNull()
   })
 
   it('never writes a script link', () => {
