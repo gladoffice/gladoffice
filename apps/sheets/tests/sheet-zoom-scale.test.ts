@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from 'vitest'
 
 import { workbookFileSchema } from '../src/shared/desktop-api'

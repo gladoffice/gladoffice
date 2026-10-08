@@ -542,7 +542,9 @@ describe('XLSX Rust sidecar', () => {
         { row: 1, hidden: true },
         { row: 2, hidden: false, outlineLevel: 1 },
       ])
-      expect(result.hyperlinks).toEqual([{ row: 3, column: 0, target: 'about:blank#removed-cloud-service' }])
+      expect(result.hyperlinks).toEqual([
+        { row: 3, column: 0, target: 'about:blank#removed-cloud-service' },
+      ])
       const richCell = result.cells.find((cell) => cell.row === 2 && cell.column === 1)
       expect(richCell?.value).toBe('Red plain')
       expect(richCell?.rich).toEqual([

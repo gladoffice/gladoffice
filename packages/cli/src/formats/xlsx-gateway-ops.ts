@@ -3,11 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
-import {
-  ResponseTooLargeError,
-  fetchRemoteImage,
-  readBodyCapped,
-} from '../remote-image'
+import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remote-image'
 import {
   columnIndex,
   columnLabel,
@@ -20,10 +16,7 @@ import {
   matchableCellText,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import type {
-  WorkbookSnapshot,
-  WorksheetState,
-} from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type { WorkbookSnapshot, WorksheetState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type {
   DefinedNameEntry,

@@ -13,10 +13,7 @@ import {
   rememberAiPanelOpen,
   useAutoSavePref,
 } from '@gladoffice/ui'
-import {
-  pollUntilReady,
-  runHeadlessRendererExport,
-} from '@gladoffice/ui/headless-export'
+import { pollUntilReady, runHeadlessRendererExport } from '@gladoffice/ui/headless-export'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { FindPanel, type FindFocusRequest, type FindPanelStrings } from '@gladoffice/ui'
 import type { Editor } from '@tiptap/core'

@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+
 # Contributing to GladOffice
 
 Thanks for your interest in contributing. This document covers the local
@@ -113,10 +114,10 @@ formatting diff.
 None are required — the apps run with all of these unset. They exist for
 testing and local overrides:
 
-| Variable                                                                                          | Effect                                                                           |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `GLADOFFICE_LANG`                                                                                  | Force the UI language instead of following the OS locale                         |
-| `XLSX_SIDECAR_PATH`, `XLSX_OPEN_PATH`, `XLSX_DEBUG_PORT`                                          | Point at a locally built xlsx sidecar and its debug port                         |
+| Variable                                                 | Effect                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------- |
+| `GLADOFFICE_LANG`                                           | Force the UI language instead of following the OS locale |
+| `XLSX_SIDECAR_PATH`, `XLSX_OPEN_PATH`, `XLSX_DEBUG_PORT` | Point at a locally built xlsx sidecar and its debug port |
 
 AI features stay hidden until the user configures a provider with their own key.
 

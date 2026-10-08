@@ -18,7 +18,11 @@ const png = () => new Response('img', { status: 200 })
 
 describe('remoteImageHeaders', () => {
   it('never adds hosted-service attribution, including lookalike domains', () => {
-    for (const url of ['https://example.org/a.png', 'https://cdn.example.org/a.png', 'https://example.org.evil.test/a.png']) {
+    for (const url of [
+      'https://example.org/a.png',
+      'https://cdn.example.org/a.png',
+      'https://example.org.evil.test/a.png',
+    ]) {
       expect(remoteImageHeaders(url).Referer).toBeUndefined()
     }
   })

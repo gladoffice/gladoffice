@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+
 # @gladoffice/cli
 
 `gladoffice` is the GladOffice command line. It exposes the suite's document engines

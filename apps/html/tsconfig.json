@@ -5,9 +5,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": [
-    "src",
-    "vite.renderer.config.ts",
-    "../../packages/html2docx/src/raw.d.ts"
-  ]
+  "include": ["src", "vite.renderer.config.ts", "../../packages/html2docx/src/raw.d.ts"]
 }

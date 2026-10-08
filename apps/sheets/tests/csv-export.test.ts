@@ -189,7 +189,6 @@ describe('workbookExportCsv schemas', () => {
 })
 
 describe('Export CSV wiring', () => {
-
   it('dispatches the menu action into handleExportCsv', () => {
     const appSrc = read('src/renderer/App.tsx')
     expect(appSrc).toMatch(/action === 'export-csv'[\s\S]{0,80}handleExportCsvImpl/)
