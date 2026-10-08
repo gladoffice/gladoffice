@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorKind } from '@gladoffice/platform'
+import { CodeXml, FileText, Presentation, Sheet, type IconNode } from './vendor/lucide/icons'
 
 const paths: Record<
   EditorKind | 'open' | 'home' | 'close' | 'save' | 'sun' | 'settings' | 'download' | 'search',
@@ -27,4 +28,35 @@ const paths: Record<
 
 export function icon(name: keyof typeof paths, className = ''): string {
   return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
+}
+
+function stroked(node: IconNode): string {
+  return node
+    .map(([tag, attrs]) => {
+      const attributes = Object.entries(attrs)
+        .map(([name, value]) => `${name}="${value}"`)
+        .join(' ')
+      return `<${tag} ${attributes}/>`
+    })
+    .join('')
+}
+
+// White glyphs centred on a rounded square in each editor's colour. Docs,
+// Sheets, Slides and HTML use vendored Lucide glyphs (ISC, see
+// vendor/lucide/LICENSE). Markdown is the public-domain (CC0) Markdown mark. PDF is
+// lettered from Poppins Bold (OFL) outlines, the font bundled with Docs.
+const strokeGlyph = (node: IconNode) =>
+  `<g transform="translate(4.6 4.6) scale(0.616)" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${stroked(node)}</g>`
+const tileGlyphs: Record<EditorKind, string> = {
+  docs: strokeGlyph(FileText),
+  sheets: strokeGlyph(Sheet),
+  slides: strokeGlyph(Presentation),
+  html: strokeGlyph(CodeXml),
+  markdown:
+    '<path transform="translate(1.25 5.6) scale(0.1)" fill="currentColor" d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z"/>',
+  pdf: '<path transform="translate(4.5 9.05) scale(0.00839)" fill="currentColor" d="M277 450H171V702H0V0H277Q361 0 419 29Q477 58 506 109Q535 160 535 226Q535 287 507 337.5Q479 388 421 419Q363 450 277 450ZM361 226Q361 184 337 161Q313 138 264 138H171V314H264Q313 314 337 291Q361 268 361 226ZM1245 351Q1245 454 1199.5 534Q1154 614 1070.5 658Q987 702 877 702H614V0H877Q988 0 1071 44Q1154 88 1199.5 167.5Q1245 247 1245 351ZM1071 351Q1071 254 1017 200Q963 146 866 146H785V554H866Q963 554 1017 501Q1071 448 1071 351ZM1788 0V137H1502V285H1716V418H1502V702H1331V0Z"/>',
+}
+
+export function fileTile(kind: EditorKind, className = ''): string {
+  return `<svg class="icon file-tile ${kind} ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="file-tile-bg" width="24" height="24" rx="4.8"/>${tileGlyphs[kind]}</svg>`
 }

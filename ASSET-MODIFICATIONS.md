@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Asset modifications
 
 Original Apache-2.0 document symbol by GladOffice contributors replaces inherited branded icons:
+
 - apps/docs/build/icon.png
 - apps/docs/build/icon-mac.png
 - apps/docs/build/icon.ico
@@ -25,9 +27,18 @@ Original Apache-2.0 document symbol by GladOffice contributors replaces inherite
 
 The shell SVG is replaced by this new symbol. Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF branding changed. Outlines and original copyright/license records remain unchanged; original font licenses still apply.
 
+## Web shell editor tiles
+
+`apps/web/src/icons.ts` draws each editor as a white glyph on a rounded square in that editor's colour. The glyphs are not upstream artwork:
+
+- Docs, Sheets, Slides and HTML: Lucide `file-text`, `sheet`, `presentation` and `code-xml` (ISC), vendored in `apps/web/src/vendor/lucide/` with their license, which ships in `licenses/`.
+- Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
+- PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
+
 ## Modified by GladOffice: font identities
 
 Only naming/CFF identity fields changed; original glyphs, copyright and license records are preserved.
+
 - apps/docs/src/renderer/fonts/GladOfficeCheLatinKR.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficeGothicKR-Regular-subset.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2 (Apache-2.0 blank PUA font)

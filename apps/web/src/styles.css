@@ -18,6 +18,13 @@
   --gladoffice-html-soft: #ebf7fa;
   --gladoffice-pdf: #bd5a65;
   --gladoffice-pdf-soft: #fff0f1;
+  --gladoffice-docs-tile: #3276cd;
+  --gladoffice-sheets-tile: #4fa16b;
+  --gladoffice-slides-tile: #d33922;
+  --gladoffice-markdown-tile: #8b5cf6;
+  --gladoffice-html-tile: #0fa3a3;
+  --gladoffice-pdf-tile: #ef4444;
+  --gladoffice-tile-glyph: #ffffff;
   font-family:
     Inter,
     -apple-system,
@@ -47,6 +54,13 @@
   --gladoffice-html-soft: #253b45;
   --gladoffice-pdf: #e49ca8;
   --gladoffice-pdf-soft: #462d33;
+  --gladoffice-docs-tile: #3276cd;
+  --gladoffice-sheets-tile: #4fa16b;
+  --gladoffice-slides-tile: #d33922;
+  --gladoffice-markdown-tile: #8b5cf6;
+  --gladoffice-html-tile: #0fa3a3;
+  --gladoffice-pdf-tile: #ef4444;
+  --gladoffice-tile-glyph: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
@@ -68,6 +82,13 @@
     --gladoffice-html-soft: #253b45;
     --gladoffice-pdf: #e49ca8;
     --gladoffice-pdf-soft: #462d33;
+    --gladoffice-docs-tile: #3276cd;
+    --gladoffice-sheets-tile: #4fa16b;
+    --gladoffice-slides-tile: #d33922;
+    --gladoffice-markdown-tile: #8b5cf6;
+    --gladoffice-html-tile: #0fa3a3;
+    --gladoffice-pdf-tile: #ef4444;
+    --gladoffice-tile-glyph: #ffffff;
   }
 }
 /* Home only: the shared secondary-text tokens fall below 4.5:1 on its
@@ -365,26 +386,32 @@ h2 {
 .docs {
   --file-color: var(--gladoffice-docs);
   --file-soft: var(--gladoffice-docs-soft);
+  --file-tile: var(--gladoffice-docs-tile);
 }
 .sheets {
   --file-color: var(--gladoffice-sheets);
   --file-soft: var(--gladoffice-sheets-soft);
+  --file-tile: var(--gladoffice-sheets-tile);
 }
 .slides {
   --file-color: var(--gladoffice-slides);
   --file-soft: var(--gladoffice-slides-soft);
+  --file-tile: var(--gladoffice-slides-tile);
 }
 .markdown {
   --file-color: var(--gladoffice-markdown);
   --file-soft: var(--gladoffice-markdown-soft);
+  --file-tile: var(--gladoffice-markdown-tile);
 }
 .html {
   --file-color: var(--gladoffice-html);
   --file-soft: var(--gladoffice-html-soft);
+  --file-tile: var(--gladoffice-html-tile);
 }
 .pdf {
   --file-color: var(--gladoffice-pdf);
   --file-soft: var(--gladoffice-pdf-soft);
+  --file-tile: var(--gladoffice-pdf-tile);
 }
 .create-card {
   display: flex;
@@ -407,16 +434,19 @@ h2 {
 .file-icon {
   display: grid;
   place-items: center;
-  width: 43px;
-  height: 46px;
-  border-radius: 10px;
-  background: var(--file-soft);
-  color: var(--file-color);
+  width: 44px;
+  height: 44px;
   margin-bottom: 24px;
 }
 .file-icon .icon {
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
+}
+.file-tile {
+  color: var(--gladoffice-tile-glyph);
+}
+.file-tile-bg {
+  fill: var(--file-tile);
 }
 .card-title {
   font-size: 13px;
@@ -544,7 +574,8 @@ h2 {
   background: var(--hover);
 }
 .recent-file > .icon {
-  color: var(--file-color);
+  width: 24px;
+  height: 24px;
 }
 .recent-file-name {
   font-size: 12px;

@@ -17,7 +17,7 @@ import {
   supportedExtensions,
   readHashRoute,
 } from './file-kind'
-import { icon } from './icons'
+import { fileTile, icon } from './icons'
 import { prefetchEditor, startIdlePrefetch } from './prefetch'
 import { setTheme, type EditorToShell } from './protocol'
 import { registerServiceWorker } from './service-worker'
@@ -90,7 +90,7 @@ root.innerHTML = `
   <main id="panels">
     <section id="home-panel" role="tabpanel" aria-labelledby="home-tab" class="home-panel">
       <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Your files, your browser. Make yourself at home.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">⌘ O</span></button></div>
-      <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${icon(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
+      <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${fileTile(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
       <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">Recent files <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="Find a recent file" aria-label="Find a recent file" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">Loading your files…</p></div></section>
       <div class="drop-hint">${icon('open')}<div><strong>A place for all your files</strong><span>Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.</span></div><button class="quiet-button" data-action="open">Browse files</button></div>
       <footer class="home-footer"><span class="privacy-indicator"><span aria-hidden="true">◉</span> Local files. No account. No tracking.</span><span id="storage-note">Recent files and recovery copies stay in this browser.</span><span class="license-links"><a href="./licenses/LICENSE" target="_blank" rel="noopener noreferrer">Licenses</a><a href="./licenses/NOTICE" target="_blank" rel="noopener noreferrer">Attribution</a></span></footer>
@@ -455,7 +455,7 @@ function createTab(
   button.className = `tab ${kind}`
   button.setAttribute('role', 'tab')
   button.setAttribute('aria-controls', panel.id)
-  button.innerHTML = `${icon(kind)}<span class="tab-title"></span><span class="dirty-dot" aria-label="Unsaved changes"></span><span class="tab-close" role="button" tabindex="-1">${icon('close')}</span>`
+  button.innerHTML = `${fileTile(kind)}<span class="tab-title"></span><span class="dirty-dot" aria-label="Unsaved changes"></span><span class="tab-close" role="button" tabindex="-1">${icon('close')}</span>`
   const tab: Tab = {
     id,
     kind,
@@ -653,7 +653,7 @@ function renderRecent(): void {
     const li = document.createElement('li')
     const button = document.createElement('button')
     button.className = `recent-file ${kind}`
-    button.innerHTML = `${icon(kind)}<span class="recent-file-name"></span><span class="recent-file-meta"></span><span class="recent-file-date"></span>`
+    button.innerHTML = `${fileTile(kind)}<span class="recent-file-name"></span><span class="recent-file-meta"></span><span class="recent-file-date"></span>`
     button.querySelector('.recent-file-name')!.textContent = file.name
     button.querySelector('.recent-file-meta')!.textContent =
       `${editors[kind].label} · ${formatBytes(file.bytes.byteLength)}`

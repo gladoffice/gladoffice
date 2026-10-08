@@ -311,6 +311,7 @@ function staticOutput(): Plugin {
         'packages/ui/src/fonts',
         'packages/docx-engine/src/vendor',
         'packages/pptx-engine/src/vendor',
+        'apps/web/src/vendor',
       ]) {
         const sourceRoot = resolve(repoRoot, directory)
         if (!existsSync(sourceRoot)) continue
