@@ -18,7 +18,7 @@ test('home is an immediately useful suite without accounts or external requests'
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'What will you make today?' })).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New Markdown', 'New HTML', 'Open PDF'])
+  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'Open PDF', 'New Text'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()
@@ -39,13 +39,13 @@ test('home is an immediately useful suite without accounts or external requests'
   expect(paints.wasm.every((start) => start > paints.fcp)).toBe(true)
 })
 
-test('mobile home fits the viewport and keeps all six editors reachable', async ({ page }) => {
+test('mobile home fits the viewport and keeps every editor reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'New Doc', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.getByRole('button', { name: 'Open PDF', exact: true }).scrollIntoViewIfNeeded()
-  await expect(page.getByRole('button', { name: 'Open PDF', exact: true })).toBeInViewport()
+  await page.getByRole('button', { name: 'New Text', exact: true }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'New Text', exact: true })).toBeInViewport()
 })
 
 test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', async ({ page }) => {
@@ -56,19 +56,20 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
     Buffer.from('# Working note\n\nOriginal text.\n'),
     'text/markdown',
   )
-  const frame = await editor(page, 'markdown')
-  const text = frame.locator('.tiptap').first()
+  const frame = await editor(page, 'code')
+  const text = frame.locator('.cm-content').first()
   await expect(text).toContainText('Working note')
+  // An in-page editor shares the page's theme.
   await page.getByRole('button', { name: 'Theme: light', exact: true }).click()
-  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await text.locator('p').last().click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await text.locator('.cm-line').last().click()
   await expect(text).toBeFocused()
   await page.keyboard.press('ControlOrMeta+End')
   await page.keyboard.type(' Unsaved browser edit')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New HTML', exact: true }).click()
-  await editor(page, 'html')
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await editor(page, 'docs')
   await page.getByRole('tab').filter({ hasText: 'work.md' }).click()
   await expect(text).toContainText('Unsaved browser edit')
   await page.locator('.tab[aria-selected="true"] .tab-close').click()
@@ -80,7 +81,7 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
     .getByRole('button')
     .filter({ has: page.locator('.recent-file-name', { hasText: 'work.md' }) })
     .click()
-  await expect(page.locator('iframe[data-editor-kind="markdown"]')).toHaveCount(1)
+  await expect(page.locator('.editor-page[data-editor-kind="code"]')).toHaveCount(1)
   await expect(text).toContainText('Unsaved browser edit')
 })
 

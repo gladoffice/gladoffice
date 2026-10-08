@@ -14,7 +14,13 @@ import {
 export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
 }
-import { editorKinds, fileKind, messageForError, supportedExtensions } from '../file-kind'
+import {
+  editorKinds,
+  fileKind,
+  kindForFile,
+  messageForError,
+  supportedExtensions,
+} from '../file-kind'
 import { prefetchEditor } from '../prefetch'
 import type { EditorToShell, ShellToEditor } from '../protocol'
 import { RecoveryQueue, hasRecoveryChanges, saveBeforeClose } from '../recovery'
@@ -452,6 +458,7 @@ export async function mountInPage(
       lang: currentLang(),
       onDirty: (dirty) => receive(tab, { type: 'dirty', dirty }),
       onTitle: (title) => receive(tab, { type: 'title', title }),
+      request: (command) => receive(tab, { type: 'command', command }),
     })
     if (disposed) return handle.dispose()
     handle.setTheme?.(theme.effective)
@@ -468,7 +475,7 @@ export async function openFile(file: OfficeFile): Promise<void> {
     activate(existing.id)
     return
   }
-  const kind = fileKind(file.name, file.mimeType)
+  const kind = kindForFile(file)
   if (!kind) {
     notify(t('unsupportedType', { name: file.name }), true)
     return
@@ -512,7 +519,11 @@ export async function openFiles(accept = supportedExtensions): Promise<void> {
 
 export async function acceptDroppedFiles(files: File[]): Promise<void> {
   for (const file of files) {
-    const kind = fileKind(file.name, file.type)
+    let kind = fileKind(file.name, file.type)
+    if (!kind) {
+      const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(1)))
+      kind = kindForFile({ name: file.name, mimeType: file.type, bytes })
+    }
     if (!kind) {
       notify(t('unsupportedType', { name: file.name }), true)
       continue
@@ -589,6 +600,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     )
     let recovered = 0
     for (const saved of session.tabs) {
+      if (['markdown', 'html'].includes(saved.kind)) saved.kind = 'code'
       if (!editorKinds.includes(saved.kind)) continue
       const original = await platform.files.get(saved.fileId)
       const recovery = await platform.autosave.get(saved.fileId)
@@ -601,7 +613,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
-      const kind = fileKind(recovery.name, recovery.mimeType)
+      const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
       notify(t('recoveryAvailable', { name: recovery.name }), false, {
         label: t('restore'),

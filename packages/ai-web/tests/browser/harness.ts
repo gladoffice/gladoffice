@@ -2,7 +2,6 @@
 /// <reference types="vite/client" />
 import { setConfiguration, getConfiguration, forgetConfiguration } from '../../src/settings'
 import { createLegacyAiBridge } from '../../src/legacy'
-import { safePreviewHtml } from '../../../../apps/html/src/web/safe-preview'
 
 const bridge = createLegacyAiBridge()
 let storageAttempts = 0
@@ -28,10 +27,8 @@ const harness = {
     const frame = document.createElement('iframe')
     frame.name = 'opaque-preview'
     frame.sandbox.add('allow-scripts')
-    frame.srcdoc = safePreviewHtml(
-      '<h1>Untrusted preview</h1><script>parent.stolen=true</script>',
-      1,
-    )
+    // A scripted but opaque-origin preview must not reach the parent's key vault.
+    frame.srcdoc = '<h1>Untrusted preview</h1><script>parent.stolen=true</script>'
     document.querySelector('#frames')!.append(frame)
   },
 }

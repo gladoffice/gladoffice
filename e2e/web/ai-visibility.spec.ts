@@ -2,7 +2,7 @@
 // Without a configured provider no AI control or surface is visible in any
 // editor; configuring one shows them at once, in open editors too.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, type Kind } from './helpers'
+import { editor, fallbackFileApis, type IslandKind } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -43,12 +43,10 @@ async function configureFakeProvider(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Close AI settings' }).click()
 }
 
-const editors: { kind: Kind; action: string }[] = [
+const editors: { kind: IslandKind; action: string }[] = [
   { kind: 'docs', action: 'New Doc' },
   { kind: 'sheets', action: 'New Sheet' },
   { kind: 'slides', action: 'New Slides' },
-  { kind: 'markdown', action: 'New Markdown' },
-  { kind: 'html', action: 'New HTML' },
 ]
 
 for (const item of editors) {

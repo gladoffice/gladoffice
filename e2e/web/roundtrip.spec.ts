@@ -11,7 +11,7 @@ import {
   openFile,
   repoRoot,
   saveDownload,
-  type Kind,
+  type IslandKind,
 } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-const fixtures: { kind: Kind; path: string }[] = [
+const fixtures: { kind: IslandKind; path: string }[] = [
   { kind: 'docs', path: 'fixtures/generated/simple.docx' },
   { kind: 'sheets', path: 'apps/shell/build/shell-new/blank.xlsx' },
   { kind: 'slides', path: 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx' },
@@ -60,7 +60,7 @@ async function renderedSlideLines(
 
 async function assertFixtureRendered(
   frame: import('@playwright/test').FrameLocator,
-  kind: Kind,
+  kind: IslandKind,
 ): Promise<void> {
   if (kind === 'docs') {
     await expect(frame.locator('.tiptap').first()).toContainText('第一段。')
@@ -131,15 +131,13 @@ for (const fixture of fixtures) {
 
 for (const item of [
   { kind: 'docs' as const, action: 'New Doc', selector: '.tiptap', extension: 'docx' },
-  { kind: 'markdown' as const, action: 'New Markdown', selector: '.tiptap', extension: 'md' },
-  { kind: 'html' as const, action: 'New HTML', selector: '.cm-content', extension: 'html' },
+  { kind: 'code' as const, action: 'New Text', selector: '.cm-content', extension: 'txt' },
 ]) {
   test(`${item.kind}: create, edit, save, and reopen real editor content`, async ({
     page,
   }, testInfo) => {
     await page.getByRole('button', { name: item.action, exact: true }).click()
     const frame = await editor(page, item.kind)
-    if (item.kind === 'html') await frame.getByRole('tab', { name: 'Source', exact: true }).click()
     const input = frame.locator(item.selector).first()
     await expect(input).toBeVisible()
     await input.click()
@@ -151,8 +149,6 @@ for (const item of [
     await closeActive(page)
     await openFile(page, saved.path)
     const reopened = await editor(page, item.kind)
-    if (item.kind === 'html')
-      await reopened.getByRole('tab', { name: 'Source', exact: true }).click()
     await expect(reopened.locator(item.selector).first()).toContainText('GladOffice browser roundtrip')
   })
 }

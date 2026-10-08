@@ -2,7 +2,7 @@
 <script lang="ts">
   import { htmlLang } from '@gladoffice/i18n'
   import type { EditorKind, OfficeFile } from '@gladoffice/platform'
-  import { editorKinds, fileKind, formatBytes } from '../file-kind'
+  import { editorKinds, kindForFile, formatBytes } from '../file-kind'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -26,7 +26,7 @@
     if (kind === 'pdf') void openFiles(['.pdf'])
     else createTab(kind)
   }
-  const kindOf = (file: OfficeFile) => fileKind(file.name, file.mimeType) ?? 'docs'
+  const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'code'
 </script>
 
 <section

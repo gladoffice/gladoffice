@@ -1,16 +1,57 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorKind } from '@gladoffice/platform'
+import { isTextFile, type EditorKind, type OfficeFile } from '@gladoffice/platform'
 
-export const editorKinds = ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf'] as const
+export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'code'] as const
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
   docs: { extensions: ['docx'] },
   sheets: { extensions: ['xlsx'] },
   slides: { extensions: ['pptx'] },
-  markdown: { extensions: ['md', 'markdown', 'txt'] },
-  html: { extensions: ['html', 'htm'] },
   pdf: { extensions: ['pdf'] },
+  // Code & Text also opens any other file whose bytes are text (kindForFile).
+  code: {
+    extensions: [
+      'txt',
+      'md',
+      'markdown',
+      'html',
+      'htm',
+      'svg',
+      'css',
+      'js',
+      'mjs',
+      'cjs',
+      'jsx',
+      'ts',
+      'tsx',
+      'json',
+      'xml',
+      'yaml',
+      'yml',
+      'csv',
+      'tsv',
+      'py',
+      'sh',
+      'ini',
+      'toml',
+      'log',
+    ],
+  },
 }
+
+// Spreadsheet formats GladOffice cannot read must not fall back to the text editor.
+const rejectedExtensions = ['xls', 'xlsm', 'xlsb', 'ods']
+// Formats that are binary by definition, even when a short sample looks like text.
+const binaryExtensions = new Set(
+  (
+    'zip gz tgz bz2 xz 7z rar exe dll so dylib bin iso dmg msi apk jar class wasm png jpg jpeg ' +
+    'gif webp bmp ico tif tiff heic avif psd mp3 wav ogg flac m4a mp4 mov avi mkv webm woff ' +
+    'woff2 ttf otf doc ppt odt odp odg epub sqlite db'
+  ).split(' '),
+)
+// MIME types that still deserve a look at the bytes; any other declared type is not text.
+const textualMime =
+  /^(?:$|text\/|application\/(?:octet-stream|json|xml|javascript|x-sh|x-yaml|toml)$)/
 
 export const supportedExtensions = editorKinds.flatMap((kind) =>
   editors[kind].extensions.map((ext) => `.${ext}`),
@@ -18,7 +59,7 @@ export const supportedExtensions = editorKinds.flatMap((kind) =>
 
 export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
-  if (['xls', 'xlsm', 'csv', 'tsv', 'ods'].includes(extension)) return undefined
+  if (rejectedExtensions.includes(extension)) return undefined
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
   const mimeKinds: Record<string, EditorKind> = {
@@ -26,11 +67,21 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheets',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'slides',
     'application/pdf': 'pdf',
-    'text/markdown': 'markdown',
-    'text/html': 'html',
-    'text/plain': 'markdown',
   }
-  return mimeKinds[mimeType.toLowerCase()]
+  const mime = mimeType.toLowerCase()
+  return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
+}
+
+/** The editor for a file, looking at its bytes when the name and type do not say. */
+export function kindForFile(
+  file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
+): EditorKind | undefined {
+  const kind = fileKind(file.name, file.mimeType)
+  if (kind) return kind
+  const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
+  if (rejectedExtensions.includes(extension) || binaryExtensions.has(extension)) return undefined
+  if (!textualMime.test(file.mimeType.toLowerCase())) return undefined
+  return isTextFile(file.bytes) ? 'code' : undefined
 }
 
 export function formatBytes(bytes: number): string {

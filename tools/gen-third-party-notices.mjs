@@ -32,7 +32,7 @@ const BUILTIN = new Set(builtinModules)
  */
 const SRC_GLOBS = [
   'apps/docs/src',
-  'apps/html/src',
+  'apps/code/src',
   'apps/markdown/src',
   'apps/pdf/src',
   'apps/sheets/src',

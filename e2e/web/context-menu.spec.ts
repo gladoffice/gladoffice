@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Editors that draw their own context menu must suppress the browser's, or
 // both appear at once. Editors without one keep the native menu.
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
-import { editor, fallbackFileApis, openFile, repoRoot, type Kind } from './helpers'
+import { editor, fallbackFileApis, openFile, repoRoot, type EditorRoot, type Kind } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -12,29 +12,33 @@ test.beforeEach(async ({ page }) => {
 
 async function rightClick(
   page: Page,
-  frame: FrameLocator,
+  frame: EditorRoot,
   target: string,
   modifiers: ('Shift' | 'Control')[] = [],
   at?: (box: { width: number; height: number }) => { x: number; y: number },
 ): Promise<boolean> {
   const box = at ? await frame.locator(target).first().boundingBox() : null
-  await frame.locator('html').evaluate(() => {
-    const record = window as Window & { __contextMenuPrevented?: boolean }
-    delete record.__contextMenuPrevented
-    window.addEventListener(
-      'contextmenu',
-      (event) => {
-        record.__contextMenuPrevented = event.defaultPrevented
-      },
-      { once: true },
-    )
-  })
+  await frame
+    .locator(target)
+    .first()
+    .evaluate(() => {
+      const record = window as Window & { __contextMenuPrevented?: boolean }
+      delete record.__contextMenuPrevented
+      window.addEventListener(
+        'contextmenu',
+        (event) => {
+          record.__contextMenuPrevented = event.defaultPrevented
+        },
+        { once: true },
+      )
+    })
   await frame
     .locator(target)
     .first()
     .click({ button: 'right', position: at ? at(box!) : { x: 60, y: 20 }, modifiers })
   return frame
-    .locator('html')
+    .locator(target)
+    .first()
     .evaluate(
       () =>
         (window as Window & { __contextMenuPrevented?: boolean }).__contextMenuPrevented === true,
@@ -99,8 +103,8 @@ test('docs: Shift+right-click keeps the browser menu for native spelling suggest
   await expect(frame.getByText('New Comment', { exact: true })).toHaveCount(0)
 })
 
-test('markdown: without its own menu the browser menu stays available', async ({ page }) => {
-  await page.getByRole('button', { name: 'New Markdown', exact: true }).click()
-  const frame = await editor(page, 'markdown')
-  expect(await rightClick(page, frame, '.tiptap')).toBe(false)
+test('code: without its own menu the browser menu stays available', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Text', exact: true }).click()
+  const frame = await editor(page, 'code')
+  expect(await rightClick(page, frame, '.cm-content')).toBe(false)
 })

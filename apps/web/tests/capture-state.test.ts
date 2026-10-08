@@ -48,7 +48,7 @@ describe('non-disruptive local recovery', () => {
       }),
     ).toBe(false)
     expect(
-      shouldDeferBackgroundCapture('markdown', {
+      shouldDeferBackgroundCapture('code', {
         pointerActive: false,
         focused: true,
         editableActive: true,

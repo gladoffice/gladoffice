@@ -19,11 +19,9 @@ const entries = import.meta.glob<EditorModule>([
   '../../sheets/src/web/index.ts',
   '../../slides/src/web/index.ts',
   '../../pdf/src/web/index.ts',
-  '../../markdown/src/web/index.ts',
-  '../../html/src/web/index.ts',
 ])
 const loaders = Object.fromEntries(
-  (['docs', 'sheets', 'slides', 'pdf', 'markdown', 'html'] as const).map((kind) => [
+  (['docs', 'sheets', 'slides', 'pdf'] as const).map((kind) => [
     kind,
     async (): Promise<EditorModule> => {
       const load = entries[`../../${kind}/src/web/index.ts`]

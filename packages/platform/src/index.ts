@@ -13,3 +13,5 @@ export {
 export { mimeTypeForName } from './browser'
 import { createPlatform } from './platform'
 export const platform = createPlatform()
+export { decodeText, encodeText, isTextFile } from './text'
+export type { DecodedText, TextEncodingName } from './text'

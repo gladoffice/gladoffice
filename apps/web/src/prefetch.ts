@@ -81,7 +81,7 @@ export function startIdlePrefetch(): void {
       painted = true
       queued.forEach((kind) => void prefetchEditor(kind, true))
       queued.clear()
-      const kinds: EditorKind[] = ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']
+      const kinds: EditorKind[] = ['docs', 'sheets', 'slides', 'pdf', 'code']
       let cursor = 0
       const next = () => {
         if (cursor >= kinds.length || hasReducedData()) return

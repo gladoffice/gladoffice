@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "@gladoffice/platform": ["../../packages/platform/src/index.ts"]
+    }
+  },
+  "include": ["src", "tests"]
+}

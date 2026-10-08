@@ -24,7 +24,7 @@ function installBrowser(supportsPrefetch: boolean) {
   vi.stubGlobal('fetch', async (input: URL | string) => {
     const url = String(input)
     if (url.endsWith('editor-preload.json'))
-      return new Response(JSON.stringify({ editors: { markdown: ['assets/markdown-a.js'] } }))
+      return new Response(JSON.stringify({ editors: { code: ['assets/code-a.js'] } }))
     fetched.push(url)
     return new Response('')
   })
@@ -34,7 +34,7 @@ function installBrowser(supportsPrefetch: boolean) {
 async function prefetchMarkdown() {
   vi.useFakeTimers()
   const { prefetchEditor, startIdlePrefetch } = await import('../src/prefetch')
-  void prefetchEditor('markdown', true)
+  void prefetchEditor('code', true)
   startIdlePrefetch()
 }
 
@@ -49,7 +49,7 @@ describe('editor prefetch', () => {
     const browser = installBrowser(true)
     await prefetchMarkdown()
     await vi.waitFor(() =>
-      expect(browser.appended.map((link) => link.href)).toEqual([`${base}assets/markdown-a.js`]),
+      expect(browser.appended.map((link) => link.href)).toEqual([`${base}assets/code-a.js`]),
     )
     expect(browser.fetched).toEqual([])
   })
@@ -57,7 +57,7 @@ describe('editor prefetch', () => {
   it('falls back to a same-origin fetch where rel=prefetch is unsupported (Safari)', async () => {
     const browser = installBrowser(false)
     await prefetchMarkdown()
-    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/markdown-a.js`]))
+    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/code-a.js`]))
     expect(browser.appended).toEqual([])
   })
 })

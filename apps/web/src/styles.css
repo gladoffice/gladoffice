@@ -12,17 +12,14 @@
   --gladoffice-sheets-soft: #edf8f2;
   --gladoffice-slides: #b87525;
   --gladoffice-slides-soft: #fff5e8;
-  --gladoffice-markdown: #7962ba;
-  --gladoffice-markdown-soft: #f4effc;
-  --gladoffice-html: #347d9d;
-  --gladoffice-html-soft: #ebf7fa;
+  --gladoffice-code: #347d9d;
+  --gladoffice-code-soft: #ebf7fa;
   --gladoffice-pdf: #bd5a65;
   --gladoffice-pdf-soft: #fff0f1;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-slides-tile: #d33922;
-  --gladoffice-markdown-tile: #8b5cf6;
-  --gladoffice-html-tile: #0fa3a3;
+  --gladoffice-code-tile: #0fa3a3;
   --gladoffice-pdf-tile: #ef4444;
   --gladoffice-tile-glyph: #ffffff;
   font-family:
@@ -48,17 +45,14 @@
   --gladoffice-sheets-soft: #233c32;
   --gladoffice-slides: #e0b477;
   --gladoffice-slides-soft: #413426;
-  --gladoffice-markdown: #bda4ed;
-  --gladoffice-markdown-soft: #372d49;
-  --gladoffice-html: #8fc8df;
-  --gladoffice-html-soft: #253b45;
+  --gladoffice-code: #8fc8df;
+  --gladoffice-code-soft: #253b45;
   --gladoffice-pdf: #e49ca8;
   --gladoffice-pdf-soft: #462d33;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-slides-tile: #d33922;
-  --gladoffice-markdown-tile: #8b5cf6;
-  --gladoffice-html-tile: #0fa3a3;
+  --gladoffice-code-tile: #0fa3a3;
   --gladoffice-pdf-tile: #ef4444;
   --gladoffice-tile-glyph: #ffffff;
 }
@@ -76,17 +70,14 @@
     --gladoffice-sheets-soft: #233c32;
     --gladoffice-slides: #e0b477;
     --gladoffice-slides-soft: #413426;
-    --gladoffice-markdown: #bda4ed;
-    --gladoffice-markdown-soft: #372d49;
-    --gladoffice-html: #8fc8df;
-    --gladoffice-html-soft: #253b45;
+    --gladoffice-code: #8fc8df;
+    --gladoffice-code-soft: #253b45;
     --gladoffice-pdf: #e49ca8;
     --gladoffice-pdf-soft: #462d33;
     --gladoffice-docs-tile: #3276cd;
     --gladoffice-sheets-tile: #4fa16b;
     --gladoffice-slides-tile: #d33922;
-    --gladoffice-markdown-tile: #8b5cf6;
-    --gladoffice-html-tile: #0fa3a3;
+    --gladoffice-code-tile: #0fa3a3;
     --gladoffice-pdf-tile: #ef4444;
     --gladoffice-tile-glyph: #ffffff;
   }
@@ -480,15 +471,10 @@ h2 {
   --file-soft: var(--gladoffice-slides-soft);
   --file-tile: var(--gladoffice-slides-tile);
 }
-.markdown {
-  --file-color: var(--gladoffice-markdown);
-  --file-soft: var(--gladoffice-markdown-soft);
-  --file-tile: var(--gladoffice-markdown-tile);
-}
-.html {
-  --file-color: var(--gladoffice-html);
-  --file-soft: var(--gladoffice-html-soft);
-  --file-tile: var(--gladoffice-html-tile);
+.code {
+  --file-color: var(--gladoffice-code);
+  --file-soft: var(--gladoffice-code-soft);
+  --file-tile: var(--gladoffice-code-tile);
 }
 .pdf {
   --file-color: var(--gladoffice-pdf);

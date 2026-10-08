@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'markdown' | 'html'
+export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'code'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {
@@ -17,6 +17,8 @@ export interface EditorContext {
   lang: string
   onDirty(dirty: boolean): void
   onTitle(title: string): void
+  /** Ask the shell to run a file command (the File menu of an in-page editor). */
+  request?(command: 'save' | 'save-as' | 'open' | 'home'): void
 }
 
 export interface EditorHandle {

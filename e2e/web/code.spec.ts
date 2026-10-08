@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Code & Text (docs/spec/editors.md): the plain-text editor, its previews and
+// the fallback for any text file no other editor claims.
+import { expect, test } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('a text file opens, edits and saves byte-identically when unchanged', async ({
+  page,
+}, testInfo) => {
+  // A BOM and Windows line endings must survive both paths.
+  const original = Buffer.from('﻿line one\r\nline two\r\n', 'utf8')
+  const path = testInfo.outputPath('notes.txt')
+  await writeFile(path, original)
+  await openFile(page, path)
+  const code = await editor(page, 'code')
+  await expect(code.locator('.cm-content')).toContainText('line two')
+  const unchanged = await saveDownload(page, testInfo, 'unchanged.txt')
+  expect(unchanged.bytes.equals(original)).toBe(true)
+  await code.locator('.cm-line').last().click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('line three')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  const edited = await saveDownload(page, testInfo, 'edited.txt')
+  expect(edited.bytes.toString('utf8')).toBe('﻿line one\r\nline two\r\nline three')
+})
+
+test('markdown preview renders and can be turned off', async ({ page }) => {
+  await dropFile(page, 'notes.md', Buffer.from('# Hello preview\n\n*soft*\n'), 'text/markdown')
+  const code = await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  await expect(preview.getByRole('heading', { name: 'Hello preview' })).toBeVisible()
+  await code.getByRole('checkbox', { name: 'Preview' }).uncheck()
+  await expect(code.locator('.code-preview')).toHaveCount(0)
+  await code.getByRole('checkbox', { name: 'Preview' }).check()
+  await expect(preview.getByRole('heading', { name: 'Hello preview' })).toBeVisible()
+})
+
+test('html preview cannot run scripts', async ({ page }) => {
+  await dropFile(
+    page,
+    'page.html',
+    Buffer.from(
+      '<h1>Hi there</h1><script>document.body.dataset.ran = "yes"; parent.document.title = "x"</script>',
+    ),
+    'text/html',
+  )
+  await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  await expect(preview.getByRole('heading', { name: 'Hi there' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect(preview.locator('body')).not.toHaveAttribute('data-ran', 'yes')
+  expect(await page.title()).not.toBe('x')
+})
+
+test('svg preview is sanitised', async ({ page }) => {
+  await dropFile(
+    page,
+    'logo.svg',
+    Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" onload="alert(1)"><script>alert(2)</script><rect width="40" height="40" fill="teal"/></svg>',
+    ),
+    'image/svg+xml',
+  )
+  const code = await editor(page, 'code')
+  const image = code.locator('.code-preview img')
+  await expect(image).toBeVisible()
+  const source = decodeURIComponent((await image.getAttribute('src'))!)
+  expect(source).toContain('<rect')
+  expect(source).not.toContain('script')
+  expect(source).not.toContain('onload')
+})
+
+test('binary files are refused', async ({ page }) => {
+  await dropFile(page, 'photo.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x1a]), 'image/png')
+  await expect(page.getByRole('alert')).toContainText('not a supported file type')
+  await expect(page.locator('.editor-panel')).toHaveCount(0)
+})
+
+test('an unknown text file opens in Code & Text', async ({ page }) => {
+  await dropFile(page, 'settings.conf', Buffer.from('[server]\nport = 8080\n'), '')
+  const code = await editor(page, 'code')
+  await expect(code.locator('.cm-content')).toContainText('port = 8080')
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('settings.conf')
+})
