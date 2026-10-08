@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import type { MarkdownApi } from '../shared/ipc'
@@ -32,11 +33,16 @@ export async function mountEditor(
   applyAiPanelPrefs(await bridge.common.getAiPanelPrefs())
   const removeScreenTips = installScreenTips()
   const root = createRoot(container)
-  root.render(
-    <LocaleProvider initial={lang}>
-      <App />
-    </LocaleProvider>,
-  )
+  // Render the first tree synchronously. TipTap's useEditor destroys an editor
+  // whose component has not mounted 1 ms after creation; a time-sliced first
+  // render can outlast that and leave the app holding a destroyed editor.
+  flushSync(() => {
+    root.render(
+      <LocaleProvider initial={lang}>
+        <App />
+      </LocaleProvider>,
+    )
+  })
   context.onTitle(bridge.session.name)
   return {
     save: bridge.handle.save,
