@@ -1,0 +1,195 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+import { strToU8, zipSync } from 'fflate'
+import { transitionAnimation } from '../../animation/keyframes'
+import { buildTimeline } from '../../animation/timeline'
+import {
+  collectFonts,
+  embeddedFontCss,
+  type EmbeddedFont,
+  type EmbeddedLicense,
+} from '../../fonts/embed'
+import type { ArtboardDocument, CanvasElement } from '../../types'
+import { fillToCss } from '../../utils/fills'
+import { pageHeight } from '../../utils/pages'
+import { designPalette } from '../../utils/recolor'
+import { blobToDataUrl } from '../images'
+import { extractAssets, pageSlugs } from './assets'
+import { buildReadme } from './readme'
+import { renderPageMarkup } from './render'
+import { resolveKind } from './kind'
+import { appOverviewHtml, deckHtml, pageHtml } from './shells'
+
+export { resolveKind }
+
+function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }[] {
+  const byFamily = new Map<string, Set<number>>()
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text' && el.fontFamily) {
+        const set = byFamily.get(el.fontFamily) ?? new Set<number>()
+        set.add(el.fontWeight)
+        byFamily.set(el.fontFamily, set)
+      }
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const p of doc.pages) visit(p.elements)
+  return [...byFamily]
+    .map(([family, w]) => ({ family, weights: [...w].sort((a, b) => a - b) }))
+    .sort((a, b) => a.family.localeCompare(b.family))
+}
+
+function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: string }[]): string {
+  const lines = [
+    '/* Design tokens exported from GladOffice */',
+    ':root {',
+    `  --page-width: ${doc.width}px;`,
+    `  --page-height: ${doc.height}px;`,
+    ...colors.map((c, i) => `  --color-${i + 1}: ${c};`),
+    ...fonts.map((f, i) => `  --font-${i + 1}: '${f.family}', system-ui, sans-serif;`),
+    '}',
+    '',
+  ]
+  return lines.join('\n')
+}
+
+/** a color that is safe to write into a stylesheet (documents come from files) */
+function isPlainCssColor(c: string): boolean {
+  return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent|[a-z]{3,20})$/i.test(c.trim())
+}
+
+/**
+ * Every file of the HTML export, by path (text files as strings, pictures as bytes).
+ * `embedded` are the font files the pages use (see `collectFonts`); they go into
+ * `fonts/` with their licenses, so the export makes no request to anyone.
+ */
+export function buildHtmlFiles(
+  source: ArtboardDocument,
+  kind = resolveKind(source),
+  embedded: { fonts: EmbeddedFont[]; licenses: EmbeddedLicense[] } = { fonts: [], licenses: [] },
+): Map<string, string | Uint8Array> {
+  const { doc, files: assets } = extractAssets(source)
+  const files = new Map<string, string | Uint8Array>()
+  const fonts = usedFonts(doc)
+  const withFonts = embedded.fonts.length > 0
+  const colors = designPalette(doc)
+  const timelines = doc.pages.map((p) => buildTimeline(p))
+  const title = (i: number) => {
+    const name = doc.pages[i].name
+    return name && kind !== 'deck' ? `${name} · ${doc.name}` : doc.name
+  }
+
+  let pageFiles: string[]
+  if (kind === 'deck') {
+    pageFiles = doc.pages.map(() => 'index.html')
+    const index = new Map(doc.pages.map((p, i) => [p.id, `#${i + 1}`]))
+    files.set(
+      'index.html',
+      deckHtml({
+        title: doc.name,
+        fonts: withFonts,
+        css: '',
+        width: doc.width,
+        timelines,
+        slides: doc.pages.map((p, i) => ({
+          markup: renderPageMarkup(doc, i, (id) => index.get(id) ?? null),
+          height: pageHeight(doc, p),
+          transition: p.transition
+            ? transitionAnimation(p.transition.effect, p.transition.duration)
+            : undefined,
+        })),
+      }),
+    )
+  } else {
+    pageFiles =
+      kind === 'app'
+        ? pageSlugs(doc, { firstIsIndex: false }).map((s, i) => `screen-${i + 1}-${s}.html`)
+        : pageSlugs(doc).map((s) => `${s}.html`)
+    const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
+    doc.pages.forEach((p, i) => {
+      files.set(
+        pageFiles[i],
+        pageHtml({
+          title: title(i),
+          fonts: withFonts,
+          css: '',
+          background:
+            kind === 'site' && typeof p.background === 'string' && isPlainCssColor(p.background)
+              ? fillToCss(p.background)
+              : undefined,
+          mode: kind,
+          width: doc.width,
+          height: pageHeight(doc, p),
+          markup: renderPageMarkup(doc, i, (id) => fileOf.get(id) ?? null),
+          timeline: timelines[i],
+        }),
+      )
+    })
+    if (kind === 'app')
+      files.set(
+        'index.html',
+        appOverviewHtml({
+          title: doc.name,
+          fonts: false,
+          css: '',
+          width: doc.width,
+          screens: doc.pages.map((p, i) => ({
+            file: pageFiles[i],
+            name: p.name ?? `Screen ${i + 1}`,
+            height: pageHeight(doc, p),
+          })),
+        }),
+      )
+  }
+
+  if (withFonts) {
+    files.set(
+      'fonts/fonts.css',
+      `${embeddedFontCss(embedded.fonts, (f) => `${f.slug}/${f.file}`)}\n`,
+    )
+    for (const f of embedded.fonts) files.set(`fonts/${f.slug}/${f.file}`, f.bytes)
+    for (const l of embedded.licenses) files.set(`fonts/${l.slug}/${l.file}`, l.bytes)
+  }
+  files.set('tokens.css', tokensCss(doc, colors, fonts))
+  files.set(
+    'README.md',
+    buildReadme({ doc, kind, pageFiles, colors, fonts, assets: [...assets.keys()] }),
+  )
+  for (const [path, bytes] of assets) files.set(path, bytes)
+  return files
+}
+
+/** blob: pictures (just uploaded, not yet saved) become data URLs so they can be exported */
+export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
+  const out = structuredClone(doc)
+  const jobs: Promise<void>[] = []
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'group') visit(el.children)
+      if (el.type === 'image' && el.src.startsWith('blob:'))
+        jobs.push(
+          fetch(el.src)
+            .then((r) => r.blob())
+            .then(blobToDataUrl)
+            .then((url) => {
+              el.src = url
+            })
+            .catch(() => undefined),
+        )
+    }
+  }
+  for (const p of out.pages) visit(p.elements)
+  await Promise.all(jobs)
+  return out
+}
+
+/** The HTML export as a zip file. */
+export async function exportHtml(doc: ArtboardDocument, kind = resolveKind(doc)): Promise<Blob> {
+  const ready = await inlineBlobImages(doc)
+  const files = buildHtmlFiles(ready, kind, await collectFonts(ready.pages))
+  const entries: Record<string, Uint8Array> = {}
+  for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
+  const zip = zipSync(entries, { level: 6 })
+  return new Blob([zip as BlobPart], { type: 'application/zip' })
+}

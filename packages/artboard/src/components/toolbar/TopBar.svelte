@@ -1,0 +1,124 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import { Command, Download, Play, Redo2, Undo2 } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { getEditorConfig } from '../config'
+  import Icon from '../ui/Icon.svelte'
+  import IconBtn from '../ui/IconBtn.svelte'
+  import { ui } from '../uiState.svelte'
+
+  /**
+   * Top chrome bar: document name, history, save state and
+   * the resize/export entry points.
+   */
+  const config = getEditorConfig()
+
+  /** the name being typed; null shows the document's */
+  let draft = $state<string | null>(null)
+  const shown = $derived(draft ?? editor.doc.name)
+
+  const commitName = () => {
+    const next = draft?.trim()
+    if (next && next !== editor.doc.name) editor.renameDoc(next)
+    draft = null
+  }
+</script>
+
+<header
+  class="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-surface px-2 sm:px-3"
+>
+  <!-- document name — borderless inline rename -->
+  <input
+    value={shown}
+    title={t('Rename design')}
+    aria-label={t('Design name')}
+    spellcheck="false"
+    oninput={(e) => (draft = e.currentTarget.value)}
+    onblur={commitName}
+    onkeydown={(e) => {
+      if (e.key === 'Escape') draft = null
+      if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+    }}
+    class="h-8 min-w-0 max-w-56 shrink rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink-900 outline-none transition-colors hover:border-ink-200 focus:border-brand-400"
+    style:width="{Math.min(28, Math.max(8, shown.length + 2))}ch"
+  />
+
+  <IconBtn label={t('Undo (Ctrl+Z)')} disabled={!editor.past.length} onclick={() => editor.undo()}>
+    <Icon icon={Undo2} size={16} />
+  </IconBtn>
+  <IconBtn
+    label={t('Redo (Ctrl+Shift+Z)')}
+    disabled={!editor.future.length}
+    onclick={() => editor.redo()}
+  >
+    <Icon icon={Redo2} size={16} />
+  </IconBtn>
+
+  <!-- right cluster -->
+  <div class="ml-auto flex shrink-0 items-center gap-2">
+    <button
+      type="button"
+      onclick={() => (ui.dialog = 'commands')}
+      title={t('Search all commands (Ctrl+K)')}
+      class="hidden h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 md:flex"
+    >
+      <Icon icon={Command} size={14} />
+      <span class="hidden xl:inline">{t('Commands')}</span>
+      <kbd
+        class="hidden rounded border border-ink-200 px-1 text-[10px] font-semibold text-ink-400 xl:inline"
+      >
+        Ctrl K
+      </kbd>
+    </button>
+
+    {#if config.onSaveRequest}
+      <button
+        type="button"
+        onclick={() => config.onSaveRequest?.()}
+        title={editor.dirty
+          ? t('You have unsaved changes — click to save now')
+          : t('All changes saved — click to save again')}
+        class="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
+      >
+        <span
+          class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty
+            ? 'bg-amber-500'
+            : 'bg-emerald-500'}"
+        ></span>
+        <span class="hidden sm:inline">{editor.dirty ? t('Unsaved changes') : t('Saved')}</span>
+      </button>
+    {/if}
+
+    <button
+      type="button"
+      title={t('Resize design')}
+      onclick={() => (ui.dialog = 'resize')}
+      class="hidden h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
+    >
+      {t('Resize')}
+    </button>
+
+    <button
+      type="button"
+      title={t('Present full screen (Ctrl+Alt+P)')}
+      aria-label={t('Present')}
+      onclick={() => (ui.presenting = true)}
+      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+    >
+      <Icon icon={Play} size={13} />
+      <span class="hidden lg:inline">{t('Present')}</span>
+    </button>
+
+    <button
+      type="button"
+      title={t('Export design')}
+      aria-label={t('Export')}
+      onclick={() => (ui.dialog = 'export')}
+      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+    >
+      <Icon icon={Download} size={14} />
+      <span class="hidden sm:inline">{t('Export')}</span>
+    </button>
+  </div>
+</header>

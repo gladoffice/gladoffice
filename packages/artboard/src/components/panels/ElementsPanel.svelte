@@ -1,0 +1,141 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import type { LineElement } from '../../types'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { SHAPES, SHAPE_GROUPS } from '../../data/shapes'
+  import { createLine, createShape } from '../../utils/factory'
+  import { designScale, insertElements } from '../actions'
+  import IconsSection from './IconsSection.svelte'
+  import { dragPayload } from './dragData'
+
+  /** Shape + line library. Click to insert, drag onto the canvas to place. */
+  interface LinePreset {
+    id: string
+    name: string
+    partial: Partial<LineElement>
+  }
+
+  const LINE_PRESETS: LinePreset[] = [
+    { id: 'plain', name: 'Line', partial: {} },
+    { id: 'arrow', name: 'Arrow', partial: { endCap: 'arrow' } },
+    {
+      id: 'arrow-both',
+      name: 'Double-ended arrow',
+      partial: { startCap: 'arrow', endCap: 'arrow' },
+    },
+    { id: 'dotted', name: 'Dotted line', partial: { strokeStyle: 'dotted' } },
+  ]
+
+  const groups = SHAPE_GROUPS.map((g) => ({ ...g, shapes: SHAPES.filter((s) => s.group === g.id) }))
+
+  const addLine = (preset: LinePreset) => {
+    const k = designScale()
+    const width = Math.round(Math.min(400 * k, editor.doc.width * 0.6))
+    insertElements([
+      createLine({ ...preset.partial, width, strokeWidth: Math.max(2, Math.round(3 * k)) }),
+    ])
+  }
+
+  const addShape = (shapeId: string) => {
+    const { doc } = editor
+    const size = Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
+    insertElements([createShape({ shapeId, width: size, height: size })])
+  }
+</script>
+
+{#snippet sectionLabel(text: string)}
+  <div class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+    {text}
+  </div>
+{/snippet}
+
+<div class="pb-4">
+  <IconsSection />
+  {@render sectionLabel(t('Lines'))}
+  <div class="grid grid-cols-4 gap-1 px-3">
+    {#each LINE_PRESETS as preset (preset.id)}
+      {@const { startCap, endCap, strokeStyle } = preset.partial}
+      <button
+        type="button"
+        title={t(preset.name)}
+        draggable="true"
+        ondragstart={dragPayload({ kind: 'line', props: preset.partial })}
+        onclick={() => addLine(preset)}
+        class="group aspect-square rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
+      >
+        <svg viewBox="0 0 32 32" class="h-full w-full" preserveAspectRatio="xMidYMid meet">
+          <line
+            x1={startCap === 'arrow' ? 8 : 4}
+            y1="16"
+            x2={endCap === 'arrow' ? 24 : 28}
+            y2="16"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-dasharray={strokeStyle === 'dotted' ? '0.1 5' : undefined}
+          />
+          {#if startCap === 'arrow'}
+            <path
+              d="M9,11 L4,16 L9,21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          {/if}
+          {#if endCap === 'arrow'}
+            <path
+              d="M23,11 L28,16 L23,21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          {/if}
+        </svg>
+      </button>
+    {/each}
+  </div>
+
+  {#each groups as group (group.id)}
+    {#if group.shapes.length}
+      {@render sectionLabel(t(group.label))}
+      <div class="grid grid-cols-4 gap-1 px-3">
+        {#each group.shapes as def (def.id)}
+          <button
+            type="button"
+            title={t(def.name)}
+            draggable="true"
+            ondragstart={dragPayload({ kind: 'shape', shapeId: def.id })}
+            onclick={() => addShape(def.id)}
+            class="group aspect-square rounded-lg p-1.5 transition-colors hover:bg-brand-50"
+          >
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="xMidYMid meet"
+              class="h-full w-full text-ink-400 transition-colors group-hover:text-brand-600"
+            >
+              {#if def.pathFor}
+                <!-- aspect-aware shapes preview in a wide box, where their curves differ -->
+                <svg
+                  y="22"
+                  width="100"
+                  height="56"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                >
+                  <path d={def.pathFor(100, 56)} fill="currentColor" fill-rule={def.fillRule} />
+                </svg>
+              {:else}
+                <path d={def.path} fill="currentColor" fill-rule={def.fillRule} />
+              {/if}
+            </svg>
+          </button>
+        {/each}
+      </div>
+    {/if}
+  {/each}
+</div>

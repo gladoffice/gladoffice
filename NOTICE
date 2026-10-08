@@ -28,3 +28,15 @@ Part 4, Transitional) XML Schema files for PresentationML and DrawingML, as
 distributed in the python-docx repository (ref/xsd), with one marked local
 amendment (see tools/ooxml-validate/README.md). They are used only by tests
 and development tooling and are not shipped in the application.
+
+artboard
+
+packages/artboard (the design editor and its template gallery components) and
+packages/templates (the template library, validator and search index) come
+from artboard (https://github.com/artboard/artboard), imported with
+its history. artboard is by the same author as GladOffice and is licensed
+under the Apache-2.0 License:
+
+  Copyright (c) 2026 Artboard contributors
+
+  Licensed under the Apache License, Version 2.0 (LICENSE-APACHE at the root of the GladOffice repository).

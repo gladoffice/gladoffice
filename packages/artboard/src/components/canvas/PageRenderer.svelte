@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import type { Page } from '../../types'
+  import { fillToCss } from '../../utils/fills'
+  import ElementNode from './ElementNode.svelte'
+
+  /**
+   * Pure document renderer. Used identically by the live canvas, page thumbnails, the
+   * template gallery, and PNG/PDF/HTML export — one source of truth for how a document looks.
+   */
+  let {
+    page,
+    width,
+    height,
+    class: className,
+  }: { page: Page; width: number; height: number; class?: string } = $props()
+</script>
+
+<!-- document content: always left-to-right, whatever the UI language -->
+<div
+  data-oab-page
+  dir="ltr"
+  class={className}
+  style:position="relative"
+  style:width="{width}px"
+  style:height="{height}px"
+  style:background={fillToCss(page.background)}
+  style:overflow="hidden"
+>
+  {#each page.elements as el (el.id)}
+    <ElementNode {el} />
+  {/each}
+</div>

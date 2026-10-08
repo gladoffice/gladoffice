@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import type { ArtboardDocument, GroupElement } from '../../types'
+import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import { extractAssets, pageSlugs } from './assets'
+import { renderPageMarkup } from './render'
+import { buildHtmlFiles, exportHtml } from './bundle'
+
+const PNG = `data:image/png;base64,${btoa('png-bytes')}`
+
+function doc(): ArtboardDocument {
+  const d = createDocument({ width: 800, height: 600 })
+  d.pages.push(createPage(), createPage())
+  return d
+}
+
+describe('extractAssets', () => {
+  it('stores each picture once and points every use at the file', () => {
+    const d = doc()
+    const group = {
+      ...createText(),
+      type: 'group',
+      children: [createImage({ src: PNG })],
+    } as unknown as GroupElement
+    d.pages[0].elements = [createImage({ src: PNG }), group]
+    d.pages[1].elements = [createImage({ src: 'https://example.com/a.jpg' })]
+    const { doc: out, files } = extractAssets(d)
+    expect([...files.keys()]).toEqual(['assets/1.png'])
+    expect(new TextDecoder().decode(files.get('assets/1.png'))).toBe('png-bytes')
+    const srcs = [
+      out.pages[0].elements[0],
+      (out.pages[0].elements[1] as GroupElement).children[0],
+    ].map((e) => (e as { src: string }).src)
+    expect(srcs).toEqual(['assets/1.png', 'assets/1.png'])
+    expect((out.pages[1].elements[0] as { src: string }).src).toBe('https://example.com/a.jpg')
+    // the input is untouched
+    expect((d.pages[0].elements[0] as { src: string }).src).toBe(PNG)
+  })
+
+  it('decodes non-base64 data URLs (svg)', () => {
+    const d = doc()
+    d.pages[0].elements = [createImage({ src: 'data:image/svg+xml,%3Csvg%2F%3E' })]
+    const { files } = extractAssets(d)
+    expect(new TextDecoder().decode(files.get('assets/1.svg'))).toBe('<svg/>')
+  })
+})
+
+describe('pageSlugs', () => {
+  it('first page is index; names become safe, unique file stems', () => {
+    const d = doc()
+    d.pages.push(createPage(), createPage())
+    d.pages[0].name = 'Home'
+    d.pages[1].name = 'About us'
+    d.pages[2].name = 'About us'
+    d.pages[3].name = '关于我们'
+    d.pages[4].name = 'Café Menü'
+    expect(pageSlugs(d)).toEqual(['index', 'about-us', 'about-us-2', 'page-4', 'cafe-menu'])
+  })
+
+  it('a page named index does not collide', () => {
+    const d = doc()
+    d.pages[1].name = 'Index'
+    expect(pageSlugs(d)).toEqual(['index', 'index-2', 'page-3'])
+  })
+})
+
+describe('renderPageMarkup', () => {
+  it('wraps linked elements in anchors and drops links to missing pages', () => {
+    const d = doc()
+    const toPage = createText({ id: 'to-page', link: { page: d.pages[1].id } })
+    const toUrl = createText({ id: 'to-url', link: { url: 'https://example.com' } })
+    const dead = createText({ id: 'dead', link: { page: 'gone' } })
+    d.pages[0].elements = [toPage, toUrl, dead]
+    const html = renderPageMarkup(d, 0, (id) => (id === d.pages[1].id ? 'about.html' : null))
+    const box = document.createElement('div')
+    box.innerHTML = html
+    const a = box.querySelector('a[data-el-id="to-page"]')
+    expect(a?.getAttribute('href')).toBe('about.html')
+    const ext = box.querySelector('a[data-el-id="to-url"]')
+    expect(ext?.getAttribute('href')).toBe('https://example.com')
+    expect(ext?.getAttribute('rel')).toBe('noopener')
+    expect(ext?.getAttribute('target')).toBe('_blank')
+    expect(box.querySelector('[data-el-id="dead"]')?.tagName).toBe('DIV')
+    expect(box.querySelector('[data-oab-page]')).not.toBeNull()
+  })
+
+  it('elements carry their layer name and a stable class for whoever rebuilds the page', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      createText({ id: 'h', name: 'Hero title', text: 'Hello' }),
+      createText({ id: 'b', text: 'Body copy that goes on' }),
+    ]
+    const box = document.createElement('div')
+    box.innerHTML = renderPageMarkup(d, 0, () => null)
+    const h = box.querySelector('[data-el-id="h"]')!
+    expect(h.getAttribute('data-name')).toBe('Hero title')
+    expect(h.classList.contains('oab-el')).toBe(true)
+    expect(h.classList.contains('oab-text')).toBe(true)
+    expect(box.querySelector('[data-el-id="b"]')?.getAttribute('data-name')).toBe(
+      'Body copy that goes on',
+    )
+  })
+
+  it('never writes a script link', () => {
+    const d = doc()
+    d.pages[0].elements = [createText({ id: 'js', link: { url: 'javascript:alert(1)' } })]
+    const html = renderPageMarkup(d, 0, () => null)
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('<a')
+  })
+
+  it('pictures load from files (no CORS mode, which file:// pages cannot satisfy)', () => {
+    const d = doc()
+    d.pages[0].elements = [createImage({ src: 'assets/1.png' })]
+    const html = renderPageMarkup(d, 0, () => null)
+    expect(html).toContain('src="assets/1.png"')
+    expect(html).not.toContain('crossorigin')
+  })
+})
+
+describe('buildHtmlFiles', () => {
+  const text = (files: Map<string, string | Uint8Array>, name: string) => files.get(name) as string
+
+  function deck() {
+    const d = doc()
+    d.kind = 'deck'
+    d.name = 'Quarterly <review>'
+    d.pages[0].elements = [
+      createText({
+        text: 'Hello',
+        fontFamily: 'Inter',
+        animation: { effect: 'fly-up', duration: 600, delay: 0, trigger: 'auto', order: 0 },
+      }),
+      createText({ id: 'jump', text: 'Go', link: { page: d.pages[2].id } }),
+    ]
+    d.pages[1].transition = { effect: 'fade', duration: 500 }
+    return d
+  }
+
+  it('deck: one index.html with every slide, the player and keyboard paging', () => {
+    const font = {
+      family: 'Inter',
+      slug: 'inter',
+      file: 'a.woff2',
+      face: { weight: [100, 900] as [number, number], file: 'a.woff2', sha256: '' },
+      range: 'U+0000-00FF',
+      bytes: new Uint8Array([1]),
+    }
+    const license = { slug: 'inter', file: 'OFL.txt', bytes: new Uint8Array([2]) }
+    const files = buildHtmlFiles(deck(), undefined, { fonts: [font], licenses: [license] })
+    expect([...files.keys()].sort()).toEqual([
+      'README.md',
+      'fonts/fonts.css',
+      'fonts/inter/OFL.txt',
+      'fonts/inter/a.woff2',
+      'index.html',
+      'tokens.css',
+    ])
+    expect(text(files, 'fonts/fonts.css')).toContain('src:url("inter/a.woff2")')
+    const html = text(files, 'index.html')
+    expect(html.match(/<section class="oab-slide"/g)).toHaveLength(3)
+    expect(html).toContain('@keyframes oab-fly-up')
+    expect(html).toContain('function oabPlayer')
+    expect(html).toContain('ArrowRight')
+    expect(html).toContain('href="#3"')
+    // fonts are files inside the export, never a third-party request
+    expect(html).toContain('<link rel="stylesheet" href="fonts/fonts.css">')
+    expect(html).not.toMatch(/googleapis|gstatic/)
+    expect(html).toContain('<title>Quarterly &lt;review&gt;</title>')
+  })
+
+  it('site: one file per page, navigation points at the other files, scaled to the window', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[1].name = 'About'
+    d.pages[1].height = 2400
+    d.pages[0].elements = [createText({ text: 'About', link: { page: d.pages[1].id } })]
+    const files = buildHtmlFiles(d)
+    expect([...files.keys()].sort()).toEqual([
+      'README.md',
+      'about.html',
+      'index.html',
+      'page-3.html',
+      'tokens.css',
+    ])
+    expect(text(files, 'index.html')).toContain('href="about.html"')
+    // fit to the width without the vertical scrollbar, never scroll sideways
+    expect(text(files, 'index.html')).toContain('document.documentElement.clientWidth')
+    expect(text(files, 'index.html')).toMatch(/html\{overflow-x:hidden\}/)
+    expect(text(files, 'about.html')).toContain('IntersectionObserver')
+  })
+
+  it('app: an overview of every screen plus one file per screen', () => {
+    const d = doc()
+    d.kind = 'app'
+    d.pages[0].name = 'Home'
+    d.pages[1].name = 'Search'
+    const files = buildHtmlFiles(d)
+    expect(files.has('screen-1-home.html')).toBe(true)
+    expect(files.has('screen-2-search.html')).toBe(true)
+    expect(files.has('screen-3-page-3.html')).toBe(true)
+    const index = text(files, 'index.html')
+    expect(index.match(/<iframe/g)).toHaveLength(3)
+    expect(index).toContain('screen-2-search.html')
+  })
+
+  it('design: one file per page', () => {
+    const d = doc()
+    d.kind = 'design'
+    const files = buildHtmlFiles(d)
+    expect(['index.html', 'page-2.html', 'page-3.html'].every((f) => files.has(f))).toBe(true)
+  })
+
+  it('tokens.css and README describe colors, fonts and pages', () => {
+    const d = deck()
+    d.pages[0].background = '#123456'
+    const files = buildHtmlFiles(d)
+    expect(text(files, 'tokens.css')).toContain('--color-1:')
+    expect(text(files, 'tokens.css')).toContain("--font-1: 'Inter'")
+    const readme = text(files, 'README.md')
+    expect(readme).toContain('#123456')
+    expect(readme).toContain('Inter')
+    expect(readme).toMatch(/Page 1/)
+    expect(readme).toMatch(/agent/i)
+  })
+
+  it('a hostile background color cannot break out of the page styles', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].background = '</style><script>alert(1)</script>'
+    const html = text(buildHtmlFiles(d), 'index.html')
+    const parsed = new DOMParser().parseFromString(html, 'text/html')
+    // only the page's own runtime script
+    expect(parsed.querySelectorAll('script')).toHaveLength(1)
+    expect(parsed.querySelector('script')?.textContent).not.toContain('alert(1)')
+  })
+
+  it('pictures become files next to the pages', () => {
+    const d = doc()
+    d.kind = 'design'
+    d.pages[0].elements = [createImage({ src: PNG })]
+    const files = buildHtmlFiles(d)
+    expect(files.get('assets/1.png')).toBeInstanceOf(Uint8Array)
+    expect(text(files, 'index.html')).toContain('src="assets/1.png"')
+  })
+})
+
+describe('exportHtml', () => {
+  // the first export loads the font URL table (thousands of entries; slow under vitest)
+  it('zips the files', { timeout: 60_000 }, async () => {
+    const d = doc()
+    const blob = await exportHtml(d)
+    const { unzipSync } = await import('fflate')
+    const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    expect(Object.keys(entries)).toContain('index.html')
+  })
+})

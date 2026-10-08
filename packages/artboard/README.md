@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/artboard
+
+The design editor of GladOffice (Design, Web & App, and later the new Slides), imported from
+artboard (Apache-2.0, same author; see `NOTICE`). Svelte 5, mounted directly in the shell page.
+
+## Entry points
+
+- `@gladoffice/artboard/mount`: `mountEditor(container, context)`, the editor contract of
+  `docs/spec/architecture.md`. It opens `context.file` (`.oab`), or a design made from
+  `context.template` (a template id, with `context.templates`), or a blank design
+  (`context.blank`). `save()` returns the `.oab` bytes; one editor is mounted at a time.
+- `@gladoffice/artboard/gallery`: `TemplateGallery`, `TemplateStrip`, `TemplateCard`,
+  `DocThumb`, `pickShelf`, `getCatalogSearch`, `setLang`, `setTheme`. They take a
+  `TemplateLibrary` (`templateLibrary` from `@gladoffice/templates`) and an `onOpen` callback.
+- `@gladoffice/artboard`: all of the above plus the document model, renderers and search.
+
+## Styles
+
+`src/styles.css` is generated (`npm run build:css -w @gladoffice/artboard`) from Tailwind,
+`src/theme.css` (chrome tokens, light and dark) and `src/editor.css`. Every rule is scoped
+under `.gladoffice-artboard`, which each entry point puts around its markup; the stylesheet is
+imported by the entry points. The only global addition is one `<style>` element of
+`@font-face` rules for the fonts in use.
+
+## Fonts
+
+Fonts are self-hosted: `fonts/` holds the families the templates use (written by
+`packages/templates/tools/fonts/fetch.mjs`, with their licenses and a manifest). The bundler
+copies them into the build with hashed names; nothing is requested from a third party, and
+exports carry their fonts (HTML as files, SVG as data URLs).
+
+## Languages
+
+`src/i18n/en.ts` defines the UI strings (natural keys); `src/i18n/locales/<lang>.ts` hold the
+other 20 languages and load on demand. Template content stays in English, French and Chinese.
+
+## Dev harness
+
+`npm run dev -w @gladoffice/artboard` serves `dev/` on port 4177: blank, template and `.oab`
+documents, save and reopen, language and theme switches, and the template gallery.
+`dev/render.html` is the page `packages/templates/tools/render.mjs` drives.

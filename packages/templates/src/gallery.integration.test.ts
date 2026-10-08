@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: MIT
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { TEMPLATE_INDEX, templateLibrary } from './index'
+
+// the gallery's filter logic over the real catalog; cards without the canvas
+vi.mock(
+  '../../artboard/src/gallery/TemplateCard.svelte',
+  async () => await import('../../artboard/src/gallery/test/CardStub.svelte'),
+)
+
+const { default: TemplateGallery } =
+  await import('../../artboard/src/gallery/TemplateGallery.svelte')
+
+afterEach(cleanup)
+
+// building the multilingual search engine takes seconds on a busy machine: do it once,
+// before the tests that search (the gallery reuses the same engine)
+beforeAll(async () => {
+  const { getCatalogSearch } = await import('../../artboard/src/gallery/catalogSearch')
+  await getCatalogSearch(templateLibrary)
+}, 120_000)
+
+function renderGallery(category?: string) {
+  return render(TemplateGallery, { library: templateLibrary, onOpen: vi.fn(), category })
+}
+
+const cards = () => screen.queryAllByTestId('card')
+const count = () => screen.getByTestId('template-count').textContent!.trim()
+
+/** the grid renders the first page of results; the count shows the total */
+const PAGE = 48
+const expectResults = (n: number) => {
+  expect(count()).toBe(n === 1 ? '1 template' : `${n} templates`)
+  expect(cards()).toHaveLength(Math.min(n, PAGE))
+}
+
+describe('TemplateGallery on the real catalog', () => {
+  it('counts the whole catalog and renders only the first page of cards', () => {
+    renderGallery()
+    expectResults(TEMPLATE_INDEX.length)
+  })
+
+  it('filters to a single category', () => {
+    renderGallery('logo')
+    const expected = TEMPLATE_INDEX.filter((t) => t.category === 'logo').length
+    expect(expected).toBeGreaterThan(0)
+    expectResults(expected)
+    expect(cards().every((c) => c.getAttribute('data-cat') === 'logo')).toBe(true)
+  })
+
+  it('search narrows the results', { timeout: 30_000 }, async () => {
+    renderGallery()
+    await fireEvent.input(screen.getByPlaceholderText(/search by name/i), {
+      target: { value: 'resume' },
+    })
+    // the multilingual index loads on first search
+    await waitFor(() => expect(count()).toMatch(/^\d+ templates?$/), { timeout: 15_000 })
+    expect(cards().length).toBeGreaterThan(0)
+    expect(count()).not.toBe(`${TEMPLATE_INDEX.length} templates`)
+  })
+
+  it('shows the empty state when nothing matches', { timeout: 30_000 }, async () => {
+    renderGallery()
+    await fireEvent.input(screen.getByPlaceholderText(/search by name/i), {
+      target: { value: 'zzzqqxnotarealthing' },
+    })
+    await waitFor(() => expect(screen.getByText('No templates found')).toBeTruthy(), {
+      timeout: 15_000,
+    })
+    expect(cards()).toHaveLength(0)
+  })
+
+  it('filters by orientation', async () => {
+    renderGallery()
+    await fireEvent.click(screen.getByRole('button', { name: 'Square' }))
+    const squares = TEMPLATE_INDEX.filter((t) => {
+      const r = t.width / t.height
+      return r >= 0.95 && r <= 1.05
+    }).length
+    expectResults(squares)
+  })
+
+  it('filters by author (model provenance)', async () => {
+    renderGallery()
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Made with' }), {
+      target: { value: 'Opus 4.8' },
+    })
+    const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8').length
+    expectResults(opus)
+    expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8')).toBe(true)
+  })
+
+  it('shows designs in the user’s language first', () => {
+    renderGallery()
+    // English UI: the whole first page is English while English designs remain
+    expect(cards().every((c) => c.getAttribute('data-lang') === 'en')).toBe(true)
+  })
+
+  it('filters by the language a design is written in', async () => {
+    renderGallery()
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Language of the design' }), {
+      target: { value: 'ja' },
+    })
+    const ja = TEMPLATE_INDEX.filter((t) => t.lang === 'ja').length
+    expect(ja).toBeGreaterThan(0)
+    expectResults(ja)
+    expect(cards().every((c) => c.getAttribute('data-lang') === 'ja')).toBe(true)
+  })
+
+  it('can hide templates that need photos', async () => {
+    renderGallery()
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'No photos needed' }))
+    const ready = TEMPLATE_INDEX.filter((t) => !t.photos).length
+    expectResults(ready)
+    expect(cards().every((c) => !Number(c.getAttribute('data-photos')))).toBe(true)
+  })
+
+  it('filters by color family', async () => {
+    renderGallery()
+    await fireEvent.click(screen.getByRole('button', { name: 'Blue' }))
+    const n = Number(count().split(' ')[0])
+    expect(n).toBeGreaterThan(0)
+    expect(n).toBeLessThan(TEMPLATE_INDEX.length)
+  })
+
+  it('lists every category in the library’s order, with translated names', () => {
+    renderGallery()
+    expect(screen.getAllByRole('button', { name: 'Social Post' }).length).toBeGreaterThan(0)
+  })
+})

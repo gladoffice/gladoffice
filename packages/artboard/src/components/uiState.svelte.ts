@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+/** Which editor dialogs / modes are open. Separate from the document store:
+ * none of this is undoable or saved. */
+type EditorDialog = 'export' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | null
+
+const PAGES_KEY = 'oab:pages-collapsed'
+
+function readPagesCollapsed(): boolean {
+  try {
+    const v = localStorage.getItem(PAGES_KEY)
+    if (v !== null) return v === '1'
+    // small screens start with the strip folded away
+    return typeof window !== 'undefined' && window.innerHeight < 720
+  } catch {
+    return false
+  }
+}
+
+class UiState {
+  dialog = $state<EditorDialog>(null)
+  presenting = $state(false)
+  /** bottom page strip collapsed (persisted per browser) */
+  pagesCollapsed = $state(readPagesCollapsed())
+
+  togglePages() {
+    this.pagesCollapsed = !this.pagesCollapsed
+    try {
+      localStorage.setItem(PAGES_KEY, this.pagesCollapsed ? '1' : '0')
+    } catch {
+      /* private mode */
+    }
+  }
+}
+
+export const ui = new UiState()

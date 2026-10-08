@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ImageElement,
+  LineElement,
+  Page,
+  ShapeElement,
+  TextElement,
+  Template,
+} from '../types'
+import { NEUTRAL_FILTERS } from '../types'
+import { uid } from './id'
+import { docKindFor, remapPageLinks } from './pages'
+
+export function createDocument(opts: {
+  name?: string
+  width: number
+  height: number
+}): ArtboardDocument {
+  const now = Date.now()
+  return {
+    schema: 1,
+    id: uid(),
+    name: opts.name ?? 'Untitled design',
+    width: opts.width,
+    height: opts.height,
+    pages: [createPage()],
+    createdAt: now,
+    updatedAt: now,
+  }
+}
+
+export function createPage(background: Page['background'] = '#ffffff'): Page {
+  return { id: uid(), background, elements: [] }
+}
+
+/** Build a fresh, editable document from a template: pages are deep-cloned with
+ * new ids so edits never mutate the shared (module-cached) template data. */
+export function docFromTemplate(t: Template): ArtboardDocument {
+  const reId = (els: CanvasElement[]) => {
+    for (const el of els) {
+      el.id = uid()
+      if (el.type === 'group') reId(el.children)
+    }
+  }
+  const idMap = new Map<string, string>()
+  const pages = (JSON.parse(JSON.stringify(t.pages)) as Page[]).map((p) => {
+    const id = uid()
+    idMap.set(p.id, id)
+    p.id = id
+    reId(p.elements)
+    return p
+  })
+  remapPageLinks(pages, idMap)
+  const doc = createDocument({ name: t.name, width: t.width, height: t.height })
+  doc.pages = pages
+  doc.kind = docKindFor(t.category)
+  return doc
+}
+
+const baseDefaults = {
+  rotation: 0,
+  opacity: 1,
+}
+
+export function createText(partial: Partial<TextElement> = {}): TextElement {
+  return {
+    id: uid(),
+    type: 'text',
+    x: 100,
+    y: 100,
+    width: 300,
+    height: 50,
+    ...baseDefaults,
+    text: 'Add your text',
+    fontFamily: 'Inter',
+    fontSize: 24,
+    fontWeight: 400,
+    italic: false,
+    underline: false,
+    strike: false,
+    align: 'left',
+    lineHeight: 1.25,
+    letterSpacing: 0,
+    color: '#1f232d',
+    autoHeight: true,
+    ...partial,
+  }
+}
+
+export function createImage(partial: Partial<ImageElement> = {}): ImageElement {
+  return {
+    id: uid(),
+    type: 'image',
+    x: 100,
+    y: 100,
+    width: 400,
+    height: 300,
+    ...baseDefaults,
+    src: '',
+    cropX: 0.5,
+    cropY: 0.5,
+    cropScale: 1,
+    radius: 0,
+    flipH: false,
+    flipV: false,
+    filters: { ...NEUTRAL_FILTERS },
+    ...partial,
+  }
+}
+
+export function createShape(partial: Partial<ShapeElement> = {}): ShapeElement {
+  return {
+    id: uid(),
+    type: 'shape',
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 200,
+    ...baseDefaults,
+    shapeId: 'rect',
+    fill: '#5b6cf4',
+    strokeWidth: 0,
+    ...partial,
+  }
+}
+
+export function createLine(partial: Partial<LineElement> = {}): LineElement {
+  return {
+    id: uid(),
+    type: 'line',
+    x: 100,
+    y: 100,
+    width: 300,
+    height: 24,
+    ...baseDefaults,
+    stroke: '#1f232d',
+    strokeWidth: 3,
+    strokeStyle: 'solid',
+    startCap: 'none',
+    endCap: 'none',
+    ...partial,
+  }
+}
+
+/** Deep-clone an element with fresh ids (for paste/duplicate) */
+export function cloneElement(el: CanvasElement, offset = 0): CanvasElement {
+  const copy: CanvasElement = JSON.parse(JSON.stringify(el))
+  const reId = (e: CanvasElement) => {
+    e.id = uid()
+    if (e.type === 'group') e.children.forEach(reId)
+  }
+  reId(copy)
+  copy.x += offset
+  copy.y += offset
+  return copy
+}

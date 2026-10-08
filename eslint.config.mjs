@@ -7,6 +7,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
+import svelte from 'eslint-plugin-svelte'
 
 export default tseslint.config(
   {
@@ -77,6 +78,40 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'warn',
     },
   },
+  // Svelte components (the artboard editor and its gallery), parsed with TypeScript
+  ...svelte.configs['flat/recommended'].map((config) => ({
+    ...config,
+    files: ['packages/artboard/**/*.svelte'],
+  })),
+  {
+    files: ['packages/artboard/**/*.svelte'],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.svelte'] },
+    },
+    rules: {
+      // the editor's lists are keyed where identity matters; static lists render once
+      'svelte/require-each-key': 'off',
+      // {@html} only injects the presenter's own animation keyframes (oab-* names)
+      'svelte/no-at-html-tags': 'off',
+      // module-level caches and local scratch sets are not reactive state
+      'svelte/prefer-svelte-reactivity': 'off',
+      // explicit {#snippet children()} blocks are kept where they name the slot
+      'svelte/no-useless-children-snippet': 'off',
+    },
+  },
+  {
+    // Svelte 5 runes are compiler globals in .svelte.ts modules
+    files: ['**/*.svelte.ts'],
+    languageOptions: {
+      globals: {
+        $state: 'readonly',
+        $derived: 'readonly',
+        $effect: 'readonly',
+        $props: 'readonly',
+      },
+    },
+  },
   {
     // Plain JS build/tool scripts run in Node without type info.
     files: ['**/*.{js,mjs,cjs}'],
@@ -86,5 +121,10 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
     },
+  },
+  {
+    // template tools drive a browser page: callbacks run there
+    files: ['packages/templates/tools/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 )

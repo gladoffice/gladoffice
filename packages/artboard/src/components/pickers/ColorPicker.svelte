@@ -1,0 +1,246 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { Pipette, Plus, Trash2 } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
+  import { fillToCss, isGradient } from '../../utils/fills'
+  import { clamp } from '../../utils/geometry'
+  import type { Fill, GradientFill } from '../../types'
+  import Icon from '../ui/Icon.svelte'
+  import HexAlphaPicker from './HexAlphaPicker.svelte'
+  import HexInput from './HexInput.svelte'
+
+  /**
+   * Color (and optional gradient) picker. Continuous drags are folded into a
+   * single undo step via the surrounding gesture.
+   */
+  let {
+    value,
+    onChange,
+    allowGradient,
+  }: { value: Fill; onChange: (fill: Fill) => void; allowGradient: boolean } = $props()
+
+  const gradient = $derived(isGradient(value) ? value : null)
+  const solidColor = $derived(
+    gradient ? (gradient.stops[0]?.color ?? '#5b6cf4') : (value as string),
+  )
+  let tab = $state<'solid' | 'gradient'>(untrack(() => (isGradient(value) ? 'gradient' : 'solid')))
+  let stopIndex = $state(0)
+  const docColors = $derived(documentColors(editor.doc))
+  const canEyeDrop = typeof window !== 'undefined' && 'EyeDropper' in window
+
+  const switchToGradient = () => {
+    tab = 'gradient'
+    if (!gradient) {
+      onChange({
+        type: 'linear',
+        angle: 135,
+        stops: [
+          { color: solidColor, offset: 0 },
+          { color: shiftColor(solidColor), offset: 1 },
+        ],
+      })
+    }
+  }
+
+  const updateGradient = (patch: Partial<GradientFill>) => {
+    if (gradient) onChange({ ...gradient, ...patch })
+  }
+
+  const updateStop = (i: number, patch: Partial<GradientFill['stops'][number]>) =>
+    updateGradient({ stops: gradient!.stops.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
+
+  const eyeDrop = async () => {
+    try {
+      const EyeDropper = (
+        window as unknown as { EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> } }
+      ).EyeDropper
+      onChange((await new EyeDropper().open()).sRGBHex)
+    } catch {
+      /* cancelled */
+    }
+  }
+
+  /** Any stored color (#hex, rgb(), rgba(), transparent) as hex for the picker */
+  function normalizeHex(c: string): string {
+    if (c === 'transparent') return '#ffffff00'
+    const parsed = parseColor(c)
+    return parsed ? formatColor(parsed) : '#5b6cf4'
+  }
+
+  /** A pleasant second gradient stop derived from the first */
+  function shiftColor(hex: string): string {
+    const m = hex.replace('#', '')
+    if (m.length < 6) return '#8c52ff'
+    const r = parseInt(m.slice(0, 2), 16)
+    const g = parseInt(m.slice(2, 4), 16)
+    const b = parseInt(m.slice(4, 6), 16)
+    const to = (v: number) => Math.round(v).toString(16).padStart(2, '0')
+    return `#${to(clamp(r * 0.55 + 40, 0, 255))}${to(clamp(g * 0.55 + 10, 0, 255))}${to(clamp(b * 0.7 + 70, 0, 255))}`
+  }
+
+  const SECTION = 'mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
+</script>
+
+{#snippet swatches(colors: string[])}
+  <div class="grid grid-cols-8 gap-1.5">
+    {#each colors as c (c)}
+      <button
+        type="button"
+        title={c}
+        class="oab-checker h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
+        onclick={() => onChange(c)}
+      >
+        <span class="block h-full w-full rounded-[5px]" style:background={c}></span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
+
+<div
+  role="presentation"
+  class="p-3"
+  onpointerdowncapture={() => editor.beginGesture()}
+  onpointerupcapture={() => editor.endGesture()}
+>
+  {#if allowGradient}
+    <div class="mb-3 flex rounded-lg bg-ink-100 p-0.5">
+      {#each ['solid', 'gradient'] as const as mode (mode)}
+        <button
+          type="button"
+          class="flex-1 rounded-md py-1 text-xs font-semibold capitalize {tab === mode
+            ? 'bg-surface text-ink-900 shadow-sm'
+            : 'text-ink-500'}"
+          onclick={() => {
+            if (mode === 'gradient') switchToGradient()
+            else {
+              tab = 'solid'
+              onChange(solidColor)
+            }
+          }}
+        >
+          {t(mode)}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if tab === 'solid' || !gradient}
+    <HexAlphaPicker color={normalizeHex(solidColor)} {onChange} height={168} />
+    <div class="mt-2 flex items-center gap-2">
+      <span class="text-xs font-medium text-ink-400">HEX</span>
+      <HexInput color={normalizeHex(solidColor)} {onChange} />
+      {#if canEyeDrop}
+        <button
+          type="button"
+          title={t('Pick color from screen')}
+          class="flex h-7 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-600 hover:bg-ink-50"
+          onclick={eyeDrop}
+        >
+          <Icon icon={Pipette} size={13} />
+        </button>
+      {/if}
+    </div>
+  {:else}
+    <!-- gradient preview + stops -->
+    <div
+      class="h-10 w-full rounded-lg border border-ink-200"
+      style:background={fillToCss(gradient)}
+    ></div>
+    <div class="mt-2 flex items-center gap-1.5">
+      {#each gradient.stops as s, i (i)}
+        <button
+          type="button"
+          class="h-6 w-6 rounded-full border-2 {i === stopIndex
+            ? 'border-brand-500'
+            : 'border-white'} shadow"
+          style:background={s.color}
+          onclick={() => (stopIndex = i)}
+          title={t('Stop {n}', { n: i + 1 })}
+        ></button>
+      {/each}
+      {#if gradient.stops.length < 4}
+        <button
+          type="button"
+          class="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-ink-300 text-ink-400 hover:text-ink-700"
+          title={t('Add stop')}
+          onclick={() =>
+            updateGradient({
+              stops: [...gradient.stops, { color: solidColor, offset: 0.5 }].sort(
+                (a, b) => a.offset - b.offset,
+              ),
+            })}
+        >
+          <Icon icon={Plus} size={12} />
+        </button>
+      {/if}
+      {#if gradient.stops.length > 2}
+        <button
+          type="button"
+          class="ml-auto flex h-6 w-6 items-center justify-center rounded-lg text-ink-400 hover:text-red-500"
+          title={t('Remove stop')}
+          onclick={() => {
+            const stops = gradient.stops.filter((_, j) => j !== stopIndex)
+            stopIndex = 0
+            updateGradient({ stops })
+          }}
+        >
+          <Icon icon={Trash2} size={12} />
+        </button>
+      {/if}
+    </div>
+
+    <div class="mt-2">
+      <HexAlphaPicker
+        color={normalizeHex(gradient.stops[stopIndex]?.color ?? '#000')}
+        onChange={(c) => updateStop(stopIndex, { color: c })}
+        height={140}
+      />
+    </div>
+
+    <div class="mt-2 flex items-center gap-2 text-xs text-ink-500">
+      <span>{t('Position')}</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value={Math.round((gradient.stops[stopIndex]?.offset ?? 0) * 100)}
+        class="flex-1 accent-brand-600"
+        oninput={(e) =>
+          updateStop(stopIndex, { offset: clamp(parseInt(e.currentTarget.value) / 100, 0, 1) })}
+      />
+    </div>
+
+    <div class="mt-1 flex items-center gap-2 text-xs text-ink-500">
+      <span>{t('Angle')}</span>
+      <input
+        type="range"
+        min="0"
+        max="360"
+        value={gradient.angle}
+        disabled={gradient.type === 'radial'}
+        class="flex-1 accent-brand-600 disabled:opacity-40"
+        oninput={(e) => updateGradient({ angle: parseInt(e.currentTarget.value) })}
+      />
+      <button
+        type="button"
+        class="rounded-md px-1.5 py-0.5 font-semibold {gradient.type === 'radial'
+          ? 'bg-brand-50 text-brand-600'
+          : 'bg-ink-100 text-ink-500'}"
+        onclick={() => updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })}
+      >
+        {t('Radial')}
+      </button>
+    </div>
+  {/if}
+
+  {#if docColors.length > 0}
+    <div class={SECTION}>{t('Document colors')}</div>
+    {@render swatches(docColors)}
+  {/if}
+
+  <div class={SECTION}>{t('Default')}</div>
+  {@render swatches(DEFAULT_SWATCHES)}
+</div>

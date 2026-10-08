@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+import type { AnimationEffect } from '../types'
+
+export const ANIMATION_EFFECTS: AnimationEffect[] = [
+  'fade',
+  'fly-up',
+  'fly-down',
+  'fly-left',
+  'fly-right',
+  'zoom',
+  'wipe',
+  'typewriter',
+]
+
+/** Keyframes for the entrance effects and page transitions. Only `from` frames: the
+ * element animates to its own styles, so its rotation and opacity are kept (the motion
+ * uses the individual `translate` / `scale` properties, not `transform`). */
+export const ANIMATION_CSS = `
+.oab-anim-hidden{opacity:0!important;pointer-events:none}
+@keyframes oab-fade{from{opacity:0}}
+@keyframes oab-fly-up{from{opacity:0;translate:0 120px}}
+@keyframes oab-fly-down{from{opacity:0;translate:0 -120px}}
+@keyframes oab-fly-left{from{opacity:0;translate:-160px 0}}
+@keyframes oab-fly-right{from{opacity:0;translate:160px 0}}
+@keyframes oab-zoom{from{opacity:0;scale:.6}}
+@keyframes oab-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes oab-typewriter{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes oab-tr-fade{from{opacity:0}}
+@keyframes oab-tr-push{from{translate:100% 0}}
+@keyframes oab-tr-zoom{from{opacity:0;scale:.92}}
+@media (prefers-reduced-motion:reduce){[data-el-id],.oab-tr{animation:none!important}}
+`
+
+/** CSS `animation` value for a page transition */
+export function transitionAnimation(effect: 'fade' | 'push' | 'zoom', duration: number): string {
+  return `oab-tr-${effect} ${duration}ms cubic-bezier(.2,.7,.2,1) both`
+}

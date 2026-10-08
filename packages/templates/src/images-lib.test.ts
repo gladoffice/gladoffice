@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  assertNewName,
+  assertNewSource,
+  generationCacheKey,
+  registerAsset,
+} from '../tools/images/lib.mjs'
+
+const WEBP_1x1 = Buffer.from(
+  'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=',
+  'base64',
+)
+const root = () => {
+  const r = mkdtempSync(join(tmpdir(), 'oab-img-'))
+  mkdirSync(join(r, 'img'))
+  writeFileSync(join(r, 'manifest.json'), '{"version":1,"assets":{}}')
+  return r
+}
+const base = {
+  kind: 'illustration',
+  method: 'api',
+  generator: 'x',
+  author: 'M',
+  license: 'CC0-1.0',
+  createdAt: '2026-10-05',
+  prompt: '潮汐 · 夜明け',
+}
+
+describe('registerAsset', () => {
+  it('writes the file and a sorted manifest entry with measured size/bytes, UTF-8 intact', () => {
+    const r = root()
+    const e = registerAsset('dot.webp', WEBP_1x1, base, { root: r })
+    expect(e).toMatchObject({ width: 1, height: 1, bytes: WEBP_1x1.length })
+    const m = JSON.parse(readFileSync(join(r, 'manifest.json'), 'utf8'))
+    expect(m.assets['dot.webp'].prompt).toBe('潮汐 · 夜明け')
+  })
+  it('refuses to overwrite without force, and rejects bad names', () => {
+    const r = root()
+    registerAsset('dot.webp', WEBP_1x1, base, { root: r })
+    expect(() => assertNewName('dot.webp', { root: r })).toThrow(/exists/)
+    expect(() => assertNewName('Bad Name.webp', { root: r })).toThrow(/name/)
+    expect(() => assertNewName('dot.webp', { root: r, force: true })).not.toThrow()
+  })
+})
+
+describe('assertNewSource', () => {
+  it("refuses to overwrite another asset's code source without force", () => {
+    const r = root()
+    mkdirSync(join(r, 'src'))
+    writeFileSync(join(r, 'src', 'x.svg'), '<svg/>')
+    expect(() => assertNewSource('src/x.svg', { root: r })).toThrow(/exists/)
+    expect(() => assertNewSource('src/x.svg', { root: r, force: true })).not.toThrow()
+    expect(() => assertNewSource('src/y.html', { root: r })).not.toThrow()
+  })
+})
+
+describe('generationCacheKey', () => {
+  it('changes with provider, model, prompt or size so a cached image never gets a new prompt', () => {
+    const base = {
+      name: 'marsh',
+      provider: 'openai',
+      model: 'm1',
+      prompt: 'dawn marsh',
+      size: '1536x1024',
+    }
+    const k = generationCacheKey(base)
+    expect(generationCacheKey({ ...base })).toBe(k)
+    expect(k.startsWith('marsh-')).toBe(true)
+    for (const over of [
+      { provider: 'fal' },
+      { model: 'm2' },
+      { prompt: 'dusk marsh' },
+      { size: '1024x1024' },
+    ])
+      expect(generationCacheKey({ ...base, ...over })).not.toBe(k)
+  })
+})

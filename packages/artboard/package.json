@@ -1,0 +1,46 @@
+{
+  "name": "@gladoffice/artboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The design editor (Design, Web & App, new Slides) and its template gallery components",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mount": "./src/mount.ts",
+    "./gallery": "./src/gallery/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./fonts/manifest.json": "./fonts/manifest.json"
+  },
+  "scripts": {
+    "dev": "vite --config dev/vite.config.ts",
+    "build:css": "node tools/build-css.mjs",
+    "test": "vitest run",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@gladoffice/i18n": "*",
+    "fflate": "^0.8.3",
+    "immer": "^11.1.8",
+    "jspdf": "^4.2.1",
+    "lucide": "^1.48.0",
+    "minisearch": "^7.2.0",
+    "modern-screenshot": "^4.7.0",
+    "qrcode-generator": "^1.5.2",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@gladoffice/platform": "*",
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@tailwindcss/cli": "^4.3.0",
+    "@testing-library/svelte": "^5.4.2",
+    "jsdom": "^28.1.0",
+    "postcss": "^8.5.6",
+    "svelte-check": "^4.7.6",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

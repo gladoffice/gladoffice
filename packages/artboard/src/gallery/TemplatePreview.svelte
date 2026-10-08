@@ -1,0 +1,192 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
+  import { locale, localized, t } from '../i18n'
+  import type { Template, TemplateMeta } from '../types'
+  import { languageName } from '../utils/lang'
+  import { pageHeight } from '../utils/pages'
+
+  /**
+   * Look before you leap: a large preview of every page with the facts that
+   * matter (size, pages, language, how many photos you'll need to add).
+   */
+  let {
+    meta,
+    template,
+    busy,
+    categoryLabel = (id) => id,
+    onUse,
+    onClose,
+  }: {
+    meta: TemplateMeta
+    template: Template | null
+    busy: boolean
+    /** English category name; translated here */
+    categoryLabel?: (id: string) => string
+    onUse: () => void
+    onClose: () => void
+  } = $props()
+
+  let page = $state(0)
+  let stageW = $state(0)
+  let stageH = $state(0)
+
+  const loc = $derived(localized(template ?? meta, locale.current))
+  const pages = $derived(template?.pages ?? [])
+  const currentPage = $derived(pages[Math.min(page, pages.length - 1)])
+  const longPage = $derived(!!template && pageHeight(template, currentPage) > template.height * 1.3)
+  // fit the page inside the stage
+  const fitW = $derived(
+    stageW && stageH ? Math.min(stageW, (stageH * meta.width) / meta.height) : 0,
+  )
+
+  const facts = $derived.by(() => {
+    const list: [string, string][] = [
+      [t('Size'), `${meta.width} × ${meta.height} px`],
+      [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
+    ]
+    if (meta.lang && meta.lang !== 'und')
+      list.push([t('Language'), languageName(meta.lang, locale.current)])
+    list.push([t('Photos to add'), meta.photos ? String(meta.photos) : t('None — ready to edit')])
+    if (meta.author) list.push([t('Made with'), meta.author])
+    return list
+  })
+
+  $effect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      else if (e.key === 'ArrowRight') page = Math.min(pages.length - 1, page + 1)
+      else if (e.key === 'ArrowLeft') page = Math.max(0, page - 1)
+      else if (e.key === 'Enter' && !busy) onUse()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+</script>
+
+<div
+  role="presentation"
+  class="fixed inset-0 z-[90] flex items-center justify-center bg-scrim/50 p-3 sm:p-6"
+  onpointerdown={(e) => {
+    if (e.target === e.currentTarget) onClose()
+  }}
+>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label={loc.name}
+    class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl md:flex-row"
+  >
+    <!-- stage -->
+    <div class="flex min-h-0 flex-1 flex-col bg-ink-100/60 p-4">
+      <div
+        bind:clientWidth={stageW}
+        bind:clientHeight={stageH}
+        class="flex min-h-[260px] flex-1 items-center justify-center md:min-h-[520px]"
+      >
+        {#if template && fitW > 0 && longPage}
+          <!-- a long web page: full width of the stage, scroll to read it all -->
+          <div
+            class="oab-scroll overflow-y-auto overflow-x-hidden rounded-md shadow-lg"
+            style:max-height="{stageH}px"
+            style:width="{stageW}px"
+          >
+            <PageThumbnail
+              page={currentPage}
+              width={template.width}
+              height={pageHeight(template, currentPage)}
+              targetWidth={stageW}
+            />
+          </div>
+        {:else if template && fitW > 0}
+          <div class="overflow-hidden rounded-md shadow-lg">
+            <PageThumbnail
+              page={currentPage}
+              width={template.width}
+              height={template.height}
+              targetWidth={fitW}
+            />
+          </div>
+        {:else}
+          <div
+            class="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600"
+          ></div>
+        {/if}
+      </div>
+      {#if template && pages.length > 1}
+        <div class="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">
+          {#each pages as p, i (p.id)}
+            <button
+              type="button"
+              onclick={() => (page = i)}
+              aria-label={t('Page {n}', { n: i + 1 })}
+              class="shrink-0 overflow-hidden rounded {i === page
+                ? 'ring-2 ring-brand-500'
+                : 'opacity-70 ring-1 ring-ink-200 hover:opacity-100'}"
+            >
+              <PageThumbnail
+                page={p}
+                width={template.width}
+                height={template.height}
+                targetWidth={template.width >= template.height ? 72 : 44}
+              />
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- facts -->
+    <div class="flex w-full shrink-0 flex-col gap-4 p-5 md:w-80">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">
+            {t(categoryLabel(meta.category))}
+          </p>
+          <h2 class="mt-1 text-lg font-bold leading-snug text-ink-950">{loc.name}</h2>
+        </div>
+        <button
+          type="button"
+          onclick={onClose}
+          aria-label={t('Close')}
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+        >
+          ✕
+        </button>
+      </div>
+      {#if loc.description}
+        <p class="text-sm leading-relaxed text-ink-500">{loc.description}</p>
+      {/if}
+      <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+        {#each facts as [k, v] (k)}
+          <div>
+            <dt class="text-ink-400">{k}</dt>
+            <dd class="font-medium text-ink-800">{v}</dd>
+          </div>
+        {/each}
+      </dl>
+      {#if loc.tags.length > 0}
+        <div class="flex flex-wrap gap-1">
+          {#each loc.tags.slice(0, 8) as tag, i (i)}
+            <span class="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-600">{tag}</span>
+          {/each}
+        </div>
+      {/if}
+      <div class="mt-auto">
+        <button
+          type="button"
+          disabled={busy || !template}
+          onclick={onUse}
+          class="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+        >
+          {busy ? t('Opening…') : t('Use this template')}
+        </button>
+        <p class="mt-2 text-center text-[11px] text-ink-400">
+          {t('Opens as your own copy — the template stays untouched.')}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -52,6 +52,17 @@
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
 
+## 阶段 4 明细（分支 `phase4-artboard`）
+
+- [x] artboard 连同历史导入：`packages/artboard`（编辑器 + 模板库组件）、`packages/templates`；其余（web、Tauri、npm 安装器、CI、Biome、pnpm、knip）删除
+- [x] `mountEditor` 按文件工作（`.oab`、模板 id、空白设计），语言和主题实时切换；样式只作用于 `.gladoffice-artboard`
+- [x] 自托管字体：356 个字体族，2,930 个 woff2，230.5 MiB；字体选择器只列自托管字体
+- [x] 界面 21 种语言（Sonnet 子代理翻译，未经母语者审校）
+- [ ] 外壳接入：首页模板条和模板库、打开模板、`.oab` 文件类型、`check-web-build` 预算
+- [ ] 同一时间只能挂载一个设计编辑器（store 是模块单例）；多个设计标签需要切换时保存并卸载
+- [ ] 导出仍走浏览器下载，没有经过 `@gladoffice/platform`
+- [ ] 设计的 AI 接口（描述生成、改风格、填内容）
+
 ## 基线数字
 
 - 首屏 JS：37.0 KiB Brotli（阶段 1 Svelte 外壳和 PWA；`legacy-web-v0` 时为 19.6）。预算 150 KB。

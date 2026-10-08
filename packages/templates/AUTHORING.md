@@ -1,0 +1,459 @@
+# Template Authoring Guide
+
+Authoritative reference for writing design templates. Every rule here is enforced by
+`scripts/validate.mjs` (run `node scripts/validate.mjs <slug> [<slug>…]` from `packages/templates/`
+to validate just your files) or by the design-quality bar. A template ships only when the
+validator prints `✓ … templates valid` for it.
+
+## File & identity
+
+- One JSON file per template: `templates/<slug>.json`. `"id"` MUST equal the filename slug.
+- Slug: lowercase `a-z0-9-`, starts with its category prefix (`poster-`, `flyer-`, `calendar-`,
+  `story-` for social-story, `youtube-` for youtube-thumbnail, otherwise the category id).
+- Never run `scripts/build-index.mjs` and never edit `src/index.json` — the orchestrator does that once at the end.
+- Set `"author"` to the model authoring the file (e.g. `"Opus 4.8"`), placed right after `"category"`.
+  Every template ships with an author string; the validator and catalog tests require it.
+
+## Top-level schema
+
+```jsonc
+{
+  "id": "poster-example-slug",          // = filename
+  "name": "Premium English Name",        // >= 3 chars, distinctive, title-case
+  "category": "poster",                  // one of the canonical ids in src/categories.ts
+  "tags": ["poster", "…7-10 english tags…"],   // >= 3 required; include style, colors, mood, use
+  "width": 1296, "height": 1728,         // page px, >= 50
+  "palette": ["#0f172a", "#f43f5e", "#fff7ed"],  // 2-6 dominant colors, hex only
+  "description": "One vivid sentence selling the design.",
+  "i18n": {
+    "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
+    "fr": { "name": "Nom français", "tags": ["≥3 tags français"], "description": "Une phrase française." }
+  },
+  "pages": [ { "id": "p1", "background": <Fill>, "elements": [ …>=2 elements… ] } ]
+}
+```
+
+`i18n.zh` and `i18n.fr` are REQUIRED (name ≥2 chars, tags ≥3). Write natural, idiomatic
+translations — not transliterations. Descriptions in all three languages should read like a
+premium gallery caption.
+
+## Fill / colors
+
+- Color strings: `#rgb`/`#rrggbb`/`#rrggbbaa`, `rgb(…)`, `rgba(…)`, or `transparent`. **No hsl(), no named colors.**
+- Gradient fill (page background or shape fill):
+  `{ "type": "linear"|"radial", "angle": 135, "stops": [{"color":"#…","offset":0},{"color":"#…","offset":1}] }`
+  — angle in degrees (CSS convention), ≥2 stops, offsets in [0,1]. **`angle` is a REQUIRED number even
+  for `radial` (where it's ignored) — set `"angle": 0` or the validator hard-fails.**
+- Gradient stops may use `rgba()` for fade-to-transparent — the key to glow/aurora effects. A blob that
+  fades out: `{"type":"radial","angle":0,"stops":[{"color":"rgba(124,92,255,0.7)","offset":0},{"color":"rgba(124,92,255,0)","offset":1}]}`.
+
+## Elements (common fields, ALL required)
+
+Every element: `id` (unique in page), `x`, `y`, `width`(>0), `height`(>0), `rotation` (deg cw),
+`opacity` (0–1). Coordinates are page-space px from top-left. **Array order = z-order: later
+elements render ON TOP.** Backgrounds/decor first, text last. Elements may bleed off-page up to
+60% of the page size for decorative effect, never more.
+
+### text
+
+```jsonc
+{
+  "id": "t1",
+  "type": "text",
+  "x": 80,
+  "y": 120,
+  "width": 640,
+  "height": 60,
+  "rotation": 0,
+  "opacity": 1,
+  "text": "Line one\nLine two", // non-empty; \n for breaks
+  "fontFamily": "Montserrat", // EXACT name from the font list below
+  "fontSize": 48, // 6–600
+  "fontWeight": 700, // numeric; use a weight the font ships (see list)
+  "italic": false,
+  "underline": false,
+  "strike": false, // all three REQUIRED booleans
+  "align": "left", // left|center|right|justify
+  "lineHeight": 1.2, // 0.5–4
+  "letterSpacing": 0.02, // em units, REQUIRED number (0 is fine)
+  "color": "#111827",
+  "autoHeight": true,
+} // recommended for all text
+```
+
+Optional text extras: `textTransform` ("uppercase"…), `listStyle` ("bullet"|"number"),
+`shadow` `{x,y,blur,color}`, `backgroundColor` (highlight), `strokeColor`+`strokeWidth` (outline text).
+
+**TEXT OVERFLOW — the #1 validator failure.** The validator estimates the widest line as:
+`estWidth = Σ(per-char: CJK=1.0, Arabic=0.5, other=0.62) × fontSize × (1+letterSpacing)`
+and FAILS if `estWidth > width × 1.45`. Practical safe sizing for the box width:
+
+- Latin text: `width ≥ 0.65 × fontSize × longestLineCharCount` (count spaces!)
+- CJK text: `width ≥ 1.05 × fontSize × longestLineCharCount`
+  Break long titles with `\n` instead of hoping for wrap. Big display type needs a WIDE box.
+  High letterSpacing multiplies the estimate — a 0.45 tracking costs +45% width.
+
+### shape
+
+```jsonc
+{
+  "id": "s1",
+  "type": "shape",
+  "shapeId": "blob-2",
+  "x": 0,
+  "y": 0,
+  "width": 300,
+  "height": 300,
+  "rotation": 0,
+  "opacity": 1,
+  "fill": "#fde68a",
+  "strokeWidth": 0,
+}
+```
+
+`fill` may be a gradient object. Optional: `stroke` (color, required if strokeWidth>0),
+`strokeStyle` ("solid"|"dashed"|"dotted"), `shadow`, `flipH`, `flipV`.
+Shapes stretch to their box (non-uniform OK — wide pills, tall ovals).
+
+**Valid shapeId values (ONLY these):**
+rect, rounded-rect, pill, circle, triangle, right-triangle, diamond, pentagon, hexagon, octagon,
+parallelogram, trapezoid, semicircle, quarter-circle, ring, squircle, cross, pie, crescent,
+frame-border, arrow-right, arrow-left, arrow-up, arrow-down, arrow-double, chevron-right,
+arrow-banner, arrow-curved, star-4, star-5, star-6, star-8, burst-12, burst-16, seal, seal-fine,
+shield, sparkle, speech-bubble, speech-round, thought-bubble, ribbon, banner-fold, ticket, tag,
+bookmark, heart, cloud, droplet, lightning, flower-5, flower-8, blob-1, blob-2, blob-3, wave,
+scalloped-edge, leaf, sun, check, x-mark, quote-mark, gear, puzzle, house, crown, infinity
+
+### line
+
+```jsonc
+{
+  "id": "l1",
+  "type": "line",
+  "x": 100,
+  "y": 400,
+  "width": 300,
+  "height": 20,
+  "rotation": 0,
+  "opacity": 1,
+  "stroke": "#0ea5e9",
+  "strokeWidth": 3,
+  "strokeStyle": "solid",
+  "startCap": "none",
+  "endCap": "arrow",
+}
+```
+
+Caps: none|arrow|triangle|circle|square|bar. strokeWidth ≥ 1. The segment runs horizontally
+through the box center; use `rotation` to angle it.
+
+### image (placeholder frames — users drop their own photos in)
+
+```jsonc
+{
+  "id": "img1",
+  "type": "image",
+  "x": 340,
+  "y": 286,
+  "width": 400,
+  "height": 400,
+  "rotation": 0,
+  "opacity": 1,
+  "src": "", // "" = placeholder frame · "asset:<file>" = shipped artwork (see IMAGES.md) · never http
+  "cropX": 0.5,
+  "cropY": 0.5,
+  "cropScale": 1, // all three REQUIRED numbers
+  "radius": 24, // px or "circle"
+  "flipH": false,
+  "flipV": false,
+  "filters": {
+    "brightness": 100,
+    "contrast": 100,
+    "saturate": 100,
+    "blur": 0,
+    "grayscale": 0,
+    "sepia": 0,
+    "hueRotate": 0,
+  },
+}
+```
+
+`filters` object is REQUIRED (those neutral values unless you want a duotone/mood effect).
+Optional: `shadow`, `borderColor`+`borderWidth`. Use image frames generously — photo-led layouts
+(collages, social, brochures, websites) feel premium. The editor renders empty `src` as an
+elegant placeholder frame.
+
+### image with artwork
+
+Templates can ship their own images. The file lives once in `assets/img/` (registered in
+`assets/manifest.json` by the tools in `tools/images/`), and the element points at it:
+
+```jsonc
+{
+  "id": "hero",
+  "type": "image",
+  "x": 0,
+  "y": 0,
+  "width": 1920,
+  "height": 1080,
+  "rotation": 0,
+  "opacity": 1,
+  "src": "asset:tidal-marsh-dawn.webp",
+  "naturalAspect": 1.7778, // = asset width / height (manifest)
+  "cropX": 0.5,
+  "cropY": 0.62,
+  "cropScale": 1.08,
+  "radius": 0,
+  "flipH": false,
+  "flipV": false,
+  "filters": {
+    "brightness": 100,
+    "contrast": 104,
+    "saturate": 88,
+    "blur": 0,
+    "grayscale": 0,
+    "sepia": 0,
+    "hueRotate": 0,
+  },
+}
+```
+
+**Always set `naturalAspect`** (the asset's `width / height` from `assets/manifest.json`) — without
+it the renderer assumes the frame's own aspect and stretches the image. The image then covers the
+frame: `cropX`/`cropY` (0 = left/top edge, 1 = right/bottom edge) pick which part shows.
+`""` = a photo frame the user fills; `asset:<file>` = artwork the template ships. Both can appear in
+one template. How to make the artwork (and the size limits) is in **[IMAGES.md](IMAGES.md)**. The
+gallery shows assets by URL; creating a design inlines them as data URLs so documents stay
+self-contained.
+
+### group
+
+`{ "id":"g1","type":"group","x":…,"y":…,"width":…,"height":…,"rotation":0,"opacity":1,"children":[…] }`
+Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
+Use sparingly (repeating units like calendar cells, pricing rows).
+
+## Websites (multi-page, scrolling)
+
+A website template is a small site: **3–4 pages that scroll** and link to each other.
+
+- Template `width` 1440, `height` 900 — the _first screen_. The gallery card shows only that first
+  900 px, so the hero must stand on its own (headline, nav, art, call to action).
+- Every page sets its own `height` (2400–4500, a multiple of ~100) and a short `name`
+  ("Home", "Menu", "Visit", "Journal"). The first page is the home page.
+- Build each page as stacked full-width **sections** (hero → features → story → testimonial → CTA
+  → footer). Sections alternate background bands (full-width rects) so the scroll has rhythm.
+- **The same nav bar and footer on every page**: same ids with a page suffix (`nav-bg`, `nav-logo`,
+  `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes
+  (bolder / underline).
+- Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- At least 2 `asset:` images per site (hero + one more); inner pages reuse the art direction.
+- Keep text ≥ 16 px for body, ≥ 14 px for captions (the page is viewed at 1440).
+
+```jsonc
+{ "category": "website", "width": 1440, "height": 900,
+  "pages": [
+    { "id": "home", "name": "Home", "height": 3600, "background": "#f7f3ec", "elements": [
+      { "id": "nav-link-menu", "type": "text", "text": "Menu", "link": { "page": "menu" }, … },
+      …
+    ] },
+    { "id": "menu", "name": "Menu", "height": 3000, "background": "#f7f3ec", "elements": [ … ] }
+  ] }
+```
+
+## Mobile apps (multi-screen)
+
+- 390 × 844 per screen, **4–5 screens**, each with a `name` ("Home", "Search", "Detail",
+  "Profile"). A screen may be taller (`height` up to ~1700) when it is a scrolling list.
+- The same status bar, header and **tab bar** on every screen (same ids, same geometry). Tab bar
+  items link to their screens (`link.page`); the active tab is highlighted. A primary button on a
+  list or card may link to a detail screen; a back chevron links back.
+- When adding screens to an existing app, keep the first screen exactly as it is and extend its
+  visual system (type scale, radii, spacing, palette).
+
+## Links
+
+Any element may carry `"link"`:
+
+- `{ "page": "<page id>" }` — another page of the same template (the validator checks the id).
+- `{ "url": "https://…" }` — `https://`, `mailto:` or `tel:` only.
+
+Links work when presenting, in the HTML export (real `<a>` tags) and in the app prototype.
+
+## Animations
+
+Optional entrance animations (played in present mode and in the HTML export):
+
+```jsonc
+"animation": { "effect": "fly-up", "duration": 600, "delay": 0, "trigger": "auto", "order": 0 }
+```
+
+- `effect`: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`, `zoom`, `wipe`, `typewriter`.
+- `duration` 100–5000 ms; `delay` 0–10000 ms after the previous step of the same group starts.
+- `trigger`: `auto` (when the page appears; on websites, when scrolled into view) or `click`
+  (each click / → key reveals the next one; presentations only).
+- `order`: play order on the page (ascending). Animate a group to move it as one. Click
+  elements that share an `order` are revealed by the same click (a number and its label).
+- Pages may set `"transition": { "effect": "fade"|"push"|"zoom", "duration": 600 }`.
+- Taste: title first (fly-up 600), supporting text fades 120 ms apart, images zoom; never
+  animate full-page backgrounds; use `click` only for builds a speaker reveals.
+
+## Fonts
+
+Use EXACT `fontFamily` strings below (weights in parentheses). Only these families are
+self-hosted (`packages/artboard/fonts/manifest.json`); the validator rejects any other.
+To use a new Google Fonts family, write the template, then run
+`npm run fonts:fetch -w @gladoffice/templates` and commit the new files under
+`packages/artboard/fonts/`. No italics are hosted (the browser slants the upright face).
+Static CJK families host one regular and one bold weight; other weights render with the
+nearest one. **Text in Chinese/Japanese/Korean/Arabic/Hebrew/Thai/Devanagari etc. MUST use
+a font from the matching script section** — a Latin font will not render CJK. Pair fonts
+deliberately: one display/serif voice + one workhorse sans per design, plus an optional
+script accent. Don't use more than 3 families per template.
+
+### Sans-serif
+
+Roboto (100,200,300,400,500,600,700,800,900) | Open Sans (300,400,500,600,700,800) | Inter (100,200,300,400,500,600,700,800,900) | Montserrat (100,200,300,400,500,600,700,800,900) | Poppins (300,400,500,600,700,800,900) | Lato (300,400,700,900) | Arimo (400,500,600,700) | Roboto Condensed (100,200,300,400,500,600,700,800,900) | Noto Sans (100,200,300,400,500,600,700,800,900) | Oswald (200,300,400,500,600,700) | Raleway (100,200,300,400,500,600,700,800,900) | Nunito Sans (200,300,400,500,600,700,800,900,1000) | Nunito (200,300,400,500,600,700,800,900,1000) | DM Sans (100,200,300,400,500,600,700,800,900,1000) | Rubik (300,400,500,600,700,800,900) | Archivo Black (400) | Kanit (300,400,500,600,700,800,900) | Work Sans (100,200,300,400,500,600,700,800,900) | Outfit (100,200,300,400,500,600,700,800,900) | Manrope (200,300,400,500,600,700,800) | PT Sans (400,700) | Bebas Neue (400) | Mulish (200,300,400,500,600,700,800,900,1000) | Quicksand (300,400,500,600,700) | Prompt (300,400,500,600,700,800) | Figtree (300,400,500,600,700,800,900) | Source Sans 3 (200,300,400,500,600,700,800,900) | IBM Plex Sans (100,200,300,400,500,600,700) | Barlow (400,500,600,700,800) | Bricolage Grotesque (200,300,400,500,600,700,800) | Saira (100,200,300,400,500,600,700,800,900) | Plus Jakarta Sans (200,300,400,500,600,700,800) | Karla (200,300,400,500,600,700,800) | Fira Sans (400,500,600,700) | Jost (100,200,300,400,500,600,700,800,900) | Share Tech (400) | Smooch Sans (100,200,300,400,500,600,700,800,900) | Archivo (100,200,300,400,500,600,700,800,900) | Heebo (100,200,300,400,500,600,700,800,900) | Fjalla One (400) | Libre Franklin (100,200,300,400,500,600,700,800,900) | Anton (400) | Josefin Sans (100,200,300,400,500,600,700) | Space Grotesk (300,400,500,600,700) | Barlow Condensed (300,400,500,600,700,800,900) | Public Sans (100,200,300,400,500,600,700,800,900) | Inter Tight (100,200,300,400,500,600,700,800,900) | Cairo (200,300,400,500,600,700,800,900,1000) | Assistant (200,300,400,500,600,700,800) | Schibsted Grotesk (400,500,600,700,800,900) | Cabin (400,500,600,700) | Sora (100,200,300,400,500,600,700,800) | Lexend (100,200,300,400,500,600,700,800,900) | Exo 2 (100,200,300,400,500,600,700,800,900) | Fredoka (300,400,500,600,700) | Rajdhani (400,500,600,700) | Hind Siliguri (400,500,600,700) | Hind (400,500,600,700) | Mukta (400,500,600,700,800) | Orbitron (400,500,600,700,800,900) | Geist (100,200,300,400,500,600,700,800,900) | PT Sans Narrow (400,700) | Tajawal (300,400,500,700,800,900) | Noto Sans Arabic (100,200,300,400,500,600,700,800,900) | Barlow Semi Condensed (400,500,600,700,800) | Noto Sans Thai (100,200,300,400,500,600,700,800,900) | Instrument Sans (400,500,600,700) | Chakra Petch (400,500,600,700) | Teko (300,400,500,600,700) | Almarai (300,400,700,800) | Play (400,700) | Varela Round (400) | Questrial (400) | Alumni Sans (100,200,300,400,500,600,700,800,900) | Be Vietnam Pro (300,400,500,600,700,800) | Hanken Grotesk (100,200,300,400,500,600,700,800,900) | IBM Plex Sans Arabic (400,500,600,700) | Sarabun (300,400,500,600,700) | Syne (400,500,600,700,800) | Saira Condensed (400,500,600,700,800,900) | Epilogue (100,200,300,400,500,600,700,800,900) | Noto Kufi Arabic (100,200,300,400,500,600,700,800,900) | Readex Pro (200,300,400,500,600,700) | Russo One (400) | Chivo (100,200,300,400,500,600,700,800,900) | Noto Sans Tamil (100,200,300,400,500,600,700,800,900) | Noto Sans Devanagari (100,200,300,400,500,600,700,800,900) | Tenor Sans (400) | Hind Madurai (400,500,600,700) | Commissioner (100,200,300,400,500,600,700,800,900) | Bai Jamjuree (400,500,600,700) | Alexandria (100,200,300,400,500,600,700,800,900) | Krub (400,500,600,700) | Noto Sans Bengali (100,200,300,400,500,600,700,800,900) | Mitr (400,500,600,700) | Khand (400,600,700) | El Messiri (400,500,600,700) | Sofia Sans Extra Condensed (1,100,200,300,400,500,600,700,800,900,1000) | Mada (200,300,400,500,600,700,800,900) | Hind Vadodara (400,700) | Vazirmatn (100,200,300,400,500,600,700,800,900) | Lalezar (400) | Cuprum (400,500,600,700) | Saira Semi Condensed (400,500,600,700,800) | IBM Plex Sans Thai (400,500,600,700) | Italiana (400) | Atkinson Hyperlegible Next (200,300,400,500,600,700,800) | Darker Grotesque (300,400,500,600,700,800,900) | Reem Kufi (400,500,600,700) | Pattaya (400) | Noto Sans Georgian (100,200,300,400,500,600,700,800,900) | Anek Devanagari (100,200,300,400,500,600,700,800) | Noto Sans Armenian (100,200,300,400,500,600,700,800,900) | GFS Neohellenic (400,700)
+
+### Serif
+
+Playfair Display (400,500,600,700,800,900) | Roboto Slab (100,200,300,400,500,600,700,800,900) | Lora (400,500,600,700) | Noto Serif (100,200,300,400,500,600,700,800,900) | PT Serif (400,700) | Libre Baskerville (400,500,600,700) | Instrument Serif (400) | Cormorant Garamond (300,400,500,600,700) | EB Garamond (400,500,600,700,800) | Bitter (100,200,300,400,500,600,700,800,900) | DM Serif Display (400) | Source Serif 4 (200,300,400,500,600,700,800,900) | Arvo (400,700) | Fraunces (100,200,300,400,500,600,700,800,900) | Cinzel (400,500,600,700,800,900) | Bodoni Moda (400,500,600,700,800,900) | Newsreader (200,300,400,500,600,700,800) | Marcellus (400) | Zilla Slab (300,400,500,600,700) | Cormorant (300,400,500,600,700) | Spectral (300,400,500,600,700) | Frank Ruhl Libre (300,400,500,600,700,800,900) | Vollkorn (400,500,600,700,800,900) | Amiri (400,700) | Literata (200,300,400,500,600,700,800,900) | Noto Nastaliq Urdu (400,500,600,700) | Bree Serif (400) | Baskervville (400,500,600,700) | DM Serif Text (400) | Prata (400) | Aleo (100,200,300,400,500,600,700,800,900) | Noto Naskh Arabic (400,500,600,700) | Crimson Pro (200,300,400,500,600,700,800,900) | Alegreya (400,500,600,700,800,900) | Rokkitt (100,200,300,400,500,600,700,800,900) | Crete Round (400) | Noticia Text (400,700) | Playfair (300,400,500,600,700,800,900) | Old Standard TT (400,700) | Martel (400,600,700,800) | Quattrocento (400,700) | Libre Bodoni (400,500,600,700) | Playfair Display SC (400,700) | Gilda Display (400) | Gelasio (400,500,600,700) | Eczar (400,500,600,700,800) | Noto Serif Bengali (100,200,300,400,500,600,700,800,900) | GFS Didot (400) | Taviraj (400,500,600,700,800) | Pridi (400,500,700) | Lateef (400,600,700) | Rozha One (400) | Trirong (400,500,600,700) | Libre Caslon Display (400) | Maitree (400,500,600,700) | Markazi Text (400,500,600,700) | Tiro Devanagari Hindi (400) | Aref Ruqaa (400,700) | Noto Serif Devanagari (100,200,300,400,500,600,700,800,900) | Noto Serif Thai (100,200,300,400,500,600,700,800,900) | Rasa (300,400,500,600,700) | Vesper Libre (400,700) | Scheherazade New (400,700) | Noto Serif Georgian (100,200,300,400,500,600,700,800,900) | Noto Serif Malayalam (100,200,300,400,500,600,700,800,900) | Noto Serif Tamil (100,200,300,400,500,600,700,800,900) | Noto Serif Armenian (100,200,300,400,500,600,700,800,900) | Noto Serif Ethiopic (100,200,300,400,500,600,700,800,900)
+
+### Display
+
+Black Ops One (400) | Lobster Two (400,700) | Changa One (400) | Alfa Slab One (400) | Lilita One (400) | Bungee (400) | Lobster (400) | Comfortaa (300,400,500,600,700) | Abril Fatface (400) | Luckiest Guy (400) | Press Start 2P (400) | Titan One (400) | Rowdies (300,400,700) | Righteous (400) | Libre Barcode 39 (400) | Fugaz One (400) | Creepster (400) | Special Elite (400) | Bangers (400) | Patua One (400) | Monoton (400) | Gabarito (400,500,600,700,800,900) | Oleo Script (400,700) | Baloo 2 (400,500,600,700,800) | Rammetto One (400) | Forum (400) | Oxanium (200,300,400,500,600,700,800) | Staatliches (400) | Poiret One (400) | Chango (400) | Eater (400) | Audiowide (400) | Cinzel Decorative (400,700,900) | Yeseva One (400) | Bowlby One SC (400) | Calistoga (400) | Limelight (400) | Carter One (400) | Shrikhand (400) | Squada One (400) | Caprasimo (400) | Pirata One (400) | Chewy (400) | Jersey 25 (400) | MuseoModerno (100,200,300,400,500,600,700,800,900) | UnifrakturMaguntia (400) | Tilt Warp (400) | Funnel Display (300,400,500,600,700,800) | Grandstander (100,200,300,400,500,600,700,800,900) | Yatra One (400) | Nixie One (400) | Cabin Sketch (400,700) | Coda (400,800) | Stardos Stencil (400,700) | Tektur (400,500,600,700,800,900) | Rye (400) | Big Shoulders (100,200,300,400,500,600,700,800,900) | Pixelify Sans (400,500,600,700) | Vina Sans (400) | Chonburi (400) | Baloo Thambi 2 (400,500,600,700,800) | Mountains of Christmas (400,700) | Arima (100,200,300,400,500,600,700) | MedievalSharp (400)
+
+### Handwriting / Script
+
+Dancing Script (400,500,600,700) | Caveat (400,500,600,700) | Pacifico (400) | Shadows Into Light (400) | Kalam (400,700) | Satisfy (400) | Great Vibes (400) | Permanent Marker (400) | Yellowtail (400) | Allura (400) | Courgette (400) | Kaushan Script (400) | Berkshire Swash (400) | Patrick Hand (400) | Sacramento (400) | Tangerine (400,700) | Architects Daughter (400) | Parisienne (400) | Homemade Apple (400) | Cookie (400) | Pinyon Script (400) | Merienda (300,400,500,600,700,800,900) | Italianno (400) | Mr Dafoe (400) | Caveat Brush (400) | Bad Script (400) | Marck Script (400) | Gochi Hand (400) | Ms Madi (400) | Sofia (400) | Herr Von Muellerhoff (400) | Neucha (400) | Playpen Sans (100,200,300,400,500,600,700,800)
+
+### Mono
+
+Roboto Mono (100,200,300,400,500,600,700) | JetBrains Mono (100,200,300,400,500,600,700,800) | DM Mono (400,500) | IBM Plex Mono (300,400,500,600,700) | Geist Mono (100,200,300,400,500,600,700,800,900) | Space Mono (400,700) | Courier Prime (400,700) | Fira Code (300,400,500,600,700) | VT323 (400) | Share Tech Mono (400) | PT Mono (400) | Martian Mono (100,200,300,400,500,600,700,800)
+
+### Chinese Simplified
+
+Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400)
+
+### Chinese Traditional
+
+Noto Sans TC (100,200,300,400,500,600,700,800,900) | Noto Serif TC (200,300,400,500,600,700,800,900) | Chiron GoRound TC (200,300,400,500,600,700,800,900) | LXGW WenKai TC (400,700) | Cactus Classical Serif (400) | Chocolate Classical Sans (400) | Huninn (400) | Iansui (400) | Chiron Hei HK (200,300,400,500,600,700,800,900) | WDXL Lubrifont TC (400) | LXGW Marker Gothic (400)
+
+### Japanese
+
+Noto Sans JP (100,200,300,400,500,600,700,800,900) | Noto Serif JP (200,300,400,500,600,700,800,900) | M PLUS Rounded 1c (500,700) | M PLUS 1p (400,700) | Zen Kaku Gothic New (400,700) | Zen Maru Gothic (500,700) | IBM Plex Sans JP (400,600) | Shippori Mincho (500,600) | Sawarabi Mincho (400) | Sawarabi Gothic (400) | BIZ UDPGothic (400,700) | Kosugi Maru (400) | Zen Old Mincho (500,700) | M PLUS 1 (100,200,300,400,500,600,700,800,900) | Dela Gothic One (400) | Kaisei Decol (400) | Zen Kaku Gothic Antique (400,700) | Hachi Maru Pop (400) | Shippori Mincho B1 (500,600) | Yuji Mai (400) | Murecho (100,200,300,400,500,600,700,800,900) | DotGothic16 (400) | Rampart One (400) | Klee One (400,600) | Yuji Syuku (400) | Mochiy Pop One (400)
+
+### Korean
+
+Noto Sans KR (100,200,300,400,500,600,700,800,900) | Nanum Gothic (400,700) | Nanum Myeongjo (400,800) | Noto Serif KR (200,300,400,500,600,700,800,900) | Gothic A1 (400,700) | Nanum Gothic Coding (400,700) | Nanum Pen Script (400) | Black Han Sans (400) | Do Hyeon (400) | Jua (400) | Nanum Brush Script (400) | Gowun Dodum (400) | Gowun Batang (400,700) | IBM Plex Sans KR (400,600) | Hahmlet (100,200,300,400,500,600,700,800,900) | Gaegu (400,700) | Bagel Fat One (400) | Song Myung (400)
+
+### Arabic
+
+Rubik (300,400,500,600,700,800,900) | Cairo (200,300,400,500,600,700,800,900,1000) | Tajawal (300,400,500,700,800,900) | Noto Sans Arabic (100,200,300,400,500,600,700,800,900) | Almarai (300,400,700,800) | IBM Plex Sans Arabic (400,500,600,700) | Noto Kufi Arabic (100,200,300,400,500,600,700,800,900) | Amiri (400,700) | Noto Nastaliq Urdu (400,500,600,700) | Readex Pro (200,300,400,500,600,700) | Noto Naskh Arabic (400,500,600,700) | Alexandria (100,200,300,400,500,600,700,800,900) | El Messiri (400,500,600,700) | Vazirmatn (100,200,300,400,500,600,700,800,900) | Lalezar (400) | Lateef (400,600,700) | Reem Kufi (400,500,600,700) | Markazi Text (400,500,600,700) | Aref Ruqaa (400,700) | Scheherazade New (400,700)
+
+### Hebrew
+
+Rubik (300,400,500,600,700,800,900) | Heebo (100,200,300,400,500,600,700,800,900) | Assistant (200,300,400,500,600,700,800) | M PLUS Rounded 1c (500,700) | Fredoka (300,400,500,600,700) | M PLUS 1p (400,700) | Varela Round (400) | Frank Ruhl Libre (300,400,500,600,700,800,900)
+
+### Devanagari (Hindi/Marathi)
+
+Poppins (300,400,500,600,700,800,900) | Rajdhani (400,500,600,700) | Hind (400,500,600,700) | Mukta (400,500,600,700,800) | Teko (300,400,500,600,700) | Kalam (400,700) | Noto Sans Devanagari (100,200,300,400,500,600,700,800,900) | Martel (400,600,700,800) | Baloo 2 (400,500,600,700,800) | Khand (400,600,700) | Eczar (400,500,600,700,800) | Rozha One (400) | Yatra One (400) | Tiro Devanagari Hindi (400) | Noto Serif Devanagari (100,200,300,400,500,600,700,800,900) | Anek Devanagari (100,200,300,400,500,600,700,800) | Vesper Libre (400,700)
+
+### Thai
+
+Kanit (300,400,500,600,700,800,900) | Prompt (300,400,500,600,700,800) | Noto Sans Thai (100,200,300,400,500,600,700,800,900) | Chakra Petch (400,500,600,700) | Sarabun (300,400,500,600,700) | Bai Jamjuree (400,500,600,700) | Krub (400,500,600,700) | Mitr (400,500,600,700) | Taviraj (400,500,600,700,800) | IBM Plex Sans Thai (400,500,600,700) | Pridi (400,500,700) | Pattaya (400) | Trirong (400,500,600,700) | Chonburi (400) | Maitree (400,500,600,700) | Noto Serif Thai (100,200,300,400,500,600,700,800,900)
+
+### Bengali
+
+Hind Siliguri (400,500,600,700) | Noto Sans Bengali (100,200,300,400,500,600,700,800,900) | Noto Serif Bengali (100,200,300,400,500,600,700,800,900)
+
+### Tamil
+
+Noto Sans Tamil (100,200,300,400,500,600,700,800,900) | Hind Madurai (400,500,600,700) | Baloo Thambi 2 (400,500,600,700,800) | Arima (100,200,300,400,500,600,700) | Noto Serif Tamil (100,200,300,400,500,600,700,800,900)
+
+## Recipes & common gotchas (learned from real authoring)
+
+- **Overflow — the hard limit vs the comfort margin.** The validator only fails when
+  `estWidth > width × 1.45`, i.e. the true minimum box width is `≈ 0.43 × fontSize × charCount` (latin)
+  or `≈ 0.69 × fontSize × charCount` (CJK). The `0.65×`/`1.05×` figures in the text section are a
+  _comfort margin_ that also leaves room for the font's real metrics — prefer them, but if you're tight,
+  the 1.45 slack is your real ceiling. Always size against the LONGEST line (count spaces).
+- **Negative letterSpacing is valid and helps.** Big display lines look better at `-0.02`, and because
+  the estimate scales by `(1 + letterSpacing)`, negative tracking also _relaxes_ the overflow check.
+  Never give script/handwriting fonts positive tracking.
+- **Hairline frame:** `frame-border` (or `rect`) with `"fill":"transparent"`, `"stroke":"#…"`,
+  `"strokeWidth":2`. `transparent` is a legal color; `stroke` is required only when `strokeWidth > 0`.
+- **Vertical divider line:** a `line` segment always runs horizontally through its box center, length =
+  box `width`. To make it vertical, keep it wide and short, then `"rotation":90`. E.g. a 600px-tall rule:
+  `{"type":"line","x":...,"y":...,"width":600,"height":2,"rotation":90,...}` — the box is 600 wide / 2 tall,
+  rotated 90° renders as a 600px-tall vertical line centered on (x+300, y+1).
+- **Calendar / date grid recipe.** Pick a left margin `L`, top `T`, column pitch `cw` (= usable width / 7)
+  and row pitch `ch`. Day-of-week column index `col = (weekday)` where Sun=0…Sat=6; row increments each
+  Sunday. Cell for day `d` whose weekday is `wd`, in week `row`: `x = L + col*cw`, `y = T + row*ch`.
+  The first row's `col` = weekday of the 1st. Build 7 weekday headers, then one small text per day number
+  (top-left of each cell), optional thin `line` rules between rows. A `group` of identical cells works but
+  flat text+lines is simpler and validates the same. Compute weekday offsets correctly for the real month.
+- **Long single-column formats (email, infographic, story, mobile-app, mobile-video):** stack everything
+  in one centered column with generous vertical rhythm; 8–20 elements is typical. Keep content within ~6%
+  side margins.
+
+## Design quality bar (what "beautiful" means here)
+
+1. **Composition**: clear visual hierarchy — one dominant focal element, supporting tier,
+   fine print. Use a consistent margin system (e.g. 6–8% of page width) and align to it.
+   Whitespace is a feature; don't fill every corner.
+2. **Color**: commit to a palette (the `palette` field = the truth). 60/30/10 split beats
+   rainbow soup. Check text contrast against its actual backdrop (light text needs dark ground).
+3. **Type**: scale jumps of ≥1.5× between hierarchy levels. Tracking: wide (+0.2 to +0.45em)
+   for small caps kickers/labels, tight (−0.02) for huge display lines. Never letterspace script fonts.
+4. **Effects toolkit** (build them from primitives):
+   - _Neon glow_: bright text + `shadow {x:0,y:0,blur:18-40,color:same hue rgba}` on dark bg
+   - _Glassmorphism_: rounded-rect filled `rgba(255,255,255,0.12)`, 1px `rgba(255,255,255,0.35)` stroke, over a vivid gradient
+   - _Long shadow / 3D_: duplicate shape/text offset by 6–14px in a darker tone, layered beneath
+   - _Duotone photo_: image frame + a semi-transparent colored shape overlaid (opacity .35–.6)
+   - _Halftone/retro burst_: burst-12/burst-16/rings at low opacity
+   - _Sticker text_: text with `strokeColor` white + `strokeWidth` 8–14 + soft shadow
+   - _Pattern fields_: 6–14 repeated small shapes (dots, stars, waves) at low opacity — vary size/rotation
+   - _Paper/print feel_: cream bg (#faf6ee-ish), thin rules, generous serif type, hairline frame-border
+5. **Authenticity for regional styles**: real motifs, palettes and (where the brief says so)
+   native-language copy — e.g. guochao red-gold-cyan with kaishu-feel fonts, Japanese yohaku (empty space) restraint,
+   Mexican papel-picado palette, Swiss grid with Helvetica-like neogrotesque, Memphis confetti
+   geometry. Use the script-matched fonts. Avoid cliché mashups.
+6. **Content**: realistic fictional copy — invented brands, venues, names, dates in 2026,
+   plausible addresses/URLs/handles. NEVER lorem ipsum, NEVER real brands/celebrities.
+7. **Density**: a page needs ≥2 elements to validate, but a premium template typically has
+   8–25 (decor + structure + type). Multi-page: presentations 4–8 pages, brochures exactly 2
+   (outside/inside of a trifold — design in 3 columns), docs/menus may use 1–2.
+
+## Derived fields
+
+`src/index.json` is generated by `scripts/build-index.mjs`. These fields are **derived** from the
+template content — never write them in a template file:
+
+| field       | meaning                                                         |
+| ----------- | --------------------------------------------------------------- |
+| `lang`      | language the on-canvas copy is written in (detected)            |
+| `pageCount` | number of pages                                                 |
+| `photos`    | empty photo frames (`"src": ""`) the user is expected to fill   |
+| `images`    | image elements that already carry artwork (`asset:` or `data:`) |
+| `scroll`    | some pages are taller than the first screen (long web pages)    |
+
+Search data is derived too: `build-index.mjs` also writes `src/search-data.json` (descriptions,
+i18n tags, on-canvas text excerpt, facet keywords), loaded on the first search. The multilingual
+concept lexicon lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`);
+after editing it run `node scripts/build-lexicon.mjs` to regenerate `src/search-lexicon.json`.
+
+## Pre-flight checklist (run mentally before validating)
+
+- [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors, i18n.zh + i18n.fr complete
+- [ ] every text box passes the width formula above (check the LONGEST line, count spaces)
+- [ ] every fontFamily is in the list, weight shipped, script matches the text language
+- [ ] every shapeId is in the list; gradients have type+angle+≥2 stops; colors hex/rgba only
+- [ ] image elements: src "", cropX/cropY/cropScale, radius, flipH/flipV, full filters object
+- [ ] z-order sane (decor below, text on top), nothing important within 4% of page edge
+- [ ] `node scripts/validate.mjs <your-slugs>` → `✓ … valid`
+- [ ] `node tools/render.mjs <slug>` and **open every PNG** in `.render/<slug>/`; `measure.json` is empty
+      or every entry is confirmed harmless (rotated text can be reported as `wrapped`)
+- [ ] `node tools/audit.mjs <slug>` → every warning fixed
+- [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2
+- [ ] websites: 1440 wide, every page named and 2400–4500 tall, the same nav/footer on every page,
+      nav links reach every page and every page links home; apps: named screens, tab bar links

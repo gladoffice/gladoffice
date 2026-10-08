@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
+import { pageHeight } from '../../utils/pages'
+
+const KIND_LABEL: Record<DocKind, string> = {
+  deck: 'a presentation (one self-playing HTML file)',
+  site: 'a multi-page website (one HTML file per page)',
+  app: 'a clickable app prototype (one HTML file per screen)',
+  design: 'static pages (one HTML file per page)',
+}
+
+export interface ReadmeInput {
+  doc: ArtboardDocument
+  kind: DocKind
+  /** file of each page, in page order */
+  pageFiles: string[]
+  colors: string[]
+  fonts: { family: string; weights: number[] }[]
+  assets: string[]
+}
+
+function texts(els: CanvasElement[], out: string[] = []): string[] {
+  for (const el of els) {
+    if (el.type === 'text' && el.text.trim()) out.push(el.text.replace(/\s+/g, ' ').trim())
+    if (el.type === 'group') texts(el.children, out)
+  }
+  return out
+}
+
+function walk(els: CanvasElement[], fn: (el: CanvasElement) => void) {
+  for (const el of els) {
+    fn(el)
+    if (el.type === 'group') walk(el.children, fn)
+  }
+}
+
+/** README.md: what the export is, its files, pages, links, design tokens and notes for whoever rebuilds it */
+export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: ReadmeInput): string {
+  const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
+  const lines: string[] = []
+  lines.push(`# ${doc.name}`, '')
+  lines.push(`Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`, '')
+
+  lines.push('## Files', '')
+  lines.push('| File | Contents |', '| --- | --- |')
+  if (kind === 'deck')
+    lines.push(
+      '| `index.html` | every slide; → / Space / click for next, ← for back, F for full screen |',
+    )
+  else {
+    if (kind === 'app') lines.push('| `index.html` | overview of every screen |')
+    for (const [i, p] of doc.pages.entries())
+      lines.push(
+        `| \`${pageFiles[i]}\` | ${kind === 'app' ? 'screen' : 'page'} ${i + 1}${p.name ? ` · ${p.name}` : ''} |`,
+      )
+  }
+  lines.push('| `tokens.css` | colors and fonts as CSS custom properties |')
+  if (assets.length)
+    lines.push(`| \`assets/\` | ${assets.length} picture${assets.length > 1 ? 's' : ''} |`)
+  lines.push('')
+
+  lines.push('## Pages', '')
+  doc.pages.forEach((p, i) => {
+    const links = new Set<string>()
+    const animated: string[] = []
+    walk(p.elements, (el) => {
+      if (el.link && 'page' in el.link) {
+        const f = fileOf.get(el.link.page)
+        if (f) links.add(kind === 'deck' ? `slide ${pageFiles.indexOf(f) + 1}` : `\`${f}\``)
+      } else if (el.link && 'url' in el.link) links.add(el.link.url)
+      if (el.animation)
+        animated.push(
+          `${el.animation.effect}${el.animation.trigger === 'click' ? ' (on click)' : ''}`,
+        )
+    })
+    const words = texts(p.elements)
+    lines.push(`### Page ${i + 1}${p.name ? ` · ${p.name}` : ''}`, '')
+    lines.push(`- Size: ${doc.width} × ${pageHeight(doc, p)} px`)
+    if (kind !== 'deck') lines.push(`- File: \`${pageFiles[i]}\``)
+    if (links.size) lines.push(`- Links to: ${[...links].join(', ')}`)
+    if (p.transition)
+      lines.push(`- Transition: ${p.transition.effect}, ${p.transition.duration} ms`)
+    if (animated.length) {
+      const counts = new Map<string, number>()
+      for (const a of animated) counts.set(a, (counts.get(a) ?? 0) + 1)
+      const summary = [...counts].map(([a, c]) => (c > 1 ? `${a} ×${c}` : a)).join(', ')
+      lines.push(`- Entrance animations: ${summary}`)
+    }
+    if (words.length)
+      lines.push(
+        `- Text: ${words
+          .slice(0, 6)
+          .map((w) => `“${w.slice(0, 80)}”`)
+          .join(' · ')}${words.length > 6 ? ' …' : ''}`,
+      )
+    lines.push('')
+  })
+
+  lines.push('## Colors', '')
+  for (const [i, c] of colors.entries()) lines.push(`- \`${c}\` — \`var(--color-${i + 1})\``)
+  lines.push('', '## Fonts (Google Fonts)', '')
+  for (const [i, f] of fonts.entries())
+    lines.push(`- ${f.family} — weights ${f.weights.join(', ')} — \`var(--font-${i + 1})\``)
+  lines.push('')
+
+  lines.push('## Notes for developers and AI agents', '')
+  lines.push(
+    `- This export is a pixel-faithful **visual reference**. Every element is absolutely positioned in design pixels inside a ${doc.width}-px-wide page, and the page is scaled to fit the window.`,
+    '- To build a real site or app from it, rebuild the layout with semantic HTML (header, nav, main, section, footer), flex/grid and responsive units. Keep the colors and fonts from `tokens.css`, the text from the pages and the pictures from `assets/`.',
+    '- Each element carries `data-name` (its layer name), `data-el-id`, `data-el-type` and the classes `oab-el oab-<type>`; linked elements are `<a>` tags pointing at the target page file.',
+    '- Entrance animations are plain CSS keyframes (`oab-fade`, `oab-fly-up`, …) started by the small inline script at the bottom of each file.',
+    '',
+  )
+  return lines.join('\n')
+}

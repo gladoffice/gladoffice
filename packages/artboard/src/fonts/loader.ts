@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+import type { CanvasElement, Page } from '../types'
+import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
+
+/**
+ * Lazy font loading from our own origin. The first use of a family fetches its face list
+ * and adds one @font-face per file (split by unicode-range, so the browser downloads only
+ * the files the text needs) to a single <style> element. The rules live in a stylesheet,
+ * not the FontFace API, because image and PDF export embed fonts by reading
+ * `document.styleSheets`.
+ */
+
+const requested = new Map<string, Promise<void>>()
+let sheet: HTMLStyleElement | null = null
+
+const urlTable = () => import('./urls')
+
+/** Face list of a hosted family. */
+export async function familyFaces(family: string): Promise<HostedFaces | null> {
+  const info = HOSTED[family]
+  if (!info) return null
+  const { fontFileUrl } = await urlTable()
+  const url = fontFileUrl(info.slug, 'faces.json')
+  if (!url) return null
+  try {
+    const res = await fetch(url)
+    return res.ok ? ((await res.json()) as HostedFaces) : null
+  } catch {
+    return null
+  }
+}
+
+/** One @font-face rule; `src` is the file's URL in the place the rule is used. */
+export function fontFaceRule(
+  family: string,
+  face: HostedFace,
+  ranges: string[],
+  src: string,
+): string {
+  const [lo, hi] = face.weight
+  const range = face.r === undefined ? '' : `unicode-range:${ranges[face.r]};`
+  return `@font-face{font-family:${JSON.stringify(family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
+}
+
+async function load(family: string): Promise<void> {
+  const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
+  if (!faces || typeof document === 'undefined') return
+  const slug = HOSTED[family].slug
+  const rules = faces.faces
+    .map((face) => {
+      const url = fontFileUrl(slug, face.file)
+      return url ? fontFaceRule(family, face, faces.ranges, url) : ''
+    })
+    .join('\n')
+  if (!sheet?.isConnected) {
+    sheet = document.createElement('style')
+    sheet.dataset.gladofficeArtboardFonts = ''
+    document.head.appendChild(sheet)
+  }
+  sheet.append(`${rules}\n`)
+}
+
+/** Ensure a self-hosted family is available (other names are left to the system). */
+export function ensureFont(family: string): Promise<void> {
+  if (!family || !HOSTED[family]) return Promise.resolve()
+  let pending = requested.get(family)
+  if (!pending) {
+    pending = load(family).catch(() => {
+      // offline or a stale build: try again on the next use
+      requested.delete(family)
+    })
+    requested.set(family, pending)
+  }
+  return pending
+}
+
+/**
+ * Load a family to preview its name in the font picker. Families shipped as whole
+ * files (static CJK, megabytes each) are not previewed; their name shows in the UI font.
+ */
+export function ensurePreviewFont(family: string): void {
+  if (HOSTED[family]?.whole) return
+  void ensureFont(family)
+}
+
+/** Can the picker preview this family in its own face? */
+export function previewable(family: string): boolean {
+  return !!HOSTED[family] && !HOSTED[family].whole
+}
+
+/** Walk pages and request every font they use. */
+export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
+  const families = new Set<string>()
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text') families.add(el.fontFamily)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  doc.pages.forEach((p) => visit(p.elements))
+  return Promise.all([...families].map(ensureFont)).then(() => undefined)
+}
+
+/** Resolve when the browser has loaded (or failed) currently-pending fonts. */
+export function fontsSettled(): Promise<unknown> {
+  return document.fonts.ready.catch(() => undefined)
+}

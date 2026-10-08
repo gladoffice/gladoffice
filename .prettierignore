@@ -24,3 +24,16 @@ packages/html2docx/src/browser/
 
 # ISO/IEC 29500 schemas: keep byte-identical to the published files (one marked amendment).
 tools/ooxml-validate/schemas/
+
+# Design templates and their data: generated or authored JSON, kept as the tools write it.
+packages/templates/templates/
+packages/templates/lexicon/
+packages/templates/assets/
+packages/templates/src/index.json
+packages/templates/src/search-data.json
+packages/templates/src/search-lexicon.json
+packages/templates/src/featured.json
+# Self-hosted fonts (tools/fonts/fetch.mjs) and the generated artboard stylesheet.
+packages/artboard/fonts/
+packages/templates/tools/fonts/catalog.json
+packages/artboard/src/styles.css

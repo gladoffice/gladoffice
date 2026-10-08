@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
+/** Regenerates src/index.json (template metadata catalog) from templates/*.json */
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { detectLanguage, imageCount, photoCount, templateText } from './detect-lang.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const templatesDir = join(here, '..', 'templates')
+
+const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
+const EXCERPT_MAX = 200
+
+/** On-canvas text for search: whitespace collapsed, repeated words dropped, ≤200 chars on a word boundary */
+function excerpt(text) {
+  const seen = new Set()
+  let out = ''
+  for (const word of text.replace(/\s+/g, ' ').trim().split(' ')) {
+    const key = word.toLowerCase()
+    if (!word || seen.has(key)) continue
+    seen.add(key)
+    const sep = out ? 1 : 0
+    if (out.length + sep + word.length > EXCERPT_MAX) {
+      // CJK has no word boundaries: cut mid-run rather than dropping the run
+      const room = EXCERPT_MAX - out.length - sep
+      if (CJK.test(word) && room > 0) out += (sep ? ' ' : '') + word.slice(0, room)
+      break
+    }
+    out += (sep ? ' ' : '') + word
+  }
+  return out
+}
+
+// descriptions only feed the search index (previews read the full template), so store them
+// as a bag of words: no stopwords, no repeats, nothing already in the name/tags/excerpt
+const STOPWORDS = new Set(
+  'a an the and or of for to in on with by at from as is are this that its it into over under du de la le les des et un une en au aux pour par sur avec dans qui que se sa son ses ce cette'.split(
+    ' ',
+  ),
+)
+const PUNCT = /[,.;:!?()“”"«»’']/g
+const words = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(PUNCT, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+function descriptionBag(descriptions, known) {
+  const seen = new Set()
+  const out = []
+  for (const w of descriptions.join(' ').replace(PUNCT, ' ').split(/\s+/)) {
+    const k = w.toLowerCase()
+    // CJK descriptions translate the English one and index as unigrams+bigrams, doubling
+    // the build time of the search engine; names, i18n tags and the lexicon cover them
+    if (!w || CJK.test(w) || seen.has(k) || STOPWORDS.has(k) || known.has(k)) continue
+    seen.add(k)
+    out.push(w)
+  }
+  return out.length ? [out.join(' ')] : []
+}
+
+// palette colour families, same rules as the gallery's colour filter (TemplatesPage)
+function rgb(hex) {
+  const h = String(hex).replace('#', '')
+  if (!/^[0-9a-f]{3}([0-9a-f]{3})?([0-9a-f]{2})?$/i.test(h)) return null
+  const full =
+    h.length === 3
+      ? h
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : h.slice(0, 6)
+  return [0, 2, 4].map((k) => parseInt(full.slice(k, k + 2), 16) / 255)
+}
+function colorFamily(hex) {
+  const c = rgb(hex)
+  if (!c) return null
+  const [r, g, b] = c
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const chroma = max - min
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b
+  if (lum < 0.16 && chroma < 0.2) return 'black'
+  if (lum > 0.9 && chroma < 0.12) return 'white'
+  if (chroma < 0.2) return null
+  let h =
+    max === r ? ((g - b) / chroma) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4
+  h = (h * 60 + 360) % 360
+  if (h >= 345 || h < 15) return 'red'
+  if (h < 42) return 'orange'
+  if (h < 68) return 'yellow'
+  if (h < 165) return 'green'
+  if (h < 200) return 'teal'
+  if (h < 250) return 'blue'
+  if (h < 290) return 'purple'
+  return 'pink'
+}
+
+const englishNames = new Intl.DisplayNames(['en'], { type: 'language' })
+
+/** Derived English keywords: orientation, pages, artwork, colour families, design language */
+function facets(t, meta) {
+  const out = []
+  const r = t.width / t.height
+  out.push(r > 1.05 ? 'landscape' : r < 0.95 ? 'portrait' : 'square')
+  if (meta.pageCount > 1) out.push('multi-page')
+  if (meta.images > 0) out.push('illustrated', 'with images')
+  if (meta.photos > 0) out.push('photo', 'photo frames')
+  if (!meta.images && !meta.photos) out.push('no photos')
+  for (const c of t.palette ?? []) {
+    const f = colorFamily(c)
+    if (f && !out.includes(f)) out.push(f)
+  }
+  if (meta.lang && meta.lang !== 'und') {
+    try {
+      out.push(englishNames.of(meta.lang).toLowerCase())
+      const native = new Intl.DisplayNames([meta.lang], { type: 'language' }).of(meta.lang)
+      if (native && !out.includes(native.toLowerCase())) out.push(native.toLowerCase())
+    } catch {
+      // unknown code: skip the language facet
+    }
+  }
+  return out
+}
+
+const metas = []
+const search = {}
+for (const fname of readdirSync(templatesDir)
+  .filter((f) => f.endsWith('.json'))
+  .sort()) {
+  const t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
+  const text = templateText(t)
+  const meta = {
+    id: t.id,
+    name: t.name,
+    category: t.category,
+    tags: t.tags,
+    width: t.width,
+    height: t.height,
+    palette: t.palette,
+    author: t.author,
+    // only names stay in the eager index; descriptions and i18n tags live in search-data.json
+    i18n: Object.fromEntries(
+      Object.entries(t.i18n ?? {}).map(([loc, e]) => [loc, { name: e.name }]),
+    ),
+    // derived: the language the design is written in, and what the user must supply
+    lang: detectLanguage(text),
+    pageCount: t.pages.length,
+    // long, scrolling web pages (taller than the first screen)
+    scroll: t.pages.some((p) => (p.height ?? t.height) > t.height),
+    photos: photoCount(t),
+    images: imageCount(t),
+  }
+  metas.push(meta)
+  const i18nTags = [...new Set(Object.values(t.i18n ?? {}).flatMap((e) => e.tags ?? []))]
+  const x = excerpt(text)
+  const known = new Set([
+    ...words(t.name),
+    ...t.tags.flatMap(words),
+    ...i18nTags.flatMap(words),
+    ...words(x),
+    ...Object.values(t.i18n ?? {}).flatMap((e) => words(e.name)),
+  ])
+  const descriptions = [t.description, ...Object.values(t.i18n ?? {}).map((e) => e.description)]
+  search[t.id] = {
+    d: descriptionBag(descriptions.filter(Boolean), known),
+    t: i18nTags,
+    x,
+    f: facets(t, meta),
+  }
+}
+
+writeFileSync(join(here, '..', 'src', 'index.json'), JSON.stringify(metas))
+writeFileSync(join(here, '..', 'src', 'search-data.json'), JSON.stringify(search))
+console.log(`✓ indexed ${metas.length} templates`)

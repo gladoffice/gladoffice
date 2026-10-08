@@ -1,0 +1,36 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import Icon from '../ui/Icon.svelte'
+  import PanelContent from './PanelContent.svelte'
+  import { TABS } from './tabs'
+
+  /** Left edge: icon rail + the active panel drawer next to it. */
+</script>
+
+<div class="flex h-full min-h-0 shrink-0">
+  <div class="flex w-[68px] flex-col items-center gap-1 border-r border-ink-100 bg-surface py-2">
+    {#each TABS as tab (tab.id)}
+      {@const active = editor.activePanel === tab.id}
+      <button
+        type="button"
+        title={t(tab.label)}
+        aria-pressed={active}
+        onclick={() => (editor.activePanel = active ? null : tab.id)}
+        class="flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold transition-colors {active
+          ? 'bg-brand-50 text-brand-600'
+          : 'text-ink-500 hover:bg-ink-50'}"
+      >
+        <Icon icon={tab.icon} size={16} />
+        {t(tab.label)}
+      </button>
+    {/each}
+  </div>
+
+  {#if editor.activePanel}
+    <div class="flex w-[300px] min-h-0 flex-col border-r border-ink-100 bg-surface">
+      <PanelContent id={editor.activePanel} />
+    </div>
+  {/if}
+</div>

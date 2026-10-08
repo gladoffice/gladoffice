@@ -1,0 +1,623 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
+  import { editor, findElement, FIT_MARGIN } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
+  import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
+  import { collectSnapCandidates, snapRect } from '../../utils/snapping'
+  import { pagePlacement, deltaToLocal, topLevelAncestorId } from '../../utils/transform'
+  import { cancelAllDrags, startDrag } from '../../utils/drag'
+  import { importImageFile } from '../../export/images'
+  import type { CanvasElement } from '../../types'
+  import { pageHeight } from '../../utils/pages'
+  import { setRenderBridge } from './bridge'
+  import { openCanvasMenu } from './contextMenu'
+  import CropOverlay from './CropOverlay.svelte'
+  import PageRenderer from './PageRenderer.svelte'
+  import PlaceholderUpload from './PlaceholderUpload.svelte'
+  import SelectionLayer from './SelectionLayer.svelte'
+  import {
+    IMAGE_DRAG_MIME,
+    fillImageFromFile,
+    isImagePlaceholder,
+    pickAndFillImage,
+    selectedPlaceholderId,
+  } from './placeholders'
+
+  const SNAP_THRESHOLD = 6 // screen px
+
+  let node = $state<HTMLDivElement>()
+  let marquee = $state<Rect | null>(null)
+  let hoverId = $state<string | null>(null)
+  /** placeholder image under an in-progress image drag — the drop fills it */
+  let dropTargetId = $state<string | null>(null)
+  let spaceDown = $state(false)
+  let panning = $state(false)
+  /** the group drilled into by double-click: clicks then select its children */
+  let enteredGroup: string | null = null
+
+  const page = $derived(editor.page)
+  const currentHeight = $derived(pageHeight(editor.doc, page))
+
+  setRenderBridge({
+    get editingTextId() {
+      return editor.editingTextId
+    },
+    onTextHeight: (id, height) => editor.updateElements([id], { height }, { noHistory: true }),
+    onImageAspect: (id, aspect) =>
+      editor.updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
+        noHistory: true,
+      }),
+    onTextInput: (id, text) =>
+      editor.updateElements([id], { text } as Partial<CanvasElement>, { transient: true }),
+  })
+
+  const toPagePoint = (clientX: number, clientY: number) => {
+    const rect = node!.getBoundingClientRect()
+    return {
+      x: (clientX - rect.left - editor.pan.x) / editor.zoom,
+      y: (clientY - rect.top - editor.pan.y) / editor.zoom,
+    }
+  }
+
+  // ───────────────────────── viewport size, fit & center
+
+  $effect(() => {
+    const el = node
+    if (!el) return
+    let prev = el.clientWidth
+    editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
+    const ro = new ResizeObserver(() => {
+      editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
+      // keep the page horizontally centered as the viewport resizes (panel drawer)
+      editor.pan = { x: editor.pan.x + (el.clientWidth - prev) / 2, y: editor.pan.y }
+      prev = el.clientWidth
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  })
+
+  // fit whenever another document, size or page height comes up
+  $effect(() => {
+    void [editor.doc.id, editor.doc.width, editor.doc.height, currentHeight]
+    untrack(() => editor.fit())
+  })
+
+  // ───────────────────────── zoom / pan
+
+  const wheel: Attachment<HTMLDivElement> = (el) => {
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      if (e.ctrlKey || e.metaKey) {
+        const rect = el.getBoundingClientRect()
+        editor.zoomBy(Math.exp(-e.deltaY * 0.0022), {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        })
+        return
+      }
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
+      const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY
+      let y = editor.pan.y - dy
+      // a page taller than the viewport scrolls like a document: stop at its ends
+      const ph = pageHeight(editor.doc, editor.page) * editor.zoom
+      const vh = el.clientHeight
+      if (ph > vh - FIT_MARGIN * 2) y = clamp(y, vh - ph - FIT_MARGIN, FIT_MARGIN)
+      editor.pan = { x: editor.pan.x - dx, y }
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }
+
+  const isTyping = (target: EventTarget | null) => {
+    const el = target as HTMLElement
+    return el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'
+  }
+
+  // ───────────────────────── selection & movement
+
+  const holds = (el: CanvasElement, id: string): boolean =>
+    el.id === id || (el.type === 'group' && el.children.some((c) => holds(c, id)))
+
+  /** id the click should select: top-level unless we've drilled into a group */
+  const resolveTarget = (rawId: string): string => {
+    const top = topLevelAncestorId(editor.page, rawId)
+    if (!top) return rawId
+    if (enteredGroup === top && rawId !== top) {
+      // inside the entered group: select the direct child that contains rawId
+      const group = findElement(editor.page, top)
+      if (group?.type === 'group') {
+        const containing = group.children.find((c) => holds(c, rawId))
+        if (containing) return containing.id
+      }
+    }
+    return top
+  }
+
+  const targetOf = (e: Event) =>
+    (e.target as HTMLElement).closest<HTMLElement>('[data-el-id]')?.dataset.elId ?? null
+
+  const beginMove = (e: PointerEvent, targetId: string) => {
+    let ids = editor.selection.includes(targetId) ? editor.selection : [targetId]
+    const startPositions = new Map<string, { x: number; y: number }>()
+    let snapCandidates: ReturnType<typeof collectSnapCandidates> | null = null
+    let startBox: Rect | null = null
+    let ancestorRotation = 0
+
+    startDrag(e, {
+      onStart: (ev) => {
+        editor.beginGesture()
+        if (ev.altKey) {
+          // alt-drag duplicates and moves the copies
+          const copies = ids
+            .map((id) => findElement(editor.page, id))
+            .filter((el): el is CanvasElement => !!el && !el.locked)
+            .map((el) => cloneElement(el, 0))
+          if (copies.length) {
+            editor.addElements(copies)
+            ids = copies.map((c) => c.id)
+          }
+        }
+        const pg = editor.page
+        const rects: Rect[] = []
+        for (const id of ids) {
+          const el = findElement(pg, id)
+          if (!el || el.locked) continue
+          startPositions.set(id, { x: el.x, y: el.y })
+          const place = pagePlacement(pg, id)
+          if (place) {
+            rects.push(elementAabb({ ...el, x: place.x, y: place.y } as CanvasElement))
+            ancestorRotation = place.ancestorRotation
+          }
+        }
+        if (rects.length) startBox = unionRects(rects)
+        snapCandidates = collectSnapCandidates(
+          pg,
+          editor.doc.width,
+          pageHeight(editor.doc, pg),
+          new Set(ids),
+        )
+      },
+      onMove: (dx, dy, ev) => {
+        if (!startPositions.size) return
+        let pdx = dx / editor.zoom
+        let pdy = dy / editor.zoom
+        if (ev.shiftKey) {
+          // constrain to dominant axis
+          if (Math.abs(pdx) > Math.abs(pdy)) pdy = 0
+          else pdx = 0
+        }
+        if (snapCandidates && startBox && !ev.metaKey) {
+          const moved = { ...startBox, x: startBox.x + pdx, y: startBox.y + pdy }
+          const snap = snapRect(moved, snapCandidates, SNAP_THRESHOLD / editor.zoom)
+          pdx += snap.dx
+          pdy += snap.dy
+          editor.snapLines = snap.lines
+        }
+        const local = deltaToLocal(pdx, pdy, ancestorRotation)
+        editor.updateElements(
+          [...startPositions.keys()],
+          (draft) => {
+            const sp = startPositions.get(draft.id)
+            if (!sp) return
+            draft.x = sp.x + local.dx
+            draft.y = sp.y + local.dy
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => editor.endGesture(),
+    })
+  }
+
+  const beginMarquee = (e: PointerEvent) => {
+    const additive = e.shiftKey
+    const start = { x: e.clientX, y: e.clientY }
+    const baseSelection = additive ? editor.selection : []
+    if (!additive) editor.clearSelection()
+    enteredGroup = null
+
+    startDrag(e, {
+      onMove: (_dx, _dy, ev) => {
+        const rect = {
+          x: Math.min(start.x, ev.clientX),
+          y: Math.min(start.y, ev.clientY),
+          width: Math.abs(ev.clientX - start.x),
+          height: Math.abs(ev.clientY - start.y),
+        }
+        marquee = rect
+        const p1 = toPagePoint(rect.x, rect.y)
+        const p2 = toPagePoint(rect.x + rect.width, rect.y + rect.height)
+        const pageRect = { x: p1.x, y: p1.y, width: p2.x - p1.x, height: p2.y - p1.y }
+        const hit = editor.page.elements
+          .filter((el) => !el.hidden && !el.locked && rectsIntersect(pageRect, elementAabb(el)))
+          .map((el) => el.id)
+        editor.select([...new Set([...baseSelection, ...hit])])
+      },
+      onEnd: () => (marquee = null),
+    })
+  }
+
+  const beginPan = (e: PointerEvent) => {
+    const start = { ...editor.pan }
+    panning = true
+    startDrag(e, {
+      threshold: 0,
+      onMove: (dx, dy) => (editor.pan = { x: start.x + dx, y: start.y + dy }),
+      onEnd: () => (panning = false),
+    })
+  }
+
+  // ───────────────────────── touch: two-finger pinch zoom + pan
+
+  const touches = new Map<number, { x: number; y: number }>()
+  let pinch: {
+    dist: number
+    mid: { x: number; y: number }
+    zoom: number
+    pan: { x: number; y: number }
+  } | null = null
+
+  const midpoint = () => {
+    const [a, b] = [...touches.values()]
+    const rect = node!.getBoundingClientRect()
+    return {
+      mid: { x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top },
+      dist: Math.hypot(a.x - b.x, a.y - b.y),
+    }
+  }
+
+  /** true when the pointer belongs to a pinch (and must not start anything else) */
+  const trackTouch = (e: PointerEvent): boolean => {
+    if (e.pointerType !== 'touch') return false
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (touches.size === 1) {
+      const move = (ev: PointerEvent) => {
+        if (!touches.has(ev.pointerId)) return
+        touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+        if (!pinch || touches.size < 2) return
+        const { mid, dist } = midpoint()
+        const nz = clamp(pinch.zoom * (dist / pinch.dist), 0.1, 5)
+        const k = nz / pinch.zoom
+        editor.setViewport(nz, {
+          x: mid.x - (pinch.mid.x - pinch.pan.x) * k,
+          y: mid.y - (pinch.mid.y - pinch.pan.y) * k,
+        })
+      }
+      const up = (ev: PointerEvent) => {
+        touches.delete(ev.pointerId)
+        if (touches.size < 2) pinch = null
+        if (touches.size === 0) {
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', up)
+          window.removeEventListener('pointercancel', up)
+        }
+      }
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
+    }
+    if (touches.size === 2) {
+      // second finger: whatever the first one started becomes a pinch
+      cancelAllDrags()
+      marquee = null
+      const { mid, dist } = midpoint()
+      pinch = { dist: Math.max(1, dist), mid, zoom: editor.zoom, pan: { ...editor.pan } }
+      return true
+    }
+    return touches.size > 2
+  }
+
+  const onContextMenu = (e: MouseEvent) => {
+    e.preventDefault()
+    if (editor.editingTextId) return
+    const raw = targetOf(e)
+    openCanvasMenu(e.clientX, e.clientY, raw ? resolveTarget(raw) : null)
+  }
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (trackTouch(e)) return
+    if (e.button === 2) return // context menu handles right clicks
+    if (e.button === 1 || (e.button === 0 && spaceDown)) {
+      e.preventDefault()
+      beginPan(e)
+      return
+    }
+    if (e.button !== 0) return
+
+    const raw = targetOf(e)
+    // commit any text edit session when clicking elsewhere
+    if (editor.editingTextId && raw !== editor.editingTextId) editor.stopTextEdit()
+    if (editor.croppingId && raw !== editor.croppingId) {
+      editor.stopCrop()
+      return
+    }
+
+    if (!raw) {
+      // on touch screens one finger on empty space pans, like every mobile canvas
+      if (e.pointerType === 'touch') {
+        editor.clearSelection()
+        beginPan(e)
+      } else beginMarquee(e)
+      return
+    }
+
+    const id = resolveTarget(raw)
+    const el = findElement(editor.page, id)
+    if (!el) return
+
+    if (e.shiftKey) {
+      editor.select([id], { additive: true })
+      return
+    }
+    if (!editor.selection.includes(id)) {
+      editor.select([id])
+      if (topLevelAncestorId(editor.page, id) === id) enteredGroup = null
+    }
+    if (!el.locked && editor.editingTextId !== id) beginMove(e, id)
+  }
+
+  const onDoubleClick = (e: MouseEvent) => {
+    const raw = targetOf(e)
+    if (!raw) return
+    const el = findElement(editor.page, resolveTarget(raw))
+    if (!el || el.locked) return
+
+    if (el.type === 'text') editor.startTextEdit(el.id)
+    else if (el.type === 'image' && el.src) editor.startCrop(el.id)
+    else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
+    else if (el.type === 'group' && topLevelAncestorId(editor.page, raw) === el.id) {
+      // drill into the group and select the child under the cursor
+      enteredGroup = el.id
+      const inner = el.children.find((c) => holds(c, raw))
+      if (inner) editor.select([inner.id])
+    }
+  }
+
+  // ───────────────────────── drop & paste
+
+  /** the unlocked placeholder image under the pointer, if any */
+  const placeholderAt = (target: EventTarget | null): string | null => {
+    // the upload button floats over the selected placeholder
+    if ((target as HTMLElement).closest?.('.oab-placeholder-upload')) return selectedPlaceholderId()
+    const raw = (target as HTMLElement).closest?.<HTMLElement>('[data-el-id]')?.dataset.elId
+    const el = raw ? findElement(editor.page, raw) : undefined
+    return isImagePlaceholder(el) ? el.id : null
+  }
+
+  const onDragOver = (e: DragEvent) => {
+    e.preventDefault()
+    const types = e.dataTransfer?.types ?? []
+    const carriesImage = types.includes('Files') || types.includes(IMAGE_DRAG_MIME)
+    dropTargetId = carriesImage ? placeholderAt(e.target) : null
+  }
+
+  const onDrop = async (e: DragEvent) => {
+    e.preventDefault()
+    dropTargetId = null
+    const point = toPagePoint(e.clientX, e.clientY)
+    const placeholderId = placeholderAt(e.target)
+
+    const payload = e.dataTransfer?.getData('application/x-artboard')
+    if (payload) {
+      try {
+        const data = JSON.parse(payload)
+        if (data.kind === 'shape') {
+          editor.addElements([
+            createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+          ])
+        } else if (data.kind === 'text') {
+          editor.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
+        } else if (data.kind === 'image' && placeholderId) {
+          editor.setImageSource([placeholderId], data.src, data.aspect)
+          editor.select([placeholderId])
+        } else if (data.kind === 'image') {
+          editor.addElements([
+            createImage({
+              src: data.src,
+              naturalAspect: data.aspect,
+              x: point.x - 200,
+              y: point.y - 150,
+            }),
+          ])
+        }
+        return
+      } catch {
+        // fall through to file handling
+      }
+    }
+
+    const files = [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+    if (placeholderId && files.length) {
+      // the first image fills the frame; any extras land as new images
+      await fillImageFromFile(placeholderId, files.shift()!)
+      editor.select([placeholderId])
+    }
+    for (const file of files) {
+      const { src, aspect } = await importImageFile(file)
+      const width = 480
+      editor.addElements([
+        createImage({
+          src,
+          naturalAspect: aspect,
+          x: point.x - width / 2,
+          y: point.y - width / aspect / 2,
+          width,
+          height: width / aspect,
+        }),
+      ])
+    }
+  }
+
+  $effect(() => {
+    const onPaste = async (e: ClipboardEvent) => {
+      if (isTyping(e.target)) return
+      for (const item of e.clipboardData?.items ?? []) {
+        const file = item.type.startsWith('image/') ? item.getAsFile() : null
+        if (!file) continue
+        e.preventDefault()
+        const placeholderId = selectedPlaceholderId()
+        if (placeholderId) return fillImageFromFile(placeholderId, file)
+        const { src, aspect } = await importImageFile(file)
+        editor.addElements([
+          createImage({
+            src,
+            naturalAspect: aspect,
+            width: 480,
+            height: 480 / aspect,
+            x: 120,
+            y: 120,
+          }),
+        ])
+        return
+      }
+      // priority: image file (handled above) > internal clipboard > plain text
+      if (editor.paste()) {
+        e.preventDefault()
+        return
+      }
+      const text = e.clipboardData?.getData('text/plain')
+      if (text) {
+        editor.addElements([createText({ text, x: 120, y: 120, width: 420 })])
+        e.preventDefault()
+      }
+    }
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || isTyping(e.target)) return
+      e.preventDefault()
+      spaceDown = true
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.code === 'Space') spaceDown = false
+    }
+    document.addEventListener('paste', onPaste)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      document.removeEventListener('paste', onPaste)
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  })
+
+  // ───────────────────────── outlines in screen space
+
+  const screenBox = (p: { x: number; y: number; width: number; height: number }) =>
+    `left:${editor.pan.x + p.x * editor.zoom}px;top:${editor.pan.y + p.y * editor.zoom}px;width:${p.width * editor.zoom}px;height:${p.height * editor.zoom}px`
+
+  const hoverPlace = $derived(
+    hoverId && !panning && !marquee && !editor.editingTextId && !editor.selection.includes(hoverId)
+      ? pagePlacement(page, hoverId)
+      : null,
+  )
+  const dropPlace = $derived(dropTargetId ? pagePlacement(page, dropTargetId) : null)
+</script>
+
+<div
+  bind:this={node}
+  {@attach wheel}
+  role="application"
+  tabindex="-1"
+  class="oab-viewport"
+  style:cursor={panning ? 'grabbing' : spaceDown ? 'grab' : undefined}
+  onpointerdown={onPointerDown}
+  oncontextmenu={onContextMenu}
+  ondblclick={onDoubleClick}
+  onpointermove={(e) => {
+    const raw = targetOf(e)
+    hoverId = raw ? resolveTarget(raw) : null
+  }}
+  onpointerleave={() => (hoverId = null)}
+  ondragover={onDragOver}
+  ondragleave={(e) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) dropTargetId = null
+  }}
+  ondrop={onDrop}
+>
+  <div
+    class="oab-world"
+    style:position="absolute"
+    style:left="{editor.pan.x}px"
+    style:top="{editor.pan.y}px"
+    style:transform="scale({editor.zoom})"
+    style:transform-origin="0 0"
+  >
+    <div class="oab-page-shell">
+      <PageRenderer {page} width={editor.doc.width} height={currentHeight} />
+    </div>
+    {#if page.elements.length === 0}
+      <div
+        class="oab-empty-hint"
+        style:width="{editor.doc.width}px"
+        style:height="{currentHeight}px"
+        aria-hidden="true"
+      >
+        <div style:transform="scale({1 / editor.zoom})">
+          <p class="oab-empty-title">{t('Your page is empty')}</p>
+          <p class="oab-empty-sub">
+            {t('Press T for text, R for a rectangle — or drop an image here')}
+          </p>
+          <p class="oab-empty-sub">{t('Right-click or press Ctrl+K for every command')}</p>
+        </div>
+      </div>
+    {/if}
+    <!-- snap guides live in page space -->
+    {#each editor.snapLines as line, i (i)}
+      {#if line.kind === 'gap'}
+        <div
+          class="oab-gapline"
+          style={line.orientation === 'h'
+            ? `left:${line.from}px;top:${line.position}px;width:${line.to - line.from}px;height:0;border-top-width:${1.25 / editor.zoom}px`
+            : `top:${line.from}px;left:${line.position}px;height:${line.to - line.from}px;width:0;border-left-width:${1.25 / editor.zoom}px`}
+        >
+          <span
+            class="oab-gap-label"
+            style:transform="translate(-50%, -50%) scale({1 / editor.zoom})"
+          >
+            {Math.round(line.to - line.from)}
+          </span>
+        </div>
+      {:else}
+        <div
+          class="oab-snapline"
+          style={line.orientation === 'v'
+            ? `left:${line.position}px;top:0;width:0;height:${currentHeight}px;border-left-width:${1.25 / editor.zoom}px`
+            : `top:${line.position}px;left:0;height:0;width:${editor.doc.width}px;border-top-width:${1.25 / editor.zoom}px`}
+        ></div>
+      {/if}
+    {/each}
+  </div>
+
+  {#if hoverPlace}
+    <div
+      class="oab-hover-outline"
+      style="position:absolute;{screenBox(hoverPlace)}"
+      style:transform={hoverPlace.rotation ? `rotate(${hoverPlace.rotation}deg)` : undefined}
+    ></div>
+  {/if}
+
+  {#if dropPlace}
+    <div
+      class="oab-drop-target"
+      style="position:absolute;{screenBox(dropPlace)}"
+      style:transform={dropPlace.rotation ? `rotate(${dropPlace.rotation}deg)` : undefined}
+    ></div>
+  {/if}
+
+  <SelectionLayer {toPagePoint} />
+  <CropOverlay />
+  <PlaceholderUpload />
+
+  {#if marquee}
+    <div
+      class="oab-marquee"
+      style:position="fixed"
+      style:left="{marquee.x}px"
+      style:top="{marquee.y}px"
+      style:width="{marquee.width}px"
+      style:height="{marquee.height}px"
+    ></div>
+  {/if}
+</div>

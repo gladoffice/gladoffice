@@ -1,0 +1,149 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import { Circle, Crop, ImagePlus, SlidersHorizontal } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { NEUTRAL_FILTERS, type ImageElement, type ImageFilters } from '../../types'
+  import { t } from '../../i18n'
+  import { importImageFile } from '../../export/images'
+  import Icon from '../ui/Icon.svelte'
+  import IconBtn from '../ui/IconBtn.svelte'
+  import NumberField from '../ui/NumberField.svelte'
+  import Popover from '../ui/Popover.svelte'
+  import EffectsPopover from './EffectsPopover.svelte'
+  import FlipButtons from './FlipButtons.svelte'
+  import GeneratedControls from './GeneratedControls.svelte'
+  import SliderRow from './SliderRow.svelte'
+  import { GHOST_BTN } from './shared'
+
+  let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
+
+  const FILTER_ROWS: {
+    key: keyof ImageFilters
+    label: string
+    min: number
+    max: number
+    step?: number
+    suffix?: string
+  }[] = [
+    { key: 'brightness', label: 'Brightness', min: 0, max: 200 },
+    { key: 'contrast', label: 'Contrast', min: 0, max: 200 },
+    { key: 'saturate', label: 'Saturation', min: 0, max: 200 },
+    { key: 'blur', label: 'Blur', min: 0, max: 20, step: 0.5, suffix: 'px' },
+    { key: 'grayscale', label: 'Grayscale', min: 0, max: 100 },
+    { key: 'sepia', label: 'Sepia', min: 0, max: 100 },
+    { key: 'hueRotate', label: 'Hue rotate', min: 0, max: 360, suffix: '°' },
+  ]
+
+  const img = $derived(els[0])
+  const single = $derived(els.length === 1)
+  let fileInput = $state<HTMLInputElement>()
+
+  const update = (fn: (el: ImageElement) => void, transient = false) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type === 'image') fn(el)
+      },
+      { transient },
+    )
+
+  const replaceImage = async (file: File) => {
+    const { src, aspect } = await importImageFile(file)
+    editor.setImageSource(ids, src, aspect)
+  }
+</script>
+
+{#if single && img.generated}
+  <!-- icons and QR codes edit their recipe, not pixels -->
+  <GeneratedControls el={img} />
+  <FlipButtons {ids} type="image" />
+  <EffectsPopover {els} />
+{:else}
+  {#if single && img.src}
+    <button
+      type="button"
+      title={t('Crop image')}
+      class={GHOST_BTN}
+      onclick={() => editor.startCrop(img.id)}
+    >
+      <Icon icon={Crop} size={14} />
+      {t('Crop')}
+    </button>
+  {/if}
+
+  <Popover width={264}>
+    {#snippet trigger(open)}
+      <button
+        type="button"
+        title={t('Image filters')}
+        class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+      >
+        <Icon icon={SlidersHorizontal} size={14} />
+        {t('Filters')}
+      </button>
+    {/snippet}
+    {#snippet children()}
+      <div class="p-3">
+        {#each FILTER_ROWS as f (f.key)}
+          <SliderRow
+            label={t(f.label)}
+            display="{img.filters[f.key]}{f.suffix ?? ''}"
+            value={img.filters[f.key]}
+            min={f.min}
+            max={f.max}
+            step={f.step ?? 1}
+            onChange={(v) => update((el) => (el.filters = { ...el.filters, [f.key]: v }), true)}
+          />
+        {/each}
+        <button
+          type="button"
+          title={t('Reset all filters')}
+          class="mt-1 w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50"
+          onclick={() => update((el) => (el.filters = { ...NEUTRAL_FILTERS }))}
+        >
+          {t('Reset')}
+        </button>
+      </div>
+    {/snippet}
+  </Popover>
+
+  <NumberField
+    label={t('Radius')}
+    value={typeof img.radius === 'number' ? img.radius : 0}
+    min={0}
+    max={200}
+    width={32}
+    onCommit={(v) => update((el) => (el.radius = v))}
+  />
+  <IconBtn
+    label={t('Circle crop')}
+    active={img.radius === 'circle'}
+    onclick={() => update((el) => (el.radius = el.radius === 'circle' ? 0 : 'circle'))}
+  >
+    <Icon icon={Circle} size={15} />
+  </IconBtn>
+
+  <FlipButtons {ids} type="image" />
+  <EffectsPopover {els} />
+
+  <button
+    type="button"
+    title={img.src ? t('Replace image') : t('Upload image')}
+    class={GHOST_BTN}
+    onclick={() => fileInput?.click()}
+  >
+    <Icon icon={ImagePlus} size={14} />
+    {img.src ? t('Replace') : t('Upload image')}
+  </button>
+  <input
+    bind:this={fileInput}
+    type="file"
+    accept="image/*"
+    class="hidden"
+    onchange={(e) => {
+      const file = e.currentTarget.files?.[0]
+      if (file) void replaceImage(file)
+      e.currentTarget.value = ''
+    }}
+  />
+{/if}

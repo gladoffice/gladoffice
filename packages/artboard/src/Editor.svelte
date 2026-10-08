@@ -1,0 +1,89 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { MediaQuery } from 'svelte/reactivity'
+  import type { ArtboardDocument } from './types'
+  import { editor } from './store/editorStore.svelte'
+  import { ensureDocumentFonts } from './fonts/loader'
+  import { setEditorConfig, type EditorConfig } from './components/config'
+  import { host } from './components/host.svelte'
+  import { bindShortcuts } from './components/shortcuts'
+  import { ui } from './components/uiState.svelte'
+  import OverlayHost from './components/OverlayHost.svelte'
+  import CanvasViewport from './components/canvas/CanvasViewport.svelte'
+  import BulkCreateDialog from './components/dialogs/BulkCreateDialog.svelte'
+  import CommandPalette from './components/dialogs/CommandPalette.svelte'
+  import ExportDialog from './components/dialogs/ExportDialog.svelte'
+  import PresentMode from './components/dialogs/PresentMode.svelte'
+  import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
+  import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
+  import PagesBar from './components/panels/PagesBar.svelte'
+  import PanelRail from './components/panels/PanelRail.svelte'
+  import PanelSheet from './components/panels/PanelSheet.svelte'
+  import PanelTabs from './components/panels/PanelTabs.svelte'
+  import StatusBar from './components/panels/StatusBar.svelte'
+  import ContextToolbar from './components/toolbar/ContextToolbar.svelte'
+  import TopBar from './components/toolbar/TopBar.svelte'
+
+  /**
+   * The whole editor, filling its container. It edits a copy of `doc` (loaded on mount);
+   * the host reads the document back from the store when it saves.
+   */
+  let { doc, config = {} }: { doc: ArtboardDocument; config?: EditorConfig } = $props()
+
+  setEditorConfig(untrack(() => config))
+  editor.loadDoc(untrack(() => doc))
+  // request every font the document references as soon as it opens
+  ensureDocumentFonts(editor.doc)
+
+  let root = $state<HTMLElement>()
+
+  /** phone-sized layout: bottom tabs + sheets instead of side rail + drawer */
+  const narrow = new MediaQuery('(max-width: 639px)')
+
+  // phones open on the design, not on a sheet covering it
+  $effect(() => {
+    if (narrow.current) editor.activePanel = null
+  })
+
+  $effect(() => {
+    if (root) return bindShortcuts(config, root)
+  })
+
+  // report the title and the unsaved state to the host as they change
+  $effect(() => {
+    config.onTitle?.(editor.doc.name)
+  })
+  $effect(() => {
+    config.onDirty?.(editor.dirty)
+  })
+</script>
+
+<!-- the stylesheet is scoped to .gladoffice-artboard; this wrapper adds no box of its own -->
+<div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
+  <div bind:this={root} class="oab-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
+    <TopBar />
+    <ContextToolbar />
+    <div class="relative flex min-h-0 flex-1">
+      {#if !narrow.current}<PanelRail />{/if}
+      <div class="flex min-w-0 flex-1 flex-col">
+        <div class="min-h-0 flex-1">
+          <CanvasViewport />
+        </div>
+        {#if !ui.pagesCollapsed}<PagesBar />{/if}
+        <StatusBar />
+      </div>
+      {#if narrow.current}<PanelSheet />{/if}
+    </div>
+    {#if narrow.current}<PanelTabs />{/if}
+
+    <ExportDialog />
+    <ResizeDialog />
+    <BulkCreateDialog />
+    {#if ui.dialog === 'commands'}<CommandPalette />{/if}
+    <ShortcutsDialog />
+    {#if ui.presenting}<PresentMode />{/if}
+    <!-- toasts, confirmations and context menus -->
+    <OverlayHost />
+  </div>
+</div>

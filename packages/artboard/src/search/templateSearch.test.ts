@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
+import { describe, expect, it } from 'vitest'
+import {
+  buildTemplateSearch,
+  buildTemplateSearchAsync,
+  foldDiacritics,
+  tokenize,
+} from './templateSearch'
+
+describe('tokenize', () => {
+  it('folds Latin/Greek/Cyrillic diacritics', () => {
+    expect(tokenize('Café Crème Résumé')).toEqual(['cafe', 'creme', 'resume'])
+    expect(foldDiacritics('Ελληνικά ёлка')).toBe('Ελληνικα елка')
+  })
+  it('keeps Indic vowel signs intact', () => {
+    expect(tokenize('शादी कार्ड')).toEqual(['शादी', 'कार्ड'])
+    expect(tokenize('বিবাহ')).toEqual(['বিবাহ'])
+  })
+  it('segments Thai into words', () => {
+    const t = tokenize('งานแต่งงาน')
+    expect(t).toContain('งาน')
+    expect(t.join('')).toContain('แต่ง')
+  })
+  it('keeps the CJK unigram+bigram behaviour', () => {
+    expect(tokenize('音乐海报')).toEqual(['音', '音乐', '乐', '乐海', '海', '海报', '报'])
+  })
+})
+
+describe('buildTemplateSearch without options (embedder contract)', () => {
+  it('still finds by name, tag, category and i18n', () => {
+    const s = buildTemplateSearch([
+      {
+        id: 'a',
+        name: 'Garden Party',
+        category: 'invitation',
+        tags: ['floral'],
+        width: 1,
+        height: 1,
+        palette: [],
+        i18n: { fr: { name: 'Fête au jardin', tags: ['fleurs', 'été', 'fête'] } },
+      },
+    ] as never)
+    expect(s.search('garden')).toEqual(['a'])
+    expect(s.search('fete')).toEqual(['a'])
+    expect(s.search('invitation')).toEqual(['a'])
+  })
+})
+
+describe('lexicon query expansion', () => {
+  const metas = [
+    {
+      id: 'bday',
+      name: 'Neon Party',
+      category: 'poster',
+      tags: ['birthday', 'neon'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'wed',
+      name: 'Olive Vows',
+      category: 'invitation',
+      tags: ['wedding'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'menu',
+      name: 'Trattoria',
+      category: 'menu',
+      tags: ['restaurant'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'letter',
+      name: 'Studio Letter',
+      category: 'letterhead',
+      tags: ['letter'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+  ] as never
+  const s = buildTemplateSearch(metas, {
+    lexicon: {
+      birthday: ['cumpleaños', '誕生日', 'день рождения', 'วันเกิด'],
+      wedding: ['hochzeit', 'boda'],
+      menu: ['carta'],
+      letter: ['carta'],
+      poster: ['cartel', '海报'],
+    },
+    categoryTerms: { poster: ['cartel', '海报'] },
+  })
+  it('expands single words and multi-word phrases in any script', () => {
+    expect(s.search('cumpleaños')).toEqual(['bday'])
+    expect(s.search('誕生日')).toEqual(['bday'])
+    expect(s.search('день рождения')).toEqual(['bday'])
+    expect(s.search('วันเกิด')).toEqual(['bday'])
+    expect(s.search('Hochzeit')).toEqual(['wed'])
+  })
+  it('ORs the senses of an ambiguous word', () => {
+    expect(s.search('carta').sort()).toEqual(['letter', 'menu'])
+  })
+  it('ANDs separate parts of a mixed-language query', () => {
+    expect(s.search('海报 cumpleaños')).toEqual(['bday'])
+  })
+  it('splits unspaced CJK queries into lexicon words', () => {
+    expect(s.search('海报誕生日')).toEqual(['bday'])
+  })
+  it('falls back to OR rather than returning nothing', () => {
+    expect(s.search('boda xyzzy')).toEqual(['wed'])
+  })
+})
+
+describe('category terms', () => {
+  it('expand at query time instead of being copied into every document', () => {
+    const metas = [
+      {
+        id: 'deck',
+        name: 'Quarterly Review',
+        category: 'presentation',
+        tags: ['report'],
+        width: 1,
+        height: 1,
+        palette: [],
+      },
+      {
+        id: 'cv',
+        name: 'Clean Profile',
+        category: 'resume',
+        tags: ['minimal'],
+        width: 1,
+        height: 1,
+        palette: [],
+      },
+    ] as never
+    const s = buildTemplateSearch(metas, {
+      categoryTerms: { presentation: ['diapositivas', 'スライド'], resume: ['lebenslauf'] },
+    })
+    expect(s.search('diapositivas')).toEqual(['deck'])
+    expect(s.search('スライド')).toEqual(['deck'])
+    expect(s.search('lebenslauf minimal')).toEqual(['cv'])
+  })
+})
+
+describe('buildTemplateSearchAsync', () => {
+  it('indexes in chunks and answers like the sync builder', async () => {
+    const metas = Array.from({ length: 450 }, (_, i) => ({
+      id: `t${i}`,
+      name: i === 321 ? 'Harbour Lights' : `Plain ${i}`,
+      category: 'poster',
+      tags: ['x'],
+      width: 1,
+      height: 1,
+      palette: [],
+    })) as never
+    const s = await buildTemplateSearchAsync(metas, { lexicon: { harbour: ['puerto'] } })
+    expect(s.search('puerto')).toEqual(['t321'])
+    expect(s.search('harbour lights')).toEqual(
+      buildTemplateSearch(metas, { lexicon: { harbour: ['puerto'] } }).search('harbour lights'),
+    )
+  })
+})
+
+describe('natural-language queries', () => {
+  const metas = [
+    {
+      id: 'bakery',
+      name: 'Crumb & Co',
+      category: 'flyer',
+      tags: ['bakery', 'bread'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'concert',
+      name: 'Night Set',
+      category: 'poster',
+      tags: ['concert', 'music'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'teacher',
+      name: 'Ms Alvarez',
+      category: 'resume',
+      tags: ['teacher', 'education'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'shop',
+      name: 'Atelier Sale',
+      category: 'flyer',
+      tags: ['sale', 'shop'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+    {
+      id: 'alpha',
+      name: 'Alpha Dental',
+      category: 'flyer',
+      tags: ['dental', 'a'],
+      width: 1,
+      height: 1,
+      palette: [],
+    },
+  ] as never
+  const s = buildTemplateSearch(metas, { lexicon: { bakery: ['panadería'], flyer: ['volante'] } })
+  it('ignores function words instead of requiring them', () => {
+    expect(s.search('flyer for a bakery')).toEqual(['bakery'])
+    expect(s.search('resume for a teacher')).toEqual(['teacher'])
+    expect(s.search('volante de panadería')).toEqual(['bakery'])
+  })
+  it('falls back to all-but-one words, not to any single word', () => {
+    expect(s.search('bakery flyer zzzz')).toEqual(['bakery'])
+  })
+  it('does not prefix-match one- or two-letter words', () => {
+    expect(s.search('cr')).toEqual([]) // would prefix-match "Crumb"
+    expect(s.search('cru')).toEqual(['bakery'])
+  })
+})

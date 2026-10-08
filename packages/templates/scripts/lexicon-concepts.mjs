@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
+/**
+ * Concepts for the multilingual search lexicon: the 800 most frequent English
+ * tags in the catalog (minus category ids and language names, which have their
+ * own handling) plus a fixed list of common search intents.
+ * Writes lexicon/concepts.json. Translations live in lexicon/<lang>.json.
+ */
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = join(here, '..')
+const index = JSON.parse(readFileSync(join(root, 'src', 'index.json'), 'utf8'))
+const categoriesSource = readFileSync(join(root, 'src', 'categories.ts'), 'utf8')
+const categoryIds = new Set(
+  [...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].flatMap((m) => [
+    m[1],
+    m[1].replace(/-/g, ' '),
+  ]),
+)
+const languageNames = new Set()
+const dn = new Intl.DisplayNames(['en'], { type: 'language' })
+for (const code of 'af am ar az be bg bn bs ca cs cy da de el en es et eu fa fi fil fr ga gl gu ha he hi hr hu hy id ig is it ja jv ka kk km kn ko ky lo lt lv mk ml mn mr ms mt my ne nl no pa pl ps pt ro ru si sk sl so sq sr sv sw ta te tg th tk tl tr uk ur uz vi xh yo zh zu'.split(
+  ' ',
+))
+  languageNames.add(dn.of(code).toLowerCase())
+
+const INTENTS =
+  `birthday, wedding, anniversary, baby shower, graduation, funeral, memorial, christmas, new year, lunar new year,
+ramadan, eid, diwali, easter, halloween, valentine, mother's day, father's day, thanksgiving, black friday, sale,
+discount, coupon, promotion, grand opening, hiring, job, recruitment, event, conference, workshop, webinar, meetup,
+concert, festival, exhibition, menu, restaurant, cafe, coffee, bakery, bar, food, recipe, real estate, travel,
+hotel, tourism, fitness, gym, yoga, sports, football, running, beauty, salon, spa, fashion, wellness, health,
+medical, dental, pharmacy, education, school, university, kids, course, class, lesson, worksheet, certificate,
+award, thank you, invitation, announcement, newsletter, report, annual report, proposal, pitch, portfolio,
+business, startup, marketing, branding, logo, product launch, e-commerce, shop, store, online store, landing page,
+dashboard, onboarding, login, profile, settings, checkout, app, music, podcast, video, gaming, photography, art,
+nature, flowers, floral, animals, pets, dog, cat, ocean, beach, summer, winter, spring, autumn, minimal, modern,
+vintage, retro, elegant, luxury, cute, playful, bold, dark, colorful, pastel, hand-drawn, watercolor, geometric,
+red, orange, yellow, green, blue, purple, pink, black, white, gold, portrait, landscape, square, multi-page,
+illustrated, photo, no photos`
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+
+const freq = new Map()
+for (const m of index)
+  for (const t of m.tags) {
+    const k = t.toLowerCase().trim()
+    if (!k || categoryIds.has(k) || languageNames.has(k)) continue
+    freq.set(k, (freq.get(k) ?? 0) + 1)
+  }
+const top = [...freq.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 800)
+  .map(([k]) => k)
+const concepts = [...new Set([...top, ...INTENTS])]
+writeFileSync(
+  join(root, 'lexicon', 'concepts.json'),
+  `${JSON.stringify(concepts, null, 0).replace(/","/g, '",\n"')}\n`,
+)
+console.log(
+  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents)`,
+)
