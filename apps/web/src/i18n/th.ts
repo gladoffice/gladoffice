@@ -35,10 +35,10 @@ export default {
   description_sheets: 'รวบรวมตัวเลขของคุณไว้ด้วยกัน',
   description_slides: 'มอบเวทีให้ไอเดียถัดไปของคุณ',
   description_pdf: 'อ่าน ใส่คำอธิบายประกอบ และแก้ไข',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'โค้ดและข้อความ',
+  action_code: 'ข้อความใหม่',
+  description_code: 'ข้อความธรรมดา, Markdown, HTML และโค้ด',
+  untitled_code: 'ข้อความไม่มีชื่อ',
   untitled_docs: 'เอกสารไม่มีชื่อ',
   untitled_sheets: 'สเปรดชีตไม่มีชื่อ',
   untitled_slides: 'งานนำเสนอไม่มีชื่อ',
@@ -130,4 +130,11 @@ export default {
   commandPalette: 'คำสั่ง',
   commandSearch: 'พิมพ์คำสั่ง',
   noCommands: 'ไม่พบคำสั่งที่ตรงกัน',
+  label_design: 'ดีไซน์',
+  action_design: 'ดีไซน์ใหม่',
+  description_design: 'โปสเตอร์ โพสต์โซเชียล การ์ด และอื่น ๆ',
+  untitled_design: 'ดีไซน์ไม่มีชื่อ',
+  templates: 'เทมเพลต',
+  templateGallery: 'เทมเพลตทั้งหมด',
+  close: 'ปิด',
 } satisfies ShellStrings

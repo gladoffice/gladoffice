@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Zbierz swoje liczby w jednym miejscu',
   description_slides: 'Daj scenę swojemu kolejnemu pomysłowi',
   description_pdf: 'Czytaj, dodawaj adnotacje i edytuj',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Kod i tekst',
+  action_code: 'Nowy tekst',
+  description_code: 'Zwykły tekst, Markdown, HTML i kod',
+  untitled_code: 'Tekst bez tytułu',
   untitled_docs: 'Dokument bez tytułu',
   untitled_sheets: 'Arkusz bez tytułu',
   untitled_slides: 'Prezentacja bez tytułu',
@@ -133,4 +133,11 @@ export default {
   commandPalette: 'Polecenia',
   commandSearch: 'Wpisz polecenie',
   noCommands: 'Brak pasujących poleceń',
+  label_design: 'Projekt',
+  action_design: 'Nowy projekt',
+  description_design: 'Plakaty, posty w mediach społecznościowych, kartki i więcej',
+  untitled_design: 'Projekt bez tytułu',
+  templates: 'Szablony',
+  templateGallery: 'Wszystkie szablony',
+  close: 'Zamknij',
 } satisfies ShellStrings

@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Reúne tus números',
   description_slides: 'Dale un escenario a tu próxima idea',
   description_pdf: 'Lee, anota y edita',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Código y texto',
+  action_code: 'Nuevo texto',
+  description_code: 'Texto sin formato, Markdown, HTML y código',
+  untitled_code: 'Texto sin título',
   untitled_docs: 'Documento sin título',
   untitled_sheets: 'Hoja de cálculo sin título',
   untitled_slides: 'Presentación sin título',
@@ -135,4 +135,11 @@ export default {
   commandPalette: 'Comandos',
   commandSearch: 'Escribe un comando',
   noCommands: 'No hay comandos que coincidan',
+  label_design: 'Diseño',
+  action_design: 'Nuevo diseño',
+  description_design: 'Pósteres, publicaciones para redes sociales, tarjetas y más',
+  untitled_design: 'Diseño sin título',
+  templates: 'Plantillas',
+  templateGallery: 'Todas las plantillas',
+  close: 'Cerrar',
 } satisfies ShellStrings

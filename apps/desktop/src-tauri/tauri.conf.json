@@ -83,7 +83,7 @@
           "oab"
         ],
         "name": "GladOffice design",
-        "mimeType": "application/x-gladoffice-design+json",
+        "mimeType": "application/vnd.gladoffice.oab+json",
         "role": "Editor"
       },
       {

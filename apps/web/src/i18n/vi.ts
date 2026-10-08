@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Gom các con số của bạn lại',
   description_slides: 'Cho ý tưởng tiếp theo một sân khấu',
   description_pdf: 'Đọc, chú thích và chỉnh sửa',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Mã và văn bản',
+  action_code: 'Văn bản mới',
+  description_code: 'Văn bản thuần, Markdown, HTML và mã',
+  untitled_code: 'Văn bản chưa đặt tên',
   untitled_docs: 'Tài liệu chưa đặt tên',
   untitled_sheets: 'Bảng tính chưa đặt tên',
   untitled_slides: 'Bản trình bày chưa đặt tên',
@@ -132,4 +132,11 @@ export default {
   commandPalette: 'Lệnh',
   commandSearch: 'Nhập lệnh',
   noCommands: 'Không có lệnh phù hợp',
+  label_design: 'Thiết kế',
+  action_design: 'Thiết kế mới',
+  description_design: 'Áp phích, bài đăng mạng xã hội, thiệp và nhiều hơn nữa',
+  untitled_design: 'Thiết kế chưa đặt tên',
+  templates: 'Mẫu',
+  templateGallery: 'Tất cả mẫu',
+  close: 'Đóng',
 } satisfies ShellStrings

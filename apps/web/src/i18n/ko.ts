@@ -35,10 +35,10 @@ export default {
   description_sheets: '숫자를 한데 모으세요',
   description_slides: '다음 아이디어를 위한 무대',
   description_pdf: '읽기, 주석, 편집',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: '코드 및 텍스트',
+  action_code: '새 텍스트',
+  description_code: '일반 텍스트, Markdown, HTML, 코드',
+  untitled_code: '제목 없는 텍스트',
   untitled_docs: '제목 없는 문서',
   untitled_sheets: '제목 없는 스프레드시트',
   untitled_slides: '제목 없는 프레젠테이션',
@@ -133,4 +133,11 @@ export default {
   commandPalette: '명령',
   commandSearch: '명령 입력',
   noCommands: '일치하는 명령이 없습니다',
+  label_design: '디자인',
+  action_design: '새 디자인',
+  description_design: '포스터, SNS 게시물, 카드 등',
+  untitled_design: '제목 없는 디자인',
+  templates: '템플릿',
+  templateGallery: '모든 템플릿',
+  close: '닫기',
 } satisfies ShellStrings

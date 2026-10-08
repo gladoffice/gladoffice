@@ -35,10 +35,10 @@ export default {
   description_sheets: '让数字各就各位',
   description_slides: '为下一个想法搭好舞台',
   description_pdf: '阅读、批注和编辑',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: '代码与文本',
+  action_code: '新建文本',
+  description_code: '纯文本、Markdown、HTML 和代码',
+  untitled_code: '未命名文本',
   untitled_docs: '未命名文档',
   untitled_sheets: '未命名表格',
   untitled_slides: '未命名演示文稿',
@@ -124,4 +124,11 @@ export default {
   commandPalette: '命令',
   commandSearch: '输入命令',
   noCommands: '没有匹配的命令',
+  label_design: '设计',
+  action_design: '新建设计',
+  description_design: '海报、社交媒体帖子、贺卡等',
+  untitled_design: '未命名设计',
+  templates: '模板',
+  templateGallery: '全部模板',
+  close: '关闭',
 } satisfies ShellStrings

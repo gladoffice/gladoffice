@@ -35,10 +35,10 @@ export default {
   description_sheets: 'לאסוף את המספרים יחד',
   description_slides: 'במה לרעיון הבא שלך',
   description_pdf: 'קריאה, הערות ועריכה',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'קוד וטקסט',
+  action_code: 'טקסט חדש',
+  description_code: 'טקסט רגיל, Markdown, HTML וקוד',
+  untitled_code: 'טקסט ללא שם',
   untitled_docs: 'מסמך ללא שם',
   untitled_sheets: 'גיליון ללא שם',
   untitled_slides: 'מצגת ללא שם',
@@ -127,4 +127,11 @@ export default {
   commandPalette: 'פקודות',
   commandSearch: 'הקלד פקודה',
   noCommands: 'אין פקודות תואמות',
+  label_design: 'עיצוב',
+  action_design: 'עיצוב חדש',
+  description_design: 'פוסטרים, פוסטים לרשתות חברתיות, כרטיסים ועוד',
+  untitled_design: 'עיצוב ללא שם',
+  templates: 'תבניות',
+  templateGallery: 'כל התבניות',
+  close: 'סגור',
 } satisfies ShellStrings

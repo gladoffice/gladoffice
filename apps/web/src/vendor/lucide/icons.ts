@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.47.0 (file-text, sheet,
 // presentation, code-xml, folder-open, sun, moon, astroid) and lucide-static
-// 1.41.0 (languages); only these are vendored, not the package. moon derives
+// 1.41.0 (languages, palette); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
 export type IconNode = [tag: string, attrs: Record<string, string>][]
@@ -86,4 +86,17 @@ export const Languages: IconNode = [
   ['path', { d: 'M7 2h1' }],
   ['path', { d: 'm22 22-5-10-5 10' }],
   ['path', { d: 'M14 18h6' }],
+]
+
+export const Palette: IconNode = [
+  [
+    'path',
+    {
+      d: 'M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z',
+    },
+  ],
+  ['circle', { cx: '13.5', cy: '6.5', r: '.5', fill: 'currentColor' }],
+  ['circle', { cx: '17.5', cy: '10.5', r: '.5', fill: 'currentColor' }],
+  ['circle', { cx: '6.5', cy: '12.5', r: '.5', fill: 'currentColor' }],
+  ['circle', { cx: '8.5', cy: '7.5', r: '.5', fill: 'currentColor' }],
 ]

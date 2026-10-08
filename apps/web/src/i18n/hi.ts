@@ -35,10 +35,10 @@ export default {
   description_sheets: 'अपने आँकड़ों को एक साथ लाएँ',
   description_slides: 'अपने अगले विचार को मंच दें',
   description_pdf: 'पढ़ें, टिप्पणी करें और संपादित करें',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'कोड और टेक्स्ट',
+  action_code: 'नया टेक्स्ट',
+  description_code: 'सादा टेक्स्ट, Markdown, HTML और कोड',
+  untitled_code: 'बिना शीर्षक का टेक्स्ट',
   untitled_docs: 'बिना शीर्षक का दस्तावेज़',
   untitled_sheets: 'बिना शीर्षक की स्प्रेडशीट',
   untitled_slides: 'बिना शीर्षक का प्रेज़ेंटेशन',
@@ -131,4 +131,11 @@ export default {
   commandPalette: 'कमांड',
   commandSearch: 'कमांड लिखें',
   noCommands: 'कोई मिलता-जुलता कमांड नहीं मिला',
+  label_design: 'डिज़ाइन',
+  action_design: 'नया डिज़ाइन',
+  description_design: 'पोस्टर, सोशल मीडिया पोस्ट, कार्ड और बहुत कुछ',
+  untitled_design: 'बिना शीर्षक का डिज़ाइन',
+  templates: 'टेम्पलेट',
+  templateGallery: 'सभी टेम्पलेट',
+  close: 'बंद करें',
 } satisfies ShellStrings

@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Satukan angka-angka Anda',
   description_slides: 'Beri panggung untuk ide Anda berikutnya',
   description_pdf: 'Baca, beri anotasi, dan edit',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Kode & Teks',
+  action_code: 'Teks baru',
+  description_code: 'Teks biasa, Markdown, HTML, dan kode',
+  untitled_code: 'Teks tanpa judul',
   untitled_docs: 'Dokumen tanpa judul',
   untitled_sheets: 'Spreadsheet tanpa judul',
   untitled_slides: 'Presentasi tanpa judul',
@@ -133,4 +133,11 @@ export default {
   commandPalette: 'Perintah',
   commandSearch: 'Ketik perintah',
   noCommands: 'Tidak ada perintah yang cocok',
+  label_design: 'Desain',
+  action_design: 'Desain baru',
+  description_design: 'Poster, unggahan media sosial, kartu, dan lainnya',
+  untitled_design: 'Desain tanpa judul',
+  templates: 'Template',
+  templateGallery: 'Semua template',
+  close: 'Tutup',
 } satisfies ShellStrings

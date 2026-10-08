@@ -9,6 +9,7 @@ export type ShellToEditor =
       file?: OfficeFile
       theme: string
       lang: Lang
+      template?: string
       ai: boolean
     }
   | { type: 'serialize'; requestId: string; background?: boolean }

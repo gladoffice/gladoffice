@@ -35,10 +35,10 @@ export default {
   description_sheets: '数字をひとつにまとめる',
   description_slides: '次のアイデアに舞台を',
   description_pdf: '閲覧、注釈、編集',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'コードとテキスト',
+  action_code: '新しいテキスト',
+  description_code: 'プレーンテキスト、Markdown、HTML、コード',
+  untitled_code: '無題のテキスト',
   untitled_docs: '無題のドキュメント',
   untitled_sheets: '無題のスプレッドシート',
   untitled_slides: '無題のプレゼンテーション',
@@ -134,4 +134,11 @@ export default {
   commandPalette: 'コマンド',
   commandSearch: 'コマンドを入力',
   noCommands: '一致するコマンドがありません',
+  label_design: 'デザイン',
+  action_design: '新しいデザイン',
+  description_design: 'ポスター、SNS 投稿、カードなど',
+  untitled_design: '無題のデザイン',
+  templates: 'テンプレート',
+  templateGallery: 'すべてのテンプレート',
+  close: '閉じる',
 } satisfies ShellStrings

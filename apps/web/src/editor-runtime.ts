@@ -19,12 +19,20 @@ const entries = import.meta.glob<EditorModule>([
   '../../sheets/src/web/index.ts',
   '../../slides/src/web/index.ts',
   '../../pdf/src/web/index.ts',
+  '../../../packages/artboard/src/island.ts',
 ])
+const sources: Partial<Record<EditorKind, string>> = {
+  docs: '../../docs/src/web/index.ts',
+  sheets: '../../sheets/src/web/index.ts',
+  slides: '../../slides/src/web/index.ts',
+  pdf: '../../pdf/src/web/index.ts',
+  design: '../../../packages/artboard/src/island.ts',
+}
 const loaders = Object.fromEntries(
-  (['docs', 'sheets', 'slides', 'pdf'] as const).map((kind) => [
+  Object.entries(sources).map(([kind, source]) => [
     kind,
     async (): Promise<EditorModule> => {
-      const load = entries[`../../${kind}/src/web/index.ts`]
+      const load = entries[source]
       if (!load) throw new Error(`The ${kind} editor is missing from this build.`)
       return load()
     },
@@ -150,8 +158,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       file: message.file,
       platform,
       lang,
+      ...(message.template ? { template: message.template } : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
+      request: (command) => send({ type: 'command', command }),
     })
     if (disposed) {
       handle?.dispose()

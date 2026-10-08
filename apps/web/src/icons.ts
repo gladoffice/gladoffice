@@ -7,6 +7,7 @@ import {
   FileText,
   FolderOpen,
   Languages,
+  Palette,
   Moon,
   Presentation,
   Sheet,
@@ -24,6 +25,7 @@ const paths: Record<
   slides:
     '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8M7 9h4M7 12h7"/>',
   code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
+  design: stroked(Palette),
   pdf: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 16v-5h2a2 2 0 0 1 0 4h-2"/>',
   open: stroked(FolderOpen),
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
@@ -50,7 +52,7 @@ function stroked(node: IconNode): string {
 }
 
 // White glyphs centred on a rounded square in each editor's colour. Docs,
-// Sheets, Slides and Code & Text use vendored Lucide glyphs (ISC, see
+// Sheets, Slides, Design and Code & Text use vendored Lucide glyphs (ISC, see
 // vendor/lucide/LICENSE). PDF is lettered from Poppins Bold (OFL) outlines,
 // the font bundled with Docs.
 const strokeGlyph = (node: IconNode) =>
@@ -60,6 +62,7 @@ const tileGlyphs: Record<EditorKind, string> = {
   sheets: strokeGlyph(Sheet),
   slides: strokeGlyph(Presentation),
   code: strokeGlyph(CodeXml),
+  design: strokeGlyph(Palette),
   pdf: '<path transform="translate(3.5 8.67) scale(0.0095)" fill="currentColor" d="M277 450H171V702H0V0H277Q361 0 419 29Q477 58 506 109Q535 160 535 226Q535 287 507 337.5Q479 388 421 419Q363 450 277 450ZM361 226Q361 184 337 161Q313 138 264 138H171V314H264Q313 314 337 291Q361 268 361 226ZM1245 351Q1245 454 1199.5 534Q1154 614 1070.5 658Q987 702 877 702H614V0H877Q988 0 1071 44Q1154 88 1199.5 167.5Q1245 247 1245 351ZM1071 351Q1071 254 1017 200Q963 146 866 146H785V554H866Q963 554 1017 501Q1071 448 1071 351ZM1788 0V137H1502V285H1716V418H1502V702H1331V0Z"/>',
 }
 

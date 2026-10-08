@@ -14,12 +14,15 @@
   --gladoffice-slides-soft: #fff5e8;
   --gladoffice-code: #347d9d;
   --gladoffice-code-soft: #ebf7fa;
+  --gladoffice-design: #a3369a;
+  --gladoffice-design-soft: #fbeefa;
   --gladoffice-pdf: #bd5a65;
   --gladoffice-pdf-soft: #fff0f1;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-slides-tile: #d33922;
   --gladoffice-code-tile: #0fa3a3;
+  --gladoffice-design-tile: #b5179e;
   --gladoffice-pdf-tile: #ef4444;
   --gladoffice-tile-glyph: #ffffff;
   font-family:
@@ -47,12 +50,15 @@
   --gladoffice-slides-soft: #413426;
   --gladoffice-code: #8fc8df;
   --gladoffice-code-soft: #253b45;
+  --gladoffice-design: #e7a3df;
+  --gladoffice-design-soft: #43263f;
   --gladoffice-pdf: #e49ca8;
   --gladoffice-pdf-soft: #462d33;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-slides-tile: #d33922;
   --gladoffice-code-tile: #0fa3a3;
+  --gladoffice-design-tile: #b5179e;
   --gladoffice-pdf-tile: #ef4444;
   --gladoffice-tile-glyph: #ffffff;
 }
@@ -72,12 +78,15 @@
     --gladoffice-slides-soft: #413426;
     --gladoffice-code: #8fc8df;
     --gladoffice-code-soft: #253b45;
+    --gladoffice-design: #e7a3df;
+    --gladoffice-design-soft: #43263f;
     --gladoffice-pdf: #e49ca8;
     --gladoffice-pdf-soft: #462d33;
     --gladoffice-docs-tile: #3276cd;
     --gladoffice-sheets-tile: #4fa16b;
     --gladoffice-slides-tile: #d33922;
     --gladoffice-code-tile: #0fa3a3;
+    --gladoffice-design-tile: #b5179e;
     --gladoffice-pdf-tile: #ef4444;
     --gladoffice-tile-glyph: #ffffff;
   }
@@ -470,6 +479,11 @@ h2 {
   --file-color: var(--gladoffice-slides);
   --file-soft: var(--gladoffice-slides-soft);
   --file-tile: var(--gladoffice-slides-tile);
+}
+.design {
+  --file-color: var(--gladoffice-design);
+  --file-soft: var(--gladoffice-design-soft);
+  --file-tile: var(--gladoffice-design-tile);
 }
 .code {
   --file-color: var(--gladoffice-code);
@@ -998,4 +1012,23 @@ h2 {
 
 .editor-frame {
   display: block;
+}
+.templates-section {
+  margin-top: 43px;
+}
+.template-dialog {
+  width: min(1180px, calc(100vw - 32px));
+  max-width: none;
+  height: min(860px, calc(100vh - 48px));
+  padding: 0;
+}
+.template-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.template-gallery-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 20px 20px;
 }

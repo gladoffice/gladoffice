@@ -35,10 +35,10 @@ export default {
   description_sheets: 'اجمع أرقامك معًا',
   description_slides: 'امنح فكرتك التالية مسرحًا',
   description_pdf: 'اقرأ وعلّق وحرّر',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'الكود والنص',
+  action_code: 'نص جديد',
+  description_code: 'نص عادي وMarkdown وHTML وأكواد برمجية',
+  untitled_code: 'نص بلا عنوان',
   untitled_docs: 'مستند بلا عنوان',
   untitled_sheets: 'جدول بيانات بلا عنوان',
   untitled_slides: 'عرض تقديمي بلا عنوان',
@@ -128,4 +128,11 @@ export default {
   commandPalette: 'الأوامر',
   commandSearch: 'اكتب أمرًا',
   noCommands: 'لا توجد أوامر مطابقة',
+  label_design: 'تصميم',
+  action_design: 'تصميم جديد',
+  description_design: 'ملصقات ومنشورات للتواصل الاجتماعي وبطاقات والمزيد',
+  untitled_design: 'تصميم بلا عنوان',
+  templates: 'قوالب',
+  templateGallery: 'كل القوالب',
+  close: 'إغلاق',
 } satisfies ShellStrings

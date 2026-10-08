@@ -27,6 +27,14 @@
     else createTab(kind)
   }
   const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'code'
+
+  // The template shelf is a separate chunk, fetched once the page is idle.
+  let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
+  $effect(() => {
+    const load = () => (shelf = import('./TemplateShelf.svelte'))
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2000 })
+    else setTimeout(load, 200)
+  })
 </script>
 
 <section
@@ -71,6 +79,9 @@
       {/each}
     </div>
   </section>
+  {#await shelf then module}
+    {#if module}<module.default />{/if}
+  {/await}
   <section class="recent-section" aria-labelledby="recent-heading">
     <div class="section-heading">
       <h2 id="recent-heading">

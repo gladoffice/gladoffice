@@ -32,6 +32,7 @@ const editorSources: Record<string, string> = {
   sheets: '/apps/sheets/src/web/index.ts',
   slides: '/apps/slides/src/web/index.ts',
   pdf: '/apps/pdf/src/web/index.ts',
+  design: '/packages/artboard/src/island.ts',
   code: '/apps/code/src/index.ts',
 }
 const workerModuleGraph: Record<string, string[]> = {}
@@ -408,9 +409,9 @@ function staticOutput(): Plugin {
           const brotli = brotliCompressSync(bytes, {
             params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
           })
+          // Measured only: Cloudflare Pages compresses responses itself, and
+          // compressed copies would double the deployed file count.
           const gzip = gzipSync(bytes, { level: 9 })
-          writeFileSync(`${file}.br`, brotli)
-          writeFileSync(`${file}.gz`, gzip)
           return {
             file: relative(outDir, file),
             raw: bytes.length,

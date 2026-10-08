@@ -130,6 +130,13 @@ export const en = {
   commandPalette: 'Commands',
   commandSearch: 'Type a command',
   noCommands: 'No matching commands',
+  label_design: 'Design',
+  action_design: 'New Design',
+  description_design: 'Posters, social posts, cards and more',
+  untitled_design: 'Untitled design',
+  templates: 'Templates',
+  templateGallery: 'All templates',
+  close: 'Close',
 }
 
 export type ShellKey = keyof typeof en

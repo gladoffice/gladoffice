@@ -62,6 +62,8 @@ export class Tab {
   autosaveTimer?: number
   loadingTimer?: number
   lastAutosaveError?: string
+  /** A new document starts from this template (editors with a template library). */
+  template?: string
 
   constructor(
     readonly id: string,
@@ -299,9 +301,9 @@ export async function closeTab(tab: Tab): Promise<void> {
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, kind } = tab
+  const { file, kind, template } = tab
   void closeTab(tab).then(() => {
-    if (!findTab(tab.id)) createTab(kind, file)
+    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template)
   })
 }
 
@@ -310,6 +312,7 @@ export function createTab(
   file?: OfficeFile,
   saved?: SessionTab,
   activateOnCreate = true,
+  template?: string,
 ): Tab {
   if (file) {
     const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
@@ -325,6 +328,7 @@ export function createTab(
     file,
     saved?.dirty ?? false,
   )
+  tab.template = template
   workspace.tabs.push(tab)
   tab.loadingTimer = window.setTimeout(() => {
     if (!tab.closed && !tab.channel) tab.failure = t('editorLoadFailed')
@@ -399,6 +403,7 @@ function connect(tab: Tab): void {
       file: tab.file,
       theme: theme.choice,
       lang: currentLang(),
+      ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ai: ai.available,
     } satisfies ShellToEditor,
     location.origin,

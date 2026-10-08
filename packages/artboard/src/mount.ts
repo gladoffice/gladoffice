@@ -122,7 +122,8 @@ export async function mountEditor(
   const entry = { dispose }
   active = entry
 
-  const fileId = context.file?.id ?? ''
+  // A new design keeps one ID for its whole life, like every other editor's documents.
+  const fileId = context.file?.id ?? crypto.randomUUID()
   return {
     async save(): Promise<OfficeFile> {
       const bytes = new TextEncoder().encode(serializeDoc(editor.doc))

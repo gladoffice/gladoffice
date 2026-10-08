@@ -42,7 +42,7 @@
 1. **补翻译**（交给 Sonnet 5.5 high；在 Codex 上用 Sol 6.1 high）：
    - `apps/web/src/i18n/*.ts` 里标了 `// TODO(translate)` 的 4 个键；
    - `apps/code/src/strings.ts` 的 20 种语言（放到 `apps/code/src/i18n/<lang>.ts`）。
-2. **阶段 4 外壳集成**：
+2. **阶段 4 外壳集成（已完成主体，提交见 git log）**：Design 以 island 运行、首页模板条和全部模板对话框、.oab、新建空白设计都能用，Chromium 的 Design E2E 3/3 通过。还缺：artboard 里没有统一的 File 菜单（目前用 Ctrl+S 保存）；没跑全量 E2E。原计划要点：
    - Design 用 iframe island 运行，因为 artboard 的状态在模块级 store 里，同一个页面里只能挂一个；
    - 加 `design` 类型和 `.oab`（`EditorKind`、`mimeTypeForName`、`file-kind.ts`）；
    - initialize 消息带上模板 id；

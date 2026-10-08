@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'code'
+export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {
@@ -15,6 +15,8 @@ export interface EditorContext {
   platform: Platform
   /** The shell's UI language, one of the @gladoffice/i18n language codes. */
   lang: string
+  /** For a new document: start from this template id (editors with a template library). */
+  template?: string
   onDirty(dirty: boolean): void
   onTitle(title: string): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */

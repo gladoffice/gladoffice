@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { CodeStrings } from '../strings'
+
+export default {
+  wrap: 'Zalamovat řádky',
+  preview: 'Náhled',
+  previewOf: 'Náhled souboru {name}',
+  editorLabel: 'Text souboru {name}',
+  notText:
+    '„{name}“ není textový soubor v kódování UTF-8 ani UTF-16, a proto jej zde nelze upravovat.',
+} satisfies CodeStrings

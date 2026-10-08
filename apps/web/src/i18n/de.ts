@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Bringen Sie Ihre Zahlen zusammen',
   description_slides: 'Eine Bühne für Ihre nächste Idee',
   description_pdf: 'Lesen, kommentieren und bearbeiten',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Code & Text',
+  action_code: 'Neuer Text',
+  description_code: 'Reiner Text, Markdown, HTML und Code',
+  untitled_code: 'Unbenannter Text',
   untitled_docs: 'Unbenanntes Dokument',
   untitled_sheets: 'Unbenannte Tabelle',
   untitled_slides: 'Unbenannte Präsentation',
@@ -139,4 +139,11 @@ export default {
   commandPalette: 'Befehle',
   commandSearch: 'Befehl eingeben',
   noCommands: 'Keine passenden Befehle',
+  label_design: 'Design',
+  action_design: 'Neues Design',
+  description_design: 'Poster, Social-Media-Beiträge, Karten und mehr',
+  untitled_design: 'Unbenanntes Design',
+  templates: 'Vorlagen',
+  templateGallery: 'Alle Vorlagen',
+  close: 'Schließen',
 } satisfies ShellStrings

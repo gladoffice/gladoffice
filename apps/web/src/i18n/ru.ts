@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Соберите все цифры вместе',
   description_slides: 'Дайте следующей идее сцену',
   description_pdf: 'Читайте, комментируйте и редактируйте',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Код и текст',
+  action_code: 'Новый текст',
+  description_code: 'Простой текст, Markdown, HTML и код',
+  untitled_code: 'Текст без названия',
   untitled_docs: 'Документ без названия',
   untitled_sheets: 'Таблица без названия',
   untitled_slides: 'Презентация без названия',
@@ -134,4 +134,11 @@ export default {
   commandPalette: 'Команды',
   commandSearch: 'Введите команду',
   noCommands: 'Нет подходящих команд',
+  label_design: 'Дизайн',
+  action_design: 'Новый дизайн',
+  description_design: 'Плакаты, публикации для соцсетей, открытки и многое другое',
+  untitled_design: 'Дизайн без названия',
+  templates: 'Шаблоны',
+  templateGallery: 'Все шаблоны',
+  close: 'Закрыть',
 } satisfies ShellStrings

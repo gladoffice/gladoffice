@@ -43,6 +43,29 @@ function textsAt(directory, recursive = false) {
     .filter(({ text }) => text.trim())
 }
 
+/**
+ * The design editor's self-hosted Google Fonts: every file is listed with its
+ * sha256 in packages/artboard/fonts/<family>/faces.json and each family keeps
+ * the license Google ships with it (Modified by GladOffice).
+ */
+function designFontCatalog(root) {
+  const fonts = join(root, 'packages/artboard/fonts')
+  const byHash = new Map()
+  if (!existsSync(join(fonts, 'manifest.json'))) return byHash
+  const manifest = json(join(fonts, 'manifest.json'))
+  for (const [name, family] of Object.entries(manifest.families)) {
+    const faces = json(join(fonts, family.slug, 'faces.json'))
+    for (const face of faces.faces)
+      byHash.set(face.sha256, {
+        name,
+        slug: family.slug,
+        license: family.license,
+        licenseFile: family.licenseFile,
+      })
+  }
+  return byHash
+}
+
 function requireLicense(label, texts) {
   // A metadata SPDX identifier, URL, copyright line, or NOTICE is not a license.
   const licenses = texts.filter(({ file }) =>
@@ -309,9 +332,16 @@ export function generateWebNotices({
   if (fontAssets.length) {
     const catalog = json(join(HERE, 'web-notices/font-provenance.json'))
     const byHash = new Map(catalog.fonts.map((font) => [font.sha256, font]))
+    const design = designFontCatalog(root)
+    const designUsed = new Map()
     const used = new Map()
     for (const path of fontAssets) {
       const digest = hash(readFileSync(path))
+      const designFamily = design.get(digest)
+      if (designFamily) {
+        designUsed.set(designFamily.slug, designFamily)
+        continue
+      }
       const font = byHash.get(digest)
       if (!font)
         throw new Error(
@@ -333,6 +363,16 @@ export function generateWebNotices({
           { file: licenseFile, text: read(join(root, licenseFile)) },
         ],
         font.description || '',
+      )
+    }
+    for (const family of [...designUsed.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+      const directory = `packages/artboard/fonts/${family.slug}`
+      add(
+        `Font: ${family.name} (design fonts)`,
+        family.license,
+        directory,
+        [{ file: family.licenseFile, text: read(join(root, directory, family.licenseFile)) }],
+        'Unmodified Google Fonts files, verified by the sha256 in faces.json.',
       )
     }
   }

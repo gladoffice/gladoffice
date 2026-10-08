@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Dejte svá čísla dohromady',
   description_slides: 'Dejte svému dalšímu nápadu jeviště',
   description_pdf: 'Čtěte, přidávejte poznámky a upravujte',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Kód a text',
+  action_code: 'Nový text',
+  description_code: 'Prostý text, Markdown, HTML a kód',
+  untitled_code: 'Text bez názvu',
   untitled_docs: 'Dokument bez názvu',
   untitled_sheets: 'Tabulka bez názvu',
   untitled_slides: 'Prezentace bez názvu',
@@ -133,4 +133,11 @@ export default {
   commandPalette: 'Příkazy',
   commandSearch: 'Zadejte příkaz',
   noCommands: 'Žádné odpovídající příkazy',
+  label_design: 'Design',
+  action_design: 'Nový design',
+  description_design: 'Plakáty, příspěvky na sociální sítě, přání a další',
+  untitled_design: 'Design bez názvu',
+  templates: 'Šablony',
+  templateGallery: 'Všechny šablony',
+  close: 'Zavřít',
 } satisfies ShellStrings

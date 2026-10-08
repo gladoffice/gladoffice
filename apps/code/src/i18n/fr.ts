@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { CodeStrings } from '../strings'
+
+export default {
+  wrap: 'Retour à la ligne',
+  preview: 'Aperçu',
+  previewOf: 'Aperçu de {name}',
+  editorLabel: 'Texte de {name}',
+  notText:
+    '« {name} » n’est pas un fichier texte en UTF-8 ou UTF-16 ; il ne peut donc pas être modifié ici.',
+} satisfies CodeStrings

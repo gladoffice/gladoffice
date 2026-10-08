@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isTextFile, type EditorKind, type OfficeFile } from '@gladoffice/platform'
 
-export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'code'] as const
+export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
   docs: { extensions: ['docx'] },
   sheets: { extensions: ['xlsx'] },
   slides: { extensions: ['pptx'] },
   pdf: { extensions: ['pdf'] },
+  design: { extensions: ['oab'] },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     extensions: [
@@ -67,6 +68,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheets',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'slides',
     'application/pdf': 'pdf',
+    'application/vnd.gladoffice.oab+json': 'design',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { CodeStrings } from '../strings'
+
+export default {
+  wrap: 'Balut baris',
+  preview: 'Pratonton',
+  previewOf: 'Pratonton {name}',
+  editorLabel: 'Teks {name}',
+  notText: '“{name}” bukan fail teks dalam UTF-8 atau UTF-16, jadi tidak boleh disunting di sini.',
+} satisfies CodeStrings

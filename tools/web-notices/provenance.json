@@ -100,6 +100,13 @@
         "source": "node_modules/unicount/README.md in npm unicount@1.1.0; README sha256 bda82c37fba4443f9acb8d311afc4c7c07aed00435d52331a54e6d7f3e5dd28b",
         "sha256": "3c470608c44791c4b31540d24235012f5a362a3c007e37c7ea00f5e4968788d1"
       }
+    ],
+    "qrcode-generator@1.5.2": [
+      {
+        "file": "licenses/qrcode-generator-MIT.txt",
+        "source": "https://github.com/kazuhikoarase/qrcode-generator/blob/js1.5.2/LICENSE (Git blob 150770c0fc2994865ccdbef6662735cc083e780d)",
+        "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c"
+      }
     ]
   }
 }

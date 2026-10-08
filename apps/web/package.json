@@ -13,8 +13,10 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@gladoffice/artboard": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/templates": "*",
     "svelte": "^5.57.2"
   },
   "devDependencies": {

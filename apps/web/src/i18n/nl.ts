@@ -35,10 +35,10 @@ export default {
   description_sheets: 'Breng je cijfers samen',
   description_slides: 'Geef je volgende idee een podium',
   description_pdf: 'Lezen, aantekeningen maken en bewerken',
-  label_code: 'Code & Text', // TODO(translate)
-  action_code: 'New Text', // TODO(translate)
-  description_code: 'Plain text, Markdown, HTML and code', // TODO(translate)
-  untitled_code: 'Untitled text', // TODO(translate)
+  label_code: 'Code en tekst',
+  action_code: 'Nieuwe tekst',
+  description_code: 'Platte tekst, Markdown, HTML en code',
+  untitled_code: 'Naamloze tekst',
   untitled_docs: 'Naamloos document',
   untitled_sheets: 'Naamloze spreadsheet',
   untitled_slides: 'Naamloze presentatie',
@@ -135,4 +135,11 @@ export default {
   commandPalette: 'Opdrachten',
   commandSearch: 'Typ een opdracht',
   noCommands: 'Geen overeenkomende opdrachten',
+  label_design: 'Ontwerp',
+  action_design: 'Nieuw ontwerp',
+  description_design: 'Posters, socialemediaberichten, kaarten en meer',
+  untitled_design: 'Naamloos ontwerp',
+  templates: 'Sjablonen',
+  templateGallery: 'Alle sjablonen',
+  close: 'Sluiten',
 } satisfies ShellStrings
