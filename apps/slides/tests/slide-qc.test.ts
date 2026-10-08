@@ -125,11 +125,17 @@ describe('vision capability fallback', () => {
   })
 
   it('does not send screenshots to text-only models under a vision-capable provider', () => {
-    const settings = defaultAiSettings()
-    settings.providers.legacyCloud.model = 'deep-seek-v4-flash'
+    const settings = { ...defaultAiSettings(), provider: 'openrouter' as const }
+    settings.providers.openrouter.model = 'deepseek/deepseek-v4-flash'
     expect(settingsSupportVision(settings)).toBe(false)
-    settings.providers.legacyCloud.model = 'claude-opus-4-7'
+    settings.providers.openrouter.model = 'anthropic/claude-opus-4-7'
     expect(settingsSupportVision(settings)).toBe(true)
+  })
+
+  it('never sends screenshots through the removed hosted provider', () => {
+    const settings = defaultAiSettings()
+    settings.providers.legacyCloud.model = 'claude-opus-4-7'
+    expect(settingsSupportVision({ ...settings, provider: 'legacyCloud' })).toBe(false)
   })
 
   it('recognizes image-capability errors from optimistic custom endpoints', () => {
