@@ -2,19 +2,19 @@
 import type { EditorKind } from '@gladoffice/platform'
 import {
   CodeXml,
-  Download,
   FileText,
   FolderOpen,
   Moon,
   Presentation,
   Save,
+  SavePen,
   Sheet,
   Sun,
   type IconNode,
 } from './vendor/lucide/icons'
 
 const paths: Record<
-  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'moon' | 'settings' | 'download' | 'search',
+  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'moon' | 'settings' | 'saveAs' | 'search',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -33,7 +33,7 @@ const paths: Record<
   moon: stroked(Moon),
   settings:
     '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
-  download: stroked(Download),
+  saveAs: stroked(SavePen),
   search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
 }
 

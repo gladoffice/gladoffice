@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: ISC
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.47.0 (file-text, sheet,
-// presentation, code-xml, folder-open, download, save, sun, moon); only
-// these are vendored, not the package. download and moon derive from Feather
-// (MIT, also in ./LICENSE).
+// presentation, code-xml, folder-open, save, save-pen, sun, moon); only
+// these are vendored, not the package. moon derives from Feather (MIT, also
+// in ./LICENSE).
 
 export type IconNode = [tag: string, attrs: Record<string, string>][]
 
@@ -49,10 +49,19 @@ export const FolderOpen: IconNode = [
   ],
 ]
 
-export const Download: IconNode = [
-  ['path', { d: 'M12 15V3' }],
-  ['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
-  ['path', { d: 'm7 10 5 5 5-5' }],
+export const SavePen: IconNode = [
+  ['path', { d: 'M13.33 13H8a1 1 0 0 0-1 1v7' }],
+  [
+    'path',
+    {
+      d: 'M14.363 17.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 1 0-3.004-3.004z',
+    },
+  ],
+  ['path', { d: 'M7 3v4a1 1 0 0 0 1 1h7' }],
+  [
+    'path',
+    { d: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10.2a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4v.3' },
+  ],
 ]
 
 export const Save: IconNode = [

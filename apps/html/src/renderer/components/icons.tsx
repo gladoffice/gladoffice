@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: Lucide save/save-pen icons.
 /**
  * Icon set for the html app: everything shared re-exports from the docs
  * ribbon library so glyph style stays uniform across the suite; the html-only
@@ -26,6 +28,7 @@ export {
   IconRotateLeft,
   IconRotateRight,
   IconSave,
+  IconSaveAs,
   IconSearch,
   IconSparkle,
   IconTable,

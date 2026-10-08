@@ -1,6 +1,6 @@
 import { GladOfficeMark } from '../../../docs/src/web/GladOfficeMark'
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; Lucide save/save-pen icons.
 import type { ReactElement, ReactNode } from 'react'
 
 /// Ribbon icon set drawn to the shared icon standard: 24×24 canvas with
@@ -167,9 +167,10 @@ export function BorderNoneIcon(): ReactElement {
 export function SaveIcon(): ReactElement {
   return (
     <Icon>
-      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-      <path d="M17 21v-8H7v8" />
-      <path d="M7 3v5h8V3" />
+      {/* Lucide save (ISC, see apps/web/src/vendor/lucide/LICENSE) */}
+      <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+      <path d="M7 3v4a1 1 0 0 0 1 1h7" />
     </Icon>
   )
 }
@@ -178,11 +179,11 @@ export function SaveIcon(): ReactElement {
 export function SaveAsIcon(): ReactElement {
   return (
     <Icon>
-      <path d="M12.25 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v1.25" />
-      <path d="M7 21v-8h5" />
-      <path d="M7 3v5h8V3" />
-      <path d="m13.25 19.5.75-3.25 5.75-5.75 2.5 2.5-5.75 5.75-3.25.75Z" />
-      <path d="m18.75 11.5 2.5 2.5" />
+      {/* Lucide save-pen (ISC, see apps/web/src/vendor/lucide/LICENSE) */}
+      <path d="M13.33 13H8a1 1 0 0 0-1 1v7" />
+      <path d="M14.363 17.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 1 0-3.004-3.004z" />
+      <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10.2a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4v.3" />
     </Icon>
   )
 }

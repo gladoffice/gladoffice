@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: Lucide save/save-pen icons.
 /**
  * Icon set for the markdown app. Everything that exists in the docs ribbon
  * library is re-exported from there so glyph style stays uniform across the
@@ -18,6 +20,7 @@ export {
   IconPicture,
   IconLink,
   IconSave,
+  IconSaveAs,
   IconUndo,
   IconRedo,
   IconCopy,

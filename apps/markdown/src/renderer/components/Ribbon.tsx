@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: replace upstream trademark icon.
+// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons.
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Editor } from '@tiptap/core'
@@ -26,6 +26,7 @@ import {
   IconProperties,
   IconRedo,
   IconSave,
+  IconSaveAs,
   IconSearch,
   IconSourceCode,
   IconSpellcheck,
@@ -294,14 +295,14 @@ export function Ribbon({
         </button>
         <button
           type="button"
-          className="qa-btn qa-save-as"
+          className="qa-btn"
           data-tip={t('saveAs')}
           aria-label={t('saveAs')}
           disabled={off}
           onMouseDown={(e) => e.preventDefault()}
           onClick={onSaveAs}
         >
-          {t('saveAs')}
+          <IconSaveAs size={16} />
         </button>
         <button
           type="button"
