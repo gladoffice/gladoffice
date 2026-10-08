@@ -165,14 +165,25 @@ describe('resumable installer download', () => {
     const dest = destOf()
     const { executor } = makeUpdater()
     // a body stream that errors halfway through
-    // a real socket hang-up errors the stream after the prefix was delivered
-    // (a synchronous error would void the queued chunk — Node web streams)
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new Uint8Array(FULL.subarray(0, 4)))
-        setTimeout(() => controller.error(new Error('socket hang up')), 5)
+    // a real socket hang-up errors the stream after the prefix was delivered.
+    // Erroring while the chunk is still buffered voids it (Readable.fromWeb
+    // reads ahead), so hang up only once the prefix has reached the .part
+    let pulls = 0
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          if (pulls++ === 0) {
+            controller.enqueue(new Uint8Array(FULL.subarray(0, 4)))
+            return
+          }
+          const deadline = Date.now() + 5_000
+          while (Date.now() < deadline && ((await stat(partOf()).catch(() => null))?.size ?? 0) < 4)
+            await new Promise((resolve) => setTimeout(resolve, 5))
+          controller.error(new Error('socket hang up'))
+        },
       },
-    })
+      { highWaterMark: 0 },
+    )
     globalThis.fetch = vi.fn(
       async () =>
         new Response(stream, { status: 200, headers: { 'content-length': String(FULL.length) } }),

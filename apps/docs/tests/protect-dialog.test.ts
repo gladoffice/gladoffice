@@ -44,11 +44,13 @@ async function mount(partial: Partial<Props>) {
     })
   }
   // submit hashes/verifies passwords asynchronously (iterated SHA-512); keep
-  // flushing until the expected outcome shows up instead of guessing a delay
+  // flushing until the expected outcome shows up instead of guessing a delay.
+  // Each hash takes ~1 s alone and several times that when the whole suite
+  // runs in parallel, so poll for nearly the package's 20 s test timeout.
   const submit = async (done: () => boolean) => {
     await click(host.querySelector('.btn-primary')!)
     const start = Date.now()
-    while (!done() && Date.now() - start < 10_000) {
+    while (!done() && Date.now() - start < 18_000) {
       await act(async () => {
         await new Promise((r) => setTimeout(r, 10))
       })
