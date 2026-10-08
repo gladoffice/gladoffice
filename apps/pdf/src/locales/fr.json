@@ -1,44 +1,18 @@
 {
   "app": {
-    "name": "GladOffice PDF",
-    "tagline": "Bien plus qu'une visionneuse. Le véritable éditeur.",
     "untitled": "Sans titre.pdf",
-    "updateReady": "Une nouvelle version de GladOffice PDF est disponible.",
-    "reload": "Recharger",
-    "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes."
+    "largeFile": "« {{name}} » est un fichier volumineux ({{size}} Mo). L'ouverture et la modification peuvent être lentes.",
+    "savedCopy": "Copie enregistrée sous {{name}}",
+    "saveFailed": "Le PDF n’a pas pu être enregistré. Vos modifications sont toujours ouvertes."
   },
   "welcome": {
     "open": "Ouvrir un PDF",
     "new": "Nouveau PDF vierge",
-    "dropHint": "ou déposez un PDF n'importe où dans cette fenêtre",
-    "recent": "Fichiers récents",
-    "noRecent": "Aucun fichier récent pour l'instant",
-    "recentCopies": "Des copies locales sont conservées dans ce navigateur. Effacez la liste pour les supprimer."
-  },
-  "tabs": {
-    "label": "Documents ouverts",
-    "unsaved": "Modifications non enregistrées",
-    "close": "Fermer {{name}}",
-    "open": "Ouvrir un document dans un nouvel onglet"
+    "dropHint": "ou déposez un PDF n'importe où dans cette fenêtre"
   },
   "file": {
-    "menu": "Fichier",
-    "new": "Nouveau",
-    "newBlank": "Document vierge",
-    "newFromImages": "À partir d'images",
-    "newFromFiles": "Combiner des fichiers",
-    "open": "Ouvrir…",
-    "recent": "Récents",
-    "save": "Enregistrer",
-    "saveAs": "Enregistrer sous…",
     "print": "Imprimer…",
-    "properties": "Propriétés…",
-    "close": "Fermer",
-    "about": "À propos de GladOffice PDF",
-    "noRecent": "Aucun fichier récent",
-    "clearRecent": "Effacer la liste",
-    "language": "Langue",
-    "cjkForms": "Formes des caractères CJK"
+    "properties": "Propriétés…"
   },
   "ribbon": {
     "tabs": {
@@ -56,7 +30,6 @@
       "edit": "Édition",
       "sign": "Signature",
       "create": "Créer",
-      "convert": "Convertir",
       "markup": "Annotation",
       "find": "Recherche",
       "toPdf": "Vers PDF",
@@ -97,7 +70,6 @@
       "find": "Rechercher"
     },
     "convert": {
-      "fromFile": "Depuis un fichier",
       "fromImages": "Depuis des images",
       "toWord": "Vers Word",
       "toExcel": "Vers Excel",
@@ -178,7 +150,6 @@
     "signatures": "Signatures",
     "comments": "Commentaires",
     "properties": "Propriétés",
-    "collapse": "Réduire le panneau",
     "empty": "Rien pour l'instant",
     "bookmarkDefault": "Page {{page}}",
     "bookmarkAdd": "Ajouter un signet pour la page active",
@@ -197,8 +168,6 @@
     "page": "Page",
     "of": "sur",
     "zoom": "Zoom",
-    "loading": "Chargement…",
-    "rendering": "Rendu…",
     "modified": "Modifié",
     "working": "Traitement…",
     "loadingTextFont": "Chargement de la police…",
@@ -213,27 +182,13 @@
       "label": "Mot de passe",
       "open": "Ouvrir"
     },
-    "unsaved": {
-      "title": "Modifications non enregistrées",
-      "body": "« {{name}} » contient des modifications non enregistrées. Enregistrer avant de fermer ?",
-      "save": "Enregistrer",
-      "discard": "Ne pas enregistrer",
-      "cancel": "Annuler"
-    },
     "error": {
       "fontDownload": "Impossible de charger la police chinoise/japonaise. La modification n’a pas été appliquée. Connectez-vous à Internet et réessayez.",
       "fontCoverage": "La police ne contient pas tous ces caractères. La modification n’a pas été appliquée.",
       "title": "Une erreur s'est produite",
       "invalidFile": "« {{name}} » n'est pas un fichier PDF valide.",
       "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
-      "engine": "Le moteur PDF n'a pas pu être chargé. Vérifiez votre connexion et rechargez.",
-      "recentMissing": "Impossible d'ouvrir « {{name}} ». Le fichier a peut-être été déplacé ou supprimé.",
       "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez."
-    },
-    "about": {
-      "version": "Version {{version}}",
-      "license": "Logiciel libre sous licence MIT.",
-      "website": "gladoffice-pdf.com"
     },
     "scope": {
       "title": "Pages",
@@ -503,10 +458,7 @@
     "ok": "OK",
     "close": "Fermer",
     "apply": "Appliquer",
-    "loading": "Chargement…",
-    "comingSoon": "Bientôt disponible",
     "yes": "Oui",
-    "no": "Non",
     "browse": "Parcourir…",
     "remove": "Supprimer",
     "clear": "Effacer"
@@ -598,9 +550,6 @@
       "height": "Hauteur",
       "lines": "Lignes",
       "locked": "Verrouillé"
-    },
-    "toast": {
-      "substituted": "Certains caractères ont utilisé une police de substitution car la police d'origine ne les contient pas."
     }
   },
   "pdfTextEditor": {
@@ -758,16 +707,6 @@
       "absent": "Aucune donnée de révocation intégrée"
     }
   },
-  "convert": {
-    "needsLibreOffice": "Installez LibreOffice pour convertir les documents Office.",
-    "desktopOnly": "La conversion Office nécessite l'application de bureau avec LibreOffice installé.",
-    "officeProgress": {
-      "preparing": "Préparation du document…",
-      "converting": "Conversion… {{seconds}} s",
-      "reading": "Lecture du fichier converti…",
-      "cancelling": "Annulation…"
-    }
-  },
   "bates": {
     "title": "Numérotation Bates",
     "prefix": "Préfixe",
@@ -843,43 +782,9 @@
     "convert": "Créer le PDF",
     "tooLarge": "Le fichier HTML ne doit pas dépasser 5 Mo"
   },
-  "native": {
-    "listing": "Recherche de scanners",
-    "scanning": "Numérisation",
-    "converting": "Conversion",
-    "validating": "Validation"
-  },
-  "pdfa": {
-    "title": "PDF/A",
-    "help": "Validez le document actuel, ou convertissez une copie en PDF/A puis validez-la avec veraPDF. La conversion aplatit le contenu interactif et invalide les signatures. Seul un fichier converti conforme peut être téléchargé. Toute modification ultérieure nécessite une nouvelle validation.",
-    "dependencies": "Installez ces outils locaux puis redémarrez l’application :",
-    "profile": "Profil de conformité",
-    "validate": "Valider le PDF actuel",
-    "convert": "Convertir et valider",
-    "report": "Rapport de validation",
-    "saveReport": "Enregistrer le rapport",
-    "savePdf": "Enregistrer le PDF/A validé",
-    "compliant": "Conforme au profil {{profile}}.",
-    "nonCompliant": "Non conforme au profil {{profile}}. Consultez les échecs dans le rapport.",
-    "encrypted": "PDF/A interdit le chiffrement. Retirez la protection par mot de passe dans Protéger avant la conversion ou la validation."
-  },
-  "scanner": {
-    "title": "Depuis un scanner",
-    "help": "Numérisez avec NAPS2 et un pilote installé localement. La disponibilité du plateau, du chargeur et du recto verso dépend du scanner. Le résultat s’ouvre dans un nouveau PDF.",
-    "install": "Installez NAPS2 depuis naps2.com et le pilote du scanner, puis redémarrez l’application.",
-    "driver": "Pilote",
-    "refresh": "Rechercher des scanners",
-    "device": "Scanner",
-    "noDevices": "Aucun scanner trouvé avec ce pilote. Vérifiez la connexion ou choisissez un autre pilote.",
-    "source": "Source papier",
-    "glass": "Plateau",
-    "feeder": "Chargeur de documents",
-    "duplex": "Chargeur recto verso",
-    "resolution": "Résolution",
-    "colorMode": "Mode couleur",
-    "color": "Couleur",
-    "gray": "Niveaux de gris",
-    "bw": "Noir et blanc",
-    "scan": "Numériser"
+  "convert": {
+    "pageProgress": "Page {{page}} sur {{total}}",
+    "scannedNotice": "La plupart des pages sont des images numérisées ; elles restent des images dans le nouveau fichier. Lancez d’abord l’OCR pour obtenir du texte modifiable.",
+    "noImages": "Aucune image trouvée"
   }
 }
