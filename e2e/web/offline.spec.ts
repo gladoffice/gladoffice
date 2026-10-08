@@ -5,6 +5,7 @@ import { editor, fallbackFileApis, dropFile } from './helpers'
 test('loaded shell and editor reopen offline; service worker stores only build assets', async ({
   page,
   context,
+  browserName,
 }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -60,6 +61,13 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await context.setOffline(true)
   await page.reload()
+  if (browserName === 'chromium') {
+    // Chromium's network emulation does not carry navigator.onLine into a
+    // document created while offline (a bare page shows the same). Re-apply it
+    // so the shell's offline indicator is checked against a real offline state.
+    await context.setOffline(false)
+    await context.setOffline(true)
+  }
   await expect(page.getByRole('heading', { name: 'What will you make today?' })).toBeVisible()
   await page
     .getByRole('button')

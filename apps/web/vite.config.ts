@@ -420,6 +420,9 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
+  // Request URLs keep the fragment, so a reload of the hash-routed shell
+  // (e.g. /#/home) must still match the scope and cached asset URLs.
+  url.hash = '';
   if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
     // Serve the shell version installed with this worker immediately. Mixing a
