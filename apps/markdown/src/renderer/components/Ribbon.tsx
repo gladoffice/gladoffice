@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons.
+// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons; shared File menu.
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Editor } from '@tiptap/core'
@@ -10,6 +10,7 @@ import {
   RibbonExpandButton,
   useDismissablePopover,
   useRibbonCollapse,
+  FileMenu,
 } from '@gladoffice/ui'
 import { useI18n } from '../i18n/locale'
 import type { StringKey } from '../i18n/locale'
@@ -26,7 +27,6 @@ import {
   IconProperties,
   IconRedo,
   IconSave,
-  IconSaveAs,
   IconSearch,
   IconSourceCode,
   IconSpellcheck,
@@ -194,7 +194,7 @@ export function Ribbon({
   onAiPreset,
   sourceMode = false,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const collapse = useRibbonCollapse('mdapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -282,6 +282,14 @@ export function Ribbon({
     <div className={`ribbon ${collapse.rootClass}`} ref={collapse.rootRef}>
       {/* quick-access row above the toolbar (save / undo / redo / autosave), same as the docs QAT row */}
       <div className="ribbon-tabs">
+        {/* File menu (browser edition): Open, Save, Save As. */}
+        <FileMenu
+          lang={lang}
+          canSave={!(disabled || !dirty)}
+          canSaveAs={!off}
+          onSave={onSave}
+          onSaveAs={onSaveAs}
+        />
         <button
           type="button"
           className="qa-btn"
@@ -292,17 +300,6 @@ export function Ribbon({
           onClick={onSave}
         >
           <IconSave size={16} />
-        </button>
-        <button
-          type="button"
-          className="qa-btn"
-          data-tip={t('saveAs')}
-          aria-label={t('saveAs')}
-          disabled={off}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={onSaveAs}
-        >
-          <IconSaveAs size={16} />
         </button>
         <button
           type="button"

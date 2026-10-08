@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolated browser adapter, local BYOK panel, and shell-routed saves.
+// Modified by GladOffice: isolated browser adapter, local BYOK panel, and shell-routed saves; shared File menu.
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { handlePdfControl, type ControlRequest } from './control'
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react'
@@ -121,6 +121,7 @@ import {
   rememberAiPanelOpen,
   useDismissablePopover,
   useRibbonCollapse,
+  FileMenu,
 } from '@gladoffice/ui'
 import { useI18n } from './i18n/locale'
 import { useAutosave } from './useAutosave'
@@ -6256,6 +6257,22 @@ export default function App() {
     <div className="app" inert={redactionCopyInFlight} aria-busy={redactionCopyInFlight}>
       <div className={`ribbon ${collapse.rootClass}`} ref={collapse.rootRef}>
         <div className="ribbon-tabs" onDoubleClick={collapse.onTabsDoubleClick}>
+          {/* File menu (browser edition): Open, Save, Save As. */}
+          <FileMenu
+            lang={lang}
+            canSave={dirty && saveState !== 'saving'}
+            canSaveAs={saveState !== 'saving'}
+            onSave={() =>
+              window.dispatchEvent(
+                new CustomEvent('gladoffice-save-request', { detail: { saveAs: false } }),
+              )
+            }
+            onSaveAs={() =>
+              window.dispatchEvent(
+                new CustomEvent('gladoffice-save-request', { detail: { saveAs: true } }),
+              )
+            }
+          />
           <button
             className="qa-btn"
             data-tip={`${t('save')} (${platformShortcuts('⌘S')})`}

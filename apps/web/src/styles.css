@@ -300,9 +300,6 @@ input:focus-visible {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
 }
-.primary-button.compact {
-  padding: 8px 15px;
-}
 .keyboard-hint {
   opacity: 0.85;
   font-weight: 450;
@@ -626,31 +623,6 @@ h2 {
 .privacy-indicator > span {
   color: var(--success);
 }
-.document-toolbar {
-  height: 45px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 13.5px;
-}
-#document-kind {
-  font-weight: 650;
-  margin-right: 8px;
-}
-#document-status {
-  color: var(--text-tertiary);
-  font-size: 12.5px;
-}
-.toolbar-spacer {
-  flex: 1;
-}
-.document-toolbar .quiet-button {
-  border-color: transparent;
-  padding: 7px 10px;
-}
 .editor-panel,
 .editor-frame {
   width: 100%;
@@ -905,28 +877,6 @@ h2 {
   }
   .recent-file-meta {
     display: none;
-  }
-  .document-toolbar {
-    padding: 0 9px;
-    gap: 2px;
-  }
-  #document-status {
-    display: none;
-  }
-  #document-kind {
-    font-size: 12px;
-  }
-  .document-toolbar .quiet-button {
-    font-size: 12px;
-    padding: 7px;
-  }
-  .document-toolbar .primary-button {
-    font-size: 12px;
-    padding: 8px 10px;
-  }
-  .document-toolbar .icon {
-    width: 15px;
-    height: 15px;
   }
   .notices {
     bottom: 13px;

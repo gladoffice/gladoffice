@@ -15,7 +15,9 @@ async function rightClick(
   frame: FrameLocator,
   target: string,
   modifiers: ('Shift' | 'Control')[] = [],
+  at?: (box: { width: number; height: number }) => { x: number; y: number },
 ): Promise<boolean> {
+  const box = at ? await frame.locator(target).first().boundingBox() : null
   await frame.locator('html').evaluate(() => {
     const record = window as Window & { __contextMenuPrevented?: boolean }
     delete record.__contextMenuPrevented
@@ -30,7 +32,7 @@ async function rightClick(
   await frame
     .locator(target)
     .first()
-    .click({ button: 'right', position: { x: 60, y: 20 }, modifiers })
+    .click({ button: 'right', position: at ? at(box!) : { x: 60, y: 20 }, modifiers })
   return frame
     .locator('html')
     .evaluate(
@@ -44,6 +46,7 @@ const custom: {
   open: () => (page: Page) => Promise<void>
   target: string
   item: string
+  at?: (box: { width: number; height: number }) => { x: number; y: number }
 }[] = [
   {
     kind: 'docs',
@@ -59,7 +62,10 @@ const custom: {
         page,
         resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
       ),
-    target: '.stage-wrap .konvajs-content',
+    // An empty spot inside the centred slide; the Konva canvas itself extends
+    // under the ribbon, so aim within the visible stage.
+    target: '.stage-wrap',
+    at: (box) => ({ x: box.width * 0.72, y: box.height * 0.62 }),
     item: 'New Slide',
   },
   {
@@ -75,7 +81,7 @@ for (const item of custom) {
     await item.open()(page)
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
-    expect(await rightClick(page, frame, item.target)).toBe(true)
+    expect(await rightClick(page, frame, item.target, [], item.at)).toBe(true)
     await expect(frame.getByText(item.item, { exact: true }).first()).toBeVisible()
   })
 }

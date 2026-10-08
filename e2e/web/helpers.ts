@@ -21,23 +21,32 @@ export async function fallbackFileApis(page: Page): Promise<void> {
   })
 }
 
+// The editor shown in the active tab.
+function activeEditor(page: Page): FrameLocator {
+  return page.frameLocator('.editor-panel:not([hidden]) iframe').last()
+}
+
+async function fileMenuItem(page: Page, name: RegExp): Promise<void> {
+  const frame = activeEditor(page)
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name }).click()
+}
+
 export async function openFile(page: Page, path: string): Promise<void> {
   const chooser = page.waitForEvent('filechooser')
-  if (await page.getByRole('button', { name: 'Open file', exact: false }).isVisible()) {
-    await page.getByRole('button', { name: 'Open file', exact: false }).click()
-  } else
-    await page
-      .locator('#document-toolbar')
-      .getByRole('button', { name: 'Open', exact: true })
-      .click()
+  const home = page.getByRole('button', { name: 'Open file', exact: false })
+  if (await home.isVisible()) await home.click()
+  else await fileMenuItem(page, /^Open…/)
   await (await chooser).setFiles(path)
 }
 
 export async function editor(page: Page, kind: Kind): Promise<FrameLocator> {
   await expect(page.locator(`iframe[data-editor-kind="${kind}"]`).last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
-  await expect(page.locator('#save')).toBeEnabled()
-  return page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+  const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
+  return frame
 }
 
 export async function saveDownload(
@@ -46,12 +55,12 @@ export async function saveDownload(
   filename: string,
 ): Promise<{ path: string; bytes: Buffer; download: Download }> {
   const next = page.waitForEvent('download')
-  await page.locator('#save-as').click()
+  await fileMenuItem(page, /^Save As…/)
   const download = await next
   const path = testInfo.outputPath(filename)
   await download.saveAs(path)
   expect(await download.failure()).toBeNull()
-  await expect(page.locator('#save')).toBeEnabled()
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Saving…/)
   return { path, bytes: await readFile(path), download }
 }
 

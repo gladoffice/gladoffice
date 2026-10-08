@@ -8,17 +8,12 @@ import {
   FolderOpen,
   Moon,
   Presentation,
-  Save,
-  SavePen,
   Sheet,
   Sun,
   type IconNode,
 } from './vendor/lucide/icons'
 
-const paths: Record<
-  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'moon' | 'ai' | 'saveAs' | 'search',
-  string
-> = {
+const paths: Record<EditorKind | 'open' | 'close' | 'sun' | 'moon' | 'ai' | 'search', string> = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
   sheets:
     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16M4 15h16M15 10v10"/>',
@@ -30,11 +25,9 @@ const paths: Record<
   pdf: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 16v-5h2a2 2 0 0 1 0 4h-2"/>',
   open: stroked(FolderOpen),
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
-  save: stroked(Save),
   sun: stroked(Sun),
   moon: stroked(Moon),
   ai: stroked(Astroid),
-  saveAs: stroked(SavePen),
   search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
 }
 

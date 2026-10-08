@@ -114,7 +114,6 @@ root.innerHTML = `
     <div class="tab-strip" role="tablist" aria-label="Open files"></div>
     <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: ${effectiveTheme()}" title="Switch to ${effectiveTheme() === 'dark' ? 'light' : 'dark'} theme">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="icon-button" id="ai-button" aria-label="AI settings" title="AI with your own API key">${icon('ai')}</button><a class="icon-button" id="github-link" href="https://github.com/gladoffice/gladoffice" target="_blank" rel="noopener noreferrer" aria-label="GladOffice on GitHub" title="GladOffice on GitHub">${githubMark()}</a></div>
   </header>
-  <div class="document-toolbar" id="document-toolbar" hidden><span id="document-kind"></span><span id="document-status" role="status"></span><div class="toolbar-spacer"></div><button class="quiet-button" data-action="open">${icon('open')}Open</button><button class="quiet-button" id="save-as">${icon('saveAs')}Save as</button><button class="primary-button compact" id="save">${icon('save')}Save</button></div>
   <main id="panels">
     <section id="home-panel" aria-label="Home" class="home-panel">
       <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Your files, your browser. Make yourself at home.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">${openShortcut}</span></button></div>
@@ -132,10 +131,6 @@ root.innerHTML = `
 
 const home = document.querySelector<HTMLElement>('#home-panel')!
 const strip = document.querySelector<HTMLElement>('.tab-strip')!
-const toolbar = document.querySelector<HTMLElement>('#document-toolbar')!
-const status = document.querySelector<HTMLElement>('#document-status')!
-const saveButton = document.querySelector<HTMLButtonElement>('#save')!
-const saveAsButton = document.querySelector<HTMLButtonElement>('#save-as')!
 const closeDialog = document.querySelector<HTMLDialogElement>('#close-dialog')!
 const aiDialog = document.querySelector<HTMLDialogElement>('#ai-dialog')!
 const recentList = document.querySelector<HTMLElement>('#recent-list')!
@@ -177,29 +172,23 @@ window.addEventListener('online', updateNetwork)
 window.addEventListener('offline', updateNetwork)
 updateNetwork()
 
+function tabStatus(tab: Tab): string {
+  if (!tab.mounted) return 'Opening…'
+  if (tab.saving) return 'Saving…'
+  if (tab.dirty) return 'Unsaved changes · local recovery on'
+  if (tab.saveMethod === 'download') return 'Download started · check Downloads'
+  if (tab.saveMethod === 'file-system') return 'Saved to file'
+  return 'No unsaved changes'
+}
+
 function updateTab(tab: Tab): void {
   const title = tab.button.querySelector<HTMLElement>('.tab-title')!
   title.textContent = tab.title
-  tab.button.title = tab.title
+  // The document's save state lives in the tab tooltip; the dot marks unsaved work.
+  tab.button.title = `${tab.title} — ${tabStatus(tab)}`
   tab.button.classList.toggle('is-dirty', tab.dirty)
   tab.button.querySelector('.tab-close')!.setAttribute('aria-label', `Close ${tab.title}`)
-  if (active === tab.id) {
-    document.title = `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice`
-    document.querySelector('#document-kind')!.textContent = editors[tab.kind].label
-    status.textContent = !tab.mounted
-      ? 'Opening…'
-      : tab.saving
-        ? 'Saving…'
-        : tab.dirty
-          ? 'Unsaved changes · local recovery on'
-          : tab.saveMethod === 'download'
-            ? 'Download started · check Downloads'
-            : tab.saveMethod === 'file-system'
-              ? 'Saved to file'
-              : 'No unsaved changes'
-    saveButton.disabled = !tab.mounted || tab.saving
-    saveAsButton.disabled = !tab.mounted || tab.saving
-  }
+  if (active === tab.id) document.title = `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice`
 }
 
 function activate(id: string, updateRoute = true): void {
@@ -207,7 +196,6 @@ function activate(id: string, updateRoute = true): void {
   if (id !== 'home' && !tabs.has(id)) id = 'home'
   active = id
   home.hidden = id !== 'home'
-  toolbar.hidden = id === 'home'
   // The GladOffice mark is the way home now that Home has no tab.
   const brand = document.querySelector('.brand')!
   if (id === 'home') brand.setAttribute('aria-current', 'page')
@@ -718,14 +706,6 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-kind]')
   const kind = button.dataset.kind as EditorKind
   button.onclick = () => (kind === 'pdf' ? void openFiles(['.pdf']) : createTab(kind))
   button.onpointerenter = button.onfocus = () => void prefetchEditor(kind, true)
-}
-saveButton.onclick = () => {
-  const tab = tabs.get(active)
-  if (tab) void saveTab(tab)
-}
-saveAsButton.onclick = () => {
-  const tab = tabs.get(active)
-  if (tab) void saveTab(tab, true)
 }
 window.addEventListener('hashchange', () => activate(readHashRoute(location.hash), false))
 window.addEventListener('keydown', (event) => {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition.
+// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition; shared File menu on every platform.
 /**
  * Ribbon: tab bar + grouped buttons. Same mechanism as the apps/docs Ribbon
  * (local state switches tabs, .ribbon-body dispatches); content is trimmed to slide capabilities,
@@ -22,6 +22,7 @@ import {
   THEME_COLORS,
   THEME_COLOR_SHADES,
   STANDARD_COLORS,
+  FileMenu,
 } from '@gladoffice/ui'
 import { getRecentColors, pushRecentColor } from '../recent-colors'
 import { ICON_COLORS } from '../insert-presets'
@@ -1242,12 +1243,11 @@ export function Ribbon({
   onFlip,
   canDistribute,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const contextTab = contextTabForElement(contextElementType ?? null)
   const autoContextTab = autoContextTabForElement(contextElementType ?? null)
 
   const [tab, setTab] = useState<MainTab | ContextTab>('home')
-  const [fileOpen, setFileOpen] = useState(false)
   const [colorOpen, setColorOpen] = useState(false)
   const [fontOpen, setFontOpen] = useState(false)
   const [sizeOpen, setSizeOpen] = useState(false)
@@ -1326,7 +1326,6 @@ export function Ribbon({
   // the trigger's own (its toggle decides) and, for nested triggers, the panel
   // anchoring them.
   const closePanels = useCallback((keep: RibbonPanelKey[] = []) => {
-    if (!keep.includes('file')) setFileOpen(false)
     if (!keep.includes('color')) setColorOpen(false)
     if (!keep.includes('font')) setFontOpen(false)
     if (!keep.includes('size')) setSizeOpen(false)
@@ -1723,77 +1722,28 @@ export function Ribbon({
         }`}
         onDoubleClick={collapse.onTabsDoubleClick}
       >
-        {!IS_MAC && (
-          <div className="file-tab-wrap">
-            <button
-              className={`ribbon-tab ribbon-tab-file ${fileOpen ? 'open' : ''}`}
-              onMouseDown={(e) => {
-                e.stopPropagation()
-                closeSiblingPanels(e, closePanels, 'file')
-              }}
-              onClick={() => setFileOpen((v) => !v)}
-            >
-              {t('ribbonTabFile')}
-            </button>
-            {fileOpen && (
-              <div className="file-menu">
-                <button
-                  onClick={() => {
-                    setFileOpen(false)
-                    onOpen()
-                  }}
-                >
-                  {t('ribbonFileOpen')} <span className="file-menu-key">Ctrl+O</span>
-                </button>
-                <button
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setFileOpen(false)
-                    onSave()
-                  }}
-                >
-                  {t('ribbonFileSave')} <span className="file-menu-key">Ctrl+S</span>
-                </button>
-                <button
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setFileOpen(false)
-                    onSaveAs()
-                  }}
-                >
-                  {t('ribbonFileSaveAs')} <span className="file-menu-key">Ctrl+Shift+S</span>
-                </button>
-                <button
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setFileOpen(false)
-                    onExportPdf()
-                  }}
-                >
-                  {t('ribbonFileExportPdf')}
-                </button>
-                <button
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setFileOpen(false)
-                    onPrint()
-                  }}
-                >
-                  {t('ribbonFilePrint')} <span className="file-menu-key">Ctrl+P</span>
-                </button>
-                <button
-                  disabled={!hasDoc}
-                  onClick={() => {
-                    setFileOpen(false)
-                    onExportImages()
-                  }}
-                >
-                  {t('ribbonFileExportImages')}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        {/* Browser edition: every platform gets the File menu (desktop macOS used its menu bar). */}
+        <FileMenu
+          lang={lang}
+          className="file-tab-wrap"
+          triggerClassName="ribbon-tab ribbon-tab-file"
+          panelClassName="file-menu"
+          canSave={hasDoc}
+          canSaveAs={hasDoc}
+          onOpen={onOpen}
+          onSave={onSave}
+          onSaveAs={onSaveAs}
+          extraItems={[
+            {
+              label: t('ribbonFileExportPdf'),
+              disabled: !hasDoc,
+              separatorBefore: true,
+              onSelect: onExportPdf,
+            },
+            { label: t('ribbonFilePrint'), shortcut: '⌘P', disabled: !hasDoc, onSelect: onPrint },
+            { label: t('ribbonFileExportImages'), disabled: !hasDoc, onSelect: onExportImages },
+          ]}
+        />
         <button
           className="qa-btn"
           data-tip={t('ribbonSaveTip')}
@@ -1856,7 +1806,6 @@ export function Ribbon({
             onClick={() => {
               collapse.onTabPress(tab === tb)
               setTab(tb)
-              setFileOpen(false)
             }}
           >
             {t(TAB_LABEL[tb])}

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: export the shared File menu.
 export { AiPanelSideButton } from './AiPanelSideButton'
 export { AiComposer } from './AiComposer'
 export { AiScopeQuote, type AiScopeQuoteData } from './AiScopeQuote'
@@ -126,3 +128,4 @@ export {
   notchStep,
   type ZoomWheelIntent,
 } from './wheel-zoom'
+export { FileMenu, type FileMenuItem, type FileMenuProps } from './FileMenu'

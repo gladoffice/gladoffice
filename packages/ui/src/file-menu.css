@@ -1,0 +1,76 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Base look for the shared File menu. Docs and Slides layer their own File
+   tab classes on top; the others use this. Each editor's accent fills the
+   trigger, with that editor's on-accent text colour. */
+.gladoffice-file-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.gladoffice-file-menu-trigger {
+  border: 0;
+  border-radius: 4px;
+  padding: 5px 14px;
+  margin-right: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(
+    --sheets-on-accent,
+    var(--md-on-accent, var(--hx-on-accent, var(--pdf-on-accent, var(--surface))))
+  );
+}
+.gladoffice-file-menu-trigger:hover,
+.gladoffice-file-menu-trigger.open {
+  background: var(--accent-dark);
+}
+.gladoffice-file-menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1000;
+  min-width: 230px;
+  padding: 4px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-menu);
+}
+.gladoffice-file-menu-panel [role='menuitem'] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.gladoffice-file-menu-panel [role='menuitem']:hover:not(:disabled),
+.gladoffice-file-menu-panel [role='menuitem']:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.gladoffice-file-menu-panel [role='menuitem']:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gladoffice-file-menu-key {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.gladoffice-file-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}

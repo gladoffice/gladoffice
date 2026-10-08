@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition.
+// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition; shared File menu.
 import type { IFunctionInfo } from '@univerjs/engine-formula'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { platformShortcuts } from '@gladoffice/i18n'
@@ -11,6 +11,7 @@ import {
   useRibbonCollapse,
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
+  FileMenu,
 } from '@gladoffice/ui'
 
 import {
@@ -26,7 +27,6 @@ import {
   GladOfficeAiMark,
   RIBBON_GLYPH_ICONS,
   RedoIcon,
-  SaveAsIcon,
   SaveIcon,
   UndoIcon,
 } from './ribbon-icons'
@@ -413,7 +413,7 @@ export function ExcelShell({
   calcManual,
   onGoalSeek,
 }: ExcelShellProps): React.JSX.Element {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [activeTab, setActiveTab] = useState<RibbonTab>('Home')
   const collapse = useRibbonCollapse('ai-sheets-ribbon-collapsed', {
     collapse: t('appRibbonCollapse'),
@@ -590,7 +590,6 @@ export function ExcelShell({
   const visibleTabs: readonly RibbonTab[] = selectedChart
     ? [...ribbonTabs, 'Chart Design']
     : ribbonTabs
-  const saveAsTitle = `${t('appSaveAs')} (${platformShortcuts('⇧⌘S')})`
 
   return (
     <main
@@ -604,6 +603,14 @@ export function ExcelShell({
           aria-label={t('appScopeWorkbook')}
           onDoubleClick={collapse.onTabsDoubleClick}
         >
+          {/* File menu (browser edition): Open, Save, Save As. */}
+          <FileMenu
+            lang={lang}
+            canSave={canSave}
+            canSaveAs={canSaveAs}
+            onSave={onSave}
+            onSaveAs={onSaveAs}
+          />
           <button
             type="button"
             className="qa-btn"
@@ -613,16 +620,6 @@ export function ExcelShell({
             onClick={onSave}
           >
             <SaveIcon />
-          </button>
-          <button
-            type="button"
-            className="qa-btn"
-            data-tip={saveAsTitle}
-            aria-label={saveAsTitle}
-            disabled={!canSaveAs}
-            onClick={onSaveAs}
-          >
-            <SaveAsIcon />
           </button>
           <button
             type="button"

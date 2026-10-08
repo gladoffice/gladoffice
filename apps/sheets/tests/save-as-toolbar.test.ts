@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: Save As lives in the shared File menu.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,22 +10,20 @@ const read = (rel: string) => readFileSync(join(here, '..', rel), 'utf8')
 
 const appSrc = read('src/renderer/App.tsx')
 const shellSrc = read('src/renderer/ExcelShell.tsx')
-const iconSrc = read('src/renderer/ribbon-icons.tsx')
 
-describe('Save As quick-access command', () => {
-  it('renders a dedicated, independently enabled button beside Save', () => {
+describe('Save As command', () => {
+  // Browser edition: Save As moved from a quick-access button into the shared
+  // File menu, beside Open and Save; Save keeps its quick-access button.
+  it('is offered by the File menu with its own enabled state', () => {
     expect(shellSrc).toMatch(
-      /<SaveIcon \/>[\s\S]*?disabled=\{!canSaveAs\}[\s\S]*?onClick=\{onSaveAs\}[\s\S]*?<SaveAsIcon \/>/,
+      /<FileMenu[\s\S]*?canSave=\{canSave\}[\s\S]*?canSaveAs=\{canSaveAs\}[\s\S]*?onSaveAs=\{onSaveAs\}/,
     )
+    expect(shellSrc).toMatch(/<SaveIcon \/>/)
+    expect(shellSrc).not.toMatch(/<SaveAsIcon \/>/)
   })
 
   it('is available for clean file-backed workbooks and invokes save-as mode', () => {
     expect(appSrc).toContain('canSaveAs={workbookFile !== null}')
     expect(appSrc).toContain("onSaveAs={() => void handleSave('save-as')}")
-  })
-
-  it('uses a distinct floppy-and-pencil icon', () => {
-    expect(iconSrc).toContain('export function SaveAsIcon()')
-    expect(iconSrc).toContain('pencil overlay')
   })
 })

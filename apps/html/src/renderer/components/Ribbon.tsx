@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons; AI controls marked for the web edition.
+// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons; AI controls marked for the web edition; shared File menu.
 import { useEffect, useRef, useState } from 'react'
 import {
   RibbonCollapseButton,
   RibbonExpandButton,
   useDismissablePopover,
   useRibbonCollapse,
+  FileMenu,
 } from '@gladoffice/ui'
 import { useI18n } from '../i18n/locale'
 import type { StringKey } from '../i18n/locale'
@@ -28,7 +29,6 @@ import {
   IconPreview,
   IconRedo,
   IconSave,
-  IconSaveAs,
   IconSearch,
   IconSection,
   IconSplitView,
@@ -135,7 +135,7 @@ const TABLE_PICKER_COLS = 10
 const ICON = 20
 
 export function Ribbon(p: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const collapse = useRibbonCollapse('htmlapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -209,6 +209,14 @@ export function Ribbon(p: Props) {
   return (
     <div className={`ribbon ${collapse.rootClass}`} ref={collapse.rootRef}>
       <div className="ribbon-tabs">
+        {/* File menu (browser edition): Open, Save, Save As. */}
+        <FileMenu
+          lang={lang}
+          canSave={!(off || !p.dirty)}
+          canSaveAs={!off}
+          onSave={p.onSave}
+          onSaveAs={p.onSaveAs}
+        />
         <button
           type="button"
           className="qa-btn"
@@ -219,17 +227,6 @@ export function Ribbon(p: Props) {
           onClick={p.onSave}
         >
           <IconSave size={16} />
-        </button>
-        <button
-          type="button"
-          className="qa-btn"
-          data-tip={t('saveAs')}
-          aria-label={t('saveAs')}
-          disabled={off}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={p.onSaveAs}
-        >
-          <IconSaveAs size={16} />
         </button>
         <button
           type="button"
