@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+// Editors that draw their own context menu must suppress the browser's, or
+// both appear at once. Editors without one keep the native menu.
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { resolve } from 'node:path'
+import { editor, fallbackFileApis, openFile, repoRoot, type Kind } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+async function rightClick(
+  page: Page,
+  frame: FrameLocator,
+  target: string,
+  modifiers: ('Shift' | 'Control')[] = [],
+): Promise<boolean> {
+  await frame.locator('html').evaluate(() => {
+    const record = window as Window & { __contextMenuPrevented?: boolean }
+    delete record.__contextMenuPrevented
+    window.addEventListener(
+      'contextmenu',
+      (event) => {
+        record.__contextMenuPrevented = event.defaultPrevented
+      },
+      { once: true },
+    )
+  })
+  await frame
+    .locator(target)
+    .first()
+    .click({ button: 'right', position: { x: 60, y: 20 }, modifiers })
+  return frame
+    .locator('html')
+    .evaluate(
+      () =>
+        (window as Window & { __contextMenuPrevented?: boolean }).__contextMenuPrevented === true,
+    )
+}
+
+const custom: {
+  kind: Kind
+  open: () => (page: Page) => Promise<void>
+  target: string
+  item: string
+}[] = [
+  {
+    kind: 'docs',
+    open: () => (page) =>
+      openFile(page, resolve(repoRoot, 'apps/docs/tests/pagination-corpus/docx/kitchen-sink.docx')),
+    target: '.tiptap p',
+    item: 'New Comment',
+  },
+  {
+    kind: 'slides',
+    open: () => (page) =>
+      openFile(
+        page,
+        resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+      ),
+    target: '.stage-wrap .konvajs-content',
+    item: 'New Slide',
+  },
+  {
+    kind: 'sheets',
+    open: () => (page) => page.getByRole('button', { name: 'New Sheet', exact: true }).click(),
+    target: '#univer-container canvas',
+    item: 'Copy',
+  },
+]
+
+for (const item of custom) {
+  test(`${item.kind}: its own context menu replaces the browser menu`, async ({ page }) => {
+    await item.open()(page)
+    const frame = await editor(page, item.kind)
+    await page.waitForTimeout(1000)
+    expect(await rightClick(page, frame, item.target)).toBe(true)
+    await expect(frame.getByText(item.item, { exact: true }).first()).toBeVisible()
+  })
+}
+
+test('docs: Shift+right-click keeps the browser menu for native spelling suggestions', async ({
+  page,
+}) => {
+  await openFile(
+    page,
+    resolve(repoRoot, 'apps/docs/tests/pagination-corpus/docx/kitchen-sink.docx'),
+  )
+  const frame = await editor(page, 'docs')
+  await page.waitForTimeout(1000)
+  expect(await rightClick(page, frame, '.tiptap p', ['Shift'])).toBe(false)
+  await expect(frame.getByText('New Comment', { exact: true })).toHaveCount(0)
+})
+
+test('markdown: without its own menu the browser menu stays available', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Markdown', exact: true }).click()
+  const frame = await editor(page, 'markdown')
+  expect(await rightClick(page, frame, '.tiptap')).toBe(false)
+})

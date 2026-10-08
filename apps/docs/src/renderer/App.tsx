@@ -5803,8 +5803,14 @@ export function App() {
     (e: ReactMouseEvent) => {
       if (readMode || isProtected) return
       if (!(e.target as HTMLElement).closest('.doc-page')) return
-      // no preventDefault: Blink must still request a context menu so the main
-      // process receives the misspelling data it relays to this menu
+      if (getDocsWebHost()) {
+        // A browser shows its own menu unless prevented. Shift+right-click
+        // keeps it, the only place its spelling suggestions appear.
+        if (e.shiftKey && (e.clientX !== 0 || e.clientY !== 0)) return
+        e.preventDefault()
+      }
+      // desktop: no preventDefault: Blink must still request a context menu so
+      // the main process receives the misspelling data it relays to this menu
       const seq = ++ctxSeq.current
       window.desktop.claimContextMenu?.(seq)
       // keyboard-invoked (Shift+F10 / menu key): no pointer, open at the caret
