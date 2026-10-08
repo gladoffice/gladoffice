@@ -87,7 +87,7 @@ The baseline codec total is **453,473 raw / 159,220 gzip / 129,700 Brotli bytes*
 | Rust XLSX sidecar                                | wasm-bindgen worker; shared parser + Calamine + IronCalc                                 | Memory-indexed, bounded input sizes                                                           |
 | IronCalc ZIP importer                            | Unchanged source; scoped vendor manifest disables unused bzip2/zstd/AES                  | Password-encrypted/non-DEFLATE files unsupported                                              |
 | Slides HarfBuzz                                  | Canvas/FontFace shapes and draws matching font aliases                                   | Cross-platform font/line-break equivalence needs visual testing                               |
-| Font filesystem scans                            | Embedded font bytes and lazy browser FontFace loading                                    | No OS-font enumeration; bundled CJK unicode-range subsets are reused on demand                              |
+| Font filesystem scans                            | Embedded font bytes and lazy browser FontFace loading                                    | No OS-font enumeration; bundled CJK unicode-range subsets are reused on demand                |
 | SQLite full-device search                        | Exclude desktop crawler/index; browser-local recent files and editor search              | No whole-device content search                                                                |
 | PDF.js OpenJPEG/JBIG2/QCMS                       | Retain lazy codec WASM in PDF.js Worker                                                  | Codec semantic/throughput benchmarks not run                                                  |
 | PDF QuickJS                                      | Omit unused scripting runtime; PDF scripting disabled                                    | Interactive document scripts/XFA unsupported                                                  |
@@ -119,3 +119,30 @@ Passed: existing native Rust suite (208 tests), five new memory-path/archive/rec
 ## Later integration update
 
 Sheets and Slides now reuse the bundled Docs `unicode-range` font subsets on demand. Earlier native-audit notes describing missing shared subsets apply to the initial port checkpoint, not this later implementation. The final emitted distribution must still be checked for actual font requests and size.
+
+## Local Ubuntu verification (2026-10-08)
+
+Full `npm run build` on Ubuntu 26.04, Intel i7-12700H (20 threads), Node 24.21.0, **Rust 1.94.0**, wasm-bindgen 0.2.114. The machine was shared with other work, so this was not a quiet window. Evidence: [`handoff/evidence/ubuntu-local-20261008/`](handoff/evidence/ubuntu-local-20261008/README.md).
+
+**Initial shell JavaScript** (distribution `742c7c9f0e7a90dd`):
+
+| File                      |        Raw |       gzip |     Brotli |
+| ------------------------- | ---------: | ---------: | ---------: |
+| `home-*.js`               |     26,227 |      9,292 |      8,188 |
+| `protocol-*.js`           |     15,769 |      6,059 |      5,358 |
+| **Total (150 KB budget)** | **41,996** | **15,351** | **13,546** |
+
+**Per-editor preload set** (Brotli, everything Home prefetches for that editor, including its workers and the XLSX WASM): Docs 1,316,326; Sheets 3,471,561; Slides 1,006,582; Markdown 748,718; HTML 446,761; PDF 533,286.
+
+**XLSX WASM.** This build's `speed` binary is **not** the one measured above: SHA-256 `de6b0ebbaeaee96854c6758e3f7d03576e96a260a3f570236f6aeba2181f1347`, 5,104,743 raw / 1,654,428 gzip / 1,091,501 Brotli bytes (the measured binary, `c2fcc7d2…`, was built with Rust 1.99). Re-measured in Firefox 153 with the same script and trial counts, unthrottled loopback, machine not idle:
+
+| Rows   | Cold load | Parse/index | Cold recalc | Warm recalc |
+| ------ | --------: | ----------: | ----------: | ----------: |
+| 1,000  |       132 |          50 |          44 |           4 |
+| 10,000 |       134 |         367 |         415 |          35 |
+
+Same order as the cloud figures; different CPU, compiler and load, so do not compare them row by row. The profile choice was not re-evaluated.
+
+**Lighthouse 13.5.0, desktop preset, local `npm run preview`:** performance 100 (FCP 0.2 s, LCP 0.3 s, TBT 0 ms, CLS 0) in three consecutive runs; accessibility, best practices and SEO 100 in light and dark mode after the Home contrast/ARIA/robots fixes. Loopback with simulated throttling is not a public-internet measurement.
+
+**Engines.** Production-bundled XLSX client smoke passed in Chromium 151, Firefox 153 and WebKit 26.5 with zero main-thread WASM compile/instantiate calls and zero WASM requests before intent.
