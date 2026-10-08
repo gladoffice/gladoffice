@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share portable presentation helpers outside the desktop process.
+// Modified by GladOffice: share portable presentation helpers and route provider setup to browser AI settings.
 /** Main-process i18n strings for GladOffice Slides (dialogs, native menus, export, autosave prompts). */
 import { createI18n, getUiLang } from '@gladoffice/i18n'
 
@@ -72,10 +72,10 @@ export const tMain = createI18n({
     errParseFailed: '文件解析失败',
     errImageNoText: '图片附件不提供文本,已作为图像随用户消息发送,直接看图即可',
     errNotImage: '不是支持的图片类型',
-    errGskNotLoggedIn: '未登录 LegacyCloud:请点击下方「登录 LegacyCloud」完成登录后重试',
+    errGskNotLoggedIn: '请打开 GladOffice 的 AI 设置，配置服务提供商、API Key 和模型，然后重试。',
     errNoApiKey: '未配置 {provider} 的 API Key',
     errNoModel: '未配置模型名称',
-    errGskCli: 'gsk 未登录:请先运行 gsk login 登录 LegacyCloud 账号',
+    errGskCli: '请打开 GladOffice 的 AI 设置，配置服务提供商、API Key 和模型，然后重试。',
     errNoDeckAppend:
       '当前没有可追加的文稿（会话不存在）。请先用 mode:"replace" 生成首页，或改用原生工具新增页面。',
     errAppendFailed: '追加失败：{reason}',
@@ -183,10 +183,10 @@ export const tMain = createI18n({
     errImageNoText: 'Image attachments have no text; the image is sent along with the user message',
     errNotImage: 'not a supported image type',
     errGskNotLoggedIn:
-      'Not signed in to LegacyCloud: click “Sign in to LegacyCloud” below, sign in, then retry',
+      'Open GladOffice AI settings, configure a provider, API key and model, then retry.',
     errNoApiKey: 'No API key configured for {provider}',
     errNoModel: 'No model name configured',
-    errGskCli: 'gsk not signed in: run gsk login to sign in to your LegacyCloud account first',
+    errGskCli: 'Open GladOffice AI settings, configure a provider, API key and model, then retry.',
     errNoDeckAppend:
       'No deck to append to (session missing). Generate the first page with mode:"replace" or add pages with the native tools.',
     errAppendFailed: 'Append failed: {reason}',
@@ -295,11 +295,11 @@ export const tMain = createI18n({
       'Tệp đính kèm hình ảnh không có văn bản; hình ảnh được gửi cùng với tin nhắn của người dùng',
     errNotImage: 'loại hình ảnh không được hỗ trợ',
     errGskNotLoggedIn:
-      'Chưa đăng nhập vào LegacyCloud: nhấp vào “Đăng nhập vào LegacyCloud” bên dưới, đăng nhập, sau đó thử lại',
+      'Mở cài đặt AI của GladOffice, cấu hình nhà cung cấp, khóa API và mô hình, rồi thử lại.',
     errNoApiKey: 'Chưa cấu hình khóa API cho {provider}',
     errNoModel: 'Chưa cấu hình tên mô hình',
     errGskCli:
-      'gsk chưa đăng nhập: trước tiên hãy chạy gsk login để đăng nhập vào tài khoản LegacyCloud của bạn',
+      'Mở cài đặt AI của GladOffice, cấu hình nhà cung cấp, khóa API và mô hình, rồi thử lại.',
     errNoDeckAppend:
       'Không có bản trình bày để nối thêm vào (thiếu phiên làm việc). Hãy tạo trang đầu tiên với mode:"replace" hoặc thêm trang bằng các công cụ gốc.',
     errAppendFailed: 'Nối thêm thất bại: {reason}',
@@ -410,11 +410,11 @@ export const tMain = createI18n({
       '画像添付はテキストを提供しません。画像としてユーザー メッセージと一緒に送信済みのため、そのまま画像をご覧ください',
     errNotImage: 'サポートされていない画像形式です',
     errGskNotLoggedIn:
-      'LegacyCloud にサインインしていません。下の「LegacyCloud にサインイン」からサインインして再試行してください',
+      'GladOffice の AI 設定を開き、プロバイダー、API キー、モデルを設定してから再試行してください。',
     errNoApiKey: '{provider} の API キーが設定されていません',
     errNoModel: 'モデル名が設定されていません',
     errGskCli:
-      'gsk が未サインインです。先に gsk login を実行して LegacyCloud アカウントにサインインしてください',
+      'GladOffice の AI 設定を開き、プロバイダー、API キー、モデルを設定してから再試行してください。',
     errNoDeckAppend:
       '追加先のプレゼンテーションがありません（セッションが存在しません）。まず mode:"replace" で最初のページを生成するか、ネイティブ ツールでページを追加してください。',
     errAppendFailed: '追加に失敗しました: {reason}',
@@ -525,12 +525,10 @@ export const tMain = createI18n({
     errImageNoText:
       '이미지 첨부는 텍스트를 제공하지 않으며, 이미지로 사용자 메시지와 함께 전송되었으니 이미지를 직접 확인하세요',
     errNotImage: '지원되는 이미지 형식이 아님',
-    errGskNotLoggedIn:
-      'LegacyCloud에 로그인되어 있지 않습니다. 아래 "LegacyCloud 로그인"을 눌러 로그인한 뒤 다시 시도하세요',
+    errGskNotLoggedIn: 'GladOffice AI 설정에서 공급자, API 키와 모델을 설정한 뒤 다시 시도하세요.',
     errNoApiKey: '{provider}의 API 키가 설정되지 않았습니다',
     errNoModel: '모델 이름이 설정되지 않았습니다',
-    errGskCli:
-      'gsk가 로그인되어 있지 않습니다. 먼저 gsk login을 실행해 LegacyCloud 계정에 로그인하세요',
+    errGskCli: 'GladOffice AI 설정에서 공급자, API 키와 모델을 설정한 뒤 다시 시도하세요.',
     errNoDeckAppend:
       '추가할 수 있는 문서가 없습니다(세션 없음). 먼저 mode:"replace"로 첫 페이지를 생성하거나 네이티브 도구로 페이지를 추가하세요.',
     errAppendFailed: '추가 실패: {reason}',
@@ -639,11 +637,11 @@ export const tMain = createI18n({
       "Les pièces jointes image ne fournissent pas de texte ; l'image a été envoyée avec le message de l'utilisateur, consultez-la directement",
     errNotImage: "n'est pas un type d'image pris en charge",
     errGskNotLoggedIn:
-      'Non connecté à LegacyCloud : cliquez sur « Se connecter à LegacyCloud » ci-dessous, connectez-vous puis réessayez',
+      'Ouvrez les paramètres IA d’GladOffice, configurez un fournisseur, une clé API et un modèle, puis réessayez.',
     errNoApiKey: 'Aucune clé API configurée pour {provider}',
     errNoModel: 'Aucun nom de modèle configuré',
     errGskCli:
-      "gsk non connecté : exécutez d'abord gsk login pour vous connecter à votre compte LegacyCloud",
+      'Ouvrez les paramètres IA d’GladOffice, configurez un fournisseur, une clé API et un modèle, puis réessayez.',
     errNoDeckAppend:
       'Aucune présentation à compléter (session inexistante). Générez d\'abord la première page avec mode:"replace" ou ajoutez des pages avec les outils natifs.',
     errAppendFailed: "Échec de l'ajout : {reason}",
@@ -757,11 +755,11 @@ export const tMain = createI18n({
       'Bildanlagen liefern keinen Text; das Bild wurde mit der Benutzernachricht gesendet, bitte direkt ansehen',
     errNotImage: 'kein unterstütztes Bildformat',
     errGskNotLoggedIn:
-      'Nicht bei LegacyCloud angemeldet: Klicken Sie unten auf „Bei LegacyCloud anmelden“, melden Sie sich an und versuchen Sie es erneut',
+      'Öffnen Sie die KI-Einstellungen von GladOffice, konfigurieren Sie Anbieter, API-Schlüssel und Modell und versuchen Sie es erneut.',
     errNoApiKey: 'Kein API-Schlüssel für {provider} konfiguriert',
     errNoModel: 'Kein Modellname konfiguriert',
     errGskCli:
-      'gsk nicht angemeldet: Führen Sie zuerst gsk login aus, um sich bei Ihrem LegacyCloud-Konto anzumelden',
+      'Öffnen Sie die KI-Einstellungen von GladOffice, konfigurieren Sie Anbieter, API-Schlüssel und Modell und versuchen Sie es erneut.',
     errNoDeckAppend:
       'Keine Präsentation zum Anfügen vorhanden (Sitzung fehlt). Generieren Sie zuerst die erste Seite mit mode:"replace" oder fügen Sie Seiten mit den nativen Tools hinzu.',
     errAppendFailed: 'Anfügen fehlgeschlagen: {reason}',
@@ -874,11 +872,11 @@ export const tMain = createI18n({
       'Las imágenes adjuntas no proporcionan texto; la imagen se envió junto con el mensaje del usuario, consúltala directamente',
     errNotImage: 'no es un tipo de imagen compatible',
     errGskNotLoggedIn:
-      'No has iniciado sesión en LegacyCloud: pulsa «Iniciar sesión en LegacyCloud» abajo, inicia sesión y vuelve a intentarlo',
+      'Abre los ajustes de IA de GladOffice, configura un proveedor, una clave API y un modelo, y vuelve a intentarlo.',
     errNoApiKey: 'No hay clave de API configurada para {provider}',
     errNoModel: 'No hay nombre de modelo configurado',
     errGskCli:
-      'gsk sin sesión iniciada: ejecuta primero gsk login para iniciar sesión en tu cuenta de LegacyCloud',
+      'Abre los ajustes de IA de GladOffice, configura un proveedor, una clave API y un modelo, y vuelve a intentarlo.',
     errNoDeckAppend:
       'No hay ninguna presentación a la que anexar (no existe la sesión). Genera primero la primera página con mode:"replace" o añade páginas con las herramientas nativas.',
     errAppendFailed: 'Error al anexar: {reason}',
@@ -990,10 +988,11 @@ export const tMain = createI18n({
       'สิ่งที่แนบเป็นรูปภาพไม่มีข้อความ รูปถูกส่งไปพร้อมข้อความของผู้ใช้แล้ว โปรดดูรูปโดยตรง',
     errNotImage: 'ไม่ใช่ชนิดรูปภาพที่รองรับ',
     errGskNotLoggedIn:
-      'ยังไม่ได้ลงชื่อเข้าใช้ LegacyCloud: แตะ “ลงชื่อเข้าใช้ LegacyCloud” ด้านล่าง แล้วลองอีกครั้ง',
+      'เปิดการตั้งค่า AI ของ GladOffice ตั้งค่าผู้ให้บริการ คีย์ API และโมเดล แล้วลองอีกครั้ง',
     errNoApiKey: 'ยังไม่ได้ตั้งค่า API Key ของ {provider}',
     errNoModel: 'ยังไม่ได้ตั้งค่าชื่อโมเดล',
-    errGskCli: 'gsk ยังไม่ได้เข้าสู่ระบบ: โปรดรัน gsk login เพื่อเข้าสู่ระบบบัญชี LegacyCloud ก่อน',
+    errGskCli:
+      'เปิดการตั้งค่า AI ของ GladOffice ตั้งค่าผู้ให้บริการ คีย์ API และโมเดล แล้วลองอีกครั้ง',
     errNoDeckAppend:
       'ไม่มีเอกสารให้เพิ่มต่อท้าย (ไม่มีเซสชัน) โปรดสร้างหน้าแรกด้วย mode:"replace" ก่อน หรือใช้เครื่องมือเนทีฟเพิ่มหน้าแทน',
     errAppendFailed: 'เพิ่มต่อท้ายไม่สำเร็จ: {reason}',
@@ -1101,10 +1100,11 @@ export const tMain = createI18n({
     errImageNoText:
       'Lampiran gambar tidak menyediakan teks; gambar telah dikirim bersama pesan pengguna, silakan lihat gambarnya langsung',
     errNotImage: 'bukan jenis gambar yang didukung',
-    errGskNotLoggedIn: 'Belum masuk ke LegacyCloud: klik “Masuk ke LegacyCloud” di bawah, lalu coba lagi',
+    errGskNotLoggedIn:
+      'Buka pengaturan AI GladOffice, atur penyedia, kunci API, dan model, lalu coba lagi.',
     errNoApiKey: 'API Key untuk {provider} belum dikonfigurasi',
     errNoModel: 'Nama model belum dikonfigurasi',
-    errGskCli: 'gsk belum masuk: jalankan gsk login dulu untuk masuk ke akun LegacyCloud',
+    errGskCli: 'Buka pengaturan AI GladOffice, atur penyedia, kunci API, dan model, lalu coba lagi.',
     errNoDeckAppend:
       'Tidak ada dokumen yang bisa ditambahi (sesi tidak ada). Buat halaman pertama dengan mode:"replace" dulu, atau tambahkan halaman dengan alat bawaan.',
     errAppendFailed: 'Gagal menambahkan: {reason}',
@@ -1217,11 +1217,11 @@ export const tMain = createI18n({
       'Вложения-изображения не содержат текста; изображение отправлено вместе с сообщением пользователя, просто посмотрите на него',
     errNotImage: 'неподдерживаемый тип изображения',
     errGskNotLoggedIn:
-      'Вы не вошли в LegacyCloud: нажмите «Войти в LegacyCloud» ниже, войдите и повторите попытку',
+      'Откройте настройки ИИ GladOffice, укажите провайдера, ключ API и модель, затем повторите попытку.',
     errNoApiKey: 'API-ключ для {provider} не настроен',
     errNoModel: 'Не указано имя модели',
     errGskCli:
-      'gsk не авторизован: сначала выполните gsk login, чтобы войти в учётную запись LegacyCloud',
+      'Откройте настройки ИИ GladOffice, укажите провайдера, ключ API и модель, затем повторите попытку.',
     errNoDeckAppend:
       'Нет презентации для добавления страниц (сессия отсутствует). Сначала создайте первую страницу с mode:"replace" или добавьте страницы нативными инструментами.',
     errAppendFailed: 'Сбой добавления: {reason}',
@@ -1333,10 +1333,11 @@ export const tMain = createI18n({
       'المرفقات من نوع الصور لا توفر نصًا؛ وقد أُرسلت الصورة مع رسالة المستخدم، يكفي النظر إليها مباشرة',
     errNotImage: 'ليس نوع صورة مدعومًا',
     errGskNotLoggedIn:
-      'لم تسجّل الدخول إلى LegacyCloud: انقر على «تسجيل الدخول إلى LegacyCloud» أدناه ثم أعد المحاولة',
+      'افتح إعدادات الذكاء الاصطناعي في GladOffice، واضبط المزوّد ومفتاح API والنموذج، ثم أعد المحاولة.',
     errNoApiKey: 'لم يتم تكوين مفتاح API لـ {provider}',
     errNoModel: 'لم يتم تكوين اسم النموذج',
-    errGskCli: 'gsk غير مسجَّل الدخول: شغّل gsk login أولًا لتسجيل الدخول إلى حساب LegacyCloud',
+    errGskCli:
+      'افتح إعدادات الذكاء الاصطناعي في GladOffice، واضبط المزوّد ومفتاح API والنموذج، ثم أعد المحاولة.',
     errNoDeckAppend:
       'لا يوجد مستند يمكن الإلحاق به (الجلسة غير موجودة). أنشئ الصفحة الأولى باستخدام mode:"replace" أولًا، أو أضف صفحات بالأدوات الأصلية.',
     errAppendFailed: 'فشل الإلحاق: {reason}',
@@ -1445,10 +1446,11 @@ export const tMain = createI18n({
       'Anexos de imagem não têm texto; a imagem é enviada junto com a mensagem do usuário',
     errNotImage: 'não é um tipo de imagem suportado',
     errGskNotLoggedIn:
-      'Não conectado ao LegacyCloud: clique em “Entrar no LegacyCloud” abaixo, entre e tente novamente',
+      'Abra as configurações de IA do GladOffice, configure um provedor, uma chave de API e um modelo e tente novamente.',
     errNoApiKey: 'Nenhuma chave de API configurada para {provider}',
     errNoModel: 'Nenhum nome de modelo configurado',
-    errGskCli: 'gsk não conectado: execute gsk login primeiro para entrar na sua conta LegacyCloud',
+    errGskCli:
+      'Abra as configurações de IA do GladOffice, configure um provedor, uma chave de API e um modelo e tente novamente.',
     errNoDeckAppend:
       'Não há apresentação para anexar (sessão inexistente). Gere a primeira página com mode:"replace" ou adicione páginas com as ferramentas nativas.',
     errAppendFailed: 'Falha ao anexar: {reason}',
@@ -1561,11 +1563,11 @@ export const tMain = createI18n({
       "Gli allegati immagine non hanno testo; l'immagine viene inviata insieme al messaggio dell'utente",
     errNotImage: 'tipo di immagine non supportato',
     errGskNotLoggedIn:
-      'Accesso a LegacyCloud non effettuato: fai clic su “Accedi a LegacyCloud” qui sotto, accedi e riprova',
+      'Apri le impostazioni IA di GladOffice, configura un provider, una chiave API e un modello, quindi riprova.',
     errNoApiKey: 'Nessuna chiave API configurata per {provider}',
     errNoModel: 'Nessun nome di modello configurato',
     errGskCli:
-      "gsk non ha effettuato l'accesso: esegui prima gsk login per accedere al tuo account LegacyCloud",
+      'Apri le impostazioni IA di GladOffice, configura un provider, una chiave API e un modello, quindi riprova.',
     errNoDeckAppend:
       'Nessuna presentazione a cui aggiungere pagine (sessione mancante). Genera la prima pagina con mode:"replace" o aggiungi pagine con gli strumenti nativi.',
     errAppendFailed: 'Aggiunta non riuscita: {reason}',
@@ -1679,11 +1681,11 @@ export const tMain = createI18n({
       'Załączniki graficzne nie zawierają tekstu; obraz jest wysyłany razem z wiadomością użytkownika',
     errNotImage: 'nieobsługiwany typ obrazu',
     errGskNotLoggedIn:
-      'Nie zalogowano do LegacyCloud: kliknij „Zaloguj się do LegacyCloud” poniżej, zaloguj się i spróbuj ponownie',
+      'Otwórz ustawienia AI GladOffice, skonfiguruj dostawcę, klucz API i model, a następnie spróbuj ponownie.',
     errNoApiKey: 'Nie skonfigurowano klucza API dla {provider}',
     errNoModel: 'Nie skonfigurowano nazwy modelu',
     errGskCli:
-      'gsk nie jest zalogowany: najpierw uruchom gsk login, aby zalogować się na konto LegacyCloud',
+      'Otwórz ustawienia AI GladOffice, skonfiguruj dostawcę, klucz API i model, a następnie spróbuj ponownie.',
     errNoDeckAppend:
       'Brak prezentacji do rozszerzenia (brak sesji). Najpierw wygeneruj pierwszą stronę z mode:"replace" albo dodaj strony narzędziami natywnymi.',
     errAppendFailed: 'Dołączanie nie powiodło się: {reason}',
@@ -1795,10 +1797,11 @@ export const tMain = createI18n({
       'Obrázkové přílohy neobsahují text; obrázek je odeslán spolu se zprávou uživatele',
     errNotImage: 'nepodporovaný typ obrázku',
     errGskNotLoggedIn:
-      'Nejste přihlášeni ke LegacyCloud: klikněte níže na „Přihlásit se ke LegacyCloud“, přihlaste se a zkuste to znovu',
+      'Otevřete nastavení AI v GladOffice, nastavte poskytovatele, klíč API a model a zkuste to znovu.',
     errNoApiKey: 'Pro {provider} není nakonfigurován žádný klíč API',
     errNoModel: 'Není nakonfigurován název modelu',
-    errGskCli: 'gsk není přihlášen: nejprve spusťte gsk login a přihlaste se k účtu LegacyCloud',
+    errGskCli:
+      'Otevřete nastavení AI v GladOffice, nastavte poskytovatele, klíč API a model a zkuste to znovu.',
     errNoDeckAppend:
       'Není k čemu přidávat (chybí relace). Vygenerujte první stránku s mode:"replace" nebo přidejte stránky nativními nástroji.',
     errAppendFailed: 'Přidání se nezdařilo: {reason}',
@@ -1909,11 +1912,11 @@ export const tMain = createI18n({
       'Afbeeldingsbijlagen bevatten geen tekst; de afbeelding wordt samen met het gebruikersbericht verzonden',
     errNotImage: 'geen ondersteund afbeeldingstype',
     errGskNotLoggedIn:
-      'Niet aangemeld bij LegacyCloud: klik hieronder op “Aanmelden bij LegacyCloud”, meld u aan en probeer het opnieuw',
+      'Open de AI-instellingen van GladOffice, stel een provider, API-sleutel en model in en probeer het opnieuw.',
     errNoApiKey: 'Geen API-sleutel geconfigureerd voor {provider}',
     errNoModel: 'Geen modelnaam geconfigureerd',
     errGskCli:
-      'gsk is niet aangemeld: voer eerst gsk login uit om u aan te melden bij uw LegacyCloud-account',
+      'Open de AI-instellingen van GladOffice, stel een provider, API-sleutel en model in en probeer het opnieuw.',
     errNoDeckAppend:
       'Geen presentatie om aan toe te voegen (sessie ontbreekt). Genereer eerst de eerste pagina met mode:"replace" of voeg pagina\'s toe met de native tools.',
     errAppendFailed: 'Toevoegen mislukt: {reason}',
@@ -2024,11 +2027,11 @@ export const tMain = createI18n({
     errImageNoText: 'Lampiran imej tiada teks; imej dihantar bersama mesej pengguna',
     errNotImage: 'bukan jenis imej yang disokong',
     errGskNotLoggedIn:
-      'Belum log masuk ke LegacyCloud: klik “Log masuk ke LegacyCloud” di bawah, kemudian cuba lagi',
+      'Buka tetapan AI GladOffice, tetapkan penyedia, kunci API dan model, kemudian cuba lagi.',
     errNoApiKey: 'Kunci API untuk {provider} belum dikonfigurasikan',
     errNoModel: 'Nama model belum dikonfigurasikan',
     errGskCli:
-      'gsk belum log masuk: jalankan gsk login dahulu untuk log masuk ke akaun LegacyCloud anda',
+      'Buka tetapan AI GladOffice, tetapkan penyedia, kunci API dan model, kemudian cuba lagi.',
     errNoDeckAppend:
       'Tiada persembahan untuk ditambah (sesi tidak wujud). Jana halaman pertama dengan mode:"replace" dahulu, atau tambah halaman dengan alat asli.',
     errAppendFailed: 'Gagal menambah: {reason}',
@@ -2137,10 +2140,10 @@ export const tMain = createI18n({
     errParseFailed: 'ניתוח הקובץ נכשל',
     errImageNoText: 'קבצים מצורפים מסוג תמונה אינם מכילים טקסט; התמונה נשלחת יחד עם הודעת המשתמש',
     errNotImage: 'סוג תמונה שאינו נתמך',
-    errGskNotLoggedIn: 'לא מחובר ל-LegacyCloud: לחץ על "התחבר ל-LegacyCloud" למטה, התחבר ונסה שוב',
+    errGskNotLoggedIn: 'פתחו את הגדרות ה-AI של GladOffice, הגדירו ספק, מפתח API ומודל ונסו שוב.',
     errNoApiKey: 'לא הוגדר מפתח API עבור {provider}',
     errNoModel: 'לא הוגדר שם מודל',
-    errGskCli: 'gsk אינו מחובר: הרץ תחילה gsk login כדי להיכנס לחשבון LegacyCloud שלך',
+    errGskCli: 'פתחו את הגדרות ה-AI של GladOffice, הגדירו ספק, מפתח API ומודל ונסו שוב.',
     errNoDeckAppend:
       'אין מצגת להוסיף אליה (הפעלה חסרה). צור תחילה את העמוד הראשון עם mode:"replace" או הוסף עמודים בכלים המקוריים.',
     errAppendFailed: 'ההוספה נכשלה: {reason}',
@@ -2248,10 +2251,11 @@ export const tMain = createI18n({
     errImageNoText: 'छवि अनुलग्नक में टेक्स्ट नहीं होता; छवि उपयोगकर्ता संदेश के साथ भेजी जाती है',
     errNotImage: 'समर्थित छवि प्रकार नहीं है',
     errGskNotLoggedIn:
-      'LegacyCloud में साइन इन नहीं है: नीचे “LegacyCloud में साइन इन करें” पर क्लिक करें, साइन इन करें और फिर से कोशिश करें',
+      'GladOffice की AI सेटिंग खोलें, प्रदाता, API कुंजी और मॉडल कॉन्फ़िगर करें, फिर दोबारा कोशिश करें।',
     errNoApiKey: '{provider} के लिए कोई API कुंजी कॉन्फ़िगर नहीं है',
     errNoModel: 'कोई मॉडल नाम कॉन्फ़िगर नहीं है',
-    errGskCli: 'gsk साइन इन नहीं है: पहले gsk login चलाकर अपने LegacyCloud खाते में साइन इन करें',
+    errGskCli:
+      'GladOffice की AI सेटिंग खोलें, प्रदाता, API कुंजी और मॉडल कॉन्फ़िगर करें, फिर दोबारा कोशिश करें।',
     errNoDeckAppend:
       'जोड़ने के लिए कोई प्रस्तुति नहीं है (सत्र मौजूद नहीं)। पहले mode:"replace" से पहला पृष्ठ बनाएँ, या नेटिव टूल से पृष्ठ जोड़ें।',
     errAppendFailed: 'जोड़ना विफल: {reason}',
@@ -2360,10 +2364,10 @@ export const tMain = createI18n({
     errParseFailed: '檔案解析失敗',
     errImageNoText: '圖片附件不提供文字,已作為影像隨使用者訊息傳送,直接看圖即可',
     errNotImage: '不是支援的圖片類型',
-    errGskNotLoggedIn: '未登入 LegacyCloud:請點擊下方「登入 LegacyCloud」完成登入後重試',
+    errGskNotLoggedIn: '請開啟 GladOffice 的 AI 設定，設定服務提供者、API Key 和模型，然後重試。',
     errNoApiKey: '未設定 {provider} 的 API Key',
     errNoModel: '未設定模型名稱',
-    errGskCli: 'gsk 未登入:請先執行 gsk login 登入 LegacyCloud 帳號',
+    errGskCli: '請開啟 GladOffice 的 AI 設定，設定服務提供者、API Key 和模型，然後重試。',
     errNoDeckAppend:
       '目前沒有可附加的簡報（工作階段不存在）。請先用 mode:"replace" 產生首頁，或改用原生工具新增頁面。',
     errAppendFailed: '附加失敗：{reason}',
