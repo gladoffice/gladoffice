@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { X } from 'lucide'
   import { editor, type PanelId } from '../../store/editorStore.svelte'
@@ -26,7 +27,9 @@
 </script>
 
 <div class="flex items-center justify-between p-3 pb-2">
-  <h2 class="text-sm font-bold text-ink-900">{t(TABS.find((tab) => tab.id === id)?.label ?? id)}</h2>
+  <h2 class="text-sm font-bold text-ink-900">
+    {t(TABS.find((tab) => tab.id === id)?.label ?? id)}
+  </h2>
   <button
     type="button"
     title={t('Close panel')}

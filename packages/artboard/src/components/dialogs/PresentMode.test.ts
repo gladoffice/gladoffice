@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'

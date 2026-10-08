@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Deterministic language detection for template text (no models, no network).
  *
@@ -13,7 +15,7 @@ const SCRIPTS = [
   ['latin', /[A-Za-zÀ-ɏḀ-ỿ]/],
   ['cyrillic', /[Ѐ-ӿ]/],
   ['greek', /[Ͱ-Ͽ]/],
-  ['arabic', /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/],
+  ['arabic', /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/],
   ['hebrew', /[֐-׿]/],
   ['devanagari', /[ऀ-ॿ]/],
   ['bengali', /[ঀ-৿]/],

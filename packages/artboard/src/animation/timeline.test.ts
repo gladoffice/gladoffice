@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, ElementAnimation, GroupElement } from '../types'
 import { createPage, createShape, createText } from '../utils/factory'

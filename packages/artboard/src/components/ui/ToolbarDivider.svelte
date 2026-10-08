@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <!-- thin vertical separator between toolbar groups -->
 <script lang="ts"></script>
 

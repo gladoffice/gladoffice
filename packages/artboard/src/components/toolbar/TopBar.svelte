@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Command, Download, Play, Redo2, Undo2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -22,11 +23,10 @@
     if (next && next !== editor.doc.name) editor.renameDoc(next)
     draft = null
   }
-
 </script>
 
 <header
-  class="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-white px-2 sm:px-3"
+  class="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-surface px-2 sm:px-3"
 >
   <!-- document name — borderless inline rename -->
   <input
@@ -44,11 +44,7 @@
     style:width="{Math.min(28, Math.max(8, shown.length + 2))}ch"
   />
 
-  <IconBtn
-    label={t('Undo (Ctrl+Z)')}
-    disabled={!editor.past.length}
-    onclick={() => editor.undo()}
-  >
+  <IconBtn label={t('Undo (Ctrl+Z)')} disabled={!editor.past.length} onclick={() => editor.undo()}>
     <Icon icon={Undo2} size={16} />
   </IconBtn>
   <IconBtn
@@ -86,7 +82,9 @@
         class="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
       >
         <span
-          class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty ? 'bg-amber-500' : 'bg-emerald-500'}"
+          class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty
+            ? 'bg-amber-500'
+            : 'bg-emerald-500'}"
         ></span>
         <span class="hidden sm:inline">{editor.dirty ? t('Unsaved changes') : t('Saved')}</span>
       </button>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement } from '../types'
 import { t } from '../i18n'

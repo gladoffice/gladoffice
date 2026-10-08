@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /** Regenerates src/index.json (template metadata catalog) from templates/*.json */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

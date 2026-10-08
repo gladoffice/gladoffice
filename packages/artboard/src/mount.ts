@@ -5,6 +5,7 @@
  * made from a template) in the host page and returns an `EditorHandle`.
  */
 import { flushSync, mount, unmount } from 'svelte'
+import './styles.css'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
@@ -12,7 +13,6 @@ import { setTheme } from './components/host.svelte'
 import { closeOverlays } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { parseOab, serializeDoc } from './export/oab'
-import { setFontsBase } from './fonts/loader'
 import { setLang } from './i18n'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
@@ -45,8 +45,6 @@ export interface ArtboardEditorContext extends EditorContext {
   template?: string
   /** When `file` and `template` are absent: size, name and kind of the blank design */
   blank?: { width: number; height: number; name?: string; kind?: DocKind }
-  /** URL of the directory that holds `fonts/manifest.json` and the font files */
-  fontsBase?: string
 }
 
 export interface ArtboardEditorHandle extends EditorHandle {
@@ -56,7 +54,7 @@ export interface ArtboardEditorHandle extends EditorHandle {
   setAi(available: boolean): void
 }
 
-const DEFAULT_BLANK = { width: 1080, height: 1080 }
+const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080, height: 1080 }
 
 let active: { dispose: () => void } | null = null
 
@@ -87,7 +85,6 @@ export async function mountEditor(
   container: HTMLElement,
   context: ArtboardEditorContext,
 ): Promise<ArtboardEditorHandle> {
-  if (context.fontsBase) setFontsBase(context.fontsBase)
   setTheme(context.theme ?? 'light')
   const [doc] = await Promise.all([openDocument(context), setLang(context.lang)])
 

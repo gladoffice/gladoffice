@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { pageHeight } from '../../utils/pages'
 
@@ -38,10 +40,7 @@ export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: Rea
   const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
   const lines: string[] = []
   lines.push(`# ${doc.name}`, '')
-  lines.push(
-    `Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
-    '',
-  )
+  lines.push(`Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`, '')
 
   lines.push('## Files', '')
   lines.push('| File | Contents |', '| --- | --- |')

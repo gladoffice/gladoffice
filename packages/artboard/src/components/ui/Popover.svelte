@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
@@ -72,7 +73,7 @@
 {#if open}
   <div
     bind:this={panel}
-    class="oab-pop fixed z-[80] rounded-xl border border-ink-100 bg-white shadow-[0_12px_40px_-8px_rgba(31,35,45,0.3)]"
+    class="oab-pop fixed z-[80] rounded-xl border border-ink-100 bg-surface shadow-[0_12px_40px_-8px_rgba(31,35,45,0.3)]"
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     style:width={width ? `${width}px` : undefined}

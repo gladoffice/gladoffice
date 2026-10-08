@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 

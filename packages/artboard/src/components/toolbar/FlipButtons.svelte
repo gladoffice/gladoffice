@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { FlipHorizontal2, FlipVertical2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'

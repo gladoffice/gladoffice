@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
@@ -6,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 export const TEMPLATES_ROOT = join(here, '..', '..')
-const WEB_ROOT = join(TEMPLATES_ROOT, '..', '..', 'apps', 'web')
+/** the artboard dev harness serves render.html (packages/artboard/dev) */
+const DEV_CONFIG = join(TEMPLATES_ROOT, '..', 'artboard', 'dev', 'vite.config.ts')
 
 async function launch() {
   try {
@@ -27,13 +30,13 @@ export async function withBrowser(fn, { deviceScaleFactor = 1 } = {}) {
   }
 }
 
-/** Boot (or reuse via OAB_RENDER_URL) the web dev server and open render.html */
+/** Boot (or reuse via OAB_RENDER_URL) the artboard dev server and open render.html */
 export async function withRenderPage(fn, opts = {}) {
   let server = null
   let base = process.env.OAB_RENDER_URL
   if (!base) {
     server = await createServer({
-      root: WEB_ROOT,
+      configFile: DEV_CONFIG,
       server: { port: 0, strictPort: false },
       logLevel: 'error',
     })

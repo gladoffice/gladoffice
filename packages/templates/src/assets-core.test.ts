@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

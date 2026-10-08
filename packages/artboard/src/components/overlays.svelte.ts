@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 /**
  * App-wide overlays: toasts (optionally with an action such as "Undo"),
  * promise-based confirm/choice dialogs and the right-click context menu.

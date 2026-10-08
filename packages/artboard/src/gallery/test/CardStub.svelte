@@ -1,5 +1,6 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import type { TemplateMeta } from '@gladoffice/artboard'
+  import type { TemplateMeta } from '../../types'
 
   /** a template card without the canvas: what it shows is what the page tests look at */
   let { meta }: { meta: TemplateMeta } = $props()

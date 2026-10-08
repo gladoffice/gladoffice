@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { ImageUp, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -157,7 +158,7 @@
               e.stopPropagation()
               save(items.filter((it) => it.id !== item.id))
             }}
-            class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-ink-500 opacity-0 shadow-sm transition-opacity hover:text-red-600 group-hover:opacity-100"
+            class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-surface/90 text-ink-500 opacity-0 shadow-sm transition-opacity hover:text-red-600 group-hover:opacity-100"
           >
             <Icon icon={Trash2} size={13} />
           </button>

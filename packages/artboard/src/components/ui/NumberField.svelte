@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   let {
     value,
@@ -30,7 +31,7 @@
 </script>
 
 <label
-  class="flex items-center gap-1 rounded-lg border border-ink-200 bg-white px-2 py-1 text-xs text-ink-700 focus-within:border-brand-400"
+  class="flex items-center gap-1 rounded-lg border border-ink-200 bg-surface px-2 py-1 text-xs text-ink-700 focus-within:border-brand-400"
 >
   {#if label}<span class="text-ink-400">{label}</span>{/if}
   <input

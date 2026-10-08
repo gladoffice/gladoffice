@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -9,7 +10,7 @@
 </script>
 
 <div class="flex h-full min-h-0 shrink-0">
-  <div class="flex w-[68px] flex-col items-center gap-1 border-r border-ink-100 bg-white py-2">
+  <div class="flex w-[68px] flex-col items-center gap-1 border-r border-ink-100 bg-surface py-2">
     {#each TABS as tab (tab.id)}
       {@const active = editor.activePanel === tab.id}
       <button
@@ -28,7 +29,7 @@
   </div>
 
   {#if editor.activePanel}
-    <div class="flex w-[300px] min-h-0 flex-col border-r border-ink-100 bg-white">
+    <div class="flex w-[300px] min-h-0 flex-col border-r border-ink-100 bg-surface">
       <PanelContent id={editor.activePanel} />
     </div>
   {/if}

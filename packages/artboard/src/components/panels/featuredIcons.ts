@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 /** icons shown before any search, in this order */
 export const FEATURED_ICONS = [
   'Star',

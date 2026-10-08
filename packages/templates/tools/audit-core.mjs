@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Quality checks the validator cannot see (lessons from past batches). Pure:
  * the CLI (tools/audit.mjs) supplies the font catalog and the name index.

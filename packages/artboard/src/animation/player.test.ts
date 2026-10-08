@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 import type { Timeline } from './timeline'

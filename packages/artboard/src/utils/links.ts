@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, ElementLink } from '../types'
 
 /** A safe link URL from what someone typed, or null (scripts, data URLs, junk) */
@@ -20,9 +22,7 @@ export function safeLinkUrl(url: unknown): string | null {
 }
 
 export type LinkTarget =
-  | { kind: 'page'; index: number }
-  | { kind: 'url'; url: string }
-  | { kind: 'missing' }
+  { kind: 'page'; index: number } | { kind: 'url'; url: string } | { kind: 'missing' }
 
 /** where a link goes in this document (a deleted target page is `missing`) */
 export function linkTarget(

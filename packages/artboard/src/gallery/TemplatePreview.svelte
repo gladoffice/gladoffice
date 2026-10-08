@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { locale, localized, t } from '../i18n'
@@ -67,7 +68,7 @@
 
 <div
   role="presentation"
-  class="fixed inset-0 z-[90] flex items-center justify-center bg-ink-950/50 p-3 sm:p-6"
+  class="fixed inset-0 z-[90] flex items-center justify-center bg-scrim/50 p-3 sm:p-6"
   onpointerdown={(e) => {
     if (e.target === e.currentTarget) onClose()
   }}
@@ -76,7 +77,7 @@
     role="dialog"
     aria-modal="true"
     aria-label={loc.name}
-    class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl md:flex-row"
+    class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl md:flex-row"
   >
     <!-- stage -->
     <div class="flex min-h-0 flex-1 flex-col bg-ink-100/60 p-4">

@@ -1,14 +1,15 @@
 ---
 name: make-templates
-description: Use when asked to create, generate or add Artboard templates (any category — slides/presentations, websites, mobile apps, posters, social…), alone or in batches, with or without images. Covers briefs, layout JSON, AI-generated artwork, real-renderer review loops, validation, translation rules and commits.
+description: Use when asked to create, generate or add GladOffice design templates (packages/templates) (any category — slides/presentations, websites, mobile apps, posters, social…), alone or in batches, with or without images. Covers briefs, layout JSON, AI-generated artwork, real-renderer review loops, validation, translation rules and commits.
 ---
 
-# Making Artboard templates
+# Making design templates
 
-All commands run from `packages/templates/`. Read first: `packages/templates/AUTHORING.md` (schema, fonts, quality bar) and
+All commands run from `packages/templates/` (npm workspace `@gladoffice/templates`). Read first: `packages/templates/AUTHORING.md` (schema, fonts, quality bar) and
 `packages/templates/IMAGES.md` (artwork). They are authoritative; this skill is the workflow.
 
 ## Per template
+
 1. **Brief** — category, language/locale, subject (diverse; avoid IT/AI seeds), audience, one
    signature element, palette from the subject's own material world, page plan (presentation 4–8
    pages; website 3–4 long pages, 1440 wide, first screen 900, each page 2400–4500 tall and
@@ -25,13 +26,17 @@ All commands run from `packages/templates/`. Read first: `packages/templates/AUT
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.
    Long web pages render at full height; also check the first 900 px alone (the gallery card).
 5. **Check** — `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
+   Fonts must be self-hosted: a family outside `packages/artboard/fonts/manifest.json` fails
+   validation. To add one, run `npm run fonts:fetch -w @gladoffice/templates` once the template
+   uses it (it downloads from Google Fonts at authoring time only; the app never does).
 6. **Language** — non-English on-canvas copy and the i18n.zh/fr blocks must be native-quality;
    `i18n.zh` is ALWAYS Simplified Chinese. If the session model is Fable, ALL translation and
    translation review goes to subagents with an explicit `model: 'opus'` or `model: 'sonnet'`.
 7. **Ship** — orchestrator only: `node scripts/build-index.mjs` → `node scripts/validate.mjs` →
-   `pnpm test` → typecheck → commit (one commit per template or per small batch).
+   `npm test -w @gladoffice/templates` → `npm run typecheck -w @gladoffice/templates` → commit (one commit per template or per small batch).
 
 ## Batches
+
 Pre-assign the whole slot table (category × language × subject × angle) yourself, weighting
 categories by popularity (social, story, presentation, youtube, resume, logo…). Only spawn
 subagents when the user has OK'd it; each subagent owns whole templates and never runs

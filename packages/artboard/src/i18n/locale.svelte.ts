@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { Lang } from '@gladoffice/i18n'
 
 /** The active UI language. Reading `locale.current` in markup or `$derived` re-renders on change. */

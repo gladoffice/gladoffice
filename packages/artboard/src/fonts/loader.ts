@@ -1,98 +1,105 @@
-import type { ArtboardDocument, CanvasElement } from '../types'
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
+import type { CanvasElement, Page } from '../types'
+import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 
 /**
- * Lazy Google Fonts loading. We inject <link> tags against the CSS2 API and
- * remember what we've asked for. Weights are loaded in fixed buckets so a
- * family is fetched at most twice (regular set + full set).
+ * Lazy font loading from our own origin. The first use of a family fetches its face list
+ * and adds one @font-face per file (split by unicode-range, so the browser downloads only
+ * the files the text needs) to a single <style> element. The rules live in a stylesheet,
+ * not the FontFace API, because image and PDF export embed fonts by reading
+ * `document.styleSheets`.
  */
 
-const requested = new Set<string>()
+const requested = new Map<string, Promise<void>>()
+let sheet: HTMLStyleElement | null = null
 
-const WEIGHT_SET = [300, 400, 500, 600, 700, 800]
+const urlTable = () => import('./urls')
 
-function familyParam(family: string, weights: number[], italic: boolean): string {
-  const fam = family.replace(/ /g, '+')
-  if (italic) {
-    const tuples = [...weights.map((w) => `0,${w}`), ...weights.map((w) => `1,${w}`)].join(';')
-    return `family=${fam}:ital,wght@${tuples}`
+/** Face list of a hosted family. */
+export async function familyFaces(family: string): Promise<HostedFaces | null> {
+  const info = HOSTED[family]
+  if (!info) return null
+  const { fontFileUrl } = await urlTable()
+  const url = fontFileUrl(info.slug, 'faces.json')
+  if (!url) return null
+  try {
+    const res = await fetch(url)
+    return res.ok ? ((await res.json()) as HostedFaces) : null
+  } catch {
+    return null
   }
-  return `family=${fam}:wght@${weights.join(';')}`
 }
 
-function inject(href: string, id: string) {
-  if (document.getElementById(id)) return
-  const link = document.createElement('link')
-  link.id = id
-  link.rel = 'stylesheet'
-  // Request the stylesheet with CORS. Google Fonts serves the CSS (and the
-  // gstatic font files it references) with `access-control-allow-origin: *`,
-  // so a CORS request still loads fine. The payoff is at export time:
-  // modern-screenshot embeds webfonts by reading `document.styleSheets[].cssRules`,
-  // and a stylesheet fetched without CORS is opaque — `.cssRules` throws a
-  // SecurityError, the sheet is skipped, and exports silently fall back to the
-  // default font. With `crossorigin` the rules are readable, so the @font-face
-  // declarations get inlined (as data URLs) into the exported image/PDF.
-  link.crossOrigin = 'anonymous'
-  link.href = href
-  document.head.appendChild(link)
-}
-
-/**
- * Ensure a family is available. `available` (from the catalog) restricts the
- * requested weights to ones the family actually has, avoiding 400 errors.
- */
-export function ensureFont(
+/** One @font-face rule; `src` is the file's URL in the place the rule is used. */
+export function fontFaceRule(
   family: string,
-  available?: { weights: number[]; italic: boolean },
-): void {
-  if (!family || requested.has(family)) return
-  requested.add(family)
-  const weights = available ? WEIGHT_SET.filter((w) => available.weights.includes(w)) : [400, 700]
-  const finalWeights = weights.length ? weights : (available?.weights.slice(0, 3) ?? [400])
-  const italic = available?.italic ?? false
-  const href = `https://fonts.googleapis.com/css2?${familyParam(family, finalWeights, italic)}&display=swap`
-  inject(href, `oab-font-${family.replace(/ /g, '-')}`)
+  face: HostedFace,
+  ranges: string[],
+  src: string,
+): string {
+  const [lo, hi] = face.weight
+  const range = face.r === undefined ? '' : `unicode-range:${ranges[face.r]};`
+  return `@font-face{font-family:${JSON.stringify(family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
 }
 
-/** One Google Fonts stylesheet URL for several families (same weights as the editor loads). */
-export function googleFontsHref(
-  families: string[],
-  lookup?: (family: string) => { weights: number[]; italic: boolean } | undefined,
-): string | null {
-  const params = [...new Set(families.filter(Boolean))].sort().map((family) => {
-    const available = lookup?.(family)
-    const weights = available ? WEIGHT_SET.filter((w) => available.weights.includes(w)) : [400, 700]
-    const final = weights.length ? weights : (available?.weights.slice(0, 3) ?? [400])
-    return familyParam(family, final, available?.italic ?? false)
-  })
-  return params.length ? `https://fonts.googleapis.com/css2?${params.join('&')}&display=swap` : null
+async function load(family: string): Promise<void> {
+  const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
+  if (!faces || typeof document === 'undefined') return
+  const slug = HOSTED[family].slug
+  const rules = faces.faces
+    .map((face) => {
+      const url = fontFileUrl(slug, face.file)
+      return url ? fontFaceRule(family, face, faces.ranges, url) : ''
+    })
+    .join('\n')
+  if (!sheet?.isConnected) {
+    sheet = document.createElement('style')
+    sheet.dataset.gladofficeArtboardFonts = ''
+    document.head.appendChild(sheet)
+  }
+  sheet.append(`${rules}\n`)
+}
+
+/** Ensure a self-hosted family is available (other names are left to the system). */
+export function ensureFont(family: string): Promise<void> {
+  if (!family || !HOSTED[family]) return Promise.resolve()
+  let pending = requested.get(family)
+  if (!pending) {
+    pending = load(family).catch(() => {
+      // offline or a stale build: try again on the next use
+      requested.delete(family)
+    })
+    requested.set(family, pending)
+  }
+  return pending
 }
 
 /**
- * Tiny subset font used to preview a family name inside the font picker.
- * `extraText` adds representative glyphs to the subset (e.g. CJK samples so
- * CJK families preview with actual CJK shapes, not just their Latin name).
+ * Load a family to preview its name in the font picker. Families shipped as whole
+ * files (static CJK, megabytes each) are not previewed; their name shows in the UI font.
  */
-export function ensurePreviewFont(family: string, extraText?: string): void {
-  const id = `oab-font-preview-${family.replace(/ /g, '-')}`
-  if (document.getElementById(id)) return
-  const fam = family.replace(/ /g, '+')
-  const text = encodeURIComponent(family + 'AaBbGg 0123' + (extraText ?? ''))
-  inject(`https://fonts.googleapis.com/css2?family=${fam}&text=${text}&display=swap`, id)
+export function ensurePreviewFont(family: string): void {
+  if (HOSTED[family]?.whole) return
+  void ensureFont(family)
 }
 
-/** Walk a document and request every font it uses. */
-export function ensureDocumentFonts(
-  doc: ArtboardDocument,
-  lookup?: (family: string) => { weights: number[]; italic: boolean } | undefined,
-): void {
+/** Can the picker preview this family in its own face? */
+export function previewable(family: string): boolean {
+  return !!HOSTED[family] && !HOSTED[family].whole
+}
+
+/** Walk pages and request every font they use. */
+export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
+  const families = new Set<string>()
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
-      if (el.type === 'text') ensureFont(el.fontFamily, lookup?.(el.fontFamily))
+      if (el.type === 'text') families.add(el.fontFamily)
       if (el.type === 'group') visit(el.children)
     }
   }
   doc.pages.forEach((p) => visit(p.elements))
+  return Promise.all([...families].map(ensureFont)).then(() => undefined)
 }
 
 /** Resolve when the browser has loaded (or failed) currently-pending fonts. */

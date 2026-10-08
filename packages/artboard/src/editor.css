@@ -1,0 +1,312 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Canvas-critical styles of the artboard editor (from artboard). Colors come from the
+   tokens in theme.css; tools/build-css.mjs scopes every rule under .gladoffice-artboard. */
+
+.oab-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 800px at 70% -10%, var(--ab-canvas-glow), transparent 60%),
+    var(--ab-canvas);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.oab-page-shell {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ab-shadow) 6%, transparent),
+    0 12px 40px -12px color-mix(in srgb, var(--ab-shadow) 28%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ab-shadow) 8%, transparent);
+  border-radius: 1px;
+}
+
+.oab-world {
+  will-change: transform;
+}
+
+/* ───────── selection chrome */
+
+.oab-selection-frame {
+  border: 1.5px solid var(--ab-accent);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ab-handle) 65%, transparent);
+}
+
+.oab-selection-frame.editing {
+  border-style: dashed;
+  border-color: var(--ab-accent-soft);
+}
+
+.oab-selection-frame.multi {
+  border-style: solid;
+}
+
+.oab-selection-outline {
+  border: 1px solid color-mix(in srgb, var(--ab-accent) 55%, transparent);
+}
+
+.oab-hover-outline {
+  border: 1.5px solid color-mix(in srgb, var(--ab-accent) 65%, transparent);
+  pointer-events: none;
+  border-radius: 1px;
+}
+
+.oab-drop-target {
+  border: 2.5px solid var(--ab-accent);
+  background: color-mix(in srgb, var(--ab-accent) 12%, transparent);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.oab-placeholder-upload {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ab-accent-strong);
+  color: var(--ab-on-dark);
+  border: none;
+  font: 600 12px/1 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--ab-shadow) 45%, transparent);
+  cursor: pointer;
+}
+
+.oab-placeholder-upload:hover {
+  background: var(--ab-accent-stronger);
+}
+
+.oab-handle {
+  background: var(--ab-handle);
+  border: 1.5px solid var(--ab-accent);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ab-shadow) 30%, transparent);
+  pointer-events: auto;
+  z-index: 2;
+  transition: transform 0.08s ease;
+}
+
+.oab-handle:hover {
+  transform: scale(1.18);
+  background: var(--ab-accent-tint);
+}
+
+.oab-rotate-handle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: var(--ab-handle)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6cf4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36'/%3E%3Cpath d='M21 3v6h-6'/%3E%3C/svg%3E")
+    center/12px no-repeat;
+  border: 1.5px solid var(--ab-accent);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ab-shadow) 30%, transparent);
+  pointer-events: auto;
+  cursor: grab;
+  z-index: 2;
+}
+
+.oab-rotate-handle:active {
+  cursor: grabbing;
+}
+
+.oab-angle-badge {
+  position: absolute;
+  transform: translateX(-50%);
+  background: var(--ab-badge);
+  color: var(--ab-on-dark);
+  font: 600 11px/1 var(--font-sans);
+  padding: 5px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.oab-lock-hint {
+  position: absolute;
+  top: -26px;
+  right: -2px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* ───────── snap guides & marquee */
+
+.oab-gapline {
+  position: absolute;
+  border-color: var(--ab-guide);
+  border-style: dashed;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.oab-gap-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--ab-guide);
+  color: var(--ab-on-dark);
+  font: 600 11px/1 var(--font-sans);
+  padding: 3px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.oab-empty-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.oab-empty-title {
+  font: 600 15px/1.4 var(--font-sans);
+  color: var(--color-ink-500);
+  margin-bottom: 6px;
+}
+
+.oab-empty-sub {
+  font: 400 12.5px/1.5 var(--font-sans);
+  color: var(--color-ink-400);
+}
+
+.oab-size-badge {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ab-badge);
+  color: var(--ab-on-dark);
+  font: 600 11px/1 var(--font-sans);
+  padding: 4px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.oab-snapline {
+  position: absolute;
+  border-color: var(--ab-guide);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.oab-marquee {
+  background: color-mix(in srgb, var(--ab-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ab-accent) 70%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ───────── crop */
+
+.oab-crop-frame {
+  border: 2px solid var(--ab-accent);
+  box-shadow: 0 0 0 9999px var(--ab-crop-dim);
+}
+
+.oab-crop-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-surface);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 6px 24px -6px color-mix(in srgb, var(--ab-shadow) 35%, transparent);
+}
+
+.oab-crop-controls input[type='range'] {
+  width: 130px;
+  accent-color: var(--ab-accent);
+}
+
+.oab-btn-primary {
+  background: var(--ab-accent-strong);
+  color: var(--ab-on-dark);
+  font: 600 12px/1 var(--font-sans);
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+}
+
+.oab-btn-primary:hover {
+  background: var(--ab-accent-stronger);
+}
+
+.oab-btn-ghost {
+  background: transparent;
+  color: var(--color-ink-600);
+  font: 600 12px/1 var(--font-sans);
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+}
+
+.oab-btn-ghost:hover {
+  background: var(--color-ink-100);
+}
+
+/* ───────── scrollbars (panels) */
+
+.oab-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ab-scrollbar) transparent;
+}
+
+.oab-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.oab-scroll::-webkit-scrollbar-thumb {
+  background: var(--ab-scrollbar);
+  border-radius: 99px;
+}
+
+/* ───────── misc */
+
+.oab-checker {
+  background: repeating-conic-gradient(var(--ab-checker-a) 0% 25%, var(--ab-checker-b) 0% 50%) 0 0 /
+    14px 14px;
+}
+
+@keyframes oab-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.oab-pop {
+  animation: oab-fade-up 0.14s ease;
+}
+
+/* ───────── keyboard focus (never shown for mouse clicks) */
+
+.oab-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ab-accent);
+  outline-offset: 2px;
+}

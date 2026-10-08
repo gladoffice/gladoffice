@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import {
     Bold,
@@ -92,7 +93,11 @@
 <IconBtn label={t('Bold')} active={bold} onclick={() => set({ fontWeight: bold ? 400 : 700 })}>
   <Icon icon={Bold} size={15} />
 </IconBtn>
-<IconBtn label={t('Italic')} active={tx.italic} onclick={() => update((el) => (el.italic = !el.italic))}>
+<IconBtn
+  label={t('Italic')}
+  active={tx.italic}
+  onclick={() => update((el) => (el.italic = !el.italic))}
+>
   <Icon icon={Italic} size={15} />
 </IconBtn>
 <IconBtn

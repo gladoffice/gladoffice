@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Register an image an AI generated natively (the agent's own image tool, ChatGPT,
  * Gemini, Midjourney…) or a CC0 file. Converts to WebP within budget.

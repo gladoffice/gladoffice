@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import MiniSearch from 'minisearch'
 import type { TemplateMeta } from '../types'
 
@@ -180,7 +182,7 @@ function slot(text: string, concepts: string[]): Query {
 function splitCjk(seg: string, rev: Map<string, string[]>): Query[] {
   const out: Query[] = []
   let pending = ''
-  for (let i = 0; i < seg.length; ) {
+  for (let i = 0; i < seg.length;) {
     let hit = 0
     for (let n = Math.min(MAX_CJK_WORD, seg.length - i); n >= 2; n--) {
       if (rev.has(seg.slice(i, i + n))) {
@@ -207,7 +209,7 @@ function splitCjk(seg: string, rev: Map<string, string[]>): Query[] {
 function expandQuery(q: string, rev: Map<string, string[]>): Query[] {
   const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
   const slots: Query[] = []
-  for (let i = 0; i < segs.length; ) {
+  for (let i = 0; i < segs.length;) {
     let matched = 0
     let concepts: string[] = []
     for (let n = Math.min(MAX_PHRASE_WORDS, segs.length - i); n >= 1; n--) {

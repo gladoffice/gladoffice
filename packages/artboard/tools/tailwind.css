@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Input of tools/build-css.mjs: Tailwind's theme, reset and the utilities the editor's
+   components use (no global reset survives: the build scopes every rule). */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '../src/theme.css';
+
+@source '../src';

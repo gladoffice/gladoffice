@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { flushSync, mount, unmount } from 'svelte'
 import ElementNode from '../components/canvas/ElementNode.svelte'
 import type { TextElement } from '../types'
@@ -56,6 +58,7 @@ export function groupGlyphs(
  */
 export function measureTextLines(el: TextElement): TextLine[] {
   const host = document.createElement('div')
+  host.className = 'gladoffice-artboard'
   host.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1'
   document.body.appendChild(host)
   const app = mount(ElementNode, {
@@ -91,7 +94,7 @@ export function measureTextLines(el: TextElement): TextLine[] {
     const glyphs: Glyph[] = []
     texts.forEach((node, source) => {
       const s = node.data
-      for (let i = 0; i < s.length; ) {
+      for (let i = 0; i < s.length;) {
         const len = (s.codePointAt(i) ?? 0) > 0xffff ? 2 : 1
         const ch = s.slice(i, i + len)
         const r = ch === '\n' ? null : charRect(node, i, len)

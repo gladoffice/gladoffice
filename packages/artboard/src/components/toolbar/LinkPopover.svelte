@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { Link2 } from 'lucide'
@@ -54,7 +55,7 @@
       <label class="block">
         <span class="mb-1 block font-semibold text-ink-500">{t('Go to page')}</span>
         <select
-          class="w-full rounded-md border border-ink-200 bg-white px-2 py-1.5"
+          class="w-full rounded-md border border-ink-200 bg-surface px-2 py-1.5"
           value={target?.kind === 'page' ? pages[target.index].id : ''}
           onchange={(e) => {
             const page = e.currentTarget.value
@@ -63,7 +64,9 @@
         >
           <option value="">—</option>
           {#each pages as p, i (p.id)}
-            <option value={p.id}>{`${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`}</option>
+            <option value={p.id}
+              >{`${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`}</option
+            >
           {/each}
         </select>
       </label>

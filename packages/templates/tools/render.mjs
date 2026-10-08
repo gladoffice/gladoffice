@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Render templates with the editor's real PageRenderer and report text problems.
  *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir]

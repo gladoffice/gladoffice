@@ -1,13 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 // Dev-only page driven by packages/templates/tools/render.mjs. Not part of the
 // production build (vite only builds index.html unless told otherwise).
 import { flushSync, mount, unmount } from 'svelte'
-import {
-  PageRenderer,
-  ensureDocumentFonts,
-  fontAvailability,
-  type Template,
-} from '@gladoffice/artboard'
-import '@gladoffice/artboard/styles.css'
+import { PageRenderer, ensureDocumentFonts, type Template } from '../../src/index'
+import '../../src/styles.css'
 
 type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }
 
@@ -35,22 +32,9 @@ window.__renderPage = async (t, pageIndex) => {
     props: { page: t.pages[pageIndex], width: t.width, height },
   })
   flushSync()
-  ensureDocumentFonts(
-    { pages: t.pages } as Parameters<typeof ensureDocumentFonts>[0],
-    fontAvailability,
-  )
   // fonts.check() is true while no @font-face matches yet, so first wait for the
-  // Google Fonts stylesheets themselves to arrive
-  await Promise.all(
-    [...document.querySelectorAll<HTMLLinkElement>('link[id^="oab-font-"]')].map((link) =>
-      link.sheet
-        ? undefined
-        : new Promise((r) => {
-            link.addEventListener('load', r, { once: true })
-            link.addEventListener('error', r, { once: true })
-          }),
-    ),
-  )
+  // @font-face rules of every family on the page
+  await ensureDocumentFonts(t)
   // wait for every family/weight actually used, not just "fonts.ready"
   const wanted = new Set<string>()
   const visit = (els: Template['pages'][number]['elements']) => {

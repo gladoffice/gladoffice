@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { ImageElement } from '../../types'
   import { cropGeometry } from '../../utils/crop'
@@ -55,7 +56,7 @@
         style:left="{crop.left}px"
         style:top="{crop.top}px"
         style:max-width="none"
-        style:filter={filter}
+        style:filter
         style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
       />
     {:else}

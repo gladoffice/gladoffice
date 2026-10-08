@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { ChevronLeft, ChevronRight, X } from 'lucide'
@@ -162,7 +163,7 @@
   <div
     role="toolbar"
     tabindex="-1"
-    class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink-950/75 px-2 py-1 text-white shadow-lg backdrop-blur transition-opacity {chrome
+    class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-scrim/75 px-2 py-1 text-white shadow-lg backdrop-blur transition-opacity {chrome
       ? 'opacity-100'
       : 'opacity-0'}"
     onclick={(e) => e.stopPropagation()}

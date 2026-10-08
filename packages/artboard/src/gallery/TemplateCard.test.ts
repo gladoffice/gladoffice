@@ -1,9 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/svelte'
-import userEvent from '@testing-library/user-event'
-import '../i18n/dict'
+import type { TemplateLibrary } from '../components/config'
+import type { Template, TemplateMeta } from '../types'
 
-const template = {
+const template: Template = {
   id: 'poster-t',
   name: 'T',
   category: 'poster',
@@ -13,16 +16,9 @@ const template = {
   palette: ['#000', '#fff'],
   pages: [{ id: 'p', background: '#fff', elements: [] }],
 }
-const saveDoc = vi.fn(async () => undefined)
-vi.mock('@gladoffice/templates', async (orig) => ({
-  ...(await orig<object>()),
-  loadTemplate: vi.fn(async () => template),
-}))
-vi.mock('../lib/docs', () => ({
-  saveDoc: (...a: unknown[]) => saveDoc(...(a as [])),
-  docFromTemplate: () => ({ id: 'doc-1' }),
-}))
-vi.mock('./TemplatePreview.svelte', async () => await import('../test/PreviewStub.svelte'))
+const meta = template as TemplateMeta
+
+vi.mock('./TemplatePreview.svelte', async () => await import('./test/PreviewStub.svelte'))
 
 beforeAll(() => {
   // jsdom has no IntersectionObserver / ResizeObserver
@@ -36,45 +32,53 @@ beforeAll(() => {
     disconnect() {}
   } as never
 })
-afterEach(() => {
-  cleanup()
-  saveDoc.mockClear()
-  location.hash = ''
-})
+afterEach(cleanup)
 
 const { default: TemplateCard } = await import('./TemplateCard.svelte')
 
-const renderCard = () => render(TemplateCard, { meta: template as never })
-/** the card opens a design by routing to the editor */
-const editorOpened = () => waitFor(() => expect(location.hash).toBe('#/editor/doc-1'))
+function renderCard() {
+  const library: TemplateLibrary = { index: [meta], load: vi.fn(async () => template) }
+  let release = () => {}
+  const onOpen = vi.fn(() => new Promise<void>((r) => (release = r)))
+  render(TemplateCard, { meta, library, onOpen })
+  return { onOpen, library, release: () => release() }
+}
 
 describe('TemplateCard', () => {
-  it('opens the editor when the card is clicked', async () => {
-    renderCard()
-    await userEvent.click(screen.getByTestId('template-card'))
-    await editorOpened()
-    expect(saveDoc).toHaveBeenCalledTimes(1)
+  it('asks the host to open the template when the card is clicked', async () => {
+    const { onOpen } = renderCard()
+    await fireEvent.click(screen.getByTestId('template-card'))
+    expect(onOpen).toHaveBeenCalledWith(meta)
   })
 
-  it('opens the editor from the keyboard', async () => {
-    renderCard()
-    screen.getByTestId('template-card').focus()
-    await userEvent.keyboard('{Enter}')
-    await editorOpened()
+  it('opens from the keyboard', async () => {
+    const { onOpen } = renderCard()
+    await fireEvent.keyDown(screen.getByTestId('template-card'), { key: 'Enter' })
+    expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
-  it('previews without opening the editor', async () => {
-    renderCard()
-    await userEvent.click(screen.getByRole('button', { name: 'Preview' }))
+  it('previews without opening', async () => {
+    const { onOpen, library } = renderCard()
+    await fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     expect(screen.getByText('PREVIEW-DIALOG')).toBeTruthy()
-    expect(location.hash).not.toContain('/editor/')
-    expect(saveDoc).not.toHaveBeenCalled()
+    expect(onOpen).not.toHaveBeenCalled()
+    await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-t'))
   })
 
-  it('creates one design on a double click', async () => {
+  it('opens once on a double click, and again after the host is done', async () => {
+    const { onOpen, release } = renderCard()
+    const card = screen.getByTestId('template-card')
+    await fireEvent.click(card)
+    await fireEvent.click(card)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    release()
+    await waitFor(() => expect(screen.getByText('Click to edit')).toBeTruthy())
+    await fireEvent.click(card)
+    expect(onOpen).toHaveBeenCalledTimes(2)
+  })
+
+  it('wraps itself in the stylesheet root class', () => {
     renderCard()
-    await userEvent.dblClick(screen.getByTestId('template-card'))
-    await editorOpened()
-    expect(saveDoc).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('template-card').closest('.gladoffice-artboard')).not.toBeNull()
   })
 })

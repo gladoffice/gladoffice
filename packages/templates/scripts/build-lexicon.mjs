@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Merge lexicon/<lang>.json (concept → local search terms) into
  * src/search-lexicon.json (concept → terms in every language), which the

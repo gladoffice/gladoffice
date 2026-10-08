@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { SizePreset } from '../types'
 
 /** Canonical design sizes, also used to classify templates in the gallery */

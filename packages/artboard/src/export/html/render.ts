@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument } from '../../types'

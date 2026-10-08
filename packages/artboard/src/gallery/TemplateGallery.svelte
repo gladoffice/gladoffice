@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
@@ -174,7 +175,7 @@
   </button>
 {/snippet}
 
-<div class="gladoffice-artboard" data-theme={host.theme}>
+<div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
   <div class="flex gap-8">
     <!-- category sidebar -->
     <aside class="hidden w-48 shrink-0 lg:block">
@@ -268,7 +269,8 @@
               aria-label={t(c.label)}
               aria-pressed={color === c.id}
               onclick={() => (color = color === c.id ? null : c.id)}
-              class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {color === c.id
+              class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {color ===
+              c.id
                 ? 'scale-110 ring-2 ring-brand-500 ring-offset-1'
                 : 'border-ink-200'}"
               style:background={c.swatch}

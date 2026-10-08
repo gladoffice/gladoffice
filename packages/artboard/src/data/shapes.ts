@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 /**
  * Shape library. Every shape is one SVG path inside a 0 0 100 100 viewBox,
  * stretched to the element box (preserveAspectRatio="none"), so authors can

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Shared template-validation core. Used by both the CLI (scripts/validate.mjs)
  * and the per-template test suite (src/templates.test.ts) so the two can never
@@ -47,13 +49,20 @@ const SCRIPT_CHECKS = [
   { re: /\p{Script=Cyrillic}/u, tags: ['cyrillic'], name: 'Cyrillic' },
 ]
 
-/** Load fonts, shapes and categories from the editor source + catalog. */
+/** Families left to the system on purpose (the system emoji font beats a 10 MB download). */
+const SYSTEM_FONTS = ['Noto Color Emoji']
+
+/** Load fonts, shapes and categories from the editor source + font manifest. */
 export function loadCatalog() {
   const shapesSource = readFileSync(join(editorSrc, 'data', 'shapes.ts'), 'utf8')
   const SHAPE_IDS = new Set([...shapesSource.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]))
-  const catalog = JSON.parse(readFileSync(join(editorSrc, 'fonts', 'catalog.json'), 'utf8'))
-  const FONTS = new Set(catalog.map((f) => f.f))
-  const FONT_SCRIPTS = new Map(catalog.map((f) => [f.f, new Set(f.s || [])]))
+  // only self-hosted families (packages/artboard/fonts); a new family needs
+  // `npm run fonts:fetch -w @gladoffice/templates` first
+  const { families } = JSON.parse(
+    readFileSync(join(editorSrc, '..', 'fonts', 'manifest.json'), 'utf8'),
+  )
+  const FONTS = new Set([...Object.keys(families), ...SYSTEM_FONTS])
+  const FONT_SCRIPTS = new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)]))
   const categoriesSource = readFileSync(join(here, '..', 'src', 'categories.ts'), 'utf8')
   const CATEGORIES = new Set([...categoriesSource.matchAll(/id: '([a-z-]+)'/g)].map((m) => m[1]))
   return { FONTS, FONT_SCRIPTS, SHAPE_IDS, CATEGORIES, ASSETS: loadAssets() }

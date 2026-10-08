@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Warn about quality issues the validator cannot see (font weights, subsets,
  * Simplified i18n.zh, Arabic tracking, deck length, duplicate names, artwork…).
@@ -12,10 +14,13 @@ import { TEMPLATES_ROOT } from './lib/browser.mjs'
 
 const args = process.argv.slice(2)
 const strict = args.includes('--strict')
-const catalog = JSON.parse(
-  readFileSync(join(TEMPLATES_ROOT, '..', 'artboard', 'src', 'fonts', 'catalog.json'), 'utf8'),
+const { families } = JSON.parse(
+  readFileSync(join(TEMPLATES_ROOT, '..', 'artboard', 'fonts', 'manifest.json'), 'utf8'),
 )
-const fonts = new Map(catalog.map((f) => [f.f, { w: f.w, s: new Set(f.s ?? []), i: !!f.i }]))
+// self-hosted families: their weights and scripts; no italics are hosted
+const fonts = new Map(
+  Object.entries(families).map(([f, m]) => [f, { w: m.weights, s: new Set(m.subsets), i: false }]),
+)
 
 const dir = join(TEMPLATES_ROOT, 'templates')
 const all = readdirSync(dir)

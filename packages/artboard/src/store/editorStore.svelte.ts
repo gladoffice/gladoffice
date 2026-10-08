@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { produce } from 'immer'
 import type { ArtboardDocument, CanvasElement, Fill, GroupElement, Page } from '../types'
 import { createDocument, createPage, cloneElement } from '../utils/factory'

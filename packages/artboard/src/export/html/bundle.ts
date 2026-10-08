@@ -1,8 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { buildTimeline } from '../../animation/timeline'
-import { fontAvailability } from '../../fonts/catalog'
-import { googleFontsHref } from '../../fonts/loader'
+import {
+  collectFonts,
+  embeddedFontCss,
+  type EmbeddedFont,
+  type EmbeddedLicense,
+} from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import { fillToCss } from '../../utils/fills'
 import { pageHeight } from '../../utils/pages'
@@ -53,18 +59,20 @@ function isPlainCssColor(c: string): boolean {
   return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent|[a-z]{3,20})$/i.test(c.trim())
 }
 
-/** Every file of the HTML export, by path (text files as strings, pictures as bytes). */
+/**
+ * Every file of the HTML export, by path (text files as strings, pictures as bytes).
+ * `embedded` are the font files the pages use (see `collectFonts`); they go into
+ * `fonts/` with their licenses, so the export makes no request to anyone.
+ */
 export function buildHtmlFiles(
   source: ArtboardDocument,
   kind = resolveKind(source),
+  embedded: { fonts: EmbeddedFont[]; licenses: EmbeddedLicense[] } = { fonts: [], licenses: [] },
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)
-  const fontsHref = googleFontsHref(
-    fonts.map((f) => f.family),
-    fontAvailability,
-  )
+  const withFonts = embedded.fonts.length > 0
   const colors = designPalette(doc)
   const timelines = doc.pages.map((p) => buildTimeline(p))
   const title = (i: number) => {
@@ -80,7 +88,7 @@ export function buildHtmlFiles(
       'index.html',
       deckHtml({
         title: doc.name,
-        fontsHref,
+        fonts: withFonts,
         css: '',
         width: doc.width,
         timelines,
@@ -104,7 +112,7 @@ export function buildHtmlFiles(
         pageFiles[i],
         pageHtml({
           title: title(i),
-          fontsHref,
+          fonts: withFonts,
           css: '',
           background:
             kind === 'site' && typeof p.background === 'string' && isPlainCssColor(p.background)
@@ -123,7 +131,7 @@ export function buildHtmlFiles(
         'index.html',
         appOverviewHtml({
           title: doc.name,
-          fontsHref: null,
+          fonts: false,
           css: '',
           width: doc.width,
           screens: doc.pages.map((p, i) => ({
@@ -135,6 +143,14 @@ export function buildHtmlFiles(
       )
   }
 
+  if (withFonts) {
+    files.set(
+      'fonts/fonts.css',
+      `${embeddedFontCss(embedded.fonts, (f) => `${f.slug}/${f.file}`)}\n`,
+    )
+    for (const f of embedded.fonts) files.set(`fonts/${f.slug}/${f.file}`, f.bytes)
+    for (const l of embedded.licenses) files.set(`fonts/${l.slug}/${l.file}`, l.bytes)
+  }
   files.set('tokens.css', tokensCss(doc, colors, fonts))
   files.set(
     'README.md',
@@ -170,7 +186,8 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
 
 /** The HTML export as a zip file. */
 export async function exportHtml(doc: ArtboardDocument, kind = resolveKind(doc)): Promise<Blob> {
-  const files = buildHtmlFiles(await inlineBlobImages(doc), kind)
+  const ready = await inlineBlobImages(doc)
+  const files = buildHtmlFiles(ready, kind, await collectFonts(ready.pages))
   const entries: Record<string, Uint8Array> = {}
   for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })

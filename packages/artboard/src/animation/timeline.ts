@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { AnimationEffect, CanvasElement, Page } from '../types'
 
 export interface Step {

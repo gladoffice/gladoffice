@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Generate an image through an API, then register it like import.mjs does.
  *   node tools/images/gen.mjs --provider openai|google|fal --prompt "<prompt>" \

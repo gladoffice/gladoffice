@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Search } from 'lucide'
   import type { TemplateMeta } from '../../types'
@@ -78,7 +79,7 @@
   })
 
   const SELECT =
-    'min-w-0 rounded-lg border border-ink-200 bg-white px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400'
+    'min-w-0 rounded-lg border border-ink-200 bg-surface px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400'
 </script>
 
 {#if !templates.length || !loadTemplate}
@@ -87,7 +88,7 @@
   <div class="flex flex-col">
     <div class="px-3 pb-1 pt-1">
       <label
-        class="flex items-center gap-2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs text-ink-700 focus-within:border-brand-400"
+        class="flex items-center gap-2 rounded-lg border border-ink-200 bg-surface px-2.5 py-1.5 text-xs text-ink-700 focus-within:border-brand-400"
       >
         <Icon icon={Search} size={14} class="shrink-0 text-ink-400" />
         <input

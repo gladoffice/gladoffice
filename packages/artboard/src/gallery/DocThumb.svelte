@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { host } from '../components/host.svelte'
@@ -28,12 +29,10 @@
 
   let w = $state(0)
   let h = $state(0)
-  const fit = $derived(
-    shown && w && h ? Math.min(w, (h * shown.width) / shown.height) : 0,
-  )
+  const fit = $derived(shown && w && h ? Math.min(w, (h * shown.width) / shown.height) : 0)
 </script>
 
-<div class="gladoffice-artboard" data-theme={host.theme}>
+<div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
   <div
     bind:clientWidth={w}
     bind:clientHeight={h}

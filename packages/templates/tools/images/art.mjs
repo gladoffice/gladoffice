@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Code-drawn artwork → registered asset. The source (HTML with inline <script>/<canvas>,
  * or a standalone SVG) is kept in assets/src so the image stays reproducible/editable.

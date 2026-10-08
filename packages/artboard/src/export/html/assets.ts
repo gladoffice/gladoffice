@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement } from '../../types'
 
 const EXT: Record<string, string> = {

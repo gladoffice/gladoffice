@@ -1,9 +1,11 @@
-/* Artboard design tokens (Tailwind v4 theme). Single source of truth —
-   the web app and the published package both import this file. */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Chrome colors of the artboard editor and gallery (Tailwind v4 theme + plain tokens).
+   Light values here, dark values below. Document content never reads these. */
 
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
+  /* accent (the app's brand color) */
   --color-brand-50: #eef4ff;
   --color-brand-100: #dde7ff;
   --color-brand-200: #c3d4fe;
@@ -16,6 +18,7 @@
   --color-brand-900: #2d2f82;
   --color-brand-950: #1b1b4b;
 
+  /* neutrals: 50 is the lightest background, 950 the strongest text */
   --color-ink-50: #f6f7f9;
   --color-ink-100: #ebedf1;
   --color-ink-200: #d3d8e0;
@@ -27,4 +30,76 @@
   --color-ink-800: #363e4f;
   --color-ink-900: #303644;
   --color-ink-950: #1f232d;
+
+  /* panels, popovers and inputs */
+  --color-surface: #ffffff;
+  /* dark veil behind dialogs and under badges and toasts, in both themes */
+  --color-scrim: #1f232d;
+}
+
+.gladoffice-artboard {
+  --ab-canvas: #eef0f5;
+  --ab-canvas-glow: rgb(91 108 244 / 6%);
+  --ab-shadow: #1f232d;
+  --ab-accent: #5b6cf4;
+  --ab-accent-soft: #8c9bf7;
+  --ab-accent-strong: #4646e8;
+  --ab-accent-stronger: #3a37cd;
+  --ab-accent-tint: #eef1ff;
+  --ab-handle: #ffffff;
+  --ab-on-dark: #ffffff;
+  --ab-badge: #1f232d;
+  --ab-guide: #f0418c;
+  --ab-crop-dim: rgb(20 22 30 / 45%);
+  --ab-scrollbar: #c9cedd;
+  --ab-checker-a: #e4e7ee;
+  --ab-checker-b: #ffffff;
+  color-scheme: light;
+}
+
+.gladoffice-artboard[data-theme='dark'] {
+  --color-brand-50: #1f2147;
+  --color-brand-100: #272b5e;
+  --color-brand-200: #343a80;
+  --color-brand-300: #4650a8;
+  --color-brand-400: #6474f2;
+  --color-brand-500: #7f8ef8;
+  --color-brand-600: #6d7cf7;
+  --color-brand-700: #8d9bfa;
+  --color-brand-800: #b4c0fc;
+  --color-brand-900: #d3dbfe;
+  --color-brand-950: #eef4ff;
+
+  --color-ink-50: #18191d;
+  --color-ink-100: #24262c;
+  --color-ink-200: #34373f;
+  --color-ink-300: #4a4f5a;
+  --color-ink-400: #7a8396;
+  --color-ink-500: #949cad;
+  --color-ink-600: #aab1bf;
+  --color-ink-700: #c3c8d2;
+  --color-ink-800: #d6dae1;
+  --color-ink-900: #e4e7ec;
+  --color-ink-950: #f3f4f7;
+
+  --color-surface: #202227;
+  --color-scrim: #000000;
+  /* the few status colors (notices, the saved dot) */
+  --color-amber-50: #3a2f12;
+  --color-amber-800: #f3d68a;
+  --color-emerald-50: #13301f;
+  --color-emerald-700: #6fd59a;
+
+  --ab-canvas: #111216;
+  --ab-canvas-glow: rgb(91 108 244 / 8%);
+  --ab-shadow: #000000;
+  --ab-accent: #7f8ef8;
+  --ab-accent-soft: #6d7cf7;
+  --ab-accent-strong: #6d7cf7;
+  --ab-accent-stronger: #8d9bfa;
+  --ab-accent-tint: #272b5e;
+  --ab-scrollbar: #4a4f5a;
+  --ab-checker-a: #2a2d34;
+  --ab-checker-b: #1c1e23;
+  color-scheme: dark;
 }

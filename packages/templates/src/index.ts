@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import type { SearchResources, Template, TemplateLibrary, TemplateMeta } from '@gladoffice/artboard'
 import metas from './index.json'
 import featured from './featured.json'

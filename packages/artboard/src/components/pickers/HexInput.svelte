@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   /** Hex field (#rgb, #rgba, #rrggbb, #rrggbbaa): valid input applies as you type. */
   let { color, onChange }: { color: string; onChange: (hex: string) => void } = $props()

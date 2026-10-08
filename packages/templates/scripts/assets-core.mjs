@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Template image assets: files in assets/img, provenance in assets/manifest.json.
  * Shared by validate-core.mjs (CLI + tests) and the image tools. Pure checks,

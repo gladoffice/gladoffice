@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, DocKind } from '../../types'
 
 /** how a document exports when it doesn't say: several landscape pages read as slides */

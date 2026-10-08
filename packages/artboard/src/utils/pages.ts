@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, DocKind, Page } from '../types'
 
 /** a page's height: its own override, else the document's */

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, GroupElement } from '../../types'
@@ -138,15 +140,34 @@ describe('buildHtmlFiles', () => {
   }
 
   it('deck: one index.html with every slide, the player and keyboard paging', () => {
-    const files = buildHtmlFiles(deck())
-    expect([...files.keys()].sort()).toEqual(['README.md', 'index.html', 'tokens.css'])
+    const font = {
+      family: 'Inter',
+      slug: 'inter',
+      file: 'a.woff2',
+      face: { weight: [100, 900] as [number, number], file: 'a.woff2', sha256: '' },
+      range: 'U+0000-00FF',
+      bytes: new Uint8Array([1]),
+    }
+    const license = { slug: 'inter', file: 'OFL.txt', bytes: new Uint8Array([2]) }
+    const files = buildHtmlFiles(deck(), undefined, { fonts: [font], licenses: [license] })
+    expect([...files.keys()].sort()).toEqual([
+      'README.md',
+      'fonts/fonts.css',
+      'fonts/inter/OFL.txt',
+      'fonts/inter/a.woff2',
+      'index.html',
+      'tokens.css',
+    ])
+    expect(text(files, 'fonts/fonts.css')).toContain('src:url("inter/a.woff2")')
     const html = text(files, 'index.html')
     expect(html.match(/<section class="oab-slide"/g)).toHaveLength(3)
     expect(html).toContain('@keyframes oab-fly-up')
     expect(html).toContain('function oabPlayer')
     expect(html).toContain('ArrowRight')
     expect(html).toContain('href="#3"')
-    expect(html).toContain('fonts.googleapis.com/css2?family=Inter')
+    // fonts are files inside the export, never a third-party request
+    expect(html).toContain('<link rel="stylesheet" href="fonts/fonts.css">')
+    expect(html).not.toMatch(/googleapis|gstatic/)
     expect(html).toContain('<title>Quarterly &lt;review&gt;</title>')
   })
 
@@ -227,7 +248,8 @@ describe('buildHtmlFiles', () => {
 })
 
 describe('exportHtml', () => {
-  it('zips the files', async () => {
+  // the first export loads the font URL table (thousands of entries; slow under vitest)
+  it('zips the files', { timeout: 60_000 }, async () => {
     const d = doc()
     const blob = await exportHtml(d)
     const { unzipSync } = await import('fflate')

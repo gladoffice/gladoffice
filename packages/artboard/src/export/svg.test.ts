@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { GroupElement } from '../types'
@@ -32,12 +34,23 @@ describe('pageToSvg', () => {
       ],
     }
     d.pages[0].elements = [createText({ text: 'Hi', fontFamily: 'Inter' })]
-    const svg = pageToSvg(d, 0)
+    const font = {
+      family: 'Inter',
+      slug: 'inter',
+      file: 'a.woff2',
+      face: { weight: [100, 900] as [number, number], file: 'a.woff2', sha256: '' },
+      range: 'U+0000-00FF',
+      bytes: new Uint8Array([1, 2, 3]),
+    }
+    const svg = pageToSvg(d, 0, { fonts: [font] })
     const dom = parse(svg)
     expect(dom.documentElement.getAttribute('viewBox')).toBe('0 0 400 300')
     expect(dom.documentElement.getAttribute('width')).toBe('400')
-    expect(svg).toContain('@import url(')
-    expect(svg).toContain('family=Inter')
+    // the font travels inside the file: no request to anyone
+    expect(svg).toContain('@font-face{font-family:"Inter"')
+    expect(svg).toContain('src:url("data:font/woff2;base64,AQID")')
+    expect(svg).toContain('unicode-range:U+0000-00FF')
+    expect(svg).not.toMatch(/googleapis|gstatic|@import/)
     expect(dom.querySelector('defs linearGradient')).not.toBeNull()
   })
 

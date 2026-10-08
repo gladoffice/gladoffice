@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { Check } from 'lucide'
@@ -174,7 +175,7 @@
         aria-hidden="true"
         class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {scaleContent
           ? 'border-brand-600 bg-brand-600 text-white'
-          : 'border-ink-300 bg-white text-transparent'}"
+          : 'border-ink-300 bg-surface text-transparent'}"
       >
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
@@ -189,7 +190,9 @@
       onclick={() => void createCopies()}
       class="{PRIMARY} disabled:cursor-default disabled:opacity-50"
     >
-      {picked.size ? t('Create copies ({count})', { count: picked.size }) : t('Pick at least one format')}
+      {picked.size
+        ? t('Create copies ({count})', { count: picked.size })
+        : t('Pick at least one format')}
     </button>
   {/if}
 </Modal>

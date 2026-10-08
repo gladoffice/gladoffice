@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts" generics="T extends string">
   let {
     options,
@@ -18,7 +19,7 @@
       onclick={() => onChange(o.value)}
       class="flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-medium transition-colors {value ===
       o.value
-        ? 'bg-white text-ink-900 shadow-sm'
+        ? 'bg-surface text-ink-900 shadow-sm'
         : 'text-ink-500 hover:text-ink-800'}"
     >
       {o.label}

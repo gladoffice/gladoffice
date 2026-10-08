@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error plain ESM build script, no type declarations
 import { detectLanguage } from '../scripts/detect-lang.mjs'
 import index from './index.json'
 

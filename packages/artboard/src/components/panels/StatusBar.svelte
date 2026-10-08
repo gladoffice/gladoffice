@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { GalleryHorizontal, Keyboard, Minus, Plus } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -11,7 +12,7 @@
 </script>
 
 <div
-  class="flex h-9 shrink-0 items-center gap-2 border-t border-ink-100 bg-white px-3 text-xs text-ink-500"
+  class="flex h-9 shrink-0 items-center gap-2 border-t border-ink-100 bg-surface px-3 text-xs text-ink-500"
 >
   <button
     type="button"

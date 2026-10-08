@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script module lang="ts">
   import type { IconNode } from 'lucide'
 
@@ -110,7 +111,7 @@
   <div class="{LABEL} pt-3">{t('Icons')}</div>
   <div class="px-3">
     <label
-      class="flex items-center gap-2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs text-ink-700 focus-within:border-brand-400"
+      class="flex items-center gap-2 rounded-lg border border-ink-200 bg-surface px-2.5 py-1.5 text-xs text-ink-700 focus-within:border-brand-400"
     >
       <Icon icon={Search} size={14} class="shrink-0 text-ink-400" />
       <input

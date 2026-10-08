@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { t } from '../../i18n'
@@ -29,13 +30,13 @@
 {#if open}
   <div
     role="presentation"
-    class="fixed inset-0 z-[90] flex items-center justify-center bg-ink-950/40 p-4"
+    class="fixed inset-0 z-[90] flex items-center justify-center bg-scrim/40 p-4"
     onpointerdown={(e) => {
       if (e.target === e.currentTarget) onClose()
     }}
   >
     <div
-      class="oab-pop max-h-[85vh] overflow-auto rounded-2xl bg-white p-5 shadow-2xl oab-scroll"
+      class="oab-pop max-h-[85vh] overflow-auto rounded-2xl bg-surface p-5 shadow-2xl oab-scroll"
       style:width="{width}px"
     >
       <div class="mb-4 flex items-center justify-between">

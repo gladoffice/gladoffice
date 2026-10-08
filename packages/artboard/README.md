@@ -1,20 +1,43 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # @gladoffice/artboard
 
-The [Artboard](https://artboard.com) design editor: selection/transform with snap guides,
-in-place text editing with 1,900+ Google fonts, shapes, image crop & filters, multi-page documents,
-layers, alignment tools, gesture-grouped undo/redo, PNG/JPG/PDF/SVG/HTML export and `.oab` project
-files.
+The design editor of GladOffice (Design, Web & App, and later the new Slides), imported from
+artboard (Apache-2.0, same author; see `NOTICE`). Svelte 5, mounted directly in the shell page.
 
-A private workspace package: the web app (`apps/web`) imports it from source, and the desktop app
-wraps the web app. It is not published to npm.
+## Entry points
 
-## Notes
+- `@gladoffice/artboard/mount`: `mountEditor(container, context)`, the editor contract of
+  `docs/spec/architecture.md`. It opens `context.file` (`.oab`), or a design made from
+  `context.template` (a template id, with `context.templates`), or a blank design
+  (`context.blank`). `save()` returns the `.oab` bytes; one editor is mounted at a time.
+- `@gladoffice/artboard/gallery`: `TemplateGallery`, `TemplateStrip`, `TemplateCard`,
+  `DocThumb`, `pickShelf`, `getCatalogSearch`, `setLang`, `setTheme`. They take a
+  `TemplateLibrary` (`templateLibrary` from `@gladoffice/templates`) and an `onOpen` callback.
+- `@gladoffice/artboard`: all of the above plus the document model, renderers and search.
 
-- Fonts load from Google Fonts at runtime (`fonts.googleapis.com`); the UI works offline once fonts
-  are cached.
-- Documents are plain JSON — safe to store anywhere.
-- Keyboard map highlights: `T/R/C/L` insert text/rect/circle/line, `Ctrl+Z/Y` undo/redo, `Ctrl+G`
-  group, `Ctrl+[`/`]` z-order, `Ctrl+Alt+C`/`V` copy/paste style, `Ctrl+0` fit, `Ctrl+Alt+P`
-  present, arrows nudge, `Ctrl+K` all commands, `?` the full cheat sheet.
-- When a template is applied, its images are copied into the document as `data:` URLs
-  (`inlineTemplateImages`) so documents stay self-contained for export, backup and offline use.
+## Styles
+
+`src/styles.css` is generated (`npm run build:css -w @gladoffice/artboard`) from Tailwind,
+`src/theme.css` (chrome tokens, light and dark) and `src/editor.css`. Every rule is scoped
+under `.gladoffice-artboard`, which each entry point puts around its markup; the stylesheet is
+imported by the entry points. The only global addition is one `<style>` element of
+`@font-face` rules for the fonts in use.
+
+## Fonts
+
+Fonts are self-hosted: `fonts/` holds the families the templates use (written by
+`packages/templates/tools/fonts/fetch.mjs`, with their licenses and a manifest). The bundler
+copies them into the build with hashed names; nothing is requested from a third party, and
+exports carry their fonts (HTML as files, SVG as data URLs).
+
+## Languages
+
+`src/i18n/en.ts` defines the UI strings (natural keys); `src/i18n/locales/<lang>.ts` hold the
+other 20 languages and load on demand. Template content stays in English, French and Chinese.
+
+## Dev harness
+
+`npm run dev -w @gladoffice/artboard` serves `dev/` on port 4177: blank, template and `.oab`
+documents, save and reopen, language and theme switches, and the template gallery.
+`dev/render.html` is the page `packages/templates/tools/render.mjs` drives.

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { QrCode } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -51,7 +52,8 @@
           ? 'ring-2 ring-brand-300'
           : ''}"
       >
-        {t('Line weight')} {g.strokeWidth}
+        {t('Line weight')}
+        {g.strokeWidth}
       </button>
     {/snippet}
     {#snippet children()}

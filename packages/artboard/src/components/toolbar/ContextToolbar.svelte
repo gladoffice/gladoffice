@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import {
     AlignCenterHorizontal,
@@ -73,7 +74,7 @@
 </script>
 
 <div
-  class="oab-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-white px-3"
+  class="oab-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-surface px-3"
 >
   {#if !first}
     <PageControls />
@@ -147,7 +148,8 @@
               value={Math.round(first.opacity * 100)}
               min={0}
               max={100}
-              onChange={(v) => editor.updateElements(ids, { opacity: v / 100 }, { transient: true })}
+              onChange={(v) =>
+                editor.updateElements(ids, { opacity: v / 100 }, { transient: true })}
             />
           </div>
         {/snippet}

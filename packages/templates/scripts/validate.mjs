@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Template validator CLI. Checks every templates/*.json against the document
  * schema, catalog constraints (fonts, shapes, categories), script/font coverage

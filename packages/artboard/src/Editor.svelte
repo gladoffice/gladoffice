@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
@@ -58,32 +59,31 @@
   })
 </script>
 
-<div
-  bind:this={root}
-  class="gladoffice-artboard oab-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900"
-  data-theme={host.theme}
->
-  <TopBar />
-  <ContextToolbar />
-  <div class="relative flex min-h-0 flex-1">
-    {#if !narrow.current}<PanelRail />{/if}
-    <div class="flex min-w-0 flex-1 flex-col">
-      <div class="min-h-0 flex-1">
-        <CanvasViewport />
+<!-- the stylesheet is scoped to .gladoffice-artboard; this wrapper adds no box of its own -->
+<div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
+  <div bind:this={root} class="oab-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
+    <TopBar />
+    <ContextToolbar />
+    <div class="relative flex min-h-0 flex-1">
+      {#if !narrow.current}<PanelRail />{/if}
+      <div class="flex min-w-0 flex-1 flex-col">
+        <div class="min-h-0 flex-1">
+          <CanvasViewport />
+        </div>
+        {#if !ui.pagesCollapsed}<PagesBar />{/if}
+        <StatusBar />
       </div>
-      {#if !ui.pagesCollapsed}<PagesBar />{/if}
-      <StatusBar />
+      {#if narrow.current}<PanelSheet />{/if}
     </div>
-    {#if narrow.current}<PanelSheet />{/if}
-  </div>
-  {#if narrow.current}<PanelTabs />{/if}
+    {#if narrow.current}<PanelTabs />{/if}
 
-  <ExportDialog />
-  <ResizeDialog />
-  <BulkCreateDialog />
-  {#if ui.dialog === 'commands'}<CommandPalette />{/if}
-  <ShortcutsDialog />
-  {#if ui.presenting}<PresentMode />{/if}
-  <!-- toasts, confirmations and context menus -->
-  <OverlayHost />
+    <ExportDialog />
+    <ResizeDialog />
+    <BulkCreateDialog />
+    {#if ui.dialog === 'commands'}<CommandPalette />{/if}
+    <ShortcutsDialog />
+    {#if ui.presenting}<PresentMode />{/if}
+    <!-- toasts, confirmations and context menus -->
+    <OverlayHost />
+  </div>
 </div>

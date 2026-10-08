@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Copy, FilePlus2, Palette, Table2, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'

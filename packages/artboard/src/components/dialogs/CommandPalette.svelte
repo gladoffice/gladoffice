@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Search } from 'lucide'
   import { t } from '../../i18n'
@@ -31,7 +32,7 @@
 
 <div
   role="presentation"
-  class="fixed inset-0 z-[92] flex items-start justify-center bg-ink-950/30 px-4 pt-[12vh]"
+  class="fixed inset-0 z-[92] flex items-start justify-center bg-scrim/30 px-4 pt-[12vh]"
   onpointerdown={(e) => {
     if (e.target === e.currentTarget) close()
   }}
@@ -40,7 +41,7 @@
     role="dialog"
     aria-modal="true"
     aria-label={t('Commands')}
-    class="oab-pop flex max-h-[70vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+    class="oab-pop flex max-h-[70vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl"
   >
     <label class="flex items-center gap-2.5 border-b border-ink-100 px-4">
       <Icon icon={Search} size={16} class="shrink-0 text-ink-400" />
@@ -66,9 +67,7 @@
       {/if}
       {#each results as c, i (c.id)}
         {#if c.group !== results[i - 1]?.group}
-          <div
-            class="px-4 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-ink-400"
-          >
+          <div class="px-4 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-ink-400">
             {t(c.group)}
           </div>
         {/if}
@@ -85,7 +84,7 @@
           <span>{t(c.label)}</span>
           {#if c.shortcut}
             <kbd
-              class="rounded border border-ink-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-ink-500"
+              class="rounded border border-ink-200 bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink-500"
             >
               {c.shortcut}
             </kbd>

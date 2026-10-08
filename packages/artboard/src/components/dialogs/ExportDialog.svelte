@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Check, ClipboardCopy, Code2, FileBox, FileImage, FileText, Image, PenTool } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -94,7 +95,8 @@
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,
           scale: parseInt(scale, 10),
-          onProgress: (done, total) => (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
         })
         downloadBlob(blob, `${name}.pdf`)
       } else {
@@ -115,7 +117,9 @@
       close()
     } catch (err) {
       console.error(err)
-      toast(t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }))
+      toast(
+        t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }),
+      )
     } finally {
       exporting = false
       progress = null
@@ -213,7 +217,7 @@
         aria-hidden="true"
         class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {transparent
           ? 'border-brand-600 bg-brand-600 text-white'
-          : 'border-ink-300 bg-white text-transparent'}"
+          : 'border-ink-300 bg-surface text-transparent'}"
       >
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>

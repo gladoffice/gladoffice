@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { Page } from '../../types'
   import { fillToCss } from '../../utils/fills'
@@ -15,8 +16,10 @@
   }: { page: Page; width: number; height: number; class?: string } = $props()
 </script>
 
+<!-- document content: always left-to-right, whatever the UI language -->
 <div
   data-oab-page
+  dir="ltr"
   class={className}
   style:position="relative"
   style:width="{width}px"

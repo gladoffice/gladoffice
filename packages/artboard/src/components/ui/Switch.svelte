@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   let { on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string } =
     $props()
@@ -14,7 +15,7 @@
     : 'bg-ink-200'}"
 >
   <span
-    class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all {on
+    class="absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all {on
       ? 'left-[18px]'
       : 'left-0.5'}"
   ></span>

@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+/// <reference types="node" />
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { FONT_CATALOG } from './catalog'
+import { HOSTED, type HostedFaces } from './hosted'
+
+const FONTS = fileURLToPath(new URL('../../fonts', import.meta.url))
+const SRC = fileURLToPath(new URL('..', import.meta.url))
+const MiB = 1024 * 1024
+
+const facesOf = (slug: string) =>
+  JSON.parse(readFileSync(join(FONTS, slug, 'faces.json'), 'utf8')) as HostedFaces
+
+describe('self-hosted fonts', () => {
+  it('every family has its files, with the recorded sha256, and its license', () => {
+    const problems: string[] = []
+    for (const [family, info] of Object.entries(HOSTED)) {
+      if (!existsSync(join(FONTS, info.slug, info.licenseFile)))
+        problems.push(`${family}: no ${info.licenseFile}`)
+      const { faces, ranges } = facesOf(info.slug)
+      if (!faces.length) problems.push(`${family}: no faces`)
+      for (const face of faces) {
+        const path = join(FONTS, info.slug, face.file)
+        if (!existsSync(path)) {
+          problems.push(`${family}: missing ${face.file}`)
+          continue
+        }
+        const sha = createHash('sha256').update(readFileSync(path)).digest('hex')
+        if (sha !== face.sha256) problems.push(`${family}: ${face.file} does not match its sha256`)
+        if (face.r !== undefined && !ranges[face.r]) problems.push(`${family}: bad range index`)
+      }
+    }
+    expect(problems).toEqual([])
+  })
+
+  it('stays inside the hosting limits (25 MiB per file)', () => {
+    const big: string[] = []
+    for (const dir of readdirSync(FONTS)) {
+      const path = join(FONTS, dir)
+      if (!statSync(path).isDirectory()) continue
+      for (const file of readdirSync(path))
+        if (statSync(join(path, file)).size > 25 * MiB) big.push(`${dir}/${file}`)
+    }
+    expect(big).toEqual([])
+  })
+
+  it('the font picker offers only self-hosted families', () => {
+    expect(FONT_CATALOG.length).toBe(Object.keys(HOSTED).length)
+    expect(FONT_CATALOG.every((f) => HOSTED[f.f])).toBe(true)
+  })
+
+  it('fonts load only from our origin', () => {
+    const offenders: string[] = []
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const p = join(dir, name)
+        if (statSync(p).isDirectory()) walk(p)
+        else if (/\.(ts|svelte|css)$/.test(name) && !name.includes('.test.')) {
+          const text = readFileSync(p, 'utf8')
+          if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(text))
+            offenders.push(p.slice(SRC.length))
+        }
+      }
+    }
+    walk(SRC)
+    expect(offenders).toEqual([])
+  })
+})

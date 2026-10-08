@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Template, TemplateMeta } from '../../types'
@@ -65,7 +66,7 @@
     {/if}
     {#if (meta.pageCount ?? 1) > 1}
       <span
-        class="absolute bottom-1 right-1 rounded-full bg-ink-900/70 px-1.5 py-0.5 text-[9px] font-semibold text-white"
+        class="absolute bottom-1 right-1 rounded-full bg-scrim/70 px-1.5 py-0.5 text-[9px] font-semibold text-white"
       >
         {t('{count} pages', { count: meta.pageCount ?? 1 })}
       </span>

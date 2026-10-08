@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { ImageElement } from '../types'
 
 /** cover-fit geometry for the crop model */

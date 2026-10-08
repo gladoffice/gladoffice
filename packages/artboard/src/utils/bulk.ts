@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '../types'
 import { clonePageWithNewIds } from './resize'
 
@@ -11,7 +13,7 @@ const FIELD = /\{\{\s*([^{}]+?)\s*\}\}/g
 
 /** Parse CSV / TSV (RFC 4180 quoting; delimiter auto-detected). */
 export function parseCsv(text: string): string[][] {
-  const src = text.replace(/^﻿/, '')
+  const src = text.replace(/^\uFEFF/, '')
   const firstLine = src.split(/\r?\n/, 1)[0] ?? ''
   const delimiter = [',', ';', '\t'].reduce((best, d) =>
     firstLine.split(d).length > firstLine.split(best).length ? d : best,

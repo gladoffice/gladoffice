@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { flushSync, mount, unmount } from 'svelte'
 import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
@@ -41,6 +43,8 @@ async function withRenderedPage<T>(
   capture: (node: HTMLElement) => Promise<T>,
 ): Promise<T> {
   const container = document.createElement('div')
+  // the editor's stylesheet applies inside its root class only
+  container.className = 'gladoffice-artboard'
   container.style.position = 'fixed'
   container.style.left = '-100000px'
   container.style.top = '0'

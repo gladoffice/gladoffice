@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script module lang="ts">
   import type { Template } from '../types'
 
@@ -70,10 +71,10 @@
   }
 
   const BADGE =
-    'rounded-full bg-ink-900/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm'
+    'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm'
 </script>
 
-<div class="gladoffice-artboard" data-theme={host.theme}>
+<div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
   <div
     {@attach inView(loadOnSight, { rootMargin: '300px' })}
     role="button"
@@ -111,8 +112,7 @@
         <!-- template data: its own palette, not a chrome color -->
         <div
           class="h-full w-full"
-          style:background="linear-gradient(135deg, {meta.palette[0] ?? '#eee'}, {meta
-            .palette[1] ??
+          style:background="linear-gradient(135deg, {meta.palette[0] ?? '#eee'}, {meta.palette[1] ??
             meta.palette[0] ??
             '#ddd'})"
         ></div>
@@ -134,9 +134,11 @@
         </span>
       {/if}
       <div
-        class="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
+        class="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-scrim/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
       >
-        <span class="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow">
+        <span
+          class="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow"
+        >
           {busy ? t('Opening…') : t('Click to edit')}
         </span>
       </div>

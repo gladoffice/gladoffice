@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '@gladoffice/artboard'
 
 // Every shipped asset as a bundled URL (eager: only URL strings, no image bytes)

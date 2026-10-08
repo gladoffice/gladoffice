@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { Pipette, Plus, Trash2 } from 'lucide'
@@ -110,7 +111,7 @@
         <button
           type="button"
           class="flex-1 rounded-md py-1 text-xs font-semibold capitalize {tab === mode
-            ? 'bg-white text-ink-900 shadow-sm'
+            ? 'bg-surface text-ink-900 shadow-sm'
             : 'text-ink-500'}"
           onclick={() => {
             if (mode === 'gradient') switchToGradient()
@@ -127,7 +128,7 @@
   {/if}
 
   {#if tab === 'solid' || !gradient}
-    <HexAlphaPicker color={normalizeHex(solidColor)} onChange={onChange} height={168} />
+    <HexAlphaPicker color={normalizeHex(solidColor)} {onChange} height={168} />
     <div class="mt-2 flex items-center gap-2">
       <span class="text-xs font-medium text-ink-400">HEX</span>
       <HexInput color={normalizeHex(solidColor)} {onChange} />
@@ -228,8 +229,7 @@
         class="rounded-md px-1.5 py-0.5 font-semibold {gradient.type === 'radial'
           ? 'bg-brand-50 text-brand-600'
           : 'bg-ink-100 text-ink-500'}"
-        onclick={() =>
-          updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })}
+        onclick={() => updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })}
       >
         {t('Radial')}
       </button>

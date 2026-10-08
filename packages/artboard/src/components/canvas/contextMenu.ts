@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { editor } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
 import { showContextMenu, type MenuItem } from '../overlays.svelte'

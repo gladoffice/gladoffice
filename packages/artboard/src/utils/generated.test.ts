@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { createIconImage, createQrImage, qrSrc } from './generated'
 import { mapDocColors, replaceColorFn } from './recolor'

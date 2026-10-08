@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
@@ -571,7 +572,10 @@
             ? `left:${line.from}px;top:${line.position}px;width:${line.to - line.from}px;height:0;border-top-width:${1.25 / editor.zoom}px`
             : `top:${line.from}px;left:${line.position}px;height:${line.to - line.from}px;width:0;border-left-width:${1.25 / editor.zoom}px`}
         >
-          <span class="oab-gap-label" style:transform="translate(-50%, -50%) scale({1 / editor.zoom})">
+          <span
+            class="oab-gap-label"
+            style:transform="translate(-50%, -50%) scale({1 / editor.zoom})"
+          >
             {Math.round(line.to - line.from)}
           </span>
         </div>

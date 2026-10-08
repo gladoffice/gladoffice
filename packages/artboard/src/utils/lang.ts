@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { TemplateMeta } from '../types'
 
 /** Display name of a language code in the UI locale ("ar" → "Arabic" in English, "Arabe" in French). */

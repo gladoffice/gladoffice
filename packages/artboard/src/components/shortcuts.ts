@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { editor } from '../store/editorStore.svelte'
 import { createLine, createShape, createText } from '../utils/factory'
 import type { EditorConfig } from './config'
@@ -30,7 +32,9 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
  * work after a click on empty canvas.
  */
 function aimedAt(root: HTMLElement, e: KeyboardEvent): boolean {
-  if (!root.isConnected || root.getClientRects().length === 0) return false
+  if (!root.isConnected) return false
+  // a host that hides the editor (another tab in front) keeps its keys
+  if (typeof root.checkVisibility === 'function' && !root.checkVisibility()) return false
   const target = e.target
   return !(target instanceof Node) || target === document.body || root.contains(target)
 }

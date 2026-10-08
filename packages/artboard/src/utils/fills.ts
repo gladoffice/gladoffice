@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { Fill, GradientFill } from '../types'
 
 export function isGradient(fill: Fill): fill is GradientFill {

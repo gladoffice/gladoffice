@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import qrcode from 'qrcode-generator'
 import type { GeneratedIcon, GeneratedImage, GeneratedQr, ImageElement } from '../types'
 import { createImage } from './factory'

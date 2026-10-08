@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { FileSpreadsheet } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -47,7 +48,7 @@
     close()
   }
 
-  const CODE = 'rounded bg-white px-1 py-0.5 text-xs text-brand-700'
+  const CODE = 'rounded bg-surface px-1 py-0.5 text-xs text-brand-700'
 </script>
 
 <Modal open={ui.dialog === 'bulk'} onClose={close} title={t('Bulk create')} width={520}>

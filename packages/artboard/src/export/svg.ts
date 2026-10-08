@@ -1,8 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
 import { shapeById } from '../data/shapes'
-import { fontAvailability } from '../fonts/catalog'
-import { googleFontsHref } from '../fonts/loader'
+import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -35,6 +36,8 @@ export type MeasureText = (el: TextElement) => TextLine[]
 export interface SvgOptions {
   /** line breaking as the browser lays it out; without it, only explicit line breaks wrap */
   measure?: MeasureText
+  /** font files to embed as data URLs, so the SVG renders the same anywhere */
+  fonts?: EmbeddedFont[]
 }
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
@@ -317,14 +320,6 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`
 }
 
-function fontFamilies(els: CanvasElement[], out = new Set<string>()): Set<string> {
-  for (const el of els) {
-    if (el.type === 'text') out.add(el.fontFamily)
-    if (el.type === 'group') fontFamilies(el.children, out)
-  }
-  return out
-}
-
 export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOptions = {}): string {
   const page = doc.pages[pageIndex]
   const w = doc.width
@@ -332,8 +327,9 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
   const defs = new Defs(`p${pageIndex + 1}-`)
   const background = `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>`
   const body = page.elements.map((el) => elementSvg(el, defs, opts)).join('\n')
-  const fonts = googleFontsHref([...fontFamilies(page.elements)], fontAvailability)
-  const style = fonts ? `<style>@import url(${esc(fonts)});</style>\n` : ''
+  const style = opts.fonts?.length
+    ? `<style>\n${embeddedFontCss(opts.fonts, (f) => fontDataUrl(f.bytes))}\n</style>\n`
+    : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}">
 <defs>
 ${style}${defs}
@@ -351,11 +347,14 @@ export async function exportSvg(
   opts: SvgOptions = {},
 ): Promise<Blob> {
   const ready = await inlineBlobImages(doc)
+  // each SVG stands alone: it carries the font files its own text needs
+  const page = async (i: number) =>
+    pageToSvg(ready, i, { ...opts, fonts: (await collectFonts([ready.pages[i]])).fonts })
   if (pageIndexes.length === 1)
-    return new Blob([pageToSvg(ready, pageIndexes[0], opts)], { type: 'image/svg+xml' })
+    return new Blob([await page(pageIndexes[0])], { type: 'image/svg+xml' })
   const slugs = pageSlugs(ready, { firstIsIndex: false })
   const files: Record<string, Uint8Array> = {}
   for (const i of pageIndexes)
-    files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(pageToSvg(ready, i, opts))
+    files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
   return new Blob([zipSync(files) as BlobPart], { type: 'application/zip' })
 }

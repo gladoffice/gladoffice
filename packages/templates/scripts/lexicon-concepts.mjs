@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
  * Concepts for the multilingual search lexicon: the 800 most frequent English
  * tags in the catalog (minus category ids and language names, which have their

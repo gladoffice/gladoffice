@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The artboard design editor (from artboard, Apache-2.0, same author) and its gallery components.
-// Import `@gladoffice/artboard/styles.css` once wherever any of these components is shown.
+// The scoped stylesheet comes with the entry points (mount and gallery).
 
 // the editor contract (also at `@gladoffice/artboard/mount`)
 export {
@@ -31,18 +31,23 @@ export { pageHeight } from './utils/pages'
 export { serializeDoc, parseOab } from './export/oab'
 export { SIZE_PRESETS } from './data/presets'
 
-// gallery components for the host (Home template strip, template gallery, recent files)
-export { default as TemplateGallery } from './gallery/TemplateGallery.svelte'
-export { default as TemplateStrip } from './gallery/TemplateStrip.svelte'
-export { default as TemplateCard } from './gallery/TemplateCard.svelte'
-export { default as DocThumb } from './gallery/DocThumb.svelte'
-export { pickShelf, pickOnePerCategory } from './gallery/shelves'
-export { getCatalogSearch, prefetchCatalogSearch } from './gallery/catalogSearch'
+// gallery components for the host (Home template strip, template gallery, recent files);
+// also at `@gladoffice/artboard/gallery` without the editor
+export {
+  TemplateGallery,
+  TemplateStrip,
+  TemplateCard,
+  DocThumb,
+  pickShelf,
+  pickOnePerCategory,
+  getCatalogSearch,
+  prefetchCatalogSearch,
+} from './gallery'
 
 // read-only renderers (previews, the template render tool)
 export { default as PageRenderer } from './components/canvas/PageRenderer.svelte'
 export { default as PageThumbnail } from './components/canvas/PageThumbnail.svelte'
-export { ensureDocumentFonts, setFontsBase } from './fonts/loader'
+export { ensureDocumentFonts } from './fonts/loader'
 
 // language and theme of every artboard surface (the editor handle forwards to these)
 export { setLang, t, locale, localized } from './i18n'

@@ -1,8 +1,8 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { TextElement } from '../../types'
   import { ensureFont } from '../../fonts/loader'
-  import { fontAvailability } from '../../fonts/catalog'
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss } from './bridge'
 
   let { el }: { el: TextElement } = $props()
@@ -22,7 +22,7 @@
 
   let node = $state<HTMLElement>()
 
-  $effect(() => ensureFont(el.fontFamily, fontAvailability(el.fontFamily)))
+  $effect(() => void ensureFont(el.fontFamily))
 
   // live canvas: keep the model height in sync with the rendered content (auto-height boxes).
   // Content changes resize the node (observed); moving the box must not re-measure it.
@@ -85,7 +85,13 @@
     }}
   ></div>
 {:else if list}
-  <div bind:this={node} style={textCss(el)}>{#each rows as row, i (i)}<div style:display="flex"><span style:width={LIST_INDENT} style:flex-shrink="0" style:text-align="left">{row.marker}</span><span style:flex="1" style:min-width="0">{row.line || ' '}</span></div>{/each}</div>
+  <div bind:this={node} style={textCss(el)}>
+    {#each rows as row, i (i)}<div style:display="flex">
+        <span style:width={LIST_INDENT} style:flex-shrink="0" style:text-align="left"
+          >{row.marker}</span
+        ><span style:flex="1" style:min-width="0">{row.line || ' '}</span>
+      </div>{/each}
+  </div>
 {:else}
   <div bind:this={node} style={textCss(el)}>{el.text || ' '}</div>
 {/if}

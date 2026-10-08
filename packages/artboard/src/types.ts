@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 /**
  * Artboard document model (from artboard, Apache-2.0).
  *
@@ -32,14 +34,7 @@ export interface Shadow {
 export type ElementLink = { page: string } | { url: string }
 
 export type AnimationEffect =
-  | 'fade'
-  | 'fly-left'
-  | 'fly-right'
-  | 'fly-up'
-  | 'fly-down'
-  | 'zoom'
-  | 'wipe'
-  | 'typewriter'
+  'fade' | 'fly-left' | 'fly-right' | 'fly-up' | 'fly-down' | 'zoom' | 'wipe' | 'typewriter'
 
 /** entrance animation, played in present mode and exported HTML */
 export interface ElementAnimation {

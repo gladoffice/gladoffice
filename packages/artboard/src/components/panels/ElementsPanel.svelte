@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
@@ -119,7 +120,13 @@
             >
               {#if def.pathFor}
                 <!-- aspect-aware shapes preview in a wide box, where their curves differ -->
-                <svg y="22" width="100" height="56" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <svg
+                  y="22"
+                  width="100"
+                  height="56"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                >
                   <path d={def.pathFor(100, 56)} fill="currentColor" fill-rule={def.fillRule} />
                 </svg>
               {:else}

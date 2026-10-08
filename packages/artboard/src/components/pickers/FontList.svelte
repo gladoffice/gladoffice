@@ -1,10 +1,10 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Check, Search } from 'lucide'
   import {
     FONT_CATEGORIES,
     FEATURED_FONTS,
     SCRIPT_FILTERS,
-    fontAvailability,
     fontInfo,
     isCjkScript,
     searchFonts,
@@ -12,21 +12,19 @@
     type FontInfo,
   } from '../../fonts/catalog'
   import { CJK_STYLE_LABELS, type CjkStyle } from '../../fonts/cjkStyles'
-  import { ensureFont, ensurePreviewFont } from '../../fonts/loader'
-  import { locale, t } from '../../i18n'
+  import { ensureFont, ensurePreviewFont, previewable } from '../../fonts/loader'
+  import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
 
   /**
-   * Searchable, virtualized list over the full Google Fonts catalog (~1900 families).
-   * Each visible row lazily loads a tiny subset font so the family name previews in its
-   * own face without downloading everything.
+   * Searchable, virtualized list over the self-hosted families. Each visible row loads
+   * its family (only the Latin file is fetched for the name) so the name previews in its
+   * own face; whole-file CJK families are not previewed (megabytes each).
    */
   let { value, onPick }: { value: string; onPick: (family: string) => void } = $props()
 
   const ROW_HEIGHT = 38
   const LIST_HEIGHT = 332
-  /** Representative glyphs so CJK families preview in their own shapes. */
-  const CJK_PREVIEW_TEXT = '永字八法体験한글'
 
   /** Short per-script sample rendered next to the family name (avoids tofu). */
   function cjkSample(info: FontInfo): string | undefined {
@@ -100,13 +98,21 @@
           {t('All')}
         </button>
         {#each Object.keys(CJK_STYLE_LABELS) as CjkStyle[] as s (s)}
-          <button type="button" onclick={() => filter(() => (cjkStyle = s))} class={chip(cjkStyle === s)}>
+          <button
+            type="button"
+            onclick={() => filter(() => (cjkStyle = s))}
+            class={chip(cjkStyle === s)}
+          >
             {t(CJK_STYLE_LABELS[s])}
           </button>
         {/each}
       {:else}
         {#each FONT_CATEGORIES as c (c.id)}
-          <button type="button" onclick={() => filter(() => (category = c.id))} class={chip(category === c.id)}>
+          <button
+            type="button"
+            onclick={() => filter(() => (category = c.id))}
+            class={chip(category === c.id)}
+          >
             {t(c.label)}
           </button>
         {/each}
@@ -122,7 +128,7 @@
         })
       }}
       aria-label={t('Filter by script')}
-      class="mt-2 w-full cursor-pointer rounded-md border border-ink-200 bg-white px-1.5 py-1 text-xs text-ink-600 outline-none hover:border-ink-300 focus:border-brand-400"
+      class="mt-2 w-full cursor-pointer rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs text-ink-600 outline-none hover:border-ink-300 focus:border-brand-400"
     >
       {#each SCRIPT_FILTERS as s (s.id)}
         <option value={s.id}>{t(s.label)}</option>
@@ -141,9 +147,9 @@
         {@const cjk = supportsCjk(f)}
         <button
           type="button"
-          {@attach () => ensurePreviewFont(f.f, cjk ? CJK_PREVIEW_TEXT : undefined)}
+          {@attach () => ensurePreviewFont(f.f)}
           onclick={() => {
-            ensureFont(f.f, fontAvailability(f.f))
+            void ensureFont(f.f)
             onPick(f.f)
           }}
           class="absolute left-0 flex w-full items-center justify-between px-3 text-left hover:bg-brand-50 {f.f ===
@@ -153,12 +159,18 @@
           style:top="{(start + i) * ROW_HEIGHT}px"
           style:height="{ROW_HEIGHT}px"
         >
-          <span class="truncate text-[15px] text-ink-800" style:font-family="'{f.f}', sans-serif">
+          <span
+            class="truncate text-[15px] text-ink-800"
+            style:font-family={previewable(f.f) ? `'${f.f}', sans-serif` : undefined}
+          >
             {f.f}
           </span>
           <span class="flex shrink-0 items-center gap-1.5">
             {#if cjk}
-              <span class="text-[14px] text-ink-500" style:font-family="'{f.f}', sans-serif">
+              <span
+                class="text-[14px] text-ink-500"
+                style:font-family={previewable(f.f) ? `'${f.f}', sans-serif` : undefined}
+              >
                 {cjkSample(f)}
               </span>
             {/if}

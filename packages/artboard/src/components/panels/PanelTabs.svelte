@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -8,7 +9,7 @@
 </script>
 
 <nav
-  class="flex shrink-0 items-stretch justify-around border-t border-ink-100 bg-white pb-[env(safe-area-inset-bottom)]"
+  class="flex shrink-0 items-stretch justify-around border-t border-ink-100 bg-surface pb-[env(safe-area-inset-bottom)]"
 >
   {#each TABS as tab (tab.id)}
     {@const active = editor.activePanel === tab.id}

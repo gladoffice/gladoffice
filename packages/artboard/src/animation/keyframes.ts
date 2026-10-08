@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import type { AnimationEffect } from '../types'
 
 export const ANIMATION_EFFECTS: AnimationEffect[] = [

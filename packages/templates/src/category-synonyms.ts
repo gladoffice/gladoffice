@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// From artboard (MIT, same author as GladOffice); see NOTICE.
 import type { TemplateCategoryId } from './categories'
 
 /** Lowercase search synonyms per category, across the 24 search languages + common product names */

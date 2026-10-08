@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import {
     Eye,
@@ -135,7 +136,7 @@
                 if (e.key === 'Escape') renamingId = null
               }}
               onclick={(e) => e.stopPropagation()}
-              class="min-w-0 flex-1 rounded border border-brand-300 bg-white px-1 py-0.5 text-xs text-ink-900 outline-none"
+              class="min-w-0 flex-1 rounded border border-brand-300 bg-surface px-1 py-0.5 text-xs text-ink-900 outline-none"
             />
           {:else}
             <span

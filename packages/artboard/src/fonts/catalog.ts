@@ -1,5 +1,7 @@
-import rawCatalog from './catalog.json'
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { cjkStyleOf, type CjkStyle } from './cjkStyles'
+import { HOSTED } from './hosted'
 
 export interface FontInfo {
   /** family name */
@@ -16,7 +18,10 @@ export interface FontInfo {
   s: string[]
 }
 
-export const FONT_CATALOG = rawCatalog as FontInfo[]
+/** The families the picker offers: the self-hosted ones, most popular first */
+export const FONT_CATALOG: FontInfo[] = Object.entries(HOSTED)
+  .map(([f, h]) => ({ f, c: h.category, w: h.weights, i: false, p: h.popularity, s: h.subsets }))
+  .sort((a, b) => a.p - b.p)
 
 const byFamily = new Map(FONT_CATALOG.map((f) => [f.f, f]))
 
@@ -114,7 +119,7 @@ export function searchFonts(
   return list.slice(0, limit)
 }
 
-/** Sensible starting fonts shown before the user searches */
+/** Sensible starting fonts shown before the user searches (only hosted ones are shown) */
 export const FEATURED_FONTS = [
   'Inter',
   'Roboto',

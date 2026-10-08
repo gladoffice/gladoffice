@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE.
 import { ANIMATION_CSS } from '../../animation/keyframes'
 import { PLAYER_SOURCE } from '../../animation/player'
 import type { Timeline } from '../../animation/timeline'
@@ -23,17 +25,14 @@ function json(value: unknown): string {
 
 export interface HeadOptions {
   title: string
-  fontsHref: string | null
+  /** link fonts/fonts.css (the fonts travel inside the export) */
+  fonts: boolean
   css: string
   background?: string
 }
 
-function head({ title, fontsHref, css }: HeadOptions): string {
-  const fonts = fontsHref
-    ? `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${escapeHtml(fontsHref)}">`
-    : ''
+function head({ title, fonts: withFonts, css }: HeadOptions): string {
+  const fonts = withFonts ? '<link rel="stylesheet" href="fonts/fonts.css">' : ''
   return `<!doctype html>
 <html lang="en">
 <head>

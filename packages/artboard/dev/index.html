@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Artboard dev harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      #bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 6px 8px;
+        border-bottom: 1px solid currentColor;
+      }
+      #status {
+        margin-left: auto;
+        opacity: 0.7;
+      }
+      #editor {
+        flex: 1;
+        min-height: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <button id="blank">Blank</button>
+      <input id="template" placeholder="template id" />
+      <button id="from-template">From template</button>
+      <label>Open .oab <input id="open" type="file" accept=".oab" /></label>
+      <button id="save">Save .oab</button>
+      <button id="roundtrip">Save → reopen</button>
+      <select id="lang"></select>
+      <button id="theme">Theme</button>
+      <button id="gallery">Gallery</button>
+      <span id="status"></span>
+    </div>
+    <div id="editor"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

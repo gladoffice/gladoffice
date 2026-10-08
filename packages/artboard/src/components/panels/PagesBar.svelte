@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Copy, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -22,11 +23,11 @@
   }
 
   const PAGE_BTN =
-    'flex h-5 w-5 items-center justify-center rounded bg-white/90 text-ink-600 shadow-sm'
+    'flex h-5 w-5 items-center justify-center rounded bg-surface/90 text-ink-600 shadow-sm'
 </script>
 
 <div
-  class="oab-scroll flex shrink-0 items-end gap-2 overflow-x-auto border-t border-ink-100 bg-white px-3 py-2"
+  class="oab-scroll flex shrink-0 items-end gap-2 overflow-x-auto border-t border-ink-100 bg-surface px-3 py-2"
 >
   {#each doc.pages as page, i (page.id)}
     {@const active = i === editor.pageIndex}
@@ -59,7 +60,7 @@
         onkeydown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
         }}
-        class="group relative cursor-pointer rounded-md bg-white transition-shadow {active
+        class="group relative cursor-pointer rounded-md bg-surface transition-shadow {active
           ? 'ring-2 ring-brand-500'
           : 'ring-1 ring-ink-200 hover:ring-ink-300'} {dragOver === i && dragFrom !== i
           ? 'ring-2 ring-brand-300'
@@ -106,7 +107,9 @@
         </div>
       </div>
       <div
-        class="mt-1 text-center text-[10px] {active ? 'font-semibold text-brand-600' : 'text-ink-400'}"
+        class="mt-1 text-center text-[10px] {active
+          ? 'font-semibold text-brand-600'
+          : 'text-ink-400'}"
       >
         {i + 1}
       </div>
