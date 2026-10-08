@@ -34,7 +34,10 @@ export async function mountEditor(
   installCanvasFontFallback()
   installDocumentFontTail()
   await registerCellFontAliases()
-  await document.fonts.load('16px Calibri', '0123456789')
+  // Chromium rejects with NetworkError when the bundled face cannot be fetched
+  // (e.g. a first offline open before fonts were cached). Measuring with a
+  // fallback face beats refusing to open the workbook.
+  await document.fonts.load('16px Calibri', '0123456789').catch(() => {})
   const bridge = await createSheetsBridge(context)
   const theme = await context.platform.settings.get('theme', 'system')
   if (theme !== 'system') document.documentElement.setAttribute('data-theme', theme)

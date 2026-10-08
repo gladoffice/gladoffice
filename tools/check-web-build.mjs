@@ -31,7 +31,18 @@ for (const kind of ['docs', 'sheets', 'slides', 'markdown', 'html', 'pdf']) {
 }
 for (const file of ['index.html', 'editor.html', 'sw.js', 'editor-preload.json', '_headers'])
   if (!existsSync(resolve(dist, file))) errors.push(`Missing static output ${file}`)
+// Every speculative or precached path must exist: a dangling preload entry is a
+// wasted 404, and one in the shell precache makes cache.addAll() reject install.
+const preload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
+for (const [kind, files] of Object.entries(preload.editors))
+  for (const file of files)
+    if (!existsSync(resolve(dist, file))) errors.push(`Preload for ${kind} names missing ${file}`)
 const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
+const shellList = /const SHELL = (\[[^\]]*\])/.exec(worker)
+if (!shellList) errors.push('Service worker shell precache list not found')
+else
+  for (const file of JSON.parse(shellList[1]))
+    if (!existsSync(resolve(dist, file))) errors.push(`Shell precache names missing ${file}`)
 for (const requirement of [
   'request.method',
   'url.origin',

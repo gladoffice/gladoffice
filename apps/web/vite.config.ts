@@ -194,50 +194,77 @@ function staticOutput(): Plugin {
   let bundleWritten = false
   return {
     name: 'gladoffice-static-output',
-    generateBundle(_options, bundle) {
-      const chunks = Object.values(bundle).filter(
-        (entry): entry is OutputChunk => entry.type === 'chunk',
-      )
-      const shell = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/index.html'))
-      if (!shell) this.error('The initial shell entry is missing.')
-      initialAssets = [...chunksFor(bundle, shell.fileName)]
-      const runtime = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/editor.html'))
-      if (!runtime) this.error('The isolated editor bootstrap entry is missing.')
-      runtimeAssets = [...chunksFor(bundle, runtime.fileName)]
-      moduleGraph = {
-        ...workerModuleGraph,
-        ...Object.fromEntries(
-          chunks.map((chunk) => [chunk.fileName, Object.keys(chunk.modules).map(moduleProvenance)]),
-        ),
-      }
-      editorAssets = Object.fromEntries(
-        editorKinds.map((kind) => {
-          const chunk = findSourceChunk(chunks, `/apps/${kind}/src/web/index.ts`)
-          if (!chunk) this.error(`Missing editor source in emitted graph: ${kind}`)
-          if (!hasLazyProvenance(chunks, chunk.fileName))
-            this.error(`Editor ${kind} has no dynamic-import provenance.`)
-          if (initialAssets.includes(chunk.fileName))
-            this.error(`Editor ${kind} entered the initial shell dependency graph.`)
-          // Fonts remain demand-loaded, including CJK unicode-range subsets.
-          return [
-            kind,
-            [...chunksFor(bundle, chunk.fileName)].filter((file) =>
-              /\.(?:js|css|wasm)$/.test(file),
-            ),
-          ]
-        }),
-      )
-      // Vite worker binaries are emitted assets and may not appear in the
-      // parent chunk's importedAssets metadata. Include the known engine binary
-      // explicitly so precompile remains after-paint and off the main thread.
-      for (const file of Object.keys(bundle)) {
-        if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) editorAssets.sheets.push(file)
-      }
-      this.emitFile({
-        type: 'asset',
-        fileName: 'editor-preload.json',
-        source: JSON.stringify({ license: 'SPDX-License-Identifier: Apache-2.0', editors: editorAssets }),
-      })
+    // Run after Vite's own generateBundle cleanup: vite:css-post deletes the
+    // JS shells of CSS-only chunks there, and naming one of those here would
+    // put a missing file in the preload manifest and the shell precache.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const chunks = Object.values(bundle).filter(
+          (entry): entry is OutputChunk => entry.type === 'chunk',
+        )
+        const shell = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/index.html'))
+        if (!shell) this.error('The initial shell entry is missing.')
+        initialAssets = [...chunksFor(bundle, shell.fileName)]
+        const runtime = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/editor.html'))
+        if (!runtime) this.error('The isolated editor bootstrap entry is missing.')
+        runtimeAssets = [...chunksFor(bundle, runtime.fileName)]
+        moduleGraph = {
+          ...workerModuleGraph,
+          ...Object.fromEntries(
+            chunks.map((chunk) => [
+              chunk.fileName,
+              Object.keys(chunk.modules).map(moduleProvenance),
+            ]),
+          ),
+        }
+        editorAssets = Object.fromEntries(
+          editorKinds.map((kind) => {
+            const chunk = findSourceChunk(chunks, `/apps/${kind}/src/web/index.ts`)
+            if (!chunk) this.error(`Missing editor source in emitted graph: ${kind}`)
+            if (!hasLazyProvenance(chunks, chunk.fileName))
+              this.error(`Editor ${kind} has no dynamic-import provenance.`)
+            if (initialAssets.includes(chunk.fileName))
+              this.error(`Editor ${kind} entered the initial shell dependency graph.`)
+            // Fonts remain demand-loaded, including CJK unicode-range subsets.
+            return [
+              kind,
+              [...chunksFor(bundle, chunk.fileName)].filter((file) =>
+                /\.(?:js|css|wasm)$/.test(file),
+              ),
+            ]
+          }),
+        )
+        // Vite worker binaries are emitted assets and may not appear in the
+        // parent chunk's importedAssets metadata. Include the known engine binary
+        // explicitly so precompile remains after-paint and off the main thread.
+        for (const file of Object.keys(bundle)) {
+          if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) editorAssets.sheets.push(file)
+        }
+        // Worker scripts are emitted assets too, reached only through
+        // new URL('<name>.js', import.meta.url) in chunk code. Without them a
+        // prefetched editor still cannot start its engine for a first offline open.
+        const workerScripts = Object.values(bundle)
+          .filter((entry) => entry.type === 'asset' && /\.m?js$/.test(entry.fileName))
+          .map((entry) => entry.fileName)
+        for (const files of Object.values(editorAssets)) {
+          for (const file of [...files]) {
+            const entry = bundle[file]
+            if (entry?.type !== 'chunk') continue
+            for (const worker of workerScripts)
+              if (!files.includes(worker) && entry.code.includes(`"${worker.split('/').pop()}"`))
+                files.push(worker)
+          }
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: 'editor-preload.json',
+          source: JSON.stringify({
+            license: 'SPDX-License-Identifier: Apache-2.0',
+            editors: editorAssets,
+          }),
+        })
+      },
     },
     writeBundle() {
       bundleWritten = true
