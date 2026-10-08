@@ -44,7 +44,7 @@
 - **Theme tokens only** in component CSS (`check-theme-colors`).
 - **English** in code and tracked docs (`check-english-comments`).
 - **Licence headers and inventory:** `npm run licenses` and
-  `tools/gen-third-party-notices.mjs`.
+  `tools/gen-web-notices.mjs`.
 
 ## Release checks (manual, before each release)
 
