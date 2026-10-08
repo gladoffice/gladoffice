@@ -205,3 +205,44 @@ test('docs: an untouched document closes without asking to save', async ({ page 
   await expect(page.getByRole('dialog').filter({ hasText: 'Save your changes?' })).toHaveCount(0)
   await expect(page.locator('iframe[data-editor-kind="docs"]')).toHaveCount(0)
 })
+
+test('docs: unsaved edits survive a reload and still ask to save on close', async ({ page }) => {
+  await openFile(
+    page,
+    resolve(repoRoot, 'apps/docs/tests/pagination-corpus/docx/kitchen-sink.docx'),
+  )
+  const frame = await editor(page, 'docs')
+  await expectRendered(frame, 'docs')
+  await frame.locator('.tiptap p').first().click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' recovered edit')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  // The shell writes a local recovery copy shortly after an edit; wait for it.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            new Promise<number>((resolve) => {
+              const open = indexedDB.open('gladoffice-browser-v1')
+              open.onerror = () => resolve(0)
+              open.onsuccess = () => {
+                const db = open.result
+                if (!db.objectStoreNames.contains('autosaves')) return resolve(0)
+                const count = db.transaction('autosaves').objectStore('autosaves').count()
+                count.onsuccess = () => resolve(count.result)
+                count.onerror = () => resolve(0)
+              }
+            }),
+        ),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0)
+  await page.reload()
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await page.locator('.tab.is-dirty').click()
+  const restored = await editor(page, 'docs')
+  await expect(restored.locator('.tiptap').first()).toContainText('recovered edit')
+  await page.locator('.tab[aria-selected="true"] .tab-close').click()
+  await expect(page.getByRole('dialog').filter({ hasText: 'Save your changes?' })).toBeVisible()
+})

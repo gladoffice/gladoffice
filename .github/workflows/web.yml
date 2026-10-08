@@ -34,6 +34,9 @@ jobs:
         run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - name: Build spreadsheet engine
         run: npm run build -w @gladoffice/xlsx-wasm
+      # Generated, not committed: the CLI suite and the browser fixture corpus read them.
+      - name: Generate sheets fixtures
+        run: npm run fixtures -w @gladoffice/sheets
       - name: Typecheck all upstream and browser workspaces
         run: npm run typecheck:all
       - name: All upstream and browser unit tests

@@ -23,15 +23,17 @@
 
 ## 已完成（本机，`local/ubuntu-completion`）
 
-- [x] 完整 `npm run build`（Rust/WASM + Web）、`check:web`、`typecheck:all` 通过；`lint` 0 错误（13 条已有警告）。
+- [x] 完整 `npm run build`（Rust/WASM + Web）、`check:web`、`typecheck:all` 通过；`lint` 0 错误（13 条已有警告）；`licenses`、`check:theme-colors`、`check:skill-version` 通过。
+- [x] CI（`web.yml`）在单元测试和 E2E 之前先生成 Sheets fixture。CLI 测试和新增的 E2E 都依赖它，之前 CI 里缺这一步。
 - [x] 单元测试 30 个包全部通过（16,530 通过、43 跳过）。云端失败的 CLI/Shell（Unix socket）和 html2docx（Chromium）在本机都过了。
-- [x] 生产 E2E：Chromium、Firefox、WebKit 各 44/44。
+- [x] 生产 E2E：Chromium、Firefox、WebKit 各 44/44；之后新增的刷新恢复用例也在三个引擎上单独跑过。
 - [x] 新增 E2E 覆盖：
   - 12 个上游 OOXML fixture 原样往返。
   - 编辑后未改动的 ZIP 成员逐字节保留。
   - 六个编辑器在手机宽度下正常显示。
   - 四个编辑器预取后首次离线新建。
   - DOCX 打开后保持干净，未修改时关闭不提示保存。
+  - 编辑后刷新页面，未保存内容能恢复，关闭时仍会询问保存。
 - [x] 各包浏览器测试三引擎通过：platform、ai-web、docs、xlsx-wasm、PDF 往返。
 - [x] Lighthouse desktop（本机）：性能、无障碍、最佳实践、SEO 均 100（浅色、深色）。
 - [x] 修复的产品问题：
@@ -59,9 +61,12 @@
 - [ ] **分支整理**：
   - 是否把 `local/ubuntu-completion` 合回 `main`？它包含导入分支。
   - 是否删除已合并的 9 个 `web-*` 分支？
-- [ ] **CI 格式检查**：`handoff/` 里的证据文件必须逐字节保持原样（哈希记在各自的 MANIFEST），而 CI 的 `format:check` 会对改动过的文件跑 prettier。推到公开仓库前二选一：
-  - 把 `handoff/` 加进 `.prettierignore`。这是上游文件，改动要按许可规则登记。
-  - 不把 `handoff/` 推上去。
+- [ ] **推送前的两项 CI 检查**（本机已实测）：
+  - `format:check -- --base main` 会对 `handoff/` 下 28 个文件报格式问题。这些证据文件必须逐字节保持原样（哈希记在各自的 MANIFEST），不能用 prettier 改写。
+  - `check:english-comments` 要求被跟踪的 `.md` 里不能有中文。会报错的有：`TODO.md`、`handoff/` 下的中文交接文档、本机证据 README。
+  - 二选一：
+    - 把 `handoff/` 加进 `.prettierignore`、加进 `tools/check-english-comments.mjs` 的排除列表，并把 `TODO.md` 改成英文。这两个文件都是上游文件，改动要按许可规则登记。
+    - 不把 `handoff/` 和 `TODO.md` 推到公开仓库。
 - [ ] **`.nvmrc`** 还写着 22，实际验证用的是 Node 24。是否改成 24？
 - [ ] **`.handoff-archive/`** 里的原始 5 个分片（约 100 MB）与仓库内容重复，确认不需要后可以删除。
 
