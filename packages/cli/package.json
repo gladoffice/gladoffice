@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "prepack": "node build.mjs",
+    "prepack": "node build.mjs --clean",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

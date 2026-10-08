@@ -3,11 +3,19 @@
 // Bundles the CLI and every workspace engine it uses into one CommonJS file,
 // dist/gladoffice.cjs, and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, the agent skill, the design catalog and the
-// licenses (dist/gladoffice.cjs.LEGAL.txt collects the bundled modules' license
-// comments). jsdom stays external (it reads its own files at run time) and is
+// licenses (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
+// jsdom stays external (it reads its own files at run time) and is
 // the package's only runtime dependency.
 import { build } from 'esbuild'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -59,8 +67,9 @@ async function bundle() {
         'run `npm run build:wasm` at the repository root for the spreadsheet engine',
     )
   }
-  rmSync(dist, { recursive: true, force: true })
-  await build({
+  // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
+  if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
+  const { metafile } = await build({
     entryPoints: [join(here, 'src/cli.ts')],
     outfile: CLI_BUNDLE,
     bundle: true,
@@ -78,8 +87,9 @@ async function bundle() {
       js: "const __cliImportMetaUrl = require('node:url').pathToFileURL(__filename).href;",
     },
     jsx: 'automatic',
-    // the licenses of every bundled module, in one file beside the bundle
-    legalComments: 'linked',
+    // third-party licenses go to THIRD-PARTY-LICENSES.txt (below), not into the bundle
+    legalComments: 'none',
+    metafile: true,
     external: ['jsdom'],
     loader: {
       '.css': 'empty',
@@ -96,6 +106,28 @@ async function bundle() {
     copyFileSync(from, join(dist, to))
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
+  writeFileSync(join(dist, 'THIRD-PARTY-LICENSES.txt'), thirdPartyLicenses(metafile))
+}
+
+/** Name, version, license and license text of every npm package the bundle contains. */
+function thirdPartyLicenses(metafile) {
+  const dirs = new Set()
+  for (const input of Object.keys(metafile.inputs)) {
+    const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)
+    if (m) dirs.add(resolve(here, m[1]))
+  }
+  const sections = []
+  for (const dir of [...dirs].sort()) {
+    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+    const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f))
+    const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `License: ${pkg.license}`
+    sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})\n\n${text}`)
+  }
+  return (
+    'gladoffice bundles the following third-party packages.\n\n' +
+    sections.join(`\n\n${'-'.repeat(72)}\n\n`) +
+    '\n'
+  )
 }
 
 /**

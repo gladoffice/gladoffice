@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 // The gladoffice launcher: runs the bundle in dist/. In a repository checkout
-// the bundle is (re)built first when it is missing or older than the CLI
-// sources, so `node packages/cli/bin/gladoffice` always runs the current code.
+// the bundle is (re)built first when it is missing or older than the sources
+// it is made from, so `node packages/cli/bin/gladoffice` always runs the current
+// code.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -11,20 +12,39 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const bundle = join(root, 'dist', 'gladoffice.cjs')
-const sources = join(root, 'src')
 
-function newestSource(dir) {
-  let newest = 0
+/** Source folders the bundle is built from (relative to the repository root). */
+const SOURCES = [
+  'packages/cli/src',
+  'packages/docx-engine/src',
+  'packages/pdf2docx/src',
+  'packages/pipelines/src',
+  'packages/pptx-engine/src',
+  'packages/pptx-ops/src',
+  'packages/pptx-render/src',
+  'packages/xlsx-gateway/src',
+  'packages/artboard/src/utils',
+  'packages/artboard/src/export',
+  'packages/templates/scripts',
+  'apps/docs/src/renderer/ai',
+  'apps/docs/src/renderer/editor',
+  'skills/gladoffice',
+]
+
+function newest(dir) {
+  let time = 0
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
-    newest = Math.max(newest, entry.isDirectory() ? newestSource(path) : statSync(path).mtimeMs)
+    time = Math.max(time, entry.isDirectory() ? newest(path) : statSync(path).mtimeMs)
   }
-  return newest
+  return time
 }
 
-if (existsSync(join(root, 'build.mjs')) && existsSync(sources)) {
-  const stale = !existsSync(bundle) || statSync(bundle).mtimeMs < newestSource(sources)
-  if (stale) {
+if (existsSync(join(root, 'build.mjs'))) {
+  const repo = join(root, '..', '..')
+  const dirs = SOURCES.map((d) => join(repo, d)).filter((d) => existsSync(d))
+  const built = existsSync(bundle) ? statSync(bundle).mtimeMs : 0
+  if (dirs.some((d) => newest(d) > built)) {
     process.stderr.write('gladoffice: building dist/gladoffice.cjs from the checkout…\n')
     const r = spawnSync(process.execPath, [join(root, 'build.mjs')], { stdio: ['ignore', 2, 2] })
     if (r.status !== 0) process.exit(r.status ?? 3)
