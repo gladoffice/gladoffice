@@ -4,18 +4,15 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "Local project-based document storage and chat history persistence (no Electron dependency)",
+  "description": "Types of the desktop project and chat-history API the editors still reference (the Node store was removed with the desktop app)",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "typescript": "^5.9.3"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
 }

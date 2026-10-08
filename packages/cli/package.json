@@ -23,7 +23,6 @@
   },
   "dependencies": {
     "@gladoffice/ai-provider": "*",
-    "@gladoffice/ai-search": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/pipelines": "*",

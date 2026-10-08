@@ -7,8 +7,8 @@
  * Gemini native output / Imagen predict, DashScope multimodal-generation
  * (Qwen-Image) and MiniMax image_generation. Understanding speaks two: OpenAI
  * chat completions (video via a video_url part where the vendor accepts one)
- * and Gemini generateContent (inline or Files API). LegacyCloud is not here — its
- * tools go through the gsk CLI in @gladoffice/ai-search.
+ * and Gemini generateContent (inline or Files API). LegacyCloud has no media
+ * protocol here.
  */
 
 import { aiFetch } from './fetch'

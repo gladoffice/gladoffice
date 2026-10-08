@@ -43,7 +43,7 @@ export function remoteInstructions(baseUrl: string): string {
   return [
     ABOUT,
     `This server runs on another machine: paths you know are not visible to it. To work on a file you have, upload it first (curl -T report.docx ${base}/files/ — the reply carries its url) and pass that url wherever a tool takes a file; any other http(s) URL the server can reach works too. Relative paths and deck folders live in a private scratch directory of this session.`,
-    'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes. Only search, image and media send data to the cloud provider configured in GladOffice.',
+    'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
     ...WORKFLOW,
   ].join('\n')
 }
@@ -111,7 +111,7 @@ export async function createMcpServer(
         inputSchema: toolShape(tool, ctx.mode, typed),
         annotations: {
           readOnlyHint: tool.readOnly === true,
-          openWorldHint: tool.openWorld === true,
+          openWorldHint: false,
         },
       },
       async (args) => {

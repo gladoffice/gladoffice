@@ -38,10 +38,6 @@ gladoffice convert report.docx --to html               # the Word editor's stand
 gladoffice convert page.html --to docx                 # html2docx, same as the HTML app's Export as Word
 gladoffice convert report.docx --to md                 # GFM via the markdown editor's serializer
 gladoffice convert book.xlsx --to csv [--sheet Data]   # one sheet, cell text as displayed, UTF-8 BOM, CRLF
-gladoffice capabilities --json                        # which cloud features GladOffice has configured (no network call)
-gladoffice search "electron headless export" [--images] [--max 6] --json
-gladoffice image "isometric office, soft light" --aspect 16:9 --out hero.png
-gladoffice media photo.jpg --ask "What text is in this picture?" --json
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json   # blocks (--full: whole text), comment threads, tracked changes, header/footer text
 gladoffice docs apply report.docx --ops ops.json [--dry-run]           # apply_ops entries + insert_content / replace_blocks / insert_image / insert_chart / edit_chart / set_header_footer / reply_comment / resolve_comment
 gladoffice docs check report.docx --json                               # fields without results, broken bookmark references, stale TOC, missing images, empty charts/headings, heading level skips, placeholder text, pending revisions, open comments; exit 0
@@ -192,7 +188,7 @@ Independently of the PATH, every launch of the packaged app writes the launcher 
 - `src/registry.ts` — `CommandDef` table (`name`, `usage`, `run`), the single
   place future entry points (in-app AI, MCP) dispatch through.
 - `src/commands/` — `info`, `convert`, `create`, `render`, `slides`, `sheet`, `docs`,
-  `guide`, `open`, `capabilities`, `search`, `image`, `media`, `install-cli`.
+  `guide`, `open`, `install-cli`.
 - `src/dom.ts` — the jsdom bootstrap the Word/Markdown paths need.
 - `src/formats/` — thin adapters over `@gladoffice/pdf2docx`, the xlsx sidecar
   and the sheets CSV importer.
@@ -218,21 +214,6 @@ Independently of the PATH, every launch of the packaged app writes the launcher 
   `status`, `code`, `output_path`, `ms`, `cwd`) to
   `~/.gladoffice/cli-audit.jsonl`, rotated at 2 MB. `GLADOFFICE_AUDIT_LOG=<path>`
   redirects it, `GLADOFFICE_AUDIT_LOG=off` disables it.
-
-## Cloud commands
-
-`search`, `image` and `media` reuse the editors' provider routing. Search uses
-the selected Serper / Serply / Tavily / Parallel provider when its key is configured;
-otherwise LegacyCloud is the default when signed in (`~/.gladoffice/auth.json`)
-and cloud tools are on, then Parallel's free, rate-limited Search MCP, then
-DuckDuckGo. Parallel
-and Tavily provide web search only. Image generation and media analysis use
-the corresponding provider chosen in the app's AI settings
-(`GladOffice/ai-settings.json` in the platform config directory, override with
-`GLADOFFICE_AI_SETTINGS`). `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` are honoured.
-Search results, image bytes and analysis text come back in the JSON `detail`;
-`image` also writes the file. These are the only commands that send data off
-the machine.
 
 ## Build and run in a checkout
 
