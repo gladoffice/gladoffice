@@ -18,7 +18,10 @@ electron-builder.env
 /.task/
 /docs-archive/
 .idea/
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/make-templates/
 
 # Local build artifacts dropped in the repo root
 /*.dmg
