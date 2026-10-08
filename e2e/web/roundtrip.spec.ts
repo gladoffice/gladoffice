@@ -24,6 +24,40 @@ const fixtures: { kind: Kind; path: string }[] = [
   { kind: 'sheets', path: 'apps/shell/build/shell-new/blank.xlsx' },
   { kind: 'slides', path: 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx' },
 ]
+async function renderedSlideLines(
+  frame: import('@playwright/test').FrameLocator,
+): Promise<string[]> {
+  return frame.locator('body').evaluate(async () => {
+    const api = (window as unknown as { slidesApi: { getRenderSlides(): Promise<unknown> } })
+      .slidesApi
+    const lines: string[] = []
+    const visit = (value: unknown): void => {
+      if (Array.isArray(value)) {
+        value.forEach(visit)
+      } else if (value && typeof value === 'object') {
+        const record = value as Record<string, unknown>
+        if (Array.isArray(record.runs)) {
+          // Layout splits words and spaces into individual glyph runs. Read
+          // the ordered rendered line, not an incidental JSON representation.
+          lines.push(
+            record.runs
+              .map((run: unknown) => {
+                if (!run || typeof run !== 'object') return ''
+                const text = (run as Record<string, unknown>).text
+                return typeof text === 'string' ? text : ''
+              })
+              .join(''),
+          )
+        } else {
+          Object.values(record).forEach(visit)
+        }
+      }
+    }
+    visit(await api.getRenderSlides())
+    return lines
+  })
+}
+
 async function assertFixtureRendered(
   frame: import('@playwright/test').FrameLocator,
   kind: Kind,
@@ -54,15 +88,7 @@ async function assertFixtureRendered(
   } else if (kind === 'slides') {
     await expect(frame.locator('.stage-wrap .konvajs-content canvas').first()).toBeVisible()
     await expect(frame.locator('.slide-list [role="option"]')).toHaveCount(5)
-    await expect
-      .poll(() =>
-        frame.locator('body').evaluate(async () => {
-          const api = (window as unknown as { slidesApi: { getRenderSlides(): Promise<unknown> } })
-            .slidesApi
-          return JSON.stringify(await api.getRenderSlides())
-        }),
-      )
-      .toContain('Q3 Business Review')
+    await expect.poll(() => renderedSlideLines(frame)).toContain('Q3 Business Review')
   }
 }
 
@@ -170,12 +196,7 @@ test('slides: insert text, save and reopen presentation content', async ({ page 
   await openFile(page, saved.path)
   const reopened = await editor(page, 'slides')
   await expect(reopened.locator('.konvajs-content canvas').first()).toBeVisible()
-  const result = await reopened.locator('body').evaluate(async () => {
-    const api = (window as unknown as { slidesApi: { getRenderSlides(): Promise<unknown> } })
-      .slidesApi
-    return JSON.stringify(await api.getRenderSlides())
-  })
-  expect(result).toContain('GladOffice slide roundtrip')
+  await expect.poll(() => renderedSlideLines(reopened)).toContain('GladOffice slide roundtrip')
 })
 
 test('pdf: annotate, save and reopen a valid PDF', async ({ page }, testInfo) => {
