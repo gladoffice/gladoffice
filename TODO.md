@@ -10,19 +10,19 @@
 
 ## 阶段台账
 
-| 阶段 | 内容                                                                              | 状态   |
-| ---- | --------------------------------------------------------------------------------- | ------ |
-| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 进行中 |
-| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 未开始 |
-| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始 |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 未开始 |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 未开始 |
-| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始 |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始 |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始 |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始 |
-| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 未开始 |
-| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 未开始 |
+| 阶段 | 内容                                                                              | 状态               |
+| ---- | --------------------------------------------------------------------------------- | ------------------ |
+| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 进行中（子 agent） |
+| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成             |
+| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 未开始             |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 未开始             |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 未开始             |
+| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始             |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始             |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始             |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始             |
+| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 未开始             |
+| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 未开始             |
 
 ## 阶段 0 明细
 
@@ -32,9 +32,17 @@
 - [ ] 根 `package.json` 的脚本只列还存在的工作区
 - [ ] 门槛：`npm install`、`typecheck:all`、`test:all`、`build:web` 都通过，Chromium E2E 69/69
 
+## 阶段 1 结果
+
+- 外壳改为 Svelte 5（runes）：`apps/web/src/App.svelte`、`components/`、`lib/*.svelte.ts`。旧的 `main.ts` 逻辑原样搬进 `lib/workspace.svelte.ts`。
+- 语言菜单：鼠标悬停、点按或键盘都能打开；切换时实时生效、不刷新页面，打开的编辑器（包括 iframe 里的 React 编辑器）同时切换。
+- Ctrl/⌘K 命令面板，在编辑器里按也能打开。
+- 支持把编辑器直接挂在页面里（不用 iframe）：`page-editors.ts` 加 `mountInPage`，留给 Code & Text、Design 等 Svelte 编辑器用。
+- 首屏 JS 从 19.6 增至 36.0 KiB Brotli（多了 Svelte 运行时），预算 150 KB。
+
 ## 基线数字
 
-- 首屏 JS：19.6 KiB Brotli（`legacy-web-v0`）。预算 150 KB。
+- 首屏 JS：36.0 KiB Brotli（阶段 1 Svelte 外壳；`legacy-web-v0` 时为 19.6）。预算 150 KB。
 - E2E：69 个用例，三引擎全绿（`legacy-web-v0`）。
 
 ## 需要你自己做或决定的（不阻塞开发）

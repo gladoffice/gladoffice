@@ -135,4 +135,11 @@ export default {
   offlineCacheFull:
     'Le cache hors ligne est indisponible ou plein. Vous pouvez continuer à travailler en ligne ; enregistrez les fichiers importants sur votre appareil.',
   offlineCacheFailed: 'Le cache hors ligne est indisponible : {error}',
+  saveAs: 'Enregistrer sous',
+  switchToTab: 'Basculer vers {name}',
+  languageNamed: 'Langue : {name}',
+  languageLoadFailed: 'Impossible de charger cette langue. Vérifiez votre connexion et réessayez.',
+  commandPalette: 'Commandes',
+  commandSearch: 'Saisissez une commande',
+  noCommands: 'Aucune commande correspondante',
 } satisfies ShellStrings

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { createHash } from 'node:crypto'
 import { builtinModules, createRequire } from 'node:module'
 import {
@@ -526,8 +527,17 @@ export default defineConfig({
   root: appRoot,
   base: './',
   publicDir: resolve(appRoot, 'public'),
-  plugins: [webBoundary(), staticOutput(), productionPreviewHeaders(), retireServiceWorkerInDev()],
-  resolve: { alias: workspaceAliases(), conditions: ['browser', 'module', 'import', 'default'] },
+  plugins: [
+    svelte(),
+    webBoundary(),
+    staticOutput(),
+    productionPreviewHeaders(),
+    retireServiceWorkerInDev(),
+  ],
+  resolve: {
+    alias: workspaceAliases(),
+    conditions: ['browser', 'module', 'import', 'default', 'development|production'],
+  },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },
   worker: { format: 'es', plugins: () => [webBoundary(), captureWorkerGraph()] },

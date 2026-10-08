@@ -121,4 +121,11 @@ export default {
   reloadConfirm: '有些文件有未保存的更改。请先保存再重新加载。仍要重新加载吗？',
   offlineCacheFull: '离线缓存不可用或已满。你可以继续在线使用；重要文件请保存到你的设备。',
   offlineCacheFailed: '离线缓存不可用：{error}',
+  saveAs: '另存为',
+  switchToTab: '切换到 {name}',
+  languageNamed: '语言：{name}',
+  languageLoadFailed: '此语言无法加载。请检查网络连接后重试。',
+  commandPalette: '命令',
+  commandSearch: '输入命令',
+  noCommands: '没有匹配的命令',
 } satisfies ShellStrings

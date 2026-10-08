@@ -131,4 +131,12 @@ export default {
   offlineCacheFull:
     'De offline cache is niet beschikbaar of vol. Je kunt online blijven werken; sla belangrijke bestanden op je apparaat op.',
   offlineCacheFailed: 'De offline cache is niet beschikbaar: {error}',
+  saveAs: 'Opslaan als',
+  switchToTab: 'Overschakelen naar {name}',
+  languageNamed: 'Taal: {name}',
+  languageLoadFailed:
+    'Deze taal kan niet worden geladen. Controleer je verbinding en probeer het opnieuw.',
+  commandPalette: 'Opdrachten',
+  commandSearch: 'Typ een opdracht',
+  noCommands: 'Geen overeenkomende opdrachten',
 } satisfies ShellStrings

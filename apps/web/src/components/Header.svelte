@@ -1,0 +1,120 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { gladofficeLogo } from '../brand'
+  import { fileTile, githubMark, icon } from '../icons'
+  import { t } from '../i18n/runtime.svelte'
+  import { theme, toggleTheme } from '../lib/theme.svelte'
+  import { notify } from '../lib/notices.svelte'
+  import { messageForError } from '../file-kind'
+  import { workspace, activate, closeTab, type Tab } from '../lib/workspace.svelte'
+  import LanguageMenu from './LanguageMenu.svelte'
+
+  let { onAiSettings }: { onAiSettings(): void } = $props()
+
+  let online = $state(navigator.onLine)
+  let strip: HTMLElement
+
+  function tabKeydown(event: KeyboardEvent, tab: Tab): void {
+    if (event.key === 'Delete') {
+      event.preventDefault()
+      void closeTab(tab)
+      return
+    }
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    const buttons = [...strip.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const index = buttons.indexOf(event.currentTarget as HTMLButtonElement)
+    if (index < 0) return
+    event.preventDefault()
+    // Visual order flips in right-to-left layouts.
+    const forward = (event.key === 'ArrowRight') !== (document.dir === 'rtl')
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? buttons.length - 1
+          : (index + (forward ? 1 : -1) + buttons.length) % buttons.length
+    buttons[next].focus()
+    buttons[next].click()
+  }
+  function toggle(): void {
+    toggleTheme().catch((error) =>
+      notify(t('themeSaveFailed', { error: messageForError(error) }), true),
+    )
+  }
+</script>
+
+<svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
+
+<header class="shell-bar">
+  <button
+    class="brand"
+    aria-label={t('brandHome')}
+    aria-current={workspace.active === 'home' ? 'page' : undefined}
+    onclick={() => activate('home')}>{@html gladofficeLogo}</button
+  >
+  <div class="tab-strip" role="tablist" aria-label={t('openTabs')} bind:this={strip}>
+    {#each workspace.tabs as tab (tab.id)}
+      <button
+        id="tab-{tab.id}"
+        class="tab {tab.kind}"
+        class:is-dirty={tab.dirty}
+        role="tab"
+        aria-controls="panel-{tab.id}"
+        aria-selected={workspace.active === tab.id}
+        tabindex={workspace.active === tab.id ? 0 : -1}
+        title="{tab.title} — {tab.status}"
+        onclick={(event) =>
+          (event.target as Element).closest('.tab-close') ? closeTab(tab) : activate(tab.id)}
+        onauxclick={(event) => {
+          if (event.button === 1) {
+            event.preventDefault()
+            void closeTab(tab)
+          }
+        }}
+        onkeydown={(event) => tabKeydown(event, tab)}
+        >{@html fileTile(tab.kind)}<span class="tab-title">{tab.title}</span><span
+          class="dirty-dot"
+          aria-label={t('unsavedChanges')}
+        ></span><span
+          class="tab-close"
+          role="button"
+          tabindex="-1"
+          aria-label={t('closeTab', { name: tab.title })}>{@html icon('close')}</span
+        ></button
+      >
+    {/each}
+  </div>
+  <div class="shell-tools">
+    <span
+      class="connection"
+      class:is-offline={!online}
+      id="connection"
+      role="status"
+      aria-label={t('connectionStatus')}>{online ? '' : t('offline')}</span
+    >
+    <LanguageMenu />
+    <button
+      class="icon-button"
+      id="theme-button"
+      aria-label={t(theme.effective === 'dark' ? 'themeIsDark' : 'themeIsLight')}
+      title={t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark')}
+      onclick={toggle}>{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
+    >
+    <button
+      class="icon-button"
+      id="ai-button"
+      aria-label={t('aiSettings')}
+      title={t('aiSettingsTip')}
+      onclick={onAiSettings}>{@html icon('ai')}</button
+    >
+    <a
+      class="icon-button"
+      id="github-link"
+      href="https://github.com/gladoffice/gladoffice"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t('github')}
+      title={t('github')}>{@html githubMark()}</a
+    >
+  </div>
+</header>

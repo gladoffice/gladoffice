@@ -15,6 +15,7 @@ export type ShellToEditor =
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   | { type: 'focus' }
   | { type: 'theme'; theme: string }
+  | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean }
   | { type: 'dispose' }
 
@@ -29,7 +30,7 @@ export type EditorToShell =
   | { type: 'failed'; message: string; requestId?: string }
   | { type: 'dropped-files'; files: File[] }
   | { type: 'new-document'; kind: EditorKind }
-  | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' }
+  | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
 
 /** Editor frames hide every AI surface until a provider is configured. */
 export function setAiAvailable(available: boolean): void {

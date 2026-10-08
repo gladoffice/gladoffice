@@ -128,4 +128,11 @@ export default {
   offlineCacheFull:
     'ऑफ़लाइन कैश उपलब्ध नहीं है या भर गया है। आप ऑनलाइन काम जारी रख सकते हैं; ज़रूरी फ़ाइलें अपने डिवाइस पर सेव करें।',
   offlineCacheFailed: 'ऑफ़लाइन कैश उपलब्ध नहीं है: {error}',
+  saveAs: 'इस रूप में सहेजें',
+  switchToTab: '{name} पर जाएँ',
+  languageNamed: 'भाषा: {name}',
+  languageLoadFailed: 'यह भाषा लोड नहीं हो सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।',
+  commandPalette: 'कमांड',
+  commandSearch: 'कमांड लिखें',
+  noCommands: 'कोई मिलता-जुलता कमांड नहीं मिला',
 } satisfies ShellStrings

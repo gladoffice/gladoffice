@@ -1,0 +1,49 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { t } from '../i18n/runtime.svelte'
+  import { pageEditors } from '../page-editors'
+  import { workspace, retryTab, mountInPage, type Tab } from '../lib/workspace.svelte'
+
+  let { tab }: { tab: Tab } = $props()
+  const load = pageEditors[tab.kind]
+  // Created once: changing an iframe's src or moving it would reload the editor.
+  const src = new URL('editor.html', document.baseURI).href
+  let page = $state<HTMLElement>()
+
+  $effect(() => {
+    if (load && page) void mountInPage(tab, page, load)
+  })
+</script>
+
+<div
+  id="panel-{tab.id}"
+  class="editor-panel"
+  role="tabpanel"
+  aria-labelledby="tab-{tab.id}"
+  hidden={workspace.active !== tab.id}
+>
+  {#if tab.failure}
+    <div class="editor-loading editor-error" role="status">
+      <h2>{t('couldNotOpenTitle', { name: tab.title })}</h2>
+      <p>{tab.failure}</p>
+      <button class="primary-button" onclick={() => retryTab(tab)}>{t('tryAgain')}</button>
+    </div>
+  {:else if !tab.mounted}
+    <div class="editor-loading" role="status">
+      <span class="spinner" aria-hidden="true"></span><span>{t('openingWorkspace')}</span>
+    </div>
+  {/if}
+  {#if load}
+    <div class="editor-page" data-editor-kind={tab.kind} bind:this={page}></div>
+  {:else}
+    <iframe
+      class="editor-frame"
+      allowfullscreen
+      allow="clipboard-read; clipboard-write; fullscreen"
+      data-editor-kind={tab.kind}
+      title={t('editorFrameTitle', { kind: t(`label_${tab.kind}`), name: tab.title })}
+      {src}
+      bind:this={tab.frame}
+    ></iframe>
+  {/if}
+</div>

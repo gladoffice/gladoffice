@@ -132,4 +132,11 @@ export default {
   offlineCacheFull:
     'La caché sin conexión no está disponible o está llena. Puedes seguir trabajando en línea; guarda los archivos importantes en tu dispositivo.',
   offlineCacheFailed: 'La caché sin conexión no está disponible: {error}',
+  saveAs: 'Guardar como',
+  switchToTab: 'Cambiar a {name}',
+  languageNamed: 'Idioma: {name}',
+  languageLoadFailed: 'No se pudo cargar este idioma. Revisa tu conexión e inténtalo de nuevo.',
+  commandPalette: 'Comandos',
+  commandSearch: 'Escribe un comando',
+  noCommands: 'No hay comandos que coincidan',
 } satisfies ShellStrings

@@ -130,4 +130,11 @@ export default {
   offlineCacheFull:
     'Offline mezipaměť není k dispozici nebo je plná. Můžete dál pracovat online; důležité soubory si uložte do zařízení.',
   offlineCacheFailed: 'Offline mezipaměť není k dispozici: {error}',
+  saveAs: 'Uložit jako',
+  switchToTab: 'Přepnout na {name}',
+  languageNamed: 'Jazyk: {name}',
+  languageLoadFailed: 'Tento jazyk se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.',
+  commandPalette: 'Příkazy',
+  commandSearch: 'Zadejte příkaz',
+  noCommands: 'Žádné odpovídající příkazy',
 } satisfies ShellStrings

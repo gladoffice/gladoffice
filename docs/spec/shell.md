@@ -23,7 +23,7 @@ In right-to-left languages the order mirrors.
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
   tab. Arrow keys move between tabs.
 - **Language menu.**
-  - A globe icon. Hovering it (mouse) or tapping it (touch) opens a menu that lists each
+  - A language icon. Hovering it (mouse) or tapping it (touch) opens a menu that lists each
     language in its own script; keyboard focus opens it too.
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.

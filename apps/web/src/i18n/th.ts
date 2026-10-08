@@ -127,4 +127,11 @@ export default {
   offlineCacheFull:
     'แคชออฟไลน์ใช้ไม่ได้หรือเต็มแล้ว คุณยังทำงานออนไลน์ต่อได้ โปรดบันทึกไฟล์สำคัญลงในอุปกรณ์ของคุณ',
   offlineCacheFailed: 'แคชออฟไลน์ใช้ไม่ได้: {error}',
+  saveAs: 'บันทึกเป็น',
+  switchToTab: 'สลับไปที่ {name}',
+  languageNamed: 'ภาษา: {name}',
+  languageLoadFailed: 'โหลดภาษานี้ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
+  commandPalette: 'คำสั่ง',
+  commandSearch: 'พิมพ์คำสั่ง',
+  noCommands: 'ไม่พบคำสั่งที่ตรงกัน',
 } satisfies ShellStrings

@@ -24,7 +24,7 @@ describe('interface language', () => {
 
   it('has shell strings for every language, with placeholders kept', async () => {
     const files = readdirSync(new URL('../src/i18n', import.meta.url))
-      .filter((name) => !['index.ts', 'en.ts'].includes(name))
+      .filter((name) => !['runtime.svelte.ts', 'en.ts'].includes(name))
       .map((name) => name.replace(/\.ts$/, ''))
     expect([...files, 'en'].sort()).toEqual([...LANGS].sort())
     const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort()

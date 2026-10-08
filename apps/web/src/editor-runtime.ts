@@ -132,6 +132,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
+    } else if (data.type === 'lang') {
+      applyDocumentLanguage(data.lang)
+      handle?.setLang?.(data.lang)
+      // GenOffice renderers listen through their desktop-API language hooks.
+      window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }))
     } else if (data.type === 'ai') setAiAvailable(data.available)
     else if (data.type === 'focus') handle?.focus?.()
     else if (data.type === 'dispose') {
@@ -172,7 +177,15 @@ window.addEventListener(
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     const command =
-      key === 's' ? (event.shiftKey ? 'save-as' : 'save') : key === 'o' ? 'open' : undefined
+      key === 's'
+        ? event.shiftKey
+          ? 'save-as'
+          : 'save'
+        : key === 'o'
+          ? 'open'
+          : key === 'k'
+            ? 'palette'
+            : undefined
     if (!command) return
     event.preventDefault()
     event.stopImmediatePropagation()

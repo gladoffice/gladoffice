@@ -131,4 +131,11 @@ export default {
   offlineCacheFull:
     'Cache luar talian tidak tersedia atau penuh. Anda boleh terus bekerja dalam talian; simpan fail penting ke peranti anda.',
   offlineCacheFailed: 'Cache luar talian tidak tersedia: {error}',
+  saveAs: 'Simpan Sebagai',
+  switchToTab: 'Beralih ke {name}',
+  languageNamed: 'Bahasa: {name}',
+  languageLoadFailed: 'Bahasa ini tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.',
+  commandPalette: 'Arahan',
+  commandSearch: 'Taip arahan',
+  noCommands: 'Tiada arahan yang sepadan',
 } satisfies ShellStrings

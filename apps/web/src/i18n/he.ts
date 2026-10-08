@@ -124,4 +124,11 @@ export default {
   offlineCacheFull:
     'המטמון הלא מקוון אינו זמין או מלא. אפשר להמשיך לעבוד במצב מקוון; כדאי לשמור קבצים חשובים במכשיר.',
   offlineCacheFailed: 'המטמון הלא מקוון אינו זמין: {error}',
+  saveAs: 'שמירה בשם',
+  switchToTab: 'מעבר אל {name}',
+  languageNamed: 'שפה: {name}',
+  languageLoadFailed: 'לא ניתן לטעון את השפה הזו. יש לבדוק את החיבור ולנסות שוב.',
+  commandPalette: 'פקודות',
+  commandSearch: 'הקלד פקודה',
+  noCommands: 'אין פקודות תואמות',
 } satisfies ShellStrings

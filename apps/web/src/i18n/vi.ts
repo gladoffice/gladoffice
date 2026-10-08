@@ -129,4 +129,11 @@ export default {
   offlineCacheFull:
     'Bộ nhớ đệm ngoại tuyến không khả dụng hoặc đã đầy. Bạn vẫn có thể làm việc trực tuyến; hãy lưu các tệp quan trọng vào thiết bị.',
   offlineCacheFailed: 'Bộ nhớ đệm ngoại tuyến không khả dụng: {error}',
+  saveAs: 'Lưu dưới dạng',
+  switchToTab: 'Chuyển đến {name}',
+  languageNamed: 'Ngôn ngữ: {name}',
+  languageLoadFailed: 'Không tải được ngôn ngữ này. Hãy kiểm tra kết nối và thử lại.',
+  commandPalette: 'Lệnh',
+  commandSearch: 'Nhập lệnh',
+  noCommands: 'Không có lệnh phù hợp',
 } satisfies ShellStrings

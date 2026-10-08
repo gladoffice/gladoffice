@@ -131,4 +131,11 @@ export default {
   offlineCacheFull:
     'Офлайн-кэш недоступен или заполнен. Вы можете продолжать работать онлайн; сохраняйте важные файлы на устройство.',
   offlineCacheFailed: 'Офлайн-кэш недоступен: {error}',
+  saveAs: 'Сохранить как',
+  switchToTab: 'Перейти к {name}',
+  languageNamed: 'Язык: {name}',
+  languageLoadFailed: 'Не удалось загрузить язык. Проверьте подключение и повторите попытку.',
+  commandPalette: 'Команды',
+  commandSearch: 'Введите команду',
+  noCommands: 'Нет подходящих команд',
 } satisfies ShellStrings

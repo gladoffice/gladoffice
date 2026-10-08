@@ -121,4 +121,11 @@ export default {
   reloadConfirm: '有些檔案有未儲存的變更。請先儲存再重新載入。仍要重新載入嗎？',
   offlineCacheFull: '離線快取無法使用或已滿。你可以繼續線上使用；重要檔案請儲存到你的裝置。',
   offlineCacheFailed: '離線快取無法使用：{error}',
+  saveAs: '另存新檔',
+  switchToTab: '切換到 {name}',
+  languageNamed: '語言：{name}',
+  languageLoadFailed: '此語言無法載入。請檢查網路連線後再試一次。',
+  commandPalette: '指令',
+  commandSearch: '輸入指令',
+  noCommands: '沒有符合的指令',
 } satisfies ShellStrings

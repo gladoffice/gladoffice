@@ -125,4 +125,11 @@ export default {
   offlineCacheFull:
     'التخزين المؤقت دون اتصال غير متاح أو ممتلئ. يمكنك مواصلة العمل عبر الإنترنت؛ احفظ الملفات المهمة على جهازك.',
   offlineCacheFailed: 'التخزين المؤقت دون اتصال غير متاح: {error}',
+  saveAs: 'حفظ باسم',
+  switchToTab: 'التبديل إلى {name}',
+  languageNamed: 'اللغة: {name}',
+  languageLoadFailed: 'تعذّر تحميل هذه اللغة. تحقق من اتصالك وحاول مرة أخرى.',
+  commandPalette: 'الأوامر',
+  commandSearch: 'اكتب أمرًا',
+  noCommands: 'لا توجد أوامر مطابقة',
 } satisfies ShellStrings

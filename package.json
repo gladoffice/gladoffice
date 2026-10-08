@@ -70,22 +70,23 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@noble/hashes": "^2.0.1",
     "@playwright/test": "^1.61.1",
+    "buffer": "^6.0.3",
     "concurrently": "^9.2.4",
     "cross-env": "^10.1.0",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.4",
+    "fflate": "^0.8.2",
     "globals": "^17.8.0",
+    "lighthouse": "13.5.0",
     "pixelmatch": "^7.2.0",
     "playwright-core": "^1.61.1",
     "pngjs": "^7.0.0",
     "prettier": "^3.9.6",
-    "typescript-eslint": "^8.65.0",
-    "fake-indexeddb": "^6.2.4",
-    "buffer": "^6.0.3",
-    "fflate": "^0.8.2",
-    "@noble/hashes": "^2.0.1",
-    "lighthouse": "13.5.0"
+    "prettier-plugin-svelte": "^3.5.2",
+    "typescript-eslint": "^8.65.0"
   },
   "gladofficeNotice": "Modified by GladOffice; SPDX-License-Identifier: Apache-2.0"
 }

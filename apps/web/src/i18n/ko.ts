@@ -130,4 +130,11 @@ export default {
   offlineCacheFull:
     '오프라인 캐시를 사용할 수 없거나 가득 찼습니다. 온라인으로는 계속 작업할 수 있습니다. 중요한 파일은 기기에 저장하세요.',
   offlineCacheFailed: '오프라인 캐시를 사용할 수 없습니다: {error}',
+  saveAs: '다른 이름으로 저장',
+  switchToTab: '전환: {name}',
+  languageNamed: '언어: {name}',
+  languageLoadFailed: '이 언어를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+  commandPalette: '명령',
+  commandSearch: '명령 입력',
+  noCommands: '일치하는 명령이 없습니다',
 } satisfies ShellStrings

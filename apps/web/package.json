@@ -3,21 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
+  "type": "module",
   "description": "GladOffice static browser suite shell",
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "build": "node scripts/build.mjs",
     "preview": "vite preview --config vite.config.ts",
-    "typecheck": "tsc -p tsconfig.json && tsc -p ../../e2e/web/tsconfig.json",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p ../../e2e/web/tsconfig.json",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
     "@gladoffice/i18n": "*",
-    "@gladoffice/platform": "*"
+    "@gladoffice/platform": "*",
+    "svelte": "^5.57.2"
   },
   "devDependencies": {
-    "vite": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "svelte-check": "^4.7.6",
     "typescript": "^5.9.3",
+    "vite": "^7.3.1",
     "vitest": "^4.1.11"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"

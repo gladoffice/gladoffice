@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The interface follows the browser language until the reader picks one; the
-// choice reaches every editor, the AI settings and right-to-left layout.
+// The interface follows the browser language until the reader picks one. A pick
+// switches the shell, open editors and the AI settings live, without a reload.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
@@ -9,6 +9,11 @@ async function newDocFile(page: Page, action: string) {
   const frame = page.frameLocator('iframe[data-editor-kind="docs"]').last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   return frame
+}
+
+async function chooseLanguage(page: Page, name: string): Promise<void> {
+  await page.locator('#language-button').click()
+  await page.getByRole('menuitemradio', { name, exact: true }).click()
 }
 
 test.describe('a Chinese browser', () => {
@@ -20,7 +25,6 @@ test.describe('a Chinese browser', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天想创作点什么？')
-    await expect(page.locator('#language-select')).toHaveValue('zh')
     const frame = await newDocFile(page, '新建文档')
     await expect(frame.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(frame.locator('.gladoffice-file-menu-trigger')).toHaveText('文件')
@@ -48,18 +52,39 @@ test.describe('an Arabic browser', () => {
   })
 })
 
-test('a chosen language replaces the browser language and is remembered', async ({ page }) => {
+test('the language menu opens on hover and on tap', async ({ page }) => {
+  await page.goto('/')
+  const menu = page.getByRole('menu', { name: 'Language' })
+  await page.locator('#language-button').hover()
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await page.mouse.move(5, 400)
+  await expect(menu).toHaveCount(0)
+  // A tap (no hover) toggles it.
+  await page.locator('#language-button').dispatchEvent('pointerdown', { pointerType: 'touch' })
+  await page.locator('#language-button').dispatchEvent('click')
+  await expect(menu).toBeVisible()
+})
+
+test('a chosen language switches live and is remembered', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
-  await page.locator('#language-select').selectOption('de')
+  // Any reload would reset this marker.
+  await page.evaluate(() => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1))
+  await chooseLanguage(page, 'Deutsch')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Was erschaffen Sie heute?')
   await expect(page.locator('html')).toHaveAttribute('lang', 'de-DE')
+  expect(
+    await page.evaluate(() => (window as Window & { gladofficeMarker?: number }).gladofficeMarker),
+  ).toBe(1)
   await page.reload()
-  await expect(page.locator('#language-select')).toHaveValue('de')
   await expect(page.getByRole('button', { name: 'Neues Dokument', exact: true })).toBeVisible()
 })
 
-test('switching language with unsaved work asks once and keeps the work', async ({ page }) => {
+test('switching language keeps unsaved work in place and updates the editor', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'New Doc', exact: true }).click()
@@ -72,12 +97,27 @@ test('switching language with unsaved work asks once and keeps the work', async 
     dialogs.push(dialog.type())
     void dialog.accept()
   })
-  await page.locator('#language-select').selectOption('fr')
+  await chooseLanguage(page, 'Français')
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR')
-  expect(dialogs).toEqual(['confirm'])
-  // The document comes back as the active tab, now with a French editor.
+  await expect(frame.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
+  await expect(frame.locator('html')).toHaveAttribute('lang', 'fr-FR')
+  await expect(frame.locator('.tiptap').first()).toContainText('kept across languages')
   await expect(page.locator('.tab.is-dirty[aria-selected="true"]')).toHaveCount(1)
-  const restored = page.frameLocator('iframe[data-editor-kind="docs"]').last()
-  await expect(restored.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
-  await expect(restored.locator('.tiptap').first()).toContainText('kept across languages')
+  expect(dialogs).toEqual([])
+})
+
+test('Ctrl+K opens the command palette and runs a command', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.keyboard.press('Control+k')
+  const palette = page.getByRole('dialog', { name: 'Commands' })
+  await expect(palette).toBeVisible()
+  await page.keyboard.type('new markdown')
+  await page.keyboard.press('Enter')
+  await expect(palette).toBeHidden()
+  await editor(page, 'markdown')
+  // From inside an editor too: the island forwards the shortcut.
+  await page.frameLocator('iframe[data-editor-kind="markdown"]').locator('body').click()
+  await page.keyboard.press('Control+k')
+  await expect(palette).toBeVisible()
 })

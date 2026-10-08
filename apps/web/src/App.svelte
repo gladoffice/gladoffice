@@ -1,0 +1,77 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { currentLang, t } from './i18n/runtime.svelte'
+  import { theme } from './lib/theme.svelte'
+  import {
+    workspace,
+    ai,
+    activeTab,
+    broadcast,
+    openFiles,
+    saveTab,
+    activate,
+  } from './lib/workspace.svelte'
+  import { readHashRoute } from './file-kind'
+  import Header from './components/Header.svelte'
+  import Home from './components/Home.svelte'
+  import EditorPanel from './components/EditorPanel.svelte'
+  import Notices from './components/Notices.svelte'
+  import Dialogs from './components/Dialogs.svelte'
+  import AiDialog from './components/AiDialog.svelte'
+  import DropOverlay from './components/DropOverlay.svelte'
+  import CommandPalette from './components/CommandPalette.svelte'
+  import { ui } from './lib/ui.svelte'
+
+  $effect(() => {
+    const tab = activeTab()
+    document.title = tab ? `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice` : t('pageTitle')
+  })
+  // Editors follow the shell live; untrack keeps a new tab from re-sending to the others.
+  $effect(() => {
+    const message = { type: 'theme', theme: theme.choice } as const
+    untrack(() => broadcast(message))
+  })
+  $effect(() => {
+    const message = { type: 'lang', lang: currentLang() } as const
+    untrack(() => broadcast(message))
+  })
+  $effect(() => {
+    const message = { type: 'ai', available: ai.available } as const
+    untrack(() => broadcast(message))
+  })
+
+  function keydown(event: KeyboardEvent): void {
+    if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+    const key = event.key.toLowerCase()
+    const tab = activeTab()
+    if (key === 'o') {
+      event.preventDefault()
+      void openFiles()
+    } else if (key === 's' && tab) {
+      event.preventDefault()
+      void saveTab(tab, event.shiftKey)
+    } else if (key === 'k') {
+      event.preventDefault()
+      ui.paletteOpen = true
+    }
+  }
+</script>
+
+<svelte:window
+  onkeydown={keydown}
+  onhashchange={() => activate(readHashRoute(location.hash), false)}
+/>
+
+<Header onAiSettings={() => (ui.aiOpen = true)} />
+<main id="panels">
+  <Home />
+  {#each workspace.tabs as tab (tab.id)}
+    <EditorPanel {tab} />
+  {/each}
+</main>
+<Notices />
+<DropOverlay />
+<Dialogs />
+<AiDialog bind:open={ui.aiOpen} />
+<CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />

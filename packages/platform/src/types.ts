@@ -23,6 +23,10 @@ export interface EditorHandle {
   save(): Promise<OfficeFile>
   dispose(): void
   focus?(): void
+  /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
+  setLang?(lang: string): void
+  setTheme?(theme: 'light' | 'dark'): void
+  setAi?(available: boolean): void
 }
 
 export interface OpenOptions {

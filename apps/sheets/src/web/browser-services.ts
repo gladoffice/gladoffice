@@ -2,6 +2,7 @@
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
 import { isLang } from '@gladoffice/i18n'
+import { onShellLanguageChanged } from '@gladoffice/ui'
 import { Buffer } from 'buffer'
 
 export function createBrowserServices(context: EditorContext) {
@@ -49,7 +50,7 @@ export function createBrowserServices(context: EditorContext) {
   const api = {
     ...ai,
     getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
-    onLanguageChanged: (handler: (lang: any) => void) => subscribe('language', handler),
+    onLanguageChanged: onShellLanguageChanged,
     getTheme: () => context.platform.settings.get('theme', 'system'),
     onThemeChanged: (handler: (theme: any) => void) => {
       queueMicrotask(() => handler(document.documentElement.dataset.theme ?? 'system'))

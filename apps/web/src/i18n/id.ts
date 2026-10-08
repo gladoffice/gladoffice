@@ -130,4 +130,11 @@ export default {
   offlineCacheFull:
     'Cache offline tidak tersedia atau penuh. Anda tetap dapat bekerja secara online; simpan file penting ke perangkat Anda.',
   offlineCacheFailed: 'Cache offline tidak tersedia: {error}',
+  saveAs: 'Simpan Sebagai',
+  switchToTab: 'Beralih ke {name}',
+  languageNamed: 'Bahasa: {name}',
+  languageLoadFailed: 'Bahasa ini tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi.',
+  commandPalette: 'Perintah',
+  commandSearch: 'Ketik perintah',
+  noCommands: 'Tidak ada perintah yang cocok',
 } satisfies ShellStrings

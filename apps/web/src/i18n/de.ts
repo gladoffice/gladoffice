@@ -135,4 +135,12 @@ export default {
   offlineCacheFull:
     'Der Offline-Cache ist nicht verfügbar oder voll. Sie können online weiterarbeiten; speichern Sie wichtige Dateien auf Ihrem Gerät.',
   offlineCacheFailed: 'Der Offline-Cache ist nicht verfügbar: {error}',
+  saveAs: 'Speichern unter',
+  switchToTab: 'Zu {name} wechseln',
+  languageNamed: 'Sprache: {name}',
+  languageLoadFailed:
+    'Diese Sprache konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+  commandPalette: 'Befehle',
+  commandSearch: 'Befehl eingeben',
+  noCommands: 'Keine passenden Befehle',
 } satisfies ShellStrings

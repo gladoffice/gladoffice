@@ -130,4 +130,11 @@ export default {
   offlineCacheFull:
     'Pamięć podręczna offline jest niedostępna lub pełna. Możesz dalej pracować online; zapisz ważne pliki na swoim urządzeniu.',
   offlineCacheFailed: 'Pamięć podręczna offline jest niedostępna: {error}',
+  saveAs: 'Zapisz jako',
+  switchToTab: 'Przełącz na {name}',
+  languageNamed: 'Język: {name}',
+  languageLoadFailed: 'Nie udało się wczytać tego języka. Sprawdź połączenie i spróbuj ponownie.',
+  commandPalette: 'Polecenia',
+  commandSearch: 'Wpisz polecenie',
+  noCommands: 'Brak pasujących poleceń',
 } satisfies ShellStrings

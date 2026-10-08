@@ -4,7 +4,7 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 type BrowserTheme = 'light' | 'dark' | 'system'
-import { DEFAULT_AI_PANEL_PREFS } from '@gladoffice/ui'
+import { DEFAULT_AI_PANEL_PREFS, onShellLanguageChanged } from '@gladoffice/ui'
 
 export function signal<T extends unknown[] = []>() {
   const listeners = new Set<(...args: T) => void>()
@@ -135,7 +135,7 @@ export function commonApi(context: EditorContext) {
   return {
     ...ai,
     getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
-    onLanguageChanged: noEvent,
+    onLanguageChanged: onShellLanguageChanged,
     getTheme: async () => context.platform.settings.get<BrowserTheme>('theme', 'system'),
     onThemeChanged(handler: (theme: BrowserTheme) => void) {
       let subscribed = true

@@ -1,0 +1,133 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { LANGS } from '@gladoffice/i18n'
+  import { editorKinds } from '../file-kind'
+  import { nativeLanguageNames } from '../language'
+  import { t } from '../i18n/runtime.svelte'
+  import { changeLanguage } from '../lib/language-switch'
+  import { theme, toggleTheme } from '../lib/theme.svelte'
+  import {
+    workspace,
+    activeTab,
+    activate,
+    createTab,
+    openFiles,
+    saveTab,
+  } from '../lib/workspace.svelte'
+
+  let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
+
+  interface Command {
+    id: string
+    label: string
+    run(): void
+  }
+
+  let dialog = $state<HTMLDialogElement>()
+  let query = $state('')
+  let selected = $state(0)
+
+  const commands = $derived.by((): Command[] => {
+    const tab = activeTab()
+    return [
+      ...editorKinds.map((kind) => ({
+        id: `new-${kind}`,
+        label: t(`action_${kind}`),
+        run: () => (kind === 'pdf' ? void openFiles(['.pdf']) : void createTab(kind)),
+      })),
+      { id: 'open', label: t('openFile'), run: () => void openFiles() },
+      ...(tab
+        ? [
+            { id: 'save', label: t('save'), run: () => void saveTab(tab) },
+            { id: 'save-as', label: t('saveAs'), run: () => void saveTab(tab, true) },
+          ]
+        : []),
+      { id: 'home', label: t('home'), run: () => activate('home') },
+      ...workspace.tabs.map((other) => ({
+        id: `tab-${other.id}`,
+        label: t('switchToTab', { name: other.title }),
+        run: () => activate(other.id),
+      })),
+      {
+        id: 'theme',
+        label: t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark'),
+        run: () => void toggleTheme(),
+      },
+      { id: 'ai', label: t('aiSettings'), run: onAiSettings },
+      ...LANGS.map((code) => ({
+        id: `lang-${code}`,
+        label: t('languageNamed', { name: nativeLanguageNames[code] }),
+        run: () => void changeLanguage(code),
+      })),
+    ]
+  })
+  const matches = $derived.by(() => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    return commands.filter((command) =>
+      words.every((word) => command.label.toLowerCase().includes(word)),
+    )
+  })
+
+  $effect(() => {
+    if (open && dialog && !dialog.open) {
+      query = ''
+      selected = 0
+      dialog.showModal()
+    }
+  })
+  $effect(() => {
+    // Keep the highlight inside the list as the query narrows it.
+    if (selected >= matches.length) selected = Math.max(0, matches.length - 1)
+  })
+
+  function run(command: Command | undefined): void {
+    if (!command) return
+    dialog?.close()
+    command.run()
+  }
+  function keydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      selected = (selected + step + matches.length) % Math.max(1, matches.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      run(matches[selected])
+    }
+  }
+</script>
+
+<dialog
+  id="command-palette"
+  class="shell-dialog command-palette"
+  aria-label={t('commandPalette')}
+  bind:this={dialog}
+  onclose={() => (open = false)}
+>
+  <input
+    type="search"
+    class="command-input"
+    placeholder={t('commandSearch')}
+    aria-label={t('commandSearch')}
+    aria-controls="command-list"
+    aria-activedescendant={matches[selected] ? `command-${matches[selected].id}` : undefined}
+    bind:value={query}
+    onkeydown={keydown}
+  />
+  <ul id="command-list" role="listbox" aria-label={t('commandPalette')}>
+    {#each matches as command, index (command.id)}
+      <li
+        id="command-{command.id}"
+        role="option"
+        aria-selected={index === selected}
+        onpointermove={() => (selected = index)}
+        onclick={() => run(command)}
+        onkeydown={() => {}}
+      >
+        {command.label}
+      </li>
+    {:else}
+      <li class="command-empty" role="presentation">{t('noCommands')}</li>
+    {/each}
+  </ul>
+</dialog>

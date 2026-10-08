@@ -131,4 +131,11 @@ export default {
   offlineCacheFull:
     'オフラインキャッシュが利用できないか、容量がいっぱいです。オンラインでは引き続き作業できます。大切なファイルはデバイスに保存してください。',
   offlineCacheFailed: 'オフラインキャッシュを利用できません: {error}',
+  saveAs: '名前を付けて保存',
+  switchToTab: '{name} に切り替え',
+  languageNamed: '言語: {name}',
+  languageLoadFailed: 'この言語を読み込めませんでした。接続を確認してもう一度お試しください。',
+  commandPalette: 'コマンド',
+  commandSearch: 'コマンドを入力',
+  noCommands: '一致するコマンドがありません',
 } satisfies ShellStrings

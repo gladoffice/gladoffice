@@ -129,3 +129,4 @@ export {
   type ZoomWheelIntent,
 } from './wheel-zoom'
 export { FileMenu, type FileMenuItem, type FileMenuProps } from './FileMenu'
+export { onShellLanguageChanged } from './shell-language'

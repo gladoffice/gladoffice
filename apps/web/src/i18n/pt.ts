@@ -131,4 +131,12 @@ export default {
   offlineCacheFull:
     'O cache off-line está indisponível ou cheio. Você pode continuar trabalhando on-line; salve os arquivos importantes no seu dispositivo.',
   offlineCacheFailed: 'O cache off-line está indisponível: {error}',
+  saveAs: 'Salvar Como',
+  switchToTab: 'Alternar para {name}',
+  languageNamed: 'Idioma: {name}',
+  languageLoadFailed:
+    'Não foi possível carregar este idioma. Verifique sua conexão e tente novamente.',
+  commandPalette: 'Comandos',
+  commandSearch: 'Digite um comando',
+  noCommands: 'Nenhum comando correspondente',
 } satisfies ShellStrings

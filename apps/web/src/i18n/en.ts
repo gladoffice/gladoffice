@@ -127,6 +127,13 @@ export const en = {
   offlineCacheFull:
     'Offline caching is unavailable or full. You can keep working online; save important files to your device.',
   offlineCacheFailed: 'Offline caching is unavailable: {error}',
+  saveAs: 'Save As',
+  switchToTab: 'Switch to {name}',
+  languageNamed: 'Language: {name}',
+  languageLoadFailed: 'This language could not load. Check your connection and try again.',
+  commandPalette: 'Commands',
+  commandSearch: 'Type a command',
+  noCommands: 'No matching commands',
 }
 
 export type ShellKey = keyof typeof en

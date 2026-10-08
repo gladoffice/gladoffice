@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+import { format, type Lang, type Params } from '@gladoffice/i18n'
+import { applyDocumentLanguage } from '../language'
+import { en, type ShellKey, type ShellStrings } from './en'
+
+// One lazy chunk per language; the English strings are already in the bundle.
+const shards = import.meta.glob<{ default: ShellStrings }>([
+  './*.ts',
+  '!./en.ts',
+  '!./runtime.svelte.ts',
+])
+
+let state = $state.raw<{ lang: Lang; strings: ShellStrings }>({ lang: 'en', strings: en })
+
+/** The language the shell currently shows; reading it inside a component tracks changes. */
+export function currentLang(): Lang {
+  return state.lang
+}
+
+/**
+ * Switch the interface language without reloading. The strings arrive before the
+ * switch, so the page never mixes languages; on failure the old language stays and
+ * the answer is the language actually shown.
+ */
+export async function setLanguage(lang: Lang): Promise<Lang> {
+  if (lang === state.lang) return lang
+  let strings: ShellStrings = en
+  if (lang !== 'en') {
+    const load = shards[`./${lang}.ts`]
+    if (!load) return state.lang
+    try {
+      strings = (await load()).default
+    } catch {
+      // Offline before this language was ever fetched.
+      return state.lang
+    }
+  }
+  state = { lang, strings }
+  applyDocumentLanguage(lang)
+  return lang
+}
+
+/** Translate; inside markup this re-renders when the language changes. */
+export function t(key: ShellKey, params?: Params): string {
+  return format(state.strings[key] ?? en[key], params)
+}
+
+export type { ShellKey, ShellStrings }
