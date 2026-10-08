@@ -1,0 +1,76 @@
+/**
+ * Reorder pages by rewriting the page tree in an appended revision. Unlike
+ * importing pages into a fresh document this keeps every object's identity,
+ * so bookmarks, links, form fields and named destinations keep working.
+ */
+import { PdfError } from '../errors';
+import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
+import { appendRevision, type RevisionObject } from '../text/pdfdoc/revision';
+import { fromLatin1 } from '../text/pdfdoc/bytes';
+
+const INHERITABLE = ['Resources', 'MediaBox', 'CropBox', 'Rotate'] as const;
+
+/** `order[k]` is the current index of the page that should land at position k. */
+export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
+  const pdf = await RawPdf.parse(bytes);
+  if (!pdf) throw new PdfError('INVALID_FILE', 'Cannot parse the document structure');
+  if (pdf.encrypted) throw new PdfError('UNSUPPORTED', 'Reordering an encrypted document is not supported');
+  const pages = pdf.pageNumbers();
+  const n = pages.length;
+  const seen = new Set(order);
+  if (order.length !== n || seen.size !== n || order.some((i) => i < 0 || i >= n)) {
+    throw new PdfError('INVALID_ARGUMENT', 'Order must be a permutation of the page indices');
+  }
+  if (order.every((v, k) => v === k)) return bytes;
+
+  const root = pdf.objectBody(pdf.rootNum);
+  const pagesNum = root ? pdf.dictRef(root, 'Pages') : null;
+  const pagesBody = pagesNum !== null ? pdf.objectBody(pagesNum) : null;
+  if (pagesNum === null || !pagesBody) throw new PdfError('INVALID_FILE', 'No page tree');
+
+  const objects: RevisionObject[] = [];
+
+  // New root: same dictionary, Kids in the new order, Count = n.
+  let newPages = pagesBody;
+  const kids = pdf.valueSpan(newPages, 'Kids');
+  const kidsText = `[ ${order.map((i) => `${pages[i]} 0 R`).join(' ')} ]`;
+  newPages = kids ? spliceValue(newPages, kids, kidsText) : newPages.replace(/>>\s*$/, ` /Kids ${kidsText} >>`);
+  const count = pdf.valueSpan(newPages, 'Count');
+  newPages = count ? spliceValue(newPages, count, String(n)) : newPages.replace(/>>\s*$/, ` /Count ${n} >>`);
+  objects.push({ num: pagesNum, body: fromLatin1(newPages) });
+
+  // Pages that hung off intermediate nodes now hang off the root: point
+  // /Parent at it and materialise anything they inherited on the way.
+  for (const num of pages) {
+    const body = pdf.objectBody(num);
+    if (!body) continue;
+    if (pdf.dictRef(body, 'Parent') === pagesNum) continue;
+    let next = body;
+    const parent = pdf.valueSpan(next, 'Parent');
+    next = parent ? spliceValue(next, parent, `${pagesNum} 0 R`) : next.replace(/>>\s*$/, ` /Parent ${pagesNum} 0 R >>`);
+    for (const key of INHERITABLE) {
+      if (pdf.valueSpan(next, key)) continue;
+      const inherited = inheritedValue(pdf, num, key, pagesNum);
+      if (inherited) next = next.replace(/>>\s*$/, ` /${key} ${inherited} >>`);
+    }
+    objects.push({ num, body: fromLatin1(next) });
+  }
+
+  const out = appendRevision(pdf, objects);
+  if (!out) throw new PdfError('UNSUPPORTED', 'This file structure cannot be extended');
+  return out;
+}
+
+/** Raw value text of an inheritable key from the page's ancestors below the root. */
+function inheritedValue(pdf: RawPdf, pageNum: number, key: string, rootNum: number): string | null {
+  const body = pdf.objectBody(pageNum);
+  let parent = body ? pdf.dictRef(body, 'Parent') : null;
+  for (let depth = 0; parent !== null && parent !== rootNum && depth < 64; depth++) {
+    const pbody = pdf.objectBody(parent);
+    if (!pbody) return null;
+    const span = pdf.valueSpan(pbody, key);
+    if (span) return span.text;
+    parent = pdf.dictRef(pbody, 'Parent');
+  }
+  return null;
+}

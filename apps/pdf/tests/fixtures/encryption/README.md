@@ -1,0 +1,1 @@
+These one-page fixtures were generated with pypdf 6.10.2, using PdfWriter.add_blank_page(width=595, height=842), title "Encrypted tooltip regression", and encrypt("open", "owner", algorithm=<filename stem>). They contain no user data. They cover Standard security revisions 2–6 independently of PDFium’s own encryption writer.

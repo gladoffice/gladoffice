@@ -1,0 +1,128 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { newQuickJSWASMModuleFromVariant, type QuickJSWASMModule } from 'quickjs-emscripten-core';
+import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
+import './helpers/pdfium';
+import { encryptFixture } from './helpers/fixtures';
+import { formScriptPdf, SAMPLE_FIELDS } from './helpers/formScriptFixture';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { allFields } from '@/engine/pdfium/forms';
+import { evaluateFormScript, rangeAlert, type FormScriptRequest } from '@/engine/forms/sandbox';
+import { calculationOrder, commitFieldValue, readFormScripts, runCalculations } from '@/engine/forms/scripts';
+import type { FormScriptRunner } from '@/engine/forms/scriptRunner';
+
+let quickjs: QuickJSWASMModule;
+let run: FormScriptRunner;
+beforeAll(async () => {
+  quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
+  run = async (req) => evaluateFormScript(quickjs, req);
+});
+
+const values = (doc: PdfDocument) => Object.fromEntries(allFields(doc).map(({ field }) => [field.name, field.value]));
+const widgetOf = (doc: PdfDocument, name: string) => allFields(doc).find((f) => f.field.name === name)!;
+const req = (script: string, extra: Partial<FormScriptRequest> = {}): FormScriptRequest => ({
+  event: 'Calculate', script, target: 't', value: '', fields: { t: { value: '', type: 'text' }, x: { value: '4', type: 'text' } }, ...extra,
+});
+
+describe('form script sandbox', () => {
+  it('provides the Acrobat basics and nothing from the host', () => {
+    expect(evaluateFormScript(quickjs, req('event.value = this.getField("x").value * 3;')).value).toBe('12');
+    expect(evaluateFormScript(quickjs, req('event.value = 0.1 + 0.2;')).value).toBe('0.3');
+    expect(evaluateFormScript(quickjs, req('event.value = util.printf("%.2f|%,1.1f|%,2.2f|%05d", 1234.5, 1234.5, 1234.5, -42);')).value).toBe('1,234.50|1234.5|1.234,50|-0042');
+    expect(evaluateFormScript(quickjs, req('event.value = [typeof fetch, typeof require, typeof process, typeof XMLHttpRequest, typeof importScripts].join();')).value)
+      .toBe('undefined,undefined,undefined,undefined,undefined');
+    const written = evaluateFormScript(quickjs, req('this.getField("x").value = 7; app.alert("hi");'));
+    expect(written.writes).toEqual({ x: '7' });
+    expect(written.alerts).toEqual(['hi']);
+  });
+
+  it('stops runaway scripts and reports errors instead of throwing', () => {
+    const started = Date.now();
+    const loop = evaluateFormScript(quickjs, req('while (true) {}'), { memoryBytes: 16 << 20, stackBytes: 512 << 10, timeMs: 200, maxScriptLength: 1000 });
+    expect(loop.error).toMatch(/interrupted/);
+    expect(Date.now() - started).toBeLessThan(3000);
+    expect(evaluateFormScript(quickjs, req('var a = []; while (true) a.push(new Array(1e5).fill(1));')).error).toMatch(/memory/);
+    expect(evaluateFormScript(quickjs, req('function f() { return f(); } f();')).error).toBeTruthy();
+    expect(evaluateFormScript(quickjs, req('throw new Error("nope")')).error).toContain('nope');
+    expect(evaluateFormScript(quickjs, req('x'.repeat(100_000))).error).toMatch(/too long/);
+  });
+});
+
+describe('form calculations and validation', () => {
+  it('reads field scripts and the /CO order', async () => {
+    const doc = await PdfDocument.open(formScriptPdf(SAMPLE_FIELDS, ['total', 'double']));
+    const form = readFormScripts(doc);
+    expect(form.hasScripts).toBe(true);
+    expect(form.byName.get('total')?.calculate).toContain('AFSimple_Calculate');
+    expect(form.byName.get('age')?.validate).toContain('AFRange_Validate');
+    expect(calculationOrder(doc).map((n) => form.fields.get(n)?.name)).toEqual(['total', 'double']);
+    doc.dispose();
+  });
+
+  it('recalculates dependants in /CO order and keeps the results after saving', async () => {
+    const doc = await PdfDocument.open(formScriptPdf(SAMPLE_FIELDS, ['total', 'double']));
+    const a = widgetOf(doc, 'a');
+    const out = await commitFieldValue(doc, a.pageIndex, a.field.index, '10', run);
+    expect(out).toMatchObject({ accepted: true, errors: [], changed: ['total', 'double'] });
+    expect(values(doc)).toMatchObject({ a: '10', total: '13', double: '26' });
+    const reopened = await PdfDocument.open(doc.save());
+    expect(values(reopened)).toMatchObject({ a: '10', total: '13', double: '26' });
+    reopened.dispose();
+    doc.dispose();
+  });
+
+  it('honours the document order even when it is not the dependency order', async () => {
+    const doc = await PdfDocument.open(formScriptPdf(SAMPLE_FIELDS, ['double', 'total']));
+    const a = widgetOf(doc, 'a');
+    await commitFieldValue(doc, a.pageIndex, a.field.index, '10', run);
+    // `double` ran first, against the old (empty) total — as Acrobat does.
+    expect(values(doc)).toMatchObject({ total: '13', double: '0' });
+    doc.dispose();
+  });
+
+  it('falls back to page order without /CO', async () => {
+    const doc = await PdfDocument.open(formScriptPdf(SAMPLE_FIELDS));
+    await runCalculations(doc, run);
+    expect(values(doc)).toMatchObject({ total: '5', double: '10' });
+    doc.dispose();
+  });
+
+  it('rejects values that fail validation without touching the document', async () => {
+    const doc = await PdfDocument.open(formScriptPdf(SAMPLE_FIELDS, ['total', 'double']));
+    const age = widgetOf(doc, 'age');
+    const before = doc.save();
+    const rejected = await commitFieldValue(doc, age.pageIndex, age.field.index, '150', run);
+    expect(rejected.accepted).toBe(false);
+    expect(rangeAlert(rejected.rejection![0]!)).toEqual({ min: 0, max: 120 });
+    expect(values(doc).age).toBe('');
+    expect(doc.save()).toEqual(before);
+    const accepted = await commitFieldValue(doc, age.pageIndex, age.field.index, '30', run);
+    expect(accepted.accepted).toBe(true);
+    expect(values(doc).age).toBe('30');
+    doc.dispose();
+  });
+
+  it('reports a failing calculation and still runs the others', async () => {
+    const doc = await PdfDocument.open(formScriptPdf([
+      { name: 'a', value: '1' },
+      { name: 'broken', calculate: 'while (true) {}' },
+      { name: 'total', calculate: 'AFSimple_Calculate("SUM", "a");' },
+    ]));
+    const slow: FormScriptRunner = async (r) => evaluateFormScript(quickjs, r, { memoryBytes: 16 << 20, stackBytes: 512 << 10, timeMs: 100, maxScriptLength: 1000 });
+    const out = await runCalculations(doc, slow);
+    expect(out.errors.map((e) => e.field)).toEqual(['broken']);
+    expect(values(doc).total).toBe('1');
+    doc.dispose();
+  });
+
+  it('works on encrypted documents', async () => {
+    const encrypted = await encryptFixture(formScriptPdf(SAMPLE_FIELDS, ['total', 'double']), 'user', 'owner');
+    const doc = await PdfDocument.open(encrypted, 'user');
+    expect(readFormScripts(doc).byName.get('total')?.calculate).toContain('SUM');
+    const b = widgetOf(doc, 'b');
+    await commitFieldValue(doc, b.pageIndex, b.field.index, '8', run);
+    const reopened = await PdfDocument.open(doc.save(), 'user');
+    expect(values(reopened)).toMatchObject({ total: '10', double: '20' });
+    reopened.dispose();
+    doc.dispose();
+  });
+});

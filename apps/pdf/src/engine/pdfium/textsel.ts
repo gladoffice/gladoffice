@@ -1,0 +1,109 @@
+/** Text selection geometry, copy and search on a page. */
+import type { PdfDocument } from './document';
+import type { Rect } from './links';
+import { readF64, withAlloc, withUtf16 } from './memory';
+import { withTextPage } from './text';
+
+export const FIND_MATCH_CASE = 1;
+export const FIND_WHOLE_WORD = 2;
+
+/** Character index under a page-space point, or -1. */
+export function charIndexAt(doc: PdfDocument, pageIndex: number, x: number, y: number, tolerance = 4): number {
+  return withTextPage(doc, pageIndex, (tp) => {
+    const i = doc.m.FPDFText_GetCharIndexAtPos(tp, x, y, tolerance, tolerance);
+    return i < 0 ? -1 : i;
+  });
+}
+
+export function charCount(doc: PdfDocument, pageIndex: number): number {
+  return withTextPage(doc, pageIndex, (tp) => doc.m.FPDFText_CountChars(tp));
+}
+
+/** Rectangles (page space) covering characters [start, start + count). */
+export function selectionRects(doc: PdfDocument, pageIndex: number, start: number, count: number): Rect[] {
+  if (count <= 0) return [];
+  const m = doc.m;
+  return withTextPage(doc, pageIndex, (tp) => {
+    const n = m.FPDFText_CountRects(tp, start, count);
+    const out: Rect[] = [];
+    withAlloc(m, 32, (p) => {
+      for (let i = 0; i < n; i++) {
+        if (!m.FPDFText_GetRect(tp, i, p, p + 8, p + 16, p + 24)) continue;
+        const left = readF64(m, p);
+        const top = readF64(m, p + 8);
+        const right = readF64(m, p + 16);
+        const bottom = readF64(m, p + 24);
+        out.push({ left: Math.min(left, right), bottom: Math.min(top, bottom), right: Math.max(left, right), top: Math.max(top, bottom) });
+      }
+    });
+    return out;
+  });
+}
+
+export function textRange(doc: PdfDocument, pageIndex: number, start: number, count: number): string {
+  if (count <= 0) return '';
+  const m = doc.m;
+  return withTextPage(doc, pageIndex, (tp) =>
+    withAlloc(m, (count + 1) * 2, (buf) => {
+      const written = m.FPDFText_GetText(tp, start, count, buf);
+      const bytes = new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer, buf, Math.max(0, written - 1) * 2);
+      return new TextDecoder('utf-16le').decode(bytes);
+    }),
+  );
+}
+
+function isWordChar(cp: number): boolean {
+  return cp > 32 && !/[\s.,;:!?()[\]{}"'«»<>/\\|]/.test(String.fromCodePoint(cp));
+}
+
+/** The word containing character `index` as [start, count]. */
+export function wordAt(doc: PdfDocument, pageIndex: number, index: number): [number, number] {
+  const m = doc.m;
+  return withTextPage(doc, pageIndex, (tp) => {
+    const n = m.FPDFText_CountChars(tp);
+    if (index < 0 || index >= n) return [index, 0];
+    let a = index;
+    let b = index;
+    while (a > 0 && isWordChar(m.FPDFText_GetUnicode(tp, a - 1))) a--;
+    while (b < n - 1 && isWordChar(m.FPDFText_GetUnicode(tp, b + 1))) b++;
+    if (!isWordChar(m.FPDFText_GetUnicode(tp, index))) return [index, 1];
+    return [a, b - a + 1];
+  });
+}
+
+export interface SearchHit {
+  pageIndex: number;
+  start: number;
+  count: number;
+  rects: Rect[];
+}
+
+export function searchPage(doc: PdfDocument, pageIndex: number, query: string, opts: { matchCase?: boolean; wholeWord?: boolean } = {}): SearchHit[] {
+  if (!query) return [];
+  const m = doc.m;
+  const flags = (opts.matchCase ? FIND_MATCH_CASE : 0) | (opts.wholeWord ? FIND_WHOLE_WORD : 0);
+  const hits: { start: number; count: number }[] = withTextPage(doc, pageIndex, (tp) =>
+    withUtf16(m, query, (q) => {
+      const handle = m.FPDFText_FindStart(tp, q, flags, 0);
+      if (!handle) return [];
+      const out: { start: number; count: number }[] = [];
+      try {
+        let guard = 0;
+        while (m.FPDFText_FindNext(handle) && guard++ < 100000) {
+          out.push({ start: m.FPDFText_GetSchResultIndex(handle), count: m.FPDFText_GetSchCount(handle) });
+        }
+      } finally {
+        m.FPDFText_FindClose(handle);
+      }
+      return out;
+    }),
+  );
+  return hits.map((h) => ({ pageIndex, ...h, rects: selectionRects(doc, pageIndex, h.start, h.count) }));
+}
+
+export function searchDocument(doc: PdfDocument, query: string, opts: { matchCase?: boolean; wholeWord?: boolean } = {}): SearchHit[] {
+  const out: SearchHit[] = [];
+  for (let i = 0; i < doc.pageCount; i++) out.push(...searchPage(doc, i, query, opts));
+  return out;
+}
+

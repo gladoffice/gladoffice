@@ -1,0 +1,243 @@
+/**
+ * Compact a full PDFium save after redaction. Only objects reachable from the
+ * trailer survive; removed annotations/fields are pruned from dictionaries and
+ * arrays. Object numbers/generations and encrypted string/stream bytes stay intact.
+ *
+ * This accepts PDFium's canonical classic-xref output, not arbitrary input PDFs.
+ * Parsing is driven by xref offsets and stream lengths, never by searching inside
+ * strings or binary streams for object headers. Unsupported output fails closed.
+ */
+import { concatBytes, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { PdfError } from '../errors';
+
+export type Value =
+  | { kind: 'atom'; raw: string }
+  | { kind: 'ref'; num: number; gen: number }
+  | { kind: 'array'; items: Value[] }
+  | { kind: 'dict'; pairs: { key: string; value: Value }[] };
+
+function fail(): never { throw new PdfError('SAVE', 'Cannot safely rewrite the PDF structure'); }
+const white = { test: (ch: string) => ch === '\0' || /[\t\n\f\r ]/.test(ch) };
+const delimiter = { test: (ch: string) => white.test(ch) || '()<>[]{}/%'.includes(ch) };
+const name = (raw: string) => raw.slice(1).replace(/#([a-f\d]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+
+class Reader {
+  constructor(readonly src: string, public at = 0) {}
+  space(): void {
+    while (this.at < this.src.length) {
+      if (white.test(this.src[this.at]!)) this.at++;
+      else if (this.src[this.at] === '%') {
+        while (this.at < this.src.length && !/[\r\n]/.test(this.src[this.at]!)) this.at++;
+      } else break;
+    }
+  }
+  token(): string {
+    this.space();
+    const start = this.at;
+    if (this.src[this.at] === '/') this.at++;
+    while (this.at < this.src.length && !delimiter.test(this.src[this.at]!)) this.at++;
+    if (start === this.at) fail();
+    return this.src.slice(start, this.at);
+  }
+  expect(token: string): void { if (this.token() !== token) fail(); }
+  integer(): number {
+    const token = this.token();
+    if (!/^\d+$/.test(token)) fail();
+    const value = Number(token);
+    if (!Number.isSafeInteger(value)) fail();
+    return value;
+  }
+  value(depth = 0): Value {
+    if (depth > 100) fail();
+    this.space();
+    const start = this.at;
+    const ch = this.src[this.at];
+    if (ch === '(') {
+      let nesting = 1;
+      this.at++;
+      while (this.at < this.src.length && nesting) {
+        const c = this.src[this.at++]!;
+        if (c === '\\') this.at++;
+        else if (c === '(') nesting++;
+        else if (c === ')') nesting--;
+      }
+      if (nesting || this.at > this.src.length) fail();
+      return { kind: 'atom', raw: this.src.slice(start, this.at) };
+    }
+    if (ch === '[') {
+      this.at++;
+      const items: Value[] = [];
+      this.space();
+      while (this.src[this.at] !== ']') {
+        items.push(this.value(depth + 1));
+        this.space();
+      }
+      this.at++;
+      return { kind: 'array', items };
+    }
+    if (this.src.startsWith('<<', this.at)) {
+      this.at += 2;
+      const pairs: { key: string; value: Value }[] = [];
+      this.space();
+      while (!this.src.startsWith('>>', this.at)) {
+        const key = this.token();
+        if (!key.startsWith('/')) fail();
+        pairs.push({ key, value: this.value(depth + 1) });
+        this.space();
+      }
+      this.at += 2;
+      return { kind: 'dict', pairs };
+    }
+    if (ch === '<') {
+      const end = this.src.indexOf('>', this.at + 1);
+      if (end < 0 || !/^[\da-f\s]*$/i.test(this.src.slice(this.at + 1, end))) fail();
+      this.at = end + 1;
+      return { kind: 'atom', raw: this.src.slice(start, this.at) };
+    }
+    const raw = this.token();
+    if (/^\d+$/.test(raw)) {
+      const after = this.at;
+      this.space();
+      const ref = /^(\d+)\s+R(?=[\s<>[\]()/]|$)/.exec(this.src.slice(this.at));
+      if (ref) {
+        this.at += ref[0].length;
+        const num = Number(raw), gen = Number(ref[1]);
+        if (!Number.isSafeInteger(num) || !Number.isSafeInteger(gen)) fail();
+        return { kind: 'ref', num, gen };
+      }
+      this.at = after;
+    }
+    if (!raw.startsWith('/') && !/^(true|false|null|[+-]?(?:\d+\.?\d*|\.\d+))$/.test(raw)) fail();
+    return { kind: 'atom', raw };
+  }
+}
+
+export const get = (value: Value, key: string) => value.kind === 'dict' ? value.pairs.find((p) => name(p.key) === key)?.value : undefined;
+
+export interface CanonicalPdf {
+  trailer: Value;
+  numbers: number[];
+  object(num: number): { value: Value; stream?: Uint8Array; gen: number };
+}
+
+export function set(value: Value, key: string, next: Value | undefined): void {
+  if (value.kind !== 'dict') fail();
+  value.pairs = value.pairs.filter((pair) => name(pair.key) !== key);
+  if (next) value.pairs.push({ key: `/${key}`, value: next });
+}
+
+export function compactRedactedPdf(bytes: Uint8Array, removed: ReadonlySet<number>): Uint8Array {
+  return rewriteCanonicalPdf(bytes, { removed });
+}
+
+function parseCanonical(bytes: Uint8Array) {
+  const src = toLatin1(bytes);
+  const start = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(src);
+  if (!start) fail();
+  const reader = new Reader(src, Number(start[1]));
+  reader.expect('xref');
+  const offsets = new Map<number, { offset: number; gen: number }>();
+  while (true) {
+    reader.space();
+    if (src.startsWith('trailer', reader.at)) break;
+    const first = reader.integer(), count = reader.integer();
+    if (count > bytes.length / 18 || first + count > 10_000_000) fail();
+    for (let i = 0; i < count; i++) {
+      const offset = reader.integer(), gen = reader.integer(), status = reader.token();
+      if (status !== 'f' && status !== 'n') fail();
+      if (status === 'n') offsets.set(first + i, { offset, gen });
+    }
+  }
+  reader.expect('trailer');
+  const trailer = reader.value();
+  if (trailer.kind !== 'dict' || get(trailer, 'Prev') || get(trailer, 'XRefStm') || !get(trailer, 'Root')) fail();
+  const parsed = new Map<number, { value: Value; stream?: Uint8Array; gen: number }>();
+  const parsing = new Set<number>();
+  const object = (num: number): { value: Value; stream?: Uint8Array; gen: number } => {
+    const cached = parsed.get(num);
+    if (cached) return cached;
+    const entry = offsets.get(num);
+    if (!entry || entry.offset <= 0 || parsing.has(num)) fail();
+    parsing.add(num);
+    const r = new Reader(src, entry.offset);
+    if (r.integer() !== num || r.integer() !== entry.gen) fail();
+    r.expect('obj');
+    const value = r.value();
+    r.space();
+    let stream: Uint8Array | undefined;
+    if (src.startsWith('stream', r.at)) {
+      if (value.kind !== 'dict') fail();
+      r.at += 6;
+      if (src[r.at] === '\r') r.at++;
+      if (src[r.at++] !== '\n') fail();
+      let length = get(value, 'Length');
+      if (length?.kind === 'ref') length = object(length.num).value;
+      if (length?.kind !== 'atom' || !/^\d+$/.test(length.raw)) fail();
+      const size = Number(length.raw);
+      if (!Number.isSafeInteger(size) || r.at + size > src.length) fail();
+      stream = bytes.subarray(r.at, r.at + size);
+      r.at += size;
+      r.expect('endstream');
+    }
+    r.expect('endobj');
+    const result = { value, stream, gen: entry.gen };
+    parsed.set(num, result);
+    parsing.delete(num);
+    return result;
+  };
+  return { src, offsets, trailer, object };
+}
+
+/** Read-only view of PDFium's canonical output (e.g. to follow /AcroForm /CO). */
+export function readCanonicalPdf(bytes: Uint8Array): CanonicalPdf {
+  const { trailer, offsets, object } = parseCanonical(bytes);
+  return { trailer, numbers: [...offsets.keys()], object };
+}
+
+export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
+  removed?: ReadonlySet<number>;
+  mutate?: (pdf: CanonicalPdf) => void;
+}): Uint8Array {
+  const removed = options.removed ?? new Set<number>();
+  const { src, offsets, trailer, object } = parseCanonical(bytes);
+  options.mutate?.({ trailer, numbers: [...offsets.keys()], object });
+  const needed = new Set<number>();
+  const emit = (value: Value): string | null => {
+    if (value.kind === 'atom') return value.raw;
+    if (value.kind === 'ref') {
+      if (removed.has(value.num)) return null;
+      if (offsets.get(value.num)?.gen !== value.gen) fail();
+      needed.add(value.num);
+      return `${value.num} ${value.gen} R`;
+    }
+    if (value.kind === 'array') return `[${value.items.map(emit).filter((v) => v !== null).join(' ')}]`;
+    return `<<${value.pairs.flatMap(({ key, value: v }) => {
+      const out = emit(v);
+      return out === null ? [] : [`${key} ${out}`];
+    }).join(' ')}>>`;
+  };
+  trailer.pairs = trailer.pairs.filter((p) => name(p.key) !== 'Size');
+  const trailerText = emit(trailer)!;
+  const parts = [fromLatin1(src.slice(0, src.indexOf('\n') + 1) + '%\xE2\xE3\xCF\xD3\n')];
+  let at = parts[0]!.length;
+  const positions = new Map<number, { offset: number; gen: number }>();
+  // Iteration visits references discovered while serialising earlier objects.
+  for (const num of needed) {
+    const obj = object(num);
+    const body = emit(obj.value);
+    if (body === null) fail();
+    positions.set(num, { offset: at, gen: obj.gen });
+    const chunk = [fromLatin1(`${num} ${obj.gen} obj\n${body}`)];
+    if (obj.stream) chunk.push(fromLatin1('\nstream\n'), obj.stream, fromLatin1('\nendstream'));
+    chunk.push(fromLatin1('\nendobj\n'));
+    for (const part of chunk) { parts.push(part); at += part.length; }
+  }
+  let xref = 'xref\n0 1\n0000000000 65535 f \n';
+  for (const [num, pos] of [...positions].sort((a, b) => a[0] - b[0])) {
+    xref += `${num} 1\n${String(pos.offset).padStart(10, '0')} ${String(pos.gen).padStart(5, '0')} n \n`;
+  }
+  const size = [...positions.keys()].reduce((max, n) => Math.max(max, n), 0) + 1;
+  xref += `trailer\n${trailerText.slice(0, -2)} /Size ${size}>>\nstartxref\n${at}\n%%EOF\n`;
+  parts.push(fromLatin1(xref));
+  return concatBytes(parts);
+}

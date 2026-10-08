@@ -1,0 +1,19 @@
+import type { PdfDocument } from '@/engine/pdfium/document';
+import { countSignatures } from '@/engine/sign/verify';
+
+/** True when the document carries at least one digital signature. */
+export function isSigned(doc: PdfDocument): boolean {
+  try {
+    return countSignatures(doc) > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Serialise for saving: a full rewrite normally, an incremental update when
+ * the document is signed (a rewrite would break the signatures).
+ */
+export function saveDocument(doc: PdfDocument): Uint8Array {
+  return doc.save({ incremental: isSigned(doc) });
+}

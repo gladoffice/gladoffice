@@ -1,0 +1,287 @@
+/**
+ * `PdfDocument` owns one PDFium document handle plus its form-fill
+ * environment and a cache of loaded page handles. Every other engine module
+ * takes a `PdfDocument` and works on `doc.handle` / `doc.page(i)`.
+ */
+import { PdfError } from '../errors';
+import { getPdfium, type Pdfium } from './module';
+import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
+import { closeXrefGaps } from './xref';
+import { stringEncryptor } from '../pdfdoc/stringSecurity';
+
+export type Rotation = 0 | 1 | 2 | 3;
+
+export interface PageInfo {
+  index: number;
+  /** Displayed width in PDF points (after /Rotate). */
+  width: number;
+  /** Displayed height in PDF points (after /Rotate). */
+  height: number;
+  rotation: Rotation;
+  label?: string;
+}
+
+export interface SaveOptions {
+  /** Append an incremental update instead of rewriting the whole file. */
+  incremental?: boolean;
+}
+
+/** FPDF_SaveAsCopy flags. */
+const FPDF_INCREMENTAL = 1;
+const FPDF_NO_INCREMENTAL = 2;
+const FPDF_REMOVE_SECURITY = 3;
+
+/** FPDF_GetLastError codes. */
+const FPDF_ERR_PASSWORD = 4;
+const FPDF_ERR_SECURITY = 5;
+
+export class PdfDocument {
+  private pages = new Map<number, number>();
+  private infos = new Map<number, PageInfo>();
+  private fonts = new Map<string, number>();
+  private redactedObjects: Set<number> | null = null;
+  private fieldTooltips = new Map<number, string>();
+  private passwords = new Set<string>();
+  private disposed = false;
+  private formInfo: number;
+
+  private constructor(
+    readonly m: Pdfium,
+    readonly handle: number,
+    private bufferPtr: number,
+    private bufferLen: number,
+  ) {
+    this.formInfo = m.PDFiumExt_OpenFormFillInfo();
+    this.form = m.PDFiumExt_InitFormFillEnvironment(handle, this.formInfo);
+  }
+
+  /** Form-fill environment handle (FPDF_FORMHANDLE); 0 when unavailable. */
+  readonly form: number;
+
+  static async open(bytes: Uint8Array, password?: string): Promise<PdfDocument> {
+    const m = await getPdfium();
+    const ptr = writeBytes(m, bytes);
+    const handle = m.FPDF_LoadMemDocument64(ptr, bytes.length, password ?? '');
+    if (!handle) {
+      free(m, ptr);
+      const err = m.FPDF_GetLastError();
+      if (err === FPDF_ERR_PASSWORD) {
+        throw new PdfError(
+          password ? 'WRONG_PASSWORD' : 'NEEDS_PASSWORD',
+          password ? 'The password is incorrect' : 'This document is password protected',
+        );
+      }
+      if (err === FPDF_ERR_SECURITY) {
+        throw new PdfError('UNSUPPORTED_SECURITY', 'Unsupported security handler');
+      }
+      throw new PdfError('INVALID_FILE', 'The file is not a valid PDF', err);
+    }
+    const doc = new PdfDocument(m, handle, ptr, bytes.length);
+    doc.rememberPassword(password ?? '');
+    return doc;
+  }
+
+  get pageCount(): number {
+    this.assertAlive();
+    return this.m.FPDF_GetPageCount(this.handle);
+  }
+
+  /** Size of the original buffer this document was opened from. */
+  get sourceLength(): number {
+    return this.bufferLen;
+  }
+
+  pageInfo(index: number): PageInfo {
+    this.assertAlive();
+    const cached = this.infos.get(index);
+    if (cached) return cached;
+    if (index < 0 || index >= this.pageCount) {
+      throw new PdfError('INVALID_ARGUMENT', `Page index ${index} out of range`);
+    }
+    const m = this.m;
+    const size = withAlloc(m, 8, (ptr) => {
+      if (!m.FPDF_GetPageSizeByIndexF(this.handle, index, ptr)) {
+        throw new PdfError('PAGE_LOAD', `Cannot read size of page ${index + 1}`);
+      }
+      return { width: readF32(m, ptr), height: readF32(m, ptr + 4) };
+    });
+    const rotation = ((m.EPDF_GetPageRotationByIndex(this.handle, index) % 4) + 4) % 4;
+    const label = readUtf16(m, (buf, len) => m.FPDF_GetPageLabel(this.handle, index, buf, len));
+    const info: PageInfo = {
+      index,
+      width: size.width,
+      height: size.height,
+      rotation: rotation as Rotation,
+      ...(label ? { label } : {}),
+    };
+    this.infos.set(index, info);
+    return info;
+  }
+
+  allPageInfos(): PageInfo[] {
+    const n = this.pageCount;
+    const out: PageInfo[] = [];
+    for (let i = 0; i < n; i++) out.push(this.pageInfo(i));
+    return out;
+  }
+
+  /** Forget cached page metadata (call after page-level edits). */
+  invalidatePageInfo(index?: number): void {
+    if (index === undefined) this.infos.clear();
+    else this.infos.delete(index);
+  }
+
+  /** Loaded page handle (FPDF_PAGE), cached until `releasePage`. */
+  page(index: number): number {
+    this.assertAlive();
+    const cached = this.pages.get(index);
+    if (cached) return cached;
+    const page = this.m.FPDF_LoadPage(this.handle, index);
+    if (!page) throw new PdfError('PAGE_LOAD', `Cannot load page ${index + 1}`);
+    if (this.form) this.m.FORM_OnAfterLoadPage(page, this.form);
+    this.pages.set(index, page);
+    return page;
+  }
+
+  hasLoadedPage(index: number): boolean {
+    return this.pages.has(index);
+  }
+
+  loadedPageIndices(): number[] {
+    return [...this.pages.keys()].sort((a, b) => a - b);
+  }
+
+  releasePage(index: number): void {
+    const page = this.pages.get(index);
+    if (!page) return;
+    if (this.form) this.m.FORM_OnBeforeClosePage(page, this.form);
+    this.m.FPDF_ClosePage(page);
+    this.pages.delete(index);
+  }
+
+  releaseAllPages(): void {
+    for (const index of [...this.pages.keys()]) this.releasePage(index);
+  }
+
+  /** Serialise the document. Incremental saves append a new revision. */
+  save(options: SaveOptions = {}): Uint8Array {
+    this.assertAlive();
+    const m = this.m;
+    const writer = m.PDFiumExt_OpenFileWriter();
+    try {
+      const incremental = !!options.incremental && !this.redactedObjects && !this.fieldTooltips.size;
+      const ok = m.FPDF_SaveAsCopy(this.handle, writer, incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL);
+      if (!ok) throw new PdfError('SAVE', 'PDFium could not serialise the document');
+      const size = m.PDFiumExt_GetFileWriterSize(writer);
+      return withAlloc(m, size, (out) => {
+        m.PDFiumExt_GetFileWriterData(writer, out, size);
+        const heap = new Uint8Array(
+          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+          out,
+          size,
+        );
+        const bytes = heap.slice();
+        const done = this.finishSave(bytes);
+        return incremental ? done : closeXrefGaps(done);
+      });
+    } finally {
+      m.PDFiumExt_CloseFileWriter(writer);
+    }
+  }
+
+  /** Full rewrite that also drops encryption (after `EPDF_RemoveEncryption`). */
+  saveWithoutSecurity(): Uint8Array {
+    this.assertAlive();
+    const m = this.m;
+    const writer = m.PDFiumExt_OpenFileWriter();
+    try {
+      if (!m.FPDF_SaveAsCopy(this.handle, writer, FPDF_REMOVE_SECURITY)) {
+        throw new PdfError('SAVE', 'PDFium could not serialise the document');
+      }
+      const size = m.PDFiumExt_GetFileWriterSize(writer);
+      return withAlloc(m, size, (out) => {
+        m.PDFiumExt_GetFileWriterData(writer, out, size);
+        const bytes = new Uint8Array(
+          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+          out,
+          size,
+        ).slice();
+        return closeXrefGaps(this.finishSave(bytes));
+      });
+    } finally {
+      m.PDFiumExt_CloseFileWriter(writer);
+    }
+  }
+
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
+
+  /** Kept in memory only, like the password used to open the native document. */
+  rememberPassword(password: string): void { this.passwords.add(password); }
+
+  setFieldTooltip(fieldObject: number, text: string): void {
+    if (fieldObject <= 0) throw new PdfError('INTERNAL', 'Cannot identify the form field');
+    this.fieldTooltips.set(fieldObject, text);
+  }
+
+  fieldTooltip(fieldObject: number): string | undefined { return this.fieldTooltips.get(fieldObject); }
+
+  private finishSave(bytes: Uint8Array): Uint8Array {
+    if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
+    return rewriteCanonicalPdf(bytes, {
+      removed: this.redactedObjects ?? undefined,
+      mutate: this.fieldTooltips.size ? (pdf) => {
+        const encrypt = stringEncryptor(pdf, [...this.passwords]);
+        const numbers = new Set(pdf.numbers);
+        for (const [num, text] of this.fieldTooltips) {
+          if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
+          const field = pdf.object(num);
+          set(field.value, 'TU', encrypt(text, num, field.gen));
+        }
+        for (const num of pdf.numbers) {
+          const object = pdf.object(num).value;
+          const parent = get(object, 'Parent');
+          const subtype = get(object, 'Subtype');
+          if (subtype?.kind === 'atom' && subtype.raw === '/Widget' && parent?.kind === 'ref' && this.fieldTooltips.has(parent.num)) set(object, 'TU', undefined);
+        }
+      } : undefined,
+    });
+  }
+
+  /** Redactions always rewrite, dropping old revisions and unreachable objects. */
+  excludeRedactedObjects(objects: Iterable<number>): void {
+    this.redactedObjects ??= new Set();
+    for (const num of objects) if (num > 0) this.redactedObjects.add(num);
+  }
+
+  /** Share embedded font programs across text objects (especially OCR words). */
+  font(key: string, load: () => number): number {
+    this.assertAlive();
+    const existing = this.fonts.get(key);
+    if (existing) return existing;
+    const font = load();
+    if (font) this.fonts.set(key, font);
+    return font;
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.passwords.clear();
+    this.fieldTooltips.clear();
+    this.disposed = true;
+    this.releaseAllPages();
+    if (this.form) this.m.PDFiumExt_ExitFormFillEnvironment(this.form);
+    if (this.formInfo) this.m.PDFiumExt_CloseFormFillInfo(this.formInfo);
+    for (const font of this.fonts.values()) this.m.FPDFFont_Close(font);
+    this.fonts.clear();
+    this.m.FPDF_CloseDocument(this.handle);
+    free(this.m, this.bufferPtr);
+    this.bufferPtr = 0;
+  }
+
+  private assertAlive(): void {
+    if (this.disposed) throw new PdfError('INTERNAL', 'Document has been disposed');
+  }
+}

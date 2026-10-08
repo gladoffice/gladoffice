@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  /* Theme colours read by the edit-mode overlays (TextRunOverlay.css, AnnotationOutline.css).
+   * Their text is transparent over the rendered page, so the selection highlight and
+   * outlines are the only visible feedback: an undefined colour made them invisible. */
+  --c-primary: #2563eb;
+  --c-text-subtle: #64748b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
