@@ -2,11 +2,12 @@
 import type { EditorKind, OfficeFile, SaveResult } from '@gladoffice/platform'
 
 export type ShellToEditor =
-  | { type: 'initialize'; kind: EditorKind; file?: OfficeFile; theme: string }
+  | { type: 'initialize'; kind: EditorKind; file?: OfficeFile; theme: string; ai: boolean }
   | { type: 'serialize'; requestId: string; background?: boolean }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   | { type: 'focus' }
   | { type: 'theme'; theme: string }
+  | { type: 'ai'; available: boolean }
   | { type: 'dispose' }
 
 export type EditorToShell =
@@ -21,6 +22,11 @@ export type EditorToShell =
   | { type: 'dropped-files'; files: File[] }
   | { type: 'new-document'; kind: EditorKind }
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' }
+
+/** Editor frames hide every AI surface until a provider is configured. */
+export function setAiAvailable(available: boolean): void {
+  document.documentElement.dataset.gladofficeAi = available ? 'on' : 'off'
+}
 
 export function setTheme(theme: string): void {
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme

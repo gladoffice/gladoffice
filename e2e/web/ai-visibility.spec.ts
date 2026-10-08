@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// Without a configured provider no AI control or surface is visible in any
+// editor; configuring one shows them at once, in open editors too.
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { editor, fallbackFileApis, type Kind } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+// Any visible control whose label mentions AI, in English UI text.
+async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
+  return frame.locator('html').evaluate(() => {
+    const ai = /(^|[^A-Za-z])AI([^A-Za-z]|$)|Copilot/
+    const labels: string[] = []
+    for (const element of document.querySelectorAll(
+      'button, [role="button"], [role="menuitem"], [data-tip], [aria-label]',
+    )) {
+      const box = element.getBoundingClientRect()
+      if (!box.width || !box.height) continue
+      const label = [
+        element.getAttribute('aria-label'),
+        element.getAttribute('data-tip'),
+        element.textContent,
+      ]
+        .filter(Boolean)
+        .join(' ')
+      if (ai.test(label)) labels.push(label.replace(/\s+/g, ' ').slice(0, 60))
+    }
+    return labels
+  })
+}
+
+async function configureFakeProvider(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  const panel = page.locator('#ai-panel')
+  await panel.locator('#provider').selectOption('anthropic')
+  await panel.locator('#model').fill('test-model')
+  // Memory only and never sent: configuring makes no network request.
+  await panel.locator('#key').fill('fake-gladoffice-test-key')
+  await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+}
+
+const editors: { kind: Kind; action: string }[] = [
+  { kind: 'docs', action: 'New Doc' },
+  { kind: 'sheets', action: 'New Sheet' },
+  { kind: 'slides', action: 'New Slides' },
+  { kind: 'markdown', action: 'New Markdown' },
+  { kind: 'html', action: 'New HTML' },
+]
+
+for (const item of editors) {
+  test(`${item.kind}: no AI is visible until a provider is configured`, async ({ page }) => {
+    await page.getByRole('button', { name: item.action, exact: true }).click()
+    const frame = await editor(page, item.kind)
+    await page.waitForTimeout(1000)
+    expect(await visibleAiLabels(frame)).toEqual([])
+    await configureFakeProvider(page)
+    await expect
+      .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
+      .toBeGreaterThan(0)
+  })
+}
+
+test('docs: AI hides again once the key is forgotten, also in newly opened editors', async ({
+  page,
+}) => {
+  await configureFakeProvider(page)
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.ai-entry').first()).toBeVisible()
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  // Once configured, the panel folds its settings section away.
+  await page.locator('#ai-panel').getByText('AI provider and local key settings').click()
+  await page.locator('#ai-panel').getByRole('button', { name: 'Forget key' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await expect.poll(() => visibleAiLabels(frame)).toEqual([])
+})
+
+test('docs: AI controls outside Home are hidden too (Review, View, context menu)', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  const frame = await editor(page, 'docs')
+  for (const tab of ['Review', 'View']) {
+    await frame.getByText(tab, { exact: true }).first().click()
+    expect(await visibleAiLabels(frame)).toEqual([])
+  }
+  await frame.locator('.tiptap').first().click({ button: 'right' })
+  await expect(frame.getByText('New Comment', { exact: true })).toBeVisible()
+  expect(await visibleAiLabels(frame)).toEqual([])
+})

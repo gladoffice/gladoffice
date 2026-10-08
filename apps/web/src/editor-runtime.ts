@@ -3,7 +3,8 @@ import { platform, type EditorHandle, type EditorKind, type EditorContext } from
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
 import { focusClickedEditable } from './editable-focus'
-import { setTheme, type EditorToShell, type ShellToEditor } from './protocol'
+import { setAiAvailable, setTheme, type EditorToShell, type ShellToEditor } from './protocol'
+import './ai-gate.css'
 
 interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -68,6 +69,9 @@ function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
 
+// Hidden from the first paint; the shell reports whether a provider is set up.
+setAiAvailable(false)
+
 // Only the owning frame may establish the dedicated channel. Subsequent payloads
 // never use global message events, preventing documents from spoofing tab actions.
 window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) => {
@@ -78,6 +82,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   port = event.ports[0]
   let currentTheme = message.theme
   setTheme(currentTheme)
+  setAiAvailable(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (data.type === 'serialize') {
       if (data.background) {
@@ -123,7 +128,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
-    } else if (data.type === 'focus') handle?.focus?.()
+    } else if (data.type === 'ai') setAiAvailable(data.available)
+    else if (data.type === 'focus') handle?.focus?.()
     else if (data.type === 'dispose') {
       disposed = true
       handle?.dispose()

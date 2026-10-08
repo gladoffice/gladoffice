@@ -6,9 +6,11 @@ import { PROVIDERS } from './types'
 const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
 const VAULT_KEY = '__gladofficeAiSessionVault'
 const REVISION_KEY = '__gladofficeAiSessionRevision'
+const LISTENERS_KEY = '__gladofficeAiConfigurationListeners'
 type VaultHost = typeof globalThis & {
   [VAULT_KEY]?: AiConfiguration | null
   [REVISION_KEY]?: number
+  [LISTENERS_KEY]?: Set<() => void>
 }
 export interface ConfigurationUpdateResult {
   configuration: AiConfiguration
@@ -37,6 +39,21 @@ function vault(): VaultHost {
     }
   }
   return globalThis as VaultHost
+}
+/** Called after a key is saved or forgotten in any same-origin frame. */
+export function onConfigurationChange(listener: () => void): () => void {
+  const listeners = (vault()[LISTENERS_KEY] ??= new Set())
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+function notifyChange(host: VaultHost): void {
+  for (const listener of [...(host[LISTENERS_KEY] ?? [])]) {
+    try {
+      listener()
+    } catch {
+      /* One frame's listener cannot stop the others from hearing about it. */
+    }
+  }
 }
 export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   if (!PROVIDERS.includes(value.provider)) throw new Error('Choose a supported AI provider.')
@@ -103,6 +120,7 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
     await platform.settings.set(STORAGE_KEY, config.remember ? config : null)
   } catch (error) {
     if (config.remember) throw error
+    notifyChange(host)
     return {
       configuration: { ...config },
       warning:
@@ -110,6 +128,7 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
     }
   }
   if ((host[REVISION_KEY] ?? 0) === revision) host[VAULT_KEY] = config
+  notifyChange(host)
   return { configuration: { ...config } }
 }
 export async function forgetConfiguration(): Promise<ForgetConfigurationResult> {
@@ -118,6 +137,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   // Revocation takes effect immediately, even while storage is blocked or a
   // prior settings read/write is pending. Null also suppresses future reloads.
   host[VAULT_KEY] = null
+  notifyChange(host)
   try {
     await platform.settings.set(STORAGE_KEY, null)
     return {}

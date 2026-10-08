@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition.
 /**
  * Ribbon: tab bar + grouped buttons. Same mechanism as the apps/docs Ribbon
  * (local state switches tabs, .ribbon-body dispatches); content is trimmed to slide capabilities,
@@ -2488,7 +2488,7 @@ export function Ribbon({
           <>
             <Group label={t('ribbonGroupProofing')}>
               <button
-                className="rb-big"
+                className="rb-big gladoffice-ai"
                 disabled={!hasDoc}
                 data-tip={`${t('ribbonSpellCheckTip')} — ${t('ribbonAiCreditNote')}`}
                 onClick={() => {
@@ -2502,7 +2502,7 @@ export function Ribbon({
                 </span>
                 <span>{t('ribbonSpellCheck')}</span>
               </button>
-              <div className="rb-drop-wrap">
+              <div className="rb-drop-wrap gladoffice-ai">
                 <button
                   className={`rb-big ${translateOpen ? 'active' : ''}`}
                   disabled={!hasDoc}

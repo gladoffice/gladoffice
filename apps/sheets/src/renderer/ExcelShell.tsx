@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition.
 import type { IFunctionInfo } from '@univerjs/engine-formula'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { platformShortcuts } from '@gladoffice/i18n'
@@ -2495,7 +2495,7 @@ function Ribbon({
           />
         </RibbonGroup>
         <RibbonGroup label={t('appGroupLanguage')}>
-          <div className="ribbon-tool large" data-tip={t('appTranslateTitle')}>
+          <div className="ribbon-tool large gladoffice-ai" data-tip={t('appTranslateTitle')}>
             <span className="tool-icon-row">
               <ToolSymbol symbol="文" />
               <CaretIcon />

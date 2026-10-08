@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition.
 import { useRef, useState } from 'react'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
@@ -851,7 +851,7 @@ export function ReviewTab({
       <div className="ribbon-group">
         <div className="ribbon-group-items">
           <button
-            className="rb-big"
+            className="rb-big gladoffice-ai"
             disabled={!hasDoc}
             data-tip={`${t('ribbonEditorTip')} — ${t('ribbonAiCreditNote')}`}
             onClick={() => {
@@ -885,7 +885,7 @@ export function ReviewTab({
 
       <div className="ribbon-group">
         <div className="ribbon-group-items">
-          <div className="rb-split-wrap">
+          <div className="rb-split-wrap gladoffice-ai">
             <button
               className="rb-big"
               disabled={!hasDoc}
@@ -1019,7 +1019,7 @@ export function ReviewTab({
             <span>{t('ribbonShowComments')}</span>
           </button>
           <button
-            className="rb-big"
+            className="rb-big gladoffice-ai"
             disabled={!hasDoc || openCommentCount === 0}
             data-tip={`${t('ribbonAiCommentsTip', { count: openCommentCount })} — ${t('ribbonAiCreditNote')}`}
             onClick={() => onAiPreset(t('ribbonAiCommentsPrompt'))}
@@ -1191,7 +1191,7 @@ export function ReviewTab({
             <span>{t('ribbonNextChange')}</span>
           </button>
           <button
-            className="rb-big"
+            className="rb-big gladoffice-ai"
             disabled={!hasDoc || revisionCount === 0}
             data-tip={`${t('ribbonAiRevisionsTip', { count: revisionCount })} — ${t('ribbonAiCreditNote')}`}
             onClick={() => onAiPreset(t('ribbonAiRevisionsPrompt'))}
@@ -1481,7 +1481,7 @@ export function ViewTab({
       <div className="ribbon-group">
         <div className="ribbon-group-items">
           <button
-            className={`rb-big ${showAi ? 'active' : ''}`}
+            className={`rb-big gladoffice-ai ${showAi ? 'active' : ''}`}
             data-tip={t('ribbonAiPanelTip')}
             onClick={onToggleAi}
           >

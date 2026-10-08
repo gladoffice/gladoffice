@@ -95,6 +95,13 @@ let opening = false
 let recentFiles: OfficeFile[] = []
 let restoreFinished = false
 let aiDispose: (() => void) | undefined
+// Whether an AI provider is configured; editor frames hide AI until it is.
+let aiAvailable = false
+function setAiAvailableEverywhere(available: boolean): void {
+  if (available === aiAvailable) return
+  aiAvailable = available
+  for (const tab of tabs.values()) tab.channel?.postMessage({ type: 'ai', available })
+}
 let aiGeneration = 0
 let sessionTimer: number | undefined
 let dragDepth = 0
@@ -590,7 +597,7 @@ window.addEventListener('message', (event: MessageEvent<EditorToShell>) => {
     }
   }
   tab.frame.contentWindow!.postMessage(
-    { type: 'initialize', kind: tab.kind, file: tab.file, theme },
+    { type: 'initialize', kind: tab.kind, file: tab.file, theme, ai: aiAvailable },
     location.origin,
     [channel.port2],
   )
@@ -871,6 +878,19 @@ document.querySelector<HTMLButtonElement>('#ai-button')!.onclick = async () => {
 
 async function initialize(): Promise<void> {
   const navigationAtStart = navigationVersion
+  // Loaded after first paint: the shell bundle never carries the AI client.
+  void import('@gladoffice/ai-web/settings')
+    .then(({ getConfiguration, onConfigurationChange }) => {
+      const refresh = () =>
+        void getConfiguration()
+          .then((configuration) => setAiAvailableEverywhere(configuration !== null))
+          .catch(() => setAiAvailableEverywhere(false))
+      onConfigurationChange(refresh)
+      refresh()
+    })
+    .catch(() => {
+      /* AI stays hidden if its settings cannot load. */
+    })
   try {
     // Earlier releases kept the choice only in browser settings storage.
     if (theme === 'system') {

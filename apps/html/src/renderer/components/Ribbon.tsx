@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons.
+// Modified by GladOffice: replace upstream trademark icon; Lucide save/save-pen icons; AI controls marked for the web edition.
 import { useEffect, useRef, useState } from 'react'
 import {
   RibbonCollapseButton,
@@ -308,7 +308,7 @@ export function Ribbon(p: Props) {
               </span>
               <span>{t('aiRestyleBtn')}</span>
             </button>
-            <div className="rb-menu-wrap" ref={themeRef}>
+            <div className="rb-menu-wrap gladoffice-ai" ref={themeRef}>
               <button
                 type="button"
                 className={`rb-big ai-entry${themeOpen ? ' active' : ''}`}

@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Until the reader configures an AI provider, every AI entry point and AI
+   surface in an editor frame is hidden. The upstream editors name their AI
+   UI with ai-* classes (panels, rails, ribbon entries, popovers, chat) and a
+   .copilot panel; copilot-* names are matched exactly because layout roots
+   carry state classes such as copilot-collapsed. The few AI controls without
+   such a class carry .gladoffice-ai. Nothing here depends on the UI language. */
+:root[data-gladoffice-ai='off']
+  :is(
+    [class^='ai-'],
+    [class*=' ai-'],
+    .gladoffice-ai,
+    .copilot,
+    .copilot-badge,
+    .copilot-badge-menu,
+    .expand-copilot,
+    .stage-ai-bar,
+    .stage-ai-btn,
+    /* Ribbon groups left with no other control, and the divider after them. */
+    .ribbon-group:not(
+        :has(> :is(.ribbon-group-items, .ribbon-group-content) > :not(.ai-entry, .gladoffice-ai))
+      ),
+    .ribbon-group:not(
+        :has(> :is(.ribbon-group-items, .ribbon-group-content) > :not(.ai-entry, .gladoffice-ai))
+      )
+      + .rb-sep,
+    [role='menuitem']:has(.ai-feature-icon),
+    button:has(> .ai-feature-icon)
+  ) {
+  display: none !important;
+}
+
+/* Sheets reserves the first grid column for its AI pane. */
+:root[data-gladoffice-ai='off'] .sheet-body {
+  grid-template-columns: minmax(0, 1fr) !important;
+}

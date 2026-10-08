@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; no AI pane hint while AI is hidden.
 /**
  * Document lifecycle: open/new (full state reset from a parsed docx), the
  * save pipeline (PM doc → save plan → docx bytes → reparse), and PDF export.
@@ -642,7 +642,9 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     // With the setting on this is the remembered state, which is what the
     // reader last chose, so nothing changes for them.
     ctx.setShowAi(aiPanelInitiallyOpen('aidocs.showAi'))
-    ctx.setStatus(t('appNewDocCreated'))
+    // The web edition hides AI until a provider is configured; the usual hint
+    // points at the AI pane, so say nothing rather than send readers to it.
+    ctx.setStatus(document.documentElement.dataset.gladofficeAi === 'off' ? '' : t('appNewDocCreated'))
     return true
   } catch (err) {
     if (generation !== openGeneration) return

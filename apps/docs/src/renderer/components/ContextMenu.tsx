@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; AI controls marked for the web edition.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import type { Command } from '@tiptap/pm/state'
@@ -312,7 +312,7 @@ export function EditorContextMenu({
     },
   ) => (
     <button
-      className="ctx-item"
+      className={opts.ai ? 'ctx-item gladoffice-ai' : 'ctx-item'}
       disabled={opts.disabled}
       data-tip={opts.ai ? t('appAiBadgeTip') : undefined}
       onMouseEnter={() => setSubmenu(opts.submenuKey ?? null)}

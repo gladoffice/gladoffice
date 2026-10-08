@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Explicit, browser-direct bring-your-own-key AI with no proxy or tracking",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./settings": "./src/settings.ts"
   },
   "scripts": {
     "test": "vitest run",
