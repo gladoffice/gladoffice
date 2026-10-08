@@ -218,8 +218,8 @@ input:focus-visible {
   background: var(--hover);
 }
 .tab .icon {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
 }
 .tab-title {
   text-overflow: ellipsis;
@@ -239,9 +239,6 @@ input:focus-visible {
 .tab-close .icon {
   width: 13px;
   height: 13px;
-}
-.home-tab {
-  min-width: 92px;
 }
 .dirty-dot {
   display: none;
@@ -868,13 +865,6 @@ h2 {
   .shell-tools .quiet-button {
     border: 0;
     padding: 8px;
-  }
-  .home-tab {
-    min-width: 42px;
-    padding: 0 9px;
-  }
-  .home-tab > span {
-    display: none;
   }
   .home-panel {
     padding: 29px 19px 20px;

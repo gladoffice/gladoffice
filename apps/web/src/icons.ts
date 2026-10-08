@@ -3,7 +3,7 @@ import type { EditorKind } from '@gladoffice/platform'
 import { CodeXml, FileText, Presentation, Sheet, type IconNode } from './vendor/lucide/icons'
 
 const paths: Record<
-  EditorKind | 'open' | 'home' | 'close' | 'save' | 'sun' | 'settings' | 'download' | 'search',
+  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'settings' | 'download' | 'search',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -16,7 +16,6 @@ const paths: Record<
   html: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
   pdf: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 16v-5h2a2 2 0 0 1 0 4h-2"/>',
   open: '<path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v2M3 10h18l-3 10H4z"/>',
-  home: '<path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   save: '<path d="M4 3h13l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',

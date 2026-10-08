@@ -83,12 +83,12 @@ const root = document.querySelector<HTMLDivElement>('#app')!
 root.innerHTML = `
   <header class="shell-bar">
     <button class="brand" data-action="home" aria-label="GladOffice home"><span class="brand-mark">${icon('docs')}</span><span>GladOffice</span></button>
-    <div class="tab-strip" role="tablist" aria-label="Open files"><button id="home-tab" class="tab home-tab" role="tab" aria-selected="true" aria-controls="home-panel" data-action="home">${icon('home')}<span>Home</span></button></div>
+    <div class="tab-strip" role="tablist" aria-label="Open files"></div>
     <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: system" title="Change theme">${icon('sun')}</button><button class="quiet-button" id="ai-button" title="AI with your own API key">${icon('settings')}<span>AI settings</span></button></div>
   </header>
   <div class="document-toolbar" id="document-toolbar" hidden><span id="document-kind"></span><span id="document-status" role="status"></span><div class="toolbar-spacer"></div><button class="quiet-button" data-action="open">${icon('open')}Open</button><button class="quiet-button" id="save-as">${icon('download')}Save as</button><button class="primary-button compact" id="save">${icon('save')}Save</button></div>
   <main id="panels">
-    <section id="home-panel" role="tabpanel" aria-labelledby="home-tab" class="home-panel">
+    <section id="home-panel" aria-label="Home" class="home-panel">
       <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Your files, your browser. Make yourself at home.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">⌘ O</span></button></div>
       <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${fileTile(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
       <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">Recent files <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="Find a recent file" aria-label="Find a recent file" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">Loading your files…</p></div></section>
@@ -180,7 +180,10 @@ function activate(id: string, updateRoute = true): void {
   active = id
   home.hidden = id !== 'home'
   toolbar.hidden = id === 'home'
-  document.querySelector('#home-tab')!.setAttribute('aria-selected', String(id === 'home'))
+  // The GladOffice mark is the way home now that Home has no tab.
+  const brand = document.querySelector('.brand')!
+  if (id === 'home') brand.setAttribute('aria-current', 'page')
+  else brand.removeAttribute('aria-current')
   for (const tab of tabs.values()) {
     const selected = tab.id === id
     tab.panel.hidden = !selected
