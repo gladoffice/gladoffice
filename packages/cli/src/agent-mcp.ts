@@ -4,7 +4,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync } from 'no
 import { basename, dirname, isAbsolute, join } from 'node:path'
 import { agentConfigDir, type AgentId } from './agent-skills'
 import { realizedPath, writeOutput } from './fs'
-import type { McpLaunch } from './mcp-launch'
+import type { McpLaunch } from './launch'
 
 /**
  * Registering `gladoffice mcp` (stdio) in each coding agent's MCP config, the
@@ -231,12 +231,16 @@ export function removeMcpEntry(id: AgentId, file: string): boolean {
 const LAUNCHER_NAMES = new Set(['gladoffice', 'gladoffice.cmd', 'gladoffice.exe'])
 
 /**
- * Any gladoffice launcher, whatever install it came from (an older app path is
- * ours to update): the launcher scripts, or the app run as Node on gladoffice.cjs.
+ * Any gladoffice launcher, whatever install it came from (an older path is ours
+ * to update): the launcher script, node on the launcher or the bundle, or
+ * `npx gladoffice`.
  */
 export function isGladOfficeLauncher(command: string | null, args: string[] = []): boolean {
   if (command && LAUNCHER_NAMES.has(fileName(command))) return true
-  return args.some((a) => fileName(a) === 'gladoffice.cjs')
+  return args.some((a) => {
+    const name = fileName(a)
+    return LAUNCHER_NAMES.has(name) || name === 'gladoffice.cjs' || /^gladoffice@/.test(name)
+  })
 }
 
 /** basename for either path flavour: Windows entries are read on any host */
@@ -289,8 +293,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v)
 }
 
-const TOML_HEADER =
-  /^\s*\[\s*mcp_servers\s*\.\s*(?:"gladoffice"|'gladoffice'|gladoffice)\s*(\.[^\]]*)?\]/
+const TOML_HEADER = /^\s*\[\s*mcp_servers\s*\.\s*(?:"gladoffice"|'gladoffice'|gladoffice)\s*(\.[^\]]*)?\]/
 
 /** `env` becomes the `[mcp_servers.gladoffice.env]` sub-table Codex reads its `env` map from. */
 function tomlTable(launch: McpLaunch): string {

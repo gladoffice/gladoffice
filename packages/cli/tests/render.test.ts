@@ -1,20 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+// Modified by GladOffice: browser adaptation and branding; PDF only.
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
-
-/** A stand-in for the GladOffice binary: copies a prepared PDF to --out and prints the envelope. */
-function fakeApp(dir: string, pdf: string): string {
-  const fake = join(dir, 'fake-gladoffice.sh')
-  writeFileSync(
-    fake,
-    `#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = "--out" ]; then out="$2"; fi; if [ "$1" = "--to" ]; then to="$2"; fi; shift; done\n[ "$to" = "pdf" ] || exit 9\ncp "${pdf}" "$out"\necho '{"status":"ok","summary":"exported"}'\n`,
-  )
-  chmodSync(fake, 0o755)
-  return fake
-}
 
 describe('gladoffice render', () => {
   it('rasterizes a PDF directly, one PNG per page, 1-based names and --page', async () => {
@@ -43,107 +32,27 @@ describe('gladoffice render', () => {
     expect(zero.json().message).toContain('1 or more')
   })
 
-  it('prints a workbook through the app export before rasterizing', async () => {
-    if (process.platform === 'win32') return
+  it('builds a contact sheet of every page', async () => {
     const dir = tempDir()
-    const table = join(dir, 'table.json')
-    writeFileSync(
-      table,
-      JSON.stringify([
-        ['item', 'qty'],
-        ['Apple', 2],
-      ]),
-    )
-    const xlsx = join(dir, 'compatibility-basic.xlsx')
-    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', xlsx])).code).toBe(0)
-    const pdf = writeMinimalPdf(join(dir, 'export.pdf'))
+    const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])
     const shots = join(dir, 'shots')
-    const r = await run(['render', xlsx, '--out', shots, '--json'], {
-      env: { ...process.env, GLADOFFICE_APP_BIN: fakeApp(dir, pdf) },
-    })
+    const r = await run(['render', pdf, '--out', shots, '--grid', '--json'])
     expect(r.code).toBe(0)
-    expect(r.json().detail.via).toContain('headless-export')
-    const files = r.json().detail.files as { path: string; width: number }[]
-    expect(files).toHaveLength(1)
-    expect(files[0]!.path).toBe(join(shots, 'compatibility-basic-01.png'))
-    expect(files[0]!.width).toBe(612)
-    expect(existsSync(files[0]!.path)).toBe(true)
-  })
-
-  it('crops a slide to an element and builds a contact sheet', async () => {
-    if (process.platform === 'win32') return
-    const dir = tempDir()
-    const INCH = 914400
-    const create = join(dir, 'create.json')
-    writeFileSync(
-      create,
-      JSON.stringify([
-        {
-          op: 'addElement',
-          target: { slide: 0 },
-          kind: 'textbox',
-          offset: { x: INCH, y: INCH, cx: 2 * INCH, cy: INCH },
-          paragraphs: [{ runs: [{ text: 'Crop me' }] }],
-        },
-      ]),
-    )
-    const deck = join(dir, 'deck.pptx')
-    expect((await run(['create', '--type', 'pptx', '--ops', create, '--out', deck])).code).toBe(0)
-    const read = (await run(['slides', 'read', deck, '--json'])).json().detail
-    const id = read.pages[0].elements[0].id as string
-    const pdf = writeMinimalPdf(join(dir, 'export.pdf'))
-    const shots = join(dir, 'shots')
-    const env = { ...process.env, GLADOFFICE_APP_BIN: fakeApp(dir, pdf) }
-    const r = await run(
-      ['render', deck, '--out', shots, '--el', id, '--pad', '10', '--grid', '--json'],
-      { env },
-    )
-    expect(r.code).toBe(0)
-    const files = r.json().detail.files as {
-      path: string
-      width: number
-      height: number
-      el?: string
-    }[]
-    const crop = files.find((f) => f.el === id)!
-    expect(crop.path).toBe(join(shots, `deck-01-${id}.png`))
-    const pxPerEmu = 612 / read.size.cx
-    expect(crop.width).toBe(Math.ceil(3 * INCH * pxPerEmu + 10) - Math.floor(INCH * pxPerEmu - 10))
-    expect(existsSync(crop.path)).toBe(true)
     const grid = r.json().detail.grid
     expect(grid.path).toBe(join(shots, 'deck-grid.png'))
-    expect(grid.tiles).toEqual([{ page: 1, x: 8, y: 8, w: 320, h: Math.round((792 * 320) / 612) }])
-    expect(r.json().summary).toContain('1 crop(s) and a contact sheet')
-
-    const tight = await run(['render', deck, '--out', shots, '--el', id, '--pad', '0', '--json'], {
-      env,
-    })
-    expect(tight.code).toBe(0)
-    const tightCrop = (tight.json().detail.files as { el?: string; width: number }[]).find(
-      (f) => f.el === id,
-    )!
-    expect(tightCrop.width).toBe(Math.ceil(3 * INCH * pxPerEmu) - Math.floor(INCH * pxPerEmu))
-    const missing = await run(['render', deck, '--out', shots, '--el', 'e_nope', '--json'], { env })
-    expect(missing.code).toBe(1)
-    expect(missing.json().error).toBe('target_not_found')
-    const wrongPage = await run(
-      ['render', deck, '--out', shots, '--el', id, '--page', '2', '--json'],
-      { env },
-    )
-    expect(wrongPage.code).toBe(1)
-    expect(wrongPage.json().suggestion).toContain('page 1')
-    const notPptx = await run(['render', pdf, '--out', shots, '--el', id, '--json'])
-    expect(notPptx.json().error).toBe('unsupported')
+    expect(grid.tiles).toHaveLength(2)
+    expect(r.json().summary).toContain('a contact sheet')
   })
 
-  it('refuses unknown formats and needs --out', async () => {
+  it('answers unsupported for anything but PDF, and needs --out', async () => {
     const dir = tempDir()
-    const txt = join(dir, 'notes.txt')
+    const txt = join(dir, 'notes.docx')
     writeFileSync(txt, 'x')
     const r = await run(['render', txt, '--out', join(dir, 'shots'), '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().message).toContain('cannot render .txt')
-    expect(r.json().detail.supported).toContain('docx')
+    expect(r.json().error).toBe('unsupported')
+    expect(r.json().message).toContain('only PDF pages')
+    expect(r.json().detail.supported).toEqual(['pdf'])
     const noOut = await run(['render', writeMinimalPdf(join(dir, 'a.pdf')), '--json'])
     expect(noOut.code).toBe(1)
     expect(noOut.json().message).toContain('--out')

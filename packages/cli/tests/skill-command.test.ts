@@ -15,7 +15,7 @@ function fakeMachine(agents: string[]) {
   for (const dot of agents) mkdirSync(join(home, dot), { recursive: true })
   const userData = join(home, 'userData')
   mkdirSync(userData)
-  return { home, env: { GLADOFFICE_HOME: home, GLADOFFICE_USER_DATA: userData } }
+  return { home, env: { GLADOFFICE_HOME: home, GLADOFFICE_CONFIG_DIR: userData } }
 }
 
 describe('gladoffice skill', () => {
@@ -60,7 +60,7 @@ describe('gladoffice skill', () => {
       installed_version: bundledVersion,
     })
     const settings = JSON.parse(
-      readFileSync(join(m.env.GLADOFFICE_USER_DATA, 'app-settings.json'), 'utf-8'),
+      readFileSync(join(m.env.GLADOFFICE_CONFIG_DIR, 'settings.json'), 'utf-8'),
     )
     expect(settings.agentSkillInstalls[path]).toMatchObject({
       version: bundledVersion,
@@ -148,7 +148,7 @@ describe('gladoffice skill', () => {
     expect(existsSync(join(dir, 'gladoffice', 'SKILL.md'))).toBe(true)
     expect(r.json().detail.agents[0]).toMatchObject({ agent: null, skills_dir: dir })
     const settings = JSON.parse(
-      readFileSync(join(m.env.GLADOFFICE_USER_DATA, 'app-settings.json'), 'utf-8'),
+      readFileSync(join(m.env.GLADOFFICE_CONFIG_DIR, 'settings.json'), 'utf-8'),
     )
     expect(Object.keys(settings.agentSkillInstalls)).toEqual([join(dir, 'gladoffice', 'SKILL.md')])
     const none = await run(['skill', 'install', 'all', '--json'], { env: m.env })
@@ -157,10 +157,10 @@ describe('gladoffice skill', () => {
 
   it('creates the app data folder for the ledger on a machine that never ran the app', async () => {
     const m = fakeMachine(['.claude'])
-    const env = { ...m.env, GLADOFFICE_USER_DATA: join(m.home, 'never', 'launched') }
+    const env = { ...m.env, GLADOFFICE_CONFIG_DIR: join(m.home, 'never', 'launched') }
     const r = await run(['skill', 'install', 'claude-code', '--json'], { env })
     expect(r.code).toBe(0)
-    expect(existsSync(join(env.GLADOFFICE_USER_DATA, 'app-settings.json'))).toBe(true)
+    expect(existsSync(join(env.GLADOFFICE_CONFIG_DIR, 'settings.json'))).toBe(true)
   })
 
   it('install all refuses before writing anything when one target is blocked', async () => {
@@ -172,6 +172,6 @@ describe('gladoffice skill', () => {
     expect(r.code).toBe(2)
     expect(r.json().detail).toMatchObject({ agent: 'codex', status: 'occupied' })
     expect(existsSync(join(m.home, '.claude', 'skills', 'gladoffice'))).toBe(false)
-    expect(existsSync(join(m.env.GLADOFFICE_USER_DATA, 'app-settings.json'))).toBe(false)
+    expect(existsSync(join(m.env.GLADOFFICE_CONFIG_DIR, 'settings.json'))).toBe(false)
   })
 })

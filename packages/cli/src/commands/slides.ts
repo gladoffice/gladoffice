@@ -14,7 +14,6 @@ import {
 } from '../formats/pptx'
 import { previewChars } from '../preview'
 import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
-import { outputDirectory, parseScale, renderToPngs } from '../formats/render'
 import {
   auditDeckBytes,
   checkPageSpec,
@@ -37,14 +36,14 @@ import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 export const slidesCommand: CommandDef = {
   name: 'slides',
   summary:
-    'Read, edit, audit or render a .pptx with the ops and layout audit the in-app AI uses; check an outline or page spec; rebuild one slide from its spec.',
+    'Read, edit or audit a .pptx with the ops and layout audit the in-app AI uses; check an outline or page spec; rebuild one slide from its spec.',
   usage:
-    'slides <read|apply|audit|render|replace> <file.pptx> [options] | slides check <outline.json|page.json>',
+    'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>',
   options: [
     {
       name: 'slide',
       value: 'n',
-      description: 'read/audit/render: only this 0-based slide; replace: the slide to rebuild',
+      description: 'read/audit: only this 0-based slide; replace: the slide to rebuild',
     },
     {
       name: 'full',
@@ -84,19 +83,13 @@ export const slidesCommand: CommandDef = {
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     {
       name: 'force',
-      description:
-        'apply: overwrite an existing --out file, or write while GladOffice has the file open',
+      description: 'apply: overwrite an existing --out file',
     },
     {
       name: 'page',
       value: 'n',
       description:
         "check <page.json>: the 0-based outline entry the page is checked against (default: the file's position among its folder's page files)",
-    },
-    {
-      name: 'scale',
-      value: 'n',
-      description: 'render: pixels per point (default 1 = 960x540 for a 16:9 deck; 2 doubles it)',
     },
   ],
   async run(args, ctx) {
@@ -108,8 +101,6 @@ export const slidesCommand: CommandDef = {
         return apply(file, args, ctx)
       case 'audit':
         return audit(file, args, ctx)
-      case 'render':
-        return render(file, args, ctx)
       case 'check':
         return check(file, args, ctx)
       case 'replace':
@@ -117,7 +108,7 @@ export const slidesCommand: CommandDef = {
       default:
         throw new CliError(
           EXIT.usage,
-          'expected "slides read|apply|audit|render|replace <file.pptx>" or "slides check <outline.json|page.json>"',
+          'expected "slides read|apply|audit|replace <file.pptx>" or "slides check <outline.json|page.json>"',
           undefined,
           {
             reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
@@ -460,24 +451,5 @@ async function replace(
       notes: stage.notes,
       next: 'element ids on the rebuilt slide are new: run `gladoffice slides read` before targeting them',
     },
-  }
-}
-
-/** One PNG per slide, through the app's PDF export (hidden GladOffice process) and pdfium. */
-async function render(
-  file: string | undefined,
-  args: Parameters<CommandDef['run']>[0],
-  ctx: CommandContext,
-): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
-  const outDir = outputDirectory(flagString(args, 'out'), ctx)
-  const scale = parseScale(flagString(args, 'scale'))
-  const opened = await openDeck(readInput(path))
-  const only = slideFlag(args, opened.deck.slides.length)
-  const files = await renderToPngs(path, ctx, { outDir, scale, only, log: ctx.log })
-  return {
-    summary: `rendered ${files.length} slide(s) to ${outDir}`,
-    outputPath: outDir,
-    detail: { files: files.map(({ page, ...f }) => ({ slide: page, ...f })) },
   }
 }

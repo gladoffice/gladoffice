@@ -50,8 +50,6 @@ export interface ToolSpec {
   /** the text content is the result's summary, not the JSON envelope (guides) */
   plainText?: boolean
   readOnly?: boolean
-  /** needs the GladOffice window in front of the client, so not registered in http mode */
-  localOnly?: boolean
 }
 
 export interface ResolvedParam extends Required<Pick<ParamSpec, 'key' | 'option' | 'kind'>> {
@@ -82,8 +80,6 @@ const OPS_JSON = 'inline-json' as const
 
 const READ_THEN_APPLY =
   'Read the file with the matching *_read tool first: ops target the ids and indexes it lists. '
-const GUI_OPEN =
-  'A file open in a GladOffice tab is refused without force (the editor would overwrite the edit on its next save).'
 
 export const TOOLS: ToolSpec[] = [
   {
@@ -99,7 +95,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv; the `to` description lists the routes). Targets that need layout (to pdf, docx to html, html to docx) start a hidden GladOffice process for 1-6 s. Output defaults to the input name with the new extension.',
+      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
     positionals: [{ key: 'file', description: 'path of the source document' }],
     options: ['to', 'out', 'force', 'password', 'sheet'],
   },
@@ -149,23 +145,11 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'create_pdf',
-    command: 'create',
-    description:
-      'Print a document (md, html, docx, xlsx, pptx) to a new PDF with the GladOffice renderer, in a hidden GladOffice process.',
-    fixed: ['--type', 'pdf'],
-    options: [
-      { key: 'from', description: 'path of the document to print', required: true },
-      { key: 'out', description: 'output .pdf path (required)', required: true },
-      'force',
-    ],
-  },
-  {
     name: 'create_pptx',
     command: 'create',
     images: true,
     description:
-      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes and images on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_render to look. Set render=true to get the slide PNGs back in the same call and audit=true for the geometry findings; otherwise run slides_render and slides_audit after. The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
+      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes and images on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
     fixed: ['--type', 'pptx'],
     options: [
       {
@@ -189,12 +173,6 @@ export const TOOLS: ToolSpec[] = [
       'outline',
       { key: 'out', description: 'output .pptx path (required)', required: true },
       'force',
-      {
-        key: 'render',
-        kind: 'boolean',
-        description:
-          'render one PNG per slide after writing and return them as images (detail.previews); starts a hidden GladOffice process for a few seconds',
-      },
       {
         key: 'audit',
         kind: 'boolean',
@@ -231,8 +209,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Edit a .docx with a batch of ops (the op reference: guide docs, or the gladoffice://guide/docs resource). ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: one rejected op leaves the file untouched and comes back with its index and reason; fix that op and resend the whole batch. dry_run validates without writing. ' +
-      GUI_OPEN,
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: one rejected op leaves the file untouched and comes back with its index and reason; fix that op and resend the whole batch. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {
@@ -265,8 +242,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; whitespace inside the braces is tolerated; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when the template stores the braces across differently formatted runs; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error. ' +
-      GUI_OPEN,
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; whitespace inside the braces is tolerated; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when the template stores the braces across differently formatted runs; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
@@ -308,8 +284,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, freeze panes, filters, conditional formats, validation, hyperlinks, notes, page setup, protection, defined names, sheet order; guide sheets). Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
-      'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch. ' +
-      GUI_OPEN,
+      'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: [
       'sheet',
@@ -359,8 +334,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Edit a .pptx with a batch of ops (setText, addElement, addPicture, deleteElement, setTransform, addSlide ...; guide slides). ' +
       READ_THEN_APPLY +
-      "setText runs inherit the element's first run style unless a field is set. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow and slides_render to look. " +
-      GUI_OPEN,
+      "setText runs inherit the element's first run style unless a field is set. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       {
@@ -384,24 +358,9 @@ export const TOOLS: ToolSpec[] = [
     verb: 'audit',
     readOnly: true,
     description:
-      'Layout audit of a .pptx: text overflow, out-of-bounds or fully off-slide elements, overlaps and stretched pictures (box aspect off the cropped source aspect by more than 5%) per slide, with the element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths; confirm with slides_render.',
+      'Layout audit of a .pptx: text overflow, out-of-bounds or fully off-slide elements, overlaps and stretched pictures (box aspect off the cropped source aspect by more than 5%) per slide, with the element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: ['slide'],
-  },
-  {
-    name: 'slides_render',
-    command: 'slides',
-    verb: 'render',
-    readOnly: true,
-    images: true,
-    description:
-      'One PNG per slide (960x540 at scale 1 for 16:9), written to a directory and returned as images so you can look at the pages. Starts a hidden GladOffice process (a few seconds). Use after building or editing a deck; slide renders one page.',
-    positionals: [{ key: 'file', description: 'path of the .pptx' }],
-    options: [
-      { key: 'out', description: 'directory for the PNGs (required)', required: true },
-      'slide',
-      'scale',
-    ],
   },
   {
     name: 'slides_check',
@@ -434,14 +393,12 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'One PNG per page of a document (docx, xlsx, pptx, pdf, md, html) as the GladOffice renderer lays it out, written to a directory and returned as images. Starts a hidden GladOffice process. page renders one page; grid adds a contact sheet of every page.',
-    positionals: [{ key: 'file', description: 'path of the document' }],
+      'One PNG per page of a PDF (rasterized with PDFium), written to a directory and returned as images. Other formats cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.',
+    positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
       'scale',
-      'el',
-      'pad',
       'grid',
       'cols',
       'tile',
@@ -463,24 +420,6 @@ export const TOOLS: ToolSpec[] = [
       },
     ],
     options: ['index'],
-  },
-  {
-    name: 'open',
-    command: 'open',
-    localOnly: true,
-    description:
-      'Open a document in the GladOffice app for the user (starts the app if needed), optionally selecting a slide, element, block, range or page. Only when the user asks to see the file: an open tab makes later *_apply calls refuse to write.',
-    positionals: [{ key: 'file', description: 'path of the document' }],
-    options: ['slide', 'el', 'block', 'range', 'sheet', 'page'],
-  },
-  {
-    name: 'selection',
-    command: 'selection',
-    localOnly: true,
-    readOnly: true,
-    description:
-      "What the user currently has selected in the GladOffice editor showing this file: slide + element ids, a block range with its text, a sheet range, or a pdf page. The user's own pointer for 'this one' / 'here'; needs the file open in the app.",
-    positionals: [{ key: 'file', description: 'path of the document open in GladOffice' }],
   },
 ]
 

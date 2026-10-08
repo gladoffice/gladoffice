@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
@@ -127,7 +127,7 @@ describe('gladoffice slides audit', () => {
   })
 })
 
-describe('gladoffice slides render', () => {
+describe('rasterizePdf', () => {
   it('rasterizes every PDF page to PNG', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'one.pdf'))
@@ -139,46 +139,6 @@ describe('gladoffice slides render', () => {
     await expect(rasterizePdf(new Uint8Array(readFileSync(pdf)), 1, 3)).rejects.toThrow(
       'out of range',
     )
-  })
-
-  it('drives the app export and writes one PNG per slide', async () => {
-    if (process.platform === 'win32') return
-    const dir = tempDir()
-    const spec = specFile(dir, {
-      pages: [{ elements: [text('Only page', { x: 80, y: 80, w: 600, h: 80 })] }],
-    })
-    const pptx = join(dir, 'r.pptx')
-    expect((await run(['create', '--type', 'pptx', '--spec', spec, '--out', pptx])).code).toBe(0)
-    // a stand-in for the GladOffice binary: copies a prepared PDF to --out and prints the envelope
-    const pdf = writeMinimalPdf(join(dir, 'export.pdf'))
-    const fake = join(dir, 'fake-gladoffice.sh')
-    writeFileSync(
-      fake,
-      `#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = "--out" ]; then out="$2"; fi; shift; done\ncp "${pdf}" "$out"\necho '{"status":"ok","summary":"exported"}'\n`,
-    )
-    chmodSync(fake, 0o755)
-    const shots = join(dir, 'shots')
-    const r = await run(['slides', 'render', pptx, '--out', shots, '--scale', '2', '--json'], {
-      env: { ...process.env, GLADOFFICE_APP_BIN: fake },
-    })
-    expect(r.code).toBe(0)
-    const files = r.json().detail.files as { path: string; width: number }[]
-    expect(files).toHaveLength(1)
-    expect(files[0]!.width).toBe(1224)
-    expect(existsSync(files[0]!.path)).toBe(true)
-    expect(files[0]!.path.endsWith('r-01.png')).toBe(true)
-  })
-
-  it('needs --out', async () => {
-    const dir = tempDir()
-    const spec = specFile(dir, {
-      pages: [{ elements: [text('x', { x: 0, y: 0, w: 100, h: 40 })] }],
-    })
-    const pptx = join(dir, 'n.pptx')
-    await run(['create', '--type', 'pptx', '--spec', spec, '--out', pptx])
-    const r = await run(['slides', 'render', pptx, '--json'])
-    expect(r.code).toBe(1)
-    expect(r.json().message).toContain('--out')
   })
 })
 

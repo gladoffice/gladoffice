@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
-import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import {
@@ -17,8 +16,7 @@ import { flagBool, flagString } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type Warning } from '../result'
 import { didYouMean } from '../suggest'
-import { mcpLaunchFromLauncher, type McpLaunch } from '../mcp-launch'
-import { launcherPath } from './install'
+import { launcherPath, mcpLaunchFor, type McpLaunch } from '../launch'
 
 const SUBCOMMANDS = ['install', 'uninstall', 'list']
 
@@ -197,14 +195,10 @@ function home(env: NodeJS.ProcessEnv): string {
   return env.GLADOFFICE_HOME || homedir()
 }
 
-/** The entry every config gets: the absolute launcher, or on Windows the app run as Node on the bundle. */
+/** The entry every config gets: this installation's launcher (see launch.ts). */
 function launcher(): { launcher: string; launch: McpLaunch } {
   const path = launcherPath()
-  if (!path) throw new CliError(EXIT.app, 'cannot locate the gladoffice launcher')
-  return {
-    launcher: path,
-    launch: mcpLaunchFromLauncher(path, { platform: process.platform, exists: existsSync }),
-  }
+  return { launcher: path, launch: mcpLaunchFor(path, process.platform) }
 }
 
 function row(t: Target, state: McpEntryState): AgentRow {
