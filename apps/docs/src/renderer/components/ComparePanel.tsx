@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { Fragment } from 'react'
-import type { CompareEntry } from '../editor/compare'
-import { summarize } from '../editor/compare'
+import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
+import { summarize } from '@gladoffice/docs-core/editor/compare'
 import { useI18n } from '../i18n/locale'
 import { IconCompare } from './icons'
 

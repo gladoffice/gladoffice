@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Replacing whole paragraphs must keep their paragraph FORMATTING (r176
  * follow-up): a selection that consumes complete blocks makes ProseMirror
@@ -11,7 +13,7 @@
 import { Editor } from '@tiptap/core'
 import { AllSelection, TextSelection } from '@tiptap/pm/state'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const calibri = { type: 'docTextStyle', attrs: { font: 'Calibri', fontAscii: 'Calibri' } }
 

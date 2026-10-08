@@ -10,7 +10,7 @@
  * same floating-object posOffset attrs the move handle uses.
  */
 import type { Editor } from '@tiptap/core'
-import { shapeClipCss } from '@gladoffice/ui'
+import { shapeClipCss } from '@gladoffice/ui/shape-clip'
 import { LINE_KINDS } from '@gladoffice/docx-engine'
 import { isStraightLineKind, shapeBackgroundImage } from './shape-svg'
 

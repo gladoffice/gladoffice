@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { generateTocFieldXml, parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { applyTocPageDisplays } from '../src/renderer/editor/toc-refresh'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 
 async function openBlankDoc() {
   const source = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Body text</w:t></w:r></w:p>' })

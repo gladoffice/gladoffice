@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { liveSections, sameSectionInfos } from '../src/renderer/pagination-sections'
+import { liveSections, sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 
 type SectionInfo = Parameters<typeof liveSections>[0][number]
 type BlockBox = Parameters<typeof liveSections>[1][number]

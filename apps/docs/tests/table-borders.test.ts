@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 
 import {
   borderSnapDeltaPx,
   borderWidthPx,
   tableBordersCss,
-} from '../src/renderer/editor/extensions'
+} from '@gladoffice/docs-core/editor/extensions'
 
 describe('tableBordersCss', () => {
   it('emits edge variables for declared sides and none otherwise', () => {

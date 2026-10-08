@@ -18,8 +18,8 @@ import {
   insertHfInstrField,
   mountHfEditor,
   type HfEditorHandle,
-} from '../src/renderer/editor/hf-editor'
-import type { PmNode } from '../src/renderer/editor/convert'
+} from '@gladoffice/docs-core/editor/hf-editor'
+import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {

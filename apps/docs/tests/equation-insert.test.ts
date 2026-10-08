@@ -8,8 +8,8 @@ import {
   BUILTIN_EQUATIONS,
   insertEquationFromLatex,
 } from '../src/renderer/components/EquationModal'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 async function openDoc(): Promise<{
   editor: Editor

@@ -9,7 +9,7 @@
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import type { NumberingDef } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 interface JsonNode {
   type: string

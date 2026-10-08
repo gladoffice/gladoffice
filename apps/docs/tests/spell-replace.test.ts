@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Right-click spelling suggestions go through Blink's replaceMisspelling
  * first and fall back to a ProseMirror replacement: the misspelled word
@@ -7,8 +9,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { applySpellingSuggestion, misspelledRangeAt } from '../src/renderer/editor/spell-replace'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { applySpellingSuggestion, misspelledRangeAt } from '@gladoffice/docs-core/editor/spell-replace'
 
 const liveEditors: Editor[] = []
 afterEach(() => {

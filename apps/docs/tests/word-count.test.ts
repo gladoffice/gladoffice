@@ -2,13 +2,13 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   asianCharCount,
   countWords,
   documentTextForWordCount,
   nonAsianWordCount,
-} from '../src/renderer/word-count'
+} from '@gladoffice/docs-core/word-count'
 
 describe('word count CJK rule', () => {
   it('counts asian chars one by one, punctuation included', () => {

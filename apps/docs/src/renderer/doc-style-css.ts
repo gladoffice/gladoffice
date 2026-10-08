@@ -34,13 +34,22 @@ import {
   textHasCjk,
   isKoreanFontName,
   wordKerns,
-} from './line-metrics'
-import { sectionGridPitchPt } from './pagination'
-import { DARK_PAPER_HEX, DK_SIDE, darkPageBorderCss, darkPageColor } from './editor/dark-page'
-import { fillInk } from './editor/shading-ink'
-import { textOutlineDecl } from './editor/text-outline'
-import { textAlignDecl } from './editor/text-effects'
-import { paraBorderCss, paraBorderPadding, paraBorderPaddingDecls } from './editor/hf-dom'
+} from '@gladoffice/docs-core/line-metrics'
+import { sectionGridPitchPt } from '@gladoffice/docs-core/pagination'
+import {
+  DARK_PAPER_HEX,
+  DK_SIDE,
+  darkPageBorderCss,
+  darkPageColor,
+} from '@gladoffice/docs-core/editor/dark-page'
+import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
+import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
+import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
+import {
+  paraBorderCss,
+  paraBorderPadding,
+  paraBorderPaddingDecls,
+} from '@gladoffice/docs-core/editor/hf-dom'
 
 /** lines laid out on list geometry: list items and the numbered stray line of a textbox anchor */
 const LIST_LINES = '.doc-li, .doc-li-stray'

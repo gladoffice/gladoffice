@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Chromium treats U+2116 and other CJK-codepage symbols as ideographs when
  * distributing justification space; Word stretches only the spaces around them.
@@ -5,7 +7,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const symbols = (editor: Editor): string[] =>
   Array.from(editor.view.dom.querySelectorAll('.doc-justify-symbol'), (el) => el.textContent ?? '')

@@ -2,7 +2,7 @@
 // Modified by GladOffice: moved from apps/docs/src/renderer/ai/transport.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import { createIpcTransport, type AgentTransport } from '@gladoffice/agent-core'
-import type { AiSettings } from '../../shared/ipc'
+import type { AiSettings } from '../shared/ipc'
 import { t } from '../i18n/locale'
 
 /** The shared IPC transport wired to the docs preload bridge (window.desktop). */

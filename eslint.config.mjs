@@ -69,6 +69,31 @@ export default tseslint.config(
     },
   },
   {
+    // The Docs core is shared by the React island, the Svelte UI and the CLI:
+    // no UI framework, no app code, and only the React-free @gladoffice/ui subpaths.
+    files: ['packages/docs-core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@gladoffice/ui',
+              message: 'The package root exports React components; import a React-free subpath.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['react', 'react/*', 'react-dom', 'react-dom/*', '@tiptap/react', 'svelte'],
+              message: '@gladoffice/docs-core stays framework-free.',
+            },
+            { group: ['**/apps/**'], message: '@gladoffice/docs-core never imports app code.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // gladoffice-pdf's engine initialises state it then sets on every path
     // (`let ok = false; try { …; ok = true }`); it was linted with oxlint,
     // which has no such rule.

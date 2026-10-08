@@ -16,8 +16,8 @@ import {
   selectionRanges,
   setTextStyleWithScale,
 } from '../src/renderer/components/FontDialog'
-import { blocksToPmDoc, inlineToRuns, runsToInline } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, inlineToRuns, runsToInline } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const styleAttrs = (inline: ReturnType<typeof runsToInline>) =>
   (inline[0] as { marks?: Array<{ type: string; attrs: Record<string, unknown> }> }).marks?.find(

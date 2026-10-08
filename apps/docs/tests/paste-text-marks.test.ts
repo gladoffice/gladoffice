@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Plain-text paste takes the insertion point's formatting like typing (Word
  * Keep Text Only), including the pilcrow memory of a paragraph emptied by
@@ -7,8 +9,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { pasteTextSlice } from '../src/renderer/editor/paste-text'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { pasteTextSlice } from '@gladoffice/docs-core/editor/paste-text'
 
 // jsdom has no ClipboardEvent; pasteText only needs an Event shell
 class FakeClipboardEvent extends Event {

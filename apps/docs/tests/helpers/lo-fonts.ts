@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Real metrics from LO-bundled fonts (for the parity runner only).
  *
@@ -20,7 +22,7 @@ import {
   type FontMetricsProvider,
   type OpentypeFontLike,
   type RunStyle,
-} from '../../src/renderer/line-metrics'
+} from '@gladoffice/docs-core/line-metrics'
 
 const LO_FONT_DIR = '/Applications/LibreOffice.app/Contents/Resources/fonts/truetype'
 const WORD_DFONTS_DIR = '/Applications/Microsoft Word.app/Contents/Resources/DFonts'
@@ -76,7 +78,14 @@ function resolve(style: RunStyle): OpentypeFontLike | undefined {
   if (prefix) return loadFont(prefix, style.bold, style.italic) ?? undefined
   const dfont = DFONT_MAP.find(([re]) => re.test(style.fontFamily))?.[1]
   if (dfont) {
-    const file = style.bold && style.italic ? dfont.bi : style.bold ? dfont.b : style.italic ? dfont.i : dfont.r
+    const file =
+      style.bold && style.italic
+        ? dfont.bi
+        : style.bold
+          ? dfont.b
+          : style.italic
+            ? dfont.i
+            : dfont.r
     return loadFontFile(join(WORD_DFONTS_DIR, file)) ?? undefined
   }
   return undefined // Unknown font family (incl. CJK family names) → heuristics

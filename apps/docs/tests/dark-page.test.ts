@@ -26,10 +26,10 @@ import {
   dkColor,
   dkStyleProps,
   dkTableBorders,
-} from '../src/renderer/editor/dark-page'
+} from '@gladoffice/docs-core/editor/dark-page'
 import { docStyleCss } from '../src/renderer/doc-style-css'
-import { HIGHLIGHT_CSS, TextStyleMark } from '../src/renderer/editor/marks'
-import { DocTable, tableBordersCss } from '../src/renderer/editor/extensions'
+import { HIGHLIGHT_CSS, TextStyleMark } from '@gladoffice/docs-core/editor/marks'
+import { DocTable, tableBordersCss } from '@gladoffice/docs-core/editor/extensions'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
 

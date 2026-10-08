@@ -1,12 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { Editor } from '@tiptap/core'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AiPanel } from '../src/renderer/ai/AiPanel'
 import { t } from '../src/renderer/i18n/locale'
-import { AI_PROVIDERS, type AiSettings } from '../src/shared/ipc'
+import { AI_PROVIDERS, type AiSettings } from '@gladoffice/docs-core/shared/ipc'
 
 // New chat must drop staged composer attachments along with the transcript:
 // otherwise unsent files silently join the next chat's file context

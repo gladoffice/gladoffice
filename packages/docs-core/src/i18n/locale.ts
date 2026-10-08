@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/locale.tsx.
-// Modified by GladOffice: browser adaptation and branding.
-import { createContext, useContext, useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
-import { createI18n, htmlDir, htmlLang, type Lang, type Params } from '@gladoffice/i18n'
+// Modified by GladOffice: browser adaptation and branding; the React provider and
+// useI18n hook stay in apps/docs/src/renderer/i18n/locale.tsx.
+import { createI18n, type Lang, type Params } from '@gladoffice/i18n'
 import { strings } from './strings'
 
-const translate = createI18n(strings)
+/** translator over the whole docs string table; the React and Svelte layers bind it to their live language */
+export const translate = createI18n(strings)
 
 export type StringKey = keyof typeof strings.zh
 export type TFunc = (key: StringKey, params?: Params) => string
@@ -75,35 +75,9 @@ export const DATE_LOCALES: Record<Lang, string> = {
   vi: 'vi-VN',
 }
 
-const LocaleContext = createContext<Lang>('zh')
-
-export function LocaleProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(initial)
-  useEffect(
-    () =>
-      window.desktop.onLanguageChanged((next) => {
-        setModuleLang(next)
-        document.documentElement.lang = htmlLang(next)
-        document.documentElement.dir = htmlDir(next)
-        setLang(next)
-      }),
-    [],
-  )
-  return <LocaleContext.Provider value={lang}>{children}</LocaleContext.Provider>
-}
-
 export interface I18n {
   lang: Lang
   t: TFunc
   /** BCP-47 locale for date/number formatting */
   dateLocale: string
-}
-
-export function useI18n(): I18n {
-  const lang = useContext(LocaleContext)
-  return {
-    lang,
-    t: (key, params) => translate(lang, key, params),
-    dateLocale: DATE_LOCALES[lang],
-  }
 }

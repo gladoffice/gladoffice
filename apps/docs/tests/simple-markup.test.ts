@@ -2,12 +2,12 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { Block } from '@gladoffice/docx-engine'
-import { mergeChangeLines } from '../src/renderer/editor/margin-annotations'
+import { mergeChangeLines } from '@gladoffice/docs-core/editor/margin-annotations'
 import {
   blocksHaveRevisions,
   initialMarkupMode,
   revisionHiddenIn,
-} from '../src/renderer/editor/revision-view'
+} from '@gladoffice/docs-core/editor/revision-view'
 
 const rev = { author: 'Ann', date: '2026-09-01T00:00:00Z' }
 const para = (extra: Partial<Block> = {}): Block =>

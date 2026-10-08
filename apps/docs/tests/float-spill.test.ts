@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import {
   appendFloatSpillBlock,
   computeSectionedSlicesF2,
   type BlockBox,
   type FloatBox,
-} from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/pagination'
 
 const el = null as unknown as HTMLElement
 const base = { anchorTop: 0, pinned: false, pageRelV: false }

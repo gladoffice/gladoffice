@@ -5,14 +5,14 @@ import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { executeOps } from '../src/renderer/ai/ops'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import {
   blocksToPmDoc,
   inlineToRuns,
   pmDocToSavePlan,
   type PmNode,
-} from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+} from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 // Word writes a Symbol-font glyph as its own <w:sym> run; regenerating the
 // paragraph from the editor used to flatten both into w:t text (the

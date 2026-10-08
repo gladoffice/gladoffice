@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Floating "Ask AI" entry on a text selection, plus the anchored popover that
  * captures one instruction — sent immediately (a normal selection-scoped run)
@@ -14,14 +16,14 @@ import type { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { CellSelection } from '@tiptap/pm/tables'
 import { useI18n, type StringKey } from '../i18n/locale'
-import { AI_QUEUE_ANCHOR_CLICK, queueAnchorRange } from '../editor/ai-queue-anchors'
-import { setInactiveSelectionShown } from '../editor/inactive-selection'
+import { AI_QUEUE_ANCHOR_CLICK, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
+import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
 import {
   EDIT_INSTRUCTION_MAX,
   EDIT_QUEUE_MAX,
   truncate,
   type DocsEditQueueItem,
-} from '../ai/edit-queue'
+} from '@gladoffice/docs-core/ai/edit-queue'
 
 interface AnchorRect {
   left: number

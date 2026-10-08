@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { syncAnchorBands, syncFloatShifts } from '../src/renderer/editor/pagination-gaps'
+import { syncAnchorBands, syncFloatShifts } from '@gladoffice/docs-core/editor/pagination-gaps'
 
 const rectOf = (top: number, height: number) =>
   ({ top, bottom: top + height, height, width: 100, left: 0, right: 100 }) as DOMRect

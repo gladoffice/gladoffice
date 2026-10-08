@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { BlockIndex, CapacityWindows, SortedYs } from '../src/renderer/pagination-index'
-import type { BlockBox } from '../src/renderer/pagination-types'
+import { BlockIndex, CapacityWindows, SortedYs } from '@gladoffice/docs-core/pagination-index'
+import type { BlockBox } from '@gladoffice/docs-core/pagination-types'
 
 const box = (top: number, height: number, extra: Partial<BlockBox> = {}): BlockBox => ({
   top,

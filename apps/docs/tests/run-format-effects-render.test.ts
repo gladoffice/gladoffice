@@ -8,15 +8,15 @@ import type { ParsedDocFull, StyleDisplay, StyleInfo } from '@gladoffice/docx-en
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { docStyleCss } from '../src/renderer/doc-style-css'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { renderFieldSpec } from '../src/renderer/editor/protected-render'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { renderFieldSpec } from '@gladoffice/docs-core/editor/protected-render'
 import {
   charScaleXDecls,
   glowDecl,
   textAlignDecl,
   textEffectDecls,
-} from '../src/renderer/editor/text-effects'
+} from '@gladoffice/docs-core/editor/text-effects'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
 

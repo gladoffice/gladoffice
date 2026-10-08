@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { sameVisualLine, tabSegmentWidth } from '../src/renderer/editor/decoration-extensions'
+import { sameVisualLine, tabSegmentWidth } from '@gladoffice/docs-core/editor/decoration-extensions'
 
 const line = (left: number, top: number) => ({ left, top, bottom: top + 20 })
 

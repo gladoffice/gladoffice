@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { HeaderFooter, HfPartInfo, SectionInfo, StyleInfo } from '@gladoffice/docx-engine'
 import { hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from '../src/renderer/hf-phantom'
 import { resolveHf, type HfKind, type HfSectionState } from '../src/renderer/hf-sections'
-import { estimateHfHeight, lineHeightFactor } from '../src/renderer/line-metrics'
+import { estimateHfHeight, lineHeightFactor } from '@gladoffice/docs-core/line-metrics'
 import type { HfView } from '../src/renderer/doc-state'
 
 // Normal = Georgia 13 / line 300 / after 120; Header basedOn Normal with after 0 / line 240

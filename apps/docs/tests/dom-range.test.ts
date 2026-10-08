@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { rangeSlot } from '../src/renderer/dom-range'
+import { rangeSlot } from '@gladoffice/docs-core/dom-range'
 
 describe('rangeSlot', () => {
   it('hands out one Range per slot and keeps slots independent', () => {

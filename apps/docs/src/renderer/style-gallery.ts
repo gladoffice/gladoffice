@@ -4,7 +4,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { CSSProperties } from 'react'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
 import type { StringKey, TFunc } from './i18n/locale'
-import { cssFontFamily } from './line-metrics'
+import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
 
 export type StyleMap = ReadonlyMap<string, StyleInfo>
 

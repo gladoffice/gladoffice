@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { nextNoteId, type NoteInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { deleteNote, submitNote, type ReviewContext } from '../src/renderer/review-actions'
 
 /** the in-text reference marks of one kind, in document order */

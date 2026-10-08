@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { DOMSerializer } from '@tiptap/pm/model'
-import { renderTextboxSpec, textboxBoxStyle } from '../src/renderer/editor/protected-render'
+import { renderTextboxSpec, textboxBoxStyle } from '@gladoffice/docs-core/editor/protected-render'
 
 const box = (extra: Partial<TextboxDisplay>): TextboxDisplay => ({
   paras: [],

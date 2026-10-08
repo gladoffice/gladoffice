@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   activeBidi,
   alignAttrFor,
@@ -12,8 +14,8 @@ import {
   selectionHasBidi,
   setParagraphDirection,
   setSelectionAlign,
-} from '../src/renderer/editor/direction'
-import { en } from '../src/renderer/i18n/ribbon/en'
+} from '@gladoffice/docs-core/editor/direction'
+import { en } from '@gladoffice/docs-core/i18n/ribbon/en'
 
 interface JsonNode {
   type: string

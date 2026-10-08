@@ -11,8 +11,8 @@ import {
   type SectionSettings,
 } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { applySectPrRewrites } from '../src/renderer/sectpr-rewrite'
 
 /**
@@ -40,7 +40,7 @@ const LANDSCAPE: Partial<SectionSettings> = {
 }
 
 async function saveWithLayoutChange(ops: unknown[]) {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const parsed = await parseDocx(await buildDocx({ bodyXml: BODY }))
   const editor = new Editor({
     element: document.createElement('div'),

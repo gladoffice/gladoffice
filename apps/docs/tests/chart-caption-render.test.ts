@@ -10,8 +10,8 @@ import {
   CHART_PART_XML,
   CHART_RELS,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const CAPTION =
   '<w:r><w:t xml:space="preserve">Figure </w:t></w:r>' +

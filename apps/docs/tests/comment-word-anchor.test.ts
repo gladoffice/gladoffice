@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { wordRangeAtCaret } from '../src/renderer/editor/comments'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
 
 interface JsonNode {
   type: string

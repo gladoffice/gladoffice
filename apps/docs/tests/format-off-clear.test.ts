@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Toggling bold/italic must retire the imported Word off-switch (task#426):
  * runs parsed from explicit w:b/w:i val=0 carry docTextStyle boldOff/italicOff
@@ -9,7 +11,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { afterEach, describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 // an undestroyed view leaves ProseMirror's 20 ms observer flush behind, which
 // then runs against the torn-down jsdom document

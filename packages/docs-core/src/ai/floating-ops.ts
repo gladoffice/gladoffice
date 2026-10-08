@@ -12,7 +12,7 @@ import {
   type Watermark,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type { AgentToolDef } from '../../shared/ipc'
+import type { AgentToolDef } from '../shared/ipc'
 import { blockRangePositions } from './doc-utils'
 import { emuToPx, parseEmu, parsePoints } from './lengths'
 import { MAX_FONT_SIZE_PT, MIN_FONT_SIZE_PT } from './ops'

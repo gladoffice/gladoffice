@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import {
   applyParagraphStyle,

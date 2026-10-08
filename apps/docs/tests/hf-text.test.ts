@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { PAGE_MARK, TOTAL_PAGES_MARK, type HeaderFooter } from '@gladoffice/docx-engine'
-import { applyHfText, hfEditText } from '../src/renderer/editor/hf-text'
+import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 
 describe('hfEditText', () => {
   it('renders paragraphs as lines with field sentinels as tokens', () => {

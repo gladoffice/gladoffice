@@ -5,7 +5,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import {} from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
-import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui'
+import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
 import {
   autospaceBoundaries,
   autospacePadBetween,

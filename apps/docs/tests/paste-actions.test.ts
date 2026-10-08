@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * UI-started pastes (ribbon split button, Paste Special, context menu) go
  * through the same editor paste pipeline as Ctrl+V and arm the same
@@ -5,12 +7,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   consumeForeignPaste,
   setDefaultPasteMode,
   takePastePayload,
-} from '../src/renderer/editor/paste-options'
+} from '@gladoffice/docs-core/editor/paste-options'
 
 const insertImageFromDataUrl = vi.fn(async (..._args: unknown[]) => true)
 vi.mock('../src/renderer/components/ribbon-tabs', () => ({

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { insertTableAt } from '../src/renderer/components/ribbon-tabs'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { editorExtensions, TABLE_TRAILING_SKIP } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions, TABLE_TRAILING_SKIP } from '@gladoffice/docs-core/editor/extensions'
 
 async function openBlank(content?: unknown) {
   const parsed = await parseDocx(await buildBlankDocx())

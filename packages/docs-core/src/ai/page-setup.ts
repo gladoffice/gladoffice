@@ -8,7 +8,7 @@ import {
   type SectionInfo,
   type SectionSettings,
 } from '@gladoffice/docx-engine'
-import type { AgentToolDef } from '../../shared/ipc'
+import type { AgentToolDef } from '../shared/ipc'
 
 /**
  * Page setup as the AI sees it: one entry per section, block ranges in live

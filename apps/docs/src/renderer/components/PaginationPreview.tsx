@@ -52,10 +52,10 @@ import {
   type SectionGeom,
   type SectionHfHeights,
   type SliceOutputs,
-} from '../pagination'
-import { pageMargins } from '../page-margins'
-import { cssFontFamily, hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '../line-metrics'
-import { syncPreviewLineNumbers } from '../editor/line-numbers'
+} from '@gladoffice/docs-core/pagination'
+import { pageMargins } from '@gladoffice/docs-core/page-margins'
+import { cssFontFamily, hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
+import { syncPreviewLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import type { EditorView } from '@tiptap/pm/view'
 import {
   anchorPointFor,
@@ -63,11 +63,14 @@ import {
   visiblePointNear,
   type AnchorBlock,
   type AnchorPoint,
-} from '../editor/margin-annotations'
-import { pageBorderArtStripStyle, pageBorderStyleOf } from '../editor/pagination-gaps'
-import { textColorValue } from '../editor/text-color'
-import { textOutlineCssValue } from '../editor/text-outline'
-import { noteMarkText } from '../note-format'
+} from '@gladoffice/docs-core/editor/margin-annotations'
+import {
+  pageBorderArtStripStyle,
+  pageBorderStyleOf,
+} from '@gladoffice/docs-core/editor/pagination-gaps'
+import { textColorValue } from '@gladoffice/docs-core/editor/text-color'
+import { textOutlineCssValue } from '@gladoffice/docs-core/editor/text-outline'
+import { noteMarkText } from '@gladoffice/docs-core/note-format'
 import { useI18n } from '../i18n/locale'
 import {
   hfFloatPagePos,
@@ -77,7 +80,7 @@ import {
   hfStripGeom,
   hfWashoutFilter,
   wordArtSvgMarkup,
-} from '../editor/hf-dom'
+} from '@gladoffice/docs-core/editor/hf-dom'
 import { HeaderFooterArea } from './HeaderFooterArea'
 
 const twipsToPx = (twips: number) => (twips / 1440) * 96

@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 
 import { SHAPE_GALLERY_GROUPS } from '../../../packages/ui/src/shape-gallery'
-import { shapeBackgroundCss, shapePreviewPathD } from '../src/renderer/editor/shape-svg'
+import { shapeBackgroundCss, shapePreviewPathD } from '@gladoffice/docs-core/editor/shape-svg'
 
 // The docs gallery (ribbon-tabs' DOC_SHAPE_GROUPS) is the full shared set, Lines included
 const galleryPrsts = SHAPE_GALLERY_GROUPS.flatMap((group) =>

@@ -5,9 +5,9 @@ import { columnResizingPluginKey } from '@tiptap/pm/tables'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmTableToModel, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { dragColumnBorder, tableColumnDragKey } from '../src/renderer/editor/table-column-drag'
+import { blocksToPmDoc, pmTableToModel, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { dragColumnBorder, tableColumnDragKey } from '@gladoffice/docs-core/editor/table-column-drag'
 
 // three 4000-twip columns: 266.67px each, 800px in all
 const TABLE =

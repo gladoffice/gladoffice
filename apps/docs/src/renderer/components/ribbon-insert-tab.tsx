@@ -6,7 +6,7 @@ import { getMarkRange } from '@tiptap/core'
 import type { Editor } from '@tiptap/core'
 import { ShapePreview, WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui'
 import type { ChartDisplay, HeaderFooter, NewChart } from '@gladoffice/docx-engine'
-import { hfHasPageField, hfWithoutPageMarks } from '../editor/hf-dom'
+import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor/hf-dom'
 import { EquationGallery, EquationModal } from './EquationModal'
 import {
   COVER_PRESETS,
@@ -14,8 +14,8 @@ import {
   insertCoverPage,
   removeCoverPage,
   type CoverPreset,
-} from '../editor/cover-pages'
-import { startShapeDrawMode } from '../editor/shape-draw'
+} from '@gladoffice/docs-core/editor/cover-pages'
+import { startShapeDrawMode } from '@gladoffice/docs-core/editor/shape-draw'
 import { useI18n, type StringKey } from '../i18n/locale'
 import { useModalKeys } from './modal-keys'
 import {

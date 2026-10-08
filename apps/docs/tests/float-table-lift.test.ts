@@ -1,13 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   applyLiftTops,
   computeSectionedSlicesF2,
   measureBlocks,
   type BlockBox,
   type PageSlice,
-} from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/pagination'
 
 const rectOf = (top: number, height: number) =>
   ({

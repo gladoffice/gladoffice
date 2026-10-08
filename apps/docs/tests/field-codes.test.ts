@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Toggle Field Codes is a display-time view: the cached result stays in the
  * document while decorations hide it and show `{ INSTR }`; ⌥F9 flips every
@@ -6,7 +8,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   collectFields,
   fieldCodeText,
@@ -16,7 +18,7 @@ import {
   setFieldInstr,
   toggleAllFieldCodes,
   toggleFieldCodes,
-} from '../src/renderer/editor/field-codes'
+} from '@gladoffice/docs-core/editor/field-codes'
 
 const live: Editor[] = []
 afterEach(() => {

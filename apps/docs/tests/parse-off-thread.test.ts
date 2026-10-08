@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, readSections, saveDocx } from '@gladoffice/docx-engine'
 import { parseDocxOffThread } from '../src/renderer/parse-off-thread'
-import { blocksToPmDoc, pmDocOptions, pmDocToSavePlan } from '../src/renderer/editor/convert'
+import { blocksToPmDoc, pmDocOptions, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 
 const fixture = () =>
   new Uint8Array(readFileSync(join(__dirname, 'pagination-corpus/docx/kitchen-sink.docx')))

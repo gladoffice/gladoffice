@@ -48,23 +48,27 @@ import {
   useRibbonCollapse,
   FileMenu,
 } from '@gladoffice/ui'
-import { HIGHLIGHT_CSS } from '../editor/extensions'
-import { applyCase, type CaseMode } from '../editor/case-transform'
-import { isRtlUiLang, setParagraphDirection, setSelectionAlign } from '../editor/direction'
+import { HIGHLIGHT_CSS } from '@gladoffice/docs-core/editor/extensions'
+import { applyCase, type CaseMode } from '@gladoffice/docs-core/editor/case-transform'
+import {
+  isRtlUiLang,
+  setParagraphDirection,
+  setSelectionAlign,
+} from '@gladoffice/docs-core/editor/direction'
 import {
   bringForward,
   bringToFront,
   sendBackward,
   sendToBack,
   setFloatingWrap,
-} from '../editor/floating-z-order'
-import { setInactiveSelectionShown } from '../editor/inactive-selection'
-import { stepParagraphIndent } from '../editor/indent'
+} from '@gladoffice/docs-core/editor/floating-z-order'
+import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
+import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { pasteFromClipboard } from '../editor/paste-actions'
-import type { PasteMode } from '../editor/paste-options'
-import { formatNumber } from '../editor/numbering'
-import { getActiveSubEditor } from '../editor/active-editor'
-import { wordUnitAt } from '../editor/word-range'
+import type { PasteMode } from '@gladoffice/docs-core/editor/paste-options'
+import { formatNumber } from '@gladoffice/docs-core/editor/numbering'
+import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
+import { wordUnitAt } from '@gladoffice/docs-core/editor/word-range'
 import {
   BULLET_LIBRARY,
   MULTILEVEL_LIBRARY,
@@ -76,9 +80,12 @@ import {
   type ListPresetKind,
 } from '../list-presets'
 import type { ListDialogKind } from './ListDialogs'
-import type { InkTool } from '../editor/ink'
+import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { RibbonFormatState } from './ribbon-format-state'
-import { distributeSelectedColumns, setSelectedColumnWidth } from '../editor/table-sizing'
+import {
+  distributeSelectedColumns,
+  setSelectedColumnWidth,
+} from '@gladoffice/docs-core/editor/table-sizing'
 import {
   distributeRowsEvenly,
   enterSelectedTable,
@@ -91,7 +98,7 @@ import {
   type CellTextDirection,
   type CellVAlign,
   type TableSelectKind,
-} from '../editor/table-ops'
+} from '@gladoffice/docs-core/editor/table-ops'
 import { TABLE_AUTO_FIT_OPTIONS, type TablePropertiesTab } from './TablePropertiesDialog'
 import type { TableDialogKind } from './TableDialogs'
 import {
@@ -110,14 +117,14 @@ import {
   TABLE_BORDER_MENU,
   setSelectionBorders,
   type TableBorderMode,
-} from '../editor/table-borders'
+} from '@gladoffice/docs-core/editor/table-borders'
 import {
   applyTablePreset,
   repeatHeaderState,
   setTableAutoFit,
   setTableLookOption,
   toggleRepeatHeaderRows,
-} from '../editor/table-properties'
+} from '@gladoffice/docs-core/editor/table-properties'
 import { useI18n, type StringKey } from '../i18n/locale'
 import { pxToTwips, twipsToPx } from '../units'
 import { LengthInput } from './LengthInput'
@@ -133,7 +140,11 @@ import {
 import { RibbonColorPalette } from './ribbon-color-palette'
 import { HeaderFooterTab, type HfAction, type HfEditingInfo } from './ribbon-hf-tab'
 import { PasteSpecialDialog } from './PasteSpecialDialog'
-import { fontFamiliesFor, isEastAsianFontName, systemFamiliesBesidesCandidates } from '../font-list'
+import {
+  fontFamiliesFor,
+  isEastAsianFontName,
+  systemFamiliesBesidesCandidates,
+} from '@gladoffice/docs-core/font-list'
 import {
   fontSizeLabel,
   fontSizeOptions,
@@ -141,7 +152,7 @@ import {
   stepFontSize as stepSizeInList,
 } from '../font-sizes'
 import { useSystemFontFamilies } from '../system-fonts'
-import { cssFontFamily } from '../line-metrics'
+import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
 import {
   DesignTab,
   DrawTab,

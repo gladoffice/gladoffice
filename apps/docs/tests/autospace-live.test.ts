@@ -10,9 +10,9 @@ import { readFileSync } from 'node:fs'
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import type { Run } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { runSpanSpecs } from '../src/renderer/editor/protected-render'
-import { codePointLengthAt } from '../src/renderer/line-metrics'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { runSpanSpecs } from '@gladoffice/docs-core/editor/protected-render'
+import { codePointLengthAt } from '@gladoffice/docs-core/line-metrics'
 
 const pads = (editor: Editor): string[] =>
   Array.from(editor.view.dom.querySelectorAll('.doc-autospace-pad'), (el) => el.textContent ?? '')

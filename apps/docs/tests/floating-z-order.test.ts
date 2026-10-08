@@ -15,8 +15,8 @@ import {
   IMAGE_PARAGRAPH_XML,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   boxWithZ,
   bringForward,
@@ -25,7 +25,7 @@ import {
   sendToBack,
   setFloatingWrap,
   shapeWrapOf,
-} from '../src/renderer/editor/floating-z-order'
+} from '@gladoffice/docs-core/editor/floating-z-order'
 
 async function openDoc(bodyXml: string, withImage = false): Promise<Editor> {
   const source = await buildDocx({ bodyXml, withImage })

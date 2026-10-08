@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import {
   useCallback,
   useEffect,
@@ -10,8 +12,12 @@ import {
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type Transaction } from '@tiptap/pm/state'
-import { collectHeadings, type HeadingRef, type HeadingStyles } from '../editor/headings'
-import { searchPluginKey } from '../editor/extensions'
+import {
+  collectHeadings,
+  type HeadingRef,
+  type HeadingStyles,
+} from '@gladoffice/docs-core/editor/headings'
+import { searchPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import {
   HIGHLIGHT_CAP,
   RESULTS_LIST_CAP,
@@ -21,7 +27,7 @@ import {
   findInDocAsync,
   type FindMatch,
   type FindOptions,
-} from '../editor/find'
+} from '@gladoffice/docs-core/editor/find'
 import {
   MAX_HEADING_LEVEL,
   buildHeadingTree,
@@ -36,7 +42,7 @@ import {
   setHeadingLevel,
   visibleRows,
   type NavNode,
-} from '../editor/nav-outline'
+} from '@gladoffice/docs-core/editor/nav-outline'
 import { useI18n } from '../i18n/locale'
 import { NavPageThumbs } from './NavPageThumbs'
 import { IconClose, IconSearch } from './icons'

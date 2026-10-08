@@ -3,7 +3,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { StyleParaProps, StyleRunProps, StyleUpsert } from '@gladoffice/docx-engine'
-import type { AgentToolDef } from '../../shared/ipc'
+import type { AgentToolDef } from '../shared/ipc'
 import { parsePoints } from './lengths'
 import type { Op, OpContext, OpDef, OpResult, RunEnv, SelRange, Target, TopBlock } from './ops'
 

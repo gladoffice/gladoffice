@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { appendEndnotesBlock, noteAreaPlacement, pageTextEnds } from '../src/renderer/pagination'
-import type { BlockBox, PageNoteItem, PageSlice } from '../src/renderer/pagination-types'
+import { appendEndnotesBlock, noteAreaPlacement, pageTextEnds } from '@gladoffice/docs-core/pagination'
+import type { BlockBox, PageNoteItem, PageSlice } from '@gladoffice/docs-core/pagination-types'
 
 const el = (marginBottomPx = 0): HTMLElement => {
   const d = document.createElement('div')

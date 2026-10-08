@@ -3,12 +3,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { PictureWatermarkSpec, StyleUpsert, WatermarkSpec } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { executeTool, type AiDocExtras } from '../src/renderer/ai/tools'
-import type { AiStyleInfo } from '../src/renderer/ai/style-ops'
-import { pictureNode, textBoxNode } from '../src/renderer/ai/floating-ops'
-import { MAX_FONT_SIZE_PT, MIN_FONT_SIZE_PT } from '../src/renderer/ai/ops'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { executeTool, type AiDocExtras } from '@gladoffice/docs-core/ai/tools'
+import type { AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
+import { pictureNode, textBoxNode } from '@gladoffice/docs-core/ai/floating-ops'
+import { MAX_FONT_SIZE_PT, MIN_FONT_SIZE_PT } from '@gladoffice/docs-core/ai/ops'
 
 interface JsonNode {
   type: string

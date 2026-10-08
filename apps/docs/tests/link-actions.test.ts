@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Word's hyperlink context menu acts on the link run under the pointer:
  * the run is found from either side of its boundary, Remove Hyperlink keeps
@@ -5,8 +7,8 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { linkRangeAt, linkTarget, removeLink } from '../src/renderer/editor/link-actions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
 
 const live: Editor[] = []
 afterEach(() => {

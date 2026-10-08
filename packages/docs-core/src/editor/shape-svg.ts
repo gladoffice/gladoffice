@@ -6,11 +6,7 @@
  * The shape visual is a data-URI SVG background so the box DOM stays a plain
  * div (textbox sub-editors replaceChildren() the box on mount).
  */
-import {
-  isPillPreset,
-  presetPath,
-  presetPolygon,
-} from '../../../../../packages/pptx-render/src/preset-geometry'
+import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
 
 const R = (v: number) => Math.round(v * 100) / 100
 

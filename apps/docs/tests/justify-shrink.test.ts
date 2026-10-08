@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import {
   breakOpportunity,
@@ -6,7 +8,7 @@ import {
   sameLine,
   type ShrinkGap,
   type ShrinkLine,
-} from '../src/renderer/editor/justify-shrink'
+} from '@gladoffice/docs-core/editor/justify-shrink'
 
 /**
  * Fixtures mirror the Word for Mac probe matrix (2026-08-27): TNR 14pt,
@@ -190,8 +192,8 @@ describe('shrink meta survives plugin state application', () => {
   it("keeps the meta array intact for 'transaction' listeners", async () => {
     const { Editor } = await import('@tiptap/core')
     const { Decoration } = await import('@tiptap/pm/view')
-    const { editorExtensions } = await import('../src/renderer/editor/extensions')
-    const { justifyShrinkPluginKey } = await import('../src/renderer/editor/justify-shrink')
+    const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
+    const { justifyShrinkPluginKey } = await import('@gladoffice/docs-core/editor/justify-shrink')
     const editor = new Editor({
       element: document.createElement('div'),
       extensions: editorExtensions,

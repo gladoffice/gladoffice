@@ -1,10 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Header/footer strips size their lines by their runs (Word), shrink-only:
  * an all-8pt header measured at the 10.5pt strip strut pushed the body top
  * ~1px and cost every two-column page of SAS prod_043 its 42nd grid row.
  */
 import { describe, expect, it } from 'vitest'
-import { hfDeclaredStrutPt, hfParaLineHeightCss, makeGapHfEl } from '../src/renderer/editor/hf-dom'
+import {
+  hfDeclaredStrutPt,
+  hfParaLineHeightCss,
+  makeGapHfEl,
+} from '@gladoffice/docs-core/editor/hf-dom'
 
 const p = (runs: object[]) => ({ runs }) as never
 

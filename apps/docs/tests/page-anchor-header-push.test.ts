@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { renderTextboxSpec } from '../src/renderer/editor/protected-render'
-import { syncFloatShifts } from '../src/renderer/editor/pagination-gaps'
+import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
+import { syncFloatShifts } from '@gladoffice/docs-core/editor/pagination-gaps'
 
 const box = {
   paras: [{ runs: [{ text: 'band' }] }],

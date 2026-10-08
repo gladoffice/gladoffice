@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Word AutoFormat parity: a URL followed by space or
  * Enter becomes a hyperlink; trailing punctuation stays outside; existing
@@ -5,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const makeEditor = (text: string) =>
   new Editor({

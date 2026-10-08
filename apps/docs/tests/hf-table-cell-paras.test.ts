@@ -12,11 +12,11 @@ import {
   hfWashoutFilter,
   makeGapHfEl,
   makeHfFloatImgEl,
-} from '../src/renderer/editor/hf-dom'
+} from '@gladoffice/docs-core/editor/hf-dom'
 
 const WASHOUT_PRESET = { gain: 0.3, blackLevel: 0.35 }
-import { estimateHfHeight, hfHeaderGeom } from '../src/renderer/line-metrics'
-import { effectiveTopPx } from '../src/renderer/pagination'
+import { estimateHfHeight, hfHeaderGeom } from '@gladoffice/docs-core/line-metrics'
+import { effectiveTopPx } from '@gladoffice/docs-core/pagination'
 
 describe('header table cells keep per-paragraph lines', () => {
   const value: HeaderFooter = {

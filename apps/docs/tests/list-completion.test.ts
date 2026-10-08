@@ -20,8 +20,8 @@ import {
   type NumberingDef,
   type StyleUpsert,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { EMPTY_PENDING_NUMBERING, type PendingNumbering } from '../src/renderer/doc-state'
 import {
   addPictureBullet,

@@ -2,7 +2,7 @@
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
-import type { DesktopApi, OpenDocxResult } from '../shared/ipc'
+import type { DesktopApi, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
 import { App } from '../renderer/App'
 import { LocaleProvider, setModuleLang } from '../renderer/i18n/locale'
 import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'

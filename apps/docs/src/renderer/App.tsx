@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser serialization and dirty-state integration.
 import { getDocsWebHost } from '../web/host'
-import { scriptFontHtml } from './editor/script-fonts'
-import { DOC_CSS_COMMITTED_EVENT } from './editor/cjk-punct-shrink'
-import { justifyShrinkPluginKey } from './editor/justify-shrink'
+import { scriptFontHtml } from '@gladoffice/docs-core/editor/script-fonts'
+import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
+import { justifyShrinkPluginKey } from '@gladoffice/docs-core/editor/justify-shrink'
 import {
   useCallback,
   useEffect,
@@ -27,12 +27,16 @@ import {
   createZoomWheelClassifier,
   useAutoSavePref,
 } from '@gladoffice/ui'
-import { wordRangeAtCaret } from './editor/comments'
-import { setFieldInstr, toggleAllFieldCodes, type FieldRange } from './editor/field-codes'
-import { linkTarget } from './editor/link-actions'
+import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
+import {
+  setFieldInstr,
+  toggleAllFieldCodes,
+  type FieldRange,
+} from '@gladoffice/docs-core/editor/field-codes'
+import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { FieldDialog } from './components/FieldDialog'
-import { markdownPasteHtml } from './editor/markdown-paste'
-import { pasteTextSlice, singleCellPasteText } from './editor/paste-text'
+import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
+import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import {
   imageFilesFromDataTransfer,
   insertImageFilesAtCoords,
@@ -43,7 +47,7 @@ import {
   fillMissingRunFonts,
   isForeignPasteHtml,
   pushDownWebInlineStyles,
-} from './editor/paste-web-html'
+} from '@gladoffice/docs-core/editor/paste-web-html'
 import {
   beginForeignPaste,
   caretParaFormat,
@@ -54,7 +58,7 @@ import {
   mergeFormattingFragment,
   stashPastePayload,
   takeTextReroute,
-} from './editor/paste-options'
+} from '@gladoffice/docs-core/editor/paste-options'
 import { PasteOptionsChip } from './components/PasteOptionsChip'
 import {
   BLANK_BULLET_NUM_ID,
@@ -92,43 +96,64 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type { AiDocContent, AiSettings, MenuCommand, OpenDocxResult } from '../shared/ipc'
-import { AI_PROVIDERS } from '../shared/ipc'
+import type {
+  AiDocContent,
+  AiSettings,
+  MenuCommand,
+  OpenDocxResult,
+} from '@gladoffice/docs-core/shared/ipc'
+import { AI_PROVIDERS } from '@gladoffice/docs-core/shared/ipc'
 import { ZoteroDocumentController } from './zotero/controller'
 import { AiPanel, AI_REVISION_AUTHOR } from './ai/AiPanel'
-import type { AiCommentsAccess, AiDocExtras, AiHeaderFooterAccess } from './ai/tools'
-import type { AiStyleInfo } from './ai/style-ops'
-import { applyResolvedPageSetup, describeSection, type AiPageSetupAccess } from './ai/page-setup'
-import { patchPendingSectPr, sectionIndexAtBlock } from './ai/pending-sections'
-import { protectedNoteMarkBlock, type AiNotesAccess } from './ai/note-ops'
-import { applyHfText, hfEditText } from './editor/hf-text'
+import type {
+  AiCommentsAccess,
+  AiDocExtras,
+  AiHeaderFooterAccess,
+} from '@gladoffice/docs-core/ai/tools'
+import type { AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
+import {
+  applyResolvedPageSetup,
+  describeSection,
+  type AiPageSetupAccess,
+} from '@gladoffice/docs-core/ai/page-setup'
+import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
+import { protectedNoteMarkBlock, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
+import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import {
   insertHfField,
   insertHfInstrField,
   mountHfEditor,
   type HfEditorHandle,
-} from './editor/hf-editor'
+} from '@gladoffice/docs-core/editor/hf-editor'
 import type { HfAction, HfEditingInfo } from './components/ribbon-hf-tab'
 import { hfCommitTarget, hfLinked, resolveHf, withHfLink, type HfSectionState } from './hf-sections'
 import { hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from './hf-phantom'
-import { textColorValue } from './editor/text-color'
-import { textOutlineCssValue } from './editor/text-outline'
+import { textColorValue } from '@gladoffice/docs-core/editor/text-color'
+import { textOutlineCssValue } from '@gladoffice/docs-core/editor/text-outline'
 import { AiAskPopover } from './components/AiAskPopover'
-import { EDIT_QUEUE_MAX, selectionForAnchor, type DocsEditQueueItem } from './ai/edit-queue'
-import { addQueueAnchor, clearQueueAnchors, removeQueueAnchors } from './editor/ai-queue-anchors'
+import {
+  EDIT_QUEUE_MAX,
+  selectionForAnchor,
+  type DocsEditQueueItem,
+} from '@gladoffice/docs-core/ai/edit-queue'
+import {
+  addQueueAnchor,
+  clearQueueAnchors,
+  removeQueueAnchors,
+} from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import {
   asianCharCount,
   countWords,
   documentTextForWordCount,
   nonAsianWordCount,
-} from './word-count'
+} from '@gladoffice/docs-core/word-count'
 import { CommentsPanel } from './components/CommentsPanel'
 import { EquationModal } from './components/EquationModal'
 import { HeaderFooterArea } from './components/HeaderFooterArea'
 import { PageFootnotes, PageEndnotes } from './components/PageNoteAreas'
-import { noteMarkText, type NoteKind } from './note-format'
+import { noteMarkText, type NoteKind } from '@gladoffice/docs-core/note-format'
 import { PaginationPreview } from './components/PaginationPreview'
-import { paraPaginationMeta } from './editor/para-flags'
+import { paraPaginationMeta } from '@gladoffice/docs-core/editor/para-flags'
 import { PrintDialog } from './components/PrintDialog'
 import {
   appendEndnotesBlock,
@@ -189,7 +214,7 @@ import {
   isResumePage,
   type PageSlice,
   type PassResume,
-} from './pagination'
+} from '@gladoffice/docs-core/pagination'
 import {
   GAP_BAND,
   alignGapHfStrips,
@@ -211,16 +236,16 @@ import {
   pageBorderStyleOf,
   type PageGapSpec,
   LayoutBatch,
-} from './editor/pagination-gaps'
-import { setColumnLayout } from './editor/column-layout'
-import { pageMargins } from './page-margins'
-import { syncLineNumbers } from './editor/line-numbers'
+} from '@gladoffice/docs-core/editor/pagination-gaps'
+import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
+import { pageMargins } from '@gladoffice/docs-core/page-margins'
+import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import {
   MARKUP_AREA_W,
   clearMarginAnnotations,
   syncMarginAnnotations,
   type MarginHandlers,
-} from './editor/margin-annotations'
+} from '@gladoffice/docs-core/editor/margin-annotations'
 import {
   bumpHfProbeFontEpoch,
   hfHasPageField,
@@ -232,7 +257,7 @@ import {
   hfImageHangsOnPara,
   makeHfFloatImgEl,
   type HfFloatBox,
-} from './editor/hf-dom'
+} from '@gladoffice/docs-core/editor/hf-dom'
 import {
   cssFontFamily,
   estimateFootnoteHeight,
@@ -243,14 +268,14 @@ import {
   noteLineHeightPx,
   FOOTNOTE_SEPARATOR_H,
   textHasCjk,
-} from './line-metrics'
+} from '@gladoffice/docs-core/line-metrics'
 import { saveUntilPersisted } from './save-until-persisted'
 import { SPELLCHECK_KEY, spellcheckEnabled } from './spellcheck-pref'
 import { cachedByDoc } from './doc-cache'
 import { useShallowStable, useStableCallbacks } from './use-stable'
 import { FindPanel } from './components/FindPanel'
 import { ZoomDialog } from './components/ZoomDialog'
-import type { PageLayout } from './editor/goto'
+import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
 import { Ribbon } from './components/Ribbon'
 import {
   AdjustListIndentsDialog,
@@ -306,9 +331,9 @@ import {
   type TableDialogKind,
 } from './components/TableDialogs'
 import { TablePropertiesDialog } from './components/TablePropertiesDialog'
-import { showToast } from './components/toast-bus'
-import { setTableAutoFit, toggleRepeatHeaderRows } from './editor/table-properties'
-import { distributeSelectedColumns } from './editor/table-sizing'
+import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+import { setTableAutoFit, toggleRepeatHeaderRows } from '@gladoffice/docs-core/editor/table-properties'
+import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
 import {
   distributeRowsEvenly,
   editableOrToast,
@@ -316,15 +341,15 @@ import {
   insertRowsOrColumns,
   selectTablePart,
   splitTableAtSelection,
-} from './editor/table-ops'
+} from '@gladoffice/docs-core/editor/table-ops'
 import { deleteColumn, deleteRow, deleteTable, mergeCells } from '@tiptap/pm/tables'
 import { PromptModal } from './components/PromptModal'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { WordCountDialog, type DocStats } from './components/WordCountDialog'
 import { AutoCorrectDialog } from './components/AutoCorrectDialog'
 import { PreferencesDialog } from './components/PreferencesDialog'
-import { applyCase, nextCaseMode, selectionText } from './editor/case-transform'
-import { stepHangingIndent, stepParagraphIndent } from './editor/indent'
+import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
+import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { PasswordDialog } from './components/PasswordDialog'
 import { ProtectDialog, type ProtectDialogResult } from './components/ProtectDialog'
 import { t, useI18n } from './i18n/locale'
@@ -332,23 +357,23 @@ import {
   getActiveSubEditor,
   setActiveSubEditor,
   subscribeSubEditorState,
-} from './editor/active-editor'
-import { installSelectionBar } from './editor/selection-bar'
-import type { CompareEntry } from './editor/compare'
-import { collectHeadings } from './editor/headings'
-import { applyTocPageDisplays } from './editor/toc-refresh'
-import { setSelectionAlign } from './editor/direction'
+} from '@gladoffice/docs-core/editor/active-editor'
+import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
+import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
+import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
+import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
 
 import {
   editorExtensions,
   findFloatImageAt,
   resolvedCommentsPluginKey,
   revisionDisplayState,
-} from './editor/extensions'
-import { setDkColor } from './editor/dark-page'
+} from '@gladoffice/docs-core/editor/extensions'
+import { setDkColor } from '@gladoffice/docs-core/editor/dark-page'
 import { readDarkPagePref, writeDarkPagePref } from './dark-page-pref'
 import { useDocThemeIsDark, useUiThemeIsDark } from './ui-theme'
-import { type InkAnnotation, type InkTool } from './editor/ink'
+import { type InkAnnotation, type InkTool } from '@gladoffice/docs-core/editor/ink'
 import { InkOverlay } from './components/InkOverlay'
 import {
   TRACK_IGNORE,
@@ -356,8 +381,8 @@ import {
   nextRevision,
   selectRevision,
   type TrackChangesStorage,
-} from './editor/revisions'
-import { initialMarkupMode, revisionHiddenIn } from './editor/revision-view'
+} from '@gladoffice/docs-core/editor/revisions'
+import { initialMarkupMode, revisionHiddenIn } from '@gladoffice/docs-core/editor/revision-view'
 import { NavPane } from './components/NavPane'
 import { StylesPane } from './components/StylesPane'
 import { Ruler } from './components/Ruler'
@@ -388,15 +413,15 @@ import {
   type FileActionContext,
   type PendingPdfExport,
 } from './file-actions'
-import { BlockIndex } from './pagination-index'
-import { isPhasedContentPending, waitForFullContent } from './phased-content'
-import { sameSectionInfos } from './pagination-sections'
+import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
+import { isPhasedContentPending, waitForFullContent } from '@gladoffice/docs-core/phased-content'
+import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 import {
   blocksKeepSlicing,
   firstChangedTopLevelIndex,
   singleInlineEditIndex,
   type FastPassBlock,
-} from './editor/pagination-fast-path'
+} from '@gladoffice/docs-core/editor/pagination-fast-path'
 
 /** min gap between whole-document pagination passes while a phased open streams its tail */
 const STREAMING_PASS_GAP_MS = 1500

@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { collectHeadings, type HeadingStyles } from '../src/renderer/editor/headings'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { collectHeadings, type HeadingStyles } from '@gladoffice/docs-core/editor/headings'
 
 interface JsonNode {
   type: string

@@ -26,8 +26,7 @@ const SOURCES = [
   'packages/artboard/src/utils',
   'packages/artboard/src/export',
   'packages/templates/scripts',
-  'apps/docs/src/renderer/ai',
-  'apps/docs/src/renderer/editor',
+  'packages/docs-core/src',
   'skills/gladoffice',
 ]
 

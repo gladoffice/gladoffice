@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { makeGapHfEl } from '../src/renderer/editor/hf-dom'
-import { estimateHfHeight } from '../src/renderer/line-metrics'
+import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'
 
 // header text indented beside a left logo (w:ind left=1134 right=119): Word
 // narrows the text block; drawn from the margin it overlapped the logo and

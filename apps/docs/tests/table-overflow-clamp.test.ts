@@ -9,8 +9,8 @@ import {
   expandAutofitColWidths,
   legacyIndentTable,
   tableModelToPmNode,
-} from '../src/renderer/editor/convert'
-import { renderTableSpec } from '../src/renderer/editor/protected-render'
+} from '@gladoffice/docs-core/editor/convert'
+import { renderTableSpec } from '@gladoffice/docs-core/editor/protected-render'
 
 type Spec = [string, Record<string, string>, ...unknown[]]
 

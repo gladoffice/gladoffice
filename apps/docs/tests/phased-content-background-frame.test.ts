@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   PAINTED_FRAME_FALLBACK_MS,
@@ -7,8 +9,8 @@ import {
   isPhasedContentPending,
   setContentPhased,
   type PhasedContentHost,
-} from '../src/renderer/phased-content'
-import type { PmNode } from '../src/renderer/editor/convert'
+} from '@gladoffice/docs-core/phased-content'
+import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 
 const blocks = (n: number): PmNode[] =>
   Array.from({ length: n }, (_, i) => ({ type: 'paragraph', attrs: { docxIndex: i } }) as PmNode)

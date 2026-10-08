@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import type { ReactNode } from 'react'
-import type { CellHAlign, CellVAlign } from '../editor/table-ops'
+import type { CellHAlign, CellVAlign } from '@gladoffice/docs-core/editor/table-ops'
 
 interface IconProps {
   size?: number

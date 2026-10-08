@@ -8,7 +8,7 @@ import {
   columnLefts,
   groupLineRects,
   numberLines,
-} from '../src/renderer/editor/line-numbers'
+} from '@gladoffice/docs-core/editor/line-numbers'
 
 const line = (page: number, top: number, section = 0, col = 0) => ({ page, col, top, section })
 

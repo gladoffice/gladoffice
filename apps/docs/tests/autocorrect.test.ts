@@ -3,17 +3,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { AUTOCORRECT_KEY, setAutocorrectPref } from '../src/renderer/autocorrect-pref'
-import { autocorrectKey, parseListPrefix } from '../src/renderer/editor/autocorrect'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { AUTOCORRECT_KEY, setAutocorrectPref } from '@gladoffice/docs-core/autocorrect-pref'
+import { autocorrectKey, parseListPrefix } from '@gladoffice/docs-core/editor/autocorrect'
 import { pruneUnreferencedNumbering } from '../src/renderer/numbering-actions'
 import { EMPTY_PENDING_NUMBERING } from '../src/renderer/doc-state'
-import type { PmNode } from '../src/renderer/editor/convert'
+import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 
 const editors: Editor[] = []
 
 async function createEditor() {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const parsed = await parseDocx(await buildBlankDocx())
   const editor = new Editor({
     element: document.createElement('div'),

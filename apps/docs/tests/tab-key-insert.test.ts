@@ -10,8 +10,8 @@ import { TextSelection } from '@tiptap/pm/state'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const paragraphEditor = (text = 'Hello') =>
   new Editor({

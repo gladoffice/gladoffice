@@ -9,11 +9,8 @@ import {
 } from '@gladoffice/docx-engine'
 import type { OpenDocument } from './docx'
 
-import type {
-  AiPageSetupAccess,
-  AiSectionState,
-} from '../../../../apps/docs/src/renderer/ai/page-setup'
-import type { SavePlan } from '../../../../apps/docs/src/renderer/editor/convert'
+import type { AiPageSetupAccess, AiSectionState } from '@gladoffice/docs-core/ai/page-setup'
+import type { SavePlan } from '@gladoffice/docs-core/editor/convert'
 
 const SECT_PR = /<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/
 

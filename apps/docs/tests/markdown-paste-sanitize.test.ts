@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * `marked` is a Markdown-to-HTML converter, not a sanitiser: it copies link
  * targets and raw inline HTML straight through. A clipboard can therefore hand
@@ -9,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { markdownPasteHtml } from '../src/renderer/editor/markdown-paste'
+import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
 
 /// Markdown shapes that trigger conversion (see STRONG_SIGNALS).
 const md = (...lines: string[]): string => markdownPasteHtml(lines.join('\n')) ?? ''

@@ -5,7 +5,7 @@ import type { EmbeddedFont } from '@gladoffice/docx-engine'
 import { adoptEmbeddedFonts } from '../src/renderer/embedded-fonts'
 
 const setEmbeddedLineMetrics = vi.fn()
-vi.mock('../src/renderer/line-metrics', () => ({
+vi.mock('@gladoffice/docs-core/line-metrics', () => ({
   noteEmbeddedFontsChanged: () => {},
   setEmbeddedLineMetrics: (faces: unknown) => setEmbeddedLineMetrics(faces),
 }))

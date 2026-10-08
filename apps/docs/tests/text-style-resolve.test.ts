@@ -3,8 +3,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { effectiveSizeHalfPoints } from '../src/renderer/editor/text-style-resolve'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { effectiveSizeHalfPoints } from '@gladoffice/docs-core/editor/text-style-resolve'
 
 const editors: Editor[] = []
 

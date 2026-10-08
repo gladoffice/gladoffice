@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { isEastAsianFontName } from '../src/renderer/font-list'
+import { isEastAsianFontName } from '@gladoffice/docs-core/font-list'
 
 describe('isEastAsianFontName', () => {
   it('classifies CJK families across naming conventions', () => {

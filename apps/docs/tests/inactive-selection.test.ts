@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * r119: while a ribbon combobox holds focus, the document selection must stay
  * visibly highlighted — the decoration mirrors the state selection whenever a
@@ -6,8 +8,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { AllSelection, TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { setInactiveSelectionShown } from '../src/renderer/editor/inactive-selection'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
 
 function makeEditor(): Editor {
   return new Editor({

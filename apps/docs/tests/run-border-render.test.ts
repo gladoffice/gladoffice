@@ -5,9 +5,9 @@ import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, inlineToRuns, runsToInline } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { runBorderDecls } from '../src/renderer/editor/run-border'
+import { blocksToPmDoc, inlineToRuns, runsToInline } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { runBorderDecls } from '@gladoffice/docs-core/editor/run-border'
 
 const BDR = '<w:bdr w:val="single" w:sz="6" w:space="1" w:color="000000"/>'
 const run = (text: string, rPr = BDR) =>

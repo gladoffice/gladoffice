@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Word's line strut follows run sizes: a paragraph whose runs all declare an
  * explicit size must carry that size (max of runs) on the block element, or the
@@ -6,7 +8,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const sized = (text: string, sizeHalfPoints: number) => ({
   type: 'text',

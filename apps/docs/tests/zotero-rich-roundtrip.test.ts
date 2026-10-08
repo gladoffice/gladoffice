@@ -3,8 +3,8 @@
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { ZoteroDocumentController } from '../src/renderer/zotero/controller'
 
 describe('Zotero rich bibliography DOCX round-trip', () => {

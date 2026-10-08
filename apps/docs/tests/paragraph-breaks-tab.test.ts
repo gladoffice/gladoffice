@@ -9,22 +9,22 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { generateParagraphXml, mergePPrFormat, parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   blocksToPmDoc,
   pmNodeToGeneratedBlock,
   signatureOfBlock,
   signatureOfGenerated,
-} from '../src/renderer/editor/convert'
+} from '@gladoffice/docs-core/editor/convert'
 import { clearParagraphFormatting, setParaAttrs } from '../src/renderer/components/ribbon-tabs'
-import { runUiOps } from '../src/renderer/ai/ops'
+import { runUiOps } from '@gladoffice/docs-core/ai/ops'
 import {
   directParaFlags,
   effectiveParaFlags,
   paraPaginationMeta,
-} from '../src/renderer/editor/para-flags'
-import { applyBlockMeta } from '../src/renderer/pagination-measure'
-import type { BlockBox } from '../src/renderer/pagination-types'
+} from '@gladoffice/docs-core/editor/para-flags'
+import { applyBlockMeta } from '@gladoffice/docs-core/pagination-measure'
+import type { BlockBox } from '@gladoffice/docs-core/pagination-types'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
 

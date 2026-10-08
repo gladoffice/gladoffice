@@ -7,14 +7,14 @@ import { Editor } from '@tiptap/core'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { parseDocx, saveDocx, type NumberingDef, type StyleInfo } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   bulletMarkerScale,
   computeListMarkerInfos,
   computeListMarkers,
   formatNumber,
-} from '../src/renderer/editor/numbering'
+} from '@gladoffice/docs-core/editor/numbering'
 
 function def(
   partial: Partial<NumberingDef> & Pick<NumberingDef, 'numId' | 'levels'>,

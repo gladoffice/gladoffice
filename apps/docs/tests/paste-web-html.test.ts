@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Web-HTML paste font handling (r181): whole-paragraph web copies carry the
  * site's styles on BLOCK elements (the mark parser reads only spans), and
@@ -7,13 +9,13 @@
 import { Editor } from '@tiptap/core'
 import { DOMParser as PmDOMParser, Fragment } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   caretFontSlots,
   fillMissingRunFonts,
   isForeignPasteHtml,
   pushDownWebInlineStyles,
-} from '../src/renderer/editor/paste-web-html'
+} from '@gladoffice/docs-core/editor/paste-web-html'
 
 const makeEditor = () =>
   new Editor({

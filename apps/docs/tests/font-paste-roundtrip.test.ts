@@ -6,10 +6,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { fontAttrsFromFamilyChain } from '../src/renderer/editor/marks'
-import { cssDualFontFamily, cssFontFamily } from '../src/renderer/line-metrics'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { fontAttrsFromFamilyChain } from '@gladoffice/docs-core/editor/marks'
+import { cssDualFontFamily, cssFontFamily } from '@gladoffice/docs-core/line-metrics'
 
 function roundtrip(attrs: Record<string, unknown>): Record<string, unknown> | undefined {
   const editor = new Editor({

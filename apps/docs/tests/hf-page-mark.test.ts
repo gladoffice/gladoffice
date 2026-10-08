@@ -11,7 +11,7 @@ import {
   hfTabSegments,
   hfWithoutPageMarks,
   makeGapHfEl,
-} from '../src/renderer/editor/hf-dom'
+} from '@gladoffice/docs-core/editor/hf-dom'
 import { hfFromPart, restingHfAreaVariant } from '../src/renderer/doc-state'
 
 describe('page-number substitution (PAGE_MARK)', () => {

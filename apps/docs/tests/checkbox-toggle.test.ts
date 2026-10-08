@@ -6,8 +6,8 @@
  */
 import { Editor } from '@tiptap/core'
 import { afterEach, describe, expect, it } from 'vitest'
-import { toggleCheckboxAt } from '../src/renderer/editor/checkbox-toggle'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { toggleCheckboxAt } from '@gladoffice/docs-core/editor/checkbox-toggle'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const SDT_PR =
   '<w:sdtPr><w14:checkbox><w14:checked w14:val="0"/>' +

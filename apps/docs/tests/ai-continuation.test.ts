@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_MAX_TURNS } from '@gladoffice/agent-core'
-import { DOCS_CONTINUE_INSTRUCTION } from '../src/renderer/ai/continuation'
+import { DOCS_CONTINUE_INSTRUCTION } from '@gladoffice/docs-core/ai/continuation'
 
 describe('Docs AI continuation', () => {
   it('uses the suite-wide unified turn budget', () => {

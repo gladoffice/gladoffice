@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { collectRevisions } from '../src/renderer/editor/revisions'
-import { listRevisionEntries, selectRevisions } from '../src/renderer/ai/revision-ops'
-import { buildRevisionsContext } from '../src/renderer/ai/protocol'
-import { executeTool } from '../src/renderer/ai/tools'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { listRevisionEntries, selectRevisions } from '@gladoffice/docs-core/ai/revision-ops'
+import { buildRevisionsContext } from '@gladoffice/docs-core/ai/protocol'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 const NUM_IDS = { bullet: null, ordered: null }
 const CAROL = { author: 'Carol', date: '2026-03-01T10:00:00Z' }

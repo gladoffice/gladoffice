@@ -7,7 +7,7 @@ import {
   chartTitleRowPx,
   drawChartSvg,
   renderChartSpec,
-} from '../src/renderer/editor/protected-render'
+} from '@gladoffice/docs-core/editor/protected-render'
 
 function draw(chart: ChartDisplay): HTMLElement {
   const dom = document.createElement('div')

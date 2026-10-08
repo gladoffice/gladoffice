@@ -62,8 +62,8 @@ import {
   type PageSlice,
   type SectionGeom,
   type TableRowBox,
-} from '../src/renderer/pagination'
-import { rowFillAttrs } from '../src/renderer/editor/pagination-gaps'
+} from '@gladoffice/docs-core/pagination'
+import { rowFillAttrs } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { bodyWindowHeight, verticalPageCss } from '../src/renderer/components/PaginationPreview'
 
 const block = (top: number, height: number, extra?: Partial<BlockBox>): BlockBox => ({
@@ -3228,7 +3228,7 @@ describe('applyBlockMeta / trailing spacing overflow', () => {
 
 describe('formatPageNumber', () => {
   it('supports each numeric format', async () => {
-    const { formatPageNumber } = await import('../src/renderer/pagination')
+    const { formatPageNumber } = await import('@gladoffice/docs-core/pagination')
     expect(formatPageNumber(3)).toBe('3')
     expect(formatPageNumber(3, 'numberInDash')).toBe('- 3 -')
     expect(formatPageNumber(3, 'lowerRoman')).toBe('iii')

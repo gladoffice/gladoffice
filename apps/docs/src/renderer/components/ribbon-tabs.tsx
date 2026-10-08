@@ -20,18 +20,18 @@ import {
   type StyleInfo,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
-import type { DocsTabInfo } from '../../shared/ipc'
-import { runUiOps } from '../ai/ops'
+import type { DocsTabInfo } from '@gladoffice/docs-core/shared/ipc'
+import { runUiOps } from '@gladoffice/docs-core/ai/ops'
 import { stepDocsZoom } from '../wheel-zoom'
 import { defaultParagraphStyleId, headingStyleId, type StyleMap } from '../style-gallery'
-import { tableModelToPmNode } from '../editor/convert'
-import { insertPageBreak } from '../editor/page-break'
-import { isStraightLineKind } from '../editor/shape-svg'
-import type { InkTool } from '../editor/ink'
+import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
+import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
+import { isStraightLineKind } from '@gladoffice/docs-core/editor/shape-svg'
+import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import { t, useI18n, type StringKey } from '../i18n/locale'
 import iconEditor from '../assets/icon-editor.png'
 import iconTranslate from '../assets/icon-translate.png'
-import type { RevisionDisplayMode } from '../editor/revision-view'
+import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 import { TRANSLATE_LANGS, ribbonLangKey } from './translate-langs'
 import {
   IconAccept,

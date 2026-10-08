@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { paraFrameCss, textFlowCss } from '../src/renderer/editor/para-frame'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { paraFrameCss, textFlowCss } from '@gladoffice/docs-core/editor/para-frame'
 
 function paraEl(attrs: Record<string, unknown>): HTMLParagraphElement {
   const editor = new Editor({

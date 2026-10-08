@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Footnote/endnote separator geometry (github run 20260825 samples 18/20/21/22):
  * Word draws a 2in rule on its own row above the note area; the row height is
@@ -8,7 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { FOOTNOTE_SEPARATOR_H } from '../src/renderer/line-metrics'
+import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 
 const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
 

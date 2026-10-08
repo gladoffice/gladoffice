@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { borderMergeFlags, sameBorderGroup } from '../src/renderer/editor/para-border-merge'
+import { borderMergeFlags, sameBorderGroup } from '@gladoffice/docs-core/editor/para-border-merge'
 
 const red = JSON.stringify({ b: { color: 'C00000', szPt: 1 } })
 

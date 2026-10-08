@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 
-import { looksLikeMarkdown, markdownPasteHtml } from '../src/renderer/editor/markdown-paste'
+import { looksLikeMarkdown, markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
 
 describe('looksLikeMarkdown', () => {
   it('recognizes unambiguous constructs on their own', () => {

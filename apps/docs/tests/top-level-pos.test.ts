@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { Schema } from '@tiptap/pm/model'
 import { EditorState } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, EditorView } from '@tiptap/pm/view'
-import { TopLevelPositions } from '../src/renderer/editor/top-level-pos'
+import { TopLevelPositions } from '@gladoffice/docs-core/editor/top-level-pos'
 
 const schema = new Schema({
   nodes: {

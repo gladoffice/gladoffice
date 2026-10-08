@@ -12,8 +12,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { blocksToPmDoc, pmNodeToGeneratedBlock } from '../src/renderer/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { blocksToPmDoc, pmNodeToGeneratedBlock } from '@gladoffice/docs-core/editor/convert'
 import { docThemeCss } from '../src/renderer/doc-style-css'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }

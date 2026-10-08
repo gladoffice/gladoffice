@@ -3,17 +3,21 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   addCommentToRange,
   addCommentToSelection,
   addReplyToCommentRange,
   nextCommentId,
   removeCommentFromDoc,
-} from '../src/renderer/editor/comments'
-import { buildCommentsContext, buildDocContext, commentAnchors } from '../src/renderer/ai/protocol'
-import { executeTool, type AiCommentsAccess } from '../src/renderer/ai/tools'
-import { resolveCommentAnchor } from '../src/renderer/ai/comment-ops'
+} from '@gladoffice/docs-core/editor/comments'
+import {
+  buildCommentsContext,
+  buildDocContext,
+  commentAnchors,
+} from '@gladoffice/docs-core/ai/protocol'
+import { executeTool, type AiCommentsAccess } from '@gladoffice/docs-core/ai/tools'
+import { resolveCommentAnchor } from '@gladoffice/docs-core/ai/comment-ops'
 import { replyToComment, type ReviewContext } from '../src/renderer/review-actions'
 
 interface JsonNode {

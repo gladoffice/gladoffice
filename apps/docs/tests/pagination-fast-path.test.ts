@@ -1,13 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   blocksKeepSlicing,
   crossesPage,
   singleInlineEditIndex,
-} from '../src/renderer/editor/pagination-fast-path'
-import type { BlockBox, PageSlice } from '../src/renderer/pagination-types'
+} from '@gladoffice/docs-core/editor/pagination-fast-path'
+import type { BlockBox, PageSlice } from '@gladoffice/docs-core/pagination-types'
 
 interface JsonNode {
   type: string

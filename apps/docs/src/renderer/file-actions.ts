@@ -46,7 +46,7 @@ import {
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
 import type { Dispatch, SetStateAction } from 'react'
-import type { AiDocContent, OpenDocxResult } from '../shared/ipc'
+import type { AiDocContent, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
 import {
   hfVariantsFromParsed,
   openedFileStartsDirty,
@@ -58,42 +58,51 @@ import {
 import { hfSaveOptions } from './hf-sections'
 import { fetchDocBytes } from './doc-bytes'
 import { parseDocxOffThread } from './parse-off-thread'
-import { PHASED_APPEND } from './editor/streaming-tail-guard'
+import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { docTextLength, docWeight, openTierFor } from './large-document'
-import { blocksHaveRevisions } from './editor/revision-view'
+import { blocksHaveRevisions } from '@gladoffice/docs-core/editor/revision-view'
 import { docStyleCss } from './doc-style-css'
-import { setNoteNumFmts } from './note-format'
-import type { CompareEntry } from './editor/compare'
-import { blocksToPmDoc, pmDocOptions, pmDocToSavePlan, type PmNode } from './editor/convert'
-import { TABLE_TRAILING_SKIP, setLazyMediaHashes } from './editor/extensions'
-import { TRACK_IGNORE } from './editor/revisions'
+import { setNoteNumFmts } from '@gladoffice/docs-core/note-format'
+import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
+import {
+  blocksToPmDoc,
+  pmDocOptions,
+  pmDocToSavePlan,
+  type PmNode,
+} from '@gladoffice/docs-core/editor/convert'
+import { TABLE_TRAILING_SKIP, setLazyMediaHashes } from '@gladoffice/docs-core/editor/extensions'
+import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import {
   cancelPhasedContent,
   isPhasedContentPending,
   setContentPhased,
   waitForFullContent,
   type PhasedContentHost,
-} from './phased-content'
+} from '@gladoffice/docs-core/phased-content'
 import {
   annotationsFromParsed,
   buildInkImages,
   type InkAnnotation,
   type InkTool,
-} from './editor/ink'
+} from '@gladoffice/docs-core/editor/ink'
 import { t, getLang } from './i18n/locale'
-import { isBlankDocument, parseHtmlFragment, replaceBlockRange } from './ai/protocol'
-import { carryDocSeen } from './ai/tools'
+import {
+  isBlankDocument,
+  parseHtmlFragment,
+  replaceBlockRange,
+} from '@gladoffice/docs-core/ai/protocol'
+import { carryDocSeen } from '@gladoffice/docs-core/ai/tools'
 import { isDocDirty, resetCrossDocEditState } from './doc-dirty'
 import { pruneUnreferencedNumbering } from './numbering-actions'
 import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { createSaveSerializer } from './save-until-persisted'
-import { checkMissingFonts, collectDocFonts } from './font-check'
-import { setDocFontTable } from './line-metrics'
+import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
+import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
-import { defaultEastAsiaFontFor } from './font-list'
-import { hasPrintableHeaderFooter } from './pagination'
+import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
+import { hasPrintableHeaderFooter } from '@gladoffice/docs-core/pagination'
 import { clearPrintZoom, setPrintZoom } from './print-zoom'
-import { showToast } from './components/toast-bus'
+import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { buildStandaloneHtml } from './html-export'
 import { aiPanelInitiallyOpen } from '@gladoffice/ui'
 

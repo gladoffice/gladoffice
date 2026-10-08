@@ -7,7 +7,7 @@ import {
   hfTextBoxStyle,
   makeGapHfEl,
   type HfStripGeom,
-} from '../src/renderer/editor/hf-dom'
+} from '@gladoffice/docs-core/editor/hf-dom'
 
 /**
  * Header/footer text boxes that share their paragraph with text hang off that

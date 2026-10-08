@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import {
@@ -5,8 +7,8 @@ import {
   noteMarkText,
   setNoteNumFmts,
   toRoman,
-} from '../src/renderer/note-format'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+} from '@gladoffice/docs-core/note-format'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 describe('note numbering', () => {
   it('endnotes number in lowercase roman, footnotes stay arabic', () => {

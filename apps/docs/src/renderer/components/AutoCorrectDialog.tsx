@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /** Word's Tools ▸ AutoCorrect Options…: one switch per replace-as-you-type rule; applies immediately. */
 import { useState } from 'react'
 import {
@@ -6,8 +8,12 @@ import {
   resetAutocorrectPrefs,
   setAutocorrectPref,
   type AutocorrectRule,
-} from '../autocorrect-pref'
-import { defaultPasteMode, setDefaultPasteMode, type PasteMode } from '../editor/paste-options'
+} from '@gladoffice/docs-core/autocorrect-pref'
+import {
+  defaultPasteMode,
+  setDefaultPasteMode,
+  type PasteMode,
+} from '@gladoffice/docs-core/editor/paste-options'
 import { useI18n, type StringKey } from '../i18n/locale'
 import { useModalKeys } from './modal-keys'
 

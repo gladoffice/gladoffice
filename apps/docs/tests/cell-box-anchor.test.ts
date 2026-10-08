@@ -8,8 +8,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
-import { pmTableToModel, tableModelToPmNode } from '../src/renderer/editor/convert'
-import { renderTextboxSpec } from '../src/renderer/editor/protected-render'
+import { pmTableToModel, tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
+import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
 
 const box = (text: string): TextboxDisplay => ({
   paras: [{ runs: [{ text }] }],

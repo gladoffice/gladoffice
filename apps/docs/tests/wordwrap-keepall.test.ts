@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest'
 import { DOMSerializer } from '@tiptap/pm/model'
 import type { TableModel } from '@gladoffice/docx-engine'
-import { renderTableSpec } from '../src/renderer/editor/protected-render'
+import { renderTableSpec } from '@gladoffice/docs-core/editor/protected-render'
 
 const render = (spec: unknown): HTMLElement =>
   DOMSerializer.renderSpec(document, spec as never).dom as HTMLElement

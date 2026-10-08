@@ -2,8 +2,8 @@
 // Modified by GladOffice: moved from apps/docs/src/renderer/ai/files-skill.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { AgentSkill } from '@gladoffice/agent-core'
-import type { AttachmentMeta } from '../../shared/ipc'
-import { ATTACHMENT_IMAGE_EXTS } from '../../shared/ipc'
+import type { AttachmentMeta } from '../shared/ipc'
+import { ATTACHMENT_IMAGE_EXTS } from '../shared/ipc'
 import { t } from '../i18n/locale'
 
 /**

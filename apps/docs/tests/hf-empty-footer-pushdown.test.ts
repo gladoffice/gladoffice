@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { HfPartInfo, SectionSettings } from '@gladoffice/docx-engine'
 import { hfFromPart } from '../src/renderer/doc-state'
-import { hfHasVisibleContent } from '../src/renderer/editor/hf-dom'
-import { estimateHfHeight } from '../src/renderer/line-metrics'
-import { effectiveBottomPx } from '../src/renderer/pagination-sections'
+import { hfHasVisibleContent } from '@gladoffice/docs-core/editor/hf-dom'
+import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'
+import { effectiveBottomPx } from '@gladoffice/docs-core/pagination-sections'
 
 const twipsToPx = (twips: number) => (twips / 1440) * 96
 

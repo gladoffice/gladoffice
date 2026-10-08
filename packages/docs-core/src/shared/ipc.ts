@@ -48,7 +48,7 @@ import type {
 } from '@gladoffice/ai-provider'
 import type { HeadlessExportTarget } from '@gladoffice/ui/headless-export'
 import type { FaceVerticalMetrics } from '@gladoffice/font-metrics'
-import type { AiPanelPrefs } from '@gladoffice/ui'
+import type { AiPanelPrefs } from '@gladoffice/ui/ai-panel-prefs'
 
 export type { FaceVerticalMetrics }
 

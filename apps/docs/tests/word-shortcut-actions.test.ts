@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * The commands behind the newly bound Word chords —
  * Shift+F3 case ring, Ctrl+T hanging indent, Ctrl+Q paragraph reset,
@@ -6,10 +8,10 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { applyCase, nextCaseMode, selectionText } from '../src/renderer/editor/case-transform'
-import { stepHangingIndent, stepParagraphIndent } from '../src/renderer/editor/indent'
-import { moveBlocks } from '../src/renderer/editor/move-block'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
+import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
+import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { clearParagraphFormatting } from '../src/renderer/components/ribbon-tabs'
 
 function makeEditor(texts: string[] = ['first block', 'second block']): Editor {

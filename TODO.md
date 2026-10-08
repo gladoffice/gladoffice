@@ -10,19 +10,19 @@
 
 ## 阶段台账
 
-| 阶段 | 内容                                                                              | 状态                                        |
-| ---- | --------------------------------------------------------------------------------- | ------------------------------------------- |
-| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                      |
-| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                      |
-| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成（4 个首页键和编辑器内文字待翻译）    |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成                                      |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 导入已合并；外壳集成未做                    |
-| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始                                      |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始                                      |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始                                      |
-| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
-| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
+| 阶段 | 内容                                                                              | 状态                                               |
+| ---- | --------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                             |
+| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                             |
+| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成（4 个首页键和编辑器内文字待翻译）           |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成                                             |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 导入已合并；外壳集成未做                           |
+| 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                             |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a `packages/docs-core` 已抽出；6b Svelte 界面未做 |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始                                             |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始                                             |
+| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做        |
+| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                        |
 
 ## 阶段 0 明细
 
@@ -48,7 +48,7 @@
    - initialize 消息带上模板 id；
    - 首页加 `TemplateStrip` 和 `TemplateGallery`（`@gladoffice/artboard/gallery`，按需加载）；
    - 把 "Six tools" 文案改成七类。
-3. 阶段 5（Web & App）、7（Sheets 界面）、6（Docs 界面，先抽出 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
+3. 阶段 5（Web & App）、7（Sheets 界面）、6b（Docs 的 Svelte 界面，核心已在 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
 
 已知问题：
 

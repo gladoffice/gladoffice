@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
-import { mirrorShiftPx, pageMargins } from '../src/renderer/page-margins'
+import { mirrorShiftPx, pageMargins } from '@gladoffice/docs-core/page-margins'
 import {
   insertParityBlanks,
   mirrorMarginSpecs,
@@ -10,7 +10,7 @@ import {
   type BlockBox,
   type PageSlice,
   type SectionGeom,
-} from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/pagination'
 
 /** inside 1.25in (w:left 1440 + w:gutter 360, folded by the parser), outside 1in */
 const settings = (over: Partial<SectionSettings> = {}): SectionSettings =>

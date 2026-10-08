@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * The shortcut registry is what the Keyboard Shortcuts sheet
  * renders, so it has to stay honest: no chord listed twice on either platform,
@@ -10,7 +12,7 @@ import {
   shortcutKeys,
   type ShortcutDef,
 } from '../src/renderer/shortcuts'
-import { strings } from '../src/renderer/i18n/strings'
+import { strings } from '@gladoffice/docs-core/i18n/strings'
 
 // alternates are listed as "A / B"; the separator has to keep ⌘/ itself intact
 const chords = (def: ShortcutDef, isMac: boolean) => shortcutKeys(def, isMac).split(' / ')

@@ -7,11 +7,12 @@
 | Path                  | What                                                                                                                                                                               | License          |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `apps/web`            | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
-| `apps/docs`           | Word editor. React island now, Svelte UI in phase 6. Tiptap + `docx-engine`                                                                                                        | Apache-2.0 + MIT |
+| `apps/docs`           | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`         | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
 | `apps/slides`         | GenOffice Slides, kept as the PPTX compatibility mode                                                                                                                              | Apache-2.0 + MIT |
 | `apps/pdf`            | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
 | `apps/code`           | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
+| `packages/docs-core`  | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
 | `packages/artboard`   | artboard editor (Svelte 5): Design, Web & App and the new Slides canvas                                                                                                        | Apache-2.0              |
 | `packages/templates`  | artboard template library, validator, search index                                                                                                                             | MIT              |
 | `packages/platform`   | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
@@ -111,3 +112,6 @@ interface EditorHandle {
 - `apps/*` never import each other. Shared code moves to a package.
 - React appears only inside island editors. Svelte appears in the shell, `packages/ui`
   and Svelte editors.
+- `packages/docs-core` imports no UI framework, no app code and only the React-free
+  subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
+  `packages/docs-core/tests/boundary.test.ts`).

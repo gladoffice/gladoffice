@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { FieldDisplay } from '@gladoffice/docx-engine'
-import { renderFieldSpec } from '../src/renderer/editor/protected-render'
+import { renderFieldSpec } from '@gladoffice/docs-core/editor/protected-render'
 
 describe('EQ field result rendering', () => {
   it('the math host carries the run marks and the OMML for buildProtectedDom', () => {
