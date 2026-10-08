@@ -232,26 +232,29 @@ function activate(id: string, updateRoute = true): void {
   scheduleSession()
 }
 
+function saveSession(): Promise<void> {
+  clearTimeout(sessionTimer)
+  const session: SavedSession = {
+    tabs: [...tabs.values()]
+      .filter((tab) => tab.file)
+      .map((tab) => ({
+        id: tab.id,
+        kind: tab.kind,
+        fileId: tab.file!.id,
+        title: tab.title,
+        dirty: tab.dirty,
+      })),
+    active,
+  }
+  return platform.settings
+    .set('shell.session', session)
+    .catch((error) => notice(t('rememberTabsFailed', { error: messageForError(error) }), true))
+}
+
 function scheduleSession(): void {
   if (!restoreFinished) return
   clearTimeout(sessionTimer)
-  sessionTimer = window.setTimeout(() => {
-    const session: SavedSession = {
-      tabs: [...tabs.values()]
-        .filter((tab) => tab.file)
-        .map((tab) => ({
-          id: tab.id,
-          kind: tab.kind,
-          fileId: tab.file!.id,
-          title: tab.title,
-          dirty: tab.dirty,
-        })),
-      active,
-    }
-    void platform.settings
-      .set('shell.session', session)
-      .catch((error) => notice(t('rememberTabsFailed', { error: messageForError(error) }), true))
-  }, 250)
+  sessionTimer = window.setTimeout(() => void saveSession(), 250)
 }
 
 function serialize(tab: Tab, background = false): Promise<OfficeFile> {
@@ -785,8 +788,10 @@ async function acceptDroppedFiles(files: File[]): Promise<void> {
   await refreshRecent()
 }
 
+// Set once the reader has already confirmed a reload, so the browser does not ask again.
+let reloading = false
 window.addEventListener('beforeunload', (event) => {
-  if ([...tabs.values()].some((tab) => tab.dirty)) {
+  if (!reloading && [...tabs.values()].some((tab) => tab.dirty)) {
     event.preventDefault()
     event.returnValue = ''
   }
@@ -831,6 +836,12 @@ document.querySelector<HTMLButtonElement>('#theme-button')!.onclick = () => {
 function confirmReload(): boolean {
   return ![...tabs.values()].some((tab) => tab.dirty) || window.confirm(t('reloadConfirm'))
 }
+async function prepareReload(): Promise<void> {
+  await Promise.allSettled([...tabs.values()].filter((tab) => tab.dirty).map(autosave))
+  // A new document joins the session only once its first recovery copy exists.
+  if (restoreFinished) await saveSession()
+  reloading = true
+}
 const languageSelect = document.querySelector<HTMLSelectElement>('#language-select')!
 languageSelect.onchange = async () => {
   const next = languageSelect.value as Lang
@@ -843,7 +854,7 @@ languageSelect.onchange = async () => {
     notice(t('languageSaveFailed'), true)
     return
   }
-  await Promise.allSettled([...tabs.values()].filter((tab) => tab.dirty).map(autosave))
+  await prepareReload()
   location.reload()
 }
 document.querySelector<HTMLButtonElement>('#ai-close')!.onclick = () => aiDialog.close()
@@ -962,7 +973,7 @@ registerServiceWorker(
     notice(t('updateReady'), false, {
       label: t('reload'),
       run: () => {
-        if (confirmReload()) apply()
+        if (confirmReload()) void prepareReload().then(apply)
       },
     }),
   (error) =>

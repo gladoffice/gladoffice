@@ -2,7 +2,7 @@
 // The interface follows the browser language until the reader picks one; the
 // choice reaches every editor, the AI settings and right-to-left layout.
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis } from './helpers'
 
 async function newDocFile(page: Page, action: string) {
   await page.getByRole('button', { name: action, exact: true }).click()
@@ -57,4 +57,27 @@ test('a chosen language replaces the browser language and is remembered', async 
   await page.reload()
   await expect(page.locator('#language-select')).toHaveValue('de')
   await expect(page.getByRole('button', { name: 'Neues Dokument', exact: true })).toBeVisible()
+})
+
+test('switching language with unsaved work asks once and keeps the work', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  const frame = await editor(page, 'docs')
+  await frame.locator('.tiptap p').first().click()
+  await page.keyboard.type('kept across languages')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  const dialogs: string[] = []
+  page.on('dialog', (dialog) => {
+    dialogs.push(dialog.type())
+    void dialog.accept()
+  })
+  await page.locator('#language-select').selectOption('fr')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR')
+  expect(dialogs).toEqual(['confirm'])
+  // The document comes back as the active tab, now with a French editor.
+  await expect(page.locator('.tab.is-dirty[aria-selected="true"]')).toHaveCount(1)
+  const restored = page.frameLocator('iframe[data-editor-kind="docs"]').last()
+  await expect(restored.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
+  await expect(restored.locator('.tiptap').first()).toContainText('kept across languages')
 })
