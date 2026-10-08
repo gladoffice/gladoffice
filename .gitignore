@@ -18,7 +18,9 @@ electron-builder.env
 /.task/
 /docs-archive/
 .idea/
-.claude/
+# Agent worktrees and local settings stay local; shared skills are tracked.
+.claude/*
+!.claude/skills/
 
 # Local build artifacts dropped in the repo root
 /*.dmg

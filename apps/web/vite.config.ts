@@ -394,6 +394,8 @@ function staticOutput(): Plugin {
           'index.html',
           'editor.html',
           'favicon.svg',
+          'manifest.webmanifest',
+          'icon-192.png',
           'editor-preload.json',
           ...initialAssets,
           // Fetching editor.html alone does not fetch its module script. Cache

@@ -174,6 +174,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (isPlatformCancellation(error)) return []
       throw error
     }
+    return importHandles(selected)
+  }
+
+  /** Read picked or launched handles, reusing the local ID of a file seen before. */
+  async function importHandles(selected: BrowserFileHandle[]): Promise<OfficeFile[]> {
     if (!selected.length) return []
     const known = await storage.all<StoredHandle>('handles')
     const selectedHandles: StoredHandle[] = []
@@ -297,6 +302,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     files: {
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
+      openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
         const snapshot = copyOfficeFile(file)

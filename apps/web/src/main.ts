@@ -12,10 +12,12 @@ import {
   ai,
   confirmReload,
   prepareReload,
+  openFile,
   restoreSession,
   startWorkspace,
 } from './lib/workspace.svelte'
 import { startIdlePrefetch } from './prefetch'
+import { isTauri, onDesktopOpen, platform, type BrowserFileHandle } from '@gladoffice/platform'
 import { registerServiceWorker } from './service-worker'
 
 const startupRoute = readHashRoute(location.hash)
@@ -54,3 +56,18 @@ migrateStoredTheme().catch((error) =>
   notify(t('prefsFailed', { error: messageForError(error) }), true),
 )
 void restoreSession(startupRoute)
+
+/** Files the operating system hands over: a PWA file handler or a desktop file association. */
+async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {
+  try {
+    for (const file of await platform.files.openHandles(handles)) await openFile(file)
+  } catch (error) {
+    notify(t('openFailed', { error: messageForError(error) }), true)
+  }
+}
+if (isTauri()) void onDesktopOpen(openFromSystem)
+;(
+  window as Window & {
+    launchQueue?: { setConsumer(consumer: (params: { files: BrowserFileHandle[] }) => void): void }
+  }
+).launchQueue?.setConsumer(({ files }) => void openFromSystem(files))

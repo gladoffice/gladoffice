@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GladOffice",
+  "version": "0.1.0",
+  "identifier": "org.gladoffice.app",
+  "build": {
+    "frontendDist": "../../../dist",
+    "devUrl": "http://localhost:4173",
+    "beforeBuildCommand": "npm --prefix ../.. run build:web"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "GladOffice",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 720,
+        "minHeight": 480,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost https:; frame-src 'self' blob: data:; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "nsis", "dmg"],
+    "publisher": "GladOffice",
+    "copyright": "GladOffice contributors; based on GenOffice (Apache-2.0)",
+    "category": "Productivity",
+    "shortDescription": "Free office suite: documents, spreadsheets, presentations, PDF and design",
+    "longDescription": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional and uses your own key.",
+    "license": "Apache-2.0 AND MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      { "ext": ["docx"], "name": "Word document", "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "role": "Editor" },
+      { "ext": ["xlsx"], "name": "Excel workbook", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "role": "Editor" },
+      { "ext": ["pptx"], "name": "PowerPoint presentation", "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation", "role": "Editor" },
+      { "ext": ["pdf"], "name": "PDF document", "mimeType": "application/pdf", "role": "Editor" },
+      { "ext": ["oab"], "name": "GladOffice design", "mimeType": "application/x-gladoffice-design+json", "role": "Editor" },
+      { "ext": ["md", "markdown"], "name": "Markdown", "mimeType": "text/markdown", "role": "Editor" },
+      { "ext": ["txt"], "name": "Plain text", "mimeType": "text/plain", "role": "Editor" }
+    ],
+    "linux": { "deb": { "depends": [] } },
+    "macOS": { "minimumSystemVersion": "11.0" },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  },
+  "plugins": {}
+}

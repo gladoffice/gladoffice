@@ -11,5 +11,7 @@ export {
   unsupportedCapability,
 } from './errors'
 export { mimeTypeForName } from './browser'
+export { isTauri, onDesktopOpen } from './tauri'
 import { createPlatform } from './platform'
-export const platform = createPlatform()
+import { isTauri, tauriPlatformOptions } from './tauri'
+export const platform = createPlatform(isTauri() ? tauriPlatformOptions() : {})

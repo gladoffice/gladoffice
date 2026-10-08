@@ -1,0 +1,3 @@
+# Build output and files Tauri generates on every build
+src-tauri/target/
+src-tauri/gen/

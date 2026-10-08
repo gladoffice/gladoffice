@@ -51,6 +51,8 @@ export interface Platform {
   files: {
     open(options?: OpenOptions): Promise<OfficeFile[]>
     fromFile(file: File): Promise<OfficeFile>
+    /** Files the operating system handed over (PWA file handler, desktop file association). */
+    openHandles(handles: BrowserFileHandle[]): Promise<OfficeFile[]>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>

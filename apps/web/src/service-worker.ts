@@ -4,7 +4,9 @@ export function registerServiceWorker(
   onUpdate: (apply: () => void) => void,
   onCacheError: (reason?: string) => void,
 ): void {
-  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
+  // The desktop app serves its files locally; offline caching has nothing to add.
+  const desktop = '__TAURI_INTERNALS__' in globalThis
+  if (!('serviceWorker' in navigator) || !import.meta.env.PROD || desktop) return
   let cacheWarningShown = false
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'OFFLINE_CACHE_UNAVAILABLE' && !cacheWarningShown) {

@@ -5,7 +5,7 @@
   import { workspace, retryTab, mountInPage, type Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
-  const load = pageEditors[tab.kind]
+  const load = $derived(pageEditors[tab.kind])
   // Created once: changing an iframe's src or moving it would reload the editor.
   const src = new URL('editor.html', document.baseURI).href
   let page = $state<HTMLElement>()
