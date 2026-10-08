@@ -7,7 +7,7 @@ import {
   ResponseTooLargeError,
   fetchRemoteImage,
   readBodyCapped,
-} from '@gladoffice/electron-utils/remote-image'
+} from '../remote-image'
 import {
   columnIndex,
   columnLabel,

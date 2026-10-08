@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
-const ENCRYPTED = join(REPO, 'apps/shell/tests/fixtures/testPassword4Spaces.pdf')
+const ENCRYPTED = join(REPO, 'fixtures/pdf/testPassword4Spaces.pdf')
 
 describe('gladoffice pdf read', () => {
   it('returns page count, metadata and per-page text with page sizes', async () => {

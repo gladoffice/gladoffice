@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 
 import { StylesheetEditor } from '@gladoffice/xlsx-gateway/gateway/xlsx-styles'
-import { XlsxSidecarClient } from '../src/main/xlsx-sidecar-client'
+import { XlsxSidecarClient } from '../../../packages/cli/src/formats/xlsx-sidecar-client'
 import { workbookRangeResultSchema } from '../src/shared/desktop-api'
 import { fromNeutralStyle, toNeutralStyle } from '../src/renderer/edit-journal'
 

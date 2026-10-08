@@ -13,7 +13,7 @@
  */
 import type { RenderNode, RenderSlide, ShapeRenderNode } from '@gladoffice/pptx-render'
 import type { ExportPdfLink, LinkTargetOp } from '../shared/ipc'
-import { safeExternalUrl } from '@gladoffice/electron-utils/safe-external-url'
+import { safeExternalUrl } from '@gladoffice/ui/safe-external-url'
 import { DECK_LINK_PROTOCOLS } from '../shared/run-link'
 
 interface TargetRect {

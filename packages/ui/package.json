@@ -14,10 +14,12 @@
     "./dropdown.css": "./src/dropdown.css",
     "./find-panel.css": "./src/find-panel.css",
     "./fonts/*": "./src/fonts/*",
+    "./headless-export": "./src/headless-export.ts",
     "./image-dialogs.css": "./src/image-dialogs.css",
     "./image-viewer.css": "./src/image-viewer.css",
     "./markdown.css": "./src/markdown.css",
     "./ribbon-collapse.css": "./src/ribbon-collapse.css",
+    "./safe-external-url": "./src/safe-external-url.ts",
     "./screentip.css": "./src/screentip.css",
     "./tokens.css": "./src/tokens.css"
   },

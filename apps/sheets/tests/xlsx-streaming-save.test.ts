@@ -13,7 +13,7 @@ import {
   assertManifestPreserved,
   saveWorkbookViaSidecar,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
-import { XlsxSidecarClient } from '../src/main/xlsx-sidecar-client'
+import { XlsxSidecarClient } from '../../../packages/cli/src/formats/xlsx-sidecar-client'
 import { buildEditFixture } from './fixture-builder'
 
 describe('saveWorkbookViaSidecar', () => {

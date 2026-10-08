@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 
 const fixtures: { kind: Kind; path: string }[] = [
   { kind: 'docs', path: 'fixtures/generated/simple.docx' },
-  { kind: 'sheets', path: 'apps/shell/build/shell-new/blank.xlsx' },
+  { kind: 'sheets', path: 'fixtures/blank/blank.xlsx' },
   { kind: 'slides', path: 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx' },
 ]
 async function renderedSlideLines(

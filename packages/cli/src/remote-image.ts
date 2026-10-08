@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: moved from electron-utils; dropped the generated-image store.
 /// Downloader for explicitly requested images. Generic request headers and
 /// bounded retries are used without hosted-service attribution or tracking.
 
-import { readGeneratedImage } from './generated-images'
 import { fetchWithSsrfGuard, type FetchWithSsrfGuardOptions } from './safe-remote-url'
 
 const RETRY_DELAYS_MS: readonly number[] = [500, 1500]
@@ -88,15 +88,6 @@ export async function fetchRemoteImage(
   } = {},
 ): Promise<Response | null> {
   const { retryDelaysMs = RETRY_DELAYS_MS, ...guardOptions } = options
-  // BYOK-generated images live in the local store; only its own files resolve
-  if (rawUrl.startsWith('file:')) {
-    const local = readGeneratedImage(rawUrl)
-    if (!local) return null
-    return new Response(new Uint8Array(local.bytes), {
-      status: 200,
-      headers: { 'content-type': local.mime, 'content-length': String(local.bytes.byteLength) },
-    })
-  }
   const headers = remoteImageHeaders(rawUrl)
   for (let attempt = 0; ; attempt++) {
     let resp: Response | null = null

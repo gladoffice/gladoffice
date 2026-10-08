@@ -45,7 +45,7 @@ import type {
   AiStreamRequest,
   LegacyCloudAccountStatus,
 } from '@gladoffice/ai-provider'
-import type { HeadlessExportTarget } from '@gladoffice/electron-utils/headless-export'
+import type { HeadlessExportTarget } from '@gladoffice/ui/headless-export'
 import type { FaceVerticalMetrics } from '@gladoffice/font-metrics'
 import type { AiPanelPrefs } from '@gladoffice/ui'
 

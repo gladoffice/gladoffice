@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: pass a trusted inspector version outside authored preview HTML.
 import type { AiPanelPrefs } from '@gladoffice/ui'
-import type { HeadlessExportTarget } from '@gladoffice/electron-utils/headless-export'
+import type { HeadlessExportTarget } from '@gladoffice/ui/headless-export'
 import type { Lang } from '@gladoffice/i18n'
 import type {
   AiSettings,

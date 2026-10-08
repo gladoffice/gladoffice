@@ -16,7 +16,7 @@ import {
 import {
   pollUntilReady,
   runHeadlessRendererExport,
-} from '@gladoffice/electron-utils/headless-export'
+} from '@gladoffice/ui/headless-export'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { FindPanel, type FindFocusRequest, type FindPanelStrings } from '@gladoffice/ui'
 import type { Editor } from '@tiptap/core'

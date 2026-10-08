@@ -40,7 +40,7 @@ import { installGridGrowth } from './grid-growth'
 import {
   pollUntilReady,
   runHeadlessRendererExport,
-} from '@gladoffice/electron-utils/headless-export'
+} from '@gladoffice/ui/headless-export'
 import {
   commitActiveCellEditor,
   installJournalSuppressionUndoFilter,

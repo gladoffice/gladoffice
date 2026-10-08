@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import type { RenderNode, RenderSlide } from '@gladoffice/pptx-render'
 import { describe, expect, it } from 'vitest'
-import { safeExternalUrl } from '@gladoffice/electron-utils/safe-external-url'
+import { safeExternalUrl } from '@gladoffice/ui/safe-external-url'
 import type { LinkTargetOp } from '../src/shared/ipc'
 import { DECK_LINK_PROTOCOLS, decodeLinkTarget } from '../src/shared/run-link'
 import {
