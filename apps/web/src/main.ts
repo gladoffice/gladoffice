@@ -84,7 +84,7 @@ root.innerHTML = `
   <header class="shell-bar">
     <button class="brand" data-action="home" aria-label="GladOffice home"><span class="brand-mark">${icon('docs')}</span><span>GladOffice</span></button>
     <div class="tab-strip" role="tablist" aria-label="Open files"><button id="home-tab" class="tab home-tab" role="tab" aria-selected="true" aria-controls="home-panel" data-action="home">${icon('home')}<span>Home</span></button></div>
-    <div class="shell-tools"><span class="connection" id="connection" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: system" title="Change theme">${icon('sun')}</button><button class="quiet-button" id="ai-button" title="AI with your own API key">${icon('settings')}<span>AI settings</span></button></div>
+    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: system" title="Change theme">${icon('sun')}</button><button class="quiet-button" id="ai-button" title="AI with your own API key">${icon('settings')}<span>AI settings</span></button></div>
   </header>
   <div class="document-toolbar" id="document-toolbar" hidden><span id="document-kind"></span><span id="document-status" role="status"></span><div class="toolbar-spacer"></div><button class="quiet-button" data-action="open">${icon('open')}Open</button><button class="quiet-button" id="save-as">${icon('download')}Save as</button><button class="primary-button compact" id="save">${icon('save')}Save</button></div>
   <main id="panels">

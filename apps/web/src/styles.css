@@ -70,6 +70,22 @@
     --gladoffice-pdf-soft: #462d33;
   }
 }
+/* Home only: the shared secondary-text tokens fall below 4.5:1 on its
+   backgrounds in light mode. Set on the element so load order cannot undo it. */
+#home-panel {
+  --text-tertiary: #6b7078;
+  --text-muted: #6b7078;
+}
+[data-theme='dark'] #home-panel {
+  --text-tertiary: #a0a0a0;
+  --text-muted: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) #home-panel {
+    --text-tertiary: #a0a0a0;
+    --text-muted: #8a8a8a;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -280,7 +296,7 @@ input:focus-visible {
   padding: 8px 15px;
 }
 .keyboard-hint {
-  opacity: 0.65;
+  opacity: 0.85;
   font-weight: 450;
   font-size: 11px;
   margin-left: 14px;
