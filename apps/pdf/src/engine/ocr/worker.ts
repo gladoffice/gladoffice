@@ -20,42 +20,19 @@ export interface OcrProgress {
 export interface OcrAssets {
   /** URL of tesseract.js's worker.min.js (browser only). */
   workerPath?: string;
-  /** Directory URL holding the tesseract-core*.wasm.js files (browser only). */
+  /** URL of the tesseract-core*.wasm.js build (browser only). */
   corePath?: string;
-  /** Directory (URL or path) with bundled `<lang>.traineddata.gz` files. */
+  /** Directory (URL or path) holding `<lang>.traineddata.gz` for every language below. */
   langPath?: string;
-  /** Languages available under `langPath`; others are fetched from the public tessdata CDN. */
-  bundledLangs?: string[];
   /** Node only: skip the on-disk cache. */
   cacheMethod?: string;
 }
 
-export const REMOTE_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0';
-
-/** OCR languages offered in the UI (tessdata codes). */
-export const OCR_LANGUAGES: { code: string; name: string }[] = [
-  { code: 'eng', name: 'English' },
-  { code: 'fra', name: 'Français' },
-  { code: 'deu', name: 'Deutsch' },
-  { code: 'spa', name: 'Español' },
-  { code: 'ita', name: 'Italiano' },
-  { code: 'por', name: 'Português' },
-  { code: 'nld', name: 'Nederlands' },
-  { code: 'rus', name: 'Русский' },
-  { code: 'chi_sim', name: '简体中文' },
-  { code: 'chi_tra', name: '繁體中文' },
-  { code: 'jpn', name: '日本語' },
-  { code: 'kor', name: '한국어' },
-  { code: 'ara', name: 'العربية' },
-  { code: 'hin', name: 'हिन्दी' },
-];
-
 export async function createOcrWorker(langs: string[], assets: OcrAssets = {}, onProgress?: (p: OcrProgress) => void): Promise<Worker> {
-  const bundled = assets.bundledLangs ?? ['eng'];
-  const allBundled = !!assets.langPath && langs.every((l) => bundled.includes(l));
+  if (!assets.langPath) throw new Error('OCR language data path is not configured');
   const options: Record<string, unknown> = {
     gzip: true,
-    langPath: allBundled ? assets.langPath : REMOTE_LANG_PATH,
+    langPath: assets.langPath,
     logger: (msg: { status: string; progress: number }) => onProgress?.({ status: msg.status, progress: msg.progress }),
   };
   if (assets.workerPath) options.workerPath = assets.workerPath;

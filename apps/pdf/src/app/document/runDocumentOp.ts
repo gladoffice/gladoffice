@@ -3,6 +3,7 @@
  * undo, apply the operation, serialise, and swap the document in the viewer.
  * Works whether or not the editor is attached (its edits are flushed first).
  */
+import { t } from 'i18next';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
@@ -61,7 +62,7 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
       return true;
     });
   } catch (e) {
-    if (!(e instanceof DocumentOpCancelled)) useUiStore.getState().showError(label, e instanceof Error ? e.message : String(e));
+    if (!(e instanceof DocumentOpCancelled)) useUiStore.getState().showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
     return false;
   } finally {
     running = false;
@@ -88,7 +89,7 @@ export async function runBytesOp(label: string, op: (bytes: Uint8Array) => Promi
       return true;
     });
   } catch (e) {
-    useUiStore.getState().showError(label, e instanceof Error ? e.message : String(e));
+    useUiStore.getState().showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
     return false;
   } finally {
     running = false;

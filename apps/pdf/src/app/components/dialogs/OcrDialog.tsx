@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { OCR_LANGUAGES } from '@/engine/ocr';
+import { OCR_LANGUAGES } from '@/engine/ocr/languages';
 import { convertActions } from '@/app/convert/convertActions';
 import { useUiStore } from '@/app/stores/uiStore';
 import { Button, Modal, ModalButtons } from './Modal';

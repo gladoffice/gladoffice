@@ -24,12 +24,9 @@ import { pageActions } from '@/app/document/pageActions';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { convertActions } from '@/app/convert/convertActions';
-import { useLibreOffice } from './ConvertTab';
-import { getPlatform } from '@/platform';
 
 export function HomeTab() {
   const { t } = useTranslation();
-  const lo = useLibreOffice();
   const tool = useViewStore((s) => s.tool);
   const setTool = useViewStore((s) => s.setTool);
   const zoomIn = useViewStore((s) => s.zoomIn);
@@ -85,7 +82,7 @@ export function HomeTab() {
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.create')}>
         <RibbonButton icon={Combine} label={t('ribbon.home.combine')} disabled={!hasDoc} onClick={() => void pageActions.combine()} />
-        <RibbonButton icon={FileText} label={t('ribbon.home.toWord')} disabled={!hasDoc || !lo} hint={lo ? undefined : getPlatform().isDesktop() ? t('convert.needsLibreOffice') : t('convert.desktopOnly')} onClick={() => void convertActions.toOffice('docx')} />
+        <RibbonButton icon={FileText} label={t('ribbon.home.toWord')} disabled={!hasDoc} onClick={() => void convertActions.toOffice('docx')} />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.markup')}>
         <RibbonButton icon={Highlighter} label={t('ribbon.home.highlight')} disabled={!hasDoc} active={tool === 'highlight'} onClick={() => setTool(tool === 'highlight' ? 'hand' : 'highlight')} testId="home-highlight" />

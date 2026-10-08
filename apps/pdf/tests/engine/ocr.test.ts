@@ -9,7 +9,7 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
 
-const assets = { langPath: join(process.cwd(), 'public', 'tessdata'), bundledLangs: ['eng'], cacheMethod: 'none' };
+const assets = { langPath: join(process.cwd(), 'assets', 'tessdata'), cacheMethod: 'none' };
 
 function darkPixels(doc: PdfDocument, page: number): number {
   const bmp = renderPage(doc, page, { scale: 0.5, annotations: false });

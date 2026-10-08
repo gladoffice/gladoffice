@@ -1,18 +1,15 @@
-/** Convert tab actions: images ↔ PDF, text, image extraction, Office bridge, OCR. */
+/** Convert tab actions: images ↔ PDF, text, image extraction, Office export, OCR. */
 import { zipSync } from 'fflate';
-import { documentText, extractImages, imagesToPdf, jpegSize, officeToPdf, pdfToOffice, renderPages, encodeRgbaAsPng, OFFICE_EXTENSIONS, type ImageInput, type OfficeTarget } from '@/engine/convert';
-import { ocrPages, type OcrAssets } from '@/engine/ocr';
+import { documentText, extractImages, imagesToPdf, jpegSize, renderPages, encodeRgbaAsPng, type ImageInput } from '@/engine/convert';
 import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
 import { getPlatform, IMAGE_FILTER, type OpenedFile } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
-import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { t } from 'i18next';
-import type { OfficeConversionOptions } from '@/engine/convert/office';
+import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
-export const OFFICE_FILTER = { name: 'Office documents', extensions: [...OFFICE_EXTENSIONS] };
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
@@ -33,12 +30,6 @@ export async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
   return { name: file.name, width: decoded.width, height: decoded.height, rgba: decoded.rgba, jpeg: jpegBytes, dpi: size?.dpi };
 }
 
-/** Absolute URLs for the bundled tesseract.js assets. */
-export function browserOcrAssets(): OcrAssets {
-  const abs = (rel: string) => new URL(getPlatform().assetUrl(rel), location.href).href;
-  return { workerPath: abs('tesseract/worker.min.js'), corePath: abs('tesseract'), langPath: abs('tessdata'), bundledLangs: ['eng'] };
-}
-
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
   const ui = useUiStore.getState();
   ui.setBusy(label);
@@ -46,24 +37,27 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | nul
     return await fn();
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return null;
-    ui.showError(label, e instanceof Error ? e.message : String(e));
+    ui.showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
     return null;
   } finally {
     useUiStore.getState().setBusy(null);
   }
 }
 
-async function withOfficeConversion<T>(label: string, fn: (options: OfficeConversionOptions) => Promise<T>): Promise<T | null> {
+/** Busy overlay with a Cancel button and a page counter. */
+async function withCancellableBusy<T>(label: string, fn: (options: OfficeConversionOptions) => Promise<T>): Promise<T | null> {
   return withBusy(label, async () => {
     const controller = new AbortController();
     useUiStore.getState().setBusyCancel(() => {
       controller.abort();
       useUiStore.getState().setBusyCancel(null);
-      useUiStore.getState().setBusyDetail(t('convert.officeProgress.cancelling'));
     });
-    return fn({ signal: controller.signal, onProgress: ({ stage, seconds }) => {
-      if (!controller.signal.aborted) useUiStore.getState().setBusyDetail(t(`convert.officeProgress.${stage}`, { seconds }));
-    } });
+    return fn({
+      signal: controller.signal,
+      onProgress: (page, total) => {
+        if (!controller.signal.aborted) useUiStore.getState().setBusyDetail(t('convert.pageProgress', { page, total }));
+      },
+    });
   });
 }
 
@@ -81,20 +75,18 @@ export const convertActions = {
     });
   },
 
-  /** Pick an Office document and convert it through LibreOffice. */
-  async fromOffice(): Promise<OpenedFile | null> {
-    const [file] = await getPlatform().openFiles({ filters: [OFFICE_FILTER] });
-    if (!file) return null;
-    return withOfficeConversion('fromOffice', async (options) => ({ name: file.name.replace(/\.[^.]+$/, '') + '.pdf', bytes: await officeToPdf(getPlatform(), file, options) }));
-  },
-
+  /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(target: OfficeTarget): Promise<boolean> {
-    const bytes = await currentDocumentBytes();
+    // An unencrypted copy: the converter never needs the document password.
+    const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
     if (!bytes) return false;
-    const out = await withOfficeConversion('toOffice', (options) => pdfToOffice(getPlatform(), bytes, target, options));
+    // Loaded on first use: the converter and its worker stay out of the editor's first download.
+    const { pdfToOffice } = await import('@/engine/convert/office');
+    const out = await withCancellableBusy('toOffice', (options) => pdfToOffice(bytes, target, options));
     if (!out) return false;
+    if (out.scanned) useUiStore.getState().toast('info', t('convert.scannedNotice'));
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
-    return (await getPlatform().saveAs(`${baseName()}.${target}`, out, [{ name: label, extensions: [target] }])).ok;
+    return (await getPlatform().saveAs(`${baseName()}.${target}`, out.bytes, [{ name: label, extensions: [target] }])).ok;
   },
 
   async toImages(opts: { format: 'png' | 'jpeg'; dpi: number; pages: number[]; quality?: number }): Promise<boolean> {
@@ -142,7 +134,7 @@ export const convertActions = {
     const images = await readDocument('extractImages', (doc) => extractImages(doc, pages, (done, total) => useUiStore.getState().setBusyDetail(`${done} / ${total}`)));
     if (!images) return false;
     if (!images.length) {
-      useUiStore.getState().toast('info', 'No images found');
+      useUiStore.getState().toast('info', t('convert.noImages'));
       return false;
     }
     if (images.length === 1) {
@@ -158,6 +150,8 @@ export const convertActions = {
 
   async ocr(opts: { langs: string[]; pages: number[]; skipPagesWithText: boolean; dpi?: number }): Promise<{ pagesProcessed: number; pagesSkipped: number; words: number } | null> {
     let result: { pagesProcessed: number; pagesSkipped: number; words: number } | null = null;
+    // Loaded on first use, with tesseract.js.
+    const [{ ocrPages }, { browserOcrAssets }] = await Promise.all([import('@/engine/ocr'), import('@/engine/ocr/browserAssets')]);
     const ok = await runDocumentOp('ocr', async (doc) => {
       result = await ocrPages(doc, opts.pages, {
         langs: opts.langs,
