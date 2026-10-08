@@ -116,7 +116,7 @@ root.innerHTML = `
   </header>
   <main id="panels">
     <section id="home-panel" aria-label="Home" class="home-panel">
-      <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Your files, your browser. Make yourself at home.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">${openShortcut}</span></button></div>
+      <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Free Office directly in your browser, no account, no tracking.</p><p class="subtitle-note">Open-source, local, optional AI with your own key.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">${openShortcut}</span></button></div>
       <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${fileTile(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
       <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">Recent files <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="Find a recent file" aria-label="Find a recent file" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">Loading your files…</p></div></section>
       <div class="drop-hint">${icon('open')}<div><strong>A place for all your files</strong><span>Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.</span></div><button class="quiet-button" data-action="open">Browse files</button></div>
@@ -211,7 +211,7 @@ function activate(id: string, updateRoute = true): void {
     }
   }
   if (id === 'home') {
-    document.title = 'GladOffice'
+    document.title = 'GladOffice — Free Office directly in your browser'
     void refreshRecent()
   }
   if (updateRoute && location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
