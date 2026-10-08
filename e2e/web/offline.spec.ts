@@ -146,3 +146,49 @@ test('an editor prefetched on Home can be opened for the first time offline', as
   await page.keyboard.type('First open works offline')
   await expect(text).toContainText('First open works offline')
 })
+
+for (const item of [
+  { kind: 'docs' as const, action: 'New Doc', ready: '.tiptap' },
+  { kind: 'sheets' as const, action: 'New Sheet', ready: '#univer-container canvas' },
+  { kind: 'slides' as const, action: 'New Slides', ready: '.stage-wrap .konvajs-content canvas' },
+  { kind: 'html' as const, action: 'New HTML', ready: '.cm-content, iframe' },
+]) {
+  test(`${item.kind}: prefetched on Home, then created for the first time offline`, async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    await fallbackFileApis(page)
+    const completed = new Set<string>()
+    context.on('requestfinished', (request) => completed.add(request.url()))
+    await page.goto('/')
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+      if (!navigator.serviceWorker.controller)
+        await new Promise<void>((resolve) =>
+          navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+            once: true,
+          }),
+        )
+    })
+    await page.getByRole('button', { name: item.action, exact: true }).hover()
+    // Firefox's rel=prefetch fills the HTTP cache rather than Cache Storage;
+    // both serve immutable assets offline, so wait for the fetches themselves.
+    const required = await page.evaluate(async (kind) => {
+      const manifest = (await (await fetch('editor-preload.json')).json()) as {
+        editors: Record<string, string[]>
+      }
+      return manifest.editors[kind].map((path) => new URL(path, document.baseURI).href)
+    }, item.kind)
+    await expect
+      .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
+      .toBe(true)
+    await expect(page.locator('iframe')).toHaveCount(0)
+    if (webkitCannotEmulateOffline(browserName)) return
+    await context.setOffline(true)
+    await page.getByRole('button', { name: item.action, exact: true }).click()
+    const frame = await editor(page, item.kind)
+    await expect(frame.locator(item.ready).first()).toBeVisible()
+    await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+  })
+}
