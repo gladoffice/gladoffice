@@ -205,7 +205,7 @@ async function license(family) {
   const listing = JSON.parse((await res.text()).replace(/^\)\]\}'\s*/, ''))
   for (const [file, id] of LICENSES) {
     const entry = listing.manifest.files.find((f) => f.filename === file)
-    if (entry) return { id, file, text: entry.contents }
+    if (entry) return { id, file, text: entry.contents.replace(/\r\n/g, '\n') }
   }
   throw new Error(`no license file for ${family}`)
 }

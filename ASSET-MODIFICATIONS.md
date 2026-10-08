@@ -55,3 +55,18 @@ Only naming/CFF identity fields changed; original glyphs, copyright and license 
 - apps/docs/src/renderer/fonts/GladOfficeTamil-Regular.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficeUIKanaJP-Bold.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficeUIKanaJP-Regular.woff2 (original font license retained, see OFL notices)
+
+## Self-hosted design fonts
+
+`packages/artboard/fonts/` holds unmodified WOFF2 files of 356 Google Fonts families (SIL
+Open Font License 1.1 or Apache-2.0), downloaded once by
+`packages/templates/tools/fonts/fetch.mjs`. Each family directory keeps the license file
+Google ships with it; `manifest.json` and `<family>/faces.json` record every file with its
+unicode-range and sha256. Files are renamed after their content hash; their contents are
+not changed.
+
+## Design templates
+
+`packages/templates/` (templates, artwork under `assets/img` with its provenance in
+`assets/manifest.json`) comes from artboard (same author), unmodified apart from
+the comment text of five code-art sources in `assets/src`.
