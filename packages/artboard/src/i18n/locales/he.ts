@@ -557,6 +557,7 @@ export default {
   Italic: 'נטוי',
   Underline: 'קו תחתון',
   Strikethrough: 'קו חוצה',
+  'Clear formatting': 'נקה עיצוב',
   'Text align': 'יישור טקסט',
   '(click to cycle)': '(לחץ כדי לעבור בין האפשרויות)',
   'Line height & letter spacing': 'גובה שורה ומרווח אותיות',

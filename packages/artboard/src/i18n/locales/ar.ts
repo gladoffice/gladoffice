@@ -558,6 +558,7 @@ export default {
   Italic: 'مائل',
   Underline: 'تسطير',
   Strikethrough: 'يتوسطه خط',
+  'Clear formatting': 'مسح التنسيق',
   'Text align': 'محاذاة النص',
   '(click to cycle)': '(انقر للتبديل)',
   'Line height & letter spacing': 'ارتفاع السطر وتباعد الأحرف',

@@ -562,6 +562,7 @@ export const en = {
   Italic: 'Italic',
   Underline: 'Underline',
   Strikethrough: 'Strikethrough',
+  'Clear formatting': 'Clear formatting',
   'Text align': 'Text align',
   '(click to cycle)': '(click to cycle)',
   'Line height & letter spacing': 'Line height & letter spacing',

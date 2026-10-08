@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { editor, findElement } from './editorStore.svelte'
 import { createDocument, createShape, createText } from '../utils/factory'
 import type { GroupElement, ShapeElement, TextElement } from '../types'
+import { styleText } from '../components/toolbar/textStyle'
 
 const store = () => editor
 
@@ -246,5 +247,38 @@ describe('gesture history (lazy checkpoint)', () => {
     expect(store().dirty).toBe(true)
     store().undo()
     expect(store().doc).toBe(before)
+  })
+})
+
+describe('rich text editing', () => {
+  it('a text edit session with style commands is one undo step', () => {
+    const el = createText({ text: 'Hello world' })
+    store().addElements([el])
+    const before = store().doc
+    store().startTextEdit(el.id)
+    store().setEditedText(el.id, [{ runs: [{ text: 'Hello brave world' }] }])
+    const revision = store().textRevision
+    store().textSelection = { id: el.id, start: 6, end: 11 }
+    styleText([el.id], { fontWeight: 700 })
+    // the editing box re-renders after a style command, never after typing
+    expect(store().textRevision).toBe(revision + 1)
+    const styled = findElement(store().doc.pages[0], el.id) as TextElement
+    expect(styled.text).toBe('Hello brave world')
+    expect(styled.paragraphs?.[0].runs[1]).toEqual({ text: 'brave', fontWeight: 700 })
+    store().stopTextEdit()
+    expect(store().textSelection).toBeNull()
+    store().undo()
+    expect(store().doc).toBe(before)
+  })
+
+  it('without a selection the toolbar styles the whole box', () => {
+    const el = createText({ text: 'Hello world' })
+    store().addElements([el])
+    store().startTextEdit(el.id)
+    store().textSelection = { id: el.id, start: 3, end: 3 }
+    styleText([el.id], { color: '#ff0000' })
+    const styled = findElement(store().doc.pages[0], el.id) as TextElement
+    expect(styled.color).toBe('#ff0000')
+    expect(styled.paragraphs).toBeUndefined()
   })
 })

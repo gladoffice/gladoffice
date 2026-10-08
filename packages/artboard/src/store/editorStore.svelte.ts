@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { produce } from 'immer'
-import type { ArtboardDocument, CanvasElement, Fill, GroupElement, Page } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  Fill,
+  GroupElement,
+  Page,
+  TextParagraph,
+} from '../types'
+import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement } from '../utils/factory'
 import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
@@ -85,6 +93,11 @@ class EditorStore {
   pageIndex = $state(0)
   selection = $state.raw<string[]>([])
   editingTextId = $state<string | null>(null)
+  /** the in-place editor's selection as plain-text offsets; kept while the toolbar has focus */
+  textSelection = $state.raw<{ id: string; start: number; end: number } | null>(null)
+  /** bumps when the text being edited changes from outside its editing box (a style
+   * command), so the box re-renders its runs; typing never bumps it */
+  textRevision = $state(0)
   croppingId = $state<string | null>(null)
   zoom = $state(1)
   pan = $state.raw({ x: 0, y: 0 })
@@ -128,6 +141,7 @@ class EditorStore {
 
   #clearModes() {
     this.editingTextId = null
+    this.textSelection = null
     this.croppingId = null
   }
 
@@ -259,6 +273,19 @@ class EditorStore {
         else Object.assign(el, patch)
       }
     }, opts)
+    if (!opts.noHistory && this.editingTextId && ids.includes(this.editingTextId))
+      this.textRevision++
+  }
+
+  /** what the in-place text editor typed (part of the edit session's undo step) */
+  setEditedText(id: string, paragraphs: TextParagraph[]) {
+    this.#mutate(
+      (d) => {
+        const el = findElement(d.pages[this.pageIndex], id)
+        if (el?.type === 'text') setParagraphs(el, paragraphs)
+      },
+      { transient: true },
+    )
   }
 
   /** capture the first selected element's look */
@@ -614,6 +641,7 @@ class EditorStore {
     this.beginGesture()
     this.selection = [id]
     this.croppingId = null
+    this.textSelection = null
     this.editingTextId = id
   }
 
@@ -621,6 +649,7 @@ class EditorStore {
     const id = this.editingTextId
     if (!id) return
     this.editingTextId = null
+    this.textSelection = null
     const el = findElement(this.page, id)
     this.endGesture()
     if (el?.type === 'text' && !el.text.trim()) this.deleteElements([id])

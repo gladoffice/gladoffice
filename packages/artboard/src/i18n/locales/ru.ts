@@ -562,6 +562,7 @@ export default {
   Italic: 'Курсив',
   Underline: 'Подчёркнутый',
   Strikethrough: 'Зачёркнутый',
+  'Clear formatting': 'Очистить форматирование',
   'Text align': 'Выравнивание текста',
   '(click to cycle)': '(нажмите для переключения)',
   'Line height & letter spacing': 'Межстрочный интервал и расстояние между буквами',

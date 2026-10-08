@@ -559,6 +559,7 @@ export default {
   Italic: 'Nghiêng',
   Underline: 'Gạch chân',
   Strikethrough: 'Gạch ngang',
+  'Clear formatting': 'Xóa định dạng',
   'Text align': 'Căn lề văn bản',
   '(click to cycle)': '(nhấp để chuyển đổi)',
   'Line height & letter spacing': 'Giãn dòng & giãn chữ',

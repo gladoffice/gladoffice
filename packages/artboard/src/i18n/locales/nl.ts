@@ -562,6 +562,7 @@ export default {
   Italic: 'Cursief',
   Underline: 'Onderstrepen',
   Strikethrough: 'Doorhalen',
+  'Clear formatting': 'Opmaak wissen',
   'Text align': 'Tekstuitlijning',
   '(click to cycle)': '(klik om te wisselen)',
   'Line height & letter spacing': 'Regelafstand & letterafstand',

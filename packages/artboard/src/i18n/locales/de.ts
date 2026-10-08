@@ -561,6 +561,7 @@ export default {
   Italic: 'Kursiv',
   Underline: 'Unterstrichen',
   Strikethrough: 'Durchgestrichen',
+  'Clear formatting': 'Formatierung löschen',
   'Text align': 'Textausrichtung',
   '(click to cycle)': '(zum Wechseln klicken)',
   'Line height & letter spacing': 'Zeilenabstand & Zeichenabstand',

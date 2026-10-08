@@ -556,6 +556,7 @@ export default {
   Italic: 'ตัวเอียง',
   Underline: 'ขีดเส้นใต้',
   Strikethrough: 'ขีดทับ',
+  'Clear formatting': 'ล้างการจัดรูปแบบ',
   'Text align': 'การจัดแนวข้อความ',
   '(click to cycle)': '(คลิกเพื่อสลับ)',
   'Line height & letter spacing': 'ความสูงบรรทัดและระยะห่างตัวอักษร',

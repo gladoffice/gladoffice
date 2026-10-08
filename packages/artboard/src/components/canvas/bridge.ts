@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { createContext } from 'svelte'
-import type { TextElement } from '../../types'
+import type { TextElement, TextParagraph } from '../../types'
+
+/** keyboard text styles the in-place editor handles itself (Ctrl/Cmd+B/I/U) */
+export type TextToggle = 'bold' | 'italic' | 'underline' | 'strike'
 
 /**
  * How the live canvas talks to the pure renderers: measured text heights, image aspects and
@@ -10,9 +13,15 @@ import type { TextElement } from '../../types'
 export interface RenderBridge {
   /** id of the text element being edited in place */
   readonly editingTextId: string | null
+  /** changes when the edited text was restyled from outside its box (re-render the runs) */
+  readonly textRevision: number
+  /** the last selection inside the editing box, as plain-text offsets */
+  readonly textSelection: { start: number; end: number } | null
   onTextHeight(id: string, height: number): void
   onImageAspect(id: string, aspect: number): void
-  onTextInput(id: string, text: string): void
+  onTextInput(id: string, paragraphs: TextParagraph[]): void
+  onTextSelection(id: string, range: { start: number; end: number }): void
+  onTextToggle(id: string, style: TextToggle): void
 }
 
 export const [getRenderBridge, setRenderBridge, hasRenderBridge] = createContext<RenderBridge>()
@@ -22,8 +31,11 @@ export const LIST_INDENT = '1.4em'
 
 /** the text box's CSS (shared by the static text and the in-place editor) */
 export function textCss(el: TextElement): string {
+  // with runs, each run span draws its own decoration (a parent's cannot be switched off)
   const decoration =
-    [el.underline && 'underline', el.strike && 'line-through'].filter(Boolean).join(' ') || 'none'
+    (!el.paragraphs &&
+      [el.underline && 'underline', el.strike && 'line-through'].filter(Boolean).join(' ')) ||
+    'none'
   return [
     `font-family:'${el.fontFamily}', sans-serif`,
     `font-size:${el.fontSize}px`,
