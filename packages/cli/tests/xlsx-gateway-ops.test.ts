@@ -4,10 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { xlsxSidecarPath } from '../src/resources'
 import { run, tempDir } from './helpers'
-
-const sidecar = Boolean(xlsxSidecarPath())
 
 // 1x1 red PNG
 const PNG_1PX = Buffer.from(
@@ -441,62 +438,59 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
 })
 
 describe('gladoffice sheet read: features and --formats', () => {
-  it.skipIf(!xlsxSidecarPath())(
-    'reports panes, filter, merges, charts and cell formats',
-    async () => {
-      const dir = tempDir()
-      const out = await book(dir)
-      expect(
-        (
-          await apply(out, [
-            { op: 'format_range', range: 'A1:C1', format: { bold: true, fillColor: '#FFFF00' } },
-            { op: 'format_range', range: 'B2:C4', format: { numberFormat: '#,##0.00' } },
-            { op: 'merge_cells', range: 'B4:C4' },
-            { op: 'set_col_width', column: 'A', widthPx: 140 },
-            { op: 'set_row_height', row: 1, heightPoints: 30 },
-            { op: 'set_freeze', rows: 1, columns: 0 },
-            { op: 'set_filter', range: 'A1:C4' },
-            { op: 'add_chart', chartType: 'line', dataRange: 'A1:C4', title: 'Trend' },
-            { op: 'set_hyperlink', address: 'A2', target: 'https://example.com' },
-            { op: 'set_note', address: 'A3', text: 'note' },
-          ])
-        ).code,
-      ).toBe(0)
-      const plain = await run(['sheet', 'read', out, '--json'])
-      expect(plain.code).toBe(0)
-      expect(plain.json().detail.features).toMatchObject({
-        frozen: { rows: 1, columns: 0 },
-        filter: 'A1:C4',
-        merges: ['B4:C4'],
-        charts: [{ title: 'Trend', types: ['lineChart'], series: 2 }],
-        hyperlinks: 1,
-        notes: 1,
-      })
-      expect(plain.json().detail.formats).toBeUndefined()
+  it('reports panes, filter, merges, charts and cell formats', async () => {
+    const dir = tempDir()
+    const out = await book(dir)
+    expect(
+      (
+        await apply(out, [
+          { op: 'format_range', range: 'A1:C1', format: { bold: true, fillColor: '#FFFF00' } },
+          { op: 'format_range', range: 'B2:C4', format: { numberFormat: '#,##0.00' } },
+          { op: 'merge_cells', range: 'B4:C4' },
+          { op: 'set_col_width', column: 'A', widthPx: 140 },
+          { op: 'set_row_height', row: 1, heightPoints: 30 },
+          { op: 'set_freeze', rows: 1, columns: 0 },
+          { op: 'set_filter', range: 'A1:C4' },
+          { op: 'add_chart', chartType: 'line', dataRange: 'A1:C4', title: 'Trend' },
+          { op: 'set_hyperlink', address: 'A2', target: 'https://example.com' },
+          { op: 'set_note', address: 'A3', text: 'note' },
+        ])
+      ).code,
+    ).toBe(0)
+    const plain = await run(['sheet', 'read', out, '--json'])
+    expect(plain.code).toBe(0)
+    expect(plain.json().detail.features).toMatchObject({
+      frozen: { rows: 1, columns: 0 },
+      filter: 'A1:C4',
+      merges: ['B4:C4'],
+      charts: [{ title: 'Trend', types: ['lineChart'], series: 2 }],
+      hyperlinks: 1,
+      notes: 1,
+    })
+    expect(plain.json().detail.formats).toBeUndefined()
 
-      // a range outside the used area still reports the sheet's features
-      const beyond = await run(['sheet', 'read', out, '--range', 'H40:J42', '--json'])
-      expect(beyond.code).toBe(0)
-      expect(beyond.json().detail.rows).toEqual([
-        [null, null, null],
-        [null, null, null],
-        [null, null, null],
-      ])
-      expect(beyond.json().detail.features).toMatchObject({
-        filter: 'A1:C4',
-        frozen: { rows: 1, columns: 0 },
-      })
+    // a range outside the used area still reports the sheet's features
+    const beyond = await run(['sheet', 'read', out, '--range', 'H40:J42', '--json'])
+    expect(beyond.code).toBe(0)
+    expect(beyond.json().detail.rows).toEqual([
+      [null, null, null],
+      [null, null, null],
+      [null, null, null],
+    ])
+    expect(beyond.json().detail.features).toMatchObject({
+      filter: 'A1:C4',
+      frozen: { rows: 1, columns: 0 },
+    })
 
-      const rich = await run(['sheet', 'read', out, '--formats', '--json'])
-      expect(rich.code).toBe(0)
-      const d = rich.json().detail
-      expect(d.formats.A1).toMatchObject({ bold: true, fillColor: '#FFFF00' })
-      expect(d.formats.B2).toMatchObject({ numberFormat: '#,##0.00' })
-      expect(d.formats.A2).toBeUndefined()
-      expect(d.columnWidths.A).toBe(140)
-      expect(d.rowHeights['1']).toBe(30)
-    },
-  )
+    const rich = await run(['sheet', 'read', out, '--formats', '--json'])
+    expect(rich.code).toBe(0)
+    const d = rich.json().detail
+    expect(d.formats.A1).toMatchObject({ bold: true, fillColor: '#FFFF00' })
+    expect(d.formats.B2).toMatchObject({ numberFormat: '#,##0.00' })
+    expect(d.formats.A2).toBeUndefined()
+    expect(d.columnWidths.A).toBe(140)
+    expect(d.rowHeights['1']).toBe(30)
+  })
 })
 
 describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => {
@@ -534,17 +528,15 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     const sheet = p.get('xl/worksheets/sheet1.xml')!
     expect(sheet).toMatch(/<c r="F2"[^>]*>\s*<v>15<\/v>/)
     expect(sheet).toMatch(/<c r="F5"[^>]*>\s*<v>42<\/v>/)
-    if (sidecar) {
-      const read = await run(['sheet', 'read', out, '--range', 'E1:F5', '--json'])
-      expect(read.json().detail.rows).toEqual([
-        ['region', 'Sum of amount'],
-        ['North', 15],
-        ['South', 20],
-        ['West', 7],
-        ['Grand Total', 42],
-      ])
-      expect(read.json().detail.features.pivots).toEqual(['E1:F5'])
-    }
+    const read = await run(['sheet', 'read', out, '--range', 'E1:F5', '--json'])
+    expect(read.json().detail.rows).toEqual([
+      ['region', 'Sum of amount'],
+      ['North', 15],
+      ['South', 20],
+      ['West', 7],
+      ['Grand Total', 42],
+    ])
+    expect(read.json().detail.features.pivots).toEqual(['E1:F5'])
 
     const overlap = await apply(out, [
       {
@@ -602,11 +594,9 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     const summary = p.get('xl/worksheets/sheet2.xml')!
     expect(summary).toMatch(/<c r="B2"[^>]*>\s*<v>10<\/v>/)
     expect(summary).toMatch(/<c r="D2"[^>]*>\s*<v>15<\/v>/)
-    if (sidecar) {
-      const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--json'])
-      expect(read.json().detail.rows[0]).toEqual(['region', 'A', 'B', 'Grand Total'])
-      expect(read.json().detail.rows[1]).toEqual(['North', 10, 5, 15])
-    }
+    const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--json'])
+    expect(read.json().detail.rows[0]).toEqual(['region', 'A', 'B', 'Grand Total'])
+    expect(read.json().detail.rows[1]).toEqual(['North', 10, 5, 15])
 
     const born = await apply(out, [
       { op: 'add_sheet', name: 'Later' },
@@ -747,7 +737,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     ])
   })
 
-  it.skipIf(!sidecar)('aggregates source formulas by their computed results', async () => {
+  it('aggregates source formulas by their computed results', async () => {
     const dir = tempDir()
     const out = await book(dir, [
       ['region', 'qty', 'price', 'amount'],
@@ -778,66 +768,63 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(broken.json().message).toContain('source formula(s) D3 evaluate to an error')
   })
 
-  it.skipIf(!sidecar)(
-    'convert_to_values freezes formula results and keeps error formulas',
-    async () => {
-      const dir = tempDir()
-      const out = await book(dir, [
-        ['a', 'b', 'total'],
-        [2, 3, '=A2*B2'],
-        [4, 0, '=A3/B3'],
-      ])
-      const r = await apply(out, [{ op: 'convert_to_values', range: 'C2:C3' }])
-      expect(r.code).toBe(0)
-      expect(r.json().warnings?.[0]?.message).toContain('evaluate to an error')
-      const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
-      expect(sheet).toContain('<c r="C2"')
-      expect(sheet).not.toMatch(/<c r="C2"[^>]*>\s*<f>/)
-      expect(sheet).toMatch(/<c r="C3"[^>]*>\s*<f>A3\/B3<\/f>/)
-      const read = await run(['sheet', 'read', out, '--range', 'C2:C2', '--json'])
-      expect(read.json().detail.rows).toEqual([[6]])
-      expect(read.json().detail.formulas ?? {}).toEqual({})
-      // edits after the convert are fine: the frozen value is the one the convert saw
-      const later = await book(tempDir(), [
-        ['a', 'b', 'total'],
-        [2, 3, '=A2*B2'],
-      ])
-      const r2 = await apply(later, [
-        { op: 'convert_to_values', range: 'C2:C2' },
-        { op: 'set_cell', address: 'A2', value: 10 },
-      ])
-      expect(r2.code).toBe(0)
-      const read2 = await run(['sheet', 'read', later, '--range', 'A2:C2', '--json'])
-      expect(read2.json().detail.rows).toEqual([[10, 3, 6]])
-      // an earlier convert's own writes are the engine's results, not edits a later convert could miss
-      const twice = await book(tempDir(), [
-        ['a', 'b', 'total', 'double'],
-        [2, 3, '=A2*B2', '=C2*2'],
-      ])
-      const r3 = await apply(twice, [
-        { op: 'convert_to_values', range: 'C2:C2' },
-        { op: 'convert_to_values', range: 'D2:D2' },
-      ])
-      expect(r3.code).toBe(0)
-      const read3 = await run(['sheet', 'read', twice, '--range', 'C2:D2', '--json'])
-      expect(read3.json().detail.rows).toEqual([[6, 12]])
-      expect(read3.json().detail.formulas ?? {}).toEqual({})
-      // but a frozen cell rewritten before the next convert is an edit again
-      const rewritten = await book(tempDir(), [
-        ['a', 'b', 'total', 'double'],
-        [2, 3, '=A2*B2', '=C2*2'],
-      ])
-      const r4 = await apply(rewritten, [
-        { op: 'convert_to_values', range: 'C2:C2' },
-        { op: 'set_cell', address: 'C2', value: 100 },
-        { op: 'convert_to_values', range: 'D2:D2' },
-      ])
-      expect(r4.code).toBe(1)
-      expect(r4.json().message).toContain(
-        'ops[2] (convert_to_values): earlier ops in this batch edit cells (sales!C2)',
-      )
-    },
-  )
+  it('convert_to_values freezes formula results and keeps error formulas', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [
+      ['a', 'b', 'total'],
+      [2, 3, '=A2*B2'],
+      [4, 0, '=A3/B3'],
+    ])
+    const r = await apply(out, [{ op: 'convert_to_values', range: 'C2:C3' }])
+    expect(r.code).toBe(0)
+    expect(r.json().warnings?.[0]?.message).toContain('evaluate to an error')
+    const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+    expect(sheet).toContain('<c r="C2"')
+    expect(sheet).not.toMatch(/<c r="C2"[^>]*>\s*<f>/)
+    expect(sheet).toMatch(/<c r="C3"[^>]*>\s*<f>A3\/B3<\/f>/)
+    const read = await run(['sheet', 'read', out, '--range', 'C2:C2', '--json'])
+    expect(read.json().detail.rows).toEqual([[6]])
+    expect(read.json().detail.formulas ?? {}).toEqual({})
+    // edits after the convert are fine: the frozen value is the one the convert saw
+    const later = await book(tempDir(), [
+      ['a', 'b', 'total'],
+      [2, 3, '=A2*B2'],
+    ])
+    const r2 = await apply(later, [
+      { op: 'convert_to_values', range: 'C2:C2' },
+      { op: 'set_cell', address: 'A2', value: 10 },
+    ])
+    expect(r2.code).toBe(0)
+    const read2 = await run(['sheet', 'read', later, '--range', 'A2:C2', '--json'])
+    expect(read2.json().detail.rows).toEqual([[10, 3, 6]])
+    // an earlier convert's own writes are the engine's results, not edits a later convert could miss
+    const twice = await book(tempDir(), [
+      ['a', 'b', 'total', 'double'],
+      [2, 3, '=A2*B2', '=C2*2'],
+    ])
+    const r3 = await apply(twice, [
+      { op: 'convert_to_values', range: 'C2:C2' },
+      { op: 'convert_to_values', range: 'D2:D2' },
+    ])
+    expect(r3.code).toBe(0)
+    const read3 = await run(['sheet', 'read', twice, '--range', 'C2:D2', '--json'])
+    expect(read3.json().detail.rows).toEqual([[6, 12]])
+    expect(read3.json().detail.formulas ?? {}).toEqual({})
+    // but a frozen cell rewritten before the next convert is an edit again
+    const rewritten = await book(tempDir(), [
+      ['a', 'b', 'total', 'double'],
+      [2, 3, '=A2*B2', '=C2*2'],
+    ])
+    const r4 = await apply(rewritten, [
+      { op: 'convert_to_values', range: 'C2:C2' },
+      { op: 'set_cell', address: 'C2', value: 100 },
+      { op: 'convert_to_values', range: 'D2:D2' },
+    ])
+    expect(r4.code).toBe(1)
+    expect(r4.json().message).toContain(
+      'ops[2] (convert_to_values): earlier ops in this batch edit cells (sales!C2)',
+    )
+  })
 
   it('convert_to_values refuses cells edited earlier in the same batch', async () => {
     const dir = tempDir()

@@ -5,10 +5,7 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { RECALC_CELL_CAP, displayText, isoDateSerial, recalcBands } from '../src/formats/xlsx'
-import { xlsxSidecarPath } from '../src/resources'
 import { run, tempDir } from './helpers'
-
-const sidecar = Boolean(xlsxSidecarPath())
 
 async function part(path: string, name: string): Promise<string> {
   const zip = await JSZip.loadAsync(readFileSync(path))
@@ -32,15 +29,15 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ sheets: 1, cells: 8, formulas: 1 })
-    if (sidecar) expect(r.json().detail.cached_values).toBe(true)
+    expect(r.json().detail.cached_values).toBe(true)
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
     expect(sheet).toContain('<f>SUM(B2:B3)</f>')
     expect(sheet).toContain('Apple')
-    if (sidecar) expect(sheet).toContain('<v>5</v>')
+    expect(sheet).toContain('<v>5</v>')
     expect(await part(out, 'xl/styles.xml')).toContain('<cellXfs')
   })
 
-  it.skipIf(!sidecar)('reads back values, formulas and evaluated results', async () => {
+  it('reads back values, formulas and evaluated results', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
     writeFileSync(table, JSON.stringify([[1, 2, '=A1+B1']]))
@@ -143,43 +140,40 @@ describe('gladoffice create --type xlsx / sheet', () => {
     })
   })
 
-  it.skipIf(!sidecar)(
-    'sheet apply writes values, formulas and styles into an existing workbook',
-    async () => {
-      const dir = tempDir()
-      const table = join(dir, 't.json')
-      writeFileSync(table, JSON.stringify([['x', 'y']]))
-      const out = join(dir, 't.xlsx')
-      await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
-      const cells = join(dir, 'cells.json')
-      writeFileSync(
-        cells,
-        JSON.stringify([
-          { cell: 'A2', value: 10 },
-          { cell: 'B2', value: 32 },
-          { cell: 'C2', formula: 'A2+B2', style: { bold: true } },
-          { cell: 'A1', style: { fillColor: '#FFFF00' } },
-        ]),
-      )
-      const applied = await run(['sheet', 'apply', out, '--cells', cells, '--json'])
-      expect(applied.code).toBe(0)
-      expect(applied.json().detail).toMatchObject({ cells: 4, formulas: 1 })
-      const read = await run(['sheet', 'read', out, '--json'])
-      expect(read.json().detail.rows[1]).toEqual([10, 32, 42])
-      expect(read.json().detail.rows[0][0]).toBe('x')
-      const styles = await part(out, 'xl/styles.xml')
-      expect(styles).toContain('FFFF00')
-      expect(styles).toContain('<b/>')
+  it('sheet apply writes values, formulas and styles into an existing workbook', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    writeFileSync(table, JSON.stringify([['x', 'y']]))
+    const out = join(dir, 't.xlsx')
+    await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
+    const cells = join(dir, 'cells.json')
+    writeFileSync(
+      cells,
+      JSON.stringify([
+        { cell: 'A2', value: 10 },
+        { cell: 'B2', value: 32 },
+        { cell: 'C2', formula: 'A2+B2', style: { bold: true } },
+        { cell: 'A1', style: { fillColor: '#FFFF00' } },
+      ]),
+    )
+    const applied = await run(['sheet', 'apply', out, '--cells', cells, '--json'])
+    expect(applied.code).toBe(0)
+    expect(applied.json().detail).toMatchObject({ cells: 4, formulas: 1 })
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.json().detail.rows[1]).toEqual([10, 32, 42])
+    expect(read.json().detail.rows[0][0]).toBe('x')
+    const styles = await part(out, 'xl/styles.xml')
+    expect(styles).toContain('FFFF00')
+    expect(styles).toContain('<b/>')
 
-      const bad = join(dir, 'bad.json')
-      writeFileSync(bad, JSON.stringify([{ cell: 'A1', value: 1, sheet: 'Nope' }]))
-      const r = await run(['sheet', 'apply', out, '--cells', bad, '--json'])
-      expect(r.code).toBe(1)
-      expect(r.json().detail.sheets).toEqual(['t'])
-    },
-  )
+    const bad = join(dir, 'bad.json')
+    writeFileSync(bad, JSON.stringify([{ cell: 'A1', value: 1, sheet: 'Nope' }]))
+    const r = await run(['sheet', 'apply', out, '--cells', bad, '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json().detail.sheets).toEqual(['t'])
+  })
 
-  it.skipIf(!sidecar)('writes theme colors and pattern fills and reads them back', async () => {
+  it('writes theme colors and pattern fills and reads them back', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
     writeFileSync(table, JSON.stringify([['a', 'b', 'c', 'd']]))
@@ -292,31 +286,28 @@ describe('gladoffice create --type xlsx / sheet', () => {
     })
   })
 
-  it.skipIf(!sidecar)(
-    'flattens theme colors to rgb when the workbook has no theme part',
-    async () => {
-      const dir = tempDir()
-      const table = join(dir, 't.json')
-      writeFileSync(table, JSON.stringify([['a']]))
-      const out = join(dir, 'notheme.xlsx')
-      await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
-      const zip = await JSZip.loadAsync(readFileSync(out))
-      expect(zip.file('xl/theme/theme1.xml')).not.toBeNull()
-      zip.remove('xl/theme/theme1.xml')
-      writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
-      const ops = join(dir, 'ops.json')
-      writeFileSync(
-        ops,
-        JSON.stringify([{ op: 'format_range', range: 'A1', format: { fillColor: 'accent1+40%' } }]),
-      )
-      const applied = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
-      expect(applied.code).toBe(0)
-      expect(applied.json().warnings).toMatchObject([{ code: 'theme_colors_flattened' }])
-      const styles = await part(out, 'xl/styles.xml')
-      expect(styles).not.toContain('theme="4"')
-      expect(styles).toMatch(/<fgColor rgb="FF8[EF]A[9A]D[BC]"\/>/)
-    },
-  )
+  it('flattens theme colors to rgb when the workbook has no theme part', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    writeFileSync(table, JSON.stringify([['a']]))
+    const out = join(dir, 'notheme.xlsx')
+    await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    expect(zip.file('xl/theme/theme1.xml')).not.toBeNull()
+    zip.remove('xl/theme/theme1.xml')
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'format_range', range: 'A1', format: { fillColor: 'accent1+40%' } }]),
+    )
+    const applied = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
+    expect(applied.code).toBe(0)
+    expect(applied.json().warnings).toMatchObject([{ code: 'theme_colors_flattened' }])
+    const styles = await part(out, 'xl/styles.xml')
+    expect(styles).not.toContain('theme="4"')
+    expect(styles).toMatch(/<fgColor rgb="FF8[EF]A[9A]D[BC]"\/>/)
+  })
 
   it('reports usage errors for missing inputs', async () => {
     const dir = tempDir()
@@ -330,7 +321,7 @@ describe('gladoffice create --type xlsx / sheet', () => {
     expect((await run(['sheet', 'nope', 'a.xlsx'])).code).toBe(1)
   })
 
-  it('splits recalc reads into bands under the sidecar cap', () => {
+  it('splits recalc reads into bands under the engine cap', () => {
     const one = recalcBands({ startRow: 3, endRow: 10, startColumn: 0, endColumn: 4 })
     expect(one).toEqual([{ startRow: 3, endRow: 10, startColumn: 0, endColumn: 4 }])
     // 600 rows × 100 columns = 60k cells → 200-row bands
@@ -349,25 +340,22 @@ describe('gladoffice create --type xlsx / sheet', () => {
     expect(wide[1]).toEqual({ startRow: 0, endRow: 0, startColumn: 20_000, endColumn: 25_000 })
   })
 
-  it.skipIf(!sidecar)(
-    'reads a wide window with uncached formulas without hitting the recalc cap',
-    async () => {
-      const dir = tempDir()
-      const rows = Array.from({ length: 220 }, (_, r) => [r, `=A${r + 1}*2`])
-      const table = join(dir, 'wide.json')
-      writeFileSync(table, JSON.stringify(rows))
-      const out = join(dir, 'wide.xlsx')
-      expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
-      // strip the cached values so read has to evaluate every formula in its window
-      const zip = await JSZip.loadAsync(readFileSync(out))
-      const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
-      zip.file('xl/worksheets/sheet1.xml', sheet.replace(/(<f>[^<]*<\/f>)<v>[^<]*<\/v>/g, '$1'))
-      writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
-      const r = await run(['sheet', 'read', out, '--range', 'A1:ZZ220', '--json'])
-      expect(r.code).toBe(0)
-      expect(r.json().detail.rows[219][1]).toBe(438)
-    },
-  )
+  it('reads a wide window with uncached formulas without hitting the recalc cap', async () => {
+    const dir = tempDir()
+    const rows = Array.from({ length: 220 }, (_, r) => [r, `=A${r + 1}*2`])
+    const table = join(dir, 'wide.json')
+    writeFileSync(table, JSON.stringify(rows))
+    const out = join(dir, 'wide.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+    // strip the cached values so read has to evaluate every formula in its window
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    zip.file('xl/worksheets/sheet1.xml', sheet.replace(/(<f>[^<]*<\/f>)<v>[^<]*<\/v>/g, '$1'))
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const r = await run(['sheet', 'read', out, '--range', 'A1:ZZ220', '--json'])
+    expect(r.code).toBe(0)
+    expect(r.json().detail.rows[219][1]).toBe(438)
+  })
 })
 
 describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
@@ -388,7 +376,7 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     return xlsx
   }
 
-  it.skipIf(!sidecar)('--cols keeps only the named columns and labels them', async () => {
+  it('--cols keeps only the named columns and labels them', async () => {
     const xlsx = await book(tempDir())
     const r = await run(['sheet', 'read', xlsx, '--cols', 'A,C:D', '--json'])
     expect(r.code).toBe(0)
@@ -405,7 +393,7 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     expect(bad.json().error).toBe('invalid_argument')
   })
 
-  it.skipIf(!sidecar)('--max-rows stops early and says how to continue', async () => {
+  it('--max-rows stops early and says how to continue', async () => {
     const xlsx = await book(tempDir())
     const r = await run(['sheet', 'read', xlsx, '--max-rows', '2', '--json'])
     expect(r.code).toBe(0)
@@ -425,7 +413,7 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     expect((await run(['sheet', 'read', xlsx, '--max-rows', 'x', '--json'])).code).toBe(1)
   })
 
-  it.skipIf(!sidecar)('--where lists one kind of cell without the row grid', async () => {
+  it('--where lists one kind of cell without the row grid', async () => {
     const xlsx = await book(tempDir())
     const formulas = (await run(['sheet', 'read', xlsx, '--where', 'formula', '--json'])).json()
     expect(formulas.detail.rows).toBeUndefined()
@@ -457,7 +445,7 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     })
   })
 
-  it.skipIf(!sidecar)('--stats counts the sheet instead of listing it', async () => {
+  it('--stats counts the sheet instead of listing it', async () => {
     const xlsx = await book(tempDir())
     const r = await run(['sheet', 'read', xlsx, '--stats', '--json'])
     expect(r.code).toBe(0)
@@ -484,7 +472,7 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
 })
 
 describe('gladoffice convert xlsx → csv', () => {
-  it.skipIf(!sidecar)('writes the active sheet as displayed text with a BOM', async () => {
+  it('writes the active sheet as displayed text with a BOM', async () => {
     const dir = tempDir()
     const table = join(dir, 'table.json')
     writeFileSync(
@@ -552,104 +540,84 @@ describe('sheet guard rails', () => {
     const bad = await run(['sheet', 'apply', xlsx, '--cells', cells, '--json'])
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('ZZZZ99999')
-    if (sidecar) {
-      expect((await run(['sheet', 'read', xlsx, '--range', 'ZZZ', '--json'])).code).toBe(1)
-      const beyond = await run(['sheet', 'read', xlsx, '--range', 'D50:E51', '--json'])
-      expect(beyond.code).toBe(0)
-      expect(beyond.json().detail.rows).toEqual([
-        [null, null],
-        [null, null],
-      ])
-    }
+    expect((await run(['sheet', 'read', xlsx, '--range', 'ZZZ', '--json'])).code).toBe(1)
+    const beyond = await run(['sheet', 'read', xlsx, '--range', 'D50:E51', '--json'])
+    expect(beyond.code).toBe(0)
+    expect(beyond.json().detail.rows).toEqual([
+      [null, null],
+      [null, null],
+    ])
   })
 
-  it.skipIf(!sidecar)(
-    'applies ops in order, so a sort followed by a replace sees the sorted sheet',
-    async () => {
-      const dir = tempDir()
-      const xlsx = await book(dir, [['name'], ['c'], ['a'], ['b']])
-      const ops = join(dir, 'ops.json')
-      writeFileSync(
-        ops,
-        JSON.stringify([
-          { op: 'sort_range', range: 'A1:A4', byColumn: 'A', order: 'asc', hasHeader: true },
-          { op: 'find_replace', range: 'A1:A4', find: 'c', replace: 'gamma' },
-        ]),
-      )
-      expect((await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])).code).toBe(0)
-      const r = await run(['sheet', 'read', xlsx, '--range', 'A1:A4', '--json'])
-      expect(r.json().detail.rows.map((row: unknown[]) => row[0])).toEqual([
-        'name',
-        'a',
-        'b',
-        'gamma',
-      ])
-    },
-  )
+  it('applies ops in order, so a sort followed by a replace sees the sorted sheet', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [['name'], ['c'], ['a'], ['b']])
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'sort_range', range: 'A1:A4', byColumn: 'A', order: 'asc', hasHeader: true },
+        { op: 'find_replace', range: 'A1:A4', find: 'c', replace: 'gamma' },
+      ]),
+    )
+    expect((await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])).code).toBe(0)
+    const r = await run(['sheet', 'read', xlsx, '--range', 'A1:A4', '--json'])
+    expect(r.json().detail.rows.map((row: unknown[]) => row[0])).toEqual([
+      'name',
+      'a',
+      'b',
+      'gamma',
+    ])
+  })
 
-  it.skipIf(!sidecar)(
-    'needs --force to write --out over another existing file, but edits in place freely',
-    async () => {
-      const dir = tempDir()
-      const xlsx = await book(dir, [['a'], [1]])
-      const other = join(dir, 'other.xlsx')
-      writeFileSync(other, 'not really a workbook')
-      const cells = join(dir, 'cells.json')
-      writeFileSync(cells, JSON.stringify([{ cell: 'A2', value: 2 }]))
-      const refused = await run([
-        'sheet',
-        'apply',
-        xlsx,
-        '--cells',
-        cells,
-        '--out',
-        other,
-        '--json',
-      ])
-      expect(refused.code).toBe(2)
-      expect(refused.json().message).toContain('use --force')
-      expect(readFileSync(other, 'utf-8')).toBe('not really a workbook')
-      expect(
-        (await run(['sheet', 'apply', xlsx, '--cells', cells, '--out', other, '--force'])).code,
-      ).toBe(0)
-      expect((await run(['sheet', 'apply', xlsx, '--cells', cells])).code).toBe(0)
-    },
-  )
+  it('needs --force to write --out over another existing file, but edits in place freely', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [['a'], [1]])
+    const other = join(dir, 'other.xlsx')
+    writeFileSync(other, 'not really a workbook')
+    const cells = join(dir, 'cells.json')
+    writeFileSync(cells, JSON.stringify([{ cell: 'A2', value: 2 }]))
+    const refused = await run(['sheet', 'apply', xlsx, '--cells', cells, '--out', other, '--json'])
+    expect(refused.code).toBe(2)
+    expect(refused.json().message).toContain('use --force')
+    expect(readFileSync(other, 'utf-8')).toBe('not really a workbook')
+    expect(
+      (await run(['sheet', 'apply', xlsx, '--cells', cells, '--out', other, '--force'])).code,
+    ).toBe(0)
+    expect((await run(['sheet', 'apply', xlsx, '--cells', cells])).code).toBe(0)
+  })
 })
 
 describe('formula cache policy', () => {
-  it.skipIf(!sidecar)(
-    'marks spill formulas as dynamic arrays, types errors, and never caches #NAME?',
-    async () => {
-      const dir = tempDir()
-      const table = join(dir, 't.json')
-      writeFileSync(
-        table,
-        JSON.stringify([
-          [1, 2, 3],
-          ['=FILTER(A1:C1,A1:C1>1)', '=1/0', '=SUM(A1:C1)', '="#N/A"'],
-        ]),
-      )
-      const out = join(dir, 't.xlsx')
-      const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
-      expect(r.code).toBe(0)
-      expect(r.json().warnings[0].message).toContain('A2')
-      const sheet = await part(out, 'xl/worksheets/sheet1.xml')
-      expect(sheet).toMatch(
-        /<c r="A2"[^>]*\bcm="1"[^>]*><f t="array" ref="A2">_xlfn\._xlws\.FILTER\(/,
-      )
-      expect(sheet).not.toContain('#NAME?')
-      expect(sheet).toMatch(/<c r="B2"[^>]*\bt="e"[^>]*>.*?<v>#DIV\/0!<\/v>/)
-      // text that spells an error is still text
-      expect(sheet).toMatch(/<c r="D2"[^>]*\bt="str"[^>]*>.*?<v>#N\/A<\/v>/)
-      expect(sheet).toContain('<v>6</v>')
-      expect(await part(out, 'xl/metadata.xml')).toContain('name="XLDAPR"')
-      expect(await part(out, '[Content_Types].xml')).toContain('/xl/metadata.xml')
-      expect(await part(out, 'xl/_rels/workbook.xml.rels')).toContain('Target="metadata.xml"')
-      const read = await run(['sheet', 'read', out, '--json'])
-      expect(read.code).toBe(0)
-    },
-  )
+  it('marks spill formulas as dynamic arrays, types errors, and never caches #NAME?', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    writeFileSync(
+      table,
+      JSON.stringify([
+        [1, 2, 3],
+        ['=FILTER(A1:C1,A1:C1>1)', '=1/0', '=SUM(A1:C1)', '="#N/A"'],
+      ]),
+    )
+    const out = join(dir, 't.xlsx')
+    const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
+    expect(r.code).toBe(0)
+    expect(r.json().warnings[0].message).toContain('A2')
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(
+      /<c r="A2"[^>]*\bcm="1"[^>]*><f t="array" ref="A2">_xlfn\._xlws\.FILTER\(/,
+    )
+    expect(sheet).not.toContain('#NAME?')
+    expect(sheet).toMatch(/<c r="B2"[^>]*\bt="e"[^>]*>.*?<v>#DIV\/0!<\/v>/)
+    // text that spells an error is still text
+    expect(sheet).toMatch(/<c r="D2"[^>]*\bt="str"[^>]*>.*?<v>#N\/A<\/v>/)
+    expect(sheet).toContain('<v>6</v>')
+    expect(await part(out, 'xl/metadata.xml')).toContain('name="XLDAPR"')
+    expect(await part(out, '[Content_Types].xml')).toContain('/xl/metadata.xml')
+    expect(await part(out, 'xl/_rels/workbook.xml.rels')).toContain('Target="metadata.xml"')
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.code).toBe(0)
+  })
 })
 
 describe('package validity', () => {

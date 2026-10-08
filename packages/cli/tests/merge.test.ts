@@ -4,11 +4,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { xlsxSidecarPath } from '../src/resources'
 import { run, tempDir } from './helpers'
 
 const INCH = 914400
-const sidecar = Boolean(xlsxSidecarPath())
 
 const DATA = { name: 'Ada', amount: 12.5, due: { date: '2026-10-01' }, item: 'Widget', extra: 'x' }
 
@@ -167,7 +165,7 @@ describe('gladoffice merge', () => {
 
     const data = JSON.stringify({ name: '{{literal}}' })
     const both = JSON.stringify({ name: '{{literal}}', missing: 'm' })
-    for (const template of sidecar ? [docx, pptx, xlsx] : [docx, pptx]) {
+    for (const template of [docx, pptx, xlsx]) {
       const out = template.replace('lit.', 'lit-out.')
       const r = await run(['merge', template, '--data', data, '--out', out, '--json'])
       expect(r.code, template).toBe(0)
@@ -215,10 +213,8 @@ describe('gladoffice merge', () => {
     expect(deck.detail.pages[0].elements.map((e: { text?: string }) => e.text)).toContain(
       'Hello {{literal}} and m',
     )
-    if (sidecar) {
-      const book = (await run(['sheet', 'read', xlsx.replace('lit.', 'lit-out.'), '--json'])).json()
-      expect(book.detail.rows[0]).toEqual(['Hello {{literal}} and m'])
-    }
+    const book = (await run(['sheet', 'read', xlsx.replace('lit.', 'lit-out.'), '--json'])).json()
+    expect(book.detail.rows[0]).toEqual(['Hello {{literal}} and m'])
   })
 
   it('fills a body paragraph with a multi-line value as line breaks and strips NUL', async () => {
@@ -288,7 +284,7 @@ describe('gladoffice merge', () => {
     expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', xlsx])).code).toBe(0)
 
     const data = JSON.stringify({ a: '{{b}}', b: 'X' })
-    for (const template of sidecar ? [docx, pptx, xlsx] : [docx, pptx]) {
+    for (const template of [docx, pptx, xlsx]) {
       const out = template.replace('pass.', 'pass-out.')
       const r = await run(['merge', template, '--data', data, '--out', out, '--strict', '--json'])
       expect(r.code, template).toBe(0)
@@ -303,12 +299,8 @@ describe('gladoffice merge', () => {
       await run(['slides', 'read', pptx.replace('pass.', 'pass-out.'), '--full', '--json'])
     ).json()
     expect(deck.detail.pages[0].elements.map((e: { text?: string }) => e.text)).toContain('{{b}} X')
-    if (sidecar) {
-      const book = (
-        await run(['sheet', 'read', xlsx.replace('pass.', 'pass-out.'), '--json'])
-      ).json()
-      expect(book.detail.rows[0]).toEqual(['{{b}} X'])
-    }
+    const book = (await run(['sheet', 'read', xlsx.replace('pass.', 'pass-out.'), '--json'])).json()
+    expect(book.detail.rows[0]).toEqual(['{{b}} X'])
   })
 
   it('rejects data that is not an object and templates of other types', async () => {
@@ -433,7 +425,7 @@ describe('gladoffice merge', () => {
     expect(page.notes).toBe('Call Ada about {{topic}}')
   })
 
-  it.skipIf(!sidecar)('fills an xlsx template, typing whole-cell numbers as numbers', async () => {
+  it('fills an xlsx template, typing whole-cell numbers as numbers', async () => {
     const dir = tempDir()
     const table = join(dir, 'table.json')
     writeFileSync(
@@ -485,40 +477,29 @@ describe('gladoffice merge', () => {
     expect(meta.json().detail.rows[0]).toEqual(['2026-10-01', 'plain'])
   })
 
-  it.skipIf(!sidecar)(
-    'fills an xlsx template whose used range exceeds the DSL expansion cap',
-    async () => {
-      const dir = tempDir()
-      const rows = Array.from({ length: 250 }, (_, r) =>
-        Array.from({ length: 10 }, (_, c) => `r${r + 1}c${c + 1}`),
-      )
-      rows[0]![0] = 'Report for {{name}}'
-      rows[124]![9] = '{{amount}}'
-      rows[249]![4] = 'Due {{due.date}}'
-      const table = join(dir, 'wide.json')
-      writeFileSync(table, JSON.stringify(rows))
-      const template = join(dir, 'wide.xlsx')
-      expect(
-        (await run(['create', '--type', 'xlsx', '--from', table, '--out', template])).code,
-      ).toBe(0)
-      const out = join(dir, 'wide-out.xlsx')
-      const r = await run([
-        'merge',
-        template,
-        '--data',
-        dataFile(dir, DATA),
-        '--out',
-        out,
-        '--json',
-      ])
-      expect(r.code).toBe(0)
-      expect(r.json().summary).toBe('3 placeholders filled, 0 unresolved')
-      const read = await run(['sheet', 'read', out, '--range', 'A1:J250', '--json'])
-      const got = read.json().detail.rows
-      expect(got[0][0]).toBe('Report for Ada')
-      expect(got[124][9]).toBe(12.5)
-      expect(got[249][4]).toBe('Due 2026-10-01')
-      expect(got[1][1]).toBe('r2c2')
-    },
-  )
+  it('fills an xlsx template whose used range exceeds the DSL expansion cap', async () => {
+    const dir = tempDir()
+    const rows = Array.from({ length: 250 }, (_, r) =>
+      Array.from({ length: 10 }, (_, c) => `r${r + 1}c${c + 1}`),
+    )
+    rows[0]![0] = 'Report for {{name}}'
+    rows[124]![9] = '{{amount}}'
+    rows[249]![4] = 'Due {{due.date}}'
+    const table = join(dir, 'wide.json')
+    writeFileSync(table, JSON.stringify(rows))
+    const template = join(dir, 'wide.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', template])).code).toBe(
+      0,
+    )
+    const out = join(dir, 'wide-out.xlsx')
+    const r = await run(['merge', template, '--data', dataFile(dir, DATA), '--out', out, '--json'])
+    expect(r.code).toBe(0)
+    expect(r.json().summary).toBe('3 placeholders filled, 0 unresolved')
+    const read = await run(['sheet', 'read', out, '--range', 'A1:J250', '--json'])
+    const got = read.json().detail.rows
+    expect(got[0][0]).toBe('Report for Ada')
+    expect(got[124][9]).toBe(12.5)
+    expect(got[249][4]).toBe('Due 2026-10-01')
+    expect(got[1][1]).toBe('r2c2')
+  })
 })

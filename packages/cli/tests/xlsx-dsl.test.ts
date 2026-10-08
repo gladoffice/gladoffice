@@ -5,11 +5,8 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { patchToStyleEdit } from '../src/formats/xlsx-dsl'
-import { xlsxSidecarPath } from '../src/resources'
 import { run, tempDir } from './helpers'
 import { book, cells } from './xlsx-helpers'
-
-const sidecar = Boolean(xlsxSidecarPath())
 
 async function part(path: string, name: string): Promise<string> {
   const zip = await JSZip.loadAsync(readFileSync(path))
@@ -81,10 +78,8 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     const styles = await part(out, 'xl/styles.xml')
     expect(styles).toContain('FFFF00')
     expect(styles).toContain('<b/>')
-    if (sidecar) {
-      const read = await run(['sheet', 'read', out, '--range', 'D1:D3', '--json'])
-      expect(read.json().detail.rows.map((r: unknown[]) => r[0])).toEqual(['total', 3, 6])
-    }
+    const read = await run(['sheet', 'read', out, '--range', 'D1:D3', '--json'])
+    expect(read.json().detail.rows.map((r: unknown[]) => r[0])).toEqual(['total', 3, 6])
   })
 
   it('handles structural and sheet ops without diffing shifted cells', async () => {
@@ -321,7 +316,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(b1).not.toMatch(/ s="[1-9]/)
   })
 
-  it.skipIf(!sidecar)('caches formula results when the same batch renames the sheet', async () => {
+  it('caches formula results when the same batch renames the sheet', async () => {
     const dir = tempDir()
     const out = await book(dir, [[2, 3]])
     const ops = join(dir, 'ops.json')
