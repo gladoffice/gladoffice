@@ -96,13 +96,19 @@ function workspaceAliases(): Alias[] {
 }
 
 function webBoundary(): Plugin {
+  let serving = false
   return {
     name: 'gladoffice-browser-boundary',
     enforce: 'pre',
+    configResolved(config) {
+      serving = config.command === 'serve'
+    },
     resolveId(source, importer) {
       // The explicit npm buffer implementation is browser JavaScript, not the
       // Node built-in. Keep node:buffer forbidden to prevent accidental fallback.
-      if (source === 'buffer') return browserBuffer
+      // The dev server instead pre-bundles the bare import (optimizeDeps below):
+      // an absolute path skips that step and serves CommonJS without exports.
+      if (source === 'buffer') return serving ? null : browserBuffer
       if (
         builtins.has(source) ||
         source === 'electron' ||
@@ -493,6 +499,7 @@ export default defineConfig({
   plugins: [webBoundary(), staticOutput(), productionPreviewHeaders()],
   resolve: { alias: workspaceAliases(), conditions: ['browser', 'module', 'import', 'default'] },
   esbuild: { jsx: 'automatic' },
+  optimizeDeps: { include: ['buffer'] },
   worker: { format: 'es', plugins: () => [webBoundary(), captureWorkerGraph()] },
   build: {
     outDir,
