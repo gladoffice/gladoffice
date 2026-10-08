@@ -60,13 +60,12 @@
       for (const p of targets) {
         await onCreateDocument(
           resizedCopy(source, p.width, p.height, `${source.name} — ${t(p.name)}`),
-          { open: false },
         )
       }
       toast(
         targets.length === 1
-          ? t('1 resized copy created — find it in your designs')
-          : `${targets.length} ${t('resized copies created — find them in your designs')}`,
+          ? t('1 resized copy created')
+          : t('{count} resized copies created', { count: targets.length }),
       )
       close()
     } finally {
@@ -190,7 +189,7 @@
       onclick={() => void createCopies()}
       class="{PRIMARY} disabled:cursor-default disabled:opacity-50"
     >
-      {picked.size ? `${t('Create copies')} (${picked.size})` : t('Pick at least one format')}
+      {picked.size ? t('Create copies ({count})', { count: picked.size }) : t('Pick at least one format')}
     </button>
   {/if}
 </Modal>

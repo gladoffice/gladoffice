@@ -1,19 +1,51 @@
 <script lang="ts">
-  import { PageThumbnail, type ArtboardDocument } from '@artboard/editor'
+  import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
+  import { host } from '../components/host.svelte'
+  import { parseOab } from '../export/oab'
+  import { ensureDocumentFonts } from '../fonts/loader'
+  import type { ArtboardDocument } from '../types'
 
   /**
-   * Live render of a stored document's first page, fitted (never cropped) inside
-   * its container — tall designs in a height-capped card stay fully visible.
+   * Live render of a design's first page, fitted (never cropped) inside its container,
+   * for recent-file lists. Pass the parsed `doc`, or the `.oab` file's `bytes`; a file
+   * that does not parse renders nothing.
    */
-  let { doc }: { doc: ArtboardDocument } = $props()
+  let { doc, bytes }: { doc?: ArtboardDocument; bytes?: Uint8Array } = $props()
+
+  const shown = $derived.by(() => {
+    if (doc) return doc
+    if (!bytes) return null
+    try {
+      return parseOab(new TextDecoder().decode(bytes))
+    } catch {
+      return null
+    }
+  })
+
+  $effect(() => {
+    if (shown) ensureDocumentFonts(shown)
+  })
 
   let w = $state(0)
   let h = $state(0)
-  const fit = $derived(w && h ? Math.min(w, (h * doc.width) / doc.height) : 0)
+  const fit = $derived(
+    shown && w && h ? Math.min(w, (h * shown.width) / shown.height) : 0,
+  )
 </script>
 
-<div bind:clientWidth={w} bind:clientHeight={h} class="flex h-full w-full items-center justify-center">
-  {#if fit > 0 && doc.pages[0]}
-    <PageThumbnail page={doc.pages[0]} width={doc.width} height={doc.height} targetWidth={fit} />
-  {/if}
+<div class="gladoffice-artboard" data-theme={host.theme}>
+  <div
+    bind:clientWidth={w}
+    bind:clientHeight={h}
+    class="flex h-full w-full items-center justify-center"
+  >
+    {#if shown && fit > 0 && shown.pages[0]}
+      <PageThumbnail
+        page={shown.pages[0]}
+        width={shown.width}
+        height={shown.height}
+        targetWidth={fit}
+      />
+    {/if}
+  </div>
 </div>

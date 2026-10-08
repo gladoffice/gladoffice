@@ -63,7 +63,7 @@
         >
           <option value="">—</option>
           {#each pages as p, i (p.id)}
-            <option value={p.id}>{`${t('Page')} ${i + 1}${p.name ? ` · ${p.name}` : ''}`}</option>
+            <option value={p.id}>{`${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`}</option>
           {/each}
         </select>
       </label>

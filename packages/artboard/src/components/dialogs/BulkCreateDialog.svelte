@@ -40,7 +40,7 @@
       editor.pageIndex,
       keepOriginal ? {} : { replaceIndex: editor.pageIndex },
     )
-    toast(`${pages.length} ${t('pages created')}`, {
+    toast(t('{count} pages created', { count: pages.length }), {
       action: { label: t('Undo'), onClick: () => editor.undo() },
     })
     raw = ''
@@ -106,7 +106,9 @@
         }}
       />
       <span class="text-xs tabular-nums text-ink-500">
-        {data.records.length} {t('rows')}{data.records.length > MAX_ROWS ? ` (${t('first')} ${MAX_ROWS})` : ''}
+        {data.records.length > MAX_ROWS
+          ? t('{count} rows (first {max})', { count: data.records.length, max: MAX_ROWS })
+          : t('{count} rows', { count: data.records.length })}
       </span>
     </div>
 
@@ -130,7 +132,7 @@
       class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
     >
       {rows.length && matched.length
-        ? `${t('Create')} ${rows.length} ${t('pages')}`
+        ? t('Create {count} pages', { count: rows.length })
         : t('Paste data with matching column names')}
     </button>
   {/if}

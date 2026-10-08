@@ -13,7 +13,7 @@ import { TEMPLATES_ROOT } from './lib/browser.mjs'
 const args = process.argv.slice(2)
 const strict = args.includes('--strict')
 const catalog = JSON.parse(
-  readFileSync(join(TEMPLATES_ROOT, '..', 'editor', 'src', 'fonts', 'catalog.json'), 'utf8'),
+  readFileSync(join(TEMPLATES_ROOT, '..', 'artboard', 'src', 'fonts', 'catalog.json'), 'utf8'),
 )
 const fonts = new Map(catalog.map((f) => [f.f, { w: f.w, s: new Set(f.s ?? []), i: !!f.i }]))
 

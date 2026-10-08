@@ -14,7 +14,7 @@ const template = {
   pages: [{ id: 'p', background: '#fff', elements: [] }],
 }
 const saveDoc = vi.fn(async () => undefined)
-vi.mock('@artboard/templates', async (orig) => ({
+vi.mock('@gladoffice/templates', async (orig) => ({
   ...(await orig<object>()),
   loadTemplate: vi.fn(async () => template),
 }))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { TemplateMeta } from '@artboard/editor'
+import type { TemplateMeta } from '../types'
 import { pickOnePerCategory, pickShelf } from './shelves'
 
 const m = (id: string, over: Partial<TemplateMeta> = {}): TemplateMeta => ({

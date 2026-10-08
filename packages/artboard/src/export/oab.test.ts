@@ -33,7 +33,7 @@ describe('.oab round trip', () => {
       }),
     ],
   ])('rejects %s', (_label, text) => {
-    expect(() => parseOab(text)).toThrow('Not a valid Artboard file')
+    expect(() => parseOab(text)).toThrow('Not a valid .oab design file')
   })
 })
 

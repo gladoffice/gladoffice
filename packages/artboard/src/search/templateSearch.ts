@@ -6,13 +6,13 @@ import type { TemplateMeta } from '../types'
  * editor's Templates panel).
  *
  * - Indexes name + tags + category + description across EVERY locale at once,
- *   so a French user typing "anniversaire", a Chinese user typing "海报" and an
+ *   so a French user typing "anniversaire", a Chinese user typing "poster" in Chinese and an
  *   English user typing "poster" all hit the same template.
  * - Deterministic, fully client-side, no AI: prefix + fuzzy term matching with
  *   field boosts.
  * - CJK-aware tokenization: Chinese/Japanese/Korean text carries no spaces, so
- *   we index unigrams + bigrams for CJK runs ("音乐海报" → 音 乐 海 报 音乐
- *   乐海 海报) and plain words for everything else. Queries tokenize the same
+ *   we index unigrams + bigrams for CJK runs (a four-character run ABCD gives A B C D
+ *   AB BC CD) and plain words for everything else. Queries tokenize the same
  *   way, which makes substring-style CJK search behave naturally.
  */
 

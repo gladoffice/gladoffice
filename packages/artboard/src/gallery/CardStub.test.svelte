@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { TemplateMeta } from '@artboard/editor'
+  import type { TemplateMeta } from '@gladoffice/artboard'
 
   /** a template card without the canvas: what it shows is what the page tests look at */
   let { meta }: { meta: TemplateMeta } = $props()

@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 // editor source modules — all side-effect-free (no components / CSS / DOM at import time)
-import { editor } from '../../editor/src/store/editorStore.svelte'
-import { createDocument, docFromTemplate } from '../../editor/src/utils/factory'
-import { parseOab, serializeDoc } from '../../editor/src/export/oab'
-import type { CanvasElement, Template } from '../../editor/src/types'
+import { editor } from '../../artboard/src/store/editorStore.svelte'
+import { createDocument, docFromTemplate } from '../../artboard/src/utils/factory'
+import { parseOab, serializeDoc } from '../../artboard/src/export/oab'
+import type { CanvasElement, Template } from '../../artboard/src/types'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')

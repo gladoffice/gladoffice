@@ -1,9 +1,11 @@
-import type { SearchResources, Template, TemplateMeta } from '@artboard/editor'
+import type { SearchResources, Template, TemplateLibrary, TemplateMeta } from '@gladoffice/artboard'
 import metas from './index.json'
 import featured from './featured.json'
 import { resolveAssetRefs } from './assets'
 
 export { assetUrl, resolveAssetRefs } from './assets'
+
+import { TEMPLATE_CATEGORIES, categoryLabel } from './categories'
 
 export { TEMPLATE_CATEGORIES, categoryLabel, type TemplateCategoryId } from './categories'
 
@@ -57,4 +59,17 @@ export function loadSearchResources(): Promise<SearchResources> {
       throw err
     })
   return resources
+}
+
+/**
+ * The whole library in the shape the artboard editor and gallery components take
+ * (`TemplateLibrary`): pass it as `templates` to `mountEditor` and as `library` to
+ * `TemplateGallery`, `TemplateStrip` and `TemplateCard`.
+ */
+export const templateLibrary: TemplateLibrary = {
+  index: TEMPLATE_INDEX,
+  load: loadTemplate,
+  categories: TEMPLATE_CATEGORIES.map((c) => c.id),
+  categoryLabel,
+  loadSearchResources,
 }

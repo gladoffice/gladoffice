@@ -1,4 +1,5 @@
-import { rankByLanguage, type TemplateMeta } from '@artboard/editor'
+import type { TemplateMeta } from '../types'
+import { rankByLanguage } from '../utils/lang'
 
 /**
  * Homepage shelf picks. Hand-picked ids first, then a deterministic preference:

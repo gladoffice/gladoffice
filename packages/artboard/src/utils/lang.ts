@@ -1,6 +1,6 @@
 import type { TemplateMeta } from '../types'
 
-/** Display name of a language code in the UI locale ("ar" → "Arabic" / "阿拉伯语"). */
+/** Display name of a language code in the UI locale ("ar" → "Arabic" in English, "Arabe" in French). */
 export function languageName(code: string, uiLocale: string): string {
   try {
     const dn = new Intl.DisplayNames([uiLocale], { type: 'language' })

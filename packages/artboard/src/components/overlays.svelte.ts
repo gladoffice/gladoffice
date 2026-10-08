@@ -110,3 +110,11 @@ export function showContextMenu(x: number, y: number, items: MenuItem[]) {
 export function closeContextMenu() {
   overlays.menu = null
 }
+
+/** Drop every toast, dialog and menu (the editor is closing). Open dialogs resolve null. */
+export function closeOverlays() {
+  clearTimeout(toastTimer)
+  overlays.toast = null
+  finishDialog(null)
+  overlays.menu = null
+}

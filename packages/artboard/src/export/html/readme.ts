@@ -39,7 +39,7 @@ export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: Rea
   const lines: string[] = []
   lines.push(`# ${doc.name}`, '')
   lines.push(
-    `Exported from Artboard as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
+    `Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
     '',
   )
 

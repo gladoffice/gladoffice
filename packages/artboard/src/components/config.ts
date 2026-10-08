@@ -2,26 +2,47 @@ import { createContext } from 'svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
 
-/** What the web app provides to the editor: templates, persistence and navigation. */
-export interface EditorConfig {
-  /** template catalog shown in the Templates panel (metadata only) */
-  templates?: TemplateMeta[]
-  /** localized display name of a template category id */
-  categoryLabel?: (id: string, locale: string) => string
-  /** resolve full template content on demand */
-  loadTemplate?: (id: string) => Promise<Template>
-  /** called by autosave and ctrl+s */
-  onSave?: (doc: ArtboardDocument) => void | Promise<void>
-  /** back/home navigation from the top bar; hidden when absent */
-  onBack?: () => void
-  /**
-   * store a brand-new document the editor derived from the open one (e.g.
-   * "create resized copies"); `open: true` asks the host to switch to it.
-   * The copies feature is hidden when absent.
-   */
-  onCreateDocument?: (doc: ArtboardDocument, opts: { open: boolean }) => void | Promise<void>
-  /** heavy multilingual search data, loaded on first search in the Templates panel */
+/**
+ * Where templates come from. `@gladoffice/templates` exports a ready-made one
+ * (`templateLibrary`); the editor and the gallery components only see this interface,
+ * so this package never imports the (large) template library itself.
+ */
+export interface TemplateLibrary {
+  /** catalog metadata, one entry per template */
+  index: TemplateMeta[]
+  /** full template content (images resolved to loadable URLs) */
+  load: (id: string) => Promise<Template>
+  /** category ids in display order (default: order of first appearance in `index`) */
+  categories?: string[]
+  /** English display name of a category id; the UI translates it with t() */
+  categoryLabel?: (id: string) => string
+  /** heavy multilingual search data, loaded on first search */
   loadSearchResources?: () => Promise<SearchResources>
+}
+
+/** Small key-value store the host provides (the uploads library lives here). */
+export interface EditorStorage {
+  get<T>(key: string, fallback: T): Promise<T>
+  set<T>(key: string, value: T): Promise<void>
+}
+
+/** What the host provides to the editor: templates, storage and commands it owns. */
+export interface EditorConfig {
+  /** template catalog shown in the Templates panel; the panel is empty without it */
+  templates?: TemplateLibrary
+  /** Ctrl/Cmd+S and the save indicator ask the host to save; hidden when absent */
+  onSaveRequest?: () => void
+  /**
+   * open a brand-new document the editor derived from the open one (e.g. "create
+   * resized copies"). The copies feature is hidden when absent.
+   */
+  onCreateDocument?: (doc: ArtboardDocument) => void | Promise<void>
+  /** persistence for the uploads library; uploads last one session without it */
+  storage?: EditorStorage
+  /** the unsaved-changes flag changed */
+  onDirty?: (dirty: boolean) => void
+  /** the design was renamed (also called once on open) */
+  onTitle?: (title: string) => void
 }
 
 export const [getEditorConfig, setEditorConfig] = createContext<EditorConfig>()

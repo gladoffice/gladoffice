@@ -85,7 +85,9 @@
     "buffer": "^6.0.3",
     "fflate": "^0.8.2",
     "@noble/hashes": "^2.0.1",
-    "lighthouse": "13.5.0"
+    "lighthouse": "13.5.0",
+    "eslint-plugin-svelte": "^3.23.0",
+    "prettier-plugin-svelte": "^4.1.1"
   },
   "gladofficeNotice": "Modified by GladOffice; SPDX-License-Identifier: Apache-2.0"
 }

@@ -98,7 +98,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
 /** Parse + validate an .oab file. Throws on anything malformed. */
 export function parseOab(text: string): ArtboardDocument {
   const fail = (): never => {
-    throw new Error('Not a valid Artboard file')
+    throw new Error('Not a valid .oab design file')
   }
 
   let raw: unknown

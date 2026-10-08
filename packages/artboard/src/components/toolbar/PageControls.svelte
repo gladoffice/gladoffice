@@ -43,7 +43,7 @@
 
 <ToolbarDivider />
 <span class="shrink-0 text-xs font-medium tabular-nums text-ink-400">
-  {t('Page')} {editor.pageIndex + 1}/{pageCount}
+  {t('Page {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })}
 </span>
 <IconBtn label={t('Add page')} onclick={() => editor.addPage()}>
   <Icon icon={FilePlus2} size={15} />

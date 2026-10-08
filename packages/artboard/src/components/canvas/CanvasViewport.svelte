@@ -518,6 +518,7 @@
   bind:this={node}
   {@attach wheel}
   role="application"
+  tabindex="-1"
   class="oab-viewport"
   style:cursor={panning ? 'grabbing' : spaceDown ? 'grab' : undefined}
   onpointerdown={onPointerDown}

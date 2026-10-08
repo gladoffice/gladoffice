@@ -1,7 +1,6 @@
 import { editor } from '../store/editorStore.svelte'
 import { createLine, createShape, createText } from '../utils/factory'
 import type { EditorConfig } from './config'
-import { toast } from './overlays.svelte'
 import {
   copyStyleAction,
   deleteWithUndo,
@@ -25,12 +24,24 @@ function isTypingTarget(t: EventTarget | null): boolean {
 
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
+/**
+ * Keys aimed at the editor: it is on screen, and the key was not typed into the host
+ * page around it (a host menu, a tab strip). Keys on `body` still count, so shortcuts
+ * work after a click on empty canvas.
+ */
+function aimedAt(root: HTMLElement, e: KeyboardEvent): boolean {
+  if (!root.isConnected || root.getClientRects().length === 0) return false
+  const target = e.target
+  return !(target instanceof Node) || target === document.body || root.contains(target)
+}
+
 /** Full Canva-style keyboard map on window; returns the cleanup. */
-export function bindShortcuts(config: EditorConfig): () => void {
+export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => void {
   // first arrow press opens one undo step, closed on keyup
   let nudging = false
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (!aimedAt(root, e)) return
     const mod = e.ctrlKey || e.metaKey
 
     // the presenter and open dialogs own the keyboard
@@ -76,10 +87,10 @@ export function bindShortcuts(config: EditorConfig): () => void {
 
     // ── document
     if (mod && e.key.toLowerCase() === 's') {
+      // the host owns saving; without a handler the key reaches the host untouched
+      if (!config.onSaveRequest) return
       e.preventDefault()
-      config.onSave?.(editor.doc)
-      editor.markSaved()
-      toast(t('Saved'))
+      config.onSaveRequest()
       return
     }
 

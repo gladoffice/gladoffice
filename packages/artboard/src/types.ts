@@ -1,5 +1,5 @@
 /**
- * Artboard document model.
+ * Artboard document model (from artboard, Apache-2.0).
  *
  * All coordinates are page-space pixels. `x`/`y` are the element's top-left
  * corner before rotation; rotation is degrees clockwise around the element

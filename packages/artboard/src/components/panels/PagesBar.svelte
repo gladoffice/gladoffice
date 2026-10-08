@@ -34,7 +34,7 @@
       <div
         role="button"
         tabindex="0"
-        title="{t('Page')} {i + 1}"
+        title={t('Page {n}', { n: i + 1 })}
         draggable="true"
         ondragstart={(e) => {
           dragFrom = i

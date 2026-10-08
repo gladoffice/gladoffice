@@ -68,7 +68,7 @@ export function deleteWithUndo(ids: string[]) {
   const count = ids.filter((id) => findElement(editor.page, id)).length
   if (!count) return
   editor.deleteElements(ids)
-  toast(count === 1 ? t('Element deleted') : `${count} ${t('elements deleted')}`, {
+  toast(count === 1 ? t('Element deleted') : t('{count} elements deleted', { count }), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
   })
 }

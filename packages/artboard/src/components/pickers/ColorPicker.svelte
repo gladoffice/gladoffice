@@ -157,7 +157,7 @@
             : 'border-white'} shadow"
           style:background={s.color}
           onclick={() => (stopIndex = i)}
-          title="{t('Stop')} {i + 1}"
+          title={t('Stop {n}', { n: i + 1 })}
         ></button>
       {/each}
       {#if gradient.stops.length < 4}

@@ -69,7 +69,7 @@ export async function chooseAndApply(template: Template) {
   const fitted = differs ? t('Laid out to fit your current size') : undefined
   const mode = await choiceDialog<ApplyMode>({
     title: t('Use this template'),
-    message: n > 1 ? `${t('This template has')} ${n} ${t('pages')}.` : undefined,
+    message: n > 1 ? t('This template has {count} pages.', { count: n }) : undefined,
     choices: [
       { id: 'page', label: t('Replace the current page'), primary: true, hint: fitted },
       { id: 'add', label: t('Add as new pages'), hint: fitted },
@@ -77,7 +77,10 @@ export async function chooseAndApply(template: Template) {
         id: 'design',
         label: t('Replace the whole design'),
         hint: differs
-          ? `${t('Changes the size to')} ${template.width} × ${template.height}px`
+          ? t('Changes the size to {width} × {height} px', {
+              width: template.width,
+              height: template.height,
+            })
           : undefined,
       },
     ],

@@ -86,7 +86,7 @@
         {@attach (node) => node.focus()}
         value={query}
         oninput={(e) => filter(() => (query = e.currentTarget.value))}
-        placeholder="{t('Search')} {items.length.toLocaleString()} {t('fonts…')}"
+        placeholder={t('Search {count} fonts…', { count: items.length.toLocaleString() })}
         class="w-full bg-transparent py-1.5 text-sm outline-none placeholder:text-ink-400"
       />
     </div>
@@ -101,7 +101,7 @@
         </button>
         {#each Object.keys(CJK_STYLE_LABELS) as CjkStyle[] as s (s)}
           <button type="button" onclick={() => filter(() => (cjkStyle = s))} class={chip(cjkStyle === s)}>
-            {CJK_STYLE_LABELS[s][locale.current]}
+            {t(CJK_STYLE_LABELS[s])}
           </button>
         {/each}
       {:else}

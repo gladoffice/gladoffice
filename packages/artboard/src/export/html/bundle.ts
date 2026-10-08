@@ -36,7 +36,7 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
 
 function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: string }[]): string {
   const lines = [
-    '/* Design tokens exported from Artboard */',
+    '/* Design tokens exported from GladOffice */',
     ':root {',
     `  --page-width: ${doc.width}px;`,
     `  --page-height: ${doc.height}px;`,

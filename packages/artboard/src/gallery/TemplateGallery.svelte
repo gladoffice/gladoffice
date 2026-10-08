@@ -1,26 +1,33 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import {
-    catalogLanguages,
-    chroma,
-    hue,
-    inView,
-    languageName,
-    locale,
-    luminance,
-    rankByLanguage,
-    t,
-    type TemplateMeta,
-    type TemplateSearch,
-  } from '@artboard/editor'
-  import { TEMPLATE_CATEGORIES, TEMPLATE_INDEX, categoryLabel } from '@artboard/templates'
-  import SiteFooter from '../components/SiteFooter.svelte'
-  import SiteNav from '../components/SiteNav.svelte'
-  import TemplateCard from '../components/TemplateCard.svelte'
-  import { getCatalogSearch, prefetchCatalogSearch } from '../lib/catalogSearch'
-  import { navigate, route } from '../lib/router.svelte'
+  import type { TemplateLibrary } from '../components/config'
+  import { host } from '../components/host.svelte'
+  import { inView } from '../components/inView'
+  import { locale, t } from '../i18n'
+  import type { TemplateMeta } from '../types'
+  import type { TemplateSearch } from '../search/templateSearch'
+  import { chroma, hue, luminance } from '../utils/color'
+  import { catalogLanguages, languageName, rankByLanguage } from '../utils/lang'
+  import { getCatalogSearch, prefetchCatalogSearch } from './catalogSearch'
+  import TemplateCard from './TemplateCard.svelte'
 
-  let { category }: { category?: string } = $props()
+  /**
+   * The full template gallery: category list, search, orientation / language / color /
+   * photo / author filters and an endlessly growing grid of cards.
+   */
+  let {
+    library,
+    onOpen,
+    category = $bindable(),
+    query = $bindable(''),
+  }: {
+    library: TemplateLibrary
+    /** open the template as a new design (the host decides how) */
+    onOpen: (meta: TemplateMeta) => void | Promise<void>
+    /** category id to show; undefined shows every template */
+    category?: string
+    /** search text (bind it to keep it in the host's URL) */
+    query?: string
+  } = $props()
 
   type Orientation = 'all' | 'portrait' | 'landscape' | 'square'
 
@@ -31,14 +38,19 @@
     square: 'Square',
   }
 
-  const byId = new Map(TEMPLATE_INDEX.map((tpl) => [tpl.id, tpl]))
+  const index = $derived(library.index)
+  const byId = $derived(new Map(index.map((tpl) => [tpl.id, tpl])))
+  const categories = $derived(library.categories ?? [...new Set(index.map((tpl) => tpl.category))])
+  const categoryName = (id: string) => t(library.categoryLabel?.(id) ?? id)
 
-  /** Distinct template authors (Claude models), most recent first */
-  const AUTHORS = Array.from(
-    new Set(TEMPLATE_INDEX.map((tpl) => tpl.author).filter((a): a is string => !!a)),
-  ).sort((a, b) => b.localeCompare(a))
+  /** Distinct template authors, most recent first */
+  const authors = $derived(
+    Array.from(new Set(index.map((tpl) => tpl.author).filter((a): a is string => !!a))).sort(
+      (a, b) => b.localeCompare(a),
+    ),
+  )
 
-  const LANGUAGES = catalogLanguages(TEMPLATE_INDEX)
+  const languages = $derived(catalogLanguages(index))
 
   const isHue = (c: string, from: number, to: number) => {
     if (chroma(c) < 0.2) return false
@@ -46,7 +58,7 @@
     return from < to ? h >= from && h < to : h >= from || h < to
   }
 
-  /** Color families for the palette filter */
+  /** Color families for the palette filter (swatches show template colors, not chrome) */
   const COLOR_FILTERS: {
     id: string
     label: string
@@ -84,33 +96,19 @@
     return 'square'
   }
 
-  /** the search, kept in the URL so it can be shared (typing overrides it until written back) */
-  let query = $derived(route.query.get('q') ?? '')
   let orientation = $state<Orientation>('all')
   let author = $state('all')
   let lang = $state('mine')
   let color = $state<string | null>(null)
   let noPhotos = $state(false)
 
-  $effect(() => {
-    const q = query
-    untrack(() => {
-      const params = new URLSearchParams(route.query)
-      if ((params.get('q') ?? '') === q) return
-      if (q) params.set('q', q)
-      else params.delete('q')
-      const search = params.toString()
-      navigate(`${route.path}${search ? `?${search}` : ''}`, { replace: true })
-    })
-  })
-
-  // the multilingual index (several MB) loads only once the visitor searches
+  // the multilingual index (several MB) loads only once the user searches
   let engine = $state.raw<TemplateSearch | null>(null)
   const wantsSearch = $derived(!!query.trim())
   $effect(() => {
     if (!wantsSearch) return
     let alive = true
-    getCatalogSearch().then((e) => {
+    void getCatalogSearch(library).then((e) => {
       if (alive) engine = e
     })
     return () => {
@@ -120,9 +118,9 @@
   const searching = $derived(wantsSearch && !engine)
 
   const results = $derived.by(() => {
-    let list: TemplateMeta[] = TEMPLATE_INDEX
+    let list: TemplateMeta[] = index
     if (query.trim()) {
-      // the multilingual index loads on first search; show nothing until it is ready
+      // show nothing until the search engine is ready
       if (!engine) return []
       list = engine
         .search(query)
@@ -138,7 +136,7 @@
       list = list.filter((meta) => meta.palette.some(f.test))
     }
     if (noPhotos) list = list.filter((meta) => !meta.photos)
-    // relevance order while searching; otherwise designs in your language first
+    // relevance order while searching; otherwise designs in the user's language first
     if (!query.trim() && lang === 'mine') list = rankByLanguage(list, locale.current)
     return list
   })
@@ -148,57 +146,52 @@
     void results
     return PAGE
   })
-
-  const activeCategory = $derived(TEMPLATE_CATEGORIES.find((c) => c.id === category))
 </script>
 
-{#snippet categoryLink(to: string, active: boolean, label: string)}
-  <a
-    href="#{to}"
-    class="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors {active
+{#snippet categoryButton(id: string | undefined, label: string)}
+  <button
+    type="button"
+    onclick={() => (category = id)}
+    aria-pressed={category === id}
+    class="rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors {category === id
       ? 'bg-brand-50 text-brand-700'
       : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'}"
   >
     {label}
-  </a>
+  </button>
 {/snippet}
 
-{#snippet chipLink(to: string, active: boolean, label: string)}
-  <a
-    href="#{to}"
-    class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold {active
+{#snippet categoryChip(id: string | undefined, label: string)}
+  <button
+    type="button"
+    onclick={() => (category = id)}
+    aria-pressed={category === id}
+    class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold {category === id
       ? 'bg-brand-600 text-white'
       : 'bg-ink-100 text-ink-600'}"
   >
     {label}
-  </a>
+  </button>
 {/snippet}
 
-<div class="min-h-screen bg-white">
-  <SiteNav />
-  <div class="mx-auto flex max-w-6xl gap-8 px-4 pt-8">
+<div class="gladoffice-artboard" data-theme={host.theme}>
+  <div class="flex gap-8">
     <!-- category sidebar -->
     <aside class="hidden w-48 shrink-0 lg:block">
       <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
         {t('Categories')}
       </p>
       <nav class="flex flex-col gap-0.5">
-        {@render categoryLink('/templates', !category, t('All templates'))}
-        {#each TEMPLATE_CATEGORIES as c (c.id)}
-          {@render categoryLink(
-            `/templates/${c.id}`,
-            category === c.id,
-            categoryLabel(c.id, locale.current),
-          )}
+        {@render categoryButton(undefined, t('All templates'))}
+        {#each categories as id (id)}
+          {@render categoryButton(id, categoryName(id))}
         {/each}
       </nav>
     </aside>
 
     <main class="min-w-0 flex-1">
       <h1 class="text-2xl font-extrabold tracking-tight text-ink-950">
-        {activeCategory
-          ? `${t('Templates')} · ${categoryLabel(activeCategory.id, locale.current)}`
-          : t('All templates')}
+        {category ? categoryName(category) : t('All templates')}
       </h1>
 
       <!-- search + filters -->
@@ -218,7 +211,7 @@
           </svg>
           <input
             bind:value={query}
-            onfocus={prefetchCatalogSearch}
+            onfocus={() => prefetchCatalogSearch(library)}
             placeholder={t('Search by name, tag or style')}
             class="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
           />
@@ -238,8 +231,9 @@
             <button
               type="button"
               onclick={() => (orientation = o)}
+              aria-pressed={orientation === o}
               class="rounded-lg px-3 py-2 text-xs font-semibold {orientation === o
-                ? 'bg-white text-ink-900 shadow-sm'
+                ? 'bg-surface text-ink-900 shadow-sm'
                 : 'text-ink-500'}"
             >
               {t(ORIENTATION_LABELS[o])}
@@ -253,11 +247,11 @@
         <select
           bind:value={lang}
           aria-label={t('Language of the design')}
-          class="rounded-xl border border-ink-200 bg-white px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
+          class="rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
         >
           <option value="mine">{t('My language first')}</option>
           <option value="all">{t('All languages')}</option>
-          {#each LANGUAGES as { code, count } (code)}
+          {#each languages as { code, count } (code)}
             <option value={code}>{languageName(code, locale.current)} ({count})</option>
           {/each}
         </select>
@@ -289,48 +283,46 @@
           {t('No photos needed')}
         </label>
 
-        {#if AUTHORS.length > 1}
+        {#if authors.length > 1}
           <select
             bind:value={author}
             aria-label={t('Made with')}
             title={t('Made with')}
-            class="ml-auto rounded-xl border border-ink-200 bg-white px-3 py-2 text-xs text-ink-500 outline-none focus:border-brand-400"
+            class="ml-auto rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs text-ink-500 outline-none focus:border-brand-400"
           >
             <option value="all">{t('Made with: any model')}</option>
-            {#each AUTHORS as a (a)}
+            {#each authors as a (a)}
               <option value={a}>{a}</option>
             {/each}
           </select>
         {/if}
       </div>
 
-      <!-- mobile categories -->
+      <!-- small screens: categories as chips -->
       <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
-        {@render chipLink('/templates', !category, t('All'))}
-        {#each TEMPLATE_CATEGORIES as c (c.id)}
-          {@render chipLink(
-            `/templates/${c.id}`,
-            category === c.id,
-            categoryLabel(c.id, locale.current),
-          )}
+        {@render categoryChip(undefined, t('All'))}
+        {#each categories as id (id)}
+          {@render categoryChip(id, categoryName(id))}
         {/each}
       </div>
 
-      <p class="mt-4 text-xs font-medium text-ink-400">
+      <p class="mt-4 text-xs font-medium text-ink-400" data-testid="template-count">
         {searching
           ? t('Searching…')
-          : `${results.length} ${results.length === 1 ? t('template') : t('templates')}`}
+          : results.length === 1
+            ? t('1 template')
+            : t('{count} templates', { count: results.length })}
       </p>
 
       {#if !searching}
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {#each results.slice(0, shown) as meta (meta.id)}
-              <TemplateCard {meta} />
+              <TemplateCard {meta} {library} {onOpen} />
             {/each}
           </div>
           {#if shown < results.length}
-            <!-- grows the grid as the user scrolls — the DOM never holds thousands of cards -->
+            <!-- grows the grid as the user scrolls: the DOM never holds thousands of cards -->
             <div
               {@attach inView(() => (shown += PAGE), { rootMargin: '800px', repeat: true })}
               class="h-10"
@@ -346,5 +338,4 @@
       {/if}
     </main>
   </div>
-  <SiteFooter />
 </div>

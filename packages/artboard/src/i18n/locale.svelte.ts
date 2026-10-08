@@ -1,4 +1,4 @@
-import type { Locale } from './index'
+import type { Lang } from '@gladoffice/i18n'
 
-/** The active UI locale. Reading `locale.current` in markup or `$derived` re-renders on change. */
-export const locale = $state({ current: 'en' as Locale })
+/** The active UI language. Reading `locale.current` in markup or `$derived` re-renders on change. */
+export const locale = $state({ current: 'en' as Lang })

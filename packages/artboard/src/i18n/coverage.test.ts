@@ -2,32 +2,35 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
-import './dicts'
-import { hasTranslation, LOCALES } from './index'
+import { en } from './en'
 
 /**
- * Every literal passed to t()/tr() in the editor must be translated into every
- * shipped locale, so no half-English UI can slip in with a new feature.
+ * The English dictionary defines the key set. Every literal passed to t() must be in it,
+ * every key must still be used, and every language must translate every key with the
+ * same {placeholders}.
  */
 const SRC = fileURLToPath(new URL('..', import.meta.url))
+const CATEGORIES = fileURLToPath(new URL('../../../templates/src/categories.ts', import.meta.url))
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) {
       if (name !== 'i18n') sourceFiles(p, out)
-    } else if (/\.(tsx?|svelte)$/.test(name) && !/\.test\./.test(name)) out.push(p)
+    } else if (/\.(ts|svelte)$/.test(name) && !/\.test\./.test(name)) out.push(p)
   }
   return out
 }
 
+const sources = sourceFiles(SRC).map((file) => ({ file, text: readFileSync(file, 'utf8') }))
+
 function usedKeys(): Map<string, string> {
   const keys = new Map<string, string>()
-  const call = /\b(?:t|tr)\(\s*'((?:\\.|[^'])*)'\s*\)/g
-  for (const file of sourceFiles(SRC)) {
-    const src = readFileSync(file, 'utf8')
-    for (const m of src.matchAll(call)) {
+  const call = /\bt\(\s*'((?:\\.|[^'])*)'\s*[,)]/g
+  for (const { file, text } of sources) {
+    for (const m of text.matchAll(call)) {
       const key = m[1].replace(/\\'/g, "'")
       if (/[A-Za-z]/.test(key) && !keys.has(key)) keys.set(key, file.slice(SRC.length))
     }
@@ -35,19 +38,54 @@ function usedKeys(): Map<string, string> {
   return keys
 }
 
+/** every quoted string in the source: data-driven keys (labels in tables) live there */
+function literals(): Set<string> {
+  const out = new Set<string>()
+  const texts = [...sources.map((s) => s.text), readFileSync(CATEGORIES, 'utf8')]
+  for (const text of texts)
+    for (const m of text.matchAll(/'((?:\\.|[^'\n])*)'|"((?:\\.|[^"\n])*)"/g))
+      out.add((m[1] ?? m[2]).replace(/\\'/g, "'"))
+  return out
+}
+
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+
+const dicts = import.meta.glob<{ default: Record<string, string> }>('./locales/*.ts', {
+  eager: true,
+})
+const dictOf = (lang: string) => dicts[`./locales/${lang}.ts`]?.default
+
 describe('i18n coverage', () => {
   const keys = usedKeys()
+  const enKeys = Object.keys(en)
 
   it('finds the UI strings', () => {
     expect(keys.size).toBeGreaterThan(200)
   })
 
-  for (const { id } of LOCALES.filter((l) => l.id !== 'en')) {
-    it(`every t()/tr() string has a ${id} translation`, () => {
-      const missing = [...keys]
-        .filter(([k]) => !hasTranslation(id, k))
-        .map(([k, f]) => `${k}  (${f})`)
-      expect(missing).toEqual([])
+  it('every t() string is an English key', () => {
+    const missing = [...keys].filter(([k]) => !(k in en)).map(([k, f]) => `${k}  (${f})`)
+    expect(missing).toEqual([])
+  })
+
+  it('every English key is still used', () => {
+    const all = literals()
+    expect(enKeys.filter((k) => !keys.has(k) && !all.has(k))).toEqual([])
+  })
+
+  it('the English dictionary maps every key to itself', () => {
+    expect(Object.entries(en).filter(([k, v]) => k !== v)).toEqual([])
+  })
+
+  for (const lang of LANGS.filter((l) => l !== 'en')) {
+    it(`every dictionary has every English key with the same placeholders (${lang})`, () => {
+      const dict = dictOf(lang)
+      expect(dict, `locales/${lang}.ts`).toBeDefined()
+      expect(Object.keys(dict!).sort()).toEqual([...enKeys].sort())
+      const bad = enKeys.filter(
+        (k) => !dict![k]?.trim() || placeholders(dict![k]).join() !== placeholders(k).join(),
+      )
+      expect(bad).toEqual([])
     })
   }
 })

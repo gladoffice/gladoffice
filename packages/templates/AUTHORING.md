@@ -26,7 +26,7 @@ validator prints `✓ … templates valid` for it.
   "palette": ["#0f172a", "#f43f5e", "#fff7ed"],  // 2-6 dominant colors, hex only
   "description": "One vivid sentence selling the design.",
   "i18n": {
-    "zh": { "name": "中文名称", "tags": ["≥3个中文标签"], "description": "一句中文描述" },
+    "zh": { "name": "<Chinese name>", "tags": ["<≥3 Chinese tags>"], "description": "<one Chinese sentence>" },
     "fr": { "name": "Nom français", "tags": ["≥3 tags français"], "description": "Une phrase française." }
   },
   "pages": [ { "id": "p1", "background": <Fill>, "elements": [ …>=2 elements… ] } ]
@@ -229,13 +229,13 @@ Dancing Script (400,500,600,700) | Caveat (400,500,600,700) | Pacifico (400) | S
 ### Mono
 Roboto Mono (100,200,300,400,500,600,700+i) | Inconsolata (200,300,400,500,600,700,800,900) | Source Code Pro (200,300,400,500,600,700,800,900+i) | JetBrains Mono (100,200,300,400,500,600,700,800+i) | DM Mono (300,400,500+i) | IBM Plex Mono (100,200,300,400,500,600,700+i) | Google Sans Code (300,400,500,600,700,800+i) | Geist Mono (100,200,300,400,500,600,700,800,900+i) | Space Mono (400,700+i) | Courier Prime (400,700+i) | Fira Code (300,400,500,600,700) | VT323 (400)
 
-### Chinese Simplified 简体 (use for zh-CN text)
+### Chinese Simplified (use for zh-CN text)
 Noto Sans SC (100,200,300,400,500,600,700,800,900) | Noto Serif SC (200,300,400,500,600,700,800,900) | Ma Shan Zheng (400) | ZCOOL XiaoWei (400) | ZCOOL KuaiLe (400) | ZCOOL QingKe HuangYou (400) | Zhi Mang Xing (400) | Long Cang (400) | Liu Jian Mao Cao (400) | WDXL Lubrifont SC (400)
 
-### Chinese Traditional 繁體
+### Chinese Traditional
 Noto Sans TC (100,200,300,400,500,600,700,800,900) | Noto Serif TC (200,300,400,500,600,700,800,900) | Chiron GoRound TC (200,300,400,500,600,700,800,900) | LXGW WenKai TC (300,400,700) | Cactus Classical Serif (400) | Chocolate Classical Sans (400) | Huninn (400) | Iansui (400) | Chiron Hei HK (200,300,400,500,600,700,800,900+i) | WDXL Lubrifont TC (400) | LXGW WenKai Mono TC (300,400,700) | LXGW Marker Gothic (400)
 
-### Japanese 日本語
+### Japanese
 Noto Sans JP (100,200,300,400,500,600,700,800,900) | Noto Serif JP (200,300,400,500,600,700,800,900) | M PLUS Rounded 1c (100,300,400,500,700,800,900) | M PLUS 1p (100,300,400,500,700,800,900) | Zen Kaku Gothic New (300,400,500,700,900) | Zen Maru Gothic (300,400,500,700,900) | IBM Plex Sans JP (100,200,300,400,500,600,700) | Shippori Mincho (400,500,600,700,800) | Sawarabi Mincho (400) | LINE Seed JP (100,400,700,800) | Sawarabi Gothic (400) | BIZ UDPGothic (400,700) | Kosugi Maru (400) | Zen Old Mincho (400,500,600,700,900) | M PLUS 1 (100,200,300,400,500,600,700,800,900) | Dela Gothic One (400) | Kaisei Decol (400,500,700) | Zen Kaku Gothic Antique (300,400,500,700,900) | Potta One (400) | Hachi Maru Pop (400) | Shippori Mincho B1 (400,500,600,700,800) | M PLUS 2 (100,200,300,400,500,600,700,800,900) | BIZ UDGothic (400,700) | Yuji Mai (400) | Kiwi Maru (300,400,500) | Murecho (100,200,300,400,500,600,700,800,900) | Kosugi (400) | DotGothic16 (400) | Rampart One (400) | Klee One (400,600)
 
 ### Korean 한국어
@@ -305,7 +305,7 @@ Google Sans (400,500,600,700+i) | Catamaran (100,200,300,400,500,600,700,800,900
    - *Pattern fields*: 6–14 repeated small shapes (dots, stars, waves) at low opacity — vary size/rotation
    - *Paper/print feel*: cream bg (#faf6ee-ish), thin rules, generous serif type, hairline frame-border
 5. **Authenticity for regional styles**: real motifs, palettes and (where the brief says so)
-   native-language copy — e.g. 国潮 red-gold-cyan with 楷书-feel fonts, Japanese 余白 restraint,
+   native-language copy — e.g. guochao red-gold-cyan with kaishu-feel fonts, Japanese yohaku (empty space) restraint,
    Mexican papel-picado palette, Swiss grid with Helvetica-like neogrotesque, Memphis confetti
    geometry. Use the script-matched fonts. Avoid cliché mashups.
 6. **Content**: realistic fictional copy — invented brands, venues, names, dates in 2026,

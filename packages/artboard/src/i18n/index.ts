@@ -1,75 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+// Derived from artboard (same author): dictionaries per language, loaded on demand.
+import { format, isLang, normalizeLang, type Lang, type Params } from '@gladoffice/i18n'
+import { en, type MessageKey } from './en'
 import { locale } from './locale.svelte'
 
 /**
- * Minimal, dependency-free i18n.
- *
- * Natural-key design: the English string IS the key. `t('Export')` returns the
- * translation for the active locale, falling back to the English source when a
- * translation is missing — so untranslated strings degrade gracefully and no
- * en.json needs to exist.
- *
- * Dictionaries register modularly (each feature area ships its own partial
- * dictionary), which lets translations be authored independently and merged at
- * import time. Adding a locale = adding JSON files + one entry in LOCALES.
+ * Natural-key i18n: the English string IS the key. `t('Export')` returns the
+ * translation for the active language and falls back to the English source.
+ * English ships with the editor; every other language is a separate module,
+ * fetched by `setLang()` before the switch, so the UI never shows mixed languages.
  */
 
-export const LOCALES = [
-  { id: 'en', label: 'English' },
-  { id: 'fr', label: 'Français' },
-  { id: 'zh', label: '中文' },
-] as const
+export type Dict = Record<MessageKey, string>
 
-export type Locale = (typeof LOCALES)[number]['id']
+const loaders = import.meta.glob<{ default: Dict }>(['./locales/*.ts', '!./locales/*.test.ts'])
+const tables: Partial<Record<Lang, Dict>> = { en }
 
-const tables: Record<string, Record<string, string>> = {}
-
-/** Merge a partial dictionary into a locale (called at module import time). */
-export function registerLocaleDict(locale: string, dict: Record<string, string>): void {
-  tables[locale] = { ...tables[locale], ...dict }
+/** Map any language code (an `@gladoffice/i18n` code, `fr-CA`, `zh-Hant`, …) to a UI language */
+export function uiLang(lang: string): Lang {
+  return isLang(lang) ? lang : normalizeLang(lang)
 }
 
-const STORAGE_KEY = 'oab:locale'
-
-function detectLocale(): Locale {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved && LOCALES.some((l) => l.id === saved)) return saved as Locale
-    const nav = navigator.language.toLowerCase()
-    if (nav.startsWith('zh')) return 'zh'
-    if (nav.startsWith('fr')) return 'fr'
-  } catch {
-    /* SSR / privacy mode */
+/** Fetch a language's dictionary (no-op when it is already loaded) and return its code */
+export async function loadLang(lang: string): Promise<Lang> {
+  const code = uiLang(lang)
+  if (!tables[code]) {
+    const load = loaders[`./locales/${code}.ts`]
+    if (load) tables[code] = (await load()).default
   }
-  return 'en'
+  return code
 }
 
-locale.current = detectLocale()
-export { locale }
-
-export function setLocale(next: Locale): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, next)
-  } catch {
-    /* ignore */
-  }
-  locale.current = next
-  document.documentElement.lang = next
+/** Switch the UI language once its dictionary has arrived. */
+export async function setLang(lang: string): Promise<void> {
+  locale.current = await loadLang(lang)
 }
 
-/** Whether a locale has its own translation of a source string (tests, tooling). */
-export function hasTranslation(locale: string, source: string): boolean {
-  return tables[locale]?.[source] !== undefined
+/** Whether a language has its own translation of a source string (tests, tooling). */
+export function hasTranslation(lang: Lang, source: string): boolean {
+  return tables[lang]?.[source as MessageKey] !== undefined
 }
 
 /**
- * Translate into the active locale. Reactive where Svelte tracks it (markup, `$derived`),
- * a plain lookup elsewhere (toasts, event handlers).
+ * Translate into the active language and fill `{name}` placeholders. Reactive where
+ * Svelte tracks it (markup, `$derived`), a plain lookup elsewhere (toasts, handlers).
  */
-export function t(source: string): string {
-  return tables[locale.current]?.[source] ?? source
+export function t(source: string, params?: Params): string {
+  return format(tables[locale.current]?.[source as MessageKey] ?? source, params)
 }
 
-/** Localized field accessor for template metadata. */
+/** Localized field accessor for template metadata (template content exists in en, fr and zh). */
 export function localized<
   T extends {
     name: string
@@ -77,14 +57,14 @@ export function localized<
     tags: string[]
     i18n?: Record<string, { name?: string; tags?: string[]; description?: string }>
   },
->(meta: T, locale: string): { name: string; description?: string; tags: string[] } {
-  if (locale === 'en' || !meta.i18n?.[locale]) {
-    return { name: meta.name, description: meta.description, tags: meta.tags }
-  }
-  const loc = meta.i18n[locale]
+>(meta: T, lang: string): { name: string; description?: string; tags: string[] } {
+  const loc = lang === 'en' ? undefined : meta.i18n?.[lang]
+  if (!loc) return { name: meta.name, description: meta.description, tags: meta.tags }
   return {
     name: loc.name ?? meta.name,
     description: loc.description ?? meta.description,
     tags: loc.tags ?? meta.tags,
   }
 }
+
+export { locale }

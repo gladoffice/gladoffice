@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/svelte'
 import userEvent from '@testing-library/user-event'
-import { TEMPLATE_INDEX } from '@artboard/templates'
+import { TEMPLATE_INDEX } from '@gladoffice/templates'
 import '../i18n/dict'
 
 // canvas-heavy children stubbed out — we test the page's search/filter logic

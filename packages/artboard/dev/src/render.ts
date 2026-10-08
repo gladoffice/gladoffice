@@ -6,8 +6,8 @@ import {
   ensureDocumentFonts,
   fontAvailability,
   type Template,
-} from '@artboard/editor'
-import '@artboard/editor/styles.css'
+} from '@gladoffice/artboard'
+import '@gladoffice/artboard/styles.css'
 
 type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }
 

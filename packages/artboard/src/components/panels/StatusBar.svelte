@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { GalleryHorizontal, Globe, Keyboard, Minus, Plus } from 'lucide'
+  import { GalleryHorizontal, Keyboard, Minus, Plus } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { LOCALES, locale, setLocale, t, type Locale } from '../../i18n'
+  import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import { ui } from '../uiState.svelte'
 
-  /** Slim footer: page indicator + locale switcher + zoom controls. */
+  /** Slim footer: page indicator + zoom controls. */
 </script>
 
 <div
@@ -23,7 +23,7 @@
       : 'text-brand-600'}"
   >
     <Icon icon={GalleryHorizontal} size={14} />
-    {t('Page')} {editor.pageIndex + 1} / {editor.doc.pages.length}
+    {t('Page {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })}
   </button>
   <span class="hidden text-ink-300 sm:inline">·</span>
   <span class="hidden sm:inline">
@@ -38,18 +38,6 @@
     >
       <Icon icon={Keyboard} size={14} />
     </IconBtn>
-    <Icon icon={Globe} size={13} class="shrink-0 text-ink-400" />
-    <select
-      value={locale.current}
-      onchange={(e) => setLocale(e.currentTarget.value as Locale)}
-      title={t('Language')}
-      aria-label={t('Language')}
-      class="cursor-pointer rounded-md border border-transparent bg-transparent px-1 py-0.5 text-xs text-ink-600 outline-none transition-colors hover:border-ink-200 hover:bg-ink-50"
-    >
-      {#each LOCALES as l (l.id)}
-        <option value={l.id}>{l.label}</option>
-      {/each}
-    </select>
   </div>
 
   <div class="ml-auto flex items-center gap-1 sm:ml-0">

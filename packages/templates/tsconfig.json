@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"],
   "compilerOptions": {
-    "types": ["vite/client"]
-  }
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "verbatimModuleSyntax": true,
+    "types": ["vite/client", "node"],
+    "allowJs": true
+  },
+  "include": ["src"]
 }

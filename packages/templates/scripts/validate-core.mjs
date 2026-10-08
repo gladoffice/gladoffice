@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const editorSrc = join(here, '..', '..', 'editor', 'src')
+const editorSrc = join(here, '..', '..', 'artboard', 'src')
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])

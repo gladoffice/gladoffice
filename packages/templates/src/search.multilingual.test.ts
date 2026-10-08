@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { buildTemplateSearch } from '../../editor/src/search/templateSearch'
+import { buildTemplateSearch } from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 
 const here = dirname(fileURLToPath(import.meta.url))

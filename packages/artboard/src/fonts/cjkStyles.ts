@@ -1,18 +1,19 @@
 /**
- * Curated style classification for CJK families on Google Fonts. Western
- * categories (serif/sans) don't tell a CJK user what they need — 宋体/明朝 vs
- * 黑体/ゴシック vs 楷体 vs 圆体 vs 书法 is the taxonomy people actually use.
+ * Curated style classification for CJK families. Western categories (serif/sans)
+ * do not tell a CJK user what they need: the Song/Mincho, Hei/Gothic, Kai, rounded and
+ * calligraphy taxonomy is the one people actually use.
  */
 
 export type CjkStyle = 'song' | 'hei' | 'kai' | 'round' | 'calligraphy' | 'decorative'
 
-export const CJK_STYLE_LABELS: Record<CjkStyle, { en: string; zh: string; fr: string }> = {
-  song: { en: 'Song / Mincho', zh: '宋体/明朝', fr: 'Song / Mincho' },
-  hei: { en: 'Hei / Gothic', zh: '黑体/哥特', fr: 'Hei / Gothique' },
-  kai: { en: 'Kai / Regular script', zh: '楷体', fr: 'Kai / Régulier' },
-  round: { en: 'Rounded', zh: '圆体', fr: 'Arrondi' },
-  calligraphy: { en: 'Calligraphy', zh: '书法/手写', fr: 'Calligraphie' },
-  decorative: { en: 'Decorative', zh: '装饰/创意', fr: 'Décoratif' },
+/** English labels (natural i18n keys, translated at render time) */
+export const CJK_STYLE_LABELS: Record<CjkStyle, string> = {
+  song: 'Song / Mincho',
+  hei: 'Hei / Gothic',
+  kai: 'Kai / Regular script',
+  round: 'Rounded',
+  calligraphy: 'Calligraphy',
+  decorative: 'Decorative',
 }
 
 /** family name → style; families absent from this map fall back to category */

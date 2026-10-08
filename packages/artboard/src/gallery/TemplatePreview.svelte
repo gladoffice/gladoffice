@@ -1,15 +1,9 @@
 <script lang="ts">
-  import {
-    PageThumbnail,
-    languageName,
-    locale,
-    localized,
-    pageHeight,
-    t,
-    type Template,
-    type TemplateMeta,
-  } from '@artboard/editor'
-  import { categoryLabel } from '@artboard/templates'
+  import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
+  import { locale, localized, t } from '../i18n'
+  import type { Template, TemplateMeta } from '../types'
+  import { languageName } from '../utils/lang'
+  import { pageHeight } from '../utils/pages'
 
   /**
    * Look before you leap: a large preview of every page with the facts that
@@ -19,12 +13,15 @@
     meta,
     template,
     busy,
+    categoryLabel = (id) => id,
     onUse,
     onClose,
   }: {
     meta: TemplateMeta
     template: Template | null
     busy: boolean
+    /** English category name; translated here */
+    categoryLabel?: (id: string) => string
     onUse: () => void
     onClose: () => void
   } = $props()
@@ -123,7 +120,7 @@
             <button
               type="button"
               onclick={() => (page = i)}
-              aria-label="{t('Page')} {i + 1}"
+              aria-label={t('Page {n}', { n: i + 1 })}
               class="shrink-0 overflow-hidden rounded {i === page
                 ? 'ring-2 ring-brand-500'
                 : 'opacity-70 ring-1 ring-ink-200 hover:opacity-100'}"
@@ -145,7 +142,7 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">
-            {categoryLabel(meta.category, locale.current)}
+            {t(categoryLabel(meta.category))}
           </p>
           <h2 class="mt-1 text-lg font-bold leading-snug text-ink-950">{loc.name}</h2>
         </div>

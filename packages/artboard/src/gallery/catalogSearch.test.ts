@@ -1,25 +1,38 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { TemplateLibrary } from '../components/config'
+import type { TemplateMeta } from '../types'
+import { getCatalogSearch } from './catalogSearch'
 
-afterEach(() => {
-  vi.resetModules()
-  vi.doUnmock('@artboard/templates')
+const meta = (id: string, name: string): TemplateMeta => ({
+  id,
+  name,
+  category: 'resume',
+  tags: [],
+  width: 1,
+  height: 1,
+  palette: ['#000'],
 })
 
 describe('getCatalogSearch', () => {
-  // the dynamic import below transforms the template catalog and the editor source on first use
-  // (slow on a cold cache), so give it more than the default 5 s
-  it('falls back to the basic index when the search data fails to load, and retries next time', {
-    timeout: 20_000,
-  }, async () => {
-    const load = vi.fn().mockRejectedValueOnce(new Error('chunk gone')).mockResolvedValue({})
-    vi.doMock('@artboard/templates', async (orig) => ({
-      ...(await orig<object>()),
-      loadSearchResources: load,
-    }))
-    const { getCatalogSearch } = await import('./catalogSearch')
-    const basic = await getCatalogSearch()
-    expect(basic.search('resume').length).toBeGreaterThan(0)
-    await getCatalogSearch()
-    expect(load).toHaveBeenCalledTimes(2)
+  it('falls back to the basic index when the search data fails to load, and retries next time', async () => {
+    const loadSearchResources = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('chunk gone'))
+      .mockResolvedValue({ extras: {}, lexicon: {}, categoryTerms: {} })
+    const library: TemplateLibrary = {
+      index: [meta('a', 'Clean resume'), meta('b', 'Party poster')],
+      load: vi.fn(),
+      loadSearchResources,
+    }
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const basic = await getCatalogSearch(library)
+    expect(basic.search('resume')).toContain('a')
+    await getCatalogSearch(library)
+    expect(loadSearchResources).toHaveBeenCalledTimes(2)
+  })
+
+  it('answers from the basic index when the library has no search data', async () => {
+    const library: TemplateLibrary = { index: [meta('a', 'Clean resume')], load: vi.fn() }
+    expect((await getCatalogSearch(library)).search('clean')).toEqual(['a'])
   })
 })

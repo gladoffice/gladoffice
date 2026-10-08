@@ -94,7 +94,7 @@
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,
           scale: parseInt(scale, 10),
-          onProgress: (done, total) => (progress = `${t('Exporting page')} ${done}/${total}…`),
+          onProgress: (done, total) => (progress = t('Exporting page {n}/{total}…', { n: done, total })),
         })
         downloadBlob(blob, `${name}.pdf`)
       } else {
@@ -102,7 +102,7 @@
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
           for (let i = 0; i < doc.pages.length; i++) {
-            progress = `${t('Exporting page')} ${i + 1}/${doc.pages.length}…`
+            progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
             downloadBlob(await rasterize(doc.pages[i], clear, format), `${name}-${i + 1}${ext}`)
             // give the browser room to start each download
             if (i < doc.pages.length - 1) await new Promise((r) => setTimeout(r, 300))
@@ -115,7 +115,7 @@
       close()
     } catch (err) {
       console.error(err)
-      toast(`${t('Export failed')}: ${err instanceof Error ? err.message : String(err)}`)
+      toast(t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }))
     } finally {
       exporting = false
       progress = null
@@ -150,7 +150,7 @@
       {@const selected = format === f.id}
       <button
         type="button"
-        title={t(`Export as ${f.title}`)}
+        title={t('Export as {format}', { format: t(f.title) })}
         onclick={() => pickFormat(f.id)}
         class="rounded-xl border p-3 text-left transition-colors {selected
           ? 'border-brand-500 bg-brand-50/50'
@@ -226,7 +226,7 @@
       <Segmented
         options={[
           { value: 'current', label: t('Current page') },
-          { value: 'all', label: `${t('All')} (${doc.pages.length})` },
+          { value: 'all', label: t('All ({count})', { count: doc.pages.length }) },
         ]}
         value={range}
         onChange={(r) => (range = r)}

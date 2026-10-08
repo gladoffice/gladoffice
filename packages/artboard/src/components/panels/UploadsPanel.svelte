@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { get, set } from 'idb-keyval'
   import { ImageUp, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -8,12 +7,14 @@
   import { uid } from '../../utils/id'
   import { designScale, insertElements } from '../actions'
   import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/placeholders'
+  import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import { DRAG_MIME } from './dragData'
 
-  /** User image uploads, persisted locally in IndexedDB. */
-  const UPLOADS_KEY = 'oab:uploads'
+  /** User image uploads, kept in the host's storage (this session only without one). */
+  const UPLOADS_KEY = 'artboard.uploads'
+  const { storage } = getEditorConfig()
   const MAX_UPLOADS = 60
 
   interface UploadItem {
@@ -29,9 +30,10 @@
 
   $effect(() => {
     let alive = true
-    get<UploadItem[]>(UPLOADS_KEY)
+    storage
+      ?.get<UploadItem[]>(UPLOADS_KEY, [])
       .then((list) => {
-        if (alive && list) items = list
+        if (alive && list.length) items = list
       })
       .catch(() => undefined)
     return () => {
@@ -42,7 +44,7 @@
   const save = (next: UploadItem[]) => {
     items = next
     // storage full or unavailable — uploads still work for this session
-    set(UPLOADS_KEY, next).catch(() => undefined)
+    storage?.set(UPLOADS_KEY, next).catch(() => undefined)
   }
 
   const importFiles = async (files: Iterable<File>) => {
@@ -53,7 +55,7 @@
         const { src, aspect } = await importImageFile(file)
         imported.push({ id: uid(), src, aspect, addedAt: Date.now() })
       } catch {
-        toast(`${t('Could not import')} ${file.name}`)
+        toast(t('Could not import {name}', { name: file.name }))
       }
     }
     if (imported.length) save([...imported.reverse(), ...items].slice(0, MAX_UPLOADS))

@@ -1,4 +1,4 @@
-# @artboard/editor
+# @gladoffice/artboard
 
 The [Artboard](https://artboard.com) design editor: selection/transform with snap guides,
 in-place text editing with 1,900+ Google fonts, shapes, image crop & filters, multi-page documents,

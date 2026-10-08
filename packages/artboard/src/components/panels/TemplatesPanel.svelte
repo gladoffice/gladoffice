@@ -17,7 +17,11 @@
 
   /** Template gallery: searchable, lazily-rendered thumbnails. */
   const PAGE = 60
-  const { templates = [], loadTemplate, categoryLabel, loadSearchResources } = getEditorConfig()
+  const library = getEditorConfig().templates
+  const templates = library?.index ?? []
+  const loadTemplate = library?.load
+  const categoryLabel = library?.categoryLabel
+  const loadSearchResources = library?.loadSearchResources
 
   let query = $state('')
   let category = $state('all')
@@ -97,7 +101,7 @@
         <div class="mt-2">
           <Segmented
             options={[
-              { value: 'this', label: `${t('This size')} (${sizeMatches})` },
+              { value: 'this', label: t('This size ({count})', { count: sizeMatches }) },
               { value: 'all', label: t('All sizes') },
             ]}
             value={sizeMode}
@@ -109,7 +113,7 @@
         <select bind:value={category} aria-label={t('Category')} class={SELECT}>
           <option value="all">{t('All categories')}</option>
           {#each categories as c (c)}
-            <option value={c}>{categoryLabel ? categoryLabel(c, locale.current) : c}</option>
+            <option value={c}>{categoryLabel ? t(categoryLabel(c)) : c}</option>
           {/each}
         </select>
         <select bind:value={lang} aria-label={t('Language of the design')} class={SELECT}>
@@ -123,7 +127,7 @@
     </div>
     {#if filtered.length === 0}
       <div class="px-6 py-10 text-center text-xs text-ink-400">
-        {t('No templates match')} “{query.trim()}”.
+        {t('No templates match “{query}”.', { query: query.trim() })}
       </div>
     {:else}
       <div class="grid grid-cols-2 gap-2 p-3">

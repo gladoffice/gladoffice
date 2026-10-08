@@ -12,7 +12,7 @@
   /** A template in the panel: palette placeholder until scrolled into view, then a live render. */
   let { meta }: { meta: TemplateMeta } = $props()
 
-  const { loadTemplate } = getEditorConfig()
+  const loadTemplate = getEditorConfig().templates?.load
   let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id)))
   const loc = $derived(localized(meta, locale.current))
   const placeholder = $derived(
@@ -67,7 +67,7 @@
       <span
         class="absolute bottom-1 right-1 rounded-full bg-ink-900/70 px-1.5 py-0.5 text-[9px] font-semibold text-white"
       >
-        {meta.pageCount} {t('pages')}
+        {t('{count} pages', { count: meta.pageCount ?? 1 })}
       </span>
     {/if}
   </div>
