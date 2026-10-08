@@ -70,7 +70,27 @@ const requests = new Map<
 >()
 let active = 'home'
 let navigationVersion = 0
-let theme = 'system'
+// The reader's explicit choice lives in localStorage so it applies before the
+// first paint. Until they choose, GladOffice follows the system setting.
+const themeKey = 'gladoffice-theme'
+function storedTheme(): string {
+  try {
+    const value = localStorage.getItem(themeKey)
+    return value === 'light' || value === 'dark' ? value : 'system'
+  } catch {
+    return 'system'
+  }
+}
+const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
+let theme = storedTheme()
+const effectiveTheme = () =>
+  theme === 'dark' || (theme !== 'light' && darkScheme.matches) ? 'dark' : 'light'
+setTheme(theme)
+const userAgentPlatform = (navigator as Navigator & { userAgentData?: { platform?: string } })
+  .userAgentData?.platform
+const openShortcut = /Mac|iPhone|iPad|iPod/.test(userAgentPlatform || navigator.platform)
+  ? '⌘ O'
+  : 'Ctrl+O'
 let opening = false
 let recentFiles: OfficeFile[] = []
 let restoreFinished = false
@@ -84,12 +104,12 @@ root.innerHTML = `
   <header class="shell-bar">
     <button class="brand" data-action="home" aria-label="GladOffice home"><span class="brand-mark">${icon('docs')}</span><span>GladOffice</span></button>
     <div class="tab-strip" role="tablist" aria-label="Open files"></div>
-    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: system" title="Change theme">${icon('sun')}</button><button class="quiet-button" id="ai-button" title="AI with your own API key">${icon('settings')}<span>AI settings</span></button></div>
+    <div class="shell-tools"><span class="connection" id="connection" role="status" aria-label="Connection status"></span><button class="icon-button" id="theme-button" aria-label="Theme: ${effectiveTheme()}" title="Switch to ${effectiveTheme() === 'dark' ? 'light' : 'dark'} theme">${icon(effectiveTheme() === 'dark' ? 'moon' : 'sun')}</button><button class="quiet-button" id="ai-button" title="AI with your own API key">${icon('settings')}<span>AI settings</span></button></div>
   </header>
   <div class="document-toolbar" id="document-toolbar" hidden><span id="document-kind"></span><span id="document-status" role="status"></span><div class="toolbar-spacer"></div><button class="quiet-button" data-action="open">${icon('open')}Open</button><button class="quiet-button" id="save-as">${icon('download')}Save as</button><button class="primary-button compact" id="save">${icon('save')}Save</button></div>
   <main id="panels">
     <section id="home-panel" aria-label="Home" class="home-panel">
-      <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Your files, your browser. Make yourself at home.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">⌘ O</span></button></div>
+      <div class="home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>What will you make today?</h1><p class="subtitle">Your files, your browser. Make yourself at home.</p></div><button class="primary-button" data-action="open">${icon('open')}Open file<span class="keyboard-hint" aria-hidden="true">${openShortcut}</span></button></div>
       <section aria-labelledby="new-heading"><div class="section-heading"><h2 id="new-heading">Start something new</h2><span>Six tools. One place.</span></div><div class="create-grid">${editorKinds.map((kind) => `<button class="create-card ${kind}" data-kind="${kind}" aria-label="${editors[kind].action}"><span class="file-icon">${fileTile(kind)}</span><span class="card-title">${editors[kind].label}</span><span class="card-description">${editors[kind].description}</span><span class="card-action">${editors[kind].action}<span aria-hidden="true">↗</span></span></button>`).join('')}</div></section>
       <section class="recent-section" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">Recent files <span id="recent-count" class="count"></span></h2><label class="search-field">${icon('search')}<input id="recent-search" type="search" placeholder="Find a recent file" aria-label="Find a recent file" /></label></div><div id="recent-list" aria-live="polite"><p class="loading-recents">Loading your files…</p></div></section>
       <div class="drop-hint">${icon('open')}<div><strong>A place for all your files</strong><span>Drop a document anywhere to open it. DOCX, XLSX, PPTX, PDF, Markdown and HTML.</span></div><button class="quiet-button" data-action="open">Browse files</button></div>
@@ -793,18 +813,30 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) for (const tab of tabs.values()) if (tab.dirty) void autosave(tab)
 })
 
+function updateThemeButton(): void {
+  const current = effectiveTheme()
+  const button = document.querySelector<HTMLButtonElement>('#theme-button')!
+  button.innerHTML = icon(current === 'dark' ? 'moon' : 'sun')
+  button.setAttribute('aria-label', `Theme: ${current}`)
+  button.title = `Switch to ${current === 'dark' ? 'light' : 'dark'} theme`
+}
 function applyTheme(next: string): void {
   theme = next
   setTheme(theme)
-  document.querySelector('#theme-button')!.setAttribute('aria-label', `Theme: ${theme}`)
-  document
-    .querySelector('#theme-button')!
-    .setAttribute('title', `Theme: ${theme}. Click to change.`)
+  updateThemeButton()
   for (const tab of tabs.values()) tab.channel?.postMessage({ type: 'theme', theme })
 }
+darkScheme.addEventListener('change', () => {
+  if (theme === 'system') updateThemeButton()
+})
 document.querySelector<HTMLButtonElement>('#theme-button')!.onclick = () => {
-  const choices = ['system', 'light', 'dark']
-  applyTheme(choices[(choices.indexOf(theme) + 1) % choices.length])
+  applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark')
+  try {
+    localStorage.setItem(themeKey, theme)
+  } catch {
+    /* Private modes may refuse storage; the choice still applies to this visit. */
+  }
+  // Editor frames read the setting when they start.
   void platform.settings
     .set('theme', theme)
     .catch((error) => notice(`Could not save theme: ${messageForError(error)}`, true))
@@ -840,7 +872,18 @@ document.querySelector<HTMLButtonElement>('#ai-button')!.onclick = async () => {
 async function initialize(): Promise<void> {
   const navigationAtStart = navigationVersion
   try {
-    applyTheme(await platform.settings.get('theme', 'system'))
+    // Earlier releases kept the choice only in browser settings storage.
+    if (theme === 'system') {
+      const saved = await platform.settings.get('theme', 'system')
+      if (saved === 'light' || saved === 'dark') {
+        applyTheme(saved)
+        try {
+          localStorage.setItem(themeKey, saved)
+        } catch {
+          /* Storage refused: keep the theme for this visit only. */
+        }
+      }
+    }
   } catch (error) {
     notice(`Preferences could not load: ${messageForError(error)}`, true)
   }

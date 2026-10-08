@@ -5,14 +5,16 @@ import {
   Download,
   FileText,
   FolderOpen,
+  Moon,
   Presentation,
   Save,
   Sheet,
+  Sun,
   type IconNode,
 } from './vendor/lucide/icons'
 
 const paths: Record<
-  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'settings' | 'download' | 'search',
+  EditorKind | 'open' | 'close' | 'save' | 'sun' | 'moon' | 'settings' | 'download' | 'search',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -27,7 +29,8 @@ const paths: Record<
   open: stroked(FolderOpen),
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   save: stroked(Save),
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+  sun: stroked(Sun),
+  moon: stroked(Moon),
   settings:
     '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
   download: stroked(Download),
@@ -35,7 +38,7 @@ const paths: Record<
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {
-  return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
+  return `<svg class="icon ${className}" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
 }
 
 function stroked(node: IconNode): string {

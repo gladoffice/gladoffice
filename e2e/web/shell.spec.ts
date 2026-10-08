@@ -22,6 +22,10 @@ test('home is an immediately useful suite without accounts or external requests'
   await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()
   await expect(page.locator('iframe')).toHaveCount(0)
   expect(external).toEqual([])
+  // The paint timing entry is queued shortly after the frame is presented.
+  await expect
+    .poll(() => page.evaluate(() => performance.getEntriesByName('first-contentful-paint').length))
+    .toBeGreaterThan(0)
   const paints = await page.evaluate(() => ({
     fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0,
     wasm: performance
@@ -53,8 +57,8 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
   const frame = await editor(page, 'markdown')
   const text = frame.locator('.tiptap').first()
   await expect(text).toContainText('Working note')
-  await page.getByRole('button', { name: 'Theme: system', exact: true }).click()
-  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'Theme: light', exact: true }).click()
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark')
   await text.locator('p').last().click()
   await expect(text).toBeFocused()
   await page.keyboard.press('ControlOrMeta+End')
@@ -87,10 +91,10 @@ test('unsupported drops are reported without opening an empty editor', async ({ 
 
 test('settings stay local and AI settings require explicit intent', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Theme: system', exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'Theme: light', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.getByRole('button', { name: 'AI settings', exact: true }).click()
   await expect(page.locator('#ai-dialog')).toBeVisible()
   await expect(page.locator('#ai-panel')).not.toContainText('could not load')
