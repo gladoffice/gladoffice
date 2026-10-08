@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: describe BYOK provider setup without hosted-account instructions.
 import type { AgentSkill, ToolDisplay } from '@genoffice/agent-core'
 import type {
   GroupRenderNode,
@@ -377,7 +379,7 @@ const TOOLS: AgentToolDef[] = [
         model: {
           type: 'string',
           description:
-            'Optional, defaults to the configured model. Genspark only — specify for special purposes: fal-bria-rmbg=background removal, fal-ai/recraft-clarity-upscale=upscale, flux-pro/outpaint=outpaint, fal-ai/image-editing/text-removal=remove text watermark',
+            'Optional model identifier supported by the configured image provider in GladOffice AI settings. Defaults to its configured model. Only request capabilities that the provider and this tool support.',
         },
         referenceImageUrls: {
           type: 'array',
@@ -400,14 +402,14 @@ const TOOLS: AgentToolDef[] = [
   {
     name: 'analyze_media',
     description:
-      'Analyze media content: understand images/audio/video (video and audio need Genspark or Gemini as the media provider). Pass media URLs (or local file paths) and analysis requirements; returns analysis text. Video supports extracting key points, structure, and time ranges — good for turning user material into usable deck content.',
+      'Analyze media using the provider configured in GladOffice AI settings, when this tool is available. Supported image, audio and video inputs depend on that provider. Pass supported media URLs or user-selected attachments and analysis requirements; returns analysis text. Browser tools cannot read arbitrary local filesystem paths.',
     inputSchema: {
       type: 'object',
       properties: {
         mediaUrls: {
           type: 'array',
           items: { type: 'string' },
-          description: 'List of media URLs or local file paths',
+          description: 'Supported media URLs or user-selected attachment references',
         },
         requirements: {
           type: 'string',
@@ -1068,7 +1070,7 @@ export function formatSlideDump(slide: RenderSlide): string {
   return `Canvas ${slide.widthPx}×${slide.heightPx}px (1 px = ${pxToEmu} EMU)\n${parts.join('\n---\n') || '(no elements on this page)'}${colorNote}`
 }
 
-/** tools that need a media provider: Genspark login + cloud tools, or a BYOK media key in Settings */
+/** Tools are exposed only when the configured provider and editor bridge support them. */
 function hiddenMediaTools(access: DeckAccess): Set<string> {
   const hidden = new Set<string>()
   if (access.imageGenAvailable?.() === false) hidden.add('generate_image')
@@ -1079,7 +1081,7 @@ function hiddenMediaTools(access: DeckAccess): Set<string> {
 function mediaToolsOffNote(hidden: Set<string>): string {
   if (hidden.size === 0) return ''
   const plural = hidden.size > 1
-  return `\n\nNote: ${[...hidden].join(' and ')} ${plural ? 'are' : 'is'} currently unavailable (no image/media provider: signed out of Genspark or cloud tools off, and no media API key in Settings). Do not call or promise ${plural ? 'them' : 'it'}; for imagery use image_search + insert_web_image instead.`
+  return `\n\nNote: ${[...hidden].join(' and ')} ${plural ? 'are' : 'is'} currently unavailable. Review the provider, API key and model in GladOffice AI settings; provider setup does not enable tools unsupported by this editor. Do not call or promise ${plural ? 'them' : 'it'}. Use another available tool or ask the user to supply an image.`
 }
 
 export function createSlidesSkill(access: DeckAccess): AgentSkill {
