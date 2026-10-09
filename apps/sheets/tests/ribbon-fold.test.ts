@@ -28,14 +28,21 @@ afterEach(() => {
   mounted = undefined
 })
 
-// jsdom has no layout: an open group is 200px wide, a folded one 80px.
+// jsdom has no layout: an open group is 200px wide (160px with icon-only buttons),
+// a folded one 80px.
 function layOut(ribbon: HTMLElement): void {
   Object.defineProperty(ribbon, 'clientWidth', { configurable: true, get: () => available })
   Object.defineProperty(ribbon, 'scrollWidth', {
     configurable: true,
     get: () =>
       [...ribbon.querySelectorAll(':scope > .ribbon-group')].reduce(
-        (sum, group) => sum + (group.classList.contains('folded') ? 80 : 200),
+        (sum, group) =>
+          sum +
+          (group.classList.contains('folded')
+            ? 80
+            : ribbon.classList.contains('compact')
+              ? 160
+              : 200),
         0,
       ),
   })
@@ -63,11 +70,11 @@ describe('ribbon folding', () => {
     await settle()
     expect(groups(mounted.target).filter((g) => g.classList.contains('folded'))).toHaveLength(0)
 
-    available = 200 * count - 300
+    available = 160 * count - 200
     resize!()
     await settle()
     const folded = groups(mounted.target).map((g) => g.classList.contains('folded'))
-    // 300px over; each fold saves 120px, so three groups fold, all at the end
+    // compact, still 200px over; each fold saves 80px, so three groups fold, all at the end
     expect(folded.filter(Boolean)).toHaveLength(3)
     expect(folded.slice(-3)).toEqual([true, true, true])
     expect(ribbon.scrollWidth).toBeLessThanOrEqual(ribbon.clientWidth)
@@ -82,7 +89,7 @@ describe('ribbon folding', () => {
     mounted = mountChromePart(Chrome, {})
     const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
     layOut(ribbon)
-    available = 200 * groups(mounted.target).length - 100
+    available = 160 * groups(mounted.target).length - 100
     resize!()
     await settle()
     const last = groups(mounted.target).at(-1)!
@@ -101,12 +108,40 @@ describe('ribbon folding', () => {
   })
 })
 
+describe('shrinking in stages', () => {
+  it('drops the labels under large buttons before folding any group', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    const count = groups(mounted.target).length
+    available = 200 * count - 20
+    resize!()
+    await settle()
+    expect(ribbon.classList.contains('compact')).toBe(true)
+    expect(groups(mounted.target).some((g) => g.classList.contains('folded'))).toBe(false)
+    available = 200 * count
+    resize!()
+    await settle()
+    expect(ribbon.classList.contains('compact')).toBe(false)
+  })
+
+  it('folds every group when even one is too wide for the window', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 80 * groups(mounted.target).length
+    resize!()
+    await settle()
+    expect(groups(mounted.target).every((g) => g.classList.contains('folded'))).toBe(true)
+  })
+})
+
 describe('an open folded group', () => {
   it('stays open while the workbook publishes new state', async () => {
     mounted = mountChromePart(Chrome, {})
     const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
     layOut(ribbon)
-    available = 200 * groups(mounted.target).length - 100
+    available = 160 * groups(mounted.target).length - 100
     resize!()
     await settle()
     click(groups(mounted.target).at(-1)!.querySelector<HTMLButtonElement>('.ribbon-group-fold')!)
@@ -130,7 +165,7 @@ describe('the AI gate', () => {
     mounted = mountChromePart(Chrome, {})
     const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
     layOut(ribbon)
-    available = 200 * groups(mounted.target).length - 300
+    available = 160 * groups(mounted.target).length - 300
     resize!()
     await settle()
     const folded = groups(mounted.target).filter((g) => g.classList.contains('folded'))

@@ -37,19 +37,24 @@
   // Excel, so no command scrolls out of reach.
   let ribbon: HTMLDivElement
   let folded = $state(0)
+  /** large buttons show icons only (their names stay in the tooltip and for screen readers) */
+  let compact = $state(false)
   let openGroup = $state<number | null>(null)
   let groupPop = $state<HTMLDivElement | null>(null)
   let popAt = $state({ left: 0, top: 0 })
   let fitting = 0
+  // Shrinks in Excel's order: labels under large buttons first, then whole groups
+  // from the right, all of them if even one is wider than the window.
   async function fit(): Promise<void> {
     const run = ++fitting
+    const overflows = () => ribbon.scrollWidth > ribbon.clientWidth + 1
     folded = 0
+    compact = false
     await tick()
-    while (
-      run === fitting &&
-      folded < groups.length - 1 &&
-      ribbon.scrollWidth > ribbon.clientWidth + 1
-    ) {
+    if (run !== fitting || !overflows()) return
+    compact = true
+    await tick()
+    while (run === fitting && folded < groups.length && overflows()) {
       folded++
       await tick()
     }
@@ -211,7 +216,7 @@
       {/each}
       <span class="ribbon-tabs-spacer"></span>
     </nav>
-    <div class="ribbon" data-ribbon-body="" bind:this={ribbon}>
+    <div class="ribbon" class:compact data-ribbon-body="" bind:this={ribbon}>
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =
           typeof group.label === 'function' ? group.label(chrome.context) : t(group.label)}
