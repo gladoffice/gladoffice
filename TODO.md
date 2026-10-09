@@ -24,6 +24,16 @@
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做          |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                          |
 
+## 范围收缩（2026-10-10，用户决定）
+
+用户确认：剩余工作砍范围，不追求一项不少（"没必要的就去掉"，写明理由）。给 Codex 的指令见 `handoff/PROMPT-CODEX-SCOPE-2026-10-10.zh.md`。
+
+- 6b Docs：原生 Svelte 界面已是入口；修完 Chromium 剩余失败、Docs 相关 E2E 在 Chromium 全绿即算 6b 完成。旧 React 代码不再作为完成条件；逐项行为测试的门槛取消；三引擎和 21 语言布局矩阵只在收口和发布前各跑一次。
+- Slides 兼容模式：过渡用，不再加功能；12 个桥接方法停做，已绿的分支可合入。退役标准见 `docs/spec/editors.md`。
+- PDF 28 项缺口：先不实现；Codex 列一张保留/去掉表（每项一句理由），用户批准后只做保留项。
+- Sheets 38 项测试缺口：不单独做；以后改到哪个功能顺手补测试。
+- 重点转向 9b（应用内 AI）和阶段 10（导出统一、CI、打包）。
+
 ## 功能对照（2026-10-09 审计）
 
 原版（GenOffice、gladoffice-pdf、artboard）每项用户可见功能的对照见 [`docs/spec/parity/`](docs/spec/parity/README.md)。规则：原有功能默认保留；确实没必要的可以去掉，但必须在表里写明理由；每个功能尽量有测试，修复或重写时一并补测试。

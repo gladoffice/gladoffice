@@ -142,9 +142,10 @@ provider is configured.
   - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
     (split alone covered 304 of 776 slides in the local corpus); other kinds import as
     fade.
-  - Compatibility mode retires only when the new editor's import covers the PPTX
-    corpus and every present row in `parity/slides.md` works with a behavior test.
-    All 139 audited `todo-8b` rows must be completed before retirement.
+  - Compatibility mode retires when the corpus sweep (`CORPUS_DIRS`) sends no deck to
+    it and the owner agrees. Until then it stays as it is: it gets no new features, and
+    `parity/slides.md` rows are kept, dropped with a reason, or left to it (user
+    decision, 2026-10-10).
   - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
     without importing). Editors send `{ type: 'import-report', mode, compat, items }`
     once after mounting a `.pptx`.
