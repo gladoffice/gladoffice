@@ -164,7 +164,7 @@ export default {
   importTables: 'Таблицы (теперь группы фигур)',
   importAnimations: 'Анимации',
   importSlides: 'Переходы и параметры слайдов',
-  importObjects: 'Диаграммы и другие объекты (не показаны)',
+  importObjects: 'Диаграммы (теперь изображения) и неподдерживаемые объекты',
   compat_chart: 'диаграммы',
   compat_smartart: 'SmartArt',
   compat_ole: 'встроенные объекты',

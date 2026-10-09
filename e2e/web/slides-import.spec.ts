@@ -62,10 +62,14 @@ test('a complex pptx opens in compatibility mode with a way back', async ({ page
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(1)
   await expect(frame.getByText('Quarterly numbers').first()).toBeVisible()
-  // the chart cannot be shown there, and the strip says so; one tab, in the same place
+  // the chart shows as a picture there (its data stays editable in compatibility mode)
+  await expect(
+    frame.locator('[data-el-type="image"] img[src^="data:image/svg+xml"]').first(),
+  ).toBeVisible()
+  // the strip says so; one tab, in the same place
   const imported = page.locator('[data-import-strip="imported"]')
   await imported.getByRole('button', { name: 'Details' }).click()
-  await expect(imported.getByText('Charts and other objects (not shown)')).toBeVisible()
+  await expect(imported.getByText('Charts (now pictures) and unsupported objects')).toBeVisible()
   await expect(page.locator('.tab')).toHaveCount(1)
   // and back again
   await imported.getByRole('button', { name: 'Open in compatibility mode' }).click()

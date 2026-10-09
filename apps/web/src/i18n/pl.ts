@@ -163,7 +163,7 @@ export default {
   importTables: 'Tabele (teraz grupy kształtów)',
   importAnimations: 'Animacje',
   importSlides: 'Przejścia i ustawienia slajdów',
-  importObjects: 'Wykresy i inne obiekty (nie są wyświetlane)',
+  importObjects: 'Wykresy (teraz obrazy) i nieobsługiwane obiekty',
   compat_chart: 'wykresy',
   compat_smartart: 'SmartArt',
   compat_ole: 'obiekty osadzone',

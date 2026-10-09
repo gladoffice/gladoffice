@@ -160,7 +160,7 @@ export default {
   importTables: 'ตาราง (ตอนนี้เป็นกลุ่มของรูปร่าง)',
   importAnimations: 'ภาพเคลื่อนไหว',
   importSlides: 'การเปลี่ยนสไลด์และการตั้งค่าสไลด์',
-  importObjects: 'แผนภูมิและวัตถุอื่น ๆ (ไม่แสดง)',
+  importObjects: 'แผนภูมิ (ตอนนี้เป็นรูปภาพ) และวัตถุที่ไม่รองรับ',
   compat_chart: 'แผนภูมิ',
   compat_smartart: 'SmartArt',
   compat_ole: 'วัตถุที่ฝังไว้',

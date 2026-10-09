@@ -161,7 +161,7 @@ export default {
   importTables: 'तालिकाएँ (अब आकृतियों के समूह)',
   importAnimations: 'एनिमेशन',
   importSlides: 'ट्रांज़िशन और स्लाइड सेटिंग',
-  importObjects: 'चार्ट और अन्य ऑब्जेक्ट (दिखाए नहीं गए)',
+  importObjects: 'चार्ट (अब चित्र) और असमर्थित ऑब्जेक्ट',
   compat_chart: 'चार्ट',
   compat_smartart: 'SmartArt',
   compat_ole: 'एम्बेडेड ऑब्जेक्ट',

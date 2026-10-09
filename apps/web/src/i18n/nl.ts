@@ -165,7 +165,7 @@ export default {
   importTables: 'Tabellen (nu groepen vormen)',
   importAnimations: 'Animaties',
   importSlides: 'Overgangen en diainstellingen',
-  importObjects: 'Grafieken en andere objecten (niet getoond)',
+  importObjects: 'Grafieken (nu afbeeldingen) en niet-ondersteunde objecten',
   compat_chart: 'grafieken',
   compat_smartart: 'SmartArt',
   compat_ole: 'ingesloten objecten',

@@ -168,7 +168,7 @@ export default {
   importTables: 'Tableaux (désormais des groupes de formes)',
   importAnimations: 'Animations',
   importSlides: 'Transitions et paramètres des diapositives',
-  importObjects: 'Graphiques et autres objets (non affichés)',
+  importObjects: 'Graphiques (désormais des images) et objets non pris en charge',
   compat_chart: 'graphiques',
   compat_smartart: 'SmartArt',
   compat_ole: 'objets incorporés',

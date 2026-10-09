@@ -172,4 +172,20 @@ describe('compatibility mode', () => {
       order: 1,
     })
   })
+
+  it('a chart opened in the new Slides anyway shows as a picture', async () => {
+    const bytes = new Uint8Array(readFileSync(resolve(repo, 'fixtures/generated/chart-deck.pptx')))
+    const { doc, report } = await importPptx(bytes)
+    expect(report.compat.map((r) => r.code)).toEqual(['chart'])
+    const chart = doc.pages[0]!.elements.find((e) => e.type === 'image')
+    expect(chart).toBeTruthy()
+    const src = (chart as { src: string }).src
+    expect(src).toMatch(/^data:image\/svg\+xml;base64,/)
+    const svg = Buffer.from(src.split(',')[1]!, 'base64').toString()
+    // three bars, the category labels, nothing that could run
+    expect(svg.match(/<rect /g)!.length).toBeGreaterThanOrEqual(3)
+    expect(svg).toContain('>Q2<')
+    expect(svg).not.toMatch(/<script|on\w+=/i)
+    expect(report.items.find((i) => i.code === 'object.chart')?.severity).toBe('approx')
+  })
 })

@@ -153,7 +153,7 @@ export default {
   importTables: '表格（现为形状组）',
   importAnimations: '动画',
   importSlides: '切换效果和幻灯片设置',
-  importObjects: '图表和其他对象（未显示）',
+  importObjects: '图表（现为图片）和不支持的对象',
   compat_chart: '图表',
   compat_smartart: 'SmartArt',
   compat_ole: '嵌入对象',

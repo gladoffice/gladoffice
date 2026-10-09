@@ -48,6 +48,7 @@ import {
   buildRenderSlide,
   imageSizeFromBytes,
   type ArrowEndRender,
+  type ChartRenderNode,
   type FontMetricsProvider,
   type GroupRenderNode,
   type PictureRenderNode,
@@ -59,6 +60,7 @@ import {
   type ShapeRenderNode,
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
+import { chartSvg } from './chart-svg'
 import { compatReasons, type CompatReason } from './compat'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
@@ -741,9 +743,21 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
       return groupNode(node as GroupRenderNode, ctx)
     case 'table':
       return tableNode(node as TableRenderNode, ctx)
-    case 'chart':
-      note(ctx, 'object.chart', 'lost', ctx.byId.get(node.sourceId)?.name)
-      return null
+    case 'chart': {
+      // drawn as a picture; compatibility mode keeps the chart's data editable
+      const name = ctx.byId.get(node.sourceId)?.name
+      note(ctx, 'object.chart', 'approx', name)
+      const { x, y, w, h } = node.box
+      return createImage({
+        src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartSvg(node as ChartRenderNode)))}`,
+        x: round(x),
+        y: round(y),
+        width: round(w),
+        height: round(h),
+        naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
+        ...(name ? { name } : {}),
+      })
+    }
     default:
       note(ctx, 'object.unsupported', 'lost', ctx.byId.get(node.sourceId)?.name)
       return null
