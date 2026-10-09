@@ -21,7 +21,6 @@ import {
   type LineCap,
   type Page,
   type Shadow,
-  type ShapeElement,
   type TextElement,
   type TextRun,
 } from '@gladoffice/artboard/model'

@@ -24,7 +24,7 @@ const deck = () => {
 describe('paragraph properties survive editing, save and export', () => {
   it('stay canonical: kept without run overrides, dropped when equal to the box', () => {
     const el = deck()
-    expect(el.paragraphs!.map(({ runs, ...p }) => p)).toEqual([
+    expect(el.paragraphs!.map(({ runs: _runs, ...p }) => p)).toEqual([
       { align: 'center', spaceAfter: 12 },
       { level: 1 },
       // left is the box's own alignment

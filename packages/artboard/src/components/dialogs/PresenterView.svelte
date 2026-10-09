@@ -35,7 +35,8 @@
     editor.setPageIndex(show.index)
   }
   const onKey = (e: KeyboardEvent) => {
-    if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return
+    if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter'))
+      return
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(nextIndex)
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(prevIndex)
     else if (e.key === 'Home') go(stepShown(show.doc.pages, -1, 1))
@@ -96,7 +97,6 @@
   })
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   bind:this={root}
   data-presenter
@@ -151,7 +151,11 @@
         {#if next}
           {@const height = pageHeight(show.doc, next)}
           {@const scale = 260 / show.doc.width}
-          <div class="overflow-hidden rounded" style:width="260px" style:height="{height * scale}px">
+          <div
+            class="overflow-hidden rounded"
+            style:width="260px"
+            style:height="{height * scale}px"
+          >
             <div style:transform="scale({scale})" style:transform-origin="top left">
               <PageRenderer page={next} width={show.doc.width} {height} />
             </div>
