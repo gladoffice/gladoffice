@@ -3,10 +3,13 @@ import { platform, type EditorHandle, type EditorKind, type EditorContext } from
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
 import { focusClickedEditable } from './editable-focus'
+import { installFocusGuard } from './focus-guard'
 import { isLang } from '@gladoffice/i18n'
 import { setAiAvailable, setTheme, type EditorToShell, type ShellToEditor } from './protocol'
 import { applyDocumentLanguage } from './language'
 import './ai-gate.css'
+
+const focusGuard = installFocusGuard(window)
 
 interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -150,8 +153,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // GenOffice renderers listen through their desktop-API language hooks.
       window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }))
     } else if (data.type === 'ai') setAiAvailable(data.available)
-    else if (data.type === 'focus') handle?.focus?.()
-    else if (data.type === 'dispose') {
+    else if (data.type === 'focus') {
+      focusGuard.handOver(() => handle?.focus?.())
+    } else if (data.type === 'dispose') {
       disposed = true
       handle?.dispose()
       port?.close()
