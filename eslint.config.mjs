@@ -90,10 +90,10 @@ export default tseslint.config(
   // Svelte components (the artboard editor and its gallery), parsed with TypeScript
   ...svelte.configs['flat/recommended'].map((config) => ({
     ...config,
-    files: ['packages/artboard/**/*.svelte'],
+    files: ['packages/artboard/**/*.svelte', 'apps/sheets/**/*.svelte'],
   })),
   {
-    files: ['packages/artboard/**/*.svelte'],
+    files: ['packages/artboard/**/*.svelte', 'apps/sheets/**/*.svelte'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.svelte'] },

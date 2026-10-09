@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// svelte-check scope: the Svelte chrome and the modules it imports.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "src/chrome/**/*.ts",
+    "src/chrome/**/*.svelte",
+    "src/types/**/*.d.ts",
+    "src/renderer/env.d.ts"
+  ]
+}
