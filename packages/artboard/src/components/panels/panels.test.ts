@@ -9,6 +9,13 @@ import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import { createImage, createText } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
+import { openCanvasMenu } from '../canvas/contextMenu'
+
+// jsdom cannot decode images; an upload becomes this data URL.
+vi.mock('../../export/images', async (original) => ({
+  ...(await original<object>()),
+  importImageFile: async () => ({ src: 'data:image/png;base64,iVBORw0KGgo=', aspect: 1.5 }),
+}))
 
 beforeAll(() => {
   globalThis.IntersectionObserver = class {
@@ -33,15 +40,24 @@ beforeAll(() => {
 
 let dispose: (() => void) | undefined
 afterEach(() => {
+  stored.clear()
   dispose?.()
   dispose = undefined
   document.body.replaceChildren()
 })
 
+const stored = new Map<string, unknown>()
+
 async function open() {
   const host = document.body.appendChild(document.createElement('div'))
   const context = {
-    platform: { settings: { get: async (_: string, d: unknown) => d, set: async () => {} } },
+    platform: {
+      settings: {
+        get: async (key: string, fallback: unknown) =>
+          stored.has(key) ? stored.get(key) : fallback,
+        set: async (key: string, value: unknown) => void stored.set(key, value),
+      },
+    },
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
@@ -220,5 +236,62 @@ describe('design panels', () => {
     const family = (elements().find((el) => el.id === 'title') as { fontFamily?: string })
       .fontFamily
     expect(family?.toLowerCase()).toContain('noto serif')
+  })
+
+  it('uploads are kept by the host between sessions and insert on click', async () => {
+    const { button, host } = await open()
+    button('Uploads')!.click()
+    flushSync()
+    const input = host.querySelector<HTMLInputElement>('[aria-label="Uploads"] input[type="file"]')!
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [new File([new Uint8Array([1])], 'photo.png', { type: 'image/png' })],
+    })
+    // Svelte delegates change events to the root, so the event must bubble
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect((stored.get('artboard.uploads') as unknown[])?.length).toBe(1))
+    dispose?.()
+    document.body.replaceChildren()
+    // a new session reads the library back
+    const next = await open()
+    // the panel choice outlives the session; open it only if it is closed
+    if (!next.host.querySelector('[aria-label="Uploads"]')) next.button('Uploads')!.click()
+    flushSync()
+    await vi.waitFor(() =>
+      expect(
+        next.host.querySelector('[aria-label="Uploads"] [role="button"][draggable="true"]'),
+      ).not.toBeNull(),
+    )
+    next.host
+      .querySelector<HTMLElement>('[aria-label="Uploads"] [role="button"][draggable="true"]')!
+      .click()
+    flushSync()
+    expect(elements().at(-1)).toMatchObject({
+      type: 'image',
+      src: 'data:image/png;base64,iVBORw0KGgo=',
+    })
+  })
+
+  it('the canvas menu acts on the element under the pointer, and crops an image', async () => {
+    await open()
+    editor.addElements([
+      createText({ id: 'back', text: 'Back' }),
+      createImage({ id: 'front', src: 'data:image/png;base64,iVBORw0KGgo=' }),
+    ])
+    editor.clearSelection()
+    openCanvasMenu(10, 10, 'back')
+    flushSync()
+    const item = (name: string) =>
+      [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) =>
+        el.textContent?.trim().startsWith(name),
+      )!
+    item('Bring to front').click()
+    flushSync()
+    expect(elements().at(-1)!.id).toBe('back')
+    openCanvasMenu(10, 10, 'front')
+    flushSync()
+    item('Crop image').click()
+    flushSync()
+    expect(editor.croppingId).toBe('front')
   })
 })
