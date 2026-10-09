@@ -327,6 +327,17 @@ Two fields PowerPoint decks need most, both optional and absent by default
   way, so custom geometry no longer sends a deck to compatibility mode. A path is
   absolute commands and numbers only (M L H V C S Q T A Z), at most 20 000 characters;
   anything else is dropped on load.
+- Paragraph properties on `TextParagraph`, each optional and overriding the box for
+  that paragraph: `align`, `spaceBefore` and `spaceAfter` (px), and `level` (0–8, a list
+  indent of 1.4 em per level). They are what PowerPoint text needs most after runs
+  (spacing between bullets, a centred line in a left box, nested bullets).
+  - Canonical form: a property equal to the box's value goes; `paragraphs` stays while a
+    paragraph has a property, even when no run overrides anything.
+  - Editing keeps them: each paragraph block carries its properties (`data-para`), and
+    a new paragraph made with Enter takes them from the one it was split from, as in
+    word processors. Styling runs never touches them.
+  - The canvas, the SVG, PNG, PDF and HTML exports and PPTX import and export honour
+    them; there is no paragraph panel yet (PowerPoint decks bring them).
 - `serializeDoc` writes schema 3; `parseOab` reads 1, 2 and 3. Unknown values are
   dropped.
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
@@ -338,6 +349,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `pptx anchors and hidden slides round-trip`
   - `a shape draws its own path and exports it`
   - `pptx presets and freeforms import as paths`
+  - `paragraph properties survive editing, save and export`
+  - `pptx paragraph spacing, alignment and levels round-trip`
 
 ## Web & App design (`.oab`, kind `web` or `app`)
 

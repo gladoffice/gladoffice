@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
-import { hasOverrides, resolveStyle, runOverrides, RUN_STYLE_KEYS, textParagraphs } from './runs'
+import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
+import {
+  hasOverrides,
+  paragraphProps,
+  resolveStyle,
+  runOverrides,
+  RUN_STYLE_KEYS,
+  textParagraphs,
+} from './runs'
 
 /**
  * Between the in-place text editor (a contenteditable box) and the run model. The editor
@@ -31,6 +38,25 @@ export function runCss(el: TextElement, run: TextRunStyle): string {
     .join(';')
 }
 
+/** the CSS of a paragraph block: its own alignment, spacing and list level */
+export function paragraphCss(p: ParagraphProps): string {
+  return [
+    p.align && `text-align:${p.align}`,
+    // padding, not margins: PowerPoint adds space before and after, CSS margins collapse
+    p.spaceBefore && `padding-top:${p.spaceBefore}px`,
+    p.spaceAfter && `padding-bottom:${p.spaceAfter}px`,
+    p.level && `padding-inline-start:${p.level * 1.4}em`,
+  ]
+    .filter(Boolean)
+    .join(';')
+}
+
+/** the `data-para` value of a paragraph block, or undefined when it sets nothing */
+export function paragraphData(p: TextParagraph): string | undefined {
+  const own = paragraphProps(p as unknown as Record<string, unknown>)
+  return Object.keys(own).length ? JSON.stringify(own) : undefined
+}
+
 /** the `data-run` value of a run span: its overrides (`{}` for a run in the base style) */
 export function runData(run: TextRunStyle): string {
   return JSON.stringify(runOverrides(run))
@@ -52,6 +78,12 @@ export function writeEditorDom(host: HTMLElement, el: TextElement): void {
   host.replaceChildren(
     ...textParagraphs(el).map((p) => {
       const div = doc.createElement('div')
+      // a paragraph's properties ride on its block, so Enter copies them to the new one
+      const data = paragraphData(p)
+      if (data) {
+        div.dataset.para = data
+        div.style.cssText = paragraphCss(JSON.parse(data) as ParagraphProps)
+      }
       const runs = p.runs.filter((r) => r.text.length > 0)
       if (!runs.length) div.append(span(p.runs[0] ?? { text: '' }, doc.createElement('br')))
       else for (const r of runs) div.append(span(r, doc.createTextNode(r.text)))
@@ -84,7 +116,9 @@ function hasContent(n: Node): boolean {
   if (n.nodeType === 3) return (n as Text).data.length > 0
   if (n.nodeType !== 1) return false
   const e = n as Element
-  return e.nodeName === 'BR' || isBlock(e) || (e.textContent ?? '').length > 0 || !!e.querySelector('br')
+  return (
+    e.nodeName === 'BR' || isBlock(e) || (e.textContent ?? '').length > 0 || !!e.querySelector('br')
+  )
 }
 
 /** a `<br>` that is the last thing in its block only holds the line open */
@@ -139,6 +173,9 @@ function walk(
   onPoint?: (node: Node, offset: number, position: number) => void,
 ): { paragraphs: TextParagraph[]; length: number } {
   const lines: TextRun[][] = []
+  /** the properties of each line's paragraph block */
+  const props: ParagraphProps[] = []
+  let block: ParagraphProps = {}
   let cur: TextRun[] | null = null
   let len = 0
   const here = () => (cur ? len : lines.length ? len + 1 : 0)
@@ -146,6 +183,7 @@ function walk(
     if (lines.length) len += 1
     cur = []
     lines.push(cur)
+    props.push(block)
     return cur
   }
   const append = (ch: string, style: TextRunStyle) => {
@@ -181,18 +219,34 @@ function walk(
       } else lineBreak(styleOf(node, host))
       return
     }
-    const block = node !== host && isBlock(node)
-    if (block) cur = null
+    const isParagraph = node !== host && isBlock(node)
+    const outer = block
+    if (isParagraph) {
+      cur = null
+      const data = (node as HTMLElement).dataset?.para
+      if (data) {
+        try {
+          block = paragraphProps(JSON.parse(data) as Record<string, unknown>)
+        } catch {
+          // a damaged attribute sets nothing
+        }
+      }
+    }
     const kids = Array.from(node.childNodes)
     kids.forEach((kid, i) => {
       onPoint?.(node, i, here())
       visit(kid)
     })
     onPoint?.(node, kids.length, here())
-    if (block) cur = null
+    if (isParagraph) {
+      cur = null
+      block = outer
+    }
   }
   visit(host)
-  const paragraphs = lines.length ? lines.map((runs) => ({ runs })) : [{ runs: [{ text: '' }] }]
+  const paragraphs = lines.length
+    ? lines.map((runs, i) => ({ ...props[i], runs }))
+    : [{ runs: [{ text: '' }] }]
   return { paragraphs, length: len }
 }
 

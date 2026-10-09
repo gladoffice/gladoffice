@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { importStrip } from '../src/import-report'
+import { importStrip, readableList } from '../src/import-report'
 
 describe('the strip above an opened .pptx', () => {
+  it('lists slide numbers with separators in every language', () => {
+    expect(readableList('en', ['1', '2', '3', '5'])).toBe('1, 2, 3, and 5')
+    expect(readableList('zh', ['1', '2', '3', '5'])).toBe('1、2、3和5')
+  })
+
   it('has no details when the new Slides shows the deck as it is', () => {
     expect(importStrip(undefined)).toBeNull()
     expect(

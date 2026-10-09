@@ -281,7 +281,16 @@ const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 /** Every run written in full: the blank master has no text styles to inherit. */
 function paragraphs(el: TextElement): Paragraph[] {
   return textParagraphs(el).map((paragraph) => ({
-    align: el.align,
+    align: paragraph.align ?? el.align,
+    // a paragraph's own spacing (px) and list level (schema 3)
+    ...(paragraph.spaceBefore ? { spaceBefore: ptFromPx(paragraph.spaceBefore) } : {}),
+    ...(paragraph.spaceAfter ? { spaceAfter: ptFromPx(paragraph.spaceAfter) } : {}),
+    ...(paragraph.level
+      ? {
+          level: paragraph.level,
+          marL: Math.round(paragraph.level * 1.4 * ptFromPx(el.fontSize) * 12700),
+        }
+      : {}),
     lineHeight: Math.round((el.lineHeight / 1.2) * 100),
     ...(el.listStyle === 'bullet' ? { bullet: { type: 'char' as const, char: '•' } } : {}),
     ...(el.listStyle === 'number' ? { bullet: { type: 'number' as const } } : {}),

@@ -70,3 +70,11 @@ export function importStrip(summary: ImportSummary | undefined): ImportStrip | n
   }))
   return { kind: 'imported', features, details }
 }
+
+/**
+ * A list in the reader's language with its separators ("1, 3 and 5" in English):
+ * conjunction lists separate items everywhere, unit lists do not in Chinese.
+ */
+export function readableList(lang: string, items: string[]): string {
+  return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items)
+}

@@ -157,7 +157,7 @@ That drops overrides equal to the base and merges runs.
 | Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
 | Math                         | `rawXml` (E/types.ts:171)                                                          | fallback `text`                        | (c) hard trigger.                                                                                                                                        |
 
-**Paragraphs** (`Paragraph`, E/types.ts:299). First slice: element-level values come from
+**Paragraphs** (`Paragraph`, E/types.ts:299). Schema 3 gives `TextParagraph` its own `align`, `spaceBefore`, `spaceAfter` and `level`, so these import and export per paragraph; the box takes the most common alignment. A soft break keeps the spacing on the outer ends of its pptx paragraph. Line spacing stays per box. First slice: element-level values come from
 paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) fields on
 `TextParagraph` make it exact.
 

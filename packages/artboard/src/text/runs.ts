@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
+import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
 
 /**
  * The rich-text model of a text element (docs/spec/editors.md, Rich text): paragraphs of
@@ -75,7 +75,8 @@ export function paragraphsText(paragraphs: TextParagraph[]): string {
 /** the font families a text element draws with */
 export function textFamilies(el: TextElement): string[] {
   const out = new Set([el.fontFamily])
-  for (const p of el.paragraphs ?? []) for (const r of p.runs) if (r.fontFamily) out.add(r.fontFamily)
+  for (const p of el.paragraphs ?? [])
+    for (const r of p.runs) if (r.fontFamily) out.add(r.fontFamily)
   return [...out]
 }
 
@@ -86,6 +87,34 @@ export function allRuns(el: TextElement): TextRun[] {
 
 const sameOverrides = (a: TextRunStyle, b: TextRunStyle) =>
   RUN_STYLE_KEYS.every((k) => a[k] === b[k])
+
+export const PARAGRAPH_KEYS = [
+  'align',
+  'spaceBefore',
+  'spaceAfter',
+  'level',
+] as const satisfies readonly (keyof ParagraphProps)[]
+
+/** A paragraph's own properties: valid ones that differ from the box (`el`), if given. */
+export function paragraphProps(
+  p: Record<string, unknown> | undefined,
+  el?: Pick<TextElement, 'align'>,
+): ParagraphProps {
+  const out: ParagraphProps = {}
+  if (!p) return out
+  if (ALIGNS.has(p.align as string) && p.align !== el?.align)
+    out.align = p.align as TextParagraph['align']
+  for (const k of ['spaceBefore', 'spaceAfter'] as const) {
+    const v = p[k]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 2000) out[k] = v
+  }
+  const level = p.level
+  if (typeof level === 'number' && Number.isInteger(level) && level > 0 && level <= 8)
+    out.level = level
+  return out
+}
+const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
+const hasProps = (p: ParagraphProps) => PARAGRAPH_KEYS.some((k) => p[k] !== undefined)
 
 /**
  * Bring `el.paragraphs` into canonical form and refresh `el.text` (mutates `el`):
@@ -126,15 +155,29 @@ export function normalizeText(el: TextElement): void {
     }
     return merged
   })
-  const paragraphs = runs.map((line) => ({ runs: line }))
+  // paragraph properties stay with their paragraph, minus those equal to the box
+  const props = paras.map((p) => paragraphProps(p as unknown as Record<string, unknown>, el))
+  const paragraphs = runs.map((line, i) => ({ ...props[i], runs: line }))
   el.text = paragraphsText(paragraphs)
-  if (runs.some((line) => line.some(hasOverrides))) el.paragraphs = paragraphs
+  if (runs.some((line) => line.some(hasOverrides)) || props.some(hasProps))
+    el.paragraphs = paragraphs
   else delete el.paragraphs
 }
 
 /** Replace the element's content with these paragraphs (canonicalised; mutates `el`). */
 export function setParagraphs(el: TextElement, paragraphs: TextParagraph[]): void {
-  el.paragraphs = paragraphs.map((p) => ({ runs: p.runs.map((r) => ({ ...r })) }))
+  el.paragraphs = paragraphs.map((p) => ({
+    ...paragraphProps(p as unknown as Record<string, unknown>),
+    runs: p.runs.map((r) => ({ ...r })),
+  }))
+  normalizeText(el)
+}
+
+/** Align the whole box: paragraphs aligned on their own follow it (mutates `el`). */
+export function alignBox(el: TextElement, align: TextElement['align']): void {
+  el.align = align
+  if (!el.paragraphs) return
+  el.paragraphs = el.paragraphs.map(({ align: _own, ...p }) => p)
   normalizeText(el)
 }
 
@@ -157,7 +200,8 @@ function splitAt(el: TextElement, start: number, end: number) {
       const cuts = [a, Math.min(Math.max(start, a), b), Math.min(Math.max(end, a), b), b]
       for (let i = 0; i < 3; i++) {
         const [s, e] = [cuts[i], cuts[i + 1]]
-        if (e > s) out.push({ run: { ...run, text: run.text.slice(s - a, e - a) }, inside: i === 1 })
+        if (e > s)
+          out.push({ run: { ...run, text: run.text.slice(s - a, e - a) }, inside: i === 1 })
       }
       // an empty paragraph is inside a range that spans its line
       if (a === b) out.push({ run: { ...run }, inside: start <= a && a <= end && start < end })
@@ -178,8 +222,12 @@ export function styleRange(
 ): void {
   if (end <= start) return
   const fn = typeof patch === 'function' ? patch : () => patch
-  const paragraphs = splitAt(el, start, end).map((pieces) => ({
-    runs: pieces.map(({ run, inside }) => (inside ? { ...run, ...fn(resolveStyle(el, run)) } : run)),
+  const own = textParagraphs(el)
+  const paragraphs = splitAt(el, start, end).map((pieces, i) => ({
+    ...own[i],
+    runs: pieces.map(({ run, inside }) =>
+      inside ? { ...run, ...fn(resolveStyle(el, run)) } : run,
+    ),
   }))
   setParagraphs(el, paragraphs)
 }
@@ -195,6 +243,7 @@ export function styleWhole(
 ): void {
   const fn = typeof patch === 'function' ? patch : () => patch
   const runs = el.paragraphs?.map((p) => ({
+    ...p,
     runs: p.runs.map((r) => {
       const own = fn(resolveStyle(el, r))
       const next: TextRun = { ...r }
@@ -214,6 +263,7 @@ export function clearRunStyles(el: TextElement, keys: readonly RunStyleKey[] = R
   setParagraphs(
     el,
     el.paragraphs.map((p) => ({
+      ...p,
       runs: p.runs.map((r) => {
         const next: TextRun = { ...r }
         for (const k of keys) delete next[k]
@@ -246,6 +296,7 @@ export function rangeStyle(el: TextElement, start: number, end: number): TextRun
 export function scaleRunSizes(el: TextElement, factor: number, min: number): void {
   if (!el.paragraphs) return
   el.paragraphs = el.paragraphs.map((p) => ({
+    ...p,
     runs: p.runs.map((r) =>
       r.fontSize === undefined ? r : { ...r, fontSize: Math.max(min, r.fontSize * factor) },
     ),
@@ -271,6 +322,7 @@ export function mapRunColors(el: TextElement, fn: (color: string) => string): vo
   setParagraphs(
     el,
     el.paragraphs.map((p) => ({
+      ...p,
       runs: p.runs.map((r) => (r.color === undefined ? r : { ...r, color: fn(r.color) })),
     })),
   )
@@ -288,6 +340,7 @@ export function replaceText(el: TextElement, fn: (text: string) => string): void
     return
   }
   const paragraphs = el.paragraphs.map((p) => ({
+    ...p,
     runs: p.runs.map((r) => ({ ...r, text: fn(r.text) })),
   }))
   if (paragraphsText(paragraphs) === whole) setParagraphs(el, paragraphs)
@@ -339,7 +392,7 @@ export function sanitizeParagraphs(el: TextElement): void {
       }
       clean.push(run as unknown as TextRun)
     }
-    paragraphs.push({ runs: clean })
+    paragraphs.push({ ...paragraphProps(p as Record<string, unknown>), runs: clean })
   }
   if (paragraphsText(paragraphs) !== el.text) return fail()
   setParagraphs(el, paragraphs)

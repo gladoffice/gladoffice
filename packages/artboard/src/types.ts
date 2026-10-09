@@ -99,8 +99,19 @@ export interface TextRun extends TextRunStyle {
   text: string
 }
 
+/** the properties a paragraph may set for itself (schema 3); absent = the box's */
+export interface ParagraphProps {
+  align?: TextAlign
+  /** px */
+  spaceBefore?: number
+  /** px */
+  spaceAfter?: number
+  /** list indent level, 0–8 (1.4 em per level) */
+  level?: number
+}
+
 /** one line of the element's text (lists number paragraphs) */
-export interface TextParagraph {
+export interface TextParagraph extends ParagraphProps {
   runs: TextRun[]
 }
 
