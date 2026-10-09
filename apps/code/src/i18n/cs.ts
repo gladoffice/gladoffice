@@ -9,6 +9,7 @@ export default {
   plainText: 'Prostý text',
   position: 'Řádek {line}, sl. {col}',
   print: 'Tisk…',
+  diagram: 'Diagram',
   previewOf: 'Náhled souboru {name}',
   editorLabel: 'Text souboru {name}',
   notText:

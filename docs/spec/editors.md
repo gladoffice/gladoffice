@@ -281,7 +281,10 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   Previews run in a sandboxed iframe with scripts disabled and a CSP that blocks every
   load except our own fonts. SVG is sanitised before display. Markdown front matter is
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
-  fonts self-hosted); prices such as `$5 and 10$` stay text.
+  fonts self-hosted); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
+  as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
+  block that does not parse shows its error above its source). Diagrams and formulas
+  are document content and keep their own colours in both themes.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
   to a PDF.
@@ -295,4 +298,5 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `binary files are refused`
   - `Ctrl+P prints the rendered Markdown, not the app`
   - `markdown formulas render with self-hosted fonts`
+  - `mermaid diagrams render as images; a broken one shows its error`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.

@@ -9,6 +9,7 @@ export default {
   plainText: 'Texto sin formato',
   position: 'Ln {line}, Col {col}',
   print: 'Imprimir…',
+  diagram: 'Diagrama',
   previewOf: 'Vista previa de {name}',
   editorLabel: 'Texto de {name}',
   notText:

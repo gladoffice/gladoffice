@@ -24,6 +24,7 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
+  import { mermaidBlocks, renderDiagrams, type Diagrams } from './diagrams'
   import { containsMath, loadMath, type MathSupport } from './math'
   import { previewDocument, previewKindFor, printDocument, svgImageUrl } from './preview'
   import { codeHighlight, codeTheme } from './theme'
@@ -86,6 +87,23 @@
     previewKind === 'markdown' && containsMath(text) ? loadMath() : Promise.resolve(math)
   $effect(() => {
     if (!math) void mathFor(previewText).then((loaded) => (math = loaded))
+  })
+  // Mermaid loads the first time a Markdown file shows a diagram; renders are
+  // kept by source, and dropped once no block uses them.
+  const diagrams: Diagrams = new Map()
+  let diagramsDrawn = $state(0)
+  const drawDiagrams = async (text: string) => {
+    if (previewKind !== 'markdown') return
+    const blocks = mermaidBlocks(text)
+    if (!blocks.length) return
+    const changed = await renderDiagrams(blocks, diagrams)
+    for (const source of diagrams.keys()) if (!blocks.includes(source)) diagrams.delete(source)
+    if (changed) diagramsDrawn++
+  }
+  $effect(() => void drawDiagrams(previewText))
+  const extras = $derived.by(() => {
+    void diagramsDrawn
+    return { math, diagrams, diagramLabel: t('diagram') }
   })
   let previewTimer: number | undefined
   $effect(() => {
@@ -167,7 +185,7 @@
   // sandboxed without scripts, and the document's own CSP blocks every load
   // except our own fonts.
   async function print(): Promise<void> {
-    const loaded = await mathFor(current)
+    const [loaded] = await Promise.all([mathFor(current), drawDiagrams(current)])
     document.querySelector('iframe.code-print')?.remove()
     const frame = document.createElement('iframe')
     frame.className = 'code-print'
@@ -175,7 +193,7 @@
     frame.setAttribute('aria-hidden', 'true')
     frame.tabIndex = -1
     frame.addEventListener('load', () => frame.contentWindow?.print(), { once: true })
-    frame.srcdoc = printDocument(name, current, loaded)
+    frame.srcdoc = printDocument(name, current, { ...extras, math: loaded })
     document.body.append(frame)
   }
 
@@ -257,7 +275,7 @@
           <iframe
             title={t('previewOf', { name })}
             sandbox="allow-same-origin"
-            srcdoc={previewDocument(previewKind, previewText, math)}
+            srcdoc={previewDocument(previewKind, previewText, extras)}
           ></iframe>
         {/if}
       </div>

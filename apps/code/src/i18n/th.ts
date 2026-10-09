@@ -9,6 +9,7 @@ export default {
   plainText: 'ข้อความธรรมดา',
   position: 'บรรทัด {line}, คอลัมน์ {col}',
   print: 'พิมพ์…',
+  diagram: 'แผนภาพ',
   previewOf: 'ตัวอย่างของ {name}',
   editorLabel: 'ข้อความของ {name}',
   notText: '“{name}” ไม่ใช่ไฟล์ข้อความแบบ UTF-8 หรือ UTF-16 จึงแก้ไขที่นี่ไม่ได้',

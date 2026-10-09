@@ -3,7 +3,16 @@
 // a document can neither run scripts nor make network requests.
 import DOMPurify from 'dompurify'
 import { Marked, marked } from 'marked'
+import type { Diagrams } from './diagrams'
 import type { MathSupport } from './math'
+
+/** What the preview renders beyond plain Markdown, once loaded. */
+export interface PreviewExtras {
+  math?: MathSupport
+  diagrams?: Diagrams
+  /** the alt text of a rendered diagram, in the reader's language */
+  diagramLabel?: string
+}
 import { extensionOf } from './languages'
 
 export type PreviewKind = 'markdown' | 'html' | 'svg'
@@ -15,6 +24,27 @@ export function previewKindFor(name: string): PreviewKind | null {
   if (extension === 'svg') return 'svg'
   return null
 }
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** A rendered Mermaid block becomes an image; one still rendering stays source. */
+function diagramRenderer(diagrams: Diagrams, label: string) {
+  return {
+    renderer: {
+      code({ text, lang }: { text: string; lang?: string }): string | false {
+        if (lang?.trim() !== 'mermaid') return false
+        const diagram = diagrams.get(text)
+        if (diagram && 'svg' in diagram)
+          return `<p><img class="diagram" alt="${escapeHtml(label)}" src="${svgDataUrl(diagram.svg)}"></p>\n`
+        const note = diagram ? `<p class="diagram-error">${escapeHtml(diagram.error)}</p>` : ''
+        return `${note}<pre><code class="language-mermaid">${escapeHtml(text)}</code></pre>\n`
+      },
+    },
+  }
+}
+
+const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
 // Inline images (data:/blob:) still show; nothing leaves the page.
 const policy =
@@ -30,10 +60,12 @@ const frontMatter = /^\uFEFF?(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(\r?\n|$)/
 export function previewDocument(
   kind: 'markdown' | 'html',
   text: string,
-  math?: MathSupport,
+  { math, diagrams, diagramLabel = 'Diagram' }: PreviewExtras = {},
 ): string {
   if (kind === 'html') return `<!doctype html>${head}${text}`
-  const parser = math ? new Marked(math.extension) : marked
+  const parser = math || diagrams ? new Marked() : marked
+  if (math) parser.use(math.extension)
+  if (diagrams) parser.use(diagramRenderer(diagrams, diagramLabel))
   // KaTeX's MathML keeps the source formula in <annotation>, plain text; never
   // annotation-xml, which can carry HTML.
   const html = DOMPurify.sanitize(parser.parse(text.replace(frontMatter, ''), { async: false }), {
@@ -47,11 +79,9 @@ export function previewDocument(
 /** A sanitised SVG as a data URL; as an image it cannot run script or load anything. */
 export function svgImageUrl(text: string): string {
   const svg = DOMPurify.sanitize(text, { USE_PROFILES: { svg: true, svgFilters: true } })
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  return svgDataUrl(svg)
 }
 
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const textStyle =
   '<style>body{margin:0;color:#000;background:#fff}pre{font:10pt/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}</style>'
 
@@ -60,9 +90,9 @@ const textStyle =
  * the text itself for anything else. Document content, so it never takes the
  * chrome theme.
  */
-export function printDocument(name: string, text: string, math?: MathSupport): string {
+export function printDocument(name: string, text: string, extras?: PreviewExtras): string {
   const kind = previewKindFor(name)
-  if (kind === 'markdown' || kind === 'html') return previewDocument(kind, text, math)
+  if (kind === 'markdown' || kind === 'html') return previewDocument(kind, text, extras)
   const title = `<title>${escapeHtml(name)}</title>`
   const body =
     kind === 'svg'

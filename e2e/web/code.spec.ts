@@ -90,6 +90,33 @@ test('markdown formulas render with self-hosted fonts', async ({ page }) => {
   expect(foreign).toEqual([])
 })
 
+test('mermaid diagrams render as images; a broken one shows its error', async ({ page }) => {
+  const foreign: string[] = []
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(page.url()).origin))
+      foreign.push(request.url())
+  })
+  await dropFile(
+    page,
+    'flow.md',
+    Buffer.from(
+      '# Flow\n\n```mermaid\ngraph TD\n  A[Start] --> B{Ready?}\n  B -->|Yes| C[Ship]\n```\n\n```mermaid\nnot a diagram ((\n```\n',
+    ),
+    'text/markdown',
+  )
+  await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  const image = preview.locator('img.diagram')
+  await expect(image).toHaveCount(1, { timeout: 20_000 })
+  await expect(image).toHaveAttribute('alt', 'Diagram')
+  // The image actually decoded: a real drawing, not a broken icon.
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(50)
+  await expect(preview.locator('.diagram-error')).toHaveCount(1)
+  expect(foreign).toEqual([])
+})
+
 test('html preview cannot run scripts', async ({ page }) => {
   await dropFile(
     page,

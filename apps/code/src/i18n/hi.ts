@@ -9,6 +9,7 @@ export default {
   plainText: 'सादा पाठ',
   position: 'पंक्ति {line}, स्तंभ {col}',
   print: 'प्रिंट करें…',
+  diagram: 'आरेख',
   previewOf: '{name} का पूर्वावलोकन',
   editorLabel: '{name} का टेक्स्ट',
   notText:

@@ -9,6 +9,7 @@ export default {
   plainText: '纯文本',
   position: '行 {line}，列 {col}',
   print: '打印…',
+  diagram: '图示',
   previewOf: '{name} 的预览',
   editorLabel: '{name} 的文本',
   notText: '“{name}”不是 UTF-8 或 UTF-16 编码的文本文件，因此无法在此编辑。',

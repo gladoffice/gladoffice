@@ -16,7 +16,7 @@ describe('math in the Markdown preview', () => {
     const page = previewDocument(
       'markdown',
       'Euler $e^{i\\pi}+1=0$.\n\n$$\n\\int_0^1 x\\,dx\n$$\n',
-      math,
+      { math },
     )
     expect(page).toContain('class="katex"')
     expect(page).toContain('katex-display')
@@ -25,7 +25,9 @@ describe('math in the Markdown preview', () => {
 
   it('leaves code, prices and broken formulas readable', async () => {
     const math = await loadMath()
-    const page = previewDocument('markdown', '`$x$` costs $5 and 10$; bad $\\frac{$ end', math)
+    const page = previewDocument('markdown', '`$x$` costs $5 and 10$; bad $\\frac{$ end', {
+      math,
+    })
     expect(page).toContain('<code>$x$</code>')
     expect(page).toContain('costs $5 and 10$')
     expect(page).not.toContain('<script')

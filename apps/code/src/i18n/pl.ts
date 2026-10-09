@@ -9,6 +9,7 @@ export default {
   plainText: 'Zwykły tekst',
   position: 'Wiersz {line}, kol. {col}',
   print: 'Drukuj…',
+  diagram: 'Diagram',
   previewOf: 'Podgląd: {name}',
   editorLabel: 'Tekst: {name}',
   notText:
