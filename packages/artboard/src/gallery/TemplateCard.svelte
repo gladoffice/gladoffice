@@ -16,6 +16,7 @@
   import { locale, localized, t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import TemplatePreview from './TemplatePreview.svelte'
+  import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -25,12 +26,18 @@
     meta,
     library,
     onOpen,
+    badges = DEFAULT_TEMPLATE_VIEW.badges,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
     /** open the template as a new design (the host decides how) */
     onOpen: (meta: TemplateMeta) => void | Promise<void>
+    /** facet ids whose badges the card shows (see facets.ts) */
+    badges?: string[]
   } = $props()
+
+  const shown = $derived(cardBadges(meta, badges))
+  const badgeText = (badge: CardBadge) => (badge.raw ? badge.text : t(badge.text, badge.params))
 
   const loc = $derived(localized(meta, locale.current))
   const category = $derived(t(library.categoryLabel?.(meta.category) ?? meta.category))
@@ -117,22 +124,23 @@
             '#ddd'})"
         ></div>
       {/if}
-      {#if meta.author}
-        <span
-          class="pointer-events-none absolute left-1.5 top-1.5 {BADGE}"
-          title={t('Made with {author}', { author: meta.author })}
-        >
-          {meta.author}
-        </span>
-      {/if}
-      {#if (meta.pageCount ?? 1) > 1 || meta.scroll}
-        <span class="pointer-events-none absolute right-1.5 top-1.5 flex gap-1">
-          {#if meta.scroll}<span class={BADGE}>{t('Long page')}</span>{/if}
-          {#if (meta.pageCount ?? 1) > 1}
-            <span class={BADGE}>{t('{count} pages', { count: meta.pageCount ?? 1 })}</span>
-          {/if}
-        </span>
-      {/if}
+      {#each ['start', 'end'] as const as corner (corner)}
+        {#if shown.some((badge) => badge.corner === corner)}
+          <span
+            class="pointer-events-none absolute top-1.5 flex gap-1 {corner === 'start'
+              ? 'left-1.5'
+              : 'right-1.5'}"
+          >
+            {#each shown.filter((badge) => badge.corner === corner) as badge (badge.text)}
+              <span
+                class={BADGE}
+                title={badge.title ? t(badge.title, badge.titleParams) : undefined}
+                >{badgeText(badge)}</span
+              >
+            {/each}
+          </span>
+        {/if}
+      {/each}
       <div
         class="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-scrim/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
       >
