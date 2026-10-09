@@ -2,6 +2,7 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+import { stepShown } from '../../utils/pages'
 import type { ArtboardDocument, GroupElement } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { extractAssets, pageSlugs } from './assets'
@@ -187,6 +188,19 @@ describe('buildHtmlFiles', () => {
     expect(html).toContain('<link rel="stylesheet" href="fonts/fonts.css">')
     expect(html).not.toMatch(/googleapis|gstatic/)
     expect(html).toContain('<title>Quarterly &lt;review&gt;</title>')
+  })
+
+  it('hidden slides are skipped when presenting', () => {
+    const d = deck()
+    d.pages[1].hidden = true
+    const html = text(buildHtmlFiles(d), 'index.html')
+    expect(html.match(/<section class="oab-slide"/g)).toHaveLength(2)
+    // the third slide is now the second
+    expect(html).toContain('href="#2"')
+    expect(html).not.toContain('href="#3"')
+    expect(stepShown(d.pages, 0, 1)).toBe(2)
+    expect(stepShown(d.pages, 2, -1)).toBe(0)
+    expect(stepShown(d.pages, 2, 1)).toBe(2)
   })
 
   it('site: one file per page, navigation points at the other files, scaled to the window', () => {

@@ -4,7 +4,7 @@
   import { ChevronLeft, ChevronRight, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight } from '../../utils/pages'
+  import { pageHeight, stepShown } from '../../utils/pages'
   import { safeLinkUrl } from '../../utils/links'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { oabPlayer } from '../../animation/player'
@@ -50,9 +50,15 @@
     nav = how
     index = Math.max(0, Math.min(count - 1, i))
   }
+  /** the next or previous page the talk shows (hidden slides are skipped) */
+  const nextIndex = $derived(stepShown(doc.pages, index, 1))
+  const prevIndex = $derived(stepShown(doc.pages, index, -1))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
-    if (!player?.next()) go(index + 1, 'forward')
+    if (!player?.next() && nextIndex !== index) go(nextIndex, 'forward')
+  }
+  const back = () => {
+    if (prevIndex !== index) go(prevIndex, 'back')
   }
 
   const poke = () => {
@@ -73,9 +79,9 @@
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
-      else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(index - 1)
-      else if (e.key === 'Home') go(0)
-      else if (e.key === 'End') go(count - 1, 'back')
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) back()
+      else if (e.key === 'Home') go(stepShown(doc.pages, -1, 1))
+      else if (e.key === 'End') go(stepShown(doc.pages, doc.pages.length, -1), 'back')
       else if (e.key === 'Escape') exit()
       else return
       e.preventDefault()
@@ -124,7 +130,7 @@
       return
     }
     // left part goes back, the rest forward (like most slide viewers)
-    if (e.clientX < window.innerWidth * 0.3) go(index - 1)
+    if (e.clientX < window.innerWidth * 0.3) back()
     else forward()
   }
 
@@ -172,8 +178,8 @@
     <button
       type="button"
       aria-label={t('Previous page')}
-      onclick={() => go(index - 1)}
-      disabled={index === 0}
+      onclick={back}
+      disabled={prevIndex === index}
       class="{ROUND_BTN} disabled:opacity-30"
     >
       <Icon icon={ChevronLeft} size={18} />
@@ -185,7 +191,7 @@
       type="button"
       aria-label={t('Next page')}
       onclick={forward}
-      disabled={index === count - 1 && !hasBuilds}
+      disabled={nextIndex === index && !hasBuilds}
       class="{ROUND_BTN} disabled:opacity-30"
     >
       <Icon icon={ChevronRight} size={18} />

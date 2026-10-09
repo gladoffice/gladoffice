@@ -588,6 +588,16 @@ class EditorStore {
     })
   }
 
+  /** a hidden slide is skipped when presenting (schema 3) */
+  setPageHidden(index: number, hidden: boolean) {
+    this.#mutate((d) => {
+      const page = d.pages[index]
+      if (!page) return
+      if (hidden) page.hidden = true
+      else delete page.hidden
+    })
+  }
+
   setPageBackground(fill: Fill, opts?: UpdateOpts) {
     this.#mutate((d) => {
       d.pages[this.pageIndex].background = fill

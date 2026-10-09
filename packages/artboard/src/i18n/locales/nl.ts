@@ -651,4 +651,11 @@ export default {
   Royal: 'Koninklijk',
   Earth: 'Aarde',
   'Mono blue': 'Monoblauw',
+  'Vertical align': 'Verticale uitlijning',
+  top: 'boven',
+  middle: 'midden',
+  bottom: 'onder',
+  'Hide slide': 'Dia verbergen',
+  'Show slide': 'Dia weergeven',
+  'Hidden slide': 'Verborgen dia',
 } satisfies Record<MessageKey, string>

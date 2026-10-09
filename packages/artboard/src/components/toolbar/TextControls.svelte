@@ -14,6 +14,9 @@
     TextAlignEnd,
     TextAlignJustify,
     TextAlignStart,
+    AlignVerticalJustifyCenter,
+    AlignVerticalJustifyEnd,
+    AlignVerticalJustifyStart,
     Underline,
     UnfoldVertical,
   } from 'lucide'
@@ -41,7 +44,18 @@
     justify: TextAlignJustify,
   }
 
+  type VerticalAlign = NonNullable<TextElement['verticalAlign']>
+  const VALIGN_ORDER: VerticalAlign[] = ['top', 'middle', 'bottom']
+  const VALIGN_ICONS = {
+    top: AlignVerticalJustifyStart,
+    middle: AlignVerticalJustifyCenter,
+    bottom: AlignVerticalJustifyEnd,
+  }
+
   const tx = $derived(els[0])
+  /** vertical alignment applies to fixed-height boxes only (schema 3) */
+  const fixedHeight = $derived(els.every((el) => el.autoHeight === false))
+  const valign = $derived(tx.verticalAlign ?? 'top')
   /** what the controls show: the selected text's common style while editing, else the box */
   const shown = $derived(shownStyle(tx))
   const bold = $derived((shown.fontWeight ?? 0) >= 600)
@@ -136,6 +150,18 @@
 >
   <Icon icon={ALIGN_ICONS[tx.align]} size={15} />
 </IconBtn>
+
+{#if fixedHeight}
+  <IconBtn
+    label="{t('Vertical align')}: {t(valign)} {t('(click to cycle)')}"
+    onclick={() =>
+      set({
+        verticalAlign: VALIGN_ORDER[(VALIGN_ORDER.indexOf(valign) + 1) % VALIGN_ORDER.length],
+      })}
+  >
+    <Icon icon={VALIGN_ICONS[valign]} size={15} />
+  </IconBtn>
+{/if}
 
 <Popover width={236}>
   {#snippet trigger(open)}

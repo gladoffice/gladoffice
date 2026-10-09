@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@gladoffice/ai-web": "*",
+    "@gladoffice/docx-engine": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/pptx-artboard": "*",
     "@gladoffice/ui": "*",

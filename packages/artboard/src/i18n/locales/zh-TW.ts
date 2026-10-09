@@ -641,4 +641,11 @@ export default {
   Royal: '皇家',
   Earth: '大地',
   'Mono blue': '單色藍',
+  'Vertical align': '垂直對齊',
+  top: '頂端對齊',
+  middle: '置中',
+  bottom: '底端對齊',
+  'Hide slide': '隱藏投影片',
+  'Show slide': '顯示投影片',
+  'Hidden slide': '已隱藏的投影片',
 } satisfies Record<MessageKey, string>

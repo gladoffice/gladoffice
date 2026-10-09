@@ -4,7 +4,7 @@
   import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight } from '../../utils/pages'
+  import { pageHeight, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -19,7 +19,10 @@
   const show = $state({ doc: untrack(() => editor.doc), index: untrack(() => editor.pageIndex) })
   const count = $derived(show.doc.pages.length)
   const page = $derived(show.doc.pages[show.index]!)
-  const next = $derived(show.doc.pages[show.index + 1])
+  /** the next and previous slides the talk shows (hidden ones are skipped) */
+  const nextIndex = $derived(stepShown(show.doc.pages, show.index, 1))
+  const prevIndex = $derived(stepShown(show.doc.pages, show.index, -1))
+  const next = $derived(nextIndex === show.index ? undefined : show.doc.pages[nextIndex])
   let started = Date.now()
   let elapsed = $state(0)
   let notesSize = $state(20)
@@ -33,10 +36,10 @@
   }
   const onKey = (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return
-    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(show.index + 1)
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(show.index - 1)
-    else if (e.key === 'Home') go(0)
-    else if (e.key === 'End') go(count - 1)
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(nextIndex)
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(prevIndex)
+    else if (e.key === 'Home') go(stepShown(show.doc.pages, -1, 1))
+    else if (e.key === 'End') go(stepShown(show.doc.pages, show.doc.pages.length, -1))
     else if (e.key === 'Escape') end()
     else return
     e.preventDefault()
@@ -184,16 +187,16 @@
         <button
           type="button"
           aria-label={t('Previous page')}
-          disabled={show.index === 0}
-          onclick={() => go(show.index - 1)}
+          disabled={prevIndex === show.index}
+          onclick={() => go(prevIndex)}
           class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700 disabled:opacity-40"
           ><Icon icon={ChevronLeft} size={18} /></button
         >
         <button
           type="button"
           aria-label={t('Next page')}
-          disabled={show.index === count - 1}
-          onclick={() => go(show.index + 1)}
+          disabled={nextIndex === show.index}
+          onclick={() => go(nextIndex)}
           class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700 disabled:opacity-40"
           ><Icon icon={ChevronRight} size={18} /></button
         >

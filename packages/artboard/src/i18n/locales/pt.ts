@@ -652,4 +652,11 @@ export default {
   Royal: 'Real',
   Earth: 'Terra',
   'Mono blue': 'Azul monocromático',
+  'Vertical align': 'Alinhamento vertical',
+  top: 'topo',
+  middle: 'meio',
+  bottom: 'base',
+  'Hide slide': 'Ocultar slide',
+  'Show slide': 'Mostrar slide',
+  'Hidden slide': 'Slide oculto',
 } satisfies Record<MessageKey, string>

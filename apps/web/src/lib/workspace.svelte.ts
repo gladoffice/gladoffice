@@ -10,7 +10,9 @@ import {
   type EditorHandle,
   type EditorKind,
   type EditorContext,
+  type ImportSummary,
   type OfficeFile,
+  type SlidesMode,
 } from '@gladoffice/platform'
 
 export interface EditorModule {
@@ -80,6 +82,12 @@ export class Tab {
   blank?: DesignBlank
   /** name, time and size of the file as opened: a second pick of it is this tab */
   openedAs?: { name: string; lastModified: number; size: number }
+  /** Slides: how a .pptx opens (the new Slides or compatibility mode) */
+  slidesMode: SlidesMode = 'auto'
+  /** Slides: what opening a .pptx found, shown above the editor */
+  importSummary = $state<ImportSummary | undefined>()
+  /** the next save asks where, even for an opened file (a rebuilt .pptx) */
+  saveAsFirst = false
 
   constructor(
     readonly id: string,
@@ -266,7 +274,8 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     if (tab.serialization) await tab.serialization
     const generation = tab.generation
     const file = await serialize(tab)
-    const saved = await saveWithUserGesture(file, saveAs)
+    const saved = await saveWithUserGesture(file, saveAs || tab.saveAsFirst)
+    tab.saveAsFirst = false
     tab.file = saved
     tab.title = saved.name
     tab.named = true
@@ -344,6 +353,22 @@ export async function closeTab(tab: Tab): Promise<void> {
   workspace.tabs.splice(index, 1)
   if (workspace.active === tab.id) activate(workspace.tabs.at(-1)?.id ?? 'home')
   scheduleSession()
+}
+
+/**
+ * Open a Slides tab's file again in the other Slides editor, in the same place in the
+ * tab bar. Closing asks about unsaved changes first.
+ */
+export async function reopenSlides(tab: Tab, mode: 'new' | 'compat'): Promise<void> {
+  const { file } = tab
+  if (!file) return
+  const index = workspace.tabs.indexOf(tab)
+  await closeTab(tab)
+  if (findTab(tab.id)) return
+  const next = createTab('slides', tab.file ?? file)
+  next.slidesMode = mode
+  workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
+  workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
 }
 
 /** Close a tab that failed to start and open the same file again. */
@@ -443,6 +468,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     const created = createTab((data.file && kindForFile(data.file)) || data.kind, data.file)
     // A derived copy exists nowhere yet: closing it asks to save.
     if (data.file) created.dirty = true
+  } else if (data.type === 'import-report') {
+    tab.importSummary = data.summary
+    // the new Slides rebuilds the file: the first save never overwrites it unasked
+    if (data.summary.mode === 'new' && tab.file) tab.saveAsFirst = true
   } else if (data.type === 'command') {
     if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as')
@@ -467,6 +496,7 @@ function connect(tab: Tab): void {
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
+      ...(tab.kind === 'slides' ? { slidesMode: tab.slidesMode } : {}),
       ai: ai.available,
     } satisfies ShellToEditor,
     location.origin,

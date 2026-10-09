@@ -157,7 +157,7 @@ test('an editor prefetched on Home can be opened for the first time offline', as
 for (const item of [
   { kind: 'docs' as const, action: 'New Doc', ready: '.tiptap' },
   { kind: 'sheets' as const, action: 'New Sheet', ready: '#univer-container canvas' },
-  { kind: 'slides' as const, action: 'New Slides', ready: '.stage-wrap .konvajs-content canvas' },
+  { kind: 'slides' as const, action: 'New Slides', ready: '[data-slide-rail]' },
   { kind: 'code' as const, action: 'New Text', ready: '.cm-content' },
 ]) {
   test(`${item.kind}: prefetched on Home, then created for the first time offline`, async ({

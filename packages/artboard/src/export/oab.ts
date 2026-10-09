@@ -6,15 +6,16 @@ import { safeLinkUrl } from '../utils/links'
 
 /**
  * .oab project files — plain JSON snapshots of the document model. Schema 2 added text
- * runs (`TextElement.paragraphs`); schema 1 files read as schema 2 without change.
+ * runs (`TextElement.paragraphs`), schema 3 `TextElement.verticalAlign` and `Page.hidden`;
+ * older files read as schema 3 without change (every addition is optional).
  */
 
 /** the schemas `parseOab` reads; it always returns the current one */
-const SCHEMAS = new Set([1, 2])
+const SCHEMAS = new Set([1, 2, 3])
 
 /** Serialize a document for saving (refreshes updatedAt). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, schema: 2, updatedAt: Date.now() }, null, 0)
+  return JSON.stringify({ ...doc, schema: 3, updatedAt: Date.now() }, null, 0)
 }
 
 const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group'])
@@ -53,6 +54,7 @@ const EFFECTS = new Set([
   'typewriter',
 ])
 const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
+const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 
 /** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
@@ -81,7 +83,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
           (a.trigger === 'auto' || a.trigger === 'click')
         if (!ok) delete el.animation
       }
-      if (el.type === 'text') sanitizeParagraphs(el)
+      if (el.type === 'text') {
+        sanitizeParagraphs(el)
+        if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
+          delete el.verticalAlign
+      }
       if (el.type === 'group') visit(el.children)
     }
   }
@@ -94,6 +100,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       delete p.height
     if (p.name !== undefined && typeof p.name !== 'string') delete p.name
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
+    if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     const tr = p.transition as Record<string, unknown> | undefined
     if (
       tr !== undefined &&
@@ -141,7 +148,7 @@ export function parseOab(text: string): ArtboardDocument {
   sanitizeExtras(doc)
   return {
     ...doc,
-    schema: 2,
+    schema: 3,
     createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,
     updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : now,
   }

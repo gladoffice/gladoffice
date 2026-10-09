@@ -83,7 +83,11 @@ export function buildHtmlFiles(
   let pageFiles: string[]
   if (kind === 'deck') {
     pageFiles = doc.pages.map(() => 'index.html')
-    const index = new Map(doc.pages.map((p, i) => [p.id, `#${i + 1}`]))
+    // hidden slides stay out of the talk (a link to one goes nowhere)
+    const shown = doc.pages.some((p) => !p.hidden)
+      ? doc.pages.flatMap((p, i) => (p.hidden ? [] : [i]))
+      : doc.pages.map((_, i) => i)
+    const index = new Map(shown.map((i, n) => [doc.pages[i].id, `#${n + 1}`]))
     files.set(
       'index.html',
       deckHtml({
@@ -91,14 +95,17 @@ export function buildHtmlFiles(
         fonts: withFonts,
         css: '',
         width: doc.width,
-        timelines,
-        slides: doc.pages.map((p, i) => ({
-          markup: renderPageMarkup(doc, i, (id) => index.get(id) ?? null),
-          height: pageHeight(doc, p),
-          transition: p.transition
-            ? transitionAnimation(p.transition.effect, p.transition.duration)
-            : undefined,
-        })),
+        timelines: shown.map((i) => timelines[i]),
+        slides: shown.map((i) => {
+          const p = doc.pages[i]
+          return {
+            markup: renderPageMarkup(doc, i, (id) => index.get(id) ?? null),
+            height: pageHeight(doc, p),
+            transition: p.transition
+              ? transitionAnimation(p.transition.effect, p.transition.duration)
+              : undefined,
+          }
+        }),
       }),
     )
   } else {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
@@ -95,6 +95,28 @@ describe('compatibility mode', () => {
         code,
       ).toContain(code)
     }
+  })
+
+  it('the E2E chart deck needs compatibility mode', async () => {
+    // fixtures/generated/chart-deck.pptx: a title and a chart; UPDATE_FIXTURES=1 rebuilds it
+    const path = resolve(repo, 'fixtures/generated/chart-deck.pptx')
+    if (process.env.UPDATE_FIXTURES) {
+      const opened = await openPptx(await createBlankPptx())
+      addElement(opened.deck.slides[0]!, {
+        kind: 'textbox',
+        offset: { x: 914400, y: 457200, cx: 9144000, cy: 914400 },
+        paragraphs: [{ runs: [{ text: 'Quarterly numbers', fontSize: 40, fontFamily: 'Inter' }] }],
+      })
+      addChart(opened, 0, {
+        kind: 'bar',
+        categories: ['Q1', 'Q2', 'Q3'],
+        series: [{ name: 'Sales', values: [3, 5, 4] }],
+        offset: { ...box, y: 1828800 },
+      })
+      writeFileSync(path, await savePptx(opened))
+    }
+    const reasons = compatReasons(await openPptx(new Uint8Array(readFileSync(path))))
+    expect(reasons.map((r) => r.code)).toEqual(['chart'])
   })
 
   it('placeholder-only deck opens in the new Slides', async () => {

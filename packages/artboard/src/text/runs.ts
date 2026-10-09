@@ -24,6 +24,15 @@ export type RunStyleKey = (typeof RUN_STYLE_KEYS)[number]
 /** a run's resolved look: the base style with its overrides applied */
 export type ResolvedRunStyle = Required<TextRunStyle>
 
+/**
+ * Where a fixed-height box's text block sits, as a fraction of the free height (schema 3):
+ * 0 top, 0.5 middle, 1 bottom. A box that grows with its text has no free height.
+ */
+export function verticalShift(el: TextElement): 0 | 0.5 | 1 {
+  if (el.autoHeight !== false) return 0
+  return el.verticalAlign === 'middle' ? 0.5 : el.verticalAlign === 'bottom' ? 1 : 0
+}
+
 /** the element's base style */
 export function baseStyle(el: TextElement): ResolvedRunStyle {
   return {

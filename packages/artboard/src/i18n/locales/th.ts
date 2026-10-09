@@ -644,4 +644,11 @@ export default {
   Royal: 'รอยัล',
   Earth: 'ดิน',
   'Mono blue': 'น้ำเงินโทนเดียว',
+  'Vertical align': 'การจัดแนวตั้ง',
+  top: 'บน',
+  middle: 'กึ่งกลาง',
+  bottom: 'ล่าง',
+  'Hide slide': 'ซ่อนสไลด์',
+  'Show slide': 'แสดงสไลด์',
+  'Hidden slide': 'สไลด์ที่ซ่อนอยู่',
 } satisfies Record<MessageKey, string>

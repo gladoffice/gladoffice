@@ -101,7 +101,8 @@ provider is configured.
     backgrounds, text boxes with every run's style, pictures with crop, flips and
     rotation (webp re-encoded as PNG; SVG rasterised by the browser), library shapes
     (presets, or custom geometry from the shape's path), lines with their arrowheads,
-    groups (flattened into their children) and speaker notes. Anything it cannot write is
+    groups (flattened into their children), links, entrance animations (typewriter
+    becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
@@ -305,6 +306,29 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `templates stay plain and validate`
   - `a text edit session with style commands is one undo step`
+
+### Schema 3: vertical alignment and hidden slides (8b step 6)
+
+Two fields PowerPoint decks need most, both optional and absent by default
+([pptx-mapping.md](pptx-mapping.md), Model extensions 2 and 5):
+
+- `TextElement.verticalAlign?: 'top' | 'middle' | 'bottom'`: where the text sits in a
+  fixed-height box (`autoHeight: false`). A box that grows with its text has nothing to
+  align. Titles in PowerPoint are centred this way. The canvas, the SVG, PNG and PDF
+  exports and the HTML export place the text alike. The text panel shows Top, Middle
+  and Bottom next to the horizontal alignment while the box has a fixed height.
+- `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
+  when presenting and in the HTML deck export. The slide rail dims it and its menu has
+  Hide slide / Show slide.
+- `serializeDoc` writes schema 3; `parseOab` reads 1, 2 and 3. Unknown values are
+  dropped.
+- PPTX import reads both (no more `text.vertical-align` approximation); export writes
+  `anchor` and `show="0"`.
+- **Acceptance:**
+  - `oab schema 3 migrates 1 and 2`
+  - `a fixed-height text box aligns its text top, middle or bottom`
+  - `hidden slides are skipped when presenting`
+  - `pptx anchors and hidden slides round-trip`
 
 ## Web & App design (`.oab`, kind `web` or `app`)
 

@@ -647,4 +647,11 @@ export default {
   Royal: 'Diraja',
   Earth: 'Bumi',
   'Mono blue': 'Biru mono',
+  'Vertical align': 'Penjajaran menegak',
+  top: 'atas',
+  middle: 'tengah',
+  bottom: 'bawah',
+  'Hide slide': 'Sembunyikan slaid',
+  'Show slide': 'Tunjukkan slaid',
+  'Hidden slide': 'Slaid tersembunyi',
 } satisfies Record<MessageKey, string>

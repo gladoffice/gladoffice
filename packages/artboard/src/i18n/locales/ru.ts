@@ -651,4 +651,11 @@ export default {
   Royal: 'Королевский',
   Earth: 'Земля',
   'Mono blue': 'Монохромный синий',
+  'Vertical align': 'Вертикальное выравнивание',
+  top: 'сверху',
+  middle: 'по центру',
+  bottom: 'снизу',
+  'Hide slide': 'Скрыть слайд',
+  'Show slide': 'Показать слайд',
+  'Hidden slide': 'Скрытый слайд',
 } satisfies Record<MessageKey, string>

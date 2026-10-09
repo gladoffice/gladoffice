@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Copy, Plus, Trash2 } from 'lucide'
+  import { Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
@@ -80,7 +80,7 @@
         <div
           class="w-4 pt-0.5 text-end text-[11px] tabular-nums {active
             ? 'font-semibold text-brand-600'
-            : 'text-ink-400'}"
+            : 'text-ink-400'} {page.hidden ? 'line-through' : ''}"
         >
           {i + 1}
         </div>
@@ -89,7 +89,10 @@
         role="button"
         tabindex="0"
         data-page-thumb
-        title={label('item', i + 1)}
+        data-hidden-slide={page.hidden || undefined}
+        title={page.hidden
+          ? `${label('item', i + 1)} · ${t('Hidden slide')}`
+          : label('item', i + 1)}
         draggable="true"
         ondragstart={(e) => {
           dragFrom = i
@@ -120,7 +123,11 @@
           ? 'ring-2 ring-brand-300'
           : ''}"
       >
-        <div class="flex {vertical ? '' : 'h-16'} items-center overflow-hidden rounded-md">
+        <div
+          class="flex {vertical ? '' : 'h-16'} items-center overflow-hidden rounded-md {page.hidden
+            ? 'opacity-40'
+            : ''}"
+        >
           <!-- a long web page shows its first screen -->
           <PageThumbnail
             {page}
@@ -144,6 +151,22 @@
           >
             <Icon icon={Copy} size={11} />
           </button>
+          {#if vertical}
+            <button
+              type="button"
+              data-hide-slide
+              title={page.hidden ? t('Show slide') : t('Hide slide')}
+              aria-label={page.hidden ? t('Show slide') : t('Hide slide')}
+              aria-pressed={!!page.hidden}
+              onclick={(e) => {
+                e.stopPropagation()
+                editor.setPageHidden(i, !page.hidden)
+              }}
+              class="{PAGE_BTN} hover:text-brand-600"
+            >
+              <Icon icon={page.hidden ? Eye : EyeOff} size={11} />
+            </button>
+          {/if}
           {#if doc.pages.length > 1}
             <button
               type="button"

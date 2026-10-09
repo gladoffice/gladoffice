@@ -43,7 +43,11 @@ describe('validator: text runs (schema 2)', () => {
     expect(validateDocument(doc(1, text({})), cat)).toEqual([])
     const runs = [{ runs: [{ text: 'Hello ' }, { text: 'world', fontWeight: 700, color: '#ff0000' }] }]
     expect(validateDocument(doc(2, text({ paragraphs: runs })), cat)).toEqual([])
-    expect(validateDocument(doc(3, text({})), cat).join()).toMatch(/schema/)
+    expect(validateDocument(doc(3, text({ verticalAlign: 'middle' })), cat)).toEqual([])
+    expect(validateDocument(doc(3, text({ verticalAlign: 'baseline' })), cat).join()).toMatch(
+      /verticalAlign/,
+    )
+    expect(validateDocument(doc(4, text({})), cat).join()).toMatch(/schema/)
   })
 
   it('checks run fonts, colours, sizes and that the runs join to the text', () => {

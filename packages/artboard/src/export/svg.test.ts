@@ -24,6 +24,29 @@ describe('scalePath', () => {
 describe('pageToSvg', () => {
   const doc = () => createDocument({ width: 400, height: 300 })
 
+  it('a fixed-height text box aligns its text top, middle or bottom', () => {
+    const baseline = (verticalAlign?: 'top' | 'middle' | 'bottom', autoHeight = false) => {
+      const d = doc()
+      d.pages[0].elements.push(
+        createText({
+          text: 'One line',
+          fontSize: 20,
+          lineHeight: 1,
+          height: 200,
+          autoHeight,
+          verticalAlign,
+        }),
+      )
+      return Number(parse(pageToSvg(d, 0)).querySelector('tspan')!.getAttribute('y'))
+    }
+    const top = baseline('top')
+    expect(baseline(undefined)).toBe(top)
+    expect(baseline('middle')).toBeCloseTo(top + 90, 5)
+    expect(baseline('bottom')).toBeCloseTo(top + 180, 5)
+    // a box that grows with its text has nothing to align
+    expect(baseline('bottom', true)).toBe(top)
+  })
+
   it('a page is an svg with its size, background and fonts', () => {
     const d = doc()
     d.pages[0].background = {

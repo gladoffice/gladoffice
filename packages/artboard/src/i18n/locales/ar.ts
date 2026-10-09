@@ -645,4 +645,11 @@ export default {
   Royal: 'ملكي',
   Earth: 'أرض',
   'Mono blue': 'أزرق أحادي',
+  'Vertical align': 'المحاذاة الرأسية',
+  top: 'أعلى',
+  middle: 'وسط',
+  bottom: 'أسفل',
+  'Hide slide': 'إخفاء الشريحة',
+  'Show slide': 'إظهار الشريحة',
+  'Hidden slide': 'شريحة مخفية',
 } satisfies Record<MessageKey, string>

@@ -649,4 +649,11 @@ export default {
   Royal: 'शाही',
   Earth: 'धरती',
   'Mono blue': 'मोनो नीला',
+  'Vertical align': 'लंबवत संरेखण',
+  top: 'ऊपर',
+  middle: 'मध्य',
+  bottom: 'नीचे',
+  'Hide slide': 'स्लाइड छिपाएँ',
+  'Show slide': 'स्लाइड दिखाएँ',
+  'Hidden slide': 'छिपी हुई स्लाइड',
 } satisfies Record<MessageKey, string>

@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { platform, type EditorHandle, type EditorKind, type EditorContext } from '@gladoffice/platform'
+import {
+  platform,
+  type DesignBlank,
+  type EditorContext,
+  type EditorHandle,
+  type EditorKind,
+  type ImportSummary,
+} from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
 import { focusClickedEditable } from './editable-focus'
@@ -10,6 +17,8 @@ import { applyDocumentLanguage } from './language'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
+/** a new Slides deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
+const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 /** exports waiting for the shell to save them */
 const exports = new Map<
   string,
@@ -172,14 +181,26 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     }
   }
   try {
-    const { mountEditor } = await loaders[message.kind]()
-    if (disposed) return
-    handle = await mountEditor(document.querySelector<HTMLElement>('#editor-root')!, {
+    // Slides is the new Slides (the artboard editor on a deck) unless a .pptx needs
+    // compatibility mode, which is GenOffice Slides (docs/spec/editors.md).
+    const slides = message.kind === 'slides'
+    const slidesMode = message.slidesMode ?? 'auto'
+    const newSlides = slides && slidesMode !== 'compat'
+    const root = document.querySelector<HTMLElement>('#editor-root')!
+    const blank =
+      message.blank ?? (newSlides && !message.file && !message.template ? NEW_DECK : undefined)
+    const context: EditorContext = {
       file: message.file,
       platform,
       lang,
       ...(message.template ? { template: message.template } : {}),
-      ...(message.blank ? { blank: message.blank } : {}),
+      ...(blank ? { blank } : {}),
+      ...(slides
+        ? {
+            slidesMode,
+            onImportReport: (summary) => send({ type: 'import-report', summary }),
+          }
+        : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       request: (command) => send({ type: 'command', command }),
@@ -190,7 +211,22 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
           exports.set(requestId, { resolve, reject })
           send({ type: 'export', requestId, file })
         }),
-    })
+    }
+    try {
+      const { mountEditor } = await loaders[newSlides ? 'design' : message.kind]()
+      if (disposed) return
+      handle = await mountEditor(root, context)
+      if (slides && !newSlides && message.file)
+        send({ type: 'import-report', summary: { mode: 'compat', compat: [], items: [] } })
+    } catch (error) {
+      if (!newSlides || (error as Error | undefined)?.name !== 'NeedsCompatibility') throw error
+      const compat = (error as Error & { compat: ImportSummary['compat'] }).compat
+      send({ type: 'import-report', summary: { mode: 'compat', compat, items: [] } })
+      root.replaceChildren()
+      const { mountEditor } = await loaders.slides()
+      if (disposed) return
+      handle = await mountEditor(root, context)
+    }
     if (disposed) {
       handle?.dispose()
       return

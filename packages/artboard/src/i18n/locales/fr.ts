@@ -650,4 +650,11 @@ export default {
   Royal: 'Royal',
   Earth: 'Terre',
   'Mono blue': 'Bleu monochrome',
+  'Vertical align': 'Alignement vertical',
+  top: 'haut',
+  middle: 'milieu',
+  bottom: 'bas',
+  'Hide slide': 'Masquer la diapositive',
+  'Show slide': 'Afficher la diapositive',
+  'Hidden slide': 'Diapositive masquée',
 } satisfies Record<MessageKey, string>

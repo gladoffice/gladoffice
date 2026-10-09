@@ -648,4 +648,11 @@ export default {
   Royal: 'Kerajaan',
   Earth: 'Tanah',
   'Mono blue': 'Biru monokrom',
+  'Vertical align': 'Perataan vertikal',
+  top: 'atas',
+  middle: 'tengah',
+  bottom: 'bawah',
+  'Hide slide': 'Sembunyikan slide',
+  'Show slide': 'Tampilkan slide',
+  'Hidden slide': 'Slide tersembunyi',
 } satisfies Record<MessageKey, string>

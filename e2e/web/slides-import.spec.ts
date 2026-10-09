@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// Opening PowerPoint files (docs/spec/editors.md, 8b step 5): the new Slides imports
+// a .pptx, compatibility mode (GenOffice Slides) takes the ones it cannot edit yet,
+// and the shell's strip switches between them.
+import { expect, test, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { fallbackFileApis, openFile, repoRoot } from './helpers'
+
+const simple = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+const chart = resolve(repoRoot, 'fixtures/generated/chart-deck.pptx')
+
+const slidesFrame = (page: Page) => page.frameLocator('iframe[data-editor-kind="slides"]').last()
+
+async function slidesReady(page: Page) {
+  await expect(page.locator('iframe[data-editor-kind="slides"]').last()).toBeVisible()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  return slidesFrame(page)
+}
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('New Slides opens a blank deck in the new Slides', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  const frame = await slidesReady(page)
+  await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(1)
+  await expect(frame.locator('textarea[data-speaker-notes]')).toBeVisible()
+  await expect(page.locator('[data-import-strip]')).toHaveCount(0)
+})
+
+test('placeholder-only deck opens in the new Slides', async ({ page }) => {
+  await openFile(page, simple)
+  const frame = await slidesReady(page)
+  await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(5)
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  // the titles' vertical centring is approximated: the strip says so, with details
+  const strip = page.locator('[data-import-strip="imported"]')
+  await expect(strip).toBeVisible()
+  await strip.getByRole('button', { name: 'Details' }).click()
+  await expect(strip.getByText('Text layout and formatting')).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('01_standard_business')
+})
+
+test('a complex pptx opens in compatibility mode with a way back', async ({ page }) => {
+  await openFile(page, chart)
+  const compat = await slidesReady(page)
+  await expect(compat.locator('.stage-wrap .konvajs-content canvas').first()).toBeVisible({
+    timeout: 30_000,
+  })
+  const strip = page.locator('[data-import-strip="compat"]')
+  await expect(strip).toContainText('charts')
+  await strip.getByRole('button', { name: 'Open in the new Slides anyway' }).click()
+  const frame = await slidesReady(page)
+  await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(1)
+  await expect(frame.getByText('Quarterly numbers').first()).toBeVisible()
+  // the chart cannot be shown there, and the strip says so; one tab, in the same place
+  const imported = page.locator('[data-import-strip="imported"]')
+  await imported.getByRole('button', { name: 'Details' }).click()
+  await expect(imported.getByText('Charts and other objects (not shown)')).toBeVisible()
+  await expect(page.locator('.tab')).toHaveCount(1)
+  // and back again
+  await imported.getByRole('button', { name: 'Open in compatibility mode' }).click()
+  await expect(page.locator('[data-import-strip="compat"]')).toContainText(
+    'open in compatibility mode',
+  )
+  await expect(page.locator('.tab')).toHaveCount(1)
+})
+
+test('a pptx edited in the new Slides saves as pptx after asking where', async ({
+  page,
+}, testInfo) => {
+  await openFile(page, simple)
+  const frame = await slidesReady(page)
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  // the first save asks where, suggesting the file's own name: cancel it
+  await page.evaluate(() => {
+    const w = window as Window & { suggested?: string[] }
+    w.suggested = []
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      configurable: true,
+      value: async (options: { suggestedName: string }) => {
+        w.suggested!.push(options.suggestedName)
+        throw new DOMException('The user aborted a request.', 'AbortError')
+      },
+    })
+  })
+  await frame.locator('body').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & { suggested?: string[] }).suggested))
+    .toEqual(['01_standard_business.pptx'])
+  // without a picker the save downloads a rebuilt PowerPoint file
+  await page.evaluate(() =>
+    Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined }),
+  )
+  const next = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const download = await next
+  expect(download.suggestedFilename()).toBe('01_standard_business.pptx')
+  const path = testInfo.outputPath('saved.pptx')
+  await download.saveAs(path)
+  const { unzipSync, strFromU8 } = await import('fflate')
+  const zip = unzipSync(new Uint8Array(await readFile(path)))
+  expect(Object.keys(zip).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(5)
+  expect(strFromU8(zip['ppt/slides/slide1.xml']!)).toContain('Q3 Business Review')
+})

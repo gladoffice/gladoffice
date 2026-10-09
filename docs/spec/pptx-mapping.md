@@ -543,11 +543,10 @@ packages/pptx-artboard/src/
 One file per direction while each stays readable; split one when it no longer does.
 The compatibility check (`compatReasons`) joins in step 5.
 
-The first import slice has no `TextElement.verticalAlign` yet. A middle- or
-bottom-anchored body is placed where the render tree's layout puts its text, with
-`autoHeight` on, and the report says `text.vertical-align` (approx). `importPptx`
-takes an optional `metrics` (`FontMetricsProvider`) so the browser can lay text out with
-real font metrics instead of the heuristic ones.
+A fixed-height body (autofit `none` or `shrink`) keeps its anchor as
+`TextElement.verticalAlign` (schema 3); a body that grows with its text (`resize`) has
+nothing to align. `importPptx` takes an optional `metrics` (`FontMetricsProvider`) so
+the browser can lay text out with real font metrics instead of the heuristic ones.
 
 `importPptx` needs `normalizeText` and `textParagraphs` (A/text/runs.ts), `cropGeometry`
 (A/utils/crop.ts) and id creation (A/utils/id.ts) at runtime. `@gladoffice/artboard`'s `.`
@@ -579,9 +578,9 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
    - `shadows and opacity export`
 3. **Page extensions and timing** (schema 3: `hidden`, `verticalAlign`; `notes` comes from 8b step 1).
    - `speaker notes survive export`
-   - `entrance animations map to pptx timing`
-   - `page links become slide jumps`
-   - `oab schema 3 migrates 1 and 2`
+   - `entrance animations map to pptx timing` (done, with transitions and their speed)
+   - `page links become slide jumps` (done; element links import too)
+   - `oab schema 3 migrates 1 and 2` (done, with `hidden` and `verticalAlign`)
 4. **Import:** text, pictures, shapes, backgrounds and decorations, with the report.
    - `pptx corpus imports with a report and no crash`: the three local decks, decks built
      by the engine, and an opt-in `CORPUS_DIRS` sweep as in

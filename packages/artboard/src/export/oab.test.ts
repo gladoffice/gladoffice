@@ -89,11 +89,33 @@ describe('.oab schema 2 (text runs)', () => {
 
   it('schema 1 documents load as schema 2 with the same text', () => {
     const doc = parseOab(v1('Hello\nworld'))
-    expect(doc.schema).toBe(2)
+    expect(doc.schema).toBe(3)
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('Hello\nworld')
     expect(el.paragraphs).toBeUndefined()
-    expect(JSON.parse(serializeDoc(doc)).schema).toBe(2)
+    expect(JSON.parse(serializeDoc(doc)).schema).toBe(3)
+  })
+
+  it('oab schema 3 migrates 1 and 2', () => {
+    for (const schema of [1, 2]) {
+      const doc = parseOab(v1('Title').replace('"schema":1', `"schema":${schema}`))
+      expect(doc.schema).toBe(3)
+      expect(doc.pages[0].hidden).toBeUndefined()
+      expect((doc.pages[0].elements[0] as TextElement).verticalAlign).toBeUndefined()
+    }
+    const doc = createDocument({ name: 'deck', width: 1920, height: 1080 })
+    doc.pages[0].hidden = true
+    doc.pages[0].elements.push(createText({ text: 'Centred', verticalAlign: 'middle' }))
+    const back = parseOab(serializeDoc(doc))
+    expect(back.pages[0].hidden).toBe(true)
+    expect((back.pages[0].elements[0] as TextElement).verticalAlign).toBe('middle')
+    // malformed values are dropped
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].hidden = 'yes'
+    raw.pages[0].elements[0].verticalAlign = 'baseline'
+    const cleaned = parseOab(JSON.stringify(raw))
+    expect(cleaned.pages[0].hidden).toBeUndefined()
+    expect((cleaned.pages[0].elements[0] as TextElement).verticalAlign).toBeUndefined()
   })
 
   it('per-run text styles survive save and export', () => {

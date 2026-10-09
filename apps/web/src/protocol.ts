@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { DesignBlank, EditorKind, OfficeFile, SaveResult } from '@gladoffice/platform'
+import type {
+  DesignBlank,
+  EditorKind,
+  ImportSummary,
+  OfficeFile,
+  SaveResult,
+  SlidesMode,
+} from '@gladoffice/platform'
 import type { Lang } from '@gladoffice/i18n'
 
 export type ShellToEditor =
@@ -11,6 +18,8 @@ export type ShellToEditor =
       lang: Lang
       template?: string
       blank?: DesignBlank
+      /** Slides: how a .pptx opens (the new Slides or compatibility mode) */
+      slidesMode?: SlidesMode
       ai: boolean
     }
   | { type: 'serialize'; requestId: string; background?: boolean }
@@ -43,6 +52,8 @@ export type EditorToShell =
   /** a blank document of a kind, or an unsaved one the editor derived (`file`) */
   | { type: 'new-document'; kind: EditorKind; file?: OfficeFile }
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
+  /** what opening a .pptx found, and which Slides editor shows it */
+  | { type: 'import-report'; summary: ImportSummary }
 
 /** Editor frames hide every AI surface until a provider is configured. */
 export function setAiAvailable(available: boolean): void {

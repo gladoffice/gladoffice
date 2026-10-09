@@ -3,7 +3,15 @@
 // both appear at once. Editors without one keep the native menu.
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
-import { editor, fallbackFileApis, openFile, repoRoot, type EditorRoot, type Kind } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  openFile,
+  openInCompatibilityMode,
+  repoRoot,
+  type EditorRoot,
+  type Kind,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -61,8 +69,9 @@ const custom: {
   },
   {
     kind: 'slides',
+    // GenOffice Slides' context menu: compatibility mode
     open: () => (page) =>
-      openFile(
+      openInCompatibilityMode(
         page,
         resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
       ),

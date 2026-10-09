@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import { t } from '../i18n/runtime.svelte'
   import { pageEditors } from '../page-editors'
+  import ImportStrip from './ImportStrip.svelte'
   import { workspace, retryTab, mountInPage, type Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
@@ -37,6 +38,9 @@
     <div class="editor-loading" role="status">
       <span class="spinner" aria-hidden="true"></span><span>{t('openingWorkspace')}</span>
     </div>
+  {/if}
+  {#if tab.kind === 'slides'}
+    <ImportStrip {tab} />
   {/if}
   {#if load}
     <div class="editor-page" data-editor-kind={tab.kind} bind:this={page}></div>

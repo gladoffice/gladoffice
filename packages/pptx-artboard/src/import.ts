@@ -27,11 +27,13 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
+  getElementLink,
   getSlideAnimations,
   getSlideHidden,
   getSlideNotes,
   getSlideTransition,
   openPptx,
+  type LinkTarget,
   type Paragraph,
   type PictureElement as PptxPicture,
   type Slide,
@@ -167,6 +169,8 @@ interface SlideContext {
   pictures: Array<{ el: ImageElement; mediaRef: string; slide: number }>
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
+  /** element links of the slide's top-level elements, by engine element id */
+  links: Map<string, LinkTarget>
   media: Map<string, Uint8Array>
 }
 
@@ -391,19 +395,12 @@ function textElement(
 
   const insets = layout?.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const x = box.x + insets.l
-  let y = box.y + insets.t
+  const y = box.y + insets.t
   const width = Math.max(1, box.w - insets.l - insets.r)
-  let height = Math.max(1, box.h - insets.t - insets.b)
-  let autoHeight = body.autofit === 'resize'
+  const height = Math.max(1, box.h - insets.t - insets.b)
+  // a box that grows with its text has nothing to align; a fixed one keeps its anchor
+  const autoHeight = body.autofit === 'resize'
   const anchor = layout?.anchor ?? body.anchor ?? 'top'
-  if (anchor !== 'top' && layout) {
-    // no vertical alignment in the artboard model yet: place the text where it lands
-    const content = layout.contentHeight
-    y += (height - content) * (anchor === 'middle' ? 0.5 : 1)
-    height = Math.max(1, content)
-    autoHeight = true
-    note(ctx, 'text.vertical-align', 'approx', name)
-  }
 
   const el = createText({
     x: round(x),
@@ -414,6 +411,7 @@ function textElement(
     align: p0.align ?? 'left',
     lineHeight: round(lineHeight * (1 - (body.lnSpcReduction ?? 0))),
     autoHeight,
+    ...(!autoHeight && anchor !== 'top' ? { verticalAlign: anchor } : {}),
     ...(listStyle ? { listStyle } : {}),
     ...(caps ? { textTransform: 'uppercase' as const } : {}),
     ...(name ? { name } : {}),
@@ -705,6 +703,17 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
   const src = ctx.byId.get(node.sourceId)
   const spid = el && src ? elementSpid(src) : null
   if (spid != null) ctx.bySpid.set(spid, el!)
+  const link = ctx.links.get(node.sourceId)
+  if (el && link) {
+    if (link.kind === 'action') note(ctx, 'link.action', 'approx', src?.name)
+    else if (link.kind === 'slide') {
+      const page = ctx.pageIds[link.slideIndex]
+      if (page) el.link = { page }
+    } else {
+      const url = safeLinkUrl(link.url)
+      if (url) el.link = { url }
+    }
+  }
   return el
 }
 
@@ -849,6 +858,11 @@ export async function importPptx(
       pictures,
       media: archive.entries,
       bySpid: new Map(),
+      links: new Map(),
+    }
+    for (const el of slide.elements) {
+      const link = getElementLink(opened, index, el.id)
+      if (link) ctx.links.set(el.id, link)
     }
     const render = buildRenderSlide(slide, deck.size, {
       fitWidthPx: width,
@@ -882,8 +896,8 @@ export async function importPptx(
       elements.push(el)
     }
     importAnimations(slide, ctx)
-    if (getSlideHidden(slide)) note(ctx, 'slide.hidden', 'info')
     const page: Page = { id: pageIds[index]!, background, elements }
+    if (getSlideHidden(slide)) page.hidden = true
     const t = transition(slide, ctx)
     if (t) page.transition = t
     const notes = getSlideNotes(archive, slide.path)

@@ -647,4 +647,11 @@ export default {
   Royal: '로열',
   Earth: '대지',
   'Mono blue': '모노 블루',
+  'Vertical align': '세로 정렬',
+  top: '위',
+  middle: '가운데',
+  bottom: '아래',
+  'Hide slide': '슬라이드 숨기기',
+  'Show slide': '슬라이드 숨기기 해제',
+  'Hidden slide': '숨겨진 슬라이드',
 } satisfies Record<MessageKey, string>
