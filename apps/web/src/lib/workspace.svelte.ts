@@ -505,6 +505,7 @@ export async function mountInPage(
             })
           }
         })()
+      else if (message.type === 'saved') handle?.saved?.(message.file)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') handle?.setAi?.(message.available)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)

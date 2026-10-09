@@ -279,8 +279,10 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
 - **Editor:** CodeMirror 6, with syntax modes for common languages, search, line
   numbers, soft wrap and the theme tokens.
 - **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
-  buttons for Find, Wrap lines and Preview (icons only on phones), and a syntax picker
-  for files whose name does not tell. The status bar shows line and column, syntax,
+  buttons for Find, Wrap lines, Check spelling (off by default) and Preview (icons only
+  on phones), an Outline of a Markdown file's headings that jumps to one, and a syntax
+  picker for files whose name does not tell. Saving under a new name (Untitled.txt →
+  notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
   encoding with its byte-order mark, and LF or CRLF.
 - **Preview:** Markdown, HTML and SVG get a split preview, which can be turned off.
   Previews run in a sandboxed iframe with scripts disabled and a CSP that blocks every

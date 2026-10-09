@@ -62,11 +62,23 @@
   const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
   // The file name and starting text are fixed for this editor's lifetime.
   const initialText = untrack(() => text)
-  const previewKind = untrack(() => previewKindFor(name))
+  // A save under a new name (Untitled.txt → notes.md) changes the preview and syntax.
+  const previewKind = $derived(previewKindFor(name))
   let wrap = $state(false)
-  let showPreview = $state(previewKind !== null)
+  // the browser's spelling check: off for code, a toggle for prose
+  let spelling = $state(false)
+  let outlineOpen = $state(false)
+  let showPreview = $state(untrack(() => previewKindFor(name)) !== null)
   let current = $state(initialText)
   let syntax = $state<Syntax>(untrack(() => syntaxFor(name)))
+  // a new file type brings its own syntax and turns its preview on
+  let named = untrack(() => name)
+  $effect.pre(() => {
+    if (name === named) return
+    named = name
+    syntax = syntaxFor(name)
+    showPreview = previewKindFor(name) !== null
+  })
   let line = $state(1)
   let column = $state(1)
   const lineEndings = /\r\n/.test(initialText) ? 'CRLF' : 'LF'
@@ -80,6 +92,28 @@
   const wrapping = new Compartment()
   const language = new Compartment()
   const labels = new Compartment()
+  const spellcheck = new Compartment()
+
+  /** Markdown headings (not inside code fences), for the outline */
+  const headings = $derived.by(() => {
+    if (previewKind !== 'markdown') return []
+    const found: { level: number; text: string; line: number }[] = []
+    let fence = false
+    for (const [index, line] of current.split(/\r?\n/).entries()) {
+      if (/^\s*(```|~~~)/.test(line)) fence = !fence
+      const match = !fence && /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line)
+      if (match) found.push({ level: match[1]!.length, text: match[2]!, line: index + 1 })
+    }
+    return found
+  })
+
+  function goToLine(number: number): void {
+    outlineOpen = false
+    if (!view) return
+    const line = view.state.doc.line(number)
+    view.dispatch({ selection: { anchor: line.from }, scrollIntoView: true })
+    view.focus()
+  }
 
   // The preview follows typing with a short pause.
   let previewText = $state(initialText)
@@ -147,6 +181,7 @@
           wrapping.of([]),
           language.of([]),
           labels.of(EditorView.contentAttributes.of({ 'aria-label': t('editorLabel', { name }) })),
+          spellcheck.of(EditorView.contentAttributes.of({ spellcheck: 'false' })),
           EditorView.updateListener.of((update) => {
             if (update.selectionSet || update.docChanged) {
               const head = update.state.selection.main.head
@@ -201,6 +236,31 @@
 
   $effect(() => {
     view?.dispatch({ effects: wrapping.reconfigure(wrap ? EditorView.lineWrapping : []) })
+  })
+  $effect(() => {
+    view?.dispatch({
+      effects: spellcheck.reconfigure(
+        EditorView.contentAttributes.of({ spellcheck: String(spelling) }),
+      ),
+    })
+  })
+  // the outline closes on Escape or a press elsewhere
+  $effect(() => {
+    if (!outlineOpen) return
+    const close = (event: Event) => {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === 'Escape'
+          : !(event.target as Element).closest('.code-outline, .code-outline-button')
+      )
+        outlineOpen = false
+    }
+    window.addEventListener('keydown', close, true)
+    window.addEventListener('pointerdown', close, true)
+    return () => {
+      window.removeEventListener('keydown', close, true)
+      window.removeEventListener('pointerdown', close, true)
+    }
   })
   $effect(() => {
     const label = t('editorLabel', { name })
@@ -259,6 +319,33 @@
         >
         <span class="code-tool-label">{t('wrap')}</span>
       </button>
+      <button
+        type="button"
+        class="code-tool"
+        title={t('checkSpelling')}
+        aria-pressed={spelling}
+        onclick={() => (spelling = !spelling)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path
+            d="M2 11 4.5 4 7 11M3 8.8h3M9 11V4h2.2a1.7 1.7 0 0 1 0 3.4H9h2.6a1.8 1.8 0 0 1 0 3.6H9M2 14h12"
+          /></svg
+        >
+        <span class="code-tool-label">{t('checkSpelling')}</span>
+      </button>
+      {#if previewKind === 'markdown'}
+        <button
+          type="button"
+          class="code-tool code-outline-button"
+          title={t('outline')}
+          aria-haspopup="menu"
+          aria-expanded={outlineOpen}
+          onclick={() => (outlineOpen = !outlineOpen)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M4.5 8H14M7 12.5h7" /></svg>
+          <span class="code-tool-label">{t('outline')}</span>
+        </button>
+      {/if}
       {#if previewKind}
         <button
           type="button"
@@ -274,6 +361,20 @@
         </button>
       {/if}
     </div>
+    {#if outlineOpen}
+      <div class="code-outline" role="menu" aria-label={t('outline')}>
+        {#each headings as heading, index (index)}
+          <button
+            type="button"
+            role="menuitem"
+            style:padding-inline-start="{heading.level * 12}px"
+            onclick={() => goToLine(heading.line)}>{heading.text}</button
+          >
+        {:else}
+          <p>{t('noHeadings')}</p>
+        {/each}
+      </div>
+    {/if}
     <select class="code-syntax" aria-label={t('syntax')} bind:value={syntax}>
       <option value="plain">{t('plainText')}</option>
       {#each Object.entries(syntaxNames) as [id, label] (id)}

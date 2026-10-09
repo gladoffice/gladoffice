@@ -64,6 +64,7 @@
   color: var(--code-on-accent);
 }
 .code-toolbar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -216,4 +217,46 @@ iframe.code-print {
   height: 0;
   border: 0;
   visibility: hidden;
+}
+
+/* the Markdown outline: headings, indented by level */
+.code-outline {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: var(--space-3);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: min(420px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+.code-outline [role='menuitem'] {
+  padding-block: var(--space-2);
+  padding-inline-end: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.code-outline [role='menuitem']:hover,
+.code-outline [role='menuitem']:focus-visible {
+  background: var(--hover);
+}
+.code-outline p {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--text-secondary);
 }

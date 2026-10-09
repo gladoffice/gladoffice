@@ -41,8 +41,9 @@ export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<EditorHandle> {
-  const original = context.file
-  const name = original?.name ?? newFileName
+  // what is on disk: replaced by each save, which may also rename the file
+  let original = context.file
+  let name = original?.name ?? newFileName
   const strings = await loadStrings(context.lang)
   const decoded = original
     ? decodeText(original.bytes)
@@ -106,6 +107,12 @@ export async function mountEditor(
         mimeType: original?.mimeType || mimeTypeForName(name),
         lastModified: Date.now(),
       }
+    },
+    saved(file: OfficeFile) {
+      original = file
+      name = file.name
+      edited = false
+      props.name = name
     },
     focus: () => view?.focus(),
     setLang(lang: string) {

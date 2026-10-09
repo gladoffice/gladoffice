@@ -157,6 +157,48 @@ describe('Code & Text chrome', () => {
     txt.handle.dispose()
   })
 
+  it('saving under a new name switches the preview and syntax to match', async () => {
+    const { host, handle } = await open()
+    expect(host.querySelector('.code-preview')).toBeNull()
+    handle.saved?.({ ...file('notes.md', '# Notes'), id: 'n1' })
+    flushSync()
+    await vi.waitFor(() => expect(host.querySelector('.code-preview')).not.toBeNull())
+    expect(host.querySelector<HTMLSelectElement>('.code-syntax')!.value).toBe('markdown')
+    expect((await handle.save()).name).toBe('notes.md')
+    handle.dispose()
+  })
+
+  it('spelling is off for code and can be turned on', async () => {
+    const { host, button, handle } = await open(file('notes.txt', 'teh'))
+    const content = host.querySelector('.cm-content')!
+    expect(content.getAttribute('spellcheck')).toBe('false')
+    const spelling = button('Check spelling')
+    expect(spelling.getAttribute('aria-pressed')).toBe('false')
+    spelling.click()
+    flushSync()
+    expect(spelling.getAttribute('aria-pressed')).toBe('true')
+    expect(content.getAttribute('spellcheck')).toBe('true')
+    handle.dispose()
+  })
+
+  it('a Markdown outline lists the headings and jumps to one', async () => {
+    const { host, button, status, handle } = await open(
+      file('doc.md', '# Title\n\ntext\n\n## Part two\n\nmore\n'),
+    )
+    button('Outline').click()
+    flushSync()
+    const entries = [...host.querySelectorAll<HTMLButtonElement>('.code-outline [role="menuitem"]')]
+    expect(entries.map((e) => e.textContent?.trim())).toEqual(['Title', 'Part two'])
+    entries[1]!.click()
+    flushSync()
+    expect(status()).toContain('Ln 5, Col 1')
+    expect(host.querySelector('.code-outline')).toBeNull()
+    handle.dispose()
+    const txt = await open(file('a.txt', 'x'))
+    expect(txt.button('Outline')).toBeUndefined()
+    txt.handle.dispose()
+  })
+
   it('a new document is UTF-8 plain text', async () => {
     const { status, handle } = await open()
     expect(status()).toContain('UTF-8')
