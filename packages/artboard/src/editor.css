@@ -315,3 +315,26 @@
   outline: 2px solid var(--ab-accent);
   outline-offset: 2px;
 }
+
+/* The shared File menu (@gladoffice/ui) in the design editor's colors. The suite's chrome
+   tokens are not loaded in this frame, so the menu's tokens map onto the theme here,
+   and the trigger outranks the scoped Tailwind reset of button backgrounds. */
+.gladoffice-file-menu {
+  --accent: var(--color-brand-600);
+  --accent-dark: var(--color-brand-700);
+  --surface: var(--color-surface);
+  --text: var(--color-ink-900);
+  --text-dim: var(--color-ink-500);
+  --border: var(--color-ink-100);
+  --hover: var(--color-ink-50);
+  --shadow-menu: 0 12px 32px -8px color-mix(in srgb, var(--ab-shadow) 28%, transparent);
+}
+.gladoffice-file-menu-trigger {
+  background: var(--accent);
+  /* white on the light theme's accent, dark on the dark theme's lighter accent */
+  color: var(--color-surface);
+}
+.gladoffice-file-menu-trigger:hover,
+.gladoffice-file-menu-trigger.open {
+  background: var(--accent-dark);
+}

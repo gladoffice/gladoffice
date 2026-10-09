@@ -168,6 +168,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       request: (command) => send({ type: 'command', command }),
+      openNew: (file) => send({ type: 'new-document', kind: message.kind, file }),
     })
     if (disposed) {
       handle?.dispose()
@@ -196,15 +197,22 @@ window.addEventListener(
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     const command =
-      key === 's'
-        ? event.shiftKey
-          ? 'save-as'
-          : 'save'
-        : key === 'o'
-          ? 'open'
-          : key === 'k'
-            ? 'palette'
-            : undefined
+      key === 's' ? (event.shiftKey ? 'save-as' : 'save') : key === 'o' ? 'open' : undefined
+    if (key === 'k' && !event.shiftKey) {
+      // An editor's own Ctrl/⌘K (Docs and Sheets insert a link, Design opens its
+      // commands) wins. Added now, this listener runs after every other one on
+      // the way back up, and opens the shell palette only if nobody took the key.
+      window.addEventListener(
+        'keydown',
+        (late) => {
+          if (late !== event || event.defaultPrevented) return
+          event.preventDefault()
+          send({ type: 'command', command: 'palette' })
+        },
+        { once: true },
+      )
+      return
+    }
     if (!command) return
     event.preventDefault()
     event.stopImmediatePropagation()

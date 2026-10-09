@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseOab } from './export/oab'
 import { mountEditor, OAB_MIME, type ArtboardEditorContext } from './mount'
 import { editor } from './store/editorStore.svelte'
+import { ui } from './components/uiState.svelte'
 import type { Template } from './types'
 import { createText } from './utils/factory'
 
@@ -78,6 +79,67 @@ describe('mountEditor', () => {
     const doc = parseOab(new TextDecoder().decode(file.bytes))
     expect(doc.width).toBe(800)
     expect(doc.pages[0].elements.map((e) => e.id)).toEqual(['hello'])
+    handle.dispose()
+  })
+
+  it('resized copies open as new documents in the host, and only when it can', async () => {
+    const buttons = (host: HTMLElement) =>
+      [...host.querySelectorAll<HTMLButtonElement>('button')].map((b) => b.textContent?.trim())
+    const plain = container()
+    const without = await mountEditor(plain, context())
+    ui.dialog = 'resize'
+    flushSync()
+    expect(buttons(document.body)).not.toContain('Create resized copies')
+    without.dispose()
+
+    const openNew = vi.fn()
+    const host = container()
+    const handle = await mountEditor(
+      host,
+      context({ openNew, blank: { width: 1080, height: 1080, name: 'Post' } }),
+    )
+    ui.dialog = 'resize'
+    flushSync()
+    const find = (text: string | RegExp) =>
+      [...document.body.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+        typeof text === 'string' ? b.textContent?.trim() === text : text.test(b.textContent ?? ''),
+      )!
+    find('Create resized copies').click()
+    flushSync()
+    find(/1080 × 1920px/).click()
+    flushSync()
+    find(/Create copies \(1\)/).click()
+    await vi.waitFor(() => expect(openNew).toHaveBeenCalledTimes(1))
+    const file = openNew.mock.calls[0]![0] as OfficeFile
+    expect(file.name).toMatch(/^Post — .+\.oab$/)
+    expect(file.mimeType).toBe(OAB_MIME)
+    const copy = parseOab(new TextDecoder().decode(file.bytes))
+    expect([copy.width, copy.height]).toEqual([1080, 1920])
+    // the open design is untouched
+    expect([editor.doc.width, editor.doc.height]).toEqual([1080, 1080])
+    handle.dispose()
+  })
+
+  it('has the shared File menu, routed to the host, plus Export', async () => {
+    const ctx = context()
+    const host = container()
+    const handle = await mountEditor(host, ctx)
+    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    const items = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+    expect(items.map((item) => item.querySelector('span')?.textContent)).toEqual([
+      'Open…',
+      'Save',
+      'Save As…',
+      'Export design',
+    ])
+    items[2]!.click()
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[3]!.click()
+    flushSync()
+    expect(ui.dialog).toBe('export')
     handle.dispose()
   })
 

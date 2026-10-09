@@ -25,10 +25,17 @@ for (const initial of report.initialJavaScript) {
       errors.push(`Editor dependency entered the initial shell: ${id}`)
   }
 }
-for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'code']) {
+for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code']) {
   if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
     errors.push(`No lazy bundle recorded for ${kind}`)
 }
+// The design island imports its editor lazily; offline use needs it prefetched too.
+if (
+  !report.editors.design?.some((file) =>
+    (report.modules[file] ?? []).some((id) => id.includes('packages/artboard/src/mount.ts')),
+  )
+)
+  errors.push('The design editor itself is not in the design prefetch list')
 for (const file of ['index.html', 'editor.html', 'sw.js', 'editor-preload.json', '_headers'])
   if (!existsSync(resolve(dist, file))) errors.push(`Missing static output ${file}`)
 // Every speculative or precached path must exist: a dangling preload entry is a

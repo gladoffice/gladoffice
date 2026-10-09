@@ -82,3 +82,20 @@ test('a new document keeps the shell name until it is saved', async ({ page }) =
     'Untitled document',
   )
 })
+
+test('resized copies open as new unsaved designs', async ({ page }, testInfo) => {
+  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  const frame = await designReady(page)
+  await frame.getByRole('button', { name: 'Resize', exact: true }).click()
+  await frame.getByRole('button', { name: 'Create resized copies' }).click()
+  await frame.getByRole('button', { name: /1080 × 1920px/ }).click()
+  await frame.getByRole('button', { name: /Create copies \(1\)/ }).click()
+  await expect(page.locator('.tab.design')).toHaveCount(2)
+  const copy = page.locator('.tab.design[aria-selected="true"]')
+  await expect(copy).toHaveClass(/is-dirty/)
+  const copyFrame = await designReady(page)
+  await copyFrame.locator('body').click({ position: { x: 5, y: 5 } })
+  const saved = await saveOab(page, testInfo)
+  expect(saved.pages?.length).toBe(1)
+  expect((saved as { width?: number; height?: number }).height).toBe(1920)
+})

@@ -266,6 +266,13 @@ function staticOutput(): Plugin {
             ]
           }),
         )
+        // The design island reaches its editor and template index through import(),
+        // so the shell never parses them; a first offline open still needs both.
+        const island = findSourceChunk(chunks, editorSources.design!)
+        for (const lazy of island?.dynamicImports ?? [])
+          for (const file of chunksFor(bundle, lazy))
+            if (/\.(?:js|css)$/.test(file) && !editorAssets.design!.includes(file))
+              editorAssets.design!.push(file)
         // Vite worker binaries are emitted assets and may not appear in the
         // parent chunk's importedAssets metadata. Include the known engine binary
         // explicitly so precompile remains after-paint and off the main thread.

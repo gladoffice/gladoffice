@@ -10,7 +10,7 @@ import {
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'code'
+export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = ['code']

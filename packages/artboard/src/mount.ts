@@ -95,7 +95,17 @@ export async function mountEditor(
   let lastDirty: boolean | null = null
   const config: EditorConfig = {
     templates: context.templates,
-    onSaveRequest: context.request ? () => context.request?.('save') : undefined,
+    request: context.request ? (command) => context.request?.(command) : undefined,
+    onCreateDocument: context.openNew
+      ? (copy) =>
+          context.openNew?.({
+            id: crypto.randomUUID(),
+            name: oabFileName(copy.name),
+            bytes: new TextEncoder().encode(serializeDoc(copy)),
+            mimeType: OAB_MIME,
+            lastModified: Date.now(),
+          })
+      : undefined,
     storage: context.platform?.settings,
     onTitle: (title) => {
       if (title !== lastTitle) context.onTitle((lastTitle = title))

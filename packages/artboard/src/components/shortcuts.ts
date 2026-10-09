@@ -92,9 +92,9 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
     // ── document
     if (mod && e.key.toLowerCase() === 's') {
       // the host owns saving; without a handler the key reaches the host untouched
-      if (!config.onSaveRequest) return
+      if (!config.request) return
       e.preventDefault()
-      config.onSaveRequest()
+      config.request(e.shiftKey ? 'save-as' : 'save')
       return
     }
 
