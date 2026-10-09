@@ -198,7 +198,6 @@
           </div>
         {/each}
       </div>
-      </div>
 
       <!-- other filters, in the host's order -->
       <div class="mt-2 flex flex-wrap items-center gap-2">

@@ -395,6 +395,7 @@ export default {
   Category: 'Danh mục',
   'All categories': 'Tất cả danh mục',
   'Language of the design': 'Ngôn ngữ của thiết kế',
+  Orientation: 'Hướng',
   'My language first': 'Ưu tiên ngôn ngữ của tôi',
   'All languages': 'Tất cả ngôn ngữ',
   'No templates match “{query}”.': 'Không có mẫu nào khớp với “{query}”.',

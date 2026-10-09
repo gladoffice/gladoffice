@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import type { TemplateMeta } from '../types'
+import {
+  DEFAULT_TEMPLATE_VIEW,
+  TEMPLATE_FACETS,
+  cardBadges,
+  filterByFacets,
+  orientationOf,
+} from './facets'
+
+const meta = (overrides: Partial<TemplateMeta>): TemplateMeta => ({
+  id: 'x',
+  name: 'x',
+  category: 'poster',
+  tags: [],
+  width: 1080,
+  height: 1080,
+  palette: ['#ffffff'],
+  ...overrides,
+})
+
+const index = [
+  meta({ id: 'a', width: 1920, height: 1080, author: 'Opus 4.8', lang: 'en', pageCount: 6 }),
+  meta({ id: 'b', width: 1080, height: 1920, author: 'Fable 5', lang: 'fr', photos: 2 }),
+  meta({ id: 'c', palette: ['#3a86ff'], author: 'Opus 4.8', lang: 'zh', scroll: true }),
+]
+const ids = (list: TemplateMeta[]) => list.map((m) => m.id)
+
+describe('template facets', () => {
+  it('every facet in the default view exists', () => {
+    for (const id of [...DEFAULT_TEMPLATE_VIEW.filters, ...DEFAULT_TEMPLATE_VIEW.badges])
+      expect(TEMPLATE_FACETS[id], id).toBeDefined()
+    for (const id of DEFAULT_TEMPLATE_VIEW.filters)
+      expect(TEMPLATE_FACETS[id]!.filter, id).toBeDefined()
+  })
+
+  it('the "any" choice of each filter keeps every template', () => {
+    for (const facet of Object.values(TEMPLATE_FACETS)) {
+      if (!facet.filter) continue
+      expect(ids(filterByFacets(index, { [facet.id]: facet.filter.any })), facet.id).toEqual([
+        'a',
+        'b',
+        'c',
+      ])
+    }
+  })
+
+  it('combines several facet choices', () => {
+    expect(orientationOf(index[0]!)).toBe('landscape')
+    expect(ids(filterByFacets(index, { orientation: 'square' }))).toEqual(['c'])
+    expect(ids(filterByFacets(index, { author: 'Opus 4.8', language: 'en' }))).toEqual(['a'])
+    expect(ids(filterByFacets(index, { color: 'blue' }))).toEqual(['c'])
+    expect(ids(filterByFacets(index, { photos: 'none', author: 'Fable 5' }))).toEqual([])
+  })
+
+  it('derives the model choices from the catalogue', () => {
+    const options = TEMPLATE_FACETS.author!.filter!.options(index, 'en').map((o) => o.value)
+    expect(options).toEqual(['all', 'Opus 4.8', 'Fable 5'])
+  })
+
+  it('cards show only the badges the host asks for', () => {
+    expect(cardBadges(index[0]!, ['author', 'pages']).map((b) => b.text)).toEqual([
+      'Opus 4.8',
+      '{count} pages',
+    ])
+    expect(cardBadges(index[0]!, ['pages']).map((b) => b.text)).toEqual(['{count} pages'])
+    expect(cardBadges(index[2]!, []).length).toBe(0)
+    expect(cardBadges(index[2]!, ['pages']).map((b) => b.text)).toEqual(['Long page'])
+  })
+})

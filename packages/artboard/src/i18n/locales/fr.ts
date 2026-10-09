@@ -397,6 +397,7 @@ export default {
   Category: 'Catégorie',
   'All categories': 'Toutes les catégories',
   'Language of the design': 'Langue du design',
+  Orientation: 'Orientation',
   'My language first': 'Ma langue d’abord',
   'All languages': 'Toutes les langues',
   'No templates match “{query}”.': 'Aucun modèle ne correspond à « {query} ».',

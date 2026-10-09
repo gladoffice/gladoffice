@@ -394,6 +394,7 @@ export default {
   Category: 'الفئة',
   'All categories': 'جميع الفئات',
   'Language of the design': 'لغة التصميم',
+  Orientation: 'الاتجاه',
   'My language first': 'لغتي أولًا',
   'All languages': 'جميع اللغات',
   'No templates match “{query}”.': 'لا توجد قوالب تطابق “{query}”.',

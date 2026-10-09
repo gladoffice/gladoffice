@@ -395,6 +395,7 @@ export default {
   Category: '카테고리',
   'All categories': '모든 카테고리',
   'Language of the design': '디자인 언어',
+  Orientation: '방향',
   'My language first': '내 언어 우선',
   'All languages': '모든 언어',
   'No templates match “{query}”.': '“{query}”와(과) 일치하는 템플릿이 없습니다.',

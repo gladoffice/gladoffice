@@ -392,6 +392,7 @@ export default {
   Category: '类别',
   'All categories': '全部类别',
   'Language of the design': '设计的语言',
+  Orientation: '方向',
   'My language first': '优先显示我的语言',
   'All languages': '全部语言',
   'No templates match “{query}”.': '没有与“{query}”匹配的模板。',

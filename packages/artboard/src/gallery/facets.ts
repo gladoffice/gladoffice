@@ -75,29 +75,33 @@ const isHue = (color: string, from: number, to: number) => {
 }
 
 /** Color families; swatches show template colors (document data), not chrome. */
-export const COLOR_FAMILIES: { id: string; label: string; swatch: string; test(c: string): boolean }[] =
-  [
-    { id: 'red', label: 'Red', swatch: '#e5383b', test: (c) => isHue(c, 345, 15) },
-    { id: 'orange', label: 'Orange', swatch: '#f77f00', test: (c) => isHue(c, 15, 42) },
-    { id: 'yellow', label: 'Yellow', swatch: '#fcbf49', test: (c) => isHue(c, 42, 68) },
-    { id: 'green', label: 'Green', swatch: '#2a9d8f', test: (c) => isHue(c, 68, 165) },
-    { id: 'teal', label: 'Teal', swatch: '#00b4d8', test: (c) => isHue(c, 165, 200) },
-    { id: 'blue', label: 'Blue', swatch: '#3a86ff', test: (c) => isHue(c, 200, 250) },
-    { id: 'purple', label: 'Purple', swatch: '#8338ec', test: (c) => isHue(c, 250, 290) },
-    { id: 'pink', label: 'Pink', swatch: '#ff5d8f', test: (c) => isHue(c, 290, 345) },
-    {
-      id: 'black',
-      label: 'Black',
-      swatch: '#111318',
-      test: (c) => luminance(c) < 0.16 && chroma(c) < 0.2,
-    },
-    {
-      id: 'white',
-      label: 'White',
-      swatch: '#ffffff',
-      test: (c) => luminance(c) > 0.9 && chroma(c) < 0.12,
-    },
-  ]
+export const COLOR_FAMILIES: {
+  id: string
+  label: string
+  swatch: string
+  test(c: string): boolean
+}[] = [
+  { id: 'red', label: 'Red', swatch: '#e5383b', test: (c) => isHue(c, 345, 15) },
+  { id: 'orange', label: 'Orange', swatch: '#f77f00', test: (c) => isHue(c, 15, 42) },
+  { id: 'yellow', label: 'Yellow', swatch: '#fcbf49', test: (c) => isHue(c, 42, 68) },
+  { id: 'green', label: 'Green', swatch: '#2a9d8f', test: (c) => isHue(c, 68, 165) },
+  { id: 'teal', label: 'Teal', swatch: '#00b4d8', test: (c) => isHue(c, 165, 200) },
+  { id: 'blue', label: 'Blue', swatch: '#3a86ff', test: (c) => isHue(c, 200, 250) },
+  { id: 'purple', label: 'Purple', swatch: '#8338ec', test: (c) => isHue(c, 250, 290) },
+  { id: 'pink', label: 'Pink', swatch: '#ff5d8f', test: (c) => isHue(c, 290, 345) },
+  {
+    id: 'black',
+    label: 'Black',
+    swatch: '#111318',
+    test: (c) => luminance(c) < 0.16 && chroma(c) < 0.2,
+  },
+  {
+    id: 'white',
+    label: 'White',
+    swatch: '#ffffff',
+    test: (c) => luminance(c) > 0.9 && chroma(c) < 0.12,
+  },
+]
 
 export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
   orientation: {
@@ -198,7 +202,13 @@ export const TEMPLATE_FACETS: Record<string, TemplateFacet> = {
     badges: (meta) => [
       ...(meta.scroll ? [{ text: 'Long page', corner: 'end' as const }] : []),
       ...((meta.pageCount ?? 1) > 1
-        ? [{ text: '{count} pages', params: { count: meta.pageCount ?? 1 }, corner: 'end' as const }]
+        ? [
+            {
+              text: '{count} pages',
+              params: { count: meta.pageCount ?? 1 },
+              corner: 'end' as const,
+            },
+          ]
         : []),
     ],
   },

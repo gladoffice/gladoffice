@@ -127,7 +127,6 @@
         >
       {/each}
       <span class="ribbon-tabs-spacer"></span>
-      <span class="workbook-status" role="status" aria-live="polite">{s.statusMessage}</span>
     </nav>
     <div class="ribbon" data-ribbon-body="">
       {#each groups as group, index (`${current.id}-${index}`)}

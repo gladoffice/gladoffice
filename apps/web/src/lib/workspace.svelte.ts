@@ -64,6 +64,11 @@ export class Tab {
   lastAutosaveError?: string
   /** A new document starts from this template (editors with a template library). */
   template?: string
+  /**
+   * The tab shows a real file's name: opened from disk or saved at least once.
+   * Until then the shell's localized "Untitled …" wins over names editors invent.
+   */
+  named = false
 
   constructor(
     readonly id: string,
@@ -223,6 +228,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     const saved = await saveWithUserGesture(file, saveAs)
     tab.file = saved
     tab.title = saved.name
+    tab.named = true
     if (tab.generation === generation) tab.dirty = false
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
@@ -329,6 +335,7 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.template = template
+  tab.named = !!file && !saved
   workspace.tabs.push(tab)
   tab.loadingTimer = window.setTimeout(() => {
     if (!tab.closed && !tab.channel) tab.failure = t('editorLoadFailed')
@@ -366,7 +373,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     clearTimeout(tab.autosaveTimer)
     if (tab.dirty) tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
-    if (data.title.trim()) tab.title = data.title
+    if (tab.named && data.title.trim()) tab.title = data.title
   } else if (data.type === 'serialized' || data.type === 'failed') {
     if (data.requestId) {
       const request = requests.get(data.requestId)

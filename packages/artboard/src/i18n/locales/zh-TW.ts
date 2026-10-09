@@ -392,6 +392,7 @@ export default {
   Category: '類別',
   'All categories': '所有類別',
   'Language of the design': '設計的語言',
+  Orientation: '方向',
   'My language first': '優先顯示我的語言',
   'All languages': '所有語言',
   'No templates match “{query}”.': '沒有符合「{query}」的範本。',

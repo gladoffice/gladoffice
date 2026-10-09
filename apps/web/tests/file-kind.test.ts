@@ -48,11 +48,13 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBeUndefined()
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
-  it('has five independent editors and an explicit picker extension list', () => {
-    expect(editorKinds).toHaveLength(5)
+  it('has six independent editors and an explicit picker extension list', () => {
+    expect(editorKinds).toEqual(['docs', 'sheets', 'slides', 'pdf', 'design', 'code'])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
+    expect(supportedExtensions).toContain('.oab')
+    expect(fileKind('poster.oab')).toBe('design')
   })
 })
 

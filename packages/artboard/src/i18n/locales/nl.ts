@@ -398,6 +398,7 @@ export default {
   Category: 'Categorie',
   'All categories': 'Alle categorieën',
   'Language of the design': 'Taal van het ontwerp',
+  Orientation: 'Afdrukstand',
   'My language first': 'Mijn taal eerst',
   'All languages': 'Alle talen',
   'No templates match “{query}”.': 'Geen sjablonen gevonden voor “{query}”.',

@@ -62,3 +62,23 @@ test('fonts load only from our origin', async ({ page }) => {
   await page.waitForTimeout(1500)
   expect(foreign).toEqual([])
 })
+
+test.describe('with a dark system theme', () => {
+  test.use({ colorScheme: 'dark' })
+
+  test('the design editor follows the dark theme', async ({ page }) => {
+    await page.getByRole('button', { name: 'New Design', exact: true }).click()
+    const frame = await designReady(page)
+    await expect(frame.locator('.gladoffice-artboard[data-theme="dark"]').first()).toBeAttached()
+  })
+})
+
+test('a new document keeps the shell name until it is saved', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
+    'Untitled document',
+  )
+})

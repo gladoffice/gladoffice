@@ -398,6 +398,7 @@ export default {
   Category: 'Категория',
   'All categories': 'Все категории',
   'Language of the design': 'Язык дизайна',
+  Orientation: 'Ориентация',
   'My language first': 'Сначала мой язык',
   'All languages': 'Все языки',
   'No templates match “{query}”.': 'По запросу «{query}» шаблонов не найдено.',

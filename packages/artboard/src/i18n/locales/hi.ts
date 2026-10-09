@@ -396,6 +396,7 @@ export default {
   Category: 'श्रेणी',
   'All categories': 'सभी श्रेणियाँ',
   'Language of the design': 'डिज़ाइन की भाषा',
+  Orientation: 'ओरिएंटेशन',
   'My language first': 'पहले मेरी भाषा',
   'All languages': 'सभी भाषाएँ',
   'No templates match “{query}”.': '“{query}” से कोई टेम्पलेट मेल नहीं खाता।',
