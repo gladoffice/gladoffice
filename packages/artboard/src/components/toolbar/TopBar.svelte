@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Command, Download, Play, Redo2, Undo2 } from 'lucide'
+  import { Command, Download, Play, Presentation, Redo2, Undo2 } from 'lucide'
+  import { resolveKind } from '../../export/html/kind'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -128,6 +129,17 @@
       <Icon icon={Play} size={13} />
       <span class="hidden lg:inline">{t('Present')}</span>
     </button>
+    {#if resolveKind(editor.doc) === 'deck'}
+      <button
+        type="button"
+        title={t('Presenter view: notes and the next slide here, slides in a second window')}
+        aria-label={t('Presenter view')}
+        onclick={() => (ui.presenter = true)}
+        class="flex h-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 px-2 text-ink-700 transition-colors hover:bg-ink-50"
+      >
+        <Icon icon={Presentation} size={14} />
+      </button>
+    {/if}
 
     <button
       type="button"

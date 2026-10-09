@@ -263,6 +263,9 @@
 .gladoffice-artboard .end-1 {
     inset-inline-end: calc(var(--spacing) * 1);
   }
+.gladoffice-artboard .-top-1 {
+    top: calc(var(--spacing) * -1);
+  }
 .gladoffice-artboard .top-0\.5 {
     top: calc(var(--spacing) * 0.5);
   }
@@ -377,6 +380,12 @@
 .gladoffice-artboard .my-1 {
     margin-block: var(--spacing);
   }
+.gladoffice-artboard .ms-\[22px\] {
+    margin-inline-start: 22px;
+  }
+.gladoffice-artboard .ms-auto {
+    margin-inline-start: auto;
+  }
 .gladoffice-artboard .mt-0\.5 {
     margin-top: calc(var(--spacing) * 0.5);
   }
@@ -469,6 +478,9 @@
   }
 .gladoffice-artboard .h-1\.5 {
     height: calc(var(--spacing) * 1.5);
+  }
+.gladoffice-artboard .h-2 {
+    height: calc(var(--spacing) * 2);
   }
 .gladoffice-artboard .h-4 {
     height: calc(var(--spacing) * 4);
@@ -581,6 +593,9 @@
 .gladoffice-artboard .w-\[68px\] {
     width: 68px;
   }
+.gladoffice-artboard .w-\[196px\] {
+    width: 196px;
+  }
 .gladoffice-artboard .w-\[300px\] {
     width: 300px;
   }
@@ -654,6 +669,9 @@
 .gladoffice-artboard .cursor-pointer {
     cursor: pointer;
   }
+.gladoffice-artboard .cursor-row-resize {
+    cursor: row-resize;
+  }
 .gladoffice-artboard .resize {
     resize: both;
   }
@@ -684,8 +702,14 @@
 .gladoffice-artboard .grid-cols-8 {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
+.gladoffice-artboard .grid-cols-\[minmax\(0\,3fr\)_minmax\(0\,2fr\)\] {
+    grid-template-columns: minmax(0,3fr) minmax(0,2fr);
+  }
 .gladoffice-artboard .flex-col {
     flex-direction: column;
+  }
+.gladoffice-artboard .flex-row {
+    flex-direction: row;
   }
 .gladoffice-artboard .flex-wrap {
     flex-wrap: wrap;
@@ -856,6 +880,10 @@
     border-style: var(--tw-border-style);
     border-width: 2px;
   }
+.gladoffice-artboard .border-e {
+    border-inline-end-style: var(--tw-border-style);
+    border-inline-end-width: 1px;
+  }
 .gladoffice-artboard .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -901,6 +929,9 @@
   }
 .gladoffice-artboard .border-ink-300 {
     border-color: var(--color-ink-300);
+  }
+.gladoffice-artboard .border-ink-800 {
+    border-color: var(--color-ink-800);
   }
 .gladoffice-artboard .border-transparent {
     border-color: transparent;
@@ -961,6 +992,15 @@
   }
 .gladoffice-artboard .bg-ink-200 {
     background-color: var(--color-ink-200);
+  }
+.gladoffice-artboard .bg-ink-800 {
+    background-color: var(--color-ink-800);
+  }
+.gladoffice-artboard .bg-ink-900 {
+    background-color: var(--color-ink-900);
+  }
+.gladoffice-artboard .bg-ink-950 {
+    background-color: var(--color-ink-950);
   }
 .gladoffice-artboard .bg-red-600 {
     background-color: var(--color-red-600);
@@ -1138,6 +1178,9 @@
 .gladoffice-artboard .py-10 {
     padding-block: calc(var(--spacing) * 10);
   }
+.gladoffice-artboard .pt-0\.5 {
+    padding-top: calc(var(--spacing) * 0.5);
+  }
 .gladoffice-artboard .pt-1 {
     padding-top: var(--spacing);
   }
@@ -1173,6 +1216,9 @@
   }
 .gladoffice-artboard .text-center {
     text-align: center;
+  }
+.gladoffice-artboard .text-end {
+    text-align: end;
   }
 .gladoffice-artboard .text-left {
     text-align: left;
@@ -1275,6 +1321,9 @@
 .gladoffice-artboard .whitespace-pre-line {
     white-space: pre-line;
   }
+.gladoffice-artboard .whitespace-pre-wrap {
+    white-space: pre-wrap;
+  }
 .gladoffice-artboard .text-amber-600 {
     color: var(--color-amber-600);
   }
@@ -1289,6 +1338,9 @@
   }
 .gladoffice-artboard .text-emerald-700 {
     color: var(--color-emerald-700);
+  }
+.gladoffice-artboard .text-ink-50 {
+    color: var(--color-ink-50);
   }
 .gladoffice-artboard .text-ink-300 {
     color: var(--color-ink-300);
@@ -1542,6 +1594,9 @@
       --tw-ring-color: var(--color-brand-300);
     }
   }
+.gladoffice-artboard .placeholder\:text-ink-300::placeholder {
+    color: var(--color-ink-300);
+  }
 .gladoffice-artboard .placeholder\:text-ink-400::placeholder {
     color: var(--color-ink-400);
   }
@@ -1604,6 +1659,12 @@
     }
     .gladoffice-artboard .hover\:bg-ink-200:hover {
       background-color: var(--color-ink-200);
+    }
+    .gladoffice-artboard .hover\:bg-ink-700:hover {
+      background-color: var(--color-ink-700);
+    }
+    .gladoffice-artboard .hover\:bg-ink-800:hover {
+      background-color: var(--color-ink-800);
     }
     .gladoffice-artboard .hover\:bg-red-700:hover {
       background-color: var(--color-red-700);

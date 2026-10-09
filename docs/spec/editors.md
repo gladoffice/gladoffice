@@ -95,15 +95,28 @@ provider is configured.
     listed in an import report.
   - **PPTX export:** maps back through `pptx-engine`. It is native `.oab` that
     round-trips losslessly.
+- **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
+  uses PowerPoint's arrangement inside the artboard editor:
+  - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
+    reorder, duplicate, delete, add a slide) instead of the bottom page strip;
+  - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable and
+    collapsible; notes are `Page.notes` (plain text) and travel in `.oab`;
+  - the asset panels (templates, elements, text…) stay on the far left, closed when a
+    deck opens;
+  - Present shows the notes in a presenter view: current and next slide, notes, slide
+    number and elapsed time, with the audience view in its own window.
 - **Compatibility mode.** GenOffice Slides (React island) opens a PPTX when the import
-  report says the file needs features the new editor lacks: masters with placeholders,
-  charts, SmartArt or complex tables. The user can also choose it explicitly. It is
+  report says the file needs features the new editor lacks: charts, SmartArt, OLE
+  objects, media, complex tables and the other triggers in
+  [pptx-mapping.md](pptx-mapping.md) §3. Layout and master placeholders are flattened
+  on import and do not trigger it. The user can also choose it explicitly. It is
   removed once the new editor's import covers the PPTX corpus.
 - **Acceptance:**
   - `a template becomes a deck and exports a valid pptx`
   - `pptx corpus imports with a report and no crash`
   - `complex pptx offers compatibility mode`
   - `per-run text styles survive save and export`
+  - `a deck shows a slide rail and speaker notes, and notes survive save`
 
 ## PDF (`.pdf`)
 

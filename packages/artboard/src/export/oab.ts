@@ -93,6 +93,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     )
       delete p.height
     if (p.name !== undefined && typeof p.name !== 'string') delete p.name
+    if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     const tr = p.transition as Record<string, unknown> | undefined
     if (
       tr !== undefined &&

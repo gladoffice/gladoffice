@@ -15,8 +15,10 @@
   import CommandPalette from './components/dialogs/CommandPalette.svelte'
   import ExportDialog from './components/dialogs/ExportDialog.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
+  import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
   import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
+  import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
@@ -24,6 +26,7 @@
   import StatusBar from './components/panels/StatusBar.svelte'
   import ContextToolbar from './components/toolbar/ContextToolbar.svelte'
   import TopBar from './components/toolbar/TopBar.svelte'
+  import { resolveKind } from './export/html/kind'
 
   /**
    * The whole editor, filling its container. It edits a copy of `doc` (loaded on mount);
@@ -41,10 +44,14 @@
   /** phone-sized layout: bottom tabs + sheets instead of side rail + drawer */
   const narrow = new MediaQuery('(max-width: 639px)')
 
-  // phones open on the design, not on a sheet covering it
+  /** a deck edits like slides: a slide rail beside the canvas and speaker notes under it */
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
+
+  // phones open on the design, not on a sheet covering it; a deck opens on its slide
   $effect(() => {
     if (narrow.current) editor.activePanel = null
   })
+  if (untrack(() => deck)) editor.activePanel = null
 
   $effect(() => {
     if (root) return bindShortcuts(config, root)
@@ -66,11 +73,15 @@
     <ContextToolbar />
     <div class="relative flex min-h-0 flex-1">
       {#if !narrow.current}<PanelRail />{/if}
+      {#if deck && !narrow.current}<PagesBar vertical />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         <div class="min-h-0 flex-1">
           <CanvasViewport />
         </div>
-        {#if !ui.pagesCollapsed}<PagesBar />{/if}
+        {#if deck}
+          {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
+          <NotesPane />
+        {:else if !ui.pagesCollapsed}<PagesBar />{/if}
         <StatusBar />
       </div>
       {#if narrow.current}<PanelSheet />{/if}
@@ -83,6 +94,7 @@
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}
     <ShortcutsDialog />
     {#if ui.presenting}<PresentMode />{/if}
+    {#if ui.presenter}<PresenterView />{/if}
     <!-- toasts, confirmations and context menus -->
     <OverlayHost />
   </div>

@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Slides layout (8b step 1): a deck gets a vertical slide rail and speaker notes.
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { parseOab } from '../../export/oab'
+import { mountEditor, type ArtboardEditorContext } from '../../mount'
+import { editor } from '../../store/editorStore.svelte'
+
+beforeAll(() => {
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView = () => {}
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as never
+})
+
+let dispose: (() => void) | undefined
+afterEach(() => {
+  dispose?.()
+  dispose = undefined
+  document.body.replaceChildren()
+})
+
+async function open(blank: ArtboardEditorContext['blank']) {
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(host, {
+    platform: { settings: { get: async (_: string, d: unknown) => d, set: async () => {} } },
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    blank,
+  } as unknown as ArtboardEditorContext)
+  dispose = () => handle.dispose()
+  flushSync()
+  return { host, handle }
+}
+
+const deck = { width: 1920, height: 1080, kind: 'deck' as const, name: 'Talk' }
+
+describe('slides layout', () => {
+  it('a deck has a vertical slide rail and speaker notes; a design keeps the page strip', async () => {
+    const slides = await open(deck)
+    expect(slides.host.querySelector('[data-slide-rail]')).not.toBeNull()
+    expect(slides.host.querySelector('[data-page-strip]')).toBeNull()
+    expect(slides.host.querySelector('textarea[data-speaker-notes]')).not.toBeNull()
+    // the asset panels make room for the slide
+    expect(editor.activePanel).toBeNull()
+    dispose?.()
+    document.body.replaceChildren()
+    const design = await open({ width: 1080, height: 1080 })
+    expect(design.host.querySelector('[data-slide-rail]')).toBeNull()
+    expect(design.host.querySelector('[data-speaker-notes]')).toBeNull()
+  })
+
+  it('the rail adds slides and moves through them with the arrow keys', async () => {
+    const { host } = await open(deck)
+    const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
+    rail.querySelector<HTMLButtonElement>('[data-add-slide]')!.click()
+    flushSync()
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.pageIndex).toBe(1)
+    rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+    flushSync()
+    expect(editor.pageIndex).toBe(0)
+    rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    flushSync()
+    expect(editor.pageIndex).toBe(1)
+  })
+
+  it('speaker notes belong to their slide, undo, and survive save', async () => {
+    const { host, handle } = await open(deck)
+    const notes = () => host.querySelector<HTMLTextAreaElement>('textarea[data-speaker-notes]')!
+    notes().value = 'Welcome everyone'
+    notes().dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    expect(editor.page.notes).toBe('Welcome everyone')
+    editor.addPage()
+    flushSync()
+    await tick()
+    expect(notes().value).toBe('')
+    editor.setPageIndex(0)
+    flushSync()
+    await tick()
+    expect(notes().value).toBe('Welcome everyone')
+    const saved = parseOab(new TextDecoder().decode((await handle.save()).bytes))
+    expect(saved.pages[0]!.notes).toBe('Welcome everyone')
+    editor.undo()
+    editor.undo()
+    flushSync()
+    expect(editor.doc.pages[0]!.notes ?? '').toBe('')
+  })
+})
+
+describe('presenter view', () => {
+  it('shows the notes and the next slide here, and the slide in the audience window', async () => {
+    // an iframe stands in for the audience pop-up
+    const popup = document.body.appendChild(document.createElement('iframe'))
+    const windowOpen = vi.spyOn(window, 'open').mockReturnValue(popup.contentWindow)
+    await open(deck)
+    editor.setPageNotes('Say hello')
+    editor.addPage()
+    editor.setPageNotes('Show the numbers')
+    editor.setPageIndex(0)
+    const { ui } = await import('../uiState.svelte')
+    ui.presenter = true
+    flushSync()
+    await tick()
+    const console_ = document.body.querySelector<HTMLElement>('[data-presenter]')!
+    expect(console_.textContent).toContain('Say hello')
+    expect(console_.querySelector('[data-next-slide]')).not.toBeNull()
+    const audience = popup.contentDocument!
+    expect(audience.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe('0')
+    console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    flushSync()
+    expect(console_.textContent).toContain('Show the numbers')
+    expect(audience.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe('1')
+    console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(ui.presenter).toBe(false)
+    // the editor follows to where the talk ended
+    expect(editor.pageIndex).toBe(1)
+    windowOpen.mockRestore()
+  })
+})

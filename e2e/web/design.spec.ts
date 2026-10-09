@@ -254,3 +254,46 @@ test('semantic export opens the generated code in Code & Text (mocked provider)'
   expect(requests[0]).toContain('semantic')
   expect(requests[0]).toContain('image/png')
 })
+
+test('a deck shows a slide rail and speaker notes, and notes survive save', async ({
+  page,
+  context,
+}, testInfo) => {
+  await page
+    .locator('.templates-section')
+    .getByRole('button', { name: 'Presentation', exact: true })
+    .click()
+  await page
+    .getByRole('dialog', { name: 'All templates' })
+    .getByTestId('template-card')
+    .first()
+    .click()
+  const frame = await designReady(page)
+  const rail = frame.locator('[data-slide-rail]')
+  await expect(rail).toBeVisible()
+  await expect(frame.locator('[data-page-strip]')).toHaveCount(0)
+  const slides = await rail.locator('[data-page-thumb]').count()
+  expect(slides).toBeGreaterThan(1)
+  await frame.locator('textarea[data-speaker-notes]').fill('Thank the volunteers')
+  const saved = await saveOab(page, testInfo)
+  expect((saved.pages as { notes?: string }[])[0]?.notes).toBe('Thank the volunteers')
+
+  // presenter view: notes here, the slide in a second window that follows
+  const audience = context.waitForEvent('page')
+  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  const popup = await audience
+  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
+  const presenter = frame.locator('[data-presenter]')
+  await expect(presenter).toContainText('Thank the volunteers')
+  await presenter.press('ArrowRight')
+  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '1')
+  await presenter.press('Escape')
+  await expect(presenter).toHaveCount(0)
+  await expect.poll(() => popup.isClosed()).toBe(true)
+})
+
+test('a design made from a template is named after it', async ({ page }) => {
+  await page.locator('.templates-section').getByTestId('template-card').first().click()
+  await designReady(page)
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(/^Untitled/)
+})
