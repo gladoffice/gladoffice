@@ -658,4 +658,5 @@ export default {
   'Hide slide': 'Скрыть слайд',
   'Show slide': 'Показать слайд',
   'Hidden slide': 'Скрытый слайд',
+  Split: 'Разделение',
 } satisfies Record<MessageKey, string>

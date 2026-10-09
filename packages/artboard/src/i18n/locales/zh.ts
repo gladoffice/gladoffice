@@ -648,4 +648,5 @@ export default {
   'Hide slide': '隐藏幻灯片',
   'Show slide': '显示幻灯片',
   'Hidden slide': '已隐藏的幻灯片',
+  Split: '分割',
 } satisfies Record<MessageKey, string>

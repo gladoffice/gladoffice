@@ -30,7 +30,9 @@ describe('pageToSvg', () => {
       createShape({ shapeId: 'circle', path: 'M0 0H100L50 100Z', width: 200, height: 100 }),
     )
     // the path wins over the library shape and stretches with the box
-    expect(parse(pageToSvg(d, 0)).querySelector('path')!.getAttribute('d')).toBe('M0 0H200L100 100Z')
+    expect(parse(pageToSvg(d, 0)).querySelector('path')!.getAttribute('d')).toBe(
+      'M0 0H200L100 100Z',
+    )
   })
 
   it('a fixed-height text box aligns its text top, middle or bottom', () => {

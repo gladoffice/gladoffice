@@ -657,4 +657,5 @@ export default {
   'Hide slide': 'Masquer la diapositive',
   'Show slide': 'Afficher la diapositive',
   'Hidden slide': 'Diapositive masquée',
+  Split: 'Fractionner',
 } satisfies Record<MessageKey, string>

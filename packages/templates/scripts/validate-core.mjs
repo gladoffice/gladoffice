@@ -31,7 +31,7 @@ const ANIMATION_EFFECTS = new Set([
   'wipe',
   'typewriter',
 ])
-const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
+const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
 
 // Writing-system coverage: which catalog `s` script tags satisfy each script a
 // text run may contain. A font lacking the tag renders that text as tofu boxes.

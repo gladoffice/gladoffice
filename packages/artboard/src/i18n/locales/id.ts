@@ -655,4 +655,5 @@ export default {
   'Hide slide': 'Sembunyikan slide',
   'Show slide': 'Tampilkan slide',
   'Hidden slide': 'Slide tersembunyi',
+  Split: 'Pisah',
 } satisfies Record<MessageKey, string>

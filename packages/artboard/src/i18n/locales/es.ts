@@ -659,4 +659,5 @@ export default {
   'Hide slide': 'Ocultar diapositiva',
   'Show slide': 'Mostrar diapositiva',
   'Hidden slide': 'Diapositiva oculta',
+  Split: 'Dividir',
 } satisfies Record<MessageKey, string>

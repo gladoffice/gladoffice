@@ -127,7 +127,7 @@
     })
 
   const transition = $derived(page.transition)
-  const setTransition = (effect: 'none' | 'fade' | 'push' | 'zoom') =>
+  const setTransition = (effect: 'none' | 'fade' | 'push' | 'zoom' | 'wipe' | 'split') =>
     editPage((p) => {
       if (effect === 'none') delete p.transition
       else p.transition = { effect, duration: transition?.duration ?? 600 }
@@ -300,6 +300,8 @@
           { value: 'fade', label: t('Fade') },
           { value: 'push', label: t('Push') },
           { value: 'zoom', label: t('Zoom') },
+          { value: 'wipe', label: t('Wipe') },
+          { value: 'split', label: t('Split') },
         ]}
       />
       {#if transition}

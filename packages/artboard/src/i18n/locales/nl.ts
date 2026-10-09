@@ -658,4 +658,5 @@ export default {
   'Hide slide': 'Dia verbergen',
   'Show slide': 'Dia weergeven',
   'Hidden slide': 'Verborgen dia',
+  Split: 'Splitsen',
 } satisfies Record<MessageKey, string>

@@ -50,7 +50,7 @@ export interface ElementAnimation {
 }
 
 interface PageTransition {
-  effect: 'fade' | 'push' | 'zoom'
+  effect: 'fade' | 'push' | 'zoom' | 'wipe' | 'split'
   /** ms */
   duration: number
 }
@@ -181,6 +181,9 @@ export interface ImageElement extends ElementBase {
   cropY: number
   /** crop zoom >= 1 */
   cropScale: number
+  /** PowerPoint's crop (schema 3): fractions cut from each side, the rest stretched over
+   * the box; overrides the cover-fit crop above */
+  stretch?: { l: number; t: number; r: number; b: number }
   /** corner radius px, or 'circle' */
   radius: number | 'circle'
   flipH: boolean

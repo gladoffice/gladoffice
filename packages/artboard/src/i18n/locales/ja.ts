@@ -655,4 +655,5 @@ export default {
   'Hide slide': 'スライドを非表示',
   'Show slide': 'スライドを表示',
   'Hidden slide': '非表示スライド',
+  Split: '分割',
 } satisfies Record<MessageKey, string>

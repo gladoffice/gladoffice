@@ -653,4 +653,5 @@ export default {
   'Hide slide': 'Ẩn trang chiếu',
   'Show slide': 'Hiện trang chiếu',
   'Hidden slide': 'Trang chiếu bị ẩn',
+  Split: 'Chia',
 } satisfies Record<MessageKey, string>
