@@ -381,7 +381,8 @@ export function createTab(
   tab.template = template
   tab.blank = blank
   if (blank?.name && !saved) tab.title = blank.name
-  tab.named = !!file && !saved
+  // an opened file or a template has a real name; a blank document keeps "Untitled …"
+  tab.named = (!!file || !!template) && !saved
   if (file && !saved)
     tab.openedAs = { name: file.name, lastModified: file.lastModified, size: file.bytes.byteLength }
   workspace.tabs.push(tab)

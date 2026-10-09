@@ -244,6 +244,8 @@ export interface Page {
   /** page name (web page / app screen), used for navigation and export file names */
   name?: string
   transition?: PageTransition
+  /** speaker notes of a slide (plain text) */
+  notes?: string
 }
 
 export interface ArtboardDocument {

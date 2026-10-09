@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./mount": "./src/mount.ts",
+    "./model": "./src/model.ts",
     "./gallery": "./src/gallery/index.ts",
     "./styles.css": "./src/styles.css",
     "./fonts/manifest.json": "./fonts/manifest.json"

@@ -1,0 +1,651 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PPTX ↔ artboard mapping (new Slides, phase 8b)
+
+How the new Slides editor (`packages/artboard`, `kind: 'deck'`) imports and exports
+`.pptx` through the upstream engines, what the import report lists, and when a file goes
+to compatibility mode (GenOffice Slides, `apps/slides`). `.oab` stays the lossless format;
+PPTX is an interchange format.
+
+Path shorthands: **E** = `packages/pptx-engine/src`, **R** = `packages/pptx-render/src`,
+**A** = `packages/artboard/src`. Every `file:line` was checked against the code on
+2026-10-09. A probe (open the three local decks, build a three-slide deck from
+`createBlankPptx`, save, re-open, validate) confirmed the export path and the unit
+conversions below. Its output passed `tools/ooxml-validate` with no problems.
+
+Classes used in the tables:
+
+- **(a)**: mappable now.
+- **(b)**: mappable after a small artboard model change. The field is named, and all of
+  them are collected in [Model extensions](#model-extensions-class-b).
+- **(c)**: not representable. It goes in the import report. If it is a hard trigger, it
+  also sends the file to compatibility mode (see [Compatibility mode](#compatibility-mode)).
+
+## Decisions
+
+1. **One fixed design scale: 6350 EMU per artboard px**, i.e. 1.5 × the 96 dpi pixel.
+   - Import: `doc.width = round(cx / 6350)` and `doc.height = round(cy / 6350)`, so 16:9
+     (12192000 × 6858000) becomes 1920 × 1080, which is what the presentation templates
+     use (A/data/presets.ts:15).
+   - A 4:3 deck (9144000 × 6858000) becomes 1440 × 1080, not the 1024 × 768 preset.
+   - **1 pt = 2 px exactly** (12700 / 6350); the probe read a 44 pt title as 88 px.
+   - Export multiplies by 6350. A deck whose `cx` is not a multiple of 6350 (fixture 01:
+     12191695 EMU → 1919.95 px) changes by less than 1 px on a round trip. We accept that.
+2. **Geometry comes from the render tree, content comes from the engine model.**
+   - Import calls `buildRenderSlide(slide, deck.size, { fitWidthPx: cx / 6350 })`
+     (R/build-slide.ts:134, options at :74). That gives `viewport.scale = 1.5`, so every
+     `RenderNode.box` is already in artboard px.
+   - The render tree has already done the hard work:
+     - placeholder transforms are inherited from the layout or master;
+     - group `chOff`/`chExt` scaling is applied (children are group-local, R/render-tree.ts:372);
+     - rotation and flips are on `PlacedBox` (R/coords.ts:95);
+     - preset geometry is resolved to `cornerRadiusPx`, `polygonPoints` or `pathData`
+       (R/render-tree.ts:296);
+     - table cells carry their table-style fills and borders (R/render-tree.ts:392). The
+       model's `TableCell.fill` is explicit-only (E/types.ts:638).
+   - Each node's `sourceId` joins it to its engine element, and import reads text and
+     style from that element.
+   - Do not read `RenderTextLayout.fontScale` outside the browser: Node uses
+     `HeuristicMetrics`. Use the stored `TextBody.fontScale` (E/types.ts:395).
+3. **Placeholders flatten.** The parser resolves the slide → layout → master → theme
+   chain into every run and paragraph:
+   - `fontSize`, `fontFamily`, `color` and `bold` are filled in, with `*Implicit` flags
+     and a `styleSrc` provenance (E/types.ts:156-274);
+   - the placeholder transform is resolved too.
+     The probe showed this on fixture 01, which is placeholder-only. Its title runs read
+     44 pt Calibri from "master titleStyle". So **masters with placeholders are not a
+     compatibility trigger** (the trigger list in `editors.md` and `HANDOVER.md` should be
+     updated to match). Empty placeholders (no run text) are dropped.
+4. **Master and layout decorations** (`Slide.decorations`, E/types.ts:714): non-placeholder
+   master shapes, plus the footer, date and slide-number placeholders. They are imported
+   on every page as normal elements at the bottom of the z-order, with `locked: true`.
+   The report says "flattened" (info). On export they become ordinary slide shapes; the
+   master linkage is lost.
+5. **Theme colours and fonts are baked** into literal values on import. Export writes
+   explicit values only. There is no theme round trip.
+6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
+   (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
+   shape and a text element. Export does not merge them back.
+
+## Units
+
+| Quantity              | pptx (engine model)                                                                                                  | artboard                                                    | Import                                                                     | Export                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Length                | EMU (E/types.ts:17)                                                                                                  | px                                                          | `emu / 6350`                                                               | `px * 6350`                                                     |
+| Font size             | `TextRun.fontSize` pt (E/types.ts:197)                                                                               | `fontSize` px                                               | `pt * 2`                                                                   | `px / 2`                                                        |
+| Letter spacing        | `TextRun.letterSpacing` pt (E/types.ts:201; parse already divides `spc` by 100, write multiplies, E/generate.ts:712) | `letterSpacing` em                                          | `pt / fontSizePt`                                                          | `em * fontSizePt`                                               |
+| Line spacing          | `Paragraph.lineHeight` % of a 1.2 em line (R/text-layout.ts:1011-1017); `lineExact` pt (E/types.ts:315-316)          | `lineHeight` × fontSize                                     | `1.2 * pct / 100` (absent: 1.2); exact: `pts / fontSizePt`                 | `pct = lineHeight / 1.2 * 100`                                  |
+| Autofit shrink        | `fontScale`, `lnSpcReduction` (E/types.ts:395-397)                                                                   | none                                                        | multiply run sizes by `fontScale` and `lineHeight` by `1 - lnSpcReduction` | none                                                            |
+| Rotation              | `Transform.rot` 1/60000°, clockwise (E/types.ts:36)                                                                  | `rotation`°, clockwise around the centre                    | `rot / 60000`                                                              | `deg * 60000`                                                   |
+| Bold                  | `bold` boolean                                                                                                       | `fontWeight`                                                | `bold ? 700 : 400`                                                         | `fontWeight >= 600`                                             |
+| Colour                | `#RRGGBB(AA)` resolved (E/types.ts:45)                                                                               | CSS string                                                  | copy                                                                       | normalise to `#RRGGBB(AA)`. Run colours lose alpha (see Export) |
+| Linear gradient angle | 1/60000°, 0 = left → right (`GradientFillPatch.angle`, E/generate.ts:1053)                                           | CSS degrees, 0 = to top (A/types.ts:21)                     | `css = ooxml/60000 + 90`                                                   | `ooxml = ((css - 90 + 360) % 360) * 60000`                      |
+| Shadow                | `ShadowEffect` dist, dirDeg, blurRad (EMU) (E/types.ts:132)                                                          | `Shadow` x, y, blur (A/types.ts:26)                         | `x = dist*cos(dir)/6350`, `y = dist*sin(dir)/6350`, `blur = blurRad/6350`  | `dist = hypot(x,y)*6350`, `dirDeg = atan2(y,x)`                 |
+| Stroke width          | `Stroke.width` EMU (E/types.ts:100)                                                                                  | `strokeWidth` px                                            | `/ 6350`                                                                   | `* 6350`                                                        |
+| Picture crop          | `srcRect` l, t, r, b fractions (E/types.ts:567)                                                                      | `cropX`, `cropY`, `cropScale` cover-fit (A/utils/crop.ts:6) | see [Pictures](#pictures)                                                  | see [Pictures](#pictures)                                       |
+
+Text box insets default to 91440 / 45720 EMU, which is 14.4 / 7.2 px
+(`DEFAULT_BODY_INSETS`, E/parse.ts:105). Artboard text has no padding.
+
+## Import (pptx → artboard)
+
+Entry point: `openPptx(bytes)` (E/core.ts:647) returns `{ deck: SlideDeck, archive }`.
+`SlideDeck` is at E/types.ts:722 and `Slide` at E/types.ts:689. Then, for each slide,
+`buildRenderSlide` (decision 2).
+
+### Deck and slides
+
+| pptx           | Engine source                                                                                     | Artboard target                                                  | Class / notes                                                                                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slide size     | `deck.size` cx, cy (E/types.ts:726)                                                               | `doc.width`, `doc.height`                                        | (a) Decision 1.                                                                                                                                                                                                                                           |
+| Slide order    | `deck.slides` order = `sldIdLst` (`archive.readPresentation()`, E/zip.ts:135)                     | `doc.pages` order                                                | (a)                                                                                                                                                                                                                                                       |
+| Document kind  | n/a                                                                                               | `doc.kind = 'deck'`, `schema` current, `name` from the file name | (a)                                                                                                                                                                                                                                                       |
+| Hidden slide   | `getSlideHidden(slide)` (E/core.ts:4178)                                                          | `Page.hidden`                                                    | (b) Until then: (c), info, and the page is kept visible.                                                                                                                                                                                                  |
+| Sections       | `getSections(opened)` (E/sections.ts:86)                                                          | none                                                             | (c) info.                                                                                                                                                                                                                                                 |
+| Speaker notes  | `getSlideNotes(archive, slide.path)` (E/notes.ts:73), plain text                                  | `Page.notes`                                                     | (a) once 8b step 1 lands; that work is adding `Page.notes` (plain text) in this worktree now.                                                                                                                                                             |
+| Comments       | `getSlideComments(archive, path)` (E/comments.ts:99)                                              | none                                                             | (c) info.                                                                                                                                                                                                                                                 |
+| Transition     | `getSlideTransition(slide)` (E/core.ts:4154); auto-advance `getSlideAdvanceTime` (E/core.ts:4165) | `Page.transition { effect, duration }` (A/types.ts:52)           | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is a hard trigger. The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: (c) info. |
+| Embedded fonts | `listEmbeddedFonts(archive)` (E/embedded-fonts.ts:335)                                            | none (only hosted families load)                                 | (c) info.                                                                                                                                                                                                                                                 |
+
+### Background
+
+| pptx                   | Engine source                                                              | Artboard target                                                                     | Class / notes                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Solid                  | `slide.background {type:'solid'}`, inherited and resolved (E/types.ts:704) | `Page.background = '#RRGGBB(AA)'`                                                   | (a)                                                                                                                                            |
+| Gradient               | `{type:'gradient', stops, angle, path}` (E/types.ts:50)                    | `GradientFill { type, angle, stops[{color, offset}] }`                              | (a) `path:'circle'                                                                                                                             | 'rect' | 'shape'`becomes`'radial'`. `scaled`, `fillTo`and`tileRect` are dropped (approx). |
+| Picture                | `{type:'image', mediaRef, mode, alpha, fillRect, duotone…}`                | Bottom element: an `ImageElement` covering the page, `locked`, `name: 'Background'` | (a) Bytes come from `archive.entries.get(mediaRef)`. `tile` is approx. Recolour effects (`duotone`, `clrChange`, `lum`, `biLevel`) are approx. |
+| Pattern                | `{type:'pattern', fg, bg, preset}`                                         | `bg` colour                                                                         | (c) approx.                                                                                                                                    |
+| Hidden master graphics | `slide.masterSpHidden` (E/types.ts:708)                                    | skip the decorations                                                                | (a)                                                                                                                                            |
+
+### Text boxes and placeholders
+
+The source is a `TextElement` (E/types.ts:534) with `type 'text'`, or `type 'shape'` with
+`noGeometry`. The render node is a `ShapeRenderNode` with `text: RenderTextLayout`
+(R/render-tree.ts:258, :296). The target is an artboard `TextElement` (A/types.ts:107).
+
+| pptx                                          | Engine field                                                        | Artboard field                                                  | Class / notes                                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Box                                           | `node.box` and `node.text.insets`                                   | `x + l`, `y + t`, `width - l - r`, `height - t - b`, `rotation` | (a) The insets are baked into the box.                                                                                                                                |
+| Vertical anchor                               | `TextBody.anchor` (E/types.ts:387)                                  | `verticalAlign`                                                 | (b). Without it, import measures the text (A/export/measureText.ts) and moves `y`, which is approx. Titles are `anchor=middle`, so this is the most visible text gap. |
+| Autofit                                       | `TextBody.autofit` (E/types.ts:393)                                 | `autoHeight`                                                    | (a) `resize` gives `autoHeight: true`. `none` gives `false`. `shrink` gives `false`, with sizes multiplied by `fontScale` (approx: the box stops shrinking).          |
+| Wrap                                          | `TextBody.wrap`                                                     | none (artboard always wraps)                                    | (c) approx when `wrap === false`. Import widens the box to the measured line.                                                                                         |
+| Vertical text, columns, WordArt warp, 3D text | `vert`, `numCol`, `txWarp`, `extrusion3d` (E/types.ts:400-408)      | none                                                            | (c) hard trigger.                                                                                                                                                     |
+| Placeholder                                   | `ElementBase.placeholder` (E/types.ts:469)                          | ordinary text element                                           | (a) Decision 3. Empty placeholders are dropped.                                                                                                                       |
+| Hidden shape                                  | passthrough with `noChip` (`isHiddenElement`, E/parse.ts:303, :377) | dropped                                                         | (c) info. Only its `xfrm` is parsed.                                                                                                                                  |
+| Name                                          | `ElementBase.name`                                                  | `name`                                                          | (a)                                                                                                                                                                   |
+
+**Runs** (`Paragraph.runs[]: TextRun`, E/types.ts:164 → `TextParagraph.runs[]: TextRun`,
+A/types.ts:98, rules in A/text/runs.ts). Build every run fully resolved, then set the
+element base style to the most common run style and call `normalizeText` (A/text/runs.ts:87).
+That drops overrides equal to the base and merges runs.
+
+| pptx run                     | Engine field                                                                       | Artboard run field                     | Class / notes                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text, line breaks            | `text`. `<a:br/>` arrives as `\n` inside a paragraph                               | `text`                                 | (a) A `\n` inside a pptx paragraph starts a new artboard paragraph (approx: the pptx paragraph boundary is lost).                                        |
+| Bold, italic                 | `bold`, `italic` (`*Implicit` ignored on import)                                   | `fontWeight`, `italic`                 | (a)                                                                                                                                                      |
+| Underline, strike            | `underline` + `underlineStyle`; `strike` + `strikeStyle`                           | `underline`, `strike`                  | (a). Double, wavy and similar styles become single (approx).                                                                                             |
+| Size                         | `fontSize` pt                                                                      | `fontSize` px (`pt * 2`)               | (a)                                                                                                                                                      |
+| Colour                       | `color` (resolved, may carry alpha)                                                | `color`                                | (a). `gradient` text fill gives the mid-stop colour (approx).                                                                                            |
+| Latin and East Asian font    | `fontFamily` (resolved), `latinFamily`, `latinFont`, `eaFont` (E/types.ts:206-227) | `fontFamily` (one family)              | (a) for one family. Use `fontFamily`, which the engine already picked by script. A second family (Latin vs ea) is lost (approx, reported once per deck). |
+| Letter spacing               | `letterSpacing` pt                                                                 | `letterSpacing` em (`pt / fontSizePt`) | (a)                                                                                                                                                      |
+| Super- and subscript         | `baseline` % (E/types.ts:248)                                                      | `baseline`                             | (b). Without it: (c) approx, plain text.                                                                                                                 |
+| Caps                         | `cap` `'all'`, `'small'`                                                           | element `textTransform: 'uppercase'`   | (a) when all runs agree. Per-run caps and small caps are approx.                                                                                         |
+| Highlight                    | `highlight`                                                                        | element `backgroundColor`              | (a) when it covers the whole box. Per-run highlight is approx (or (b) a run `highlight`).                                                                |
+| Outline                      | `outline { color, widthEmu }`                                                      | element `strokeColor`, `strokeWidth`   | (a) when uniform.                                                                                                                                        |
+| Run shadow, glow, reflection | `shadow`, `glow`, `reflection`                                                     | element `shadow` (shadow only)         | (a) shadow when uniform; the others are approx.                                                                                                          |
+| Hyperlink                    | `hyperlink` url or `slide:N` (E/types.ts:250); `getRunLinks` (E/hyperlink.ts:197)  | element `link`                         | (a) when one link covers all the text. Otherwise (b) a run `link`, or (c) info.                                                                          |
+| Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
+| Math                         | `rawXml` (E/types.ts:171)                                                          | fallback `text`                        | (c) hard trigger.                                                                                                                                        |
+
+**Paragraphs** (`Paragraph`, E/types.ts:299). First slice: element-level values come from
+paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) fields on
+`TextParagraph` make it exact.
+
+| pptx paragraph         | Engine field                                                        | Artboard                                                                                     | Class / notes                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Alignment              | `align` (E/types.ts:301)                                            | `align`; per paragraph `TextParagraph.align`                                                 | (a) when uniform, else (b).                                                                                   |
+| Bullets                | `bullet {type:'char', char, font, color, sizePct}` (E/types.ts:322) | `listStyle: 'bullet'` (artboard always draws "•")                                            | (a) for any char bullet. A custom glyph, font, colour or size is approx. `type:'blip'` is approx.             |
+| Numbering              | `bullet {type:'number', numType, startAt}`                          | `listStyle: 'number'` (artboard draws "1.")                                                  | (a) for `arabicPeriod`. Other `numType` values (`arabicParenR`, roman, alpha…) and `startAt != 1` are approx. |
+| Level, indent          | `level`, `marL`, `indent` (E/types.ts:313, :345, :349)              | the list indent is fixed at 1.4 em (A/components/canvas/bridge.ts:30); `TextParagraph.level` | (b). Without it: approx.                                                                                      |
+| Line spacing           | `lineHeight`, `lineExact`                                           | `lineHeight` (see [Units](#units))                                                           | (a) when uniform, else (b) `TextParagraph.lineHeight`.                                                        |
+| Space before and after | `spaceBefore`/`After` (pt), `*Pct` (E/types.ts:318-321)             | `TextParagraph.spaceBefore`/`spaceAfter` (px)                                                | (b). Without it: approx.                                                                                      |
+| Tabs                   | `tabStops`, `defTabSz`                                              | none                                                                                         | (c) approx.                                                                                                   |
+| RTL                    | `rtl` (E/types.ts:305)                                              | browser bidi (`dir="auto"`)                                                                  | (a) for the text. Explicit `rtl` alignment is approx.                                                         |
+
+### Shapes
+
+The source is a `TextElement` with `type 'shape'` (E/types.ts:534). The render node is a
+`ShapeRenderNode` (R/render-tree.ts:296). The target is a `ShapeElement` (A/types.ts:203).
+Its `shapeId` keys into `SHAPES` (A/data/shapes.ts:105); each entry is one path in a
+0 0 100 100 viewBox, stretched to the box.
+
+| pptx                                                                      | Engine field                                                                       | Artboard                                                                                                                                                        | Class / notes                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preset with an affine library match                                       | `presetGeometry` (E/types.ts:537)                                                  | `rect`→`rect`, `ellipse`→`circle`, `triangle` (adj 50000)→`triangle`, `rtTriangle`→`right-triangle`, `diamond`→`diamond`, `roundRect` with adj ≥ 50000 → `pill` | (a) Exact at any size.                                                                                                                                                                                                                                                                        |
+| Any other preset (roundRect with a smaller adj, arrows, stars, callouts…) | `presetGeometry`, `adjust`; render `cornerRadiusPx`, `polygonPoints` or `pathData` | `ShapeElement.path` (an SVG `d` in the 0 0 100 100 viewBox, from the render geometry divided by the box size)                                                   | (b). Without it: the nearest library id (`roundRect`→`rounded-rect`, `star5`→`star-5`, `rightArrow`→`arrow-right`, `chevron`→`chevron-right`, `heart`, `cloud`…) or `rect`, approx. pptx-render resolves 112 presets (R/preset-geometry.ts:127, :851); the rest render as rectangles, approx. |
+| Custom geometry                                                           | `customGeometry {path, fillPath, strokePath}`, normalised 0..1 (E/types.ts:498)    | `ShapeElement.path` (`path` scaled by 100); `fillPath` and `strokePath`                                                                                         | (b) `path`. Without it: `rect` and a hard trigger. Stroke-only subpaths are approx.                                                                                                                                                                                                           |
+| No geometry, text only                                                    | `noGeometry`                                                                       | text element only                                                                                                                                               | (a)                                                                                                                                                                                                                                                                                           |
+| Fill                                                                      | `fill` solid or gradient                                                           | `fill`                                                                                                                                                          | (a). An image fill becomes an `ImageElement` clipped by the geometry: `radius` for roundRect and ellipse, approx otherwise. A pattern fill gives the `fg` colour (approx). `useBgFill` gives the page background colour.                                                                      |
+| Line                                                                      | `stroke {fill, width, dash, cap, join, compound}` (E/types.ts:97)                  | `stroke`, `strokeWidth`, `strokeStyle`                                                                                                                          | (a). `dash`: `sysDot`/`dot` → `'dotted'`; other non-solid presets → `'dashed'`. Gradient lines give the first stop. `compound` and `join` are approx.                                                                                                                                         |
+| Flip                                                                      | `transform.flipH`/`flipV`                                                          | `flipH`/`flipV`                                                                                                                                                 | (a)                                                                                                                                                                                                                                                                                           |
+| Shadow                                                                    | `shadow` (outer)                                                                   | `shadow`                                                                                                                                                        | (a). Inner and perspective shadows are approx.                                                                                                                                                                                                                                                |
+| Glow, reflection, soft edge, fill overlay                                 | `glow`, `reflection`, `softEdge`, `fillOverlay` (E/types.ts:547-556)               | none                                                                                                                                                            | (c) approx.                                                                                                                                                                                                                                                                                   |
+| 3D                                                                        | `scene3d` (E/types.ts:511)                                                         | none                                                                                                                                                            | (c) hard trigger when it has `extrusionEmu > 0` or `bevelTop`. Otherwise ignored.                                                                                                                                                                                                             |
+| Text in the shape                                                         | `text`                                                                             | a sibling text element; the two are grouped (decision 6)                                                                                                        | (a)                                                                                                                                                                                                                                                                                           |
+
+### Lines and connectors
+
+Connectors parse into a `TextElement` with a line preset (E/parse.ts:692-720). The render
+node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
+`isConnectorPreset` is at R/preset-geometry.ts:15.
+
+| pptx                         | Artboard                                                                                            | Class / notes                                                                                                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `line`, `straightConnector1` | `LineElement` (A/types.ts:219): the segment runs horizontally through the box centre and is rotated | (a). The endpoints are the box corners `(x,y)` and `(x+w,y+h)`, swapped by `flipH`/`flipV` and rotated by `rot`. Keep the centre; `width = hypot(w,h)`; `rotation = atan2(dy,dx)`; `height = max(strokeWidth, 2)`. |
+| Arrowheads                   | `stroke.headEnd`/`tailEnd` (E/types.ts:88) → `startCap`/`endCap`                                    | (a) `triangle`→`triangle`, `arrow`→`arrow`, `oval`→`circle`. `stealth` → `triangle`, approx. `diamond` → none, approx. Head and tail sizes are approx.                                                             |
+| Bent and curved connectors   | stroke-only `ShapeElement.path` from `line.points`/`bezier`                                         | (b). Without it: a straight line between the endpoints, approx.                                                                                                                                                    |
+| Connection sites             | `connection` (E/types.ts:486)                                                                       | none                                                                                                                                                                                                               | (c) info. The line no longer follows the shapes it connects. |
+
+### Pictures
+
+The source is a `PictureElement` (E/types.ts:560). The render node is a `PictureRenderNode`
+(R/render-tree.ts:337). The target is an `ImageElement` (A/types.ts:160).
+
+- **Bytes:** `archive.entries.get(pic.mediaRef)` becomes a `data:` URL, so the `.oab` is
+  self-contained.
+- **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
+- **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
+  (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as
+  an injected callback so Node tests do not load docx-engine. Without the callback: an
+  empty frame (`src: ''`), approx. TIFF works the same way.
+- **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
+  `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
+  `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
+  `width / height`. In that case:
+  - `cropScale = naturalAspect > width/height ? 1 / visH : 1 / visW`;
+  - `cropX = l + r > 0 ? l / (l + r) : 0.5`;
+  - `cropY = t + b > 0 ? t / (t + b) : 0.5`.
+    When the aspects differ, PowerPoint stretches the picture and the artboard cannot (c,
+    approx; or (b) `ImageElement.stretch`). A negative `srcRect` (letterbox) is approx.
+- **Geometry:** `presetGeometry` `ellipse` gives `radius: 'circle'`. `roundRect` gives
+  `radius = adj / 100000 * min(w, h)`. Other shapes and `customGeometry` are approx.
+- **Effects:**
+  - `opacity` (E/types.ts:571) → `opacity` (a);
+  - `stroke` → `borderColor`/`borderWidth` (a);
+  - `shadow` → `shadow` (a);
+  - `lum` → `filters.brightness`/`contrast` (approx);
+  - `duotone`, `clrChange`, `biLevel`, `softEdge`, glow and reflection → approx;
+  - flips (a).
+- **Video and audio:** `media` (E/types.ts:578): only the poster frame is shown. Hard
+  trigger.
+
+### Groups
+
+Source: `GroupElement` (E/types.ts:602) and `GroupRenderNode` (R/render-tree.ts:372).
+Target: `GroupElement` (A/types.ts:229).
+
+- Children are group-local px with the scaling already applied, which is exactly the
+  artboard convention. (a)
+- Group rotation → `rotation`. (a)
+- Group flips: the artboard group has none. Apply the flip to each child (mirror its `x`
+  and toggle its flip). This is approx for rotated text.
+
+### Tables
+
+Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:411).
+
+- A simple table imports as a **group**. Per rendered cell (`TableCellRender`,
+  R/render-tree.ts:392) the group gets:
+  - a `rect` shape (resolved `fill`, no stroke);
+  - a text element (the cell paragraphs, insets applied);
+  - one `LineElement` per visible border.
+- That is (a) visually and approx for editing: it is no longer a table.
+- A complex table (see the rules) is a hard trigger.
+
+### Charts, SmartArt, OLE, media, unknown objects
+
+| pptx                      | Engine source                                                                                             | Class                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Chart                     | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (c) hard trigger                                                                     |
+| SmartArt                  | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (c) hard trigger. Opening anyway imports `previewShapes` as a locked group (approx). |
+| OLE object                | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (c) hard trigger. Opening anyway imports the preview picture (approx).               |
+| Other visible passthrough | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                     |
+| Ink                       | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                               |
+
+### Animations
+
+Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimation[]`
+(E/animation.ts:61). Find the target element by matching `spid` against `elementSpid(el)`
+(E/animation.ts:128). Inside groups, match the child's `p:cNvPr id`. The target field is
+`ElementAnimation` (A/types.ts:40).
+
+| pptx                                                                                       | Artboard                                                                          | Class                                                             |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `fade`; `appear`                                                                           | `'fade'`; `appear` with `duration: 1`                                             | (a)                                                               |
+| `flyIn` + `direction` left, right, top or bottom                                           | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side) | (a)                                                               |
+| `zoom`; `wipe`, `wipeDown`                                                                 | `'zoom'`; `'wipe'`                                                                | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
+| `splitIn`, `bounce`, `flipIn`                                                              | `'fade'`                                                                          | approx                                                            |
+| Emphasis, exit, `motionPath`, media commands; `presetXml` (unmodelled); `paragraph` builds | none                                                                              | (c) hard trigger                                                  |
+
+The play order follows the main sequence:
+
+- `onClick` starts a new click step: `trigger: 'click'` and `order = step`.
+- `withPrev` joins the current step: same `order`, and `delay` = its own delay.
+- `afterPrev` joins too: same `order`, `delay = previous delay + previous duration + own delay`.
+- `withPrev` and `afterPrev` before the first click go to `trigger: 'auto'`.
+- `durationMs` and `delayMs` copy directly.
+
+### Hyperlinks
+
+Element links come from `getElementLink(opened, slideIndex, elementId)`
+(E/hyperlink.ts:265), which returns a `LinkTarget` (E/hyperlink.ts:31):
+
+- `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
+- `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
+- `{kind:'action'}` (next slide, end show…) → (c) info.
+
+## Model extensions (class b)
+
+These are the artboard model changes this mapping needs. Each one is optional and absent
+by default. They come with schema 3, a `parseOab` migration (3 reads 1 and 2) and
+`sanitizeExtras` checks (A/export/oab.ts:59). The renderer, the SVG, PDF and HTML exports
+and the editor all have to honour them. They are listed by visible impact.
+
+1. `Page.notes?: string`: speaker notes. It is being added by 8b step 1 (see the "Slides
+   layout" section of `editors.md`), so it does not need schema 3 here.
+2. `TextElement.verticalAlign?: 'top' | 'middle' | 'bottom'`: titles.
+3. `TextParagraph.align?`, `listStyle?`, `level?`, `lineHeight?`, `spaceBefore?`,
+   `spaceAfter?` (px). `TextParagraph` is an object for exactly this purpose.
+4. `ShapeElement.path?: string` (with `fillRule?: 'evenodd'`): an SVG `d` in the
+   0 0 100 100 viewBox, which overrides `shapeId`. It covers custom geometry, all
+   presets, and bent and curved connectors.
+5. `Page.hidden?: boolean`: present mode skips the page.
+6. `TextRun` `baseline?: number` (%) and `link?: ElementLink`.
+7. `ImageElement.stretch?: boolean`: a non-uniform crop, as PowerPoint does it.
+
+## Export (artboard → pptx)
+
+### API path
+
+The probe used exactly this sequence. Save, re-open and `tools/ooxml-validate` were all
+clean.
+
+1. Create the deck:
+   - `bytes = await createBlankPptx()` (E/blank.ts:138): one blank 16:9 slide, an empty
+     layout and master, and theme fonts Calibri and Microsoft YaHei;
+   - `opened = await openPptx(bytes)` (E/core.ts:647);
+   - `setSlideSize(opened, doc.width * 6350, doc.height * 6350)` (E/core.ts:2540). The
+     blank deck is fixed at 16:9 (E/blank.ts:37), so do this before adding content.
+2. Add the other slides: `insertBlankSlide(opened, i - 1)` for each page `i ≥ 1`
+   (E/core.ts:1981). It inserts after the given index and reuses that slide's layout.
+3. Per slide `i` (always re-read `slide = opened.deck.slides[i]`; see the pitfalls):
+   - **Background:**
+     - a colour: `setSlideBackground(opened, slide, '#RRGGBB(AA)')` (E/core.ts:909);
+     - a gradient: `setSlideBackground(opened, slide, { stops: [{pos, color}], angle, radial })`;
+       `GradientFillPatch` is at E/generate.ts:1051;
+     - a background picture (a locked full-page image named `Background` at index 0) can
+       instead use `setSlideBackgroundImage(opened, slide, { bytes, ext })` (E/core.ts:935).
+   - **Elements, in z-order** (mapping below). Each insert returns the live element.
+     Straight after inserting, record `spid = elementSpid(el)` (E/animation.ts:128), because
+     element ids do not survive a reparse.
+   - **Per-element patches that do not reparse** (they set dirty flags that `savePptx`
+     applies, E/core.ts:848-905):
+     - rotation and flips: `el.transform.rot`, `flipH`, `flipV`, then
+       `el.dirtyTransform = true`;
+     - stroke and dash: `el.stroke = { fill:{type:'solid',color}, width, dash }`, then
+       `el.dirtyStroke = true`;
+     - crop: `editPictureSrcRect(slide, el.id, {l,t,r,b})` (E/core.ts:1090);
+     - autofit: `setElementTextBodyProps(slide, el.id, { autofit: 'none' })`
+       (E/core.ts:1300);
+     - shadow: `setElementEffects(slide, el.id, { shadow })` (E/core.ts:1433);
+     - picture opacity: `setPictureOpacity(slide, el.id, opacity)` (E/core.ts:1735);
+     - shapes from a path: `setShapeCustomGeometry(slide, el.id, { w, h, cmds })`
+       (E/core.ts:1136, `CustGeomPath` at E/custgeom.ts:438).
+   - **Groups:** call `groupElements(opened, i, childIds)` (E/core.ts:4209) straight after
+     inserting the group's children, so that the group, which is appended at the end,
+     keeps its z-position. Then find the new group by `spid` and set its rotation through
+     `dirtyTransform`; the `chOff`/`chExt` are kept (E/generate.ts:1645).
+   - **Links:** `setElementLink(opened, i, elementId, { kind:'url', url } | { kind:'slide', slideIndex })`
+     (E/hyperlink.ts:74). Resolve the element by `spid` first.
+   - **Hidden:** `setSlideHidden(slide, true)` (E/core.ts:4172).
+   - **Transition:** `setSlideTransition(slide, 'fade' | 'push' | 'zoom')` (E/core.ts:4148).
+   - **Animations, last:** `setSlideAnimations(slide, SlideAnimation[])` (E/animation.ts:1102),
+     with each item `{ spid, effect, trigger, durationMs, delayMs, direction? }`.
+   - **Notes:** `setSlideNotes(opened, i, text)` (E/notes.ts:116). It creates the
+     notesSlide and the notesMaster when missing.
+4. Save: `await savePptx(opened)` (E/core.ts:689).
+
+Image bytes come through `exportPptx(doc, { loadImage })`, where
+`loadImage(src) → Promise<{ bytes, ext } | null>`. This mirrors the metafile callback on
+import:
+
+- the browser host decodes `data:` URLs, reads `blob:` URLs, fetches same-origin URLs and
+  returns `null` for cross-origin ones;
+- Node tests resolve template images from `packages/templates/assets`.
+
+The templates' images are `.webp`. `addPicture` accepts webp (E/insert.ts:495), but
+PowerPoint before Microsoft 365 cannot show it. So the browser host re-encodes webp to
+PNG, and Node tests keep webp.
+
+Pitfalls the probe hit:
+
+- `materializeSlide` (E/core.ts:2288) reparses the slide and **renews every element id**.
+  So do `appendRawElements` (E/core.ts:2600), `setElementLink` and `groupElements`.
+  Always re-read `opened.deck.slides[i]` and find elements by `spid`; `matchesElementRef`
+  (E/identity.ts:68) also accepts `e_<cNvPr id>`.
+- `groupElements` accepts only text, shape and picture elements, and at least two of them
+  (E/core.ts:4220-4229). A nested group needs `buildGrpSpXml(slide, bbox, childrenXml)`
+  (E/insert.ts:677) plus `appendRawElements`. Defer nested groups.
+- A `'textbox'` always gets `spAutoFit`: `NewElementBodyPr.autoFit` has no `'none'`
+  (E/insert.ts:43, :84-89). For fixed-height boxes, clear it afterwards (step 3).
+- Write every run explicitly: no `*Implicit` flags, and `fontFamily` set. The blank master
+  has empty `txStyles` (E/blank.ts:83), so anything omitted falls back to 18 pt Calibri.
+  `generateRunXml` writes `fontFamily` into the latin, ea and cs slots (E/generate.ts:905-913).
+
+### What each artboard element becomes
+
+| Artboard      | Engine call                                                                                                                                                  | Notes |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| `TextElement` | `addElement(slide, { kind:'textbox', offset, paragraphs, bodyPr:{ insetsEmu:{l:0,t:0,r:0,b:0}, wrap:'square', anchor } })` (E/insert.ts:207, options at :46) |       |
+
+Details for text elements:
+
+- **Paragraphs:** one engine `Paragraph` per `textParagraphs(el)` paragraph
+  (A/text/runs.ts:57):
+  - `align`;
+  - `lineHeight = el.lineHeight / 1.2 * 100`;
+  - `bullet`: `{type:'char', char:'•'}` for `'bullet'`, or
+    `{type:'number', numType:'arabicPeriod'}` for `'number'`;
+  - for lists, `marL = 1.4 * fontSizePt * 12700` and `indent = -marL`.
+- **Runs:** each run's resolved style comes from `resolveStyle(el, run)` (A/text/runs.ts:52)
+  and becomes an engine `TextRun`:
+  - `fontSize = px / 2`;
+  - `bold = fontWeight >= 600`;
+  - `italic`, `underline`, `strike`;
+  - `color`;
+  - `fontFamily`;
+  - `letterSpacing = em * pt`.
+- **Element styles:**
+  - `textTransform: 'uppercase'` → `capExplicit: 'all'`;
+  - `backgroundColor` → run `highlight`;
+  - `strokeColor`/`strokeWidth` → run `outline`;
+  - `shadow` → `setElementEffects` on the box (PowerPoint draws a no-fill box's shadow on
+    the glyphs);
+  - `autoHeight: false` → autofit `'none'`.
+
+| Artboard           | Engine call                                                                                                                                         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ShapeElement`     | `addElement(slide, { kind: prst, offset, fillColor, stroke:{color, widthEmu}, adjustments })`                                                       | Rule: only stretch-invariant shapes map to presets: `rect`→`rect`, `circle`→`ellipse`, `triangle`, `right-triangle`→`rtTriangle`, `diamond`, `pill`→`roundRect` with `{adj: 50000}`. Every other library shape, and (b) `path`, becomes `addElement({ kind:'rect' })` followed by `setShapeCustomGeometry` with the shape's path (`pathFor(w,h)` when it has one) converted to absolute M/L/C/Q/Z in EMU (`custGeomXml`, E/custgeom.ts:476). Arcs become cubics; that needs a small SVG path parser in the new package. A gradient `fill` uses `setElementFill(opened, slide, id, GradientFillPatch)` (E/core.ts:1590). Flips and rotation go through `dirtyTransform`. `strokeStyle` → `dash` `'dash'` or `'sysDot'`. |
+| `LineElement`      | `addElement(slide, { kind:'line' \| 'lineArrow' \| 'lineArrowDouble', offset:{ x: cx - L/2, y: cy, cx: L, cy: 0 }, stroke })` (E/insert.ts:117-123) | Then `rot = rotation * 60000`. Caps other than "both triangle" are a string edit of `<a:headEnd>`/`<a:tailEnd>` in the new fragment's `anchor.originalXml` before the slide reparses: `arrow`→`arrow`, `circle`→`oval`. `square` and `bar` are lossy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `ImageElement`     | `addPicture(opened, slide, { bytes, ext, offset, name })` (E/insert.ts:591)                                                                         | `ext` must be png, jpg, gif, bmp, webp or tiff (E/insert.ts:489-498; no SVG). SVG, AVIF, `generated` icons and QR codes are rasterised to PNG at 2× (A/export/rasterize.ts). Crop: `l = -left / imgW`, `t = -top / imgH`, `r = 1 - (width - left) / imgW`, `b = 1 - (height - top) / imgH` from `cropGeometry` (A/utils/crop.ts:6), then `editPictureSrcRect`. `radius`: string-edit `prstGeom` in the fragment to `ellipse`, or to `roundRect` with `adj = min(50000, radius / min(w,h) * 100000)`. `setShapePresetGeometry` refuses pictures (E/core.ts:1115). Border → `stroke` + `dirtyStroke`. Non-neutral `filters` are baked into the exported bitmap with a canvas filter.                                     |
+| `GroupElement`     | children inserted with absolute coordinates, then `groupElements`                                                                                   | One level now; nested groups later via `buildGrpSpXml`. A group's `opacity` is multiplied into the children.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Page               | `setSlideBackground`, `setSlideTransition`, `setSlideHidden` (b), `setSlideNotes` (b)                                                               | `Page.height` (long pages) does not apply to decks; `Page.name` is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `ElementAnimation` | `SlideAnimation`                                                                                                                                    | Reverse of the import table. `typewriter` → `wipe` (lossy). Pages are walked in `buildTimeline` order (A/animation/timeline.ts). `auto` steps: the first is `afterPrev`, later ones `withPrev` with the cumulative delay. In each click step, the first is `onClick` and later ones are `withPrev` with `delayMs` = cumulative start offset.                                                                                                                                                                                                                                                                                                                                                                           |
+| `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are lost (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+
+### Lossy on export (kept only in `.oab`)
+
+These cases go in a short export notice, not in the import report.
+
+- **Font weights** other than 400 and 700 become bold or not bold.
+- **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
+  not embedded.
+- **Text colour alpha and text opacity:** `generateRunXml` passes the colour through
+  `hex6` (E/generate.ts:944-952).
+- **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
+- **Element opacity** on shapes is multiplied into the fill alpha. On text it is lost.
+- **`textTransform`** `lowercase` and `capitalize` are lost.
+- **Line caps** `square` and `bar` are lost.
+- **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
+  a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to
+  `setElementFill` to write `scaled="0"`; backgrounds cannot.
+- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536).
+  Patching `slide.bodySuffix` in the new package can add `spd`.
+- **Animation effect** `typewriter`.
+- **Images:**
+  - image filters other than brightness and contrast are baked into pixels and are no
+    longer editable;
+  - generated icons and QR codes become plain pictures;
+  - images with a cross-origin `http(s)` `src` are never fetched (no third-party
+    requests); they export as an empty frame and are listed in the notice.
+- **Editable shape presets** become freeforms for library shapes outside the preset rule.
+- **Group nesting** beyond one level (until `buildGrpSpXml` support lands).
+- **`locked`.**
+- **Empty-paragraph height:** `generateParagraphXml` writes no `endParaRPr`
+  (E/generate.ts:795-856), so empty lines take the 18 pt default.
+
+## Compatibility mode
+
+`compatReasons(opened): CompatReason[]` is a pure function of the parsed `SlideDeck`. It
+walks `slide.elements` and group children recursively, and `slide.decorations`. A
+non-empty result means **hard**: the file opens in GenOffice Slides, and a banner offers
+"Open in the new Slides anyway". Every rule is a predicate, so it can be tested.
+
+| Code              | Predicate                                                                                                                                                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chart`           | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                                                                                                                                                                                          |
+| `smartart`        | passthrough with `kind === 'smartart'`                                                                                                                                                                                                                                                                                                |
+| `ole`             | passthrough with `kind === 'ole'`                                                                                                                                                                                                                                                                                                     |
+| `unknown-object`  | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                                                                                                                                                                        |
+| `media`           | `el.type === 'picture' && el.media`                                                                                                                                                                                                                                                                                                   |
+| `complex-table`   | `el.type === 'table'` and any of: a cell with `gridSpan > 1` or `rowSpan > 1`; `rows.length * colWidths.length > 64`; `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set                                                                                                                                                  |
+| `text-layout`     | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                                                                                                                                                                              |
+| `shape-3d`        | `scene3d.extrusionEmu > 0` or `scene3d.bevelTop`                                                                                                                                                                                                                                                                                      |
+| `custom-geometry` | `customGeometry` is set, or a preset that pptx-render cannot resolve at all (`presetPolygon` and `presetPath` both null and no `cornerRadiusPx`). _Only until `ShapeElement.path` ships._ A resolved preset that has no library match, such as `roundRect` with adj < 50000, is approx (the nearest library id) and is not a trigger. |
+| `animation`       | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                                                                                                                                                                 |
+| `morph`           | `getSlideTransition(slide) === 'morph'`                                                                                                                                                                                                                                                                                               |
+
+**Soft items** never route on their own. They go in the import report as `info` or
+`approx`. If more than 25 % of the imported elements are affected by at least one
+`approx` item, the report shows an
+"Open in compatibility mode" button. Soft items are:
+
+- placeholders, decorations and theme baking;
+- fonts not hosted, embedded fonts and second ea fonts;
+- other transitions, auto-advance, hidden slides (until `Page.hidden`), sections and
+  comments;
+- run links, fields, bullets other than "•" or "1.", paragraph spacing,
+  super- and subscript, tabs, `wrap === false` and shrink autofit;
+- glow, reflection, soft edge, inner shadow, pattern fills, recoloured pictures,
+  stretched crops, metafiles without a raster callback and table-as-group.
+
+The report has this shape:
+
+```ts
+interface ImportReport {
+  compat: CompatReason[] // hard, from the table above
+  items: Array<{
+    code: string // e.g. 'text.vertical-align', 'picture.stretched-crop'
+    severity: 'info' | 'approx' | 'lost'
+    slide: number // 0-based
+    element?: string // cNvPr name, for the user
+    count: number // aggregated per slide and code
+  }>
+}
+```
+
+## Module layout
+
+A new GladOffice package, `packages/pptx-artboard` (Apache-2.0, Svelte-free, loaded on demand so
+the pptx engines stay out of the initial bundle; check with
+`node tools/check-web-build.mjs`). Its dependencies are `@gladoffice/pptx-engine` and
+`@gladoffice/pptx-render`, and `@gladoffice/artboard` for types only.
+
+```
+packages/pptx-artboard/src/
+  units.ts          EMU_PER_PX = 6350, pt↔px, spc↔em, angles, colour normalisation
+  svg-path.ts       SVG d → absolute M/L/C/Q/Z (arcs as cubics); path ↔ CustGeomPath
+  import/
+    deck.ts         openPptx → ArtboardDocument + ImportReport (pages, size, background, notes, transitions)
+    text.ts         TextElement + Paragraph[] → artboard TextElement (runs, base style, normalizeText)
+    shapes.ts       presets, custom geometry, lines/connectors, groups, decorations
+    pictures.ts     bytes → data URL, crop, metafile callback
+    tables.ts       TableRenderNode → group
+    animations.ts   SlideAnimation[] → ElementAnimation
+  export/
+    deck.ts         ArtboardDocument → Uint8Array (blank deck, slide size, slides, save)
+    text.ts         artboard text → Paragraph[] / NewElementOptions
+    shapes.ts       shapes, lines, groups, custom geometry
+    pictures.ts     bytes, rasterisation, crop, radius, opacity
+  report.ts         ImportReport, compatReasons(opened)
+  index.ts          importPptx(bytes, opts), exportPptx(doc, opts), compatReasons
+```
+
+`importPptx` needs `normalizeText` and `textParagraphs` (A/text/runs.ts), `cropGeometry`
+(A/utils/crop.ts) and id creation (A/utils/id.ts) at runtime. `@gladoffice/artboard`'s `.`
+entry imports Svelte (A/index.ts → `./mount`). So step 0 adds a Svelte-free
+`./model` subpath export: types, `text/runs`, `utils/crop`, `utils/id` and `export/oab`.
+
+## Implementation order
+
+Each step is spec-first and test-first. Test names are the acceptance names from
+`editors.md` where they exist. Schema tests import `validatePptx` and `xmllintAvailable`
+from `tools/ooxml-validate/validate-pptx.mjs` (:84, :39) and skip without xmllint, like
+E/../tests/ooxml-schema.test.ts:25-28. Locally, put
+`~/.local/share/gladoffice-sysdeps/root/usr/bin` on `PATH` (`HANDOVER.md`).
+
+0. **Artboard `./model` entry.** Test: `model entry loads without svelte`.
+1. **Smallest useful export.** Slide size, page order, solid and gradient backgrounds,
+   text boxes with runs, and pictures (png, jpeg and webp through `loadImage`, crop, rotation).
+   - `a template becomes a deck and exports a valid pptx`: a presentation template goes
+     through `docFromTemplate` (A/utils/factory.ts:41) and `exportPptx`; `validatePptx`
+     reports no problems; the re-opened deck has the same slide count and texts.
+   - `per-run text styles survive save and export`: re-open and compare b, i, u, strike,
+     sz, colour, font and spc for every run.
+   - `export uses 6350 EMU per px`: 1920×1080 becomes 12192000×6858000, and 88 px becomes
+     44 pt.
+2. **Shapes, lines, groups and effects.**
+   - `library shapes export as presets or custom geometry`
+   - `lines keep endpoints and caps`
+   - `one-level groups keep child geometry and z-order`
+   - `shadows and opacity export`
+3. **Page extensions and timing** (schema 3: `hidden`, `verticalAlign`; `notes` comes from 8b step 1).
+   - `speaker notes survive export`
+   - `entrance animations map to pptx timing`
+   - `page links become slide jumps`
+   - `oab schema 3 migrates 1 and 2`
+4. **Import:** text, pictures, shapes, backgrounds and decorations, with the report.
+   - `pptx corpus imports with a report and no crash`: the three local decks, decks built
+     by the engine, and an opt-in `CORPUS_DIRS` sweep as in
+     E/../tests/corpus-edit-fuzz.test.ts:4.
+   - `placeholder deck imports with inherited styles`: fixture 01 gives 88 px titles and
+     the `#888888` subtitle.
+   - `exported deck re-imports to the same document`: geometry within 1 px, runs equal.
+5. **Compatibility and routing.**
+   - `complex pptx offers compatibility mode`: the fixtures are built in the test with
+     `addChart` (E/chart-insert.ts:344), `addSmartArt` (E/smartart.ts:63), `addMedia`
+     (E/media-insert.ts:178), `mergeTableCells` (E/core.ts:3706), a `spin` animation and
+     a `morph` transition.
+   - `placeholder-only deck opens in the new Slides`
+6. **Remaining (b) extensions:** paragraph fields, `ShapeElement.path`, run `baseline` and
+   `link`, image `stretch`. Also tables as groups, animation import, the metafile callback,
+   and dropping the `custom-geometry` trigger.
+   - `custom geometry round-trips`
+   - `tables import as groups`
+
+## Risks and unknowns
+
+- **Corpus.** Only three local `.pptx` files exist (`fixtures/blank/blank.pptx` and
+  `packages/pptx-engine/tests/fixtures/01_*`, `05_*`), and none has groups, charts,
+  custom geometry or decorations. Real-world coverage needs engine-built fixtures
+  (`pptxgenjs` is already a pptx-engine devDependency) and the user's own corpus through
+  `CORPUS_DIRS`.
+- **Fonts.** Resolved pptx families (Calibri, Arial, Microsoft YaHei…) are mostly not in
+  the artboard's hosted manifest. `ensureFont` silently skips unknown families
+  (A/fonts/loader.ts:66), so text reflows in a fallback font. Metric-compatible faces exist:
+  - Carlito is in `packages/ui/src/fonts`;
+  - Arimo is hosted;
+  - Caladea and Tinos are not hosted.
+    Whether to host Carlito and Caladea, or alias names in the loader, is a decision for the
+    user. Import keeps the original family names so export stays faithful.
+- **Line metrics.** PowerPoint uses a 1.2 em line box with a bottom-anchored baseline
+  (R/text-layout.ts:1001-1012). The artboard uses CSS line boxes. Expect vertical drift of
+  a few px per line, and different wrapping where fonts are substituted.
+- **Model gaps decide fidelity.** Without the (b) fields `verticalAlign` and per-paragraph
+  `align`/`lineHeight`/spacing, most real decks import as approx. The first import
+  slice should ship together with at least step 3.
+- **Untested PowerPoint acceptance.** The blank deck has no `docProps/app.xml` or
+  `core.xml` and minimal masters (E/blank.ts:138-151). It passes the schema gate, but
+  PowerPoint, Keynote and Google Slides have not been tried. That is manual, for the user.
+- **Fill rule.** Custom geometry with `fillRule: 'evenodd'` (`ring` and similar): the
+  DrawingML fill rule for overlapping subpaths has not been verified. Test it in PowerPoint
+  or fall back to a preset (`donut`).
+- **Duplicated bytes per page.** Decorations (decision 4) and picture backgrounds become
+  one element per page, each with its own `data:` URL. A 2 MB master photo on a 40-slide
+  deck becomes about 80 MB of `.oab` JSON and memory, and the artboard has no shared media
+  table. Two ways out:
+  - dedupe by hash into one URL per document (needs a document-level media map);
+  - add a `Page.background` image fill, plus a page-level "master" layer.
+    Decide before the import slice ships.
+- **Bundle and runtime.**
+  - pptx-engine and pptx-render (with jszip, fast-xml-parser and opentype.js) must be
+    lazy-loaded.
+  - `buildRenderSlide` in a browser runs text layout. Pass `HeuristicMetrics`, or skip text
+    layout, to keep import fast; geometry does not depend on metrics.
+  - EMF and WMF rasterisation needs a canvas, so it is browser-only.
+- **Spec wording.** `editors.md` ("masters with placeholders, charts, SmartArt or complex
+  tables") and `HANDOVER.md` §4.8b say masters with placeholders trigger compatibility
+  mode. The probe shows they flatten (decision 3). Update both to the rule table above
+  when this spec is accepted.
+- **No theme round trip** (decision 5). Restyling an exported deck in PowerPoint with
+  Design → Themes will not recolour it.

@@ -20,6 +20,8 @@ function readPagesCollapsed(): boolean {
 class UiState {
   dialog = $state<EditorDialog>(null)
   presenting = $state(false)
+  /** presenter view: notes and the next slide here, the slides in an audience window */
+  presenter = $state(false)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 

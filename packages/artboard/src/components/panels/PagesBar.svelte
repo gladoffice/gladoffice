@@ -8,14 +8,48 @@
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import Icon from '../ui/Icon.svelte'
 
-  /** Bottom strip of page thumbnails: switch, duplicate, delete, reorder, add. */
+  /**
+   * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas
+   * for designs; for decks (`vertical`), PowerPoint's slide rail beside it.
+   */
+  let { vertical = false }: { vertical?: boolean } = $props()
+
   let dragFrom = $state<number | null>(null)
   let dragOver = $state<number | null>(null)
 
   const doc = $derived(editor.doc)
   const targetWidth = $derived(
-    doc.width >= doc.height ? 96 : Math.round((96 * doc.width * 1.2) / doc.height),
+    vertical ? 148 : doc.width >= doc.height ? 96 : Math.round((96 * doc.width * 1.2) / doc.height),
   )
+  const label = (key: 'item' | 'duplicate' | 'delete' | 'add', n = 0) =>
+    vertical
+      ? {
+          item: t('Slide {n}', { n }),
+          duplicate: t('Duplicate slide'),
+          delete: t('Delete slide'),
+          add: t('New slide'),
+        }[key]
+      : {
+          item: t('Page {n}', { n }),
+          duplicate: t('Duplicate page'),
+          delete: t('Delete page'),
+          add: t('Add page'),
+        }[key]
+
+  // the rail moves with ↑/↓ and keeps the current slide in view
+  let rail = $state<HTMLDivElement>()
+  const railKey = (e: KeyboardEvent) => {
+    if (!vertical || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+    if ((e.target as HTMLElement).closest('button')) return
+    e.preventDefault()
+    editor.setPageIndex(editor.pageIndex + (e.key === 'ArrowDown' ? 1 : -1))
+  }
+  $effect(() => {
+    if (!vertical || !rail) return
+    rail
+      .querySelectorAll('[data-page-thumb]')
+      [editor.pageIndex]?.scrollIntoView({ block: 'nearest' })
+  })
 
   const endDrag = () => {
     dragFrom = null
@@ -26,16 +60,36 @@
     'flex h-5 w-5 items-center justify-center rounded bg-surface/90 text-ink-600 shadow-sm'
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
-  class="oab-scroll flex shrink-0 items-end gap-2 overflow-x-auto border-t border-ink-100 bg-surface px-3 py-2"
+  bind:this={rail}
+  data-page-strip={vertical ? undefined : ''}
+  data-slide-rail={vertical ? '' : undefined}
+  role={vertical ? 'navigation' : undefined}
+  aria-label={vertical ? t('Slides') : undefined}
+  tabindex={vertical ? 0 : undefined}
+  onkeydown={railKey}
+  class="oab-scroll flex shrink-0 bg-surface {vertical
+    ? 'w-[196px] flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
+    : 'items-end gap-2 overflow-x-auto border-t border-ink-100 px-3 py-2'}"
 >
   {#each doc.pages as page, i (page.id)}
     {@const active = i === editor.pageIndex}
-    <div class="flex shrink-0 flex-col">
+    <div class="flex shrink-0 {vertical ? 'flex-row items-start gap-1.5' : 'flex-col'}">
+      {#if vertical}
+        <div
+          class="w-4 pt-0.5 text-end text-[11px] tabular-nums {active
+            ? 'font-semibold text-brand-600'
+            : 'text-ink-400'}"
+        >
+          {i + 1}
+        </div>
+      {/if}
       <div
         role="button"
         tabindex="0"
-        title={t('Page {n}', { n: i + 1 })}
+        data-page-thumb
+        title={label('item', i + 1)}
         draggable="true"
         ondragstart={(e) => {
           dragFrom = i
@@ -66,7 +120,7 @@
           ? 'ring-2 ring-brand-300'
           : ''}"
       >
-        <div class="flex h-16 items-center overflow-hidden rounded-md">
+        <div class="flex {vertical ? '' : 'h-16'} items-center overflow-hidden rounded-md">
           <!-- a long web page shows its first screen -->
           <PageThumbnail
             {page}
@@ -80,8 +134,8 @@
         >
           <button
             type="button"
-            title={t('Duplicate page')}
-            aria-label={t('Duplicate page')}
+            title={label('duplicate')}
+            aria-label={label('duplicate')}
             onclick={(e) => {
               e.stopPropagation()
               editor.duplicatePage(i)
@@ -93,8 +147,8 @@
           {#if doc.pages.length > 1}
             <button
               type="button"
-              title={t('Delete page')}
-              aria-label={t('Delete page')}
+              title={label('delete')}
+              aria-label={label('delete')}
               onclick={(e) => {
                 e.stopPropagation()
                 deletePageWithUndo(i)
@@ -106,26 +160,41 @@
           {/if}
         </div>
       </div>
-      <div
-        class="mt-1 text-center text-[10px] {active
-          ? 'font-semibold text-brand-600'
-          : 'text-ink-400'}"
-      >
-        {i + 1}
-      </div>
+      {#if !vertical}
+        <div
+          class="mt-1 text-center text-[10px] {active
+            ? 'font-semibold text-brand-600'
+            : 'text-ink-400'}"
+        >
+          {i + 1}
+        </div>
+      {/if}
     </div>
   {/each}
 
-  <div class="flex shrink-0 flex-col">
+  {#if vertical}
     <button
       type="button"
-      title={t('Add page')}
-      aria-label={t('Add page')}
+      data-add-slide
       onclick={() => editor.addPage()}
-      class="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400 transition-colors hover:border-brand-400 hover:text-brand-600"
+      class="ms-[22px] flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-ink-200 text-xs font-semibold text-ink-500 transition-colors hover:border-brand-400 hover:text-brand-600"
     >
-      <Icon icon={Plus} size={16} />
+      <Icon icon={Plus} size={14} />
+      {label('add')}
     </button>
-    <div class="mt-1 text-center text-[10px] text-transparent select-none">+</div>
-  </div>
+  {:else}
+    <div class="flex shrink-0 flex-col">
+      <button
+        type="button"
+        data-add-slide
+        title={label('add')}
+        aria-label={label('add')}
+        onclick={() => editor.addPage()}
+        class="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400 transition-colors hover:border-brand-400 hover:text-brand-600"
+      >
+        <Icon icon={Plus} size={16} />
+      </button>
+      <div class="mt-1 text-center text-[10px] text-transparent select-none">+</div>
+    </div>
+  {/if}
 </div>

@@ -578,6 +578,16 @@ class EditorStore {
     this.pageIndex = to
   }
 
+  /** a slide's speaker notes; empty notes are removed */
+  setPageNotes(text: string, index = this.pageIndex) {
+    this.#mutate((d) => {
+      const page = d.pages[index]
+      if (!page) return
+      if (text) page.notes = text
+      else delete page.notes
+    })
+  }
+
   setPageBackground(fill: Fill, opts?: UpdateOpts) {
     this.#mutate((d) => {
       d.pages[this.pageIndex].background = fill

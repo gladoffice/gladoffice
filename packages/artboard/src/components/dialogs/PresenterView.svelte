@@ -1,0 +1,203 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { mount, unmount, untrack } from 'svelte'
+  import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { pageHeight } from '../../utils/pages'
+  import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { toast } from '../overlays.svelte'
+  import Icon from '../ui/Icon.svelte'
+  import { ui } from '../uiState.svelte'
+  import AudienceSlide from './AudienceSlide.svelte'
+
+  /**
+   * Presenter view: this window shows the current slide, the next one, the speaker
+   * notes and the time; the audience sees the slides in a window of their own (drag it
+   * to the projector, F for full screen). Pages turn whole; click builds play in Present.
+   */
+  const show = $state({ doc: untrack(() => editor.doc), index: untrack(() => editor.pageIndex) })
+  const count = $derived(show.doc.pages.length)
+  const page = $derived(show.doc.pages[show.index]!)
+  const next = $derived(show.doc.pages[show.index + 1])
+  let started = Date.now()
+  let elapsed = $state(0)
+  let notesSize = $state(20)
+  let box = $state({ w: 0, h: 0 })
+  let root: HTMLElement
+
+  const go = (i: number) => (show.index = Math.max(0, Math.min(count - 1, i)))
+  const end = () => {
+    ui.presenter = false
+    editor.setPageIndex(show.index)
+  }
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(show.index + 1)
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(show.index - 1)
+    else if (e.key === 'Home') go(0)
+    else if (e.key === 'End') go(count - 1)
+    else if (e.key === 'Escape') end()
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
+  const fit = (width: number, height: number, w: number, h: number) =>
+    Math.max(0.01, Math.min(w / width, h / height))
+  const clock = (ms: number) => {
+    const s = Math.floor(ms / 1000)
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  }
+
+  // the audience window: the document's styles and fonts, and the current slide
+  $effect(() => {
+    const win = window.open('', 'gladoffice-audience', 'popup=yes,width=1280,height=720')
+    if (!win) {
+      toast(t('Allow pop-ups to show the slides to your audience'))
+      return
+    }
+    const mirror = () => {
+      win.document.head.replaceChildren(
+        ...[...document.querySelectorAll('style, link[rel="stylesheet"]')].map((n) =>
+          win.document.importNode(n, true),
+        ),
+      )
+      win.document.title = show.doc.name
+    }
+    mirror()
+    // fonts the slides need arrive later as new @font-face rules
+    const watch = new MutationObserver(mirror)
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true })
+    win.document.body.style.margin = '0'
+    const app = mount(AudienceSlide, { target: win.document.body, props: { show, win, onKey } })
+    const closed = () => end()
+    win.addEventListener('pagehide', closed)
+    return () => {
+      win.removeEventListener('pagehide', closed)
+      watch.disconnect()
+      void unmount(app)
+      win.close()
+    }
+  })
+
+  $effect(() => {
+    started = Date.now()
+    const timer = setInterval(() => (elapsed = Date.now() - started), 1000)
+    window.addEventListener('keydown', onKey, true)
+    root.focus()
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  })
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div
+  bind:this={root}
+  data-presenter
+  role="dialog"
+  aria-modal="true"
+  aria-label={t('Presenter view')}
+  tabindex="-1"
+  class="fixed inset-0 z-[95] flex flex-col bg-ink-950 text-ink-50 outline-none"
+>
+  <div class="flex h-12 shrink-0 items-center gap-4 border-b border-ink-800 px-4 text-sm">
+    <span class="font-semibold">{t('Slide {n} of {count}', { n: show.index + 1, count })}</span>
+    <span class="tabular-nums text-ink-300" aria-label={t('Elapsed time')}>{clock(elapsed)}</span>
+    <button
+      type="button"
+      onclick={() => (started = Date.now())}
+      class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800">{t('Restart timer')}</button
+    >
+    <button
+      type="button"
+      onclick={end}
+      class="ms-auto flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+    >
+      <Icon icon={X} size={14} />
+      {t('End show')}
+    </button>
+  </div>
+
+  <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4 p-4">
+    <div
+      class="flex min-h-0 items-center justify-center"
+      bind:clientWidth={box.w}
+      bind:clientHeight={box.h}
+    >
+      {#if box.w}
+        {@const height = pageHeight(show.doc, page)}
+        {@const scale = fit(show.doc.width, height, box.w, box.h)}
+        <div
+          class="overflow-hidden rounded shadow-2xl"
+          style:width="{show.doc.width * scale}px"
+          style:height="{height * scale}px"
+        >
+          <div style:transform="scale({scale})" style:transform-origin="top left">
+            <PageRenderer {page} width={show.doc.width} {height} />
+          </div>
+        </div>
+      {/if}
+    </div>
+
+    <div class="flex min-h-0 flex-col gap-3">
+      <div data-next-slide class="shrink-0">
+        <div class="mb-1 text-xs font-semibold text-ink-400">{t('Next slide')}</div>
+        {#if next}
+          {@const height = pageHeight(show.doc, next)}
+          {@const scale = 260 / show.doc.width}
+          <div class="overflow-hidden rounded" style:width="260px" style:height="{height * scale}px">
+            <div style:transform="scale({scale})" style:transform-origin="top left">
+              <PageRenderer page={next} width={show.doc.width} {height} />
+            </div>
+          </div>
+        {:else}
+          <div class="text-sm text-ink-400">{t('End of slides')}</div>
+        {/if}
+      </div>
+      <div class="flex items-center gap-1 text-xs text-ink-400">
+        <span class="font-semibold">{t('Speaker notes')}</span>
+        <button
+          type="button"
+          aria-label={t('Smaller text')}
+          title={t('Smaller text')}
+          onclick={() => (notesSize = Math.max(12, notesSize - 2))}
+          class="ms-auto rounded p-1 hover:bg-ink-800"><Icon icon={Minus} size={12} /></button
+        >
+        <button
+          type="button"
+          aria-label={t('Larger text')}
+          title={t('Larger text')}
+          onclick={() => (notesSize = Math.min(48, notesSize + 2))}
+          class="rounded p-1 hover:bg-ink-800"><Icon icon={Plus} size={12} /></button
+        >
+      </div>
+      <div
+        class="oab-scroll min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-lg bg-ink-900 p-4 leading-relaxed"
+        style:font-size="{notesSize}px"
+      >
+        {page.notes || t('No notes for this slide')}
+      </div>
+      <div class="flex shrink-0 justify-center gap-2">
+        <button
+          type="button"
+          aria-label={t('Previous page')}
+          disabled={show.index === 0}
+          onclick={() => go(show.index - 1)}
+          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700 disabled:opacity-40"
+          ><Icon icon={ChevronLeft} size={18} /></button
+        >
+        <button
+          type="button"
+          aria-label={t('Next page')}
+          disabled={show.index === count - 1}
+          onclick={() => go(show.index + 1)}
+          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700 disabled:opacity-40"
+          ><Icon icon={ChevronRight} size={18} /></button
+        >
+      </div>
+    </div>
+  </div>
+</div>

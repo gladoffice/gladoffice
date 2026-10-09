@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// The artboard document model without the editor: types, `.oab` files, rich-text
+// runs, templates as documents, crop geometry and ids. No Svelte, so PPTX import and
+// export and other tools can use it outside the editor.
+export * from './types'
+export { parseOab, serializeDoc } from './export/oab'
+export { baseStyle, normalizeText, resolveStyle, textParagraphs } from './text/runs'
+export {
+  createDocument,
+  createPage,
+  createText,
+  createImage,
+  createShape,
+  docFromTemplate,
+} from './utils/factory'
+export { cropGeometry } from './utils/crop'
+export { uid } from './utils/id'
