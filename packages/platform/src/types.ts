@@ -42,6 +42,8 @@ export interface DesignBlank {
 
 export interface EditorHandle {
   save(): Promise<OfficeFile>
+  /** The shell wrote the file, perhaps under a new name (Save As). */
+  saved?(file: OfficeFile): void
   dispose(): void
   focus?(): void
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
