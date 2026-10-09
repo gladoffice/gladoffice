@@ -1,7 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isTextFile, type EditorKind, type OfficeFile } from '@gladoffice/platform'
+import { isTextFile, type DesignBlank, type EditorKind, type OfficeFile } from '@gladoffice/platform'
 
 export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code'] as const
+
+/**
+ * Home's create cards, in the spec's order. A category is an editor, or an editor
+ * opened on a particular blank: Web & App is the design editor on a website canvas.
+ */
+export const homeCategories: {
+  id: EditorKind | 'web'
+  kind: EditorKind
+  blank?: DesignBlank
+}[] = [
+  { id: 'docs', kind: 'docs' },
+  { id: 'sheets', kind: 'sheets' },
+  { id: 'slides', kind: 'slides' },
+  { id: 'pdf', kind: 'pdf' },
+  { id: 'design', kind: 'design' },
+  { id: 'web', kind: 'design', blank: { kind: 'site', width: 1440, height: 1024 } },
+  { id: 'code', kind: 'code' },
+]
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
   docs: { extensions: ['docx'] },

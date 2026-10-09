@@ -1,6 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Check, ClipboardCopy, Code2, FileBox, FileImage, FileText, Image, PenTool } from 'lucide'
+  import {
+    Check,
+    ClipboardCopy,
+    Code2,
+    FileBox,
+    FileImage,
+    FileText,
+    Image,
+    PenTool,
+    Sparkles,
+  } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { rasterizePage } from '../../export/rasterize'
@@ -10,6 +20,7 @@
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
   import type { DocKind, Page } from '../../types'
+  import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
@@ -53,6 +64,37 @@
   const currentH = $derived(pageHeight(doc, editor.page))
 
   const close = () => (ui.dialog = null)
+  const config = getEditorConfig()
+
+  // Web & App: the user's AI provider rebuilds the design as semantic, responsive code
+  let generating = $state(false)
+  const generateCode = async () => {
+    if (!config.askAi || !config.onOpenCode || generating) return
+    generating = true
+    try {
+      const { generateSemanticCode } = await import('../../export/semantic')
+      const html = await generateSemanticCode(doc, kind, {
+        complete: config.askAi,
+        renderFirstPage: async () => {
+          const blob = await rasterize(doc.pages[0], false, 'png')
+          const bytes = new Uint8Array(await blob.arrayBuffer())
+          let binary = ''
+          for (const byte of bytes) binary += String.fromCharCode(byte)
+          return { base64: btoa(binary), mime: 'image/png' }
+        },
+      })
+      config.onOpenCode(`${safeFileName(doc.name)}.html`, html)
+      close()
+    } catch (err) {
+      toast(
+        t('Could not generate code: {error}', {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      )
+    } finally {
+      generating = false
+    }
+  }
 
   /** a page as exported: optionally without its background */
   const rasterize = (page: Page, clear: boolean, type: 'png' | 'jpeg') =>
@@ -191,6 +233,19 @@
           'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
         )}
       </p>
+      {#if config.askAi && config.onOpenCode && (kind === 'site' || kind === 'app')}
+        <!-- .gladoffice-ai: hidden by the host until an AI provider is configured -->
+        <button
+          type="button"
+          disabled={generating}
+          onclick={() => void generateCode()}
+          title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
+          class="gladoffice-ai flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50 disabled:opacity-60"
+        >
+          <Icon icon={Sparkles} size={14} />
+          {generating ? t('Generating code…') : t('Generate semantic code')}
+        </button>
+      {/if}
     </div>
   {/if}
 

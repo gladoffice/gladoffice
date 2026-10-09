@@ -2,6 +2,7 @@
 import type { EditorKind } from '@gladoffice/platform'
 import { markGithub } from './vendor/octicons/mark-github'
 import {
+  AppWindow,
   Astroid,
   CodeXml,
   FileText,
@@ -57,7 +58,8 @@ function stroked(node: IconNode): string {
 // the font bundled with Docs.
 const strokeGlyph = (node: IconNode) =>
   `<g transform="translate(3.6 3.6) scale(0.7)" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${stroked(node)}</g>`
-const tileGlyphs: Record<EditorKind, string> = {
+const tileGlyphs: Record<EditorKind | 'web', string> = {
+  web: strokeGlyph(AppWindow),
   docs: strokeGlyph(FileText),
   sheets: strokeGlyph(Sheet),
   slides: strokeGlyph(Presentation),
@@ -66,7 +68,7 @@ const tileGlyphs: Record<EditorKind, string> = {
   pdf: '<path transform="translate(3.5 8.67) scale(0.0095)" fill="currentColor" d="M277 450H171V702H0V0H277Q361 0 419 29Q477 58 506 109Q535 160 535 226Q535 287 507 337.5Q479 388 421 419Q363 450 277 450ZM361 226Q361 184 337 161Q313 138 264 138H171V314H264Q313 314 337 291Q361 268 361 226ZM1245 351Q1245 454 1199.5 534Q1154 614 1070.5 658Q987 702 877 702H614V0H877Q988 0 1071 44Q1154 88 1199.5 167.5Q1245 247 1245 351ZM1071 351Q1071 254 1017 200Q963 146 866 146H785V554H866Q963 554 1017 501Q1071 448 1071 351ZM1788 0V137H1502V285H1716V418H1502V702H1331V0Z"/>',
 }
 
-export function fileTile(kind: EditorKind, className = ''): string {
+export function fileTile(kind: EditorKind | 'web', className = ''): string {
   return `<svg class="icon file-tile ${kind} ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="file-tile-bg" width="24" height="24" rx="4.8"/>${tileGlyphs[kind]}</svg>`
 }
 

@@ -230,6 +230,11 @@ export default {
   'Browse templates': '浏览模板',
   'Scroll back': '向后滚动',
   'Scroll forward': '向前滚动',
+  'Generate semantic code': '生成语义化代码',
+  'Generating code…': '生成代码中…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    '由你的 AI 服务商编写的响应式 HTML 和 CSS，并作为代码打开',
+  'Could not generate code: {error}': '无法生成代码：{error}',
   'Export…': '导出…',
   'Resize design…': '调整设计尺寸…',
   'Bulk create from spreadsheet…': '从表格批量生成…',

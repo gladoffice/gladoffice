@@ -230,6 +230,11 @@ export default {
   'Browse templates': 'עיון בתבניות',
   'Scroll back': 'גלילה אחורה',
   'Scroll forward': 'גלילה קדימה',
+  'Generate semantic code': 'יצירת קוד סמנטי',
+  'Generating code…': 'יוצר קוד…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML ו-CSS רספונסיביים שנכתבים על ידי ספק ה-AI שלך ונפתחים כקוד',
+  'Could not generate code: {error}': 'לא ניתן היה ליצור קוד: {error}',
   'Export…': 'ייצוא…',
   'Resize design…': 'שינוי גודל העיצוב…',
   'Bulk create from spreadsheet…': 'יצירה בכמות גדולה מגיליון אלקטרוני…',

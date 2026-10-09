@@ -231,6 +231,11 @@ export default {
   'Browse templates': 'تصفح القوالب',
   'Scroll back': 'التمرير للخلف',
   'Scroll forward': 'التمرير للأمام',
+  'Generate semantic code': 'إنشاء كود دلالي',
+  'Generating code…': 'جارٍ إنشاء الكود…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML وCSS متجاوبان يكتبهما مزوّد الذكاء الاصطناعي لديك ويُفتحان ككود',
+  'Could not generate code: {error}': 'تعذّر إنشاء الكود: {error}',
   'Export…': 'تصدير…',
   'Resize design…': 'تغيير حجم التصميم…',
   'Bulk create from spreadsheet…': 'إنشاء مجمّع من جدول بيانات…',

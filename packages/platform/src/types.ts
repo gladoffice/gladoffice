@@ -23,6 +23,16 @@ export interface EditorContext {
   request?(command: 'save' | 'save-as' | 'open' | 'home'): void
   /** Open a new, unsaved document the editor derived from this one (e.g. a resized copy). */
   openNew?(file: OfficeFile): void
+  /** Without a file or template: the canvas of a new design (Home's Web & App card). */
+  blank?: DesignBlank
+}
+
+/** Size, name and kind of a new blank design. */
+export interface DesignBlank {
+  width: number
+  height: number
+  name?: string
+  kind?: 'deck' | 'site' | 'app' | 'design'
 }
 
 export interface EditorHandle {

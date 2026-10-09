@@ -259,12 +259,17 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
 ## Web & App design (`.oab`, kind `web` or `app`)
 
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
-  and components.
+  and components. Home's Web & App card opens it on a blank 1440 × 1024 website
+  (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
+  Mobile App templates or Resize.
 - **Export:**
-  - Pixel-accurate HTML (absolute layout, scaled pages) as a zip.
-  - With an AI key: "Generate semantic code" sends the design's structured description
-    and a rendered image to the provider. It produces responsive HTML and CSS that open
-    in Code & Text.
+  - Pixel-accurate HTML (absolute layout, scaled pages) as a zip, from File › Export
+    design › HTML (one file per page for a website, one app for an app).
+  - With an AI key: "Generate semantic code" (Export › HTML, website or app) sends the
+    design's structured description (the HTML export's README: pages, texts, links,
+    colours, fonts) and a PNG of its first page to the user's provider through
+    `@gladoffice/ai-web`. The reply's HTML file opens in a new Code & Text tab. The button
+    carries `.gladoffice-ai`, so it is hidden until a provider is configured.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`

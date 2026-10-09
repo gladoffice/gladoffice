@@ -19,6 +19,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {
+    "@gladoffice/ai-web": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ui": "*",
     "fflate": "^0.8.3",

@@ -872,6 +872,9 @@
     --tw-border-style: dashed;
     border-style: dashed;
   }
+.gladoffice-artboard .border-brand-200 {
+    border-color: var(--color-brand-200);
+  }
 .gladoffice-artboard .border-brand-300 {
     border-color: var(--color-brand-300);
   }

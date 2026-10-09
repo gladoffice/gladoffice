@@ -233,6 +233,11 @@ export default {
   'Browse templates': 'Sjablonen bekijken',
   'Scroll back': 'Terugscrollen',
   'Scroll forward': 'Vooruitscrollen',
+  'Generate semantic code': 'Semantische code genereren',
+  'Generating code…': 'Code genereren…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'Responsieve HTML en CSS geschreven door je AI-provider, geopend als code',
+  'Could not generate code: {error}': 'Code genereren is mislukt: {error}',
   'Export…': 'Exporteren…',
   'Resize design…': 'Ontwerp aanpassen…',
   'Bulk create from spreadsheet…': 'Bulksgewijs maken vanuit spreadsheet…',

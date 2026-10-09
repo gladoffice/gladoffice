@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
+  homeCategories,
   editorKinds,
   editors,
   fileKind,
@@ -56,6 +57,23 @@ describe('file routing', () => {
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.oab')
     expect(fileKind('poster.oab')).toBe('design')
+  })
+})
+
+describe('Home categories', () => {
+  it('lists the seven categories in the spec order; Web & App opens a website canvas', () => {
+    expect(homeCategories.map((c) => c.id)).toEqual([
+      'docs',
+      'sheets',
+      'slides',
+      'pdf',
+      'design',
+      'web',
+      'code',
+    ])
+    const web = homeCategories.find((c) => c.id === 'web')!
+    expect(web.kind).toBe('design')
+    expect(web.blank).toMatchObject({ kind: 'site', width: 1440, height: 1024 })
   })
 })
 
