@@ -544,6 +544,14 @@ h2 {
 .file-tile-bg {
   fill: var(--file-tile);
 }
+/* Long compound words (Dutch, German…) hyphenate in the page's language, and
+   break anywhere as a last resort, instead of overflowing a narrow card. */
+.card-title,
+.card-description,
+.card-action {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
 .card-title {
   font-size: 17px;
   font-weight: 650;
