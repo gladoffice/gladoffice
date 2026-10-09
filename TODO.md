@@ -37,6 +37,28 @@
   - [x] 离线：PWA 补 .oab 关联、Design 离线预取、持久化存储申请（Claude，已修，带测试）
 - [ ] 补测试：「present」但 Test=`none` 的功能（Docs 74、Sheets 38、Slides 33、PDF 17、外壳与设计 24、Code 5）
 - [ ] 所有者审阅各表 `drop?` 项
+- [x] Code & Text（Claude，带测试）：工具栏与状态栏、打印（Ctrl+P，浏览器里即导出 PDF）、
+      KaTeX 公式和 Mermaid 图（首次用到才加载，自托管）、front matter 不再渲染
+- [ ] Code & Text：Markdown 导出 Word（把 CLI 的 markdown-docx 抽成浏览器可用的包）；WaveDrom
+- [ ] Docs 打开/保存 .md（承接原 Markdown 编辑器的所见即所得编辑，6b 时考虑）
+
+## 2026-10-09 修掉的真实 bug（都带回归测试）
+
+- ⌘K 被外壳在捕获阶段抢走：Docs/Sheets 插入链接、Design 命令面板失效。现在编辑器优先。
+- 编辑器 iframe 抢外壳焦点：Univer 选区更新约 150ms 后聚焦隐藏输入框，外壳菜单被关掉
+  （之前"偶发失败"的 Sheets 语言测试的真正原因）。`apps/web/src/focus-guard.ts`。
+- 刚重载后点「最近文件」：Home 列表里的文件是 Svelte `$state` 代理，postMessage 克隆失败，
+  编辑器永远停在加载中（与会话恢复竞速，所以时有时无）。`createTab` 现在复制成普通对象。
+- Sheets 窄窗口功能区溢出：组从右往左折叠成「组名 ▾」；AI 门控 CSS 曾把折叠组隐藏，快照更新曾关掉
+  已打开的折叠组，都已修。
+- 新建表格/演示文稿一打开就显示「未保存」。
+
+## 本机环境注意
+
+- `/tmp` 是带用户配额的 tmpfs（32G），其他项目的 Claude 临时目录占了 10G+，长时间 E2E 时
+  Chromium 会因配额写失败。本项目 E2E 请设 `TMPDIR=~/.cache/gladoffice-e2e-tmp`。
+- Sheets 单元测试里依赖 Rust sidecar 的 20 个测试，需要先编译 `apps/sheets/native/xlsx-engine`
+  （工作树里没有二进制时会 ENOENT 失败，与代码改动无关）。
 
 ## 阶段 0 明细
 

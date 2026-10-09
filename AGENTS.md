@@ -61,6 +61,8 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwri
 ```
 
 - Keep runs short: `--max-failures`, one project first, then the other engines.
+- On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when
+  Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.
 - WebKit on this Linux box needs
   `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
 - Stop servers by port (`ss -ltnp | grep ':4174 '`, then `kill <pid>`), never with
