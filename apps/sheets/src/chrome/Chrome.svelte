@@ -43,7 +43,6 @@
   let fitting = 0
   async function fit(): Promise<void> {
     const run = ++fitting
-    openGroup = null
     folded = 0
     await tick()
     while (
@@ -54,12 +53,29 @@
       folded++
       await tick()
     }
+    // a group that no longer folds has no menu to keep open
+    if (run === fitting && openGroup !== null && openGroup < groups.length - folded)
+      openGroup = null
   }
+  // Refit when the band's content changes: the tab, its group count or the
+  // language. Not on every snapshot (each one rebuilds `groups`), which would
+  // refold under an open group.
+  const fitKey = $derived(`${current.id}|${groups.length}|${chrome.lang}`)
   $effect(() => {
-    // refit when the tab, its groups or the language change
-    void groups
-    void chrome.lang
-    untrack(() => void fit())
+    void fitKey
+    untrack(() => {
+      openGroup = null
+      void fit()
+    })
+  })
+  // Web fonts change the band's width without resizing it.
+  $effect(() => {
+    const fonts = document.fonts
+    if (!fonts) return
+    const refit = () => void fit()
+    void fonts.ready.then(refit)
+    fonts.addEventListener('loadingdone', refit)
+    return () => fonts.removeEventListener('loadingdone', refit)
   })
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') return

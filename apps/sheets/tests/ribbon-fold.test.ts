@@ -101,6 +101,23 @@ describe('ribbon folding', () => {
   })
 })
 
+describe('an open folded group', () => {
+  it('stays open while the workbook publishes new state', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 200 * groups(mounted.target).length - 100
+    resize!()
+    await settle()
+    click(groups(mounted.target).at(-1)!.querySelector<HTMLButtonElement>('.ribbon-group-fold')!)
+    expect(mounted.target.querySelector('.ribbon-group-pop')).not.toBeNull()
+    // Selecting a cell, focusing the grid… every change republishes the snapshot.
+    mounted.chrome.publish({ ...mounted.chrome.snapshot })
+    await settle()
+    expect(mounted.target.querySelector('.ribbon-group-pop')).not.toBeNull()
+  })
+})
+
 describe('the AI gate', () => {
   it('keeps folded groups while AI is off (it hides only groups left without a control)', async () => {
     // jsdom applies no stylesheet; run the gate's real selector against the real DOM.
