@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: '行を折り返す',
   preview: 'プレビュー',
+  find: '検索',
+  syntax: '構文',
+  plainText: 'プレーンテキスト',
+  position: '{line} 行、{col} 列',
   previewOf: '{name} のプレビュー',
   editorLabel: '{name} のテキスト',
   notText:

@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'पंक्तियाँ लपेटें',
   preview: 'पूर्वावलोकन',
+  find: 'खोजें',
+  syntax: 'सिंटैक्स',
+  plainText: 'सादा पाठ',
+  position: 'पंक्ति {line}, स्तंभ {col}',
   previewOf: '{name} का पूर्वावलोकन',
   editorLabel: '{name} का टेक्स्ट',
   notText:

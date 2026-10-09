@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'A capo automatico',
   preview: 'Anteprima',
+  find: 'Trova',
+  syntax: 'Sintassi',
+  plainText: 'Testo normale',
+  position: 'Ri {line}, Col {col}',
   previewOf: 'Anteprima di {name}',
   editorLabel: 'Testo di {name}',
   notText:

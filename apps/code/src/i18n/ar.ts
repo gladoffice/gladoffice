@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'التفاف الأسطر',
   preview: 'معاينة',
+  find: 'بحث',
+  syntax: 'بناء الجملة',
+  plainText: 'نص عادي',
+  position: 'سطر {line}، عمود {col}',
   previewOf: 'معاينة {name}',
   editorLabel: 'نص {name}',
   notText: '«{name}» ليس ملفًا نصيًا بترميز UTF-8 أو UTF-16، لذا لا يمكن تحريره هنا.',

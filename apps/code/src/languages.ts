@@ -35,6 +35,19 @@ const byExtension: Record<string, Syntax> = {
   py: 'python',
 }
 
+/** Syntaxes in menu order; plain text's name is translated, the rest are proper names. */
+export const syntaxNames: Record<Exclude<Syntax, 'plain'>, string> = {
+  markdown: 'Markdown',
+  html: 'HTML',
+  css: 'CSS',
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  json: 'JSON',
+  xml: 'XML',
+  yaml: 'YAML',
+  python: 'Python',
+}
+
 export const extensionOf = (name: string) =>
   name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
 

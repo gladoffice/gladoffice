@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'Перенос строк',
   preview: 'Предпросмотр',
+  find: 'Найти',
+  syntax: 'Синтаксис',
+  plainText: 'Обычный текст',
+  position: 'Стр {line}, стлб {col}',
   previewOf: 'Предпросмотр: {name}',
   editorLabel: 'Текст: {name}',
   notText:
