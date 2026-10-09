@@ -19,7 +19,7 @@
 | 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已完成（File 菜单、导出、AI 待做）          |
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）           |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）            |
 | 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本已完成；8b+ 未开始                 |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
@@ -42,8 +42,8 @@
 截至 `next` 最新提交：
 
 - 已合并：阶段 0、1、2、3、4（外壳集成）、6a、7、8a、9a 和桌面版。
-- 验证结果：Chromium E2E 79/79；单元测试 docs 3205、artboard 253、CLI 424 全过。
-- 首屏 JS 42.0 KiB；`dist` 共 7,727 个文件。
+- 验证结果：Chromium E2E 80/80；单元测试 docs 3205、sheets 2992、artboard 253、CLI 424 全过。
+- 首屏 JS 42.3 KiB；`dist` 共 7,727 个文件。
 
 剩下的工作：
 

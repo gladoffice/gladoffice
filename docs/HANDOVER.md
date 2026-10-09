@@ -12,10 +12,10 @@ The Chinese ledger in `TODO.md` mirrors the phase status for the owner.
   exists yet (`https://github.com/gladoffice/gladoffice` is not created).
 - **Old state:** tag `legacy-web-v0` is the React-era web shell before the rebuild.
   `main` is the frozen cloud snapshot; do not touch either.
-- **Checks on `next`:** at the last full run (after merging phases 6a and 8a):
-  - Chromium E2E 79/79 (`e2e/web`).
-  - Unit tests: docs 3205, artboard 253, gladoffice (CLI) 424, docs-core 7, all green.
-  - Initial shell JS: 42.0 KiB Brotli. The budget is 150 KB.
+- **Checks on `next`:** at the last full run (after merging phases 6a, 7 and 8a):
+  - Chromium E2E 80/80 (`e2e/web`).
+  - Unit tests: docs 3205, sheets 2992 (+220 Rust), artboard 253, gladoffice (CLI) 424, docs-core 7, all green.
+  - Initial shell JS: 42.3 KiB Brotli. The budget is 150 KB.
   - Static output: 7,727 files and 450 MB. Cloudflare Pages allows 20,000 files and
     25 MiB per file, and no file comes near that.
   - Firefox and WebKit full suites have not been rerun since phase 2; rerun them first
@@ -23,22 +23,22 @@ The Chinese ledger in `TODO.md` mirrors the phase status for the owner.
 
 ### Phase status
 
-| Phase | Scope                                                                             | Status                         |
-| ----- | --------------------------------------------------------------------------------- | ------------------------------ |
-| 0     | Specs, AGENTS.md, delete Electron, Genspark cloud and dead code                   | Done                           |
-| 1     | Svelte 5 shell: live language switch, command palette, in-page and island hosting | Done                           |
-| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                 | Done                           |
-| 3     | gladoffice-pdf replaces the PDF editor; browser PDF→DOCX/PPTX/XLSX; 21 languages      | Done, with test gaps (see 4.3) |
-| 4     | Design (artboard) in the shell: templates on Home, gallery, `.oab`            | Done, with gaps (see 4.4)      |
-| 5     | Web & App design category                                                         | Not started                    |
-| 6a    | Framework-free Docs core moved to `packages/docs-core`                            | Done                           |
-| 6b    | Docs UI rewritten in Svelte                                                       | Not started                    |
-| 7     | Sheets chrome in Svelte around Univer                                             | In progress (see 4.7)          |
-| 8a    | Per-run rich text in the artboard editor                                          | Done                           |
-| 8b+   | New Slides on the artboard canvas with PPTX import/export                         | Not started                    |
-| 9a    | `gladoffice` CLI and MCP server on plain Node                                        | Done                           |
-| 9b    | In-app BYOK agent panels                                                          | Not started                    |
-| 10    | Tauri desktop (nsis, dmg, deb), PWA, cross-platform CI                            | Partly done (see 4.10)         |
+| Phase | Scope                                                                             | Status                                           |
+| ----- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 0     | Specs, AGENTS.md, delete Electron, Genspark cloud and dead code                   | Done                                             |
+| 1     | Svelte 5 shell: live language switch, command palette, in-page and island hosting | Done                                             |
+| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                 | Done                                             |
+| 3     | gladoffice-pdf replaces the PDF editor; browser PDF→DOCX/PPTX/XLSX; 21 languages      | Done, with test gaps (see 4.3)                   |
+| 4     | Design (artboard) in the shell: templates on Home, gallery, `.oab`            | Done, with gaps (see 4.4)                        |
+| 5     | Web & App design category                                                         | Not started                                      |
+| 6a    | Framework-free Docs core moved to `packages/docs-core`                            | Done                                             |
+| 6b    | Docs UI rewritten in Svelte                                                       | Not started                                      |
+| 7     | Sheets chrome in Svelte around Univer                                             | Done (some floating panels still React, see 4.7) |
+| 8a    | Per-run rich text in the artboard editor                                          | Done                                             |
+| 8b+   | New Slides on the artboard canvas with PPTX import/export                         | Not started                                      |
+| 9a    | `gladoffice` CLI and MCP server on plain Node                                        | Done                                             |
+| 9b    | In-app BYOK agent panels                                                          | Not started                                      |
+| 10    | Tauri desktop (nsis, dmg, deb), PWA, cross-platform CI                            | Partly done (see 4.10)                           |
 
 ## 2. Decisions you must keep (from the owner)
 
@@ -109,9 +109,8 @@ then code. Commit at each green step.
 
 ### 4.0 First steps after taking over
 
-1. Merge the phase 7 branch if its agent finished (see 4.7). Otherwise follow 4.7.
-2. Run the full E2E on Firefox and WebKit. Fix regressions before new work.
-3. Rebuild the deb once so the `%F` desktop-entry fix is inside the package (4.10).
+1. Run the full E2E on Firefox and WebKit. Fix regressions before new work.
+2. Rebuild the deb once so the `%F` desktop-entry fix is inside the package (4.10).
 
 ### 4.3 PDF (`apps/pdf`, gladoffice-pdf island) — test gaps
 
@@ -205,25 +204,21 @@ then code. Commit at each green step.
   - All `apps/docs` unit tests that are not React-specific.
   - The 21-language strings come from `@gladoffice/docs-core` string tables; reuse them.
 
-### 4.7 Sheets chrome in Svelte (in progress when this was written)
+### 4.7 Sheets chrome in Svelte (done; follow-ups)
 
-- **Branch:** `phase7-sheets-chrome`, worktree
-  `.claude/worktrees/agent-acf9f61dd7c70e32f`.
-- **State:**
-  - Its spec commit (`c8a10ebd`, "Sheets chrome in Svelte around Univer") is on the
-    branch.
-  - The agent was cut off by a usage limit with 56 uncommitted changes: about 20 React
-    dialogs deleted, plus `ExcelShell.tsx`, being ported to Svelte. It was then resumed
-    to finish.
-- **If you find it unfinished:**
-  1. `cd` into the worktree.
-  2. Read its spec subsection in `docs/spec/editors.md` (Spreadsheet → "Sheets chrome").
-  3. Run `git status` and finish the port.
-  4. Gates: sheets typecheck and tests, lint, `check-theme-colors`, `build:web`, and the
-     E2E specs touching sheets on all three engines.
-  5. Commit, merge into `next`, then `git worktree remove` and delete the branch.
-- **Univer stays.** It is React-based; only the chrome around it moves to Svelte.
-  Strings reuse `apps/sheets/src/renderer/i18n` (21 languages).
+- **Merged** (branch `phase7-sheets-chrome`). The Svelte chrome is in `apps/sheets/src/chrome/`.
+  - `commands.ts` is the single command registry for the ribbon, menus and shortcuts.
+  - `App.tsx` stays the React controller and publishes a snapshot to Svelte stores.
+- **Still React** (port later, ideally after the Svelte colour picker and dropdown move
+  to `packages/ui` for Docs 6b to share):
+  - AI panel and selection prompt (phase 9b).
+  - Find & Replace (it registers with Univer's own services).
+  - Watch window; slicer and timeline panels with their field pickers.
+  - Chart format pane and Select Data.
+  - Grid overlays.
+- `AiChatPanel` imports the AI mark from `apps/docs` (a cross-app import; remove it in 9b).
+- The Traditional Chinese for "Number format" (key in `apps/sheets/src/chrome`) was flagged by its translator as
+  unchecked.
 
 ### 4.8b+ New Slides (not started; has research risk)
 
