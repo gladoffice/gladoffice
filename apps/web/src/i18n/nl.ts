@@ -171,9 +171,8 @@ export default {
   compat_ole: 'ingesloten objecten',
   compat_object: 'onbekende objecten',
   compat_media: 'video en audio',
-  compat_table: 'samengevoegde tabelcellen',
+  compat_table: 'rechts-naar-links-tabellen, tabellen met afschuining of verticale tabellen',
   compat_text: 'verticale tekst of tekstkolommen',
-  compat_3d: '3D-vormen',
   compat_animation: 'animaties voor nadruk, uitgang en bewegingspad',
   compat_morph: 'de Morph-overgang',
 } satisfies ShellStrings

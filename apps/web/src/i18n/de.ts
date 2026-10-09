@@ -175,9 +175,8 @@ export default {
   compat_ole: 'eingebettete Objekte',
   compat_object: 'unbekannte Objekte',
   compat_media: 'Video und Audio',
-  compat_table: 'verbundene Tabellenzellen',
+  compat_table: 'Rechts-nach-links-Tabellen, Tabellen mit Abschrägung oder vertikale Tabellen',
   compat_text: 'vertikaler Text oder Textspalten',
-  compat_3d: '3D-Formen',
   compat_animation: 'Hervorhebungs-, Ausgangs- und Pfadanimationen',
   compat_morph: 'der Morph-Übergang',
 } satisfies ShellStrings

@@ -159,9 +159,8 @@ export default {
   compat_ole: '內嵌物件',
   compat_object: '未知物件',
   compat_media: '影片與音訊',
-  compat_table: '合併的表格儲存格',
+  compat_table: '由右至左、斜角或垂直的表格',
   compat_text: '垂直文字或文字欄',
-  compat_3d: '3D 圖案',
   compat_animation: '強調、結束與移動路徑動畫',
   compat_morph: 'Morph 轉場',
 } satisfies ShellStrings

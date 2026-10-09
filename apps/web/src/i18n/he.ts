@@ -163,9 +163,8 @@ export default {
   compat_ole: 'אובייקטים מוטמעים',
   compat_object: 'אובייקטים לא מוכרים',
   compat_media: 'וידאו ואודיו',
-  compat_table: 'תאי טבלה ממוזגים',
+  compat_table: 'טבלאות מימין לשמאל, משופעות או אנכיות',
   compat_text: 'טקסט אנכי או עמודות טקסט',
-  compat_3d: 'צורות תלת-ממדיות',
   compat_animation: 'הנפשות הדגשה, יציאה ונתיב תנועה',
   compat_morph: 'מעבר Morph',
 } satisfies ShellStrings

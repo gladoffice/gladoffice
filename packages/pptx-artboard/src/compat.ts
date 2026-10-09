@@ -19,7 +19,6 @@ export type CompatCode =
   | 'media'
   | 'complex-table'
   | 'text-layout'
-  | 'shape-3d'
   | 'animation'
   | 'morph'
 
@@ -39,15 +38,9 @@ const textLayout = (body: TextBody | undefined) =>
     !!body.extrusion3d ||
     body.paragraphs.some((p) => p.runs.some((r) => r.rawXml)))
 
+/** merged cells and large tables import as positioned groups; these cannot */
 const complexTable = (t: TableElement) =>
-  t.rows.length * t.colWidths.length > 64 ||
-  !!t.rtl ||
-  t.rows.some((row) =>
-    row.some(
-      (c) =>
-        (c.gridSpan ?? 1) > 1 || (c.rowSpan ?? 1) > 1 || c.merged || !!c.bevel || !!c.text?.vert,
-    ),
-  )
+  !!t.rtl || t.rows.some((row) => row.some((c) => !!c.bevel || !!c.text?.vert))
 
 function elementCode(el: SlideElement): CompatCode | null {
   switch (el.type) {
@@ -60,16 +53,13 @@ function elementCode(el: SlideElement): CompatCode | null {
       if (el.kind === 'table') return 'complex-table'
       return el.noChip ? null : 'unknown-object'
     case 'picture':
-      if (el.media) return 'media'
-      return el.scene3d && (el.scene3d.extrusionEmu || el.scene3d.bevelTop) ? 'shape-3d' : null
+      return el.media ? 'media' : null
     case 'table':
       return complexTable(el) ? 'complex-table' : null
     case 'text':
     case 'shape':
-      if (textLayout(el.text)) return 'text-layout'
-      if (el.scene3d && ((el.scene3d.extrusionEmu ?? 0) > 0 || el.scene3d.bevelTop))
-        return 'shape-3d'
-      return null
+      // a 3D shape is drawn flat (approx, in the import report)
+      return textLayout(el.text) ? 'text-layout' : null
     default:
       return null
   }

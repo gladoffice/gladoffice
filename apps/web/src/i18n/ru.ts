@@ -170,9 +170,8 @@ export default {
   compat_ole: 'встроенные объекты',
   compat_object: 'неизвестные объекты',
   compat_media: 'видео и аудио',
-  compat_table: 'объединённые ячейки таблицы',
+  compat_table: 'таблицы справа налево, со скосом или вертикальные',
   compat_text: 'вертикальный текст или столбцы текста',
-  compat_3d: '3D-фигуры',
   compat_animation: 'анимации выделения, выхода и пути перемещения',
   compat_morph: 'переход Morph',
 } satisfies ShellStrings

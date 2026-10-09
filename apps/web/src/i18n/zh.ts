@@ -159,9 +159,8 @@ export default {
   compat_ole: '嵌入对象',
   compat_object: '未知对象',
   compat_media: '视频和音频',
-  compat_table: '合并的表格单元格',
+  compat_table: '从右到左、斜角或竖排的表格',
   compat_text: '竖排文本或文本分栏',
-  compat_3d: '3D 形状',
   compat_animation: '强调、退出和动作路径动画',
   compat_morph: 'Morph 切换',
 } satisfies ShellStrings

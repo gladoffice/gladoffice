@@ -170,9 +170,8 @@ export default {
   compat_ole: 'objek terbenam',
   compat_object: 'objek tidak dikenali',
   compat_media: 'video dan audio',
-  compat_table: 'sel jadual yang digabungkan',
+  compat_table: 'jadual kanan-ke-kiri, bertepi serong atau menegak',
   compat_text: 'teks menegak atau lajur teks',
-  compat_3d: 'bentuk 3D',
   compat_animation: 'animasi penekanan, keluar dan laluan gerakan',
   compat_morph: 'peralihan Morph',
 } satisfies ShellStrings
