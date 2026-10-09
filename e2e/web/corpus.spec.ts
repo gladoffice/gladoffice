@@ -12,6 +12,7 @@ import {
   editor,
   fallbackFileApis,
   openFile,
+  openInCompatibilityMode,
   repoRoot,
   saveDownload,
   type IslandKind,
@@ -60,7 +61,9 @@ for (const item of corpus) {
   }, testInfo) => {
     const path = resolve(repoRoot, item.path)
     const original = await readFile(path)
-    await openFile(page, path)
+    // compatibility mode keeps a .pptx byte for byte; the new Slides rebuilds it
+    if (item.kind === 'slides') await openInCompatibilityMode(page, path)
+    else await openFile(page, path)
     await expectRendered(await editor(page, item.kind), item.kind)
     await expectNoError(page)
     const saved = await saveDownload(page, testInfo, basename(item.path))
@@ -127,7 +130,7 @@ test('sheets: a cell edit keeps every member outside the workbook, sheet and sty
 
 test('slides: adding a text box rewrites only that slide', async ({ page }, testInfo) => {
   const path = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
-  await openFile(page, path)
+  await openInCompatibilityMode(page, path)
   const frame = await editor(page, 'slides')
   const canvas = frame.locator('.stage-wrap .konvajs-content').first()
   await expect(canvas).toBeVisible()

@@ -54,9 +54,12 @@ interface EditorContext {
   openNew?(file: OfficeFile): void // a derived, unsaved document in a new tab, in its own editor
   exportFile?(file: OfficeFile): Promise<boolean> // save an export via the shell; false if closed
   blank?: DesignBlank // a new design's canvas (Home's Web & App card)
+  slidesMode?: 'auto' | 'new' | 'compat' // Slides: how a .pptx opens (editors.md)
+  onImportReport?(summary: ImportSummary): void // what opening a .pptx found
 }
 interface EditorHandle {
   save(): Promise<OfficeFile> // serialize only; the shell writes the file
+  saved?(file: OfficeFile): void // the shell wrote it, perhaps under a new name
   dispose(): void
   focus?(): void
   setLang?(lang: Lang): void // live switch, no reload
@@ -72,9 +75,13 @@ interface EditorHandle {
 - **React islands** (GenOffice Docs, Sheets and Slides, and gladoffice-pdf) run in a
   same-origin iframe (`editor.html`). The shell talks to the island over one
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
-  `focus`, `exported` and `dispose` (and from the island `new-document` and `export`). The island runtime turns these into the `EditorHandle` calls
+  `focus`, `exported` and `dispose` (and from the island `new-document`, `export` and
+  `import-report`). The island runtime turns these into the `EditorHandle` calls
   above. This is how their global CSS and `window.*` desktop bridges are kept away from
   the shell.
+- A Slides tab mounts the new Slides (the design island on a deck) in its frame. When
+  importing a `.pptx` throws `NeedsCompatibility`, the same frame mounts GenOffice Slides
+  instead, before anything is drawn, and reports `import-report` with `mode: 'compat'`.
 - An island is deleted as soon as its Svelte replacement passes the same acceptance
   tests.
 

@@ -2,7 +2,14 @@
 // Without a configured provider no AI control or surface is visible in any
 // editor; configuring one shows them at once, in open editors too.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, type IslandKind } from './helpers'
+import { resolve } from 'node:path'
+import {
+  editor,
+  fallbackFileApis,
+  openInCompatibilityMode,
+  repoRoot,
+  type IslandKind,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -43,15 +50,21 @@ async function configureFakeProvider(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Close AI settings' }).click()
 }
 
-const editors: { kind: IslandKind; action: string }[] = [
-  { kind: 'docs', action: 'New Doc' },
-  { kind: 'sheets', action: 'New Sheet' },
-  { kind: 'slides', action: 'New Slides' },
+const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown> }[] = [
+  { kind: 'docs', open: (page) => newDocument(page, 'New Doc') },
+  { kind: 'sheets', open: (page) => newDocument(page, 'New Sheet') },
+  // GenOffice Slides' AI panel; the new Slides gets its AI with phase 9b
+  {
+    kind: 'slides',
+    open: (page) => openInCompatibilityMode(page, resolve(repoRoot, 'fixtures/blank/blank.pptx')),
+  },
 ]
+const newDocument = (page: Page, action: string) =>
+  page.getByRole('button', { name: action, exact: true }).click()
 
 for (const item of editors) {
   test(`${item.kind}: no AI is visible until a provider is configured`, async ({ page }) => {
-    await page.getByRole('button', { name: item.action, exact: true }).click()
+    await item.open(page)
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
     expect(await visibleAiLabels(frame)).toEqual([])

@@ -16,7 +16,7 @@ import type {
   TextElement,
   TextRunStyle,
 } from '../types'
-import { resolveStyle, textParagraphs } from '../text/runs'
+import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
@@ -262,12 +262,15 @@ function simpleLines(el: TextElement): TextLine[] {
   const lh = el.fontSize * el.lineHeight
   const x = el.align === 'center' ? el.width / 2 : el.align === 'right' ? el.width : 0
   let item = 0
-  return textParagraphs(el).map((p, i) => {
+  const paragraphs = textParagraphs(el)
+  // a fixed-height box places its text as the canvas does (vertical alignment)
+  const top = (el.height - paragraphs.length * lh) * verticalShift(el)
+  return paragraphs.map((p, i) => {
     const line = p.runs.map((r) => r.text).join('')
     let marker = ''
     if (el.listStyle === 'bullet' && line.trim()) marker = '• '
     if (el.listStyle === 'number' && line.trim()) marker = `${++item}. `
-    const y = i * lh + (lh - el.fontSize) / 2 + el.fontSize * 0.8
+    const y = top + i * lh + (lh - el.fontSize) / 2 + el.fontSize * 0.8
     if (!el.paragraphs) return { y, segments: [{ x, text: marker + line }] }
     // runs flow one after another from the line's start
     const runs = p.runs

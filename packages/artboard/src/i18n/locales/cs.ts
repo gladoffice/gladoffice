@@ -647,4 +647,11 @@ export default {
   Royal: 'Královská',
   Earth: 'Země',
   'Mono blue': 'Monochromatická modř',
+  'Vertical align': 'Svislé zarovnání',
+  top: 'nahoře',
+  middle: 'uprostřed',
+  bottom: 'dole',
+  'Hide slide': 'Skrýt snímek',
+  'Show slide': 'Zobrazit snímek',
+  'Hidden slide': 'Skrytý snímek',
 } satisfies Record<MessageKey, string>

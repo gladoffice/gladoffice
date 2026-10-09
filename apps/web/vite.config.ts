@@ -273,6 +273,10 @@ function staticOutput(): Plugin {
           for (const file of chunksFor(bundle, lazy))
             if (/\.(?:js|css)$/.test(file) && !editorAssets.design!.includes(file))
               editorAssets.design!.push(file)
+        // Slides opens in the new Slides (the design island); GenOffice Slides stays for
+        // compatibility mode, so a first offline open needs both.
+        for (const file of editorAssets.design!)
+          if (!editorAssets.slides!.includes(file)) editorAssets.slides!.push(file)
         // Vite worker binaries are emitted assets and may not appear in the
         // parent chunk's importedAssets metadata. Include the known engine binary
         // explicitly so precompile remains after-paint and off the main thread.

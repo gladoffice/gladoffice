@@ -651,4 +651,11 @@ export default {
   Royal: 'Królewski',
   Earth: 'Ziemia',
   'Mono blue': 'Monochromatyczny niebieski',
+  'Vertical align': 'Wyrównanie w pionie',
+  top: 'do góry',
+  middle: 'do środka',
+  bottom: 'do dołu',
+  'Hide slide': 'Ukryj slajd',
+  'Show slide': 'Pokaż slajd',
+  'Hidden slide': 'Ukryty slajd',
 } satisfies Record<MessageKey, string>

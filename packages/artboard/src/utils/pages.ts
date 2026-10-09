@@ -37,3 +37,12 @@ export function remapPageLinks(pages: Page[], idMap: Map<string, string>): void 
 export function forEachElement(page: Page, fn: (el: CanvasElement) => void): void {
   visit(page.elements, fn)
 }
+
+/**
+ * The page a presentation turns to from `from` in direction `dir`: hidden slides are
+ * skipped. `from` itself when no shown page lies that way.
+ */
+export function stepShown(pages: Page[], from: number, dir: 1 | -1): number {
+  for (let i = from + dir; i >= 0 && i < pages.length; i += dir) if (!pages[i]!.hidden) return i
+  return from
+}

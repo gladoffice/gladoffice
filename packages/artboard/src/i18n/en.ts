@@ -649,6 +649,13 @@ export const en = {
   Royal: 'Royal',
   Earth: 'Earth',
   'Mono blue': 'Mono blue',
+  'Vertical align': 'Vertical align',
+  top: 'top',
+  middle: 'middle',
+  bottom: 'bottom',
+  'Hide slide': 'Hide slide',
+  'Show slide': 'Show slide',
+  'Hidden slide': 'Hidden slide',
 }
 
 export type MessageKey = keyof typeof en

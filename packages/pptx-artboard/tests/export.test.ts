@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
+  createPage,
   createImage,
   createLine,
   createShape,
@@ -11,9 +12,16 @@ import {
   docFromTemplate,
   type Template,
 } from '@gladoffice/artboard/model'
-import { getSlideNotes, openPptx, type TextElement as PptxText } from '@gladoffice/pptx-engine'
+import {
+  getElementLink,
+  getSlideAnimations,
+  getSlideNotes,
+  getSlideTransition,
+  openPptx,
+  type TextElement as PptxText,
+} from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, type LoadImage } from '../src/index'
+import { exportPptx, importPptx, type LoadImage } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 // template pictures are `asset:<file>` in the catalogue
@@ -227,5 +235,72 @@ describe('PPTX export', () => {
     // shapes and lines export too; only the SVG picture needs the browser to rasterise it
     expect(result.notice.map((n) => n.kind)).toEqual(['image-source'])
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('entrance animations map to pptx timing', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Timing' })
+    const box = { width: 200, height: 100, fill: '#336699' }
+    const [a, b, c, d] = [0, 1, 2, 3].map((i) => createShape({ ...box, x: i * 300, y: 100 }))
+    // plays when the slide appears
+    a!.animation = { effect: 'fade', duration: 400, delay: 0, trigger: 'auto', order: 0 }
+    // first click: two together, the second 250 ms later
+    b!.animation = { effect: 'fly-left', duration: 500, delay: 0, trigger: 'click', order: 1 }
+    c!.animation = { effect: 'zoom', duration: 300, delay: 250, trigger: 'click', order: 1 }
+    // second click
+    d!.animation = { effect: 'typewriter', duration: 600, delay: 0, trigger: 'click', order: 2 }
+    doc.pages[0]!.elements.push(a!, b!, c!, d!)
+    doc.pages[0]!.transition = { effect: 'push', duration: 700 }
+    const result = await exportPptx(doc)
+    const slide = (await openPptx(result.bytes)).deck.slides[0]!
+    expect(getSlideTransition(slide)).toBe('push')
+    expect(
+      getSlideAnimations(slide).map(({ effect, trigger, durationMs, delayMs, direction }) => ({
+        effect,
+        trigger,
+        durationMs,
+        delayMs,
+        ...(direction ? { direction } : {}),
+      })),
+    ).toEqual([
+      { effect: 'fade', trigger: 'afterPrev', durationMs: 400, delayMs: 0 },
+      { effect: 'flyIn', trigger: 'onClick', durationMs: 500, delayMs: 0, direction: 'left' },
+      { effect: 'zoom', trigger: 'withPrev', durationMs: 300, delayMs: 250 },
+      { effect: 'wipe', trigger: 'onClick', durationMs: 600, delayMs: 0 },
+    ])
+    expect(result.notice.map((n) => n.kind)).toEqual(['animation-effect'])
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+    // and back: the same steps, typewriter now a wipe
+    const back = (await importPptx(result.bytes)).doc.pages[0]!.elements
+    expect(back.map((e) => e.animation)).toEqual([
+      a!.animation,
+      b!.animation,
+      c!.animation,
+      { ...d!.animation, effect: 'wipe' },
+    ])
+  })
+
+  it('page links become slide jumps', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const second = createPage()
+    doc.pages.push(second)
+    const jump = createShape({ x: 0, y: 0, width: 200, height: 100, fill: '#ff0000' })
+    jump.link = { page: second.id }
+    const web = createText({ text: 'GladOffice', x: 0, y: 300, width: 400, height: 80 })
+    web.link = { url: 'https://example.com/' }
+    doc.pages[0]!.elements.push(jump, web)
+    const result = await exportPptx(doc)
+    const opened = await openPptx(result.bytes)
+    const [s, t] = opened.deck.slides[0]!.elements
+    expect(getElementLink(opened, 0, s!.id)).toMatchObject({ kind: 'slide', slideIndex: 1 })
+    expect(getElementLink(opened, 0, t!.id)).toMatchObject({
+      kind: 'url',
+      url: 'https://example.com/',
+    })
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+    const back = (await importPptx(result.bytes)).doc
+    expect(back.pages[0]!.elements.map((e) => e.link)).toEqual([
+      { page: back.pages[1]!.id },
+      { url: 'https://example.com/' },
+    ])
   })
 })

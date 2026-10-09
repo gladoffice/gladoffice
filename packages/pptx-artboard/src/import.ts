@@ -12,6 +12,8 @@ import {
   uid,
   type ArtboardDocument,
   type CanvasElement,
+  type AnimationEffect,
+  type ElementAnimation,
   type ElementLink,
   type Fill,
   type GroupElement,
@@ -24,13 +26,18 @@ import {
   type TextRun,
 } from '@gladoffice/artboard/model'
 import {
+  elementSpid,
+  getElementLink,
+  getSlideAnimations,
   getSlideHidden,
   getSlideNotes,
   getSlideTransition,
   openPptx,
+  type LinkTarget,
   type Paragraph,
   type PictureElement as PptxPicture,
   type Slide,
+  type SlideAnimation,
   type SlideElement,
   type TableElement as PptxTable,
   type TextBody,
@@ -52,6 +59,7 @@ import {
   type ShapeRenderNode,
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
+import { compatReasons, type CompatReason } from './compat'
 import { EMU_PER_PX } from './units'
 
 export interface ImportReportItem {
@@ -66,6 +74,8 @@ export interface ImportReportItem {
 }
 
 export interface ImportReport {
+  /** hard reasons: the deck belongs in compatibility mode */
+  compat: CompatReason[]
   items: ImportReportItem[]
 }
 
@@ -157,6 +167,10 @@ interface SlideContext {
   pageIds: string[]
   report: Map<string, ImportReportItem>
   pictures: Array<{ el: ImageElement; mediaRef: string; slide: number }>
+  /** imported elements by their pptx shape id, for animations */
+  bySpid: Map<number, CanvasElement>
+  /** element links of the slide's top-level elements, by engine element id */
+  links: Map<string, LinkTarget>
   media: Map<string, Uint8Array>
 }
 
@@ -381,19 +395,12 @@ function textElement(
 
   const insets = layout?.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const x = box.x + insets.l
-  let y = box.y + insets.t
+  const y = box.y + insets.t
   const width = Math.max(1, box.w - insets.l - insets.r)
-  let height = Math.max(1, box.h - insets.t - insets.b)
-  let autoHeight = body.autofit === 'resize'
+  const height = Math.max(1, box.h - insets.t - insets.b)
+  // a box that grows with its text has nothing to align; a fixed one keeps its anchor
+  const autoHeight = body.autofit === 'resize'
   const anchor = layout?.anchor ?? body.anchor ?? 'top'
-  if (anchor !== 'top' && layout) {
-    // no vertical alignment in the artboard model yet: place the text where it lands
-    const content = layout.contentHeight
-    y += (height - content) * (anchor === 'middle' ? 0.5 : 1)
-    height = Math.max(1, content)
-    autoHeight = true
-    note(ctx, 'text.vertical-align', 'approx', name)
-  }
 
   const el = createText({
     x: round(x),
@@ -404,6 +411,7 @@ function textElement(
     align: p0.align ?? 'left',
     lineHeight: round(lineHeight * (1 - (body.lnSpcReduction ?? 0))),
     autoHeight,
+    ...(!autoHeight && anchor !== 'top' ? { verticalAlign: anchor } : {}),
     ...(listStyle ? { listStyle } : {}),
     ...(caps ? { textTransform: 'uppercase' as const } : {}),
     ...(name ? { name } : {}),
@@ -691,6 +699,25 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
 }
 
 function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null {
+  const el = nodeElementInner(node, ctx)
+  const src = ctx.byId.get(node.sourceId)
+  const spid = el && src ? elementSpid(src) : null
+  if (spid != null) ctx.bySpid.set(spid, el!)
+  const link = ctx.links.get(node.sourceId)
+  if (el && link) {
+    if (link.kind === 'action') note(ctx, 'link.action', 'approx', src?.name)
+    else if (link.kind === 'slide') {
+      const page = ctx.pageIds[link.slideIndex]
+      if (page) el.link = { page }
+    } else {
+      const url = safeLinkUrl(link.url)
+      if (url) el.link = { url }
+    }
+  }
+  return el
+}
+
+function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | null {
   switch (node.type) {
     case 'shape':
     case 'text':
@@ -707,6 +734,75 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
     default:
       note(ctx, 'object.unsupported', 'lost', ctx.byId.get(node.sourceId)?.name)
       return null
+  }
+}
+
+// ── animations ──────────────────────────────────────────────────────────
+
+const DIRECTIONS: Record<string, AnimationEffect> = {
+  left: 'fly-left',
+  right: 'fly-right',
+  top: 'fly-down',
+  bottom: 'fly-up',
+}
+
+function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
+  switch (a.effect) {
+    case 'fade':
+    case 'appear':
+      return 'fade'
+    case 'flyIn':
+      return DIRECTIONS[a.direction ?? 'bottom'] ?? 'fly-up'
+    case 'zoom':
+      return 'zoom'
+    case 'wipe':
+      return 'wipe'
+    case 'wipeDown':
+    case 'splitIn':
+    case 'bounce':
+    case 'flipIn':
+      note(ctx, 'animation.effect', 'approx')
+      return a.effect === 'wipeDown' ? 'wipe' : 'fade'
+    default:
+      // emphasis, exit and motion paths send the deck to compatibility mode
+      note(ctx, 'animation.effect', 'lost')
+      return null
+  }
+}
+
+/**
+ * The main sequence as artboard entrance animations: each click starts a step; a
+ * step's delay counts from the start of the step before it in the same group.
+ */
+function importAnimations(slide: Slide, ctx: SlideContext) {
+  let order = 0
+  let prev: { start: number; end: number } | null = null
+  let anchor = 0
+  for (const a of getSlideAnimations(slide)) {
+    const el = ctx.bySpid.get(a.spid)
+    if (a.trigger === 'onClick') {
+      order += 1
+      prev = null
+    }
+    const duration = a.effect === 'appear' ? 1 : a.durationMs
+    let start: number
+    if (!prev) start = a.delayMs
+    else if (a.trigger === 'afterPrev') start = prev.end + a.delayMs
+    else start = anchor + a.delayMs
+    if (!prev || a.trigger !== 'withPrev') anchor = !prev ? 0 : prev.end
+    const effect = el ? animationEffect(a, ctx) : null
+    if (!el) note(ctx, 'animation.target', 'lost')
+    if (el && effect) {
+      const animation: ElementAnimation = {
+        effect,
+        duration,
+        delay: Math.max(0, start - (prev?.start ?? 0)),
+        trigger: order === 0 ? 'auto' : 'click',
+        order,
+      }
+      el.animation = animation
+    }
+    prev = { start, end: start + duration }
   }
 }
 
@@ -754,7 +850,20 @@ export async function importPptx(
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)
-    const ctx: SlideContext = { index, byId, pageIds, report, pictures, media: archive.entries }
+    const ctx: SlideContext = {
+      index,
+      byId,
+      pageIds,
+      report,
+      pictures,
+      media: archive.entries,
+      bySpid: new Map(),
+      links: new Map(),
+    }
+    for (const el of slide.elements) {
+      const link = getElementLink(opened, index, el.id)
+      if (link) ctx.links.set(el.id, link)
+    }
     const render = buildRenderSlide(slide, deck.size, {
       fitWidthPx: width,
       media,
@@ -786,8 +895,9 @@ export async function importPptx(
       if (node.decoration) el.locked = true
       elements.push(el)
     }
-    if (getSlideHidden(slide)) note(ctx, 'slide.hidden', 'info')
+    importAnimations(slide, ctx)
     const page: Page = { id: pageIds[index]!, background, elements }
+    if (getSlideHidden(slide)) page.hidden = true
     const t = transition(slide, ctx)
     if (t) page.transition = t
     const notes = getSlideNotes(archive, slide.path)
@@ -802,5 +912,5 @@ export async function importPptx(
     if (url) el.src = url
     else note({ index: slide, report } as SlideContext, 'picture.metafile', 'lost', el.name)
   }
-  return { doc, report: { items: [...report.values()] } }
+  return { doc, report: { compat: compatReasons(opened), items: [...report.values()] } }
 }

@@ -646,4 +646,11 @@ export default {
   Royal: 'Hoàng gia',
   Earth: 'Đất',
   'Mono blue': 'Xanh đơn sắc',
+  'Vertical align': 'Căn lề dọc',
+  top: 'trên',
+  middle: 'giữa',
+  bottom: 'dưới',
+  'Hide slide': 'Ẩn trang chiếu',
+  'Show slide': 'Hiện trang chiếu',
+  'Hidden slide': 'Trang chiếu bị ẩn',
 } satisfies Record<MessageKey, string>

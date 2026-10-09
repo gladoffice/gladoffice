@@ -9,6 +9,7 @@ import {
   editor,
   fallbackFileApis,
   openFile,
+  openInCompatibilityMode,
   repoRoot,
   saveDownload,
   type IslandKind,
@@ -116,13 +117,16 @@ for (const fixture of fixtures) {
       inputPath = testInfo.outputPath('populated-upstream-template.xlsx')
       await writeFile(inputPath, original)
     }
-    await openFile(page, inputPath)
+    // compatibility mode keeps a .pptx byte for byte; the new Slides rebuilds it
+    if (fixture.kind === 'slides') await openInCompatibilityMode(page, inputPath)
+    else await openFile(page, inputPath)
     await assertFixtureRendered(await editor(page, fixture.kind), fixture.kind)
     const extension = fixture.path.split('.').pop()!
     const saved = await saveDownload(page, testInfo, `roundtrip.${extension}`)
     expect(saved.bytes.equals(original)).toBe(true)
     await closeActive(page)
-    await openFile(page, saved.path)
+    if (fixture.kind === 'slides') await openInCompatibilityMode(page, saved.path)
+    else await openFile(page, saved.path)
     await assertFixtureRendered(await editor(page, fixture.kind), fixture.kind)
     const second = await saveDownload(page, testInfo, `reopened.${extension}`)
     expect(second.bytes.equals(original)).toBe(true)
@@ -176,7 +180,8 @@ test('sheets: edit A1, save and reopen workbook with the new value', async ({ pa
 })
 
 test('slides: insert text, save and reopen presentation content', async ({ page }, testInfo) => {
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  // GenOffice Slides, in compatibility mode, on a blank deck
+  await openInCompatibilityMode(page, resolve(repoRoot, 'fixtures/blank/blank.pptx'))
   const frame = await editor(page, 'slides')
   const canvas = frame.locator('.stage-wrap .konvajs-content').first()
   await expect(canvas).toBeVisible()
@@ -189,7 +194,7 @@ test('slides: insert text, save and reopen presentation content', async ({ page 
   await page.keyboard.press('Escape')
   const saved = await saveDownload(page, testInfo, 'edited.pptx')
   await closeActive(page)
-  await openFile(page, saved.path)
+  await openInCompatibilityMode(page, saved.path)
   const reopened = await editor(page, 'slides')
   await expect(reopened.locator('.konvajs-content canvas').first()).toBeVisible()
   await expect.poll(() => renderedSlideLines(reopened)).toContain('GladOffice slide roundtrip')

@@ -150,4 +150,42 @@ describe('PPTX import', () => {
     expect(p).toMatchObject({ type: 'image' })
     expect((p as { src: string }).src).toMatch(/^data:image\/png;base64,/)
   })
+
+  it('pptx anchors and hidden slides round-trip', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Anchors' })
+    doc.pages.push({ id: 'second', background: '#ffffff', elements: [], hidden: true })
+    const title = createText({
+      text: 'Centred title',
+      x: 100,
+      y: 100,
+      width: 1200,
+      height: 300,
+      autoHeight: false,
+      verticalAlign: 'middle',
+    })
+    const footer = createText({
+      text: 'Footer',
+      x: 100,
+      y: 900,
+      width: 600,
+      height: 120,
+      autoHeight: false,
+      verticalAlign: 'bottom',
+    })
+    doc.pages[0]!.elements.push(title, footer)
+    const { doc: back, report } = await importPptx((await exportPptx(doc)).bytes)
+    const [t, f] = back.pages[0]!.elements as TextElement[]
+    expect(t).toMatchObject({ autoHeight: false, verticalAlign: 'middle', y: 100, height: 300 })
+    expect(f).toMatchObject({ autoHeight: false, verticalAlign: 'bottom' })
+    expect(back.pages[0]!.hidden).toBeUndefined()
+    expect(back.pages[1]!.hidden).toBe(true)
+    expect(report.items.some((i) => i.code === 'text.vertical-align')).toBe(false)
+  })
+
+  it('placeholder titles keep their anchor instead of moving', async () => {
+    const { doc } = await importPptx(fixture('01_standard_business.pptx'))
+    const title = texts(doc.pages[0]!.elements).find((t) => t.fontSize === 88)!
+    // python-pptx titles are centred vertically in a fixed box
+    expect(title).toMatchObject({ autoHeight: false, verticalAlign: 'middle' })
+  })
 })

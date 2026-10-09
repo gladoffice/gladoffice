@@ -15,29 +15,70 @@ export async function mountEditor(
     import('./mount'),
     import('@gladoffice/templates'),
   ])
-  return mount(container, { ...context, templates: templateLibrary, askAi, toPptx })
+  return mount(container, { ...context, templates: templateLibrary, askAi, toPptx, fromPptx })
 }
+
+type Picture = { bytes: Uint8Array; ext: string } | null
+
+/** Decoded pictures of the last export: a .pptx tab rebuilds its file on every save. */
+let pictures = new Map<string, Promise<Picture>>()
 
 /** A deck as PowerPoint, its pictures from the document itself (nothing is fetched). */
 async function toPptx(doc: ArtboardDocument) {
-  const { exportPptx, loadDataUrl } = await import('@gladoffice/pptx-artboard')
+  const { exportPptx } = await import('@gladoffice/pptx-artboard')
+  const previous = pictures
+  pictures = new Map()
   const { bytes, notice } = await exportPptx(doc, {
-    // PowerPoint before Microsoft 365 cannot show webp: re-encode it as PNG
-    loadImage: async (src) => {
-      if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
-      const image = await loadDataUrl(src)
-      if (image?.ext !== 'webp') return image
-      const bitmap = await createImageBitmap(
-        new Blob([image.bytes.slice()], { type: 'image/webp' }),
-      )
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-      canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
-      bitmap.close()
-      const png = await canvas.convertToBlob({ type: 'image/png' })
-      return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
+    loadImage: (src) => {
+      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
+      pictures.set(src, picture)
+      return picture
     },
   })
   return { bytes, skipped: notice.length }
+}
+
+/** PowerPoint before Microsoft 365 cannot show webp, and none shows SVG: both become PNG. */
+async function loadPicture(src: string): Promise<Picture> {
+  if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
+  const { loadDataUrl } = await import('@gladoffice/pptx-artboard')
+  const image = await loadDataUrl(src)
+  if (image?.ext !== 'webp') return image
+  const bitmap = await createImageBitmap(new Blob([image.bytes.slice()], { type: 'image/webp' }))
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+  bitmap.close()
+  const png = await canvas.convertToBlob({ type: 'image/png' })
+  return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
+}
+
+/** A .pptx as a deck; metafiles are drawn by the Docs engine's converter. */
+async function fromPptx(bytes: Uint8Array, name: string) {
+  const { importPptx } = await import('@gladoffice/pptx-artboard')
+  const { doc, report } = await importPptx(bytes, { name, rasterize: rasterizeMetafile })
+  return {
+    doc,
+    report: {
+      compat: report.compat.map(({ code, slide }) => ({ code, slide })),
+      items: report.items.map(({ code, severity, slide, count }) => ({
+        code,
+        severity,
+        slide,
+        count,
+      })),
+    },
+  }
+}
+
+/** EMF and WMF as PNG data URLs (TIFF stays an empty frame). */
+async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string | null> {
+  if (!/^(emf|wmf|emz|wmz)$/.test(ext)) return null
+  try {
+    const { metafileToDataUrl } = await import('@gladoffice/docx-engine/metafile')
+    return await metafileToDataUrl(bytes, `image/x-${ext}`)
+  } catch {
+    return null
+  }
 }
 
 /** PowerPoint cannot embed SVG: draw it as a PNG at twice its size. */

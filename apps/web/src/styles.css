@@ -763,7 +763,68 @@ h2 {
 .editor-panel {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
+}
+.editor-panel > .editor-frame,
+.editor-panel > .editor-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+.import-strip {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.import-strip-compat {
+  background: var(--gladoffice-slides-soft);
+}
+.import-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 14px;
+}
+.import-strip-row > p {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.import-strip-icon {
+  display: inline-flex;
+  color: var(--accent);
+}
+.import-strip-compat .import-strip-icon {
+  color: var(--gladoffice-slides);
+}
+.import-strip-row > .quiet-button {
+  flex: none;
+}
+.import-strip-details {
+  margin: 0;
+  padding: 0 14px 8px 42px;
+  list-style: none;
+}
+.import-strip-details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.import-strip-slides {
+  color: var(--text-secondary);
+}
+@media (max-width: 640px) {
+  .import-strip-row {
+    flex-wrap: wrap;
+  }
+  .import-strip-row > p {
+    flex-basis: calc(100% - 64px);
+  }
 }
 .editor-loading {
   position: absolute;

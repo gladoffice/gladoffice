@@ -3,7 +3,8 @@
 // switches the shell, open editors and the AI settings live, without a reload.
 import { expect, test, type Page } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { resolve } from 'node:path'
+import { dropFile, editor, fallbackFileApis, openInCompatibilityMode, repoRoot } from './helpers'
 
 async function newDocFile(page: Page, action: string) {
   await page.getByRole('button', { name: action, exact: true }).click()
@@ -122,9 +123,9 @@ test('Ctrl+K opens the command palette and runs a command', async ({ page }) => 
   await page.keyboard.press('Control+k')
   await expect(palette).toBeVisible()
   await page.keyboard.press('Escape')
-  // …and from an island that has no Ctrl+K of its own, which forwards it.
+  // …and from an island that has no Ctrl+K of its own (GenOffice Slides), which forwards it.
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await openInCompatibilityMode(page, resolve(repoRoot, 'fixtures/blank/blank.pptx'))
   await editor(page, 'slides')
   await page
     .frameLocator('iframe[data-editor-kind="slides"]')

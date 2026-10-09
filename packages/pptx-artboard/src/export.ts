@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Artboard document → PPTX through pptx-engine (docs/spec/pptx-mapping.md, Export).
-// Step 1: slide size and order, backgrounds, text boxes with their runs, pictures with
-// their crop and rotation, speaker notes. Anything else is named in the notice.
+// Slide size and order, backgrounds, text boxes with their runs, pictures, shapes,
+// lines, groups (flattened), links, entrance animations, transitions and speaker
+// notes. Anything it cannot write is named in the notice.
 import {
   cropGeometry,
   resolveStyle,
   textParagraphs,
   type ArtboardDocument,
   type CanvasElement,
+  type ElementAnimation,
+  type ElementLink,
   type Fill,
   type ImageElement,
   type LineCap,
@@ -21,19 +24,25 @@ import {
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
+  elementSpid,
   insertBlankSlide,
   openPptx,
   savePptx,
   setElementFill,
+  setElementLink,
   setElementTextBodyProps,
   setShapeCustomGeometry,
+  setSlideAnimations,
   setSlideBackground,
+  setSlideHidden,
   setSlideNotes,
   setSlideSize,
+  setSlideTransition,
   type GradientFillPatch,
   type OpenedPptx,
   type Paragraph,
   type Slide,
+  type SlideAnimation,
   type SlideElement,
   type TextRun,
 } from '@gladoffice/pptx-engine'
@@ -45,7 +54,7 @@ export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: strin
 
 export interface ExportNotice {
   page: number
-  kind: CanvasElement['type'] | 'image-source'
+  kind: CanvasElement['type'] | 'image-source' | 'animation-effect'
   /** the element's name or id */
   element: string
 }
@@ -213,10 +222,65 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
       y: py - child.height / 2,
       rotation: child.rotation + group.rotation,
       opacity: child.opacity * group.opacity,
+      // the group's link and entrance animation apply to each of its children
+      ...(child.link || !group.link ? {} : { link: group.link }),
+      ...(child.animation || !group.animation ? {} : { animation: group.animation }),
     } as CanvasElement
     return placed.type === 'group' ? flatten(placed) : [placed]
   })
 }
+
+/** artboard entrance effects as PowerPoint presets */
+const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
+  fade: { effect: 'fade' },
+  'fly-left': { effect: 'flyIn', direction: 'left' },
+  'fly-right': { effect: 'flyIn', direction: 'right' },
+  'fly-up': { effect: 'flyIn', direction: 'bottom' },
+  'fly-down': { effect: 'flyIn', direction: 'top' },
+  zoom: { effect: 'zoom' },
+  wipe: { effect: 'wipe' },
+  typewriter: { effect: 'wipe' },
+}
+
+/**
+ * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
+ * start of the step before in the same group; PowerPoint counts from the start of the
+ * click (or of the slide, for what plays on its own).
+ */
+function timing(
+  animated: Array<{ spid: number; animation: ElementAnimation }>,
+  note: () => void,
+): SlideAnimation[] {
+  const sorted = animated
+    .map((item, index) => ({ ...item, index }))
+    .sort(
+      (a, b) =>
+        (a.animation.trigger === 'click' ? 1 : 0) - (b.animation.trigger === 'click' ? 1 : 0) ||
+        a.animation.order - b.animation.order ||
+        a.index - b.index,
+    )
+  const out: SlideAnimation[] = []
+  let group: string | null = null
+  let start = 0
+  for (const { spid, animation } of sorted) {
+    const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
+    const first = key !== group
+    group = key
+    start = first ? animation.delay : start + animation.delay
+    if (animation.effect === 'typewriter') note()
+    out.push({
+      spid,
+      ...EFFECTS[animation.effect],
+      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
+      durationMs: animation.duration,
+      delayMs: start,
+    })
+  }
+  return out
+}
+
+/** PowerPoint's three transition speeds, nearest to the duration */
+const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
 /** Every run written in full: the blank master has no text styles to inherit. */
 function paragraphs(el: TextElement): Paragraph[] {
@@ -248,7 +312,14 @@ function text(slide: Slide, el: TextElement): void {
     kind: 'textbox',
     offset: offset(el),
     paragraphs: paragraphs(el),
-    bodyPr: { insetsEmu: { l: 0, t: 0, r: 0, b: 0 }, wrap: 'square' },
+    bodyPr: {
+      insetsEmu: { l: 0, t: 0, r: 0, b: 0 },
+      wrap: 'square',
+      // a fixed-height box keeps its text top, middle or bottom (schema 3)
+      ...(el.autoHeight === false && el.verticalAlign && el.verticalAlign !== 'top'
+        ? { anchor: el.verticalAlign === 'middle' ? ('ctr' as const) : ('b' as const) }
+        : {}),
+    },
   })
   // a fixed-height box stays fixed; the engine makes new text boxes grow
   if (el.autoHeight === false) setElementTextBodyProps(slide, added.id, { autofit: 'none' })
@@ -281,6 +352,13 @@ async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load:
   return true
 }
 
+function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
+  if (!link) return null
+  if ('url' in link) return { kind: 'url' as const, url: link.url }
+  const slideIndex = doc.pages.findIndex((p) => p.id === link.page)
+  return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
+}
+
 export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
@@ -296,10 +374,13 @@ export async function exportPptx(
     const slide = opened.deck.slides[index]!
     background(opened, slide, page.background)
     const elements = page.elements.flatMap((el) => (el.type === 'group' ? flatten(el) : [el]))
+    // what each written element became, by its pptx shape id (ids change on a reparse)
+    const written: Array<{ spid: number; el: CanvasElement }> = []
     for (const el of elements) {
       // hidden elements, and picture frames still waiting for a picture, have nothing to show
       if (el.hidden || (el.type === 'image' && !el.src)) continue
       const name = el.name ?? el.id
+      const count = slide.elements.length
       if (el.type === 'text') text(slide, el)
       else if (el.type === 'shape') shape(opened, slide, el)
       else if (el.type === 'line') line(slide, el)
@@ -307,7 +388,34 @@ export async function exportPptx(
         if (!(await picture(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
       } else notice.push({ page: index, kind: el.type, element: name })
+      const added = slide.elements.length > count ? slide.elements.at(-1) : undefined
+      const spid = added ? elementSpid(added) : null
+      if (spid != null) written.push({ spid, el })
     }
+    for (const { spid, el } of written) {
+      const target = linkTarget(doc, el.link)
+      const live = opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
+      if (target && live) setElementLink(opened, index, live.id, target)
+    }
+    const animated = written.flatMap(({ spid, el }) =>
+      el.animation ? [{ spid, animation: el.animation }] : [],
+    )
+    if (animated.length)
+      setSlideAnimations(
+        opened.deck.slides[index]!,
+        timing(animated, () =>
+          notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
+        ),
+      )
+    if (page.transition) {
+      const live = opened.deck.slides[index]!
+      setSlideTransition(live, page.transition.effect)
+      live.bodySuffix = live.bodySuffix.replace(
+        /<p:transition\b(?![^>]*\bspd=)/,
+        `<p:transition spd="${speed(page.transition.duration)}"`,
+      )
+    }
+    if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
     if (page.notes) setSlideNotes(opened, index, page.notes)
   }
   return { bytes: await savePptx(opened), notice }

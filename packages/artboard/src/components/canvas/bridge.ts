@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { createContext } from 'svelte'
 import type { TextElement, TextParagraph } from '../../types'
+import { verticalShift } from '../../text/runs'
 
 /** keyboard text styles the in-place editor handles itself (Ctrl/Cmd+B/I/U) */
 export type TextToggle = 'bold' | 'italic' | 'underline' | 'strike'
@@ -54,9 +55,17 @@ export function textCss(el: TextElement): string {
     'white-space:pre-wrap',
     'word-break:break-word',
     'width:100%',
+    // a fixed-height box places its text block (which keeps its own height) top, middle or bottom
+    ...verticalCss(el),
   ]
     .filter(Boolean)
     .join(';')
+}
+
+function verticalCss(el: TextElement): string[] {
+  const shift = verticalShift(el)
+  if (!shift) return []
+  return ['position:relative', `top:${shift * 100}%`, `transform:translateY(-${shift * 100}%)`]
 }
 
 export function shadowFilter(shadow?: { x: number; y: number; blur: number; color: string }) {

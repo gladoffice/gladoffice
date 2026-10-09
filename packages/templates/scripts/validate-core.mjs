@@ -139,6 +139,8 @@ function checkElement(errors, el, W, H, path, cat) {
         if (typeof el[k] !== 'boolean') errors.push(`${where}: ${k} must be boolean`)
       }
       if (!ALIGNS.has(el.align)) errors.push(`${where}: bad align`)
+      if (el.verticalAlign !== undefined && !['top', 'middle', 'bottom'].includes(el.verticalAlign))
+        errors.push(`${where}: bad verticalAlign`)
       if (typeof el.lineHeight !== 'number' || el.lineHeight < 0.5 || el.lineHeight > 4)
         errors.push(`${where}: lineHeight out of range`)
       if (typeof el.letterSpacing !== 'number')
@@ -348,8 +350,9 @@ function validatePages(t, cat, { minElements, usedAssets = new Set() }) {
 /** Validate one saved design document (.oab content). Returns error strings. */
 export function validateDocument(doc, cat) {
   const errors = []
-  // schema 2 added text runs; schema 1 documents are read as they are
-  if (doc?.schema !== 1 && doc?.schema !== 2) errors.push('schema must be 1 or 2')
+  // schema 2 added text runs, schema 3 vertical alignment and hidden slides; older
+  // documents are read as they are
+  if (![1, 2, 3].includes(doc?.schema)) errors.push('schema must be 1, 2 or 3')
   if (typeof doc?.name !== 'string') errors.push('name must be a string')
   if (
     typeof doc?.width !== 'number' ||

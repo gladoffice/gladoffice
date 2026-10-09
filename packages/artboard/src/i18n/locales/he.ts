@@ -644,4 +644,11 @@ export default {
   Royal: 'מלכותי',
   Earth: 'אדמה',
   'Mono blue': 'כחול מונוכרומטי',
+  'Vertical align': 'יישור אנכי',
+  top: 'למעלה',
+  middle: 'אמצע',
+  bottom: 'למטה',
+  'Hide slide': 'הסתרת שקופית',
+  'Show slide': 'הצגת שקופית',
+  'Hidden slide': 'שקופית מוסתרת',
 } satisfies Record<MessageKey, string>

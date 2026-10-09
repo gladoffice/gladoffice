@@ -172,7 +172,7 @@ export function resizedCopy(
   const now = Date.now()
   const pages = copyPages(doc, { width, height })
   return {
-    schema: 2,
+    schema: 3,
     id: uid(),
     name,
     width,

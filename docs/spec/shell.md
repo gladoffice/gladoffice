@@ -72,6 +72,10 @@ In right-to-left languages the order mirrors.
   - Closing a tab with unsaved changes asks Save, Discard or Cancel.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
+- **PowerPoint files** open in a Slides tab with a strip above the editor that says
+  which Slides editor shows the file, what looks different, and switches between the
+  new Slides and compatibility mode in place (docs/spec/editors.md, Opening PowerPoint
+  files). A `.pptx` rebuilt by the new Slides asks where on its first save.
 
 ## Focus
 

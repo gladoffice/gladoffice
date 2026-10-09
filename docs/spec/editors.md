@@ -101,7 +101,8 @@ provider is configured.
     backgrounds, text boxes with every run's style, pictures with crop, flips and
     rotation (webp re-encoded as PNG; SVG rasterised by the browser), library shapes
     (presets, or custom geometry from the shape's path), lines with their arrowheads,
-    groups (flattened into their children) and speaker notes. Anything it cannot write is
+    groups (flattened into their children), links, entrance animations (typewriter
+    becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
@@ -113,16 +114,43 @@ provider is configured.
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
     number and elapsed time, with the audience view in its own window.
-- **Compatibility mode.** GenOffice Slides (React island) opens a PPTX when the import
-  report says the file needs features the new editor lacks: charts, SmartArt, OLE
-  objects, media, complex tables and the other triggers in
-  [pptx-mapping.md](pptx-mapping.md) §3. Layout and master placeholders are flattened
-  on import and do not trigger it. The user can also choose it explicitly. It is
-  removed once the new editor's import covers the PPTX corpus.
+- **Opening PowerPoint files (8b step 5).**
+  - Home's "New Slides" opens the new Slides on a blank 16:9 deck (1920 × 1080). A new
+    deck saves as `.oab`; Export writes PowerPoint.
+  - A `.pptx` opens in a Slides tab. Inside the editor frame the new Slides imports it
+    and runs `compatReasons` ([pptx-mapping.md](pptx-mapping.md), Compatibility mode).
+    With no hard reason the deck opens in the new Slides. Otherwise the same frame
+    mounts GenOffice Slides instead (**compatibility mode**) before anything is drawn,
+    so the user never sees one editor replaced by another and the shell page never
+    loads the PowerPoint engines. Layout and master placeholders are flattened on
+    import and do not trigger it.
+  - The shell draws a strip above the editor, so neither editor has to:
+    - compatibility mode: "This presentation uses features the new Slides cannot edit
+      yet: charts, SmartArt. It opened in compatibility mode." with **Open in the new
+      Slides anyway**;
+    - the new Slides with approximated or lost items: "Imported from PowerPoint: N
+      things look different." with **Details** (the report grouped by kind, with slide
+      numbers), **Open in compatibility mode** and a close button.
+    - Switching reopens the file from its bytes in the same place in the tab bar;
+      unsaved changes are confirmed first.
+  - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx`, rebuilt through
+    `exportPptx` (user decision, 2026-10-09). The first save asks where, suggesting
+    the original name, so the original file is never overwritten unless the user picks
+    it; later saves write there. Export still offers `.oab`, the lossless format.
+    Compatibility mode saves as it always has: GenOffice keeps the parts it does not
+    edit byte for byte.
+  - Compatibility mode goes away once the new editor's import covers the PPTX corpus.
+  - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
+    without importing). Editors send `{ type: 'import-report', mode, compat, items }`
+    once after mounting a `.pptx`.
 - **Acceptance:**
   - `a template becomes a deck and exports a valid pptx`
   - `pptx corpus imports with a report and no crash`
   - `complex pptx offers compatibility mode`
+  - `placeholder-only deck opens in the new Slides`
+  - `a complex pptx opens in compatibility mode with a way back`
+  - `a pptx edited in the new Slides saves as pptx after asking where`
+  - `New Slides opens a blank deck in the new Slides`
   - `per-run text styles survive save and export`
   - `a deck shows a slide rail and speaker notes, and notes survive save`
   - `a deck exports as PowerPoint`
@@ -278,6 +306,29 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `templates stay plain and validate`
   - `a text edit session with style commands is one undo step`
+
+### Schema 3: vertical alignment and hidden slides (8b step 6)
+
+Two fields PowerPoint decks need most, both optional and absent by default
+([pptx-mapping.md](pptx-mapping.md), Model extensions 2 and 5):
+
+- `TextElement.verticalAlign?: 'top' | 'middle' | 'bottom'`: where the text sits in a
+  fixed-height box (`autoHeight: false`). A box that grows with its text has nothing to
+  align. Titles in PowerPoint are centred this way. The canvas, the SVG, PNG and PDF
+  exports and the HTML export place the text alike. The text panel shows Top, Middle
+  and Bottom next to the horizontal alignment while the box has a fixed height.
+- `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
+  when presenting and in the HTML deck export. The slide rail dims it and its menu has
+  Hide slide / Show slide.
+- `serializeDoc` writes schema 3; `parseOab` reads 1, 2 and 3. Unknown values are
+  dropped.
+- PPTX import reads both (no more `text.vertical-align` approximation); export writes
+  `anchor` and `show="0"`.
+- **Acceptance:**
+  - `oab schema 3 migrates 1 and 2`
+  - `a fixed-height text box aligns its text top, middle or bottom`
+  - `hidden slides are skipped when presenting`
+  - `pptx anchors and hidden slides round-trip`
 
 ## Web & App design (`.oab`, kind `web` or `app`)
 

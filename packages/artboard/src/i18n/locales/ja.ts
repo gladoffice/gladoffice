@@ -648,4 +648,11 @@ export default {
   Royal: 'ロイヤル',
   Earth: 'アース',
   'Mono blue': 'モノブルー',
+  'Vertical align': '垂直方向の配置',
+  top: '上揃え',
+  middle: '上下中央揃え',
+  bottom: '下揃え',
+  'Hide slide': 'スライドを非表示',
+  'Show slide': 'スライドを表示',
+  'Hidden slide': '非表示スライド',
 } satisfies Record<MessageKey, string>

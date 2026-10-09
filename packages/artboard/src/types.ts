@@ -135,6 +135,8 @@ export interface TextElement extends ElementBase {
   strokeWidth?: number
   /** when true, height follows content (the default for new text) */
   autoHeight?: boolean
+  /** where the text sits in a fixed-height box (schema 3); top when absent */
+  verticalAlign?: 'top' | 'middle' | 'bottom'
 }
 
 export interface ImageFilters {
@@ -246,11 +248,14 @@ export interface Page {
   transition?: PageTransition
   /** speaker notes of a slide (plain text) */
   notes?: string
+  /** a slide skipped when presenting (schema 3) */
+  hidden?: boolean
 }
 
 export interface ArtboardDocument {
-  /** schema version for forward migration (2 added text runs; `parseOab` migrates 1) */
-  schema: 2
+  /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
+   * `parseOab` migrates older ones */
+  schema: 3
   id: string
   name: string
   width: number

@@ -20,7 +20,7 @@
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 已完成（首页卡片、HTML 压缩包、AI 语义化代码）       |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                         |
 | 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）                     |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本、8b 第 1 步（幻灯片布局、备注、演讲者视图）、第 2 步（PPTX 导出：文本、图片、形状、线条、组合）和第 4 步（PPTX 导入核心）已完成；剩：第 3 步（动画、页面链接、隐藏页、schema 3）、第 5 步（兼容模式与打开 .pptx 的路由，先出规格给用户确认）、第 6 步；由 Claude 负责 |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本、8b 第 1 步（幻灯片布局、备注、演讲者视图）、第 2 步（PPTX 导出：文本、图片、形状、线条、组合）、第 4 步（PPTX 导入，含进入动画）和第 5 步（打开 .pptx：新 Slides 或兼容模式、顶部提示条、保存回 .pptx 首次先选位置）已完成；第 3 步（导出链接、进入动画、切换效果）、schema 3（文本框垂直对齐、隐藏幻灯片）已完成；剩：第 6 步其余模型扩展（自由形状路径 `ShapeElement.path`、段落级对齐/间距、上下标、运行级链接、图片拉伸）；由 Claude 负责 |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做          |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                          |
 
@@ -33,7 +33,7 @@
   - [x] Design 导出改走外壳的平台保存（`files.export`，桌面版用原生对话框，不进最近文件）（Claude）
   - 其他孤岛（Sheets/Slides/PDF）的导出若仍直接下载，桌面版同样需要改走 `context.exportFile`（阶段 10，Codex）
   - Docs：比较文档；打印、导出 HTML、偏好设置、快捷键这几项缺入口；缩放快捷键（Codex，6b 时一并处理）
-  - Slides 兼容模式：浏览器桥缺 12 个方法（Codex）
+  - Slides 兼容模式：浏览器桥缺 12 个方法（Codex）。**注意**：主页“新建 Slides”和打开 .pptx 现在进入新 Slides；GenOffice Slides 只在兼容模式出现。E2E 里要测 GenOffice Slides，请用 `openInCompatibilityMode(page, path)`（`e2e/web/helpers.ts`），空白文稿用 `fixtures/blank/blank.pptx`
   - PDF：GenOffice 独有的 28 项（Codex）
   - [x] 离线：PWA 补 .oab 关联、Design 离线预取、持久化存储申请（Claude，已修，带测试）
 - [ ] 补测试：「present」但 Test=`none` 的功能（Docs 74、Sheets 38、Slides 33、PDF 17、外壳与设计 24、Code 5）

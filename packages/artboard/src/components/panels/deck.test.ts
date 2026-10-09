@@ -105,6 +105,41 @@ describe('slides layout', () => {
   })
 })
 
+describe('hidden slides', () => {
+  it('hidden slides are skipped when presenting', async () => {
+    const { host } = await open(deck)
+    editor.addPage()
+    editor.addPage()
+    flushSync()
+    const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
+    // hide the second slide from its rail button; undo shows it again
+    rail.querySelectorAll<HTMLButtonElement>('[data-hide-slide]')[1]!.click()
+    flushSync()
+    expect(editor.doc.pages[1]!.hidden).toBe(true)
+    expect(rail.querySelectorAll('[data-page-thumb]')[1]!.hasAttribute('data-hidden-slide')).toBe(
+      true,
+    )
+    const popup = document.body.appendChild(document.createElement('iframe'))
+    const windowOpen = vi.spyOn(window, 'open').mockReturnValue(popup.contentWindow)
+    editor.setPageIndex(0)
+    const { ui } = await import('../uiState.svelte')
+    ui.presenter = true
+    flushSync()
+    await tick()
+    const console_ = document.body.querySelector<HTMLElement>('[data-presenter]')!
+    console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    flushSync()
+    const audience = popup.contentDocument!
+    expect(audience.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe('2')
+    console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    windowOpen.mockRestore()
+    editor.undo()
+    flushSync()
+    expect(editor.doc.pages[1]!.hidden).toBeUndefined()
+  })
+})
+
 describe('presenter view', () => {
   it('shows the notes and the next slide here, and the slide in the audience window', async () => {
     // an iframe stands in for the audience pop-up

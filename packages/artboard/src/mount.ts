@@ -6,7 +6,7 @@
  */
 import { flushSync, mount, unmount } from 'svelte'
 import './styles.css'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
 import { setTheme } from './components/host.svelte'
@@ -22,6 +22,23 @@ import { inlineTemplateImages } from './utils/inlineImages'
 
 /** Media type of `.oab` files (a JSON snapshot of the design). */
 export const OAB_MIME = 'application/vnd.gladoffice.oab+json'
+const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+
+/** What `fromPptx` returns: the deck and what its import found. */
+export interface PptxImport {
+  doc: ArtboardDocument
+  report: Omit<ImportSummary, 'mode'>
+}
+
+/** Thrown when a `.pptx` needs compatibility mode; the host mounts that editor instead. */
+export class NeedsCompatibility extends Error {
+  override name = 'NeedsCompatibility'
+  constructor(readonly compat: ImportSummary['compat']) {
+    super('This presentation needs compatibility mode.')
+  }
+}
+
+const isPptx = (file: OfficeFile) => /\.pptx$/i.test(file.name)
 
 export type Theme = 'light' | 'dark'
 export type HostCommand = 'save' | 'save-as' | 'open' | 'home'
@@ -39,6 +56,8 @@ export interface ArtboardEditorContext extends EditorContext {
   request?: (command: HostCommand) => void
   /** PowerPoint export of a deck (the island provides it) */
   toPptx?: EditorConfig['toPptx']
+  /** PowerPoint import (the island provides it): a `.pptx` file opens as a deck */
+  fromPptx?: (bytes: Uint8Array, name: string) => Promise<PptxImport>
   /** the user's AI provider, for "Generate semantic code" (the island provides it) */
   askAi?: (request: SemanticRequest) => Promise<string>
   /** template catalog for the Templates panel and for `template` below */
@@ -70,6 +89,15 @@ export function oabFileName(title: string): string {
 }
 
 async function openDocument(context: ArtboardEditorContext): Promise<ArtboardDocument> {
+  if (context.file && isPptx(context.file)) {
+    if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
+    const name = context.file.name.replace(/\.pptx$/i, '')
+    const { doc, report } = await context.fromPptx(context.file.bytes, name)
+    if (report.compat.length && context.slidesMode !== 'new')
+      throw new NeedsCompatibility(report.compat)
+    context.onImportReport?.({ mode: 'new', ...report })
+    return doc
+  }
   if (context.file) return parseOab(new TextDecoder().decode(context.file.bytes))
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
@@ -160,18 +188,31 @@ export async function mountEditor(
   active = entry
 
   // A new design keeps one ID for its whole life, like every other editor's documents.
-  const fileId = context.file?.id ?? crypto.randomUUID()
+  let fileId = context.file?.id ?? crypto.randomUUID()
+  let fileName = context.file?.name
+  // a PowerPoint file saves as PowerPoint, rebuilt from the deck (spec: Saving)
+  const pptx = !!context.file && isPptx(context.file)
   return {
     async save(): Promise<OfficeFile> {
+      if (pptx) {
+        if (!context.toPptx) throw new Error('PowerPoint export is not available here.')
+        const { bytes } = await context.toPptx(editor.doc)
+        editor.markSaved()
+        return { id: fileId, name: fileName!, bytes, mimeType: PPTX_MIME, lastModified: Date.now() }
+      }
       const bytes = new TextEncoder().encode(serializeDoc(editor.doc))
       editor.markSaved()
       return {
         id: fileId,
-        name: context.file?.name ?? oabFileName(editor.doc.name),
+        name: fileName ?? oabFileName(editor.doc.name),
         bytes,
         mimeType: OAB_MIME,
         lastModified: Date.now(),
       }
+    },
+    saved(file) {
+      fileId = file.id
+      fileName = file.name
     },
     dispose,
     focus() {

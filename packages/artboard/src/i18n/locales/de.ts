@@ -650,4 +650,11 @@ export default {
   Royal: 'Königlich',
   Earth: 'Erde',
   'Mono blue': 'Monoblau',
+  'Vertical align': 'Vertikale Ausrichtung',
+  top: 'oben',
+  middle: 'mittig',
+  bottom: 'unten',
+  'Hide slide': 'Folie ausblenden',
+  'Show slide': 'Folie einblenden',
+  'Hidden slide': 'Ausgeblendete Folie',
 } satisfies Record<MessageKey, string>
