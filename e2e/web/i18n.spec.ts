@@ -122,13 +122,41 @@ test('Ctrl+K opens the command palette and runs a command', async ({ page }) => 
   await page.keyboard.press('Control+k')
   await expect(palette).toBeVisible()
   await page.keyboard.press('Escape')
-  // …and from an island, which forwards the shortcut.
+  // …and from an island that has no Ctrl+K of its own, which forwards it.
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
-  await editor(page, 'docs')
-  await page.frameLocator('iframe[data-editor-kind="docs"]').locator('body').click()
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  await editor(page, 'slides')
+  await page
+    .frameLocator('iframe[data-editor-kind="slides"]')
+    .locator('body')
+    .click({
+      position: { x: 5, y: 5 },
+    })
   await page.keyboard.press('Control+k')
   await expect(palette).toBeVisible()
+})
+
+test("an editor's own Ctrl+K wins over the command palette", async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const palette = page.getByRole('dialog', { name: 'Commands' })
+  // Docs: Ctrl+K inserts a link, as in Word.
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await editor(page, 'docs')
+  const docs = page.frameLocator('iframe[data-editor-kind="docs"]')
+  await docs.locator('.tiptap').first().click()
+  await page.keyboard.press('Control+k')
+  await expect(docs.locator('.modal')).toBeVisible()
+  await expect(palette).toBeHidden()
+  await page.keyboard.press('Escape')
+  // Design: Ctrl+K opens the design editor's own commands.
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  const design = await editor(page, 'design')
+  await design.locator('body').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('Control+k')
+  await expect(design.getByRole('dialog', { name: 'Commands' })).toBeVisible()
+  await expect(palette).toBeHidden()
 })
 
 test('switching language updates an in-page editor live', async ({ page }) => {

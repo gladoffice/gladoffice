@@ -23,7 +23,12 @@ import {
 } from '../file-kind'
 import { prefetchEditor } from '../prefetch'
 import type { EditorToShell, ShellToEditor } from '../protocol'
-import { RecoveryQueue, hasRecoveryChanges, saveBeforeClose } from '../recovery'
+import {
+  RecoveryQueue,
+  hasRecoveryChanges,
+  persistentStorageRequest,
+  saveBeforeClose,
+} from '../recovery'
 import { needsFreshSaveGesture } from '../save-intent'
 import { BackgroundCaptureDeferred } from '../capture-state'
 import { currentLang, t } from '../i18n/runtime.svelte'
@@ -187,6 +192,8 @@ function serialize(tab: Tab, background = false): Promise<OfficeFile> {
   return promise
 }
 
+const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
+
 export function autosave(tab: Tab): Promise<void> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
@@ -197,6 +204,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
     const file = await serialize(tab, true)
     if (tab.closed) return
     await platform.autosave.put(file)
+    void keepStorage()
     tab.file = file
     tab.lastAutosaveError = undefined
     scheduleSession()
@@ -387,7 +395,10 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'dropped-files') {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {
-    if (editorKinds.includes(data.kind)) createTab(data.kind)
+    if (!editorKinds.includes(data.kind)) return
+    const created = createTab(data.kind, data.file)
+    // A derived copy exists nowhere yet: closing it asks to save.
+    if (data.file) created.dirty = true
   } else if (data.type === 'command') {
     if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as')

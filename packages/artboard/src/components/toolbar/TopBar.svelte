@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Command, Download, Play, Redo2, Undo2 } from 'lucide'
+  import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -28,6 +30,23 @@
 <header
   class="flex h-12 shrink-0 items-center gap-1.5 border-b border-ink-100 bg-surface px-2 sm:px-3"
 >
+  {#if config.request}
+    {@const request = config.request}
+    <FileMenu
+      lang={locale.current}
+      onOpen={() => request('open')}
+      onSave={() => request('save')}
+      onSaveAs={() => request('save-as')}
+      extraItems={[
+        {
+          label: t('Export design'),
+          separatorBefore: true,
+          onSelect: () => (ui.dialog = 'export'),
+        },
+      ]}
+    />
+  {/if}
+
   <!-- document name — borderless inline rename -->
   <input
     value={shown}
@@ -72,10 +91,10 @@
       </kbd>
     </button>
 
-    {#if config.onSaveRequest}
+    {#if config.request}
       <button
         type="button"
-        onclick={() => config.onSaveRequest?.()}
+        onclick={() => config.request?.('save')}
         title={editor.dirty
           ? t('You have unsaved changes — click to save now')
           : t('All changes saved — click to save again')}

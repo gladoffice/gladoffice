@@ -18,6 +18,7 @@ const created: { kind: Kind; action: string }[] = [
   { kind: 'sheets', action: 'New Sheet' },
   { kind: 'slides', action: 'New Slides' },
   { kind: 'code', action: 'New Text' },
+  { kind: 'design', action: 'New Design' },
 ]
 
 for (const [platform, open, saveAs] of [
@@ -37,7 +38,15 @@ for (const [platform, open, saveAs] of [
       if (item.kind === 'pdf') await openFile(page, pdf)
       else await page.getByRole('button', { name: item.action, exact: true }).click()
       const frame = await editor(page, item.kind)
-      await frame.locator('.gladoffice-file-menu-trigger').click()
+      // The trigger is a filled button in the editor's accent, never see-through.
+      const trigger = frame.locator('.gladoffice-file-menu-trigger')
+      const colors = await trigger.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return [style.backgroundColor, style.color]
+      })
+      expect(colors[0], item.kind).not.toBe('rgba(0, 0, 0, 0)')
+      expect(colors[0], item.kind).not.toBe(colors[1])
+      await trigger.click()
       const menu = frame.getByRole('menu')
       await expect(menu.getByRole('menuitem', { name: /^Open…/ })).toContainText(open)
       await expect(menu.getByRole('menuitem', { name: /^Save(?! As)/ })).toBeVisible()

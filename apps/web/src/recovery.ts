@@ -76,3 +76,23 @@ export function hasRecoveryChanges(
 ): boolean {
   return !!recovery && (!original || !sameContent(original, recovery))
 }
+
+type PersistentStorage = Pick<StorageManager, 'persisted' | 'persist'>
+
+/**
+ * Ask the browser, once, to keep recovery copies and recent files when space runs
+ * low. Called after the first recovery copy, so a visitor who edits nothing is
+ * never asked (Firefox shows a prompt).
+ */
+export function persistentStorageRequest(storage: PersistentStorage | undefined) {
+  let asked = false
+  return async (): Promise<void> => {
+    if (asked || !storage?.persist) return
+    asked = true
+    try {
+      if (!(await storage.persisted())) await storage.persist()
+    } catch {
+      /* Best effort: storage stays "best-effort" as before. */
+    }
+  }
+}

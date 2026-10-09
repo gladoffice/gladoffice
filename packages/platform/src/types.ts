@@ -21,6 +21,8 @@ export interface EditorContext {
   onTitle(title: string): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(command: 'save' | 'save-as' | 'open' | 'home'): void
+  /** Open a new, unsaved document the editor derived from this one (e.g. a resized copy). */
+  openNew?(file: OfficeFile): void
 }
 
 export interface EditorHandle {

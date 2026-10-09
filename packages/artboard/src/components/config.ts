@@ -32,8 +32,11 @@ export interface EditorStorage {
 export interface EditorConfig {
   /** template catalog shown in the Templates panel; the panel is empty without it */
   templates?: TemplateLibrary
-  /** Ctrl/Cmd+S and the save indicator ask the host to save; hidden when absent */
-  onSaveRequest?: () => void
+  /**
+   * file commands the host owns: the File menu, Ctrl/Cmd+S and the save indicator
+   * ask the host to run them; all three are hidden when absent
+   */
+  request?: (command: 'open' | 'save' | 'save-as') => void
   /**
    * open a brand-new document the editor derived from the open one (e.g. "create
    * resized copies"). The copies feature is hidden when absent.

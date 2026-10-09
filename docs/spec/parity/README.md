@@ -42,12 +42,14 @@ The Slides table has a second status column for the new artboard-based editor:
 
 ## Fix first
 
-Regressions the audit found, where a feature existed and broke in the move:
+Regressions the audit found, where a feature existed and broke in the move. Fixed
+since the audit (with tests): Ctrl/⌘K reaching each editor first (Docs and Sheets
+links, the design command palette), resized design copies, the design File menu,
+front matter in the Markdown preview, `.oab` in the PWA file handlers, offline
+prefetch of the design editor, and the persistent-storage request.
 
-- **Design:** "Create resized copies" is hidden (the island gives the editor no way to
-  create a document); Ctrl/⌘+K opens the shell palette instead of the design command
-  palette; the design editor has no shared File menu (Open, Save As); design exports
-  bypass the platform save path (no picker, no Tauri dialog, no recent-files entry).
+- **Design:** exports bypass the platform save path (no save picker, no Tauri dialog);
+  this applies to every editor's exports and belongs with phase 10.
 - **Docs:** Compare opens the chosen file in a new tab instead of comparing; Print
   (⌘P), Export HTML, Preferences and the Keyboard Shortcuts dialog (⌘/) exist but have
   no entry point in the browser; ⌘= / ⌘- / ⌘0 zoom the whole browser page.
@@ -61,8 +63,6 @@ Regressions the audit found, where a feature existed and broke in the move:
   `exportPdf`, `printSlides`, `presenterSync`, `presenterInk`), so element and slide
   copy/paste, Duplicate, Format Background, picture fills, media, PDF export, Print
   and probably Presenter View do not work in the browser today.
-- **Offline:** `.oab` is missing from the PWA file handlers and the design editor is
-  not prefetched for offline use; nothing asks for persistent storage.
 
 Where the Markdown and HTML editors' features go: WYSIWYG Markdown → Docs opening and
 saving `.md`; math and diagrams → the Code & Text preview; Export to Word and Print →

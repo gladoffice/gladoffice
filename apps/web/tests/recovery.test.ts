@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
-import { RecoveryQueue, hasRecoveryChanges, saveBeforeClose } from '../src/recovery'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  RecoveryQueue,
+  hasRecoveryChanges,
+  persistentStorageRequest,
+  saveBeforeClose,
+} from '../src/recovery'
 import type { OfficeFile } from '@gladoffice/platform'
 
 function deferred() {
@@ -139,5 +144,20 @@ describe('recovery discovery', () => {
   it('surfaces an orphaned untitled recovery without an original or session record', () => {
     expect(hasRecoveryChanges(undefined, original)).toBe(true)
     expect(hasRecoveryChanges(original, undefined)).toBe(false)
+  })
+})
+
+describe('persistent storage', () => {
+  it('asks the browser once to keep local copies, and not when already granted', async () => {
+    const persist = vi.fn(async () => true)
+    const ask = persistentStorageRequest({ persisted: async () => false, persist })
+    await ask()
+    await ask()
+    expect(persist).toHaveBeenCalledTimes(1)
+    const granted = vi.fn(async () => true)
+    await persistentStorageRequest({ persisted: async () => true, persist: granted })()
+    expect(granted).not.toHaveBeenCalled()
+    // Browsers without the API are fine.
+    await expect(persistentStorageRequest(undefined)()).resolves.toBeUndefined()
   })
 })

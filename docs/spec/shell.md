@@ -75,7 +75,10 @@ In right-to-left languages the order mirrors.
 
 ## Command palette
 
-Ctrl/⌘K opens the palette. It offers: new document of each kind, open file, recent
+Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
+Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
+in the desktop suites, and the palette opens from any editor that leaves the key
+unused. It offers: new document of each kind, open file, recent
 files, switch tab, theme, language, AI settings, and the active editor's commands.
 
 ## Acceptance (test names)
@@ -92,4 +95,5 @@ files, switch tab, theme, language, AI settings, and the active editor's command
 - `an unknown text file opens in Code & Text`
 - `unsaved work survives a reload and is offered on close`
 - `Ctrl+K opens the command palette and runs a command`
+- `an editor's own Ctrl+K wins over the command palette`
 - `the initial JavaScript stays under the budget`

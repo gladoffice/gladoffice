@@ -30,7 +30,8 @@ export type EditorToShell =
   | { type: 'serialized'; requestId: string; file: OfficeFile }
   | { type: 'failed'; message: string; requestId?: string }
   | { type: 'dropped-files'; files: File[] }
-  | { type: 'new-document'; kind: EditorKind }
+  /** a blank document of a kind, or an unsaved one the editor derived (`file`) */
+  | { type: 'new-document'; kind: EditorKind; file?: OfficeFile }
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
 
 /** Editor frames hide every AI surface until a provider is configured. */
