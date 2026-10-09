@@ -10,10 +10,9 @@
   const strip = $derived(importStrip(tab.importSummary))
   let open = $state(false)
   let closed = $state(false)
-  const list = (items: string[], type: 'conjunction' | 'unit') =>
-    new Intl.ListFormat(currentLang(), { type, style: type === 'unit' ? 'short' : 'long' }).format(
-      items,
-    )
+  // conjunction lists separate items in every language ("1, 3 and 5", "1、3和5")
+  const list = (items: string[]) =>
+    new Intl.ListFormat(currentLang(), { type: 'conjunction' }).format(items)
 </script>
 
 {#if strip && !closed}
@@ -30,10 +29,7 @@
         {#if strip.kind === 'compat'}
           {strip.features.length
             ? t('importCompat', {
-                features: list(
-                  strip.features.map((key) => t(key)),
-                  'conjunction',
-                ),
+                features: list(strip.features.map((key) => t(key))),
               })
             : t('importCompatChosen')}
         {:else}
@@ -65,10 +61,7 @@
             <span>{t(detail.key)}</span>
             <span class="import-strip-slides"
               >{t('importSlideList', {
-                list: list(
-                  detail.slides.map((n) => n.toLocaleString(currentLang())),
-                  'unit',
-                ),
+                list: list(detail.slides.map((n) => n.toLocaleString(currentLang()))),
               })}</span
             >
           </li>

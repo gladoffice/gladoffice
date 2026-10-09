@@ -124,6 +124,8 @@ export async function mountEditor(
   active?.dispose()
 
   // report the title and the unsaved state when they change (the editor reports often)
+  // a PowerPoint file saves as PowerPoint, rebuilt from the deck (spec: Saving)
+  const pptx = !!context.file && isPptx(context.file)
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   const config: EditorConfig = {
@@ -163,6 +165,8 @@ export async function mountEditor(
       : undefined,
     storage: context.platform?.settings,
     onTitle: (title) => {
+      // a PowerPoint file keeps its extension in the tab, like every opened file
+      if (pptx) title = `${title}.pptx`
       if (title !== lastTitle) context.onTitle((lastTitle = title))
     },
     onDirty: (dirty) => {
@@ -190,8 +194,6 @@ export async function mountEditor(
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = context.file?.id ?? crypto.randomUUID()
   let fileName = context.file?.name
-  // a PowerPoint file saves as PowerPoint, rebuilt from the deck (spec: Saving)
-  const pptx = !!context.file && isPptx(context.file)
   return {
     async save(): Promise<OfficeFile> {
       if (pptx) {
