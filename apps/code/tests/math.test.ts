@@ -33,6 +33,14 @@ describe('math in the Markdown preview', () => {
     expect(page).not.toContain('<script')
   })
 
+  it("lets the preview load our fonts by origin, not only 'self' (Firefox)", () => {
+    // In a srcdoc frame Firefox does not match 'self' to the page's origin.
+    const page = previewDocument('markdown', 'x')
+    const fonts = /font-src([^;"]*)/.exec(page)![1]!
+    expect(fonts).toContain(location.origin)
+    expect(fonts).not.toMatch(/https?:\/\/(?!localhost|127\.0\.0\.1)/)
+  })
+
   it('ships its fonts from our own origin, never a CDN', async () => {
     const { css } = await loadMath()
     expect(css).toContain('@font-face')

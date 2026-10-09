@@ -47,8 +47,10 @@ function diagramRenderer(diagrams: Diagrams, label: string) {
 const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
 // Inline images (data:/blob:) still show; nothing leaves the page.
-const policy =
-  "default-src 'none'; script-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; font-src data: 'self'"
+// Fonts (KaTeX) come only from our own origin, named explicitly: in a srcdoc frame
+// Firefox does not match 'self' to it.
+const ownOrigin = typeof location === 'undefined' ? '' : ` ${location.origin}`
+const policy = `default-src 'none'; script-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; font-src data: 'self'${ownOrigin}`
 const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}">`
 const markdownStyle =
   '<style>body{font:15px/1.6 system-ui,sans-serif;margin:16px;color:#242424;background:#fff}img{max-width:100%}pre{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}</style>'

@@ -9,6 +9,7 @@ export default {
   plainText: 'Văn bản thuần',
   position: 'Dòng {line}, Cột {col}',
   print: 'In…',
+  exportWord: 'Xuất sang Word…',
   diagram: 'Sơ đồ',
   previewOf: 'Xem trước {name}',
   editorLabel: 'Văn bản của {name}',

@@ -7,10 +7,11 @@ import { EditorView } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
 
+const save = vi.fn(async (file: OfficeFile) => file)
 const context = (file?: OfficeFile): EditorContext => ({
   file,
   lang: 'en',
-  platform: {} as EditorContext['platform'],
+  platform: { files: { save } } as unknown as EditorContext['platform'],
   onDirty: vi.fn(),
   onTitle: vi.fn(),
   request: vi.fn(),
@@ -131,6 +132,29 @@ describe('Code & Text chrome', () => {
     const sandbox = host.querySelector('.code-preview iframe')!.getAttribute('sandbox')!
     expect(sandbox.split(/\s+/)).not.toContain('allow-scripts')
     handle.dispose()
+  })
+
+  it('File › Export as Word saves a .docx of a Markdown file through the platform', async () => {
+    save.mockClear()
+    const md = await open(file('report.md', '# Report\n\n- one\n'))
+    md.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    const item = [...md.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((b) =>
+      b.textContent?.startsWith('Export as Word…'),
+    )!
+    item.click()
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    const [docx, options] = save.mock.calls[0]! as unknown as [OfficeFile, { saveAs?: boolean }]
+    expect(docx.name).toBe('report.docx')
+    expect([...docx.bytes.subarray(0, 2)]).toEqual([0x50, 0x4b])
+    expect(options).toEqual({ saveAs: true })
+    md.handle.dispose()
+    // plain text has no Word export
+    const txt = await open(file('a.txt', 'x'))
+    txt.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    expect(txt.host.textContent).not.toContain('Export as Word')
+    txt.handle.dispose()
   })
 
   it('a new document is UTF-8 plain text', async () => {

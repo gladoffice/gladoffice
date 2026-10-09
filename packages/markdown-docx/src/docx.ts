@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding; moved from apps/markdown (export/docxExport.ts)
-// for the CLI, without the diagram renderer.
+// for the CLI, without the diagram renderer; shared with Code & Text as @gladoffice/markdown-docx.
 import type { JSONContent } from '@tiptap/core'
 import {
   BLANK_BULLET_NUM_ID,

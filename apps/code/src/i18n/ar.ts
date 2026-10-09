@@ -9,6 +9,7 @@ export default {
   plainText: 'نص عادي',
   position: 'سطر {line}، عمود {col}',
   print: 'طباعة…',
+  exportWord: 'تصدير بصيغة Word…',
   diagram: 'مخطط',
   previewOf: 'معاينة {name}',
   editorLabel: 'نص {name}',

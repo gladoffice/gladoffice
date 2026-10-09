@@ -77,6 +77,7 @@ describe('Code & Text editor', () => {
       'Open…',
       'Save',
       'Save',
+      'Export',
       'Print…',
     ])
     items[2]!.click()

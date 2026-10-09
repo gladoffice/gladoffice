@@ -9,6 +9,7 @@ export default {
   plainText: 'טקסט רגיל',
   position: 'שורה {line}, עמודה {col}',
   print: 'הדפסה…',
+  exportWord: 'ייצוא כ-Word…',
   diagram: 'תרשים',
   previewOf: 'תצוגה מקדימה של {name}',
   editorLabel: 'הטקסט של {name}',
