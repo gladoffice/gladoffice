@@ -127,8 +127,11 @@ test('Home shows templates in one even row, and category chips open the gallery 
 test('a design exports as PNG and JPG at its size, and copies as an image', async ({
   page,
   context,
+  browserName,
 }, testInfo) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  // Only Chromium lets a test read the clipboard back.
+  const readClipboard = browserName === 'chromium'
+  if (readClipboard) await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.getByRole('button', { name: 'New Design', exact: true }).click()
   const frame = await designReady(page)
   const exportAs = async (format: 'PNG' | 'JPG') => {
@@ -152,6 +155,7 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
   const jpg = await exportAs('JPG')
   expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
 
+  if (!readClipboard) return
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   await frame.getByRole('button', { name: 'Copy this page as an image' }).click()
