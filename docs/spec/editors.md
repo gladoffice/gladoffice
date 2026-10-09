@@ -104,6 +104,9 @@ provider is configured.
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
+- **Transitions.** Page transitions are fade, push, zoom, wipe and split, PowerPoint's
+  most used ones (split alone covered 304 of 776 slides in the local corpus); other
+  kinds import as fade.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
@@ -139,10 +142,9 @@ provider is configured.
     it; later saves write there. Export still offers `.oab`, the lossless format.
     Compatibility mode saves as it always has: GenOffice keeps the parts it does not
     edit byte for byte.
-  - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
-    (split alone covered 304 of 776 slides in the local corpus); other kinds import as
-    fade.
-  - Compatibility mode goes away once the new editor's import covers the PPTX corpus.
+  - Compatibility mode retires only when the new editor's import covers the PPTX
+    corpus and every present row in `parity/slides.md` works with a behavior test.
+    All 139 audited `todo-8b` rows must be completed before retirement.
   - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
     without importing). Editors send `{ type: 'import-report', mode, compat, items }`
     once after mounting a `.pptx`.
