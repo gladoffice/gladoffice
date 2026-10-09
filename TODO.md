@@ -2,7 +2,7 @@
 
 # GladOffice TODO（阶段台账）
 
-更新：2026-10-08。正在做"换壳保芯"重构，工作分支是 `next`。改造前的状态打了 tag `legacy-web-v0`（React 版 Web 外壳，三引擎 E2E 全绿）。
+更新：2026-10-09。正在做"换壳保芯"重构，工作分支是 `next`。改造前的状态打了 tag `legacy-web-v0`（React 版 Web 外壳，三引擎 E2E 全绿）。
 
 - 规格见 [`docs/spec/`](docs/spec/README.md)，所有 agent 都要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
 - 本文件记录每个阶段的状态和下一步。接手的 agent 先读这里，再读 `docs/spec/README.md`。
@@ -53,13 +53,17 @@
 
 翻译规则：在 Codex 上用 **Sol 6.1 high**，在 Claude 上用 Sonnet 5.5 high。
 
-### Codex 接手验证（2026-10-09，进行中）
+### Codex 接手验证（2026-10-09，完成）
 
 - [x] 确认 `next` 和干净工作区；按顺序阅读交接文档、规则和规格。
 - [x] `npm install`、全量类型检查、lint（0 错误）、英文注释、主题颜色、许可证检查通过。
 - [x] 修复根目录 OOXML 校验工具未声明 `@xmldom/xmldom` / `jszip` 的依赖；保留现有 JSZip 3.10.1。原先 5 个测试文件加载失败，修复后加载正常。
 - [x] 本机补充 `xmllint`，实际执行 schema 校验：25 通过、1 个外部语料用例按原规则跳过。PPTX 的另 2 个超时文件单独重跑 18/18 通过。
-- [ ] 全量单元测试、构建预算和 Chromium / Firefox / WebKit E2E 正在验证，完成后填写结果。
+- [x] 全量单元测试通过（失败文件修复/单独重跑）：Docs 3205、Sheets 2992 + Rust 220、Slides 1197、PDF 715、CLI 424、artboard 253；Web 单元测试 48，许可证生成测试 11。
+- [x] 修正阶段 4 后过时的“五个编辑器”测试：精确检查六个编辑器，并覆盖 `.oab` 选择和路由。
+- [x] `build:web` 和构建检查通过：首屏 42.3 KiB Brotli，各编辑器延迟加载，静态输出完整。
+- [x] 4174 preview 三引擎全量 E2E：Chromium 80/80、Firefox 80/80、WebKit 80/80。
+- [x] 修复并行 worktree 污染 lint：排除 `.claude/worktrees/`，固定当前 checkout 的 TypeScript 配置根目录；新增回归测试，先失败再通过。
 
 ## 阶段 1 结果
 

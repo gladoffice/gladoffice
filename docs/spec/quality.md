@@ -14,6 +14,9 @@
 - **Test-driven.** A behaviour change starts with a failing test named after the spec's
   acceptance line.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Worktree isolation.** `lint ignores nested worktrees and still checks authored source`:
+  root lint excludes `.claude/worktrees/` and resolves TypeScript configuration from
+  its own checkout. Parallel checkouts must not change the result of `npm run lint`.
 - **Validator dependencies.** A root `npm install` supplies the JavaScript dependencies
   of `tools/ooxml-validate`; they must not rely on an undeclared transitive dependency.
   The existing `ooxml-schema` and `schema-safe-patches` suites exercise this gate.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: exclude reproducible third-party WASM glue and generated
-// measurement/smoke output, not authored source.
+// measurement/smoke output and nested worktrees, not authored source.
 // Repo-wide lint config (lint only — no formatter, so no whole-repo format diff).
 // Rules are tuned so the current codebase passes cleanly; tighten incrementally.
 import js from '@eslint/js'
@@ -12,6 +12,7 @@ import svelte from 'eslint-plugin-svelte'
 export default tseslint.config(
   {
     ignores: [
+      '.claude/worktrees/**',
       '**/node_modules/**',
       '**/dist/**',
       '**/out/**',
@@ -35,6 +36,9 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } },
+  },
   {
     rules: {
       // The codebase interoperates with untyped vendor APIs (Univer, pptxgenjs,

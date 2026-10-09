@@ -21,6 +21,7 @@ describe('file routing', () => {
     ['logo.svg', 'code'],
     ['data.csv', 'code'],
     ['Scan.PDF', 'pdf'],
+    ['Poster.OAB', 'design'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
@@ -48,11 +49,12 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBeUndefined()
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
-  it('has five independent editors and an explicit picker extension list', () => {
-    expect(editorKinds).toHaveLength(5)
+  it('the file picker includes Design projects and all registered editors', () => {
+    expect(editorKinds).toEqual(['docs', 'sheets', 'slides', 'pdf', 'design', 'code'])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
+    expect(supportedExtensions).toContain('.oab')
   })
 })
 

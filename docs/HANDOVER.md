@@ -12,14 +12,16 @@ The Chinese ledger in `TODO.md` mirrors the phase status for the owner.
   exists yet (`https://github.com/gladoffice/gladoffice` is not created).
 - **Old state:** tag `legacy-web-v0` is the React-era web shell before the rebuild.
   `main` is the frozen cloud snapshot; do not touch either.
-- **Checks on `next`:** at the last full run (after merging phases 6a, 7 and 8a):
-  - Chromium E2E 80/80 (`e2e/web`).
+- **Checks on `next`:** takeover baseline verified on 2026-10-09 (after phases 6a, 7 and 8a):
+  - Chromium, Firefox and WebKit E2E each 80/80 (`e2e/web`, preview port 4174).
   - Unit tests: docs 3205, sheets 2992 (+220 Rust), artboard 253, gladoffice (CLI) 424, docs-core 7, all green.
   - Initial shell JS: 42.3 KiB Brotli. The budget is 150 KB.
   - Static output: 7,727 files and 450 MB. Cloudflare Pages allows 20,000 files and
     25 MiB per file, and no file comes near that.
-  - Firefox and WebKit full suites have not been rerun since phase 2; rerun them first
-    (see section 5).
+  - All unit suites pass, including isolated reruns of two load-sensitive PPTX files.
+    The root OOXML validator dependencies and the stale five-editor routing expectation
+    were corrected. Lint excludes nested worktrees and anchors its TypeScript parser
+    to this checkout, so another agent's checkout cannot contaminate its result.
 
 ### Phase status
 
@@ -113,8 +115,10 @@ then code. Commit at each green step.
 
 ### 4.0 First steps after taking over
 
-1. Run the full E2E on Firefox and WebKit. Fix regressions before new work.
-2. Rebuild the deb once so the `%F` desktop-entry fix is inside the package (4.10).
+1. Done: install, all typechecks and unit suites, static checks, build/budget, and
+   Chromium/Firefox/WebKit 80/80 each. The web unit suite now checks all six editors,
+   including `.oab` routing (48 tests).
+2. Still to do: rebuild the deb so the `%F` desktop-entry fix is inside the package (4.10).
 
 ### 4.3 PDF (`apps/pdf`, gladoffice-pdf island) — test gaps
 

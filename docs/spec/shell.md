@@ -88,6 +88,7 @@ files, switch tab, theme, language, AI settings, and the active editor's command
 - `a first visit follows the system theme; a choice persists`
 - `right-to-left languages mirror the header`
 - `dropping a file opens it in the matching editor`
+- `the file picker includes Design projects and all registered editors`
 - `an unknown text file opens in Code & Text`
 - `unsaved work survives a reload and is offered on close`
 - `Ctrl+K opens the command palette and runs a command`
