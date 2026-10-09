@@ -173,7 +173,6 @@ export default {
   compat_table: 'объединённые ячейки таблицы',
   compat_text: 'вертикальный текст или столбцы текста',
   compat_3d: '3D-фигуры',
-  compat_freeform: 'произвольные фигуры',
   compat_animation: 'анимации выделения, выхода и пути перемещения',
   compat_morph: 'переход Morph',
 } satisfies ShellStrings

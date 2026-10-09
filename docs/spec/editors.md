@@ -320,6 +320,13 @@ Two fields PowerPoint decks need most, both optional and absent by default
 - `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
   when presenting and in the HTML deck export. The slide rail dims it and its menu has
   Hide slide / Show slide.
+- `ShapeElement.path?: string` (with `fillRule?: 'evenodd'`): the shape's own outline,
+  an SVG path in the library's 0 0 100 100 viewBox that stretches with the box. It
+  overrides `shapeId` (kept as the nearest library shape for the panel). PowerPoint's
+  presets without a library twin (arrows, callouts, stars…) and freeforms import this
+  way, so custom geometry no longer sends a deck to compatibility mode. A path is
+  absolute commands and numbers only (M L H V C S Q T A Z), at most 20 000 characters;
+  anything else is dropped on load.
 - `serializeDoc` writes schema 3; `parseOab` reads 1, 2 and 3. Unknown values are
   dropped.
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
@@ -329,6 +336,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `a fixed-height text box aligns its text top, middle or bottom`
   - `hidden slides are skipped when presenting`
   - `pptx anchors and hidden slides round-trip`
+  - `a shape draws its own path and exports it`
+  - `pptx presets and freeforms import as paths`
 
 ## Web & App design (`.oab`, kind `web` or `app`)
 

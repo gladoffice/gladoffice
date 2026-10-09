@@ -17,4 +17,4 @@ export {
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
-export { SHAPES, shapeById } from './data/shapes'
+export { SHAPES, shapeById, shapeGeometry } from './data/shapes'

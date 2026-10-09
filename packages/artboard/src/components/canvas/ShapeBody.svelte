@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { ShapeElement } from '../../types'
-  import { shapeById } from '../../data/shapes'
+  import { shapeGeometry } from '../../data/shapes'
   import { gradientSvgCoords, gradientSvgStops, isGradient } from '../../utils/fills'
   import { shadowFilter } from './bridge'
 
@@ -9,7 +9,7 @@
 
   const uid = $props.id()
   const gradientId = `oabg-${uid}`
-  const def = $derived(shapeById(el.shapeId))
+  const geometry = $derived(shapeGeometry(el))
   const gradient = $derived(isGradient(el.fill) ? el.fill : null)
   const dash = $derived(
     el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : undefined,
@@ -44,9 +44,9 @@
     </defs>
   {/if}
   <path
-    d={def.pathFor ? def.pathFor(el.width, el.height) : def.path}
+    d={geometry.d}
     fill={gradient ? `url(#${gradientId})` : (el.fill as string)}
-    fill-rule={def.fillRule}
+    fill-rule={geometry.fillRule}
     stroke={el.strokeWidth > 0 ? (el.stroke ?? '#000') : 'none'}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}

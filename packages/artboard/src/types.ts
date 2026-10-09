@@ -206,6 +206,10 @@ export interface ShapeElement extends ElementBase {
   type: 'shape'
   /** id into the shape library */
   shapeId: string
+  /** the shape's own outline (schema 3): an SVG path in the 0 0 100 100 viewBox, which
+   * stretches with the box and overrides `shapeId` (PowerPoint presets, freeforms) */
+  path?: string
+  fillRule?: 'evenodd'
   fill: Fill
   stroke?: string
   strokeWidth: number

@@ -481,19 +481,18 @@ walks `slide.elements` and group children recursively, and `slide.decorations`. 
 non-empty result means **hard**: the file opens in GenOffice Slides, and a banner offers
 "Open in the new Slides anyway". Every rule is a predicate, so it can be tested.
 
-| Code              | Predicate                                                                                                                                                                                                                                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chart`           | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                                                                                                                                                                                          |
-| `smartart`        | passthrough with `kind === 'smartart'`                                                                                                                                                                                                                                                                                                |
-| `ole`             | passthrough with `kind === 'ole'`                                                                                                                                                                                                                                                                                                     |
-| `unknown-object`  | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                                                                                                                                                                        |
-| `media`           | `el.type === 'picture' && el.media`                                                                                                                                                                                                                                                                                                   |
-| `complex-table`   | `el.type === 'table'` and any of: a cell with `gridSpan > 1` or `rowSpan > 1`; `rows.length * colWidths.length > 64`; `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set                                                                                                                                                  |
-| `text-layout`     | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                                                                                                                                                                              |
-| `shape-3d`        | `scene3d.extrusionEmu > 0` or `scene3d.bevelTop`                                                                                                                                                                                                                                                                                      |
-| `custom-geometry` | `customGeometry` is set, or a preset that pptx-render cannot resolve at all (`presetPolygon` and `presetPath` both null and no `cornerRadiusPx`). _Only until `ShapeElement.path` ships._ A resolved preset that has no library match, such as `roundRect` with adj < 50000, is approx (the nearest library id) and is not a trigger. |
-| `animation`       | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                                                                                                                                                                 |
-| `morph`           | `getSlideTransition(slide) === 'morph'`                                                                                                                                                                                                                                                                                               |
+| Code             | Predicate                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chart`          | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                                         |
+| `smartart`       | passthrough with `kind === 'smartart'`                                                                                                                                               |
+| `ole`            | passthrough with `kind === 'ole'`                                                                                                                                                    |
+| `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                       |
+| `media`          | `el.type === 'picture' && el.media`                                                                                                                                                  |
+| `complex-table`  | `el.type === 'table'` and any of: a cell with `gridSpan > 1` or `rowSpan > 1`; `rows.length * colWidths.length > 64`; `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set |
+| `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                             |
+| `shape-3d`       | `scene3d.extrusionEmu > 0` or `scene3d.bevelTop`                                                                                                                                     |
+| `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                |
+| `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                                              |
 
 **Soft items** never route on their own. They go in the import report as `info` or
 `approx`. If more than 25 % of the imported elements are affected by at least one
@@ -599,7 +598,8 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
      step 6. Tables as groups also landed with step 4.
 6. **Remaining (b) extensions:** paragraph fields, `ShapeElement.path`, run `baseline` and
    `link`, image `stretch`. Also tables as groups, animation import, the metafile callback,
-   and dropping the `custom-geometry` trigger.
+   and dropping the `custom-geometry` trigger (done: `ShapeElement.path` shipped with
+   schema 3; a preset pptx-render cannot draw imports as a rectangle, approx).
    - `custom geometry round-trips`
    - `tables import as groups`
 

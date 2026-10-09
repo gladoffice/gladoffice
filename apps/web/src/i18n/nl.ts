@@ -174,7 +174,6 @@ export default {
   compat_table: 'samengevoegde tabelcellen',
   compat_text: 'verticale tekst of tekstkolommen',
   compat_3d: '3D-vormen',
-  compat_freeform: 'vrije vormen',
   compat_animation: 'animaties voor nadruk, uitgang en bewegingspad',
   compat_morph: 'de Morph-overgang',
 } satisfies ShellStrings

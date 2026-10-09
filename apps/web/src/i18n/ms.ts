@@ -173,7 +173,6 @@ export default {
   compat_table: 'sel jadual yang digabungkan',
   compat_text: 'teks menegak atau lajur teks',
   compat_3d: 'bentuk 3D',
-  compat_freeform: 'bentuk bebas',
   compat_animation: 'animasi penekanan, keluar dan laluan gerakan',
   compat_morph: 'peralihan Morph',
 } satisfies ShellStrings

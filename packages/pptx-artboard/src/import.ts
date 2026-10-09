@@ -60,6 +60,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { compatReasons, type CompatReason } from './compat'
+import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
 
 export interface ImportReportItem {
@@ -453,21 +454,23 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   }
 
   const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
-  let shapeId = prst ? PRESET_SHAPES[prst] : undefined
-  if (prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5)
-    shapeId = 'pill'
-  if (prst === 'triangle' && (src?.adjust?.adj ?? 50000) !== 50000) shapeId = 'triangle'
-  if (!shapeId) {
-    note(ctx, src?.customGeometry ? 'shape.custom-geometry' : 'shape.preset', 'approx', name)
-    shapeId = 'rect'
-  } else if (!EXACT_PRESETS.has(prst!) && shapeId !== 'pill') {
-    note(ctx, 'shape.preset', 'approx', name)
-  }
+  const pill = prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5
+  const exact =
+    pill ||
+    (!!prst &&
+      EXACT_PRESETS.has(prst) &&
+      (prst !== 'triangle' || (src?.adjust?.adj ?? 50000) === 50000))
+  // the panel shows the nearest library shape; the outline itself comes as a path
+  const shapeId = pill ? 'pill' : ((prst && PRESET_SHAPES[prst]) ?? 'rect')
+  const path = exact ? undefined : outline(node, w, h)
+  if (!exact && !path) note(ctx, 'shape.preset', 'approx', name)
+  if (node.fillPathData || node.strokePathData) note(ctx, 'shape.open-path', 'approx', name)
   if (node.fill.kind === 'image' && node.fill.dataUrl) note(ctx, 'fill.picture', 'approx', name)
   const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
   if (stroke?.gradient) note(ctx, 'stroke.gradient', 'approx', name)
   const shape = createShape({
     shapeId,
+    ...(path ? { path } : {}),
     x: round(x),
     y: round(y),
     width: round(w),
@@ -500,6 +503,16 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     ...(name ? { name } : {}),
   }
   return group
+}
+
+/** a shape's outline from the render tree, as a path in the 0 0 100 100 viewBox */
+function outline(node: ShapeRenderNode, w: number, h: number): string | undefined {
+  if (w <= 0 || h <= 0) return undefined
+  const d = node.pathData ?? node.fillPathData ?? node.strokePathData
+  if (d) return viewBoxPath(d, w, h)
+  if (node.polygonPoints?.length) return polygonPath(node.polygonPoints, w, h)
+  if (node.cornerRadiusPx) return roundRectPath(node.cornerRadiusPx, w, h)
+  return undefined
 }
 
 function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {

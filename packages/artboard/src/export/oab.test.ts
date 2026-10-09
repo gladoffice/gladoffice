@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { parseOab, safeFileName, serializeDoc } from './oab'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
-import type { TextElement } from '../types'
+import type { ShapeElement, TextElement } from '../types'
 
 describe('.oab round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -94,6 +94,18 @@ describe('.oab schema 2 (text runs)', () => {
     expect(el.text).toBe('Hello\nworld')
     expect(el.paragraphs).toBeUndefined()
     expect(JSON.parse(serializeDoc(doc)).schema).toBe(3)
+  })
+
+  it('a shape path survives save; anything but path commands is dropped', () => {
+    const doc = createDocument({ name: 'paths', width: 100, height: 100 })
+    const arrow = createShape({ path: 'M0 30H60V0L100 50L60 100V70H0Z', fillRule: 'evenodd' })
+    const junk = createShape({ path: 'M0 0<script>' })
+    const huge = createShape({ path: 'M0 0' + 'L1 1'.repeat(6000) })
+    doc.pages[0].elements.push(arrow, junk, huge)
+    const [a, j, h] = parseOab(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    expect(a).toMatchObject({ path: arrow.path, fillRule: 'evenodd' })
+    expect(j.path).toBeUndefined()
+    expect(h.path).toBeUndefined()
   })
 
   it('oab schema 3 migrates 1 and 2', () => {

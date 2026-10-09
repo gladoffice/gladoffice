@@ -166,7 +166,6 @@ export default {
   compat_table: 'תאי טבלה ממוזגים',
   compat_text: 'טקסט אנכי או עמודות טקסט',
   compat_3d: 'צורות תלת-ממדיות',
-  compat_freeform: 'צורות חופשיות',
   compat_animation: 'הנפשות הדגשה, יציאה ונתיב תנועה',
   compat_morph: 'מעבר Morph',
 } satisfies ShellStrings

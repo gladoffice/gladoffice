@@ -172,7 +172,6 @@ export default {
   compat_table: '병합된 표 셀',
   compat_text: '세로 텍스트 또는 텍스트 열',
   compat_3d: '3D 도형',
-  compat_freeform: '자유형 도형',
   compat_animation: '강조, 끝내기 및 이동 경로 애니메이션',
   compat_morph: 'Morph 전환',
 } satisfies ShellStrings
