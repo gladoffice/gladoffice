@@ -7,7 +7,9 @@
     "allowJs": true,
     "paths": {
       "@gladoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
-      "@gladoffice/artboard/model": ["../artboard/src/model.ts"]
+      "@gladoffice/artboard/model": ["../artboard/src/model.ts"],
+      "@gladoffice/pptx-engine/custgeom": ["../pptx-engine/src/custgeom.ts"],
+      "@gladoffice/pptx-render": ["../pptx-render/src/index.ts"]
     }
   },
   "include": ["src", "tests"]

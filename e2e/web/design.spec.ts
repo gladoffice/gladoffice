@@ -324,4 +324,6 @@ test('a deck exports as PowerPoint', async ({ page }, testInfo) => {
   const names = Object.keys(unzipSync(new Uint8Array(await readFile(path))))
   expect(names).toContain('ppt/presentation.xml')
   expect(names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(slides)
+  // shapes, lines and pictures (SVG rasterised) all made it into the file
+  await expect(frame.getByText(/could not be exported to PowerPoint/)).toHaveCount(0)
 })

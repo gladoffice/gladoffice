@@ -1,0 +1,806 @@
+// SPDX-License-Identifier: Apache-2.0
+// PPTX → artboard document (docs/spec/pptx-mapping.md, Import). Geometry comes from
+// the pptx-render tree at 6350 EMU per px; text and styles come from the engine model.
+import {
+  createDocument,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+  normalizeText,
+  safeLinkUrl,
+  uid,
+  type ArtboardDocument,
+  type CanvasElement,
+  type ElementLink,
+  type Fill,
+  type GroupElement,
+  type ImageElement,
+  type LineCap,
+  type Page,
+  type Shadow,
+  type ShapeElement,
+  type TextElement,
+  type TextRun,
+} from '@gladoffice/artboard/model'
+import {
+  getSlideHidden,
+  getSlideNotes,
+  getSlideTransition,
+  openPptx,
+  type Paragraph,
+  type PictureElement as PptxPicture,
+  type Slide,
+  type SlideElement,
+  type TableElement as PptxTable,
+  type TextBody,
+  type TextElement as PptxText,
+  type TextRun as PptxRun,
+} from '@gladoffice/pptx-engine'
+import {
+  buildRenderSlide,
+  imageSizeFromBytes,
+  type ArrowEndRender,
+  type FontMetricsProvider,
+  type GroupRenderNode,
+  type PictureRenderNode,
+  type RenderFill,
+  type RenderNode,
+  type RenderShadow,
+  type RenderStroke,
+  type RenderTextLayout,
+  type ShapeRenderNode,
+  type TableRenderNode,
+} from '@gladoffice/pptx-render'
+import { EMU_PER_PX } from './units'
+
+export interface ImportReportItem {
+  /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
+  code: string
+  severity: 'info' | 'approx' | 'lost'
+  /** 0-based */
+  slide: number
+  /** the first affected element's name, for the user */
+  element?: string
+  count: number
+}
+
+export interface ImportReport {
+  items: ImportReportItem[]
+}
+
+export interface ImportOptions {
+  /** document name, usually the file name without its extension */
+  name?: string
+  /** EMF, WMF and TIFF → a data URL the browser can draw; without it they import as empty frames */
+  rasterize?: (bytes: Uint8Array, ext: string) => Promise<string | null>
+  /** font metrics for text layout (vertical anchors); heuristic metrics without it */
+  metrics?: FontMetricsProvider
+}
+
+const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+}
+const RASTERIZE = new Set(['emf', 'wmf', 'emz', 'wmz', 'tif', 'tiff'])
+const extOf = (path: string) => path.split('.').pop()!.toLowerCase()
+
+function toBase64(bytes: Uint8Array): string {
+  let s = ''
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+
+/** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
+const css = (color: string | undefined, fallback = '#000000') => (color ?? fallback).toLowerCase()
+const round = (n: number) => Math.round(n * 100) / 100
+
+/** library shapes that match a preset at any size, and the nearest ones for the rest */
+const PRESET_SHAPES: Record<string, string> = {
+  rect: 'rect',
+  ellipse: 'circle',
+  triangle: 'triangle',
+  rtTriangle: 'right-triangle',
+  diamond: 'diamond',
+  roundRect: 'rounded-rect',
+  pentagon: 'pentagon',
+  hexagon: 'hexagon',
+  octagon: 'octagon',
+  parallelogram: 'parallelogram',
+  trapezoid: 'trapezoid',
+  plus: 'cross',
+  pie: 'pie',
+  moon: 'crescent',
+  donut: 'ring',
+  rightArrow: 'arrow-right',
+  leftArrow: 'arrow-left',
+  upArrow: 'arrow-up',
+  downArrow: 'arrow-down',
+  leftRightArrow: 'arrow-double',
+  chevron: 'chevron-right',
+  star4: 'star-4',
+  star5: 'star-5',
+  star6: 'star-6',
+  star8: 'star-8',
+  star12: 'burst-12',
+  star16: 'burst-16',
+  heart: 'heart',
+  cloud: 'cloud',
+  lightningBolt: 'lightning',
+  wedgeRectCallout: 'speech-bubble',
+  wedgeRoundRectCallout: 'speech-bubble',
+  wedgeEllipseCallout: 'speech-round',
+  cloudCallout: 'thought-bubble',
+  sun: 'sun',
+}
+/** presets whose library twin is exact; the rest of the table is the nearest look */
+const EXACT_PRESETS = new Set(['rect', 'ellipse', 'triangle', 'rtTriangle', 'diamond'])
+
+const ARROW_CAPS: Record<ArrowEndRender['type'], LineCap> = {
+  arrow: 'arrow',
+  triangle: 'triangle',
+  stealth: 'triangle',
+  oval: 'circle',
+  diamond: 'none',
+}
+
+interface SlideContext {
+  index: number
+  /** engine elements by id, including group children, decorations and table cells */
+  byId: Map<string, SlideElement>
+  pageIds: string[]
+  report: Map<string, ImportReportItem>
+  pictures: Array<{ el: ImageElement; mediaRef: string; slide: number }>
+  media: Map<string, Uint8Array>
+}
+
+function note(
+  ctx: SlideContext,
+  code: string,
+  severity: ImportReportItem['severity'],
+  element?: string,
+) {
+  const key = `${ctx.index}|${code}`
+  const item = ctx.report.get(key)
+  if (item) item.count += 1
+  else
+    ctx.report.set(key, {
+      code,
+      severity,
+      slide: ctx.index,
+      ...(element ? { element } : {}),
+      count: 1,
+    })
+}
+
+function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideElement>) {
+  for (const el of els ?? []) {
+    into.set(el.id, el)
+    if (el.type === 'group') indexElements(el.children, into)
+  }
+}
+
+const fill = (f: RenderFill, ctx: SlideContext, name?: string): Fill => {
+  switch (f.kind) {
+    case 'solid':
+      return css(f.color)
+    case 'gradient':
+      if (f.scaled) note(ctx, 'fill.gradient-scaled', 'approx', name)
+      return {
+        type: f.radial ? 'radial' : 'linear',
+        angle: round((f.angleDeg + 90) % 360),
+        stops: f.stops.map((s) => ({ color: css(s.color), offset: s.pos })),
+      }
+    case 'pattern':
+      note(ctx, 'fill.pattern', 'approx', name)
+      return css(f.fg)
+    case 'image':
+      note(ctx, 'fill.picture', 'approx', name)
+      return 'transparent'
+    default:
+      return 'transparent'
+  }
+}
+
+const shadow = (s: RenderShadow | undefined, ctx: SlideContext, name?: string) => {
+  if (!s) return undefined
+  if (s.inner || s.scaleX != null || s.skewXDeg != null) {
+    note(ctx, 'effect.shadow', 'approx', name)
+    if (s.inner) return undefined
+  }
+  return {
+    x: round(s.offsetX),
+    y: round(s.offsetY),
+    blur: round(s.blurPx),
+    color: css(s.color),
+  } satisfies Shadow
+}
+
+const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' =>
+  !s.dashPreset || s.dashPreset === 'solid'
+    ? 'solid'
+    : /^(sysDot|dot)$/.test(s.dashPreset)
+      ? 'dotted'
+      : 'dashed'
+
+function effects(node: ShapeRenderNode | PictureRenderNode, ctx: SlideContext, name?: string) {
+  if (node.glow) note(ctx, 'effect.glow', 'approx', name)
+  if (node.reflection) note(ctx, 'effect.reflection', 'approx', name)
+  if (node.softEdgePx) note(ctx, 'effect.soft-edge', 'approx', name)
+}
+
+// ── text ────────────────────────────────────────────────────────────────
+
+interface RunStyle {
+  fontFamily: string
+  fontSize: number
+  fontWeight: number
+  italic: boolean
+  underline: boolean
+  strike: boolean
+  color: string
+  letterSpacing: number
+}
+const STYLE_KEYS = [
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'italic',
+  'underline',
+  'strike',
+  'color',
+  'letterSpacing',
+] as const
+
+function runStyle(run: PptxRun, fontScale: number, fallbackFamily: string): RunStyle {
+  const pt = (run.fontSize ?? 18) * fontScale
+  return {
+    fontFamily: run.fontFamily ?? fallbackFamily,
+    fontSize: round(pt * 2),
+    fontWeight: run.bold ? 700 : 400,
+    italic: !!run.italic,
+    underline: !!run.underline,
+    strike: !!run.strike,
+    color: css(run.color),
+    letterSpacing: run.letterSpacing ? round((run.letterSpacing / pt) * 1000) / 1000 : 0,
+  }
+}
+
+/** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
+function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
+  const scale = body.fontScale ?? 1
+  const fallback =
+    layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
+  const paragraphs: Array<Array<TextRun & RunStyle>> = []
+  const source: Paragraph[] = []
+  for (const p of body.paragraphs) {
+    let line: Array<TextRun & RunStyle> = []
+    const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
+    for (const run of p.runs) {
+      if (run.paraMark) continue
+      const style = runStyle(run, scale, fallback)
+      const parts = run.text.split('\n')
+      parts.forEach((part, i) => {
+        if (i > 0) {
+          paragraphs.push(line)
+          source.push(p)
+          line = []
+        }
+        if (part) line.push({ text: part, ...style })
+      })
+    }
+    if (!line.length) line.push({ text: '', ...runStyle(mark ?? { text: '' }, scale, fallback) })
+    paragraphs.push(line)
+    source.push(p)
+  }
+  return { paragraphs, source }
+}
+
+/** the most common value of each style key, weighted by characters */
+function commonStyle(runs: RunStyle[]): RunStyle {
+  const out: Record<string, unknown> = {}
+  for (const k of STYLE_KEYS) {
+    const counts = new Map<unknown, number>()
+    for (const r of runs)
+      counts.set(r[k], (counts.get(r[k]) ?? 0) + Math.max(1, (r as TextRun).text?.length ?? 0))
+    out[k] = [...counts].sort((a, b) => b[1] - a[1])[0]![0]
+  }
+  return out as unknown as RunStyle
+}
+
+function textLink(body: TextBody, ctx: SlideContext): ElementLink | undefined {
+  const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => r.text.trim())
+  const target = runs[0]?.hyperlink
+  if (!target) return undefined
+  if (!runs.every((r) => r.hyperlink === target)) {
+    note(ctx, 'text.run-link', 'approx')
+    return undefined
+  }
+  const slide = /^slide:(\d+)$/.exec(target)
+  if (slide) {
+    const page = ctx.pageIds[Number(slide[1])]
+    return page ? { page } : undefined
+  }
+  const url = safeLinkUrl(target)
+  return url ? { url } : undefined
+}
+
+/**
+ * A text element for a text body inside `box` (local px). Returns null for a body with
+ * no text, such as an empty placeholder.
+ */
+function textElement(
+  body: TextBody,
+  layout: RenderTextLayout | undefined,
+  box: { x: number; y: number; w: number; h: number },
+  ctx: SlideContext,
+  name?: string,
+): TextElement | null {
+  if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
+  if (body.vert || (body.numCol ?? 1) > 1 || body.txWarp || body.extrusion3d)
+    note(ctx, 'text.layout', 'approx', name)
+  const { paragraphs, source } = textRuns(body, layout)
+  const all = paragraphs.flat()
+  const base = commonStyle(all)
+  const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
+  if (source.some((p) => (p.align ?? 'left') !== (p0.align ?? 'left')))
+    note(ctx, 'text.paragraph-align', 'approx', name)
+  if (source.some((p) => p.spaceBefore || p.spaceAfter || p.spaceBeforePct || p.spaceAfterPct))
+    note(ctx, 'text.paragraph-spacing', 'approx', name)
+  if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info', name)
+  const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)
+  if (runs.some((r) => r.baseline)) note(ctx, 'text.baseline', 'approx', name)
+  if (runs.some((r) => r.field)) note(ctx, 'text.field', 'info', name)
+  if (runs.some((r) => r.rawXml)) note(ctx, 'text.math', 'approx', name)
+  if (runs.some((r) => r.latinFont && r.eaFont && r.latinFont !== r.eaFont))
+    note(ctx, 'text.second-font', 'info', name)
+
+  const pt = base.fontSize / 2
+  const lineHeight = p0.lineExact
+    ? round(p0.lineExact / pt)
+    : round((1.2 * (p0.lineHeight ?? 100)) / 100)
+  const bullet = p0.bullet?.type
+  const listStyle =
+    bullet === 'char' || bullet === 'blip' ? 'bullet' : bullet === 'number' ? 'number' : undefined
+  if ((bullet === 'char' && p0.bullet?.char !== '•') || bullet === 'blip')
+    note(ctx, 'text.bullet', 'approx', name)
+  if (bullet === 'number' && (p0.bullet?.numType ?? 'arabicPeriod') !== 'arabicPeriod')
+    note(ctx, 'text.numbering', 'approx', name)
+  if (source.some((p) => (p.level ?? 0) > 0)) note(ctx, 'text.list-level', 'approx', name)
+  const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
+  if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx', name)
+  if (body.wrap === false) note(ctx, 'text.no-wrap', 'approx', name)
+  if (body.autofit === 'shrink' && (body.fontScale ?? 1) < 1)
+    note(ctx, 'text.shrink-autofit', 'approx', name)
+
+  const insets = layout?.insets ?? { l: 0, t: 0, r: 0, b: 0 }
+  const x = box.x + insets.l
+  let y = box.y + insets.t
+  const width = Math.max(1, box.w - insets.l - insets.r)
+  let height = Math.max(1, box.h - insets.t - insets.b)
+  let autoHeight = body.autofit === 'resize'
+  const anchor = layout?.anchor ?? body.anchor ?? 'top'
+  if (anchor !== 'top' && layout) {
+    // no vertical alignment in the artboard model yet: place the text where it lands
+    const content = layout.contentHeight
+    y += (height - content) * (anchor === 'middle' ? 0.5 : 1)
+    height = Math.max(1, content)
+    autoHeight = true
+    note(ctx, 'text.vertical-align', 'approx', name)
+  }
+
+  const el = createText({
+    x: round(x),
+    y: round(y),
+    width: round(width),
+    height: round(height),
+    ...base,
+    align: p0.align ?? 'left',
+    lineHeight: round(lineHeight * (1 - (body.lnSpcReduction ?? 0))),
+    autoHeight,
+    ...(listStyle ? { listStyle } : {}),
+    ...(caps ? { textTransform: 'uppercase' as const } : {}),
+    ...(name ? { name } : {}),
+  })
+  const link = textLink(body, ctx)
+  if (link) el.link = link
+  el.paragraphs = paragraphs.map((line) => ({ runs: line.map((r) => ({ ...r })) }))
+  el.text = paragraphs.map((line) => line.map((r) => r.text).join('')).join('\n')
+  normalizeText(el)
+  return el
+}
+
+// ── nodes ───────────────────────────────────────────────────────────────
+
+function placed(el: CanvasElement, node: RenderNode): CanvasElement {
+  el.rotation = round(node.box.rotationDeg)
+  return el
+}
+
+function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
+  const src = ctx.byId.get(node.sourceId) as PptxText | undefined
+  const name = src?.name
+  const { x, y, w, h } = node.box
+  if (node.line) return lineNode(node, ctx)
+  effects(node, ctx, name)
+  if (node.extrusion) note(ctx, 'shape.3d', 'approx', name)
+  if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx', name)
+  const body = src?.text
+  const local = { x: 0, y: 0, w, h }
+  if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
+    // text only; a no-fill box's shadow falls on the glyphs
+    if (!body) return null
+    const text = textElement(body, node.text, { x, y, w, h }, ctx, name)
+    if (!text) return null
+    const sh = shadow(node.shadow, ctx, name)
+    if (sh) text.shadow = sh
+    if (node.placeholder) note(ctx, 'placeholder.flattened', 'info')
+    return placed(text, node)
+  }
+
+  const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
+  let shapeId = prst ? PRESET_SHAPES[prst] : undefined
+  if (prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5)
+    shapeId = 'pill'
+  if (prst === 'triangle' && (src?.adjust?.adj ?? 50000) !== 50000) shapeId = 'triangle'
+  if (!shapeId) {
+    note(ctx, src?.customGeometry ? 'shape.custom-geometry' : 'shape.preset', 'approx', name)
+    shapeId = 'rect'
+  } else if (!EXACT_PRESETS.has(prst!) && shapeId !== 'pill') {
+    note(ctx, 'shape.preset', 'approx', name)
+  }
+  if (node.fill.kind === 'image' && node.fill.dataUrl) note(ctx, 'fill.picture', 'approx', name)
+  const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
+  if (stroke?.gradient) note(ctx, 'stroke.gradient', 'approx', name)
+  const shape = createShape({
+    shapeId,
+    x: round(x),
+    y: round(y),
+    width: round(w),
+    height: round(h),
+    fill: fill(node.fill, ctx, name),
+    strokeWidth: stroke ? round(stroke.widthPx) : 0,
+    ...(stroke ? { stroke: css(stroke.color), strokeStyle: strokeStyle(stroke) } : {}),
+    ...(node.box.flipH ? { flipH: true } : {}),
+    ...(node.box.flipV ? { flipV: true } : {}),
+    ...(name ? { name } : {}),
+  })
+  const sh = shadow(node.shadow, ctx, name)
+  if (sh) shape.shadow = sh
+  const text = body ? textElement(body, node.text, local, ctx, name) : null
+  if (node.placeholder && text) note(ctx, 'placeholder.flattened', 'info')
+  if (!text) return placed(shape, node)
+  // a shape with text is the shape and its text, grouped (Decisions 6)
+  shape.x = 0
+  shape.y = 0
+  const group: GroupElement = {
+    id: uid(),
+    type: 'group',
+    x: round(x),
+    y: round(y),
+    width: round(w),
+    height: round(h),
+    rotation: round(node.box.rotationDeg),
+    opacity: 1,
+    children: [shape, text],
+    ...(name ? { name } : {}),
+  }
+  return group
+}
+
+function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
+  const src = ctx.byId.get(node.sourceId) as PptxText | undefined
+  const pts = node.line!.points
+  if (pts.length < 4 || !node.stroke) return null
+  if (pts.length > 4 || node.line!.bezier) note(ctx, 'line.connector-shape', 'approx', src?.name)
+  if (src?.connection) note(ctx, 'line.connection', 'info', src.name)
+  const { x, y, w, h, rotationDeg } = node.box
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const rad = (rotationDeg * Math.PI) / 180
+  const at = (px: number, py: number) => {
+    const dx = x + px - cx
+    const dy = y + py - cy
+    return [
+      cx + dx * Math.cos(rad) - dy * Math.sin(rad),
+      cy + dx * Math.sin(rad) + dy * Math.cos(rad),
+    ]
+  }
+  const [x1, y1] = at(pts[0]!, pts[1]!)
+  const [x2, y2] = at(pts[pts.length - 2]!, pts[pts.length - 1]!)
+  const length = Math.hypot(x2! - x1!, y2! - y1!)
+  const width = round(node.stroke.widthPx)
+  const height = Math.max(24, width * 4)
+  const head = node.line!.headEnd
+  const tail = node.line!.tailEnd
+  if ((head && head.type === 'diamond') || (tail && tail.type === 'diamond'))
+    note(ctx, 'line.cap', 'approx', src?.name)
+  let rotation = (Math.atan2(y2! - y1!, x2! - x1!) * 180) / Math.PI
+  rotation = round(((rotation % 360) + 360) % 360)
+  const line = createLine({
+    x: round((x1! + x2!) / 2 - length / 2),
+    y: round((y1! + y2!) / 2 - height / 2),
+    width: round(length),
+    height,
+    rotation: rotation > 180 ? round(rotation - 360) : rotation,
+    stroke: css(node.stroke.color),
+    strokeWidth: width,
+    strokeStyle: strokeStyle(node.stroke),
+    startCap: head ? ARROW_CAPS[head.type] : 'none',
+    endCap: tail ? ARROW_CAPS[tail.type] : 'none',
+    ...(src?.name ? { name: src.name } : {}),
+  })
+  return line
+}
+
+function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement | null {
+  const src = ctx.byId.get(node.sourceId) as PptxPicture | undefined
+  const name = src?.name
+  effects(node, ctx, name)
+  if (node.media) note(ctx, 'picture.media', 'lost', name)
+  if (node.duotone || node.clrChange || node.biLevel != null)
+    note(ctx, 'picture.recolor', 'approx', name)
+  const { x, y, w, h } = node.box
+  const bytes = src?.mediaRef ? ctx.media.get(src.mediaRef) : undefined
+  const size = bytes ? imageSizeFromBytes(bytes) : undefined
+  const naturalAspect = size && size.h > 0 ? size.w / size.h : 0
+  const el = createImage({
+    src:
+      node.dataUrl && !/^data:image\/(x-)?(emf|wmf|emz|wmz|tiff?)[;,]/.test(node.dataUrl)
+        ? node.dataUrl
+        : '',
+    x: round(x),
+    y: round(y),
+    width: round(w),
+    height: round(h),
+    naturalAspect: round(naturalAspect * 10000) / 10000,
+    flipH: node.box.flipH,
+    flipV: node.box.flipV,
+    opacity: node.opacity ?? 1,
+    ...(name ? { name } : {}),
+  })
+  if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
+    ctx.pictures.push({ el, mediaRef: src.mediaRef, slide: ctx.index })
+  // the artboard crop is cover-fit: exact only when the visible part has the box's aspect
+  const r = node.srcRect
+  if (r && naturalAspect) {
+    if (r.l < 0 || r.t < 0 || r.r < 0 || r.b < 0) note(ctx, 'picture.letterbox', 'approx', name)
+    const visW = Math.max(0.0001, 1 - r.l - r.r)
+    const visH = Math.max(0.0001, 1 - r.t - r.b)
+    const a = (naturalAspect * visW) / visH
+    if (Math.abs(a / (w / h) - 1) > 0.01) note(ctx, 'picture.stretched-crop', 'approx', name)
+    el.cropScale = round((naturalAspect > w / h ? 1 / visH : 1 / visW) * 10000) / 10000
+    el.cropX = r.l + r.r > 0 ? round((r.l / (r.l + r.r)) * 10000) / 10000 : 0.5
+    el.cropY = r.t + r.b > 0 ? round((r.t / (r.t + r.b)) * 10000) / 10000 : 0.5
+  } else if (naturalAspect && Math.abs(naturalAspect / (w / h) - 1) > 0.01) {
+    note(ctx, 'picture.stretched-crop', 'approx', name)
+  }
+  if (node.clip?.cornerRadiusPx) el.radius = round(node.clip.cornerRadiusPx)
+  else if (src?.presetGeometry === 'ellipse') el.radius = 'circle'
+  else if (node.clip?.polygonPoints || node.clip?.pathData)
+    note(ctx, 'picture.clip', 'approx', name)
+  if (node.stroke && node.stroke.widthPx > 0) {
+    el.borderColor = css(node.stroke.color)
+    el.borderWidth = round(node.stroke.widthPx)
+  }
+  const sh = shadow(node.shadow, ctx, name)
+  if (sh) el.shadow = sh
+  return placed(el, node)
+}
+
+function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | null {
+  const children = node.children.map((c) => nodeElement(c, ctx)).filter((c) => c != null)
+  if (!children.length) return null
+  const { w, h } = node.box
+  if (node.box.flipH || node.box.flipV) {
+    // the artboard group has no flip: mirror the children instead
+    for (const c of children) {
+      if (node.box.flipH) c.x = round(w - c.x - c.width)
+      if (node.box.flipV) c.y = round(h - c.y - c.height)
+      if (c.type === 'shape' || c.type === 'image') {
+        if (node.box.flipH) c.flipH = !c.flipH
+        if (node.box.flipV) c.flipV = !c.flipV
+      }
+      if (node.box.flipH !== node.box.flipV) c.rotation = -c.rotation
+    }
+  }
+  const src = ctx.byId.get(node.sourceId)
+  return {
+    id: uid(),
+    type: 'group',
+    x: round(node.box.x),
+    y: round(node.box.y),
+    width: round(w),
+    height: round(h),
+    rotation: round(node.box.rotationDeg),
+    opacity: 1,
+    children,
+    ...(src?.name ? { name: src.name } : {}),
+  }
+}
+
+function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | null {
+  const src = ctx.byId.get(node.sourceId) as PptxTable | undefined
+  note(ctx, 'table.as-group', 'approx', src?.name)
+  const children: CanvasElement[] = []
+  for (const cell of node.cells) {
+    const f = fill(cell.fill, ctx)
+    if (f !== 'transparent')
+      children.push(
+        createShape({
+          shapeId: 'rect',
+          x: round(cell.x),
+          y: round(cell.y),
+          width: round(cell.w),
+          height: round(cell.h),
+          fill: f,
+          strokeWidth: 0,
+        }),
+      )
+    const body = src?.rows[cell.row]?.[cell.col]?.text
+    const text = body ? textElement(body, cell.text, cell, ctx) : null
+    if (text) children.push(text)
+  }
+  for (const cell of node.cells) {
+    const b = cell.borders ?? {}
+    const sides: Array<[RenderStroke | undefined, number, number, number, number]> = [
+      [b.t, cell.x, cell.y, cell.x + cell.w, cell.y],
+      [b.b, cell.x, cell.y + cell.h, cell.x + cell.w, cell.y + cell.h],
+      [b.l, cell.x, cell.y, cell.x, cell.y + cell.h],
+      [b.r, cell.x + cell.w, cell.y, cell.x + cell.w, cell.y + cell.h],
+    ]
+    for (const [s, x1, y1, x2, y2] of sides) {
+      if (!s || s.widthPx <= 0) continue
+      const length = Math.hypot(x2 - x1, y2 - y1)
+      const height = Math.max(2, s.widthPx)
+      children.push(
+        createLine({
+          x: round((x1 + x2) / 2 - length / 2),
+          y: round((y1 + y2) / 2 - height / 2),
+          width: round(length),
+          height,
+          rotation: x1 === x2 ? 90 : 0,
+          stroke: css(s.color),
+          strokeWidth: round(s.widthPx),
+          strokeStyle: strokeStyle(s),
+          startCap: 'none',
+          endCap: 'none',
+        }),
+      )
+    }
+  }
+  if (!children.length) return null
+  return {
+    id: uid(),
+    type: 'group',
+    x: round(node.box.x),
+    y: round(node.box.y),
+    width: round(node.box.w),
+    height: round(node.box.h),
+    rotation: round(node.box.rotationDeg),
+    opacity: 1,
+    children,
+    ...(src?.name ? { name: src.name } : {}),
+  }
+}
+
+function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null {
+  switch (node.type) {
+    case 'shape':
+    case 'text':
+      return shapeNode(node as ShapeRenderNode, ctx)
+    case 'picture':
+      return pictureNode(node as PictureRenderNode, ctx)
+    case 'group':
+      return groupNode(node as GroupRenderNode, ctx)
+    case 'table':
+      return tableNode(node as TableRenderNode, ctx)
+    case 'chart':
+      note(ctx, 'object.chart', 'lost', ctx.byId.get(node.sourceId)?.name)
+      return null
+    default:
+      note(ctx, 'object.unsupported', 'lost', ctx.byId.get(node.sourceId)?.name)
+      return null
+  }
+}
+
+// ── deck ────────────────────────────────────────────────────────────────
+
+const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
+
+function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undefined {
+  const kind = getSlideTransition(slide)
+  if (kind === 'none') return undefined
+  const effect = kind === 'push' || kind === 'zoom' ? kind : 'fade'
+  if (effect !== kind) note(ctx, 'transition.kind', 'approx')
+  if (/<p:transition\b[^>]*\badvTm=/.test(slide.bodySuffix))
+    note(ctx, 'transition.auto-advance', 'info')
+  const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
+  const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
+  return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }
+}
+
+export async function importPptx(
+  bytes: Uint8Array,
+  opts: ImportOptions = {},
+): Promise<{ doc: ArtboardDocument; report: ImportReport }> {
+  const opened = await openPptx(bytes)
+  const { deck, archive } = opened
+  const width = Math.round(deck.size.cx / EMU_PER_PX)
+  const height = Math.round(deck.size.cy / EMU_PER_PX)
+  const doc = createDocument({ width, height, name: opts.name ?? 'Presentation' })
+  doc.kind = 'deck'
+  const pageIds = deck.slides.map(() => uid())
+  const report = new Map<string, ImportReportItem>()
+  const pictures: SlideContext['pictures'] = []
+  const dataUrls = new Map<string, string | undefined>()
+  const media = (ref: string) => {
+    if (!dataUrls.has(ref)) {
+      const data = archive.entries.get(ref)
+      const ext = extOf(ref)
+      const mime = MIME[ext] ?? (RASTERIZE.has(ext) ? `image/${ext}` : undefined)
+      dataUrls.set(ref, data && mime ? `data:${mime};base64,${toBase64(data)}` : undefined)
+    }
+    return dataUrls.get(ref)
+  }
+
+  doc.pages = deck.slides.map((slide, index) => {
+    const byId = new Map<string, SlideElement>()
+    indexElements(slide.elements, byId)
+    indexElements(slide.decorations, byId)
+    const ctx: SlideContext = { index, byId, pageIds, report, pictures, media: archive.entries }
+    const render = buildRenderSlide(slide, deck.size, {
+      fitWidthPx: width,
+      media,
+      ...(opts.metrics ? { metrics: opts.metrics } : {}),
+    })
+    const elements: CanvasElement[] = []
+    let background: Fill = '#ffffff'
+    if (render.background.kind === 'image') {
+      if (render.background.mode === 'tile') note(ctx, 'background.tile', 'approx')
+      if (render.background.dataUrl)
+        elements.push(
+          createImage({
+            src: render.background.dataUrl,
+            x: 0,
+            y: 0,
+            width,
+            height,
+            locked: true,
+            name: 'Background',
+          }),
+        )
+    } else if (render.background.kind !== 'none') {
+      background = fill(render.background, ctx)
+    }
+    if (slide.decorations?.length) note(ctx, 'master.decorations', 'info')
+    for (const node of render.nodes) {
+      const el = nodeElement(node, ctx)
+      if (!el) continue
+      if (node.decoration) el.locked = true
+      elements.push(el)
+    }
+    if (getSlideHidden(slide)) note(ctx, 'slide.hidden', 'info')
+    const page: Page = { id: pageIds[index]!, background, elements }
+    const t = transition(slide, ctx)
+    if (t) page.transition = t
+    const notes = getSlideNotes(archive, slide.path)
+    if (notes) page.notes = notes
+    return page
+  })
+  if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
+
+  for (const { el, mediaRef, slide } of pictures) {
+    const data = archive.entries.get(mediaRef)
+    const url = data && opts.rasterize ? await opts.rasterize(data, extOf(mediaRef)) : null
+    if (url) el.src = url
+    else note({ index: slide, report } as SlideContext, 'picture.metafile', 'lost', el.name)
+  }
+  return { doc, report: { items: [...report.values()] } }
+}

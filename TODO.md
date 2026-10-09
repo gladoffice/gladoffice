@@ -20,7 +20,7 @@
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 已完成（首页卡片、HTML 压缩包、AI 语义化代码）       |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                         |
 | 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）                     |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本已完成；8b+ 由 Claude 负责（2026-10-09 起） |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本、8b 第 1 步（幻灯片布局、备注、演讲者视图）、第 2 步（PPTX 导出：文本、图片、形状、线条、组合）和第 4 步（PPTX 导入核心）已完成；剩：第 3 步（动画、页面链接、隐藏页、schema 3）、第 5 步（兼容模式与打开 .pptx 的路由，先出规格给用户确认）、第 6 步；由 Claude 负责 |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做          |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                          |
 
@@ -81,13 +81,13 @@
 
 截至 `next` 最新提交：
 
-- 已合并：阶段 0、1、2、3、4（外壳集成）、6a、7、8a、9a 和桌面版。
+- 已合并：阶段 0、1、2、3、4（外壳集成）、5（Web & App）、6a、7、8a、8b 第 1、2、4 步、9a 和桌面版。
 - 验证结果：Chromium E2E 80/80；单元测试 docs 3205、sheets 2992、artboard 253、CLI 424 全过。
 - 首屏 JS 42.3 KiB；`dist` 共 7,727 个文件。
 
 剩下的工作：
 
-- 未开始：5（Web & App）、6b（Docs 的 Svelte 界面）、8b+（新 Slides）、9b（应用内 AI 面板）。
+- 进行中：6b（Docs 的 Svelte 界面，Codex）、8b 第 3、5、6 步（新 Slides，Claude）、9b（应用内 AI 面板，Codex）。
 - 10 待完成：重打 deb，跑 CI。
 - 3 和 4 的遗留：PDF 编辑文字和涂黑的验收用例；Design 的 File 菜单、导出、AI 接口；CLI 的富文本修正。
 

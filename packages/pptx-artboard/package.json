@@ -4,7 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "PPTX import and export for the artboard editor (the new Slides), through pptx-engine",
+  "description": "PPTX import and export for the artboard editor (the new Slides), through pptx-engine and pptx-render",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
-    "@gladoffice/pptx-engine": "*"
+    "@gladoffice/pptx-engine": "*",
+    "@gladoffice/pptx-render": "*"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

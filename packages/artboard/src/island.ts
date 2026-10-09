@@ -24,6 +24,7 @@ async function toPptx(doc: ArtboardDocument) {
   const { bytes, notice } = await exportPptx(doc, {
     // PowerPoint before Microsoft 365 cannot show webp: re-encode it as PNG
     loadImage: async (src) => {
+      if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
       const image = await loadDataUrl(src)
       if (image?.ext !== 'webp') return image
       const bitmap = await createImageBitmap(
@@ -37,6 +38,19 @@ async function toPptx(doc: ArtboardDocument) {
     },
   })
   return { bytes, skipped: notice.length }
+}
+
+/** PowerPoint cannot embed SVG: draw it as a PNG at twice its size. */
+async function rasterizeSvg(src: string) {
+  const image = new Image()
+  image.src = src
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, (image.naturalWidth || 512) * 2)
+  canvas.height = Math.max(1, (image.naturalHeight || 512) * 2)
+  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+  const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
 }
 
 /** One request to the user's own provider, loaded only when asked. */
