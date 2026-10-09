@@ -64,8 +64,25 @@ import {
 import { isNumericIdentifierText } from './cell-warning'
 import { consumePendingUndoCarry, undoStackDepth } from './undo-carry'
 import { shouldRunSaveTick } from './save-scheduler'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { useAutoSavePref, type AiScopeQuoteData } from '@gladoffice/ui'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { createPortal } from 'react-dom'
+import {
+  aiPanelInitiallyOpen,
+  rememberAiPanelOpen,
+  useAutoSavePref,
+  type AiScopeQuoteData,
+} from '@gladoffice/ui'
+import type { SheetsChrome } from '../chrome/store.svelte'
+import type { ChromeActions, ChromeSnapshot } from '../chrome/types'
+import { AiChatPanel } from './ai/AiChatPanel'
+import { AiSelectionAsk } from './ai/AiSelectionAsk'
 
 import {
   CellValueType,
@@ -185,7 +202,6 @@ import type {
   AttachmentAddResult,
   AttachmentMeta,
   MenuAction,
-  RecoveryPromptPayload,
   WorkbookFile,
   WorkbookVisualObject,
 } from '../shared/desktop-api'
@@ -260,14 +276,12 @@ import {
   type SlicerPickerState,
   type TimelinePickerState,
 } from './pivot-actions'
-import type { ChartRecommendations } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import {
   cellAtClientPoint,
   handleInsertChart as handleInsertChartImpl,
   handleInsertEquation as handleInsertEquationImpl,
   handleInsertIcon as handleInsertIconImpl,
   handleInsertPictureFile,
-  handleInsertScreenshot,
   handleRecommendedCharts as handleRecommendedChartsImpl,
   type VisualActionContext,
 } from './visual-actions'
@@ -327,9 +341,7 @@ import { installRtlGridMirror } from './rtl-grid-mirror'
 import { installMultiRowAutofit } from './autofit-multi-row'
 import { registerExcelJumpNav } from './excel-jump-nav'
 import { registerExcelShortcuts } from './excel-shortcuts'
-import { InsertDeleteCellsDialog } from './InsertDeleteCellsDialog'
 import { runCellsChoice } from './insert-delete-cells'
-import type { CellsMode } from './insert-delete-cells'
 import { installFormatPainter } from './format-painter'
 import { installCopyMaterialize } from './copy-materialize'
 import { installStatusBarFileStats } from './statusbar-file-stats'
@@ -402,17 +414,8 @@ import { getLang, t, aiLangDirective } from './i18n/locale'
 import { planStillMatches } from './lazy-plan'
 import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from './view-transform'
 import { selectionFormatEquals, toSelectionFormat, type SelectionFormat } from './selection-format'
-import { ExcelShell } from './ExcelShell'
-import { RecoveryDialog } from './RecoveryDialog'
-import { ToastHost } from './toast'
-import { AdvancedFilterDialog, type AdvancedFilterColumn } from './AdvancedFilterDialog'
-import { EquationDialog } from './EquationDialog'
-import { IconsDialog } from './IconsDialog'
-import { RecommendedChartsDialog } from './RecommendedChartsDialog'
 import { installPictureTransfer } from './picture-paste'
 import { installWheelZoomSteps } from './wheel-zoom'
-import { ScreenshotDialog } from './ScreenshotDialog'
-import { SymbolDialog } from './SymbolDialog'
 import {
   calculateNow,
   calculateSheet,
@@ -429,7 +432,7 @@ import {
 import { SlicerFieldPicker, SlicerPanels, type SlicerUiState } from './SlicerPanel'
 import { WatchWindowPanel, watchKey, type WatchCell, type WatchRowValue } from './WatchWindowPanel'
 import { TimelineFieldPicker, TimelinePanels, type TimelineUiState } from './TimelinePanel'
-import type { DefinedNameAction, DefinedNameRow } from './NameManagerDialog'
+import type { DefinedNameAction, DefinedNameRow } from './dialog-models'
 import {
   clearVisualSelection,
   convertibleType,
@@ -478,8 +481,14 @@ function dateTextKind(value: string): 'date-like' | 'text' {
 
 export function App({
   queuedWorkbookAtBoot = false,
+  chrome,
+  sheetBody,
 }: {
   queuedWorkbookAtBoot?: boolean
+  /// The Svelte chrome: this controller publishes its snapshot and actions to it.
+  chrome: SheetsChrome
+  /// The frame's grid row the AI panel renders into.
+  sheetBody: HTMLElement
 }): React.JSX.Element {
   const adapterRef = useRef(new InMemoryWorkbookAdapter(initialSnapshot))
   const univerRef = useRef<UniverRuntime | null>(null)
@@ -656,16 +665,10 @@ export function App({
     const id = window.setInterval(tick, 30_000)
     return () => window.clearInterval(id)
   }, [])
-  const [recoveryPrompt, setRecoveryPrompt] = useState<RecoveryPromptPayload | null>(null)
-  useEffect(
-    () => window.desktopApi?.onRecoveryPrompt?.((prompt) => setRecoveryPrompt(prompt)) ?? undefined,
-    [],
-  )
   /// Streaming-mode filter gate: the filter panel builds
   /// value counts from whatever happens to be loaded and the apply command is
   /// cancelled, so instead of a silent no-op the user gets an explicit offer
   /// to fully load the workbook first.
-  const [fullLoadPrompt, setFullLoadPrompt] = useState<'ask' | 'tooLarge' | null>(null)
   const fullLoadRunning = useRef(false)
   const [message, setMessage] = useState(t('appReadyInitial'))
   const [openingWorkbook, setOpeningWorkbook] = useState(
@@ -716,18 +719,9 @@ export function App({
   /// `sheetId!A1` of the scope currently on the chip; the refresh compares
   /// against it so an unchanged selection never resets the dismissed flag.
   const aiScopeKeyRef = useRef<string | null>(null)
-  /// Non-null while the Advanced Filter dialog is open: the column choices
-  /// sampled from the active filter range's header row.
-  const [advancedFilterColumns, setAdvancedFilterColumns] = useState<
-    readonly AdvancedFilterColumn[] | null
-  >(null)
-  /// True while the Insert → Symbol dialog is open.
-  const [symbolDialogOpen, setSymbolDialogOpen] = useState(false)
-  const [cellsDialog, setCellsDialog] = useState<CellsMode | null>(null)
-  const [screenshotDialogOpen, setScreenshotDialogOpen] = useState(false)
-  const [iconsDialogOpen, setIconsDialogOpen] = useState(false)
-  const [equationDialogOpen, setEquationDialogOpen] = useState(false)
-  const [recommendedCharts, setRecommendedCharts] = useState<ChartRecommendations | null>(null)
+  /// The AI panel's open state persists, so a closed panel stays closed next time.
+  const [aiOpen, setAiOpen] = useState(() => aiPanelInitiallyOpen('ai-sheets-show-ai'))
+  useEffect(() => rememberAiPanelOpen('ai-sheets-show-ai', aiOpen), [aiOpen])
   /// The focused floating visual (chart/shape/image); charts surface a
   /// contextual Chart Design ribbon tab while selected.
   const [selectedVisual, setSelectedVisual] = useState<WorkbookVisualObject | null>(null)
@@ -853,7 +847,13 @@ export function App({
 
   /** App-scope refs/state bundle for the extracted data-tool actions (data-tools-actions.ts). */
   function dataToolsContext(): DataToolsContext {
-    return { univerRef, lazyWorkbookRef, setMessage, setPendingEdits, setAdvancedFilterColumns }
+    return {
+      univerRef,
+      lazyWorkbookRef,
+      setMessage,
+      setPendingEdits,
+      openAdvancedFilter: (columns) => chrome.openDialog({ kind: 'advanced-filter', columns }),
+    }
   }
 
   function pageLayoutContext(): PageLayoutContext {
@@ -1901,7 +1901,7 @@ export function App({
         const column = lastSurvivingScreenLine(ops, 'column', sheet.columnCount - 1)
         return row !== null && column !== null ? { row, column } : null
       },
-      setCellsDialog,
+      (mode) => chrome.openDialog({ kind: 'cells', mode }),
     )
     // Wide expression CF rules register folded/windowed formula ranges so
     // the engine stops rebuilding millions of per-cell dependency trees on
@@ -2752,7 +2752,10 @@ export function App({
                 (sum, sheet) => sum + sheet.rowCount * sheet.columnCount,
                 0,
               )
-              setFullLoadPrompt(totalCells > FULL_LOAD_MAX_CELLS ? 'tooLarge' : 'ask')
+              chrome.openDialog({
+                kind: 'full-load',
+                tooLarge: totalCells > FULL_LOAD_MAX_CELLS,
+              })
             }
             return
           }
@@ -3693,14 +3696,10 @@ export function App({
       selectedChart,
       setMessage,
       setChartDialog,
-      setSymbolDialogOpen,
-      openCellsDialog: setCellsDialog,
-      setScreenshotDialogOpen,
-      setIconsDialogOpen,
-      setEquationDialogOpen,
+      openDialog: (dialog) => chrome.openDialog(dialog),
       openRecommendedCharts: () => {
-        void handleRecommendedChartsImpl(visualContext()).then((result) => {
-          if (result) setRecommendedCharts(result)
+        void handleRecommendedChartsImpl(visualContext()).then((recommendations) => {
+          if (recommendations) chrome.openDialog({ kind: 'recommended-charts', recommendations })
         })
       },
       setPendingEdits,
@@ -4612,60 +4611,108 @@ export function App({
   })
 
   const aiScopeChip = resolveScopeChip(aiRunScope, aiScope, aiScopeDismissed)
+  /// Opens the AI panel and sends this instruction (ribbon AI entries, Translate).
+  const runAi = (instruction: string): void => {
+    setAiOpen(true)
+    handleSend(instruction)
+  }
+
+  // What the Svelte chrome echoes, rebuilt on every render and published after it.
+  const snapshot: ChromeSnapshot = {
+    openingWorkbook,
+    statusMessage: openingWorkbook ? t('appOpeningWorkbook') : message,
+    emptyCsvNotice,
+    selectionFormat,
+    formatPainterActive,
+    sheetHasContent,
+    zoomPercent,
+    statusBarFuncs,
+    canSave: pendingEdits > 0 || workbookFile?.unsavedNew === true,
+    canSaveAs: workbookFile !== null,
+    canUndo: univerHist.canUndo || (!lazyWorkbookRef.current && adapterRef.current.canUndo),
+    canRedo: univerHist.canRedo,
+    autoSave,
+    selectedChart,
+    sheetProtected: sheetProtectionEcho(),
+    workbookProtected: workbookProtectionEcho(),
+    formulaBarVisible,
+    crossHighlightVisible,
+    pageLayout: activePageLayout,
+    calcManual,
+    activeCellA1,
+    selectionInPivot: isSelectionInPivotImpl(pivotContext()),
+    aiOpen,
+  }
+  // The chrome calls these at event time; they close over this render's state.
+  const actions: ChromeActions = {
+    command: handleRibbonCommand,
+    save: () => void handleSave('save'),
+    saveAs: () => void handleSave('save-as'),
+    undo: () => handleUndo(),
+    redo: handleRedo,
+    setAutoSave,
+    toggleStatusBarFunc: toggleStatusBarStat,
+    isCellEditing,
+    openWorkbook: () => void handleInspectWorkbook(),
+    dismissCsvNotice: () => setEmptyCsvNotice(false),
+    toggleAi: () => setAiOpen((open) => !open),
+    runAi,
+    sortColumns: sortColumnOptions,
+    definedNames: definedNameRows,
+    definedNameAction: handleDefinedNameAction,
+    pivotFields: (sourceRange) => pivotFieldOptionsImpl(pivotContext(), sourceRange),
+    sourceRange: () => getSourceRangeImpl(pivotContext()),
+    createPivot: (config) => handleCreatePivotImpl(pivotContext(), config),
+    pivotEditSeed: () => pivotEditInitialImpl(pivotContext()),
+    editPivot: (config) => handleEditPivotApplyImpl(pivotContext(), config),
+    refreshPivot: () => handleRefreshPivotImpl(pivotContext()),
+    activeCell: () => activeCellLabelImpl(dataToolsContext()),
+    anchorValue: anchorCellValue,
+    goToReference: (ref) => goToReferenceImpl(dataToolsContext(), ref),
+    listDefinedNames: () => listDefinedNamesImpl(dataToolsContext()),
+    applyFormula: (formula) => handleApplyFormulaImpl(dataToolsContext(), formula),
+    listFunctions: () => {
+      const runtime = univerRef.current
+      return runtime ? readLiveFunctionInfos(runtime) : []
+    },
+    createSubtotal: (config) => handleCreateSubtotalImpl(dataToolsContext(), config),
+    createConsolidate: (config) => handleCreateConsolidateImpl(dataToolsContext(), config),
+    consolidateDefault: () => consolidateDefaultReferenceImpl(dataToolsContext()),
+    applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
+    goalSeek: (setCell, toValue, byCell) => {
+      const runtime = univerRef.current
+      if (!runtime) return Promise.reject(new Error(t('appWorkbookNotReady')))
+      return solveGoalSeek(runtime, { setCell, toValue, byCell })
+    },
+    protectedRanges: protectedRangesSnapshot,
+    applyProtectedRanges,
+    applyCells: (mode, choice) => {
+      const runtime = univerRef.current
+      if (runtime) runCellsChoice(runtime, mode, choice)
+    },
+    applyAdvancedFilter: (criteria) => handleApplyAdvancedFilterImpl(dataToolsContext(), criteria),
+    insertSymbol: (char) => handleInsertSymbolImpl(dataToolsContext(), char),
+    insertIcon: (dataUrl, size, name) => handleInsertIconImpl(visualContext(), dataUrl, size, name),
+    insertEquation: (dataUrl, width, height) =>
+      handleInsertEquationImpl(visualContext(), dataUrl, width, height),
+    insertChart: (kind) => void handleInsertChartImpl(visualContext(), kind),
+    loadEntireWorkbook: () => {
+      const runtime = univerRef.current
+      if (!runtime || fullLoadRunning.current) return
+      fullLoadRunning.current = true
+      setMessage(t('appFullLoadRunning'))
+      void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage).finally(() => {
+        fullLoadRunning.current = false
+      })
+    },
+  }
+  useLayoutEffect(() => {
+    chrome.actions = actions
+    chrome.publish(snapshot)
+  })
 
   return (
     <>
-      <ToastHost />
-      {recoveryPrompt && (
-        <RecoveryDialog
-          prompt={recoveryPrompt}
-          onChoose={(restore) => {
-            setRecoveryPrompt(null)
-            window.desktopApi?.replyRecoveryPrompt?.(restore)
-          }}
-        />
-      )}
-      {fullLoadPrompt && (
-        <div className="dialog-backdrop">
-          <div
-            className="format-cells-dialog recovery-dialog"
-            role="dialog"
-            aria-label={t('appFullLoadFilterTitle')}
-          >
-            <section className="dialog-body">
-              <div className="recovery-heading">
-                <h2>{t('appFullLoadFilterTitle')}</h2>
-              </div>
-              <p className="recovery-body">
-                {t(fullLoadPrompt === 'ask' ? 'appFullLoadFilterBody' : 'appFullLoadTooLarge')}
-              </p>
-            </section>
-            <div className="dialog-actions">
-              <button className="secondary" onClick={() => setFullLoadPrompt(null)}>
-                {t('appDialogCancel')}
-              </button>
-              {fullLoadPrompt === 'ask' && (
-                <button
-                  className="primary-action"
-                  autoFocus
-                  onClick={() => {
-                    setFullLoadPrompt(null)
-                    const runtime = univerRef.current
-                    if (!runtime || fullLoadRunning.current) return
-                    fullLoadRunning.current = true
-                    setMessage(t('appFullLoadRunning'))
-                    void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage).finally(() => {
-                      fullLoadRunning.current = false
-                    })
-                  }}
-                >
-                  {t('appFullLoadStart')}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
       {chartDialog && chartDialogTarget && chartDialog.kind === 'format' && (
         <ChartFormatPane
           chart={chartDialogTarget.chart}
@@ -4685,98 +4732,47 @@ export function App({
           onClose={() => setChartDialog(null)}
         />
       )}
-      <ExcelShell
-        openingWorkbook={openingWorkbook}
-        prompt={prompt}
-        preview={preview}
-        sheetHasContent={sheetHasContent}
-        pageLayout={activePageLayout}
-        calcManual={calcManual}
-        onGoalSeek={(setCell, toValue, byCell) => {
-          const runtime = univerRef.current
-          if (!runtime) return Promise.reject(new Error(t('appWorkbookNotReady')))
-          return solveGoalSeek(runtime, { setCell, toValue, byCell })
-        }}
-        selectionFormat={selectionFormat}
-        formatPainterActive={formatPainterActive}
-        statusMessage={openingWorkbook ? t('appOpeningWorkbook') : message}
-        emptyCsvNotice={emptyCsvNotice}
-        onOpenWorkbook={() => void handleInspectWorkbook()}
-        onDismissEmptyCsvNotice={() => setEmptyCsvNotice(false)}
-        aiBusy={aiBusy}
-        chat={chat}
-        historicChat={historicChat}
-        attachments={attachments}
-        attachNotice={attachNotice}
-        onPickAttachments={() => void handlePickAttachments()}
-        onAddAttachmentPaths={(paths) => void handleAddAttachmentPaths(paths)}
-        onAddPastedImage={(data, ext) => void handleAddPastedImage(data, ext)}
-        onRemoveAttachment={handleRemoveAttachment}
-        onPromptChange={setPrompt}
-        onSend={handleSend}
-        onStop={handleStopAgent}
-        onNewChat={handleNewChat}
-        onUndo={handleUndo}
-        aiScopeRange={aiScopeChip.range}
-        aiScopeColumns={aiScopeChip.columns ?? null}
-        aiScopeLocked={aiScopeChip.locked}
-        aiSelectionAskAnchor={aiSelectionAskAnchor}
-        onAiSelectionAskDismiss={() => setAiSelectionAskAnchor(null)}
-        onAiScopeDismiss={() => {
-          setAiScopeDismissed(true)
-          setAiSelectionAskAnchor(null)
-        }}
-        onAiCitation={handleAiCitation}
-        canUndo={univerHist.canUndo || (!lazyWorkbookRef.current && adapterRef.current.canUndo)}
-        canRedo={univerHist.canRedo}
-        onCommand={handleRibbonCommand}
-        onIsCellEditing={isCellEditing}
-        zoomPercent={zoomPercent}
-        statusBarFuncs={statusBarFuncs}
-        onToggleStatusBarFunc={toggleStatusBarStat}
-        canSave={pendingEdits > 0 || workbookFile?.unsavedNew === true}
-        onSave={() => void handleSave('save')}
-        canSaveAs={workbookFile !== null}
-        onSaveAs={() => void handleSave('save-as')}
-        onRedo={handleRedo}
-        autoSave={autoSave}
-        onAutoSaveChange={setAutoSave}
-        selectedChart={selectedChart}
-        onGetSortColumns={sortColumnOptions}
-        onGetSheetProtection={sheetProtectionEcho}
-        onGetWorkbookProtection={workbookProtectionEcho}
-        formulaBarVisible={formulaBarVisible}
-        crossHighlightVisible={crossHighlightVisible}
-        onGetProtectedRanges={protectedRangesSnapshot}
-        onApplyProtectedRanges={applyProtectedRanges}
-        onGetDefinedNames={definedNameRows}
-        onDefinedNameAction={handleDefinedNameAction}
-        onGetPivotFields={(sourceRange) => pivotFieldOptionsImpl(pivotContext(), sourceRange)}
-        onGetSourceRange={() => getSourceRangeImpl(pivotContext())}
-        onCreatePivot={(config) => handleCreatePivotImpl(pivotContext(), config)}
-        onGetPivotEditSeed={() => pivotEditInitialImpl(pivotContext())}
-        onEditPivot={(config) => handleEditPivotApplyImpl(pivotContext(), config)}
-        onRefreshPivot={() => handleRefreshPivotImpl(pivotContext())}
-        onIsSelectionInPivot={() => isSelectionInPivotImpl(pivotContext())}
-        onGetActiveCell={() => activeCellLabelImpl(dataToolsContext())}
-        onGetAnchorValue={anchorCellValue}
-        activeCellA1={activeCellA1}
-        onGoToReference={(ref) => goToReferenceImpl(dataToolsContext(), ref)}
-        onListDefinedNames={() => listDefinedNamesImpl(dataToolsContext())}
-        onApplyFormula={(formula) => handleApplyFormulaImpl(dataToolsContext(), formula)}
-        onListFunctions={() => {
-          const runtime = univerRef.current
-          return runtime ? readLiveFunctionInfos(runtime) : []
-        }}
-        onCreateSubtotal={(config) => handleCreateSubtotalImpl(dataToolsContext(), config)}
-        onCreateConsolidate={(config) => handleCreateConsolidateImpl(dataToolsContext(), config)}
-        onGetConsolidateDefault={() => consolidateDefaultReferenceImpl(dataToolsContext())}
-        onApplyHeaderFooter={(result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result)}
-      />
-      {openingWorkbook && (
-        <div className="workbook-opening-screen" role="status" aria-live="polite">
-          {t('appOpeningWorkbook')}
-        </div>
+      {/* The AI panel docks in the chrome's sheet body; phase 9b moves it to Svelte. */}
+      {createPortal(
+        <AiChatPanel
+          isOpen={aiOpen}
+          hasContent={sheetHasContent}
+          chat={chat}
+          historicChat={historicChat}
+          attachments={attachments}
+          attachNotice={attachNotice}
+          onPickAttachments={() => void handlePickAttachments()}
+          onAddAttachmentPaths={(paths) => void handleAddAttachmentPaths(paths)}
+          onAddPastedImage={(data, ext) => void handleAddPastedImage(data, ext)}
+          onRemoveAttachment={handleRemoveAttachment}
+          prompt={prompt}
+          preview={preview}
+          aiBusy={aiBusy}
+          onPromptChange={setPrompt}
+          onSend={handleSend}
+          onStop={handleStopAgent}
+          onNewChat={handleNewChat}
+          onUndo={handleUndo}
+          scopeRange={aiScopeChip.range}
+          scopeColumns={aiScopeChip.columns ?? null}
+          scopeLocked={aiScopeChip.locked}
+          onScopeDismiss={() => {
+            setAiScopeDismissed(true)
+            setAiSelectionAskAnchor(null)
+          }}
+          onCitation={handleAiCitation}
+          onExpand={() => setAiOpen(true)}
+          onCollapse={() => setAiOpen(false)}
+        />,
+        sheetBody,
+      )}
+      {aiSelectionAskAnchor && aiScopeChip.range && !aiBusy && (
+        <AiSelectionAsk
+          anchor={aiSelectionAskAnchor}
+          range={aiScopeChip.range}
+          onDismiss={() => setAiSelectionAskAnchor(null)}
+          onSend={runAi}
+        />
       )}
       {findReplaceService && (
         <FindReplacePanel
@@ -4800,60 +4796,6 @@ export function App({
               .registerContainerElement(element)
             return () => disposable?.dispose()
           }}
-        />
-      )}
-      {cellsDialog !== null && univerRef.current && (
-        <InsertDeleteCellsDialog
-          mode={cellsDialog}
-          onApply={(choice) => {
-            const runtime = univerRef.current
-            if (runtime) runCellsChoice(runtime, cellsDialog, choice)
-          }}
-          onClose={() => setCellsDialog(null)}
-        />
-      )}
-      {advancedFilterColumns !== null && (
-        <AdvancedFilterDialog
-          columns={advancedFilterColumns}
-          onApply={(criteria) => handleApplyAdvancedFilterImpl(dataToolsContext(), criteria)}
-          onClose={() => setAdvancedFilterColumns(null)}
-        />
-      )}
-      {symbolDialogOpen && (
-        <SymbolDialog
-          onInsert={(char) => handleInsertSymbolImpl(dataToolsContext(), char)}
-          onClose={() => setSymbolDialogOpen(false)}
-        />
-      )}
-      {screenshotDialogOpen && (
-        <ScreenshotDialog
-          onInsert={(dataUrl, width, height) =>
-            handleInsertScreenshot(visualContext(), dataUrl, width, height)
-          }
-          onClose={() => setScreenshotDialogOpen(false)}
-        />
-      )}
-      {iconsDialogOpen && (
-        <IconsDialog
-          onInsert={(dataUrl, size, name) =>
-            handleInsertIconImpl(visualContext(), dataUrl, size, name)
-          }
-          onClose={() => setIconsDialogOpen(false)}
-        />
-      )}
-      {equationDialogOpen && (
-        <EquationDialog
-          onInsert={(dataUrl, width, height) =>
-            handleInsertEquationImpl(visualContext(), dataUrl, width, height)
-          }
-          onClose={() => setEquationDialogOpen(false)}
-        />
-      )}
-      {recommendedCharts !== null && (
-        <RecommendedChartsDialog
-          recommendations={recommendedCharts}
-          onPick={(kind) => void handleInsertChartImpl(visualContext(), kind)}
-          onClose={() => setRecommendedCharts(null)}
         />
       )}
       {slicerPicker !== null && (

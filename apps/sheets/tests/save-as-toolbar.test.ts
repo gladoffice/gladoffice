@@ -1,29 +1,58 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: Save As lives in the shared File menu.
+// Modified by GladOffice: Save As lives in the shared File menu; the chrome is Svelte now.
+// @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const read = (rel: string) => readFileSync(join(here, '..', rel), 'utf8')
+import Chrome from '../src/chrome/Chrome.svelte'
+import { click, mountChromePart, type Mounted } from './chrome-harness'
 
-const appSrc = read('src/renderer/App.tsx')
-const shellSrc = read('src/renderer/ExcelShell.tsx')
+const appSrc = readFileSync(join(__dirname, '../src/renderer/App.tsx'), 'utf8')
+
+let mounted: Mounted | null = null
+afterEach(() => {
+  mounted?.destroy()
+  mounted = null
+  document.body.innerHTML = ''
+})
+
+function fileMenuItem(name: RegExp): HTMLButtonElement {
+  click(document.querySelector('.gladoffice-file-menu-trigger')!)
+  return [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((item) =>
+    name.test(item.textContent ?? ''),
+  )!
+}
 
 describe('Save As command', () => {
-  // Browser edition: Save As moved from a quick-access button into the shared
-  // File menu, beside Open and Save; Save keeps its quick-access button.
+  // Browser edition: Save As sits in the shared File menu beside Open and Save;
+  // Save keeps its quick-access button.
   it('is offered by the File menu with its own enabled state', () => {
-    expect(shellSrc).toMatch(
-      /<FileMenu[\s\S]*?canSave=\{canSave\}[\s\S]*?canSaveAs=\{canSaveAs\}[\s\S]*?onSaveAs=\{onSaveAs\}/,
+    const calls: string[] = []
+    mounted = mountChromePart(
+      Chrome,
+      {},
+      {
+        snapshot: { canSave: false, canSaveAs: true },
+        actions: { saveAs: () => void calls.push('save-as'), save: () => void calls.push('save') },
+      },
     )
-    expect(shellSrc).toMatch(/<SaveIcon \/>/)
-    expect(shellSrc).not.toMatch(/<SaveAsIcon \/>/)
+    const saveAs = fileMenuItem(/^Save As/)
+    expect(saveAs.disabled).toBe(false)
+    click(saveAs)
+    expect(calls).toEqual(['save-as'])
+    expect(fileMenuItem(/^Save(?! As)/).disabled).toBe(true)
+    const quick = [...document.querySelectorAll('.qa-btn')].map((b) => b.getAttribute('aria-label'))
+    expect(quick).toEqual(['Save (Ctrl+S)', 'Undo', 'Redo'])
+  })
+
+  it('is disabled without a file-backed session', () => {
+    mounted = mountChromePart(Chrome, {}, { snapshot: { canSaveAs: false } })
+    expect(fileMenuItem(/^Save As/).disabled).toBe(true)
   })
 
   it('is available for clean file-backed workbooks and invokes save-as mode', () => {
-    expect(appSrc).toContain('canSaveAs={workbookFile !== null}')
-    expect(appSrc).toContain("onSaveAs={() => void handleSave('save-as')}")
+    expect(appSrc).toContain('canSaveAs: workbookFile !== null')
+    expect(appSrc).toContain("saveAs: () => void handleSave('save-as')")
   })
 })

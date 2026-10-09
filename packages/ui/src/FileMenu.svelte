@@ -22,12 +22,16 @@
     onOpen,
     onSave,
     onSaveAs,
+    canSave = true,
+    canSaveAs = true,
     extraItems = [],
   }: {
     lang: string
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
+    canSave?: boolean
+    canSaveAs?: boolean
     extraItems?: FileMenuItem[]
   } = $props()
 
@@ -36,8 +40,8 @@
   const labels = $derived(FILE_MENU_LABELS[isLang(lang) ? lang : 'en'])
   const items = $derived<FileMenuItem[]>([
     { label: labels.open, shortcut: '⌘O', onSelect: onOpen },
-    { label: labels.save, shortcut: '⌘S', onSelect: onSave },
-    { label: labels.saveAs, shortcut: '⇧⌘S', onSelect: onSaveAs },
+    { label: labels.save, shortcut: '⌘S', disabled: !canSave, onSelect: onSave },
+    { label: labels.saveAs, shortcut: '⇧⌘S', disabled: !canSaveAs, onSelect: onSaveAs },
     ...extraItems,
   ])
 

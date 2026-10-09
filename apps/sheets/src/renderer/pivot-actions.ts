@@ -19,7 +19,7 @@ import {
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t } from './i18n/locale'
-import type { OoXmlPivotConfig, PivotEditSeed, PivotField } from './PivotDialog'
+import type { OoXmlPivotConfig, PivotEditSeed, PivotField } from './dialog-models'
 import type { SlicerMember, SlicerUiState } from './SlicerPanel'
 import type { TimelineUiState } from './TimelinePanel'
 import { resolvePivotSource } from './pivot-source'

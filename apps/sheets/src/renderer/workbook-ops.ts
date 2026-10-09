@@ -38,7 +38,7 @@ import {
   updateTableAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
-import type { OoXmlPivotConfig, PivotField } from './PivotDialog'
+import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange, nextSessionPivotName, nextSessionTableName } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'

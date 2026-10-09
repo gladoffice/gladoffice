@@ -1,122 +1,120 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+// Modified by GladOffice: the dialogs are Svelte now (src/chrome/dialogs).
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { AllowEditRangesDialog } from '../src/renderer/AllowEditRangesDialog'
-import { GoToDialog } from '../src/renderer/GoToDialog'
-import { SubtotalDialog } from '../src/renderer/SubtotalDialog'
+import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import { trapTab } from '../src/renderer/modal-dialog'
+import { keydown, mountChromePart, type Mounted } from './chrome-harness'
 
-let root: Root | null = null
-let container: HTMLDivElement | null = null
+let mounted: Mounted | null = null
 
-beforeAll(() => {
-  ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
-})
-
-afterEach(async () => {
-  if (root) await act(async () => root?.unmount())
-  container?.remove()
-  root = null
-  container = null
+afterEach(() => {
+  mounted?.destroy()
+  mounted = null
   document.body.innerHTML = ''
 })
 
-async function mount(element: React.ReactElement): Promise<HTMLDivElement> {
-  container = document.createElement('div')
-  document.body.appendChild(container)
-  root = createRoot(container)
-  await act(async () => {
-    root!.render(element)
-    await Promise.resolve()
-  })
-  return container
+/** The chrome's dialog host with one dialog open, as the ribbon would open it. */
+function open(command: string, actions: Parameters<typeof mountChromePart>[2] = {}): HTMLElement {
+  mounted = mountChromePart(Dialogs, {}, actions)
+  mounted.chrome.run(command)
+  flushSync()
+  return mounted.target.querySelector<HTMLElement>('[role="dialog"]')!
 }
 
-const keydown = (target: EventTarget, init: KeyboardEventInit): boolean =>
-  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
+const goTo = { actions: { listDefinedNames: () => [], goToReference: () => null } }
 
-describe('Sheets modal dialogs', () => {
-  it('Go To: aria-modal, Escape closes from the input and from body, Tab stays inside', async () => {
-    const opener = document.createElement('button')
-    document.body.appendChild(opener)
+describe('Sheets dialogs: aria-modal, Escape closes, Tab stays inside', () => {
+  it('Go To: aria-modal, Escape closes from the input and from body, Tab stays inside', () => {
+    const opener = document.body.appendChild(document.createElement('button'))
     opener.focus()
-    const onClose = vi.fn()
-    const host = await mount(createElement(GoToDialog, { names: [], onGo: () => null, onClose }))
-    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!
-    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    const first = open('goto-open', goTo)
+    expect(first.getAttribute('aria-modal')).toBe('true')
 
-    const input = dialog.querySelector('input')!
+    const input = first.querySelector('input')!
     expect(document.activeElement).toBe(input)
-    await act(async () => void keydown(input, { key: 'Escape' }))
-    expect(onClose).toHaveBeenCalledTimes(1)
+    keydown(input, { key: 'Escape' })
+    flushSync()
+    expect(mounted!.chrome.dialog).toBeNull()
+    expect(document.activeElement).toBe(opener)
 
+    // Clicking non-focusable card content drops focus to the body.
+    mounted!.chrome.run('goto-open')
+    flushSync()
     ;(document.activeElement as HTMLElement).blur()
-    await act(async () => void keydown(window, { key: 'Escape' }))
-    expect(onClose).toHaveBeenCalledTimes(2)
+    keydown(window, { key: 'Escape' })
+    flushSync()
+    expect(mounted!.chrome.dialog).toBeNull()
 
+    mounted!.chrome.run('goto-open')
+    flushSync()
+    const dialog = mounted!.target.querySelector<HTMLElement>('[role="dialog"]')!
+    const field = dialog.querySelector('input')!
+    // Go stays disabled until a reference is typed, so Cancel is the last control.
     const last = dialog.querySelector<HTMLButtonElement>('button.secondary')!
     last.focus()
-    await act(async () => void keydown(last, { key: 'Tab' }))
-    expect(document.activeElement).toBe(input)
-    await act(async () => void keydown(input, { key: 'Tab', shiftKey: true }))
+    keydown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(field)
+    keydown(field, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(last)
-
-    await act(async () => root!.unmount())
-    root = null
-    expect(document.activeElement).toBe(opener)
   })
 
-  it('Subtotal: focuses the first control on open and returns focus to the opener on close', async () => {
-    const opener = document.createElement('button')
-    document.body.appendChild(opener)
+  it('Subtotal: focuses the first control on open and returns focus to the opener on close', () => {
+    const opener = document.body.appendChild(document.createElement('button'))
     opener.focus()
     const fields = [
       { colIndex: 0, label: 'Region' },
       { colIndex: 1, label: 'Sales' },
     ]
-    const host = await mount(
-      createElement(SubtotalDialog, { fields, onCreate: () => null, onClose: () => {} }),
-    )
-    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!
+    const dialog = open('subtotal-open', { actions: { pivotFields: () => fields } })
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     expect(dialog.contains(document.activeElement)).toBe(true)
-    await act(async () => root!.unmount())
-    root = null
+    mounted!.chrome.closeDialog()
+    flushSync()
     expect(document.activeElement).toBe(opener)
   })
 
-  it('keeps focus on an autoFocus child that is not the first control', async () => {
-    const host = await mount(
-      createElement(AllowEditRangesDialog, {
-        ranges: [{ name: 'Range1', sqref: 'A1:B2' }],
-        defaultRef: 'C3',
-        onApply: () => null,
-        onClose: () => {},
-      }),
-    )
-    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!
+  it('focuses the dialog’s chosen control, not the first one', () => {
+    const dialog = open('allow-edit-ranges-open', {
+      actions: {
+        protectedRanges: () => ({
+          ranges: [{ name: 'Range1', sqref: 'A1:B2', hasPassword: false }],
+          error: null,
+        }),
+      },
+      snapshot: { activeCellA1: 'C3' },
+    })
     const first = dialog.querySelector<HTMLElement>('button, input')!
-    const autoFocused = dialog.querySelectorAll('input')[1]!
+    const chosen = dialog.querySelectorAll('input')[1]!
     expect(document.activeElement).not.toBe(first)
-    expect(document.activeElement).toBe(autoFocused)
+    expect(document.activeElement).toBe(chosen)
+    expect(chosen.value).toBe('C3')
   })
 
-  it('Tab from body (after clicking non-focusable chrome) re-enters the card', async () => {
-    const host = await mount(
-      createElement(GoToDialog, { names: [], onGo: () => null, onClose: () => {} }),
-    )
-    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!
+  it('Tab from body (after clicking non-focusable chrome) re-enters the card', () => {
+    const dialog = open('goto-open', goTo)
     const input = dialog.querySelector('input')!
     const cancel = dialog.querySelector<HTMLButtonElement>('button.secondary')!
     input.blur()
     expect(document.activeElement).toBe(document.body)
-    await act(async () => void keydown(window, { key: 'Tab' }))
+    keydown(window, { key: 'Tab' })
     expect(document.activeElement).toBe(input)
     input.blur()
-    await act(async () => void keydown(window, { key: 'Tab', shiftKey: true }))
+    keydown(window, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(cancel)
+  })
+
+  it('a click on the backdrop cancels; one on the card does not', () => {
+    const dialog = open('goto-open', goTo)
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    flushSync()
+    expect(mounted!.chrome.dialog).not.toBeNull()
+    mounted!.target
+      .querySelector('.dialog-backdrop')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    flushSync()
+    expect(mounted!.chrome.dialog).toBeNull()
   })
 
   it('trapTab swallows Tab when the card has no focusable control', () => {

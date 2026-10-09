@@ -21,7 +21,7 @@ import {
   recordThemeFonts,
   type PageSetupJournalState,
 } from './edit-journal'
-import type { HeaderFooterResult } from './HeaderFooterDialog'
+import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
 import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, rethemeStyles, THEME_PRESETS } from './themes'

@@ -1,7 +1,7 @@
 import { BooleanNumber } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
 
-import { buildCustomFilters } from '../src/renderer/AdvancedFilterDialog'
+import { buildCustomFilters } from '../src/renderer/dialog-models'
 
 describe('buildCustomFilters', () => {
   it('maps two conditions with the and flag and operator values', () => {

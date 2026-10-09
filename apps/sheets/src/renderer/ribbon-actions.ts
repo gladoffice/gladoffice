@@ -68,7 +68,7 @@ import {
 import { applyShowFormulasView, formulaViewSheets } from './formula-view'
 import { t } from './i18n/locale'
 import { requestCellsAction } from './insert-delete-cells'
-import type { CellsMode } from './insert-delete-cells'
+import type { ChromeDialog } from '../chrome/types'
 import { mergeWorkbooksIntoCurrent } from './merge-workbooks'
 import {
   handleOpenSlicerPicker,
@@ -136,11 +136,8 @@ export interface RibbonCommandContext {
   } | null
   setMessage: (message: string) => void
   setChartDialog: (dialog: { kind: ChartDialogKind; editKey: string }) => void
-  setSymbolDialogOpen: (open: boolean) => void
-  openCellsDialog: (mode: CellsMode) => void
-  setScreenshotDialogOpen: (open: boolean) => void
-  setIconsDialogOpen: (open: boolean) => void
-  setEquationDialogOpen: (open: boolean) => void
+  /// Opens one of the chrome's dialogs (Svelte; see src/chrome).
+  openDialog: (dialog: ChromeDialog) => void
   openRecommendedCharts: () => void
   setPendingEdits: (count: number) => void
   visualContext: () => VisualActionContext
@@ -569,19 +566,16 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       openAdvancedFilterDialog(ctx.dataToolsContext())
       return
     case 'insert-symbol':
-      ctx.setSymbolDialogOpen(true)
-      return
-    case 'insert-screenshot':
-      ctx.setScreenshotDialogOpen(true)
+      ctx.openDialog({ kind: 'symbol' })
       return
     case 'recommended-charts-open':
       ctx.openRecommendedCharts()
       return
     case 'insert-icons':
-      ctx.setIconsDialogOpen(true)
+      ctx.openDialog({ kind: 'icons' })
       return
     case 'insert-equation':
-      ctx.setEquationDialogOpen(true)
+      ctx.openDialog({ kind: 'equation' })
       return
     case 'import-csv':
       handleImportCsv(ctx.dataToolsContext())
@@ -995,10 +989,8 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         ctx.setMessage(t('appSelectCellFirst'))
         return
       }
-      requestCellsAction(
-        runtime,
-        command === 'insert-cells' ? 'insert' : 'delete',
-        ctx.openCellsDialog,
+      requestCellsAction(runtime, command === 'insert-cells' ? 'insert' : 'delete', (cellsMode) =>
+        ctx.openDialog({ kind: 'cells', mode: cellsMode }),
       )
       return
     }

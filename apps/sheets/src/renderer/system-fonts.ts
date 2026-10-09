@@ -24,7 +24,13 @@ async function queryFamilies(): Promise<readonly string[]> {
   }
 }
 
-function loadSystemFontFamilies(): Promise<readonly string[]> {
+/** The families an earlier load found (empty before the first). */
+export function cachedSystemFontFamilies(): readonly string[] {
+  return cached ?? []
+}
+
+/** Installed families via the Local Font Access API; call from a user gesture. */
+export function loadSystemFontFamilies(): Promise<readonly string[]> {
   if (cached) return Promise.resolve(cached)
   pending ??= queryFamilies().then((families) => {
     cached = families

@@ -3,10 +3,11 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
-import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
+import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import { App } from '../renderer/App'
 import { LocaleProvider, setModuleLang } from '../renderer/i18n/locale'
 import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/cell-font-fallback'
+import { mountChrome } from '../chrome/mount'
 import { installDocumentFontTail } from './lazy-fonts'
 import { createSheetsBridge } from './bridge'
 import '@gladoffice/ui/tokens.css'
@@ -44,18 +45,35 @@ export async function mountEditor(
   const theme = await context.platform.settings.get('theme', 'system')
   if (theme !== 'system') document.documentElement.setAttribute('data-theme', theme)
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())
-  const root = createRoot(container)
+  container.textContent = ''
+  // The Svelte frame first: Univer starts inside it, and its key listeners must
+  // precede Univer's. React then runs the controller and the panels that stay React.
+  const frame = mountChrome(container, lang)
+  // The island runtime announces a switch as `gladoffice-lang-changed`; the React
+  // LocaleProvider hears the same event, so both halves switch in one task.
+  const stopLang = onShellLanguageChanged((next) => {
+    setModuleLang(next)
+    frame.chrome.lang = next
+  })
+  const reactHost = container.appendChild(document.createElement('div'))
+  const root = createRoot(reactHost)
   root.render(
     React.createElement(LocaleProvider, {
       initial: lang,
-      children: React.createElement(App, { queuedWorkbookAtBoot: true }),
+      children: React.createElement(App, {
+        queuedWorkbookAtBoot: true,
+        chrome: frame.chrome,
+        sheetBody: frame.sheetBody,
+      }),
     }),
   )
   return {
     save: bridge.save,
     focus: () => window.focus(),
     dispose: () => {
+      stopLang()
       root.unmount()
+      frame.destroy()
       bridge.dispose()
     },
   }

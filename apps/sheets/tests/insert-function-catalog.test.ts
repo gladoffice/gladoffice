@@ -2,23 +2,16 @@
  * The Formulas tab's category buttons opened the same unfiltered
  * catalog. They now pass a catalog category, so the categories they advertise
  * have to exist in the catalog (and Financial has to carry real functions).
+ * Modified by GladOffice: reads the chrome's registry and fallback catalog.
  */
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const read = (rel: string) => readFileSync(join(here, '..', rel), 'utf8')
+import { FUNCTION_CATEGORIES } from '../src/chrome/commands'
+import { CATEGORY_LABELS, FALLBACK_CATALOG } from '../src/chrome/function-fallback'
 
-const dialogSrc = read('src/renderer/InsertFunctionDialog.tsx')
-const shellSrc = read('src/renderer/ExcelShell.tsx')
-
-const catalogCategories = new Set([...dialogSrc.matchAll(/category: '([^']+)'/g)].map((m) => m[1]!))
+const catalogCategories = new Set<string>(FALLBACK_CATALOG.map((spec) => spec.category))
 /** Categories the ribbon buttons ask the dialog to open on */
-const requestedCategories = [
-  ...shellSrc.matchAll(/functionCategory\(t\('[^']+'\), '[^']*', '([^']+)'\)/g),
-].map((m) => m[1]!)
+const requestedCategories = FUNCTION_CATEGORIES.map(([, , category]) => category)
 
 describe('Formulas category buttons', () => {
   it('every ribbon category button asks for a real catalog category (or All)', () => {
@@ -35,19 +28,14 @@ describe('Formulas category buttons', () => {
   })
 
   it('Financial resolves to actual financial functions', () => {
-    expect(catalogCategories.has('Financial')).toBe(true)
     for (const fn of ['PMT', 'NPV', 'IRR']) {
-      // whitespace-tolerant: the catalog is prettier-formatted one field per line
-      expect(dialogSrc).toMatch(
-        new RegExp(`name:\\s*'${fn}',\\s*(?:\\n\\s*)?category:\\s*'Financial'`),
-      )
+      expect(FALLBACK_CATALOG.find((spec) => spec.name === fn)?.category).toBe('Financial')
     }
   })
 
   it('every catalog category has a display label', () => {
     for (const cat of catalogCategories) {
-      // keys are quoted only when they need to be ('Date & Time' vs Financial)
-      expect(dialogSrc).toMatch(new RegExp(`'?${cat.replace('&', '&')}'?:\\s*'dlgFnCat`))
+      expect(CATEGORY_LABELS[cat as keyof typeof CATEGORY_LABELS]).toMatch(/^dlgFnCat/)
     }
   })
 })

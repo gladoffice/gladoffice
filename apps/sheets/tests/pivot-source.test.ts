@@ -8,7 +8,7 @@ import {
   pivotFieldOptions,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
-import type { OoXmlPivotConfig } from '../src/renderer/PivotDialog'
+import type { OoXmlPivotConfig } from '../src/renderer/dialog-models'
 import { applyAiPivotAdd } from '../src/renderer/workbook-ops'
 import { createEditJournal } from '../src/renderer/edit-journal'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'

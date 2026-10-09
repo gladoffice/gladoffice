@@ -1,0 +1,133 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: Svelte port of NameManagerDialog.tsx. -->
+<!-- The Name Manager, minimal: list, add, edit (name and refers-to) and delete.
+     Scope is chosen at creation and cannot change afterwards. -->
+<script lang="ts">
+  import type { DefinedNameAction, DefinedNameRow } from '../../renderer/dialog-models'
+  import { getChrome } from '../context'
+  import Dropdown from '../controls/Dropdown.svelte'
+  import Dialog from './Dialog.svelte'
+
+  const chrome = getChrome()
+  const t = $derived(chrome.t)
+  let data = $state.raw(chrome.actions.definedNames())
+  let selected: DefinedNameRow | null = $state.raw(null)
+  let name = $state('')
+  let ref = $state('')
+  let scope = $state('')
+  let error: string | null = $state(null)
+
+  function pick(row: DefinedNameRow): void {
+    selected = row
+    name = row.name
+    ref = row.ref
+    error = null
+  }
+  function reset(): void {
+    selected = null
+    name = ''
+    ref = ''
+  }
+  function run(action: DefinedNameAction): void {
+    error = chrome.actions.definedNameAction(action)
+    data = chrome.actions.definedNames()
+    if (error === null) reset()
+  }
+</script>
+
+<Dialog label={t('dlgNmTitle')} className="name-manager-dialog" onClose={chrome.closeDialog}>
+  <header>{t('dlgNmTitle')}</header>
+  <section class="dialog-body">
+    <table class="name-manager-table">
+      <thead>
+        <tr>
+          <th>{t('dlgNmName')}</th>
+          <th>{t('dlgNmRefersTo')}</th>
+          <th>{t('dlgNmScope')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#if data.names.length === 0}
+          <tr><td colspan="4" class="name-manager-empty">{t('dlgNmNoNames')}</td></tr>
+        {/if}
+        {#each data.names as row (`${row.scopeSheetId ?? ''}!${row.name}`)}
+          <tr
+            class:selected={selected?.name === row.name &&
+              selected.scopeSheetId === row.scopeSheetId}
+            onclick={() => pick(row)}
+          >
+            <td>{row.name}</td>
+            <td>{row.ref}</td>
+            <td>{row.scopeLabel}</td>
+            <td>
+              <button
+                data-tip={t('dlgNmDeleteName')}
+                aria-label={t('dlgNmDeleteName')}
+                onclick={(event) => {
+                  event.stopPropagation()
+                  run({ kind: 'remove', name: row.name, scopeSheetId: row.scopeSheetId })
+                }}>🗑</button
+              >
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    <div class="dialog-grid">
+      <label>
+        {t('dlgNmName')}
+        <input bind:value={name} placeholder="MyRange" />
+      </label>
+      <label>
+        {t('dlgNmRefersTo')}
+        <input bind:value={ref} placeholder="=Sheet1!$A$1:$B$9" />
+      </label>
+      {#if selected === null}
+        <label>
+          {t('dlgNmScope')}
+          <Dropdown
+            ariaLabel={t('dlgNmScope')}
+            value={scope}
+            options={[
+              { value: '', label: t('dlgNmWorkbook') },
+              ...data.sheets.map((sheet) => ({ value: sheet.id, label: sheet.name })),
+            ]}
+            onPick={(value) => (scope = value)}
+          />
+        </label>
+      {/if}
+    </div>
+    {#if error}<p class="dialog-note dialog-error">{error}</p>{/if}
+  </section>
+  <footer class="dialog-actions">
+    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgClose')}</button>
+    {#if selected !== null}
+      <button
+        class="secondary"
+        onclick={() => {
+          reset()
+          error = null
+        }}>{t('dlgNmNew')}</button
+      >
+    {/if}
+    <button
+      class="primary-action"
+      disabled={name.trim() === '' || ref.trim() === ''}
+      onclick={() =>
+        run(
+          selected === null
+            ? { kind: 'add', name: name.trim(), ref: ref.trim(), sheetId: scope || null }
+            : {
+                kind: 'update',
+                originalName: selected.name,
+                scopeSheetId: selected.scopeSheetId,
+                name: name.trim(),
+                ref: ref.trim(),
+              },
+        )}
+    >
+      {selected === null ? t('dlgNmAdd') : t('dlgNmUpdate')}
+    </button>
+  </footer>
+</Dialog>

@@ -145,7 +145,7 @@ import {
   buildCustomFilters,
   type AdvancedFilterColumn,
   type AdvancedFilterCondition,
-} from './AdvancedFilterDialog'
+} from './dialog-models'
 import {
   installCellImages,
   installSparklines,
