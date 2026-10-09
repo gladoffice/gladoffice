@@ -4,6 +4,7 @@
 // JavaScript realm. The template library loads with it, never with the shell.
 import type { EditorContext } from '@gladoffice/platform'
 import type { SemanticRequest } from './export/semantic'
+import type { ArtboardDocument } from './types'
 import type { ArtboardEditorHandle } from './mount'
 
 export async function mountEditor(
@@ -14,7 +15,28 @@ export async function mountEditor(
     import('./mount'),
     import('@gladoffice/templates'),
   ])
-  return mount(container, { ...context, templates: templateLibrary, askAi })
+  return mount(container, { ...context, templates: templateLibrary, askAi, toPptx })
+}
+
+/** A deck as PowerPoint, its pictures from the document itself (nothing is fetched). */
+async function toPptx(doc: ArtboardDocument) {
+  const { exportPptx, loadDataUrl } = await import('@gladoffice/pptx-artboard')
+  const { bytes, notice } = await exportPptx(doc, {
+    // PowerPoint before Microsoft 365 cannot show webp: re-encode it as PNG
+    loadImage: async (src) => {
+      const image = await loadDataUrl(src)
+      if (image?.ext !== 'webp') return image
+      const bitmap = await createImageBitmap(
+        new Blob([image.bytes.slice()], { type: 'image/webp' }),
+      )
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+      canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+      bitmap.close()
+      const png = await canvas.convertToBlob({ type: 'image/png' })
+      return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
+    },
+  })
+  return { bytes, skipped: notice.length }
 }
 
 /** One request to the user's own provider, loaded only when asked. */

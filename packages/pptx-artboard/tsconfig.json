@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "allowJs": true,
+    "paths": {
+      "@gladoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
+      "@gladoffice/artboard/model": ["../artboard/src/model.ts"]
+    }
+  },
+  "include": ["src", "tests"]
+}

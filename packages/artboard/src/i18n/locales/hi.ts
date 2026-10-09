@@ -259,6 +259,10 @@ export default {
   'No notes for this slide': 'इस स्लाइड के लिए कोई नोट्स नहीं हैं',
   'Allow pop-ups to show the slides to your audience':
     'दर्शकों को स्लाइड दिखाने के लिए पॉप-अप की अनुमति दें',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Export…': 'निर्यात करें…',
   'Resize design…': 'डिज़ाइन का आकार बदलें…',
   'Bulk create from spreadsheet…': 'स्प्रेडशीट से थोक में बनाएँ…',

@@ -259,6 +259,10 @@ export default {
   'No notes for this slide': 'لا توجد ملاحظات لهذه الشريحة',
   'Allow pop-ups to show the slides to your audience':
     'اسمح بالنوافذ المنبثقة لعرض الشرائح على الجمهور',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'تعذّر تصدير {count} من العناصر إلى PowerPoint',
   'Export…': 'تصدير…',
   'Resize design…': 'تغيير حجم التصميم…',
   'Bulk create from spreadsheet…': 'إنشاء مجمّع من جدول بيانات…',

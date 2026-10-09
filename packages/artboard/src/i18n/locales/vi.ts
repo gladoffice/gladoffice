@@ -260,6 +260,10 @@ export default {
   'No notes for this slide': 'Trang chiếu này không có ghi chú',
   'Allow pop-ups to show the slides to your audience':
     'Hãy cho phép cửa sổ bật lên để hiển thị trang chiếu cho khán giả',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Slide có thể chỉnh sửa (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'Không thể xuất {count} phần tử sang PowerPoint',
   'Export…': 'Xuất…',
   'Resize design…': 'Đổi kích thước thiết kế…',
   'Bulk create from spreadsheet…': 'Tạo hàng loạt từ bảng tính…',

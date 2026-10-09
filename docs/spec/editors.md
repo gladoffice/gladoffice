@@ -93,8 +93,12 @@ provider is configured.
   - **PPTX import:** `pptx-engine` maps slides, shapes, text runs, images, tables (as
     groups) and backgrounds into the artboard model. Anything it cannot represent is
     listed in an import report.
-  - **PPTX export:** maps back through `pptx-engine`. It is native `.oab` that
-    round-trips losslessly.
+  - **PPTX export:** maps back through `pptx-engine` (`packages/pptx-artboard`, mapping
+    in [pptx-mapping.md](pptx-mapping.md)); `.oab` stays the lossless format. A deck's
+    Export dialog starts on PowerPoint. Step 2 writes the slide size and order,
+    backgrounds, text boxes with every run's style, pictures with crop, flips and
+    rotation (webp re-encoded as PNG) and speaker notes; elements it cannot write yet
+    (shapes, lines, groups) are counted in a notice, never dropped silently.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
@@ -117,6 +121,8 @@ provider is configured.
   - `complex pptx offers compatibility mode`
   - `per-run text styles survive save and export`
   - `a deck shows a slide rail and speaker notes, and notes survive save`
+  - `a deck exports as PowerPoint`
+  - `export uses 6350 EMU per px`
 
 ## PDF (`.pdf`)
 

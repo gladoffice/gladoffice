@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  createDocument,
+  createImage,
+  createText,
+  docFromTemplate,
+  type Template,
+} from '@gladoffice/artboard/model'
+import { getSlideNotes, openPptx, type TextElement as PptxText } from '@gladoffice/pptx-engine'
+import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { exportPptx, type LoadImage } from '../src/index'
+
+const repo = resolve(import.meta.dirname, '../../..')
+// template pictures are `asset:<file>` in the catalogue
+const loadImage: LoadImage = async (src) => {
+  const name = /^asset:(.+)$/.exec(src)?.[1]
+  if (!name) return null
+  return {
+    bytes: new Uint8Array(readFileSync(resolve(repo, 'packages/templates/assets/img', name))),
+    ext: name.split('.').pop()!,
+  }
+}
+const texts = (opened: Awaited<ReturnType<typeof openPptx>>, i: number) =>
+  opened.deck.slides[i]!.elements.filter(
+    (e): e is PptxText => e.type === 'text' || e.type === 'shape',
+  )
+    .flatMap((e) => (e.text?.paragraphs ?? []).map((p) => p.runs.map((r) => r.text).join('')))
+    .filter(Boolean)
+
+describe('PPTX export', () => {
+  it('export uses 6350 EMU per px', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Talk' })
+    doc.pages[0]!.elements.push(
+      createText({ text: 'Title', fontSize: 88, x: 100, y: 200, width: 800, height: 120 }),
+    )
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    expect(opened.deck.size).toMatchObject({ cx: 12192000, cy: 6858000 })
+    const title = opened.deck.slides[0]!.elements[0] as PptxText
+    expect(title.transform.offset).toMatchObject({ x: 635000, y: 1270000, cx: 5080000 })
+    expect(title.text!.paragraphs[0]!.runs[0]!.fontSize).toBe(44)
+  })
+
+  it('per-run text styles survive save and export', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Runs' })
+    const text = createText({
+      x: 0,
+      y: 0,
+      width: 1000,
+      height: 200,
+      fontSize: 40,
+      fontFamily: 'Inter',
+      color: '#222222',
+    })
+    text.paragraphs = [
+      {
+        runs: [
+          { text: 'Plain ' },
+          { text: 'bold', fontWeight: 700 },
+          { text: ' red', color: '#ff0000', italic: true },
+          {
+            text: ' wide',
+            letterSpacing: 0.1,
+            underline: true,
+            strike: true,
+            fontFamily: 'Fraunces',
+            fontSize: 60,
+          },
+        ],
+      },
+    ]
+    doc.pages[0]!.elements.push(text)
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const runs = (opened.deck.slides[0]!.elements[0] as PptxText).text!.paragraphs[0]!.runs
+    expect(runs.map((r) => r.text)).toEqual(['Plain ', 'bold', ' red', ' wide'])
+    expect(runs[0]).toMatchObject({ fontSize: 20, fontFamily: 'Inter', color: '#222222' })
+    expect(runs[1]!.bold).toBe(true)
+    expect(runs[2]).toMatchObject({ italic: true, color: '#FF0000' })
+    expect(runs[3]).toMatchObject({
+      underline: true,
+      strike: true,
+      fontFamily: 'Fraunces',
+      fontSize: 30,
+    })
+    expect(runs[3]!.letterSpacing).toBeCloseTo(3, 1)
+  })
+
+  it('backgrounds, pictures with their crop, and speaker notes', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Mixed' })
+    doc.pages[0]!.background = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#112233', offset: 0 },
+        { color: '#445566', offset: 1 },
+      ],
+    }
+    doc.pages[0]!.notes = 'Say hello'
+    const png = readFileSync(resolve(repo, 'apps/web/public/icon-192.png'))
+    const picture = createImage({
+      src: 'data:image/png;base64,' + png.toString('base64'),
+      x: 10,
+      y: 20,
+      width: 400,
+      height: 200,
+      naturalAspect: 1,
+      cropScale: 1,
+      cropX: 0.5,
+      cropY: 0.5,
+    })
+    doc.pages[0]!.elements.push(picture)
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const slide = opened.deck.slides[0]!
+    expect(slide.elements.some((e) => e.type === 'picture')).toBe(true)
+    const pic = slide.elements.find((e) => e.type === 'picture') as {
+      srcRect?: { t: number; b: number }
+    }
+    // a square image cover-fit into a 2:1 box loses a quarter at top and bottom
+    expect(pic.srcRect?.t).toBeCloseTo(0.25, 2)
+    expect(pic.srcRect?.b).toBeCloseTo(0.25, 2)
+    expect(getSlideNotes(opened.archive, slide.path)).toBe('Say hello')
+  })
+
+  it('a template becomes a deck and exports a valid pptx', async () => {
+    const template = JSON.parse(
+      readFileSync(
+        resolve(
+          repo,
+          'packages/templates/templates/presentation-tidal-marsh-restoration-report-g2262.json',
+        ),
+        'utf8',
+      ),
+    ) as Template
+    const doc = docFromTemplate(template)
+    const result = await exportPptx(doc, { loadImage })
+    const opened = await openPptx(result.bytes)
+    expect(opened.deck.slides).toHaveLength(doc.pages.length)
+    expect(texts(opened, 0).join(' ')).toContain('The tide came back')
+    expect(
+      opened.deck.slides[0]!.elements.filter((e) => e.type === 'picture').length,
+    ).toBeGreaterThan(0)
+    // what this step cannot export yet is named, not silently dropped
+    expect(result.notice.some((n) => n.kind === 'shape')).toBe(true)
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+})

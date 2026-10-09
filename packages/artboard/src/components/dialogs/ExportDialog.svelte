@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import {
     Check,
     ClipboardCopy,
@@ -9,6 +10,7 @@
     FileText,
     Image,
     PenTool,
+    Presentation,
     Sparkles,
   } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -27,7 +29,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
 
-  type Format = 'png' | 'jpeg' | 'pdf' | 'html' | 'svg' | 'oab'
+  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'html' | 'svg' | 'oab'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -65,6 +67,22 @@
 
   const close = () => (ui.dialog = null)
   const config = getEditorConfig()
+  // a deck exports to PowerPoint first, when the host can write it
+  const formats = $derived(
+    config.toPptx && resolveKind(doc) === 'deck'
+      ? [
+          {
+            id: 'pptx' as const,
+            title: 'PowerPoint',
+            caption: 'Editable slides (.pptx)',
+            icon: Presentation,
+          },
+          ...FORMATS,
+        ]
+      : FORMATS,
+  )
+  // …and starts on it
+  if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
 
   // Web & App: the user's AI provider rebuilds the design as semantic, responsive code
   let generating = $state(false)
@@ -126,7 +144,18 @@
     try {
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
-      if (format === 'html') {
+      if (format === 'pptx') {
+        if (!config.toPptx) return
+        const { bytes, skipped } = await config.toPptx(doc)
+        saved = await save(
+          new Blob([bytes.slice()], {
+            type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          }),
+          `${name}.pptx`,
+        )
+        if (saved && skipped)
+          toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+      } else if (format === 'html') {
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
         saved = await save(await exportHtml(doc, kind), `${name}-html.zip`)
@@ -209,7 +238,7 @@
 
 <Modal open={ui.dialog === 'export'} onClose={close} title={t('Export')}>
   <div class="grid grid-cols-2 gap-2">
-    {#each FORMATS as f (f.id)}
+    {#each formats as f (f.id)}
       {@const selected = format === f.id}
       <button
         type="button"

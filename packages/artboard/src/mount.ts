@@ -37,6 +37,8 @@ export interface ArtboardEditorContext extends EditorContext {
   ai?: boolean
   /** spec: ask the host to run a command it owns (Ctrl/Cmd+S sends `save`) */
   request?: (command: HostCommand) => void
+  /** PowerPoint export of a deck (the island provides it) */
+  toPptx?: EditorConfig['toPptx']
   /** the user's AI provider, for "Generate semantic code" (the island provides it) */
   askAi?: (request: SemanticRequest) => Promise<string>
   /** template catalog for the Templates panel and for `template` below */
@@ -110,6 +112,7 @@ export async function mountEditor(
           })
       : undefined,
     askAi: context.askAi,
+    toPptx: context.toPptx,
     saveExport: context.exportFile
       ? async (blob, name) =>
           context.exportFile!({

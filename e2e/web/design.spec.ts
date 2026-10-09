@@ -297,3 +297,31 @@ test('a design made from a template is named after it', async ({ page }) => {
   await designReady(page)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(/^Untitled/)
 })
+
+test('a deck exports as PowerPoint', async ({ page }, testInfo) => {
+  await page
+    .locator('.templates-section')
+    .getByRole('button', { name: 'Presentation', exact: true })
+    .click()
+  await page
+    .getByRole('dialog', { name: 'All templates' })
+    .getByTestId('template-card')
+    .first()
+    .click()
+  const frame = await designReady(page)
+  const slides = await frame.locator('[data-slide-rail] [data-page-thumb]').count()
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  const next = page.waitForEvent('download')
+  // a deck starts on PowerPoint
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/\.pptx$/)
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  const { unzipSync } = await import('fflate')
+  const names = Object.keys(unzipSync(new Uint8Array(await readFile(path))))
+  expect(names).toContain('ppt/presentation.xml')
+  expect(names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(slides)
+})

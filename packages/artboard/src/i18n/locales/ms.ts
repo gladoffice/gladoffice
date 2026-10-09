@@ -259,6 +259,10 @@ export default {
   'No notes for this slide': 'Tiada nota untuk slaid ini',
   'Allow pop-ups to show the slides to your audience':
     'Benarkan pop timbul untuk menunjukkan slaid kepada khalayak',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} elemen tidak dapat dieksport ke PowerPoint',
   'Export…': 'Eksport…',
   'Resize design…': 'Ubah saiz reka bentuk…',
   'Bulk create from spreadsheet…': 'Cipta pukal daripada hamparan…',

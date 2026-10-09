@@ -261,6 +261,10 @@ export default {
   'No notes for this slide': 'No hay notas para esta diapositiva',
   'Allow pop-ups to show the slides to your audience':
     'Permite las ventanas emergentes para mostrar las diapositivas al público',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Diapositivas editables (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'No se pudieron exportar {count} elementos a PowerPoint',
   'Export…': 'Exportar…',
   'Resize design…': 'Cambiar tamaño del diseño…',
   'Bulk create from spreadsheet…': 'Creación en lote desde hoja de cálculo…',

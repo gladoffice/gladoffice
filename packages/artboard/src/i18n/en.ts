@@ -257,6 +257,10 @@ export const en = {
   'No notes for this slide': 'No notes for this slide',
   'Allow pop-ups to show the slides to your audience':
     'Allow pop-ups to show the slides to your audience',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Editable slides (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} elements could not be exported to PowerPoint',
   'Generate semantic code': 'Generate semantic code',
   'Generating code…': 'Generating code…',
   'Responsive HTML and CSS written by your AI provider, opened as code':

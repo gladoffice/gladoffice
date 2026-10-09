@@ -261,6 +261,10 @@ export default {
   'No notes for this slide': 'Brak notatek do tego slajdu',
   'Allow pop-ups to show the slides to your audience':
     'Zezwól na wyskakujące okna, aby pokazać slajdy publiczności',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Edytowalne slajdy (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'Nie udało się wyeksportować do PowerPointa elementów: {count}',
   'Export…': 'Eksportuj…',
   'Resize design…': 'Zmień rozmiar projektu…',
   'Bulk create from spreadsheet…': 'Utwórz zbiorczo z arkusza kalkulacyjnego…',

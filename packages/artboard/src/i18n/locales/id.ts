@@ -260,6 +260,10 @@ export default {
   'No notes for this slide': 'Tidak ada catatan untuk slide ini',
   'Allow pop-ups to show the slides to your audience':
     'Izinkan pop-up untuk menampilkan slide kepada audiens',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Slide yang dapat diedit (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} elemen tidak dapat diekspor ke PowerPoint',
   'Export…': 'Ekspor…',
   'Resize design…': 'Ubah ukuran desain…',
   'Bulk create from spreadsheet…': 'Buat massal dari spreadsheet…',

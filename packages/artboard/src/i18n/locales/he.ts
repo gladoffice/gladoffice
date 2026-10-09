@@ -258,6 +258,10 @@ export default {
   'No notes for this slide': 'אין הערות לשקופית זו',
   'Allow pop-ups to show the slides to your audience':
     'אפשרו חלונות קופצים כדי להציג את השקופיות לקהל',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Export…': 'ייצוא…',
   'Resize design…': 'שינוי גודל העיצוב…',
   'Bulk create from spreadsheet…': 'יצירה בכמות גדולה מגיליון אלקטרוני…',

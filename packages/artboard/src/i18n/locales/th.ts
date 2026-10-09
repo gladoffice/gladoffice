@@ -257,6 +257,10 @@ export default {
   'Larger text': 'ข้อความใหญ่ขึ้น',
   'No notes for this slide': 'ไม่มีบันทึกย่อสำหรับสไลด์นี้',
   'Allow pop-ups to show the slides to your audience': 'อนุญาตป็อปอัปเพื่อแสดงสไลด์ให้ผู้ชมดู',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'ส่งออกองค์ประกอบ {count} รายการไปยัง PowerPoint ไม่ได้',
   'Export…': 'ส่งออก…',
   'Resize design…': 'ปรับขนาดดีไซน์…',
   'Bulk create from spreadsheet…': 'สร้างเป็นชุดจากสเปรดชีต…',
