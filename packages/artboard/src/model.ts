@@ -11,7 +11,10 @@ export {
   createText,
   createImage,
   createShape,
+  createLine,
   docFromTemplate,
 } from './utils/factory'
 export { cropGeometry } from './utils/crop'
+export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
+export { SHAPES, shapeById } from './data/shapes'

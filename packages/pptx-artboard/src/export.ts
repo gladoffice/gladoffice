@@ -10,7 +10,11 @@ import {
   type CanvasElement,
   type Fill,
   type ImageElement,
+  type LineCap,
+  type LineElement,
+  type ShapeElement,
   type TextElement,
+  shapeById,
 } from '@gladoffice/artboard/model'
 import {
   addElement,
@@ -20,7 +24,9 @@ import {
   insertBlankSlide,
   openPptx,
   savePptx,
+  setElementFill,
   setElementTextBodyProps,
+  setShapeCustomGeometry,
   setSlideBackground,
   setSlideNotes,
   setSlideSize,
@@ -31,6 +37,7 @@ import {
   type SlideElement,
   type TextRun,
 } from '@gladoffice/pptx-engine'
+import { pathToCustGeom } from './svg-path'
 import { emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -66,20 +73,149 @@ function rotate(el: SlideElement, degrees: number): void {
   el.dirtyTransform = true
 }
 
+/** A colour with the element's opacity folded into its alpha. */
+function withOpacity(css: string, opacity: number): string | null {
+  const color = hexColor(css)
+  if (!color) return null
+  const alpha = (color.length === 9 ? parseInt(color.slice(7), 16) / 255 : 1) * opacity
+  return alpha >= 0.999
+    ? color.slice(0, 7)
+    : color.slice(0, 7) +
+        Math.round(alpha * 255)
+          .toString(16)
+          .padStart(2, '0')
+          .toUpperCase()
+}
+
+function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null {
+  const stops = fill.stops.flatMap((s) => {
+    const color = hexColor(s.color)
+    return color ? [{ pos: s.offset, color }] : []
+  })
+  if (stops.length < 2) return null
+  return {
+    stops,
+    ...(fill.type === 'radial' ? { radial: true } : { angle: ooxmlAngle(fill.angle) }),
+  }
+}
+
 function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
   if (typeof fill === 'string') {
     const color = hexColor(fill)
     if (color) setSlideBackground(opened, slide, color)
     return
   }
-  const patch: GradientFillPatch = {
-    stops: fill.stops.flatMap((s) => {
-      const color = hexColor(s.color)
-      return color ? [{ pos: s.offset, color }] : []
-    }),
-    ...(fill.type === 'radial' ? { radial: true } : { angle: ooxmlAngle(fill.angle) }),
+  const patch = gradient(fill)
+  if (patch) setSlideBackground(opened, slide, patch)
+}
+
+const DASH = { solid: undefined, dashed: 'dash', dotted: 'sysDot' } as const
+
+/** Only shapes that look the same at any aspect map to presets; the rest are freeforms. */
+const PRESETS: Record<
+  string,
+  {
+    kind: 'rect' | 'ellipse' | 'triangle' | 'rtTriangle' | 'diamond' | 'roundRect'
+    adjustments?: Record<string, number>
   }
-  if (patch.stops.length >= 2) setSlideBackground(opened, slide, patch)
+> = {
+  rect: { kind: 'rect' },
+  circle: { kind: 'ellipse' },
+  triangle: { kind: 'triangle' },
+  'right-triangle': { kind: 'rtTriangle' },
+  diamond: { kind: 'diamond' },
+  pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
+}
+
+function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
+  const preset = PRESETS[el.shapeId]
+  const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
+  const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
+  const box = offset(el)
+  const added = addElement(slide, {
+    kind: preset?.kind ?? 'rect',
+    offset: box,
+    ...(preset?.adjustments ? { adjustments: preset.adjustments } : {}),
+    ...(solid ? { fillColor: solid } : {}),
+    ...(stroke ? { stroke: { color: stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } } : {}),
+    ...(el.flipH ? { flipH: true } : {}),
+    ...(el.flipV ? { flipV: true } : {}),
+  })
+  // freeforms first: replacing the geometry resets pending patches
+  if (!preset) {
+    const def = shapeById(el.shapeId)
+    setShapeCustomGeometry(
+      slide,
+      added.id,
+      pathToCustGeom(def.pathFor?.(el.width, el.height) ?? def.path, box.cx, box.cy),
+    )
+  }
+  if (stroke && el.strokeStyle && DASH[el.strokeStyle]) {
+    added.stroke = {
+      fill: { type: 'solid', color: stroke.slice(0, 7) },
+      width: emu(el.strokeWidth),
+      dash: DASH[el.strokeStyle],
+    }
+    added.dirtyStroke = true
+  }
+  rotate(added, el.rotation)
+  if (typeof el.fill !== 'string') {
+    const patch = gradient(el.fill)
+    if (patch) setElementFill(opened, slide, added.id, patch)
+  }
+}
+
+/** Arrowheads PowerPoint can draw; square and bar caps have no equivalent. */
+const ENDS: Partial<Record<LineCap, 'arrow' | 'triangle' | 'oval'>> = {
+  arrow: 'arrow',
+  triangle: 'triangle',
+  circle: 'oval',
+}
+
+function line(slide: Slide, el: LineElement): void {
+  const head = ENDS[el.startCap]
+  const tail = ENDS[el.endCap]
+  const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
+  const added = addElement(slide, {
+    kind: head && tail ? 'lineArrowDouble' : head || tail ? 'lineArrow' : 'line',
+    // the segment runs through the middle of the element's box
+    offset: { x: emu(el.x), y: emu(el.y + el.height / 2), cx: Math.max(1, emu(el.width)), cy: 0 },
+    stroke: { color, widthEmu: emu(el.strokeWidth) },
+    // an arrow only at the start points the other way
+    ...(head && !tail ? { flipH: true } : {}),
+  })
+  // the engine writes triangles; name the actual ends in the new fragment
+  let xml = added.anchor.originalXml
+  if (head && tail) xml = xml.replace('<a:headEnd type="triangle"', `<a:headEnd type="${head}"`)
+  if (tail || head)
+    xml = xml.replace('<a:tailEnd type="triangle"', `<a:tailEnd type="${tail ?? head}"`)
+  added.anchor.originalXml = xml
+  if (DASH[el.strokeStyle]) {
+    added.stroke = { ...added.stroke!, dash: DASH[el.strokeStyle] }
+    added.dirtyStroke = true
+  }
+  rotate(added, el.rotation)
+}
+
+/** A group's children in page coordinates: its offset and rotation folded in. */
+function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElement[] {
+  const cx = group.x + group.width / 2
+  const cy = group.y + group.height / 2
+  const angle = (group.rotation * Math.PI) / 180
+  return group.children.flatMap((child) => {
+    const ox = group.x + child.x + child.width / 2 - cx
+    const oy = group.y + child.y + child.height / 2 - cy
+    const px = cx + ox * Math.cos(angle) - oy * Math.sin(angle)
+    const py = cy + ox * Math.sin(angle) + oy * Math.cos(angle)
+    const placed = {
+      ...child,
+      x: px - child.width / 2,
+      y: py - child.height / 2,
+      rotation: child.rotation + group.rotation,
+      opacity: child.opacity * group.opacity,
+    } as CanvasElement
+    return placed.type === 'group' ? flatten(placed) : [placed]
+  })
 }
 
 /** Every run written in full: the blank master has no text styles to inherit. */
@@ -159,10 +295,14 @@ export async function exportPptx(
   for (const [index, page] of doc.pages.entries()) {
     const slide = opened.deck.slides[index]!
     background(opened, slide, page.background)
-    for (const el of page.elements) {
-      if (el.hidden) continue
+    const elements = page.elements.flatMap((el) => (el.type === 'group' ? flatten(el) : [el]))
+    for (const el of elements) {
+      // hidden elements, and picture frames still waiting for a picture, have nothing to show
+      if (el.hidden || (el.type === 'image' && !el.src)) continue
       const name = el.name ?? el.id
       if (el.type === 'text') text(slide, el)
+      else if (el.type === 'shape') shape(opened, slide, el)
+      else if (el.type === 'line') line(slide, el)
       else if (el.type === 'image') {
         if (!(await picture(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })

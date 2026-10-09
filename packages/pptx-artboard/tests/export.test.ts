@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 import {
   createDocument,
   createImage,
+  createLine,
+  createShape,
   createText,
   docFromTemplate,
   type Template,
@@ -123,6 +125,87 @@ describe('PPTX export', () => {
     expect(getSlideNotes(opened.archive, slide.path)).toBe('Say hello')
   })
 
+  it('library shapes export as presets or custom geometry', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Shapes' })
+    doc.pages[0]!.elements.push(
+      createShape({ shapeId: 'rect', fill: '#ff0000', x: 0, y: 0, width: 100, height: 50 }),
+      createShape({ shapeId: 'circle', fill: '#00ff0080', x: 200, y: 0, width: 100, height: 100 }),
+      createShape({
+        shapeId: 'star',
+        fill: '#0000ff',
+        stroke: '#111111',
+        strokeWidth: 4,
+        strokeStyle: 'dashed',
+        x: 400,
+        y: 0,
+        width: 120,
+        height: 120,
+        rotation: 30,
+      }),
+    )
+    const result = await exportPptx(doc)
+    expect(result.notice).toEqual([])
+    const els = (await openPptx(result.bytes)).deck.slides[0]!.elements as PptxText[]
+    expect(els.map((e) => e.presetGeometry ?? (e.customGeometry ? 'custom' : '?'))).toEqual([
+      'rect',
+      'ellipse',
+      'custom',
+    ])
+    expect(els[0]!.fill).toMatchObject({ type: 'solid', color: '#FF0000' })
+    expect(els[2]!.stroke?.dash).toBe('dash')
+    expect(els[2]!.transform.rot).toBe(30 * 60000)
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('lines keep their length, arrowheads and angle', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Lines' })
+    doc.pages[0]!.elements.push(
+      createLine({
+        x: 100,
+        y: 100,
+        width: 300,
+        height: 24,
+        endCap: 'arrow',
+        startCap: 'circle',
+        rotation: 45,
+        stroke: '#123456',
+        strokeWidth: 6,
+      }),
+    )
+    const result = await exportPptx(doc)
+    const line = (await openPptx(result.bytes)).deck.slides[0]!.elements[0] as PptxText
+    expect(line.transform.offset).toMatchObject({
+      x: 100 * 6350,
+      y: 112 * 6350,
+      cx: 300 * 6350,
+      cy: 0,
+    })
+    expect(line.transform.rot).toBe(45 * 60000)
+    expect(line.stroke).toMatchObject({
+      width: 6 * 6350,
+      headEnd: { type: 'oval' },
+      tailEnd: { type: 'arrow' },
+    })
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+
+  it('groups flatten with their children where they were', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Group' })
+    const child = createShape({ shapeId: 'rect', x: 10, y: 20, width: 100, height: 100 })
+    doc.pages[0]!.elements.push({
+      ...createShape({}),
+      type: 'group',
+      x: 500,
+      y: 300,
+      width: 300,
+      height: 300,
+      children: [child],
+    } as never)
+    const result = await exportPptx(doc)
+    const el = (await openPptx(result.bytes)).deck.slides[0]!.elements[0] as PptxText
+    expect(el.transform.offset).toMatchObject({ x: 510 * 6350, y: 320 * 6350 })
+  })
+
   it('a template becomes a deck and exports a valid pptx', async () => {
     const template = JSON.parse(
       readFileSync(
@@ -141,8 +224,8 @@ describe('PPTX export', () => {
     expect(
       opened.deck.slides[0]!.elements.filter((e) => e.type === 'picture').length,
     ).toBeGreaterThan(0)
-    // what this step cannot export yet is named, not silently dropped
-    expect(result.notice.some((n) => n.kind === 'shape')).toBe(true)
+    // shapes and lines export too; only the SVG picture needs the browser to rasterise it
+    expect(result.notice.map((n) => n.kind)).toEqual(['image-source'])
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 })

@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  createDocument,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+  docFromTemplate,
+  resolveStyle,
+  textParagraphs,
+  type CanvasElement,
+  type Template,
+  type TextElement,
+} from '@gladoffice/artboard/model'
+import { exportPptx, importPptx, type LoadImage } from '../src/index'
+
+const repo = resolve(import.meta.dirname, '../../..')
+const fixture = (name: string) =>
+  new Uint8Array(readFileSync(resolve(repo, 'packages/pptx-engine/tests/fixtures', name)))
+const loadImage: LoadImage = async (src) => {
+  const name = /^asset:(.+)$/.exec(src)?.[1]
+  if (!name) return null
+  return {
+    bytes: new Uint8Array(readFileSync(resolve(repo, 'packages/templates/assets/img', name))),
+    ext: name.split('.').pop()!,
+  }
+}
+
+const flat = (els: CanvasElement[]): CanvasElement[] =>
+  els.flatMap((e) => (e.type === 'group' ? [e, ...flat(e.children)] : [e]))
+const texts = (els: CanvasElement[]) => flat(els).filter((e): e is TextElement => e.type === 'text')
+
+describe('PPTX import', () => {
+  it('pptx corpus imports with a report and no crash', async () => {
+    const corpus: Uint8Array[] = [
+      fixture('01_standard_business.pptx'),
+      fixture('05_unicode_cjk_emoji.pptx'),
+      new Uint8Array(readFileSync(resolve(repo, 'fixtures/blank/blank.pptx'))),
+    ]
+    const template = JSON.parse(
+      readFileSync(
+        resolve(
+          repo,
+          'packages/templates/templates/presentation-tidal-marsh-restoration-report-g2262.json',
+        ),
+        'utf8',
+      ),
+    ) as Template
+    corpus.push((await exportPptx(docFromTemplate(template), { loadImage })).bytes)
+    for (const bytes of corpus) {
+      const { doc, report } = await importPptx(bytes, { name: 'Deck' })
+      expect(doc.kind).toBe('deck')
+      expect(doc.pages.length).toBeGreaterThan(0)
+      expect(Array.isArray(report.items)).toBe(true)
+      for (const item of report.items) {
+        expect(['info', 'approx', 'lost']).toContain(item.severity)
+        expect(item.count).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('placeholder deck imports with inherited styles', async () => {
+    const { doc, report } = await importPptx(fixture('01_standard_business.pptx'), {
+      name: '01_standard_business',
+    })
+    expect(doc).toMatchObject({ width: 1920, height: 1080, name: '01_standard_business' })
+    const all = texts(doc.pages[0]!.elements)
+    // the title inherits 44 pt from the master title style: 88 px
+    const title = all.find((t) => t.fontSize === 88)
+    expect(title?.text.length).toBeGreaterThan(0)
+    expect(all.some((t) => t.color.toUpperCase() === '#888888')).toBe(true)
+    // placeholders are flattened, which the report says once
+    expect(report.items.some((i) => i.code === 'placeholder.flattened')).toBe(true)
+  })
+
+  it('exported deck re-imports to the same document', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Round trip' })
+    doc.kind = 'deck'
+    doc.pages[0]!.background = '#102030'
+    doc.pages[0]!.notes = 'Speaker notes'
+    const text = createText({
+      x: 100,
+      y: 80,
+      width: 900,
+      height: 140,
+      fontSize: 64,
+      fontFamily: 'Inter',
+      color: '#ffffff',
+      autoHeight: false,
+    })
+    text.paragraphs = [
+      { runs: [{ text: 'Hello ' }, { text: 'world', fontWeight: 700, color: '#ff8800' }] },
+      { runs: [{ text: 'Second line, in italics', italic: true }] },
+    ]
+    text.text = 'Hello world\nSecond line, in italics'
+    const shape = createShape({
+      shapeId: 'circle',
+      fill: '#00aa55',
+      x: 1200,
+      y: 300,
+      width: 400,
+      height: 300,
+      rotation: 15,
+    })
+    const line = createLine({
+      x: 200,
+      y: 700,
+      width: 600,
+      height: 24,
+      stroke: '#ffcc00',
+      strokeWidth: 6,
+      endCap: 'arrow',
+      rotation: 10,
+    })
+    const png = readFileSync(resolve(repo, 'apps/web/public/icon-192.png'))
+    const picture = createImage({
+      src: 'data:image/png;base64,' + png.toString('base64'),
+      x: 1300,
+      y: 700,
+      width: 300,
+      height: 300,
+      naturalAspect: 1,
+    })
+    doc.pages[0]!.elements.push(text, shape, line, picture)
+    const { doc: back } = await importPptx((await exportPptx(doc)).bytes, { name: 'Round trip' })
+    const page = back.pages[0]!
+    expect(page.background).toBe('#102030')
+    expect(page.notes).toBe('Speaker notes')
+    const [t, s, l, p] = page.elements
+    expect(t).toMatchObject({ type: 'text', fontSize: 64, fontFamily: 'Inter', color: '#ffffff' })
+    // the base style may differ (import picks the most common one); every run looks the same
+    const looks = (el: TextElement) =>
+      textParagraphs(el).map((q) => q.runs.map((r) => ({ text: r.text, ...resolveStyle(el, r) })))
+    expect(looks(t as TextElement)).toEqual(looks(text))
+    for (const [a, b] of [
+      [t, text],
+      [s, shape],
+      [l, line],
+      [p, picture],
+    ] as const) {
+      for (const k of ['x', 'y', 'width', 'rotation'] as const)
+        expect(Math.abs(a![k] - b[k]), `${b.type}.${k}`).toBeLessThanOrEqual(1)
+    }
+    expect(Math.abs(s!.height - shape.height)).toBeLessThanOrEqual(1)
+    expect(s).toMatchObject({ type: 'shape', shapeId: 'circle', fill: '#00aa55' })
+    expect(l).toMatchObject({ type: 'line', stroke: '#ffcc00', strokeWidth: 6, endCap: 'arrow' })
+    expect(p).toMatchObject({ type: 'image' })
+    expect((p as { src: string }).src).toMatch(/^data:image\/png;base64,/)
+  })
+})

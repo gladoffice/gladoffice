@@ -199,12 +199,12 @@ Connectors parse into a `TextElement` with a line preset (E/parse.ts:692-720). T
 node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 `isConnectorPreset` is at R/preset-geometry.ts:15.
 
-| pptx                         | Artboard                                                                                            | Class / notes                                                                                                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `line`, `straightConnector1` | `LineElement` (A/types.ts:219): the segment runs horizontally through the box centre and is rotated | (a). The endpoints are the box corners `(x,y)` and `(x+w,y+h)`, swapped by `flipH`/`flipV` and rotated by `rot`. Keep the centre; `width = hypot(w,h)`; `rotation = atan2(dy,dx)`; `height = max(strokeWidth, 2)`. |
-| Arrowheads                   | `stroke.headEnd`/`tailEnd` (E/types.ts:88) → `startCap`/`endCap`                                    | (a) `triangle`→`triangle`, `arrow`→`arrow`, `oval`→`circle`. `stealth` → `triangle`, approx. `diamond` → none, approx. Head and tail sizes are approx.                                                             |
-| Bent and curved connectors   | stroke-only `ShapeElement.path` from `line.points`/`bezier`                                         | (b). Without it: a straight line between the endpoints, approx.                                                                                                                                                    |
-| Connection sites             | `connection` (E/types.ts:486)                                                                       | none                                                                                                                                                                                                               | (c) info. The line no longer follows the shapes it connects. |
+| pptx                         | Artboard                                                                                            | Class / notes                                                                                                                                                                                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `line`, `straightConnector1` | `LineElement` (A/types.ts:219): the segment runs horizontally through the box centre and is rotated | (a). The endpoints are the box corners `(x,y)` and `(x+w,y+h)`, swapped by `flipH`/`flipV` and rotated by `rot`. Keep the centre; `width = hypot(w,h)`; `rotation = atan2(dy,dx)`; `height = max(24, 4 × strokeWidth)`, the artboard's line box, which leaves room for the arrowheads. |
+| Arrowheads                   | `stroke.headEnd`/`tailEnd` (E/types.ts:88) → `startCap`/`endCap`                                    | (a) `triangle`→`triangle`, `arrow`→`arrow`, `oval`→`circle`. `stealth` → `triangle`, approx. `diamond` → none, approx. Head and tail sizes are approx.                                                                                                                                 |
+| Bent and curved connectors   | stroke-only `ShapeElement.path` from `line.points`/`bezier`                                         | (b). Without it: a straight line between the endpoints, approx.                                                                                                                                                                                                                        |
+| Connection sites             | `connection` (E/types.ts:486)                                                                       | none                                                                                                                                                                                                                                                                                   | (c) info. The line no longer follows the shapes it connects. |
 
 ### Pictures
 
@@ -533,23 +533,21 @@ the pptx engines stay out of the initial bundle; check with
 
 ```
 packages/pptx-artboard/src/
-  units.ts          EMU_PER_PX = 6350, pt↔px, spc↔em, angles, colour normalisation
-  svg-path.ts       SVG d → absolute M/L/C/Q/Z (arcs as cubics); path ↔ CustGeomPath
-  import/
-    deck.ts         openPptx → ArtboardDocument + ImportReport (pages, size, background, notes, transitions)
-    text.ts         TextElement + Paragraph[] → artboard TextElement (runs, base style, normalizeText)
-    shapes.ts       presets, custom geometry, lines/connectors, groups, decorations
-    pictures.ts     bytes → data URL, crop, metafile callback
-    tables.ts       TableRenderNode → group
-    animations.ts   SlideAnimation[] → ElementAnimation
-  export/
-    deck.ts         ArtboardDocument → Uint8Array (blank deck, slide size, slides, save)
-    text.ts         artboard text → Paragraph[] / NewElementOptions
-    shapes.ts       shapes, lines, groups, custom geometry
-    pictures.ts     bytes, rasterisation, crop, radius, opacity
-  report.ts         ImportReport, compatReasons(opened)
-  index.ts          importPptx(bytes, opts), exportPptx(doc, opts), compatReasons
+  units.ts          EMU_PER_PX = 6350, pt↔px, colours, angles
+  svg-path.ts       SVG d → absolute M/L/C/Q/Z (arcs as cubics) → CustGeomPath
+  import.ts         openPptx + render tree → ArtboardDocument + ImportReport
+  export.ts         ArtboardDocument → .pptx bytes + ExportNotice
+  index.ts          importPptx(bytes, opts), exportPptx(doc, opts)
 ```
+
+One file per direction while each stays readable; split one when it no longer does.
+The compatibility check (`compatReasons`) joins in step 5.
+
+The first import slice has no `TextElement.verticalAlign` yet. A middle- or
+bottom-anchored body is placed where the render tree's layout puts its text, with
+`autoHeight` on, and the report says `text.vertical-align` (approx). `importPptx`
+takes an optional `metrics` (`FontMetricsProvider`) so the browser can lay text out with
+real font metrics instead of the heuristic ones.
 
 `importPptx` needs `normalizeText` and `textParagraphs` (A/text/runs.ts), `cropGeometry`
 (A/utils/crop.ts) and id creation (A/utils/id.ts) at runtime. `@gladoffice/artboard`'s `.`
