@@ -12,10 +12,19 @@ import {
   resolveStyle,
   textParagraphs,
   type CanvasElement,
+  type ShapeElement,
   type Template,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { exportPptx, importPptx, type LoadImage } from '../src/index'
+import {
+  addElement,
+  createBlankPptx,
+  openPptx,
+  savePptx,
+  setShapeCustomGeometry,
+  type TextElement as PptxShape,
+} from '@gladoffice/pptx-engine'
+import { compatReasons, exportPptx, importPptx, type LoadImage } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const fixture = (name: string) =>
@@ -187,5 +196,40 @@ describe('PPTX import', () => {
     const title = texts(doc.pages[0]!.elements).find((t) => t.fontSize === 88)!
     // python-pptx titles are centred vertically in a fixed box
     expect(title).toMatchObject({ autoHeight: false, verticalAlign: 'middle' })
+  })
+
+  it('pptx presets and freeforms import as paths', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const slide = opened.deck.slides[0]!
+    const box = (x: number) => ({ x: x * 6350, y: 0, cx: 400 * 6350, cy: 200 * 6350 })
+    addElement(slide, { kind: 'rightArrow', offset: box(0), fillColor: '#FF0000' })
+    addElement(slide, { kind: 'roundRect', offset: box(500), fillColor: '#00FF00' })
+    addElement(slide, { kind: 'rect', offset: box(1000), fillColor: '#0000FF' })
+    const freeform = slide.elements.at(-1)!
+    setShapeCustomGeometry(slide, freeform.id, {
+      w: 400 * 6350,
+      h: 200 * 6350,
+      cmds: [
+        { op: 'M', pts: [0, 0] },
+        { op: 'L', pts: [400 * 6350, 100 * 6350] },
+        { op: 'L', pts: [0, 200 * 6350] },
+        { op: 'Z', pts: [] },
+      ],
+    })
+    const bytes = await savePptx(opened)
+    expect(compatReasons(await openPptx(bytes))).toEqual([])
+    const [arrow, rounded, triangle] = (await importPptx(bytes)).doc.pages[0]!
+      .elements as ShapeElement[]
+    expect(arrow).toMatchObject({ shapeId: 'arrow-right', fill: '#ff0000' })
+    expect(arrow!.path).toMatch(/^M[\d. ]+L/)
+    // rounded corners keep their radius as arcs; the freeform keeps its points
+    expect(rounded!.path).toMatch(/A/)
+    expect(triangle!.path).toBe('M0 0L100 50L0 100Z')
+    // and back out: the path becomes custom geometry with the same points
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Paths' })
+    doc.pages[0]!.elements.push({ ...triangle!, x: 0, y: 0 })
+    const again = await openPptx((await exportPptx(doc)).bytes)
+    const geometry = (again.deck.slides[0]!.elements[0] as PptxShape).customGeometry
+    expect(geometry).toBeTruthy()
   })
 })

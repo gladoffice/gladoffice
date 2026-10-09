@@ -173,7 +173,6 @@ export default {
   compat_table: '結合された表のセル',
   compat_text: '縦書きテキストまたはテキストの段組み',
   compat_3d: '3D 図形',
-  compat_freeform: 'フリーフォーム図形',
   compat_animation: '強調・終了・モーションパスのアニメーション',
   compat_morph: 'Morph 画面切り替え',
 } satisfies ShellStrings

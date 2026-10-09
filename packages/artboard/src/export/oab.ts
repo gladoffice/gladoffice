@@ -55,6 +55,8 @@ const EFFECTS = new Set([
 ])
 const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
+/** a shape path: SVG path commands and numbers only, and not too long */
+const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
 
 /** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
@@ -87,6 +89,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
         sanitizeParagraphs(el)
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
+      }
+      if (el.type === 'shape') {
+        if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
+          delete el.path
+        if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
       }
       if (el.type === 'group') visit(el.children)
     }

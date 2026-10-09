@@ -178,7 +178,6 @@ export default {
   compat_table: 'verbundene Tabellenzellen',
   compat_text: 'vertikaler Text oder Textspalten',
   compat_3d: '3D-Formen',
-  compat_freeform: 'Freiformen',
   compat_animation: 'Hervorhebungs-, Ausgangs- und Pfadanimationen',
   compat_morph: 'der Morph-Übergang',
 } satisfies ShellStrings

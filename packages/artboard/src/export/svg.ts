@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
-import { shapeById } from '../data/shapes'
+import { shapeGeometry } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import type {
   ArtboardDocument,
@@ -160,18 +160,14 @@ function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: num
 }
 
 function shapeSvg(el: ShapeElement, defs: Defs): string {
-  const def = shapeById(el.shapeId)
-  const d = scalePath(
-    def.pathFor ? def.pathFor(el.width, el.height) : def.path,
-    el.width / 100,
-    el.height / 100,
-  )
+  const geometry = shapeGeometry(el)
+  const d = scalePath(geometry.d, el.width / 100, el.height / 100)
   const dash = el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : null
   const stroke =
     el.strokeWidth > 0
       ? ` stroke="${esc(el.stroke ?? '#000')}" stroke-width="${n(el.strokeWidth)}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
       : ''
-  return `<g${shadowFilter(defs, el.shadow)}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${def.fillRule ? ` fill-rule="${def.fillRule}"` : ''}${stroke}/></g>`
+  return `<g${shadowFilter(defs, el.shadow)}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''}${stroke}/></g>`
 }
 
 function filterCss(el: ImageElement): string {

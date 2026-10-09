@@ -172,7 +172,6 @@ export default {
   compat_table: 'scalone komórki tabeli',
   compat_text: 'tekst pionowy lub kolumny tekstu',
   compat_3d: 'kształty 3D',
-  compat_freeform: 'dowolne kształty',
   compat_animation: 'animacje wyróżnienia, wyjścia i ścieżki ruchu',
   compat_morph: 'przejście Morph',
 } satisfies ShellStrings

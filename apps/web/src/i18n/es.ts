@@ -174,7 +174,6 @@ export default {
   compat_table: 'celdas de tabla combinadas',
   compat_text: 'texto vertical o columnas de texto',
   compat_3d: 'formas 3D',
-  compat_freeform: 'formas libres',
   compat_animation: 'animaciones de énfasis, salida y trayectoria de movimiento',
   compat_morph: 'la transición Morph',
 } satisfies ShellStrings

@@ -171,7 +171,6 @@ export default {
   compat_table: 'ô bảng đã hợp nhất',
   compat_text: 'văn bản dọc hoặc cột văn bản',
   compat_3d: 'hình dạng 3D',
-  compat_freeform: 'hình dạng tự do',
   compat_animation: 'hoạt ảnh nhấn mạnh, thoát và đường di chuyển',
   compat_morph: 'hiệu ứng chuyển tiếp Morph',
 } satisfies ShellStrings

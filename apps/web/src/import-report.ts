@@ -13,7 +13,6 @@ export const COMPAT_KEYS: Record<string, ShellKey> = {
   'complex-table': 'compat_table',
   'text-layout': 'compat_text',
   'shape-3d': 'compat_3d',
-  'custom-geometry': 'compat_freeform',
   animation: 'compat_animation',
   morph: 'compat_morph',
 }

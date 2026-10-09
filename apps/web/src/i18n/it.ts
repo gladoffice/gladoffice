@@ -173,7 +173,6 @@ export default {
   compat_table: 'celle di tabella unite',
   compat_text: 'testo verticale o colonne di testo',
   compat_3d: 'forme 3D',
-  compat_freeform: 'forme a mano libera',
   compat_animation: 'animazioni di enfasi, uscita e percorso di movimento',
   compat_morph: 'la transizione Morph',
 } satisfies ShellStrings

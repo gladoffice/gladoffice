@@ -24,6 +24,15 @@ describe('scalePath', () => {
 describe('pageToSvg', () => {
   const doc = () => createDocument({ width: 400, height: 300 })
 
+  it('a shape draws its own path and exports it', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({ shapeId: 'circle', path: 'M0 0H100L50 100Z', width: 200, height: 100 }),
+    )
+    // the path wins over the library shape and stretches with the box
+    expect(parse(pageToSvg(d, 0)).querySelector('path')!.getAttribute('d')).toBe('M0 0H200L100 100Z')
+  })
+
   it('a fixed-height text box aligns its text top, middle or bottom', () => {
     const baseline = (verticalAlign?: 'top' | 'middle' | 'bottom', autoHeight = false) => {
       const d = doc()

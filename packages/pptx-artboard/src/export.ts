@@ -17,7 +17,7 @@ import {
   type LineElement,
   type ShapeElement,
   type TextElement,
-  shapeById,
+  shapeGeometry,
 } from '@gladoffice/artboard/model'
 import {
   addElement,
@@ -137,7 +137,8 @@ const PRESETS: Record<
 }
 
 function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
-  const preset = PRESETS[el.shapeId]
+  // a shape with its own path is always a freeform
+  const preset = el.path ? undefined : PRESETS[el.shapeId]
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
   const box = offset(el)
@@ -152,12 +153,7 @@ function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
   })
   // freeforms first: replacing the geometry resets pending patches
   if (!preset) {
-    const def = shapeById(el.shapeId)
-    setShapeCustomGeometry(
-      slide,
-      added.id,
-      pathToCustGeom(def.pathFor?.(el.width, el.height) ?? def.path, box.cx, box.cy),
-    )
+    setShapeCustomGeometry(slide, added.id, pathToCustGeom(shapeGeometry(el).d, box.cx, box.cy))
   }
   if (stroke && el.strokeStyle && DASH[el.strokeStyle]) {
     added.stroke = {

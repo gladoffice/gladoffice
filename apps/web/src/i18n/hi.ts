@@ -170,7 +170,6 @@ export default {
   compat_table: 'मर्ज की गई तालिका कक्ष',
   compat_text: 'वर्टिकल टेक्स्ट या टेक्स्ट कॉलम',
   compat_3d: '3D आकृतियाँ',
-  compat_freeform: 'फ़्रीफ़ॉर्म आकृतियाँ',
   compat_animation: 'ज़ोर, निकास और गति-पथ एनिमेशन',
   compat_morph: 'Morph ट्रांज़िशन',
 } satisfies ShellStrings

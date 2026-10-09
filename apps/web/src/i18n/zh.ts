@@ -162,7 +162,6 @@ export default {
   compat_table: '合并的表格单元格',
   compat_text: '竖排文本或文本分栏',
   compat_3d: '3D 形状',
-  compat_freeform: '自由形状',
   compat_animation: '强调、退出和动作路径动画',
   compat_morph: 'Morph 切换',
 } satisfies ShellStrings

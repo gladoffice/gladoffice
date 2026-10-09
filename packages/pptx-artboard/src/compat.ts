@@ -9,9 +9,7 @@ import {
   type SlideElement,
   type TableElement,
   type TextBody,
-  type TextElement,
 } from '@gladoffice/pptx-engine'
-import { isConnectorPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render'
 
 export type CompatCode =
   | 'chart'
@@ -22,7 +20,6 @@ export type CompatCode =
   | 'complex-table'
   | 'text-layout'
   | 'shape-3d'
-  | 'custom-geometry'
   | 'animation'
   | 'morph'
 
@@ -52,17 +49,6 @@ const complexTable = (t: TableElement) =>
     ),
   )
 
-/** A preset the renderer resolves to nothing would draw as a plain box. */
-const unresolvedPreset = (el: TextElement) =>
-  !!el.presetGeometry &&
-  el.presetGeometry !== 'rect' &&
-  el.presetGeometry !== 'roundRect' &&
-  el.presetGeometry !== 'ellipse' &&
-  el.presetGeometry !== 'line' &&
-  !isConnectorPreset(el.presetGeometry) &&
-  presetPolygon(el.presetGeometry, 100, 100, el.adjust) == null &&
-  presetPath(el.presetGeometry, 100, 100, el.adjust) == null
-
 function elementCode(el: SlideElement): CompatCode | null {
   switch (el.type) {
     case 'chart':
@@ -83,8 +69,6 @@ function elementCode(el: SlideElement): CompatCode | null {
       if (textLayout(el.text)) return 'text-layout'
       if (el.scene3d && ((el.scene3d.extrusionEmu ?? 0) > 0 || el.scene3d.bevelTop))
         return 'shape-3d'
-      // until ShapeElement.path ships (pptx-mapping, Model extensions 4)
-      if (el.customGeometry || unresolvedPreset(el)) return 'custom-geometry'
       return null
     default:
       return null

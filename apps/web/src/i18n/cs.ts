@@ -172,7 +172,6 @@ export default {
   compat_table: 'sloučené buňky tabulky',
   compat_text: 'svislý text nebo sloupce textu',
   compat_3d: '3D tvary',
-  compat_freeform: 'volné tvary',
   compat_animation: 'animace zdůraznění, zmizení a po dráze',
   compat_morph: 'přechod Morph',
 } satisfies ShellStrings

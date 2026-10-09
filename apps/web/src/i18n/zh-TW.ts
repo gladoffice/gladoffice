@@ -162,7 +162,6 @@ export default {
   compat_table: '合併的表格儲存格',
   compat_text: '垂直文字或文字欄',
   compat_3d: '3D 圖案',
-  compat_freeform: '自由形狀',
   compat_animation: '強調、結束與移動路徑動畫',
   compat_morph: 'Morph 轉場',
 } satisfies ShellStrings

@@ -172,7 +172,6 @@ export default {
   compat_table: 'sel tabel yang digabung',
   compat_text: 'teks vertikal atau kolom teks',
   compat_3d: 'bentuk 3D',
-  compat_freeform: 'bentuk bebas',
   compat_animation: 'animasi penekanan, keluar, dan jalur gerak',
   compat_morph: 'transisi Morph',
 } satisfies ShellStrings

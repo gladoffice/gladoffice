@@ -571,3 +571,19 @@ const byId = new Map(SHAPES.map((s) => [s.id, s]))
 export function shapeById(id: string): ShapeDef {
   return byId.get(id) ?? SHAPES[0]
 }
+
+/** What a shape element draws in the 0 0 100 100 viewBox: its own path, else its library shape's. */
+export function shapeGeometry(el: {
+  shapeId: string
+  path?: string
+  fillRule?: 'evenodd'
+  width: number
+  height: number
+}): { d: string; fillRule?: 'evenodd' } {
+  if (el.path) return { d: el.path, ...(el.fillRule ? { fillRule: el.fillRule } : {}) }
+  const def = shapeById(el.shapeId)
+  return {
+    d: def.pathFor ? def.pathFor(el.width, el.height) : def.path,
+    ...(def.fillRule ? { fillRule: def.fillRule } : {}),
+  }
+}

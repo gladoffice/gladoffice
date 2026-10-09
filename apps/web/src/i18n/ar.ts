@@ -167,7 +167,6 @@ export default {
   compat_table: 'خلايا الجدول المدمجة',
   compat_text: 'النص العمودي أو أعمدة النص',
   compat_3d: 'الأشكال ثلاثية الأبعاد',
-  compat_freeform: 'الأشكال الحرة',
   compat_animation: 'رسوم التأكيد والخروج ومسار الحركة المتحركة',
   compat_morph: 'انتقال Morph',
 } satisfies ShellStrings
