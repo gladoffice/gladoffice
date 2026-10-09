@@ -253,7 +253,7 @@ describe('PPTX import', () => {
     doc.pages[0]!.elements.push(text)
     const { doc: back, report } = await importPptx((await exportPptx(doc)).bytes)
     const t = back.pages[0]!.elements[0] as TextElement
-    expect(textParagraphs(t).map(({ runs, ...p }) => p)).toEqual([
+    expect(textParagraphs(t).map(({ runs: _runs, ...p }) => p)).toEqual([
       { align: 'center', spaceAfter: 24 },
       { spaceBefore: 12 },
       { level: 1 },

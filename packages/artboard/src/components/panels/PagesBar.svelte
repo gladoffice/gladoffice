@@ -46,9 +46,8 @@
   }
   $effect(() => {
     if (!vertical || !rail) return
-    rail
-      .querySelectorAll('[data-page-thumb]')
-      [editor.pageIndex]?.scrollIntoView({ block: 'nearest' })
+    const thumbs = rail.querySelectorAll('[data-page-thumb]')
+    thumbs[editor.pageIndex]?.scrollIntoView({ block: 'nearest' })
   })
 
   const endDrag = () => {
@@ -60,7 +59,7 @@
     'flex h-5 w-5 items-center justify-center rounded bg-surface/90 text-ink-600 shadow-sm'
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   bind:this={rail}
   data-page-strip={vertical ? undefined : ''}
