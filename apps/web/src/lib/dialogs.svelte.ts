@@ -27,12 +27,17 @@ export function askClose(name: string): Promise<CloseAnswer> {
  * Continue button calls `start` inside that trusted click, before any await.
  */
 export function askSaveGesture(file: OfficeFile, saveAs: boolean): Promise<OfficeFile> {
+  return askGesture(file.name, () => platform.files.save(file, { saveAs }))
+}
+
+/** Ask for a click before an action that opens a save picker after a long wait. */
+export function askGesture<T>(name: string, run: () => Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     dialogs.saveReady = {
-      name: file.name,
+      name,
       start() {
         dialogs.saveReady = undefined
-        platform.files.save(file, { saveAs }).then(resolve, reject)
+        run().then(resolve, reject)
       },
       cancel() {
         dialogs.saveReady = undefined

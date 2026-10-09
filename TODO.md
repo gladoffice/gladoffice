@@ -30,7 +30,8 @@
 
 - [ ] 回归，优先修复（README「Fix first」）：
   - [x] Design：生成多尺寸副本、⌘K、File 菜单（Claude，已修，带测试）
-  - Design 及所有编辑器：导出改走平台保存，Tauri 下需要（阶段 10）
+  - [x] Design 导出改走外壳的平台保存（`files.export`，桌面版用原生对话框，不进最近文件）（Claude）
+  - 其他孤岛（Sheets/Slides/PDF）的导出若仍直接下载，桌面版同样需要改走 `context.exportFile`（阶段 10，Codex）
   - Docs：比较文档；打印、导出 HTML、偏好设置、快捷键这几项缺入口；缩放快捷键（Codex，6b 时一并处理）
   - Slides 兼容模式：浏览器桥缺 12 个方法（Codex）
   - PDF：GenOffice 独有的 28 项（Codex）

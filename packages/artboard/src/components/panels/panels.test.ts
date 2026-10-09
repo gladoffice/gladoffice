@@ -40,6 +40,7 @@ beforeAll(() => {
 
 let dispose: (() => void) | undefined
 afterEach(() => {
+  exportFile = undefined
   stored.clear()
   dispose?.()
   dispose = undefined
@@ -48,9 +49,12 @@ afterEach(() => {
 
 const stored = new Map<string, unknown>()
 
+let exportFile: ReturnType<typeof vi.fn> | undefined
+
 async function open() {
   const host = document.body.appendChild(document.createElement('div'))
   const context = {
+    ...(exportFile ? { exportFile } : {}),
     platform: {
       settings: {
         get: async (key: string, fallback: unknown) =>
@@ -293,5 +297,33 @@ describe('design panels', () => {
     item('Crop image').click()
     flushSync()
     expect(editor.croppingId).toBe('front')
+  })
+
+  it('exports go to the host to save, and a closed save dialog keeps the export open', async () => {
+    exportFile = vi.fn(async () => false)
+    const { button } = await open()
+    ui.dialog = 'export'
+    flushSync()
+    const dialog = () => document.body.querySelector('[role="dialog"]')
+    ;[...dialog()!.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.title === 'Export as Project file')!
+      .click()
+    flushSync()
+    const exportButton = () =>
+      [...dialog()!.querySelectorAll<HTMLButtonElement>('button')].find(
+        (b) => b.textContent?.trim() === 'Export',
+      )!
+    exportButton().click()
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
+    const [file] = exportFile.mock.calls[0]! as [{ name: string; mimeType: string; bytes: Uint8Array }]
+    expect(file.name).toMatch(/\.oab$/)
+    expect(new TextDecoder().decode(file.bytes)).toContain('"pages"')
+    // the user closed the save dialog: nothing was exported, the dialog stays
+    await tick()
+    expect(ui.dialog).toBe('export')
+    exportFile.mockResolvedValue(true)
+    exportButton().click()
+    await vi.waitFor(() => expect(ui.dialog).toBeNull())
+    void button
   })
 })

@@ -36,7 +36,7 @@ import { BackgroundCaptureDeferred } from '../capture-state'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
 import { theme } from './theme.svelte'
-import { askClose, askSaveGesture } from './dialogs.svelte'
+import { askClose, askGesture, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 
 export interface SessionTab {
@@ -231,6 +231,33 @@ function saveWithUserGesture(file: OfficeFile, saveAs: boolean): Promise<OfficeF
   return askSaveGesture(file, saveAs)
 }
 
+function exportWithUserGesture(file: OfficeFile): Promise<'file-system' | 'download'> {
+  const nativePicker =
+    typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
+  if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
+    return platform.files.export(file)
+  return askGesture(file.name, () => platform.files.export(file))
+}
+
+/** An editor's export: saved by the shell, which tells the editor how it went. */
+async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Promise<void> {
+  try {
+    const method = await exportWithUserGesture(file)
+    notify(
+      method === 'download'
+        ? t('downloadStartedFor', { name: file.name })
+        : t('savedName', { name: file.name }),
+    )
+    tab.send({ type: 'exported', requestId, outcome: 'saved' })
+  } catch (error) {
+    tab.send(
+      isPlatformCancellation(error)
+        ? { type: 'exported', requestId, outcome: 'canceled' }
+        : { type: 'exported', requestId, outcome: 'failed', message: messageForError(error) },
+    )
+  }
+}
+
 export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   if (!tab.mounted || tab.saving) return false
   tab.saving = true
@@ -405,6 +432,8 @@ function receive(tab: Tab, data: EditorToShell): void {
         else request.reject(new Error(data.message))
       }
     } else if (data.type === 'failed') tab.failure = data.message
+  } else if (data.type === 'export') {
+    void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'dropped-files') {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {

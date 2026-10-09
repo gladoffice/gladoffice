@@ -210,17 +210,61 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return records.map(copyOfficeFile)
   }
 
+  async function chooseTarget(name: string, operation: string): Promise<BrowserFileHandle> {
+    try {
+      return await pickers().showSaveFilePicker!.call(pickers(), { suggestedName: name })
+    } catch (error) {
+      if (isPlatformCancellation(error)) throw new PlatformCancelledError(operation, error)
+      throw error
+    }
+  }
+
+  async function writeTarget(handle: BrowserFileHandle, bytes: Uint8Array): Promise<void> {
+    if (
+      handle.queryPermission &&
+      (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted'
+    ) {
+      const permission = await handle.requestPermission?.({ mode: 'readwrite' })
+      if (permission !== 'granted')
+        throw new PlatformError(
+          'Write permission was denied. Your document remains open. Use Save As to choose another destination.',
+          'permission-denied',
+          'Save file',
+        )
+    }
+    const writer = await handle.createWritable()
+    try {
+      await writer.write(new Uint8Array(bytes))
+      await writer.close()
+    } catch (error) {
+      // Aborting keeps the previous on-disk file intact when the browser supports it.
+      try {
+        await writer.abort?.(error)
+      } catch (abortError) {
+        emit({
+          type: 'error',
+          operation: 'Abort incomplete save',
+          error: platformError(abortError, 'Abort incomplete save'),
+        })
+      }
+      throw error
+    }
+  }
+
+  /** An export (a PNG, a zip…): written where the user picks, or downloaded; never a recent file. */
+  async function exportFile(file: OfficeFile): Promise<SaveResult['method']> {
+    if (pickers().showSaveFilePicker) {
+      await writeTarget(await chooseTarget(file.name, 'Export file'), file.bytes)
+      return 'file-system'
+    }
+    await (options.download ?? downloadFile)(copyOfficeFile(file))
+    return 'download'
+  }
+
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
     let handle: BrowserFileHandle | undefined
     const picker = pickers().showSaveFilePicker
-    const selectTarget = async () => {
-      try {
-        return await picker!.call(pickers(), { suggestedName: input.name })
-      } catch (error) {
-        if (isPlatformCancellation(error)) throw new PlatformCancelledError('Save file', error)
-        throw error
-      }
-    }
+    const selectTarget = () => chooseTarget(input.name, 'Save file')
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && picker) {
       handle = await selectTarget()
@@ -233,35 +277,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     if (handle) {
-      if (
-        handle.queryPermission &&
-        (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted'
-      ) {
-        const permission = await handle.requestPermission?.({ mode: 'readwrite' })
-        if (permission !== 'granted')
-          throw new PlatformError(
-            'Write permission was denied. Your document remains open. Use Save As to choose another destination.',
-            'permission-denied',
-            'Save file',
-          )
-      }
-      const writer = await handle.createWritable()
-      try {
-        await writer.write(new Uint8Array(file.bytes))
-        await writer.close()
-      } catch (error) {
-        // Aborting keeps the previous on-disk file intact when the browser supports it.
-        try {
-          await writer.abort?.(error)
-        } catch (abortError) {
-          emit({
-            type: 'error',
-            operation: 'Abort incomplete save',
-            error: platformError(abortError, 'Abort incomplete save'),
-          })
-        }
-        throw error
-      }
+      await writeTarget(handle, file.bytes)
       handles.set(file.id, handle)
       method = 'file-system'
     } else {
@@ -316,6 +332,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         void pending.then(cleanup, cleanup)
         return pending
       },
+      export: (file) => visible('Export file', () => exportFile(copyOfficeFile(file))),
       get: (id) =>
         visible('Read file', async () => {
           const entry = await storage.get<StoredFile>('files', id)

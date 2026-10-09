@@ -10,6 +10,11 @@ import { applyDocumentLanguage } from './language'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
+/** exports waiting for the shell to save them */
+const exports = new Map<
+  string,
+  { resolve: (saved: boolean) => void; reject: (error: Error) => void }
+>()
 
 interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -134,6 +139,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       } catch (error) {
         send({ type: 'failed', requestId: data.requestId, message: messageForError(error) })
       }
+    } else if (data.type === 'exported') {
+      const settle = exports.get(data.requestId)
+      exports.delete(data.requestId)
+      if (data.outcome === 'failed') settle?.reject(new Error(data.message))
+      else settle?.resolve(data.outcome === 'saved')
     } else if (data.type === 'saved')
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', {
@@ -174,6 +184,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onTitle: (title: string) => send({ type: 'title', title }),
       request: (command) => send({ type: 'command', command }),
       openNew: (file) => send({ type: 'new-document', kind: message.kind, file }),
+      exportFile: (file) =>
+        new Promise<boolean>((resolve, reject) => {
+          const requestId = crypto.randomUUID()
+          exports.set(requestId, { resolve, reject })
+          send({ type: 'export', requestId, file })
+        }),
     })
     if (disposed) {
       handle?.dispose()
