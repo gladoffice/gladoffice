@@ -260,6 +260,10 @@ export default {
   'No notes for this slide': 'K tomuto snímku nejsou žádné poznámky',
   'Allow pop-ups to show the slides to your audience':
     'Povolte vyskakovací okna, aby se snímky zobrazily publiku',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'Do PowerPointu se nepodařilo exportovat tolik prvků: {count}',
   'Export…': 'Exportovat…',
   'Resize design…': 'Změnit velikost návrhu…',
   'Bulk create from spreadsheet…': 'Hromadně vytvořit z tabulky…',

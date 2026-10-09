@@ -261,6 +261,10 @@ export default {
   'No notes for this slide': 'Нет заметок к этому слайду',
   'Allow pop-ups to show the slides to your audience':
     'Разрешите всплывающие окна, чтобы показывать слайды зрителям',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Редактируемые слайды (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    'Не удалось экспортировать в PowerPoint элементов: {count}',
   'Export…': 'Экспорт…',
   'Resize design…': 'Изменить размер дизайна…',
   'Bulk create from spreadsheet…': 'Массовое создание из таблицы…',

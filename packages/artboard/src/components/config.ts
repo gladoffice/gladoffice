@@ -53,6 +53,11 @@ export interface EditorConfig {
    * the user closed the dialog. Without it, exports download directly.
    */
   saveExport?: (blob: Blob, name: string) => Promise<boolean>
+  /**
+   * a deck as PowerPoint (`@gladoffice/pptx-artboard`, loaded by the host on demand);
+   * `skipped` counts the elements the file could not hold. Hidden without it.
+   */
+  toPptx?: (doc: ArtboardDocument) => Promise<{ bytes: Uint8Array; skipped: number }>
   /** open generated code next to the design (the host's Code & Text) */
   onOpenCode?: (name: string, html: string) => void
   /** persistence for the uploads library; uploads last one session without it */

@@ -260,6 +260,10 @@ export default {
   'No notes for this slide': 'このスライドにノートはありません',
   'Allow pop-ups to show the slides to your audience':
     '聴衆にスライドを表示するには、ポップアップを許可してください',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': '編集できるスライド (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} 個の要素を PowerPoint に書き出せませんでした',
   'Export…': '書き出し…',
   'Resize design…': 'デザインのサイズ変更…',
   'Bulk create from spreadsheet…': 'スプレッドシートから一括作成…',

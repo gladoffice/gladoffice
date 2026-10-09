@@ -259,6 +259,10 @@ export default {
   'No notes for this slide': '이 슬라이드에는 노트가 없습니다',
   'Allow pop-ups to show the slides to your audience':
     '청중에게 슬라이드를 표시하려면 팝업을 허용하세요',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '요소 {count}개를 PowerPoint로 내보내지 못했습니다',
   'Export…': '내보내기…',
   'Resize design…': '디자인 크기 조정…',
   'Bulk create from spreadsheet…': '스프레드시트로 일괄 만들기…',

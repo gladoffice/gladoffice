@@ -260,6 +260,10 @@ export default {
   'No notes for this slide': 'Aucune note pour cette diapositive',
   'Allow pop-ups to show the slides to your audience':
     'Autorisez les fenêtres contextuelles pour montrer les diapositives à votre public',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Diapositives modifiables (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} éléments n’ont pas pu être exportés vers PowerPoint',
   'Export…': 'Exporter…',
   'Resize design…': 'Redimensionner le design…',
   'Bulk create from spreadsheet…': 'Création en masse depuis un tableur…',

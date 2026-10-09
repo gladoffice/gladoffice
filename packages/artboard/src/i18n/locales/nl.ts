@@ -261,6 +261,10 @@ export default {
   'No notes for this slide': 'Geen notities voor deze dia',
   'Allow pop-ups to show the slides to your audience':
     'Sta pop-ups toe om de dia’s aan je publiek te tonen',
+  PowerPoint: 'PowerPoint',
+  'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
+  '{count} elements could not be exported to PowerPoint':
+    '{count} elementen konden niet naar PowerPoint worden geëxporteerd',
   'Export…': 'Exporteren…',
   'Resize design…': 'Ontwerp aanpassen…',
   'Bulk create from spreadsheet…': 'Bulksgewijs maken vanuit spreadsheet…',
