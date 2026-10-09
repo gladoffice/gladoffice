@@ -1054,7 +1054,6 @@ export const fr = {
   appShapeWedgeEllipseCallout: 'Bulle ovale',
   appShapeCloudCallout: 'Bulle en forme de nuage',
   appIcons: 'Icônes',
-  appScreenshot: "Capture d'écran",
   appGroupCheckbox: 'Case à cocher',
   appGroupCharts: 'Graphiques',
   appRecommendedCharts: 'Graphiques recommandés',

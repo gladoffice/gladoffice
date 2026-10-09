@@ -992,7 +992,6 @@ export const ms = {
   appShapeWedgeEllipseCallout: 'Petak bual bujur',
   appShapeCloudCallout: 'Petak bual awan',
   appIcons: 'Ikon',
-  appScreenshot: 'Tangkapan skrin',
   appGroupCheckbox: 'Kotak semak',
   appGroupCharts: 'Carta',
   appRecommendedCharts: 'Carta Disyorkan',

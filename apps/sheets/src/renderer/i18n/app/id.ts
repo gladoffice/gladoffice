@@ -992,7 +992,6 @@ export const id = {
   appShapeWedgeEllipseCallout: 'Keterangan oval',
   appShapeCloudCallout: 'Keterangan awan',
   appIcons: 'Ikon',
-  appScreenshot: 'Cuplikan layar',
   appGroupCheckbox: 'Kotak centang',
   appGroupCharts: 'Bagan',
   appRecommendedCharts: 'Bagan yang Direkomendasikan',

@@ -1041,7 +1041,6 @@ export const de = {
   appShapeWedgeEllipseCallout: 'Ovale Legende',
   appShapeCloudCallout: 'Wolkenförmige Legende',
   appIcons: 'Symbole',
-  appScreenshot: 'Bildschirmfoto',
   appGroupCheckbox: 'Kontrollkästchen',
   appGroupCharts: 'Diagramme',
   appRecommendedCharts: 'Empfohlene Diagramme',

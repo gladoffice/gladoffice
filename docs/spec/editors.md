@@ -52,9 +52,9 @@ provider is configured.
   frame.
 - **Stays React, for now:** the AI panel and selection prompt (phase 9b), the
   find-and-replace panel (it registers with Univer's layout and find services), the
-  watch window, slicer and timeline panels and the chart format panes (floating grid
-  layers that edit workbook objects), and the grid overlays (charts, pictures,
-  cross-highlight, trace arrows, validation lists).
+  watch window, the slicer and timeline panels with their field pickers, and the chart
+  format panes (floating grid layers that edit workbook objects), and the grid overlays
+  (charts, pictures, cross-highlight, trace arrows, validation lists).
 - **Strings.** The chrome reuses the Sheets dictionaries (`zh` defines the key set, 21
   languages). A string the dictionaries lack goes into `src/chrome/strings.ts` (English
   source) with one shard per language under `src/chrome/i18n/`.

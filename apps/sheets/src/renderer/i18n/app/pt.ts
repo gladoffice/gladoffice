@@ -1031,7 +1031,6 @@ export const pt = {
   appShapeWedgeEllipseCallout: 'Texto explicativo oval',
   appShapeCloudCallout: 'Texto explicativo em nuvem',
   appIcons: 'Ícones',
-  appScreenshot: 'Captura de tela',
   appGroupCheckbox: 'Caixa de seleção',
   appGroupCharts: 'Gráficos',
   appRecommendedCharts: 'Gráficos Recomendados',

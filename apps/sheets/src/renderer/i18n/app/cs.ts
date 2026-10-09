@@ -994,7 +994,6 @@ export const cs = {
   appShapeWedgeEllipseCallout: 'Oválná bublina',
   appShapeCloudCallout: 'Bublina ve tvaru mraku',
   appIcons: 'Ikony',
-  appScreenshot: 'Snímek obrazovky',
   appGroupCheckbox: 'Zaškrtávací políčko',
   appGroupCharts: 'Grafy',
   appRecommendedCharts: 'Doporučené grafy',

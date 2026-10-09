@@ -3119,7 +3119,7 @@ export function App({
       runtime.univer.dispose()
       univerRef.current = null
     }
-  }, [setPendingEdits])
+  }, [setPendingEdits, chrome])
 
   // Canvas render state lives outside React; mirror the toggle into it.
   useEffect(() => {

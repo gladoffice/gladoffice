@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
-import { useCallback, useState } from 'react'
-
 import { BUILTIN_FONT_FAMILIES, partitionFontFamilies } from '@gladoffice/ui'
 
 /** Suite-wide font dropdown candidates, kept under the historical sheets-side name. */
@@ -37,22 +35,6 @@ export function loadSystemFontFamilies(): Promise<readonly string[]> {
     return families
   })
   return pending
-}
-
-/// Empty until load() runs — call it from the picker's open click so the
-/// Local Font Access API sees user activation; cached for the page lifetime,
-/// and on failure the pickers just keep the default list. Returns every
-/// family: candidates vs system section is decided per render by
-/// partitionFontFamilies (which also hides candidates the machine lacks).
-export function useSystemFontFamilies(): {
-  readonly families: readonly string[]
-  readonly load: () => void
-} {
-  const [families, setFamilies] = useState<readonly string[]>(cached ?? [])
-  const load = useCallback(() => {
-    void loadSystemFontFamilies().then(setFamilies)
-  }, [])
-  return { families, load }
 }
 
 /// The echoed value stays listed even when uninstalled (document echo).

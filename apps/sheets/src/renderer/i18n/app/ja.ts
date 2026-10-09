@@ -1036,7 +1036,6 @@ export const ja = {
   appShapeWedgeEllipseCallout: '円形吹き出し',
   appShapeCloudCallout: '雲形吹き出し',
   appIcons: 'アイコン',
-  appScreenshot: 'スクリーンショット',
   appGroupCheckbox: 'チェックボックス',
   appGroupCharts: 'グラフ',
   appRecommendedCharts: 'おすすめグラフ',

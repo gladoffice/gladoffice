@@ -908,7 +908,6 @@ export const zhTW = {
   appShapeWedgeEllipseCallout: '橢圓形圖說文字',
   appShapeCloudCallout: '雲朵形圖說文字',
   appIcons: '圖示',
-  appScreenshot: '螢幕擷取畫面',
   appGroupCheckbox: '核取方塊',
   appGroupCharts: '圖表',
   appRecommendedCharts: '建議圖表',

@@ -960,7 +960,6 @@ export const th = {
   appShapeWedgeEllipseCallout: 'คำบรรยายวงรี',
   appShapeCloudCallout: 'คำบรรยายรูปเมฆ',
   appIcons: 'ไอคอน',
-  appScreenshot: 'ภาพหน้าจอ',
   appGroupCheckbox: 'กล่องกาเครื่องหมาย',
   appGroupCharts: 'แผนภูมิ',
   appRecommendedCharts: 'แผนภูมิที่แนะนำ',

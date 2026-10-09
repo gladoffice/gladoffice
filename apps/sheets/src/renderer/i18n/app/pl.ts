@@ -1019,7 +1019,6 @@ export const pl = {
   appShapeWedgeEllipseCallout: 'Objaśnienie owalne',
   appShapeCloudCallout: 'Objaśnienie w kształcie chmury',
   appIcons: 'Ikony',
-  appScreenshot: 'Zrzut ekranu',
   appGroupCheckbox: 'Pole wyboru',
   appGroupCharts: 'Wykresy',
   appRecommendedCharts: 'Polecane wykresy',
