@@ -3,8 +3,8 @@
 # Working in this repository
 
 Rules for every coding agent (Claude Code, Codex, others) and human contributor.
-Read `docs/spec/README.md` before changing behaviour, and `TODO.md` for where the
-work stands. The repository is the memory: record decisions in the specs and
+Read `docs/HANDOVER.md` first (state, remaining plan, environment), then
+`docs/spec/README.md` before changing behaviour, and `TODO.md` for where the work stands. The repository is the memory: record decisions in the specs and
 progress in `TODO.md`, never only in a chat.
 
 ## Hard rules

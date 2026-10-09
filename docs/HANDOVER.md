@@ -1,0 +1,344 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# GladOffice re-shell: hand-over (2026-10-09)
+
+Written for the next agent (Codex Astra at xhigh, or any other) taking over the "new shell,
+same engines" rebuild. Read this file first, then `AGENTS.md`, then `docs/spec/README.md`.
+The Chinese ledger in `TODO.md` mirrors the phase status for the owner.
+
+## 1. Where things stand
+
+- **Branch:** all work is on `next`. Nothing was ever pushed or deployed, and no remote
+  exists yet (`https://github.com/gladoffice/gladoffice` is not created).
+- **Old state:** tag `legacy-web-v0` is the React-era web shell before the rebuild.
+  `main` is the frozen cloud snapshot; do not touch either.
+- **Checks on `next`:** at the last full run (after merging phases 6a and 8a):
+  - Chromium E2E 79/79 (`e2e/web`).
+  - Unit tests: docs 3205, artboard 253, gladoffice (CLI) 424, docs-core 7, all green.
+  - Initial shell JS: 42.0 KiB Brotli. The budget is 150 KB.
+  - Static output: 7,727 files and 450 MB. Cloudflare Pages allows 20,000 files and
+    25 MiB per file, and no file comes near that.
+  - Firefox and WebKit full suites have not been rerun since phase 2; rerun them first
+    (see section 5).
+
+### Phase status
+
+| Phase | Scope                                                                             | Status                         |
+| ----- | --------------------------------------------------------------------------------- | ------------------------------ |
+| 0     | Specs, AGENTS.md, delete Electron, Genspark cloud and dead code                   | Done                           |
+| 1     | Svelte 5 shell: live language switch, command palette, in-page and island hosting | Done                           |
+| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                 | Done                           |
+| 3     | gladoffice-pdf replaces the PDF editor; browser PDF→DOCX/PPTX/XLSX; 21 languages      | Done, with test gaps (see 4.3) |
+| 4     | Design (artboard) in the shell: templates on Home, gallery, `.oab`            | Done, with gaps (see 4.4)      |
+| 5     | Web & App design category                                                         | Not started                    |
+| 6a    | Framework-free Docs core moved to `packages/docs-core`                            | Done                           |
+| 6b    | Docs UI rewritten in Svelte                                                       | Not started                    |
+| 7     | Sheets chrome in Svelte around Univer                                             | In progress (see 4.7)          |
+| 8a    | Per-run rich text in the artboard editor                                          | Done                           |
+| 8b+   | New Slides on the artboard canvas with PPTX import/export                         | Not started                    |
+| 9a    | `gladoffice` CLI and MCP server on plain Node                                        | Done                           |
+| 9b    | In-app BYOK agent panels                                                          | Not started                    |
+| 10    | Tauri desktop (nsis, dmg, deb), PWA, cross-platform CI                            | Partly done (see 4.10)         |
+
+## 2. Decisions you must keep (from the owner)
+
+They are recorded in full in `docs/spec/README.md` → "Decided by the user". In short:
+
+- **Engines.** GenOffice's format engines stay untouched (`docx-engine`, `pptx-*`,
+  `xlsx-*`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`), so
+  upstream fixes can still be cherry-picked.
+- **Editors.** The shell and every editor UI are Svelte 5 (runes). React remains only
+  inside island editors until they are rewritten.
+- **PDF** is gladoffice-pdf. **Design** and **Web & App** are artboard. **Slides** is a
+  new editor on the artboard canvas, and GenOffice Slides stays as the "compatibility
+  mode" for complex PPTX. **Code & Text** is CodeMirror 6. svg-editor is not merged.
+- **Theme:** two states; the first visit follows the system.
+- **Language:** 21 UI languages, live switch with no reload, and the menu opens on
+  hover or tap. Template text stays in English, French and Chinese.
+- **No third-party requests.** Fonts and OCR data are self-hosted.
+- **AI:** in-app BYOK agent panel per editor, plus CLI and MCP for outside agents.
+- **Packaging:** web/PWA on Cloudflare Pages (gladoffice.org), plus Tauri desktop builds as
+  nsis, dmg and deb. No AppImage, no rpm.
+- **Process:** spec-driven, test-driven, KISS, delete dead code promptly. Commit
+  freely, never push.
+- **Translation model:** translations are written by a delegated model: on Codex use
+  **Sol 6.1 at high effort**, on Claude Code use Sonnet 5.5 at high effort. Give it the
+  English source, `docs/spec/i18n.md` and the placeholder rule, then check keys and
+  placeholders mechanically.
+
+## 3. Environment (this Linux machine)
+
+- Repo: `../gladoffice`. Node 24.21 (`.nvmrc` still says 22,
+  owner to decide). npm workspaces (not pnpm).
+- **Build:** `npm run build:web`.
+  - The heap defaults to 8 GiB (`apps/web/scripts/build.mjs`, `GLADOFFICE_BUILD_HEAP_MB`);
+    the 2,930 design font files need it.
+  - Then run `node tools/check-web-build.mjs`.
+- **Generated, gitignored inputs.** A fresh worktree lacks two things:
+  - The xlsx WASM: run `npm run build:wasm`, or copy `packages/xlsx-wasm/generated/`
+    from the main checkout.
+  - The test fixtures: run `npm run fixtures` and `npm run fixtures -w @gladoffice/sheets`.
+- **E2E:** never use port 4173 (the owner's dev server).
+  ```bash
+  (cd apps/web && npx vite preview --config vite.config.ts --port 4174 --strictPort &)
+  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwright.config.ts \
+    --project=chromium --timeout 60000 --max-failures 3
+  ```
+  - WebKit needs
+    `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
+  - Stop servers by port (`ss -ltnp | grep ':4174 '`, then kill that pid), never with
+    `pkill -f`.
+- **Desktop:**
+  - Rust 1.94 and the webkit2gtk-4.1 dev libraries are installed.
+  - Build with `cd apps/desktop && npx tauri build --bundles deb`. The output goes to
+    `apps/desktop/src-tauri/target/release/bundle/deb/` (about 45 MiB).
+  - There is no virtual display, so the app has never been launched here.
+- **Parallel agents:** use git worktrees and give each its own preview port (4175 and up).
+  Worktrees live under `.claude/worktrees/` and are gitignored. `.claude/skills/` is
+  tracked.
+- **Flaky under load:**
+  - Some CPU-heavy unit tests (sheets xlsx-notes, CLI mcp/mcp-http, artboard
+    fonts/hosted) can fail when the machine is busy; rerun the file alone before calling
+    it a failure.
+  - The WebKit E2E "docs: unsaved edits survive a reload" fails intermittently.
+
+## 4. Remaining work, phase by phase
+
+Each item: what, where, how to verify. Spec first (update `docs/spec/*.md`), test first,
+then code. Commit at each green step.
+
+### 4.0 First steps after taking over
+
+1. Merge the phase 7 branch if its agent finished (see 4.7). Otherwise follow 4.7.
+2. Run the full E2E on Firefox and WebKit. Fix regressions before new work.
+3. Rebuild the deb once so the `%F` desktop-entry fix is inside the package (4.10).
+
+### 4.3 PDF (`apps/pdf`, gladoffice-pdf island) — test gaps
+
+- [ ] E2E acceptance still missing:
+  - `pdf edits existing text in place and saves`
+  - `redaction removes content` (apply a redaction, save, reopen, assert the text is gone
+    via the PDF text layer)
+- [ ] Port the remaining gladoffice-pdf flows into `e2e/web`: edit text, edit selection,
+      forms (fill, flatten, scripts), protect (password), signatures, CJK text, page layout.
+      The original specs are in git history (`git log -- apps/pdf/tests/e2e` before the
+      phase 3 commits).
+- [ ] Scanned pages in PDF→Office conversion stay images; wire tesseract (already
+      bundled for OCR) into the conversion worker as an option.
+- [ ] The imported gladoffice-pdf sources are not Prettier-formatted (about 320 files). Run
+      `npx prettier --write apps/pdf` in one commit and check that the tests still pass.
+- [ ] Noto CJK fonts are shipped twice (Docs and PDF). Point both at one copy.
+
+### 4.4 Design (`packages/artboard`, island via `packages/artboard/src/island.ts`)
+
+- [ ] **File menu.** Add the shared Svelte File menu (`packages/ui/src/FileMenu.svelte`)
+      to the artboard top bar: Open, Save, Save As, then its exports. Use
+      `context.request('save' | 'save-as' | 'open')`, which the island runtime forwards.
+      Today only Ctrl/⌘S saves.
+  - Test: `new document of each kind opens an editor with a File menu` must include
+    design (`e2e/web/file-menu.spec.ts`).
+- [ ] **Exports.** PNG, JPG, PDF, SVG and HTML still use direct browser downloads. Route
+      them through the shell. Either add an `export` command to the protocol, or save via
+      `platform.files.save` with the export bytes; `docs/spec/editors.md` Design says what is
+      expected.
+- [ ] **AI** (hidden until a provider is configured; see `docs/spec/ai.md` and 4.9):
+  - "Describe a design": the provider returns schema-valid `.oab` JSON, validated with
+    `packages/templates/scripts/validate-core.mjs` `validateDocument`.
+  - "Restyle" and "Fill content" as agent ops.
+  - Test with a mocked provider: `AI design generation produces a schema-valid document`.
+- [ ] Spec items still missing:
+  - Category filters on the Home template strip.
+  - zh-TW template text falls back to English (templates exist only in EN/FR/ZH-Hans).
+    Acceptable; document it.
+  - Shortcut labels in the artboard use Ctrl only. Use `platformShortcuts` from
+    `@gladoffice/i18n`.
+- [ ] The CLI follow-up from 8a: in `packages/cli/src/formats/design.ts`:
+  - `setText` (~line 685) and `fillFields` (~751) assign `el.text` directly. They must
+    use `setPlainText` / `replaceText` from `packages/artboard/src/text/runs.ts`, or runs
+    are dropped on next load.
+  - `design read` should expose `paragraphs`, and the op catalog should document them.
+    Add a styled-text op.
+
+### 4.5 Web & App design (not started)
+
+- Spec: `docs/spec/editors.md` → "Web & App design".
+- [ ] Home card "Web & App" (new kind `web` routed to the same artboard island with
+      `blank: { kind: 'web' | 'app', width, height }` presets). Strings in 21 languages.
+  - The artboard already has website (16) and mobile-app (16) templates, and
+    `DocKind`/`resolveKind`.
+- [ ] Export: the pixel-accurate HTML zip already exists in
+      `packages/artboard/src/export/html/` (`bundle.ts`). Expose it in the File menu.
+- [ ] With an AI key: "Generate semantic code" sends the structured page description
+      (`export/html/readme.ts`) plus a PNG render. It returns responsive HTML/CSS, which opens
+      in a new Code & Text tab. Test it with a mocked provider.
+- [ ] Acceptance:
+  - `web design exports a zip with index.html and assets`
+  - `semantic export opens the generated code in Code & Text (mocked provider)`
+
+### 4.6b Docs UI in Svelte (not started; the biggest phase)
+
+- **Core:** `packages/docs-core`. The Tiptap schema and extensions, DOCX convert/save,
+  comments, revisions, fields, page setup and the AI op catalog. It has no React, which
+  `tests/boundary.test.ts` and an ESLint rule enforce.
+- **Today's UI:** React in `apps/docs/src/renderer`:
+  - `App.tsx` is about 7.8k lines.
+  - `components/Ribbon.tsx` is very large.
+  - `i18n` already has 21 languages.
+- **Plan** (do it as 6–10 commits, each green):
+  1. **Spec.** Write a "Docs UI" subsection in `docs/spec/editors.md`: command registry,
+     ribbon tabs, panels (navigation, comments, revisions, find/replace), dialogs,
+     context menus, the status bar, and test names.
+  2. **Host interface.** The core reaches the host through `window.desktop`
+     (`shared/ipc.ts`). Replace that with an injected interface passed to the Svelte UI,
+     so no global is needed.
+  3. **Svelte shell.** Build a new Svelte app inside the island: `apps/docs/src/web-svelte/`,
+     or rename later. It uses Tiptap core directly (no React bindings), and one command
+     registry drives the ribbon, context menu, shortcuts and the shell's Ctrl+K palette.
+  4. **Port in order.** Editing surface and page layout → ribbon Home → Insert → Layout →
+     References → Review (comments and revisions) → View → dialogs → context menus →
+     find/replace → print/export.
+  5. **Delete as you go.** Delete the React UI once the parity suite passes. `image-drop.ts`
+     and `paste-actions.ts` still depend on the React ribbon; port them.
+- **Parity bar:**
+  - Every `e2e/web` docs case: corpus byte-identical round trips, an edit rewriting only
+    `document.xml`, recovery, context menu, File menu, AI hidden, live language.
+  - All `apps/docs` unit tests that are not React-specific.
+  - The 21-language strings come from `@gladoffice/docs-core` string tables; reuse them.
+
+### 4.7 Sheets chrome in Svelte (in progress when this was written)
+
+- **Branch:** `phase7-sheets-chrome`, worktree
+  `.claude/worktrees/agent-acf9f61dd7c70e32f`.
+- **State:**
+  - Its spec commit (`c8a10ebd`, "Sheets chrome in Svelte around Univer") is on the
+    branch.
+  - The agent was cut off by a usage limit with 56 uncommitted changes: about 20 React
+    dialogs deleted, plus `ExcelShell.tsx`, being ported to Svelte. It was then resumed
+    to finish.
+- **If you find it unfinished:**
+  1. `cd` into the worktree.
+  2. Read its spec subsection in `docs/spec/editors.md` (Spreadsheet → "Sheets chrome").
+  3. Run `git status` and finish the port.
+  4. Gates: sheets typecheck and tests, lint, `check-theme-colors`, `build:web`, and the
+     E2E specs touching sheets on all three engines.
+  5. Commit, merge into `next`, then `git worktree remove` and delete the branch.
+- **Univer stays.** It is React-based; only the chrome around it moves to Svelte.
+  Strings reuse `apps/sheets/src/renderer/i18n` (21 languages).
+
+### 4.8b+ New Slides (not started; has research risk)
+
+- **Spec:** `docs/spec/editors.md` → "Presentation". The rich-text model (8a) is in
+  `packages/artboard/src/types.ts` (`TextElement.paragraphs[].runs[]`) and its rules are
+  in `src/text/runs.ts`.
+- **Plan:**
+  1. **Deck kind in the artboard.** Multi-page landscape documents already resolve to
+     `deck`. Add presenter view with speaker notes (a new `notes` field per page,
+     schema-versioned), transitions (the artboard already has `animation/`), and a slide
+     sorter.
+  2. **PPTX import** (`pptx-engine` → artboard model). Map the following and write an
+     import report listing everything unrepresentable:
+     - slides, shapes, pictures, text boxes, tables (as groups), backgrounds;
+     - per-run text (`a:rPr` b/i/u/strike/sz/solidFill/latin/ea), with the box style from
+       `a:defRPr`;
+     - `spc` (1/100 pt) ↔ `letterSpacing` (em), converted with each run's size;
+     - per-paragraph align, bullets and indent: split boxes where they differ, or add
+       per-paragraph fields to `TextParagraph`, which is an object for this reason.
+  3. **PPTX export** (artboard → `pptx-engine`): the inverse, preserving runs. `.oab` stays
+     the lossless format.
+  4. **Compatibility mode.** When the import report says the file uses masters with
+     placeholders, charts, SmartArt or complex tables, open it in GenOffice Slides
+     (`apps/slides`, the island). The user can also choose that mode explicitly.
+  5. **Routing:** `.pptx` opens in the new Slides unless the report sends it to
+     compatibility mode. New presentations start from the 270 presentation templates.
+- **Acceptance:**
+  - `a template becomes a deck and exports a valid pptx`
+  - `pptx corpus imports with a report and no crash` (the corpus is in `fixtures/` and
+    the pptx-engine tests)
+  - `complex pptx offers compatibility mode`
+  - `per-run text styles survive save and export`
+  - Validate exported PPTX with `tools/ooxml-validate`.
+
+### 4.9b In-app AI agent panels (not started)
+
+- **Spec:** `docs/spec/ai.md`. The pieces:
+  - `packages/agent-core` (ReAct loop);
+  - `packages/ai-web` (BYOK settings and transport; keys are memory-only unless
+    "remember" is ticked);
+  - op catalogs: docs → `@gladoffice/docs-core/ai/*`, sheets → `xlsx-gateway` workbook DSL,
+    slides → `pptx-ops`/`pipelines`, design → `packages/cli/src/formats/design.ts` ops
+    (move them into `packages/artboard` so the CLI and the editor share one
+    implementation), text → `packages/cli/src/formats/text.ts`.
+- **Plan:**
+  1. Add `EditorHandle.agent: AgentSurface` (the interface is in `docs/spec/ai.md`). For
+     islands, pass it over the message channel; for in-page editors, call it directly.
+  2. One Svelte agent panel in the shell, docked beside the active editor, drives any
+     editor's `AgentSurface`. Delete the GenOffice per-app React AI panels
+     (`apps/docs|sheets|slides/src/renderer/ai/AiPanel.tsx` and friends) once each editor
+     exposes its surface.
+  3. Remove the Genspark leftovers in `packages/ai-provider`: `search-settings.ts`,
+     `legacyCloud` media entries, `LEGACY_CLOUD_LLM_BASE_URLS`, and `media-protocols.ts`
+     if unused.
+- **Acceptance** (mocked provider):
+  - `agent run applies catalog ops as one undo group`
+  - `no request leaves the page without a configured provider`
+  - `the MCP server lists the same tools as the in-app catalog`
+- **Manual release check:** real CORS against Anthropic, OpenAI and Gemini needs paid
+  keys; that is the owner's job.
+
+### 4.10 Desktop, PWA, CI
+
+- **Done:**
+  - `apps/desktop` (Tauri 2). Native file read/write goes through path-backed handles in
+    `packages/platform/src/tauri.ts`, with saves made atomic in Rust. Files the OS opens
+    are passed to the app. The Linux deb builds.
+  - The PWA manifest with `file_handlers`.
+  - `.github/workflows/cross-platform.yml`: macOS/Windows browser tests, and desktop
+    bundles on all three systems.
+- **To do:**
+  - [ ] Rebuild the deb, then `dpkg-deb -x` it and check that `Exec=gladoffice %F` is in the
+        `.desktop` file.
+  - [ ] Owner: install the deb, double-click a .docx, edit, save, and confirm it saved in
+        place.
+  - [ ] CI has never run (no remote). After the owner creates the repo, fix whatever
+        fails on macOS and Windows.
+  - [ ] Code signing and notarisation (macOS, Windows) are not configured; the owner
+        decides.
+  - [ ] Lighthouse desktop on `/` should still score 95 or more for performance (last
+        measured before the Svelte shell).
+
+### 4.x Cross-cutting clean-up
+
+- [ ] **Stale docs.** `SECURITY.md` describes Electron. Root `THIRD-PARTY-NOTICES.txt` is
+      the Electron-era list; the web build generates its own, so delete the root file or
+      regenerate it. The 19 `docs/i18n/README.*.md` files mention removed tools; translate
+      the fix with the delegated model.
+- [ ] **Unreachable code.** `packages/project-store` is types only, `agent-core`'s
+      `electron-transport.ts` is renderer-side, and `window.desktop*` bridges in
+      `apps/*/src/shared` are unreachable on the web. Each goes away as its editor is
+      rewritten (6b, 7, 8).
+- [ ] **CLI.** `sheet apply` does not recalculate dependent formulas: after `set_cell`
+      B2 = 10, `SUM(B2:B3)` still reads the old total. Fix it in the CLI's xlsx-wasm path
+      (trigger a recalc) and add a test.
+- [ ] **CLI templates.** The npm package `gladoffice` excludes the 80 MB template library,
+      so `design create --template <id>` works only inside the repo. Decide whether to
+      publish templates separately; the owner decides on npm publishing anyway.
+- [ ] **Unused dependencies:** `fast-xml-parser`, `@univerjs/data-validation` (sheets),
+      root `pngjs`. Run `knip`.
+- [ ] **Translation review.** All translations are model-written with no native-speaker
+      review. List this in the release notes.
+
+## 5. Verification recipe before any merge into `next`
+
+```bash
+npm install
+npm run typecheck:all          # needs generated WASM: npm run build:wasm
+npm run test:all               # long; rerun a timed-out file alone
+npm run lint && node tools/check-english-comments.mjs && npm run check:theme-colors && npm run licenses
+npm run build:web && node tools/check-web-build.mjs
+# E2E: Chromium full, then Firefox and WebKit (see section 3)
+```
+
+- **Commits:** coherent commits with a body that states what was verified, with numbers.
+- **Never:** `git push`, deployment, weakening a test to make it pass, or bypassing the
+  translation rule.
+- **TODO.md:** update the ledger at every merge, so the owner can follow along.

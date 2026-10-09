@@ -14,13 +14,13 @@
 | ---- | --------------------------------------------------------------------------------- | ------------------------------------------- |
 | 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                      |
 | 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                      |
-| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成（4 个首页键和编辑器内文字待翻译）    |
+| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成                                      |
 | 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成                                      |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 导入已合并；外壳集成未做                    |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已完成（File 菜单、导出、AI 待做）          |
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 未开始                                      |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 画布富文本已完成；其余未开始             |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 进行中（子 agent 收尾）                     |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本已完成；8b+ 未开始                 |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
 
@@ -35,28 +35,24 @@
 - [x] 门槛：`npm install`、`typecheck:all`、`build:web`、`check-web-build`（19.7 KiB）、lint、licenses、英文注释检查都通过，Chromium E2E 69/69
 - [ ] `test:all`：除下面两处外全过。`apps/markdown` 和 `apps/html` 的 `ribbon-save-as` / `ribbon-source-mode` 共 5 个用例在 `next` 上本来就失败（提交 78590eb3 把另存为挪进了 File 菜单，测试没跟着改）；这两个编辑器会在阶段 2 被替换
 
-## 接手须知（2026-10-08 深夜更新）
+## 接手须知（2026-10-09，转交 Codex Astra xhigh）
 
-`next` 已合并阶段 0、1、2、3、9a、artboard 导入和桌面版。`apps/markdown`、`apps/html` 和旧 PDF 编辑器都已删除。Chromium E2E 76/76，首屏 JS 37.9 KiB。下一步按顺序做：
+**完整交接文档在 [`docs/HANDOVER.md`](docs/HANDOVER.md)**（英文，写给接手的 agent）：现状、必须遵守的决定、本机环境、每个剩余阶段的分步计划和验收用例、合并前的验证流程。
 
-1. **补翻译**（交给 Sonnet 5.5 high；在 Codex 上用 Sol 6.1 high）：
-   - `apps/web/src/i18n/*.ts` 里标了 `// TODO(translate)` 的 4 个键；
-   - `apps/code/src/strings.ts` 的 20 种语言（放到 `apps/code/src/i18n/<lang>.ts`）。
-2. **阶段 4 外壳集成（已完成主体，提交见 git log）**：Design 以 island 运行、首页模板条和全部模板对话框、.oab、新建空白设计都能用，Chromium 的 Design E2E 3/3 通过。还缺：artboard 里没有统一的 File 菜单（目前用 Ctrl+S 保存）；没跑全量 E2E。原计划要点：
-   - Design 用 iframe island 运行，因为 artboard 的状态在模块级 store 里，同一个页面里只能挂一个；
-   - 加 `design` 类型和 `.oab`（`EditorKind`、`mimeTypeForName`、`file-kind.ts`）；
-   - initialize 消息带上模板 id；
-   - 首页加 `TemplateStrip` 和 `TemplateGallery`（`@gladoffice/artboard/gallery`，按需加载）；
-   - 把 "Six tools" 文案改成七类。
-3. 阶段 5（Web & App）、7（Sheets 界面）、6b（Docs 的 Svelte 界面，核心已在 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
+截至 `next` 最新提交：
 
-正在进行的子 agent 分支（各自的 worktree 在 `.claude/worktrees/`，用 `git worktree list` 查看；做完后合并进 `next`）：阶段 7 Sheets 界面、阶段 8a artboard 富文本（已完成，分支 `phase8a-rich-text`，待合并；CLI 的 `setText`/`fillFields` 需改用 `setPlainText`，见该分支 TODO）、阶段 6a 抽出 `packages/docs-core`。
+- 已合并：阶段 0、1、2、3、4（外壳集成）、6a、8a、9a 和桌面版。
+- 验证结果：Chromium E2E 79/79；单元测试 docs 3205、artboard 253、CLI 424 全过。
+- 首屏 JS 42.0 KiB；`dist` 共 7,727 个文件。
 
-已知问题：
+剩下的工作：
 
-- WebKit 下 "docs: unsaved edits survive a reload" 偶尔失败；
-- `sheet apply` 之后，依赖改动单元格的公式不会重算（CLI，上游就有）；
-- npm 包 `gladoffice` 不含模板（约 80 MB）；在仓库外用 `design create --template` 时需要传模板 JSON 的路径。
+- 阶段 7（Sheets 界面）：子 agent 在收尾，分支 `phase7-sheets-chrome`。
+- 未开始：5（Web & App）、6b（Docs 的 Svelte 界面）、8b+（新 Slides）、9b（应用内 AI 面板）。
+- 10 待完成：重打 deb，跑 CI。
+- 3 和 4 的遗留：PDF 编辑文字和涂黑的验收用例；Design 的 File 菜单、导出、AI 接口；CLI 的富文本修正。
+
+翻译规则：在 Codex 上用 **Sol 6.1 high**，在 Claude 上用 Sonnet 5.5 high。
 
 ## 阶段 1 结果
 
@@ -100,8 +96,7 @@
 - [x] `mountEditor` 按文件工作（`.oab`、模板 id、空白设计），语言和主题实时切换；样式只作用于 `.gladoffice-artboard`
 - [x] 自托管字体：356 个字体族，2,930 个 woff2，230.5 MiB；字体选择器只列自托管字体
 - [x] 界面 21 种语言（Sonnet 子代理翻译，未经母语者审校）
-- [ ] 外壳接入：首页模板条和模板库、打开模板、`.oab` 文件类型、`check-web-build` 预算
-- [ ] 同一时间只能挂载一个设计编辑器（store 是模块单例）；多个设计标签需要切换时保存并卸载
+- [x] 外壳接入：首页模板条和模板库、打开模板、`.oab` 文件类型（作为 island 运行，所以多个设计标签互不影响）
 - [ ] 导出仍走浏览器下载，没有经过 `@gladoffice/platform`
 - [ ] 设计的 AI 接口（描述生成、改风格、填内容）
 
@@ -113,14 +108,15 @@
 - [x] 浏览器内转 Word/Excel/PowerPoint（`pdf2docx`，在 worker 里，和查看器共用一个 PDFium WASM）
 - [x] 字体和 21 种语言的 OCR 数据都从自己的域名提供；Rare Han 字体 gzip 后 17.9 MB（原 30.7 MB 超过 25 MiB 限制）
 - [x] 界面 21 种语言（翻译由 Sonnet 子代理完成，键和占位符有单元测试）
-- [ ] 外壳实现 `setLang`/`setTheme` 调用（目前换语言会重新加载，主题走 `gladoffice-theme-changed`）
+- [x] 外壳在切换语言和主题时调用 `setLang`/`setTheme`（阶段 1 起实时切换）
 - [ ] 验收用例补齐：编辑现有文字、涂黑（redaction）的端到端测试（转 docx/pptx/xlsx 已有）
 - [ ] gladoffice-pdf 原有的 Playwright 用例（编辑、表单、签名、CJK 等）只移植了打开/批注/保存/转换，其余待移植到 `e2e/web`
 - [ ] 转换时扫描页可接 tesseract OCR（现在扫描页保持图片）
 
 ## 基线数字
 
-- 首屏 JS：37.0 KiB Brotli（阶段 1 Svelte 外壳和 PWA；`legacy-web-v0` 时为 19.6）。预算 150 KB。
+- 首屏 JS：42.0 KiB Brotli（含首页模板条的加载代码；`legacy-web-v0` 时为 19.6）。预算 150 KB。
+- `dist`：7,727 个文件、450 MB（Cloudflare Pages 上限 2 万个文件、单文件 25 MiB）。
 - E2E：69 个用例，三引擎全绿（`legacy-web-v0`）。
 
 ## 需要你自己做或决定的（不阻塞开发）
