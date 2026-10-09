@@ -559,6 +559,7 @@ export default {
   Italic: '기울임꼴',
   Underline: '밑줄',
   Strikethrough: '취소선',
+  'Clear formatting': '서식 지우기',
   'Text align': '텍스트 정렬',
   '(click to cycle)': '(클릭하여 전환)',
   'Line height & letter spacing': '줄 간격 및 자간',

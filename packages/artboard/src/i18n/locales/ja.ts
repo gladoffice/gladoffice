@@ -561,6 +561,7 @@ export default {
   Italic: '斜体',
   Underline: '下線',
   Strikethrough: '取り消し線',
+  'Clear formatting': '書式をクリア',
   'Text align': 'テキストの配置',
   '(click to cycle)': '（クリックで切り替え）',
   'Line height & letter spacing': '行間と文字間隔',

@@ -20,7 +20,7 @@
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始                                      |
 | 7    | Sheets 外层界面改用 Svelte                                                        | 未开始                                      |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 未开始                                      |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 画布富文本已完成；其余未开始             |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
 

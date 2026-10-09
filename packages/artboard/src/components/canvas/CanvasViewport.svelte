@@ -13,6 +13,7 @@
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { setRenderBridge } from './bridge'
+  import { toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu } from './contextMenu'
   import CropOverlay from './CropOverlay.svelte'
   import PageRenderer from './PageRenderer.svelte'
@@ -45,13 +46,28 @@
     get editingTextId() {
       return editor.editingTextId
     },
+    get textRevision() {
+      return editor.textRevision
+    },
+    get textSelection() {
+      const s = editor.textSelection
+      return s && s.id === editor.editingTextId ? s : null
+    },
     onTextHeight: (id, height) => editor.updateElements([id], { height }, { noHistory: true }),
     onImageAspect: (id, aspect) =>
       editor.updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
         noHistory: true,
       }),
-    onTextInput: (id, text) =>
-      editor.updateElements([id], { text } as Partial<CanvasElement>, { transient: true }),
+    onTextInput: (id, paragraphs) => editor.setEditedText(id, paragraphs),
+    onTextSelection: (id, range) => {
+      const s = editor.textSelection
+      if (s?.id !== id || s.start !== range.start || s.end !== range.end)
+        editor.textSelection = { id, ...range }
+    },
+    onTextToggle: (id, style) => {
+      const el = findElement(editor.page, id)
+      if (el?.type === 'text') toggleText([id], el, style)
+    },
   })
 
   const toPagePoint = (clientX: number, clientY: number) => {

@@ -14,7 +14,9 @@ import type {
   Shadow,
   ShapeElement,
   TextElement,
+  TextRunStyle,
 } from '../types'
+import { resolveStyle, textParagraphs } from '../text/runs'
 import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
@@ -28,8 +30,12 @@ import { inlineBlobImages } from './html/bundle'
 /** one line of text, in the element's own coordinates (y = baseline) */
 export interface TextLine {
   y: number
-  /** pieces of the line drawn from their left edge (list markers, items, …) */
-  segments: { x: number; text: string }[]
+  /**
+   * pieces of the line drawn from their left edge (list markers, items, runs, …). `style`
+   * is the run's overrides (absent for list markers and plain text); a `flow` piece goes
+   * on where the previous one ended (no measured position).
+   */
+  segments: { x: number; text: string; style?: TextRunStyle; flow?: boolean }[]
 }
 export type MeasureText = (el: TextElement) => TextLine[]
 
@@ -256,12 +262,45 @@ function simpleLines(el: TextElement): TextLine[] {
   const lh = el.fontSize * el.lineHeight
   const x = el.align === 'center' ? el.width / 2 : el.align === 'right' ? el.width : 0
   let item = 0
-  return el.text.split('\n').map((line, i) => {
-    let text = line
-    if (el.listStyle === 'bullet' && line.trim()) text = `• ${line}`
-    if (el.listStyle === 'number' && line.trim()) text = `${++item}. ${line}`
-    return { y: i * lh + (lh - el.fontSize) / 2 + el.fontSize * 0.8, segments: [{ x, text }] }
+  return textParagraphs(el).map((p, i) => {
+    const line = p.runs.map((r) => r.text).join('')
+    let marker = ''
+    if (el.listStyle === 'bullet' && line.trim()) marker = '• '
+    if (el.listStyle === 'number' && line.trim()) marker = `${++item}. `
+    const y = i * lh + (lh - el.fontSize) / 2 + el.fontSize * 0.8
+    if (!el.paragraphs) return { y, segments: [{ x, text: marker + line }] }
+    // runs flow one after another from the line's start
+    const runs = p.runs
+      .filter((r) => r.text)
+      .map((r) => ({ x, text: r.text, style: r as TextRunStyle, flow: true }))
+    const segments = marker ? [{ x, text: marker }, ...runs] : runs
+    if (segments[0]) segments[0] = { ...segments[0], flow: false }
+    return { y, segments }
   })
+}
+
+/** the attributes a run's tspan needs on top of the <text> element's base attributes */
+function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
+  // with runs, decoration is drawn per run (a parent's decoration cannot be switched off)
+  if (!el.paragraphs || !style) return ''
+  const s = resolveStyle(el, style)
+  const deco = [s.underline && 'underline', s.strike && 'line-through'].filter(Boolean).join(' ')
+  // letter spacing is in em: a run with its own size needs its own spacing in px
+  const spacing =
+    (style.letterSpacing !== undefined || style.fontSize !== undefined) &&
+    (s.letterSpacing !== 0 || el.letterSpacing !== 0)
+  return [
+    style.fontFamily !== undefined && `font-family="'${esc(s.fontFamily)}', sans-serif"`,
+    style.fontSize !== undefined && `font-size="${n(s.fontSize)}"`,
+    style.fontWeight !== undefined && `font-weight="${s.fontWeight}"`,
+    style.italic !== undefined && `font-style="${s.italic ? 'italic' : 'normal'}"`,
+    style.color !== undefined && `fill="${esc(s.color)}"`,
+    spacing && `letter-spacing="${n(s.letterSpacing * s.fontSize)}"`,
+    deco && `text-decoration="${deco}"`,
+  ]
+    .filter(Boolean)
+    .map((a) => ` ${a}`)
+    .join('')
 }
 
 function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
@@ -273,9 +312,9 @@ function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
       : el.align === 'right'
         ? 'end'
         : 'start'
-  const deco = [el.underline ? 'underline' : '', el.strike ? 'line-through' : '']
-    .filter(Boolean)
-    .join(' ')
+  const deco = el.paragraphs
+    ? ''
+    : [el.underline ? 'underline' : '', el.strike ? 'line-through' : ''].filter(Boolean).join(' ')
   const attrs = [
     `font-family="'${esc(el.fontFamily)}', sans-serif"`,
     `font-size="${n(el.fontSize)}"`,
@@ -297,7 +336,7 @@ function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
         .filter((s) => s.text.length > 0)
         .map(
           (s) =>
-            `<tspan x="${n(s.x)}" y="${n(line.y)}">${esc(transformText(s.text, el.textTransform))}</tspan>`,
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y)}"`}${runAttrs(el, s.style)}>${esc(transformText(s.text, el.textTransform))}</tspan>`,
         ),
     )
     .join('')

@@ -560,6 +560,7 @@ export default {
   Italic: 'इटैलिक',
   Underline: 'रेखांकित',
   Strikethrough: 'स्ट्राइकथ्रू',
+  'Clear formatting': 'फ़ॉर्मेटिंग साफ़ करें',
   'Text align': 'टेक्स्ट संरेखण',
   '(click to cycle)': '(बदलने के लिए क्लिक करें)',
   'Line height & letter spacing': 'पंक्ति की ऊँचाई और अक्षर अंतराल',

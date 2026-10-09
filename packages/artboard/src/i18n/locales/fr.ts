@@ -561,6 +561,7 @@ export default {
   Italic: 'Italique',
   Underline: 'Souligné',
   Strikethrough: 'Barré',
+  'Clear formatting': 'Effacer la mise en forme',
   'Text align': 'Alignement du texte',
   '(click to cycle)': '(cliquer pour changer)',
   'Line height & letter spacing': 'Interligne et espacement',

@@ -4,6 +4,7 @@ import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { remapPageLinks } from './pages'
+import { scaleRunSizes } from '../text/runs'
 
 /**
  * Layout-aware resizing — the deterministic "magic resize".
@@ -39,6 +40,7 @@ function scaleInternals(el: CanvasElement, s: number) {
   switch (el.type) {
     case 'text':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
+      scaleRunSizes(el, s, 4)
       if (el.strokeWidth) el.strokeWidth *= s
       break
     case 'shape':
@@ -170,7 +172,7 @@ export function resizedCopy(
   const now = Date.now()
   const pages = copyPages(doc, { width, height })
   return {
-    schema: 1,
+    schema: 2,
     id: uid(),
     name,
     width,

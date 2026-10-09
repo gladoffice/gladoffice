@@ -79,10 +79,40 @@ export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 type TextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
 type ListStyle = 'none' | 'bullet' | 'number'
 
+/** the base-style fields a run may override */
+export type TextRunStyle = Partial<
+  Pick<
+    TextElement,
+    | 'fontFamily'
+    | 'fontSize'
+    | 'fontWeight'
+    | 'italic'
+    | 'underline'
+    | 'strike'
+    | 'color'
+    | 'letterSpacing'
+  >
+>
+
+/** a stretch of text with optional overrides of the element's base style */
+export interface TextRun extends TextRunStyle {
+  text: string
+}
+
+/** one line of the element's text (lists number paragraphs) */
+export interface TextParagraph {
+  runs: TextRun[]
+}
+
 export interface TextElement extends ElementBase {
   type: 'text'
-  /** plain text; \n for line breaks */
+  /** plain text; \n for line breaks. Always the paragraphs' run texts joined by \n */
   text: string
+  /**
+   * per-run styling (docs/spec/editors.md, Rich text). Absent when no run overrides the
+   * base style; kept canonical by `src/text/runs.ts`.
+   */
+  paragraphs?: TextParagraph[]
   fontFamily: string
   fontSize: number
   fontWeight: number
@@ -217,8 +247,8 @@ export interface Page {
 }
 
 export interface ArtboardDocument {
-  /** schema version for forward migration */
-  schema: 1
+  /** schema version for forward migration (2 added text runs; `parseOab` migrates 1) */
+  schema: 2
   id: string
   name: string
   width: number

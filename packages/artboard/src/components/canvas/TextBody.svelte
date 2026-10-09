@@ -3,26 +3,44 @@
   import { untrack } from 'svelte'
   import type { TextElement } from '../../types'
   import { ensureFont } from '../../fonts/loader'
-  import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss } from './bridge'
+  import { textFamilies, textParagraphs } from '../../text/runs'
+  import {
+    readEditorDom,
+    runCss,
+    runData,
+    selectionOffsets,
+    selectOffsets,
+    writeEditorDom,
+  } from '../../text/dom'
+  import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
 
   let { el }: { el: TextElement } = $props()
 
   const bridge = hasRenderBridge() ? getRenderBridge() : undefined
   const editing = $derived(bridge?.editingTextId === el.id)
   const list = $derived(el.listStyle && el.listStyle !== 'none' ? el.listStyle : null)
+  /** styled paragraphs (null for plain text, which renders as one string) */
+  const paragraphs = $derived(el.paragraphs ? textParagraphs(el) : null)
   /** list rows: blank lines separate items without consuming a number */
   const rows = $derived.by(() => {
     let n = 0
-    return el.text.split('\n').map((line) => {
+    return textParagraphs(el).map((p) => {
+      const line = p.runs.map((r) => r.text).join('')
       const blank = !line.trim()
       if (!blank) n++
-      return { line, marker: blank ? '' : list === 'bullet' ? '•' : `${n}.` }
+      return { line, runs: p.runs, marker: blank ? '' : list === 'bullet' ? '•' : `${n}.` }
     })
   })
 
+  /** paragraph break and empty-box filler of styled text (white-space: pre-wrap) */
+  const LINE_BREAK = '\n'
+  const BLANK = ' '
+
   let node = $state<HTMLElement>()
 
-  $effect(() => void ensureFont(el.fontFamily))
+  $effect(() => {
+    for (const family of textFamilies(el)) void ensureFont(family)
+  })
 
   // live canvas: keep the model height in sync with the rendered content (auto-height boxes).
   // Content changes resize the node (observed); moving the box must not re-measure it.
@@ -50,17 +68,91 @@
     return page.getBoundingClientRect().width / page.offsetWidth || 1
   }
 
-  /** enter like Canva: the text set once (the DOM owns it while editing), all selected */
-  function startEditing(n: HTMLElement) {
-    n.innerText = untrack(() => el.text)
-    requestAnimationFrame(() => {
-      n.focus()
+  // ───────────────────────── in-place editing (docs/spec/editors.md, Rich text)
+
+  /** the editing box; while it exists the DOM owns the text and typing flows into the model */
+  let editBox: HTMLElement | null = null
+  /** an IME composition is open: the DOM must not be touched or read */
+  let composing = false
+  /** the style revision the editing box shows */
+  let shownRevision = -1
+
+  const push = (box: HTMLElement) => bridge?.onTextInput(el.id, readEditorDom(box))
+
+  /** enter like Canva: the runs written once (the DOM owns them while editing), all selected */
+  function startEditing(box: HTMLElement) {
+    editBox = box
+    shownRevision = untrack(() => bridge?.textRevision ?? 0)
+    writeEditorDom(box, untrack(() => el))
+    const id = untrack(() => el.id)
+    const frame = requestAnimationFrame(() => {
+      box.focus()
       const range = document.createRange()
-      range.selectNodeContents(n)
+      range.selectNodeContents(box)
       const sel = window.getSelection()
       sel?.removeAllRanges()
       sel?.addRange(range)
     })
+    // the toolbar styles what is selected here, so keep the selection in the store
+    const onSelection = () => {
+      const range = selectionOffsets(box, document.getSelection())
+      if (range) bridge?.onTextSelection(id, range)
+    }
+    document.addEventListener('selectionchange', onSelection)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('selectionchange', onSelection)
+      editBox = null
+      composing = false
+    }
+  }
+
+  // a style command restyled the text from outside: show the new runs, keep the selection
+  $effect(() => {
+    const revision = bridge?.textRevision ?? 0
+    untrack(() => {
+      const box = editBox
+      if (!box || revision === shownRevision || composing) return
+      shownRevision = revision
+      writeEditorDom(box, el)
+      const sel = bridge?.textSelection
+      const active = document.activeElement
+      // never pull focus out of a field the user is typing in (a hex colour, a font size)
+      const typing = !!active && active !== box && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)
+      if (sel && !typing) selectOffsets(box, sel.start, sel.end)
+    })
+  })
+
+  const TOGGLES: Record<string, TextToggle> = { b: 'bold', i: 'italic', u: 'underline' }
+
+  function onKeyDown(e: KeyboardEvent) {
+    const toggle = (e.ctrlKey || e.metaKey) && !e.altKey ? TOGGLES[e.key.toLowerCase()] : undefined
+    if (toggle && !composing) {
+      // styled through the model, so the browser never inserts <b>/<i>/<u>
+      e.preventDefault()
+      bridge?.onTextToggle(el.id, toggle)
+    }
+    // keep canvas shortcuts (delete, ctrl+d…) out of the edit session —
+    // except Escape, which must reach the editor to end the session
+    if (e.key !== 'Escape') e.stopPropagation()
+  }
+
+  /** paste plain text, in the style at the caret */
+  function onPaste(e: ClipboardEvent) {
+    e.preventDefault()
+    const text = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n')
+    if (!text || document.execCommand('insertText', false, text)) return
+    const sel = document.getSelection()
+    if (!sel?.rangeCount) return
+    const range = sel.getRangeAt(0)
+    range.deleteContents()
+    const node = document.createTextNode(text)
+    range.insertNode(node)
+    range.setStartAfter(node)
+    range.collapse(true)
+    sel.removeAllRanges()
+    sel.addRange(range)
+    push(e.currentTarget as HTMLElement)
   }
 </script>
 
@@ -76,21 +168,37 @@
     style:cursor="text"
     style:min-height="1em"
     style:padding-left={list ? LIST_INDENT : undefined}
-    oninput={(e) => bridge?.onTextInput(el.id, e.currentTarget.innerText)}
-    onpointerdown={(e) => e.stopPropagation()}
-    onkeydown={(e) => {
-      // keep canvas shortcuts (delete, ctrl+d…) out of the edit session —
-      // except Escape, which must reach the editor to end the session
-      if (e.key !== 'Escape') e.stopPropagation()
+    oninput={(e) => {
+      if (!composing && !(e as unknown as InputEvent).isComposing) push(e.currentTarget)
     }}
+    oncompositionstart={() => (composing = true)}
+    oncompositionend={(e) => {
+      composing = false
+      push(e.currentTarget)
+    }}
+    onpaste={onPaste}
+    onpointerdown={(e) => e.stopPropagation()}
+    onkeydown={onKeyDown}
   ></div>
 {:else if list}
   <div bind:this={node} style={textCss(el)}>
     {#each rows as row, i (i)}<div style:display="flex">
         <span style:width={LIST_INDENT} style:flex-shrink="0" style:text-align="left"
           >{row.marker}</span
-        ><span style:flex="1" style:min-width="0">{row.line || ' '}</span>
+        ><span style:flex="1" style:min-width="0"
+          >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
+                  data-run={runData(run)}
+                  style={runCss(el, run) || undefined}>{run.text}</span
+                >{/if}{/each}{:else}{row.line || ' '}{/if}</span
+        >
       </div>{/each}
+  </div>
+{:else if paragraphs}
+  <div bind:this={node} style={textCss(el)}>
+    {#each paragraphs as p, i (i)}{#if i > 0}{LINE_BREAK}{/if}{#each p.runs as run, j (j)}{#if run.text}<span
+            data-run={runData(run)}
+            style={runCss(el, run) || undefined}>{run.text}</span
+          >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>
 {:else}
   <div bind:this={node} style={textCss(el)}>{el.text || ' '}</div>

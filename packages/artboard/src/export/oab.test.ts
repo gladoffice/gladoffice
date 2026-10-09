@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseOab, safeFileName, serializeDoc } from './oab'
 import { createDocument, createShape, createText } from '../utils/factory'
+import { styleRange } from '../text/runs'
+import type { TextElement } from '../types'
 
 describe('.oab round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -16,7 +18,7 @@ describe('.oab round trip', () => {
 
   it.each([
     ['garbage', 'not json at all'],
-    ['wrong schema', JSON.stringify({ schema: 2, name: 'x', width: 1, height: 1, pages: [] })],
+    ['wrong schema', JSON.stringify({ schema: 3, name: 'x', width: 1, height: 1, pages: [] })],
     ['no pages', JSON.stringify({ schema: 1, name: 'x', width: 100, height: 100, pages: [] })],
     [
       'bad element type',
@@ -66,5 +68,50 @@ describe('parseOab drops unsafe or malformed new fields', () => {
     expect(page.link).toEqual({ page: doc.pages[0].id })
     expect(out.kind).toBeUndefined()
     expect(out.pages[0].height).toBeUndefined()
+  })
+})
+
+describe('.oab schema 2 (text runs)', () => {
+  const v1 = (text: string, extra: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      schema: 1,
+      name: 'old',
+      width: 100,
+      height: 100,
+      pages: [
+        {
+          id: 'p',
+          background: '#fff',
+          elements: [{ ...createText({ id: 't', text }), ...extra }],
+        },
+      ],
+    })
+
+  it('schema 1 documents load as schema 2 with the same text', () => {
+    const doc = parseOab(v1('Hello\nworld'))
+    expect(doc.schema).toBe(2)
+    const el = doc.pages[0].elements[0] as TextElement
+    expect(el.text).toBe('Hello\nworld')
+    expect(el.paragraphs).toBeUndefined()
+    expect(JSON.parse(serializeDoc(doc)).schema).toBe(2)
+  })
+
+  it('per-run text styles survive save and export', () => {
+    const doc = createDocument({ name: 'runs', width: 100, height: 100 })
+    const el = createText({ text: 'Hello world' })
+    styleRange(el, 6, 11, { fontWeight: 700, color: '#ff0000', fontFamily: 'Lora' })
+    doc.pages[0].elements.push(el)
+    const back = parseOab(serializeDoc(doc)).pages[0].elements[0] as TextElement
+    expect(back.text).toBe('Hello world')
+    expect(back.paragraphs).toEqual(el.paragraphs)
+  })
+
+  it('runs that do not match the text are discarded on load', () => {
+    const doc = parseOab(
+      v1('edited by a tool', { paragraphs: [{ runs: [{ text: 'old', fontWeight: 700 }] }] }),
+    )
+    const el = doc.pages[0].elements[0] as TextElement
+    expect(el.text).toBe('edited by a tool')
+    expect(el.paragraphs).toBeUndefined()
   })
 })

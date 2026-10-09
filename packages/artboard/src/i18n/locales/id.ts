@@ -559,6 +559,7 @@ export default {
   Italic: 'Miring',
   Underline: 'Garis bawah',
   Strikethrough: 'Coret',
+  'Clear formatting': 'Hapus pemformatan',
   'Text align': 'Perataan teks',
   '(click to cycle)': '(klik untuk berganti)',
   'Line height & letter spacing': 'Tinggi baris & spasi huruf',

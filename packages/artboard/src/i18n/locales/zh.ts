@@ -556,6 +556,7 @@ export default {
   Italic: '斜体',
   Underline: '下划线',
   Strikethrough: '删除线',
+  'Clear formatting': '清除格式',
   'Text align': '文本对齐',
   '(click to cycle)': '（点击切换）',
   'Line height & letter spacing': '行高与字间距',

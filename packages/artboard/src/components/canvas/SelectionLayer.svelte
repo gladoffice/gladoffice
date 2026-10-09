@@ -2,6 +2,7 @@
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement } from '../../types'
+  import { scaleRunSizes, scaleTextFrom } from '../../text/runs'
   import {
     angleFrom,
     normalizeDeg,
@@ -122,7 +123,6 @@
     if (!el) return
     e.stopPropagation()
     const start = { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation }
-    const startFont = el.type === 'text' ? el.fontSize : 0
     const startChildren: CanvasElement[] | null =
       el.type === 'group' ? JSON.parse(JSON.stringify(el.children)) : null
 
@@ -144,7 +144,7 @@
             draft.width = next.width
             if (draft.type === 'text') {
               if (handle.length === 2) {
-                draft.fontSize = Math.max(2, startFont * f)
+                if (el.type === 'text') scaleTextFrom(draft, el, f, 2)
                 draft.height = next.height
               }
               // e/w: width changed, auto-height re-syncs
@@ -159,7 +159,10 @@
                 c.y *= sy
                 c.width *= sx
                 c.height *= sy
-                if (c.type === 'text') c.fontSize = Math.max(2, c.fontSize * sx)
+                if (c.type === 'text') {
+                  c.fontSize = Math.max(2, c.fontSize * sx)
+                  scaleRunSizes(c, sx, 2)
+                }
                 if (c.type === 'group') for (const g of c.children) scaleEl(g, sx, sy)
               }
               for (const c of draft.children) scaleEl(c, f, fy)
@@ -204,7 +207,7 @@
               d.width = src.width * f
               d.height = src.height * f
               if (d.type === 'text' && src.type === 'text') {
-                d.fontSize = Math.max(2, src.fontSize * f)
+                scaleTextFrom(d, src, f, 2)
               }
               if (d.type === 'group' && src.type === 'group') {
                 d.children.forEach((c, i) => {

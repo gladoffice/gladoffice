@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, ElementType } from '../types'
+import { clearRunStyles, RUN_STYLE_KEYS, type RunStyleKey } from '../text/runs'
 
 /**
  * Copy style / paste style ("format painter"). A style is the look of an
@@ -59,6 +60,14 @@ export function applyStyle(el: CanvasElement, style: CopiedStyle): boolean {
   }
   if (el.type !== style.type) return changed
   const target = el as unknown as Record<string, unknown>
+  // the pasted look replaces the runs' own values for the same properties
+  if (el.type === 'text') {
+    const keys = RUN_STYLE_KEYS.filter((k: RunStyleKey) => k in style.props)
+    if (el.paragraphs && keys.length) {
+      clearRunStyles(el, keys)
+      changed = true
+    }
+  }
   for (const [k, v] of Object.entries(style.props)) {
     if (v === undefined) {
       if (k in target) {

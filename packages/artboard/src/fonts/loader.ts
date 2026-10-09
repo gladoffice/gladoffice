@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
+import { textFamilies } from '../text/runs'
 
 /**
  * Lazy font loading from our own origin. The first use of a family fetches its face list
@@ -94,7 +95,7 @@ export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
   const families = new Set<string>()
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
-      if (el.type === 'text') families.add(el.fontFamily)
+      if (el.type === 'text') for (const f of textFamilies(el)) families.add(f)
       if (el.type === 'group') visit(el.children)
     }
   }

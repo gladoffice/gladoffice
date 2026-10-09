@@ -562,6 +562,7 @@ export default {
   Italic: 'Kursywa',
   Underline: 'Podkreślenie',
   Strikethrough: 'Przekreślenie',
+  'Clear formatting': 'Wyczyść formatowanie',
   'Text align': 'Wyrównanie tekstu',
   '(click to cycle)': '(kliknij, aby przełączać)',
   'Line height & letter spacing': 'Interlinia i odstępy między znakami',

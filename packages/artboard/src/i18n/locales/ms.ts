@@ -558,6 +558,7 @@ export default {
   Italic: 'Italik',
   Underline: 'Garis bawah',
   Strikethrough: 'Garis lorek',
+  'Clear formatting': 'Kosongkan pemformatan',
   'Text align': 'Penjajaran teks',
   '(click to cycle)': '(klik untuk bertukar)',
   'Line height & letter spacing': 'Tinggi baris & jarak huruf',

@@ -561,6 +561,7 @@ export default {
   Italic: 'Corsivo',
   Underline: 'Sottolineato',
   Strikethrough: 'Barrato',
+  'Clear formatting': 'Cancella formattazione',
   'Text align': 'Allineamento testo',
   '(click to cycle)': '(clicca per alternare)',
   'Line height & letter spacing': 'Interlinea e spaziatura tra i caratteri',

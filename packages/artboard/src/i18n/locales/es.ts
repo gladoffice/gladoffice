@@ -563,6 +563,7 @@ export default {
   Italic: 'Cursiva',
   Underline: 'Subrayado',
   Strikethrough: 'Tachado',
+  'Clear formatting': 'Borrar formato',
   'Text align': 'Alineación del texto',
   '(click to cycle)': '(clic para alternar)',
   'Line height & letter spacing': 'Interlineado y espaciado entre letras',

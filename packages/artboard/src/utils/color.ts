@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { isGradient } from './fills'
+import { allRuns } from '../text/runs'
 
 /** Collect distinct colors used across the document (for "document colors") */
 export function documentColors(doc: ArtboardDocument): string[] {
@@ -25,6 +26,7 @@ export function documentColors(doc: ArtboardDocument): string[] {
       switch (el.type) {
         case 'text':
           push(el.color)
+          for (const run of el.paragraphs ? allRuns(el) : []) push(run.color)
           push(el.backgroundColor)
           push(el.strokeColor)
           break

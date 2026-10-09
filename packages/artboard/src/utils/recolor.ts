@@ -12,6 +12,7 @@ import {
   parseColor,
 } from './color'
 import { refreshGenerated } from './generated'
+import { allRuns, mapRunColors } from '../text/runs'
 
 /**
  * Whole-design color operations: list the palette a design uses, replace one
@@ -33,6 +34,7 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
   switch (el.type) {
     case 'text':
       el.color = fn(el.color)
+      mapRunColors(el, fn)
       if (el.backgroundColor) el.backgroundColor = fn(el.backgroundColor)
       if (el.strokeColor) el.strokeColor = fn(el.strokeColor)
       break
@@ -93,6 +95,7 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
     switch (el.type) {
       case 'text':
         cb(el.color)
+        for (const run of el.paragraphs ? allRuns(el) : []) if (run.color) cb(run.color)
         if (el.backgroundColor) cb(el.backgroundColor)
         if (el.strokeColor) cb(el.strokeColor)
         break
@@ -258,13 +261,19 @@ export function fixTextContrast(doc: ArtboardDocument, candidates: string[]): vo
         break
       }
       backdrop ??= fillColor(page.background)
-      if (!backdrop || contrastRatio(el.color, backdrop) >= MIN_TEXT_CONTRAST) return
+      if (!backdrop) return
       const best = [...candidates].sort(
         (a, b) => contrastRatio(b, backdrop!) - contrastRatio(a, backdrop!),
       )[0]
-      const src = parseColor(el.color)
-      const dst = parseColor(best)
-      if (src && dst) el.color = formatColor({ ...dst, a: src.a })
+      // the base colour and every run colour that is hard to read
+      const readable = (color: string) => {
+        if (contrastRatio(color, backdrop!) >= MIN_TEXT_CONTRAST) return color
+        const src = parseColor(color)
+        const dst = parseColor(best)
+        return src && dst ? formatColor({ ...dst, a: src.a }) : color
+      }
+      el.color = readable(el.color)
+      mapRunColors(el, readable)
     })
   }
 }

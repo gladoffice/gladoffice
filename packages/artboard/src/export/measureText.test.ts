@@ -26,6 +26,18 @@ describe('groupGlyphs', () => {
     expect(rows[0].segs[0].text).toBe('ابت')
   })
 
+  it('a new run style starts a new segment; mixed sizes share a row by baseline', () => {
+    const big = { ...g('B', 0, 0, 0), height: 60, ascent: 48, run: '{"fontSize":60}' }
+    const small = { ...g('s', 40, 32, 1), ascent: 16, run: '{}' }
+    const rows = groupGlyphs([big, small, { ...small, ch: 't', left: 50 }], 20)
+    expect(rows).toHaveLength(1)
+    expect(rows[0].baseline).toBe(48)
+    expect(rows[0].segs.map((s) => [s.text, s.run])).toEqual([
+      ['B', '{"fontSize":60}'],
+      ['st', '{}'],
+    ])
+  })
+
   it('a jump to another text node (list marker → item) starts a new segment', () => {
     const rows = groupGlyphs([g('•', 0, 0, 0), g('I', 30, 0, 1), g('t', 40, 0, 1)], 16)
     expect(rows[0].segs.map((s) => [s.left, s.text])).toEqual([

@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement } from '../types'
+import { sanitizeParagraphs } from '../text/runs'
 import { safeLinkUrl } from '../utils/links'
 
 /**
- * .oab project files — plain JSON snapshots of the document model.
+ * .oab project files — plain JSON snapshots of the document model. Schema 2 added text
+ * runs (`TextElement.paragraphs`); schema 1 files read as schema 2 without change.
  */
+
+/** the schemas `parseOab` reads; it always returns the current one */
+const SCHEMAS = new Set([1, 2])
 
 /** Serialize a document for saving (refreshes updatedAt). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, updatedAt: Date.now() }, null, 0)
+  return JSON.stringify({ ...doc, schema: 2, updatedAt: Date.now() }, null, 0)
 }
 
 const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group'])
@@ -49,7 +54,7 @@ const EFFECTS = new Set([
 ])
 const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
 
-/** Optional fields (links, animations, long pages) are dropped when malformed or unsafe,
+/** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
@@ -76,6 +81,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           (a.trigger === 'auto' || a.trigger === 'click')
         if (!ok) delete el.animation
       }
+      if (el.type === 'text') sanitizeParagraphs(el)
       if (el.type === 'group') visit(el.children)
     }
   }
@@ -113,7 +119,7 @@ export function parseOab(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail()
   const d = raw as Record<string, unknown>
 
-  if (d.schema !== 1) fail()
+  if (!SCHEMAS.has(d.schema as number)) fail()
   if (typeof d.name !== 'string') fail()
   if (!isFiniteNumber(d.width) || d.width <= 0) fail()
   if (!isFiniteNumber(d.height) || d.height <= 0) fail()
@@ -134,6 +140,7 @@ export function parseOab(text: string): ArtboardDocument {
   sanitizeExtras(doc)
   return {
     ...doc,
+    schema: 2,
     createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,
     updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : now,
   }

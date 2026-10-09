@@ -8,6 +8,7 @@
     ListOrdered,
     Minus,
     Plus,
+    RemoveFormatting,
     Strikethrough,
     TextAlignCenter,
     TextAlignEnd,
@@ -28,6 +29,7 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import SliderRow from './SliderRow.svelte'
+  import { clearFormatting, shownStyle, styleText, toggleText } from './textStyle'
 
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
 
@@ -40,8 +42,12 @@
   }
 
   const tx = $derived(els[0])
-  const bold = $derived(tx.fontWeight >= 600)
+  /** what the controls show: the selected text's common style while editing, else the box */
+  const shown = $derived(shownStyle(tx))
+  const bold = $derived((shown.fontWeight ?? 0) >= 600)
   const uppercase = $derived(tx.textTransform === 'uppercase')
+  const hasRuns = $derived(els.some((el) => !!el.paragraphs))
+  const clampSize = (v: number) => Math.min(800, Math.max(4, v))
 
   const update = (fn: (el: TextElement) => void, transient = false) =>
     editor.updateElements(
@@ -55,26 +61,29 @@
     editor.updateElements(ids, patch as Partial<CanvasElement>)
 </script>
 
-<FontPickerPopover value={tx.fontFamily} onChange={(family) => set({ fontFamily: family })} />
+<FontPickerPopover
+  value={shown.fontFamily ?? tx.fontFamily}
+  onChange={(family) => styleText(ids, { fontFamily: family })}
+/>
 
 <div class="flex shrink-0 items-center gap-0.5">
   <IconBtn
     label={t('Decrease font size')}
-    onclick={() => update((el) => (el.fontSize = Math.min(800, Math.max(4, el.fontSize - 2))))}
+    onclick={() => styleText(ids, (s) => ({ fontSize: clampSize(s.fontSize - 2) }))}
   >
     <Icon icon={Minus} size={14} />
   </IconBtn>
   <NumberField
     label=""
-    value={tx.fontSize}
+    value={shown.fontSize ?? tx.fontSize}
     min={4}
     max={800}
     width={32}
-    onCommit={(v) => set({ fontSize: v })}
+    onCommit={(v) => styleText(ids, { fontSize: v })}
   />
   <IconBtn
     label={t('Increase font size')}
-    onclick={() => update((el) => (el.fontSize = Math.min(800, Math.max(4, el.fontSize + 2))))}
+    onclick={() => styleText(ids, (s) => ({ fontSize: clampSize(s.fontSize + 2) }))}
   >
     <Icon icon={Plus} size={14} />
   </IconBtn>
@@ -82,38 +91,43 @@
 
 <ColorPickerPopover
   label="Text color"
-  value={tx.color}
+  value={shown.color ?? tx.color}
   onChange={(fill) => {
-    if (typeof fill === 'string') update((el) => (el.color = fill), true)
+    if (typeof fill === 'string') styleText(ids, { color: fill }, { transient: true })
   }}
 />
 
 <ToolbarDivider />
 
-<IconBtn label={t('Bold')} active={bold} onclick={() => set({ fontWeight: bold ? 400 : 700 })}>
+<IconBtn label={t('Bold')} active={bold} onclick={() => toggleText(ids, tx, 'bold')}>
   <Icon icon={Bold} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Italic')}
-  active={tx.italic}
-  onclick={() => update((el) => (el.italic = !el.italic))}
+  active={shown.italic === true}
+  onclick={() => toggleText(ids, tx, 'italic')}
 >
   <Icon icon={Italic} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Underline')}
-  active={tx.underline}
-  onclick={() => update((el) => (el.underline = !el.underline))}
+  active={shown.underline === true}
+  onclick={() => toggleText(ids, tx, 'underline')}
 >
   <Icon icon={Underline} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Strikethrough')}
-  active={tx.strike}
-  onclick={() => update((el) => (el.strike = !el.strike))}
+  active={shown.strike === true}
+  onclick={() => toggleText(ids, tx, 'strike')}
 >
   <Icon icon={Strikethrough} size={15} />
 </IconBtn>
+{#if hasRuns}
+  <IconBtn label={t('Clear formatting')} onclick={() => clearFormatting(ids)}>
+    <Icon icon={RemoveFormatting} size={15} />
+  </IconBtn>
+{/if}
 
 <IconBtn
   label="{t('Text align')}: {t(tx.align)} {t('(click to cycle)')}"
@@ -142,12 +156,12 @@
       />
       <SliderRow
         label={t('Letter spacing')}
-        display="{tx.letterSpacing.toFixed(3)}em"
-        value={tx.letterSpacing}
+        display="{(shown.letterSpacing ?? tx.letterSpacing).toFixed(3)}em"
+        value={shown.letterSpacing ?? tx.letterSpacing}
         min={-0.05}
         max={0.5}
         step={0.005}
-        onChange={(v) => update((el) => (el.letterSpacing = v), true)}
+        onChange={(v) => styleText(ids, { letterSpacing: v }, { transient: true })}
       />
     </div>
   {/snippet}

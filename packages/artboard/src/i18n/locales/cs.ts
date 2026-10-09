@@ -560,6 +560,7 @@ export default {
   Italic: 'Kurzíva',
   Underline: 'Podtržené',
   Strikethrough: 'Přeškrtnuté',
+  'Clear formatting': 'Vymazat formátování',
   'Text align': 'Zarovnání textu',
   '(click to cycle)': '(kliknutím přepnete)',
   'Line height & letter spacing': 'Řádkování a mezery mezi znaky',

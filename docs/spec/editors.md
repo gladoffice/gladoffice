@@ -39,7 +39,8 @@ provider is configured.
   - Artboard's presentation templates are its starting points. It has its own
     presenter view, transitions and speaker notes.
   - Text has per-run styling: bold, italic, colour, size and font for any span. This
-    fills artboard's missing rich text and changes the document schema.
+    fills artboard's missing rich text and changes the document schema (see
+    [Rich text](#rich-text-phase-8a) under Design).
   - **PPTX import:** `pptx-engine` maps slides, shapes, text runs, images, tables (as
     groups) and backgrounds into the artboard model. Anything it cannot represent is
     listed in an import report.
@@ -110,6 +111,67 @@ provider is configured.
   - `design exports png and pdf`
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
+
+### Rich text (phase 8a)
+
+Text boxes carry per-run styling, so one word can be bold or another colour. It is the
+text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
+
+- **Model** (`TextElement`, `.oab` schema 2):
+  - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
+    `underline`, `strike`, `color`, `letterSpacing`) and its box-level properties (`align`,
+    `lineHeight`, `listStyle`, `textTransform`, `shadow`, `backgroundColor`, outline,
+    `autoHeight`). Those stay where they are.
+  - `paragraphs?: { runs: TextRun[] }[]` holds the styled text. A run is `{ text, ...overrides }`;
+    an override is any of the eight base-style fields above and wins over the base for that
+    run. One paragraph is one line of `text` (lists number paragraphs).
+  - `text` stays: it is the plain text, always equal to the paragraphs' run texts joined
+    with `\n`. Search, layer names, bulk fields, the template validator and the CLI read it.
+  - **Canonical form** (written on every change and on save): adjacent runs with the same
+    overrides merge, an override equal to the base is dropped, empty runs go (an empty
+    paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
+    override. Plain text is therefore stored exactly as before.
+- **Migration:** `parseOab` reads schema 1 and 2 and returns schema 2. Schema 1 needs no
+  change (it has no `paragraphs`). Malformed run overrides are dropped. If the runs do not
+  join to `text` (an outside tool rewrote `text`), the runs are discarded and `text` wins.
+  `serializeDoc` writes schema 2. Templates stay plain; `docFromTemplate` makes schema 2.
+  The template validator accepts both schemas and checks run fonts, colours, sizes and
+  script coverage, and that the runs join to `text`.
+- **Editing:**
+  - Double-click edits in place, in a `contenteditable` box with one block per paragraph
+    and one `span` per run. While editing, the DOM owns the text; every `input` is read
+    back into runs by a small serializer (`<div>`/`<p>`/`<br>` end a paragraph, a run's
+    style comes from its span) and stored without a new undo step.
+  - The DOM is rewritten from the model only for a style command, never while an IME
+    composition is open; the selection is restored by character offsets. Paste inserts
+    plain text in the style at the caret.
+  - With part of the text selected, the text toolbar (font, size, colour, bold, italic,
+    underline, strikethrough, letter spacing) and Ctrl/Cmd+B/I/U style only the selection,
+    and the toolbar shows the selection's common style. Without a selection (or outside
+    editing) they style the whole box and clear that property's run overrides.
+    "Clear formatting" removes every run override.
+  - An edit session, including its style commands, is one undo step.
+- **Rendering and exports:** the canvas, thumbnails, PNG/JPG, PDF and HTML export use the
+  one `PageRenderer`, which renders runs as spans with only their overrides. SVG export
+  reads glyph positions from that renderer and writes one `tspan` per run segment with the
+  run's attributes. Exports embed every face the runs use. Box effects (outline, highlight,
+  shadow, lists, auto-height) apply to all runs; resizing and scaling a box scale run sizes
+  too, and recolouring maps run colours.
+- **Acceptance:**
+  - `schema 1 documents load as schema 2 with the same text`
+  - `per-run text styles survive save and export`
+  - `runs normalise: equal neighbours merge, base-equal overrides drop, plain text has no paragraphs`
+  - `runs that do not match the text are discarded`
+  - `the editor DOM serializes to runs and back`
+  - `styling a selection changes only its runs`
+  - `styling the whole box clears the property's run overrides`
+  - `scaling a text box scales run font sizes`
+  - `recolour maps run colours`
+  - `svg export writes a tspan per run`
+  - `html export renders run spans`
+  - `fonts of every run are embedded`
+  - `templates stay plain and validate`
+  - `a text edit session with style commands is one undo step`
 
 ## Web & App design (`.oab`, kind `web` or `app`)
 

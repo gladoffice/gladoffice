@@ -145,15 +145,18 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(`${where}: letterSpacing must be number`)
       checkColor(errors, el.color, where)
       // script/font coverage: a font that can't render the text's script = tofu
-      if (typeof el.text === 'string') {
-        const scripts = cat.FONT_SCRIPTS.get(el.fontFamily) ?? new Set()
+      const checkScripts = (family, text) => {
+        const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
         for (const c of SCRIPT_CHECKS) {
-          if (c.re.test(el.text) && !c.tags.some((t) => scripts.has(t)))
-            errors.push(
-              `${where}: font "${el.fontFamily}" cannot render ${c.name} text "${el.text.slice(0, 24)}"`,
-            )
+          if (c.re.test(text) && !c.tags.some((t) => scripts.has(t)))
+            errors.push(`${where}: font "${family}" cannot render ${c.name} text "${text.slice(0, 24)}"`)
         }
       }
+      if (el.paragraphs !== undefined) {
+        // rich text (schema 2): runs override the base style and join to `text`
+        for (const run of checkRuns(errors, el, where, cat))
+          checkScripts(run.fontFamily ?? el.fontFamily, run.text)
+      } else if (typeof el.text === 'string') checkScripts(el.fontFamily, el.text)
       // crude overflow check: per-script width estimate (CJK glyphs are full-width,
       // Arabic is cursive-compact; latin averages ~0.62em)
       const lineWidth = (line) => {
@@ -213,6 +216,46 @@ function checkElement(errors, el, W, H, path, cat) {
     default:
       errors.push(`${where}: unknown element type "${el.type}"`)
   }
+}
+
+/** Check a text element's runs; returns the valid runs (for the script check). */
+function checkRuns(errors, el, where, cat) {
+  const paras = el.paragraphs
+  if (!Array.isArray(paras) || !paras.length) {
+    errors.push(`${where}: paragraphs must be a non-empty array`)
+    return []
+  }
+  const runs = []
+  for (const p of paras) {
+    if (!Array.isArray(p?.runs)) {
+      errors.push(`${where}: every paragraph needs a runs array`)
+      return []
+    }
+    for (const r of p.runs) {
+      if (typeof r?.text !== 'string') {
+        errors.push(`${where}: every run needs a text string`)
+        return []
+      }
+      runs.push(r)
+    }
+  }
+  const joined = paras.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+  if (joined !== el.text) errors.push(`${where}: runs do not join to the element's text`)
+  for (const r of runs) {
+    if (r.fontFamily !== undefined && !cat.FONTS.has(r.fontFamily))
+      errors.push(`${where}: unknown run font "${r.fontFamily}"`)
+    if (r.color !== undefined) checkColor(errors, r.color, `${where} run`)
+    if (r.fontSize !== undefined && !(typeof r.fontSize === 'number' && r.fontSize >= 2 && r.fontSize <= 800))
+      errors.push(`${where}: run fontSize out of range`)
+    if (r.fontWeight !== undefined && typeof r.fontWeight !== 'number')
+      errors.push(`${where}: run fontWeight must be numeric`)
+    if (r.letterSpacing !== undefined && typeof r.letterSpacing !== 'number')
+      errors.push(`${where}: run letterSpacing must be a number`)
+    for (const k of ['italic', 'underline', 'strike'])
+      if (r[k] !== undefined && typeof r[k] !== 'boolean')
+        errors.push(`${where}: run ${k} must be boolean`)
+  }
+  return runs
 }
 
 /**
@@ -305,7 +348,8 @@ function validatePages(t, cat, { minElements, usedAssets = new Set() }) {
 /** Validate one saved design document (.oab content). Returns error strings. */
 export function validateDocument(doc, cat) {
   const errors = []
-  if (doc?.schema !== 1) errors.push('schema must be 1')
+  // schema 2 added text runs; schema 1 documents are read as they are
+  if (doc?.schema !== 1 && doc?.schema !== 2) errors.push('schema must be 1 or 2')
   if (typeof doc?.name !== 'string') errors.push('name must be a string')
   if (
     typeof doc?.width !== 'number' ||
