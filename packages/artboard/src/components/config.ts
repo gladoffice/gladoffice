@@ -48,6 +48,11 @@ export interface EditorConfig {
    * hidden without it, and by the host's AI gate until a provider is configured
    */
   askAi?: (request: SemanticRequest) => Promise<string>
+  /**
+   * save an export through the host (picker, download or desktop dialog); false when
+   * the user closed the dialog. Without it, exports download directly.
+   */
+  saveExport?: (blob: Blob, name: string) => Promise<boolean>
   /** open generated code next to the design (the host's Code & Text) */
   onOpenCode?: (name: string, html: string) => void
   /** persistence for the uploads library; uploads last one session without it */

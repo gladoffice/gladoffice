@@ -46,10 +46,10 @@ Regressions the audit found, where a feature existed and broke in the move. Fixe
 since the audit (with tests): Ctrl/⌘K reaching each editor first (Docs and Sheets
 links, the design command palette), resized design copies, the design File menu,
 front matter in the Markdown preview, `.oab` in the PWA file handlers, offline
-prefetch of the design editor, and the persistent-storage request.
+prefetch of the design editor, the persistent-storage request, and design exports
+going through the shell's platform (save picker, download or desktop dialog; they never
+become recent files).
 
-- **Design:** exports bypass the platform save path (no save picker, no Tauri dialog);
-  this applies to every editor's exports and belongs with phase 10.
 - **Docs:** Compare opens the chosen file in a new tab instead of comparing; Print
   (⌘P), Export HTML, Preferences and the Keyboard Shortcuts dialog (⌘/) exist but have
   no entry point in the browser; ⌘= / ⌘- / ⌘0 zoom the whole browser page.

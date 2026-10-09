@@ -110,6 +110,16 @@ export async function mountEditor(
           })
       : undefined,
     askAi: context.askAi,
+    saveExport: context.exportFile
+      ? async (blob, name) =>
+          context.exportFile!({
+            id: crypto.randomUUID(),
+            name,
+            bytes: new Uint8Array(await blob.arrayBuffer()),
+            mimeType: blob.type || 'application/octet-stream',
+            lastModified: Date.now(),
+          })
+      : undefined,
     onOpenCode: context.openNew
       ? (name, html) =>
           context.openNew?.({

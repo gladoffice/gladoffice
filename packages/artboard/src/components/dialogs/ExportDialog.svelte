@@ -111,17 +111,25 @@
     if (f === 'pdf' && multiPage) range = 'all'
   }
 
+  /** hand an export to the host to save; false when the user closed the save dialog */
+  const save = async (blob: Blob, filename: string): Promise<boolean> => {
+    if (config.saveExport) return config.saveExport(blob, filename)
+    downloadBlob(blob, filename)
+    return true
+  }
+
   const handleExport = async () => {
     if (exporting) return
     exporting = true
     progress = null
+    let saved = true
     try {
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
       if (format === 'html') {
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
-        downloadBlob(await exportHtml(doc, kind), `${name}-html.zip`)
+        saved = await save(await exportHtml(doc, kind), `${name}-html.zip`)
       } else if (format === 'svg') {
         const [{ exportSvg }, { measureTextLines }] = await Promise.all([
           import('../../export/svg'),
@@ -130,9 +138,12 @@
         await fontsSettled()
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
         const blob = await exportSvg(doc, pages, { measure: measureTextLines })
-        downloadBlob(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
+        saved = await save(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
       } else if (format === 'oab') {
-        downloadBlob(new Blob([serializeDoc(doc)], { type: 'application/json' }), `${name}.oab`)
+        saved = await save(
+          new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice.oab+json' }),
+          `${name}.oab`,
+        )
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,
@@ -140,21 +151,27 @@
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
         })
-        downloadBlob(blob, `${name}.pdf`)
+        saved = await save(blob, `${name}.pdf`)
       } else {
         const ext = format === 'jpeg' ? '.jpg' : '.png'
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
-            downloadBlob(await rasterize(doc.pages[i], clear, format), `${name}-${i + 1}${ext}`)
+            saved = await save(
+              await rasterize(doc.pages[i], clear, format),
+              `${name}-${i + 1}${ext}`,
+            )
+            if (!saved) break
             // give the browser room to start each download
             if (i < doc.pages.length - 1) await new Promise((r) => setTimeout(r, 300))
           }
         } else {
-          downloadBlob(await rasterize(doc.pages[pageIndex], clear, format), `${name}${ext}`)
+          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}${ext}`)
         }
       }
+      // a closed save dialog exports nothing: the dialog stays for another try
+      if (!saved) return
       toast(t('Exported'))
       close()
     } catch (err) {

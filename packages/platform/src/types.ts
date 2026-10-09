@@ -23,6 +23,11 @@ export interface EditorContext {
   request?(command: 'save' | 'save-as' | 'open' | 'home'): void
   /** Open a new, unsaved document the editor derived from this one (e.g. a resized copy). */
   openNew?(file: OfficeFile): void
+  /**
+   * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
+   * the desktop dialog. True once written; false if the user closed the dialog.
+   */
+  exportFile?(file: OfficeFile): Promise<boolean>
   /** Without a file or template: the canvas of a new design (Home's Web & App card). */
   blank?: DesignBlank
 }
@@ -70,6 +75,8 @@ export interface Platform {
     /** Files the operating system handed over (PWA file handler, desktop file association). */
     openHandles(handles: BrowserFileHandle[]): Promise<OfficeFile[]>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
+    /** Write an export (a PNG, a zip…) where the user picks, or download it; never a recent file. */
+    export(file: OfficeFile): Promise<SaveResult['method']>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>
     remove(id: string): Promise<void>

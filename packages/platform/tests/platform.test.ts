@@ -89,6 +89,29 @@ function mockHandle(name = 'original.docx') {
 }
 
 describe('browser platform', () => {
+  it('exports a file to a chosen place without adding it to recents or recovery', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle('poster.png')
+    const picker = vi.fn(async () => handle)
+    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+    const png = { id: 'x', name: 'poster.png', bytes: new Uint8Array([1, 2]), mimeType: 'image/png', lastModified: 1 }
+    expect(await platform.files.export(png)).toBe('file-system')
+    expect(picker).toHaveBeenCalledWith({ suggestedName: 'poster.png' })
+    expect(writer.write).toHaveBeenCalledWith(new Uint8Array([1, 2]))
+    expect(await platform.files.recent()).toEqual([])
+  })
+
+  it('exports by download where there is no save picker, and reports a closed picker', async () => {
+    const { platform, download } = fixture()
+    const svg = { id: 'y', name: 'logo.svg', bytes: new Uint8Array([3]), mimeType: 'image/svg+xml', lastModified: 1 }
+    expect(await platform.files.export(svg)).toBe('download')
+    expect(download).toHaveBeenCalledWith(expect.objectContaining({ name: 'logo.svg' }))
+    expect(await platform.files.recent()).toEqual([])
+    const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
+    const picky = createPlatform({ storage: new MemoryStorage(), pickers: () => ({ showSaveFilePicker: cancel }) })
+    await expect(picky.files.export(svg)).rejects.toSatisfy(isPlatformCancellation)
+  })
+
   it('does not open storage or invoke permissions during construction', () => {
     const storage = { get: vi.fn(), all: vi.fn(), write: vi.fn() }
     const pickers = vi.fn(() => ({}))

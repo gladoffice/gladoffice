@@ -15,6 +15,13 @@ export type ShellToEditor =
     }
   | { type: 'serialize'; requestId: string; background?: boolean }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
+  /** the shell's answer to an editor's `export` */
+  | {
+      type: 'exported'
+      requestId: string
+      outcome: 'saved' | 'canceled' | 'failed'
+      message?: string
+    }
   | { type: 'focus' }
   | { type: 'theme'; theme: string }
   | { type: 'lang'; lang: Lang }
@@ -31,6 +38,8 @@ export type EditorToShell =
   | { type: 'serialized'; requestId: string; file: OfficeFile }
   | { type: 'failed'; message: string; requestId?: string }
   | { type: 'dropped-files'; files: File[] }
+  /** save an export (a PNG, a zip…) through the shell's platform */
+  | { type: 'export'; requestId: string; file: OfficeFile }
   /** a blank document of a kind, or an unsaved one the editor derived (`file`) */
   | { type: 'new-document'; kind: EditorKind; file?: OfficeFile }
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
