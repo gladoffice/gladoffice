@@ -229,6 +229,8 @@ export default {
   'Add QR code': 'QR कोड जोड़ें',
   'Browse icons': 'आइकन ब्राउज़ करें',
   'Browse templates': 'टेम्पलेट ब्राउज़ करें',
+  'Scroll back': 'पीछे स्क्रॉल करें',
+  'Scroll forward': 'आगे स्क्रॉल करें',
   'Export…': 'निर्यात करें…',
   'Resize design…': 'डिज़ाइन का आकार बदलें…',
   'Bulk create from spreadsheet…': 'स्प्रेडशीट से थोक में बनाएँ…',

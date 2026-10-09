@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// When the window is narrower than the ribbon, groups fold from the right into a
+// "group ▾" button that opens the whole group, as in Excel; nothing scrolls away.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import Chrome from '../src/chrome/Chrome.svelte'
+import { click, mountChromePart, type Mounted } from './chrome-harness'
+
+let mounted: Mounted | undefined
+let resize: (() => void) | undefined
+let available = 1000
+
+beforeEach(() => {
+  globalThis.ResizeObserver = class {
+    constructor(callback: () => void) {
+      resize = callback
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+})
+afterEach(() => {
+  mounted?.destroy()
+  mounted = undefined
+})
+
+// jsdom has no layout: an open group is 200px wide, a folded one 80px.
+function layOut(ribbon: HTMLElement): void {
+  Object.defineProperty(ribbon, 'clientWidth', { configurable: true, get: () => available })
+  Object.defineProperty(ribbon, 'scrollWidth', {
+    configurable: true,
+    get: () =>
+      [...ribbon.querySelectorAll(':scope > .ribbon-group')].reduce(
+        (sum, group) => sum + (group.classList.contains('folded') ? 80 : 200),
+        0,
+      ),
+  })
+}
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 30; i++) await tick()
+  flushSync()
+}
+
+const groups = (target: HTMLElement) => [
+  ...target.querySelectorAll<HTMLElement>('.ribbon > .ribbon-group'),
+]
+
+describe('ribbon folding', () => {
+  it('folds groups from the right until the band fits, and unfolds when it widens', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    const count = groups(mounted.target).length
+    expect(count).toBeGreaterThan(4)
+
+    available = 200 * count
+    resize!()
+    await settle()
+    expect(groups(mounted.target).filter((g) => g.classList.contains('folded'))).toHaveLength(0)
+
+    available = 200 * count - 300
+    resize!()
+    await settle()
+    const folded = groups(mounted.target).map((g) => g.classList.contains('folded'))
+    // 300px over; each fold saves 120px, so three groups fold, all at the end
+    expect(folded.filter(Boolean)).toHaveLength(3)
+    expect(folded.slice(-3)).toEqual([true, true, true])
+    expect(ribbon.scrollWidth).toBeLessThanOrEqual(ribbon.clientWidth)
+
+    available = 200 * count
+    resize!()
+    await settle()
+    expect(groups(mounted.target).some((g) => g.classList.contains('folded'))).toBe(false)
+  })
+
+  it('a folded group opens its full contents and closes after a command', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 200 * groups(mounted.target).length - 100
+    resize!()
+    await settle()
+    const last = groups(mounted.target).at(-1)!
+    const toggle = last.querySelector<HTMLButtonElement>('.ribbon-group-fold')!
+    expect(toggle.textContent?.trim()).toBe(last.getAttribute('aria-label'))
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    const pop = mounted.target.querySelector<HTMLElement>('.ribbon-group-pop')!
+    const command = [...pop.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => !b.hasAttribute('aria-haspopup') && !b.disabled,
+    )!
+    expect(command).toBeDefined()
+    click(command)
+    expect(mounted.target.querySelector('.ribbon-group-pop')).toBeNull()
+  })
+})
+
+describe('an open folded group', () => {
+  it('stays open while the workbook publishes new state', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 200 * groups(mounted.target).length - 100
+    resize!()
+    await settle()
+    click(groups(mounted.target).at(-1)!.querySelector<HTMLButtonElement>('.ribbon-group-fold')!)
+    expect(mounted.target.querySelector('.ribbon-group-pop')).not.toBeNull()
+    // Selecting a cell, focusing the grid… every change republishes the snapshot.
+    mounted.chrome.publish({ ...mounted.chrome.snapshot })
+    await settle()
+    expect(mounted.target.querySelector('.ribbon-group-pop')).not.toBeNull()
+  })
+})
+
+describe('the AI gate', () => {
+  it('keeps folded groups while AI is off (it hides only groups left without a control)', async () => {
+    // jsdom applies no stylesheet; run the gate's real selector against the real DOM.
+    const css = readFileSync(resolve(process.cwd(), '../web/src/ai-gate.css'), 'utf8')
+    const selector = /(:root\[data-gladoffice-ai='off'\][\s\S]*?\))\s*\{/
+      .exec(css)![1]!
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(":root[data-gladoffice-ai='off']", '')
+      .trim()
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 200 * groups(mounted.target).length - 300
+    resize!()
+    await settle()
+    const folded = groups(mounted.target).filter((g) => g.classList.contains('folded'))
+    expect(folded.length).toBeGreaterThan(0)
+    for (const group of folded)
+      expect(group.matches(selector), group.getAttribute('aria-label')!).toBe(false)
+  })
+})

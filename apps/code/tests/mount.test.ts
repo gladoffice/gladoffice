@@ -77,6 +77,7 @@ describe('Code & Text editor', () => {
       'Open…',
       'Save',
       'Save',
+      'Print…',
     ])
     items[2]!.click()
     expect(ctx.request).toHaveBeenCalledWith('save-as')

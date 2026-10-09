@@ -4,6 +4,7 @@
      with Univer's container and the status bar, and the open dialog. React renders
      the AI panel into `.sheet-body`; Univer renders into #univer-container. -->
 <script lang="ts">
+  import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { sheetContextMenuAction } from '../renderer/sheet-context-menu'
   import { RIBBON, type RibbonTabId } from './commands'
@@ -11,6 +12,7 @@
   import Dialogs from './dialogs/Dialogs.svelte'
   import { installGotoButton } from './goto-button'
   import { ICONS } from './icons'
+  import { dismissPopover } from './popover'
   import { RibbonCollapse } from './ribbon-collapse.svelte'
   import RibbonItem from './RibbonItem.svelte'
   import StatusBar from './StatusBar.svelte'
@@ -30,6 +32,87 @@
   const tabs = $derived(RIBBON.filter((tab) => tab.contextual?.(s) ?? true))
   const current = $derived(tabs.find((tab) => tab.id === activeTab) ?? tabs[0]!)
   const groups = $derived(current.groups(chrome.context))
+
+  // Groups that do not fit fold from the right into a "group ▾" button, as in
+  // Excel, so no command scrolls out of reach.
+  let ribbon: HTMLDivElement
+  let folded = $state(0)
+  let openGroup = $state<number | null>(null)
+  let groupPop = $state<HTMLDivElement | null>(null)
+  let popAt = $state({ left: 0, top: 0 })
+  let fitting = 0
+  async function fit(): Promise<void> {
+    const run = ++fitting
+    folded = 0
+    await tick()
+    while (
+      run === fitting &&
+      folded < groups.length - 1 &&
+      ribbon.scrollWidth > ribbon.clientWidth + 1
+    ) {
+      folded++
+      await tick()
+    }
+    // a group that no longer folds has no menu to keep open
+    if (run === fitting && openGroup !== null && openGroup < groups.length - folded)
+      openGroup = null
+  }
+  // Refit when the band's content changes: the tab, its group count or the
+  // language. Not on every snapshot (each one rebuilds `groups`), which would
+  // refold under an open group.
+  const fitKey = $derived(`${current.id}|${groups.length}|${chrome.lang}`)
+  $effect(() => {
+    void fitKey
+    untrack(() => {
+      openGroup = null
+      void fit()
+    })
+  })
+  // Web fonts change the band's width without resizing it.
+  $effect(() => {
+    const fonts = document.fonts
+    if (!fonts) return
+    const refit = () => void fit()
+    void fonts.ready.then(refit)
+    fonts.addEventListener('loadingdone', refit)
+    return () => fonts.removeEventListener('loadingdone', refit)
+  })
+  $effect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => void fit())
+    observer.observe(ribbon)
+    return () => observer.disconnect()
+  })
+  $effect(() => {
+    if (openGroup === null) return
+    const opened = openGroup
+    return dismissPopover(
+      () => (openGroup = null),
+      () => [groupPop, ribbon.children[opened]],
+    )
+  })
+  // keep the open group inside the window
+  $effect(() => {
+    if (!groupPop) return
+    const overflow = popAt.left + groupPop.offsetWidth - (window.innerWidth - 8)
+    if (overflow > 0) popAt = { ...popAt, left: Math.max(8, popAt.left - overflow) }
+  })
+
+  function toggleGroup(index: number, button: HTMLElement): void {
+    if (openGroup === index) {
+      openGroup = null
+      return
+    }
+    const rect = button.getBoundingClientRect()
+    popAt = { left: rect.left, top: rect.bottom + 4 }
+    openGroup = index
+  }
+
+  // A command closes the group; a button that opens a menu keeps it open.
+  function closeAfterCommand(event: MouseEvent): void {
+    const button = (event.target as Element).closest('button')
+    if (button && !button.hasAttribute('aria-haspopup')) openGroup = null
+  }
 
   // Deselecting the chart while on its contextual tab lands back on Home.
   $effect(() => {
@@ -128,16 +211,50 @@
       {/each}
       <span class="ribbon-tabs-spacer"></span>
     </nav>
-    <div class="ribbon" data-ribbon-body="">
+    <div class="ribbon" data-ribbon-body="" bind:this={ribbon}>
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =
           typeof group.label === 'function' ? group.label(chrome.context) : t(group.label)}
-        <!-- No visible group captions; the label stays for assistive tech. -->
-        <section class="ribbon-group" aria-label={label}>
-          <div class="ribbon-group-content">
-            {#each group.items as item, at (at)}<RibbonItem {item} />{/each}
-          </div>
-        </section>
+        {#if index >= groups.length - folded}
+          <section class="ribbon-group folded" aria-label={label}>
+            <!-- inside .ribbon-group-content like any control, so the AI gate,
+                 which hides groups left without one, keeps it -->
+            <div class="ribbon-group-content">
+              <button
+                type="button"
+                class="ribbon-tool ribbon-group-fold"
+                aria-haspopup="true"
+                aria-expanded={openGroup === index}
+                onclick={(event) => toggleGroup(index, event.currentTarget)}
+                >{label}{@html ICONS.caret}</button
+              >
+            </div>
+            {#if openGroup === index}
+              <!-- Delegation: a button inside receives the click, Enter and Space included. -->
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+              <div
+                class="ribbon-group-pop"
+                role="group"
+                aria-label={label}
+                style:left="{popAt.left}px"
+                style:top="{popAt.top}px"
+                bind:this={groupPop}
+                onclick={closeAfterCommand}
+              >
+                <div class="ribbon-group-content">
+                  {#each group.items as item, at (at)}<RibbonItem {item} />{/each}
+                </div>
+              </div>
+            {/if}
+          </section>
+        {:else}
+          <!-- No visible group captions; the label stays for assistive tech. -->
+          <section class="ribbon-group" aria-label={label}>
+            <div class="ribbon-group-content">
+              {#each group.items as item, at (at)}<RibbonItem {item} />{/each}
+            </div>
+          </section>
+        {/if}
       {/each}
     </div>
   </header>

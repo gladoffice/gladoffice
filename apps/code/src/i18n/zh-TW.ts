@@ -8,6 +8,8 @@ export default {
   syntax: '語法',
   plainText: '純文字',
   position: '行 {line}，欄 {col}',
+  print: '列印…',
+  diagram: '圖示',
   previewOf: '{name} 的預覽',
   editorLabel: '{name} 的文字',
   notText: '「{name}」不是 UTF-8 或 UTF-16 編碼的文字檔，因此無法在此編輯。',

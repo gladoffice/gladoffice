@@ -231,6 +231,8 @@ export default {
   'Add QR code': 'Dodaj kod QR',
   'Browse icons': 'Przeglądaj ikony',
   'Browse templates': 'Przeglądaj szablony',
+  'Scroll back': 'Przewiń wstecz',
+  'Scroll forward': 'Przewiń do przodu',
   'Export…': 'Eksportuj…',
   'Resize design…': 'Zmień rozmiar projektu…',
   'Bulk create from spreadsheet…': 'Utwórz zbiorczo z arkusza kalkulacyjnego…',

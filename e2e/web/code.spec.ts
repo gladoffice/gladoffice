@@ -46,6 +46,77 @@ test('markdown preview renders and can be turned off', async ({ page }) => {
   await expect(preview.getByRole('heading', { name: 'Hello preview' })).toBeVisible()
 })
 
+test('Ctrl+P prints the rendered Markdown, not the app', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Headless browsers print silently; count the calls instead.
+    ;(window as Window & { printed?: number }).printed = 0
+    window.print = () => void ((window as Window & { printed?: number }).printed! += 1)
+  })
+  await page.reload()
+  await dropFile(page, 'notes.md', Buffer.from('# Printed heading\n'), 'text/markdown')
+  const code = await editor(page, 'code')
+  await code.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+p')
+  const printed = page.frameLocator('iframe.code-print')
+  await expect(printed.getByRole('heading', { name: 'Printed heading' })).toBeAttached()
+  expect(await page.evaluate(() => (window as Window & { printed?: number }).printed)).toBe(0)
+})
+
+test('markdown formulas render with self-hosted fonts', async ({ page }) => {
+  const foreign: string[] = []
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(page.url()).origin))
+      foreign.push(request.url())
+  })
+  await dropFile(
+    page,
+    'math.md',
+    Buffer.from('Euler: $e^{i\\pi}+1=0$, price $5 and 10$.\n\n$$\n\\int_0^1 x\\,dx\n$$\n'),
+    'text/markdown',
+  )
+  await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  await expect(preview.locator('.katex').first()).toBeVisible()
+  await expect(preview.locator('.katex-display')).toHaveCount(1)
+  await expect(preview.locator('body')).toContainText('price $5 and 10$')
+  await expect
+    .poll(() =>
+      preview.locator('body').evaluate(async () => {
+        await document.fonts.ready
+        return document.fonts.check('16px KaTeX_Main')
+      }),
+    )
+    .toBe(true)
+  expect(foreign).toEqual([])
+})
+
+test('mermaid diagrams render as images; a broken one shows its error', async ({ page }) => {
+  const foreign: string[] = []
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(page.url()).origin))
+      foreign.push(request.url())
+  })
+  await dropFile(
+    page,
+    'flow.md',
+    Buffer.from(
+      '# Flow\n\n```mermaid\ngraph TD\n  A[Start] --> B{Ready?}\n  B -->|Yes| C[Ship]\n```\n\n```mermaid\nnot a diagram ((\n```\n',
+    ),
+    'text/markdown',
+  )
+  await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  const image = preview.locator('img.diagram')
+  await expect(image).toHaveCount(1, { timeout: 20_000 })
+  await expect(image).toHaveAttribute('alt', 'Diagram')
+  // The image actually decoded: a real drawing, not a broken icon.
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(50)
+  await expect(preview.locator('.diagram-error')).toHaveCount(1)
+  expect(foreign).toEqual([])
+})
+
 test('html preview cannot run scripts', async ({ page }) => {
   await dropFile(
     page,

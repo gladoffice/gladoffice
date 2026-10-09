@@ -87,10 +87,7 @@
         .filter((meta): meta is TemplateMeta => !!meta)
     }
     if (category) list = list.filter((meta) => meta.category === category)
-    list = filterByFacets(
-      list,
-      Object.fromEntries(filters.map(({ id }) => [id, choice(id)])),
-    )
+    list = filterByFacets(list, Object.fromEntries(filters.map(({ id }) => [id, choice(id)])))
     // relevance order while searching; otherwise designs in the user's language first
     if (!query.trim() && choice('language') === 'mine') list = rankByLanguage(list, locale.current)
     return list
@@ -226,7 +223,8 @@
                   title={t(option.label)}
                   aria-label={t(option.label)}
                   aria-pressed={choice(id) === option.value}
-                  onclick={() => (choices[id] = choice(id) === option.value ? filter.any : option.value)}
+                  onclick={() =>
+                    (choices[id] = choice(id) === option.value ? filter.any : option.value)}
                   class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {choice(
                     id,
                   ) === option.value

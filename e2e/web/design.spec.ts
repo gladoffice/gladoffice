@@ -99,3 +99,27 @@ test('resized copies open as new unsaved designs', async ({ page }, testInfo) =>
   expect(saved.pages?.length).toBe(1)
   expect((saved as { width?: number; height?: number }).height).toBe(1920)
 })
+
+test('Home shows templates in one even row, and category chips open the gallery there', async ({
+  page,
+}) => {
+  const strip = page.locator('.templates-section')
+  const row = strip.locator('[data-strip-row]')
+  await expect(row.getByTestId('template-card').first()).toBeVisible({ timeout: 15_000 })
+  const heights = await row
+    .locator('[data-card-frame]')
+    .evaluateAll((frames) =>
+      frames.map((frame) => Math.round(frame.getBoundingClientRect().height)),
+    )
+  expect(heights.length).toBeGreaterThan(6)
+  expect(new Set(heights).size).toBe(1)
+  // More templates are a scroll away, not a page away.
+  const [scroll, client] = await row.evaluate((el) => [el.scrollWidth, el.clientWidth])
+  expect(scroll).toBeGreaterThan(client)
+  await strip.getByRole('button', { name: 'Resume', exact: true }).click()
+  const gallery = page.getByRole('dialog', { name: 'All templates' })
+  await expect(gallery).toBeVisible()
+  await expect(
+    gallery.getByRole('button', { name: 'Resume', exact: true }).first(),
+  ).toHaveAttribute('aria-pressed', 'true')
+})

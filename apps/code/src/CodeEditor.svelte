@@ -24,7 +24,9 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
-  import { previewDocument, previewKindFor, svgImageUrl } from './preview'
+  import { mermaidBlocks, renderDiagrams, type Diagrams } from './diagrams'
+  import { containsMath, loadMath, type MathSupport } from './math'
+  import { previewDocument, previewKindFor, printDocument, svgImageUrl } from './preview'
   import { codeHighlight, codeTheme } from './theme'
   import { translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
@@ -79,6 +81,30 @@
 
   // The preview follows typing with a short pause.
   let previewText = $state(initialText)
+  // KaTeX loads the first time a Markdown file shows a formula.
+  let math = $state.raw<MathSupport | undefined>()
+  const mathFor = (text: string) =>
+    previewKind === 'markdown' && containsMath(text) ? loadMath() : Promise.resolve(math)
+  $effect(() => {
+    if (!math) void mathFor(previewText).then((loaded) => (math = loaded))
+  })
+  // Mermaid loads the first time a Markdown file shows a diagram; renders are
+  // kept by source, and dropped once no block uses them.
+  const diagrams: Diagrams = new Map()
+  let diagramsDrawn = $state(0)
+  const drawDiagrams = async (text: string) => {
+    if (previewKind !== 'markdown') return
+    const blocks = mermaidBlocks(text)
+    if (!blocks.length) return
+    const changed = await renderDiagrams(blocks, diagrams)
+    for (const source of diagrams.keys()) if (!blocks.includes(source)) diagrams.delete(source)
+    if (changed) diagramsDrawn++
+  }
+  $effect(() => void drawDiagrams(previewText))
+  const extras = $derived.by(() => {
+    void diagramsDrawn
+    return { math, diagrams, diagramLabel: t('diagram') }
+  })
   let previewTimer: number | undefined
   $effect(() => {
     const value = current
@@ -107,6 +133,7 @@
           syntaxHighlighting(codeHighlight),
           codeTheme,
           keymap.of([
+            { key: 'Mod-p', preventDefault: true, run: () => (void print(), true) },
             ...closeBracketsKeymap,
             ...defaultKeymap,
             ...searchKeymap,
@@ -134,7 +161,10 @@
       }),
     })
     onView(view)
-    return () => view?.destroy()
+    return () => {
+      view?.destroy()
+      document.querySelector('iframe.code-print')?.remove()
+    }
   })
 
   // Each language pack loads on demand; a later choice wins over a slow load.
@@ -151,6 +181,22 @@
     if (view) openSearchPanel(view)
   }
 
+  // Prints from a hidden frame: same origin so the page can call print(), but
+  // sandboxed without scripts, and the document's own CSP blocks every load
+  // except our own fonts.
+  async function print(): Promise<void> {
+    const [loaded] = await Promise.all([mathFor(current), drawDiagrams(current)])
+    document.querySelector('iframe.code-print')?.remove()
+    const frame = document.createElement('iframe')
+    frame.className = 'code-print'
+    frame.setAttribute('sandbox', 'allow-modals allow-same-origin')
+    frame.setAttribute('aria-hidden', 'true')
+    frame.tabIndex = -1
+    frame.addEventListener('load', () => frame.contentWindow?.print(), { once: true })
+    frame.srcdoc = printDocument(name, current, { ...extras, math: loaded })
+    document.body.append(frame)
+  }
+
   $effect(() => {
     view?.dispatch({ effects: wrapping.reconfigure(wrap ? EditorView.lineWrapping : []) })
   })
@@ -164,7 +210,15 @@
 
 <div class="gladoffice-code">
   <div class="code-toolbar">
-    <FileMenu {lang} {onOpen} {onSave} {onSaveAs} />
+    <FileMenu
+      {lang}
+      {onOpen}
+      {onSave}
+      {onSaveAs}
+      extraItems={[
+        { label: t('print'), shortcut: '⌘P', separatorBefore: true, onSelect: () => void print() },
+      ]}
+    />
     <div class="code-tools" role="group">
       <button
         type="button"
@@ -220,8 +274,8 @@
         {:else}
           <iframe
             title={t('previewOf', { name })}
-            sandbox=""
-            srcdoc={previewDocument(previewKind, previewText)}
+            sandbox="allow-same-origin"
+            srcdoc={previewDocument(previewKind, previewText, extras)}
           ></iframe>
         {/if}
       </div>

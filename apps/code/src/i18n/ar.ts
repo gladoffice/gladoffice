@@ -8,6 +8,8 @@ export default {
   syntax: 'بناء الجملة',
   plainText: 'نص عادي',
   position: 'سطر {line}، عمود {col}',
+  print: 'طباعة…',
+  diagram: 'مخطط',
   previewOf: 'معاينة {name}',
   editorLabel: 'نص {name}',
   notText: '«{name}» ليس ملفًا نصيًا بترميز UTF-8 أو UTF-16، لذا لا يمكن تحريره هنا.',

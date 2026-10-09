@@ -228,6 +228,8 @@ export default {
   'Add QR code': 'เพิ่ม QR code',
   'Browse icons': 'เรียกดูไอคอน',
   'Browse templates': 'เรียกดูเทมเพลต',
+  'Scroll back': 'เลื่อนย้อนกลับ',
+  'Scroll forward': 'เลื่อนไปข้างหน้า',
   'Export…': 'ส่งออก…',
   'Resize design…': 'ปรับขนาดดีไซน์…',
   'Bulk create from spreadsheet…': 'สร้างเป็นชุดจากสเปรดชีต…',

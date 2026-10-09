@@ -8,6 +8,8 @@ export default {
   syntax: 'Syntaxis',
   plainText: 'Platte tekst',
   position: 'Rg. {line}, kol. {col}',
+  print: 'Afdrukken…',
+  diagram: 'Diagram',
   previewOf: 'Voorbeeld van {name}',
   editorLabel: 'Tekst van {name}',
   notText:

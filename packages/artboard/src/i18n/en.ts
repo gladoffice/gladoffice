@@ -232,6 +232,8 @@ export const en = {
   'Add QR code': 'Add QR code',
   'Browse icons': 'Browse icons',
   'Browse templates': 'Browse templates',
+  'Scroll back': 'Scroll back',
+  'Scroll forward': 'Scroll forward',
   'Export…': 'Export…',
   'Resize design…': 'Resize design…',
   'Bulk create from spreadsheet…': 'Bulk create from spreadsheet…',

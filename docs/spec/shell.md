@@ -73,6 +73,14 @@ In right-to-left languages the order mirrors.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
 
+## Focus
+
+An editor frame never takes focus from the shell on its own. Inside its frame an
+editor moves focus freely while the frame has focus, while it handles a key or pointer
+press of the user, or just after the shell hands focus over (activating its tab). Any other
+programmatic focus is ignored, so a menu, the palette or a dialog of the shell stays
+open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
+
 ## Command palette
 
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
@@ -96,4 +104,5 @@ files, switch tab, theme, language, AI settings, and the active editor's command
 - `unsaved work survives a reload and is offered on close`
 - `Ctrl+K opens the command palette and runs a command`
 - `an editor's own Ctrl+K wins over the command palette`
+- `an editor never pulls focus out of an open shell menu`
 - `the initial JavaScript stays under the budget`

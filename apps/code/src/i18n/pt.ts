@@ -8,6 +8,8 @@ export default {
   syntax: 'Sintaxe',
   plainText: 'Texto simples',
   position: 'Ln {line}, Col {col}',
+  print: 'Imprimir…',
+  diagram: 'Diagrama',
   previewOf: 'Visualização de {name}',
   editorLabel: 'Texto de {name}',
   notText:

@@ -8,6 +8,8 @@ export default {
   syntax: 'Синтаксис',
   plainText: 'Обычный текст',
   position: 'Стр {line}, стлб {col}',
+  print: 'Печать…',
+  diagram: 'Диаграмма',
   previewOf: 'Предпросмотр: {name}',
   editorLabel: 'Текст: {name}',
   notText:

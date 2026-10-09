@@ -8,6 +8,8 @@ export default {
   syntax: 'תחביר',
   plainText: 'טקסט רגיל',
   position: 'שורה {line}, עמודה {col}',
+  print: 'הדפסה…',
+  diagram: 'תרשים',
   previewOf: 'תצוגה מקדימה של {name}',
   editorLabel: 'הטקסט של {name}',
   notText: '„{name}” אינו קובץ טקסט בקידוד UTF-8 או UTF-16, ולכן אי אפשר לערוך אותו כאן.',

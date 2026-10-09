@@ -228,6 +228,8 @@ export default {
   'Add QR code': '添加二维码',
   'Browse icons': '浏览图标',
   'Browse templates': '浏览模板',
+  'Scroll back': '向后滚动',
+  'Scroll forward': '向前滚动',
   'Export…': '导出…',
   'Resize design…': '调整设计尺寸…',
   'Bulk create from spreadsheet…': '从表格批量生成…',

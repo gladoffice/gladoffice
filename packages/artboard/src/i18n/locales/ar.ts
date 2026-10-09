@@ -229,6 +229,8 @@ export default {
   'Add QR code': 'إضافة رمز QR',
   'Browse icons': 'تصفح الأيقونات',
   'Browse templates': 'تصفح القوالب',
+  'Scroll back': 'التمرير للخلف',
+  'Scroll forward': 'التمرير للأمام',
   'Export…': 'تصدير…',
   'Resize design…': 'تغيير حجم التصميم…',
   'Bulk create from spreadsheet…': 'إنشاء مجمّع من جدول بيانات…',

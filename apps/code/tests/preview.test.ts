@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { previewDocument, previewKindFor, svgImageUrl } from '../src/preview'
+import { previewDocument, previewKindFor, printDocument, svgImageUrl } from '../src/preview'
 import { syntaxFor } from '../src/languages'
 
 describe('syntax and preview choice', () => {
@@ -58,5 +58,23 @@ describe('previews', () => {
     expect(svg).toContain('<rect')
     expect(svg).not.toContain('script')
     expect(svg).not.toContain('onclick')
+  })
+})
+
+describe('printing', () => {
+  it('prints the rendered page for Markdown, HTML and SVG, and the text for anything else', () => {
+    expect(printDocument('notes.md', '# Title')).toContain('<h1>Title</h1>')
+    expect(printDocument('page.html', '<p>Hi</p>')).toContain('<p>Hi</p>')
+    expect(printDocument('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')).toContain(
+      '<img src="data:image/svg+xml',
+    )
+    const code = printDocument('app.ts', 'if (a < b) x()')
+    expect(code).toContain('<pre>if (a &lt; b) x()</pre>')
+    expect(code).toContain('<title>app.ts</title>')
+    // Nothing printed can run script or load from the network.
+    for (const page of [code, printDocument('notes.md', '<script>x</script>')]) {
+      expect(page).toContain("script-src 'none'")
+      expect(page).not.toContain('<script>')
+    }
   })
 })

@@ -230,6 +230,8 @@ export default {
   'Add QR code': 'Přidat QR kód',
   'Browse icons': 'Procházet ikony',
   'Browse templates': 'Procházet šablony',
+  'Scroll back': 'Posunout zpět',
+  'Scroll forward': 'Posunout vpřed',
   'Export…': 'Exportovat…',
   'Resize design…': 'Změnit velikost návrhu…',
   'Bulk create from spreadsheet…': 'Hromadně vytvořit z tabulky…',
