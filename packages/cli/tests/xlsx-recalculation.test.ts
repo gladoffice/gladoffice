@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import JSZip from 'jszip'
+import { expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+import { book, cells } from './xlsx-helpers'
+
+async function apply(file: string, ops: unknown[]) {
+  const path = join(tempDir(), 'ops.json')
+  writeFileSync(path, JSON.stringify(ops))
+  const result = await run(['sheet', 'apply', file, '--ops', path, '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  return { ...result.json().detail, warnings: result.json().warnings }
+}
+
+it('sheet apply recalculates existing and cross-sheet dependent formula caches', async () => {
+  const dir = tempDir()
+  const input = join(dir, 'input.json')
+  const file = join(dir, 'book.xlsx')
+  writeFileSync(
+    input,
+    JSON.stringify({
+      sheets: [
+        {
+          name: 'Sales',
+          rows: [
+            ['item', 'qty'],
+            ['Apple', 3],
+            ['Pear', 5],
+            ['Total', '=SUM(B2:B3)'],
+          ],
+        },
+        { name: 'Summary', rows: [['=Sales!B4*2', '=A1+1']] },
+      ],
+    }),
+  )
+  expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'Sales', address: 'B2', value: 10 }])
+  expect(detail).toMatchObject({ formulas: 0, cached_values: true })
+  // Inspect stored <v> directly: a reader's on-demand recalc could conceal stale caches.
+  expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('B4')).toEqual({
+    formula: 'SUM(B2:B3)',
+    value: 15,
+  })
+  const summary = await cells(file, 'xl/worksheets/sheet2.xml')
+  expect(summary.get('A1')).toEqual({ formula: 'Sales!B4*2', value: 30 })
+  expect(summary.get('B1')).toEqual({ formula: 'A1+1', value: 31 })
+})
+
+it('sheet apply refreshes formula caches after row shifts and sheet renames', async () => {
+  const file = await book(tempDir(), [
+    ['input', 'twice'],
+    [2, '=A2*2'],
+  ])
+  const detail = await apply(file, [
+    { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
+    { op: 'rename_sheet', sheet: 'table', name: 'Data' },
+    { op: 'set_cell', sheet: 'Data', address: 'A3', value: 10 },
+  ])
+  expect(detail.cached_values).toBe(true)
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('B3')).toEqual({ formula: 'A3*2', value: 20 })
+  expect(grid.get('B2')).toEqual({ value: 'twice' })
+})
+
+it('sheet apply keeps a literal replacement and recalculates its dependents', async () => {
+  const file = await book(tempDir(), [[2, '=A1*2', '=B1+1']])
+  await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'B1', value: 10 }])
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('B1')).toEqual({ value: 10 })
+  expect(grid.get('C1')).toEqual({ formula: 'B1+1', value: 11 })
+})
+
+it('sheet apply clears stale caches for unsupported dependent formulas', async () => {
+  const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(A1)']])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  zip.file(
+    name,
+    (await zip.file(name)!.async('string')).replace(
+      /(<c r="B1"[^>]*>)([\s\S]*?)(<\/c>)/,
+      (_all, start, body, end) => `${start}${body.replace(/<v>[\s\S]*?<\/v>/, '')}<v>999</v>${end}`,
+    ),
+  )
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  expect((await cells(file, name)).get('B1')?.value).toBe(999)
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  expect(detail.cached_values).toBe(false)
+  expect(detail.warnings[0].message).toContain('table!B1')
+  expect((await cells(file, name)).get('B1')).toEqual({
+    formula: 'GLADOFFICE_UNKNOWN(A1)',
+    value: null,
+  })
+})

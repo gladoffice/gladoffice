@@ -25,6 +25,7 @@ const SOURCES = [
   'packages/xlsx-gateway/src',
   'packages/artboard/src/utils',
   'packages/artboard/src/export',
+  'packages/artboard/src/text',
   'packages/templates/scripts',
   'packages/docs-core/src',
   'skills/gladoffice',

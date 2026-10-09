@@ -9,7 +9,9 @@ import type {
   Fill,
   Page,
   Template,
+  TextParagraph,
 } from '../../../artboard/src/types'
+import { replaceText, setParagraphs, setPlainText } from '../../../artboard/src/text/runs'
 import { parseOab, serializeDoc } from '../../../artboard/src/export/oab'
 import {
   createDocument,
@@ -77,6 +79,7 @@ export interface ElementSummary {
   locked?: boolean
   hidden?: boolean
   text?: string
+  paragraphs?: TextParagraph[]
   font?: string
   color?: string
   fill?: Fill
@@ -128,6 +131,7 @@ function summarize(el: CanvasElement): ElementSummary {
   switch (el.type) {
     case 'text':
       out.text = el.text
+      if (el.paragraphs) out.paragraphs = el.paragraphs
       out.font = `${el.fontFamily} ${el.fontSize}px ${el.fontWeight}${el.italic ? ' italic' : ''}`
       out.color = el.color
       break
@@ -389,6 +393,29 @@ const fill = z
   .union([z.string(), gradient])
   .describe('a CSS color (#rrggbb, rgba(), transparent) or a gradient')
 const elementId = z.string().describe('element id from `design read`')
+const styleValue = z
+  .string()
+  .min(1)
+  .regex(/^[^;"'\\{}<>]+$/)
+const textRun = z
+  .object({
+    text: z.string(),
+    fontFamily: styleValue.optional(),
+    fontSize: z.number().min(2).max(800).optional(),
+    fontWeight: z.number().min(1).max(1000).optional(),
+    italic: z.boolean().optional(),
+    underline: z.boolean().optional(),
+    strike: z.boolean().optional(),
+    color: styleValue.optional(),
+    letterSpacing: z.number().optional(),
+  })
+  .strict()
+const paragraphs = z
+  .array(z.object({ runs: z.array(textRun) }).strict())
+  .min(1)
+  .describe(
+    'paragraphs of runs; styles override the text box base style and paragraphs join with \\n',
+  )
 
 /** Fields any element takes; type-specific fields (fontSize, shapeId, stroke, …) pass through. */
 const newElement = z
@@ -430,7 +457,12 @@ const OP_SCHEMAS = {
     .describe('Delete an element (a group with its children)'),
   setText: z
     .object({ op: z.literal('setText'), id: elementId, text: z.string().min(1) })
-    .describe('Replace the text of a text element (\\n for line breaks)'),
+    .describe('Replace text in the box base style, clearing run overrides (\\n for line breaks)'),
+  setRichText: z
+    .object({ op: z.literal('setRichText'), id: elementId, paragraphs })
+    .describe(
+      'Replace styled paragraphs and synchronize the plain-text mirror; adjacent equal runs merge',
+    ),
   setFill: z
     .object({
       op: z.literal('setFill'),
@@ -489,7 +521,16 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   {
     name: 'elements',
     summary: 'add, change and remove elements',
-    ops: ['addElement', 'updateElement', 'removeElement', 'setText', 'setFill', 'move', 'resize'],
+    ops: [
+      'addElement',
+      'updateElement',
+      'removeElement',
+      'setText',
+      'setRichText',
+      'setFill',
+      'move',
+      'resize',
+    ],
   },
   { name: 'pages', summary: 'add, copy and remove pages', ops: ['addPage', 'removePage'] },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
@@ -529,6 +570,8 @@ export function designGuideText(group?: string): string {
     'Design ops (gladoffice design apply --ops): a JSON array; every entry has "op".',
     'Coordinates are page pixels from the top-left; ids and page indexes come from `gladoffice design read`.',
     'Ops run in order on one copy of the document; the batch is atomic (one rejected op writes nothing).',
+    'Styled text is exposed as paragraphs by design read. Use setRichText to write runs, or setText to replace them with plain text.',
+    'fillFields keeps run styles when placeholders fit inside runs; a placeholder spanning runs falls back to plain text.',
     '',
     ...renderGroups(designOpCatalog(), group),
     '',
@@ -682,7 +725,13 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
     case 'setText': {
       const { el } = element(doc, op.id)
       if (el.type !== 'text') throw new OpError(`element "${op.id}" is a ${el.type}, not text`)
-      el.text = op.text
+      setPlainText(el, op.text)
+      return { op: op.op, id: el.id }
+    }
+    case 'setRichText': {
+      const { el } = element(doc, op.id)
+      if (el.type !== 'text') throw new OpError(`element "${op.id}" is a ${el.type}, not text`)
+      setParagraphs(el, op.paragraphs)
       return { op: op.op, id: el.id }
     }
     case 'setFill': {
@@ -749,11 +798,9 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
         for (const el of list) {
           if (el.type === 'group') visit(el.children)
           else if (el.type === 'text') {
-            const next = fillFields(el.text, op.values)
-            if (next !== el.text) {
-              el.text = next
-              changed++
-            }
+            const before = el.text
+            replaceText(el, (text) => fillFields(text, op.values))
+            if (el.text !== before) changed++
           }
         }
       }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding and dependent formula cache refresh.
 import JSZip from 'jszip'
 import * as numfmt from 'numfmt'
 import {
@@ -1099,7 +1099,7 @@ export function cellEditsFromInputs(inputs: CellInput[], defaultSheet: string): 
 export interface WriteOutcome {
   cells: number
   formulas: number
-  /** false when formulas were written but the engine could not fill their cached values */
+  /** false when the engine could not fill formula caches in the written workbook */
   cachedValues: boolean
   /** `Sheet!A1` of formulas left without a cached value on purpose */
   uncached?: string[]
@@ -1113,7 +1113,7 @@ export interface WriteOutcome {
 }
 
 /**
- * Writes the edits, then evaluates the formulas on the written file and
+ * Writes the edits, then evaluates all formulas on the written file and
  * re-applies the same edits with the results as cached values, so readers
  * that trust <v> (openpyxl, pandas, quick previews) see numbers too. The
  * file is complete after the first write; the cached-value pass is best
@@ -1144,10 +1144,15 @@ export async function writeWorkbook(
     })
   }
   const save = async (formulaValues: readonly SheetFormulaValues[]): Promise<XlsxMutation> => {
+    // The upstream gateway loads sheets named by edits or structural operations.
+    // Empty structural journals also load sheets with only dependent cache updates.
+    const cacheOnlySheets = formulaValues
+      .filter((sheet) => !structuralOps.some((ops) => ops.sheetName === sheet.sheetName))
+      .map((sheet) => ({ sheetName: sheet.sheetName, ops: [] }))
     const mutation = await planCellEditsToXlsx(
       await createBufferEntrySource(source),
       edits,
-      structuralOps,
+      [...structuralOps, ...cacheOnlySheets],
       gateway.chartEdits,
       plan,
       gateway.filterStates,
@@ -1182,13 +1187,11 @@ export async function writeWorkbook(
     )
   }
   await atomicWriteFile(outputPath, first.buffer)
-  const formulaCells = edits.filter((e) => e.cell.formula)
   const base = {
     cells: edits.length,
-    formulas: formulaCells.length,
+    formulas: edits.filter((e) => e.cell.formula).length,
     ...(notes.length ? { notes } : {}),
   }
-  if (formulaCells.length === 0) return { ...base, cachedValues: true }
   if (!xlsxWasmPath()) {
     return {
       ...base,
@@ -1197,6 +1200,8 @@ export async function writeWorkbook(
     }
   }
   try {
+    const formulaCells = await storedFormulaCells(outputPath, renames)
+    if (formulaCells.length === 0) return { ...base, cachedValues: true }
     const { values, uncached, unparsed } = await evaluateFormulas(outputPath, formulaCells, renames)
     if (values.length) {
       const second = await save(values)
@@ -1248,13 +1253,51 @@ const UNKNOWN_FUNCTION_RESULT = '#NAME?'
 const UNPARSED_RESULT = '#ERROR!'
 const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
+type FormulaCell = Pick<CellEdit, 'sheetName' | 'row' | 'column'>
+
+/** Final coordinates, keyed by original sheet name for replaying the gateway save. */
+async function storedFormulaCells(
+  path: string,
+  renames: Record<string, string>,
+): Promise<FormulaCell[]> {
+  const originalNames = new Map(Object.entries(renames).map(([before, after]) => [after, before]))
+  return withOpenWorkbook(path, async (client, wb) => {
+    const formulas: FormulaCell[] = []
+    for (const sheet of wb.sheets) {
+      if (sheet.rowCount <= 0 || sheet.columnCount <= 0) continue
+      const bounds = {
+        startRow: 0,
+        endRow: sheet.rowCount - 1,
+        startColumn: 0,
+        endColumn: sheet.columnCount - 1,
+      }
+      for (const band of recalcBands(bounds, RANGE_CELL_CAP)) {
+        const result = await readRangeIndexed(client, wb.sessionId, sheet.id, band)
+        for (const cell of result.cells) {
+          if (cell.formula)
+            formulas.push({
+              sheetName: originalNames.get(sheet.name) ?? sheet.name,
+              row: cell.row,
+              column: cell.column,
+            })
+        }
+      }
+    }
+    return formulas
+  })
+}
+
 async function evaluateFormulas(
   path: string,
-  formulaCells: readonly CellEdit[],
+  formulaCells: readonly FormulaCell[],
   renames: Record<string, string>,
 ): Promise<{ values: SheetFormulaValues[]; uncached: string[]; unparsed: string[] }> {
-  const bySheet = new Map<string, CellEdit[]>()
-  for (const e of formulaCells) bySheet.set(e.sheetName, [...(bySheet.get(e.sheetName) ?? []), e])
+  const bySheet = new Map<string, FormulaCell[]>()
+  for (const cell of formulaCells) {
+    const cells = bySheet.get(cell.sheetName) ?? []
+    cells.push(cell)
+    bySheet.set(cell.sheetName, cells)
+  }
   // edits carry the file's original sheet names; the written file has the renamed ones
   const wanted = new Set(formulaCells.map((c) => `${c.sheetName} ${c.row} ${c.column}`))
   const originalName = (written: string) =>

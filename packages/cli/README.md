@@ -100,6 +100,7 @@ copy of the document (atomic):
 | `updateElement` | `id`, `set: { field: value }` (not `id`, `type`, `children`)                                                          |
 | `removeElement` | `id`                                                                                                                  |
 | `setText`       | `id`, `text`                                                                                                          |
+| `setRichText`   | `id`, `paragraphs: [{ runs: [{ text, fontFamily?, fontSize?, fontWeight?, italic?, underline?, strike?, color?, letterSpacing? }] }]` |
 | `setFill`       | `id` or `page`, `fill` (a color, or `{ type, angle, stops }`): shape fill, text color, line stroke or page background |
 | `move`          | `id`, `x?`, `y?`, `dx?`, `dy?`                                                                                        |
 | `resize`        | `id`, `width?`, `height?`                                                                                             |
@@ -113,6 +114,11 @@ validator the template library runs in CI (fonts must be self-hosted families;
 text overflow and off-page elements are warnings). Template ids resolve inside
 a checkout of the GladOffice repository; the npm package does not carry the
 library (about 80 MB), so pass a template `.json` path elsewhere.
+
+`design read` includes styled `paragraphs`. `setText` replaces them with text in
+the box's base style; `setRichText` synchronizes styled runs and the plain-text
+mirror. `fillFields` preserves styles when each placeholder fits inside a run.
+A placeholder spanning runs uses the artboard's plain-text fallback.
 
 ### Text files
 

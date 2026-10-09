@@ -73,6 +73,14 @@
 - [ ] 完成扩展后的三引擎全量 102 个 E2E、全量单元测试和构建检查。
 - [x] `apps/pdf` Prettier 单独提交：305 个文件，格式检查和全量类型检查通过；PDF 718 项全部通过（其中签名时间戳用例负载下超时，单独重跑该文件 3/3）；lint 0 错误 / 11 个原有警告，静态检查通过。
 
+### CLI 修正（2026-10-09，功能完成，综合验收中）
+
+- [x] `design setText` / `fillFields` 改用 artboard 文本助手；`design read` 暴露 `paragraphs`，新增 `setRichText`，同步 guide、MCP schema、README 和内置 skill。
+- [x] 富文本回归先复现 7 个失败，修复后相关 11/11 通过；覆盖样式保留、跨 run 占位符、纯文本替换和整批原子校验。
+- [x] `sheet apply` 重算保存后的全部公式缓存，包含跨表依赖、插入行和重命名后的坐标、公式改为常量，以及不支持公式的旧缓存清理；4 个回归先失败再通过，直接检查保存的 XML。
+- [x] 没有改上游引擎；CLI 全套 434/434、类型检查、独立打包、打包后富文本 guide 冒烟通过。
+- [ ] 与 PDF 阶段一起完成最终静态检查及扩展后的三浏览器全量验收。
+
 ## 阶段 1 结果
 
 - 外壳改为 Svelte 5（runes）：`apps/web/src/App.svelte`、`components/`、`lib/*.svelte.ts`。旧的 `main.ts` 逻辑原样搬进 `lib/workspace.svelte.ts`。

@@ -169,12 +169,11 @@ then code. Commit at each green step.
     Acceptable; document it.
   - Shortcut labels in the artboard use Ctrl only. Use `platformShortcuts` from
     `@gladoffice/i18n`.
-- [ ] The CLI follow-up from 8a: in `packages/cli/src/formats/design.ts`:
-  - `setText` (~line 685) and `fillFields` (~751) assign `el.text` directly. They must
-    use `setPlainText` / `replaceText` from `packages/artboard/src/text/runs.ts`, or runs
-    are dropped on next load.
-  - `design read` should expose `paragraphs`, and the op catalog should document them.
-    Add a styled-text op.
+- [x] CLI rich text: `setText` and `fillFields` use the artboard's `setPlainText` /
+      `replaceText`; `design read` exposes `paragraphs`. The typed `setRichText` op
+      synchronizes canonical runs and their plain-text mirror. The guide, MCP schema,
+      README and bundled agent skill describe the same behavior. Six regression tests
+      cover reading, both replacement paths, field filling and atomic validation.
 
 ### 4.5 Web & App design (not started)
 
@@ -329,9 +328,13 @@ then code. Commit at each green step.
       `electron-transport.ts` is renderer-side, and `window.desktop*` bridges in
       `apps/*/src/shared` are unreachable on the web. Each goes away as its editor is
       rewritten (6b, 7, 8).
-- [ ] **CLI.** `sheet apply` does not recalculate dependent formulas: after `set_cell`
-      B2 = 10, `SUM(B2:B3)` still reads the old total. Fix it in the CLI's xlsx-wasm path
-      (trigger a recalc) and add a test.
+- [x] **CLI.** `sheet apply` refreshes stored formula values across the resulting
+      workbook, including dependents on untouched sheets and final coordinates after
+      row shifts / sheet renames. Unsupported formulas lose stale caches and keep the
+      warning policy. Four tests inspect saved XML values directly. No engine edits:
+      empty structural journals let the gateway load sheets needing only cache updates.
+      The CLI suite passes 434/434, its typecheck and standalone build pass, and the
+      bundled guide exposes `setRichText`.
 - [ ] **CLI templates.** The npm package `gladoffice` excludes the 80 MB template library,
       so `design create --template <id>` works only inside the repo. Decide whether to
       publish templates separately; the owner decides on npm publishing anyway.

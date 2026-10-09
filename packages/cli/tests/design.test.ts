@@ -35,6 +35,135 @@ async function read(file: string) {
   return r.json().detail
 }
 
+async function styledDesign() {
+  const file = await blank(tempDir())
+  const paragraphs = [
+    {
+      runs: [
+        { text: 'Hello ' },
+        { text: '{{Name}}', fontWeight: 700, color: '#cc0000' },
+        { text: '!', italic: true },
+      ],
+    },
+  ]
+  const result = await apply(file, [
+    {
+      op: 'addElement',
+      page: 0,
+      element: { type: 'text', id: 'title', text: 'Hello {{Name}}!', paragraphs },
+    },
+  ])
+  expect(result.code, result.stdout).toBe(0)
+  return { file, paragraphs }
+}
+
+describe('design rich text', () => {
+  it('design read exposes canonical styled paragraphs', async () => {
+    const { file, paragraphs } = await styledDesign()
+    expect((await read(file)).pages[0].elements[0]).toMatchObject({
+      text: 'Hello {{Name}}!',
+      paragraphs,
+    })
+  })
+
+  it('design setText removes stale runs from the saved file', async () => {
+    const { file } = await styledDesign()
+    const result = await apply(file, [{ op: 'setText', id: 'title', text: 'Plain replacement' }])
+    expect(result.code, result.stdout).toBe(0)
+    const element = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    expect(element.text).toBe('Plain replacement')
+    expect(element.paragraphs).toBeUndefined()
+    expect(result.json().detail.check.errors).toBe(0)
+  })
+
+  it('design fillFields preserves run styles through save and reload', async () => {
+    const { file } = await styledDesign()
+    const result = await apply(file, [{ op: 'fillFields', values: { name: 'Ada' } }])
+    expect(result.code, result.stdout).toBe(0)
+    expect(result.json().detail.records[0].changed).toBe(1)
+    const element = (await read(file)).pages[0].elements[0]
+    expect(element).toMatchObject({
+      text: 'Hello Ada!',
+      paragraphs: [
+        {
+          runs: [
+            { text: 'Hello ' },
+            { text: 'Ada', fontWeight: 700, color: '#cc0000' },
+            { text: '!', italic: true },
+          ],
+        },
+      ],
+    })
+    expect(result.json().detail.check.errors).toBe(0)
+  })
+
+  it('design fillFields uses the plain-text fallback for placeholders spanning runs', async () => {
+    const { file } = await styledDesign()
+    const doc = JSON.parse(readFileSync(file, 'utf8'))
+    doc.pages[0].elements[0].paragraphs = [
+      { runs: [{ text: 'Hello {{Na' }, { text: 'me}}!', italic: true }] },
+    ]
+    writeFileSync(file, JSON.stringify(doc))
+    const result = await apply(file, [{ op: 'fillFields', values: { NAME: 'Ada' } }])
+    expect(result.code, result.stdout).toBe(0)
+    const saved = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    expect(saved.text).toBe('Hello Ada!')
+    expect(saved.paragraphs).toBeUndefined()
+  })
+
+  it('design setRichText saves canonical paragraphs and their plain-text mirror', async () => {
+    const { file } = await styledDesign()
+    const result = await apply(file, [
+      {
+        op: 'setRichText',
+        id: 'title',
+        paragraphs: [
+          {
+            runs: [
+              { text: 'Red', color: '#cc0000' },
+              { text: ' text', color: '#cc0000' },
+              { text: '' },
+            ],
+          },
+          { runs: [{ text: 'Next', fontSize: 32, underline: true }] },
+        ],
+      },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect((await read(file)).pages[0].elements[0]).toMatchObject({
+      text: 'Red text\nNext',
+      paragraphs: [
+        { runs: [{ text: 'Red text', color: '#cc0000' }] },
+        { runs: [{ text: 'Next', fontSize: 32, underline: true }] },
+      ],
+    })
+    expect(result.json().detail.check.errors).toBe(0)
+  })
+
+  it('design setRichText rejects malformed runs atomically', async () => {
+    const { file } = await styledDesign()
+    const before = readFileSync(file, 'utf8')
+    for (const paragraphs of [
+      [],
+      [{ runs: [{ text: 1 }] }],
+      [{ runs: [{ text: 'x', fontSize: -1 }] }],
+      [{ runs: [{ text: 'x', italic: 'yes' }] }],
+    ]) {
+      const result = await apply(file, [
+        { op: 'setText', id: 'title', text: 'Must roll back' },
+        { op: 'setRichText', id: 'title', paragraphs },
+      ])
+      expect(result.code).toBe(1)
+      expect(result.json().detail.failures[0]).toMatchObject({
+        index: 1,
+        op: 'setRichText',
+        reason: 'op_rejected',
+      })
+      expect(readFileSync(file, 'utf8')).toBe(before)
+    }
+  })
+})
+
 describe('gladoffice design', () => {
   it('the CLI applies design ops and re-reads the result', async () => {
     const file = await blank(tempDir())
@@ -241,6 +370,7 @@ describe('gladoffice design', () => {
       'updateElement',
       'removeElement',
       'setText',
+      'setRichText',
       'setFill',
       'move',
       'resize',
@@ -255,6 +385,6 @@ describe('gladoffice design', () => {
       expect.arrayContaining(['design_read', 'design_apply', 'design_check', 'design_create']),
     )
     const typed = await loadTypedSchemas()
-    expect((typed['design-ops'].items as { anyOf: unknown[] }).anyOf).toHaveLength(10)
+    expect((typed['design-ops'].items as { anyOf: unknown[] }).anyOf).toHaveLength(11)
   })
 })

@@ -78,11 +78,19 @@ interface AgentSurface {
   - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
 - **Added:**
   - `design read|apply|check|create` for `.oab`. Ops: `addElement`, `updateElement`,
-    `removeElement`, `setText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
+    `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
     `fillFields`. `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
     `--blank WxH`.
+    `read` includes canonical `paragraphs` when a text element has run overrides.
+    `setText` replaces content in the base style and removes those overrides;
+    `setRichText` takes paragraphs of styled runs and updates both the runs and the
+    plain-text mirror through the artboard text helpers. Its typed schema is shared
+    by the CLI guide and MCP. Invalid run structure or style values reject the batch.
+    `fillFields` uses the artboard's `replaceText`: runs keep their styles when each
+    placeholder fits inside a run; placeholders crossing runs use its plain-text
+    fallback. Unknown fields remain unchanged.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept.
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
@@ -95,6 +103,12 @@ interface AgentSurface {
     needs the artboard renderer in a browser and is not in the CLI.
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read.
+- **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting
+  workbook, including existing formulas dependent on edited values and formulas on
+  other sheets. Refresh their stored OOXML values in final row/column positions while
+  preserving formulas, styles and unrelated members. The reported `formulas` count
+  remains the number explicitly written by the batch. Unsupported or unparsed formulas
+  have no stale cached value and retain the existing warning policy.
 
 ## Authoring prompts (development time)
 
@@ -114,5 +128,15 @@ interface AgentSurface {
 - `agent run applies catalog ops as one undo group (mocked provider)`
 - `generated design is schema-valid or rejected with a message`
 - `the CLI applies docs/sheet/slides/design ops and re-reads the result`
+- `design read exposes canonical styled paragraphs`
+- `design setText removes stale runs from the saved file`
+- `design fillFields preserves run styles through save and reload`
+- `design fillFields uses the plain-text fallback for placeholders spanning runs`
+- `design setRichText saves canonical paragraphs and their plain-text mirror`
+- `design setRichText rejects malformed runs atomically`
+- `sheet apply recalculates existing and cross-sheet dependent formula caches`
+- `sheet apply refreshes formula caches after row shifts and sheet renames`
+- `sheet apply keeps a literal replacement and recalculates its dependents`
+- `sheet apply clears stale caches for unsupported dependent formulas`
 - `the MCP server lists the same tools as the in-app catalog`
 - `no request leaves the page without a configured provider`
