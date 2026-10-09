@@ -225,8 +225,7 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   - `cropScale = naturalAspect > width/height ? 1 / visH : 1 / visW`;
   - `cropX = l + r > 0 ? l / (l + r) : 0.5`;
   - `cropY = t + b > 0 ? t / (t + b) : 0.5`.
-    When the aspects differ, PowerPoint stretches the picture and the artboard cannot (c,
-    approx; or (b) `ImageElement.stretch`). A negative `srcRect` (letterbox) is approx.
+    When the aspects differ, PowerPoint stretches the picture: that is `ImageElement.stretch` (schema 3), which keeps the `srcRect` fractions as they are, negative ones (a letterbox) included.
 - **Geometry:** `presetGeometry` `ellipse` gives `radius: 'circle'`. `roundRect` gives
   `radius = adj / 100000 * min(w, h)`. Other shapes and `customGeometry` are approx.
 - **Effects:**
@@ -321,7 +320,7 @@ and the editor all have to honour them. They are listed by visible impact.
    presets, and bent and curved connectors.
 5. `Page.hidden?: boolean`: present mode skips the page.
 6. `TextRun` `baseline?: number` (%) and `link?: ElementLink`.
-7. `ImageElement.stretch?: boolean`: a non-uniform crop, as PowerPoint does it.
+7. `ImageElement.stretch?: { l, t, r, b }`: PowerPoint's crop, stretched over the box (done).
 
 ## Export (artboard → pptx)
 

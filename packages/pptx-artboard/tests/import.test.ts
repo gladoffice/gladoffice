@@ -12,6 +12,7 @@ import {
   resolveStyle,
   textParagraphs,
   type CanvasElement,
+  type ImageElement,
   type ShapeElement,
   type Template,
   type TextElement,
@@ -261,5 +262,27 @@ describe('PPTX import', () => {
     expect(codes).not.toContain('text.paragraph-spacing')
     expect(codes).not.toContain('text.paragraph-align')
     expect(codes).not.toContain('text.list-level')
+  })
+
+  it('a stretched picture fills its box and round-trips through pptx', async () => {
+    const png = readFileSync(resolve(repo, 'apps/web/public/icon-192.png'))
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Stretch' })
+    // a square picture in a 2:1 box, its left fifth cut away and the rest stretched
+    doc.pages[0]!.elements.push(
+      createImage({
+        src: 'data:image/png;base64,' + png.toString('base64'),
+        x: 100,
+        y: 100,
+        width: 800,
+        height: 400,
+        naturalAspect: 1,
+        stretch: { l: 0.2, t: 0, r: 0, b: 0 },
+      }),
+    )
+    const { doc: back, report } = await importPptx((await exportPptx(doc)).bytes)
+    const picture = back.pages[0]!.elements[0] as ImageElement
+    expect(picture.stretch!.l).toBeCloseTo(0.2, 4)
+    for (const k of ['t', 'r', 'b'] as const) expect(picture.stretch![k]).toBeCloseTo(0, 4)
+    expect(report.items.map((i) => i.code)).not.toContain('picture.stretched-crop')
   })
 })

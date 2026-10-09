@@ -139,6 +139,9 @@ provider is configured.
     it; later saves write there. Export still offers `.oab`, the lossless format.
     Compatibility mode saves as it always has: GenOffice keeps the parts it does not
     edit byte for byte.
+  - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
+    (split alone covered 304 of 776 slides in the local corpus); other kinds import as
+    fade.
   - Compatibility mode goes away once the new editor's import covers the PPTX corpus.
   - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
     without importing). Editors send `{ type: 'import-report', mode, compat, items }`
@@ -338,6 +341,12 @@ Two fields PowerPoint decks need most, both optional and absent by default
     word processors. Styling runs never touches them.
   - The canvas, the SVG, PNG, PDF and HTML exports and PPTX import and export honour
     them; there is no paragraph panel yet (PowerPoint decks bring them).
+- `ImageElement.stretch?: { l, t, r, b }`: PowerPoint's picture crop. Those fractions
+  are cut from each side of the image and the rest fills the box, stretched if its shape
+  differs (PowerPoint never keeps the aspect). Without it the artboard's cover-fit crop
+  (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
+  the canvas and every export agree. Cropping the picture in the editor goes back to
+  cover-fit.
 - `serializeDoc` writes schema 3; `parseOab` reads 1, 2 and 3. Unknown values are
   dropped.
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
@@ -351,6 +360,7 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `pptx presets and freeforms import as paths`
   - `paragraph properties survive editing, save and export`
   - `pptx paragraph spacing, alignment and levels round-trip`
+  - `a stretched picture fills its box and round-trips through pptx`
 
 ## Web & App design (`.oab`, kind `web` or `app`)
 

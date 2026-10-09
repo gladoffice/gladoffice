@@ -303,4 +303,19 @@ describe('PPTX export', () => {
       { url: 'https://example.com/' },
     ])
   })
+
+  it('split and wipe transitions round-trip', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Transitions' })
+    doc.pages.push(createPage())
+    doc.pages[0]!.transition = { effect: 'split', duration: 500 }
+    doc.pages[1]!.transition = { effect: 'wipe', duration: 1000 }
+    const { bytes } = await exportPptx(doc)
+    const opened = await openPptx(bytes)
+    expect(opened.deck.slides.map((s) => getSlideTransition(s))).toEqual(['split', 'wipe'])
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages.map((p) => p.transition)).toEqual([
+      { effect: 'split', duration: 500 },
+      { effect: 'wipe', duration: 1000 },
+    ])
+  })
 })

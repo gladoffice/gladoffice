@@ -615,19 +615,23 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   })
   if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
     ctx.pictures.push({ el, mediaRef: src.mediaRef, slide: ctx.index })
-  // the artboard crop is cover-fit: exact only when the visible part has the box's aspect
-  const r = node.srcRect
-  if (r && naturalAspect) {
-    if (r.l < 0 || r.t < 0 || r.r < 0 || r.b < 0) note(ctx, 'picture.letterbox', 'approx', name)
-    const visW = Math.max(0.0001, 1 - r.l - r.r)
-    const visH = Math.max(0.0001, 1 - r.t - r.b)
-    const a = (naturalAspect * visW) / visH
-    if (Math.abs(a / (w / h) - 1) > 0.01) note(ctx, 'picture.stretched-crop', 'approx', name)
+  // PowerPoint stretches the visible part over the box. When that part already has the
+  // box's shape, the editable cover-fit crop draws the same; otherwise it is a stretch
+  // crop (schema 3). Negative fractions (a letterbox) are stretch crops too.
+  const r = node.srcRect ?? { l: 0, t: 0, r: 0, b: 0 }
+  const visW = 1 - r.l - r.r
+  const visH = 1 - r.t - r.b
+  const fits =
+    !!naturalAspect &&
+    Math.min(r.l, r.t, r.r, r.b) >= 0 &&
+    Math.abs((naturalAspect * visW) / visH / (w / h) - 1) <= 0.01
+  if (fits) {
     el.cropScale = round((naturalAspect > w / h ? 1 / visH : 1 / visW) * 10000) / 10000
     el.cropX = r.l + r.r > 0 ? round((r.l / (r.l + r.r)) * 10000) / 10000 : 0.5
     el.cropY = r.t + r.b > 0 ? round((r.t / (r.t + r.b)) * 10000) / 10000 : 0.5
-  } else if (naturalAspect && Math.abs(naturalAspect / (w / h) - 1) > 0.01) {
-    note(ctx, 'picture.stretched-crop', 'approx', name)
+  } else if (node.srcRect || naturalAspect) {
+    const f = (v: number) => round(v * 10000) / 10000
+    el.stretch = { l: f(r.l), t: f(r.t), r: f(r.r), b: f(r.b) }
   }
   if (node.clip?.cornerRadiusPx) el.radius = round(node.clip.cornerRadiusPx)
   else if (src?.presetGeometry === 'ellipse') el.radius = 'circle'
@@ -865,7 +869,8 @@ const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undefined {
   const kind = getSlideTransition(slide)
   if (kind === 'none') return undefined
-  const effect = kind === 'push' || kind === 'zoom' ? kind : 'fade'
+  const effect =
+    kind === 'push' || kind === 'zoom' || kind === 'wipe' || kind === 'split' ? kind : 'fade'
   if (effect !== kind) note(ctx, 'transition.kind', 'approx')
   if (/<p:transition\b[^>]*\badvTm=/.test(slide.bodySuffix))
     note(ctx, 'transition.auto-advance', 'info')

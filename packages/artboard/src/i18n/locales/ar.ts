@@ -652,4 +652,5 @@ export default {
   'Hide slide': 'إخفاء الشريحة',
   'Show slide': 'إظهار الشريحة',
   'Hidden slide': 'شريحة مخفية',
+  Split: 'تقسيم',
 } satisfies Record<MessageKey, string>

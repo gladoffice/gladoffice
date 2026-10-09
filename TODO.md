@@ -20,7 +20,7 @@
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 已完成（首页卡片、HTML 压缩包、AI 语义化代码）       |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                         |
 | 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）                     |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本、8b 第 1 步（幻灯片布局、备注、演讲者视图）、第 2 步（PPTX 导出：文本、图片、形状、线条、组合）、第 4 步（PPTX 导入，含进入动画）和第 5 步（打开 .pptx：新 Slides 或兼容模式、顶部提示条、保存回 .pptx 首次先选位置）已完成；第 3 步（导出链接、进入动画、切换效果）、schema 3（文本框垂直对齐、隐藏幻灯片）已完成；形状自带路径 `ShapeElement.path`（PowerPoint 预设形状与自由形状精确导入，不再触发兼容模式）已完成；段落级对齐、间距、列表层级已完成；导入真实 pptx 的语料扫描（`CORPUS_DIRS`）23 份 776 页无崩溃，10 份需兼容模式（图表、媒体、动画等）；剩：上下标、运行级链接、图片拉伸、更多切换效果；由 Claude 负责 |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本、8b 第 1 步（幻灯片布局、备注、演讲者视图）、第 2 步（PPTX 导出：文本、图片、形状、线条、组合）、第 4 步（PPTX 导入，含进入动画）和第 5 步（打开 .pptx：新 Slides 或兼容模式、顶部提示条、保存回 .pptx 首次先选位置）已完成；第 3 步（导出链接、进入动画、切换效果）、schema 3（文本框垂直对齐、隐藏幻灯片）已完成；形状自带路径 `ShapeElement.path`（PowerPoint 预设形状与自由形状精确导入，不再触发兼容模式）已完成；段落级对齐、间距、列表层级已完成；导入真实 pptx 的语料扫描（`CORPUS_DIRS`）23 份 776 页无崩溃，10 份需兼容模式（图表、媒体、动画等）；图片拉伸（`ImageElement.stretch`）已完成；剩：上下标、运行级链接、更多切换效果、图表编辑；由 Claude 负责 |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做          |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                          |
 

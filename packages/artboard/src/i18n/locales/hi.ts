@@ -656,4 +656,5 @@ export default {
   'Hide slide': 'स्लाइड छिपाएँ',
   'Show slide': 'स्लाइड दिखाएँ',
   'Hidden slide': 'छिपी हुई स्लाइड',
+  Split: 'विभाजित',
 } satisfies Record<MessageKey, string>

@@ -333,6 +333,7 @@ class EditorStore {
       el.cropX = 0.5
       el.cropY = 0.5
       el.cropScale = 1
+      delete el.stretch
     })
   }
 

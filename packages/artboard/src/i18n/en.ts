@@ -656,6 +656,7 @@ export const en = {
   'Hide slide': 'Hide slide',
   'Show slide': 'Show slide',
   'Hidden slide': 'Hidden slide',
+  Split: 'Split',
 }
 
 export type MessageKey = keyof typeof en

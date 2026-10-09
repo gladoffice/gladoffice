@@ -651,4 +651,5 @@ export default {
   'Hide slide': 'הסתרת שקופית',
   'Show slide': 'הצגת שקופית',
   'Hidden slide': 'שקופית מוסתרת',
+  Split: 'פיצול',
 } satisfies Record<MessageKey, string>

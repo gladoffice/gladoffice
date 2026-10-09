@@ -648,4 +648,5 @@ export default {
   'Hide slide': '隱藏投影片',
   'Show slide': '顯示投影片',
   'Hidden slide': '已隱藏的投影片',
+  Split: '分割',
 } satisfies Record<MessageKey, string>

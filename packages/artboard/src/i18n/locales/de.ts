@@ -657,4 +657,5 @@ export default {
   'Hide slide': 'Folie ausblenden',
   'Show slide': 'Folie einblenden',
   'Hidden slide': 'Ausgeblendete Folie',
+  Split: 'Teilen',
 } satisfies Record<MessageKey, string>

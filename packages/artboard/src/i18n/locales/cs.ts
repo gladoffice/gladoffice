@@ -654,4 +654,5 @@ export default {
   'Hide slide': 'Skrýt snímek',
   'Show slide': 'Zobrazit snímek',
   'Hidden slide': 'Skrytý snímek',
+  Split: 'Rozdělení',
 } satisfies Record<MessageKey, string>

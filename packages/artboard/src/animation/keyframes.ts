@@ -29,10 +29,15 @@ export const ANIMATION_CSS = `
 @keyframes oab-tr-fade{from{opacity:0}}
 @keyframes oab-tr-push{from{translate:100% 0}}
 @keyframes oab-tr-zoom{from{opacity:0;scale:.92}}
+@keyframes oab-tr-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes oab-tr-split{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){[data-el-id],.oab-tr{animation:none!important}}
 `
 
 /** CSS `animation` value for a page transition */
-export function transitionAnimation(effect: 'fade' | 'push' | 'zoom', duration: number): string {
+export function transitionAnimation(
+  effect: 'fade' | 'push' | 'zoom' | 'wipe' | 'split',
+  duration: number,
+): string {
   return `oab-tr-${effect} ${duration}ms cubic-bezier(.2,.7,.2,1) both`
 }

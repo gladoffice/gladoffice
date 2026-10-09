@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { sanitizeParagraphs } from '../text/runs'
+import { validStretch } from '../utils/crop'
 import { safeLinkUrl } from '../utils/links'
 
 /**
@@ -53,7 +54,7 @@ const EFFECTS = new Set([
   'wipe',
   'typewriter',
 ])
-const TRANSITIONS = new Set(['fade', 'push', 'zoom'])
+const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 /** a shape path: SVG path commands and numbers only, and not too long */
 const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
@@ -90,6 +91,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
       }
+      if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
+        delete el.stretch
       if (el.type === 'shape') {
         if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
           delete el.path
