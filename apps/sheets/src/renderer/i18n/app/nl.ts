@@ -1027,7 +1027,6 @@ export const nl = {
   appShapeWedgeEllipseCallout: 'Ovale toelichting',
   appShapeCloudCallout: 'Wolkvormige toelichting',
   appIcons: 'Pictogrammen',
-  appScreenshot: 'Schermopname',
   appGroupCheckbox: 'Selectievakje',
   appGroupCharts: 'Grafieken',
   appRecommendedCharts: 'Aanbevolen grafieken',

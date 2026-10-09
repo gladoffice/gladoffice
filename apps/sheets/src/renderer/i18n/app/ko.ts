@@ -1011,7 +1011,6 @@ export const ko = {
   appShapeWedgeEllipseCallout: '타원형 설명선',
   appShapeCloudCallout: '구름 모양 설명선',
   appIcons: '아이콘',
-  appScreenshot: '스크린샷',
   appGroupCheckbox: '확인란',
   appGroupCharts: '차트',
   appRecommendedCharts: '추천 차트',

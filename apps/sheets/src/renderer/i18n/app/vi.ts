@@ -983,7 +983,6 @@ export const vi = {
   appShapeWedgeEllipseCallout: 'Chú thích hình ô-van',
   appShapeCloudCallout: 'Chú thích hình đám mây',
   appIcons: 'Biểu tượng',
-  appScreenshot: 'Ảnh chụp màn hình',
   appGroupCheckbox: 'Hộp kiểm',
   appGroupCharts: 'Biểu đồ',
   appRecommendedCharts: 'Biểu đồ đề xuất',

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; the chrome is Svelte now.
 // @vitest-environment jsdom
 /**
  * Regression pin for the ribbon-header z-order lift (gladoffice#1767).
@@ -21,20 +21,19 @@
  * jsdom applies no stylesheet and resolves no stacking context, so a
  * computed-style assertion here would be vacuous. What is assertable is the
  * real selector's match semantics, so the tests read the lift selector out of
- * styles.css and run it against DOM built by the real components (the ribbon's
- * ColorDropdown, SubtotalDialog's Dropdown) rather than against class names
+ * styles.css and run it against DOM built by the real frame (the ribbon's
+ * colour tool, the Subtotal dialog's Dropdown) rather than against class names
  * transcribed by hand — the selector is checked against what the components
- * actually emit, and html.gladoffice-popover-open is set by the real
- * useDismissablePopover rather than by the test.
+ * actually emit, and html.gladoffice-popover-open is set by the real popover
+ * dismissal rather than by the test.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it } from 'vitest'
 
-import { ColorDropdown } from '../src/renderer/ColorDropdown'
-import { SubtotalDialog } from '../src/renderer/SubtotalDialog'
+import Chrome from '../src/chrome/Chrome.svelte'
+import { click, mountChromePart, type Mounted } from './chrome-harness'
 
 // jsdom rewrites import.meta.url to an http URL, so resolve from cwd instead.
 const stylesheet = (): string => {
@@ -68,98 +67,64 @@ function liftSelectors(): string[] {
 /** True when the committed CSS would lift this element's header. */
 const isLifted = (element: Element): boolean => liftSelectors().some((s) => element.matches(s))
 
-let root: Root | null = null
+let mounted: Mounted | null = null
 
-beforeAll(() => {
-  ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
-})
-
-afterEach(async () => {
-  if (root) await act(async () => root?.unmount())
-  root = null
+afterEach(() => {
+  mounted?.destroy()
+  mounted = null
   document.documentElement.classList.remove('gladoffice-popover-open')
   document.body.innerHTML = ''
 })
 
-async function render(element: React.ReactElement): Promise<void> {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  root = createRoot(container)
-  await act(async () => {
-    root!.render(element)
-    await Promise.resolve()
-  })
-}
-
-const click = async (element: Element): Promise<void> => {
-  await act(async () => {
-    element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-    await Promise.resolve()
-  })
-}
-
-/** ExcelShell's shape: the ribbon header, then the sheet body hosting dialogs. */
-function shell(ribbon: React.ReactNode, body: React.ReactNode = null): React.JSX.Element {
-  return createElement(
-    'main',
-    { className: 'app-shell' },
-    createElement('header', { className: 'excel-header' }, ribbon),
-    createElement('div', { className: 'sheet-body' }, body),
+/** The real frame: the ribbon header, then the sheet body hosting dialogs. */
+function frame(): Mounted {
+  mounted = mountChromePart(
+    Chrome,
+    {},
+    {
+      actions: {
+        pivotFields: () => [
+          { colIndex: 0, label: 'A' },
+          { colIndex: 1, label: 'B' },
+        ],
+      },
+    },
   )
+  return mounted
 }
 
 const header = (): Element => document.querySelector('.excel-header')!
 
 describe('ribbon header z-order lift', () => {
-  it('lifts the header for a popover hosted by the ribbon header', async () => {
-    // The ribbon's color tools render ColorDropdown without `portal`, so the
-    // palette lands inline in the header as .sheets-color-pop. Note this
-    // component rolls its own dismissal and never joins the
-    // useDismissablePopover refcount, so html.gladoffice-popover-open is NOT set
-    // here — keying the lift on that global class left the ribbon's colour
-    // popovers trapped, which is the gap .sheets-color-pop in the selector
-    // closes. MenuSelect/ShapeGallerySelect/EditableMenuSelect (the other
-    // header hosts, .menu-select-drop) do set the class.
-    await render(
-      shell(
-        createElement(ColorDropdown, {
-          label: 'Fill color',
-          value: '#ff0000',
-          onPick: () => null,
-        }),
-      ),
-    )
-    await click(header().querySelector('button.color-well')!)
+  it('lifts the header for a popover hosted by the ribbon header', () => {
+    // The ribbon's colour tools open the palette inline in the header as
+    // .sheets-color-pop. That popover rolls its own dismissal and never joins the
+    // installPopoverDismiss refcount, so html.gladoffice-popover-open is NOT set:
+    // keying the lift on that global class alone left the ribbon's colour
+    // popovers trapped, which is the gap .sheets-color-pop in the selector closes.
+    // MenuSelect, the shape gallery and the font boxes (.menu-select-drop) do set it.
+    frame()
+    click(header().querySelector('button.color-tool-caret')!)
 
     expect(document.querySelector('.excel-header .sheets-color-pop')).not.toBeNull()
     expect(isLifted(header())).toBe(true)
   })
 
-  it('does not lift the header for a popover hosted by a dialog', async () => {
-    // SubtotalDialog renders .dialog-backdrop (z-index: 40) in the sheet body
-    // and hosts the shared Dropdown; opening one of its dropdowns sets the very
-    // same html.gladoffice-popover-open class the old lift keyed on.
-    await render(
-      shell(
-        null,
-        createElement(SubtotalDialog, {
-          fields: [
-            { colIndex: 0, label: 'A' },
-            { colIndex: 1, label: 'B' },
-          ],
-          onCreate: () => null,
-          onClose: () => {},
-        }),
-      ),
-    )
+  it('does not lift the header for a popover hosted by a dialog', () => {
+    // The Subtotal dialog renders .dialog-backdrop (z-index: 40) in the frame and
+    // hosts the dialog Dropdown; opening it sets the very same
+    // html.gladoffice-popover-open class the old lift keyed on.
+    const { chrome } = frame()
+    chrome.run('subtotal-open')
+    flushSync()
     const backdrop = document.querySelector('.dialog-backdrop')!
-    await click(backdrop.querySelector('button.gs-dd-btn')!)
+    click(backdrop.querySelector('button.gs-dd-btn')!)
 
     const pop = document.querySelector('.gs-dd-pop')!
     expect(backdrop.contains(pop)).toBe(true)
     expect(header().contains(pop)).toBe(false)
-    // Premise: the real useDismissablePopover inside the dialog is what puts
-    // the global class on <html> — the condition the old rule matched on.
+    // Premise: the dialog's popover dismissal is what puts the global class on
+    // <html>, the condition the old rule matched on.
     expect(document.documentElement.classList.contains('gladoffice-popover-open')).toBe(true)
 
     expect(isLifted(header())).toBe(false)

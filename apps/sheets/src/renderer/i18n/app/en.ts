@@ -973,7 +973,6 @@ export const en = {
   appShapeWedgeEllipseCallout: 'Oval Callout',
   appShapeCloudCallout: 'Cloud Callout',
   appIcons: 'Icons',
-  appScreenshot: 'Screenshot',
   appGroupCheckbox: 'Checkbox',
   appGroupCharts: 'Charts',
   appRecommendedCharts: 'Recommended Charts',

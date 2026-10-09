@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: icon markup and rasterizing moved here from IconsDialog.tsx.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import type { FluentIcon } from '@fluentui/react-icons'
 import {
   AccessibilityRegular,
@@ -532,3 +536,38 @@ export const ICON_CATALOG: readonly IconCatalogCategory[] = [
     ],
   },
 ]
+
+const RASTER_SIZE = 256
+
+/** An icon's SVG markup (the Fluent icons are React components). */
+export function iconMarkup(icon: FluentIcon, props: Record<string, unknown> = {}): string {
+  return renderToStaticMarkup(createElement(icon, props as never))
+}
+
+/// Picking an icon rasterizes it to a transparent PNG, so it rides the same
+/// picture pipeline (journal + xl/media) as any inserted image.
+export function rasterizeIcon(icon: FluentIcon, color: string): Promise<string> {
+  const svg = iconMarkup(icon, {
+    xmlns: 'http://www.w3.org/2000/svg',
+    width: RASTER_SIZE,
+    height: RASTER_SIZE,
+    style: { color },
+  })
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = RASTER_SIZE
+      canvas.height = RASTER_SIZE
+      const context = canvas.getContext('2d')
+      if (!context) {
+        reject(new Error('canvas 2d context unavailable'))
+        return
+      }
+      context.drawImage(image, 0, 0, RASTER_SIZE, RASTER_SIZE)
+      resolve(canvas.toDataURL('image/png'))
+    }
+    image.onerror = () => reject(new Error('icon rasterization failed'))
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  })
+}

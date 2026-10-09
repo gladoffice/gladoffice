@@ -1,0 +1,145 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: Svelte port of EquationDialog.tsx. -->
+<!-- Insert > Equation: LaTeX with a live MathML preview (the Docs LaTeX to OMML
+     pipeline, rendered natively by the browser). Inserting rasterises the MathML
+     to a transparent PNG for the picture pipeline. -->
+<script lang="ts" module>
+  import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
+
+  const PRESETS = [
+    'A = \\pi r^2',
+    'a^2 + b^2 = c^2',
+    'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
+    '(x+a)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^k a^{n-k}',
+    'e^x = 1 + \\frac{x}{1!} + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots',
+    'f(x) = a_0 + \\sum_{n=1}^{\\infty} \\left( a_n \\cos \\frac{n\\pi x}{L} + b_n \\sin \\frac{n\\pi x}{L} \\right)',
+  ]
+  const MATH_FONT = "'STIX Two Math', 'Cambria Math', 'Latin Modern Math', serif"
+  const FONT_PX = 30
+  /// Rasterise at 2x and anchor at the measured CSS size: sharp on dense displays.
+  const RASTER_SCALE = 2
+  /// Glyphs (radicals, large operators) can paint slightly outside their box.
+  const PADDING_PX = 4
+
+  function mathmlOf(latex: string): { mathml: string } | { error: string } | null {
+    if (!latex.trim()) return null
+    try {
+      const omml = latexToOmml(latex)
+      const mathml = ommlToMathML(`<m:oMath>${omml}</m:oMath>`)
+      return mathml ? { mathml } : { error: latex }
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) }
+    }
+  }
+
+  /// MathML paints inside <foreignObject> even in SVG-in-<img> mode. The subtree is
+  /// XML-parsed, so <math> needs an explicit namespace or it renders as unknown.
+  function rasterizeMathml(mathml: string, width: number, height: number): Promise<string> {
+    const namespaced = mathml.replace(
+      /<math(?=[\s>])/g,
+      '<math xmlns="http://www.w3.org/1998/Math/MathML"',
+    )
+    // The equation is picture content: black ink, whatever the UI theme.
+    const style =
+      `font-family:${MATH_FONT};font-size:${FONT_PX}px;color:#000;` +
+      `display:inline-block;padding:${PADDING_PX}px`
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width * RASTER_SCALE}" ` +
+      `height="${height * RASTER_SCALE}" viewBox="0 0 ${width} ${height}">` +
+      `<foreignObject width="${width}" height="${height}">` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="${style}">${namespaced}</div>` +
+      `</foreignObject></svg>`
+    return new Promise((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = width * RASTER_SCALE
+        canvas.height = height * RASTER_SCALE
+        const context = canvas.getContext('2d')
+        if (!context) {
+          reject(new Error('canvas 2d context unavailable'))
+          return
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/png'))
+      }
+      image.onerror = () => reject(new Error('equation rasterization failed'))
+      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+    })
+  }
+</script>
+
+<script lang="ts">
+  import { getChrome } from '../context'
+  import Dialog from './Dialog.svelte'
+
+  const chrome = getChrome()
+  const t = $derived(chrome.t)
+  const presets = PRESETS.map((latex) => ({ latex, rendered: mathmlOf(latex) }))
+  let latex = $state('')
+  let busy = $state(false)
+  let previewNode: HTMLSpanElement | undefined = $state()
+  const preview = $derived(mathmlOf(latex))
+
+  function insert(): void {
+    if (busy || !preview || !('mathml' in preview) || !previewNode) return
+    // The preview uses the raster's exact style, so its box is the raster's box.
+    const rect = previewNode.getBoundingClientRect()
+    const width = Math.ceil(rect.width) + PADDING_PX * 2
+    const height = Math.ceil(rect.height) + PADDING_PX * 2
+    busy = true
+    rasterizeMathml(preview.mathml, width, height)
+      .then((dataUrl) => {
+        chrome.actions.insertEquation(dataUrl, width, height)
+        chrome.closeDialog()
+      })
+      .catch(() => (busy = false))
+  }
+</script>
+
+<Dialog label={t('dlgEquationTitle')} className="equation-dialog" onClose={chrome.closeDialog}>
+  <header>{t('dlgEquationTitle')}</header>
+  <section class="dialog-body">
+    <div class="equation-presets">
+      {#each presets as preset (preset.latex)}
+        <button
+          type="button"
+          data-tip={preset.latex}
+          aria-label={preset.latex}
+          onclick={() => (latex = preset.latex)}
+        >
+          {#if preset.rendered && 'mathml' in preset.rendered}<span
+              >{@html preset.rendered.mathml}</span
+            >{/if}
+        </button>
+      {/each}
+    </div>
+    <input
+      class="equation-latex"
+      bind:value={latex}
+      placeholder={t('dlgEquationPlaceholder')}
+      data-autofocus
+      onkeydown={(event) => event.key === 'Enter' && insert()}
+    />
+    <div class="equation-preview">
+      {#if preview === null}
+        <span class="dialog-note">{t('dlgEquationHint')}</span>
+      {:else if 'error' in preview}
+        <span class="equation-error">{preview.error}</span>
+      {:else}
+        <span
+          bind:this={previewNode}
+          style:font-family={MATH_FONT}
+          style:font-size="{FONT_PX}px"
+          style:display="inline-block">{@html preview.mathml}</span
+        >
+      {/if}
+    </div>
+  </section>
+  <div class="dialog-actions">
+    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="primary" disabled={!preview || !('mathml' in preview) || busy} onclick={insert}
+      >{t('dlgOk')}</button
+    >
+  </div>
+</Dialog>

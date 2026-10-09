@@ -1010,7 +1010,6 @@ export const ru = {
   appShapeWedgeEllipseCallout: 'Овальная выноска',
   appShapeCloudCallout: 'Выноска-облако',
   appIcons: 'Значки',
-  appScreenshot: 'Снимок экрана',
   appGroupCheckbox: 'Флажок',
   appGroupCharts: 'Диаграммы',
   appRecommendedCharts: 'Рекомендуемые диаграммы',

@@ -960,7 +960,6 @@ export const ar = {
   appShapeWedgeEllipseCallout: 'وسيلة شرح بيضاوية',
   appShapeCloudCallout: 'وسيلة شرح سحابية',
   appIcons: 'أيقونات',
-  appScreenshot: 'لقطة شاشة',
   appGroupCheckbox: 'خانة اختيار',
   appGroupCharts: 'مخططات',
   appRecommendedCharts: 'المخططات الموصى بها',

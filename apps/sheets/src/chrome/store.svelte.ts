@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { Lang } from '@gladoffice/i18n'
+import { runChromeCommand, type RibbonContext } from './commands'
+import { translator, type Translate } from './i18n'
+import { EMPTY_SNAPSHOT, type ChromeActions, type ChromeDialog, type ChromeSnapshot } from './types'
+
+const noop = () => null
+
+/** Actions before the controller connects: the frame is inert while opening anyway. */
+const IDLE_ACTIONS = new Proxy({} as ChromeActions, { get: () => noop })
+
+/**
+ * The chrome's state: the language, the controller's latest snapshot, and what
+ * the chrome owns itself (the open dialog, the ribbon's colour tools). One
+ * instance per mounted editor.
+ */
+export class SheetsChrome {
+  lang = $state<Lang>('en')
+  /** Replaced wholesale on every publish; nothing mutates it in place. */
+  snapshot = $state.raw<ChromeSnapshot>(EMPTY_SNAPSHOT)
+  dialog = $state.raw<ChromeDialog | null>(null)
+  /** The ribbon's font, fill and border colours (Excel keeps them per session). */
+  colors = $state({ font: '#C00000', fill: '#FFF2CC', border: '#000000' })
+  readonly t: Translate = $derived(translator(this.lang))
+  readonly context: RibbonContext = $derived({ s: this.snapshot, t: this.t, colors: this.colors })
+  /** Set by the controller on every render, so each call reaches its latest closures. */
+  actions: ChromeActions = IDLE_ACTIONS
+
+  constructor(lang: Lang) {
+    this.lang = lang
+  }
+
+  publish(snapshot: ChromeSnapshot): void {
+    this.snapshot = snapshot
+  }
+
+  openDialog(dialog: ChromeDialog): void {
+    this.dialog = dialog
+  }
+
+  closeDialog = (): void => {
+    this.dialog = null
+  }
+
+  /**
+   * The one dispatcher behind the ribbon, its menus and the keyboard: commands
+   * the chrome owns open dialogs; every other goes to the controller.
+   */
+  run = (command: string | null): void => {
+    if (command && !runChromeCommand(command, this)) this.actions.command(command)
+  }
+}

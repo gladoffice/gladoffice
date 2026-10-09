@@ -19,7 +19,7 @@
 | 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已完成（File 菜单、导出、AI 待做）          |
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
 | 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 进行中（子 agent 收尾）                     |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）           |
 | 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 富文本已完成；8b+ 未开始                 |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
@@ -41,13 +41,12 @@
 
 截至 `next` 最新提交：
 
-- 已合并：阶段 0、1、2、3、4（外壳集成）、6a、8a、9a 和桌面版。
+- 已合并：阶段 0、1、2、3、4（外壳集成）、6a、7、8a、9a 和桌面版。
 - 验证结果：Chromium E2E 79/79；单元测试 docs 3205、artboard 253、CLI 424 全过。
 - 首屏 JS 42.0 KiB；`dist` 共 7,727 个文件。
 
 剩下的工作：
 
-- 阶段 7（Sheets 界面）：子 agent 在收尾，分支 `phase7-sheets-chrome`。
 - 未开始：5（Web & App）、6b（Docs 的 Svelte 界面）、8b+（新 Slides）、9b（应用内 AI 面板）。
 - 10 待完成：重打 deb，跑 CI。
 - 3 和 4 的遗留：PDF 编辑文字和涂黑的验收用例；Design 的 File 菜单、导出、AI 接口；CLI 的富文本修正。
@@ -70,6 +69,17 @@
 - PWA：新增 `manifest.webmanifest` 和图标。桌面版不注册 Service Worker。
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
+
+## 阶段 7 明细（分支 `phase7-sheets-chrome`）
+
+- [x] Sheets 的功能区（含图表设计上下文选项卡）、菜单、19 个对话框、状态栏、快速访问栏、Toast 改用 Svelte 5（`apps/sheets/src/chrome`）；Univer 和 iframe island 不变
+- [x] 一个命令注册表 `src/chrome/commands.ts` 驱动功能区、菜单和快捷键；对话框命令由 chrome 处理，其余交给原有的 `ribbon-actions.ts`
+- [x] `App.tsx` 保留为 React 控制器：每次渲染把快照发布到 Svelte store，AI 面板通过 portal 渲染进框架
+- [x] 删除 React 版 ExcelShell、ribbon-icons、对应对话框、开发用 renderer 入口；浏览器版里只会提示“不可用”的“屏幕截图”入口一并删除
+- [x] 新增 2 个界面字符串（数字格式、颜色选项），20 种语言由 Sonnet 子代理翻译，有键和占位符测试
+- [ ] 仍为 React：AI 面板和选区提问（阶段 9b）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
+- [ ] Svelte 版 `ColorPicker`/`Dropdown`/`MenuSelect` 暂放在 `apps/sheets/src/chrome/controls`；阶段 6（Docs）需要时再移到 `packages/ui`
+- [ ] `AiChatPanel` 仍从 `apps/docs` 引用 `GladOfficeMark`（原有的跨应用引用），阶段 9b 处理
 
 ## 阶段 6a 明细（分支 `phase-6a-docs-core`）
 

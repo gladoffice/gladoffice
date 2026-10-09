@@ -799,15 +799,6 @@ export async function handleRecommendedCharts(
   return recommendations
 }
 
-export function handleInsertScreenshot(
-  ctx: VisualActionContext,
-  dataUrl: string,
-  width: number,
-  height: number,
-): void {
-  insertPictureVisual(ctx, dataUrl, 'image/png', 'Screenshot.png', width, height)
-}
-
 export function handleInsertEquation(
   ctx: VisualActionContext,
   dataUrl: string,

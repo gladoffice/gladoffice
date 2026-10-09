@@ -990,7 +990,6 @@ export const hi = {
   appShapeWedgeEllipseCallout: 'अंडाकार कॉलआउट',
   appShapeCloudCallout: 'बादल कॉलआउट',
   appIcons: 'आइकन',
-  appScreenshot: 'स्क्रीनशॉट',
   appGroupCheckbox: 'चेकबॉक्स',
   appGroupCharts: 'चार्ट',
   appRecommendedCharts: 'अनुशंसित चार्ट',

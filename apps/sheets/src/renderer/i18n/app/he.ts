@@ -938,7 +938,6 @@ export const he = {
   appShapeWedgeEllipseCallout: 'הסבר אליפטי',
   appShapeCloudCallout: 'הסבר בצורת ענן',
   appIcons: 'סמלים',
-  appScreenshot: 'צילום מסך',
   appGroupCheckbox: 'תיבת סימון',
   appGroupCharts: 'תרשימים',
   appRecommendedCharts: 'תרשימים מומלצים',

@@ -1029,7 +1029,6 @@ export const it = {
   appShapeWedgeEllipseCallout: 'Callout ovale',
   appShapeCloudCallout: 'Callout a nuvola',
   appIcons: 'Icone',
-  appScreenshot: 'Schermata',
   appGroupCheckbox: 'Casella di controllo',
   appGroupCharts: 'Grafici',
   appRecommendedCharts: 'Grafici consigliati',

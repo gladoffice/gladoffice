@@ -930,7 +930,6 @@ export const zh = {
   appShapeWedgeEllipseCallout: '椭圆形标注',
   appShapeCloudCallout: '云形标注',
   appIcons: '图标',
-  appScreenshot: '屏幕截图',
   appGroupCheckbox: '复选框',
   appGroupCharts: '图表',
   appRecommendedCharts: '推荐的图表',

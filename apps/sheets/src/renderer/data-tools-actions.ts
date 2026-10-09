@@ -9,12 +9,12 @@
 import { ILayoutService } from '@univerjs/preset-sheets-core'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { decodeCsvBuffer, isNumericCell, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
-  decodeCsvBuffer,
-  isNumericCell,
-  parseCsv,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import type { AdvancedFilterColumn, AdvancedFilterCriteria } from './AdvancedFilterDialog'
+  appendSymbol,
+  type AdvancedFilterColumn,
+  type AdvancedFilterCriteria,
+} from './dialog-models'
 import {
   buildLabelMatrix,
   buildPositionMatrix,
@@ -27,7 +27,6 @@ import {
 import { isSheetRemoved, journalSize, recordStructuralOp } from './edit-journal'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
-import { appendSymbol } from './SymbolDialog'
 import { inferContinuousRegion } from './table-actions'
 import {
   a1RangeRef,
@@ -49,7 +48,8 @@ export interface DataToolsContext {
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
   setPendingEdits: (count: number) => void
-  setAdvancedFilterColumns: (columns: readonly AdvancedFilterColumn[] | null) => void
+  /// Opens the chrome's Advanced Filter dialog on these column choices.
+  openAdvancedFilter: (columns: readonly AdvancedFilterColumn[]) => void
 }
 
 /// Matches the paste ceiling in spirit: one setValues command, journaled and
@@ -348,7 +348,7 @@ export function openAdvancedFilterDialog(ctx: DataToolsContext): void {
     ctx.setMessage(t('appAdvFilterNeedsFilter'))
     return
   }
-  ctx.setAdvancedFilterColumns(advancedFilterColumnOptions(worksheet, filter))
+  ctx.openAdvancedFilter(advancedFilterColumnOptions(worksheet, filter))
 }
 
 /// The Advanced Filter dialog's OK: lands through the same
