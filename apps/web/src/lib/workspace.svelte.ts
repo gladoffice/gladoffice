@@ -3,6 +3,7 @@
 // documents. Components only render this state and call these functions.
 import {
   platform,
+  copyOfficeFile,
   isPlatformCancellation,
   SavePersistenceError,
   type EditorHandle,
@@ -339,7 +340,9 @@ export function createTab(
     saved?.id ?? crypto.randomUUID(),
     kind,
     saved?.title ?? file?.name ?? t(`untitled_${kind}`),
-    file,
+    // A file from a reactive list (Home's recent files) is a $state proxy, which
+    // postMessage cannot clone: the editor frame would never initialize.
+    file && copyOfficeFile(file),
     saved?.dirty ?? false,
   )
   tab.template = template

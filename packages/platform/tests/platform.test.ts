@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { createPlatform, SavePersistenceError } from '../src/platform'
+import { copyOfficeFile, createPlatform, SavePersistenceError } from '../src/platform'
 import {
   isPlatformCancellation,
   PlatformCancelledError,
@@ -440,5 +440,16 @@ describe('boundary helpers', () => {
       new Error('disk'),
     )
     expect(error.message).toContain('download was started')
+  })
+})
+
+describe('copyOfficeFile', () => {
+  it('turns a reactive proxy of a file into a plain one that crosses postMessage', () => {
+    // Svelte $state lists hand out proxies; an editor frame only accepts clonable data.
+    const file = { id: 'f', name: 'a.pdf', bytes: new Uint8Array([1, 2]), mimeType: 'application/pdf', lastModified: 1 }
+    const proxy = new Proxy(file, {})
+    expect(() => structuredClone(proxy)).toThrow()
+    const copy = copyOfficeFile(proxy)
+    expect(structuredClone(copy)).toEqual(file)
   })
 })
