@@ -14,6 +14,9 @@
 - **Test-driven.** A behaviour change starts with a failing test named after the spec's
   acceptance line.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Validator dependencies.** A root `npm install` supplies the JavaScript dependencies
+  of `tools/ooxml-validate`; they must not rely on an undeclared transitive dependency.
+  The existing `ooxml-schema` and `schema-safe-patches` suites exercise this gate.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 

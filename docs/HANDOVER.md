@@ -78,6 +78,10 @@ They are recorded in full in `docs/spec/README.md` → "Decided by the user". In
   - The xlsx WASM: run `npm run build:wasm`, or copy `packages/xlsx-wasm/generated/`
     from the main checkout.
   - The test fixtures: run `npm run fixtures` and `npm run fixtures -w @gladoffice/sheets`.
+- **OOXML validation:** `npm install` now provides the root validator's declared
+  `@xmldom/xmldom` and `jszip` dependencies. On this machine, `xmllint` is extracted
+  under `~/.local/share/gladoffice-sysdeps/root/usr/bin`; prepend that directory to `PATH`
+  when running schema tests or `tools/ooxml-validate`.
 - **E2E:** never use port 4173 (the owner's dev server).
   ```bash
   (cd apps/web && npx vite preview --config vite.config.ts --port 4174 --strictPort &)

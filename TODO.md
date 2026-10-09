@@ -53,6 +53,14 @@
 
 翻译规则：在 Codex 上用 **Sol 6.1 high**，在 Claude 上用 Sonnet 5.5 high。
 
+### Codex 接手验证（2026-10-09，进行中）
+
+- [x] 确认 `next` 和干净工作区；按顺序阅读交接文档、规则和规格。
+- [x] `npm install`、全量类型检查、lint（0 错误）、英文注释、主题颜色、许可证检查通过。
+- [x] 修复根目录 OOXML 校验工具未声明 `@xmldom/xmldom` / `jszip` 的依赖；保留现有 JSZip 3.10.1。原先 5 个测试文件加载失败，修复后加载正常。
+- [x] 本机补充 `xmllint`，实际执行 schema 校验：25 通过、1 个外部语料用例按原规则跳过。PPTX 的另 2 个超时文件单独重跑 18/18 通过。
+- [ ] 全量单元测试、构建预算和 Chromium / Firefox / WebKit E2E 正在验证，完成后填写结果。
+
 ## 阶段 1 结果
 
 - 外壳改为 Svelte 5（runes）：`apps/web/src/App.svelte`、`components/`、`lib/*.svelte.ts`。旧的 `main.ts` 逻辑原样搬进 `lib/workspace.svelte.ts`。
