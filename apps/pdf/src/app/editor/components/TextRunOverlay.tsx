@@ -1,27 +1,18 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import type {
-  TextRunSnapshot,
-  WidthMode,
-} from "@/engine/text/types";
-import { toCssHex } from "@/engine/text/model/Color";
-import type { DisplayTransform } from "@/engine/text/model/DisplayTransform";
-import { resolveLang } from "@/engine/text/util/spellcheck";
-import { useSpellcheckPreference } from "@/app/editor/hooks/useSpellcheckPreference";
-import {
-  embeddedFaceFamily,
-  onEmbeddedFaceLoaded,
-} from "@/engine/text/util/embeddedFace";
-import { nearestStandardFont } from "@/engine/text/util/fontFamily";
-import { fitTextToWidth, NO_FIT } from "@/engine/text/util/fitText";
-import {
-  sampleRunBackground,
-  toOpaqueCss,
-} from "@/engine/text/util/canvasBackground";
-import { buildExactLines } from "@/engine/text/util/exactLayout";
-import { stackLineBoxes } from "@/engine/text/util/lineLayout";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TextRunSnapshot, WidthMode } from '@/engine/text/types';
+import { toCssHex } from '@/engine/text/model/Color';
+import type { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+import { resolveLang } from '@/engine/text/util/spellcheck';
+import { useSpellcheckPreference } from '@/app/editor/hooks/useSpellcheckPreference';
+import { embeddedFaceFamily, onEmbeddedFaceLoaded } from '@/engine/text/util/embeddedFace';
+import { nearestStandardFont } from '@/engine/text/util/fontFamily';
+import { fitTextToWidth, NO_FIT } from '@/engine/text/util/fitText';
+import { sampleRunBackground, toOpaqueCss } from '@/engine/text/util/canvasBackground';
+import { buildExactLines } from '@/engine/text/util/exactLayout';
+import { stackLineBoxes } from '@/engine/text/util/lineLayout';
 import {
   isLinePainted,
   normalizeContainerCaret,
@@ -33,15 +24,15 @@ import {
   refitEditedTokens,
   refitTokens,
   restoreCaretOffset,
-} from "@/engine/text/util/overlayPainter";
+} from '@/engine/text/util/overlayPainter';
 import {
   cssFontShorthand,
   measureFontMetrics,
   measureLongestTokenWidth,
   measureMaxLineWidth,
   resetTextMetricsCache,
-} from "@/engine/text/util/textMetrics";
-import "@/app/editor/components/TextRunOverlay.css";
+} from '@/engine/text/util/textMetrics';
+import '@/app/editor/components/TextRunOverlay.css';
 
 const RENDER_MODE_INVISIBLE = 3;
 
@@ -64,7 +55,7 @@ const GUESSED_EDITS_BEFORE_MASK = 2;
 // Map a font id like "base14:Helvetica-Bold" or "pdf:1234:Arial" to a CSS
 // font-family stack that visually approximates the PDFium-rendered glyphs.
 function cssFontFamilyFor(fontId: string): string {
-  const idx = fontId.lastIndexOf(":");
+  const idx = fontId.lastIndexOf(':');
   const family = idx >= 0 ? fontId.slice(idx + 1) : fontId;
   // The document's own face, when PDFium gave us bytes a FontFace accepts.
   // An unresolved name costs nothing: the browser moves on to the next entry.
@@ -74,14 +65,14 @@ function cssFontFamilyFor(fontId: string): string {
   // the overlay measuring and drawing what the page renders; without it
   // nearestStandardFont collapses it to Helvetica and every advance the
   // overlay predicts is a different font's.
-  if (fontId.startsWith("device:")) {
+  if (fontId.startsWith('device:')) {
     return `"${family}", ${own}"Liberation Sans", "Helvetica Neue", Helvetica, Arial, sans-serif`;
   }
   const standard = nearestStandardFont(family);
-  if (standard.startsWith("Times")) {
+  if (standard.startsWith('Times')) {
     return `${own}"Liberation Serif", "Times New Roman", Times, serif`;
   }
-  if (standard.startsWith("Courier")) {
+  if (standard.startsWith('Courier')) {
     return `${own}"Liberation Mono", "Courier New", Courier, monospace`;
   }
   return `${own}"Liberation Sans", "Helvetica Neue", Helvetica, Arial, sans-serif`;
@@ -90,22 +81,22 @@ function cssFontFamilyFor(fontId: string): string {
 /** `"pdfface-N", ` for a `pdf:<ptr>:<family>` id, else the empty string. */
 function ownFaceFor(fontId: string): string {
   const m = /^pdf:(\d+):/.exec(fontId);
-  return m ? `"${embeddedFaceFamily(Number(m[1]))}", ` : "";
+  return m ? `"${embeddedFaceFamily(Number(m[1]))}", ` : '';
 }
 
 function cssWeightFor(fontId: string): number {
   return /bold/i.test(fontId) ? 700 : 400;
 }
 
-function cssStyleFor(fontId: string): "italic" | "normal" {
-  return /italic|oblique/i.test(fontId) ? "italic" : "normal";
+function cssStyleFor(fontId: string): 'italic' | 'normal' {
+  return /italic|oblique/i.test(fontId) ? 'italic' : 'normal';
 }
 
 // Read the page bitmap under a run and return an opaque CSS colour for the
 // editing mask. Null when the canvas is unreadable, so callers keep a default.
 function readMaskColor(el: HTMLDivElement): string | null {
-  const page = el.closest("[data-page]");
-  const canvas = page?.querySelector("canvas") as HTMLCanvasElement | null;
+  const page = el.closest('[data-page]');
+  const canvas = page?.querySelector('canvas') as HTMLCanvasElement | null;
   if (!canvas) return null;
   const cb = canvas.getBoundingClientRect();
   if (cb.width < 1 || cb.height < 1) return null;
@@ -123,15 +114,10 @@ function readMaskColor(el: HTMLDivElement): string | null {
 }
 
 /** Pick an editing-mask color that always contrasts with the text fill. */
-function contrastingMaskFor(fill: {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}): string {
+function contrastingMaskFor(fill: { r: number; g: number; b: number; a: number }): string {
   // ITU-R BT.601 luma; 0 = black, 255 = white.
   const luma = (fill.r * 299 + fill.g * 587 + fill.b * 114) / 1000;
-  return luma > 160 ? "rgba(30, 30, 30, 0.85)" : "rgba(255, 255, 255, 0.9)";
+  return luma > 160 ? 'rgba(30, 30, 30, 0.85)' : 'rgba(255, 255, 255, 0.9)';
 }
 
 // Put the caret at the end of the LAST painted line block rather than at the
@@ -142,7 +128,7 @@ function caretToEnd(el: HTMLElement, sel: Selection): void {
   while (node.lastChild) node = node.lastChild;
   const range = document.createRange();
   if (node.nodeType === Node.TEXT_NODE) {
-    range.setStart(node, (node.textContent ?? "").length);
+    range.setStart(node, (node.textContent ?? '').length);
     range.collapse(true);
   } else if (node !== el && node.parentNode) {
     // Trailing filler <br>: sit just before it, still inside its block.
@@ -188,9 +174,7 @@ function computeExactLayout(args: {
   // makes every entry below it describe a different line - the same length
   // guard the baselines already get.
   const slotLefts =
-    run.paragraphLineLefts?.length === exact.length
-      ? run.paragraphLineLefts
-      : undefined;
+    run.paragraphLineLefts?.length === exact.length ? run.paragraphLineLefts : undefined;
   const lineLefts = exact.map((line, i) => {
     const fromSlot = slotLefts?.[i];
     if (fromSlot !== undefined && Number.isFinite(fromSlot)) return fromSlot;
@@ -205,15 +189,8 @@ function computeExactLayout(args: {
   const leftsPx = anchors.map((a) => a.x * scale);
   const baselineTopsPx = anchors.map((a) => (pageHeight - a.y) * scale);
 
-  const halfLeading = Math.max(
-    0,
-    (args.lineHeightPx - (args.ascent + args.descent)) / 2,
-  );
-  const stack = stackLineBoxes(
-    baselineTopsPx,
-    args.lineHeightPx,
-    halfLeading + args.ascent,
-  );
+  const halfLeading = Math.max(0, (args.lineHeightPx - (args.ascent + args.descent)) / 2);
+  const stack = stackLineBoxes(baselineTopsPx, args.lineHeightPx, halfLeading + args.ascent);
   if (!stack) return null;
 
   const leftPx = Math.min(...leftsPx);
@@ -231,13 +208,9 @@ function computeExactLayout(args: {
 
   const widthPx = Math.max(
     run.bounds.width * scale,
-    ...lines.map(
-      (l) => l.marginLeftPx + l.tokens.reduce((sum, t) => sum + t.advancePx, 0),
-    ),
+    ...lines.map((l) => l.marginLeftPx + l.tokens.reduce((sum, t) => sum + t.advancePx, 0)),
   );
-  const heightPx =
-    lines.reduce((sum, l) => sum + l.marginTopPx + l.heightPx, 0) +
-    args.descent;
+  const heightPx = lines.reduce((sum, l) => sum + l.marginTopPx + l.heightPx, 0) + args.descent;
   if (!Number.isFinite(widthPx) || !Number.isFinite(heightPx)) return null;
   const signature = [
     args.font,
@@ -249,9 +222,9 @@ function computeExactLayout(args: {
         l.marginLeftPx.toFixed(2),
         l.tokens.length,
         l.tokens.reduce((sum, t) => sum + t.advancePx, 0).toFixed(2),
-      ].join(","),
+      ].join(','),
     ),
-  ].join("|");
+  ].join('|');
   return { lines, leftPx, topPx: stack.topPx, widthPx, heightPx, signature };
 }
 
@@ -272,10 +245,7 @@ function charAdvancesEm(run: TextRunSnapshot): Map<string, number> | null {
   return map.size > 0 ? map : null;
 }
 
-function baselinesFor(
-  run: TextRunSnapshot,
-  lineCount: number,
-): number[] | null {
+function baselinesFor(run: TextRunSnapshot, lineCount: number): number[] | null {
   const stored = run.paragraphBaselines;
   if (stored && stored.length === lineCount && stored.every(Number.isFinite)) {
     return stored;
@@ -324,7 +294,7 @@ interface TextRunOverlayProps {
  * that grouping is token-aware, a drag handle would make the corruption a
  * one-gesture accident.
  */
-type EdgeZone = "move" | null;
+type EdgeZone = 'move' | null;
 
 /** Grab band around the box, in CSS px. Matches the visible ring's reach. */
 const EDGE_PX = 7;
@@ -336,17 +306,13 @@ const EDGE_PX = 7;
  * becoming editable content. Hit-testing the border band instead gives the
  * same affordance with no DOM inside the editable region.
  */
-function edgeZoneAt(
-  el: HTMLElement,
-  clientX: number,
-  clientY: number,
-): EdgeZone {
+function edgeZoneAt(el: HTMLElement, clientX: number, clientY: number): EdgeZone {
   const r = el.getBoundingClientRect();
   const nearLeft = clientX - r.left <= EDGE_PX;
   const nearRight = r.right - clientX <= EDGE_PX;
   const nearTop = clientY - r.top <= EDGE_PX;
   const nearBottom = r.bottom - clientY <= EDGE_PX;
-  if (nearTop || nearBottom || nearLeft || nearRight) return "move";
+  if (nearTop || nearBottom || nearLeft || nearRight) return 'move';
   return null;
 }
 
@@ -394,14 +360,12 @@ export function TextRunOverlay({
   const composingRef = useRef(false);
   // Text content captured when the box gains focus, so blur can tell whether
   // the user actually edited it (and a Wrap reflow is warranted).
-  const focusTextRef = useRef<string>("");
+  const focusTextRef = useRef<string>('');
   // Drag-to-move state. `dragOffset` is the live cursor delta applied as a
   // CSS transform so the box follows the cursor during the drag.
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(
-    null,
-  );
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
   // Which edge the pointer is over, so the cursor can advertise the gesture
   // before the user commits to it. Null means the text interior.
   const [edgeZone, setEdgeZone] = useState<EdgeZone>(null);
@@ -436,17 +400,7 @@ export function TextRunOverlay({
         ascent,
         descent,
       }),
-    [
-      run,
-      transform,
-      pageHeight,
-      scale,
-      font,
-      fontSizePx,
-      lineHeightPx,
-      ascent,
-      descent,
-    ],
+    [run, transform, pageHeight, scale, font, fontSizePx, lineHeightPx, ascent, descent],
   );
 
   // How the run's own text axis is rotated on the page, if it is. cos/sin come
@@ -456,9 +410,7 @@ export function TextRunOverlay({
     const norm = Math.hypot(run.matrix.a, run.matrix.b);
     // The run's own slant, if any. Screen y runs opposite to PDF y, so the CSS
     // angle is the negation of the matrix angle.
-    const own = norm
-      ? -Math.atan2(run.matrix.b / norm, run.matrix.a / norm) * (180 / Math.PI)
-      : 0;
+    const own = norm ? -Math.atan2(run.matrix.b / norm, run.matrix.a / norm) * (180 / Math.PI) : 0;
     // Plus the page's own quarter-turns. `transform.apply` already puts the
     // anchor in the right place on a /Rotate page, but the box was still drawn
     // along the PAGE's x-axis while the glyphs ran down it, so a box on a
@@ -475,9 +427,7 @@ export function TextRunOverlay({
   // x-axis, which stop describing a run whose own axis is rotated - the box
   // came out axis-aligned over slanted glyphs and covered 38% of its own ink.
   // Rotated runs use the flow geometry plus a matching CSS rotation instead.
-  const exact = runRotation
-    ? null
-    : (freshExact ?? (focused ? heldExactRef.current : null));
+  const exact = runRotation ? null : (freshExact ?? (focused ? heldExactRef.current : null));
   if (!freshExact && !focused) heldExactRef.current = null;
 
   const advanceEm = useMemo(() => charAdvancesEm(run), [run]);
@@ -493,7 +443,7 @@ export function TextRunOverlay({
     };
     const unsubscribe = onEmbeddedFaceLoaded(bump);
     let cancelled = false;
-    if (typeof document !== "undefined" && document.fonts) {
+    if (typeof document !== 'undefined' && document.fonts) {
       void document.fonts.ready.then(() => {
         if (!cancelled) bump();
       });
@@ -508,18 +458,18 @@ export function TextRunOverlay({
     const el = ref.current;
     if (!el) return;
     const onBeforeInput = (event: Event) => {
-      const inputType = (event as InputEvent).inputType ?? "";
-      if (inputType.startsWith("format")) event.preventDefault();
+      const inputType = (event as InputEvent).inputType ?? '';
+      if (inputType.startsWith('format')) event.preventDefault();
       // The browser keeps its OWN undo stack for a contenteditable, reachable
       // from the Edit menu and trackpad gestures. Letting it fire would rewrite
       // the overlay behind the editor's command history, so the two disagree
       // about the document. Undo/redo has to come through the command stack.
-      if (inputType === "historyUndo" || inputType === "historyRedo") {
+      if (inputType === 'historyUndo' || inputType === 'historyRedo') {
         event.preventDefault();
       }
     };
-    el.addEventListener("beforeinput", onBeforeInput);
-    return () => el.removeEventListener("beforeinput", onBeforeInput);
+    el.addEventListener('beforeinput', onBeforeInput);
+    return () => el.removeEventListener('beforeinput', onBeforeInput);
   }, []);
 
   useEffect(() => {
@@ -556,10 +506,7 @@ export function TextRunOverlay({
     // buys: the raster is simply slower than a fast burst, and it self-corrects
     // the moment typing pauses. So it stays reserved for a run that has fallen
     // BEHIND ITS OWN PAGE RENDER - not for one whose page is merely mid-flight.
-    if (
-      pageRevision !== undefined &&
-      pageRevision > editedAtRevisionRef.current
-    ) {
+    if (pageRevision !== undefined && pageRevision > editedAtRevisionRef.current) {
       setStalled(false);
       return;
     }
@@ -596,7 +543,7 @@ export function TextRunOverlay({
     // a pixel per keystroke. Any other layout would be fighting a keystroke
     // still in flight.
     if (active && touched && !(freshExact && domText === run.text)) return;
-    const wantSignature = freshExact ? freshExact.signature : "";
+    const wantSignature = freshExact ? freshExact.signature : '';
     if (!freshExact && isLinePainted(el) && domText === run.text) return;
     if (
       domText === run.text &&
@@ -656,11 +603,8 @@ export function TextRunOverlay({
   const measuredWidth = measureMaxLineWidth(run.text, font);
   // Width behaviour is user-controlled: - "grow": box widens to the right to
   // fit the content.
-  const wrapMode = widthMode === "wrap";
-  const wrapLockWidth = Math.max(
-    originalBoundsWidthRef.current * scale,
-    fontSizePx * 4,
-  );
+  const wrapMode = widthMode === 'wrap';
+  const wrapLockWidth = Math.max(originalBoundsWidthRef.current * scale, fontSizePx * 4);
   // The mode the user picked, and nothing else. Forcing a paragraph to wrap in
   // Grow made the two modes indistinguishable for body text and contradicted
   // the control's own hint ("Boxes widen to the right as you type (no
@@ -682,14 +626,9 @@ export function TextRunOverlay({
   // with no break in it has nowhere, so the cap stops protecting the page
   // margin and just hides what the user is typing.
   const longestTokenWidth = measureLongestTokenWidth(run.text, font);
-  const wrapWidth = Math.max(
-    Math.min(wrapLockWidth, pageCap),
-    longestTokenWidth + fontSizePx,
-  );
+  const wrapWidth = Math.max(Math.min(wrapLockWidth, pageCap), longestTokenWidth + fontSizePx);
   const maxOnPageWidth = wantWrap ? pageCap : Number.POSITIVE_INFINITY;
-  const naturalWidth = wantWrap
-    ? wrapLockWidth
-    : Math.max(pdfWidth, measuredWidth + fontSizePx);
+  const naturalWidth = wantWrap ? wrapLockWidth : Math.max(pdfWidth, measuredWidth + fontSizePx);
   const flowWidth = Math.min(naturalWidth, maxOnPageWidth);
 
   const top = exact ? exact.topPx : flowTop;
@@ -719,8 +658,7 @@ export function TextRunOverlay({
   const height = exact ? exact.heightPx : flowHeight;
   // An exact layout is never wrapped - its lines are the PDF's own. Only the
   // plain-text fallback, where CSS flow genuinely owns the layout, may wrap.
-  const whiteSpace: "pre" | "pre-wrap" =
-    !exact && wantWrap ? "pre-wrap" : "pre";
+  const whiteSpace: 'pre' | 'pre-wrap' = !exact && wantWrap ? 'pre-wrap' : 'pre';
 
   // Wrap AS THE USER TYPES, not only on blur. Deferring it meant the overflow
   // sat invisible past the box edge until they clicked away - over a thousand
@@ -734,10 +672,7 @@ export function TextRunOverlay({
     if (!el || composingRef.current) return;
     const widest = measureMaxLineWidth(readOverlayText(el), font);
     if (widest <= wrapTarget + 1) return;
-    const timer = window.setTimeout(
-      () => onWrap(wrapTarget / scale),
-      LIVE_WRAP_MS,
-    );
+    const timer = window.setTimeout(() => onWrap(wrapTarget / scale), LIVE_WRAP_MS);
     return () => window.clearTimeout(timer);
   }, [wantWrap, onWrap, focused, editTick, wrapTarget, font, scale]);
 
@@ -745,7 +680,7 @@ export function TextRunOverlay({
   // page's own language, which is what the element would inherit anyway.
   const spellcheckLang = resolveLang(
     spellcheck,
-    typeof document === "undefined" ? null : document.documentElement.lang,
+    typeof document === 'undefined' ? null : document.documentElement.lang,
   );
 
   const pristine = !showsGlyphs;
@@ -754,18 +689,15 @@ export function TextRunOverlay({
     <div
       ref={ref}
       data-testid={`pdf-editor-run-${run.id}`}
-      className={`pdf-editor-run${pristine ? " is-pristine" : ""}`}
+      className={`pdf-editor-run${pristine ? ' is-pristine' : ''}`}
       contentEditable={!run.locked}
       suppressContentEditableWarning
       spellCheck={spellcheck.enabled && focused}
       lang={spellcheckLang ?? undefined}
-      data-locked={run.locked ? "true" : undefined}
+      data-locked={run.locked ? 'true' : undefined}
       title={
         run.locked
-          ? t(
-              "pdfTextEditor.run.lockedTitle",
-              "Locked - use the Unlock button to edit",
-            )
+          ? t('pdfTextEditor.run.lockedTitle', 'Locked - use the Unlock button to edit')
           : undefined
       }
       onKeyDown={(e) => {
@@ -774,17 +706,15 @@ export function TextRunOverlay({
         // which reads back as a line the user never typed. Seat it in the
         // block it sits beside before the input applies.
         const sel = window.getSelection();
-        if (sel)
-          normalizeContainerCaret(e.currentTarget as HTMLDivElement, sel);
+        if (sel) normalizeContainerCaret(e.currentTarget as HTMLDivElement, sel);
       }}
       onPaste={(e) => {
         // Paste as PLAIN TEXT.
         e.preventDefault();
         const sel = window.getSelection();
-        if (sel)
-          normalizeContainerCaret(e.currentTarget as HTMLDivElement, sel);
-        const text = e.clipboardData?.getData("text/plain");
-        if (text) document.execCommand("insertText", false, text);
+        if (sel) normalizeContainerCaret(e.currentTarget as HTMLDivElement, sel);
+        const text = e.clipboardData?.getData('text/plain');
+        if (text) document.execCommand('insertText', false, text);
       }}
       onPointerDown={(e) => {
         // Ctrl+Shift+drag is the marquee multi-select gesture.
@@ -792,16 +722,12 @@ export function TextRunOverlay({
         e.stopPropagation();
         // Locked runs are inert: no select, no drag, no edit.
         if (run.locked) return;
-        const zone = edgeZoneAt(
-          e.currentTarget as HTMLDivElement,
-          e.clientX,
-          e.clientY,
-        );
+        const zone = edgeZoneAt(e.currentTarget as HTMLDivElement, e.clientX, e.clientY);
 
         // Ctrl+drag still moves from anywhere inside, so existing muscle
         // memory keeps working; grabbing the frame is the discoverable path.
-        if ((e.ctrlKey || e.metaKey || zone === "move") && onMove) {
-          const viaFrame = zone === "move" && !(e.ctrlKey || e.metaKey);
+        if ((e.ctrlKey || e.metaKey || zone === 'move') && onMove) {
+          const viaFrame = zone === 'move' && !(e.ctrlKey || e.metaKey);
           if (viaFrame) e.preventDefault();
           dragOriginRef.current = { x: e.clientX, y: e.clientY };
           setDragging(true);
@@ -818,8 +744,8 @@ export function TextRunOverlay({
             });
           };
           const onPointerUp = (ev: PointerEvent) => {
-            window.removeEventListener("pointermove", onPointerMove);
-            window.removeEventListener("pointerup", onPointerUp);
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
             setDragging(false);
             setDragOffset(null);
             const origin = dragOriginRef.current;
@@ -841,8 +767,8 @@ export function TextRunOverlay({
             }
             onMove(dx, dy);
           };
-          window.addEventListener("pointermove", onPointerMove);
-          window.addEventListener("pointerup", onPointerUp);
+          window.addEventListener('pointermove', onPointerMove);
+          window.addEventListener('pointerup', onPointerUp);
           return;
         }
         // Shift-click EXTENDS the multi-object selection.
@@ -865,11 +791,7 @@ export function TextRunOverlay({
         const fromPointer = pointerFocusRef.current;
         pointerFocusRef.current = false;
         const sel = window.getSelection();
-        if (
-          !fromPointer &&
-          sel &&
-          !(sel.rangeCount > 0 && el.contains(sel.anchorNode))
-        ) {
+        if (!fromPointer && sel && !(sel.rangeCount > 0 && el.contains(sel.anchorNode))) {
           caretToEnd(el, sel);
         }
       }}
@@ -926,15 +848,14 @@ export function TextRunOverlay({
         composingRef.current = false;
         // Commit the composed string once, like onInput's non-IME path.
         const el = e.currentTarget as HTMLDivElement;
-        onEdit(readOverlayText(el).replace(/\u00A0/g, " "));
+        onEdit(readOverlayText(el).replace(/\u00A0/g, ' '));
       }}
       onInput={(e) => {
         setTouched(true);
         setEditTick((n) => n + 1);
         editedAtRevisionRef.current = pageRevision ?? -1;
         // Skip intermediate IME steps; compositionend commits the result.
-        if (composingRef.current || (e.nativeEvent as InputEvent).isComposing)
-          return;
+        if (composingRef.current || (e.nativeEvent as InputEvent).isComposing) return;
         const el = e.currentTarget as HTMLDivElement;
         // Re-fit the token the user just typed into. Its painted width is the
         // PDF's advance for the ORIGINAL string, so leaving it alone lays the
@@ -944,7 +865,7 @@ export function TextRunOverlay({
         // Always read hard breaks only - never synthesise newlines from browser
         // soft-wraps.
         const raw = readOverlayText(el);
-        const text = raw.replace(/\u00A0/g, " ");
+        const text = raw.replace(/\u00A0/g, ' ');
         onEdit(text);
         // No per-keystroke reflow: while focused, the box is CAPPED to the page
         // and wraps via CSS, so the editing view is always on-page.
@@ -957,9 +878,7 @@ export function TextRunOverlay({
       onPointerMove={(e) => {
         // Only while idle: mid-drag the cursor is owned by the gesture.
         if (run.locked || dragging) return;
-        setEdgeZone(
-          edgeZoneAt(e.currentTarget as HTMLDivElement, e.clientX, e.clientY),
-        );
+        setEdgeZone(edgeZoneAt(e.currentTarget as HTMLDivElement, e.clientX, e.clientY));
       }}
       style={{
         left,
@@ -971,26 +890,26 @@ export function TextRunOverlay({
         // Drag preview and the width fit both live here, so compose them.
         transform:
           [
-            dragOffset ? `translate(${dragOffset.x}px, ${dragOffset.y}px)` : "",
+            dragOffset ? `translate(${dragOffset.x}px, ${dragOffset.y}px)` : '',
             // Turn the box with the text. Placed before scaleX so the fit still
             // stretches along the run's own axis rather than the page's.
-            runRotation ? `rotate(${runRotation.deg}deg)` : "",
-            fit.scaleX !== 1 ? `scaleX(${fit.scaleX})` : "",
+            runRotation ? `rotate(${runRotation.deg}deg)` : '',
+            fit.scaleX !== 1 ? `scaleX(${fit.scaleX})` : '',
           ]
             .filter(Boolean)
-            .join(" ") || undefined,
+            .join(' ') || undefined,
         // Rotate about the text's own origin - the left end of its first
         // baseline - which is the point the flow geometry positions. Otherwise
         // scale from the run's own origin, never its centre.
         transformOrigin: runRotation
           ? `0 ${firstBaselineFromTop}px`
           : fit.scaleX !== 1
-            ? "0 50%"
+            ? '0 50%'
             : undefined,
         opacity: dragging ? 0.75 : 1,
         zIndex: dragging ? 20 : undefined,
         // Only the opacity settle is animated.
-        transition: dragging ? "none" : "opacity 120ms ease-out",
+        transition: dragging ? 'none' : 'opacity 120ms ease-out',
         // While focused: real glyphs in a CSS-stack approximation of the PDFium
         // font, so the user sees their input before the bitmap re-renders.
         fontFamily,
@@ -1007,49 +926,46 @@ export function TextRunOverlay({
         whiteSpace,
         // Show the glyphs once the run is really being changed, or mid-drag so
         // the Ctrl+drag preview is a visible chip that follows the cursor.
-        color: showsGlyphs ? toCssHex(run.fill) : "transparent",
-        WebkitTextStrokeColor:
-          showsGlyphs && run.stroke ? toCssHex(run.stroke) : undefined,
+        color: showsGlyphs ? toCssHex(run.fill) : 'transparent',
+        WebkitTextStrokeColor: showsGlyphs && run.stroke ? toCssHex(run.stroke) : undefined,
         WebkitTextStrokeWidth:
-          showsGlyphs && run.stroke && run.strokeWidth
-            ? `${run.strokeWidth * scale}px`
-            : undefined,
+          showsGlyphs && run.stroke && run.strokeWidth ? `${run.strokeWidth * scale}px` : undefined,
         backgroundColor: showsGlyphs
           ? (maskColor ?? contrastingMaskFor(run.fill))
           : highlighted
-            ? "rgba(255,217,0,0.45)"
+            ? 'rgba(255,217,0,0.45)'
             : selected
-              ? "rgba(44,123,229,0.10)"
+              ? 'rgba(44,123,229,0.10)'
               : hovered
-                ? "rgba(44,123,229,0.04)"
-                : "transparent",
+                ? 'rgba(44,123,229,0.04)'
+                : 'transparent',
         caretColor: toCssHex(run.fill),
         // Selected keeps a ring: the 10% tint alone is near-invisible over a
         // coloured band. Locked gets a muted ring so it does not read as
         // something you can type into.
         outline: run.locked
           ? hovered || selected
-            ? "1px solid rgba(120,120,120,0.55)"
-            : "1px dashed transparent"
+            ? '1px solid rgba(120,120,120,0.55)'
+            : '1px dashed transparent'
           : dragging
-            ? "2px solid #2c7be5"
+            ? '2px solid #2c7be5'
             : selected
               ? edgeZone
-                ? "2px solid #2c7be5"
-                : "1px solid #2c7be5"
+                ? '2px solid #2c7be5'
+                : '1px solid #2c7be5'
               : hovered
-                ? "1px dashed rgba(44,123,229,0.5)"
-                : "1px dashed transparent",
+                ? '1px dashed rgba(44,123,229,0.5)'
+                : '1px dashed transparent',
         // The cursor is the affordance: the box advertises move/resize on the
         // frame and keeps the I-beam over the text.
         cursor: run.locked
-          ? "default"
+          ? 'default'
           : dragging
-            ? "grabbing"
-            : edgeZone === "move"
-              ? "grab"
+            ? 'grabbing'
+            : edgeZone === 'move'
+              ? 'grab'
               : undefined,
-        overflow: "hidden",
+        overflow: 'hidden',
       }}
     />
   );

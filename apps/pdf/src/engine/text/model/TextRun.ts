@@ -1,11 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type {
-  Affine,
-  PageRect,
-  RGBA,
-  TextRunSnapshot,
-} from "@/engine/text/types";
+import type { Affine, PageRect, RGBA, TextRunSnapshot } from '@/engine/text/types';
 
 /** One line's worth of sub-run data inside a paragraph. */
 export interface ParagraphLineSlot {
@@ -25,9 +20,7 @@ export interface ParagraphLineSlot {
 }
 
 /** Deep-clone a slot so the copy shares NO nested arrays with the source. */
-export function cloneParagraphLineSlot(
-  s: ParagraphLineSlot,
-): ParagraphLineSlot {
+export function cloneParagraphLineSlot(s: ParagraphLineSlot): ParagraphLineSlot {
   return {
     ...s,
     mergedFromPtrs: [...s.mergedFromPtrs],
@@ -177,12 +170,8 @@ export class TextRun {
       renderMode: this.renderMode || undefined,
       stroke: this.stroke ? { ...this.stroke } : undefined,
       strokeWidth: this.strokeWidth || undefined,
-      charStartsX: this.positionsCurrent()
-        ? (this.charStartsX ?? undefined)
-        : undefined,
-      charEndsX: this.positionsCurrent()
-        ? (this.charEndsX ?? undefined)
-        : undefined,
+      charStartsX: this.positionsCurrent() ? (this.charStartsX ?? undefined) : undefined,
+      charEndsX: this.positionsCurrent() ? (this.charEndsX ?? undefined) : undefined,
       charSpacingPt: this.charSpacingPt || undefined,
       paragraphLineHeight: this.paragraphLineHeight,
       paragraphLineCount: this.paragraphMemberPtrs.length || undefined,
@@ -197,9 +186,7 @@ export class TextRun {
     if (this.paragraphLineSlots.length > 0) {
       return this.paragraphLineSlots.map((s) => s.baselineY);
     }
-    return this.paragraphMemberFs.length > 0
-      ? [...this.paragraphMemberFs]
-      : undefined;
+    return this.paragraphMemberFs.length > 0 ? [...this.paragraphMemberFs] : undefined;
   }
 
   private lineLefts(): number[] | undefined {

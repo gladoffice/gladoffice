@@ -1,12 +1,12 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import {
   cloneParagraphLineSlot,
   type ParagraphLineSlot,
   TextRun,
-} from "@/engine/text/model/TextRun";
+} from '@/engine/text/model/TextRun';
 
 /** Split a paragraph-grouped run back into one editable run per source line. */
 interface RepSnapshot {
@@ -22,7 +22,7 @@ interface RepSnapshot {
 }
 
 export class UngroupParagraphCommand implements Command {
-  readonly type = "ungroup-paragraph";
+  readonly type = 'ungroup-paragraph';
   private readonly pageIndex: number;
   private readonly runId: string;
   private prev: RepSnapshot | null = null;
@@ -69,12 +69,10 @@ export class UngroupParagraphCommand implements Command {
     const n = Math.min(lines.length, ptrs.length);
     const newRuns: TextRun[] = [];
     const perLineHeight =
-      rep.paragraphLineHeight > 0
-        ? rep.paragraphLineHeight
-        : rep.fontSize * 1.2;
+      rep.paragraphLineHeight > 0 ? rep.paragraphLineHeight : rep.fontSize * 1.2;
     for (let i = 0; i < n; i++) {
       const baselineY = fs[i] ?? rep.matrix.f - i * perLineHeight;
-      const id = `${rep.id}-line-${i}-${ptrs[i] || "stub"}`;
+      const id = `${rep.id}-line-${i}-${ptrs[i] || 'stub'}`;
       const lineHeight = rep.fontSize;
       const r = new TextRun({
         id,
@@ -87,7 +85,7 @@ export class UngroupParagraphCommand implements Command {
           height: lineHeight,
         },
         matrix: { a: 1, b: 0, c: 0, d: 1, e: rep.bounds.x, f: baselineY },
-        text: lines[i] ?? "",
+        text: lines[i] ?? '',
         fontId: rep.fontId,
         fontSize: rep.fontSize,
         fill: { ...rep.fill },
@@ -105,7 +103,7 @@ export class UngroupParagraphCommand implements Command {
     rep.paragraphLeafContainers = [];
     rep.paragraphLineSlots = [];
     rep.paragraphLineHeight = 0;
-    rep.text = lines[0] ?? "";
+    rep.text = lines[0] ?? '';
     rep.bounds = {
       x: rep.bounds.x,
       y: (fs[0] ?? rep.matrix.f) - rep.fontSize * 0.2,
@@ -144,9 +142,7 @@ export class UngroupParagraphCommand implements Command {
     rep.paragraphMemberFs = [...this.prev.paragraphMemberFs];
     rep.paragraphLeafPtrs = [...this.prev.paragraphLeafPtrs];
     rep.paragraphLeafContainers = [...this.prev.paragraphLeafContainers];
-    rep.paragraphLineSlots = this.prev.paragraphLineSlots.map(
-      cloneParagraphLineSlot,
-    );
+    rep.paragraphLineSlots = this.prev.paragraphLineSlots.map(cloneParagraphLineSlot);
     const tailIds = new Set(this.createdRunIds.slice(1));
     page.setRuns(page.runs.filter((r) => !tailIds.has(r.id)));
     page.markDirty();

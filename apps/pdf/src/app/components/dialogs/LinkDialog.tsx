@@ -6,7 +6,13 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { Button, Modal, ModalButtons } from './Modal';
 import { Field, NumberInput, Radio, TextInput } from './form';
 
-export function LinkDialog({ onClose, payload }: { onClose: () => void; payload?: Record<string, unknown> }) {
+export function LinkDialog({
+  onClose,
+  payload,
+}: {
+  onClose: () => void;
+  payload?: Record<string, unknown>;
+}) {
   const { t } = useTranslation();
   const pageCount = useDocumentStore((s) => s.pages.length);
   const pageIndex = (payload?.pageIndex as number | undefined) ?? 0;
@@ -23,24 +29,56 @@ export function LinkDialog({ onClose, payload }: { onClose: () => void; payload?
     onClose();
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.link.title')} testId="link-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.link.title')}
+      testId="link-dialog"
+    >
       <div className="flex flex-col gap-3">
-        <Radio name="link" value="uri" current={kind} onChange={setKind} label={t('dialogs.link.web')} />
+        <Radio
+          name="link"
+          value="uri"
+          current={kind}
+          onChange={setKind}
+          label={t('dialogs.link.web')}
+        />
         {kind === 'uri' && (
           <Field label={t('dialogs.link.url')}>
-            <TextInput value={uri} onChange={(e) => setUri(e.target.value)} autoFocus data-testid="link-url" />
+            <TextInput
+              value={uri}
+              onChange={(e) => setUri(e.target.value)}
+              autoFocus
+              data-testid="link-url"
+            />
           </Field>
         )}
-        <Radio name="link" value="page" current={kind} onChange={setKind} label={t('dialogs.link.page')} />
+        <Radio
+          name="link"
+          value="page"
+          current={kind}
+          onChange={setKind}
+          label={t('dialogs.link.page')}
+        />
         {kind === 'page' && (
           <Field label={t('dialogs.link.pageNumber')}>
-            <NumberInput value={page} min={1} max={pageCount} onChange={(n) => setPage(Math.round(n))} />
+            <NumberInput
+              value={page}
+              min={1}
+              max={pageCount}
+              onChange={(n) => setPage(Math.round(n))}
+            />
           </Field>
         )}
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!ready} onClick={() => void submit()} testId="link-submit">
+        <Button
+          variant="primary"
+          disabled={!ready}
+          onClick={() => void submit()}
+          testId="link-submit"
+        >
           {t('dialogs.link.submit')}
         </Button>
       </ModalButtons>

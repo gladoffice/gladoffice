@@ -16,13 +16,21 @@ export type Value =
   | { kind: 'array'; items: Value[] }
   | { kind: 'dict'; pairs: { key: string; value: Value }[] };
 
-function fail(): never { throw new PdfError('SAVE', 'Cannot safely rewrite the PDF structure'); }
+function fail(): never {
+  throw new PdfError('SAVE', 'Cannot safely rewrite the PDF structure');
+}
 const white = { test: (ch: string) => ch === '\0' || /[\t\n\f\r ]/.test(ch) };
 const delimiter = { test: (ch: string) => white.test(ch) || '()<>[]{}/%'.includes(ch) };
-const name = (raw: string) => raw.slice(1).replace(/#([a-f\d]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+const name = (raw: string) =>
+  raw
+    .slice(1)
+    .replace(/#([a-f\d]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
 
 class Reader {
-  constructor(readonly src: string, public at = 0) {}
+  constructor(
+    readonly src: string,
+    public at = 0,
+  ) {}
   space(): void {
     while (this.at < this.src.length) {
       if (white.test(this.src[this.at]!)) this.at++;
@@ -39,7 +47,9 @@ class Reader {
     if (start === this.at) fail();
     return this.src.slice(start, this.at);
   }
-  expect(token: string): void { if (this.token() !== token) fail(); }
+  expect(token: string): void {
+    if (this.token() !== token) fail();
+  }
   integer(): number {
     const token = this.token();
     if (!/^\d+$/.test(token)) fail();
@@ -101,7 +111,8 @@ class Reader {
       const ref = /^(\d+)\s+R(?=[\s<>[\]()/]|$)/.exec(this.src.slice(this.at));
       if (ref) {
         this.at += ref[0].length;
-        const num = Number(raw), gen = Number(ref[1]);
+        const num = Number(raw),
+          gen = Number(ref[1]);
         if (!Number.isSafeInteger(num) || !Number.isSafeInteger(gen)) fail();
         return { kind: 'ref', num, gen };
       }
@@ -112,7 +123,8 @@ class Reader {
   }
 }
 
-export const get = (value: Value, key: string) => value.kind === 'dict' ? value.pairs.find((p) => name(p.key) === key)?.value : undefined;
+export const get = (value: Value, key: string) =>
+  value.kind === 'dict' ? value.pairs.find((p) => name(p.key) === key)?.value : undefined;
 
 export interface CanonicalPdf {
   trailer: Value;
@@ -140,17 +152,26 @@ function parseCanonical(bytes: Uint8Array) {
   while (true) {
     reader.space();
     if (src.startsWith('trailer', reader.at)) break;
-    const first = reader.integer(), count = reader.integer();
+    const first = reader.integer(),
+      count = reader.integer();
     if (count > bytes.length / 18 || first + count > 10_000_000) fail();
     for (let i = 0; i < count; i++) {
-      const offset = reader.integer(), gen = reader.integer(), status = reader.token();
+      const offset = reader.integer(),
+        gen = reader.integer(),
+        status = reader.token();
       if (status !== 'f' && status !== 'n') fail();
       if (status === 'n') offsets.set(first + i, { offset, gen });
     }
   }
   reader.expect('trailer');
   const trailer = reader.value();
-  if (trailer.kind !== 'dict' || get(trailer, 'Prev') || get(trailer, 'XRefStm') || !get(trailer, 'Root')) fail();
+  if (
+    trailer.kind !== 'dict' ||
+    get(trailer, 'Prev') ||
+    get(trailer, 'XRefStm') ||
+    !get(trailer, 'Root')
+  )
+    fail();
   const parsed = new Map<number, { value: Value; stream?: Uint8Array; gen: number }>();
   const parsing = new Set<number>();
   const object = (num: number): { value: Value; stream?: Uint8Array; gen: number } => {
@@ -194,10 +215,13 @@ export function readCanonicalPdf(bytes: Uint8Array): CanonicalPdf {
   return { trailer, numbers: [...offsets.keys()], object };
 }
 
-export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
-  removed?: ReadonlySet<number>;
-  mutate?: (pdf: CanonicalPdf) => void;
-}): Uint8Array {
+export function rewriteCanonicalPdf(
+  bytes: Uint8Array,
+  options: {
+    removed?: ReadonlySet<number>;
+    mutate?: (pdf: CanonicalPdf) => void;
+  },
+): Uint8Array {
   const removed = options.removed ?? new Set<number>();
   const { src, offsets, trailer, object } = parseCanonical(bytes);
   options.mutate?.({ trailer, numbers: [...offsets.keys()], object });
@@ -210,11 +234,17 @@ export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
       needed.add(value.num);
       return `${value.num} ${value.gen} R`;
     }
-    if (value.kind === 'array') return `[${value.items.map(emit).filter((v) => v !== null).join(' ')}]`;
-    return `<<${value.pairs.flatMap(({ key, value: v }) => {
-      const out = emit(v);
-      return out === null ? [] : [`${key} ${out}`];
-    }).join(' ')}>>`;
+    if (value.kind === 'array')
+      return `[${value.items
+        .map(emit)
+        .filter((v) => v !== null)
+        .join(' ')}]`;
+    return `<<${value.pairs
+      .flatMap(({ key, value: v }) => {
+        const out = emit(v);
+        return out === null ? [] : [`${key} ${out}`];
+      })
+      .join(' ')}>>`;
   };
   trailer.pairs = trailer.pairs.filter((p) => name(p.key) !== 'Size');
   const trailerText = emit(trailer)!;
@@ -230,7 +260,10 @@ export function rewriteCanonicalPdf(bytes: Uint8Array, options: {
     const chunk = [fromLatin1(`${num} ${obj.gen} obj\n${body}`)];
     if (obj.stream) chunk.push(fromLatin1('\nstream\n'), obj.stream, fromLatin1('\nendstream'));
     chunk.push(fromLatin1('\nendobj\n'));
-    for (const part of chunk) { parts.push(part); at += part.length; }
+    for (const part of chunk) {
+      parts.push(part);
+      at += part.length;
+    }
   }
   let xref = 'xref\n0 1\n0000000000 65535 f \n';
   for (const [num, pos] of [...positions].sort((a, b) => a[0] - b[0])) {

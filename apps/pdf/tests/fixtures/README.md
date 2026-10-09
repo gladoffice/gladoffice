@@ -5,7 +5,7 @@
   `CAAAAA+LiberationSerif`, `DAAAAA+DejaVuSans-Bold`, WinAnsi encoding). Used to prove that
   in-place edits keep the original fonts.
 - `libreoffice-mixed.pdf` — LibreOffice 24.2 from a five-paragraph HTML file: Liberation Serif
-  and Sans, one DejaVu Sans line mixing **bold**, regular and *italic* objects (with a space
+  and Sans, one DejaVu Sans line mixing **bold**, regular and _italic_ objects (with a space
   at the end of one object AND at the start of the next, drawn over each other), a Noto
   Serif line whose subset has only the ligature glyphs "ffi", "ff" and "fl" (no lone "f"),
   and a Noto Sans CJK SC line.

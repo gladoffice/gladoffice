@@ -33,7 +33,9 @@ export function EditorHotkeys() {
   const insertPastedText = useCallback((text: string, stripFormatting: boolean) => {
     const doc = editorStore.document;
     if (!doc) return;
-    const normalised = stripFormatting ? text.replace(/\r\n?/g, '\n').trim() : text.replace(/\r\n?/g, '\n');
+    const normalised = stripFormatting
+      ? text.replace(/\r\n?/g, '\n').trim()
+      : text.replace(/\r\n?/g, '\n');
     if (!normalised) return;
     const pageIndex = useViewStore.getState().currentPage;
     const page = doc.page(pageIndex);
@@ -72,7 +74,12 @@ export function EditorHotkeys() {
     onMergeSelection: actions.mergeRuns,
   });
 
-  useEditorClipboard({ hasSelection, getSelectedText, deleteSelection: sel.deleteSelection, insertPastedText });
+  useEditorClipboard({
+    hasSelection,
+    getSelectedText,
+    deleteSelection: sel.deleteSelection,
+    insertPastedText,
+  });
 
   return null;
 }

@@ -1,11 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import {
-  familyOf,
-  flipItalic,
-  isItalicFamily,
-} from "@/engine/text/util/fontFamily";
-import { helveticaVariantFor } from "@/engine/text/util/helveticaVariant";
+import { familyOf, flipItalic, isItalicFamily } from '@/engine/text/util/fontFamily';
+import { helveticaVariantFor } from '@/engine/text/util/helveticaVariant';
 import {
   faceStyleFlags,
   getLocalFontBytes,
@@ -14,14 +10,14 @@ import {
   pickLocalFontFace,
   splitRequested,
   type LocalFont,
-} from "@/engine/text/util/localFonts";
+} from '@/engine/text/util/localFonts';
 
 // Whether a style change is actually possible for a run's face, and in which
 // family. The toolbar asks before offering the control: replacing a document's
 // own typeface with Helvetica-Oblique is not "making it italic", it is losing
 // the font.
 
-export type StyleSource = "base14" | "device";
+export type StyleSource = 'base14' | 'device';
 
 export interface StyleCapability {
   /** Family to emit, or null when nothing available can render the style. */
@@ -40,16 +36,12 @@ export function resetDocumentFontMatchCache(): void {
 }
 
 /** The installed face for `family` in the requested style, or null. */
-function deviceFaceFor(
-  fonts: LocalFont[],
-  family: string,
-  italic: boolean,
-): string | null {
+function deviceFaceFor(fonts: LocalFont[], family: string, italic: boolean): string | null {
   const req = splitRequested(family);
   if (!req.family) return null;
-  const wanted = [req.family, req.bold ? "Bold" : "", italic ? "Italic" : ""]
+  const wanted = [req.family, req.bold ? 'Bold' : '', italic ? 'Italic' : '']
     .filter(Boolean)
-    .join(" ");
+    .join(' ');
   const face = pickLocalFontFace(fonts, wanted);
   if (!face) return null;
   // pickLocalFontFace always returns SOMETHING from a matching family, so the
@@ -74,10 +66,10 @@ export function italicCapability(
   const family = familyOf(fontId);
   if (!family) return NONE;
   const flipped = flipItalic(family, italic);
-  if (flipped) return { family: flipped, source: "base14" };
+  if (flipped) return { family: flipped, source: 'base14' };
   if (!fonts || fonts.length === 0) return NONE;
   const device = deviceFaceFor(fonts, family, italic);
-  return device ? { family: device, source: "device" } : NONE;
+  return device ? { family: device, source: 'device' } : NONE;
 }
 
 /** Whether every one of these runs can be flipped to the other italic state. */
@@ -119,7 +111,7 @@ export function fallbackFamilyFor(fontId: string): string {
  * prefix is how {@link fallbackFamilyFor} recognises a face worth keeping.
  */
 export function fallbackFontIdFor(family: string): string {
-  return `${getLocalFontBytes(family) ? "device" : "base14"}:${family}`;
+  return `${getLocalFontBytes(family) ? 'device' : 'base14'}:${family}`;
 }
 
 /**
@@ -129,9 +121,7 @@ export function fallbackFontIdFor(family: string): string {
  * Only exact family matches are loaded - "Calibri" never warms "Calibri Light"
  * - so recognition stays a match, not a guess. Returns the families matched.
  */
-export async function warmDocumentDeviceFonts(
-  fontIds: Iterable<string>,
-): Promise<string[]> {
+export async function warmDocumentDeviceFonts(fontIds: Iterable<string>): Promise<string[]> {
   const fonts = loadedLocalFonts();
   if (!fonts || fonts.length === 0) return [];
   const wanted = new Set<string>();

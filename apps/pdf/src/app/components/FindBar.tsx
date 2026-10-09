@@ -46,7 +46,10 @@ export function FindBar() {
     useViewStore.getState().goToPage(hits[next]!.pageIndex);
   };
   return (
-    <div className="flex items-center gap-2 border-b border-slate-300 bg-slate-50 px-3 py-1 text-[12px]" data-testid="find-bar">
+    <div
+      className="flex items-center gap-2 border-b border-slate-300 bg-slate-50 px-3 py-1 text-[12px]"
+      data-testid="find-bar"
+    >
       <input
         ref={inputRef}
         data-testid="find-input"
@@ -60,22 +63,56 @@ export function FindBar() {
         }}
       />
       <span className="w-20 text-slate-600" data-testid="find-count">
-        {hits.length ? t('find.count', { current: current + 1, total: hits.length }) : query ? t('find.none') : ''}
+        {hits.length
+          ? t('find.count', { current: current + 1, total: hits.length })
+          : query
+            ? t('find.none')
+            : ''}
       </span>
-      <button type="button" aria-label={t('find.prev')} onClick={() => step(-1)} className="rounded p-0.5 hover:bg-slate-200">
+      <button
+        type="button"
+        aria-label={t('find.prev')}
+        onClick={() => step(-1)}
+        className="rounded p-0.5 hover:bg-slate-200"
+      >
         <ChevronUp size={14} />
       </button>
-      <button type="button" aria-label={t('find.next')} onClick={() => step(1)} className="rounded p-0.5 hover:bg-slate-200" data-testid="find-next">
+      <button
+        type="button"
+        aria-label={t('find.next')}
+        onClick={() => step(1)}
+        className="rounded p-0.5 hover:bg-slate-200"
+        data-testid="find-next"
+      >
         <ChevronDown size={14} />
       </button>
       <label className="flex items-center gap-1 text-slate-600">
-        <input type="checkbox" checked={matchCase} onChange={(e) => useAnnotationStore.getState().setFindOptions({ matchCase: e.target.checked })} /> {t('find.matchCase')}
+        <input
+          type="checkbox"
+          checked={matchCase}
+          onChange={(e) =>
+            useAnnotationStore.getState().setFindOptions({ matchCase: e.target.checked })
+          }
+        />{' '}
+        {t('find.matchCase')}
       </label>
       <label className="flex items-center gap-1 text-slate-600">
-        <input type="checkbox" checked={wholeWord} onChange={(e) => useAnnotationStore.getState().setFindOptions({ wholeWord: e.target.checked })} /> {t('find.wholeWord')}
+        <input
+          type="checkbox"
+          checked={wholeWord}
+          onChange={(e) =>
+            useAnnotationStore.getState().setFindOptions({ wholeWord: e.target.checked })
+          }
+        />{' '}
+        {t('find.wholeWord')}
       </label>
       <span className="flex-1" />
-      <button type="button" aria-label={t('common.close')} onClick={() => useAnnotationStore.getState().setFindOpen(false)} className="rounded p-0.5 hover:bg-slate-200">
+      <button
+        type="button"
+        aria-label={t('common.close')}
+        onClick={() => useAnnotationStore.getState().setFindOpen(false)}
+        className="rounded p-0.5 hover:bg-slate-200"
+      >
         <X size={14} />
       </button>
     </div>

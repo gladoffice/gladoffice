@@ -13,10 +13,13 @@ import { setFallbackFontSource } from '@/engine/text/config';
 // Chromium's PDF output: CID TrueType subsets, one text object per glyph, with a
 // word's trailing space stored in the same object as its last glyph ("0 ").
 const FIXTURE = new Uint8Array(readFileSync('tests/fixtures/chromium-subset.pdf'));
-const payment = () => editorStore.document!.page(1).runs.find((r) => r.text.includes('Payment is due'))!;
+const payment = () =>
+  editorStore.document!.page(1).runs.find((r) => r.text.includes('Payment is due'))!;
 
 beforeEach(async () => {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({
+    bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+  });
   await useDocumentStore.getState().openBytes({ name: 'chromium.pdf', bytes: FIXTURE });
   await enterEditMode();
   readPage(editorStore, 1);
@@ -27,7 +30,13 @@ afterEach(() => useDocumentStore.getState().close());
 function typeSteps(steps: string[]): void {
   for (const step of steps) {
     const run = payment();
-    editorStore.dispatch(new EditTextCommand({ pageIndex: 1, runId: run.id, nextText: run.text.replace(/within \S+ days/, `within ${step} days`) }));
+    editorStore.dispatch(
+      new EditTextCommand({
+        pageIndex: 1,
+        runId: run.id,
+        nextText: run.text.replace(/within \S+ days/, `within ${step} days`),
+      }),
+    );
   }
 }
 
@@ -37,7 +46,9 @@ async function saved(): Promise<{ text: string; fonts: string[] }> {
   const fonts = [...new Set(pageTextObjectFonts(doc, 1).map((f) => f.baseFont))];
   doc.dispose();
   // Poppler (another viewer) spaces words by geometry alone: a dropped space shows here.
-  const text = execFileSync('pdftotext', ['-f', '2', '-l', '2', '-', '-'], { input: bytes }).toString();
+  const text = execFileSync('pdftotext', ['-f', '2', '-l', '2', '-', '-'], {
+    input: bytes,
+  }).toString();
   return { text: text.split('\n').find((l) => l.includes('Payment'))!, fonts };
 }
 

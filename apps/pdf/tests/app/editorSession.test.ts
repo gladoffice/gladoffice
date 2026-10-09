@@ -32,7 +32,11 @@ describe('editor session', () => {
     const fox = page.runs.find((r) => r.text.includes('quick brown fox'))!;
     const before = useDocumentStore.getState().pageRevisions[0];
     editorStore.dispatch(
-      new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText: fox.text.replace('dog', 'cat') }),
+      new EditTextCommand({
+        pageIndex: 0,
+        runId: fox.id,
+        nextText: fox.text.replace('dog', 'cat'),
+      }),
     );
     expect(useDocumentStore.getState().dirty).toBe(true);
     expect(useDocumentStore.getState().pageRevisions[0]).toBeGreaterThan(before!);

@@ -1,37 +1,34 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from 'vitest';
 import {
   composeAffine,
   invertAffine,
   imageMatrixBounds,
   remapImageMatrix,
   transformRectAABB,
-} from "@/engine/text/model/affine";
-import { DisplayTransform } from "@/engine/text/model/DisplayTransform";
-import type { Affine, PageRect } from "@/engine/text/types";
+} from '@/engine/text/model/affine';
+import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+import type { Affine, PageRect } from '@/engine/text/types';
 
 const IDENTITY: Affine = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
 function expectAffineClose(got: Affine, want: Affine): void {
-  for (const k of ["a", "b", "c", "d", "e", "f"] as const) {
+  for (const k of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
     expect(got[k]).toBeCloseTo(want[k], 4);
   }
 }
 
-describe("affine helpers", () => {
-  it("invertAffine inverts a rotation+translation, identity on singular", () => {
+describe('affine helpers', () => {
+  it('invertAffine inverts a rotation+translation, identity on singular', () => {
     const t: Affine = { a: 0, b: -1, c: 1, d: 0, e: 5, f: 7 };
     const round = composeAffine(t, invertAffine(t));
     expectAffineClose(round, IDENTITY);
     // Degenerate (zero linear part) -> identity rather than NaN.
-    expectAffineClose(
-      invertAffine({ a: 0, b: 0, c: 0, d: 0, e: 3, f: 4 }),
-      IDENTITY,
-    );
+    expectAffineClose(invertAffine({ a: 0, b: 0, c: 0, d: 0, e: 3, f: 4 }), IDENTITY);
   });
 
-  it("imageMatrixBounds is the AABB of the unit square under the matrix", () => {
+  it('imageMatrixBounds is the AABB of the unit square under the matrix', () => {
     // 90deg-rotated 200x100 image -> 100 wide x 200 tall AABB.
     const m: Affine = { a: 0, b: 200, c: -100, d: 0, e: 562, f: 100 };
     const b = imageMatrixBounds(m);
@@ -39,10 +36,10 @@ describe("affine helpers", () => {
   });
 });
 
-describe("remapImageMatrix - unrotated page stays byte-identical", () => {
+describe('remapImageMatrix - unrotated page stays byte-identical', () => {
   const display = IDENTITY; // CropBox==MediaBox, /Rotate 0
 
-  it("moving an axis-aligned image only translates it", () => {
+  it('moving an axis-aligned image only translates it', () => {
     const prev: Affine = { a: 100, b: 0, c: 0, d: 50, e: 10, f: 20 };
     const prevBounds: PageRect = { x: 10, y: 20, width: 100, height: 50 };
     const nextBounds: PageRect = { x: 60, y: 80, width: 100, height: 50 };
@@ -56,7 +53,7 @@ describe("remapImageMatrix - unrotated page stays byte-identical", () => {
     });
   });
 
-  it("resizing an axis-aligned image rebuilds (w,0,0,h,x,y)", () => {
+  it('resizing an axis-aligned image rebuilds (w,0,0,h,x,y)', () => {
     const prev: Affine = { a: 100, b: 0, c: 0, d: 50, e: 10, f: 20 };
     const prevBounds: PageRect = { x: 10, y: 20, width: 100, height: 50 };
     const nextBounds: PageRect = { x: 10, y: 20, width: 200, height: 100 };
@@ -71,23 +68,15 @@ describe("remapImageMatrix - unrotated page stays byte-identical", () => {
   });
 });
 
-describe("remapImageMatrix - /Rotate 90 landscape page preserves orientation", () => {
+describe('remapImageMatrix - /Rotate 90 landscape page preserves orientation', () => {
   // Portrait MediaBox 612x792 displayed landscape via /Rotate 90.
-  const display = DisplayTransform.fromCropAndRotate(
-    0,
-    0,
-    612,
-    792,
-    1,
-    792,
-    612,
-  );
+  const display = DisplayTransform.fromCropAndRotate(0, 0, 612, 792, 1, 792, 612);
   // An image that displays upright as 200 wide x 100 tall has this raw matrix
   // (rotated 90deg in raw space) and a 100x200 raw AABB.
   const prev: Affine = { a: 0, b: 200, c: -100, d: 0, e: 562, f: 100 };
   const prevBounds: PageRect = { x: 462, y: 100, width: 100, height: 200 };
 
-  it("a no-op move returns the original matrix unchanged (no flip)", () => {
+  it('a no-op move returns the original matrix unchanged (no flip)', () => {
     const next = remapImageMatrix(prev, prevBounds, prevBounds, display);
     expectAffineClose(next, prev);
   });
@@ -112,7 +101,7 @@ describe("remapImageMatrix - /Rotate 90 landscape page preserves orientation", (
     expect(dispBox.height).toBeCloseTo(100, 3);
   });
 
-  it("a uniform resize scales display footprint without swapping w/h", () => {
+  it('a uniform resize scales display footprint without swapping w/h', () => {
     // Halve the displayed size: 200x100 -> 100x50, anchored at same display
     // lower-left. The displayed AABB stays landscape (wider than tall).
     const half = remapImageMatrix(

@@ -1,7 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { getDroppedBase14Chars } from "@/engine/text/commands/editTextHelpers";
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { getDroppedBase14Chars } from '@/engine/text/commands/editTextHelpers';
 
 // Only losses that are HIGH-confidence under the save path: signatures (the
 // save goes incremental), XFA, encryption, and characters an edit had to drop.
@@ -47,9 +47,7 @@ export function detectSaveRisks(doc: EditorDocument): SaveRisks {
 }
 
 export function hasSaveRisks(r: SaveRisks): boolean {
-  return (
-    r.signatures > 0 || r.xfaForm || r.encrypted || r.droppedChars.length > 0
-  );
+  return r.signatures > 0 || r.xfaForm || r.encrypted || r.droppedChars.length > 0;
 }
 
 /** Human-readable bullet lines describing what the save would damage. */
@@ -58,25 +56,22 @@ export function describeSaveRisks(r: SaveRisks): string[] {
   if (r.signatures > 0) {
     const subject =
       r.signatures === 1
-        ? "This document carries a digital signature"
+        ? 'This document carries a digital signature'
         : `This document carries ${r.signatures} digital signatures`;
     out.push(
       `${subject}. Your changes are appended as a new revision, so the signed version stays ` +
-        "verifiable, but the document will report as modified since it was signed.",
+        'verifiable, but the document will report as modified since it was signed.',
     );
   }
-  if (r.xfaForm) out.push("Interactive XFA form data may be lost.");
+  if (r.xfaForm) out.push('Interactive XFA form data may be lost.');
   if (r.encrypted) {
     out.push(
-      "This PDF is encrypted; the saved copy will NOT be encrypted (password and access restrictions are removed).",
+      'This PDF is encrypted; the saved copy will NOT be encrypted (password and access restrictions are removed).',
     );
   }
   if (r.droppedChars.length > 0) {
-    const shown = r.droppedChars.slice(0, 12).join(" ");
-    const more =
-      r.droppedChars.length > 12
-        ? ` (+${r.droppedChars.length - 12} more)`
-        : "";
+    const shown = r.droppedChars.slice(0, 12).join(' ');
+    const more = r.droppedChars.length > 12 ? ` (+${r.droppedChars.length - 12} more)` : '';
     out.push(
       `Some characters could not be embedded in any available font and were dropped: ${shown}${more}`,
     );

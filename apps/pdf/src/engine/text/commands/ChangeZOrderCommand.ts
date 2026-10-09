@@ -1,21 +1,17 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { collectMemberPtrs } from "@/engine/text/commands/editTextHelpers";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
 
 export type ZOrderMode =
-  | "to-front" // top of stack (rendered last, on top of everything)
-  | "to-back" // bottom of stack (rendered first, underneath everything)
-  | "forward" // swap with the object directly above it
-  | "backward"; // swap with the object directly below it
+  | 'to-front' // top of stack (rendered last, on top of everything)
+  | 'to-back' // bottom of stack (rendered first, underneath everything)
+  | 'forward' // swap with the object directly above it
+  | 'backward'; // swap with the object directly below it
 
 interface InsertAtModule {
-  FPDFPage_InsertObjectAtIndex?: (
-    page: number,
-    obj: number,
-    idx: number,
-  ) => boolean;
+  FPDFPage_InsertObjectAtIndex?: (page: number, obj: number, idx: number) => boolean;
 }
 
 /** One warning per session, not one per apply() - a drag can fire dozens. */
@@ -23,7 +19,7 @@ let warnedMissingInsertAt = false;
 
 /** Re-order a text run or image within its page's content-stream stack. */
 export class ChangeZOrderCommand implements Command {
-  readonly type = "change-z-order";
+  readonly type = 'change-z-order';
   private readonly pageIndex: number;
   private readonly runId: string | null;
   private readonly imageId: string | null;
@@ -31,12 +27,7 @@ export class ChangeZOrderCommand implements Command {
   /** Member ptrs at their pre-apply indices, ascending. */
   private memberPrev: Array<{ ptr: number; idx: number }>;
 
-  constructor(opts: {
-    pageIndex: number;
-    runId?: string;
-    imageId?: string;
-    mode: ZOrderMode;
-  }) {
+  constructor(opts: { pageIndex: number; runId?: string; imageId?: string; mode: ZOrderMode }) {
     this.pageIndex = opts.pageIndex;
     this.runId = opts.runId ?? null;
     this.imageId = opts.imageId ?? null;
@@ -49,10 +40,10 @@ export class ChangeZOrderCommand implements Command {
     const m = doc.module;
     const ext = m as unknown as InsertAtModule;
     if (!ext.FPDFPage_InsertObjectAtIndex) {
-      if (typeof console !== "undefined" && !warnedMissingInsertAt) {
+      if (typeof console !== 'undefined' && !warnedMissingInsertAt) {
         warnedMissingInsertAt = true;
         console.warn(
-          "[z-order] FPDFPage_InsertObjectAtIndex unavailable - ChangeZOrderCommand is a no-op for this PDFium build",
+          '[z-order] FPDFPage_InsertObjectAtIndex unavailable - ChangeZOrderCommand is a no-op for this PDFium build',
         );
       }
       return;
@@ -76,20 +67,20 @@ export class ChangeZOrderCommand implements Command {
     const contiguous = topIdx - bottomIdx === k - 1;
     let insertAt: number;
     switch (this.mode) {
-      case "to-front":
+      case 'to-front':
         if (contiguous && topIdx === total - 1) return; // already at front
         insertAt = total - k;
         break;
-      case "to-back":
+      case 'to-back':
         if (contiguous && bottomIdx === 0) return; // already at back
         insertAt = 0;
         break;
-      case "forward":
+      case 'forward':
         // Land just above the object that sat directly above the group's top.
         if (topIdx >= total - 1) return;
         insertAt = topIdx + 2 - k;
         break;
-      case "backward":
+      case 'backward':
         // Land just below the object that sat directly below the group's bottom.
         if (bottomIdx <= 0) return;
         insertAt = bottomIdx - 1;
@@ -125,9 +116,7 @@ export class ChangeZOrderCommand implements Command {
     page.markNeedsGenerate();
   }
 
-  private resolveMemberPtrs(
-    page: import("@/engine/text/model/Page").Page,
-  ): Set<number> {
+  private resolveMemberPtrs(page: import('@/engine/text/model/Page').Page): Set<number> {
     if (this.runId) {
       const run = page.runs.find((r) => r.id === this.runId);
       if (!run) return new Set();

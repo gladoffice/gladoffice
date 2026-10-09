@@ -1,32 +1,25 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { readUtf16, writeUtf16 } from "@/engine/text/pdfiumShim";
-import type {
-  ParagraphLineSlot,
-  TextRun,
-} from "@/engine/text/model/TextRun";
-import type { Page } from "@/engine/text/model/Page";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { RGBA } from "@/engine/text/types";
+import { readUtf16, writeUtf16 } from '@/engine/text/pdfiumShim';
+import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
+import type { Page } from '@/engine/text/model/Page';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { RGBA } from '@/engine/text/types';
 import {
   emitCharcodeEvent,
   setCharcodesOn,
   tryResolveCharcodes,
-} from "@/engine/text/charcode/charcodeRegistry";
-import { getActiveCharcodeStrategy } from "@/engine/text/charcode/CharcodeStrategy";
-import { emitFallbackTextObject } from "@/engine/text/util/fallbackFont";
-import { emitDeviceFontTextObject } from "@/engine/text/util/deviceFontEmbed";
-import { nearestStandardFont } from "@/engine/text/util/fontFamily";
-import { fallbackSegments } from "@/engine/fonts/fallback";
+} from '@/engine/text/charcode/charcodeRegistry';
+import { getActiveCharcodeStrategy } from '@/engine/text/charcode/CharcodeStrategy';
+import { emitFallbackTextObject } from '@/engine/text/util/fallbackFont';
+import { emitDeviceFontTextObject } from '@/engine/text/util/deviceFontEmbed';
+import { nearestStandardFont } from '@/engine/text/util/fontFamily';
+import { fallbackSegments } from '@/engine/fonts/fallback';
 
 // Remove a PAGE-level object and FREE its PDFium allocation.
 // `FPDFPage_RemoveObject` only detaches the object.
-export function removeAndDestroyObject(
-  m: WrappedPdfiumModule,
-  pagePtr: number,
-  ptr: number,
-): void {
+export function removeAndDestroyObject(m: WrappedPdfiumModule, pagePtr: number, ptr: number): void {
   if (!ptr) return;
   try {
     m.FPDFPage_RemoveObject(pagePtr, ptr);
@@ -141,12 +134,7 @@ export function charcodesResolveFully(
     if (known === true) continue;
     let ok = false;
     try {
-      const resolved = tryResolveCharcodes(
-        fontPtr,
-        ch,
-        { module: m, pagePtr, docPtr },
-        true,
-      );
+      const resolved = tryResolveCharcodes(fontPtr, ch, { module: m, pagePtr, docPtr }, true);
       const r = resolved?.result;
       ok = !!r && r.coverage === 1 && r.charcodes.length === 1;
     } catch {
@@ -164,7 +152,7 @@ export function charcodesResolveFully(
 
 /** Strip characters a base-14 (WinAnsi) font cannot render. */
 export function sanitizeForBase14(text: string): string {
-  let out = "";
+  let out = '';
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
     if (cp === 0x09 || cp === 0x0a || cp === 0x0d) {
@@ -173,7 +161,7 @@ export function sanitizeForBase14(text: string): string {
       // C0/DEL/C1 controls are un-encodable in WinAnsi - drop them.
       continue;
     } else if (cp === 0x00a0) {
-      out += " ";
+      out += ' ';
     } else if (cp <= 0xff) {
       out += ch;
     }
@@ -292,11 +280,7 @@ interface CreatedTextOptions {
 }
 
 interface CreateTextObjModule {
-  FPDFPageObj_CreateTextObj?: (
-    doc: number,
-    font: number,
-    size: number,
-  ) => number;
+  FPDFPageObj_CreateTextObj?: (doc: number, font: number, size: number) => number;
 }
 
 // NOTE on spaces: PDFium normalises consecutive ASCII spaces inside a single
@@ -306,28 +290,24 @@ let measureCanvas: HTMLCanvasElement | null = null;
 
 /** Hidden canvas used to measure CSS-Helvetica advance widths. */
 function measureCtx(): CanvasRenderingContext2D | null {
-  if (typeof document === "undefined") return null;
-  if (!measureCanvas) measureCanvas = document.createElement("canvas");
-  return measureCanvas.getContext("2d");
+  if (typeof document === 'undefined') return null;
+  if (!measureCanvas) measureCanvas = document.createElement('canvas');
+  return measureCanvas.getContext('2d');
 }
 
 // Map a base-14 PostScript name to a CSS font spec the browser actually has.
 export function cssFontSpecFor(fontFamily: string, sizePx: number): string {
   const f = fontFamily.toLowerCase();
-  const bold = f.includes("bold") ? "bold " : "";
-  const italic = f.includes("italic") || f.includes("oblique") ? "italic " : "";
-  let stack = "Helvetica, Arial, sans-serif";
-  if (f.startsWith("times")) stack = "'Times New Roman', Times, serif";
-  else if (f.startsWith("courier")) stack = "'Courier New', Courier, monospace";
+  const bold = f.includes('bold') ? 'bold ' : '';
+  const italic = f.includes('italic') || f.includes('oblique') ? 'italic ' : '';
+  let stack = 'Helvetica, Arial, sans-serif';
+  if (f.startsWith('times')) stack = "'Times New Roman', Times, serif";
+  else if (f.startsWith('courier')) stack = "'Courier New', Courier, monospace";
   return `${italic}${bold}${sizePx}px ${stack}`;
 }
 
 /** Measure the natural advance width of `s` in PDF points. */
-function measureAdvancePt(
-  text: string,
-  fontFamily: string,
-  fontSizePt: number,
-): number {
+function measureAdvancePt(text: string, fontFamily: string, fontSizePt: number): number {
   const ctx = measureCtx();
   if (!ctx) return text.length * fontSizePt * 0.5;
   ctx.font = cssFontSpecFor(fontFamily, fontSizePt);
@@ -347,12 +327,7 @@ interface LooseBoxModule {
   FPDFTextObj_GetFont?: (obj: number) => number;
   FPDFText_GetFontSize?: (tp: number, i: number) => number;
   FPDFText_GetLooseCharBox?: (tp: number, i: number, rect: number) => boolean;
-  FPDFText_GetCharOrigin?: (
-    tp: number,
-    i: number,
-    x: number,
-    y: number,
-  ) => boolean;
+  FPDFText_GetCharOrigin?: (tp: number, i: number, x: number, y: number) => boolean;
 }
 
 // A measured advance below this many ems is treated as an ink box mistaken for
@@ -369,7 +344,7 @@ const MAX_PLAUSIBLE_ADVANCE_EM = 2;
 
 /** Baseline origin of char `idx` in page points, or null when unreadable. */
 function charOriginPt(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   tp: number,
   idx: number,
 ): { x: number; y: number } | null {
@@ -380,8 +355,8 @@ function charOriginPt(
   try {
     if (!mod.FPDFText_GetCharOrigin(tp, idx, buf, buf + 8)) return null;
     return {
-      x: m.pdfium.getValue(buf, "double"),
-      y: m.pdfium.getValue(buf + 8, "double"),
+      x: m.pdfium.getValue(buf, 'double'),
+      y: m.pdfium.getValue(buf + 8, 'double'),
     };
   } catch {
     return null;
@@ -391,7 +366,7 @@ function charOriginPt(
 }
 
 function looseBoxAdvancePt(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   tp: number,
   idx: number,
 ): number | null {
@@ -417,15 +392,12 @@ function looseBoxAdvancePt(
 }
 
 /** |scale| of a page object's matrix (1 when unreadable). */
-function objMatrixScale(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
-  objPtr: number,
-): number {
+function objMatrixScale(m: import('@embedpdf/pdfium').WrappedPdfiumModule, objPtr: number): number {
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
   try {
     if (!m.FPDFPageObj_GetMatrix(objPtr, buf)) return 1;
-    const a = m.pdfium.getValue(buf, "float");
-    const b = m.pdfium.getValue(buf + 4, "float");
+    const a = m.pdfium.getValue(buf, 'float');
+    const b = m.pdfium.getValue(buf + 4, 'float');
     const s = Math.hypot(a, b);
     return s > 0 ? s : 1;
   } catch {
@@ -436,7 +408,7 @@ function objMatrixScale(
 }
 
 function buildOnPageAdvMap(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
 ): Map<number, Map<number, number>> {
   const mod = m as unknown as LooseBoxModule;
@@ -480,7 +452,8 @@ function buildOnPageAdvMap(
       // the whole glyph's box: that is not the advance of a lone "f".
       const here = charOriginPt(m, tp, i);
       const sameGlyph = (j: number): boolean => {
-        if (j < 0 || j >= count || !here || mod.FPDFText_GetTextObject!(tp, j) !== obj) return false;
+        if (j < 0 || j >= count || !here || mod.FPDFText_GetTextObject!(tp, j) !== obj)
+          return false;
         const other = charOriginPt(m, tp, j);
         return !!other && other.x === here.x && other.y === here.y;
       };
@@ -515,10 +488,7 @@ function buildOnPageAdvMap(
         const next = i + 1 < count ? charOriginPt(m, tp, i + 1) : null;
         if (here && next && Math.abs(next.y - here.y) < 0.5) {
           const delta = (next.x - here.x) / effFs;
-          if (
-            delta >= MIN_PLAUSIBLE_ADVANCE_EM &&
-            delta <= MAX_PLAUSIBLE_ADVANCE_EM
-          ) {
+          if (delta >= MIN_PLAUSIBLE_ADVANCE_EM && delta <= MAX_PLAUSIBLE_ADVANCE_EM) {
             advEm = delta;
           }
         }
@@ -540,7 +510,7 @@ function buildOnPageAdvMap(
 
 /** On-page rendered advance (per em) of `ch` in `font`, or null if absent. */
 export function onPageAdvanceEm(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
   font: number,
   ch: string,
@@ -564,7 +534,7 @@ export function onPageAdvanceEm(
  * lets a re-emit keep the original face instead of collapsing.
  */
 export function warmOnPageAdvances(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
 ): void {
   if (!pagePtr || onPageAdvCache.has(pagePtr)) return;
@@ -699,7 +669,7 @@ export function rotateObjectAbout(
 export function emitTextLine(opts: CreatedTextOptions): number[] {
   const m = opts.doc.module;
   const size = Math.max(4, opts.fontSize);
-  const family = opts.fallbackFamily ?? "Helvetica";
+  const family = opts.fallbackFamily ?? 'Helvetica';
   const m2 = m as unknown as CreateTextObjModule;
   const canReuse = opts.originalFontPtr !== 0 && !!m2.FPDFPageObj_CreateTextObj;
 
@@ -723,7 +693,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   // back empty. Read such a mismatch again with the object moved clear.
   const readBack = (ptr: number, want: string): string | null => {
     const got = readBackTextObj(m, opts.page.pagePtr, ptr);
-    if (got === null || got.replace(/\s+/g, "") === want.replace(/\s+/g, "")) return got;
+    if (got === null || got.replace(/\s+/g, '') === want.replace(/\s+/g, '')) return got;
     m.FPDFPageObj_Transform(ptr, 1, 0, 0, 1, 0, size * 3);
     try {
       return readBackTextObj(m, opts.page.pagePtr, ptr);
@@ -779,15 +749,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       }
       // Some chars are outside base-14's Latin-1 range.
       if ([...text].length > [...base14Text].length) {
-        const fp = emitFallbackTextObject(
-          opts.doc,
-          opts.page,
-          text,
-          size,
-          opts.fill,
-          x,
-          opts.y,
-        );
+        const fp = emitFallbackTextObject(opts.doc, opts.page, text, size, opts.fill, x, opts.y);
         if (fp) return fp;
         // The bundled Noto fallback couldn't render the non-Latin chars either,
         // so the base-14 emit below drops them.
@@ -812,18 +774,14 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         missing: [...text],
         note:
           opts.originalFontPtr !== 0
-            ? "source font cannot author glyphs (Type 3 / no font program) - substituting"
-            : "no source font available (Helvetica fresh emit)",
-        outcome: "no-font",
+            ? 'source font cannot author glyphs (Type 3 / no font program) - substituting'
+            : 'no source font available (Helvetica fresh emit)',
+        outcome: 'no-font',
       });
       return emitBase14();
     }
 
-    const ptr = m2.FPDFPageObj_CreateTextObj!(
-      opts.doc.docPtr,
-      opts.originalFontPtr,
-      size,
-    );
+    const ptr = m2.FPDFPageObj_CreateTextObj!(opts.doc.docPtr, opts.originalFontPtr, size);
     if (!ptr) return emitBase14();
     // Reuse path: resolve real font charcodes so the embedded subset font
     // renders the chars; falls back to SetText internally.
@@ -832,7 +790,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     // wrong code, not proof that the font lacks the glyph: PDFium's own
     // SetText in the same embedded font often renders it (a lone "1" typed
     // into a Chromium-made subset did). Try that before a base-14 substitute.
-    const guessed = strategyUsed === "content-stream" || strategyUsed === "cmap";
+    const guessed = strategyUsed === 'content-stream' || strategyUsed === 'cmap';
     // Last try in the source face before a substitute: the font's own charcodes,
     // ligatures included ("ffi" as one glyph), checked like any other write.
     const viaProbedCodes = (): number => {
@@ -850,8 +808,13 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       applyFillAndPos(m, opts.page, probe, opts.fill, x, opts.y);
       const width = measureObjRightEdgePt(m, probe) - x;
       const got = readBack(probe, text);
-      const visibleCount = text.replace(/\s+/g, "").length;
-      if (width >= visibleCount * size * 0.15 && got !== null && got.replace(/\s+/g, "") === text.replace(/\s+/g, "")) return probe;
+      const visibleCount = text.replace(/\s+/g, '').length;
+      if (
+        width >= visibleCount * size * 0.15 &&
+        got !== null &&
+        got.replace(/\s+/g, '') === text.replace(/\s+/g, '')
+      )
+        return probe;
       removeAndDestroyObject(m, opts.page.pagePtr, probe);
       return 0;
     };
@@ -865,17 +828,22 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       applyFillAndPos(m, opts.page, retry, opts.fill, x, opts.y);
       const width = measureObjRightEdgePt(m, retry) - x;
       const got = readBack(retry, text);
-      const visibleCount = text.replace(/\s+/g, "").length;
-      if (width >= visibleCount * size * 0.15 && got !== null && got.replace(/\s+/g, "") === text.replace(/\s+/g, "")) return retry;
+      const visibleCount = text.replace(/\s+/g, '').length;
+      if (
+        width >= visibleCount * size * 0.15 &&
+        got !== null &&
+        got.replace(/\s+/g, '') === text.replace(/\s+/g, '')
+      )
+        return retry;
       removeAndDestroyObject(m, opts.page.pagePtr, retry);
       return emitBase14();
     };
     applyFillAndPos(m, opts.page, ptr, opts.fill, x, opts.y);
     // A whole-word SetCharcodes write via the BACKEND resolver used known-good
     // (font, charcode) pairs PDFBox validated, so the glyph is real.
-    if (strategyUsed === "backend") return ptr;
+    if (strategyUsed === 'backend') return ptr;
     const right = measureObjRightEdgePt(m, ptr);
-    const visible = text.replace(/\s+/g, "").length;
+    const visible = text.replace(/\s+/g, '').length;
     // Narrowest base-14 glyph ("i") is ~0.22em; anything well under ~0.15em
     // per visible char means the reused font produced .notdef / 0-width.
     const minExpected = visible * size * 0.15;
@@ -894,13 +862,11 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       const allProven =
         !guessed &&
         opts.originalFontPtr !== 0 &&
-        visibleChars.every((c) =>
-          readBackValidated.has(`${opts.originalFontPtr}:${c}`),
-        );
+        visibleChars.every((c) => readBackValidated.has(`${opts.originalFontPtr}:${c}`));
       if (!allProven) {
         const got = readBack(ptr, text);
         if (got !== null) {
-          const norm = (s: string) => s.replace(/\s+/g, "");
+          const norm = (s: string) => s.replace(/\s+/g, '');
           if (norm(got) !== norm(text)) {
             removeAndDestroyObject(m, opts.page.pagePtr, ptr);
             return rejectGuess();
@@ -920,20 +886,12 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       }
     }
     // Self-validate an UNTRUSTED charcode GUESS.
-    if (
-      (strategyUsed === "content-stream" || strategyUsed === "cmap") &&
-      opts.originalFontPtr
-    ) {
+    if ((strategyUsed === 'content-stream' || strategyUsed === 'cmap') && opts.originalFontPtr) {
       let expected = 0;
       let known = 0;
       for (const ch of text) {
         if (/\s/.test(ch)) continue;
-        const em = onPageAdvanceEm(
-          m,
-          opts.page.pagePtr,
-          opts.originalFontPtr,
-          ch,
-        );
+        const em = onPageAdvanceEm(m, opts.page.pagePtr, opts.originalFontPtr, ch);
         if (em != null) {
           expected += em * size;
           known += 1;
@@ -953,16 +911,10 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
 
   // Try-charcodes wrapper: when we're reusing a source font AND the active
   // charcode strategy can resolve EVERY char in the chunk.
-  function writeViaCharcodesOrSetText(
-    ptr: number,
-    text: string,
-  ): string | null {
+  function writeViaCharcodesOrSetText(ptr: number, text: string): string | null {
     const strategy = getActiveCharcodeStrategy();
     // The content-stream resolver is an untrusted sequential-CID GUESS.
-    if (
-      strategy === "content-stream" &&
-      !(!!opts.originalFontSubset && [...text].length === 1)
-    ) {
+    if (strategy === 'content-stream' && !(!!opts.originalFontSubset && [...text].length === 1)) {
       emitCharcodeEvent({
         timestamp: 0,
         strategy,
@@ -970,8 +922,8 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         fontPtr: opts.originalFontPtr,
         resolved: [],
         missing: [...text],
-        note: "content-stream active but ungated (not subset+single-cp) - using SetText",
-        outcome: "partial-coverage-fallback",
+        note: 'content-stream active but ungated (not subset+single-cp) - using SetText',
+        outcome: 'partial-coverage-fallback',
       });
       setTextOn(m, ptr, text);
       return null;
@@ -985,17 +937,16 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         resolved: [],
         missing: [...text],
         note: !canReuse
-          ? "no source font available (Helvetica fresh emit)"
-          : "originalFontPtr is 0",
-        outcome: "no-font",
+          ? 'no source font available (Helvetica fresh emit)'
+          : 'originalFontPtr is 0',
+        outcome: 'no-font',
       });
       setTextOn(m, ptr, text);
       return null;
     }
     // allowContentStreamFallback: if the active resolver misses, reuse the
     // on-page glyph via the client-side content-stream resolver.
-    const allowGuessFallback =
-      !!opts.originalFontSubset && [...text].length === 1;
+    const allowGuessFallback = !!opts.originalFontSubset && [...text].length === 1;
     const resolved = tryResolveCharcodes(
       opts.originalFontPtr,
       text,
@@ -1015,7 +966,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         resolved: [],
         missing: [...text],
         note: "active strategy is 'helvetica' (no resolver)",
-        outcome: "no-strategy",
+        outcome: 'no-strategy',
       });
       setTextOn(m, ptr, text);
       return null;
@@ -1034,7 +985,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         resolved: [...r.charcodes],
         missing: [],
         note: r.note,
-        outcome: ok ? "charcodes-ok" : "charcodes-call-failed",
+        outcome: ok ? 'charcodes-ok' : 'charcodes-call-failed',
       });
       if (ok) return resolved.strategy;
       // SetCharcodes binding rejected the call - fall back.
@@ -1047,7 +998,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         resolved: [...r.charcodes],
         missing: [...r.missing],
         note: r.note,
-        outcome: "partial-coverage-fallback",
+        outcome: 'partial-coverage-fallback',
       });
     } else {
       emitCharcodeEvent({
@@ -1057,8 +1008,8 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         fontPtr: opts.originalFontPtr,
         resolved: [],
         missing: [...text],
-        note: "resolver returned null (unavailable for this font)",
-        outcome: "partial-coverage-fallback",
+        note: 'resolver returned null (unavailable for this font)',
+        outcome: 'partial-coverage-fallback',
       });
     }
     setTextOn(m, ptr, text);
@@ -1091,13 +1042,15 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         }
         applyFillAndPos(m, opts.page, ptr, opts.fill, cursor, opts.y);
         const got = readBack(ptr, piece.text);
-        if (got === null || got.replace(/\s+/g, "") !== piece.text) {
+        if (got === null || got.replace(/\s+/g, '') !== piece.text) {
           removeAndDestroyObject(m, opts.page.pagePtr, ptr);
           return fail();
         }
         ptrs.push(ptr);
         texts.push(piece.text);
-        cursor += (probedAdvance(codes, piece.codes) ?? measureObjRightEdgePt(m, ptr) - cursor) + (opts.charSpacingPt ?? 0);
+        cursor +=
+          (probedAdvance(codes, piece.codes) ?? measureObjRightEdgePt(m, ptr) - cursor) +
+          (opts.charSpacingPt ?? 0);
         continue;
       }
       // Letters the probe did not see may still be in the font (a code past
@@ -1109,7 +1062,9 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         if (ptr && !substitutedWord) {
           ptrs.push(ptr);
           texts.push(piece.text);
-          cursor += (sourceAdvance(piece.text) ?? measureObjRightEdgePt(m, ptr) - cursor) + (opts.charSpacingPt ?? 0) * [...piece.text].length;
+          cursor +=
+            (sourceAdvance(piece.text) ?? measureObjRightEdgePt(m, ptr) - cursor) +
+            (opts.charSpacingPt ?? 0) * [...piece.text].length;
           continue;
         }
         if (ptr) removeAndDestroyObject(m, opts.page.pagePtr, ptr);
@@ -1122,8 +1077,10 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         const metric = m.pdfium.wasmExports.malloc(4);
         let advance = 0;
         try {
-          if (m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(ptr), ch.codePointAt(0)!, size, metric)) {
-            advance = m.pdfium.getValue(metric, "float");
+          if (
+            m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(ptr), ch.codePointAt(0)!, size, metric)
+          ) {
+            advance = m.pdfium.getValue(metric, 'float');
           }
         } finally {
           m.pdfium.wasmExports.free(metric);
@@ -1171,11 +1128,15 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   const hasAnyWhitespaceForBranch = /\s/.test(opts.text);
   const characters = [...opts.text];
   if (!hasAnyWhitespaceForBranch && characters.length > 1) {
-    const covered = characters.map((ch) => canReuse && charcodesResolveFully(
-      m, opts.originalFontPtr, ch, opts.page.pagePtr, opts.doc.docPtr,
-    ));
-    if ((covered.some(Boolean) && covered.some((yes) => !yes)) ||
-        (!covered.every(Boolean) && fallbackSegments(opts.text).length > 1)) {
+    const covered = characters.map(
+      (ch) =>
+        canReuse &&
+        charcodesResolveFully(m, opts.originalFontPtr, ch, opts.page.pagePtr, opts.doc.docPtr),
+    );
+    if (
+      (covered.some(Boolean) && covered.some((yes) => !yes)) ||
+      (!covered.every(Boolean) && fallbackSegments(opts.text).length > 1)
+    ) {
       const ptrs: number[] = [];
       const texts: string[] = [];
       let cursor = opts.x;
@@ -1192,9 +1153,11 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         let advance = 0;
         try {
           if (m.FPDFFont_GetGlyphWidth(font, ch.codePointAt(0)!, size, metric)) {
-            advance = m.pdfium.getValue(metric, "float");
+            advance = m.pdfium.getValue(metric, 'float');
           }
-        } finally { m.pdfium.wasmExports.free(metric); }
+        } finally {
+          m.pdfium.wasmExports.free(metric);
+        }
         if (!(advance > 0)) {
           const onPage = onPageAdvanceEm(m, opts.page.pagePtr, font, ch);
           advance = onPage != null ? onPage * size : measureObjRightEdgePt(m, ptr) - cursor;
@@ -1210,11 +1173,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   // Letter-spaced runs: a single text object cannot carry Tc.
   const hasAnyWhitespace = /\s/.test(opts.text);
   const spacingPt = opts.charSpacingPt ?? 0;
-  if (
-    !hasAnyWhitespace &&
-    Math.abs(spacingPt) > 0.05 &&
-    [...opts.text].length > 1
-  ) {
+  if (!hasAnyWhitespace && Math.abs(spacingPt) > 0.05 && [...opts.text].length > 1) {
     const ptrs: number[] = [];
     let cursor = opts.x;
     for (const ch of opts.text) {
@@ -1228,9 +1187,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       const advEm = opts.originalFontPtr
         ? onPageAdvanceEm(m, opts.page.pagePtr, opts.originalFontPtr, ch)
         : null;
-      cursor +=
-        (advEm != null ? advEm * size : measureAdvancePt(ch, family, size)) +
-        spacingPt;
+      cursor += (advEm != null ? advEm * size : measureAdvancePt(ch, family, size)) + spacingPt;
     }
     return withRotation(ptrs);
   }
@@ -1284,7 +1241,12 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   const leadingChars = chunks.leadingGapChars ?? 0;
   let cursor =
     opts.x +
-    (leadingChars > 0 ? sourceAdvance(" ".repeat(leadingChars)) ?? spaceFallback(leadingChars) ?? chunks.leadingGapPt ?? 0 : 0) +
+    (leadingChars > 0
+      ? (sourceAdvance(' '.repeat(leadingChars)) ??
+        spaceFallback(leadingChars) ??
+        chunks.leadingGapPt ??
+        0)
+      : 0) +
     spacing * leadingChars;
   for (const chunk of chunks) {
     if (chunk.text.length > 0) {
@@ -1305,8 +1267,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         ? sourceAdvance(chunk.text)
         : null;
       let rightEdge = 0;
-      for (const p of wordPtrs)
-        rightEdge = Math.max(rightEdge, measureObjRightEdgePt(m, p));
+      for (const p of wordPtrs) rightEdge = Math.max(rightEdge, measureObjRightEdgePt(m, p));
       // Only trust the measured edge when it advanced by a believable amount:
       // a face PDFium can't measure reports a near-zero ink box and would put
       // the next word on top of this one.
@@ -1318,10 +1279,11 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
     // Word gaps stretch with the run's letter-spacing too: the source layout
     // applies Tc after the glyph preceding the gap AND after each space. The
     // gap is the source face's own space when the page shows it.
-    const gapText = " ".repeat(chunk.gapCharCount);
+    const gapText = ' '.repeat(chunk.gapCharCount);
     cursor +=
-      (chunk.gapCharCount > 0 ? sourceAdvance(gapText) ?? spaceFallback(chunk.gapCharCount) ?? chunk.gapAfterPt : chunk.gapAfterPt) +
-      (chunk.gapCharCount > 0 ? spacing * (chunk.gapCharCount + 1) : 0);
+      (chunk.gapCharCount > 0
+        ? (sourceAdvance(gapText) ?? spaceFallback(chunk.gapCharCount) ?? chunk.gapAfterPt)
+        : chunk.gapAfterPt) + (chunk.gapCharCount > 0 ? spacing * (chunk.gapCharCount + 1) : 0);
   }
   return withRotation(ptrs);
 }
@@ -1329,12 +1291,7 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
 interface TextObjReadModule {
   FPDFText_LoadPage?: (page: number) => number;
   FPDFText_ClosePage?: (tp: number) => void;
-  FPDFTextObj_GetText?: (
-    obj: number,
-    tp: number,
-    buf: number,
-    len: number,
-  ) => number;
+  FPDFTextObj_GetText?: (obj: number, tp: number, buf: number, len: number) => number;
 }
 
 // Decode a just-inserted text object's content through the font's ToUnicode
@@ -1350,11 +1307,7 @@ export function readObjTexts(
 ): Array<string | null> {
   const mod = m as unknown as TextObjReadModule;
   const out: Array<string | null> = objPtrs.map(() => null);
-  if (
-    !mod.FPDFText_LoadPage ||
-    !mod.FPDFTextObj_GetText ||
-    !mod.FPDFText_ClosePage
-  ) {
+  if (!mod.FPDFText_LoadPage || !mod.FPDFTextObj_GetText || !mod.FPDFText_ClosePage) {
     return out;
   }
   const tp = mod.FPDFText_LoadPage(pagePtr);
@@ -1366,7 +1319,7 @@ export function readObjTexts(
       try {
         const len = mod.FPDFTextObj_GetText(objPtr, tp, 0, 0);
         if (len <= 2) {
-          out[i] = "";
+          out[i] = '';
           continue;
         }
         const buf = m.pdfium.wasmExports.malloc(len);
@@ -1390,24 +1343,16 @@ export function readObjTexts(
   return out;
 }
 
-function readBackTextObj(
-  m: WrappedPdfiumModule,
-  pagePtr: number,
-  objPtr: number,
-): string | null {
+function readBackTextObj(m: WrappedPdfiumModule, pagePtr: number, objPtr: number): string | null {
   const mod = m as unknown as TextObjReadModule;
-  if (
-    !mod.FPDFText_LoadPage ||
-    !mod.FPDFTextObj_GetText ||
-    !mod.FPDFText_ClosePage
-  ) {
+  if (!mod.FPDFText_LoadPage || !mod.FPDFTextObj_GetText || !mod.FPDFText_ClosePage) {
     return null;
   }
   const tp = mod.FPDFText_LoadPage(pagePtr);
   if (!tp) return null;
   try {
     const len = mod.FPDFTextObj_GetText(objPtr, tp, 0, 0);
-    if (len <= 2) return "";
+    if (len <= 2) return '';
     const buf = m.pdfium.wasmExports.malloc(len);
     try {
       mod.FPDFTextObj_GetText(objPtr, tp, buf, len);
@@ -1472,7 +1417,7 @@ function probeFontCodes(
     // ("f" for 0x66) but draw .notdef: code 0's box. Those are not the character.
     const notdef = codes[0] === 0 ? widths[0] : undefined;
     for (let i = 0; i < ptrs.length; i++) {
-      const text = (texts[i] ?? "").replace(/ $/, "");
+      const text = (texts[i] ?? '').replace(/ $/, '');
       if (!text.trim() || /\p{Cc}|\uFFFD/u.test(text)) continue;
       if (widths[i] === notdef || +widths[i]! <= 0) continue;
       if (!out.has(text)) out.set(text, codes[i]!);
@@ -1502,7 +1447,7 @@ function glyphBox(
   const buf = m.pdfium.wasmExports.malloc(16);
   try {
     if (!write(ptr) || !m.FPDFPageObj_GetBounds(ptr, buf, buf + 4, buf + 8, buf + 12)) return null;
-    return [0, 4, 8, 12].map((o) => m.pdfium.getValue(buf + o, "float").toFixed(2)).join(",");
+    return [0, 4, 8, 12].map((o) => m.pdfium.getValue(buf + o, 'float').toFixed(2)).join(',');
   } finally {
     m.pdfium.wasmExports.free(buf);
     m.FPDFPageObj_Destroy(ptr);
@@ -1513,7 +1458,11 @@ function drawsNotdef(m: WrappedPdfiumModule, docPtr: number, font: number, ch: s
   const key = `${font}:${ch}`;
   const known = notdefLetters.get(key);
   if (known !== undefined) return known;
-  if (!notdefBoxes.has(font)) notdefBoxes.set(font, glyphBox(m, docPtr, font, (p) => setCharcodesOn(m, p, [0])));
+  if (!notdefBoxes.has(font))
+    notdefBoxes.set(
+      font,
+      glyphBox(m, docPtr, font, (p) => setCharcodesOn(m, p, [0])),
+    );
   const notdef = notdefBoxes.get(font);
   const box = notdef ? glyphBox(m, docPtr, font, (p) => (setTextOn(m, p, ch), true)) : null;
   const lacks = !!notdef && box === notdef;
@@ -1529,14 +1478,15 @@ function splitByProbedCodes(
   let longest = 1;
   for (const key of codes.keys()) longest = Math.max(longest, key.length);
   const out: Array<{ text: string; codes: number[] | null }> = [];
-  for (let i = 0; i < text.length; ) {
+  for (let i = 0; i < text.length;) {
     let len = Math.min(longest, text.length - i);
     let code: number | undefined;
     for (; len > 0; len--) {
       code = codes.get(text.slice(i, i + len));
       if (code !== undefined) break;
     }
-    const piece = code === undefined ? String.fromCodePoint(text.codePointAt(i)!) : text.slice(i, i + len);
+    const piece =
+      code === undefined ? String.fromCodePoint(text.codePointAt(i)!) : text.slice(i, i + len);
     const last = out[out.length - 1];
     if (last && (last.codes === null) === (code === undefined)) {
       last.text += piece;
@@ -1554,7 +1504,7 @@ function composeProbedCharcodes(codes: Map<string, number>, text: string): numbe
   let longest = 1;
   for (const key of codes.keys()) longest = Math.max(longest, key.length);
   const out: number[] = [];
-  for (let i = 0; i < text.length; ) {
+  for (let i = 0; i < text.length;) {
     let len = Math.min(longest, text.length - i);
     for (; len > 0; len--) {
       const code = codes.get(text.slice(i, i + len));
@@ -1568,17 +1518,14 @@ function composeProbedCharcodes(codes: Map<string, number>, text: string): numbe
   return out;
 }
 
-export function measureObjRightEdgePt(
-  m: WrappedPdfiumModule,
-  objPtr: number,
-): number {
+export function measureObjRightEdgePt(m: WrappedPdfiumModule, objPtr: number): number {
   const l = m.pdfium.wasmExports.malloc(4);
   const b = m.pdfium.wasmExports.malloc(4);
   const r = m.pdfium.wasmExports.malloc(4);
   const t = m.pdfium.wasmExports.malloc(4);
   try {
     if (!m.FPDFPageObj_GetBounds(objPtr, l, b, r, t)) return 0;
-    return m.pdfium.getValue(r, "float");
+    return m.pdfium.getValue(r, 'float');
   } finally {
     m.pdfium.wasmExports.free(l);
     m.pdfium.wasmExports.free(b);
@@ -1612,8 +1559,8 @@ export function measureObjSpanPt(
       } catch {
         continue;
       }
-      const lo = m.pdfium.getValue(l, "float");
-      const hi = m.pdfium.getValue(r, "float");
+      const lo = m.pdfium.getValue(l, 'float');
+      const hi = m.pdfium.getValue(r, 'float');
       if (!Number.isFinite(lo) || !Number.isFinite(hi)) continue;
       if (lo < left) left = lo;
       if (hi > right) right = hi;
@@ -1644,13 +1591,7 @@ interface InkState {
 
 interface InkModule {
   FPDFTextObj_SetTextRenderMode?: (obj: number, mode: number) => boolean;
-  FPDFPageObj_SetStrokeColor?: (
-    obj: number,
-    r: number,
-    g: number,
-    b: number,
-    a: number,
-  ) => boolean;
+  FPDFPageObj_SetStrokeColor?: (obj: number, r: number, g: number, b: number, a: number) => boolean;
   FPDFPageObj_SetStrokeWidth?: (obj: number, width: number) => boolean;
 }
 
@@ -1664,11 +1605,7 @@ export interface LineOrigin {
 // run's existing per-line origins when the line count still matches (so an edit
 // keeps the source's exact baselines), otherwise step along the run's rotated
 // down-axis: the (0,-lineHeight) vector through [cos,-sin] gives (sin*L,-cos*L).
-export function planLineOrigins(
-  run: TextRun,
-  lineCount: number,
-  lineHeight: number,
-): LineOrigin[] {
+export function planLineOrigins(run: TextRun, lineCount: number, lineHeight: number): LineOrigin[] {
   const rot = rotationFromMatrix(run.matrix);
   const dcos = rot ? rot.cos : 1;
   const dsin = rot ? rot.sin : 0;
@@ -1736,7 +1673,7 @@ export function emitRunLines(opts: {
     const origin = opts.origins[i];
     if (!origin) continue;
     if (text.length === 0) {
-      out.push({ ptrs: [], text: "", texts: [], x: origin.x, y: origin.y });
+      out.push({ ptrs: [], text: '', texts: [], x: origin.x, y: origin.y });
       continue;
     }
     const texts: string[] = [];
@@ -1777,11 +1714,7 @@ export function inkFromRun(run: {
 }
 
 /** Re-apply render mode and outline to freshly created text objects. */
-export function applyInkState(
-  m: WrappedPdfiumModule,
-  ptrs: number[],
-  ink: InkState,
-): void {
+export function applyInkState(m: WrappedPdfiumModule, ptrs: number[], ink: InkState): void {
   const mod = m as unknown as InkModule;
   const mode = ink.renderMode ?? 0;
   const stroke = ink.stroke ?? null;
@@ -1793,13 +1726,7 @@ export function applyInkState(
       // an object back to fill-only, so undoing an outline left it stroked.
       mod.FPDFTextObj_SetTextRenderMode?.(p, mode);
       if (stroke) {
-        mod.FPDFPageObj_SetStrokeColor?.(
-          p,
-          stroke.r,
-          stroke.g,
-          stroke.b,
-          stroke.a,
-        );
+        mod.FPDFPageObj_SetStrokeColor?.(p, stroke.r, stroke.g, stroke.b, stroke.a);
         mod.FPDFPageObj_SetStrokeWidth?.(p, width);
       } else {
         // A transparent zero-width stroke is how "no outline" is expressed.

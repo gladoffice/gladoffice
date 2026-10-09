@@ -1,49 +1,37 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useSyncExternalStore,
-} from "react";
-import { useSelectionActions } from "@/app/editor/hooks/useSelectionActions";
-import { deriveToolbarState } from "@/engine/text/util/toolbarState";
-import { warmDocumentDeviceFonts } from "@/engine/text/util/fontCapability";
-import {
-  loadedLocalFonts,
-  subscribeLocalFonts,
-} from "@/engine/text/util/localFonts";
-import {
-  ChangeZOrderCommand,
-  type ZOrderMode,
-} from "@/engine/text/commands/ChangeZOrderCommand";
-import { EditTextCommand } from "@/engine/text/commands/EditTextCommand";
-import { CompositeCommand } from "@/engine/text/commands/CompositeCommand";
-import { MoveTextRunCommand } from "@/engine/text/commands/MoveTextRunCommand";
-import { SetImageTransformCommand } from "@/engine/text/commands/SetImageTransformCommand";
-import { SetLockCommand } from "@/engine/text/commands/SetLockCommand";
-import { AlignParagraphLinesCommand } from "@/engine/text/commands/AlignParagraphLinesCommand";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useSelectionActions } from '@/app/editor/hooks/useSelectionActions';
+import { deriveToolbarState } from '@/engine/text/util/toolbarState';
+import { warmDocumentDeviceFonts } from '@/engine/text/util/fontCapability';
+import { loadedLocalFonts, subscribeLocalFonts } from '@/engine/text/util/localFonts';
+import { ChangeZOrderCommand, type ZOrderMode } from '@/engine/text/commands/ChangeZOrderCommand';
+import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
+import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
+import { MoveTextRunCommand } from '@/engine/text/commands/MoveTextRunCommand';
+import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
+import { SetLockCommand } from '@/engine/text/commands/SetLockCommand';
+import { AlignParagraphLinesCommand } from '@/engine/text/commands/AlignParagraphLinesCommand';
 import {
   TransformImageObjectCommand,
   type ImageTransformMode,
-} from "@/engine/text/commands/TransformImageObjectCommand";
-import type { EditorStore } from "@/engine/text/store/EditorStore";
-import type { EditorViewState } from "@/engine/text/store/EditorStore";
-import type { SelectionState } from "@/engine/text/types";
+} from '@/engine/text/commands/TransformImageObjectCommand';
+import type { EditorStore } from '@/engine/text/store/EditorStore';
+import type { EditorViewState } from '@/engine/text/store/EditorStore';
+import type { SelectionState } from '@/engine/text/types';
 import {
   isExternalImageEditSupported,
   startExternalImageEdit,
   type ExternalEditWatch,
-} from "@/engine/text/util/externalImageEdit";
+} from '@/engine/text/util/externalImageEdit';
 import {
   decodeBytesForEmbed,
   decodeImageForEmbed,
   pickImageFile,
-} from "@/engine/text/util/imagePicking";
-import { readImageObjectPixels } from "@/engine/text/util/imagePixels";
+} from '@/engine/text/util/imagePicking';
+import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
 
-type AlignMode = "left" | "center-h" | "right" | "top" | "middle-v" | "bottom";
+type AlignMode = 'left' | 'center-h' | 'right' | 'top' | 'middle-v' | 'bottom';
 
 // Everything the contextual `Toolbar` needs, derived from the shared
 // `EditorStore`.
@@ -62,10 +50,8 @@ export function useToolbarController(
     if (selRuns.size === 0 && selImages.size === 0) return;
     let allLocked = true;
     for (const p of doc.loadedPages()) {
-      for (const r of p.runs)
-        if (selRuns.has(r.id) && !r.locked) allLocked = false;
-      for (const im of p.images)
-        if (selImages.has(im.id) && !im.locked) allLocked = false;
+      for (const r of p.runs) if (selRuns.has(r.id) && !r.locked) allLocked = false;
+      for (const im of p.images) if (selImages.has(im.id) && !im.locked) allLocked = false;
     }
     const nextLocked = !allLocked;
     for (const p of doc.loadedPages()) {
@@ -102,9 +88,7 @@ export function useToolbarController(
       for (const p of doc.loadedPages()) {
         for (const r of p.runs) {
           if (!selRuns.has(r.id)) continue;
-          store.dispatch(
-            new ChangeZOrderCommand({ pageIndex: p.index, runId: r.id, mode }),
-          );
+          store.dispatch(new ChangeZOrderCommand({ pageIndex: p.index, runId: r.id, mode }));
         }
         for (const im of p.images) {
           if (!selImages.has(im.id)) continue;
@@ -132,7 +116,7 @@ export function useToolbarController(
       if (
         selRuns.size === 1 &&
         selImages.size === 0 &&
-        (mode === "left" || mode === "center-h" || mode === "right")
+        (mode === 'left' || mode === 'center-h' || mode === 'right')
       ) {
         const runId = [...selRuns][0];
         for (const p of doc.loadedPages()) {
@@ -155,7 +139,7 @@ export function useToolbarController(
       const moves: Array<MoveTextRunCommand | SetImageTransformCommand> = [];
       for (const p of doc.loadedPages()) {
         const items: Array<{
-          kind: "run" | "image";
+          kind: 'run' | 'image';
           id: string;
           bounds: { x: number; y: number; width: number; height: number };
         }> = [];
@@ -163,11 +147,11 @@ export function useToolbarController(
         // same rule every other bulk path applies.
         for (const r of p.runs) {
           if (!selRuns.has(r.id) || r.locked) continue;
-          items.push({ kind: "run", id: r.id, bounds: r.bounds });
+          items.push({ kind: 'run', id: r.id, bounds: r.bounds });
         }
         for (const im of p.images) {
           if (!selImages.has(im.id) || im.locked) continue;
-          items.push({ kind: "image", id: im.id, bounds: im.bounds });
+          items.push({ kind: 'image', id: im.id, bounds: im.bounds });
         }
         if (items.length < 2) continue;
         const lefts = items.map((it) => it.bounds.x);
@@ -185,27 +169,27 @@ export function useToolbarController(
           let dx = 0;
           let dy = 0;
           switch (mode) {
-            case "left":
+            case 'left':
               dx = minLeft - b.x;
               break;
-            case "right":
+            case 'right':
               dx = maxRight - (b.x + b.width);
               break;
-            case "center-h":
+            case 'center-h':
               dx = centreX - (b.x + b.width / 2);
               break;
-            case "bottom":
+            case 'bottom':
               dy = minBottom - b.y;
               break;
-            case "top":
+            case 'top':
               dy = maxTop - (b.y + b.height);
               break;
-            case "middle-v":
+            case 'middle-v':
               dy = centreY - (b.y + b.height / 2);
               break;
           }
           if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
-          if (it.kind === "run") {
+          if (it.kind === 'run') {
             moves.push(
               new MoveTextRunCommand({
                 pageIndex: p.index,
@@ -237,7 +221,7 @@ export function useToolbarController(
   );
 
   const onDistribute = useCallback(
-    (axis: "horizontal" | "vertical") => {
+    (axis: 'horizontal' | 'vertical') => {
       const doc = store.document;
       if (!doc) return;
       const selRuns = new Set(store.selection.value.runIds);
@@ -247,7 +231,7 @@ export function useToolbarController(
       const moves: Array<MoveTextRunCommand | SetImageTransformCommand> = [];
       for (const p of doc.loadedPages()) {
         const items: Array<{
-          kind: "run" | "image";
+          kind: 'run' | 'image';
           id: string;
           bounds: { x: number; y: number; width: number; height: number };
         }> = [];
@@ -255,40 +239,33 @@ export function useToolbarController(
         // same rule every other bulk path applies.
         for (const r of p.runs) {
           if (!selRuns.has(r.id) || r.locked) continue;
-          items.push({ kind: "run", id: r.id, bounds: r.bounds });
+          items.push({ kind: 'run', id: r.id, bounds: r.bounds });
         }
         for (const im of p.images) {
           if (!selImages.has(im.id) || im.locked) continue;
-          items.push({ kind: "image", id: im.id, bounds: im.bounds });
+          items.push({ kind: 'image', id: im.id, bounds: im.bounds });
         }
         if (items.length < 3) continue;
         items.sort((a, b) =>
-          axis === "horizontal"
-            ? a.bounds.x - b.bounds.x
-            : a.bounds.y - b.bounds.y,
+          axis === 'horizontal' ? a.bounds.x - b.bounds.x : a.bounds.y - b.bounds.y,
         );
         const first = items[0].bounds;
         const last = items[items.length - 1].bounds;
         const totalSize =
-          axis === "horizontal"
-            ? last.x + last.width - first.x
-            : last.y + last.height - first.y;
+          axis === 'horizontal' ? last.x + last.width - first.x : last.y + last.height - first.y;
         const sumSize = items.reduce(
-          (acc, it) =>
-            acc + (axis === "horizontal" ? it.bounds.width : it.bounds.height),
+          (acc, it) => acc + (axis === 'horizontal' ? it.bounds.width : it.bounds.height),
           0,
         );
         const gap = (totalSize - sumSize) / (items.length - 1);
         let cursor =
-          axis === "horizontal"
-            ? first.x + first.width + gap
-            : first.y + first.height + gap;
+          axis === 'horizontal' ? first.x + first.width + gap : first.y + first.height + gap;
         for (let i = 1; i < items.length - 1; i++) {
           const it = items[i];
           const b = it.bounds;
           let dx = 0;
           let dy = 0;
-          if (axis === "horizontal") {
+          if (axis === 'horizontal') {
             dx = cursor - b.x;
             cursor += b.width + gap;
           } else {
@@ -296,7 +273,7 @@ export function useToolbarController(
             cursor += b.height + gap;
           }
           if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
-          if (it.kind === "run") {
+          if (it.kind === 'run') {
             moves.push(
               new MoveTextRunCommand({
                 pageIndex: p.index,
@@ -350,29 +327,26 @@ export function useToolbarController(
   );
 
   const onChangeCase = useCallback(
-    (mode: "upper" | "lower" | "title" | "sentence") => {
+    (mode: 'upper' | 'lower' | 'title' | 'sentence') => {
       const doc = store.document;
       if (!doc) return;
       const selIds = new Set(store.selection.value.runIds);
       if (selIds.size === 0) return;
       const transform = (s: string): string => {
         switch (mode) {
-          case "upper":
+          case 'upper':
             return s.toUpperCase();
-          case "lower":
+          case 'lower':
             return s.toLowerCase();
-          case "title":
+          case 'title':
             // \p{L}/u instead of \b\w: ASCII word chars mis-cased accented
             // and non-Latin letters ("elan" with acute became "eLan").
             return s.replace(
               /(^|[^\p{L}\p{N}'])([\p{L}\p{N}][\p{L}\p{N}']*)/gu,
-              (_m, sep: string, w: string) =>
-                sep + w[0].toUpperCase() + w.slice(1).toLowerCase(),
+              (_m, sep: string, w: string) => sep + w[0].toUpperCase() + w.slice(1).toLowerCase(),
             );
-          case "sentence":
-            return s.replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) =>
-              m.toUpperCase(),
-            );
+          case 'sentence':
+            return s.replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) => m.toUpperCase());
         }
       };
       // One composite = one undo step for the whole selection, and locked
@@ -400,11 +374,7 @@ export function useToolbarController(
 
   // Null until the user loads their device fonts, and it must re-render when
   // they do - the italic control's availability is derived from it.
-  const localFonts = useSyncExternalStore(
-    subscribeLocalFonts,
-    loadedLocalFonts,
-    loadedLocalFonts,
-  );
+  const localFonts = useSyncExternalStore(subscribeLocalFonts, loadedLocalFonts, loadedLocalFonts);
 
   const documentFontIds = useMemo(
     () => [...new Set(state.pages.flatMap((p) => p.runs.map((r) => r.fontId)))],
@@ -429,18 +399,14 @@ export function useToolbarController(
     if (runs.size === 0 && images.size === 0) return false;
     for (const p of state.pages) {
       for (const r of p.runs) if (runs.has(r.id) && !r.locked) return false;
-      for (const im of p.images)
-        if (images.has(im.id) && !im.locked) return false;
+      for (const im of p.images) if (images.has(im.id) && !im.locked) return false;
     }
     return true;
   }, [state.pages, selection]);
 
   const canAlignLines = useMemo(() => {
-    if (selection.runIds.length !== 1 || selection.imageIds.length > 0)
-      return false;
-    const run = state.pages
-      .flatMap((p) => p.runs)
-      .find((r) => r.id === selection.runIds[0]);
+    if (selection.runIds.length !== 1 || selection.imageIds.length > 0) return false;
+    const run = state.pages.flatMap((p) => p.runs).find((r) => r.id === selection.runIds[0]);
     // Mirrors AlignParagraphLinesCommand.canAlign, which gates on SLOTS: line
     // count enabled the item for paragraphs the command then refused.
     return !!run && (run.paragraphSlotCount ?? 0) >= 2;
@@ -472,27 +438,21 @@ export function useToolbarController(
         .flatMap((page) => page.images)
         .find((img) => img.id === imageId);
       if (!target?.pdfiumObjPtr) return;
-      const pixels = readImageObjectPixels(
-        doc,
-        target.pageIndex,
-        target.pdfiumObjPtr,
-      );
+      const pixels = readImageObjectPixels(doc, target.pageIndex, target.pdfiumObjPtr);
       if (!pixels) return;
       // Only one image can be watched at a time; starting a second replaces
       // the first rather than leaving two pollers racing over the document.
       watchRef.current?.stop();
       const outcome = await startExternalImageEdit({
         pixels,
-        suggestedName: "pdf-image.png",
+        suggestedName: 'pdf-image.png',
         onChange: (bytes) => {
           void decodeBytesForEmbed(bytes)
-            .then((decoded) =>
-              sel.replaceImageById(target.pageIndex, imageId, decoded),
-            )
+            .then((decoded) => sel.replaceImageById(target.pageIndex, imageId, decoded))
             .catch(() => undefined);
         },
       });
-      if (outcome.status === "watching") watchRef.current = outcome.watch;
+      if (outcome.status === 'watching') watchRef.current = outcome.watch;
     })();
   }, [sel, selection.imageIds, store]);
 
@@ -525,7 +485,6 @@ export function useToolbarController(
     selectionCount: selection.runIds.length + selection.imageIds.length,
     canAlignLines,
     disabled:
-      !state.hasDocument ||
-      (selection.runIds.length === 0 && selection.imageIds.length === 0),
+      !state.hasDocument || (selection.runIds.length === 0 && selection.imageIds.length === 0),
   };
 }

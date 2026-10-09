@@ -1,31 +1,24 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { HistoryStack } from "@/engine/text/store/HistoryStack";
-import { Selection } from "@/engine/text/store/Selection";
-import { pageGuides } from "@/engine/text/util/guides";
-import { PdfiumTextReader } from "@/engine/text/pdfium/PdfiumTextReader";
-import {
-  PdfiumModelSync,
-  type ModelSyncResult,
-} from "@/engine/text/pdfium/PdfiumModelSync";
-import { resetFontLookupCaches } from "@/engine/text/charcode/fontLookup";
-import { resetCmapCache } from "@/engine/text/charcode/CmapResolver";
-import { resetContentStreamCache } from "@/engine/text/charcode/ContentStreamResolver";
+import { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { HistoryStack } from '@/engine/text/store/HistoryStack';
+import { Selection } from '@/engine/text/store/Selection';
+import { pageGuides } from '@/engine/text/util/guides';
+import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
+import { PdfiumModelSync, type ModelSyncResult } from '@/engine/text/pdfium/PdfiumModelSync';
+import { resetFontLookupCaches } from '@/engine/text/charcode/fontLookup';
+import { resetCmapCache } from '@/engine/text/charcode/CmapResolver';
+import { resetContentStreamCache } from '@/engine/text/charcode/ContentStreamResolver';
 import {
   resetCharCoverageCache,
   resetDroppedBase14Chars,
   resetOnPageAdvCache,
   resetPerCharBranchPtrs,
-} from "@/engine/text/commands/editTextHelpers";
-import type { Command } from "@/engine/text/commands/Command";
-import type { TextRun } from "@/engine/text/model/TextRun";
-import type {
-  GroupingMode,
-  PageSnapshot,
-  WidthMode,
-} from "@/engine/text/types";
-import { resetEmbeddedFaces } from "@/engine/text/util/embeddedFace";
+} from '@/engine/text/commands/editTextHelpers';
+import type { Command } from '@/engine/text/commands/Command';
+import type { TextRun } from '@/engine/text/model/TextRun';
+import type { GroupingMode, PageSnapshot, WidthMode } from '@/engine/text/types';
+import { resetEmbeddedFaces } from '@/engine/text/util/embeddedFace';
 import { captureTextOrder, restoreTextOrder } from '@/engine/text/pdfium/textOrder';
 
 /** Drop EVERY per-document charcode/glyph cache. */
@@ -43,7 +36,7 @@ function resetCharcodeCaches(): void {
   resetEmbeddedFaces();
 }
 
-export type InteractionMode = "select" | "addText";
+export type InteractionMode = 'select' | 'addText';
 
 export interface LoadProgress {
   /** Stage description shown in the loader: "Reading file", "Parsing PDF", "Loading page 3/60", etc. */
@@ -100,9 +93,9 @@ const INITIAL: EditorViewState = {
   error: null,
   passwordPrompt: null,
   renderScale: 1.5,
-  mode: "select",
-  groupingMode: "auto",
-  widthMode: "grow",
+  mode: 'select',
+  groupingMode: 'auto',
+  widthMode: 'grow',
   showRulers: false,
 };
 
@@ -313,7 +306,7 @@ export class EditorStore {
   }
 
   private schedulePositionRefresh(): void {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     if (this.positionRefreshTimer !== null) {
       window.clearTimeout(this.positionRefreshTimer);
     }
@@ -325,10 +318,7 @@ export class EditorStore {
     // only when the user pauses. A full recapture of every loaded page costs
     // single-digit milliseconds, so a burst can afford one every so often.
     const since = Date.now() - this.lastPositionRefreshAt;
-    const delay = Math.min(
-      POSITION_REFRESH_MS,
-      Math.max(0, POSITION_REFRESH_MAX_STALL_MS - since),
-    );
+    const delay = Math.min(POSITION_REFRESH_MS, Math.max(0, POSITION_REFRESH_MAX_STALL_MS - since));
     this.positionRefreshTimer = window.setTimeout(() => {
       this.positionRefreshTimer = null;
       this.lastPositionRefreshAt = Date.now();
@@ -358,11 +348,7 @@ export class EditorStore {
     const doc = this.doc;
     if (!doc) return null;
     try {
-      return PdfiumModelSync.resyncPage(
-        doc,
-        doc.page(pageIndex),
-        this.groupingMode,
-      );
+      return PdfiumModelSync.resyncPage(doc, doc.page(pageIndex), this.groupingMode);
     } catch {
       return null;
     }
@@ -383,9 +369,7 @@ export class EditorStore {
         return {
           ...p,
           runs: live.runs.map((r) =>
-            changed.has(r)
-              ? r.snapshot()
-              : (prevById.get(r.id) ?? r.snapshot()),
+            changed.has(r) ? r.snapshot() : (prevById.get(r.id) ?? r.snapshot()),
           ),
         };
       }),

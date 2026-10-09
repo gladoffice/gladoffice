@@ -12,9 +12,16 @@ export function DeletePagesDialog({ onClose }: { onClose: () => void }) {
   const pages = resolveScope(scope);
   const invalid = !pages || pages.length === 0 || pages.length >= pageCount;
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.delete.title')} testId="delete-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.delete.title')}
+      testId="delete-dialog"
+    >
       <PageScopeField value={scope} onChange={setScope} />
-      {pages && pages.length >= pageCount && <p className="mt-2 text-[12px] text-red-600">{t('dialogs.delete.keepOne')}</p>}
+      {pages && pages.length >= pageCount && (
+        <p className="mt-2 text-[12px] text-red-600">{t('dialogs.delete.keepOne')}</p>
+      )}
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         <Button

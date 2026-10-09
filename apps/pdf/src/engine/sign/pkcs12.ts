@@ -16,18 +16,31 @@ export interface DigitalId {
   selfSigned: boolean;
 }
 
-function attr(cert: forge.pki.Certificate, side: 'subject' | 'issuer', name: string): string | undefined {
+function attr(
+  cert: forge.pki.Certificate,
+  side: 'subject' | 'issuer',
+  name: string,
+): string | undefined {
   const f = cert[side].getField(name) as { value?: string } | null;
   return f?.value;
 }
 
-export function displayName(cert: forge.pki.Certificate, side: 'subject' | 'issuer' = 'subject'): string {
-  return attr(cert, side, 'CN') ?? attr(cert, side, 'O') ?? attr(cert, side, 'E') ?? cert[side].attributes.map((a) => `${a.shortName ?? a.name}=${a.value}`).join(', ');
+export function displayName(
+  cert: forge.pki.Certificate,
+  side: 'subject' | 'issuer' = 'subject',
+): string {
+  return (
+    attr(cert, side, 'CN') ??
+    attr(cert, side, 'O') ??
+    attr(cert, side, 'E') ??
+    cert[side].attributes.map((a) => `${a.shortName ?? a.name}=${a.value}`).join(', ')
+  );
 }
 
 function toBinary(bytes: Uint8Array): string {
   let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
   return s;
 }
 
@@ -45,21 +58,34 @@ export function loadPkcs12(bytes: Uint8Array, password: string): DigitalId {
     p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, password);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    throw new PdfError(/mac|password|invalid/i.test(msg) ? 'WRONG_PASSWORD' : 'INVALID_FILE', 'Cannot open the digital ID: ' + msg);
+    throw new PdfError(
+      /mac|password|invalid/i.test(msg) ? 'WRONG_PASSWORD' : 'INVALID_FILE',
+      'Cannot open the digital ID: ' + msg,
+    );
   }
-  const keyBags = [...(p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] ?? []), ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? [])];
+  const keyBags = [
+    ...(p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[
+      forge.pki.oids.pkcs8ShroudedKeyBag
+    ] ?? []),
+    ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? []),
+  ];
   const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? [];
   const key = keyBags.find((b) => b.key)?.key as forge.pki.rsa.PrivateKey | undefined;
   const certs = certBags.map((b) => b.cert).filter((c): c is forge.pki.Certificate => !!c);
   if (!key) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
   if (!certs.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no certificate');
   const pub = key.n.toString(16);
-  const signer = certs.find((c) => (c.publicKey as forge.pki.rsa.PublicKey).n.toString(16) === pub) ?? certs[0]!;
+  const signer =
+    certs.find((c) => (c.publicKey as forge.pki.rsa.PublicKey).n.toString(16) === pub) ?? certs[0]!;
   const chain = certs.filter((c) => c !== signer);
   return describe(key, signer, chain);
 }
 
-function describe(key: forge.pki.rsa.PrivateKey, cert: forge.pki.Certificate, chain: forge.pki.Certificate[]): DigitalId {
+function describe(
+  key: forge.pki.rsa.PrivateKey,
+  cert: forge.pki.Certificate,
+  chain: forge.pki.Certificate[],
+): DigitalId {
   return {
     privateKey: key,
     certificate: cert,
@@ -91,9 +117,20 @@ async function generateKeyPair(bits: number): Promise<forge.pki.rsa.KeyPair> {
   const subtle = globalThis.crypto?.subtle;
   if (subtle) {
     try {
-      const pair = await subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: bits, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+      const pair = await subtle.generateKey(
+        {
+          name: 'RSASSA-PKCS1-v1_5',
+          modulusLength: bits,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: 'SHA-256',
+        },
+        true,
+        ['sign', 'verify'],
+      );
       const pkcs8 = new Uint8Array(await subtle.exportKey('pkcs8', pair.privateKey));
-      const privateKey = forge.pki.privateKeyFromAsn1(forge.asn1.fromDer(toBinary(pkcs8))) as forge.pki.rsa.PrivateKey;
+      const privateKey = forge.pki.privateKeyFromAsn1(
+        forge.asn1.fromDer(toBinary(pkcs8)),
+      ) as forge.pki.rsa.PrivateKey;
       const publicKey = forge.pki.setRsaPublicKey(privateKey.n, privateKey.e);
       return { privateKey, publicKey };
     } catch {
@@ -104,7 +141,9 @@ async function generateKeyPair(bits: number): Promise<forge.pki.rsa.KeyPair> {
 }
 
 /** Create a self-signed digital ID and return it together with its .p12 bytes. */
-export async function createSelfSignedId(opts: SelfSignedOptions): Promise<{ id: DigitalId; p12: Uint8Array }> {
+export async function createSelfSignedId(
+  opts: SelfSignedOptions,
+): Promise<{ id: DigitalId; p12: Uint8Array }> {
   const keys = await generateKeyPair(opts.bits ?? 2048);
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
@@ -125,7 +164,11 @@ export async function createSelfSignedId(opts: SelfSignedOptions): Promise<{ id:
     { name: 'subjectKeyIdentifier' },
   ]);
   cert.sign(keys.privateKey, forge.md.sha256.create());
-  const p12Asn1 = forge.pkcs12.toPkcs12Asn1(keys.privateKey, [cert], opts.password, { algorithm: 'aes256', friendlyName: opts.name, generateLocalKeyId: true });
+  const p12Asn1 = forge.pkcs12.toPkcs12Asn1(keys.privateKey, [cert], opts.password, {
+    algorithm: 'aes256',
+    friendlyName: opts.name,
+    generateLocalKeyId: true,
+  });
   const der = forge.asn1.toDer(p12Asn1).getBytes();
   return { id: describe(keys.privateKey, cert, []), p12: fromBinary(der) };
 }

@@ -1,11 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { Page } from "@/engine/text/model/Page";
-import type {
-  ParagraphLineSlot,
-  TextRun,
-} from "@/engine/text/model/TextRun";
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { Page } from '@/engine/text/model/Page';
+import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import {
   cssFontSpecFor,
   emitTextLine,
@@ -15,17 +12,14 @@ import {
   onPageAdvanceEm,
   warmOnPageAdvances,
   isSubstituteFont,
-} from "@/engine/text/commands/editTextHelpers";
-import {
-  fallbackFamilyFor,
-  fallbackFontIdFor,
-} from "@/engine/text/util/fontCapability";
-import { writeUtf16 } from "@/engine/text/pdfiumShim";
-import { transformObject } from "@/engine/text/util/objectTransform";
+} from '@/engine/text/commands/editTextHelpers';
+import { fallbackFamilyFor, fallbackFontIdFor } from '@/engine/text/util/fontCapability';
+import { writeUtf16 } from '@/engine/text/pdfiumShim';
+import { transformObject } from '@/engine/text/util/objectTransform';
 
 /** Set the text of an EXISTING PDFium text object, preserving its font. */
 export function setObjText(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptr: number,
   text: string,
 ): void {
@@ -67,14 +61,22 @@ export function recordEdits<T>(fn: () => T): { result: T; journal: EditJournal }
   }
 }
 
-function pageObjectIndex(m: import("@embedpdf/pdfium").WrappedPdfiumModule, pagePtr: number, ptr: number): number {
+function pageObjectIndex(
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
+  pagePtr: number,
+  ptr: number,
+): number {
   const n = m.FPDFPage_CountObjects(pagePtr);
   for (let i = 0; i < n; i++) if (m.FPDFPage_GetObject(pagePtr, i) === ptr) return i;
   return -1;
 }
 
 /** Remove an original page object, remembering where it was (it stays alive for undo). */
-function removeOriginal(m: import("@embedpdf/pdfium").WrappedPdfiumModule, pagePtr: number, ptr: number): void {
+function removeOriginal(
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
+  pagePtr: number,
+  ptr: number,
+): void {
   const index = journal ? pageObjectIndex(m, pagePtr, ptr) : -1;
   try {
     if (!m.FPDFPage_RemoveObject(pagePtr, ptr)) return;
@@ -88,7 +90,11 @@ function removeOriginal(m: import("@embedpdf/pdfium").WrappedPdfiumModule, pageP
 }
 
 /** Translate an original object horizontally, recording it for undo. */
-function moveOriginal(m: import("@embedpdf/pdfium").WrappedPdfiumModule, ptr: number, dx: number): void {
+function moveOriginal(
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
+  ptr: number,
+  dx: number,
+): void {
   try {
     transformObject(m, ptr, 1, 0, 0, 1, dx, 0);
     journal?.moved.push({ ptr, dx });
@@ -99,7 +105,7 @@ function moveOriginal(m: import("@embedpdf/pdfium").WrappedPdfiumModule, ptr: nu
 
 /** Reverse a journal: drop what the edit added, move and reinsert the originals. */
 export function undoJournal(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   pagePtr: number,
   entries: EditJournal,
   inserted: number[],
@@ -123,7 +129,11 @@ export function undoJournal(
   for (let i = entries.removed.length - 1; i >= 0; i--) {
     const { ptr, index } = entries.removed[i]!;
     try {
-      m.FPDFPage_InsertObjectAtIndex(pagePtr, ptr, Math.min(index, m.FPDFPage_CountObjects(pagePtr)));
+      m.FPDFPage_InsertObjectAtIndex(
+        pagePtr,
+        ptr,
+        Math.min(index, m.FPDFPage_CountObjects(pagePtr)),
+      );
     } catch {
       /* best-effort */
     }
@@ -132,7 +142,7 @@ export function undoJournal(
 
 /** Read a text object's left/right edge in page points. */
 function objBoundsLR(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptr: number,
   fallbackX: number,
 ): { x: number; right: number } {
@@ -145,8 +155,8 @@ function objBoundsLR(
       return { x: fallbackX, right: fallbackX };
     }
     return {
-      x: m.pdfium.getValue(l, "float"),
-      right: m.pdfium.getValue(r, "float"),
+      x: m.pdfium.getValue(l, 'float'),
+      right: m.pdfium.getValue(r, 'float'),
     };
   } finally {
     m.pdfium.wasmExports.free(l);
@@ -161,7 +171,7 @@ function objBoundsLR(
 // each ptr holds - it emits per word OR per character, so deriving it from the
 // text mislabels every ptr past the word count.
 function buildSlotMerged(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptrs: number[],
   text: string,
   leftX: number,
@@ -196,7 +206,7 @@ function buildSlotMerged(
     const w = words[i];
     const b = objBoundsLR(m, ptrs[i], leftX);
     outPtrs.push(ptrs[i]);
-    texts.push(w ? w.text : "");
+    texts.push(w ? w.text : '');
     bounds.push({ x: b.x, right: b.right });
     charStarts.push(w ? w.start : text.length);
   }
@@ -241,12 +251,7 @@ function isCodePointBoundary(s: string, idx: number): boolean {
   if (idx <= 0 || idx >= s.length) return true;
   const before = s.charCodeAt(idx - 1);
   const at = s.charCodeAt(idx);
-  return !(
-    before >= HI_MIN &&
-    before <= HI_MAX &&
-    at >= LO_MIN &&
-    at <= LO_MAX
-  );
+  return !(before >= HI_MIN && before <= HI_MAX && at >= LO_MIN && at <= LO_MAX);
 }
 
 /** Push a slice end off the middle of a pair so no half is orphaned. */
@@ -277,8 +282,7 @@ function surrogatePairsSurviveTogether(
     const lo = prev.charCodeAt(a + 1);
     if (lo < LO_MIN || lo > LO_MAX) continue;
     if (keptA.has(a) !== keptA.has(a + 1)) return false;
-    if (keptA.has(a) && aToB.get(a + 1) !== (aToB.get(a) ?? -2) + 1)
-      return false;
+    if (keptA.has(a) && aToB.get(a + 1) !== (aToB.get(a) ?? -2) + 1) return false;
     a++;
   }
   for (let b = 0; b + 1 < next.length; b++) {
@@ -287,8 +291,7 @@ function surrogatePairsSurviveTogether(
     const lo = next.charCodeAt(b + 1);
     if (lo < LO_MIN || lo > LO_MAX) continue;
     if (keptB.has(b) !== keptB.has(b + 1)) return false;
-    if (keptB.has(b) && bToA.get(b + 1) !== (bToA.get(b) ?? -2) + 1)
-      return false;
+    if (keptB.has(b) && bToA.get(b + 1) !== (bToA.get(b) ?? -2) + 1) return false;
     b++;
   }
   return true;
@@ -296,7 +299,7 @@ function surrogatePairsSurviveTogether(
 
 /** Diff-driven partial editing. */
 export interface PartialEditOp {
-  type: "keep" | "insert" | "modify";
+  type: 'keep' | 'insert' | 'modify';
   /** keep / modify: sub-run index in run.mergedFromPtrs */
   subRunIdx?: number;
   /** insert: text to emit in fallback font. modify: surviving chars to
@@ -318,7 +321,7 @@ export interface PartialEditPlan {
   removePtrs: Array<{ ptr: number; containerPtr: number }>;
   ops: PartialEditOp[];
   /** Per-sub-run status (parallel to prevMergedFromPtrs). */
-  subRunStatus: Array<"all-kept" | "all-deleted" | "mixed">;
+  subRunStatus: Array<'all-kept' | 'all-deleted' | 'mixed'>;
   /** Snapshot of current model arrays for revert. */
   prevMergedFromPtrs: number[];
   prevMergedFromTexts: string[];
@@ -344,8 +347,7 @@ function lcsIndices(
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
       if (a[i - 1] === b[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
-      else
-        dp[i][j] = dp[i - 1][j] >= dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
+      else dp[i][j] = dp[i - 1][j] >= dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
     }
   }
   const keptA = new Set<number>();
@@ -388,10 +390,7 @@ export function planPartialEdit(
   // Astral text is diffed in code UNITS. Rather than refusing every run that
   // holds a pair, refuse only the edits that would cut one (checked below).
   const astral = hasAnySurrogate(prevText) || hasAnySurrogate(nextText);
-  if (
-    astral &&
-    (!isWellFormedUtf16(prevText) || !isWellFormedUtf16(nextText))
-  ) {
+  if (astral && (!isWellFormedUtf16(prevText) || !isWellFormedUtf16(nextText))) {
     return null;
   }
 
@@ -412,10 +411,7 @@ export function planPartialEdit(
 
   // Only now, against the alignment the ops walk will actually use: a diff
   // boundary landing inside an astral char would emit a lone surrogate.
-  if (
-    astral &&
-    !surrogatePairsSurviveTogether(prevText, nextText, keptA, keptB, alignment)
-  ) {
+  if (astral && !surrogatePairsSurviveTogether(prevText, nextText, keptA, keptB, alignment)) {
     return null;
   }
 
@@ -443,11 +439,7 @@ export function planPartialEdit(
     // that position. Catches model corruption without silent drift.
     if (prevText.slice(start, end) !== subText) return null;
     // A sub-run split mid-pair would make "modify" SetText half a char.
-    if (
-      astral &&
-      (!isCodePointBoundary(prevText, start) ||
-        !isCodePointBoundary(prevText, end))
-    ) {
+    if (astral && (!isCodePointBoundary(prevText, start) || !isCodePointBoundary(prevText, end))) {
       return null;
     }
     for (let c = start; c < end; c++) {
@@ -487,19 +479,19 @@ export function planPartialEdit(
 
   // Classify sub-runs by counting how many of their own chars (the
   // tracked range, not ghost gaps) survived the LCS.
-  const subRunStatus: Array<"all-kept" | "all-deleted" | "mixed"> = [];
+  const subRunStatus: Array<'all-kept' | 'all-deleted' | 'mixed'> = [];
   const mixedSubRuns = new Set<number>();
   // For each mixed sub-run, the surviving chars (in original order).
   const mixedSurviving = new Map<number, string>();
   for (let i = 0; i < run.mergedFromTexts.length; i++) {
     const range = subRunRanges[i];
     if (!range) {
-      subRunStatus.push("all-kept");
+      subRunStatus.push('all-kept');
       continue;
     }
     const subLen = range.end - range.start;
     if (subLen === 0) {
-      subRunStatus.push("all-kept");
+      subRunStatus.push('all-kept');
       continue;
     }
     let keptCount = 0;
@@ -508,20 +500,20 @@ export function planPartialEdit(
         keptCount += 1;
       }
     }
-    if (keptCount === 0) subRunStatus.push("all-deleted");
-    else if (keptCount === subLen) subRunStatus.push("all-kept");
+    if (keptCount === 0) subRunStatus.push('all-deleted');
+    else if (keptCount === subLen) subRunStatus.push('all-kept');
     else {
       // Partly deleted: rebuild it. Its surviving chars flow into the insert that
       // replaces it (same font, anchored at its origin). Rewriting the original in
       // place could not be undone faithfully, since PDFium cannot read charcodes back.
-      subRunStatus.push("all-deleted");
+      subRunStatus.push('all-deleted');
     }
   }
 
   // Build ops by walking nextText.
   const ops: PartialEditOp[] = [];
   let lastSubRun = -1;
-  let insertBuf = "";
+  let insertBuf = '';
   let insertAnchorSubRun: number | undefined;
   let insertStartBIdx = 0;
   // bIdx of the last char that produced (or rode on) a glyph - i.e. a kept real
@@ -535,14 +527,14 @@ export function planPartialEdit(
   function flushInsert(anchorBeforeSubRunIdx?: number): void {
     if (insertBuf.length === 0) return;
     ops.push({
-      type: "insert",
+      type: 'insert',
       text: insertBuf,
       anchorSubRunIdx: insertAnchorSubRun,
       anchorBeforeSubRunIdx,
       leadingGhostCount: insertLeadingGhosts,
       startBIdx: insertStartBIdx,
     });
-    insertBuf = "";
+    insertBuf = '';
     insertAnchorSubRun = undefined;
     insertLeadingGhosts = 0;
   }
@@ -561,7 +553,7 @@ export function planPartialEdit(
     let a = fromA;
     while (a < prevText.length && charToSubRun[a] === -1 && /\s/.test(prevText[a])) a++;
     const sr = a < prevText.length ? charToSubRun[a] : -1;
-    if (sr < 0 || subRunStatus[sr] !== "all-deleted") return undefined;
+    if (sr < 0 || subRunStatus[sr] !== 'all-deleted') return undefined;
     return subRunRanges[sr]?.start === a ? sr : undefined;
   }
   function startInsert(b: number): void {
@@ -593,7 +585,7 @@ export function planPartialEdit(
     for (const [sr, cnt] of keptCnt) {
       if (keptMax.get(sr)! - keptMin.get(sr)! + 1 === cnt) continue;
       if (!options.rebuildInterior) return null;
-      subRunStatus[sr] = "all-deleted";
+      subRunStatus[sr] = 'all-deleted';
       mixedSubRuns.delete(sr);
       mixedSurviving.delete(sr);
     }
@@ -605,7 +597,7 @@ export function planPartialEdit(
       const subRunIdx = charToSubRun[a];
       // A surviving space of a deleted sub-run is re-emitted by the insert,
       // so it does not move the "last kept" position the anchor looks from.
-      if (subRunIdx === -1 || subRunStatus[subRunIdx] !== "all-deleted") lastKeptA = a;
+      if (subRunIdx === -1 || subRunStatus[subRunIdx] !== 'all-deleted') lastKeptA = a;
       // Ghost char (LineGrouper-synthesised whitespace, not part of any PDFium
       // text object).
       if (subRunIdx === -1) continue;
@@ -615,7 +607,7 @@ export function planPartialEdit(
       // the object subtracted the space's advance too, so replacing "30" with
       // "14" produced "14days". Re-created as insert text, the space becomes a
       // positional gap of the right width (inserts emit words, not spaces).
-      if (subRunStatus[subRunIdx] === "all-deleted") {
+      if (subRunStatus[subRunIdx] === 'all-deleted') {
         if (insertBuf.length === 0) startInsert(b);
         insertBuf += nextText[b];
         lastEmittedBIdx = b;
@@ -627,9 +619,9 @@ export function planPartialEdit(
         flushInsert();
         if (!modifiedSubRuns.has(subRunIdx)) {
           ops.push({
-            type: "modify",
+            type: 'modify',
             subRunIdx,
-            text: mixedSurviving.get(subRunIdx) ?? "",
+            text: mixedSurviving.get(subRunIdx) ?? '',
             startBIdx: b,
           });
           modifiedSubRuns.add(subRunIdx);
@@ -654,7 +646,7 @@ export function planPartialEdit(
       }
       flushInsert(anchorBeforeIdx);
       if (subRunIdx !== lastSubRun) {
-        ops.push({ type: "keep", subRunIdx, startBIdx: b });
+        ops.push({ type: 'keep', subRunIdx, startBIdx: b });
         lastSubRun = subRunIdx;
       }
       lastEmittedBIdx = b;
@@ -669,7 +661,7 @@ export function planPartialEdit(
   // Collect removals: only ALL-deleted sub-runs.
   const removePtrs: Array<{ ptr: number; containerPtr: number }> = [];
   for (let i = 0; i < run.mergedFromPtrs.length; i++) {
-    if (subRunStatus[i] === "all-deleted") {
+    if (subRunStatus[i] === 'all-deleted') {
       removePtrs.push({
         ptr: run.mergedFromPtrs[i],
         containerPtr: run.containerPtr,
@@ -687,20 +679,18 @@ export function planPartialEdit(
     prevMergedFromTexts: [...run.mergedFromTexts],
     prevMergedFromBounds: run.mergedFromBounds.map((b) => ({ ...b })),
     prevMergedFromCharStarts: [...run.mergedFromCharStarts],
-    deletedGhostChars: [...prevText].flatMap((ch, a) => (charToSubRun[a] === -1 && !keptA.has(a) && /\s/.test(ch) ? [a] : [])),
+    deletedGhostChars: [...prevText].flatMap((ch, a) =>
+      charToSubRun[a] === -1 && !keptA.has(a) && /\s/.test(ch) ? [a] : [],
+    ),
   };
 }
 
 let _wsMeasureCanvas: HTMLCanvasElement | null = null;
 /** Canvas-measured advance width for whitespace chars. */
-function measureWhitespaceAdvancePt(
-  text: string,
-  fontFamily: string,
-  fontSizePt: number,
-): number {
-  if (typeof document === "undefined") return text.length * fontSizePt * 0.27;
-  if (!_wsMeasureCanvas) _wsMeasureCanvas = document.createElement("canvas");
-  const ctx = _wsMeasureCanvas.getContext("2d");
+function measureWhitespaceAdvancePt(text: string, fontFamily: string, fontSizePt: number): number {
+  if (typeof document === 'undefined') return text.length * fontSizePt * 0.27;
+  if (!_wsMeasureCanvas) _wsMeasureCanvas = document.createElement('canvas');
+  const ctx = _wsMeasureCanvas.getContext('2d');
   if (!ctx) return text.length * fontSizePt * 0.27;
   // px on purpose: an n-px font measured in px returns the same number as
   // an n-pt font in pt; `${n}pt` would inflate the result by 4/3.
@@ -715,7 +705,7 @@ interface FontReadingModule {
 // Borrow the font handle from the FIRST surviving sub-object that wasn't slated
 // for removal.
 function borrowFontFromSurvivor(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   plan: PartialEditPlan,
 ): number {
   const fontMod = m as unknown as FontReadingModule;
@@ -737,7 +727,7 @@ function borrowFontFromSurvivor(
 // Borrow the font of a surviving sub-object that ACTUALLY CONTAINS the
 // characters we're about to insert.
 function borrowFontForChars(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   plan: PartialEditPlan,
   chars: string,
 ): number {
@@ -753,7 +743,7 @@ function borrowFontForChars(
     for (let i = 0; i < plan.prevMergedFromPtrs.length; i++) {
       const ptr = plan.prevMergedFromPtrs[i];
       if (!ptr || removed.has(ptr)) continue;
-      const text = plan.prevMergedFromTexts[i] ?? "";
+      const text = plan.prevMergedFromTexts[i] ?? '';
       let score = 0;
       for (const c of text) if (want.has(c)) score += 1;
       if (score > bestScore) {
@@ -813,7 +803,8 @@ export function applyPartialEditPlan(
   // Asking the form to remove a page object failed silently and left the old
   // text on the page under the new one.
   const onPage = new Set<number>();
-  for (let i = 0, n = m.FPDFPage_CountObjects(page.pagePtr); i < n; i++) onPage.add(m.FPDFPage_GetObject(page.pagePtr, i));
+  for (let i = 0, n = m.FPDFPage_CountObjects(page.pagePtr); i < n; i++)
+    onPage.add(m.FPDFPage_GetObject(page.pagePtr, i));
   for (const { ptr, containerPtr } of plan.removePtrs) {
     if (!ptr) continue;
     if (containerPtr && !onPage.has(ptr) && formMod.FPDFFormObj_RemoveObject) {
@@ -839,7 +830,7 @@ export function applyPartialEditPlan(
   // Unicode→CID reverse lookup (ToUnicode CMaps are one-way by design).
   const survivingChars = new Set<string>();
   for (let i = 0; i < plan.prevMergedFromTexts.length; i++) {
-    if (plan.subRunStatus[i] !== "all-deleted") {
+    if (plan.subRunStatus[i] !== 'all-deleted') {
       for (const ch of plan.prevMergedFromTexts[i]) survivingChars.add(ch);
     }
   }
@@ -854,7 +845,7 @@ export function applyPartialEditPlan(
   }
   let allInsertCharsAreSafe = true;
   for (const op of plan.ops) {
-    if (op.type === "insert" && op.text) {
+    if (op.type === 'insert' && op.text) {
       for (const ch of op.text) {
         if (!survivingChars.has(ch)) {
           allInsertCharsAreSafe = false;
@@ -877,17 +868,24 @@ export function applyPartialEditPlan(
   // Advances come from the document's own font where possible: the same glyphs
   // measured elsewhere on the page (onPageAdvanceEm). Ink widths miss both side
   // bearings, which added up to a visible gap after a few Backspaces.
-  const emOf = (font: number, ch: string) => (font ? onPageAdvanceEm(m, page.pagePtr, font, ch) : null);
+  const emOf = (font: number, ch: string) =>
+    font ? onPageAdvanceEm(m, page.pagePtr, font, ch) : null;
   const runFont = plan.prevMergedFromPtrs.map((p) => objFontPtr(m, p)).find((f) => f !== 0) ?? 0;
-  const spaceEm = emOf(runFont, " ");
-  const spaceAdv = (spaceEm != null ? spaceEm * run.fontSize : measureWhitespaceAdvancePt(" ", fallbackFamily, run.fontSize)) + run.charSpacingPt;
-  const trailingWs = (text: string) => text.length - text.replace(/\s+$/, "").length;
+  const spaceEm = emOf(runFont, ' ');
+  const spaceAdv =
+    (spaceEm != null
+      ? spaceEm * run.fontSize
+      : measureWhitespaceAdvancePt(' ', fallbackFamily, run.fontSize)) + run.charSpacingPt;
+  const trailingWs = (text: string) => text.length - text.replace(/\s+$/, '').length;
   const starts = plan.prevMergedFromCharStarts;
   // Pen positions are TEXT ORIGINS. Object bounds are ink boxes, one side bearing
   // right of the origin; deriving pens from them drifted by that bearing on every
   // keystroke. Objects inside a form XObject have form-relative matrices: ink then.
-  const origins = plan.prevMergedFromPtrs.map((ptr, i) =>
-    (run.containerPtr && !onPage.has(ptr) ? null : objOriginX(m, ptr)) ?? plan.prevMergedFromBounds[i]?.x ?? 0,
+  const origins = plan.prevMergedFromPtrs.map(
+    (ptr, i) =>
+      (run.containerPtr && !onPage.has(ptr) ? null : objOriginX(m, ptr)) ??
+      plan.prevMergedFromBounds[i]?.x ??
+      0,
   );
   /**
    * Advance of sub-run i: exact when the next sub-run starts right after it; else the
@@ -896,16 +894,28 @@ export function applyPartialEditPlan(
   function advanceOf(i: number): number {
     const b = plan.prevMergedFromBounds[i];
     if (!b) return 0;
-    const text = plan.prevMergedFromTexts[i] ?? "";
+    const text = plan.prevMergedFromTexts[i] ?? '';
     const next = plan.prevMergedFromBounds[i + 1];
-    if (starts && next && starts[i + 1] === starts[i]! + text.length && origins[i + 1]! > origins[i]!) return origins[i + 1]! - origins[i]!;
-    return textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ?? b.right - b.x + trailingWs(text) * spaceAdv;
+    if (
+      starts &&
+      next &&
+      starts[i + 1] === starts[i]! + text.length &&
+      origins[i + 1]! > origins[i]!
+    )
+      return origins[i + 1]! - origins[i]!;
+    return (
+      textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ??
+      b.right - b.x + trailingWs(text) * spaceAdv
+    );
   }
   /** Pen advance of `text` in `font` from on-page glyph advances (null if a glyph is unknown). */
   function textAdvance(text: string, font: number): number | null {
     let sum = 0;
     for (const ch of text) {
-      if (/\s/.test(ch)) { sum += spaceAdv; continue; }
+      if (/\s/.test(ch)) {
+        sum += spaceAdv;
+        continue;
+      }
       // Not on the page yet (a letter typed in a stand-in font): the font's
       // own glyph width. The ink box is no advance: an "I" is one thin stem.
       const em = emOf(font, ch) ?? glyphWidthEm(font, ch);
@@ -919,7 +929,7 @@ export function applyPartialEditPlan(
     const buf = m.pdfium.wasmExports.malloc(4);
     try {
       if (!m.FPDFFont_GetGlyphWidth(font, ch.codePointAt(0)!, 1, buf)) return null;
-      const w = m.pdfium.getValue(buf, "float");
+      const w = m.pdfium.getValue(buf, 'float');
       return w > 0 ? w : null;
     } finally {
       m.pdfium.wasmExports.free(buf);
@@ -935,14 +945,14 @@ export function applyPartialEditPlan(
   }
   function absorbDeletesBefore(idx: number): void {
     for (let i = processedUpTo + 1; i < idx; i++) {
-      if (plan.subRunStatus[i] === "all-deleted") offset -= advanceOf(i);
+      if (plan.subRunStatus[i] === 'all-deleted') offset -= advanceOf(i);
     }
     if (starts && idx < starts.length) absorbGhostsBefore(starts[idx]!);
     processedUpTo = Math.max(processedUpTo, idx);
   }
 
   for (const op of plan.ops) {
-    if (op.type === "keep" && op.subRunIdx !== undefined) {
+    if (op.type === 'keep' && op.subRunIdx !== undefined) {
       absorbDeletesBefore(op.subRunIdx);
       const ptr = plan.prevMergedFromPtrs[op.subRunIdx];
       const text = plan.prevMergedFromTexts[op.subRunIdx];
@@ -955,11 +965,7 @@ export function applyPartialEditPlan(
       newMergedFromBounds.push({ x: newX, right: newRight });
       newMergedFromCharStarts.push(op.startBIdx);
       lastEnd = origins[op.subRunIdx]! + offset + advanceOf(op.subRunIdx);
-    } else if (
-      op.type === "modify" &&
-      op.subRunIdx !== undefined &&
-      op.text !== undefined
-    ) {
+    } else if (op.type === 'modify' && op.subRunIdx !== undefined && op.text !== undefined) {
       // Edit a mixed sub-run's EXISTING object in place: SetText the surviving
       // chars so the embedded font is kept.
       absorbDeletesBefore(op.subRunIdx);
@@ -981,7 +987,7 @@ export function applyPartialEditPlan(
       const newX = origBounds.x + offset;
       const measuredRight = measureObjRightEdgePt(m, ptr);
       // Validate the in-place SetText the SAME way inserts are validated.
-      const modNonWs = modText.replace(/\s+/g, "").length;
+      const modNonWs = modText.replace(/\s+/g, '').length;
       const modMinExpected = modNonWs * run.fontSize * 0.15;
       if (modNonWs > 0 && measuredRight - newX < modMinExpected) {
         try {
@@ -1023,10 +1029,7 @@ export function applyPartialEditPlan(
             const isLast = i === reptrs.length - 1;
             const slice = isLast
               ? modText.slice(charCursor)
-              : modText.slice(
-                  charCursor,
-                  toCodePointBoundary(modText, charCursor + per),
-                );
+              : modText.slice(charCursor, toCodePointBoundary(modText, charCursor + per));
             const w = total / reptrs.length;
             newMergedFromPtrs.push(reptrs[i]);
             newMergedFromTexts.push(slice);
@@ -1041,30 +1044,28 @@ export function applyPartialEditPlan(
           offset += reAdvance - advanceOf(op.subRunIdx);
         }
       } else {
-        const newRight =
-          measuredRight > newX ? measuredRight : newX + origWidth;
+        const newRight = measuredRight > newX ? measuredRight : newX + origWidth;
         newMergedFromPtrs.push(ptr);
         newMergedFromTexts.push(modText);
         newMergedFromBounds.push({ x: newX, right: newRight });
         newMergedFromCharStarts.push(op.startBIdx);
         // Subsequent sub-runs shift by the ADVANCE delta: removing "a "'s space
         // (joining two words) must close the gap, which the ink width never saw.
-        const newAdvance = textAdvance(modText, modFontPtr) ?? newRight - newX + trailingWs(modText) * spaceAdv;
+        const newAdvance =
+          textAdvance(modText, modFontPtr) ?? newRight - newX + trailingWs(modText) * spaceAdv;
         lastEnd = origins[op.subRunIdx]! + offset + newAdvance;
         offset += newAdvance - advanceOf(op.subRunIdx);
       }
-    } else if (op.type === "insert" && op.text) {
+    } else if (op.type === 'insert' && op.text) {
       const insertText = op.text;
       const anchorIdx = op.anchorSubRunIdx;
       const beforeIdx = op.anchorBeforeSubRunIdx;
       if (anchorIdx !== undefined) absorbDeletesBefore(anchorIdx);
       else if (beforeIdx !== undefined) absorbDeletesBefore(beforeIdx);
-      const origBounds =
-        anchorIdx !== undefined ? plan.prevMergedFromBounds[anchorIdx] : null;
+      const origBounds = anchorIdx !== undefined ? plan.prevMergedFromBounds[anchorIdx] : null;
       // "prefix of the following word" anchor: emit at that kept sub-run's
       // original left edge so the insert + the glyphs after it read as one.
-      const beforeBounds =
-        beforeIdx !== undefined ? plan.prevMergedFromBounds[beforeIdx] : null;
+      const beforeBounds = beforeIdx !== undefined ? plan.prevMergedFromBounds[beforeIdx] : null;
       // Anchor priority: * anchorSubRunIdx: emit at the replaced sub-run's x.
       const leadingGap = (op.leadingGhostCount ?? 0) * spaceAdv;
       const anchorX = origBounds
@@ -1133,12 +1134,11 @@ export function applyPartialEditPlan(
       let measuredWidth = realRightEdge - anchorX;
 
       // Heuristic: a working visible glyph is at least ~0.15 * fontSize wide.
-      const nonWhitespaceLen = insertText.replace(/\s/g, "").length;
+      const nonWhitespaceLen = insertText.replace(/\s/g, '').length;
       const minExpected = nonWhitespaceLen * run.fontSize * 0.15;
       // Skip the tofu retry when ALL returned ptrs came from the per-char
       // backend emit branch in emitTextLine.
-      const allVerified =
-        ptrs.length > 0 && ptrs.every((p) => isVerifiedPerCharPtr(p));
+      const allVerified = ptrs.length > 0 && ptrs.every((p) => isVerifiedPerCharPtr(p));
       if (
         !allVerified &&
         borrowedFontPtr !== 0 &&
@@ -1165,7 +1165,7 @@ export function applyPartialEditPlan(
           fill: run.fill,
           ...inkFromRun(run),
           outTexts: emittedTexts,
-        spaceAdvancePt: spaceAdv - run.charSpacingPt,
+          spaceAdvancePt: spaceAdv - run.charSpacingPt,
           originalFontPtr: 0,
           charSpacingPt: run.charSpacingPt,
           fallbackFamily,
@@ -1192,13 +1192,15 @@ export function applyPartialEditPlan(
         emittedEnd = anchorX;
         ptrs.forEach((p, i) => {
           const origin = objOriginX(m, p) ?? anchorX;
-          const own = textAdvance(emittedTexts[i]!, objFontPtr(m, p)) ?? measureObjRightEdgePt(m, p) - origin;
+          const own =
+            textAdvance(emittedTexts[i]!, objFontPtr(m, p)) ?? measureObjRightEdgePt(m, p) - origin;
           emittedEnd = Math.max(emittedEnd!, origin + own);
         });
       }
       const insertFont = ptrs[0] ? objFontPtr(m, ptrs[0]) : 0;
       const advance = insertFont ? textAdvance(insertText, insertFont) : null;
-      if (emittedEnd != null) measuredWidth = emittedEnd - anchorX + trailingWs(insertText) * spaceAdv;
+      if (emittedEnd != null)
+        measuredWidth = emittedEnd - anchorX + trailingWs(insertText) * spaceAdv;
       else if (advance != null) measuredWidth = advance;
       else measuredWidth += trailingWs(insertText) * spaceAdv;
       // Map emitted ptrs back to text. emitTextLine emits one ptr per
@@ -1249,10 +1251,7 @@ export function applyPartialEditPlan(
       } else {
         // Per-char (or mismatched) emit: slice the insert text across ptrs.
         let runningCursor = anchorX;
-        const charsPerPtr = Math.max(
-          1,
-          Math.floor(insertText.length / Math.max(1, ptrs.length)),
-        );
+        const charsPerPtr = Math.max(1, Math.floor(insertText.length / Math.max(1, ptrs.length)));
         let charCursor = 0;
         for (let i = 0; i < ptrs.length; i++) {
           const sliceWidth = measuredWidth / ptrs.length;
@@ -1282,7 +1281,9 @@ export function applyPartialEditPlan(
         // A deleted anchor gives back its whole ADVANCE (the pen moved that
         // far past it), like absorbDeletesBefore does for other deletions.
         const origWidth =
-          plan.subRunStatus[anchorIdx!] === "all-deleted" ? advanceOf(anchorIdx!) : origBounds.right - origBounds.x;
+          plan.subRunStatus[anchorIdx!] === 'all-deleted'
+            ? advanceOf(anchorIdx!)
+            : origBounds.right - origBounds.x;
         offset += measuredWidth - origWidth;
       } else if (beforeBounds) {
         offset += measuredWidth;
@@ -1336,20 +1337,15 @@ function countChar(s: string, ch: string): number {
 
 /** True when a plan would SetText whitespace in place via a "modify" op. */
 export function planModifiesWhitespace(plan: PartialEditPlan): boolean {
-  return plan.ops.some(
-    (op) => op.type === "modify" && !!op.text && /\s/.test(op.text),
-  );
+  return plan.ops.some((op) => op.type === 'modify' && !!op.text && /\s/.test(op.text));
 }
 
 /** Text origin x (matrix translation) of a page-level object, or null. */
-function objOriginX(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
-  ptr: number,
-): number | null {
+function objOriginX(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: number): number | null {
   if (!ptr) return null;
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
   try {
-    return m.FPDFPageObj_GetMatrix(ptr, buf) ? m.pdfium.getValue(buf + 16, "float") : null;
+    return m.FPDFPageObj_GetMatrix(ptr, buf) ? m.pdfium.getValue(buf + 16, 'float') : null;
   } catch {
     return null;
   } finally {
@@ -1358,10 +1354,7 @@ function objOriginX(
 }
 
 /** Read a text object's own font handle (0 when unavailable). */
-function objFontPtr(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
-  ptr: number,
-): number {
+function objFontPtr(m: import('@embedpdf/pdfium').WrappedPdfiumModule, ptr: number): number {
   const fontMod = m as unknown as FontReadingModule;
   if (!ptr || !fontMod.FPDFTextObj_GetFont) return 0;
   try {
@@ -1382,7 +1375,7 @@ function objFontPtr(
  * Returns 0 when nothing matches, leaving the caller on its normal fallback.
  */
 export function siblingFontPtrForText(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   slots: ParagraphLineSlot[],
   selfIndex: number,
   fontId: string,
@@ -1393,19 +1386,14 @@ export function siblingFontPtrForText(
     .filter(({ s, i }) => i !== selfIndex && s.fontId === fontId)
     .sort((a, b) => Math.abs(a.i - selfIndex) - Math.abs(b.i - selfIndex));
   for (const { s } of order) {
-    const ptr = bestFontPtrForText(
-      m,
-      s.mergedFromPtrs,
-      s.mergedFromTexts,
-      targetText,
-    );
+    const ptr = bestFontPtrForText(m, s.mergedFromPtrs, s.mergedFromTexts, targetText);
     if (ptr) return ptr;
   }
   return 0;
 }
 
 export function bestFontPtrForText(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptrs: number[],
   texts: string[],
   targetText: string,
@@ -1417,7 +1405,7 @@ export function bestFontPtrForText(
     const ptr = ptrs[i];
     if (!ptr) continue;
     let score = 0;
-    for (const c of texts[i] ?? "") if (want.has(c)) score += 1;
+    for (const c of texts[i] ?? '') if (want.has(c)) score += 1;
     if (score > bestScore) {
       bestScore = score;
       bestPtr = ptr;
@@ -1436,18 +1424,12 @@ export function bestFontPtrForText(
 
 // Locate the single contiguous edit between `prev` and `next` via a
 // prefix/suffix scan.
-function diffSpan(
-  prev: string,
-  next: string,
-): { start: number; prevEnd: number; nextEnd: number } {
+function diffSpan(prev: string, next: string): { start: number; prevEnd: number; nextEnd: number } {
   const minLen = Math.min(prev.length, next.length);
   let start = 0;
   while (start < minLen && prev[start] === next[start]) start++;
   let end = 0;
-  while (
-    end < minLen - start &&
-    prev[prev.length - 1 - end] === next[next.length - 1 - end]
-  ) {
+  while (end < minLen - start && prev[prev.length - 1 - end] === next[next.length - 1 - end]) {
     end++;
   }
   return { start, prevEnd: prev.length - end, nextEnd: next.length - end };
@@ -1496,7 +1478,7 @@ export function planParagraphEdit(
 
   // A change in the count of hard breaks ("\n") is a structural line add/remove
   // the slot model can't express; let the line-edit path handle it.
-  if (countChar(prevText, "\n") !== countChar(nextText, "\n")) return null;
+  if (countChar(prevText, '\n') !== countChar(nextText, '\n')) return null;
 
   // The edit must be confined to a single visual line.
   const span = diffSpan(prevText, nextText);
@@ -1566,13 +1548,8 @@ export function applyParagraphEditPlan(
   warmOnPageAdvances(m, page.pagePtr);
   // Per-VISUAL-line next text from the plan (slot-range derived).
   const lines = paraPlan.nextLines;
-  const newSlots: ParagraphLineSlot[] = run.paragraphLineSlots.map((s) =>
-    cloneSlot(s),
-  );
-  const planBySlot = new Map<
-    number,
-    { plan: PartialEditPlan | null; nextLine: string }
-  >();
+  const newSlots: ParagraphLineSlot[] = run.paragraphLineSlots.map((s) => cloneSlot(s));
+  const planBySlot = new Map<number, { plan: PartialEditPlan | null; nextLine: string }>();
   for (const entry of paraPlan.perSlot) {
     planBySlot.set(entry.slotIdx, {
       plan: entry.plan,
@@ -1586,7 +1563,7 @@ export function applyParagraphEditPlan(
 
   for (let i = 0; i < newSlots.length; i++) {
     const slot = newSlots[i];
-    const lineText = lines[i] ?? "";
+    const lineText = lines[i] ?? '';
     const planEntry = planBySlot.get(i);
     if (!planEntry) {
       // Unchanged line - keep slot data, just update bounds tracking.
@@ -1604,12 +1581,7 @@ export function applyParagraphEditPlan(
       const leftX = slot.mergedFromBounds[0]?.x ?? slot.matrixE;
       // Read the font handle BEFORE the objects are removed.
       const reuseFontPtr =
-        bestFontPtrForText(
-          m,
-          slot.mergedFromPtrs,
-          slot.mergedFromTexts,
-          lineText,
-        ) ||
+        bestFontPtrForText(m, slot.mergedFromPtrs, slot.mergedFromTexts, lineText) ||
         // A line the user just created with Enter owns no objects yet, so the
         // search above has nothing to score and returns 0 - which re-emits it
         // in Helvetica while the paragraph around it keeps the document's own
@@ -1665,7 +1637,7 @@ export function applyParagraphEditPlan(
 
     // Run the existing applyPartialEditPlan against the slot, emitting
     // at the slot's own baseline and starting from the slot's left x.
-    const slotView = makeSlotView(run, slot, "");
+    const slotView = makeSlotView(run, slot, '');
     const result = applyPartialEditPlan(
       doc,
       page,
@@ -1691,7 +1663,7 @@ export function applyParagraphEditPlan(
   // new joined text.
   let cursor = 0;
   for (let i = 0; i < newSlots.length; i++) {
-    const lineLen = (lines[i] ?? "").length;
+    const lineLen = (lines[i] ?? '').length;
     newSlots[i].startChar = cursor;
     newSlots[i].endChar = cursor + lineLen;
     cursor += lineLen + (i < newSlots.length - 1 ? 1 : 0);
@@ -1722,11 +1694,7 @@ export function applyParagraphEditPlan(
 
 // Build a synthetic TextRun "view" of a paragraph slot so the existing
 // planPartialEdit / applyPartialEditPlan can operate on it.
-function makeSlotView(
-  run: TextRun,
-  slot: ParagraphLineSlot,
-  text: string,
-): TextRun {
+function makeSlotView(run: TextRun, slot: ParagraphLineSlot, text: string): TextRun {
   return {
     ...run,
     text,
@@ -1739,8 +1707,8 @@ function makeSlotView(
       x: slot.mergedFromBounds[0]?.x ?? slot.matrixE,
       y: run.bounds.y,
       width:
-        (slot.mergedFromBounds[slot.mergedFromBounds.length - 1]?.right ??
-          slot.matrixE) - (slot.mergedFromBounds[0]?.x ?? slot.matrixE),
+        (slot.mergedFromBounds[slot.mergedFromBounds.length - 1]?.right ?? slot.matrixE) -
+        (slot.mergedFromBounds[0]?.x ?? slot.matrixE),
       height: slot.fontSize * 1.2,
     },
     mergedFromPtrs: slot.mergedFromPtrs,

@@ -1,7 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useEffect, useRef, useState } from "react";
-import type { EditorStore } from "@/engine/text/store/EditorStore";
+import { useEffect, useRef, useState } from 'react';
+import type { EditorStore } from '@/engine/text/store/EditorStore';
 
 interface MarqueeSelectorProps {
   store: EditorStore;
@@ -62,13 +62,13 @@ export function MarqueeSelector({ store }: MarqueeSelectorProps) {
       store.selection.selectMany(hits, additive);
     }
     // Pointer events cover mouse, pen and touch with one code path.
-    window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
     return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
     };
   }, [store]);
 
@@ -77,14 +77,14 @@ export function MarqueeSelector({ store }: MarqueeSelectorProps) {
     <div
       data-testid="pdf-editor-marquee"
       style={{
-        position: "fixed",
+        position: 'fixed',
         left: rect.left,
         top: rect.top,
         width: rect.width,
         height: rect.height,
-        border: "1px dashed #2c7be5",
-        background: "rgba(44, 123, 229, 0.08)",
-        pointerEvents: "none",
+        border: '1px dashed #2c7be5',
+        background: 'rgba(44, 123, 229, 0.08)',
+        pointerEvents: 'none',
         zIndex: 300,
       }}
     />
@@ -95,18 +95,13 @@ function collectRunsInRect(rect: MarqueeRect): string[] {
   const right = rect.left + rect.width;
   const bottom = rect.top + rect.height;
   const ids: string[] = [];
-  const runs = document.querySelectorAll<HTMLElement>(
-    '[data-testid^="pdf-editor-run-"]',
-  );
+  const runs = document.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-run-"]');
   for (const el of runs) {
-    const id = el.dataset.testid?.replace(/^pdf-editor-run-/, "");
+    const id = el.dataset.testid?.replace(/^pdf-editor-run-/, '');
     if (!id) continue;
     const b = el.getBoundingClientRect();
     const intersects =
-      b.right >= rect.left &&
-      b.left <= right &&
-      b.bottom >= rect.top &&
-      b.top <= bottom;
+      b.right >= rect.left && b.left <= right && b.bottom >= rect.top && b.top <= bottom;
     if (intersects) ids.push(id);
   }
   return ids;

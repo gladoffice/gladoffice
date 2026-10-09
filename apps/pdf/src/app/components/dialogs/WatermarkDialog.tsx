@@ -4,7 +4,20 @@ import { addWatermark, type WatermarkSpec } from '@/engine/pdfium/decorations';
 import type { Base14, ImageSource } from '@/engine/pdfium/objects';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { Button, Modal, ModalButtons } from './Modal';
-import { BASE14_OPTIONS, Checkbox, ColorInput, defaultScope, Field, hexToRgba, NumberInput, PageScopeField, Radio, resolveScope, SelectInput, TextInput } from './form';
+import {
+  BASE14_OPTIONS,
+  Checkbox,
+  ColorInput,
+  defaultScope,
+  Field,
+  hexToRgba,
+  NumberInput,
+  PageScopeField,
+  Radio,
+  resolveScope,
+  SelectInput,
+  TextInput,
+} from './form';
 import { ImagePicker } from './ImagePicker';
 
 export function WatermarkDialog({ onClose }: { onClose: () => void }) {
@@ -42,16 +55,37 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.watermark.title')} width="md">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.watermark.title')}
+      width="md"
+    >
       <div className="flex flex-col gap-3">
         <div className="flex gap-4">
-          <Radio name="wm" value="text" current={kind} onChange={setKind} label={t('dialogs.watermark.text')} />
-          <Radio name="wm" value="image" current={kind} onChange={setKind} label={t('dialogs.watermark.image')} />
+          <Radio
+            name="wm"
+            value="text"
+            current={kind}
+            onChange={setKind}
+            label={t('dialogs.watermark.text')}
+          />
+          <Radio
+            name="wm"
+            value="image"
+            current={kind}
+            onChange={setKind}
+            label={t('dialogs.watermark.image')}
+          />
         </div>
         {kind === 'text' ? (
           <>
             <Field label={t('dialogs.watermark.textLabel')}>
-              <TextInput value={text} onChange={(e) => setText(e.target.value)} data-testid="watermark-text" />
+              <TextInput
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                data-testid="watermark-text"
+              />
             </Field>
             <div className="grid grid-cols-4 gap-2">
               <Field label={t('dialogs.text.font')} className="col-span-2">
@@ -65,7 +99,11 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           <>
-            <ImagePicker label={t('dialogs.watermark.imageFile')} value={image} onChange={(v) => setImage(v)} />
+            <ImagePicker
+              label={t('dialogs.watermark.imageFile')}
+              value={image}
+              onChange={(v) => setImage(v)}
+            />
             <Field label={t('dialogs.watermark.scale')}>
               <NumberInput value={scale} min={5} max={100} onChange={setScale} />
             </Field>
@@ -82,7 +120,10 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
             <SelectInput
               value={position}
               onChange={setPosition}
-              options={(['center', 'tile', 'top', 'bottom'] as const).map((p) => ({ value: p, label: t(`dialogs.watermark.${p}`) }))}
+              options={(['center', 'tile', 'top', 'bottom'] as const).map((p) => ({
+                value: p,
+                label: t(`dialogs.watermark.${p}`),
+              }))}
             />
           </Field>
         </div>
@@ -91,7 +132,12 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!ready} onClick={() => void submit()} testId="watermark-submit">
+        <Button
+          variant="primary"
+          disabled={!ready}
+          onClick={() => void submit()}
+          testId="watermark-submit"
+        >
           {t('common.apply')}
         </Button>
       </ModalButtons>

@@ -1,27 +1,27 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { TextRun } from "@/engine/text/model/TextRun";
-import { BLACK } from "@/engine/text/model/Color";
-import { writeUtf16 } from "@/engine/text/pdfiumShim";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { TextRun } from '@/engine/text/model/TextRun';
+import { BLACK } from '@/engine/text/model/Color';
+import { writeUtf16 } from '@/engine/text/pdfiumShim';
 import {
   counterPageRotation,
   rotateObjectAbout,
   sanitizeForBase14,
   emitTextLine,
-} from "@/engine/text/commands/editTextHelpers";
-import { fallbackSegments } from "@/engine/fonts/fallback";
-import { emitFallbackTextObject } from "@/engine/text/util/fallbackFont";
+} from '@/engine/text/commands/editTextHelpers';
+import { fallbackSegments } from '@/engine/fonts/fallback';
+import { emitFallbackTextObject } from '@/engine/text/util/fallbackFont';
 import { objectBounds } from '@/engine/pdfium/objects';
 
-const DEFAULT_FAMILY = "Helvetica";
+const DEFAULT_FAMILY = 'Helvetica';
 const DEFAULT_SIZE = 12;
 
 // Create a brand-new text object on the given page at the given page-space
 // point.
 export class InsertTextCommand implements Command {
-  readonly type = "insert-text";
+  readonly type = 'insert-text';
   private readonly pageIndex: number;
   private readonly x: number;
   private readonly y: number;
@@ -30,16 +30,11 @@ export class InsertTextCommand implements Command {
   private createdObjPtr: number;
   private createdObjPtrs: number[] = [];
 
-  constructor(opts: {
-    pageIndex: number;
-    x: number;
-    y: number;
-    text?: string;
-  }) {
+  constructor(opts: { pageIndex: number; x: number; y: number; text?: string }) {
     this.pageIndex = opts.pageIndex;
     this.x = opts.x;
     this.y = opts.y;
-    this.text = opts.text ?? "Text";
+    this.text = opts.text ?? 'Text';
     this.createdRunId = null;
     this.createdObjPtr = 0;
   }
@@ -62,20 +57,36 @@ export class InsertTextCommand implements Command {
       // Retain the single-object layout when one font covers the whole line.
       // Multiple fonts use the same measured advances as ordinary text edits.
       if (fallbackSegments(this.text).length > 1) {
-        ptrs = emitTextLine({ doc, page, text: this.text, x: this.x, y: this.y,
-          fontSize: DEFAULT_SIZE, fill: BLACK, originalFontPtr: 0, outTexts: texts });
+        ptrs = emitTextLine({
+          doc,
+          page,
+          text: this.text,
+          x: this.x,
+          y: this.y,
+          fontSize: DEFAULT_SIZE,
+          fill: BLACK,
+          originalFontPtr: 0,
+          outTexts: texts,
+        });
       } else {
-        const ptr = emitFallbackTextObject(doc, page, this.text, DEFAULT_SIZE, BLACK, this.x, this.y);
-        if (ptr) { ptrs = [ptr]; texts.push(this.text); }
+        const ptr = emitFallbackTextObject(
+          doc,
+          page,
+          this.text,
+          DEFAULT_SIZE,
+          BLACK,
+          this.x,
+          this.y,
+        );
+        if (ptr) {
+          ptrs = [ptr];
+          texts.push(this.text);
+        }
       }
       objPtr = ptrs[0] ?? 0;
     }
     if (!objPtr) {
-      objPtr = m.FPDFPageObj_NewTextObj(
-        doc.docPtr,
-        DEFAULT_FAMILY,
-        DEFAULT_SIZE,
-      );
+      objPtr = m.FPDFPageObj_NewTextObj(doc.docPtr, DEFAULT_FAMILY, DEFAULT_SIZE);
       if (!objPtr) return;
       const textPtr = writeUtf16(m, sanitized);
       try {
@@ -136,8 +147,10 @@ export class InsertTextCommand implements Command {
     }
     if (doc.hostDocument && typeof m.FPDFPageObj_GetBounds === 'function') {
       const boxes = ptrs.map((ptr) => objectBounds(doc.hostDocument!, ptr));
-      const left = Math.min(...boxes.map((b) => b.left)), right = Math.max(...boxes.map((b) => b.right));
-      const bottom = Math.min(...boxes.map((b) => b.bottom)), top = Math.max(...boxes.map((b) => b.top));
+      const left = Math.min(...boxes.map((b) => b.left)),
+        right = Math.max(...boxes.map((b) => b.right));
+      const bottom = Math.min(...boxes.map((b) => b.bottom)),
+        top = Math.max(...boxes.map((b) => b.top));
       run.bounds = { x: left, y: bottom, width: right - left, height: top - bottom };
       if (ptrs.length > 1) run.mergedFromBounds = boxes.map((b) => ({ x: b.left, right: b.right }));
     }

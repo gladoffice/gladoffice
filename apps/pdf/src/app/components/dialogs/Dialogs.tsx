@@ -36,12 +36,18 @@ export function Dialogs() {
   if (!dialog) return null;
   const props = { onClose: close, payload: dialog.payload };
   switch (dialog.kind) {
-    case 'bates': return <BatesDialog {...props} />;
-    case 'html': return <HtmlDialog {...props} />;
-    case 'batch': return <BatchDialog {...props} />;
-    case 'measure': return <MeasureDialog {...props} />;
-    case 'compare': return <CompareDialog {...props} />;
-    case 'trust': return <TrustDialog {...props} />;
+    case 'bates':
+      return <BatesDialog {...props} />;
+    case 'html':
+      return <HtmlDialog {...props} />;
+    case 'batch':
+      return <BatchDialog {...props} />;
+    case 'measure':
+      return <MeasureDialog {...props} />;
+    case 'compare':
+      return <CompareDialog {...props} />;
+    case 'trust':
+      return <TrustDialog {...props} />;
     case 'insertPages':
       return <InsertPagesDialog {...props} />;
     case 'deletePages':

@@ -1,16 +1,16 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { TextRun } from "@/engine/text/model/TextRun";
-import { transformObject } from "@/engine/text/util/objectTransform";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { TextRun } from '@/engine/text/model/TextRun';
+import { transformObject } from '@/engine/text/util/objectTransform';
 
-export type LineAlignMode = "left" | "center-h" | "right";
+export type LineAlignMode = 'left' | 'center-h' | 'right';
 
 // Horizontally align the LINES inside a single multi-line paragraph run
 // relative to each other.
 export class AlignParagraphLinesCommand implements Command {
-  readonly type = "align-paragraph-lines";
+  readonly type = 'align-paragraph-lines';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly mode: LineAlignMode;
@@ -28,10 +28,7 @@ export class AlignParagraphLinesCommand implements Command {
     return run.paragraphLineSlots.length >= 2;
   }
 
-  private lineExtent(
-    run: TextRun,
-    i: number,
-  ): { left: number; right: number } | null {
+  private lineExtent(run: TextRun, i: number): { left: number; right: number } | null {
     const slot = run.paragraphLineSlots[i];
     if (!slot || slot.mergedFromBounds.length === 0) return null;
     let left = Infinity;
@@ -40,9 +37,7 @@ export class AlignParagraphLinesCommand implements Command {
       if (b.x < left) left = b.x;
       if (b.right > right) right = b.right;
     }
-    return Number.isFinite(left) && Number.isFinite(right)
-      ? { left, right }
-      : null;
+    return Number.isFinite(left) && Number.isFinite(right) ? { left, right } : null;
   }
 
   apply(doc: EditorDocument): void {
@@ -51,9 +46,7 @@ export class AlignParagraphLinesCommand implements Command {
     if (!run || !AlignParagraphLinesCommand.canAlign(run)) return;
 
     // Paragraph-wide left/right edge across every line.
-    const extents = run.paragraphLineSlots.map((_, i) =>
-      this.lineExtent(run, i),
-    );
+    const extents = run.paragraphLineSlots.map((_, i) => this.lineExtent(run, i));
     let paraLeft = Infinity;
     let paraRight = -Infinity;
     for (const e of extents) {
@@ -69,9 +62,9 @@ export class AlignParagraphLinesCommand implements Command {
       const e = extents[i];
       if (!e) return 0;
       const dx =
-        this.mode === "left"
+        this.mode === 'left'
           ? paraLeft - e.left
-          : this.mode === "right"
+          : this.mode === 'right'
             ? paraRight - e.right
             : paraCentre - (e.left + e.right) / 2;
       return Math.abs(dx) < 0.01 ? 0 : dx;
@@ -114,7 +107,7 @@ export class AlignParagraphLinesCommand implements Command {
 
   /** Translate one line's glyph objects + its model bounds by dx. */
   private shiftLine(
-    m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+    m: import('@embedpdf/pdfium').WrappedPdfiumModule,
     run: TextRun,
     i: number,
     dx: number,

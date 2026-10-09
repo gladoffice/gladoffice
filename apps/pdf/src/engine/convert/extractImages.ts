@@ -27,7 +27,10 @@ const FORMAT_BGR = 2;
 const FORMAT_BGRX = 3;
 const FORMAT_BGRA = 4;
 
-function bitmapToRgba(m: PdfDocument['m'], bitmap: number): { rgba: Uint8Array; width: number; height: number } | null {
+function bitmapToRgba(
+  m: PdfDocument['m'],
+  bitmap: number,
+): { rgba: Uint8Array; width: number; height: number } | null {
   const width = m.FPDFBitmap_GetWidth(bitmap);
   const height = m.FPDFBitmap_GetHeight(bitmap);
   const stride = m.FPDFBitmap_GetStride(bitmap);
@@ -66,7 +69,11 @@ function bitmapToRgba(m: PdfDocument['m'], bitmap: number): { rgba: Uint8Array; 
 }
 
 /** Extract every image object on `pages` (all pages by default). */
-export async function extractImages(doc: PdfDocument, pages?: number[], onProgress?: (done: number, total: number) => void): Promise<ExtractedImage[]> {
+export async function extractImages(
+  doc: PdfDocument,
+  pages?: number[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<ExtractedImage[]> {
   const m = doc.m;
   const out: ExtractedImage[] = [];
   const list = pages ?? Array.from({ length: doc.pageCount }, (_, i) => i);
@@ -80,12 +87,26 @@ export async function extractImages(doc: PdfDocument, pages?: number[], onProgre
       if (!obj || m.FPDFPageObj_GetType(obj) !== FPDF_PAGEOBJ_IMAGE) continue;
       const meta = withAlloc(m, 28, (p) => {
         if (!m.FPDFImageObj_GetImageMetadata(obj, page, p)) return null;
-        return { width: readU32(m, p), height: readU32(m, p + 4), bpp: readU32(m, p + 16), colorspace: readI32(m, p + 20) };
+        return {
+          width: readU32(m, p),
+          height: readU32(m, p + 4),
+          bpp: readU32(m, p + 16),
+          colorspace: readI32(m, p + 20),
+        };
       });
       if (!meta || !meta.width || !meta.height) continue;
       n++;
-      const filters = Array.from({ length: m.FPDFImageObj_GetImageFilterCount(obj) }, (_, f) => readUtf8(m, (b, l) => m.FPDFImageObj_GetImageFilter(obj, f, b, l)));
-      const jpegOk = filters.length === 1 && filters[0] === 'DCTDecode' && [CS_DEVICEGRAY, CS_DEVICERGB, CS_CALGRAY, CS_CALRGB].includes(meta.colorspace) || (filters.length === 1 && filters[0] === 'DCTDecode' && meta.colorspace === CS_ICCBASED && meta.bpp <= 24);
+      const filters = Array.from({ length: m.FPDFImageObj_GetImageFilterCount(obj) }, (_, f) =>
+        readUtf8(m, (b, l) => m.FPDFImageObj_GetImageFilter(obj, f, b, l)),
+      );
+      const jpegOk =
+        (filters.length === 1 &&
+          filters[0] === 'DCTDecode' &&
+          [CS_DEVICEGRAY, CS_DEVICERGB, CS_CALGRAY, CS_CALRGB].includes(meta.colorspace)) ||
+        (filters.length === 1 &&
+          filters[0] === 'DCTDecode' &&
+          meta.colorspace === CS_ICCBASED &&
+          meta.bpp <= 24);
       if (jpegOk) {
         const len = m.FPDFImageObj_GetImageDataRaw(obj, 0, 0);
         if (len > 0) {
@@ -94,7 +115,15 @@ export async function extractImages(doc: PdfDocument, pages?: number[], onProgre
             return readBytes(m, p, len);
           });
           if (bytes[0] === 0xff && bytes[1] === 0xd8) {
-            out.push({ pageIndex, objectIndex: j, name: `page${pageIndex + 1}-image${n}.jpg`, bytes, width: meta.width, height: meta.height, kind: 'jpeg' });
+            out.push({
+              pageIndex,
+              objectIndex: j,
+              name: `page${pageIndex + 1}-image${n}.jpg`,
+              bytes,
+              width: meta.width,
+              height: meta.height,
+              kind: 'jpeg',
+            });
             continue;
           }
         }
@@ -110,7 +139,15 @@ export async function extractImages(doc: PdfDocument, pages?: number[], onProgre
         const px = bitmapToRgba(m, bitmap);
         if (!px) continue;
         const png = await encodeRgbaAsPng(px);
-        out.push({ pageIndex, objectIndex: j, name: `page${pageIndex + 1}-image${n}.png`, bytes: png, width: px.width, height: px.height, kind: 'png' });
+        out.push({
+          pageIndex,
+          objectIndex: j,
+          name: `page${pageIndex + 1}-image${n}.png`,
+          bytes: png,
+          width: px.width,
+          height: px.height,
+          kind: 'png',
+        });
       } finally {
         m.FPDFBitmap_Destroy(bitmap);
       }

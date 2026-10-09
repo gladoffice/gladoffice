@@ -38,7 +38,7 @@ export interface FontStyleClass {
  * heading.
  */
 export function fontStyleClass(
-  m: ResolverContext["module"],
+  m: ResolverContext['module'],
   fontPtr: number,
 ): FontStyleClass | null {
   const name = readFontName(m, fontPtr);
@@ -65,25 +65,17 @@ const reusableFontCache = new Map<number, boolean>();
  * some other way - but laying out new text on PDFium's numbers alone stacks
  * every glyph on the previous one.
  */
-export function fontIsReusable(
-  m: ResolverContext["module"],
-  fontPtr: number,
-): boolean {
+export function fontIsReusable(m: ResolverContext['module'], fontPtr: number): boolean {
   if (!fontPtr) return false;
   const cached = reusableFontCache.get(fontPtr);
   if (cached !== undefined) return cached;
   const getData = (
     m as unknown as {
-      FPDFFont_GetFontData?: (
-        font: number,
-        buf: number,
-        buflen: number,
-        outLen: number,
-      ) => boolean;
+      FPDFFont_GetFontData?: (font: number, buf: number, buflen: number, outLen: number) => boolean;
     }
   ).FPDFFont_GetFontData;
   // No API to ask with: assume reusable so nothing regresses.
-  if (typeof getData !== "function") {
+  if (typeof getData !== 'function') {
     reusableFontCache.set(fontPtr, true);
     return true;
   }
@@ -93,8 +85,8 @@ export function fontIsReusable(
   let ok = false;
   const out = m.pdfium.wasmExports.malloc(4);
   try {
-    m.pdfium.setValue(out, 0, "i32");
-    ok = getData(fontPtr, 0, 0, out) && m.pdfium.getValue(out, "i32") > 0;
+    m.pdfium.setValue(out, 0, 'i32');
+    ok = getData(fontPtr, 0, 0, out) && m.pdfium.getValue(out, 'i32') > 0;
   } catch {
     ok = false;
   } finally {
@@ -124,18 +116,13 @@ export function findFontForChar(
   const cp = unicodeChar.codePointAt(0);
   if (cp === undefined) return null;
   const m = ctx.module;
-  const want =
-    (likeFontPtr ? fontStyleClass(m, likeFontPtr) : null) ?? likeStyle ?? null;
+  const want = (likeFontPtr ? fontStyleClass(m, likeFontPtr) : null) ?? likeStyle ?? null;
   // The style is part of the answer, so it must be part of the cache key.
-  const styleK = want
-    ? `${want.bold ? "b" : ""}${want.italic ? "i" : ""}|`
-    : "";
+  const styleK = want ? `${want.bold ? 'b' : ''}${want.italic ? 'i' : ''}|` : '';
   // So is the source face: the borrow prefers the run's own family, so two
   // runs of different families must not share an answer.
-  const likeName = likeFontPtr
-    ? baseFontFamily(readFontName(m, likeFontPtr))
-    : undefined;
-  const cacheK = `${ctx.pagePtr}:${styleK}${likeName ?? ""}|${cp}`;
+  const likeName = likeFontPtr ? baseFontFamily(readFontName(m, likeFontPtr)) : undefined;
+  const cacheK = `${ctx.pagePtr}:${styleK}${likeName ?? ''}|${cp}`;
   if (fontForCharCache.has(cacheK)) return fontForCharCache.get(cacheK) ?? null;
   const tpMod = m as unknown as TextPageModule;
   const fontMod = m as unknown as FontReadModule;
@@ -219,7 +206,7 @@ interface FontNameModule {
  */
 function baseFontFamily(name: string | undefined): string | undefined {
   if (!name) return undefined;
-  const family = name.replace(/^[A-Z]{6}\+/, "").split(/[-,]/)[0];
+  const family = name.replace(/^[A-Z]{6}\+/, '').split(/[-,]/)[0];
   return family ? family.toLowerCase() : undefined;
 }
 
@@ -232,10 +219,7 @@ export function _clearFontNameCacheForTests(): void {
 
 // Read a font's /BaseFont name so the backend can disambiguate WHICH font to
 // encode against when two fonts on the page render the same char.
-function readFontName(
-  m: ResolverContext["module"],
-  fontPtr: number,
-): string | undefined {
+function readFontName(m: ResolverContext['module'], fontPtr: number): string | undefined {
   if (!fontPtr) return undefined;
   if (fontNameCache.has(fontPtr)) return fontNameCache.get(fontPtr);
   const name = loadFontName(m, fontPtr);
@@ -243,12 +227,9 @@ function readFontName(
   return name;
 }
 
-function loadFontName(
-  m: ResolverContext["module"],
-  fontPtr: number,
-): string | undefined {
+function loadFontName(m: ResolverContext['module'], fontPtr: number): string | undefined {
   const fn = (m as unknown as FontNameModule).FPDFFont_GetBaseFontName;
-  if (typeof fn !== "function") return undefined;
+  if (typeof fn !== 'function') return undefined;
   try {
     const len = fn(fontPtr, 0, 0);
     if (len <= 1) return undefined;

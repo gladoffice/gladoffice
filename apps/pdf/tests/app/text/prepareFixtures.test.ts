@@ -1,22 +1,22 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { toLatin1 } from "@/engine/text/pdfdoc/bytes";
-import { RawPdf } from "@/engine/text/pdfdoc/raw";
-import { prepareForEditing } from "@/engine/text/pdfdoc/prepareForEditing";
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
+import { RawPdf } from '@/engine/text/pdfdoc/raw';
+import { prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
 
 // Held to the real corpus, not hand-built fixtures: whatever the load-time
 // repair returns must still be the same document.
-const FIXTURES = path.resolve(process.cwd(), "tests/fixtures/stirling");
+const FIXTURES = path.resolve(process.cwd(), 'tests/fixtures/stirling');
 
 const pdfs = readdirSync(FIXTURES)
-  .filter((name) => name.toLowerCase().endsWith(".pdf"))
+  .filter((name) => name.toLowerCase().endsWith('.pdf'))
   .sort();
 
-describe("prepareForEditing over the real fixture corpus", () => {
-  it("finds fixtures to check", () => {
+describe('prepareForEditing over the real fixture corpus', () => {
+  it('finds fixtures to check', () => {
     expect(pdfs.length).toBeGreaterThan(5);
   });
 
@@ -38,14 +38,10 @@ describe("prepareForEditing over the real fixture corpus", () => {
       // And each page's content must still decode to the same operators.
       const pageCount = after?.pageNumbers().length ?? 0;
       for (let i = 0; i < pageCount; i += 1) {
-        const oldContent = await before?.pageContent(
-          before.pageNumberAt(i) ?? 0,
-        );
+        const oldContent = await before?.pageContent(before.pageNumberAt(i) ?? 0);
         const newContent = await after?.pageContent(after.pageNumberAt(i) ?? 0);
         if (!oldContent || !newContent) continue;
-        expect(normalise(toLatin1(newContent))).toBe(
-          normalise(toLatin1(oldContent)),
-        );
+        expect(normalise(toLatin1(newContent))).toBe(normalise(toLatin1(oldContent)));
       }
     });
   }
@@ -53,5 +49,5 @@ describe("prepareForEditing over the real fixture corpus", () => {
 
 /** Whitespace between operators is not significant. */
 function normalise(content: string): string {
-  return content.replace(/\s+/g, " ").trim();
+  return content.replace(/\s+/g, ' ').trim();
 }

@@ -16,8 +16,18 @@ describe('redaction of non-page content', () => {
     let doc = await PdfDocument.open(await makeFixture('text'));
     const rect = { left: 40, bottom: 400, right: 200, top: 430 };
     createAnnotation(doc, 0, { subtype: ANNOT.TEXT, rect, contents: 'PRIVATE_NOTE_SECRET' });
-    createField(doc, 0, { type: FIELD.TEXTFIELD, rect, name: 'PRIVATE_FIELD_NAME', value: 'PRIVATE_FIELD_SECRET' });
-    createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { ...rect, bottom: 200, top: 230 }, name: 'public', value: 'KEEP_VALUE' });
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect,
+      name: 'PRIVATE_FIELD_NAME',
+      value: 'PRIVATE_FIELD_SECRET',
+    });
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { ...rect, bottom: 200, top: 230 },
+      name: 'public',
+      value: 'KEEP_VALUE',
+    });
     const original = doc.save();
     doc.dispose();
     doc = await PdfDocument.open(original);
@@ -43,11 +53,24 @@ describe('redaction of non-page content', () => {
 
   it('removes matching text in remote comments and their nested replies', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
-    const parent = createAnnotation(doc, 0, { subtype: ANNOT.TEXT, rect: { left: 400, bottom: 400, right: 420, top: 420 }, contents: 'A copy of True' });
+    const parent = createAnnotation(doc, 0, {
+      subtype: ANNOT.TEXT,
+      rect: { left: 400, bottom: 400, right: 420, top: 420 },
+      contents: 'A copy of True',
+    });
     const reply = addReply(doc, 0, parent, 'PRIVATE_REPLY');
     addReply(doc, 0, reply, 'PRIVATE_NESTED_REPLY');
-    createAnnotation(doc, 0, { subtype: ANNOT.TEXT, rect: { left: 400, bottom: 200, right: 420, top: 220 }, contents: 'KEEP_COMMENT' });
-    createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 50, bottom: 300, right: 200, top: 330 }, name: 'copy', value: 'True' });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.TEXT,
+      rect: { left: 400, bottom: 200, right: 420, top: 220 },
+      contents: 'KEEP_COMMENT',
+    });
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 50, bottom: 300, right: 200, top: 330 },
+      name: 'copy',
+      value: 'True',
+    });
     markTextRedaction(doc, 0, searchPage(doc, 0, 'True')[0]!.rects);
     applyRedactions(doc);
     const bytes = doc.save();
@@ -61,16 +84,28 @@ describe('redaction of non-page content', () => {
   });
 
   it('removes all widgets of a shared field across pages, including its default value', async () => {
-    const bytes = buildClassicPdf([
-      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [5 0 R] >> >>' },
-      { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
-      { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [6 0 R] >>' },
-      { num: 4, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [7 0 R] >>' },
-      { num: 5, body: '<< /FT /Tx /T (PRIVATE_NAME) /V (PRIVATE_VALUE) /DV 8 0 R /Kids [6 0 R 7 0 R] >>' },
-      { num: 6, body: '<< /Type /Annot /Subtype /Widget /Rect [50 400 200 430] /Parent 5 0 R >>' },
-      { num: 7, body: '<< /Type /Annot /Subtype /Widget /Rect [50 400 200 430] /Parent 5 0 R >>' },
-      { num: 8, body: '(PRIVATE_DEFAULT)' },
-    ], 1);
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [5 0 R] >> >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [6 0 R] >>' },
+        { num: 4, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [7 0 R] >>' },
+        {
+          num: 5,
+          body: '<< /FT /Tx /T (PRIVATE_NAME) /V (PRIVATE_VALUE) /DV 8 0 R /Kids [6 0 R 7 0 R] >>',
+        },
+        {
+          num: 6,
+          body: '<< /Type /Annot /Subtype /Widget /Rect [50 400 200 430] /Parent 5 0 R >>',
+        },
+        {
+          num: 7,
+          body: '<< /Type /Annot /Subtype /Widget /Rect [50 400 200 430] /Parent 5 0 R >>',
+        },
+        { num: 8, body: '(PRIVATE_DEFAULT)' },
+      ],
+      1,
+    );
     const doc = await PdfDocument.open(bytes);
     expect(readFields(doc, 1)[0]?.value).toBe('PRIVATE_VALUE');
     markAreaRedaction(doc, 0, { left: 50, bottom: 400, right: 200, top: 430 });
@@ -86,8 +121,15 @@ describe('redaction of non-page content', () => {
 
   it('uses individual quads, preserving annotations in the gap between them', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
-    createAnnotation(doc, 0, { subtype: ANNOT.SQUARE, rect: { left: 150, bottom: 400, right: 200, top: 450 }, contents: 'KEEP_GAP' });
-    markTextRedaction(doc, 0, [{ left: 20, bottom: 400, right: 80, top: 450 }, { left: 300, bottom: 400, right: 350, top: 450 }]);
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.SQUARE,
+      rect: { left: 150, bottom: 400, right: 200, top: 450 },
+      contents: 'KEEP_GAP',
+    });
+    markTextRedaction(doc, 0, [
+      { left: 20, bottom: 400, right: 80, top: 450 },
+      { left: 300, bottom: 400, right: 350, top: 450 },
+    ]);
     applyRedactions(doc);
     const reopened = await PdfDocument.open(doc.save());
     expect(readAnnotations(reopened, 0)[0]?.contents).toBe('KEEP_GAP');
@@ -104,7 +146,9 @@ describe('redaction of non-page content', () => {
     markTextRedaction(doc, 0, searchPage(doc, 0, 'True')[0]!.rects);
     applyRedactions(doc);
     const saved = doc.save({ incremental: true });
-    expect(Buffer.from(saved.subarray(0, encrypted.length)).equals(Buffer.from(encrypted))).toBe(false);
+    expect(Buffer.from(saved.subarray(0, encrypted.length)).equals(Buffer.from(encrypted))).toBe(
+      false,
+    );
     await expect(PdfDocument.open(saved)).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
     const reopened = await PdfDocument.open(saved, 'open');
     expect(isEncrypted(reopened)).toBe(true);

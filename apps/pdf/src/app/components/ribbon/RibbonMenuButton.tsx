@@ -23,12 +23,28 @@ export interface RibbonMenuButtonProps {
 }
 
 /** A ribbon button that opens a dropdown of actions. */
-export function RibbonMenuButton({ icon, label, entries, disabled, size = 'large', hint, testId }: RibbonMenuButtonProps) {
+export function RibbonMenuButton({
+  icon,
+  label,
+  entries,
+  disabled,
+  size = 'large',
+  hint,
+  testId,
+}: RibbonMenuButtonProps) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild disabled={disabled}>
         <div>
-          <RibbonButton icon={icon} label={label} size={size} disabled={disabled} hint={hint} menu testId={testId} />
+          <RibbonButton
+            icon={icon}
+            label={label}
+            size={size}
+            disabled={disabled}
+            hint={hint}
+            menu
+            testId={testId}
+          />
         </div>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

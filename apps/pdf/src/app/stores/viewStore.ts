@@ -17,16 +17,46 @@ export type AnnotTool =
   | 'ink'
   | 'eraser'
   | 'stamp';
-export type FormTool = 'field-text' | 'field-checkbox' | 'field-radio' | 'field-combo' | 'field-list' | 'field-button' | 'field-signature';
+export type FormTool =
+  | 'field-text'
+  | 'field-checkbox'
+  | 'field-radio'
+  | 'field-combo'
+  | 'field-list'
+  | 'field-button'
+  | 'field-signature';
 export type ProtectTool = 'sign' | 'redact-text' | 'redact-area';
-export type Tool = 'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool | FormTool | ProtectTool;
+export type Tool =
+  'hand' | 'select' | 'edit' | 'addText' | 'link' | 'crop' | AnnotTool | FormTool | ProtectTool;
 /** Tools that drag a rectangle on the page stage. */
 export const RECT_TOOLS: readonly Tool[] = ['link', 'sign', 'redact-area'];
 export function isFormTool(t: Tool): t is FormTool {
   return t.startsWith('field-');
 }
-export const ANNOT_TOOLS: readonly AnnotTool[] = ['highlight', 'underline', 'strikeout', 'squiggly', 'note', 'textbox', 'callout', 'rect', 'ellipse', 'line', 'arrow', 'polygon', 'polyline', 'ink', 'eraser', 'stamp'];
-export const MARKUP_TOOLS: readonly AnnotTool[] = ['highlight', 'underline', 'strikeout', 'squiggly'];
+export const ANNOT_TOOLS: readonly AnnotTool[] = [
+  'highlight',
+  'underline',
+  'strikeout',
+  'squiggly',
+  'note',
+  'textbox',
+  'callout',
+  'rect',
+  'ellipse',
+  'line',
+  'arrow',
+  'polygon',
+  'polyline',
+  'ink',
+  'eraser',
+  'stamp',
+];
+export const MARKUP_TOOLS: readonly AnnotTool[] = [
+  'highlight',
+  'underline',
+  'strikeout',
+  'squiggly',
+];
 export function isAnnotTool(t: Tool): t is AnnotTool {
   return (ANNOT_TOOLS as readonly string[]).includes(t);
 }
@@ -131,7 +161,9 @@ export const useViewStore = create<ViewState>((set, get) => ({
   selectPage(index, mode) {
     const { selectedPages, currentPage } = get();
     if (mode === 'toggle') {
-      const next = selectedPages.includes(index) ? selectedPages.filter((p) => p !== index) : [...selectedPages, index];
+      const next = selectedPages.includes(index)
+        ? selectedPages.filter((p) => p !== index)
+        : [...selectedPages, index];
       set({ selectedPages: next.sort((a, b) => a - b) });
     } else if (mode === 'range') {
       const anchor = selectedPages.length ? selectedPages[0]! : currentPage;

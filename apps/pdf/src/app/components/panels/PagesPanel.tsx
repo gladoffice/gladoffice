@@ -26,7 +26,18 @@ interface ThumbProps {
   onDrop: (e: React.DragEvent) => void;
 }
 
-const Thumb = memo(function Thumb({ info, revision, current, selected, dropBefore, dropAfter, onClick, onDragStart, onDragOver, onDrop }: ThumbProps) {
+const Thumb = memo(function Thumb({
+  info,
+  revision,
+  current,
+  selected,
+  dropBefore,
+  dropAfter,
+  onClick,
+  onDragStart,
+  onDragOver,
+  onDrop,
+}: ThumbProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(false);
   const height = Math.round((THUMB_WIDTH * info.height) / info.width);
@@ -34,9 +45,12 @@ const Thumb = memo(function Thumb({ info, revision, current, selected, dropBefor
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
-    const io = new IntersectionObserver((entries) => setVisible(entries.some((e) => e.isIntersecting)), {
-      rootMargin: '300px 0px',
-    });
+    const io = new IntersectionObserver(
+      (entries) => setVisible(entries.some((e) => e.isIntersecting)),
+      {
+        rootMargin: '300px 0px',
+      },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -51,7 +65,11 @@ const Thumb = memo(function Thumb({ info, revision, current, selected, dropBefor
     enqueueRender(key, 2, () => {
       const doc = useDocumentStore.getState().doc;
       if (!doc || doc.isDisposed) return null;
-      return renderThumbnail(doc, info.index, THUMB_WIDTH * Math.min(2, window.devicePixelRatio || 1));
+      return renderThumbnail(
+        doc,
+        info.index,
+        THUMB_WIDTH * Math.min(2, window.devicePixelRatio || 1),
+      );
     })
       .then((bmp) => {
         const c = canvasRef.current;
@@ -70,7 +88,13 @@ const Thumb = memo(function Thumb({ info, revision, current, selected, dropBefor
 
   return (
     <div
-      className={clsx('relative', dropBefore && 'before:absolute before:-top-1 before:left-2 before:right-2 before:h-0.5 before:bg-blue-600', dropAfter && 'after:absolute after:-bottom-1 after:left-2 after:right-2 after:h-0.5 after:bg-blue-600')}
+      className={clsx(
+        'relative',
+        dropBefore &&
+          'before:absolute before:-top-1 before:left-2 before:right-2 before:h-0.5 before:bg-blue-600',
+        dropAfter &&
+          'after:absolute after:-bottom-1 after:left-2 after:right-2 after:h-0.5 after:bg-blue-600',
+      )}
       draggable
       onDragStart={onDragStart}
       onDragOver={onDragOver}
@@ -88,7 +112,11 @@ const Thumb = memo(function Thumb({ info, revision, current, selected, dropBefor
       >
         <canvas
           ref={canvasRef}
-          className={clsx('bg-white shadow', (selected || current) && 'ring-2', selected ? 'ring-blue-500' : current ? 'ring-slate-400' : '')}
+          className={clsx(
+            'bg-white shadow',
+            (selected || current) && 'ring-2',
+            selected ? 'ring-blue-500' : current ? 'ring-slate-400' : '',
+          )}
           style={{ width: THUMB_WIDTH, height }}
         />
         <span className="text-[11px] text-slate-600">{info.label ?? info.index + 1}</span>
@@ -97,7 +125,15 @@ const Thumb = memo(function Thumb({ info, revision, current, selected, dropBefor
   );
 });
 
-function MenuItem({ label, onSelect, disabled }: { label: string; onSelect: () => void; disabled?: boolean }) {
+function MenuItem({
+  label,
+  onSelect,
+  disabled,
+}: {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+}) {
   return (
     <ContextMenu.Item
       disabled={disabled}
@@ -128,7 +164,8 @@ export function PagesPanel() {
   }, [currentPage]);
 
   const draggedPages = (index: number) => (selectedPages.includes(index) ? selectedPages : [index]);
-  const menuTargets = () => (menuPage === null ? [] : selectedPages.includes(menuPage) ? selectedPages : [menuPage]);
+  const menuTargets = () =>
+    menuPage === null ? [] : selectedPages.includes(menuPage) ? selectedPages : [menuPage];
 
   return (
     <ContextMenu.Root onOpenChange={(open) => !open && setMenuPage(null)}>
@@ -151,7 +188,10 @@ export function PagesPanel() {
                 dropBefore={dropAt === i}
                 dropAfter={dropAt === pages.length && i === pages.length - 1}
                 onClick={(e) => {
-                  selectPage(i, e.ctrlKey || e.metaKey ? 'toggle' : e.shiftKey ? 'range' : 'single');
+                  selectPage(
+                    i,
+                    e.ctrlKey || e.metaKey ? 'toggle' : e.shiftKey ? 'range' : 'single',
+                  );
                   if (!e.ctrlKey && !e.metaKey && !e.shiftKey) goToPage(i);
                 }}
                 onDragStart={(e) => {
@@ -183,16 +223,40 @@ export function PagesPanel() {
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content className="z-50 min-w-[200px] rounded-md border border-slate-200 bg-white p-1 shadow-xl">
-          <MenuItem label={t('layout.menu.rotateRight')} onSelect={() => void pageActions.rotate(menuTargets(), 1)} />
-          <MenuItem label={t('layout.menu.rotateLeft')} onSelect={() => void pageActions.rotate(menuTargets(), -1)} />
-          <MenuItem label={t('layout.menu.rotate180')} onSelect={() => void pageActions.rotate(menuTargets(), 2)} />
+          <MenuItem
+            label={t('layout.menu.rotateRight')}
+            onSelect={() => void pageActions.rotate(menuTargets(), 1)}
+          />
+          <MenuItem
+            label={t('layout.menu.rotateLeft')}
+            onSelect={() => void pageActions.rotate(menuTargets(), -1)}
+          />
+          <MenuItem
+            label={t('layout.menu.rotate180')}
+            onSelect={() => void pageActions.rotate(menuTargets(), 2)}
+          />
           <ContextMenu.Separator className="my-1 h-px bg-slate-200" />
-          <MenuItem label={t('layout.menu.insertBefore')} onSelect={() => void pageActions.insertBlank(menuPage ?? 0)} />
-          <MenuItem label={t('layout.menu.insertAfter')} onSelect={() => void pageActions.insertBlank((menuPage ?? 0) + 1)} />
-          <MenuItem label={t('layout.menu.insertFile')} onSelect={() => void pageActions.insertFromFile((menuPage ?? 0) + 1)} />
-          <MenuItem label={t('layout.menu.duplicate')} onSelect={() => void pageActions.duplicate(menuTargets())} />
+          <MenuItem
+            label={t('layout.menu.insertBefore')}
+            onSelect={() => void pageActions.insertBlank(menuPage ?? 0)}
+          />
+          <MenuItem
+            label={t('layout.menu.insertAfter')}
+            onSelect={() => void pageActions.insertBlank((menuPage ?? 0) + 1)}
+          />
+          <MenuItem
+            label={t('layout.menu.insertFile')}
+            onSelect={() => void pageActions.insertFromFile((menuPage ?? 0) + 1)}
+          />
+          <MenuItem
+            label={t('layout.menu.duplicate')}
+            onSelect={() => void pageActions.duplicate(menuTargets())}
+          />
           <ContextMenu.Separator className="my-1 h-px bg-slate-200" />
-          <MenuItem label={t('layout.menu.extract')} onSelect={() => openDialog('extractPages', { pages: menuTargets() })} />
+          <MenuItem
+            label={t('layout.menu.extract')}
+            onSelect={() => openDialog('extractPages', { pages: menuTargets() })}
+          />
           <MenuItem
             label={t('layout.menu.delete')}
             disabled={pages.length <= 1}

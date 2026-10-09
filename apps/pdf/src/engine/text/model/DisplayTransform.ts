@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 
 /** Maps a page's raw PDF object coordinates to "display-PDF" space. */
 export interface DisplayTransformData {
@@ -77,19 +77,11 @@ export class DisplayTransform implements DisplayTransformData {
     this.displayWidth = d.displayWidth;
     this.displayHeight = d.displayHeight;
     this.isIdentity =
-      this.a === 1 &&
-      this.b === 0 &&
-      this.c === 0 &&
-      this.d === 1 &&
-      this.e === 0 &&
-      this.f === 0;
+      this.a === 1 && this.b === 0 && this.c === 0 && this.d === 1 && this.e === 0 && this.f === 0;
   }
 
   /** Identity for a page of the given display size (CropBox==MediaBox, no rotate). */
-  static identity(
-    displayWidth: number,
-    displayHeight: number,
-  ): DisplayTransform {
+  static identity(displayWidth: number, displayHeight: number): DisplayTransform {
     const dw = Number.isFinite(displayWidth) ? displayWidth : 0;
     const dh = Number.isFinite(displayHeight) ? displayHeight : 0;
     return new DisplayTransform({
@@ -180,10 +172,7 @@ export class DisplayTransform implements DisplayTransformData {
     const mod = m as unknown as CropBoxModule;
     const box = readBox(m, mod, pagePtr);
     if (!box) return DisplayTransform.identity(displayWidth, displayHeight);
-    const rotate = callSafely(
-      () => (mod.FPDFPage_GetRotation?.(pagePtr) ?? 0) & 3,
-      0,
-    );
+    const rotate = callSafely(() => (mod.FPDFPage_GetRotation?.(pagePtr) ?? 0) & 3, 0);
     return DisplayTransform.fromCropAndRotate(
       box.left,
       box.bottom,
@@ -278,12 +267,7 @@ function callSafely<T>(run: () => T, fallback: T): T {
   }
 }
 
-function boxOrNull(
-  left: number,
-  bottom: number,
-  right: number,
-  top: number,
-): PageBox | null {
+function boxOrNull(left: number, bottom: number, right: number, top: number): PageBox | null {
   if (
     !Number.isFinite(left) ||
     !Number.isFinite(bottom) ||
@@ -296,12 +280,7 @@ function boxOrNull(
   return { left, bottom, right, top };
 }
 
-function normaliseBox(
-  left: number,
-  bottom: number,
-  right: number,
-  top: number,
-): PageBox | null {
+function normaliseBox(left: number, bottom: number, right: number, top: number): PageBox | null {
   return boxOrNull(
     Math.min(left, right),
     Math.min(bottom, top),
@@ -319,11 +298,7 @@ function intersectBoxes(a: PageBox, b: PageBox): PageBox | null {
   );
 }
 
-function readBox(
-  m: WrappedPdfiumModule,
-  mod: CropBoxModule,
-  pagePtr: number,
-): PageBox | null {
+function readBox(m: WrappedPdfiumModule, mod: CropBoxModule, pagePtr: number): PageBox | null {
   const exports = m.pdfium.wasmExports as unknown as {
     malloc: (n: number) => number;
     free: (p: number) => void;
@@ -331,21 +306,16 @@ function readBox(
   const buf = exports.malloc(16);
   if (!buf) return null;
   try {
-    const slot = (i: number): number => m.pdfium.getValue(buf + i * 4, "float");
+    const slot = (i: number): number => m.pdfium.getValue(buf + i * 4, 'float');
     const bounding = mod.FPDF_GetPageBoundingBox;
     if (bounding) {
       const ok = callSafely(() => !!bounding(pagePtr, buf), false);
-      const effective = ok
-        ? normaliseBox(slot(0), slot(3), slot(2), slot(1))
-        : null;
+      const effective = ok ? normaliseBox(slot(0), slot(3), slot(2), slot(1)) : null;
       if (effective) return effective;
     }
     const readRect = (fn?: BoxReader): PageBox | null => {
       if (!fn) return null;
-      const ok = callSafely(
-        () => !!fn(pagePtr, buf, buf + 4, buf + 8, buf + 12),
-        false,
-      );
+      const ok = callSafely(() => !!fn(pagePtr, buf, buf + 4, buf + 8, buf + 12), false);
       if (!ok) return null;
       return normaliseBox(slot(0), slot(1), slot(2), slot(3));
     };

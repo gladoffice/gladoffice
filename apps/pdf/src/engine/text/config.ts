@@ -39,12 +39,20 @@ export function setRegionalFontSource(region: CjkRegion, source: FallbackFontSou
   else regionalFonts.set(region, { ...source });
 }
 export function getRegionalFontSource(region: CjkRegion): FallbackFontSource {
-  return region === 'SC' ? cjkFallback : regionalFonts.get(region) ?? cjkFallback;
+  return region === 'SC' ? cjkFallback : (regionalFonts.get(region) ?? cjkFallback);
 }
-export function setRareHanFontSource(source: FallbackFontSource): void { rareHan = { ...source }; }
-export function getRareHanFontSource(): FallbackFontSource { return rareHan; }
-export function setCjkRegion(region: CjkRegion): void { cjkRegion = region; }
-export function getCjkRegion(): CjkRegion { return cjkRegion; }
+export function setRareHanFontSource(source: FallbackFontSource): void {
+  rareHan = { ...source };
+}
+export function getRareHanFontSource(): FallbackFontSource {
+  return rareHan;
+}
+export function setCjkRegion(region: CjkRegion): void {
+  cjkRegion = region;
+}
+export function getCjkRegion(): CjkRegion {
+  return cjkRegion;
+}
 
 /** Kept for ported code that prefixed asset URLs; assets are resolved through `FallbackFontSource.url` now. */
 export const BASE_PATH = '';

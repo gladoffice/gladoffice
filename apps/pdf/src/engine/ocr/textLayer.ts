@@ -13,7 +13,11 @@ export type ImageRotation = 0 | 1 | 2 | 3;
  * bottom-left, y up) to displayed page space, when the bitmap was rendered
  * with an extra quarter-turn rotation `r` (clockwise, PDFium convention).
  */
-function imageToDisplayMatrix(r: ImageRotation, W: number, H: number): [number, number, number, number, number, number] {
+function imageToDisplayMatrix(
+  r: ImageRotation,
+  W: number,
+  H: number,
+): [number, number, number, number, number, number] {
   switch (r) {
     case 1:
       return [0, 1, -1, 0, W, 0];
@@ -30,7 +34,13 @@ function imageToDisplayMatrix(r: ImageRotation, W: number, H: number): [number, 
  * Add invisible text for `words` recognised on a rendering of the page
  * (optionally rendered with an extra rotation). Returns the number of words placed.
  */
-export function addInvisibleText(doc: PdfDocument, pageIndex: number, words: OcrWord[], image: { width: number; height: number; rotation?: ImageRotation }, minConfidence = 0): number {
+export function addInvisibleText(
+  doc: PdfDocument,
+  pageIndex: number,
+  words: OcrWord[],
+  image: { width: number; height: number; rotation?: ImageRotation },
+  minConfidence = 0,
+): number {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
   const r = image.rotation ?? 0;
@@ -50,7 +60,12 @@ export function addInvisibleText(doc: PdfDocument, pageIndex: number, words: Ocr
     const bottom = imgH - w.y1 * sy;
     if (width <= 0.1 || height <= 0.1) continue;
     const size = Math.max(1, height);
-    const objects = createTextObjects(doc, w.text, { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } }, { x: 0, y: 0, anchor: 'left' });
+    const objects = createTextObjects(
+      doc,
+      w.text,
+      { font: 'Helvetica', size, color: { r: 0, g: 0, b: 0, a: 255 } },
+      { x: 0, y: 0, anchor: 'left' },
+    );
     if (!objects.length) continue;
     const bounds = objectsBounds(doc, objects);
     const natural = bounds.right - bounds.left;
@@ -61,11 +76,19 @@ export function addInvisibleText(doc: PdfDocument, pageIndex: number, words: Ocr
     const scaleX = width / natural;
     // Fit the ink box to the word box (displayed space), then map to page space.
     for (const obj of objects) {
-    m.FPDFPageObj_Transform(obj, scaleX, 0, 0, 1, left - bounds.left * scaleX, bottom - bounds.bottom);
-    if (r) m.FPDFPageObj_Transform(obj, ra, rb, rc, rd, re, rf);
-    m.FPDFPageObj_Transform(obj, a, b, c, d, e, f);
-    m.FPDFTextObj_SetTextRenderMode(obj, TEXT_RENDER_MODE_INVISIBLE);
-    insertObject(doc, pageIndex, obj);
+      m.FPDFPageObj_Transform(
+        obj,
+        scaleX,
+        0,
+        0,
+        1,
+        left - bounds.left * scaleX,
+        bottom - bounds.bottom,
+      );
+      if (r) m.FPDFPageObj_Transform(obj, ra, rb, rc, rd, re, rf);
+      m.FPDFPageObj_Transform(obj, a, b, c, d, e, f);
+      m.FPDFTextObj_SetTextRenderMode(obj, TEXT_RENDER_MODE_INVISIBLE);
+      insertObject(doc, pageIndex, obj);
     }
     placed++;
   }

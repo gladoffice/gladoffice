@@ -17,7 +17,9 @@ const PADDING = 24;
 const NEAR_FACTOR = 1;
 
 function useDevicePixelRatio(): number {
-  const [dpr, setDpr] = useState(() => (typeof window !== 'undefined' ? window.devicePixelRatio : 1));
+  const [dpr, setDpr] = useState(() =>
+    typeof window !== 'undefined' ? window.devicePixelRatio : 1,
+  );
   useEffect(() => {
     const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
     const onChange = () => setDpr(window.devicePixelRatio);
@@ -162,7 +164,13 @@ export function PageStage() {
   // Rectangle tools (link, sign, redact area): drag a box on a page.
   const rectTool = RECT_TOOLS.includes(tool);
   const band = useRef<{ page: number; el: HTMLElement; x0: number; y0: number } | null>(null);
-  const [bandRect, setBandRect] = useState<{ page: number; left: number; top: number; width: number; height: number } | null>(null);
+  const [bandRect, setBandRect] = useState<{
+    page: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
     if (rectTool && e.button === 0) {
       const pageEl = (e.target as HTMLElement).closest<HTMLElement>('[data-page]');
@@ -177,15 +185,20 @@ export function PageStage() {
     }
     if (!editing && !rectTool && e.button === 0) {
       // A press on bare page (not on an annotation hit box) clears the annotation selection.
-      const onAnnot = (e.target as HTMLElement).closest('[data-testid^="annot-"], [data-testid^="field-"], textarea, input, select');
-      if (!onAnnot && useAnnotationStore.getState().selected) useAnnotationStore.getState().select(null);
+      const onAnnot = (e.target as HTMLElement).closest(
+        '[data-testid^="annot-"], [data-testid^="field-"], textarea, input, select',
+      );
+      if (!onAnnot && useAnnotationStore.getState().selected)
+        useAnnotationStore.getState().select(null);
       if (!onAnnot && useFormStore.getState().selected) useFormStore.getState().select(null);
     }
     if (editing) {
       // A plain press on bare page clears the selection; shift extends and
       // ctrl/cmd+shift starts the marquee, neither may wipe what it adds to.
       const target = e.target as HTMLElement;
-      const onObject = target.closest('[data-testid^="pdf-editor-run-"], [data-testid^="pdf-editor-image-"], [contenteditable="true"]');
+      const onObject = target.closest(
+        '[data-testid^="pdf-editor-run-"], [data-testid^="pdf-editor-image-"], [contenteditable="true"]',
+      );
       if (!onObject && !e.shiftKey) editorStore.selection.clear();
       return;
     }
@@ -200,7 +213,13 @@ export function PageStage() {
       const r = band.current.el.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
-      setBandRect({ page: band.current.page, left: Math.min(x, band.current.x0), top: Math.min(y, band.current.y0), width: Math.abs(x - band.current.x0), height: Math.abs(y - band.current.y0) });
+      setBandRect({
+        page: band.current.page,
+        left: Math.min(x, band.current.x0),
+        top: Math.min(y, band.current.y0),
+        width: Math.abs(x - band.current.x0),
+        height: Math.abs(y - band.current.y0),
+      });
       return;
     }
     if (!drag.current) return;
@@ -216,7 +235,17 @@ export function PageStage() {
       const doc = useDocumentStore.getState().doc;
       if (!doc) return;
       const big = bandRect.width > 4 && bandRect.height > 4;
-      const rect = big ? deviceRectToPage(doc, b.page, bandRect.left, bandRect.top, bandRect.left + bandRect.width, bandRect.top + bandRect.height, zoom) : undefined;
+      const rect = big
+        ? deviceRectToPage(
+            doc,
+            b.page,
+            bandRect.left,
+            bandRect.top,
+            bandRect.left + bandRect.width,
+            bandRect.top + bandRect.height,
+            zoom,
+          )
+        : undefined;
       if (tool === 'link') {
         if (rect) useUiStore.getState().openDialog('link', { pageIndex: b.page, rect });
       } else if (tool === 'sign') {
@@ -260,8 +289,18 @@ export function PageStage() {
             <div key={info.index} className="absolute left-0 right-0" style={{ top }}>
               {bandRect && bandRect.page === info.index && (
                 <div
-                  className={clsx('pointer-events-none absolute z-20 border-2', tool === 'redact-area' ? 'border-red-600 bg-red-600/10' : 'border-blue-500 bg-blue-500/10')}
-                  style={{ left: `calc(50% - ${Math.round(info.width * zoom) / 2}px + ${bandRect.left}px)`, top: bandRect.top, width: bandRect.width, height: bandRect.height }}
+                  className={clsx(
+                    'pointer-events-none absolute z-20 border-2',
+                    tool === 'redact-area'
+                      ? 'border-red-600 bg-red-600/10'
+                      : 'border-blue-500 bg-blue-500/10',
+                  )}
+                  style={{
+                    left: `calc(50% - ${Math.round(info.width * zoom) / 2}px + ${bandRect.left}px)`,
+                    top: bandRect.top,
+                    width: bandRect.width,
+                    height: bandRect.height,
+                  }}
                 />
               )}
               <PageView

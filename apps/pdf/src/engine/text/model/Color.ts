@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { RGBA } from "@/engine/text/types";
+import type { RGBA } from '@/engine/text/types';
 
 export const BLACK: RGBA = { r: 0, g: 0, b: 0, a: 255 };
 export const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 255 };
@@ -8,7 +8,7 @@ export const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 255 };
 /** Parse a `#rrggbb`, `#rrggbbaa`, or `rgb(...)` string. Returns null on failure. */
 export function parseCssColor(value: string): RGBA | null {
   const trimmed = value.trim();
-  if (trimmed.startsWith("#")) {
+  if (trimmed.startsWith('#')) {
     const hex = trimmed.slice(1);
     if (hex.length === 6 || hex.length === 8) {
       const r = parseInt(hex.slice(0, 2), 16);
@@ -21,9 +21,7 @@ export function parseCssColor(value: string): RGBA | null {
     }
     return null;
   }
-  const m = trimmed.match(
-    /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*(\d*\.?\d+))?\s*\)$/i,
-  );
+  const m = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*(\d*\.?\d+))?\s*\)$/i);
   if (m) {
     const r = Number(m[1]);
     const g = Number(m[2]);
@@ -39,7 +37,7 @@ export function toCssHex(color: RGBA): string {
   const hex = (n: number) =>
     Math.max(0, Math.min(255, Math.round(n)))
       .toString(16)
-      .padStart(2, "0");
+      .padStart(2, '0');
   return `#${hex(color.r)}${hex(color.g)}${hex(color.b)}`;
 }
 

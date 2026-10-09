@@ -72,7 +72,9 @@ function trimCanvas(src: HTMLCanvasElement): string {
   const out = document.createElement('canvas');
   out.width = maxX - minX + 1 + pad * 2;
   out.height = maxY - minY + 1 + pad * 2;
-  out.getContext('2d')!.drawImage(src, minX - pad, minY - pad, out.width, out.height, 0, 0, out.width, out.height);
+  out
+    .getContext('2d')!
+    .drawImage(src, minX - pad, minY - pad, out.width, out.height, 0, 0, out.width, out.height);
   return out.toDataURL('image/png');
 }
 
@@ -97,7 +99,10 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
 
   const pos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) * e.currentTarget.width) / r.width, y: ((e.clientY - r.top) * e.currentTarget.height) / r.height };
+    return {
+      x: ((e.clientX - r.left) * e.currentTarget.width) / r.width,
+      y: ((e.clientY - r.top) * e.currentTarget.height) / r.height,
+    };
   };
 
   const current = (): string | null => {
@@ -108,7 +113,8 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
       c.width = 1200;
       c.height = 300;
       const ctx = c.getContext('2d')!;
-      ctx.font = 'italic 150px "Segoe Script", "Brush Script MT", "Apple Chancery", "URW Chancery L", cursive';
+      ctx.font =
+        'italic 150px "Segoe Script", "Brush Script MT", "Apple Chancery", "URW Chancery L", cursive';
       ctx.fillStyle = color;
       ctx.textBaseline = 'middle';
       ctx.fillText(typed, 30, 150);
@@ -120,7 +126,10 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
   const place = async (dataUrl: string, remember: boolean) => {
     const image = await dataUrlToImage(dataUrl);
     if (remember) {
-      const next = [{ id: makeId(), dataUrl, width: image.width, height: image.height }, ...saved.filter((s) => s.dataUrl !== dataUrl)];
+      const next = [
+        { id: makeId(), dataUrl, width: image.width, height: image.height },
+        ...saved.filter((s) => s.dataUrl !== dataUrl),
+      ];
       persist(next);
       setSaved(next);
     }
@@ -143,13 +152,30 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
   };
 
   const tabBtn = (id: typeof tab, label: string) => (
-    <button type="button" onClick={() => setTab(id)} className={clsx('rounded-t px-3 py-1 text-[13px]', tab === id ? 'border border-b-0 border-slate-300 bg-white font-medium' : 'text-slate-600 hover:bg-slate-100')} data-testid={`quicksign-tab-${id}`}>
+    <button
+      type="button"
+      onClick={() => setTab(id)}
+      className={clsx(
+        'rounded-t px-3 py-1 text-[13px]',
+        tab === id
+          ? 'border border-b-0 border-slate-300 bg-white font-medium'
+          : 'text-slate-600 hover:bg-slate-100',
+      )}
+      data-testid={`quicksign-tab-${id}`}
+    >
       {label}
     </button>
   );
 
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('quickSign.title')} description={t('quickSign.hint')} width="md" testId="quicksign-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('quickSign.title')}
+      description={t('quickSign.hint')}
+      width="md"
+      testId="quicksign-dialog"
+    >
       <div className="flex gap-1 border-b border-slate-300">
         {tabBtn('draw', t('quickSign.draw'))}
         {tabBtn('type', t('quickSign.type'))}
@@ -190,7 +216,13 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
             />
             <div className="mt-2 flex items-center gap-3">
               <label className="flex items-center gap-1 text-[12px] text-slate-600">
-                {t('dialogs.text.color')} <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-6 w-8" />
+                {t('dialogs.text.color')}{' '}
+                <input
+                  type="color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="h-6 w-8"
+                />
               </label>
               <Button
                 onClick={() => {
@@ -207,29 +239,62 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
         {tab === 'type' && (
           <div className="flex flex-col gap-2">
             <Field label={t('quickSign.typeLabel')}>
-              <TextInput value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Jane Doe" data-testid="quicksign-typed" autoFocus />
+              <TextInput
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                placeholder="Jane Doe"
+                data-testid="quicksign-typed"
+                autoFocus
+              />
             </Field>
-            <div className="pdf-paper flex h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4" style={{ fontFamily: '"Segoe Script", "Brush Script MT", "Apple Chancery", cursive', fontStyle: 'italic', fontSize: 40, color }}>
+            <div
+              className="pdf-paper flex h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4"
+              style={{
+                fontFamily: '"Segoe Script", "Brush Script MT", "Apple Chancery", cursive',
+                fontStyle: 'italic',
+                fontSize: 40,
+                color,
+              }}
+            >
               {typed || <span className="text-base text-slate-300">{t('quickSign.preview')}</span>}
             </div>
             <label className="flex items-center gap-1 text-[12px] text-slate-600">
-              {t('dialogs.text.color')} <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-6 w-8" />
+              {t('dialogs.text.color')}{' '}
+              <input
+                type="color"
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+                className="h-6 w-8"
+              />
             </label>
           </div>
         )}
         {tab === 'image' && (
           <div className="flex flex-col items-start gap-2">
             <Button onClick={() => void pickImage()}>{t('common.browse')}</Button>
-            {imageUrl && <img src={imageUrl} alt="" className="pdf-paper max-h-[120px] rounded border border-slate-300 bg-white" />}
+            {imageUrl && (
+              <img
+                src={imageUrl}
+                alt=""
+                className="pdf-paper max-h-[120px] rounded border border-slate-300 bg-white"
+              />
+            )}
           </div>
         )}
         {saved.length > 0 && (
           <div className="mt-3">
-            <div className="mb-1 text-[11px] uppercase tracking-wide text-slate-500">{t('quickSign.saved')}</div>
+            <div className="mb-1 text-[11px] uppercase tracking-wide text-slate-500">
+              {t('quickSign.saved')}
+            </div>
             <div className="flex flex-wrap gap-2">
               {saved.map((s) => (
                 <div key={s.id} className="group relative">
-                  <button type="button" className="pdf-paper h-12 rounded border border-slate-300 bg-white px-2 hover:border-blue-500" onClick={() => void place(s.dataUrl, false)} title={t('quickSign.use')}>
+                  <button
+                    type="button"
+                    className="pdf-paper h-12 rounded border border-slate-300 bg-white px-2 hover:border-blue-500"
+                    onClick={() => void place(s.dataUrl, false)}
+                    title={t('quickSign.use')}
+                  >
                     <img src={s.dataUrl} alt="" className="h-full" />
                   </button>
                   <button

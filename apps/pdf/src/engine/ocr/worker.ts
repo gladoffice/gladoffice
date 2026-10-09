@@ -28,12 +28,17 @@ export interface OcrAssets {
   cacheMethod?: string;
 }
 
-export async function createOcrWorker(langs: string[], assets: OcrAssets = {}, onProgress?: (p: OcrProgress) => void): Promise<Worker> {
+export async function createOcrWorker(
+  langs: string[],
+  assets: OcrAssets = {},
+  onProgress?: (p: OcrProgress) => void,
+): Promise<Worker> {
   if (!assets.langPath) throw new Error('OCR language data path is not configured');
   const options: Record<string, unknown> = {
     gzip: true,
     langPath: assets.langPath,
-    logger: (msg: { status: string; progress: number }) => onProgress?.({ status: msg.status, progress: msg.progress }),
+    logger: (msg: { status: string; progress: number }) =>
+      onProgress?.({ status: msg.status, progress: msg.progress }),
   };
   if (assets.workerPath) options.workerPath = assets.workerPath;
   if (assets.corePath) options.corePath = assets.corePath;
@@ -42,13 +47,18 @@ export async function createOcrWorker(langs: string[], assets: OcrAssets = {}, o
 }
 
 function imageInput(png: Uint8Array): Blob | Buffer {
-  if (typeof window !== 'undefined' && typeof Blob !== 'undefined') return new Blob([png as BlobPart], { type: 'image/png' });
+  if (typeof window !== 'undefined' && typeof Blob !== 'undefined')
+    return new Blob([png as BlobPart], { type: 'image/png' });
   return Buffer.from(png.buffer, png.byteOffset, png.byteLength);
 }
 
 /** Recognise a PNG image and return its words. */
 export async function recognizeImage(worker: Worker, png: Uint8Array): Promise<OcrWord[]> {
-  const { data } = await worker.recognize(imageInput(png) as never, {}, { blocks: true, text: false });
+  const { data } = await worker.recognize(
+    imageInput(png) as never,
+    {},
+    { blocks: true, text: false },
+  );
   const words: OcrWord[] = [];
   for (const block of data.blocks ?? []) {
     for (const para of block.paragraphs) {
@@ -56,7 +66,14 @@ export async function recognizeImage(worker: Worker, png: Uint8Array): Promise<O
         for (const w of line.words) {
           const text = w.text.trim();
           if (!text) continue;
-          words.push({ text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, confidence: w.confidence });
+          words.push({
+            text,
+            x0: w.bbox.x0,
+            y0: w.bbox.y0,
+            x1: w.bbox.x1,
+            y1: w.bbox.y1,
+            confidence: w.confidence,
+          });
         }
       }
     }

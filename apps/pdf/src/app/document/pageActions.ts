@@ -96,7 +96,9 @@ export const pageActions = {
     });
     if (!files) return false;
     const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${name}-pages.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])).ok;
+    return (
+      await getPlatform().saveAs(`${name}-pages.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])
+    ).ok;
   },
 
   async split(mode: { every: number } | { ranges: number[][] }) {
@@ -112,12 +114,15 @@ export const pageActions = {
       files[`${name}-${r[0]! + 1}-${r[r.length - 1]! + 1}.pdf`] = part;
     });
     const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${name}-split.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])).ok;
+    return (
+      await getPlatform().saveAs(`${name}-split.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])
+    ).ok;
   },
 
   /** Append other PDFs to the current document. */
   async combine(files?: OpenedFile[]) {
-    const picked = files ?? (await getPlatform().openFiles({ filters: [PDF_FILTER], multiple: true }));
+    const picked =
+      files ?? (await getPlatform().openFiles({ filters: [PDF_FILTER], multiple: true }));
     if (!picked.length) return false;
     return runBytesOp('combine', (bytes) => mergeDocuments([bytes, ...picked.map((f) => f.bytes)]));
   },

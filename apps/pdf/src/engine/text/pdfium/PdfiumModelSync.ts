@@ -1,10 +1,10 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { Page } from "@/engine/text/model/Page";
-import type { TextRun } from "@/engine/text/model/TextRun";
-import { PdfiumTextReader } from "@/engine/text/pdfium/PdfiumTextReader";
-import type { GroupingMode } from "@/engine/text/types";
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { Page } from '@/engine/text/model/Page';
+import type { TextRun } from '@/engine/text/model/TextRun';
+import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
+import type { GroupingMode } from '@/engine/text/types';
 
 // Re-read a page from PDFium and fold the result onto the EXISTING run objects
 // instead of replacing them.
@@ -56,11 +56,7 @@ export interface ModelSyncResult {
 export class PdfiumModelSync {
   // Re-read `page` and mutate its existing runs in place. Runs are matched by
   // shared PDFium object pointers, so ids survive.
-  static resyncPage(
-    doc: EditorDocument,
-    page: Page,
-    mode: GroupingMode,
-  ): ModelSyncResult {
+  static resyncPage(doc: EditorDocument, page: Page, mode: GroupingMode): ModelSyncResult {
     const result: ModelSyncResult = {
       changed: false,
       matched: 0,

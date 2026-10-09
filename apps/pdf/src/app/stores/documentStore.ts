@@ -106,7 +106,18 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   close() {
     get().doc?.dispose();
     useHistoryStore.getState().clear();
-    set({ doc: null, file: null, pages: [], pageRevisions: [], dirty: false, password: undefined, synced: true, error: null, formScripts: false, formScriptsHinted: false });
+    set({
+      doc: null,
+      file: null,
+      pages: [],
+      pageRevisions: [],
+      dirty: false,
+      password: undefined,
+      synced: true,
+      error: null,
+      formScripts: false,
+      formScriptsHinted: false,
+    });
   },
 
   bump(pageIndex) {

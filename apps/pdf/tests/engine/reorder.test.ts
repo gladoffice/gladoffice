@@ -35,7 +35,10 @@ describe('reorderPages', () => {
       [
         { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
         { num: 2, body: '<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 3 /MediaBox [0 0 100 100] >>' },
-        { num: 3, body: '<< /Type /Pages /Parent 2 0 R /Kids [4 0 R 5 0 R] /Count 2 /MediaBox [0 0 200 200] /Rotate 90 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Pages /Parent 2 0 R /Kids [4 0 R 5 0 R] /Count 2 /MediaBox [0 0 200 200] /Rotate 90 >>',
+        },
         { num: 4, body: '<< /Type /Page /Parent 3 0 R >>' },
         { num: 5, body: '<< /Type /Page /Parent 3 0 R /MediaBox [0 0 300 300] >>' },
         { num: 6, body: '<< /Type /Page /Parent 2 0 R >>' },

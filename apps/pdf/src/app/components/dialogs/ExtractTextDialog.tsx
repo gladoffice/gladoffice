@@ -24,23 +24,41 @@ export function ExtractTextDialog({ onClose }: { onClose: () => void }) {
     }
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.extractText.title')} width="md" testId="extract-text-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.extractText.title')}
+      width="md"
+      testId="extract-text-dialog"
+    >
       <div className="flex flex-col gap-3">
         {text === null ? (
           <PageScopeField value={scope} onChange={setScope} />
         ) : (
-          <textarea readOnly value={text} data-testid="extract-text-output" className="h-64 w-full resize-y rounded border border-slate-300 p-2 font-mono text-[12px]" />
+          <textarea
+            readOnly
+            value={text}
+            data-testid="extract-text-output"
+            className="h-64 w-full resize-y rounded border border-slate-300 p-2 font-mono text-[12px]"
+          />
         )}
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.close')}</Button>
         {text === null ? (
-          <Button variant="primary" disabled={!pages?.length} onClick={() => void extract()} testId="extract-text-submit">
+          <Button
+            variant="primary"
+            disabled={!pages?.length}
+            onClick={() => void extract()}
+            testId="extract-text-submit"
+          >
             {t('dialogs.extractText.submit')}
           </Button>
         ) : (
           <>
-            <Button onClick={() => void convertActions.toText(pages ?? undefined)}>{t('dialogs.extractText.save')}</Button>
+            <Button onClick={() => void convertActions.toText(pages ?? undefined)}>
+              {t('dialogs.extractText.save')}
+            </Button>
             <Button variant="primary" onClick={() => void copy()} testId="extract-text-copy">
               {t('dialogs.extractText.copy')}
             </Button>

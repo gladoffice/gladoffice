@@ -1,11 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import {
-  type AnnotationBox,
-  annotationKindFor,
-} from "@/engine/text/model/AnnotationBox";
-import type { Page } from "@/engine/text/model/Page";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { type AnnotationBox, annotationKindFor } from '@/engine/text/model/AnnotationBox';
+import type { Page } from '@/engine/text/model/Page';
 
 // The canvas renders with FPDF_ANNOT, but the editor model walks page objects
 // only - so FreeText/widget/stamp text is visible and completely uneditable.
@@ -59,10 +56,10 @@ export class PdfiumAnnotationReader {
           const kind = annotationKindFor(mod.FPDFAnnot_GetSubtype(annot));
           if (!kind) continue;
           if (!getRect(annot, rectBuf)) continue;
-          const left = m.pdfium.getValue(rectBuf, "float");
-          const top = m.pdfium.getValue(rectBuf + 4, "float");
-          const right = m.pdfium.getValue(rectBuf + 8, "float");
-          const bottom = m.pdfium.getValue(rectBuf + 12, "float");
+          const left = m.pdfium.getValue(rectBuf, 'float');
+          const top = m.pdfium.getValue(rectBuf + 4, 'float');
+          const right = m.pdfium.getValue(rectBuf + 8, 'float');
+          const bottom = m.pdfium.getValue(rectBuf + 12, 'float');
           const x = Math.min(left, right);
           const y = Math.min(top, bottom);
           const width = Math.abs(right - left);

@@ -1,11 +1,11 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
 /** Groups several already-applied commands into one undo/redo step. */
 export class CompositeCommand implements Command {
-  readonly type = "composite";
+  readonly type = 'composite';
   private readonly commands: Command[];
 
   constructor(commands: Command[]) {
@@ -41,6 +41,6 @@ export class CompositeCommand implements Command {
   }
 
   describe(): string {
-    return this.last.describe?.() ?? "Edit";
+    return this.last.describe?.() ?? 'Edit';
   }
 }

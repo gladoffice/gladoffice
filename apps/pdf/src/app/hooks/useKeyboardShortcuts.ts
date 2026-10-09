@@ -23,10 +23,24 @@ export function useKeyboardShortcuts() {
       if (mod && e.key.toLowerCase() === 'p' && hasDoc) {
         e.preventDefault();
         useUiStore.getState().openDialog('print');
-      } else if (mod && e.key.toLowerCase() === 'z' && hasDoc && view.tool !== 'edit' && view.tool !== 'addText' && !isEditable(e.target)) {
+      } else if (
+        mod &&
+        e.key.toLowerCase() === 'z' &&
+        hasDoc &&
+        view.tool !== 'edit' &&
+        view.tool !== 'addText' &&
+        !isEditable(e.target)
+      ) {
         e.preventDefault();
         void (e.shiftKey ? redoDocumentOp() : undoDocumentOp());
-      } else if (mod && e.key.toLowerCase() === 'y' && hasDoc && view.tool !== 'edit' && view.tool !== 'addText' && !isEditable(e.target)) {
+      } else if (
+        mod &&
+        e.key.toLowerCase() === 'y' &&
+        hasDoc &&
+        view.tool !== 'edit' &&
+        view.tool !== 'addText' &&
+        !isEditable(e.target)
+      ) {
         e.preventDefault();
         void redoDocumentOp();
       } else if (mod && (e.key === '=' || e.key === '+') && hasDoc) {
@@ -44,20 +58,36 @@ export function useKeyboardShortcuts() {
       } else if (mod && e.key.toLowerCase() === 'f' && hasDoc) {
         e.preventDefault();
         useAnnotationStore.getState().setFindOpen(true);
-      } else if (mod && e.key.toLowerCase() === 'c' && hasDoc && !isEditable(e.target) && view.tool !== 'edit') {
+      } else if (
+        mod &&
+        e.key.toLowerCase() === 'c' &&
+        hasDoc &&
+        !isEditable(e.target) &&
+        view.tool !== 'edit'
+      ) {
         const sel = useAnnotationStore.getState().textSelection;
         const doc = useDocumentStore.getState().doc;
         if (sel && doc && sel.count > 0) {
           e.preventDefault();
           void navigator.clipboard?.writeText(textRange(doc, sel.pageIndex, sel.start, sel.count));
         }
-      } else if (!mod && !isEditable(e.target) && hasDoc && view.tool !== 'edit' && view.tool !== 'addText') {
+      } else if (
+        !mod &&
+        !isEditable(e.target) &&
+        hasDoc &&
+        view.tool !== 'edit' &&
+        view.tool !== 'addText'
+      ) {
         const annot = useAnnotationStore.getState();
         const field = useFormStore.getState().selected;
         if ((e.key === 'Delete' || e.key === 'Backspace') && field && view.tab === 'forms') {
           e.preventDefault();
           void formActions.remove(field.pageIndex, field.index);
-        } else if ((e.key === 'Delete' || e.key === 'Backspace') && annot.selected && !annot.editing) {
+        } else if (
+          (e.key === 'Delete' || e.key === 'Backspace') &&
+          annot.selected &&
+          !annot.editing
+        ) {
           e.preventDefault();
           void annotationActions.remove(annot.selected.pageIndex, annot.selected.index);
         } else if (e.key === 'Escape') {

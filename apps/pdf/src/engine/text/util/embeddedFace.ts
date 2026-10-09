@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import { browserFont } from '@/engine/fonts/browserFont';
 
 // The overlay used to collapse every document font to one of three generic CSS
@@ -20,13 +20,10 @@ export function embeddedFaceFamily(fontPtr: number): string {
   return `pdfface-${fontPtr}`;
 }
 
-export function registerEmbeddedFace(
-  m: WrappedPdfiumModule,
-  fontPtr: number,
-): void {
+export function registerEmbeddedFace(m: WrappedPdfiumModule, fontPtr: number): void {
   if (!fontPtr || attempted.has(fontPtr)) return;
   attempted.add(fontPtr);
-  if (typeof document === "undefined" || typeof FontFace === "undefined") {
+  if (typeof document === 'undefined' || typeof FontFace === 'undefined') {
     return;
   }
   const bytes = readFontData(m, fontPtr);
@@ -82,25 +79,20 @@ function notifyFaceLoaded(): void {
 function isLoadableFaceHeader(head: Uint8Array): boolean {
   if (head.length < 4) return false;
   const tag = String.fromCharCode(head[0], head[1], head[2], head[3]);
-  if (tag === "OTTO" || tag === "true" || tag === "wOFF" || tag === "wOF2") {
+  if (tag === 'OTTO' || tag === 'true' || tag === 'wOFF' || tag === 'wOF2') {
     return true;
   }
-  return (
-    head[0] === 0x00 && head[1] === 0x01 && head[2] === 0x00 && head[3] === 0x00
-  );
+  return head[0] === 0x00 && head[1] === 0x01 && head[2] === 0x00 && head[3] === 0x00;
 }
 
 /** Copy a font's face bytes out of the WASM heap. */
-function readFontData(
-  m: WrappedPdfiumModule,
-  fontPtr: number,
-): Uint8Array<ArrayBuffer> | null {
+function readFontData(m: WrappedPdfiumModule, fontPtr: number): Uint8Array<ArrayBuffer> | null {
   const w = m.pdfium.wasmExports;
   const lenPtr = w.malloc(4);
   let size = 0;
   try {
     if (!m.FPDFFont_GetFontData(fontPtr, 0, 0, lenPtr)) return null;
-    size = m.pdfium.getValue(lenPtr, "i32");
+    size = m.pdfium.getValue(lenPtr, 'i32');
   } catch {
     return null;
   } finally {
@@ -113,8 +105,7 @@ function readFontData(
   try {
     if (!m.FPDFFont_GetFontData(fontPtr, buf, size, out)) return null;
     const heap = new Uint8Array(
-      (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory
-        .buffer,
+      (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
       buf,
       size,
     );
@@ -140,7 +131,7 @@ let faceBytesHeld = 0;
 
 /** Doc-scoped reset: PDFium reuses font pointers across documents. */
 export function resetEmbeddedFaces(): void {
-  if (typeof document !== "undefined") {
+  if (typeof document !== 'undefined') {
     for (const face of faces.values()) {
       try {
         document.fonts.delete(face);

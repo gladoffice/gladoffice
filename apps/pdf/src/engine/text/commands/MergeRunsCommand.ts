@@ -1,17 +1,17 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import {
   cloneParagraphLineSlot,
   type ParagraphLineSlot,
   type TextRun,
-} from "@/engine/text/model/TextRun";
+} from '@/engine/text/model/TextRun';
 import {
   buildLineSlotsFromDescriptors,
   type LineSlotDescriptor,
   medianLineHeightFromBaselines,
-} from "@/engine/text/pdfium/ParagraphGrouper";
+} from '@/engine/text/pdfium/ParagraphGrouper';
 
 /** Merge the selected runs on a single page into one virtual paragraph. */
 interface RunSnapshot {
@@ -31,7 +31,7 @@ interface RunSnapshot {
 }
 
 export class MergeRunsCommand implements Command {
-  readonly type = "merge-runs";
+  readonly type = 'merge-runs';
   private readonly pageIndex: number;
   private readonly runIds: string[];
   private removedRunSnapshots: RunSnapshot[] = [];
@@ -55,9 +55,7 @@ export class MergeRunsCommand implements Command {
   apply(doc: EditorDocument): void {
     if (this.runIds.length < 2) return;
     const page = doc.page(this.pageIndex);
-    const runs = this.runIds
-      .map((id) => page.findRun(id))
-      .filter((r): r is TextRun => !!r);
+    const runs = this.runIds.map((id) => page.findRun(id)).filter((r): r is TextRun => !!r);
     if (runs.length < 2) return;
 
     runs.sort((a, b) => b.matrix.f - a.matrix.f);
@@ -79,7 +77,7 @@ export class MergeRunsCommand implements Command {
     const topY = Math.max(...runs.map((r) => r.bounds.y + r.bounds.height));
     const bottomY = Math.min(...runs.map((r) => r.bounds.y));
 
-    rep.text = descs.map((d) => d.text).join("\n");
+    rep.text = descs.map((d) => d.text).join('\n');
     rep.bounds = {
       x: minX,
       y: bottomY,

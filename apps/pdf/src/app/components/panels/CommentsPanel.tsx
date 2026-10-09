@@ -45,7 +45,9 @@ export function CommentsPanel() {
 
   const groups = useMemo(() => {
     if (!doc || doc.isDisposed) return [];
-    return pages.map((p, i) => ({ pageIndex: i, items: pageAnnotations(doc, i, pageRevisions[i] ?? 0) })).filter((g) => g.items.length > 0);
+    return pages
+      .map((p, i) => ({ pageIndex: i, items: pageAnnotations(doc, i, pageRevisions[i] ?? 0) }))
+      .filter((g) => g.items.length > 0);
   }, [doc, pages, pageRevisions]);
   const total = groups.reduce((n, g) => n + g.items.filter((a) => !a.inReplyTo).length, 0);
 
@@ -58,12 +60,18 @@ export function CommentsPanel() {
 
   return (
     <div className="flex h-full flex-col" data-testid="comments-panel">
-      <div className="border-b border-slate-200 px-3 py-1 text-[11px] text-slate-500">{t('comments.count', { count: total })}</div>
+      <div className="border-b border-slate-200 px-3 py-1 text-[11px] text-slate-500">
+        {t('comments.count', { count: total })}
+      </div>
       <div className="flex-1 overflow-y-auto">
-        {groups.length === 0 && <p className="p-3 text-[12px] text-slate-500">{t('comments.empty')}</p>}
+        {groups.length === 0 && (
+          <p className="p-3 text-[12px] text-slate-500">{t('comments.empty')}</p>
+        )}
         {groups.map((g) => (
           <div key={g.pageIndex}>
-            <div className="bg-slate-200/60 px-3 py-0.5 text-[11px] font-medium text-slate-600">{t('status.page')} {g.pageIndex + 1}</div>
+            <div className="bg-slate-200/60 px-3 py-0.5 text-[11px] font-medium text-slate-600">
+              {t('status.page')} {g.pageIndex + 1}
+            </div>
             {g.items
               .filter((a) => !a.inReplyTo)
               .map((a) => {
@@ -73,15 +81,22 @@ export function CommentsPanel() {
                   <div
                     key={a.name || a.index}
                     data-testid={`comment-${g.pageIndex}-${a.index}`}
-                    className={clsx('cursor-pointer border-b border-slate-200 px-3 py-2 text-[12px]', isSel ? 'bg-blue-50' : 'hover:bg-slate-100')}
+                    className={clsx(
+                      'cursor-pointer border-b border-slate-200 px-3 py-2 text-[12px]',
+                      isSel ? 'bg-blue-50' : 'hover:bg-slate-100',
+                    )}
                     onClick={() => {
                       select({ pageIndex: g.pageIndex, index: a.index, name: a.name });
                       goToPage(g.pageIndex);
                     }}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-slate-800">{a.author || t('comments.anonymous')}</span>
-                      <span className="text-[10px] uppercase text-slate-400">{t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}</span>
+                      <span className="font-medium text-slate-800">
+                        {a.author || t('comments.anonymous')}
+                      </span>
+                      <span className="text-[10px] uppercase text-slate-400">
+                        {t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}
+                      </span>
                       <span className="flex-1" />
                       <span className="text-[10px] text-slate-400">{when(a.modified)}</span>
                     </div>
@@ -94,12 +109,18 @@ export function CommentsPanel() {
                         onClick={(e) => e.stopPropagation()}
                         onBlur={(e) => {
                           setEditing(null);
-                          if (e.target.value !== a.contents) void annotationActions.update(g.pageIndex, a.index, { contents: e.target.value });
+                          if (e.target.value !== a.contents)
+                            void annotationActions.update(g.pageIndex, a.index, {
+                              contents: e.target.value,
+                            });
                         }}
                       />
                     ) : (
                       <p
-                        className={clsx('mt-1 whitespace-pre-wrap', !a.contents && 'italic text-slate-400')}
+                        className={clsx(
+                          'mt-1 whitespace-pre-wrap',
+                          !a.contents && 'italic text-slate-400',
+                        )}
                         onDoubleClick={(e) => {
                           e.stopPropagation();
                           setEditing(a.name);
@@ -109,9 +130,14 @@ export function CommentsPanel() {
                       </p>
                     )}
                     {replies.map((r) => (
-                      <div key={r.name || r.index} className="ml-3 mt-1 border-l-2 border-slate-300 pl-2">
+                      <div
+                        key={r.name || r.index}
+                        className="ml-3 mt-1 border-l-2 border-slate-300 pl-2"
+                      >
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-slate-700">{r.author || t('comments.anonymous')}</span>
+                          <span className="font-medium text-slate-700">
+                            {r.author || t('comments.anonymous')}
+                          </span>
                           <span className="flex-1" />
                           <span className="text-[10px] text-slate-400">{when(r.modified)}</span>
                           <button
@@ -143,7 +169,12 @@ export function CommentsPanel() {
                           }}
                           placeholder={t('comments.replyPlaceholder')}
                         />
-                        <button type="button" className="rounded bg-blue-600 px-2 text-white" onClick={() => void submitReply(g.pageIndex, a)} data-testid="reply-submit">
+                        <button
+                          type="button"
+                          className="rounded bg-blue-600 px-2 text-white"
+                          onClick={() => void submitReply(g.pageIndex, a)}
+                          data-testid="reply-submit"
+                        >
                           {t('comments.reply')}
                         </button>
                       </div>

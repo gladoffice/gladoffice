@@ -1,9 +1,9 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useTranslation } from "react-i18next";
-import type { AnnotationBox } from "@/engine/text/model/AnnotationBox";
-import type { DisplayTransform } from "@/engine/text/model/DisplayTransform";
-import "@/app/editor/components/AnnotationOutline.css";
+import { useTranslation } from 'react-i18next';
+import type { AnnotationBox } from '@/engine/text/model/AnnotationBox';
+import type { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+import '@/app/editor/components/AnnotationOutline.css';
 
 interface AnnotationOutlineProps {
   annotation: AnnotationBox;
@@ -44,18 +44,18 @@ export function AnnotationOutline({
   if (!(width > 1 && height > 1)) return null;
 
   const label =
-    kind === "widget"
+    kind === 'widget'
       ? t(
-          "pdfTextEditor.annotations.widget",
+          'pdfTextEditor.annotations.widget',
           "Form field - not page text, so it can't be edited here",
         )
-      : kind === "freetext"
+      : kind === 'freetext'
         ? t(
-            "pdfTextEditor.annotations.freetext",
+            'pdfTextEditor.annotations.freetext',
             "Annotation text - not page text, so it can't be edited here",
           )
         : t(
-            "pdfTextEditor.annotations.stamp",
+            'pdfTextEditor.annotations.stamp',
             "Stamp annotation - not page text, so it can't be edited here",
           );
 
@@ -67,7 +67,7 @@ export function AnnotationOutline({
       title={label}
       aria-label={label}
       style={{
-        position: "absolute",
+        position: 'absolute',
         left,
         top,
         width,
@@ -75,7 +75,7 @@ export function AnnotationOutline({
         // Hoverable so the tooltip explains itself. PageView draws these
         // BEFORE the text runs, so a run overlapping this box still wins the
         // click and stays editable.
-        pointerEvents: "auto",
+        pointerEvents: 'auto',
       }}
     />
   );

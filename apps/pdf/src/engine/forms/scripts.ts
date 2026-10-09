@@ -11,7 +11,14 @@ import type { PdfDocument } from '../pdfium/document';
 import { ANNOT } from '../pdfium/annots';
 import { readUtf16 } from '../pdfium/memory';
 import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
-import { FIELD, readFields, refreshFieldAppearance, setFieldValue, type FieldType, type FormField } from '../pdfium/forms';
+import {
+  FIELD,
+  readFields,
+  refreshFieldAppearance,
+  setFieldValue,
+  type FieldType,
+  type FormField,
+} from '../pdfium/forms';
 import type { FormScriptResult, ScriptFieldValue } from './sandbox';
 import type { FormScriptRunner } from './scriptRunner';
 
@@ -67,7 +74,9 @@ const WRITABLE = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX]);
 
 function fieldScript(doc: PdfDocument, annot: number, event: number): string {
   const m = doc.m;
-  return readUtf16(m, (buf, len) => m.FPDFAnnot_GetFormAdditionalActionJavaScript(doc.form, annot, event, buf, len)).trim();
+  return readUtf16(m, (buf, len) =>
+    m.FPDFAnnot_GetFormAdditionalActionJavaScript(doc.form, annot, event, buf, len),
+  ).trim();
 }
 
 function toggleValue(field: FormField): string {
@@ -137,13 +146,23 @@ export function calculationOrder(doc: PdfDocument): number[] {
 }
 
 function snapshot(form: FormScripts): Record<string, ScriptFieldValue> {
-  return Object.fromEntries([...form.fields.values()].map((f) => [f.name, { value: f.value, type: TYPE_NAME[f.type] ?? 'text' }]));
+  return Object.fromEntries(
+    [...form.fields.values()].map((f) => [
+      f.name,
+      { value: f.value, type: TYPE_NAME[f.type] ?? 'text' },
+    ]),
+  );
 }
 
-function proposedValue(field: ScriptedField | undefined, value: string | boolean | string[]): string {
+function proposedValue(
+  field: ScriptedField | undefined,
+  value: string | boolean | string[],
+): string {
   if (typeof value === 'boolean') return value ? 'Yes' : 'Off';
   if (Array.isArray(value)) return value.join('\n');
-  return field?.type === FIELD.CHECKBOX || field?.type === FIELD.RADIOBUTTON ? value : String(value);
+  return field?.type === FIELD.CHECKBOX || field?.type === FIELD.RADIOBUTTON
+    ? value
+    : String(value);
 }
 
 /** Set a field's value on its first widget and refresh the appearance of all its widgets. */
@@ -165,15 +184,27 @@ function noteResult(out: ScriptOutcome, field: ScriptedField, res: FormScriptRes
 }
 
 /** Run every calculation script once, in /CO order, writing changed results. */
-export async function runCalculations(doc: PdfDocument, run: FormScriptRunner, out: ScriptOutcome = { accepted: true, alerts: [], errors: [], changed: [] }): Promise<ScriptOutcome> {
+export async function runCalculations(
+  doc: PdfDocument,
+  run: FormScriptRunner,
+  out: ScriptOutcome = { accepted: true, alerts: [], errors: [], changed: [] },
+): Promise<ScriptOutcome> {
   const form = readFormScripts(doc);
   const calculated = [...form.fields.values()].filter((f) => f.calculate);
   if (!calculated.length) return out;
-  const listed = calculationOrder(doc).map((n) => form.fields.get(n)).filter((f): f is ScriptedField => !!f?.calculate);
+  const listed = calculationOrder(doc)
+    .map((n) => form.fields.get(n))
+    .filter((f): f is ScriptedField => !!f?.calculate);
   const order = [...new Set([...listed, ...calculated])];
   const values = snapshot(form);
   for (const field of order) {
-    const res = await run({ event: 'Calculate', script: field.calculate!, target: field.name, value: values[field.name]!.value, fields: values });
+    const res = await run({
+      event: 'Calculate',
+      script: field.calculate!,
+      target: field.name,
+      value: values[field.name]!.value,
+      fields: values,
+    });
     if (!noteResult(out, field, res)) continue;
     const updates: [ScriptedField, string][] = [];
     if (res.rc && res.value !== values[field.name]!.value) updates.push([field, res.value]);
@@ -195,12 +226,24 @@ export async function runCalculations(doc: PdfDocument, run: FormScriptRunner, o
  * Commit a user's value: validate it (a rejection leaves the document
  * untouched), store it, then recalculate.
  */
-export async function commitFieldValue(doc: PdfDocument, pageIndex: number, index: number, value: string | boolean | string[], run: FormScriptRunner): Promise<ScriptOutcome> {
+export async function commitFieldValue(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  value: string | boolean | string[],
+  run: FormScriptRunner,
+): Promise<ScriptOutcome> {
   const out: ScriptOutcome = { accepted: true, alerts: [], errors: [], changed: [] };
   const form = readFormScripts(doc);
   const target = form.widget(pageIndex, index);
   if (target?.validate) {
-    const res = await run({ event: 'Validate', script: target.validate, target: target.name, value: proposedValue(target, value), fields: snapshot(form) });
+    const res = await run({
+      event: 'Validate',
+      script: target.validate,
+      target: target.name,
+      value: proposedValue(target, value),
+      fields: snapshot(form),
+    });
     if (res.error) out.errors.push({ field: target.name, message: res.error });
     else if (!res.rc) return { ...out, accepted: false, rejection: res.alerts };
     else out.alerts.push(...res.alerts);

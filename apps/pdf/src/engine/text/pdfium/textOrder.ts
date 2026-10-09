@@ -14,9 +14,17 @@ export function captureTextOrder(doc: EditorDocument): PageOrder[] {
   const m = doc.module;
   if (!m || typeof m.FPDFPage_InsertObjectAtIndex !== 'function') return [];
   return [...doc.loadedPages()].map((page) => {
-    const objects = Array.from({ length: m.FPDFPage_CountObjects(page.pagePtr) }, (_, i) => m.FPDFPage_GetObject(page.pagePtr, i));
+    const objects = Array.from({ length: m.FPDFPage_CountObjects(page.pagePtr) }, (_, i) =>
+      m.FPDFPage_GetObject(page.pagePtr, i),
+    );
     const topLevel = new Set(objects);
-    return { page, objects, runs: new Map(page.runs.map((run) => [run.id, collectMemberPtrs(run).filter((p) => topLevel.has(p))])) };
+    return {
+      page,
+      objects,
+      runs: new Map(
+        page.runs.map((run) => [run.id, collectMemberPtrs(run).filter((p) => topLevel.has(p))]),
+      ),
+    };
   });
 }
 
@@ -26,7 +34,9 @@ export function captureTextOrder(doc: EditorDocument): PageOrder[] {
 export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): void {
   const m = doc.module;
   for (const { page, objects, runs } of snapshots) {
-    const actual = Array.from({ length: m.FPDFPage_CountObjects(page.pagePtr) }, (_, i) => m.FPDFPage_GetObject(page.pagePtr, i));
+    const actual = Array.from({ length: m.FPDFPage_CountObjects(page.pagePtr) }, (_, i) =>
+      m.FPDFPage_GetObject(page.pagePtr, i),
+    );
     const current = new Set(actual);
     const desired = [...actual];
     const moved = new Set<number>();
@@ -40,40 +50,63 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
         // but preserve its foreground paint order if any crossed object overlaps.
         const members = [...new Set(collectMemberPtrs(run))].filter((p) => current.has(p));
         if (!members.length || run.containerPtr) continue;
-        const bounds = (ptr: number) => withAlloc(m, 16, (p) => {
-          if (!m.FPDFPageObj_GetBounds(ptr, p, p + 4, p + 8, p + 12)) return null;
-          return { left: readF32(m, p), bottom: readF32(m, p + 4), right: readF32(m, p + 8), top: readF32(m, p + 12) };
-        });
+        const bounds = (ptr: number) =>
+          withAlloc(m, 16, (p) => {
+            if (!m.FPDFPageObj_GetBounds(ptr, p, p + 4, p + 8, p + 12)) return null;
+            return {
+              left: readF32(m, p),
+              bottom: readF32(m, p + 4),
+              right: readF32(m, p + 8),
+              top: readF32(m, p + 12),
+            };
+          });
         const boxes = members.map(bounds).filter((b) => b !== null);
         if (!boxes.length) continue;
-        const box = { left: Math.min(...boxes.map((b) => b.left)), right: Math.max(...boxes.map((b) => b.right)),
-          bottom: Math.min(...boxes.map((b) => b.bottom)), top: Math.max(...boxes.map((b) => b.top)) };
+        const box = {
+          left: Math.min(...boxes.map((b) => b.left)),
+          right: Math.max(...boxes.map((b) => b.right)),
+          bottom: Math.min(...boxes.map((b) => b.bottom)),
+          top: Math.max(...boxes.map((b) => b.top)),
+        };
         const visual = (b: typeof box) => {
           switch (page.display.rotate) {
-            case 1: return { x: b.bottom, y: b.left, height: b.right - b.left };
-            case 2: return { x: -b.right, y: b.bottom, height: b.top - b.bottom };
-            case 3: return { x: -b.top, y: -b.right, height: b.right - b.left };
-            default: return { x: b.left, y: -b.top, height: b.top - b.bottom };
+            case 1:
+              return { x: b.bottom, y: b.left, height: b.right - b.left };
+            case 2:
+              return { x: -b.right, y: b.bottom, height: b.top - b.bottom };
+            case 3:
+              return { x: -b.top, y: -b.right, height: b.right - b.left };
+            default:
+              return { x: b.left, y: -b.top, height: b.top - b.bottom };
           }
         };
         const position = visual(box);
-        const candidates = objects.flatMap((ptr) => {
-          if (!current.has(ptr) || m.FPDFPageObj_GetType(ptr) !== 1) return [];
-          const b = bounds(ptr);
-          if (!b) return [];
-          const p = visual(b);
-          const sameLine = Math.abs(p.y - position.y) <= Math.max(p.height, position.height) * 0.5;
-          return (sameLine ? p.x > position.x : p.y > position.y) ? [{ ptr, p }] : [];
-        }).sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x);
+        const candidates = objects
+          .flatMap((ptr) => {
+            if (!current.has(ptr) || m.FPDFPageObj_GetType(ptr) !== 1) return [];
+            const b = bounds(ptr);
+            if (!b) return [];
+            const p = visual(b);
+            const sameLine =
+              Math.abs(p.y - position.y) <= Math.max(p.height, position.height) * 0.5;
+            return (sameLine ? p.x > position.x : p.y > position.y) ? [{ ptr, p }] : [];
+          })
+          .sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x);
         const next = candidates[0]?.ptr;
         if (next === undefined) continue;
         const from = desired.indexOf(next);
         const end = Math.max(...members.map((ptr) => desired.indexOf(ptr)));
-        if (desired.slice(from, end).some((ptr) => {
-          if (members.includes(ptr)) return false;
-          const b = bounds(ptr);
-          return !b || b.left < box.right && b.right > box.left && b.bottom < box.top && b.top > box.bottom;
-        })) continue;
+        if (
+          desired.slice(from, end).some((ptr) => {
+            if (members.includes(ptr)) return false;
+            const b = bounds(ptr);
+            return (
+              !b ||
+              (b.left < box.right && b.right > box.left && b.bottom < box.top && b.top > box.bottom)
+            );
+          })
+        )
+          continue;
         for (const ptr of members) desired.splice(desired.indexOf(ptr), 1);
         desired.splice(desired.indexOf(next), 0, ...members);
         for (const ptr of members) moved.add(ptr);
@@ -88,15 +121,26 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
         const ptr = members[i]!;
         if (old.has(ptr)) continue;
         const next = members.slice(i + 1).find((p) => desired.includes(p));
-        const prior = members.slice(0, i).reverse().find((p) => desired.includes(p));
+        const prior = members
+          .slice(0, i)
+          .reverse()
+          .find((p) => desired.includes(p));
         let index: number;
         if (next !== undefined) index = desired.indexOf(next);
         else if (prior !== undefined) index = desired.indexOf(prior) + 1;
         else {
           const slot = objects.findIndex((p) => old.has(p));
           const following = objects.slice(slot + 1).find((p) => desired.includes(p));
-          const preceding = objects.slice(0, slot).reverse().find((p) => desired.includes(p));
-          index = following !== undefined ? desired.indexOf(following) : preceding !== undefined ? desired.indexOf(preceding) + 1 : 0;
+          const preceding = objects
+            .slice(0, slot)
+            .reverse()
+            .find((p) => desired.includes(p));
+          index =
+            following !== undefined
+              ? desired.indexOf(following)
+              : preceding !== undefined
+                ? desired.indexOf(preceding) + 1
+                : 0;
         }
         desired.splice(index, 0, ptr);
         moved.add(ptr);
@@ -104,11 +148,13 @@ export function restoreTextOrder(doc: EditorDocument, snapshots: PageOrder[]): v
     }
     if (!moved.size || desired.every((ptr, i) => ptr === actual[i])) continue;
     for (const ptr of moved) {
-      if (!m.FPDFPage_RemoveObject(page.pagePtr, ptr)) throw new Error('Cannot place edited text in reading order');
+      if (!m.FPDFPage_RemoveObject(page.pagePtr, ptr))
+        throw new Error('Cannot place edited text in reading order');
     }
     for (let i = 0; i < desired.length; i++) {
       const ptr = desired[i]!;
-      if (moved.has(ptr) && !m.FPDFPage_InsertObjectAtIndex(page.pagePtr, ptr, i)) throw new Error('Cannot place edited text in reading order');
+      if (moved.has(ptr) && !m.FPDFPage_InsertObjectAtIndex(page.pagePtr, ptr, i))
+        throw new Error('Cannot place edited text in reading order');
     }
     page.markNeedsGenerate();
   }

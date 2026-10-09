@@ -2,9 +2,26 @@
 import { create } from 'zustand';
 import type { Rect } from '@/engine/pdfium/links';
 import { clearMetadata } from '@/engine/pdfium/metadata';
-import { applyRedactions, listRedactions, markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
-import { encryptDocument, isEncrypted, isOwnerUnlocked, removeEncryption } from '@/engine/pdfium/security';
-import { createSelfSignedId, loadPkcs12, signDocument, verifySignatures, type DigitalId, type SignatureReport } from '@/engine/sign';
+import {
+  applyRedactions,
+  listRedactions,
+  markAreaRedaction,
+  markTextRedaction,
+} from '@/engine/pdfium/redact';
+import {
+  encryptDocument,
+  isEncrypted,
+  isOwnerUnlocked,
+  removeEncryption,
+} from '@/engine/pdfium/security';
+import {
+  createSelfSignedId,
+  loadPkcs12,
+  signDocument,
+  verifySignatures,
+  type DigitalId,
+  type SignatureReport,
+} from '@/engine/sign';
 import type { SignOptions } from '@/engine/sign';
 import { getPlatform, type OpenedFile } from '@/platform';
 import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
@@ -41,9 +58,18 @@ export const protectActions = {
   // --- security ---------------------------------------------------------
   async protect(opts: ProtectOptions): Promise<boolean> {
     const owner = opts.ownerPassword || opts.userPassword;
-    return runDocumentOp('protect', (doc) => encryptDocument(doc, { userPassword: opts.userPassword, ownerPassword: owner, permissions: opts.permissions }), {
-      password: opts.userPassword || null,
-    });
+    return runDocumentOp(
+      'protect',
+      (doc) =>
+        encryptDocument(doc, {
+          userPassword: opts.userPassword,
+          ownerPassword: owner,
+          permissions: opts.permissions,
+        }),
+      {
+        password: opts.userPassword || null,
+      },
+    );
   },
 
   /** True when the current document needs an owner password before its security can be removed. */
@@ -53,7 +79,10 @@ export const protectActions = {
   },
 
   async removeSecurity(ownerPassword?: string): Promise<boolean> {
-    return runDocumentOp('removeSecurity', (doc) => removeEncryption(doc, ownerPassword), { save: (doc) => doc.saveWithoutSecurity(), password: null });
+    return runDocumentOp('removeSecurity', (doc) => removeEncryption(doc, ownerPassword), {
+      save: (doc) => doc.saveWithoutSecurity(),
+      password: null,
+    });
   },
 
   async removeMetadata(): Promise<boolean> {
@@ -91,7 +120,9 @@ export const protectActions = {
       try {
         if (!applyRedactions(doc, { rasterizePages })) return bytes;
         return doc.save();
-      } finally { doc.dispose(); }
+      } finally {
+        doc.dispose();
+      }
     });
   },
 
@@ -107,11 +138,23 @@ export const protectActions = {
     return id;
   },
 
-  async createId(opts: { name: string; email?: string; organization?: string; password: string; years: number }): Promise<DigitalId | null> {
+  async createId(opts: {
+    name: string;
+    email?: string;
+    organization?: string;
+    password: string;
+    years: number;
+  }): Promise<DigitalId | null> {
     const ui = useUiStore.getState();
     ui.setBusy('createId');
     try {
-      const { id, p12 } = await createSelfSignedId({ name: opts.name, email: opts.email, organization: opts.organization, password: opts.password, days: Math.round(opts.years * 365) });
+      const { id, p12 } = await createSelfSignedId({
+        name: opts.name,
+        email: opts.email,
+        organization: opts.organization,
+        password: opts.password,
+        days: Math.round(opts.years * 365),
+      });
       useSignStore.getState().setId(id, id.subject);
       const safe = opts.name.replace(/[^\w.-]+/g, '_') || 'digital-id';
       await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER]);
@@ -127,7 +170,9 @@ export const protectActions = {
   async sign(opts: Omit<SignOptions, 'id'>): Promise<boolean> {
     const id = useSignStore.getState().id;
     if (!id) return false;
-    const ok = await runBytesOp('sign', (bytes) => signDocument(bytes, { ...opts, id, trustedCertificates: trustedCertificateBytes() }));
+    const ok = await runBytesOp('sign', (bytes) =>
+      signDocument(bytes, { ...opts, id, trustedCertificates: trustedCertificateBytes() }),
+    );
     if (ok) {
       useViewStore.getState().setTool('hand');
       useViewStore.getState().setLeftPanel('signatures');

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { clearMetadata, fromPdfDate, readMetadata, toPdfDate, writeMetadata } from '@/engine/pdfium/metadata';
+import {
+  clearMetadata,
+  fromPdfDate,
+  readMetadata,
+  toPdfDate,
+  writeMetadata,
+} from '@/engine/pdfium/metadata';
 import { makeFixture } from './helpers/fixtures';
 
 describe('metadata', () => {
@@ -17,7 +23,12 @@ describe('metadata', () => {
     doc.dispose();
     const re = await PdfDocument.open(saved);
     const meta = readMetadata(re);
-    expect(meta).toMatchObject({ title: 'GladOffice PDF spec', author: 'Tom Chen', keywords: 'pdf, editor', creationDate: 'D:20260905120000Z' });
+    expect(meta).toMatchObject({
+      title: 'GladOffice PDF spec',
+      author: 'Tom Chen',
+      keywords: 'pdf, editor',
+      creationDate: 'D:20260905120000Z',
+    });
     expect(meta.custom).toEqual({ Project: 'gladoffice-pdf' });
     clearMetadata(re);
     const cleared = readMetadata(re);

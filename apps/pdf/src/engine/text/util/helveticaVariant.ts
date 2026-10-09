@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-const DEVICE_FONT_PREFIX = "device:";
+const DEVICE_FONT_PREFIX = 'device:';
 
 // Map a source font id to the base-14 family + style that best preserves its
 // broad class.
@@ -20,19 +20,19 @@ export function helveticaVariantFor(fontId: string): string {
       fontId,
     );
   if (mono) {
-    if (bold && italic) return "Courier-BoldOblique";
-    if (bold) return "Courier-Bold";
-    if (italic) return "Courier-Oblique";
-    return "Courier";
+    if (bold && italic) return 'Courier-BoldOblique';
+    if (bold) return 'Courier-Bold';
+    if (italic) return 'Courier-Oblique';
+    return 'Courier';
   }
   if (serif) {
-    if (bold && italic) return "Times-BoldItalic";
-    if (bold) return "Times-Bold";
-    if (italic) return "Times-Italic";
-    return "Times-Roman";
+    if (bold && italic) return 'Times-BoldItalic';
+    if (bold) return 'Times-Bold';
+    if (italic) return 'Times-Italic';
+    return 'Times-Roman';
   }
-  if (bold && italic) return "Helvetica-BoldOblique";
-  if (bold) return "Helvetica-Bold";
-  if (italic) return "Helvetica-Oblique";
-  return "Helvetica";
+  if (bold && italic) return 'Helvetica-BoldOblique';
+  if (bold) return 'Helvetica-Bold';
+  if (italic) return 'Helvetica-Oblique';
+  return 'Helvetica';
 }

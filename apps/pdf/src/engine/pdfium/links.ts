@@ -29,7 +29,12 @@ export function readAnnotRect(doc: PdfDocument, annot: number): Rect {
   const m = doc.m;
   return withAlloc(m, 16, (ptr) => {
     m.FPDFAnnot_GetRect(annot, ptr);
-    return { left: readF32(m, ptr), top: readF32(m, ptr + 4), right: readF32(m, ptr + 8), bottom: readF32(m, ptr + 12) };
+    return {
+      left: readF32(m, ptr),
+      top: readF32(m, ptr + 4),
+      right: readF32(m, ptr + 8),
+      bottom: readF32(m, ptr + 12),
+    };
   });
 }
 
@@ -64,7 +69,9 @@ export function readLinks(doc: PdfDocument, pageIndex: number): PageLink[] {
         if (action) {
           const type = m.FPDFAction_GetType(action);
           if (type === PDFACTION_URI) {
-            entry.uri = readUtf8(m, (buf, len) => m.FPDFAction_GetURIPath(doc.handle, action, buf, len));
+            entry.uri = readUtf8(m, (buf, len) =>
+              m.FPDFAction_GetURIPath(doc.handle, action, buf, len),
+            );
           } else if (type === PDFACTION_GOTO && entry.pageIndex === undefined) {
             const d = m.FPDFAction_GetDest(doc.handle, action);
             if (d) entry.pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, d);
@@ -80,24 +87,32 @@ export function readLinks(doc: PdfDocument, pageIndex: number): PageLink[] {
 }
 
 /** Add a link annotation covering `rect` (user space). Returns its annotation index. */
-export function addLink(doc: PdfDocument, pageIndex: number, rect: Rect, target: LinkTarget): number {
+export function addLink(
+  doc: PdfDocument,
+  pageIndex: number,
+  rect: Rect,
+  target: LinkTarget,
+): number {
   const m = doc.m;
   const page = doc.page(pageIndex);
   const annot = m.EPDFPage_CreateAnnot(page, FPDF_ANNOT_LINK);
   if (!annot) throw new PdfError('INTERNAL', 'Cannot create link annotation');
   try {
-    if (!writeAnnotRect(doc, annot, rect)) throw new PdfError('INTERNAL', 'FPDFAnnot_SetRect failed');
+    if (!writeAnnotRect(doc, annot, rect))
+      throw new PdfError('INTERNAL', 'FPDFAnnot_SetRect failed');
     m.FPDFAnnot_SetFlags(annot, FPDF_ANNOT_FLAG_PRINT);
     if ('uri' in target) {
       const ok = withUtf8(m, target.uri, (ptr) => m.FPDFAnnot_SetURI(annot, ptr));
       if (!ok) {
         const action = m.EPDFAction_CreateURI(doc.handle, target.uri);
-        if (!action || !m.EPDFAnnot_SetAction(annot, action)) throw new PdfError('INTERNAL', 'Cannot set link URI');
+        if (!action || !m.EPDFAnnot_SetAction(annot, action))
+          throw new PdfError('INTERNAL', 'Cannot set link URI');
       }
     } else {
       const dest = createPageDestination(doc, target.pageIndex, target.y);
       const action = m.EPDFAction_CreateGoTo(doc.handle, dest);
-      if (!action || !m.EPDFAnnot_SetAction(annot, action)) throw new PdfError('INTERNAL', 'Cannot set link destination');
+      if (!action || !m.EPDFAnnot_SetAction(annot, action))
+        throw new PdfError('INTERNAL', 'Cannot set link destination');
     }
     return m.FPDFPage_GetAnnotIndex(page, annot);
   } finally {
@@ -107,5 +122,6 @@ export function addLink(doc: PdfDocument, pageIndex: number, rect: Rect, target:
 
 export function removeAnnotation(doc: PdfDocument, pageIndex: number, annotIndex: number): void {
   const page = doc.page(pageIndex);
-  if (!doc.m.FPDFPage_RemoveAnnot(page, annotIndex)) throw new PdfError('NOT_FOUND', 'No such annotation');
+  if (!doc.m.FPDFPage_RemoveAnnot(page, annotIndex))
+    throw new PdfError('NOT_FOUND', 'No such annotation');
 }

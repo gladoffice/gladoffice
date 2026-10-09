@@ -1,10 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type {
-  Affine,
-  ImageObjectSnapshot,
-  PageRect,
-} from "@/engine/text/types";
+import type { Affine, ImageObjectSnapshot, PageRect } from '@/engine/text/types';
 
 export class ImageObject {
   readonly id: string;

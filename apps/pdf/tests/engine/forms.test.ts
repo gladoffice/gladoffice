@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { createField, deleteField, FIELD, FIELD_FLAG, flattenForms, readFields, resetFields, setFieldValue, updateField } from '@/engine/pdfium/forms';
+import {
+  createField,
+  deleteField,
+  FIELD,
+  FIELD_FLAG,
+  flattenForms,
+  readFields,
+  resetFields,
+  setFieldValue,
+  updateField,
+} from '@/engine/pdfium/forms';
 import { exportXfdf, importXfdf, parseXfdfValues } from '@/engine/forms/xfdf';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
@@ -18,16 +28,27 @@ async function reopen(doc: PdfDocument): Promise<PdfDocument> {
 describe('forms engine', () => {
   function nativeTooltip(doc: PdfDocument): string {
     const annot = doc.m.FPDFPage_GetAnnot(doc.page(0), 0);
-    try { return readUtf16(doc.m, (b, n) => doc.m.FPDFAnnot_GetFormFieldAlternateName(doc.form, annot, b, n)); }
-    finally { doc.m.FPDFPage_CloseAnnot(annot); }
+    try {
+      return readUtf16(doc.m, (b, n) =>
+        doc.m.FPDFAnnot_GetFormFieldAlternateName(doc.form, annot, b, n),
+      );
+    } finally {
+      doc.m.FPDFPage_CloseAnnot(annot);
+    }
   }
   for (const algorithm of ['RC4-40', 'RC4-128', 'AES-128', 'AES-256-R5', 'AES-256']) {
     for (const password of ['open', 'owner']) {
       it(`writes Unicode tooltips to the field dictionary under ${algorithm} using the ${password} password`, async () => {
         const bytes = new Uint8Array(readFileSync(`tests/fixtures/encryption/${algorithm}.pdf`));
         const doc = await PdfDocument.open(bytes, password);
-        createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 30, bottom: 50, right: 200, top: 75 }, name: 'name', alternateName: '姓名 — Name 𠀀' });
-        const saved = doc.save(); doc.dispose();
+        createField(doc, 0, {
+          type: FIELD.TEXTFIELD,
+          rect: { left: 30, bottom: 50, right: 200, top: 75 },
+          name: 'name',
+          alternateName: '姓名 — Name 𠀀',
+        });
+        const saved = doc.save();
+        doc.dispose();
         await expect(PdfDocument.open(saved)).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
         const reopened = await PdfDocument.open(saved, password);
         expect(isEncrypted(reopened)).toBe(true);
@@ -35,31 +56,86 @@ describe('forms engine', () => {
         updateField(reopened, 0, 0, { alternateName: '' });
         const cleared = await PdfDocument.open(reopened.save(), password);
         expect(nativeTooltip(cleared)).toBe('');
-        reopened.dispose(); cleared.dispose();
+        reopened.dispose();
+        cleared.dispose();
       });
     }
   }
   it('writes tooltips when encryption is added in the same save', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
-    createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 30, bottom: 50, right: 200, top: 75 }, name: 'name', alternateName: 'Your name' });
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 30, bottom: 50, right: 200, top: 75 },
+      name: 'name',
+      alternateName: 'Your name',
+    });
     encryptDocument(doc, { userPassword: 'open', ownerPassword: 'owner' });
     const saved = await PdfDocument.open(doc.save(), 'open');
     expect(nativeTooltip(saved)).toBe('Your name');
-    doc.dispose(); saved.dispose();
+    doc.dispose();
+    saved.dispose();
   });
   it('creates every field type, saves and reads back', async () => {
     let doc = await PdfDocument.open(await makeFixture('blank'));
-    createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 72, bottom: 700, right: 300, top: 724 }, name: 'name', alternateName: 'Your name', value: 'Ada', fontSize: 11, maxLen: 40 });
-    createField(doc, 0, { type: FIELD.CHECKBOX, rect: { left: 72, bottom: 650, right: 86, top: 664 }, name: 'agree', exportValue: 'Yes' });
-    createField(doc, 0, { type: FIELD.RADIOBUTTON, rect: { left: 72, bottom: 600, right: 86, top: 614 }, name: 'color', exportValue: 'Red' });
-    createField(doc, 0, { type: FIELD.COMBOBOX, rect: { left: 72, bottom: 550, right: 200, top: 572 }, name: 'country', options: ['France', 'Germany', 'Spain'], value: 'Germany' });
-    createField(doc, 0, { type: FIELD.LISTBOX, rect: { left: 72, bottom: 450, right: 200, top: 520 }, name: 'toppings', options: ['Cheese', 'Ham', 'Olives'], flags: FIELD_FLAG.MULTISELECT });
-    createField(doc, 0, { type: FIELD.PUSHBUTTON, rect: { left: 72, bottom: 400, right: 160, top: 424 }, name: 'submit', value: 'Submit' });
-    expect(() => createField(doc, 0, { type: FIELD.SIGNATURE, rect: { left: 72, bottom: 300, right: 300, top: 340 }, name: 'sig' })).toThrow();
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 700, right: 300, top: 724 },
+      name: 'name',
+      alternateName: 'Your name',
+      value: 'Ada',
+      fontSize: 11,
+      maxLen: 40,
+    });
+    createField(doc, 0, {
+      type: FIELD.CHECKBOX,
+      rect: { left: 72, bottom: 650, right: 86, top: 664 },
+      name: 'agree',
+      exportValue: 'Yes',
+    });
+    createField(doc, 0, {
+      type: FIELD.RADIOBUTTON,
+      rect: { left: 72, bottom: 600, right: 86, top: 614 },
+      name: 'color',
+      exportValue: 'Red',
+    });
+    createField(doc, 0, {
+      type: FIELD.COMBOBOX,
+      rect: { left: 72, bottom: 550, right: 200, top: 572 },
+      name: 'country',
+      options: ['France', 'Germany', 'Spain'],
+      value: 'Germany',
+    });
+    createField(doc, 0, {
+      type: FIELD.LISTBOX,
+      rect: { left: 72, bottom: 450, right: 200, top: 520 },
+      name: 'toppings',
+      options: ['Cheese', 'Ham', 'Olives'],
+      flags: FIELD_FLAG.MULTISELECT,
+    });
+    createField(doc, 0, {
+      type: FIELD.PUSHBUTTON,
+      rect: { left: 72, bottom: 400, right: 160, top: 424 },
+      name: 'submit',
+      value: 'Submit',
+    });
+    expect(() =>
+      createField(doc, 0, {
+        type: FIELD.SIGNATURE,
+        rect: { left: 72, bottom: 300, right: 300, top: 340 },
+        name: 'sig',
+      }),
+    ).toThrow();
     doc = await reopen(doc);
     const fields = readFields(doc, 0);
     expect(fields.map((f) => f.type)).toEqual([6, 2, 3, 4, 5, 1]);
-    expect(fields.map((f) => f.name)).toEqual(['name', 'agree', 'color', 'country', 'toppings', 'submit']);
+    expect(fields.map((f) => f.name)).toEqual([
+      'name',
+      'agree',
+      'color',
+      'country',
+      'toppings',
+      'submit',
+    ]);
     const text = fields[0]!;
     expect(nativeTooltip(doc)).toBe('Your name');
     expect(text).toMatchObject({ value: 'Ada', alternateName: 'Your name', maxLen: 40 });
@@ -75,9 +151,22 @@ describe('forms engine', () => {
 
   it('fills, updates, resets, imports/exports XFDF and flattens', async () => {
     let doc = await PdfDocument.open(await makeFixture('blank'));
-    createField(doc, 0, { type: FIELD.TEXTFIELD, rect: { left: 72, bottom: 700, right: 300, top: 724 }, name: 'name' });
-    createField(doc, 0, { type: FIELD.CHECKBOX, rect: { left: 72, bottom: 650, right: 86, top: 664 }, name: 'agree' });
-    createField(doc, 0, { type: FIELD.COMBOBOX, rect: { left: 72, bottom: 550, right: 200, top: 572 }, name: 'country', options: ['France', 'Germany'] });
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 700, right: 300, top: 724 },
+      name: 'name',
+    });
+    createField(doc, 0, {
+      type: FIELD.CHECKBOX,
+      rect: { left: 72, bottom: 650, right: 86, top: 664 },
+      name: 'agree',
+    });
+    createField(doc, 0, {
+      type: FIELD.COMBOBOX,
+      rect: { left: 72, bottom: 550, right: 200, top: 572 },
+      name: 'country',
+      options: ['France', 'Germany'],
+    });
     setFieldValue(doc, 0, 0, 'Grace Hopper');
     setFieldValue(doc, 0, 1, true);
     setFieldValue(doc, 0, 2, 'France');
@@ -89,13 +178,25 @@ describe('forms engine', () => {
     // Filled text is visible in the widget appearance.
     const bmp = renderPage(doc, 0, { scale: 1 });
     let dark = 0;
-    for (let y = 842 - 724; y < 842 - 700; y++) for (let x = 72; x < 300; x++) if (bmp.data[(y * bmp.width + x) * 4]! < 120) dark++;
+    for (let y = 842 - 724; y < 842 - 700; y++)
+      for (let x = 72; x < 300; x++) if (bmp.data[(y * bmp.width + x) * 4]! < 120) dark++;
     expect(dark).toBeGreaterThan(20);
 
-    updateField(doc, 0, 0, { name: 'fullName', alternateName: 'Full name', flags: FIELD_FLAG.REQUIRED | FIELD_FLAG.READONLY, fontSize: 14, backgroundColor: { r: 240, g: 240, b: 255 } });
+    updateField(doc, 0, 0, {
+      name: 'fullName',
+      alternateName: 'Full name',
+      flags: FIELD_FLAG.REQUIRED | FIELD_FLAG.READONLY,
+      fontSize: 14,
+      backgroundColor: { r: 240, g: 240, b: 255 },
+    });
     doc = await reopen(doc);
     f = readFields(doc, 0);
-    expect(f[0]).toMatchObject({ name: 'fullName', alternateName: 'Full name', required: true, readOnly: true });
+    expect(f[0]).toMatchObject({
+      name: 'fullName',
+      alternateName: 'Full name',
+      required: true,
+      readOnly: true,
+    });
     expect(f[0]!.fontSize).toBeCloseTo(14, 0);
     expect(f[0]!.backgroundColor).toEqual({ r: 240, g: 240, b: 255 });
 

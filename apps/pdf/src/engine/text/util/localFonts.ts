@@ -18,9 +18,9 @@ export interface LocalFontFamily {
 type QueryLocalFonts = () => Promise<unknown[]>;
 
 function localFontQuery(): QueryLocalFonts | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === 'undefined') return null;
   const w = window as unknown as { queryLocalFonts?: QueryLocalFonts };
-  if (typeof w.queryLocalFonts !== "function") return null;
+  if (typeof w.queryLocalFonts !== 'function') return null;
   // Bound: Chrome throws "Illegal invocation" when the method is detached.
   return w.queryLocalFonts.bind(w);
 }
@@ -31,11 +31,11 @@ export function isLocalFontAccessSupported(): boolean {
 }
 
 function readString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === 'string' ? value.trim() : '';
 }
 
 function toLocalFont(face: unknown): LocalFont | null {
-  if (!face || typeof face !== "object") return null;
+  if (!face || typeof face !== 'object') return null;
   const data = face as Record<string, unknown>;
   const family = readString(data.family);
   if (!family) return null;
@@ -116,7 +116,7 @@ export function resetLocalFontsCache(): void {
 }
 
 function compareNames(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { sensitivity: "base" });
+  return a.localeCompare(b, undefined, { sensitivity: 'base' });
 }
 
 /** Collapse the face list into families with styles, sorted and de-duplicated. */
@@ -132,9 +132,7 @@ export function groupByFamily(fonts: LocalFont[]): LocalFontFamily[] {
     }
     const style = font.style;
     if (!style) continue;
-    const seen = entry.styles.some(
-      (s) => s.toLowerCase() === style.toLowerCase(),
-    );
+    const seen = entry.styles.some((s) => s.toLowerCase() === style.toLowerCase());
     if (!seen) entry.styles.push(style);
   }
   const families = [...byFamily.values()];
@@ -148,7 +146,7 @@ function normaliseName(name: string): string {
   return name
     .trim()
     .toLowerCase()
-    .replace(/[\s_-]+/g, " ");
+    .replace(/[\s_-]+/g, ' ');
 }
 
 export interface RequestedFace {
@@ -160,12 +158,12 @@ export interface RequestedFace {
 // Split a picker value into family plus style axes, so "Segoe UI Bold" finds
 // "Segoe UI". A bare name yields the upright regular cut.
 export function splitRequested(requested: string): RequestedFace {
-  const spaced = requested.trim().replace(/[_-]+/g, " ");
+  const spaced = requested.trim().replace(/[_-]+/g, ' ');
   const bold = /\bbold\b/i.test(spaced);
   const italic = /\b(italic|oblique)\b/i.test(spaced);
   const family = spaced
-    .replace(/\b(bold|italic|oblique|regular|book|normal|roman)\b/gi, " ")
-    .replace(/\s+/g, " ")
+    .replace(/\b(bold|italic|oblique|regular|book|normal|roman)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
   return { family: family || spaced, bold, italic };
 }
@@ -174,8 +172,8 @@ export function splitRequested(requested: string): RequestedFace {
 // the family "Arial Black" is not read as a bold cut.
 function faceStyleText(font: LocalFont): string {
   if (font.style) return font.style.toLowerCase();
-  const dash = font.postscriptName.indexOf("-");
-  return dash >= 0 ? font.postscriptName.slice(dash + 1).toLowerCase() : "";
+  const dash = font.postscriptName.indexOf('-');
+  return dash >= 0 ? font.postscriptName.slice(dash + 1).toLowerCase() : '';
 }
 
 /**
@@ -197,11 +195,7 @@ export function faceStyleFlags(font: LocalFont): {
   };
 }
 
-function scoreFace(
-  font: LocalFont,
-  wantBold: boolean,
-  wantItalic: boolean,
-): number {
+function scoreFace(font: LocalFont, wantBold: boolean, wantItalic: boolean): number {
   const style = faceStyleText(font);
   const bold = /bold|black|heavy|semib|demi/.test(style);
   const italic = /italic|oblique/.test(style);
@@ -216,20 +210,13 @@ function scoreFace(
 
 // The installed face best answering a family name, or null. An exact family
 // hit wins, so "Arial Black" is not read as a bold cut of "Arial".
-export function pickLocalFontFace(
-  fonts: LocalFont[],
-  requested: string,
-): LocalFont | null {
+export function pickLocalFontFace(fonts: LocalFont[], requested: string): LocalFont | null {
   const wanted = splitRequested(requested);
-  const exact = fonts.filter(
-    (font) => normaliseName(font.family) === normaliseName(requested),
-  );
+  const exact = fonts.filter((font) => normaliseName(font.family) === normaliseName(requested));
   const group =
     exact.length > 0
       ? exact
-      : fonts.filter(
-          (font) => normaliseName(font.family) === normaliseName(wanted.family),
-        );
+      : fonts.filter((font) => normaliseName(font.family) === normaliseName(wanted.family));
   if (group.length === 0) return null;
   const wantBold = exact.length > 0 ? false : wanted.bold;
   const wantItalic = exact.length > 0 ? false : wanted.italic;
@@ -254,14 +241,14 @@ interface BlobBytes {
 }
 
 async function readFaceBytes(source: unknown): Promise<Uint8Array | null> {
-  if (!source || typeof source !== "object") return null;
+  if (!source || typeof source !== 'object') return null;
   const read = (source as BlobSource).blob;
-  if (typeof read !== "function") return null;
+  if (typeof read !== 'function') return null;
   try {
     const blob = await read.call(source);
-    if (!blob || typeof blob !== "object") return null;
+    if (!blob || typeof blob !== 'object') return null;
     const toBuffer = (blob as BlobBytes).arrayBuffer;
-    if (typeof toBuffer !== "function") return null;
+    if (typeof toBuffer !== 'function') return null;
     const bytes = new Uint8Array(await toBuffer.call(blob));
     return bytes.length > 0 ? bytes : null;
   } catch {
@@ -279,9 +266,7 @@ export function getLocalFontBytes(family: string): Uint8Array | null {
 
 // The font file bytes behind a family name, cached for the session. Null when
 // unsupported, denied, unmatched, or unreadable - never throws.
-export async function loadLocalFontBytes(
-  family: string,
-): Promise<Uint8Array | null> {
+export async function loadLocalFontBytes(family: string): Promise<Uint8Array | null> {
   const key = normaliseName(family);
   if (!key) return null;
   const cached = bytesByFamily.get(key);

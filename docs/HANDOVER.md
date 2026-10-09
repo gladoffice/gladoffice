@@ -141,8 +141,9 @@ then code. Commit at each green step.
 - [ ] Finish the phase verification with the expanded 102-test browser suites.
 - [ ] Scanned pages in PDF→Office conversion stay images; wire tesseract (already
       bundled for OCR) into the conversion worker as an option.
-- [ ] The imported gladoffice-pdf sources are not Prettier-formatted (about 320 files). Run
-      `npx prettier --write apps/pdf` in one commit and check that the tests still pass.
+- [x] Format the imported PDF sources in a separate commit (305 changed files).
+      Prettier, all typechecks, lint and static checks pass. All 718 PDF unit tests
+      pass, with the load-sensitive timestamp-signing file rerun alone (3/3).
 - [ ] Noto CJK fonts are shipped twice (Docs and PDF). Point both at one copy.
 
 ### 4.4 Design (`packages/artboard`, island via `packages/artboard/src/island.ts`)

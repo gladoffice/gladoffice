@@ -1,13 +1,10 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useState } from "react";
-import React from "react";
-import { Rnd } from "react-rnd";
-import type {
-  ImageObjectSnapshot,
-  PageRect,
-} from "@/engine/text/types";
-import type { DisplayTransform } from "@/engine/text/model/DisplayTransform";
+import { useState } from 'react';
+import React from 'react';
+import { Rnd } from 'react-rnd';
+import type { ImageObjectSnapshot, PageRect } from '@/engine/text/types';
+import type { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 
 interface ImageHandleProps {
   image: ImageObjectSnapshot;
@@ -111,18 +108,12 @@ export function ImageHandle({
         setDragging(false);
         const next = cssToPdfBounds(data.x, data.y, width, height);
         const moved =
-          Math.abs(next.x - image.bounds.x) > 0.01 ||
-          Math.abs(next.y - image.bounds.y) > 0.01;
+          Math.abs(next.x - image.bounds.x) > 0.01 || Math.abs(next.y - image.bounds.y) > 0.01;
         if (!moved) return;
         onTransformCommit(next);
       }}
       onResizeStop={(_e, _dir, ref, _delta, position) => {
-        const next = cssToPdfBounds(
-          position.x,
-          position.y,
-          ref.offsetWidth,
-          ref.offsetHeight,
-        );
+        const next = cssToPdfBounds(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
         const changed =
           Math.abs(next.x - image.bounds.x) > 0.01 ||
           Math.abs(next.y - image.bounds.y) > 0.01 ||
@@ -133,15 +124,14 @@ export function ImageHandle({
       }}
       style={{
         outline: selected
-          ? "1px solid #2c7be5"
+          ? '1px solid #2c7be5'
           : hovered || dragging
-            ? "1px dashed rgba(0,0,0,0.45)"
-            : "none",
-        background:
-          selected || dragging ? "rgba(44,123,229,0.08)" : "transparent",
-        cursor: locked ? "default" : "move",
+            ? '1px dashed rgba(0,0,0,0.45)'
+            : 'none',
+        background: selected || dragging ? 'rgba(44,123,229,0.08)' : 'transparent',
+        cursor: locked ? 'default' : 'move',
         // No explicit zIndex - text overlays paint on top via DOM order.
-        pointerEvents: "auto",
+        pointerEvents: 'auto',
       }}
       onPointerDown={(e: React.PointerEvent) => {
         // Locked images are inert - the press belongs to the stage.
@@ -162,7 +152,7 @@ export function ImageHandle({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       data-testid={`pdf-editor-image-${image.id}`}
-      data-locked={locked ? "true" : undefined}
+      data-locked={locked ? 'true' : undefined}
     />
   );
 }

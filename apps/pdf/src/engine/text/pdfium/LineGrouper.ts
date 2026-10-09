@@ -1,7 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Page } from "@/engine/text/model/Page";
-import type { TextRun } from "@/engine/text/model/TextRun";
+import type { Page } from '@/engine/text/model/Page';
+import type { TextRun } from '@/engine/text/model/TextRun';
 
 /** Cluster adjacent text runs on a page into "line groups". */
 export interface LineGroupInfo {
@@ -36,10 +36,7 @@ function lineSpaceUnitRatio(members: TextRun[]): number {
   if (wordGaps.length < 2) return FALLBACK_SPACE_UNIT_RATIO;
   wordGaps.sort((a, b) => a - b);
   const lowerMedian = wordGaps[Math.floor((wordGaps.length - 1) / 2)];
-  return Math.min(
-    MAX_SPACE_UNIT_RATIO,
-    Math.max(MIN_SPACE_UNIT_RATIO, lowerMedian),
-  );
+  return Math.min(MAX_SPACE_UNIT_RATIO, Math.max(MIN_SPACE_UNIT_RATIO, lowerMedian));
 }
 
 function spacesForGap(gapRatio: number, unitRatio: number): number {
@@ -76,8 +73,7 @@ function groupPartitionIntoLines(runs: TextRun[], out: LineGroupInfo[]): void {
     const yDiff = b.matrix.f - a.matrix.f;
     // Same-line band scaled to font size so a list bullet sitting a couple of
     // points above its item still x-sorts onto the item's line.
-    const band =
-      BASELINE_TOLERANCE * Math.max(Math.min(a.fontSize, b.fontSize), 4);
+    const band = BASELINE_TOLERANCE * Math.max(Math.min(a.fontSize, b.fontSize), 4);
     if (Math.abs(yDiff) > Math.max(1, band)) return yDiff;
     return a.bounds.x - b.bounds.x;
   });
@@ -99,9 +95,7 @@ function groupPartitionIntoLines(runs: TextRun[], out: LineGroupInfo[]): void {
     const maxGap = Math.max(ABS_MAX_GAP_PT, 0.5 * Math.max(ref.fontSize, 4));
     // A leading bullet is indented from its item by more than an inter-word
     // space; let the item attach across that wider indent.
-    const effMaxGap = isBulletLead(prev)
-      ? Math.max(maxGap, 2 * Math.max(ref.fontSize, 4))
-      : maxGap;
+    const effMaxGap = isBulletLead(prev) ? Math.max(maxGap, 2 * Math.max(ref.fontSize, 4)) : maxGap;
     // Reject joining a run that starts far to the LEFT of the previous run's
     // right edge - a right-column run must never absorb the left column.
     const minNegGap = 0.25 * Math.max(ref.fontSize, 4);
@@ -179,7 +173,7 @@ export class LineGrouper {
         if (!/\s$/.test(memberTexts[i - 1]) || !/^\s/.test(memberTexts[i])) continue;
         const inkRight = prev.bounds.x + prev.bounds.width;
         if (cur.matrix.e - inkRight < 0.1 * prev.fontSize) {
-          memberTexts[i - 1] = memberTexts[i - 1].replace(/\s$/, "");
+          memberTexts[i - 1] = memberTexts[i - 1].replace(/\s$/, '');
         }
       }
       const memberBounds = group.members.map((m) => ({
@@ -197,24 +191,20 @@ export class LineGrouper {
         const cur = group.members[i];
         const prevTail = memberTexts[i - 1].slice(-1);
         const curHead = memberTexts[i].slice(0, 1);
-        const extraSpaces = spacesForGap(
-          junctionGapRatio(prev, cur),
-          spaceUnitRatio,
-        );
+        const extraSpaces = spacesForGap(junctionGapRatio(prev, cur), spaceUnitRatio);
         const prevEndsInSpace = /\s/.test(prevTail);
         const curStartsWithSpace = /\s/.test(curHead);
-        const alreadyHave =
-          (prevEndsInSpace ? 1 : 0) + (curStartsWithSpace ? 1 : 0);
+        const alreadyHave = (prevEndsInSpace ? 1 : 0) + (curStartsWithSpace ? 1 : 0);
         const toInsert = Math.max(0, extraSpaces - alreadyHave);
         if (toInsert > 0) {
-          parts.push(" ".repeat(toInsert));
+          parts.push(' '.repeat(toInsert));
           cumulativeLen += toInsert;
         }
         memberCharStarts.push(cumulativeLen);
         parts.push(memberTexts[i]);
         cumulativeLen += memberTexts[i].length;
       }
-      const joined = parts.join("");
+      const joined = parts.join('');
       const last = group.members[group.members.length - 1];
       const left = group.representative.bounds.x;
       const right = last.bounds.x + last.bounds.width;
@@ -229,9 +219,7 @@ export class LineGrouper {
       group.representative.mergedFromTexts = memberTexts;
       group.representative.mergedFromBounds = memberBounds;
       group.representative.mergedFromCharStarts = memberCharStarts;
-      group.representative.mergedFromPtrs = group.members.map(
-        (m) => m.pdfiumObjPtr,
-      );
+      group.representative.mergedFromPtrs = group.members.map((m) => m.pdfiumObjPtr);
     }
 
     // Replace the page's runs with just the representatives.

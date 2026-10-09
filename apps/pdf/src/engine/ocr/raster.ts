@@ -8,8 +8,14 @@ export interface OcrRaster {
   height: number;
 }
 
-export async function rasterizeForOcr(doc: PdfDocument, page: number, dpi: number, rotation: Rotation): Promise<OcrRaster> {
-  if (!Number.isFinite(dpi) || dpi < 36 || dpi > 1200) throw new Error('OCR resolution must be between 36 and 1200 dpi');
+export async function rasterizeForOcr(
+  doc: PdfDocument,
+  page: number,
+  dpi: number,
+  rotation: Rotation,
+): Promise<OcrRaster> {
+  if (!Number.isFinite(dpi) || dpi < 36 || dpi > 1200)
+    throw new Error('OCR resolution must be between 36 and 1200 dpi');
   const info = doc.pageInfo(page);
   // A poster-size input must not allocate gigabytes at 300 dpi.
   const scale = Math.min(dpi / 72, Math.sqrt(32_000_000 / (info.width * info.height)));

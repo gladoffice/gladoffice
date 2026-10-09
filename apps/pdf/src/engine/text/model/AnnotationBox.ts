@@ -7,7 +7,7 @@ export const ANNOT_SUBTYPE_FREETEXT = 3;
 export const ANNOT_SUBTYPE_STAMP = 13;
 export const ANNOT_SUBTYPE_WIDGET = 20;
 
-export type AnnotationKind = "freetext" | "widget" | "stamp";
+export type AnnotationKind = 'freetext' | 'widget' | 'stamp';
 
 export interface AnnotationBox {
   id: string;
@@ -17,8 +17,8 @@ export interface AnnotationBox {
 }
 
 export function annotationKindFor(subtype: number): AnnotationKind | null {
-  if (subtype === ANNOT_SUBTYPE_FREETEXT) return "freetext";
-  if (subtype === ANNOT_SUBTYPE_WIDGET) return "widget";
-  if (subtype === ANNOT_SUBTYPE_STAMP) return "stamp";
+  if (subtype === ANNOT_SUBTYPE_FREETEXT) return 'freetext';
+  if (subtype === ANNOT_SUBTYPE_WIDGET) return 'widget';
+  if (subtype === ANNOT_SUBTYPE_STAMP) return 'stamp';
   return null;
 }

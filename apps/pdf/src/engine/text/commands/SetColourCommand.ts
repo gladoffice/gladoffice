@@ -1,13 +1,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { RGBA } from "@/engine/text/types";
-import { PdfiumTextWriter } from "@/engine/text/pdfium/PdfiumTextWriter";
-import { collectMemberPtrs } from "@/engine/text/commands/editTextHelpers";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { RGBA } from '@/engine/text/types';
+import { PdfiumTextWriter } from '@/engine/text/pdfium/PdfiumTextWriter';
+import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
 
 export class SetColourCommand implements Command {
-  readonly type = "set-colour";
+  readonly type = 'set-colour';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly nextFill: RGBA;
@@ -79,7 +79,7 @@ export class SetColourCommand implements Command {
 
   /** One colour-picker DRAG fires dozens of commands. */
   coalesceKey(): string {
-    return "set-colour";
+    return 'set-colour';
   }
 
   describe(): string {
@@ -89,7 +89,7 @@ export class SetColourCommand implements Command {
 
 /** Read an object's current fill colour (0-255 RGBA), or null on failure. */
 function readObjFill(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   objPtr: number,
 ): RGBA | null {
   const exports = m.pdfium.wasmExports as unknown as {
@@ -103,10 +103,10 @@ function readObjFill(
   try {
     if (!m.FPDFPageObj_GetFillColor(objPtr, r, g, b, a)) return null;
     return {
-      r: m.pdfium.getValue(r, "i32"),
-      g: m.pdfium.getValue(g, "i32"),
-      b: m.pdfium.getValue(b, "i32"),
-      a: m.pdfium.getValue(a, "i32"),
+      r: m.pdfium.getValue(r, 'i32'),
+      g: m.pdfium.getValue(g, 'i32'),
+      b: m.pdfium.getValue(b, 'i32'),
+      a: m.pdfium.getValue(a, 'i32'),
     };
   } catch {
     return null;

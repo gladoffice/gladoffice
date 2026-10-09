@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { addBackground, addHeaderFooter, addPageNumbers, addWatermark, expandMacros } from '@/engine/pdfium/decorations';
+import {
+  addBackground,
+  addHeaderFooter,
+  addPageNumbers,
+  addWatermark,
+  expandMacros,
+} from '@/engine/pdfium/decorations';
 import { extractPageText, FPDF_PAGEOBJ_PATH } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { setFallbackFontSource } from '@/engine/text/config';
@@ -11,11 +17,15 @@ const style = { font: 'Helvetica' as const, size: 10, color: { r: 0, g: 0, b: 0,
 
 describe('decorations', () => {
   beforeAll(() => {
-    setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
+    setFallbackFontSource({
+      bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+    });
   });
 
   it('expands macros', () => {
-    expect(expandMacros('Page {page} of {total} - {file}', { page: 2, total: 9, file: 'a.pdf' })).toBe('Page 2 of 9 - a.pdf');
+    expect(
+      expandMacros('Page {page} of {total} - {file}', { page: 2, total: 9, file: 'a.pdf' }),
+    ).toBe('Page 2 of 9 - a.pdf');
   });
 
   it('adds header and footer text that survives a save', async () => {
@@ -39,7 +49,14 @@ describe('decorations', () => {
 
   it('adds page numbers with a start value and non-Latin text via the fallback font', async () => {
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
-    await addPageNumbers(doc, { position: 'bottom-right', format: 'Страница {page}', start: 5, margin: 20, style, pages: [1] });
+    await addPageNumbers(doc, {
+      position: 'bottom-right',
+      format: 'Страница {page}',
+      start: 5,
+      margin: 20,
+      style,
+      pages: [1],
+    });
     // Cyrillic is outside base-14, so this went through the bundled Noto Sans.
     expect(extractPageText(doc, 1)).toContain('Страница 5');
     expect(extractPageText(doc, 0)).not.toContain('Страница');
@@ -49,7 +66,15 @@ describe('decorations', () => {
   it('adds a rotated, translucent text watermark on every page', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const before = doc.m.FPDFPage_CountObjects(doc.page(0));
-    await addWatermark(doc, { kind: 'text', text: 'DRAFT', style: { ...style, size: 60 }, opacity: 0.3, rotation: 45, position: 'center', pages: [0] });
+    await addWatermark(doc, {
+      kind: 'text',
+      text: 'DRAFT',
+      style: { ...style, size: 60 },
+      opacity: 0.3,
+      rotation: 45,
+      position: 'center',
+      pages: [0],
+    });
     expect(doc.m.FPDFPage_CountObjects(doc.page(0))).toBe(before + 1);
     expect(extractPageText(doc, 0)).toContain('DRAFT');
     const bmp = renderPage(doc, 0, { scale: 0.5 });

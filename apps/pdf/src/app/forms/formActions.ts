@@ -1,11 +1,34 @@
 /** Form field mutations through the document pipeline, plus a per-revision read cache. */
-import { createField, deleteField, FIELD, flattenForms, readFields, resetFields, setFieldValue, updateField, type FieldPatch, type FieldSpec, type FieldType, type FormField } from '@/engine/pdfium/forms';
+import {
+  createField,
+  deleteField,
+  FIELD,
+  flattenForms,
+  readFields,
+  resetFields,
+  setFieldValue,
+  updateField,
+  type FieldPatch,
+  type FieldSpec,
+  type FieldType,
+  type FormField,
+} from '@/engine/pdfium/forms';
 import { exportXfdf, importXfdf } from '@/engine/forms/xfdf';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
-import { DocumentOpCancelled, readDocument, runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
-import { commitFieldValue, hasFormScripts, runCalculations, type ScriptOutcome } from '@/engine/forms/scripts';
+import {
+  DocumentOpCancelled,
+  readDocument,
+  runBytesOp,
+  runDocumentOp,
+} from '@/app/document/runDocumentOp';
+import {
+  commitFieldValue,
+  hasFormScripts,
+  runCalculations,
+  type ScriptOutcome,
+} from '@/engine/forms/scripts';
 import { rangeAlert } from '@/engine/forms/sandbox';
 import { getFormScriptRunner } from '@/engine/forms/scriptRunner';
 import i18next from 'i18next';
@@ -68,12 +91,23 @@ function report(outcome: ScriptOutcome | null): void {
   const ui = useUiStore.getState();
   if (!outcome.accepted) {
     const lines = (outcome.rejection ?? []).map(alertText).filter(Boolean);
-    ui.showError(i18next.t('forms.scripts.invalidTitle'), lines.join('\n') || i18next.t('forms.scripts.invalidValue'));
+    ui.showError(
+      i18next.t('forms.scripts.invalidTitle'),
+      lines.join('\n') || i18next.t('forms.scripts.invalidValue'),
+    );
     return;
   }
   for (const text of outcome.alerts.slice(0, 3)) ui.toast('info', alertText(text));
   const [first] = outcome.errors;
-  if (first) ui.toast('error', i18next.t('forms.scripts.error', { field: first.field, message: first.message, count: outcome.errors.length }));
+  if (first)
+    ui.toast(
+      'error',
+      i18next.t('forms.scripts.error', {
+        field: first.field,
+        message: first.message,
+        count: outcome.errors.length,
+      }),
+    );
 }
 
 /** Once per document: point out scripts that are not running yet. */
@@ -82,7 +116,8 @@ function hintAvailableScripts(): void {
   if (st.formScriptsHinted || !st.doc) return;
   useDocumentStore.setState({ formScriptsHinted: true });
   try {
-    if (hasFormScripts(st.doc)) useUiStore.getState().toast('info', i18next.t('forms.scripts.available'));
+    if (hasFormScripts(st.doc))
+      useUiStore.getState().toast('info', i18next.t('forms.scripts.available'));
   } catch {
     /* a hint is optional */
   }
@@ -90,15 +125,25 @@ function hintAvailableScripts(): void {
 
 /** Recalculate after a bulk change when the user enabled this document's scripts. */
 async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
-  return useDocumentStore.getState().formScripts ? runCalculations(doc, getFormScriptRunner()) : null;
+  return useDocumentStore.getState().formScripts
+    ? runCalculations(doc, getFormScriptRunner())
+    : null;
 }
 
 export const formActions = {
   /** Unsigned signature field (PDFium cannot create these; the raw writer appends one). */
-  async createSignatureField(pageIndex: number, rect: FieldSpec['rect'], name?: string): Promise<boolean> {
+  async createSignatureField(
+    pageIndex: number,
+    rect: FieldSpec['rect'],
+    name?: string,
+  ): Promise<boolean> {
     const st = useDocumentStore.getState();
-    const existing = st.doc ? readFields(st.doc, pageIndex).filter((f) => f.type === FIELD.SIGNATURE).length : 0;
-    return runBytesOp('field', (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${existing + 1}`));
+    const existing = st.doc
+      ? readFields(st.doc, pageIndex).filter((f) => f.type === FIELD.SIGNATURE).length
+      : 0;
+    return runBytesOp('field', (bytes) =>
+      addSignatureField(bytes, pageIndex, rect, name ?? `Signature${existing + 1}`),
+    );
   },
   async create(pageIndex: number, spec: FieldSpec): Promise<boolean> {
     let name = '';
@@ -108,7 +153,11 @@ export const formActions = {
     });
     if (ok && name) {
       const st = useDocumentStore.getState();
-      const found = st.doc ? pageFields(st.doc, pageIndex, st.pageRevisions[pageIndex] ?? 0).find((f) => f.name === name) : undefined;
+      const found = st.doc
+        ? pageFields(st.doc, pageIndex, st.pageRevisions[pageIndex] ?? 0).find(
+            (f) => f.name === name,
+          )
+        : undefined;
       if (found) useFormStore.getState().select({ pageIndex, index: found.index, name });
     }
     return ok;
@@ -116,12 +165,17 @@ export const formActions = {
   update(pageIndex: number, index: number, patch: FieldPatch): Promise<boolean> {
     if (patch.name !== undefined) {
       const sel = useFormStore.getState().selected;
-      if (sel && sel.pageIndex === pageIndex && sel.index === index) useFormStore.getState().select({ ...sel, name: patch.name });
+      if (sel && sel.pageIndex === pageIndex && sel.index === index)
+        useFormStore.getState().select({ ...sel, name: patch.name });
     }
     return runDocumentOp('field', (doc) => updateField(doc, pageIndex, index, patch));
   },
   /** Resolves false when nothing changed (including a value rejected by a validation script). */
-  async setValue(pageIndex: number, index: number, value: string | boolean | string[]): Promise<boolean> {
+  async setValue(
+    pageIndex: number,
+    index: number,
+    value: string | boolean | string[],
+  ): Promise<boolean> {
     if (!useDocumentStore.getState().formScripts) {
       const ok = await runDocumentOp('fill', (doc) => setFieldValue(doc, pageIndex, index, value));
       if (ok) hintAvailableScripts();
@@ -196,8 +250,13 @@ useDocumentStore.subscribe((state, prev) => {
       if (!state.doc) useFormStore.getState().select(null);
       return;
     }
-    const found = pageFields(state.doc, sel.pageIndex, state.pageRevisions[sel.pageIndex] ?? 0).find((f) => f.name === sel.name);
+    const found = pageFields(
+      state.doc,
+      sel.pageIndex,
+      state.pageRevisions[sel.pageIndex] ?? 0,
+    ).find((f) => f.name === sel.name);
     if (!found) useFormStore.getState().select(null);
-    else if (found.index !== sel.index) useFormStore.getState().select({ ...sel, index: found.index });
+    else if (found.index !== sel.index)
+      useFormStore.getState().select({ ...sel, index: found.index });
   }
 });

@@ -25,7 +25,14 @@ function createWorkerRunner(): FormScriptRunner {
   let worker: Worker | null = null;
   let warm = false;
   let serial = 0;
-  const pending = new Map<number, { req: FormScriptRequest; resolve: (r: FormScriptResult) => void; timer: ReturnType<typeof setTimeout> }>();
+  const pending = new Map<
+    number,
+    {
+      req: FormScriptRequest;
+      resolve: (r: FormScriptResult) => void;
+      timer: ReturnType<typeof setTimeout>;
+    }
+  >();
   const failAll = (error: string) => {
     for (const [id, p] of pending) {
       clearTimeout(p.timer);
@@ -41,23 +48,34 @@ function createWorkerRunner(): FormScriptRunner {
   };
   const spawn = (): Worker => {
     const w = new Worker(new URL('./script.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = ({ data }: MessageEvent<{ id: number; result?: FormScriptResult; error?: string }>) => {
+    w.onmessage = ({
+      data,
+    }: MessageEvent<{ id: number; result?: FormScriptResult; error?: string }>) => {
       const p = pending.get(data.id);
       if (!p) return;
       pending.delete(data.id);
       clearTimeout(p.timer);
       warm = true;
-      p.resolve(data.result ?? { rc: true, value: p.req.value, writes: {}, alerts: [], error: data.error ?? 'Script failed' });
+      p.resolve(
+        data.result ?? {
+          rc: true,
+          value: p.req.value,
+          writes: {},
+          alerts: [],
+          error: data.error ?? 'Script failed',
+        },
+      );
     };
     w.onerror = (event) => kill(event.message || 'Form script worker failed');
     return w;
   };
-  return (req) => new Promise<FormScriptResult>((resolve) => {
-    worker ??= spawn();
-    const id = ++serial;
-    const budget = SCRIPT_LIMITS.timeMs + 2000 + (warm ? 0 : STARTUP_GRACE_MS);
-    const timer = setTimeout(() => kill('Script timed out'), budget);
-    pending.set(id, { req, resolve, timer });
-    worker.postMessage({ id, req });
-  });
+  return (req) =>
+    new Promise<FormScriptResult>((resolve) => {
+      worker ??= spawn();
+      const id = ++serial;
+      const budget = SCRIPT_LIMITS.timeMs + 2000 + (warm ? 0 : STARTUP_GRACE_MS);
+      const timer = setTimeout(() => kill('Script timed out'), budget);
+      pending.set(id, { req, resolve, timer });
+      worker.postMessage({ id, req });
+    });
 }

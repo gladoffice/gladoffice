@@ -6,7 +6,11 @@ const dec = (b: Uint8Array) => new TextDecoder('latin1').decode(b);
 
 /** A tiny file whose table lists objects 0-2 and 4 (object 3 was dropped). */
 function sparse(extraTrailer = ''): Uint8Array {
-  const objs = ['1 0 obj\r\n<</Type/Catalog/Pages 2 0 R>>\r\nendobj\r\n', '2 0 obj\r\n<</Type/Pages/Kids[4 0 R]/Count 1>>\r\nendobj\r\n', '4 0 obj\r\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>\r\nendobj\r\n'];
+  const objs = [
+    '1 0 obj\r\n<</Type/Catalog/Pages 2 0 R>>\r\nendobj\r\n',
+    '2 0 obj\r\n<</Type/Pages/Kids[4 0 R]/Count 1>>\r\nendobj\r\n',
+    '4 0 obj\r\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>\r\nendobj\r\n',
+  ];
   let body = '%PDF-1.4\r\n';
   const offsets: number[] = [];
   for (const o of objs) {

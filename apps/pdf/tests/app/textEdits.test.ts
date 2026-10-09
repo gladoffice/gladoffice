@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
-import { currentDocumentBytes, editorStore, enterEditMode, withTextFonts } from '@/app/editor/editorSession';
+import {
+  currentDocumentBytes,
+  editorStore,
+  enterEditMode,
+  withTextFonts,
+} from '@/app/editor/editorSession';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { readPage } from '@/engine/text/session';
@@ -14,26 +19,41 @@ const original = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'))
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
 
 beforeEach(async () => {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({
+    bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+  });
   setCjkFontSource({ url: 'https://fonts.test/cjk.ttf' });
   await useDocumentStore.getState().openBytes({ name: 'test.pdf', bytes: original });
   await enterEditMode();
   readPage(editorStore, 0);
   useUiStore.getState().clearError();
 });
-afterEach(() => { useDocumentStore.getState().close(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  useDocumentStore.getState().close();
+  vi.unstubAllGlobals();
+});
 
 describe('edits waiting for a font', () => {
   it('waits for the font before saving, applying queued edits in order', async () => {
     let finish!: (response: Response) => void;
-    const fetch = vi.fn(() => new Promise<Response>((resolve) => { finish = resolve; }));
+    const fetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
     vi.stubGlobal('fetch', fetch);
     const run = editorStore.getState().pages[0]!.runs[0]!;
     for (const text of ['中文', '中文测试']) {
-      withTextFonts(text, () => editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: text })));
+      withTextFonts(text, () =>
+        editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: text })),
+      );
     }
     let saved = false;
-    const saving = currentDocumentBytes().then((bytes) => { saved = true; return bytes; });
+    const saving = currentDocumentBytes().then((bytes) => {
+      saved = true;
+      return bytes;
+    });
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
     expect(saved).toBe(false);
     expect(editorStore.getState().pages[0]!.runs[0]!.text).toBe(run.text);
@@ -58,7 +78,12 @@ describe('edits waiting for a font', () => {
 
   it('discards the pending edit when the document is closed', async () => {
     let finish!: (response: Response) => void;
-    const fetch = vi.fn(() => new Promise<Response>((resolve) => { finish = resolve; }));
+    const fetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
     vi.stubGlobal('fetch', fetch);
     const edit = vi.fn();
     withTextFonts('中文', edit);

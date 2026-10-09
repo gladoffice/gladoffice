@@ -50,7 +50,8 @@ export function Ribbon() {
               tab === id
                 ? 'border border-b-0 border-slate-300 bg-slate-50 font-medium text-slate-900'
                 : 'text-slate-700 hover:bg-slate-200',
-              CONTEXTUAL.includes(id) && (tab === id ? 'text-blue-700' : 'bg-blue-50 text-blue-700'),
+              CONTEXTUAL.includes(id) &&
+                (tab === id ? 'text-blue-700' : 'bg-blue-50 text-blue-700'),
             )}
           >
             {t(`ribbon.tabs.${id}`)}

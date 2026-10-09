@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fromPdfDate, readMetadata, toPdfDate, writeMetadata, type Metadata } from '@/engine/pdfium/metadata';
+import {
+  fromPdfDate,
+  readMetadata,
+  toPdfDate,
+  writeMetadata,
+  type Metadata,
+} from '@/engine/pdfium/metadata';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { Button, Modal, ModalButtons } from './Modal';
@@ -23,17 +29,31 @@ export function PropertiesDialog({ onClose }: { onClose: () => void }) {
   const signatureCount = doc.m.FPDF_GetSignatureCount;
   const encrypted = isEncrypted(doc.handle);
   const signatures = signatureCount(doc.handle);
-  const set = (k: keyof Metadata) => (e: React.ChangeEvent<HTMLInputElement>) => setMeta({ ...meta, [k]: e.target.value });
+  const set = (k: keyof Metadata) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setMeta({ ...meta, [k]: e.target.value });
   const submit = async () => {
     await runDocumentOp('properties', (d) =>
-      writeMetadata(d, { title: meta.title, author: meta.author, subject: meta.subject, keywords: meta.keywords, creator: meta.creator, modDate: toPdfDate(new Date()) }),
+      writeMetadata(d, {
+        title: meta.title,
+        author: meta.author,
+        subject: meta.subject,
+        keywords: meta.keywords,
+        creator: meta.creator,
+        modDate: toPdfDate(new Date()),
+      }),
     );
     onClose();
   };
   const created = fromPdfDate(meta.creationDate);
   const modified = fromPdfDate(meta.modDate);
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.properties.title')} width="md" testId="properties-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.properties.title')}
+      width="md"
+      testId="properties-dialog"
+    >
       <div className="flex flex-col gap-3">
         <Field label={t('dialogs.properties.titleField')}>
           <TextInput value={meta.title} onChange={set('title')} data-testid="prop-title" />
@@ -61,7 +81,8 @@ export function PropertiesDialog({ onClose }: { onClose: () => void }) {
           <dd>{fmtSize(file.bytes.length)}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.pages')}</dt>
           <dd>
-            {pages.length} · {Math.round(pages[0]?.width ?? 0)} × {Math.round(pages[0]?.height ?? 0)} pt
+            {pages.length} · {Math.round(pages[0]?.width ?? 0)} ×{' '}
+            {Math.round(pages[0]?.height ?? 0)} pt
           </dd>
           <dt className="text-slate-500">{t('dialogs.properties.producer')}</dt>
           <dd>{meta.producer || '—'}</dd>
@@ -70,7 +91,9 @@ export function PropertiesDialog({ onClose }: { onClose: () => void }) {
           <dt className="text-slate-500">{t('dialogs.properties.modified')}</dt>
           <dd>{modified ? modified.toLocaleString() : meta.modDate || '—'}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.security')}</dt>
-          <dd>{encrypted ? t('dialogs.properties.encrypted') : t('dialogs.properties.notEncrypted')}</dd>
+          <dd>
+            {encrypted ? t('dialogs.properties.encrypted') : t('dialogs.properties.notEncrypted')}
+          </dd>
           <dt className="text-slate-500">{t('dialogs.properties.signatures')}</dt>
           <dd>{signatures}</dd>
         </dl>

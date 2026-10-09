@@ -1,8 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect } from "vitest";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import { DisplayTransform } from "@/engine/text/model/DisplayTransform";
+import { describe, it, expect } from 'vitest';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 
 // Unit coverage for the raw-PDF <-> display (CropBox/rotation) transform that
 // fixes the spirit-sx positioning bug.
@@ -18,8 +18,8 @@ function mk(rotate: number): DisplayTransform {
   return DisplayTransform.fromCropAndRotate(cl, cb, cw, ch, rotate, dw, dh);
 }
 
-describe("DisplayTransform", () => {
-  it("identity for CropBox==MediaBox, Rotate 0 (byte-exact pass-through)", () => {
+describe('DisplayTransform', () => {
+  it('identity for CropBox==MediaBox, Rotate 0 (byte-exact pass-through)', () => {
     const t = DisplayTransform.fromCropAndRotate(0, 0, 600, 800, 0, 600, 800);
     expect(t.isIdentity).toBe(true);
     expect([t.a, t.b, t.c, t.d, t.e, t.f]).toEqual([1, 0, 0, 1, 0, 0]);
@@ -33,7 +33,7 @@ describe("DisplayTransform", () => {
     }
   });
 
-  it("apply/invert round-trip to identity for all rotations + non-zero crop", () => {
+  it('apply/invert round-trip to identity for all rotations + non-zero crop', () => {
     for (const r of ROTATIONS) {
       const t = mk(r);
       for (const [px, py] of [
@@ -50,7 +50,7 @@ describe("DisplayTransform", () => {
     }
   });
 
-  it("displayed-size invariant: the CropBox maps to a (Wd,Hd) AABB anchored at the origin, swapped for 90/270", () => {
+  it('displayed-size invariant: the CropBox maps to a (Wd,Hd) AABB anchored at the origin, swapped for 90/270', () => {
     const { cl, cb, cw, ch } = CROP;
     const corners: Array<[number, number]> = [
       [cl, cb],
@@ -61,10 +61,8 @@ describe("DisplayTransform", () => {
     for (const r of ROTATIONS) {
       const t = mk(r);
       const ds = corners.map(([px, py]) => t.apply(px, py));
-      const w =
-        Math.max(...ds.map((d) => d.x)) - Math.min(...ds.map((d) => d.x));
-      const h =
-        Math.max(...ds.map((d) => d.y)) - Math.min(...ds.map((d) => d.y));
+      const w = Math.max(...ds.map((d) => d.x)) - Math.min(...ds.map((d) => d.x));
+      const h = Math.max(...ds.map((d) => d.y)) - Math.min(...ds.map((d) => d.y));
       const expW = r % 2 === 0 ? cw : ch;
       const expH = r % 2 === 0 ? ch : cw;
       expect(w).toBeCloseTo(expW, 6);
@@ -75,7 +73,7 @@ describe("DisplayTransform", () => {
     }
   });
 
-  it("matches PDFium ground truth for all rotations (pins orientation; det +1)", () => {
+  it('matches PDFium ground truth for all rotations (pins orientation; det +1)', () => {
     // Ground truth from the real PDFium engine for CropBox [50,20,350,370] and
     // raw user-space point.
     const c = { cl: 50, cb: 20, cw: 300, ch: 350 };
@@ -88,15 +86,7 @@ describe("DisplayTransform", () => {
     for (const [rot, [ex, ey]] of cases) {
       const dw = rot % 2 === 0 ? c.cw : c.ch;
       const dh = rot % 2 === 0 ? c.ch : c.cw;
-      const t = DisplayTransform.fromCropAndRotate(
-        c.cl,
-        c.cb,
-        c.cw,
-        c.ch,
-        rot,
-        dw,
-        dh,
-      );
+      const t = DisplayTransform.fromCropAndRotate(c.cl, c.cb, c.cw, c.ch, rot, dw, dh);
       // Proper rotation/reflection-free: determinant must be +1.
       expect(t.a * t.d - t.b * t.c).toBeCloseTo(1, 9);
       const d = t.apply(60, 350);
@@ -105,12 +95,12 @@ describe("DisplayTransform", () => {
     }
   });
 
-  it("rotate 0 is a pure crop translate", () => {
+  it('rotate 0 is a pure crop translate', () => {
     const t = mk(0);
     expect(t.apply(CROP.cl + 10, CROP.cb + 20)).toEqual({ x: 10, y: 20 });
   });
 
-  it("applyVector/invertVector round-trip and ignore translation", () => {
+  it('applyVector/invertVector round-trip and ignore translation', () => {
     for (const r of ROTATIONS) {
       const t = mk(r);
       const v = t.applyVector(5, -3);
@@ -122,7 +112,7 @@ describe("DisplayTransform", () => {
     }
   });
 
-  it("fromData / toData are lossless", () => {
+  it('fromData / toData are lossless', () => {
     const t = mk(3);
     const r = DisplayTransform.fromData(t.toData());
     expect(r.toData()).toEqual(t.toData());
@@ -155,8 +145,7 @@ function stubModule(page: StubPage): WrappedPdfiumModule {
         },
         free: (): void => undefined,
       },
-      getValue: (ptr: number, type: string): number =>
-        type === "float" ? heap[ptr >> 2] : 0,
+      getValue: (ptr: number, type: string): number => (type === 'float' ? heap[ptr >> 2] : 0),
     },
     FPDFPage_GetRotation: (): number => page.rotate ?? 0,
   };
@@ -185,50 +174,26 @@ function cropOf(t: DisplayTransform): Rect {
   return [t.cropLeft, t.cropBottom, t.cropWidth, t.cropHeight];
 }
 
-describe("DisplayTransform.fromCropAndRotate box hygiene", () => {
-  it("normalises reversed corner order (negative extents) instead of inverting", () => {
-    const t = DisplayTransform.fromCropAndRotate(
-      300,
-      400,
-      -290,
-      -380,
-      0,
-      290,
-      380,
-    );
+describe('DisplayTransform.fromCropAndRotate box hygiene', () => {
+  it('normalises reversed corner order (negative extents) instead of inverting', () => {
+    const t = DisplayTransform.fromCropAndRotate(300, 400, -290, -380, 0, 290, 380);
     expect(cropOf(t)).toEqual([10, 20, 290, 380]);
     expect(t.a * t.d - t.b * t.c).toBeCloseTo(1, 9);
     expect(t.apply(10, 20)).toEqual({ x: 0, y: 0 });
     expect(t.apply(300, 400)).toEqual({ x: 290, y: 380 });
   });
 
-  it("normalised reversed corners agree with the equivalent forward box, all rotations", () => {
+  it('normalised reversed corners agree with the equivalent forward box, all rotations', () => {
     for (const r of ROTATIONS) {
       const dw = r % 2 === 0 ? 290 : 380;
       const dh = r % 2 === 0 ? 380 : 290;
-      const rev = DisplayTransform.fromCropAndRotate(
-        300,
-        400,
-        -290,
-        -380,
-        r,
-        dw,
-        dh,
-      );
-      const fwd = DisplayTransform.fromCropAndRotate(
-        10,
-        20,
-        290,
-        380,
-        r,
-        dw,
-        dh,
-      );
+      const rev = DisplayTransform.fromCropAndRotate(300, 400, -290, -380, r, dw, dh);
+      const fwd = DisplayTransform.fromCropAndRotate(10, 20, 290, 380, r, dw, dh);
       expect(rev.toData()).toEqual(fwd.toData());
     }
   });
 
-  it("falls back to identity for degenerate boxes rather than emitting NaN", () => {
+  it('falls back to identity for degenerate boxes rather than emitting NaN', () => {
     const degenerate: Array<[number, number, number, number]> = [
       [0, 0, 0, 500],
       [0, 0, 400, 0],
@@ -248,7 +213,7 @@ describe("DisplayTransform.fromCropAndRotate box hygiene", () => {
     }
   });
 
-  it("keeps identity finite when the display size itself is not", () => {
+  it('keeps identity finite when the display size itself is not', () => {
     const t = DisplayTransform.identity(Number.NaN, Number.NaN);
     expect(cropOf(t)).toEqual([0, 0, 0, 0]);
     expect(t.displayWidth).toBe(0);
@@ -256,8 +221,8 @@ describe("DisplayTransform.fromCropAndRotate box hygiene", () => {
   });
 });
 
-describe("DisplayTransform.fromPage box resolution", () => {
-  it("matches PDFium ground truth for the effective page box", () => {
+describe('DisplayTransform.fromPage box resolution', () => {
+  it('matches PDFium ground truth for the effective page box', () => {
     const cases: Array<{
       name: string;
       page: StubPage;
@@ -265,13 +230,13 @@ describe("DisplayTransform.fromPage box resolution", () => {
       expected: Rect;
     }> = [
       {
-        name: "MediaBox+CropBox inherited from a grandparent Pages node",
+        name: 'MediaBox+CropBox inherited from a grandparent Pages node',
         page: { boundingLTRB: [10, 400, 300, 20] },
         display: [290, 380],
         expected: [10, 20, 290, 380],
       },
       {
-        name: "CropBox larger than MediaBox is clipped",
+        name: 'CropBox larger than MediaBox is clipped',
         page: {
           boundingLTRB: [0, 500, 400, 0],
           crop: [-50, -60, 900, 1000],
@@ -281,7 +246,7 @@ describe("DisplayTransform.fromPage box resolution", () => {
         expected: [0, 0, 400, 500],
       },
       {
-        name: "reversed corner order is normalised",
+        name: 'reversed corner order is normalised',
         page: {
           boundingLTRB: [10, 400, 300, 20],
           crop: [300, 400, 10, 20],
@@ -291,30 +256,25 @@ describe("DisplayTransform.fromPage box resolution", () => {
         expected: [10, 20, 290, 380],
       },
       {
-        name: "no boxes anywhere falls back to US Letter",
+        name: 'no boxes anywhere falls back to US Letter',
         page: { boundingLTRB: [0, 792, 612, 0] },
         display: [612, 792],
         expected: [0, 0, 612, 792],
       },
       {
-        name: "missing CropBox defaults to MediaBox",
+        name: 'missing CropBox defaults to MediaBox',
         page: { boundingLTRB: [5, 506, 405, 6], media: [5, 6, 405, 506] },
         display: [400, 500],
         expected: [5, 6, 400, 500],
       },
     ];
     for (const { name, page, display, expected } of cases) {
-      const t = DisplayTransform.fromPage(
-        stubModule(page),
-        1,
-        display[0],
-        display[1],
-      );
+      const t = DisplayTransform.fromPage(stubModule(page), 1, display[0], display[1]);
       expect(cropOf(t), name).toEqual(expected);
     }
   });
 
-  it("keeps the bounding box in unrotated user space for a rotated page", () => {
+  it('keeps the bounding box in unrotated user space for a rotated page', () => {
     const t = DisplayTransform.fromPage(
       stubModule({
         boundingLTRB: [10, 400, 300, 20],
@@ -332,7 +292,7 @@ describe("DisplayTransform.fromPage box resolution", () => {
     expect(t.apply(300, 400)).toEqual({ x: 380, y: 0 });
   });
 
-  it("intersects CropBox with MediaBox when no bounding-box export exists", () => {
+  it('intersects CropBox with MediaBox when no bounding-box export exists', () => {
     const t = DisplayTransform.fromPage(
       stubModule({ crop: [-50, -60, 900, 1000], media: [0, 0, 400, 500] }),
       1,
@@ -342,7 +302,7 @@ describe("DisplayTransform.fromPage box resolution", () => {
     expect(cropOf(t)).toEqual([0, 0, 400, 500]);
   });
 
-  it("normalises both boxes before intersecting them", () => {
+  it('normalises both boxes before intersecting them', () => {
     const t = DisplayTransform.fromPage(
       stubModule({ crop: [300, 400, 10, 20], media: [612, 792, 0, 0] }),
       1,
@@ -352,27 +312,17 @@ describe("DisplayTransform.fromPage box resolution", () => {
     expect(cropOf(t)).toEqual([10, 20, 290, 380]);
   });
 
-  it("uses MediaBox when the page carries no CropBox", () => {
-    const t = DisplayTransform.fromPage(
-      stubModule({ media: [5, 6, 405, 506] }),
-      1,
-      400,
-      500,
-    );
+  it('uses MediaBox when the page carries no CropBox', () => {
+    const t = DisplayTransform.fromPage(stubModule({ media: [5, 6, 405, 506] }), 1, 400, 500);
     expect(cropOf(t)).toEqual([5, 6, 400, 500]);
   });
 
-  it("uses CropBox when the page carries no MediaBox", () => {
-    const t = DisplayTransform.fromPage(
-      stubModule({ crop: [5, 6, 405, 506] }),
-      1,
-      400,
-      500,
-    );
+  it('uses CropBox when the page carries no MediaBox', () => {
+    const t = DisplayTransform.fromPage(stubModule({ crop: [5, 6, 405, 506] }), 1, 400, 500);
     expect(cropOf(t)).toEqual([5, 6, 400, 500]);
   });
 
-  it("falls back to MediaBox when CropBox is disjoint from it", () => {
+  it('falls back to MediaBox when CropBox is disjoint from it', () => {
     const t = DisplayTransform.fromPage(
       stubModule({
         boundingLTRB: [0, 0, 0, 0],
@@ -387,7 +337,7 @@ describe("DisplayTransform.fromPage box resolution", () => {
     expect(t.a * t.d - t.b * t.c).toBe(1);
   });
 
-  it("falls back to the page-dictionary boxes when the bounding box is degenerate", () => {
+  it('falls back to the page-dictionary boxes when the bounding box is degenerate', () => {
     const t = DisplayTransform.fromPage(
       stubModule({
         boundingLTRB: [0, 0, 0, 0],
@@ -401,29 +351,21 @@ describe("DisplayTransform.fromPage box resolution", () => {
     expect(cropOf(t)).toEqual([10, 20, 290, 380]);
   });
 
-  it("falls back to identity when every box read fails", () => {
+  it('falls back to identity when every box read fails', () => {
     const t = DisplayTransform.fromPage(stubModule({}), 1, 612, 792);
     expect(t.isIdentity).toBe(true);
     expect(cropOf(t)).toEqual([0, 0, 612, 792]);
   });
 
-  it("survives throwing PDFium exports", () => {
+  it('survives throwing PDFium exports', () => {
     const thrower = (): number => {
-      throw new Error("wasm trap");
+      throw new Error('wasm trap');
     };
-    const base = stubModule({ media: [0, 0, 400, 500] }) as unknown as Record<
-      string,
-      unknown
-    >;
+    const base = stubModule({ media: [0, 0, 400, 500] }) as unknown as Record<string, unknown>;
     base.FPDF_GetPageBoundingBox = thrower;
     base.FPDFPage_GetCropBox = thrower;
     base.FPDFPage_GetRotation = thrower;
-    const t = DisplayTransform.fromPage(
-      base as unknown as WrappedPdfiumModule,
-      1,
-      400,
-      500,
-    );
+    const t = DisplayTransform.fromPage(base as unknown as WrappedPdfiumModule, 1, 400, 500);
     expect(cropOf(t)).toEqual([0, 0, 400, 500]);
     expect(t.rotate).toBe(0);
   });

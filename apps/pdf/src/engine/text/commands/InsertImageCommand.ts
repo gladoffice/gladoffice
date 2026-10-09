@@ -1,24 +1,18 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { ImageObject } from "@/engine/text/model/ImageObject";
-import type { Affine } from "@/engine/text/types";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import {
-  counterPageRotation,
-  rotateObjectAbout,
-} from "@/engine/text/commands/editTextHelpers";
-import { imageMatrixBounds } from "@/engine/text/model/affine";
-import {
-  embedBitmapImageOnPage,
-  embedJpegImageOnPage,
-} from "@/engine/text/pdfiumBitmapUtils";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { ImageObject } from '@/engine/text/model/ImageObject';
+import type { Affine } from '@/engine/text/types';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { counterPageRotation, rotateObjectAbout } from '@/engine/text/commands/editTextHelpers';
+import { imageMatrixBounds } from '@/engine/text/model/affine';
+import { embedBitmapImageOnPage, embedJpegImageOnPage } from '@/engine/text/pdfiumBitmapUtils';
 
 // Insert a decoded raster image onto a page at the given lower-left coordinate,
 // scaled to `(width, height)` PDF points.
 export class InsertImageCommand implements Command {
-  readonly type = "insert-image";
+  readonly type = 'insert-image';
   private readonly pageIndex: number;
   private readonly rgba: Uint8ClampedArray;
   private readonly pixelWidth: number;
@@ -116,11 +110,7 @@ export class InsertImageCommand implements Command {
         doc.docPtr,
         page.pagePtr,
         {
-          rgba: new Uint8Array(
-            this.rgba.buffer,
-            this.rgba.byteOffset,
-            this.rgba.byteLength,
-          ),
+          rgba: new Uint8Array(this.rgba.buffer, this.rgba.byteOffset, this.rgba.byteLength),
           width: this.pixelWidth,
           height: this.pixelHeight,
         },
@@ -192,12 +182,12 @@ function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
     const ok = m.FPDFPageObj_GetMatrix(objPtr, buf);
     if (!ok) return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
     return {
-      a: m.pdfium.getValue(buf, "float"),
-      b: m.pdfium.getValue(buf + 4, "float"),
-      c: m.pdfium.getValue(buf + 8, "float"),
-      d: m.pdfium.getValue(buf + 12, "float"),
-      e: m.pdfium.getValue(buf + 16, "float"),
-      f: m.pdfium.getValue(buf + 20, "float"),
+      a: m.pdfium.getValue(buf, 'float'),
+      b: m.pdfium.getValue(buf + 4, 'float'),
+      c: m.pdfium.getValue(buf + 8, 'float'),
+      d: m.pdfium.getValue(buf + 12, 'float'),
+      e: m.pdfium.getValue(buf + 16, 'float'),
+      f: m.pdfium.getValue(buf + 20, 'float'),
     };
   } finally {
     m.pdfium.wasmExports.free(buf);

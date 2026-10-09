@@ -3,7 +3,11 @@ import { Tooltip } from 'radix-ui';
 import { ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
 
-export type IconComponent = ComponentType<{ size?: number | string; className?: string; strokeWidth?: number }>;
+export type IconComponent = ComponentType<{
+  size?: number | string;
+  className?: string;
+  strokeWidth?: number;
+}>;
 
 export interface RibbonButtonProps {
   icon: IconComponent;
@@ -52,7 +56,13 @@ export function RibbonButton({
       )}
     >
       <Icon size={size === 'large' ? 26 : 16} strokeWidth={1.75} className="shrink-0" />
-      <span className={clsx(size === 'large' ? 'max-w-[96px] whitespace-normal text-center [text-wrap:balance]' : 'whitespace-nowrap')}>
+      <span
+        className={clsx(
+          size === 'large'
+            ? 'max-w-[96px] whitespace-normal text-center [text-wrap:balance]'
+            : 'whitespace-nowrap',
+        )}
+      >
         {label}
         {menu && <ChevronDown size={10} className="ml-0.5 inline-block align-middle" />}
       </span>

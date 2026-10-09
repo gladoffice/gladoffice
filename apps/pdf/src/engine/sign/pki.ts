@@ -6,9 +6,12 @@ export const SIGNED_DATA = '1.2.840.113549.1.7.2';
 export const TST_INFO = '1.2.840.113549.1.9.16.1.4';
 export const TIMESTAMP_ATTRIBUTE = '1.2.840.113549.1.9.16.2.14';
 export const asBuffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer;
-export const equalBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
-export const certBytes = (cert: pki.Certificate) => new Uint8Array(cert.toSchema(true).toBER(false));
-export const certName = (cert: pki.Certificate) => cert.subject.typesAndValues.map((v) => String(v.value.valueBlock.value)).join(', ');
+export const equalBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+export const certBytes = (cert: pki.Certificate) =>
+  new Uint8Array(cert.toSchema(true).toBER(false));
+export const certName = (cert: pki.Certificate) =>
+  cert.subject.typesAndValues.map((v) => String(v.value.valueBlock.value)).join(', ');
 
 export function cmsData(bytes: Uint8Array): pki.SignedData {
   const info = pki.ContentInfo.fromBER(asBuffer(bytes));
@@ -16,7 +19,10 @@ export function cmsData(bytes: Uint8Array): pki.SignedData {
   const cms = new pki.SignedData({ schema: info.content });
   // CMS permits constructed OCTET STRINGs; PKI.js's TSTInfo verifier expects
   // a primitive valueHexView. Flatten only the encapsulated content bytes.
-  if (cms.encapContentInfo.eContent) cms.encapContentInfo.eContent = new asn1.OctetString({ valueHex: cms.encapContentInfo.eContent.getValue() });
+  if (cms.encapContentInfo.eContent)
+    cms.encapContentInfo.eContent = new asn1.OctetString({
+      valueHex: cms.encapContentInfo.eContent.getValue(),
+    });
   return cms;
 }
 
@@ -25,52 +31,126 @@ export interface ValidationMaterials {
   crls: pki.CertificateRevocationList[];
   ocsps: pki.BasicOCSPResponse[];
 }
-export const emptyMaterials = (): ValidationMaterials => ({ certificates: [], crls: [], ocsps: [] });
+export const emptyMaterials = (): ValidationMaterials => ({
+  certificates: [],
+  crls: [],
+  ocsps: [],
+});
 
-export async function validateChain(cert: pki.Certificate, certificates: pki.Certificate[], roots: pki.Certificate[], date: Date, materials = emptyMaterials(), revocation = false) {
+export async function validateChain(
+  cert: pki.Certificate,
+  certificates: pki.Certificate[],
+  roots: pki.Certificate[],
+  date: Date,
+  materials = emptyMaterials(),
+  revocation = false,
+) {
   if (!roots.length) return { result: false, resultMessage: 'No trusted certificates configured' };
-  const usage = cert.extensions?.find((e) => e.extnID === '2.5.29.15')?.parsedValue as asn1.BitString | undefined;
-  if (usage && !(usage.valueBlock.valueHexView[0]! & 0xc0)) return { result: false, resultMessage: 'Certificate key usage does not permit signing' };
+  const usage = cert.extensions?.find((e) => e.extnID === '2.5.29.15')?.parsedValue as
+    asn1.BitString | undefined;
+  if (usage && !(usage.valueBlock.valueHexView[0]! & 0xc0))
+    return { result: false, resultMessage: 'Certificate key usage does not permit signing' };
   // Explicitly pinning a leaf trusts that exact certificate, not it as a CA.
   // Revocation evidence still needs an issuer path and cannot be inferred here.
   if (roots.some((root) => equalBytes(certBytes(root), certBytes(cert)))) {
     const valid = cert.notBefore.value <= date && date <= cert.notAfter.value;
-    return { result: valid && !revocation, resultMessage: !valid ? 'Trusted certificate is outside its validity period' : revocation ? 'A pinned certificate has no revocation path' : '' };
+    return {
+      result: valid && !revocation,
+      resultMessage: !valid
+        ? 'Trusted certificate is outside its validity period'
+        : revocation
+          ? 'A pinned certificate has no revocation path'
+          : '',
+    };
   }
-  const all = [...certificates, ...materials.certificates].filter((c) => !equalBytes(certBytes(c), certBytes(cert)));
+  const all = [...certificates, ...materials.certificates].filter(
+    (c) => !equalBytes(certBytes(c), certBytes(cert)),
+  );
   // The leaf goes last: this is PKI.js's explicit target convention.
-  const engine = new pki.CertificateChainValidationEngine({ certs: [...all, cert], trustedCerts: roots,
-    checkDate: date, crls: materials.crls, ocsps: materials.ocsps });
+  const engine = new pki.CertificateChainValidationEngine({
+    certs: [...all, cert],
+    trustedCerts: roots,
+    checkDate: date,
+    crls: materials.crls,
+    ocsps: materials.ocsps,
+  });
   return engine.verify({ passedWhenNotRevValues: !revocation });
 }
 
-export async function verifyTimestamp(token: Uint8Array, signature: Uint8Array, roots: pki.Certificate[], nonce?: asn1.Integer) {
+export async function verifyTimestamp(
+  token: Uint8Array,
+  signature: Uint8Array,
+  roots: pki.Certificate[],
+  nonce?: asn1.Integer,
+) {
   const cms = cmsData(token);
-  if (cms.encapContentInfo.eContentType !== TST_INFO || !cms.encapContentInfo.eContent) throw new Error('Timestamp has no TSTInfo');
+  if (cms.encapContentInfo.eContentType !== TST_INFO || !cms.encapContentInfo.eContent)
+    throw new Error('Timestamp has no TSTInfo');
   const info = pki.TSTInfo.fromBER(asBuffer(cms.encapContentInfo.eContent.valueBlock.valueHexView));
-  if (nonce && (!info.nonce || !info.nonce.isEqual(nonce))) throw new Error('Timestamp nonce mismatch');
+  if (nonce && (!info.nonce || !info.nonce.isEqual(nonce)))
+    throw new Error('Timestamp nonce mismatch');
   if (info.genTime.getTime() > Date.now() + 300_000) throw new Error('Timestamp is in the future');
-  const verified = await cms.verify({ signer: 0, data: asBuffer(signature), checkChain: false, extendedMode: true });
-  if (!verified.signatureVerified || !verified.signerCertificate) throw new Error('Timestamp signature or message imprint is invalid');
+  const verified = await cms.verify({
+    signer: 0,
+    data: asBuffer(signature),
+    checkChain: false,
+    extendedMode: true,
+  });
+  if (!verified.signatureVerified || !verified.signerCertificate)
+    throw new Error('Timestamp signature or message imprint is invalid');
   const leaf = verified.signerCertificate;
   const eku = leaf.extensions?.find((e) => e.extnID === '2.5.29.37');
   const usages = eku?.parsedValue as pki.ExtKeyUsage | undefined;
-  if (!eku?.critical || usages?.keyPurposes.length !== 1 || usages.keyPurposes[0] !== '1.3.6.1.5.5.7.3.8') throw new Error('Certificate is not exclusively authorized for timestamping');
-  const certificates = (cms.certificates ?? []).filter((c): c is pki.Certificate => c instanceof pki.Certificate);
+  if (
+    !eku?.critical ||
+    usages?.keyPurposes.length !== 1 ||
+    usages.keyPurposes[0] !== '1.3.6.1.5.5.7.3.8'
+  )
+    throw new Error('Certificate is not exclusively authorized for timestamping');
+  const certificates = (cms.certificates ?? []).filter(
+    (c): c is pki.Certificate => c instanceof pki.Certificate,
+  );
   const chain = await validateChain(leaf, certificates, roots, info.genTime);
-  return { time: info.genTime, valid: true, trusted: chain.result, error: chain.result ? undefined : chain.resultMessage, certificates, signerCertificate: leaf };
+  return {
+    time: info.genTime,
+    valid: true,
+    trusted: chain.result,
+    error: chain.result ? undefined : chain.resultMessage,
+    certificates,
+    signerCertificate: leaf,
+  };
 }
 
 /** Sends only the signature hash; a trusted root must have been imported explicitly. */
-export async function requestTimestamp(signature: Uint8Array, url: string, roots: pki.Certificate[], fetcher: typeof fetch = fetch): Promise<Uint8Array> {
+export async function requestTimestamp(
+  signature: Uint8Array,
+  url: string,
+  roots: pki.Certificate[],
+  fetcher: typeof fetch = fetch,
+): Promise<Uint8Array> {
   if (new URL(url).protocol !== 'https:') throw new Error('The timestamp server must use HTTPS');
-  if (!roots.length) throw new Error('Import the timestamp authority’s trusted root certificate first');
-  const random = crypto.getRandomValues(new Uint8Array(16)); random[0] = random[0]! & 0x7f;
+  if (!roots.length)
+    throw new Error('Import the timestamp authority’s trusted root certificate first');
+  const random = crypto.getRandomValues(new Uint8Array(16));
+  random[0] = random[0]! & 0x7f;
   const nonce = new asn1.Integer({ valueHex: random.buffer });
-  const request = new pki.TimeStampReq({ version: 1, certReq: true, nonce,
-    messageImprint: await pki.MessageImprint.create('SHA-256', asBuffer(signature)) });
-  const response = await fetcher(url, { method: 'POST', headers: { 'Content-Type': 'application/timestamp-query', Accept: 'application/timestamp-reply' },
-    body: request.toSchema().toBER(false), credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(30_000) });
+  const request = new pki.TimeStampReq({
+    version: 1,
+    certReq: true,
+    nonce,
+    messageImprint: await pki.MessageImprint.create('SHA-256', asBuffer(signature)),
+  });
+  const response = await fetcher(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/timestamp-query',
+      Accept: 'application/timestamp-reply',
+    },
+    body: request.toSchema().toBER(false),
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(30_000),
+  });
   if (!response.ok) throw new Error(`Timestamp server returned ${response.status}`);
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Timestamp server returned no body');
@@ -84,29 +164,62 @@ export async function requestTimestamp(signature: Uint8Array, url: string, roots
       if (size > 2_000_000) throw new Error('Timestamp response exceeds the size limit');
       chunks.push(part.value);
     }
-  } finally { await reader.cancel(); }
+  } finally {
+    await reader.cancel();
+  }
   const bytes = new Uint8Array(size);
   let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
   const reply = pki.TimeStampResp.fromBER(asBuffer(bytes));
-  if (![0, 1].includes(reply.status.status) || !reply.timeStampToken) throw new Error('Timestamp request was rejected');
+  if (![0, 1].includes(reply.status.status) || !reply.timeStampToken)
+    throw new Error('Timestamp request was rejected');
   const token = new Uint8Array(reply.timeStampToken.toSchema().toBER(false));
   const returned = cmsData(token);
   const returnedInfo = pki.TSTInfo.fromBER(returned.encapContentInfo.eContent!.getValue());
-  if (returnedInfo.messageImprint.hashAlgorithm.algorithmId !== request.messageImprint.hashAlgorithm.algorithmId ||
-      !equalBytes(returnedInfo.messageImprint.hashedMessage.valueBlock.valueHexView, request.messageImprint.hashedMessage.valueBlock.valueHexView)) throw new Error('Timestamp message imprint mismatch');
+  if (
+    returnedInfo.messageImprint.hashAlgorithm.algorithmId !==
+      request.messageImprint.hashAlgorithm.algorithmId ||
+    !equalBytes(
+      returnedInfo.messageImprint.hashedMessage.valueBlock.valueHexView,
+      request.messageImprint.hashedMessage.valueBlock.valueHexView,
+    )
+  )
+    throw new Error('Timestamp message imprint mismatch');
   const verification = await verifyTimestamp(token, signature, roots, nonce);
-  if (!verification.trusted) throw new Error(verification.error ?? 'Timestamp certificate is not trusted');
+  if (!verification.trusted)
+    throw new Error(verification.error ?? 'Timestamp certificate is not trusted');
   return token;
 }
 
-export async function timestampCms(cmsDer: Uint8Array, url: string, roots: Uint8Array[]): Promise<Uint8Array> {
+export async function timestampCms(
+  cmsDer: Uint8Array,
+  url: string,
+  roots: Uint8Array[],
+): Promise<Uint8Array> {
   const cms = cmsData(cmsDer);
   const signer = cms.signerInfos[0];
   if (!signer) throw new Error('No CMS signer');
-  const token = await requestTimestamp(signer.signature.valueBlock.valueHexView, url, roots.map((b) => pki.Certificate.fromBER(asBuffer(b))));
+  const token = await requestTimestamp(
+    signer.signature.valueBlock.valueHexView,
+    url,
+    roots.map((b) => pki.Certificate.fromBER(asBuffer(b))),
+  );
   signer.unsignedAttrs ??= new pki.SignedAndUnsignedAttributes({ type: 1, attributes: [] });
-  signer.unsignedAttrs.attributes = signer.unsignedAttrs.attributes.filter((a) => a.type !== TIMESTAMP_ATTRIBUTE);
-  signer.unsignedAttrs.attributes.push(new pki.Attribute({ type: TIMESTAMP_ATTRIBUTE, values: [pki.ContentInfo.fromBER(asBuffer(token)).toSchema()] }));
-  return new Uint8Array(new pki.ContentInfo({ contentType: SIGNED_DATA, content: cms.toSchema(true) }).toSchema().toBER(false));
+  signer.unsignedAttrs.attributes = signer.unsignedAttrs.attributes.filter(
+    (a) => a.type !== TIMESTAMP_ATTRIBUTE,
+  );
+  signer.unsignedAttrs.attributes.push(
+    new pki.Attribute({
+      type: TIMESTAMP_ATTRIBUTE,
+      values: [pki.ContentInfo.fromBER(asBuffer(token)).toSchema()],
+    }),
+  );
+  return new Uint8Array(
+    new pki.ContentInfo({ contentType: SIGNED_DATA, content: cms.toSchema(true) })
+      .toSchema()
+      .toBER(false),
+  );
 }

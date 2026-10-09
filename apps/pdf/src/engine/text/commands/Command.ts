@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
 // Every user-initiated mutation goes through a Command so it can be recorded,
 // replayed, and reverted by the HistoryStack.

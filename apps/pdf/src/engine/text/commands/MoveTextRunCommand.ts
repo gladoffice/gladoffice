@@ -1,25 +1,20 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { collectMemberPtrs } from "@/engine/text/commands/editTextHelpers";
-import { transformObject } from "@/engine/text/util/objectTransform";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
+import { transformObject } from '@/engine/text/util/objectTransform';
 
 /** Translate a text run by (dx, dy) in PDF page-space points. */
 export class MoveTextRunCommand implements Command {
-  readonly type = "move-text-run";
+  readonly type = 'move-text-run';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly dx: number;
   private readonly dy: number;
   private appliedPtrs: number[];
 
-  constructor(opts: {
-    pageIndex: number;
-    runId: string;
-    dx: number;
-    dy: number;
-  }) {
+  constructor(opts: { pageIndex: number; runId: string; dx: number; dy: number }) {
     this.pageIndex = opts.pageIndex;
     this.runId = opts.runId;
     this.dx = opts.dx;
@@ -72,7 +67,7 @@ export class MoveTextRunCommand implements Command {
 
   /** Shift the run's matrix/bounds + per-line + sub-run model by (dx, dy). */
   private shiftModel(
-    run: import("@/engine/text/model/TextRun").TextRun,
+    run: import('@/engine/text/model/TextRun').TextRun,
     dx: number,
     dy: number,
   ): void {

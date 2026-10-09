@@ -1,10 +1,10 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { TextRun } from "@/engine/text/model/TextRun";
-import { ImageObject } from "@/engine/text/model/ImageObject";
-import { DisplayTransform } from "@/engine/text/model/DisplayTransform";
-import type { AnnotationBox } from "@/engine/text/model/AnnotationBox";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
+import { TextRun } from '@/engine/text/model/TextRun';
+import { ImageObject } from '@/engine/text/model/ImageObject';
+import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+import type { AnnotationBox } from '@/engine/text/model/AnnotationBox';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 
 /** Wraps one PDFium page pointer. */
 export class Page {
@@ -43,8 +43,7 @@ export class Page {
     this.pagePtr = opts.pagePtr;
     this.width = opts.width;
     this.height = opts.height;
-    this.display =
-      opts.display ?? DisplayTransform.identity(opts.width, opts.height);
+    this.display = opts.display ?? DisplayTransform.identity(opts.width, opts.height);
     this.runs = [];
     this.images = [];
     this.annotations = [];
@@ -103,9 +102,7 @@ export class Page {
     // pre-edit stream while the UI reported a clean save. Throwing routes it
     // into PdfiumSave's failedPages guard, which aborts the save.
     if (!m.FPDFPage_GenerateContent(this.pagePtr)) {
-      throw new Error(
-        `FPDFPage_GenerateContent failed for page ${this.index + 1}`,
-      );
+      throw new Error(`FPDFPage_GenerateContent failed for page ${this.index + 1}`);
     }
   }
 

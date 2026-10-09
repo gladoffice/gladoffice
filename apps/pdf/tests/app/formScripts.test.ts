@@ -14,11 +14,20 @@ import { allFields } from '@/engine/pdfium/forms';
 import i18next from 'i18next';
 import en from '@/locales/en.json';
 
-const values = () => Object.fromEntries(allFields(useDocumentStore.getState().doc!).map(({ field }) => [field.name, field.value]));
-const index = (name: string) => allFields(useDocumentStore.getState().doc!).find((f) => f.field.name === name)!.field.index;
+const values = () =>
+  Object.fromEntries(
+    allFields(useDocumentStore.getState().doc!).map(({ field }) => [field.name, field.value]),
+  );
+const index = (name: string) =>
+  allFields(useDocumentStore.getState().doc!).find((f) => f.field.name === name)!.field.index;
 
 beforeAll(async () => {
-  if (!i18next.isInitialized) await i18next.init({ lng: 'en', resources: { en: { translation: en } }, interpolation: { escapeValue: false } });
+  if (!i18next.isInitialized)
+    await i18next.init({
+      lng: 'en',
+      resources: { en: { translation: en } },
+      interpolation: { escapeValue: false },
+    });
   const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
   setFormScriptRunner(async (req) => evaluateFormScript(quickjs, req));
 });
@@ -28,7 +37,9 @@ afterEach(() => {
 });
 
 async function open() {
-  await useDocumentStore.getState().openBytes({ name: 'form.pdf', bytes: formScriptPdf(SAMPLE_FIELDS, ['total', 'double']) });
+  await useDocumentStore
+    .getState()
+    .openBytes({ name: 'form.pdf', bytes: formScriptPdf(SAMPLE_FIELDS, ['total', 'double']) });
 }
 
 describe('form scripts in the app', () => {
@@ -36,7 +47,9 @@ describe('form scripts in the app', () => {
     await open();
     expect(await formActions.setValue(0, index('a'), '10')).toBe(true);
     expect(values()).toMatchObject({ a: '10', total: '' });
-    expect(useUiStore.getState().toasts.map((t) => t.message)).toEqual([en.forms.scripts.available]);
+    expect(useUiStore.getState().toasts.map((t) => t.message)).toEqual([
+      en.forms.scripts.available,
+    ]);
     expect(await formActions.setValue(0, index('b'), '4')).toBe(true);
     expect(useUiStore.getState().toasts).toHaveLength(1);
   });
@@ -61,7 +74,10 @@ describe('form scripts in the app', () => {
     expect(useDocumentStore.getState().doc === doc).toBe(true);
     expect(useDocumentStore.getState().dirty).toBe(false);
     expect(useHistoryStore.getState().past).toHaveLength(0);
-    expect(useUiStore.getState().errorDialog).toEqual({ title: 'Invalid value', message: 'The value must be between 0 and 120.' });
+    expect(useUiStore.getState().errorDialog).toEqual({
+      title: 'Invalid value',
+      message: 'The value must be between 0 and 120.',
+    });
   });
 
   it('turns scripts off again for every newly opened document', async () => {

@@ -2,7 +2,7 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Picking and decoding a replacement image. The toolbar renders in the
 // workbench, a different React tree from the panel owning the file inputs.
-import type { DecodedImage } from "@/engine/text/pdfiumBitmapUtils";
+import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
 
 export interface PickedImage {
   decoded: DecodedImage;
@@ -12,10 +12,10 @@ export interface PickedImage {
 
 export function pickImageFile(): Promise<File | null> {
   return new Promise((resolve) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.style.display = "none";
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
     let settled = false;
     const done = (file: File | null): void => {
       if (settled) return;
@@ -23,10 +23,10 @@ export function pickImageFile(): Promise<File | null> {
       input.remove();
       resolve(file);
     };
-    input.addEventListener("change", () => done(input.files?.[0] ?? null));
+    input.addEventListener('change', () => done(input.files?.[0] ?? null));
     // No cancel event fires in older browsers, so the dialog closing without
     // a pick simply leaves the promise pending until the next focus.
-    input.addEventListener("cancel", () => done(null));
+    input.addEventListener('cancel', () => done(null));
     document.body.appendChild(input);
     input.click();
   });
@@ -34,7 +34,7 @@ export function pickImageFile(): Promise<File | null> {
 
 export async function decodeImageForEmbed(file: File): Promise<PickedImage> {
   const decoded = await decodeToRgba(file);
-  if (file.type === "image/jpeg") {
+  if (file.type === 'image/jpeg') {
     return {
       decoded,
       jpegBytes: new Uint8Array(await file.arrayBuffer()),
@@ -46,9 +46,9 @@ export async function decodeImageForEmbed(file: File): Promise<PickedImage> {
 /** Decode PNG bytes that came back from an external editor. */
 export async function decodeBytesForEmbed(
   bytes: Uint8Array,
-  type = "image/png",
+  type = 'image/png',
 ): Promise<DecodedImage> {
-  return decodeToRgba(new File([bytes as BlobPart], "external", { type }));
+  return decodeToRgba(new File([bytes as BlobPart], 'external', { type }));
 }
 
 function decodeToRgba(file: File): Promise<DecodedImage> {
@@ -59,12 +59,12 @@ function decodeToRgba(file: File): Promise<DecodedImage> {
       try {
         const width = img.naturalWidth || img.width;
         const height = img.naturalHeight || img.height;
-        const canvas = document.createElement("canvas");
+        const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext('2d');
         if (!ctx) {
-          reject(new Error("Canvas 2D context unavailable"));
+          reject(new Error('Canvas 2D context unavailable'));
           return;
         }
         ctx.drawImage(img, 0, 0);
@@ -78,7 +78,7 @@ function decodeToRgba(file: File): Promise<DecodedImage> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Could not decode the selected image."));
+      reject(new Error('Could not decode the selected image.'));
     };
     img.src = url;
   });

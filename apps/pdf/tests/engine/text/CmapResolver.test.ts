@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from 'vitest';
 
 // Unit coverage for the embedded-font cmap strategy. `parseTrueTypeCmap` and
 // `CmapResolver.resolve` had ZERO direct test coverage: the only path.
@@ -11,9 +11,9 @@ import {
   primeFontGlyphMap,
   getCachedFontProgramSha256,
   _clearCmapCacheForTests,
-} from "@/engine/text/charcode/CmapResolver";
-import { sha256Hex } from "@/engine/text/util/sha256";
-import type { ResolverContext } from "@/engine/text/charcode/CharcodeStrategy";
+} from '@/engine/text/charcode/CmapResolver';
+import { sha256Hex } from '@/engine/text/util/sha256';
+import type { ResolverContext } from '@/engine/text/charcode/CharcodeStrategy';
 
 // Build a minimal TrueType sfnt carrying a single format-4 cmap subtable that
 // maps each [codepoint => glyphId] entry.
@@ -89,9 +89,7 @@ function buildSfntWithFormat4(entries: Array<[number, number]>): Uint8Array {
 
 // Fake PDFium module whose `FPDFFont_GetFontData` copies `fontBytes` into a
 // scratch heap, mirroring the two-call contract `buildCmap` uses.
-function makeFontDataModule(
-  fontBytes: Uint8Array | null,
-): ResolverContext["module"] {
+function makeFontDataModule(fontBytes: Uint8Array | null): ResolverContext['module'] {
   const heap = new Uint8Array(1 << 16);
   let bump = 8;
   const malloc = (n: number): number => {
@@ -102,8 +100,7 @@ function makeFontDataModule(
   const getValue = (ptr: number, _type: string): number => {
     return new DataView(heap.buffer).getInt32(ptr, true);
   };
-  const setI32 = (ptr: number, v: number) =>
-    new DataView(heap.buffer).setInt32(ptr, v, true);
+  const setI32 = (ptr: number, v: number) => new DataView(heap.buffer).setInt32(ptr, v, true);
 
   const FPDFFont_GetFontData = (
     _font: number,
@@ -129,15 +126,15 @@ function makeFontDataModule(
       getValue,
       HEAPU8: heap,
     },
-  } as unknown as ResolverContext["module"];
+  } as unknown as ResolverContext['module'];
 }
 
 beforeEach(() => {
   _clearCmapCacheForTests();
 });
 
-describe("parseTrueTypeCmap", () => {
-  it("parses a format-4 subtable into a Unicode->glyphId map", () => {
+describe('parseTrueTypeCmap', () => {
+  it('parses a format-4 subtable into a Unicode->glyphId map', () => {
     // 'A' (65) -> 3, 'M' (77) -> 7.
     const bytes = buildSfntWithFormat4([
       [65, 3],
@@ -151,21 +148,21 @@ describe("parseTrueTypeCmap", () => {
     expect(map?.get(66)).toBeUndefined();
   });
 
-  it("returns null for a non-sfnt blob", () => {
+  it('returns null for a non-sfnt blob', () => {
     const bytes = new Uint8Array(64);
     bytes.fill(0xab); // bogus scaler type, not 0x00010000 / OTTO / true / typ1
     expect(parseTrueTypeCmap(bytes)).toBeNull();
   });
 
-  it("returns null for a truncated buffer (<12 bytes)", () => {
+  it('returns null for a truncated buffer (<12 bytes)', () => {
     expect(parseTrueTypeCmap(new Uint8Array([0, 1, 0, 0]))).toBeNull();
   });
 });
 
-describe("CmapResolver.resolve()", () => {
+describe('CmapResolver.resolve()', () => {
   const FONT = 1;
 
-  it("returns charcodes for covered chars and reports uncovered chars as missing", () => {
+  it('returns charcodes for covered chars and reports uncovered chars as missing', () => {
     const module = makeFontDataModule(
       buildSfntWithFormat4([
         [65, 3],
@@ -175,18 +172,18 @@ describe("CmapResolver.resolve()", () => {
     primeFontGlyphMap(FONT, module);
 
     const ctx: ResolverContext = { module, pagePtr: 0, docPtr: 0 };
-    const result = new CmapResolver().resolve(FONT, "AMZ", ctx);
+    const result = new CmapResolver().resolve(FONT, 'AMZ', ctx);
     expect(result).not.toBeNull();
     // 'A'->3 and 'M'->7 are covered; 'Z' (90) is not in the cmap.
     expect(result?.charcodes).toEqual([3, 7]);
     expect(result?.coverage).toBe(2);
-    expect(result?.missing).toEqual(["Z"]);
+    expect(result?.missing).toEqual(['Z']);
   });
 
-  it("returns null when font is 0", () => {
+  it('returns null when font is 0', () => {
     const module = makeFontDataModule(null);
     const ctx: ResolverContext = { module, pagePtr: 0, docPtr: 0 };
-    expect(new CmapResolver().resolve(0, "A", ctx)).toBeNull();
+    expect(new CmapResolver().resolve(0, 'A', ctx)).toBeNull();
   });
 
   it("reports 'cmap unavailable' when the font has no parseable cmap", () => {
@@ -195,15 +192,15 @@ describe("CmapResolver.resolve()", () => {
     primeFontGlyphMap(FONT, module);
 
     const ctx: ResolverContext = { module, pagePtr: 0, docPtr: 0 };
-    const result = new CmapResolver().resolve(FONT, "AB", ctx);
+    const result = new CmapResolver().resolve(FONT, 'AB', ctx);
     expect(result?.charcodes).toEqual([]);
     expect(result?.coverage).toBe(0);
-    expect(result?.missing).toEqual(["A", "B"]);
-    expect(result?.note).toBe("cmap unavailable for this font");
+    expect(result?.missing).toEqual(['A', 'B']);
+    expect(result?.note).toBe('cmap unavailable for this font');
   });
 });
 
-describe("font program hash (cross-subset identity)", () => {
+describe('font program hash (cross-subset identity)', () => {
   const FONT = 21;
 
   it("caches the program bytes' SHA-256 at prime time", () => {
@@ -214,7 +211,7 @@ describe("font program hash (cross-subset identity)", () => {
     expect(getCachedFontProgramSha256(FONT)).toBe(sha256Hex(bytes));
   });
 
-  it("hashes fonts whose cmap is unparseable (CFF/Type1 programs)", () => {
+  it('hashes fonts whose cmap is unparseable (CFF/Type1 programs)', () => {
     // A non-sfnt program yields no glyph map but is still a valid identity.
     const bytes = new Uint8Array(64).fill(0xab);
     const module = makeFontDataModule(bytes);
@@ -222,7 +219,7 @@ describe("font program hash (cross-subset identity)", () => {
     expect(getCachedFontProgramSha256(FONT)).toBe(sha256Hex(bytes));
   });
 
-  it("returns null for fonts with no readable data and after reset", () => {
+  it('returns null for fonts with no readable data and after reset', () => {
     const module = makeFontDataModule(null);
     primeFontGlyphMap(FONT, module);
     expect(getCachedFontProgramSha256(FONT)).toBeNull();
@@ -236,8 +233,8 @@ describe("font program hash (cross-subset identity)", () => {
   });
 });
 
-describe("parseFormat4 entry cap (I11)", () => {
-  it("never builds more than the MAX_CMAP_ENTRIES (70k) cap from a single segment", () => {
+describe('parseFormat4 entry cap (I11)', () => {
+  it('never builds more than the MAX_CMAP_ENTRIES (70k) cap from a single segment', () => {
     // One segment spanning a huge range with idRangeOffset=0 would map every
     // codepoint in [start,end]. The I11 cap must stop it well under the span.
     const segCountX2 = 4; // 2 segments: the big range + terminal 0xFFFF

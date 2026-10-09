@@ -1,17 +1,9 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import {
-  isBoldFamily,
-  isItalicFamily,
-} from "@/engine/text/util/fontFamily";
-import { canToggleItalic } from "@/engine/text/util/fontCapability";
-import type { LocalFont } from "@/engine/text/util/localFonts";
-import type {
-  PageSnapshot,
-  RGBA,
-  SelectionState,
-  ToolbarState,
-} from "@/engine/text/types";
+import { isBoldFamily, isItalicFamily } from '@/engine/text/util/fontFamily';
+import { canToggleItalic } from '@/engine/text/util/fontCapability';
+import type { LocalFont } from '@/engine/text/util/localFonts';
+import type { PageSnapshot, RGBA, SelectionState, ToolbarState } from '@/engine/text/types';
 
 export const EMPTY_TOOLBAR: ToolbarState = {
   fontFamily: null,
@@ -40,9 +32,7 @@ export function deriveToolbarState(
   localFonts: LocalFont[] | null = null,
 ): ToolbarState {
   if (selection.runIds.length === 0) return EMPTY_TOOLBAR;
-  const selected = pages
-    .flatMap((p) => p.runs)
-    .filter((r) => selection.runIds.includes(r.id));
+  const selected = pages.flatMap((p) => p.runs).filter((r) => selection.runIds.includes(r.id));
   if (selected.length === 0) return EMPTY_TOOLBAR;
   const first = selected[0];
   const sameFamily = selected.every((r) => r.fontId === first.fontId);
@@ -55,19 +45,13 @@ export function deriveToolbarState(
       r.fill.a === first.fill.a,
   );
   const firstStroke = first.stroke ?? null;
-  const sameStroke = selected.every((r) =>
-    sameRgba(r.stroke ?? null, firstStroke),
-  );
+  const sameStroke = selected.every((r) => sameRgba(r.stroke ?? null, firstStroke));
   const firstStrokeWidth = first.strokeWidth ?? 0;
-  const sameStrokeWidth = selected.every(
-    (r) => (r.strokeWidth ?? 0) === firstStrokeWidth,
-  );
+  const sameStrokeWidth = selected.every((r) => (r.strokeWidth ?? 0) === firstStrokeWidth);
   const firstBold = isBoldFamily(first.fontId);
   const firstItalic = isItalicFamily(first.fontId);
   const sameBold = selected.every((r) => isBoldFamily(r.fontId) === firstBold);
-  const sameItalic = selected.every(
-    (r) => isItalicFamily(r.fontId) === firstItalic,
-  );
+  const sameItalic = selected.every((r) => isItalicFamily(r.fontId) === firstItalic);
   return {
     fontFamily: first.fontId,
     fontSize: sameSize ? first.fontSize : null,

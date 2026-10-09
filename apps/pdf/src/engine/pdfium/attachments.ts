@@ -18,7 +18,9 @@ export function listAttachments(doc: PdfDocument): Attachment[] {
   for (let i = 0; i < n; i++) {
     const att = m.FPDFDoc_GetAttachment(doc.handle, i);
     if (!att) continue;
-    const size = withAlloc(m, 4, (ptr) => (m.FPDFAttachment_GetFile(att, 0, 0, ptr) ? readI32(m, ptr) >>> 0 : 0));
+    const size = withAlloc(m, 4, (ptr) =>
+      m.FPDFAttachment_GetFile(att, 0, 0, ptr) ? readI32(m, ptr) >>> 0 : 0,
+    );
     out.push({
       index: i,
       name: readUtf16(m, (buf, len) => m.FPDFAttachment_GetName(att, buf, len)),
@@ -35,10 +37,12 @@ export function readAttachment(doc: PdfDocument, index: number): Uint8Array {
   const att = m.FPDFDoc_GetAttachment(doc.handle, index);
   if (!att) throw new PdfError('NOT_FOUND', `No attachment ${index}`);
   return withAlloc(m, 4, (sizePtr) => {
-    if (!m.FPDFAttachment_GetFile(att, 0, 0, sizePtr)) throw new PdfError('INTERNAL', 'Cannot read attachment size');
+    if (!m.FPDFAttachment_GetFile(att, 0, 0, sizePtr))
+      throw new PdfError('INTERNAL', 'Cannot read attachment size');
     const size = readI32(m, sizePtr) >>> 0;
     return withAlloc(m, Math.max(1, size), (buf) => {
-      if (!m.FPDFAttachment_GetFile(att, buf, size, sizePtr)) throw new PdfError('INTERNAL', 'Cannot read attachment');
+      if (!m.FPDFAttachment_GetFile(att, buf, size, sizePtr))
+        throw new PdfError('INTERNAL', 'Cannot read attachment');
       return new Uint8Array(
         (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
         buf,
@@ -73,5 +77,6 @@ export function addAttachment(
 }
 
 export function deleteAttachment(doc: PdfDocument, index: number): void {
-  if (!doc.m.FPDFDoc_DeleteAttachment(doc.handle, index)) throw new PdfError('NOT_FOUND', `No attachment ${index}`);
+  if (!doc.m.FPDFDoc_DeleteAttachment(doc.handle, index))
+    throw new PdfError('NOT_FOUND', `No attachment ${index}`);
 }

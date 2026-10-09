@@ -11,8 +11,8 @@
  * the colour-channel swizzle in a plain JS TypedArray and then bulk-
  * copy the result into the WASM heap with a single `HEAPU8.set()`.
  */
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { ExtendedPdfiumRuntime } from "@/engine/text/pdfiumShim";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { ExtendedPdfiumRuntime } from '@/engine/text/pdfiumShim';
 
 /** FPDF_ANNOT_LINK */
 export const FPDF_ANNOT_LINK = 4;
@@ -59,10 +59,7 @@ export function copyRgbaToBgraHeap(
       bgra[i + 2] = rgba[i]; // R
       bgra[i + 3] = rgba[i + 3]; // A
     }
-    (m.pdfium as typeof m.pdfium & ExtendedPdfiumRuntime).HEAPU8.set(
-      bgra,
-      bufferPtr,
-    );
+    (m.pdfium as typeof m.pdfium & ExtendedPdfiumRuntime).HEAPU8.set(bgra, bufferPtr);
   } else {
     // Stride has padding — swizzle + copy row by row
     const rowBuf = new Uint8Array(rowBytes);
@@ -95,12 +92,12 @@ function setImageObjectMatrix(
 ): boolean {
   const matrixPtr = m.pdfium.wasmExports.malloc(6 * 4);
   try {
-    m.pdfium.setValue(matrixPtr, drawWidth, "float");
-    m.pdfium.setValue(matrixPtr + 4, 0, "float");
-    m.pdfium.setValue(matrixPtr + 8, 0, "float");
-    m.pdfium.setValue(matrixPtr + 12, drawHeight, "float");
-    m.pdfium.setValue(matrixPtr + 16, pdfX, "float");
-    m.pdfium.setValue(matrixPtr + 20, pdfY, "float");
+    m.pdfium.setValue(matrixPtr, drawWidth, 'float');
+    m.pdfium.setValue(matrixPtr + 4, 0, 'float');
+    m.pdfium.setValue(matrixPtr + 8, 0, 'float');
+    m.pdfium.setValue(matrixPtr + 12, drawHeight, 'float');
+    m.pdfium.setValue(matrixPtr + 16, pdfX, 'float');
+    m.pdfium.setValue(matrixPtr + 20, pdfY, 'float');
     return m.FPDFPageObj_SetMatrix(imageObjPtr, matrixPtr);
   } finally {
     m.pdfium.wasmExports.free(matrixPtr);
@@ -130,14 +127,7 @@ export function createBitmapImageObject(
     const bufferPtr = m.FPDFBitmap_GetBuffer(bitmapPtr);
     const stride = m.FPDFBitmap_GetStride(bitmapPtr);
 
-    copyRgbaToBgraHeap(
-      m,
-      image.rgba,
-      bufferPtr,
-      image.width,
-      image.height,
-      stride,
-    );
+    copyRgbaToBgraHeap(m, image.rgba, bufferPtr, image.width, image.height, stride);
 
     const imageObjPtr = m.FPDFPageObj_NewImageObj(docPtr);
     if (!imageObjPtr) return null;
@@ -147,9 +137,7 @@ export function createBitmapImageObject(
       return null;
     }
 
-    if (
-      !setImageObjectMatrix(m, imageObjPtr, pdfX, pdfY, drawWidth, drawHeight)
-    ) {
+    if (!setImageObjectMatrix(m, imageObjPtr, pdfX, pdfY, drawWidth, drawHeight)) {
       m.FPDFPageObj_Destroy(imageObjPtr);
       return null;
     }
@@ -216,9 +204,8 @@ export function embedJpegImageOnPage(
   drawHeight: number,
 ): number {
   const rt = m.pdfium as unknown as JpegRuntime;
-  const loadJpeg = (m as unknown as JpegImageModule)
-    .FPDFImageObj_LoadJpegFileInline;
-  if (!loadJpeg || typeof rt.addFunction !== "function") return 0;
+  const loadJpeg = (m as unknown as JpegImageModule).FPDFImageObj_LoadJpegFileInline;
+  if (!loadJpeg || typeof rt.addFunction !== 'function') return 0;
 
   const imageObjPtr = m.FPDFPageObj_NewImageObj(docPtr);
   if (!imageObjPtr) return 0;
@@ -226,22 +213,17 @@ export function embedJpegImageOnPage(
   const len = jpegBytes.length;
   // m_GetBlock(param, position, pBuf, size): copy the requested slice into the
   // WASM heap.
-  const getBlock = (
-    _param: number,
-    position: number,
-    pBuf: number,
-    size: number,
-  ): number => {
+  const getBlock = (_param: number, position: number, pBuf: number, size: number): number => {
     if (position < 0 || position + size > len) return 0;
     rt.HEAPU8.set(jpegBytes.subarray(position, position + size), pBuf);
     return size;
   };
-  const fnPtr = rt.addFunction(getBlock, "iiiii");
+  const fnPtr = rt.addFunction(getBlock, 'iiiii');
   // FPDF_FILEACCESS = { unsigned long m_FileLen; GetBlock* m_GetBlock; void* m_Param } (12 bytes, wasm32).
   const faPtr = m.pdfium.wasmExports.malloc(12);
-  m.pdfium.setValue(faPtr, len, "i32");
-  m.pdfium.setValue(faPtr + 4, fnPtr, "i32");
-  m.pdfium.setValue(faPtr + 8, 0, "i32");
+  m.pdfium.setValue(faPtr, len, 'i32');
+  m.pdfium.setValue(faPtr + 4, fnPtr, 'i32');
+  m.pdfium.setValue(faPtr + 8, 0, 'i32');
   // cwrapped boolean call - returns false on error rather than throwing, so no
   // try/finally is needed around it; free the shim + struct right after.
   const loaded = !!loadJpeg(0, 0, imageObjPtr, faPtr);
@@ -258,12 +240,12 @@ export function embedJpegImageOnPage(
 
   const matrixPtr = m.pdfium.wasmExports.malloc(6 * 4);
   try {
-    m.pdfium.setValue(matrixPtr, drawWidth, "float");
-    m.pdfium.setValue(matrixPtr + 4, 0, "float");
-    m.pdfium.setValue(matrixPtr + 8, 0, "float");
-    m.pdfium.setValue(matrixPtr + 12, drawHeight, "float");
-    m.pdfium.setValue(matrixPtr + 16, pdfX, "float");
-    m.pdfium.setValue(matrixPtr + 20, pdfY, "float");
+    m.pdfium.setValue(matrixPtr, drawWidth, 'float');
+    m.pdfium.setValue(matrixPtr + 4, 0, 'float');
+    m.pdfium.setValue(matrixPtr + 8, 0, 'float');
+    m.pdfium.setValue(matrixPtr + 12, drawHeight, 'float');
+    m.pdfium.setValue(matrixPtr + 16, pdfX, 'float');
+    m.pdfium.setValue(matrixPtr + 20, pdfY, 'float');
     if (!m.FPDFPageObj_SetMatrix(imageObjPtr, matrixPtr)) {
       m.FPDFPageObj_Destroy(imageObjPtr);
       return 0;
@@ -310,17 +292,15 @@ export function drawPlaceholderRect(
  * Decode an image data URL (e.g. `data:image/png;base64,...`) to raw RGBA
  * pixel data via an offscreen canvas.
  */
-export function decodeImageDataUrl(
-  dataUrl: string,
-): Promise<DecodedImage | null> {
+export function decodeImageDataUrl(dataUrl: string): Promise<DecodedImage | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       try {
-        const canvas = document.createElement("canvas");
+        const canvas = document.createElement('canvas');
         canvas.width = img.naturalWidth || img.width;
         canvas.height = img.naturalHeight || img.height;
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext('2d');
         if (!ctx) {
           resolve(null);
           return;

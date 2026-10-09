@@ -67,13 +67,21 @@ function fmt(n: number): string {
 }
 
 /** Append `entry` to a dictionary body's `/Key [ ... ]` array or add the key. */
-function appendToArrayKey(pdf: RawPdf, body: string, key: string, entry: string): { body: string; indirect: number | null } {
+function appendToArrayKey(
+  pdf: RawPdf,
+  body: string,
+  key: string,
+  entry: string,
+): { body: string; indirect: number | null } {
   const span = pdf.valueSpan(body, key);
   if (!span) return { body: body.replace(/>>\s*$/, ` /${key} [ ${entry} ] >>`), indirect: null };
   const ref = span.text.match(/^(\d+)\s+\d+\s+R\b/);
   if (ref) return { body, indirect: parseInt(ref[1]!, 10) };
   const inner = span.text.trim().replace(/^\[/, '').replace(/\]$/, '').trim();
-  return { body: spliceValue(body, span, `[ ${inner}${inner ? ' ' : ''}${entry} ]`), indirect: null };
+  return {
+    body: spliceValue(body, span, `[ ${inner}${inner ? ' ' : ''}${entry} ]`),
+    indirect: null,
+  };
 }
 
 function setKey(pdf: RawPdf, body: string, key: string, value: string): string {
@@ -85,13 +93,19 @@ function setKey(pdf: RawPdf, body: string, key: string, value: string): string {
  * Write the signature field and placeholder. When `sign` is false only an
  * empty signature field (no /V) is created — the Forms tab's "signature field".
  */
-export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: PlaceholderOptions, sign = true): Promise<Placeholder> {
+export async function writeSignaturePlaceholder(
+  bytes: Uint8Array,
+  opts: PlaceholderOptions,
+  sign = true,
+): Promise<Placeholder> {
   const pdf = await RawPdf.parse(bytes);
   if (!pdf) throw new PdfError('INVALID_FILE', 'Cannot parse the document structure');
-  if (pdf.encrypted) throw new PdfError('UNSUPPORTED', 'Signing encrypted documents is not supported');
+  if (pdf.encrypted)
+    throw new PdfError('UNSUPPORTED', 'Signing encrypted documents is not supported');
   const pageNum = pdf.pageNumberAt(opts.pageIndex);
   const pageBody = pageNum !== null ? pdf.objectBody(pageNum) : null;
-  if (pageNum === null || !pageBody) throw new PdfError('INVALID_ARGUMENT', `Page ${opts.pageIndex + 1} not found`);
+  if (pageNum === null || !pageBody)
+    throw new PdfError('INVALID_ARGUMENT', `Page ${opts.pageIndex + 1} not found`);
   const root = pdf.objectBody(pdf.rootNum);
   if (!root) throw new PdfError('INVALID_FILE', 'No catalog');
 
@@ -100,29 +114,48 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
   const hexLen = opts.contentsHexLength ?? HEX_LEN_DEFAULT;
   const rect = opts.rect ?? { left: 0, bottom: 0, right: 0, top: 0 };
   const visible = !!opts.rect && rect.right > rect.left && rect.top > rect.bottom;
-  const fieldName = (opts.fieldName?.trim() || `Signature${Date.now().toString(36)}`).replace(/[()\\]/g, '');
+  const fieldName = (opts.fieldName?.trim() || `Signature${Date.now().toString(36)}`).replace(
+    /[()\\]/g,
+    '',
+  );
   const date = opts.date ?? new Date();
 
   // Helvetica for appearances and /DA.
   const fontNum = next++;
-  objects.push({ num: fontNum, body: fromLatin1('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>') });
+  objects.push({
+    num: fontNum,
+    body: fromLatin1(
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    ),
+  });
 
   let apNum: number | null = null;
   if (visible) {
     const w = rect.right - rect.left;
     const h = rect.top - rect.bottom;
     const lines = opts.appearance?.lines ?? [];
-    const size = opts.appearance?.fontSize ?? Math.max(6, Math.min(11, h / Math.max(2, lines.length + 1)));
+    const size =
+      opts.appearance?.fontSize ?? Math.max(6, Math.min(11, h / Math.max(2, lines.length + 1)));
     const parts: string[] = [];
-    if (opts.appearance?.border !== false) parts.push(`0.85 0.85 0.85 RG 0.5 w 0.25 0.25 ${fmt(w - 0.5)} ${fmt(h - 0.5)} re S`);
-    parts.push('BT', `/Helv ${fmt(size)} Tf`, '0 0 0 rg', `${fmt(size * 1.2)} TL`, `4 ${fmt(h - size - 4)} Td`);
+    if (opts.appearance?.border !== false)
+      parts.push(`0.85 0.85 0.85 RG 0.5 w 0.25 0.25 ${fmt(w - 0.5)} ${fmt(h - 0.5)} re S`);
+    parts.push(
+      'BT',
+      `/Helv ${fmt(size)} Tf`,
+      '0 0 0 rg',
+      `${fmt(size * 1.2)} TL`,
+      `4 ${fmt(h - size - 4)} Td`,
+    );
     for (const line of lines) parts.push(`${pdfString(line)} Tj T*`);
     parts.push('ET');
     const content = fromLatin1(parts.join('\n'));
     apNum = next++;
     objects.push({
       num: apNum,
-      body: streamObject(`<< /Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 ${fmt(w)} ${fmt(h)}] /Resources << /Font << /Helv ${fontNum} 0 R >> >> >>`, content),
+      body: streamObject(
+        `<< /Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 ${fmt(w)} ${fmt(h)}] /Resources << /Font << /Helv ${fontNum} 0 R >> >> >>`,
+        content,
+      ),
     });
   }
 
@@ -142,7 +175,9 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
     if (opts.location) entries.push(`/Location ${pdfString(opts.location)}`);
     if (opts.contactInfo) entries.push(`/ContactInfo ${pdfString(opts.contactInfo)}`);
     if (opts.certify) {
-      entries.push(`/Reference [ << /Type /SigRef /TransformMethod /DocMDP /TransformParams << /Type /TransformParams /P ${opts.certify} /V /1.2 >> >> ]`);
+      entries.push(
+        `/Reference [ << /Type /SigRef /TransformMethod /DocMDP /TransformParams << /Type /TransformParams /P ${opts.certify} /V /1.2 >> >> ]`,
+      );
     }
     objects.push({ num: sigNum, body: fromLatin1(`<< ${entries.join(' ')} >>`) });
   }
@@ -167,7 +202,10 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
   if (annots.indirect !== null) {
     const arrBody = pdf.objectBody(annots.indirect) ?? '[ ]';
     const inner = arrBody.trim().replace(/^\[/, '').replace(/\]$/, '').trim();
-    objects.push({ num: annots.indirect, body: fromLatin1(`[ ${inner}${inner ? ' ' : ''}${widgetNum} 0 R ]`) });
+    objects.push({
+      num: annots.indirect,
+      body: fromLatin1(`[ ${inner}${inner ? ' ' : ''}${widgetNum} 0 R ]`),
+    });
   } else {
     objects.push({ num: pageNum, body: fromLatin1(annots.body) });
   }
@@ -183,12 +221,16 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
     if (fields.indirect !== null) {
       const arrBody = pdf.objectBody(fields.indirect) ?? '[ ]';
       const inner = arrBody.trim().replace(/^\[/, '').replace(/\]$/, '').trim();
-      objects.push({ num: fields.indirect, body: fromLatin1(`[ ${inner}${inner ? ' ' : ''}${widgetNum} 0 R ]`) });
+      objects.push({
+        num: fields.indirect,
+        body: fromLatin1(`[ ${inner}${inner ? ' ' : ''}${widgetNum} 0 R ]`),
+      });
     } else {
       acro = fields.body;
     }
     if (sign) acro = setKey(pdf, acro, 'SigFlags', '3');
-    if (!pdf.valueSpan(acro, 'DR')) acro = acro.replace(/>>\s*$/, ` /DR << /Font << /Helv ${fontNum} 0 R >> >> >>`);
+    if (!pdf.valueSpan(acro, 'DR'))
+      acro = acro.replace(/>>\s*$/, ` /DR << /Font << /Helv ${fontNum} 0 R >> >> >>`);
     if (!pdf.valueSpan(acro, 'DA')) acro = acro.replace(/>>\s*$/, ` /DA (/Helv 0 Tf 0 g) >>`);
     objects.push({ num: acroNum, body: fromLatin1(acro) });
   } else if (acroSpan) {
@@ -198,7 +240,10 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
     if (fields.indirect !== null) {
       const arrBody = pdf.objectBody(fields.indirect) ?? '[ ]';
       const inner = arrBody.trim().replace(/^\[/, '').replace(/\]$/, '').trim();
-      objects.push({ num: fields.indirect, body: fromLatin1(`[ ${inner}${inner ? ' ' : ''}${widgetNum} 0 R ]`) });
+      objects.push({
+        num: fields.indirect,
+        body: fromLatin1(`[ ${inner}${inner ? ' ' : ''}${widgetNum} 0 R ]`),
+      });
     } else {
       acro = fields.body;
     }
@@ -208,7 +253,12 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
     rootBody = spliceValue(rootBody, acroSpan, `${acroNum} 0 R`);
   } else {
     const acroNum = next++;
-    objects.push({ num: acroNum, body: fromLatin1(`<< /Fields [ ${widgetNum} 0 R ] ${sign ? '/SigFlags 3 ' : ''}/DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv ${fontNum} 0 R >> >> >>`) });
+    objects.push({
+      num: acroNum,
+      body: fromLatin1(
+        `<< /Fields [ ${widgetNum} 0 R ] ${sign ? '/SigFlags 3 ' : ''}/DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv ${fontNum} 0 R >> >> >>`,
+      ),
+    });
     rootBody = rootBody.replace(/>>\s*$/, ` /AcroForm ${acroNum} 0 R >>`);
   }
   if (sign && opts.certify && sigNum !== null) {
@@ -218,7 +268,13 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
 
   const out = appendRevision(pdf, objects);
   if (!out) throw new PdfError('UNSUPPORTED', 'This file structure cannot be extended');
-  if (!sign || sigNum === null) return { bytes: out, byteRange: [0, out.length, out.length, 0], contentsStart: -1, contentsEnd: -1 };
+  if (!sign || sigNum === null)
+    return {
+      bytes: out,
+      byteRange: [0, out.length, out.length, 0],
+      contentsStart: -1,
+      contentsEnd: -1,
+    };
 
   // Locate the placeholder in the appended revision and patch the ByteRange.
   const text = toLatin1(out.subarray(bytes.length));
@@ -236,7 +292,12 @@ export async function writeSignaturePlaceholder(bytes: Uint8Array, opts: Placeho
 }
 
 /** An unsigned signature field (for the Forms tab). */
-export async function addSignatureField(bytes: Uint8Array, pageIndex: number, rect: SigRect, fieldName?: string): Promise<Uint8Array> {
+export async function addSignatureField(
+  bytes: Uint8Array,
+  pageIndex: number,
+  rect: SigRect,
+  fieldName?: string,
+): Promise<Uint8Array> {
   const p = await writeSignaturePlaceholder(bytes, { pageIndex, rect, fieldName }, false);
   return p.bytes;
 }

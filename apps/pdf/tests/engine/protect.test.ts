@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { encryptDocument, isEncrypted, PERMISSION, readPermissions, removeEncryption } from '@/engine/pdfium/security';
-import { applyRedactions, FPDF_ANNOT_REDACT, listRedactions, markAreaRedaction, markTextRedaction } from '@/engine/pdfium/redact';
+import {
+  encryptDocument,
+  isEncrypted,
+  PERMISSION,
+  readPermissions,
+  removeEncryption,
+} from '@/engine/pdfium/security';
+import {
+  applyRedactions,
+  FPDF_ANNOT_REDACT,
+  listRedactions,
+  markAreaRedaction,
+  markTextRedaction,
+} from '@/engine/pdfium/redact';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
@@ -10,7 +22,11 @@ import { makeFixture } from './helpers/fixtures';
 describe('security', () => {
   it('encrypts with permissions and removes encryption again', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
-    encryptDocument(doc, { userPassword: 'open', ownerPassword: 'owner', permissions: PERMISSION.PRINT | PERMISSION.FILL_FORMS });
+    encryptDocument(doc, {
+      userPassword: 'open',
+      ownerPassword: 'owner',
+      permissions: PERMISSION.PRINT | PERMISSION.FILL_FORMS,
+    });
     const encrypted = doc.save();
     doc.dispose();
     await expect(PdfDocument.open(encrypted)).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
@@ -57,7 +73,9 @@ describe('redaction', () => {
     // Black box where the word was.
     const r = hit.rects[0]!;
     const bmp = renderPage(doc, 0, { scale: 1 });
-    const i = (Math.round(842 - (r.top + r.bottom) / 2) * bmp.width + Math.round((r.left + r.right) / 2)) * 4;
+    const i =
+      (Math.round(842 - (r.top + r.bottom) / 2) * bmp.width + Math.round((r.left + r.right) / 2)) *
+      4;
     expect(bmp.data[i]!).toBeLessThan(40);
     doc.dispose();
   });

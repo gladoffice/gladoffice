@@ -1,5 +1,12 @@
 /** Shared font programs for editing, decorations and OCR. */
-import { getCjkRegion, getRegionalFontSource, getRareHanFontSource, getFallbackFontSource, type CjkRegion, type FallbackFontSource } from '../text/config';
+import {
+  getCjkRegion,
+  getRegionalFontSource,
+  getRareHanFontSource,
+  getFallbackFontSource,
+  type CjkRegion,
+  type FallbackFontSource,
+} from '../text/config';
 import { parseTrueTypeCmap } from '../text/charcode/CmapResolver';
 import { sha256Hex } from '../text/util/sha256';
 
@@ -12,15 +19,25 @@ export const CJK_FONT_SOURCE: FallbackFontSource = {
 export const FONT_CACHE = 'gladoffice-pdf-fonts-v1';
 export const REGIONAL_FONTS = {
   SC: { family: 'Noto Sans SC', asset: CJK_FONT_ASSET, sha256: CJK_FONT_SOURCE.sha256! },
-  TC: { family: 'Noto Sans TC', asset: 'fonts/NotoSansTC-Regular.ttf', sha256: '32805175ca174350236ffa645d4a9238a1725ee6fd1b908c1f9a2272553cf8cd' },
-  JP: { family: 'Noto Sans JP', asset: 'fonts/NotoSansJP-Regular.ttf', sha256: '83f6b9ca3ca5b1583c485738787e0d5f4f2665b2f7142017dac2478042e10db1' },
+  TC: {
+    family: 'Noto Sans TC',
+    asset: 'fonts/NotoSansTC-Regular.ttf',
+    sha256: '32805175ca174350236ffa645d4a9238a1725ee6fd1b908c1f9a2272553cf8cd',
+  },
+  JP: {
+    family: 'Noto Sans JP',
+    asset: 'fonts/NotoSansJP-Regular.ttf',
+    sha256: '83f6b9ca3ca5b1583c485738787e0d5f4f2665b2f7142017dac2478042e10db1',
+  },
 } as const;
 
 export class FallbackFontError extends Error {
   constructor(readonly reason: 'download' | 'coverage') {
-    super(reason === 'download'
-      ? 'The Chinese/Japanese font could not be loaded. Connect to the internet and try again.'
-      : 'The fallback font does not cover all of these characters.');
+    super(
+      reason === 'download'
+        ? 'The Chinese/Japanese font could not be loaded. Connect to the internet and try again.'
+        : 'The fallback font does not cover all of these characters.',
+    );
   }
 }
 
@@ -39,12 +56,14 @@ const entries = new WeakMap<FallbackFontSource, Entry>();
 
 function entryFor(source: FallbackFontSource): Entry {
   let entry = entries.get(source);
-  if (!entry) entries.set(source, entry = {});
+  if (!entry) entries.set(source, (entry = {}));
   return entry;
 }
 
 export function hasCjk(text: string): boolean {
-  return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff00-\uffef]/u.test(text);
+  return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff00-\uffef]/u.test(
+    text,
+  );
 }
 
 export function fontCovers(font: FallbackFont, text: string): boolean {
@@ -52,7 +71,9 @@ export function fontCovers(font: FallbackFont, text: string): boolean {
 }
 
 async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const stream = new Blob([bytes as BlobPart])
+    .stream()
+    .pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
@@ -62,8 +83,11 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
   let cache: Cache | undefined;
   try {
     if (source.cache && typeof caches !== 'undefined') cache = await caches.open(FONT_CACHE);
-  } catch { /* Storage may be unavailable in private browsing. */ }
-  const validate = (bytes: Uint8Array) => bytes.length > 0 && (!source.sha256 || sha256Hex(bytes) === source.sha256);
+  } catch {
+    /* Storage may be unavailable in private browsing. */
+  }
+  const validate = (bytes: Uint8Array) =>
+    bytes.length > 0 && (!source.sha256 || sha256Hex(bytes) === source.sha256);
   if (cache) {
     try {
       const hit = await cache.match(source.url);
@@ -72,9 +96,14 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
         if (validate(bytes)) return bytes;
         await cache.delete(source.url);
       }
-    } catch { /* A cache failure must not prevent a network load. */ }
+    } catch {
+      /* A cache failure must not prevent a network load. */
+    }
   }
-  const response = await fetch(source.url, { signal: AbortSignal.timeout(60_000), credentials: 'omit' });
+  const response = await fetch(source.url, {
+    signal: AbortSignal.timeout(60_000),
+    credentials: 'omit',
+  });
   if (!response.ok) return null;
   let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer());
   // Programs over the hosting size limit are served gzipped (RareHan.ttf.gz).
@@ -82,13 +111,22 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
   if (!validate(bytes)) return null;
   if (cache) {
     try {
-      await cache.put(source.url, new Response(bytes.slice().buffer, { headers: { 'Content-Type': 'font/ttf' } }));
-    } catch { /* Quota exhaustion still permits using the font this session. */ }
+      await cache.put(
+        source.url,
+        new Response(bytes.slice().buffer, { headers: { 'Content-Type': 'font/ttf' } }),
+      );
+    } catch {
+      /* Quota exhaustion still permits using the font this session. */
+    }
   }
   return bytes;
 }
 
-async function load(source: FallbackFontSource, id: string, family: string): Promise<FallbackFont | null> {
+async function load(
+  source: FallbackFontSource,
+  id: string,
+  family: string,
+): Promise<FallbackFont | null> {
   const entry = entryFor(source);
   if (entry.font) return entry.font;
   if (entry.pending) return entry.pending;
@@ -98,7 +136,7 @@ async function load(source: FallbackFontSource, id: string, family: string): Pro
       if (!bytes) return null;
       const coverage = parseTrueTypeCmap(bytes);
       if (!coverage?.size) return null;
-      return entry.font = { id, family, bytes, coverage };
+      return (entry.font = { id, family, bytes, coverage });
     } catch {
       return null;
     }
@@ -117,7 +155,11 @@ export async function preloadFallbackFontBytes(): Promise<Uint8Array | null> {
 
 /** Select a loaded program that covers the complete word, never missing glyphs. */
 export function fallbackFontFor(text: string): FallbackFont | null {
-  for (const source of [getFallbackFontSource(), getRegionalFontSource(getCjkRegion()), getRareHanFontSource()]) {
+  for (const source of [
+    getFallbackFontSource(),
+    getRegionalFontSource(getCjkRegion()),
+    getRareHanFontSource(),
+  ]) {
     const font = entryFor(source).font;
     if (font && fontCovers(font, text)) return font;
   }
@@ -125,7 +167,11 @@ export function fallbackFontFor(text: string): FallbackFont | null {
 }
 
 export async function loadRegionalFont(region: CjkRegion): Promise<FallbackFont | null> {
-  return load(getRegionalFontSource(region), `__cjk_fallback_${region}`, REGIONAL_FONTS[region].family);
+  return load(
+    getRegionalFontSource(region),
+    `__cjk_fallback_${region}`,
+    REGIONAL_FONTS[region].family,
+  );
 }
 
 /** Split a word only where its characters need different loaded font programs. */
@@ -153,7 +199,8 @@ export async function ensureFontsForText(text: string): Promise<void> {
   if (hasCjk(text)) {
     const source = getRareHanFontSource();
     if (source.bytes || source.url) {
-      if (!await load(source, '__rare_han', 'GladOffice Rare Han')) throw new FallbackFontError('download');
+      if (!(await load(source, '__rare_han', 'GladOffice Rare Han')))
+        throw new FallbackFontError('download');
     }
   }
   if (!covered()) throw new FallbackFontError('coverage');

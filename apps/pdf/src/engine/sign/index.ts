@@ -35,8 +35,17 @@ export async function signDocument(bytes: Uint8Array, opts: SignOptions): Promis
     ...(opts.reason ? [`Reason: ${opts.reason}`] : []),
     ...(opts.location ? [`Location: ${opts.location}`] : []),
   ];
-  const placeholder = await writeSignaturePlaceholder(bytes, { ...opts, date, signerName: opts.id.subject, appearance: { lines },
-    contentsHexLength: opts.contentsHexLength ?? (opts.timestampUrl ? 65536 : undefined) }, true);
+  const placeholder = await writeSignaturePlaceholder(
+    bytes,
+    {
+      ...opts,
+      date,
+      signerName: opts.id.subject,
+      appearance: { lines },
+      contentsHexLength: opts.contentsHexLength ?? (opts.timestampUrl ? 65536 : undefined),
+    },
+    true,
+  );
   const [, b, c, d] = placeholder.byteRange;
   const signed = new Uint8Array(b + d);
   signed.set(placeholder.bytes.subarray(0, b), 0);
@@ -48,13 +57,17 @@ export async function signDocument(bytes: Uint8Array, opts: SignOptions): Promis
   }
   const cmsHex = hex(cms);
   const room = placeholder.contentsEnd - placeholder.contentsStart;
-  if (cmsHex.length > room) throw new PdfError('INTERNAL', 'Signature is larger than the reserved space');
+  if (cmsHex.length > room)
+    throw new PdfError('INTERNAL', 'Signature is larger than the reserved space');
   const out = placeholder.bytes;
   const enc = new TextEncoder().encode(cmsHex.padEnd(room, '0'));
   out.set(enc, placeholder.contentsStart);
   if (opts.validationData) {
     const { appendValidationData, certificatesInCms } = await import('./ltv');
-    return appendValidationData(out, { ...opts.validationData, certificates: [...opts.validationData.certificates, ...certificatesInCms(cms)] });
+    return appendValidationData(out, {
+      ...opts.validationData,
+      certificates: [...opts.validationData.certificates, ...certificatesInCms(cms)],
+    });
   }
   return out;
 }

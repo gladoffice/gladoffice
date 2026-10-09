@@ -1,10 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect } from "vitest";
-import {
-  cloneParagraphLineSlot,
-  type ParagraphLineSlot,
-} from "@/engine/text/model/TextRun";
+import { describe, it, expect } from 'vitest';
+import { cloneParagraphLineSlot, type ParagraphLineSlot } from '@/engine/text/model/TextRun';
 
 function mkSlot(): ParagraphLineSlot {
   return {
@@ -13,11 +10,11 @@ function mkSlot(): ParagraphLineSlot {
     baselineY: 100,
     matrixE: 10,
     containerPtr: 0,
-    fontId: "pdf:1:Helvetica",
+    fontId: 'pdf:1:Helvetica',
     fontSize: 12,
     fontSubset: false,
     mergedFromPtrs: [11, 22],
-    mergedFromTexts: ["He", "llo"],
+    mergedFromTexts: ['He', 'llo'],
     mergedFromBounds: [
       { x: 0, right: 5 },
       { x: 5, right: 10 },
@@ -26,8 +23,8 @@ function mkSlot(): ParagraphLineSlot {
   };
 }
 
-describe("cloneParagraphLineSlot", () => {
-  it("produces an equal but independent copy", () => {
+describe('cloneParagraphLineSlot', () => {
+  it('produces an equal but independent copy', () => {
     const src = mkSlot();
     const copy = cloneParagraphLineSlot(src);
     expect(copy).toEqual(src);
@@ -39,16 +36,16 @@ describe("cloneParagraphLineSlot", () => {
     expect(copy.mergedFromCharStarts).not.toBe(src.mergedFromCharStarts);
   });
 
-  it("mutating the copy never touches the source (snapshot-safety)", () => {
+  it('mutating the copy never touches the source (snapshot-safety)', () => {
     const src = mkSlot();
     const snapshot = cloneParagraphLineSlot(src);
     // Simulate a later in-place edit of the live slot.
     src.mergedFromPtrs.push(33);
-    src.mergedFromTexts[0] = "XX";
+    src.mergedFromTexts[0] = 'XX';
     src.mergedFromBounds[0].right = 999;
     src.mergedFromCharStarts[1] = 7;
     expect(snapshot.mergedFromPtrs).toEqual([11, 22]);
-    expect(snapshot.mergedFromTexts).toEqual(["He", "llo"]);
+    expect(snapshot.mergedFromTexts).toEqual(['He', 'llo']);
     expect(snapshot.mergedFromBounds[0].right).toBe(5);
     expect(snapshot.mergedFromCharStarts).toEqual([0, 2]);
   });

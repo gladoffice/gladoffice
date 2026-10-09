@@ -1,11 +1,11 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect } from "vitest";
-import { ChangeZOrderCommand } from "@/engine/text/commands/ChangeZOrderCommand";
-import { Page } from "@/engine/text/model/Page";
-import { ImageObject } from "@/engine/text/model/ImageObject";
-import { TextRun } from "@/engine/text/model/TextRun";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import { describe, it, expect } from 'vitest';
+import { ChangeZOrderCommand } from '@/engine/text/commands/ChangeZOrderCommand';
+import { Page } from '@/engine/text/model/Page';
+import { ImageObject } from '@/engine/text/model/ImageObject';
+import { TextRun } from '@/engine/text/model/TextRun';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
 // Fake PDFium module backing the page object list with a plain array of
 // pointers (index 0 = painted first = bottom, last = top).
@@ -30,7 +30,7 @@ function pageWithImage(ptr: number): Page {
   const page = new Page({ index: 0, pagePtr: 1, width: 100, height: 100 });
   page.setImages([
     new ImageObject({
-      id: "img1",
+      id: 'img1',
       pageIndex: 0,
       pdfiumObjPtr: ptr,
       bounds: { x: 0, y: 0, width: 10, height: 10 },
@@ -40,8 +40,8 @@ function pageWithImage(ptr: number): Page {
   return page;
 }
 
-describe("ChangeZOrderCommand", () => {
-  it("bring-to-front moves the object to the top AND triggers re-render + regen", () => {
+describe('ChangeZOrderCommand', () => {
+  it('bring-to-front moves the object to the top AND triggers re-render + regen', () => {
     const page = pageWithImage(42);
     const objs = [42, 7, 9]; // image (42) at bottom, covered by 7 and 9
     const doc = fakeDoc(objs, page);
@@ -49,8 +49,8 @@ describe("ChangeZOrderCommand", () => {
 
     new ChangeZOrderCommand({
       pageIndex: 0,
-      imageId: "img1",
-      mode: "to-front",
+      imageId: 'img1',
+      mode: 'to-front',
     }).apply(doc);
 
     expect(objs).toEqual([7, 9, 42]); // now painted last = on top
@@ -60,28 +60,28 @@ describe("ChangeZOrderCommand", () => {
     expect(page.needsGenerateContent).toBe(true);
   });
 
-  it("send-to-back moves the object to the bottom", () => {
+  it('send-to-back moves the object to the bottom', () => {
     const page = pageWithImage(42);
     const objs = [7, 9, 42]; // image on top
     const doc = fakeDoc(objs, page);
 
     new ChangeZOrderCommand({
       pageIndex: 0,
-      imageId: "img1",
-      mode: "to-back",
+      imageId: 'img1',
+      mode: 'to-back',
     }).apply(doc);
 
     expect(objs).toEqual([42, 7, 9]); // painted first = underneath
   });
 
-  it("revert restores the original index and re-renders again", () => {
+  it('revert restores the original index and re-renders again', () => {
     const page = pageWithImage(42);
     const objs = [42, 7, 9];
     const doc = fakeDoc(objs, page);
     const cmd = new ChangeZOrderCommand({
       pageIndex: 0,
-      imageId: "img1",
-      mode: "to-front",
+      imageId: 'img1',
+      mode: 'to-front',
     });
     cmd.apply(doc);
     expect(objs).toEqual([7, 9, 42]);
@@ -93,7 +93,7 @@ describe("ChangeZOrderCommand", () => {
     expect(page.needsGenerateContent).toBe(true);
   });
 
-  it("already-on-top bring-to-front is a no-op (no spurious revision bump)", () => {
+  it('already-on-top bring-to-front is a no-op (no spurious revision bump)', () => {
     const page = pageWithImage(42);
     const objs = [7, 9, 42]; // already last
     const doc = fakeDoc(objs, page);
@@ -101,26 +101,26 @@ describe("ChangeZOrderCommand", () => {
 
     new ChangeZOrderCommand({
       pageIndex: 0,
-      imageId: "img1",
-      mode: "to-front",
+      imageId: 'img1',
+      mode: 'to-front',
     }).apply(doc);
 
     expect(objs).toEqual([7, 9, 42]);
     expect(page.revision).toBe(rev0);
   });
 
-  it("send-to-back moves a NON-CONTIGUOUS member group whose bottom sits at index 0", () => {
+  it('send-to-back moves a NON-CONTIGUOUS member group whose bottom sits at index 0', () => {
     // Run leaf objects M1=5, M2=9 at page indices [0, 2] with unrelated X=7
     // between them: [M1, X, M2].
     const page = new Page({ index: 0, pagePtr: 1, width: 100, height: 100 });
     const run = new TextRun({
-      id: "run1",
+      id: 'run1',
       pageIndex: 0,
       pdfiumObjPtr: 5,
       bounds: { x: 0, y: 0, width: 10, height: 10 },
       matrix: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
-      text: "hi",
-      fontId: "base14:Helvetica",
+      text: 'hi',
+      fontId: 'base14:Helvetica',
       fontSize: 12,
       fill: { r: 0, g: 0, b: 0, a: 255 },
       fontSubset: false,
@@ -133,8 +133,8 @@ describe("ChangeZOrderCommand", () => {
 
     new ChangeZOrderCommand({
       pageIndex: 0,
-      runId: "run1",
-      mode: "to-back",
+      runId: 'run1',
+      mode: 'to-back',
     }).apply(doc);
 
     expect(objs).toEqual([5, 9, 7]); // both members now under X

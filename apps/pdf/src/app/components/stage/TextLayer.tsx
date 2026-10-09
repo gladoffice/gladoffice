@@ -8,7 +8,12 @@ import { useViewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewSto
 import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
 import { protectActions } from '@/app/protect/protectActions';
 
-const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = { highlight: ANNOT.HIGHLIGHT, underline: ANNOT.UNDERLINE, strikeout: ANNOT.STRIKEOUT, squiggly: ANNOT.SQUIGGLY };
+const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = {
+  highlight: ANNOT.HIGHLIGHT,
+  underline: ANNOT.UNDERLINE,
+  strikeout: ANNOT.STRIKEOUT,
+  squiggly: ANNOT.SQUIGGLY,
+};
 
 /** Text selection by dragging; markup tools apply on release. */
 export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number }) {
@@ -34,7 +39,11 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
   const apply = (start: number, count: number) => {
     const doc = useDocumentStore.getState().doc;
     if (!doc) return;
-    setRects(selectionRects(doc, pageIndex, start, count).map((r) => rectToDevice(doc, pageIndex, r, zoom)));
+    setRects(
+      selectionRects(doc, pageIndex, start, count).map((r) =>
+        rectToDevice(doc, pageIndex, r, zoom),
+      ),
+    );
     setSelection({ pageIndex, start, count });
   };
 
@@ -82,10 +91,16 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
       if (!doc) return;
       const quads = selectionRects(doc, pageIndex, sel.start, sel.count);
       const subtype = MARKUP_SUBTYPE[tool as AnnotTool]!;
-      const color = hexToRgb(subtype === ANNOT.HIGHLIGHT ? style.highlightColor : style.strokeColor);
+      const color = hexToRgb(
+        subtype === ANNOT.HIGHLIGHT ? style.highlightColor : style.strokeColor,
+      );
       setSelection(null);
       setRects([]);
-      void annotationActions.create(pageIndex, { subtype, quads, color, opacity: style.opacity }, false);
+      void annotationActions.create(
+        pageIndex,
+        { subtype, quads, color, opacity: style.opacity },
+        false,
+      );
     }
   };
 
@@ -103,7 +118,18 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
         <div
           key={i}
           className="pointer-events-none absolute"
-          style={{ left: r.left, top: r.top, width: r.width, height: r.height, background: tool === 'redact-text' ? 'rgba(220, 38, 38, 0.35)' : isMarkup ? `${style.highlightColor}66` : 'rgba(37, 99, 235, 0.3)' }}
+          style={{
+            left: r.left,
+            top: r.top,
+            width: r.width,
+            height: r.height,
+            background:
+              tool === 'redact-text'
+                ? 'rgba(220, 38, 38, 0.35)'
+                : isMarkup
+                  ? `${style.highlightColor}66`
+                  : 'rgba(37, 99, 235, 0.3)',
+          }}
         />
       ))}
     </div>

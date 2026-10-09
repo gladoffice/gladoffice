@@ -2,8 +2,8 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Read an image object's pixels back out of PDFium: the round trip must hand
 // over the picture as it stands now, not the file it originally came from.
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
 export interface ImagePixels {
   rgba: Uint8Array;
@@ -13,11 +13,7 @@ export interface ImagePixels {
 
 interface ImageBitmapModule {
   FPDFImageObj_GetBitmap?: (obj: number) => number;
-  FPDFImageObj_GetRenderedBitmap?: (
-    doc: number,
-    page: number,
-    obj: number,
-  ) => number;
+  FPDFImageObj_GetRenderedBitmap?: (doc: number, page: number, obj: number) => number;
   FPDFBitmap_GetBuffer?: (bitmap: number) => number;
   FPDFBitmap_GetWidth?: (bitmap: number) => number;
   FPDFBitmap_GetHeight?: (bitmap: number) => number;
@@ -46,9 +42,7 @@ export function readImageObjectPixels(
 
   let bitmap = 0;
   try {
-    bitmap =
-      mod.FPDFImageObj_GetRenderedBitmap?.(doc.docPtr, page.pagePtr, objPtr) ??
-      0;
+    bitmap = mod.FPDFImageObj_GetRenderedBitmap?.(doc.docPtr, page.pagePtr, objPtr) ?? 0;
     if (!bitmap) bitmap = mod.FPDFImageObj_GetBitmap?.(objPtr) ?? 0;
     if (!bitmap) return null;
 
@@ -60,8 +54,7 @@ export function readImageObjectPixels(
     if (width <= 0 || height <= 0 || stride <= 0 || !buffer) return null;
 
     const heap = heapView(m);
-    const bytesPerPixel =
-      format === FORMAT_GRAY ? 1 : format === FORMAT_BGR ? 3 : 4;
+    const bytesPerPixel = format === FORMAT_GRAY ? 1 : format === FORMAT_BGR ? 3 : 4;
     const rgba = new Uint8Array(width * height * 4);
     for (let y = 0; y < height; y += 1) {
       let src = buffer + y * stride;
@@ -99,8 +92,6 @@ export function readImageObjectPixels(
 
 /** Re-acquired per call: growing the WASM memory detaches an older view. */
 function heapView(m: WrappedPdfiumModule): Uint8Array {
-  const memory = (
-    m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }
-  ).memory;
+  const memory = (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory;
   return new Uint8Array(memory.buffer);
 }

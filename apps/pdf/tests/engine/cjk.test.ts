@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import './helpers/pdfium';
-import { setCjkFontSource, setFallbackFontSource, setCjkRegion, setRareHanFontSource, setRegionalFontSource } from '@/engine/text/config';
+import {
+  setCjkFontSource,
+  setFallbackFontSource,
+  setCjkRegion,
+  setRareHanFontSource,
+  setRegionalFontSource,
+} from '@/engine/text/config';
 import { ensureFontsForText, fallbackFontFor } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -21,14 +27,21 @@ beforeEach(() => {
   setCjkRegion('SC');
   setFallbackFontSource({ bytes: latin });
   setCjkFontSource({ bytes: cjk });
-  setRareHanFontSource({ bytes: new Uint8Array(readFileSync('tests/fixtures/fonts/RareHan-Test.ttf')) });
+  setRareHanFontSource({
+    bytes: new Uint8Array(readFileSync('tests/fixtures/fonts/RareHan-Test.ttf')),
+  });
 });
-afterEach(() => { vi.unstubAllGlobals(); setCjkRegion('SC'); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setCjkRegion('SC');
+});
 
 describe('Chinese/Japanese fonts', () => {
   it('uses the selected regional glyph program', async () => {
     for (const region of ['TC', 'JP'] as const) {
-      setRegionalFontSource(region, { bytes: new Uint8Array(readFileSync(`tests/fixtures/fonts/NotoSans${region}-Test.ttf`)) });
+      setRegionalFontSource(region, {
+        bytes: new Uint8Array(readFileSync(`tests/fixtures/fonts/NotoSans${region}-Test.ttf`)),
+      });
       setCjkRegion(region);
       await ensureFontsForText('骨');
       expect(fallbackFontFor('骨')?.family).toBe(`Noto Sans ${region}`);
@@ -47,29 +60,54 @@ describe('Chinese/Japanese fonts', () => {
       reopened.dispose();
     };
     await check(true);
-    session.store.undo(); await check(false);
-    session.store.redo(); await check(true);
-    session.store.clearDocument(); session.pdf.dispose();
+    session.store.undo();
+    await check(false);
+    session.store.redo();
+    await check(true);
+    session.store.clearDocument();
+    session.pdf.dispose();
     const doc = await PdfDocument.open(await makeFixture('text'));
-    await addHeaderFooter(doc, { header: { center: text }, footer: {}, margin: 30, pages: [0],
-      style: { font: 'Helvetica', size: 12, color: { r: 0, g: 0, b: 0, a: 255 } } });
+    await addHeaderFooter(doc, {
+      header: { center: text },
+      footer: {},
+      margin: 30,
+      pages: [0],
+      style: { font: 'Helvetica', size: 12, color: { r: 0, g: 0, b: 0, a: 255 } },
+    });
     const before = renderPage(doc, 0, { scale: 0.2 });
-    expect(addInvisibleText(doc, 0, [{ text, confidence: 99, x0: 50, y0: 100, x1: 150, y1: 120 }], { width: 595, height: 842 })).toBe(1);
+    expect(
+      addInvisibleText(doc, 0, [{ text, confidence: 99, x0: 50, y0: 100, x1: 150, y1: 120 }], {
+        width: 595,
+        height: 842,
+      }),
+    ).toBe(1);
     const reopened = await PdfDocument.open(doc.save());
     expect(extractPageText(reopened, 0).split(text)).toHaveLength(3);
     expect(renderPage(reopened, 0, { scale: 0.2 }).data).toEqual(before.data);
-    reopened.dispose(); doc.dispose();
+    reopened.dispose();
+    doc.dispose();
   });
   it('keeps covered characters in their source face inside a mixed word', async () => {
-    const session = await openForEditing(new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')));
+    const session = await openForEditing(
+      new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')),
+    );
     readPage(session.store, 0);
     const page = session.doc.page(0);
     const run = page.runs.find((r) => r.text.includes('lazy dog'))!;
     const font = session.doc.module.FPDFTextObj_GetFont(collectMemberPtrs(run)[0]!);
     expect(font).toBeGreaterThan(0);
     await ensureFontsForText('a中b');
-    const ptrs = emitTextLine({ doc: session.doc, page, originalFontPtr: font, originalFontSubset: true,
-      text: 'a中b', x: 50, y: 450, fontSize: 12, fill: { r: 0, g: 0, b: 0, a: 255 } });
+    const ptrs = emitTextLine({
+      doc: session.doc,
+      page,
+      originalFontPtr: font,
+      originalFontSubset: true,
+      text: 'a中b',
+      x: 50,
+      y: 450,
+      fontSize: 12,
+      fill: { r: 0, g: 0, b: 0, a: 255 },
+    });
     expect(ptrs).toHaveLength(3);
     expect(session.doc.module.FPDFTextObj_GetFont(ptrs[0]!)).toBe(font);
     expect(session.doc.module.FPDFTextObj_GetFont(ptrs[1]!)).not.toBe(font);
@@ -77,11 +115,15 @@ describe('Chinese/Japanese fonts', () => {
     page.markNeedsGenerate();
     const reopened = await PdfDocument.open(await serialize(session.doc));
     expect(extractPageText(reopened, 0)).toContain('a中b');
-    reopened.dispose(); session.store.clearDocument(); session.pdf.dispose();
+    reopened.dispose();
+    session.store.clearDocument();
+    session.pdf.dispose();
   });
   it('loads on demand, coalesces downloads, and retries a failed download', async () => {
     setCjkFontSource({ url: 'https://fonts.test/cjk.ttf' });
-    const fetch = vi.fn().mockResolvedValueOnce(new Response(null, { status: 503 }))
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockImplementation(() => Promise.resolve(new Response(cjk.slice().buffer)));
     vi.stubGlobal('fetch', fetch);
     await ensureFontsForText('Hello');
@@ -94,7 +136,9 @@ describe('Chinese/Japanese fonts', () => {
   });
 
   it('edits a Latin subset font to mixed Chinese text, saves, undoes and redoes', async () => {
-    const session = await openForEditing(new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')));
+    const session = await openForEditing(
+      new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')),
+    );
     const run = readPage(session.store, 0).runs.find((r) => r.text.includes('lazy dog'))!;
     const nextText = run.text.replace('dog', '中文');
     await ensureFontsForText(nextText);
@@ -103,7 +147,9 @@ describe('Chinese/Japanese fonts', () => {
     expect(extractPageText(reopened, 0)).toContain('lazy 中文');
     reopened.dispose();
     session.store.undo();
-    expect(session.store.getState().pages[0]!.runs.find((r) => r.id === run.id)?.text).toBe(run.text);
+    expect(session.store.getState().pages[0]!.runs.find((r) => r.id === run.id)?.text).toBe(
+      run.text,
+    );
     session.store.redo();
     reopened = await PdfDocument.open(await serialize(session.doc));
     expect(extractPageText(reopened, 0)).toContain('lazy 中文');
@@ -129,10 +175,17 @@ describe('Chinese/Japanese fonts', () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const before = renderPage(doc, 0, { scale: 0.5 });
     await ensureFontsForText('中文测试');
-    expect(addInvisibleText(doc, 0, [
-      { text: '中文', confidence: 99, x0: 50, y0: 100, x1: 90, y1: 120 },
-      { text: '测试', confidence: 99, x0: 100, y0: 100, x1: 140, y1: 120 },
-    ], { width: 595, height: 842 })).toBe(2);
+    expect(
+      addInvisibleText(
+        doc,
+        0,
+        [
+          { text: '中文', confidence: 99, x0: 50, y0: 100, x1: 90, y1: 120 },
+          { text: '测试', confidence: 99, x0: 100, y0: 100, x1: 140, y1: 120 },
+        ],
+        { width: 595, height: 842 },
+      ),
+    ).toBe(2);
     const reopened = await PdfDocument.open(doc.save());
     expect(extractPageText(reopened, 0)).toContain('中文');
     expect(extractPageText(reopened, 0)).toContain('测试');
@@ -144,7 +197,11 @@ describe('Chinese/Japanese fonts', () => {
   it('loads the font for Chinese filenames expanded in a header', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     await addHeaderFooter(doc, {
-      header: { left: '{file}' }, footer: {}, file: '中文.pdf', margin: 30, pages: [0],
+      header: { left: '{file}' },
+      footer: {},
+      file: '中文.pdf',
+      margin: 30,
+      pages: [0],
       style: { font: 'Helvetica', size: 12, color: { r: 0, g: 0, b: 0, a: 255 } },
     });
     const reopened = await PdfDocument.open(doc.save());

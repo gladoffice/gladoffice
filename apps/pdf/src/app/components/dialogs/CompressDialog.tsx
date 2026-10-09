@@ -27,22 +27,58 @@ export function CompressDialog({ onClose }: { onClose: () => void }) {
   const submit = async () => {
     const before = size;
     const ok = await runDocumentOp('compress', async (doc) => {
-      await compressDocument(doc, { ...PRESETS[preset], removeMetadata: removeMeta, flattenAnnotations: flatten }, encodeJpegInBrowser);
+      await compressDocument(
+        doc,
+        { ...PRESETS[preset], removeMetadata: removeMeta, flattenAnnotations: flatten },
+        encodeJpegInBrowser,
+      );
     });
     if (ok) {
       const after = useDocumentStore.getState().file?.bytes.length ?? 0;
-      useUiStore.getState().toast('success', t('dialogs.compress.result', { before: fmtSize(before), after: fmtSize(after) }));
+      useUiStore
+        .getState()
+        .toast(
+          'success',
+          t('dialogs.compress.result', { before: fmtSize(before), after: fmtSize(after) }),
+        );
     }
     onClose();
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.compress.title')} description={t('dialogs.compress.currentSize', { size: fmtSize(size) })}>
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.compress.title')}
+      description={t('dialogs.compress.currentSize', { size: fmtSize(size) })}
+    >
       <div className="flex flex-col gap-2">
-        <Radio name="preset" value="high" current={preset} onChange={setPreset} label={t('dialogs.compress.high')} />
-        <Radio name="preset" value="medium" current={preset} onChange={setPreset} label={t('dialogs.compress.medium')} />
-        <Radio name="preset" value="low" current={preset} onChange={setPreset} label={t('dialogs.compress.low')} />
+        <Radio
+          name="preset"
+          value="high"
+          current={preset}
+          onChange={setPreset}
+          label={t('dialogs.compress.high')}
+        />
+        <Radio
+          name="preset"
+          value="medium"
+          current={preset}
+          onChange={setPreset}
+          label={t('dialogs.compress.medium')}
+        />
+        <Radio
+          name="preset"
+          value="low"
+          current={preset}
+          onChange={setPreset}
+          label={t('dialogs.compress.low')}
+        />
         <div className="mt-2 flex flex-col gap-1">
-          <Checkbox label={t('dialogs.compress.removeMetadata')} checked={removeMeta} onChange={setRemoveMeta} />
+          <Checkbox
+            label={t('dialogs.compress.removeMetadata')}
+            checked={removeMeta}
+            onChange={setRemoveMeta}
+          />
           <Checkbox label={t('dialogs.compress.flatten')} checked={flatten} onChange={setFlatten} />
         </div>
       </div>

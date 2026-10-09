@@ -6,7 +6,7 @@ export function isFocusInContentEditable(): boolean {
   if (!el) return false;
   if (el.isContentEditable) return true;
   const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
 // True when focus is in a FORM field (Find/Replace/password inputs) as opposed
@@ -15,7 +15,7 @@ export function isFocusInFormField(): boolean {
   const el = document.activeElement as HTMLElement | null;
   if (!el) return false;
   const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
 // Find the page index whose midpoint is closest to the viewport's vertical
@@ -46,7 +46,7 @@ export function visiblePageNumber(): number {
   let best = 0;
   let bestDist = Number.POSITIVE_INFINITY;
   for (const el of pages) {
-    const n = Number((el.dataset.testid ?? "").replace("pdf-editor-page-", ""));
+    const n = Number((el.dataset.testid ?? '').replace('pdf-editor-page-', ''));
     if (!Number.isFinite(n)) continue;
     const rect = el.getBoundingClientRect();
     const dist = Math.abs(rect.top + rect.height / 2 - midY);
@@ -62,5 +62,5 @@ export function visiblePageNumber(): number {
 export function pageElements(): HTMLElement[] {
   return Array.from(
     document.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-page-"]'),
-  ).filter((el) => /^pdf-editor-page-\d+$/.test(el.dataset.testid ?? ""));
+  ).filter((el) => /^pdf-editor-page-\d+$/.test(el.dataset.testid ?? ''));
 }

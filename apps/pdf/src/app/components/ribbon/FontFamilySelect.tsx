@@ -58,7 +58,12 @@ function Item({ value, label, disabled }: { value: string; label: string; disabl
 }
 
 /** Font picker: the run's own face, the base-14 set and (on request) installed fonts. */
-export function FontFamilySelect({ value, onChange, mixed = false, disabled = false }: FontFamilySelectProps) {
+export function FontFamilySelect({
+  value,
+  onChange,
+  mixed = false,
+  disabled = false,
+}: FontFamilySelectProps) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const supported = useMemo(() => isLocalFontAccessSupported(), []);
@@ -79,7 +84,8 @@ export function FontFamilySelect({ value, onChange, mixed = false, disabled = fa
     }
   }, []);
   const isKnown = useCallback(
-    (family: string) => BUILT_IN_FONT_FAMILIES.some((o) => o.value === family) || deviceFamilies.includes(family),
+    (family: string) =>
+      BUILT_IN_FONT_FAMILIES.some((o) => o.value === family) || deviceFamilies.includes(family),
     [deviceFamilies],
   );
   const documentFamily = !mixed && value && !isKnown(value) ? value : null;

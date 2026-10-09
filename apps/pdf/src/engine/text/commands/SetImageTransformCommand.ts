@@ -1,28 +1,21 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { Affine, PageRect } from "@/engine/text/types";
-import {
-  imageMatrixBounds,
-  remapImageMatrix,
-} from "@/engine/text/model/affine";
-import { retargetClipPath } from "@/engine/text/util/objectTransform";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { Affine, PageRect } from '@/engine/text/types';
+import { imageMatrixBounds, remapImageMatrix } from '@/engine/text/model/affine';
+import { retargetClipPath } from '@/engine/text/util/objectTransform';
 
 /** Set an image object's transform to an absolute target. */
 export class SetImageTransformCommand implements Command {
-  readonly type = "set-image-transform";
+  readonly type = 'set-image-transform';
   private readonly pageIndex: number;
   private readonly imageId: string;
   private readonly nextBounds: PageRect;
   private prevBounds: PageRect | null;
   private prevMatrix: Affine | null;
 
-  constructor(opts: {
-    pageIndex: number;
-    imageId: string;
-    nextBounds: PageRect;
-  }) {
+  constructor(opts: { pageIndex: number; imageId: string; nextBounds: PageRect }) {
     this.pageIndex = opts.pageIndex;
     this.imageId = opts.imageId;
     this.nextBounds = opts.nextBounds;
@@ -44,12 +37,7 @@ export class SetImageTransformCommand implements Command {
     }
     // Remap the image's display AABB from prevBounds -> nextBounds while
     // keeping the orientation/aspect of prevMatrix.
-    const next = remapImageMatrix(
-      prevMatrix,
-      prevBounds,
-      this.nextBounds,
-      page.display,
-    );
+    const next = remapImageMatrix(prevMatrix, prevBounds, this.nextBounds, page.display);
     setMatrix(doc, img.pdfiumObjPtr, next);
     retargetClipPath(doc.module, img.pdfiumObjPtr, prevMatrix, next);
     img.matrix = next;

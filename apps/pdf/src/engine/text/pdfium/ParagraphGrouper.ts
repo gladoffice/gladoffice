@@ -1,10 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Page } from "@/engine/text/model/Page";
-import type {
-  ParagraphLineSlot,
-  TextRun,
-} from "@/engine/text/model/TextRun";
+import type { Page } from '@/engine/text/model/Page';
+import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 
 /** Cluster consecutive `LineGroup` representatives into "paragraphs". */
 const MIN_LINE_FACTOR = 0.6;
@@ -51,14 +48,10 @@ export class ParagraphGrouper {
       const memberLineTexts = para.members.map((m) => m.text);
       const slots = buildLineSlots(para.members, memberLineTexts);
 
-      const joinedText = memberLineTexts.join("\n");
+      const joinedText = memberLineTexts.join('\n');
       const minX = Math.min(...para.members.map((m) => m.bounds.x));
-      const maxRight = Math.max(
-        ...para.members.map((m) => m.bounds.x + m.bounds.width),
-      );
-      const topY = Math.max(
-        ...para.members.map((m) => m.bounds.y + m.bounds.height),
-      );
+      const maxRight = Math.max(...para.members.map((m) => m.bounds.x + m.bounds.width));
+      const topY = Math.max(...para.members.map((m) => m.bounds.y + m.bounds.height));
       const bottomY = Math.min(...para.members.map((m) => m.bounds.y));
       rep.text = joinedText;
       rep.bounds = {
@@ -79,11 +72,7 @@ export class ParagraphGrouper {
       const leafContainers: number[] = [];
       for (const m of para.members) {
         const leaves =
-          m.mergedFromPtrs.length > 0
-            ? m.mergedFromPtrs
-            : m.pdfiumObjPtr
-              ? [m.pdfiumObjPtr]
-              : [];
+          m.mergedFromPtrs.length > 0 ? m.mergedFromPtrs : m.pdfiumObjPtr ? [m.pdfiumObjPtr] : [];
         for (const p of leaves) {
           leafPtrs.push(p);
           leafContainers.push(m.containerPtr);
@@ -100,10 +89,7 @@ export class ParagraphGrouper {
 }
 
 /** Build a `ParagraphLineSlot[]` from the paragraph's member runs. */
-export function buildLineSlots(
-  members: TextRun[],
-  lineTexts: string[],
-): ParagraphLineSlot[] {
+export function buildLineSlots(members: TextRun[], lineTexts: string[]): ParagraphLineSlot[] {
   const slots: ParagraphLineSlot[] = [];
   let cursor = 0;
   for (let i = 0; i < members.length; i++) {
@@ -161,9 +147,7 @@ export interface LineSlotDescriptor {
 
 // Same cursor walk as `buildLineSlots` but pulls each line's `mergedFrom*`
 // directly from a descriptor instead of a TextRun.
-export function buildLineSlotsFromDescriptors(
-  descs: LineSlotDescriptor[],
-): ParagraphLineSlot[] {
+export function buildLineSlotsFromDescriptors(descs: LineSlotDescriptor[]): ParagraphLineSlot[] {
   const slots: ParagraphLineSlot[] = [];
   let cursor = 0;
   for (let i = 0; i < descs.length; i++) {
@@ -191,7 +175,7 @@ export function buildLineSlotsFromDescriptors(
 // A run's visual font identity for grouping: family + rounded size.
 // `run.fontId` is `pdf:<fontHandlePtr>:<family>`.
 function fontKey(run: TextRun): string {
-  const family = run.fontId.slice(run.fontId.lastIndexOf(":") + 1);
+  const family = run.fontId.slice(run.fontId.lastIndexOf(':') + 1);
   return `${family}@${Math.round(run.fontSize)}`;
 }
 
@@ -205,13 +189,11 @@ function segmentColumns(lines: TextRun[]): TextRun[][] {
     for (let j = i + 1; j < lines.length; j++) {
       const a = lines[i];
       const b = lines[j];
-      const baseTol =
-        COLUMN_BASELINE_FRAC * Math.min(a.fontSize, b.fontSize || a.fontSize);
+      const baseTol = COLUMN_BASELINE_FRAC * Math.min(a.fontSize, b.fontSize || a.fontSize);
       if (Math.abs(a.matrix.f - b.matrix.f) > baseTol) continue;
       const aRight = a.bounds.x + a.bounds.width;
       const bRight = b.bounds.x + b.bounds.width;
-      const gap =
-        a.bounds.x > b.bounds.x ? a.bounds.x - bRight : b.bounds.x - aRight;
+      const gap = a.bounds.x > b.bounds.x ? a.bounds.x - bRight : b.bounds.x - aRight;
       if (gap >= COLUMN_MIN_GAP_PT) {
         sideBySide += 1;
         break;
@@ -263,9 +245,7 @@ function groupColumnLines(sorted: TextRun[], out: ParagraphInfo[]): void {
     const prev = current.members[current.members.length - 1];
     const sameFont = fontKey(prev) === fontKey(line);
     const sameColor =
-      prev.fill.r === line.fill.r &&
-      prev.fill.g === line.fill.g &&
-      prev.fill.b === line.fill.b;
+      prev.fill.r === line.fill.r && prev.fill.g === line.fill.g && prev.fill.b === line.fill.b;
     const baselineDelta = prev.matrix.f - line.matrix.f;
 
     let lineHeightOk: boolean;
@@ -280,9 +260,7 @@ function groupColumnLines(sorted: TextRun[], out: ParagraphInfo[]): void {
     }
 
     const deltaFromLeft = line.bounds.x - currentLeftEdge;
-    const leftOk =
-      deltaFromLeft >= -MARGIN_OUTDENT_LEFT &&
-      deltaFromLeft <= MARGIN_INDENT_RIGHT;
+    const leftOk = deltaFromLeft >= -MARGIN_OUTDENT_LEFT && deltaFromLeft <= MARGIN_INDENT_RIGHT;
 
     if (sameFont && sameColor && lineHeightOk && leftOk) {
       current.members.push(line);
@@ -301,9 +279,7 @@ function median(values: number[]): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
-  return sorted.length % 2 === 0
-    ? (sorted[mid - 1] + sorted[mid]) / 2
-    : sorted[mid];
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 }
 
 function computeMedianLineHeight(members: TextRun[]): number {

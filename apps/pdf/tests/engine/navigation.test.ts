@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { addLink, readLinks, removeAnnotation } from '@/engine/pdfium/links';
-import { addAttachment, deleteAttachment, listAttachments, readAttachment } from '@/engine/pdfium/attachments';
+import {
+  addAttachment,
+  deleteAttachment,
+  listAttachments,
+  readAttachment,
+} from '@/engine/pdfium/attachments';
 import { makeFixture } from './helpers/fixtures';
 
 describe('bookmarks', () => {
@@ -10,7 +15,11 @@ describe('bookmarks', () => {
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
     expect(readBookmarks(doc)).toEqual([]);
     writeBookmarks(doc, [
-      { title: 'Chapter 1', pageIndex: 0, children: [{ title: 'Section 1.1', pageIndex: 1, y: 300, children: [] }] },
+      {
+        title: 'Chapter 1',
+        pageIndex: 0,
+        children: [{ title: 'Section 1.1', pageIndex: 1, y: 300, children: [] }],
+      },
       { title: 'Website', pageIndex: null, uri: 'https://gladoffice-pdf.com', children: [] },
     ]);
     const saved = doc.save();
@@ -30,7 +39,12 @@ describe('bookmarks', () => {
 describe('links', () => {
   it('adds URI and GoTo links, lists and removes them', async () => {
     const doc = await PdfDocument.open(await makeFixture('two-pages'));
-    const a = addLink(doc, 0, { left: 10, bottom: 10, right: 110, top: 40 }, { uri: 'https://example.org' });
+    const a = addLink(
+      doc,
+      0,
+      { left: 10, bottom: 10, right: 110, top: 40 },
+      { uri: 'https://example.org' },
+    );
     const b = addLink(doc, 0, { left: 10, bottom: 100, right: 110, top: 140 }, { pageIndex: 1 });
     expect(a).toBe(0);
     expect(b).toBe(1);
@@ -58,7 +72,12 @@ describe('attachments', () => {
     const re = await PdfDocument.open(saved);
     const list = listAttachments(re);
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ index: 0, name: 'notes.txt', description: 'Some notes', size: payload.length });
+    expect(list[0]).toMatchObject({
+      index: 0,
+      name: 'notes.txt',
+      description: 'Some notes',
+      size: payload.length,
+    });
     expect(list[0]!.mimeType).toContain('text');
     expect(new TextDecoder().decode(readAttachment(re, 0))).toBe('hello attachment');
     expect(() => addAttachment(re, 'notes.txt', payload)).toThrow();

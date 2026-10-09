@@ -8,7 +8,8 @@ const host = globalThis as unknown as {
   onmessage: (event: MessageEvent<{ id: number; req: FormScriptRequest }>) => void;
   postMessage(value: unknown): void;
 };
-const load = () => newQuickJSWASMModuleFromVariant(newVariant(releaseSync, { wasmLocation: wasmUrl }));
+const load = () =>
+  newQuickJSWASMModuleFromVariant(newVariant(releaseSync, { wasmLocation: wasmUrl }));
 let module = load();
 
 host.onmessage = async ({ data }) => {
@@ -18,6 +19,9 @@ host.onmessage = async ({ data }) => {
     if (result.fatal) module = load();
     host.postMessage({ id: data.id, result });
   } catch (error) {
-    host.postMessage({ id: data.id, error: error instanceof Error ? error.message : String(error) });
+    host.postMessage({
+      id: data.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 };

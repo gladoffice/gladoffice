@@ -12,18 +12,13 @@
  * makes every accessor return null, and the calling pass leaves the bytes
  * untouched rather than guessing.
  */
-import {
-  fromLatin1,
-  inflate,
-  toLatin1,
-  undoPngPredictor,
-} from "@/engine/text/pdfdoc/bytes";
+import { fromLatin1, inflate, toLatin1, undoPngPredictor } from '@/engine/text/pdfdoc/bytes';
 
 /** No legitimate PDF object body runs longer than this. */
 const MAX_OBJECT_BYTES = 32 * 1024 * 1024;
 
-const WHITESPACE = new Set([" ", "\t", "\r", "\n", "\f", "\0"]);
-const DELIMITER = new Set(["(", ")", "<", ">", "[", "]", "{", "}", "/", "%"]);
+const WHITESPACE = new Set([' ', '\t', '\r', '\n', '\f', '\0']);
+const DELIMITER = new Set(['(', ')', '<', '>', '[', ']', '{', '}', '/', '%']);
 
 /** Span of a dictionary entry's value inside an object body. */
 export interface ValueSpan {
@@ -84,7 +79,7 @@ export class RawPdf {
 
   static async parse(bytes: Uint8Array): Promise<RawPdf | null> {
     const src = toLatin1(bytes);
-    if (!src.startsWith("%PDF-") && src.indexOf("%PDF-") > 1024) return null;
+    if (!src.startsWith('%PDF-') && src.indexOf('%PDF-') > 1024) return null;
 
     // ONE pass indexes every top-level object. A per-lookup scan of the
     // whole file makes every caller quadratic, and several passes run per
@@ -94,9 +89,9 @@ export class RawPdf {
     let maxObjNum = 0;
     const objRe = /(\d+)[\t\r\n\f ]+(\d+)[\t\r\n\f ]+obj\b/g;
     for (let m = objRe.exec(src); m !== null; m = objRe.exec(src)) {
-      const before = m.index > 0 ? src[m.index - 1] : "\n";
+      const before = m.index > 0 ? src[m.index - 1] : '\n';
       // "12 0 obj" must not match inside "912 0 obj".
-      if (before >= "0" && before <= "9") continue;
+      if (before >= '0' && before <= '9') continue;
       const num = parseInt(m[1], 10);
       if (!Number.isFinite(num)) continue;
       // Later revisions shadow earlier ones, so the last definition wins.
@@ -109,13 +104,12 @@ export class RawPdf {
     if (objects.size === 0) return null;
 
     const startXref = (() => {
-      const at = src.lastIndexOf("startxref");
+      const at = src.lastIndexOf('startxref');
       if (at < 0) return -1;
       const n = parseInt(src.slice(at + 9, at + 40).trim(), 10);
       return Number.isFinite(n) ? n : -1;
     })();
-    const usesXrefStream =
-      startXref >= 0 && src.slice(startXref, startXref + 4) !== "xref";
+    const usesXrefStream = startXref >= 0 && src.slice(startXref, startXref + 4) !== 'xref';
 
     // /Root lives in a trailer dictionary, or - for cross-reference-stream
     // files, which have no `trailer` keyword at all - in the xref stream's
@@ -124,7 +118,7 @@ export class RawPdf {
     let rootNum = -1;
     let trailerId: string | null = null;
     for (let at = src.length; ;) {
-      at = src.lastIndexOf("trailer", at - 1);
+      at = src.lastIndexOf('trailer', at - 1);
       if (at < 0) break;
       const chunk = src.slice(at, at + 2048);
       if (trailerId === null) {
@@ -188,8 +182,8 @@ export class RawPdf {
       if (!data) continue;
       const body = this.objectBody(num);
       if (!body) continue;
-      const n = this.dictInt(body, "N");
-      const first = this.dictInt(body, "First");
+      const n = this.dictInt(body, 'N');
+      const first = this.dictInt(body, 'First');
       if (n === null || first === null || first < 0) continue;
       const text = toLatin1(data);
       const header = text.slice(0, first).trim();
@@ -231,13 +225,11 @@ export class RawPdf {
     const data = await this.streamData(num);
     if (!data) return out;
 
-    const wSpan = this.valueSpan(body, "W");
-    const w = wSpan
-      ? [...wSpan.text.matchAll(/\d+/g)].map((m) => parseInt(m[0], 10))
-      : [];
+    const wSpan = this.valueSpan(body, 'W');
+    const w = wSpan ? [...wSpan.text.matchAll(/\d+/g)].map((m) => parseInt(m[0], 10)) : [];
     if (w.length < 3) return out;
-    const size = this.dictInt(body, "Size") ?? 0;
-    const indexSpan = this.valueSpan(body, "Index");
+    const size = this.dictInt(body, 'Size') ?? 0;
+    const indexSpan = this.valueSpan(body, 'Index');
     const index = indexSpan
       ? [...indexSpan.text.matchAll(/\d+/g)].map((m) => parseInt(m[0], 10))
       : [0, size];
@@ -277,7 +269,7 @@ export class RawPdf {
       // Bounded: an unterminated object in a hostile file would otherwise
       // make every lookup scan to end of file.
       const limit = Math.min(this.src.length, entry.offset + MAX_OBJECT_BYTES);
-      const end = this.src.indexOf("endobj", entry.offset);
+      const end = this.src.indexOf('endobj', entry.offset);
       body = end < 0 || end > limit ? null : this.src.slice(entry.offset, end);
     }
     this.bodyCache.set(num, body);
@@ -340,36 +332,36 @@ export class RawPdf {
    * the page's own entry produces a file that opens but renders nothing.
    */
   valueSpan(body: string, key: string): ValueSpan | null {
-    const open = body.indexOf("<<");
+    const open = body.indexOf('<<');
     if (open < 0) return null;
     let i = open + 2;
     let depth = 1;
     while (i < body.length) {
       const ch = body[i];
-      if (ch === "%") {
-        while (i < body.length && body[i] !== "\n" && body[i] !== "\r") i += 1;
+      if (ch === '%') {
+        while (i < body.length && body[i] !== '\n' && body[i] !== '\r') i += 1;
         continue;
       }
-      if (ch === "(") {
+      if (ch === '(') {
         i = skipLiteralString(body, i);
         continue;
       }
-      if (ch === "<" && body[i + 1] === "<") {
+      if (ch === '<' && body[i + 1] === '<') {
         depth += 1;
         i += 2;
         continue;
       }
-      if (ch === ">" && body[i + 1] === ">") {
+      if (ch === '>' && body[i + 1] === '>') {
         depth -= 1;
         i += 2;
         if (depth === 0) return null;
         continue;
       }
-      if (ch === "[" || ch === "]") {
+      if (ch === '[' || ch === ']') {
         i += 1;
         continue;
       }
-      if (ch === "/" && depth === 1) {
+      if (ch === '/' && depth === 1) {
         const nameEnd = scanNameEnd(body, i + 1);
         if (body.slice(i + 1, nameEnd) === key) {
           const start = skipWhitespace(body, nameEnd);
@@ -390,15 +382,15 @@ export class RawPdf {
     if (!entry || entry.offset === undefined) return null;
     const body = this.objectBody(num);
     if (body === null) return null;
-    const kw = body.indexOf("stream");
+    const kw = body.indexOf('stream');
     if (kw < 0) return null;
-    let dataStart = entry.offset + kw + "stream".length;
-    if (this.src[dataStart] === "\r") dataStart += 1;
-    if (this.src[dataStart] === "\n") dataStart += 1;
+    let dataStart = entry.offset + kw + 'stream'.length;
+    if (this.src[dataStart] === '\r') dataStart += 1;
+    if (this.src[dataStart] === '\n') dataStart += 1;
 
-    let length = this.dictInt(body, "Length");
+    let length = this.dictInt(body, 'Length');
     if (length === null) {
-      const ref = this.dictRef(body, "Length");
+      const ref = this.dictRef(body, 'Length');
       if (ref !== null) {
         const lenBody = this.objectBody(ref);
         const m = lenBody?.match(/-?\d+/);
@@ -408,12 +400,12 @@ export class RawPdf {
     let dataEnd = length !== null && length >= 0 ? dataStart + length : -1;
     // A wrong /Length is common enough in the wild that trusting it blindly
     // truncates real content; verify against the endstream keyword.
-    const marker = this.src.indexOf("endstream", dataStart);
+    const marker = this.src.indexOf('endstream', dataStart);
     if (dataEnd < 0 || marker < 0 || dataEnd > marker) {
       dataEnd = marker < 0 ? this.bytes.length : marker;
       while (
         dataEnd > dataStart &&
-        (this.src[dataEnd - 1] === "\n" || this.src[dataEnd - 1] === "\r")
+        (this.src[dataEnd - 1] === '\n' || this.src[dataEnd - 1] === '\r')
       ) {
         dataEnd -= 1;
       }
@@ -423,7 +415,7 @@ export class RawPdf {
     const filters = this.filterNames(body);
     if (filters === null) return null;
     if (filters.length === 0) return data;
-    if (filters.some((f) => f !== "FlateDecode")) return null;
+    if (filters.some((f) => f !== 'FlateDecode')) return null;
     for (let i = 0; i < filters.length; i += 1) {
       const out = await inflate(data);
       if (!out) return null;
@@ -434,23 +426,23 @@ export class RawPdf {
 
   /** Null means "there is a filter here I cannot read", never "no filter". */
   private filterNames(body: string): string[] | null {
-    const span = this.valueSpan(body, "Filter");
+    const span = this.valueSpan(body, 'Filter');
     if (!span) return [];
     // An indirect /Filter would otherwise look like no filter at all, and the
     // still-compressed bytes would be handed back as decoded content.
     if (/^\d+\s+\d+\s+R\b/.test(span.text)) return null;
-    if (span.text.startsWith("/")) {
+    if (span.text.startsWith('/')) {
       const m = span.text.match(/^\/([^\s/<>()[\]{}%]*)/);
       return m ? [m[1]] : [];
     }
-    if (span.text.startsWith("[")) {
+    if (span.text.startsWith('[')) {
       return [...span.text.matchAll(/\/([^\s/<>()[\]{}%]+)/g)].map((m) => m[1]);
     }
     return null;
   }
 
   private applyPredictor(body: string, data: Uint8Array): Uint8Array | null {
-    const parms = this.valueSpan(body, "DecodeParms");
+    const parms = this.valueSpan(body, 'DecodeParms');
     if (!parms) return data;
     if (/^\d+\s+\d+\s+R\b/.test(parms.text)) return null;
     const dict = parms.text;
@@ -458,14 +450,9 @@ export class RawPdf {
       const m = dict.match(new RegExp(`/${key}\\s+(\\d+)`));
       return m ? parseInt(m[1], 10) : dflt;
     };
-    const predictor = int("Predictor", 1);
+    const predictor = int('Predictor', 1);
     if (predictor < 10) return data;
-    return undoPngPredictor(
-      data,
-      int("Colors", 1),
-      int("BitsPerComponent", 8),
-      int("Columns", 1),
-    );
+    return undoPngPredictor(data, int('Colors', 1), int('BitsPerComponent', 8), int('Columns', 1));
   }
 
   /**
@@ -478,19 +465,19 @@ export class RawPdf {
     if (this.pageNums) return this.pageNums;
     const out: number[] = [];
     const root = this.objectBody(this.rootNum);
-    const pagesNum = root ? this.dictRef(root, "Pages") : null;
+    const pagesNum = root ? this.dictRef(root, 'Pages') : null;
     const seen = new Set<number>();
     const visit = (num: number, depth: number): void => {
       if (depth > 64 || seen.has(num)) return;
       seen.add(num);
       const body = this.objectBody(num);
       if (!body) return;
-      const type = this.dictName(body, "Type");
-      if (type === "Page") {
+      const type = this.dictName(body, 'Type');
+      if (type === 'Page') {
         out.push(num);
         return;
       }
-      const kids = this.valueSpan(body, "Kids");
+      const kids = this.valueSpan(body, 'Kids');
       if (!kids) {
         if (type === null) out.push(num);
         return;
@@ -522,7 +509,7 @@ export class RawPdf {
       if (!body) return null;
       const direct = this.resolve(body, key);
       if (direct !== null) return direct;
-      num = this.dictRef(body, "Parent");
+      num = this.dictRef(body, 'Parent');
     }
     return null;
   }
@@ -538,7 +525,7 @@ export class RawPdf {
       const data = await this.streamData(ref);
       if (!data) return null;
       parts.push(data);
-      parts.push(fromLatin1("\n"));
+      parts.push(fromLatin1('\n'));
     }
     let total = 0;
     for (const p of parts) total += p.length;
@@ -553,12 +540,10 @@ export class RawPdf {
 
   /** Object numbers backing a page's `/Contents`, in order. */
   contentRefs(pageBody: string): number[] {
-    const span = this.valueSpan(pageBody, "Contents");
+    const span = this.valueSpan(pageBody, 'Contents');
     if (!span) return [];
-    if (span.text.startsWith("[")) {
-      return [...span.text.matchAll(/(\d+)\s+\d+\s+R/g)].map((m) =>
-        parseInt(m[1], 10),
-      );
+    if (span.text.startsWith('[')) {
+      return [...span.text.matchAll(/(\d+)\s+\d+\s+R/g)].map((m) => parseInt(m[1], 10));
     }
     const m = span.text.match(/^(\d+)\s+\d+\s+R\b/);
     return m ? [parseInt(m[1], 10)] : [];
@@ -572,11 +557,7 @@ export class RawPdf {
  * `11 0 R` straight in yields the single name token `/Contents11` and the
  * page silently loses its content.
  */
-export function spliceValue(
-  body: string,
-  span: ValueSpan,
-  replacement: string,
-): string {
+export function spliceValue(body: string, span: ValueSpan, replacement: string): string {
   const before = body[span.start - 1];
   const needsGap =
     before !== undefined &&
@@ -584,12 +565,7 @@ export function spliceValue(
     !DELIMITER.has(before) &&
     !WHITESPACE.has(replacement[0]) &&
     !DELIMITER.has(replacement[0]);
-  return (
-    body.slice(0, span.start) +
-    (needsGap ? " " : "") +
-    replacement +
-    body.slice(span.end)
-  );
+  return body.slice(0, span.start) + (needsGap ? ' ' : '') + replacement + body.slice(span.end);
 }
 
 function skipWhitespace(text: string, at: number): number {
@@ -600,11 +576,7 @@ function skipWhitespace(text: string, at: number): number {
 
 function scanNameEnd(text: string, at: number): number {
   let i = at;
-  while (
-    i < text.length &&
-    !WHITESPACE.has(text[i]) &&
-    !DELIMITER.has(text[i])
-  ) {
+  while (i < text.length && !WHITESPACE.has(text[i]) && !DELIMITER.has(text[i])) {
     i += 1;
   }
   return i;
@@ -615,12 +587,12 @@ function skipLiteralString(text: string, at: number): number {
   let depth = 1;
   while (i < text.length && depth > 0) {
     const ch = text[i];
-    if (ch === "\\") {
+    if (ch === '\\') {
       i += 2;
       continue;
     }
-    if (ch === "(") depth += 1;
-    else if (ch === ")") depth -= 1;
+    if (ch === '(') depth += 1;
+    else if (ch === ')') depth -= 1;
     i += 1;
   }
   return i;
@@ -629,20 +601,20 @@ function skipLiteralString(text: string, at: number): number {
 /** End index of one complete object starting at `at`. */
 function scanValueEnd(text: string, at: number): number {
   let i = at;
-  if (text[i] === "(") return skipLiteralString(text, i);
-  if (text[i] === "<" && text[i + 1] === "<") {
+  if (text[i] === '(') return skipLiteralString(text, i);
+  if (text[i] === '<' && text[i + 1] === '<') {
     let depth = 0;
     while (i < text.length) {
-      if (text[i] === "(") {
+      if (text[i] === '(') {
         i = skipLiteralString(text, i);
         continue;
       }
-      if (text[i] === "<" && text[i + 1] === "<") {
+      if (text[i] === '<' && text[i + 1] === '<') {
         depth += 1;
         i += 2;
         continue;
       }
-      if (text[i] === ">" && text[i + 1] === ">") {
+      if (text[i] === '>' && text[i + 1] === '>') {
         depth -= 1;
         i += 2;
         if (depth === 0) return i;
@@ -652,19 +624,19 @@ function scanValueEnd(text: string, at: number): number {
     }
     return i;
   }
-  if (text[i] === "<") {
-    const close = text.indexOf(">", i);
+  if (text[i] === '<') {
+    const close = text.indexOf('>', i);
     return close < 0 ? text.length : close + 1;
   }
-  if (text[i] === "[") {
+  if (text[i] === '[') {
     let depth = 0;
     while (i < text.length) {
-      if (text[i] === "(") {
+      if (text[i] === '(') {
         i = skipLiteralString(text, i);
         continue;
       }
-      if (text[i] === "[") depth += 1;
-      else if (text[i] === "]") {
+      if (text[i] === '[') depth += 1;
+      else if (text[i] === ']') {
         depth -= 1;
         if (depth === 0) return i + 1;
       }
@@ -676,12 +648,8 @@ function scanValueEnd(text: string, at: number): number {
   // together or `/Length 12 0 R` reads back as the integer 12.
   const refMatch = /^\d+\s+\d+\s+R\b/.exec(text.slice(i));
   if (refMatch) return i + refMatch[0].length;
-  if (text[i] === "/") return scanNameEnd(text, i + 1);
-  while (
-    i < text.length &&
-    !WHITESPACE.has(text[i]) &&
-    !DELIMITER.has(text[i])
-  ) {
+  if (text[i] === '/') return scanNameEnd(text, i + 1);
+  while (i < text.length && !WHITESPACE.has(text[i]) && !DELIMITER.has(text[i])) {
     i += 1;
   }
   return i;

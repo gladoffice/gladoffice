@@ -7,7 +7,12 @@ import { formScriptPdf, SAMPLE_FIELDS } from './helpers/formScriptFixture';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { allFields } from '@/engine/pdfium/forms';
 import { evaluateFormScript, rangeAlert, type FormScriptRequest } from '@/engine/forms/sandbox';
-import { calculationOrder, commitFieldValue, readFormScripts, runCalculations } from '@/engine/forms/scripts';
+import {
+  calculationOrder,
+  commitFieldValue,
+  readFormScripts,
+  runCalculations,
+} from '@/engine/forms/scripts';
 import type { FormScriptRunner } from '@/engine/forms/scriptRunner';
 
 let quickjs: QuickJSWASMModule;
@@ -17,31 +22,64 @@ beforeAll(async () => {
   run = async (req) => evaluateFormScript(quickjs, req);
 });
 
-const values = (doc: PdfDocument) => Object.fromEntries(allFields(doc).map(({ field }) => [field.name, field.value]));
-const widgetOf = (doc: PdfDocument, name: string) => allFields(doc).find((f) => f.field.name === name)!;
+const values = (doc: PdfDocument) =>
+  Object.fromEntries(allFields(doc).map(({ field }) => [field.name, field.value]));
+const widgetOf = (doc: PdfDocument, name: string) =>
+  allFields(doc).find((f) => f.field.name === name)!;
 const req = (script: string, extra: Partial<FormScriptRequest> = {}): FormScriptRequest => ({
-  event: 'Calculate', script, target: 't', value: '', fields: { t: { value: '', type: 'text' }, x: { value: '4', type: 'text' } }, ...extra,
+  event: 'Calculate',
+  script,
+  target: 't',
+  value: '',
+  fields: { t: { value: '', type: 'text' }, x: { value: '4', type: 'text' } },
+  ...extra,
 });
 
 describe('form script sandbox', () => {
   it('provides the Acrobat basics and nothing from the host', () => {
-    expect(evaluateFormScript(quickjs, req('event.value = this.getField("x").value * 3;')).value).toBe('12');
+    expect(
+      evaluateFormScript(quickjs, req('event.value = this.getField("x").value * 3;')).value,
+    ).toBe('12');
     expect(evaluateFormScript(quickjs, req('event.value = 0.1 + 0.2;')).value).toBe('0.3');
-    expect(evaluateFormScript(quickjs, req('event.value = util.printf("%.2f|%,1.1f|%,2.2f|%05d", 1234.5, 1234.5, 1234.5, -42);')).value).toBe('1,234.50|1234.5|1.234,50|-0042');
-    expect(evaluateFormScript(quickjs, req('event.value = [typeof fetch, typeof require, typeof process, typeof XMLHttpRequest, typeof importScripts].join();')).value)
-      .toBe('undefined,undefined,undefined,undefined,undefined');
-    const written = evaluateFormScript(quickjs, req('this.getField("x").value = 7; app.alert("hi");'));
+    expect(
+      evaluateFormScript(
+        quickjs,
+        req('event.value = util.printf("%.2f|%,1.1f|%,2.2f|%05d", 1234.5, 1234.5, 1234.5, -42);'),
+      ).value,
+    ).toBe('1,234.50|1234.5|1.234,50|-0042');
+    expect(
+      evaluateFormScript(
+        quickjs,
+        req(
+          'event.value = [typeof fetch, typeof require, typeof process, typeof XMLHttpRequest, typeof importScripts].join();',
+        ),
+      ).value,
+    ).toBe('undefined,undefined,undefined,undefined,undefined');
+    const written = evaluateFormScript(
+      quickjs,
+      req('this.getField("x").value = 7; app.alert("hi");'),
+    );
     expect(written.writes).toEqual({ x: '7' });
     expect(written.alerts).toEqual(['hi']);
   });
 
   it('stops runaway scripts and reports errors instead of throwing', () => {
     const started = Date.now();
-    const loop = evaluateFormScript(quickjs, req('while (true) {}'), { memoryBytes: 16 << 20, stackBytes: 512 << 10, timeMs: 200, maxScriptLength: 1000 });
+    const loop = evaluateFormScript(quickjs, req('while (true) {}'), {
+      memoryBytes: 16 << 20,
+      stackBytes: 512 << 10,
+      timeMs: 200,
+      maxScriptLength: 1000,
+    });
     expect(loop.error).toMatch(/interrupted/);
     expect(Date.now() - started).toBeLessThan(3000);
-    expect(evaluateFormScript(quickjs, req('var a = []; while (true) a.push(new Array(1e5).fill(1));')).error).toMatch(/memory/);
-    expect(evaluateFormScript(quickjs, req('function f() { return f(); } f();')).error).toBeTruthy();
+    expect(
+      evaluateFormScript(quickjs, req('var a = []; while (true) a.push(new Array(1e5).fill(1));'))
+        .error,
+    ).toMatch(/memory/);
+    expect(
+      evaluateFormScript(quickjs, req('function f() { return f(); } f();')).error,
+    ).toBeTruthy();
     expect(evaluateFormScript(quickjs, req('throw new Error("nope")')).error).toContain('nope');
     expect(evaluateFormScript(quickjs, req('x'.repeat(100_000))).error).toMatch(/too long/);
   });
@@ -102,12 +140,20 @@ describe('form calculations and validation', () => {
   });
 
   it('reports a failing calculation and still runs the others', async () => {
-    const doc = await PdfDocument.open(formScriptPdf([
-      { name: 'a', value: '1' },
-      { name: 'broken', calculate: 'while (true) {}' },
-      { name: 'total', calculate: 'AFSimple_Calculate("SUM", "a");' },
-    ]));
-    const slow: FormScriptRunner = async (r) => evaluateFormScript(quickjs, r, { memoryBytes: 16 << 20, stackBytes: 512 << 10, timeMs: 100, maxScriptLength: 1000 });
+    const doc = await PdfDocument.open(
+      formScriptPdf([
+        { name: 'a', value: '1' },
+        { name: 'broken', calculate: 'while (true) {}' },
+        { name: 'total', calculate: 'AFSimple_Calculate("SUM", "a");' },
+      ]),
+    );
+    const slow: FormScriptRunner = async (r) =>
+      evaluateFormScript(quickjs, r, {
+        memoryBytes: 16 << 20,
+        stackBytes: 512 << 10,
+        timeMs: 100,
+        maxScriptLength: 1000,
+      });
     const out = await runCalculations(doc, slow);
     expect(out.errors.map((e) => e.field)).toEqual(['broken']);
     expect(values(doc).total).toBe('1');
@@ -115,7 +161,11 @@ describe('form calculations and validation', () => {
   });
 
   it('works on encrypted documents', async () => {
-    const encrypted = await encryptFixture(formScriptPdf(SAMPLE_FIELDS, ['total', 'double']), 'user', 'owner');
+    const encrypted = await encryptFixture(
+      formScriptPdf(SAMPLE_FIELDS, ['total', 'double']),
+      'user',
+      'owner',
+    );
     const doc = await PdfDocument.open(encrypted, 'user');
     expect(readFormScripts(doc).byName.get('total')?.calculate).toContain('SUM');
     const b = widgetOf(doc, 'b');

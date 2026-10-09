@@ -1,27 +1,21 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { Page } from "@/engine/text/model/Page";
-import type { RGBA } from "@/engine/text/types";
-import { FontRef } from "@/engine/text/model/FontRef";
-import { parseTrueTypeCmap } from "@/engine/text/charcode/CmapResolver";
-import { writeUtf16 } from "@/engine/text/pdfiumShim";
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { Page } from '@/engine/text/model/Page';
+import type { RGBA } from '@/engine/text/types';
+import { FontRef } from '@/engine/text/model/FontRef';
+import { parseTrueTypeCmap } from '@/engine/text/charcode/CmapResolver';
+import { writeUtf16 } from '@/engine/text/pdfiumShim';
 import { setCharcodesOn } from '../charcode/charcodeRegistry';
-import {
-  getLocalFontBytes,
-  loadLocalFontBytes,
-} from "@/engine/text/util/localFonts";
-import {
-  isBoldFamily,
-  isItalicFamily,
-} from "@/engine/text/util/fontFamily";
+import { getLocalFontBytes, loadLocalFontBytes } from '@/engine/text/util/localFonts';
+import { isBoldFamily, isItalicFamily } from '@/engine/text/util/fontFamily';
 
 // Embed the fonts installed on the user's device instead of substituting the
 // nearest standard face. Reading the file is async, so the emit uses the cache.
 
 // Composite (CID) TrueType, so SetText can address code points beyond 255.
 const FPDF_FONT_TRUETYPE = 2;
-const DEVICE_FONT_ID_PREFIX = "__device_font:";
+const DEVICE_FONT_ID_PREFIX = '__device_font:';
 
 /** Owned-font id for a family, stable across emits of the same document. */
 export function deviceFontIdFor(family: string): string {
@@ -41,11 +35,7 @@ interface DeviceFontModule {
     cid: boolean,
   ) => number;
   FPDFFont_Close?: (font: number) => void;
-  FPDFPageObj_CreateTextObj?: (
-    doc: number,
-    font: number,
-    size: number,
-  ) => number;
+  FPDFPageObj_CreateTextObj?: (doc: number, font: number, size: number) => number;
   FPDFPageObj_GetBounds?: (
     obj: number,
     left: number,
@@ -80,11 +70,7 @@ export function resetDeviceFontEmbedCache(): void {
 
 // True if the face covers every non-whitespace code point. Fails open, leaving
 // the width self-check as the backstop.
-function deviceFontCovers(
-  family: string,
-  bytes: Uint8Array,
-  text: string,
-): boolean {
+function deviceFontCovers(family: string, bytes: Uint8Array, text: string): boolean {
   const key = deviceFontIdFor(family);
   if (!coverageByFamily.has(key)) {
     let parsed: Map<number, number> | null = null;
@@ -119,18 +105,12 @@ export function isDeviceFontReady(family: string): boolean {
 }
 
 /** Whether `family` is already embedded in `doc`. */
-export function isDeviceFontEmbedded(
-  doc: EditorDocument,
-  family: string,
-): boolean {
+export function isDeviceFontEmbedded(doc: EditorDocument, family: string): boolean {
   return !!doc.ownedFont(deviceFontIdFor(family));
 }
 
 /** How many objects this document has emitted in `family`'s embedded face. */
-export function deviceFontEmitCount(
-  doc: EditorDocument,
-  family: string,
-): number {
+export function deviceFontEmitCount(doc: EditorDocument, family: string): number {
   return emitCountByDoc.get(doc)?.get(deviceFontIdFor(family)) ?? 0;
 }
 
@@ -146,10 +126,7 @@ function recordEmit(doc: EditorDocument, family: string): void {
 
 // Embed `family` into `doc` once and return its font handle, or 0. Freed with
 // the document, along with its backing WASM buffer.
-export function loadDeviceFontInto(
-  doc: EditorDocument,
-  family: string,
-): number {
+export function loadDeviceFontInto(doc: EditorDocument, family: string): number {
   const id = deviceFontIdFor(family);
   const existing = doc.ownedFont(id);
   if (existing) return existing.pointer;
@@ -162,22 +139,13 @@ export function loadDeviceFontInto(
 
   const m = doc.module;
   const mod = m as unknown as DeviceFontModule;
-  if (typeof mod.FPDFText_LoadFont !== "function") return 0;
+  if (typeof mod.FPDFText_LoadFont !== 'function') return 0;
   const len = bytes.length;
   const ptr = m.pdfium.wasmExports.malloc(len);
   if (!ptr) return 0;
   try {
-    (m.pdfium as typeof m.pdfium & ExtendedPdfiumRuntime).HEAPU8.set(
-      bytes,
-      ptr,
-    );
-    const fontPtr = mod.FPDFText_LoadFont(
-      doc.docPtr,
-      ptr,
-      len,
-      FPDF_FONT_TRUETYPE,
-      true,
-    );
+    (m.pdfium as typeof m.pdfium & ExtendedPdfiumRuntime).HEAPU8.set(bytes, ptr);
+    const fontPtr = mod.FPDFText_LoadFont(doc.docPtr, ptr, len, FPDF_FONT_TRUETYPE, true);
     if (!fontPtr) {
       refused.add(id);
       m.pdfium.wasmExports.free(ptr);
@@ -189,8 +157,8 @@ export function loadDeviceFontInto(
         descriptor: {
           id,
           family,
-          style: isItalicFamily(family) ? "italic" : "normal",
-          weight: isBoldFamily(family) ? "bold" : "normal",
+          style: isItalicFamily(family) ? 'italic' : 'normal',
+          weight: isBoldFamily(family) ? 'bold' : 'normal',
           bundled: false,
         },
         pointer: fontPtr,
@@ -223,16 +191,16 @@ export function loadDeviceFontInto(
 }
 
 /** Right edge (PDF points) of an object's visible bbox, or 0 if unmeasurable. */
-function measureRightEdge(m: EditorDocument["module"], ptr: number): number {
+function measureRightEdge(m: EditorDocument['module'], ptr: number): number {
   const mod = m as unknown as DeviceFontModule;
-  if (typeof mod.FPDFPageObj_GetBounds !== "function") return 0;
+  if (typeof mod.FPDFPageObj_GetBounds !== 'function') return 0;
   const l = m.pdfium.wasmExports.malloc(4);
   const b = m.pdfium.wasmExports.malloc(4);
   const r = m.pdfium.wasmExports.malloc(4);
   const t = m.pdfium.wasmExports.malloc(4);
   try {
     if (!mod.FPDFPageObj_GetBounds(ptr, l, b, r, t)) return 0;
-    return m.pdfium.getValue(r, "float");
+    return m.pdfium.getValue(r, 'float');
   } catch {
     return 0;
   } finally {
@@ -263,14 +231,20 @@ export function emitDeviceFontTextObject(
   if (!fontPtr) return 0;
   const m = doc.module;
   const create = (m as unknown as DeviceFontModule).FPDFPageObj_CreateTextObj;
-  if (typeof create !== "function") return 0;
+  if (typeof create !== 'function') return 0;
   const fp = create(doc.docPtr, fontPtr, size);
   if (!fp) return 0;
   const tp = writeUtf16(m, text);
   try {
     const coverage = coverageByFamily.get(family.trim().toLowerCase());
     if (coverage && [...text].some((ch) => ch.codePointAt(0)! > 0xffff)) {
-      if (!setCharcodesOn(m, fp, [...text].map((ch) => coverage.get(ch.codePointAt(0)!) ?? 0))) {
+      if (
+        !setCharcodesOn(
+          m,
+          fp,
+          [...text].map((ch) => coverage.get(ch.codePointAt(0)!) ?? 0),
+        )
+      ) {
         m.FPDFPageObj_Destroy(fp);
         return 0;
       }
@@ -282,7 +256,7 @@ export function emitDeviceFontTextObject(
   m.FPDFPageObj_Transform(fp, 1, 0, 0, 1, x, y);
   m.FPDFPage_InsertObject(page.pagePtr, fp);
   const right = measureRightEdge(m, fp);
-  const visible = text.replace(/\s+/g, "").length;
+  const visible = text.replace(/\s+/g, '').length;
   if (visible > 0 && right - x < visible * size * 0.05) {
     try {
       m.FPDFPage_RemoveObject(page.pagePtr, fp);

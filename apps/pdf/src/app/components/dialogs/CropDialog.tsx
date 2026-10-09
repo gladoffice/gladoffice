@@ -5,7 +5,15 @@ import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { Button, Modal, ModalButtons } from './Modal';
-import { defaultScope, Field, NumberInput, PageScopeField, resolveScope, Row, SelectInput } from './form';
+import {
+  defaultScope,
+  Field,
+  NumberInput,
+  PageScopeField,
+  resolveScope,
+  Row,
+  SelectInput,
+} from './form';
 
 type Unit = 'pt' | 'mm' | 'in';
 const TO_PT: Record<Unit, number> = { pt: 1, mm: 72 / 25.4, in: 72 };
@@ -32,8 +40,18 @@ export function CropDialog({ onClose }: { onClose: () => void }) {
         const rot = doc.pageInfo(i).rotation;
         const ins = [m.top * f, m.right * f, m.bottom * f, m.left * f];
         // Rotate the (top,right,bottom,left) tuple back into user space.
-        const [top, right, bottom, left] = [ins[(0 + rot) % 4]!, ins[(1 + rot) % 4]!, ins[(2 + rot) % 4]!, ins[(3 + rot) % 4]!];
-        setCropBox(doc, [i], { left: crop.left + left, bottom: crop.bottom + bottom, right: crop.right - right, top: crop.top - top });
+        const [top, right, bottom, left] = [
+          ins[(0 + rot) % 4]!,
+          ins[(1 + rot) % 4]!,
+          ins[(2 + rot) % 4]!,
+          ins[(3 + rot) % 4]!,
+        ];
+        setCropBox(doc, [i], {
+          left: crop.left + left,
+          bottom: crop.bottom + bottom,
+          right: crop.right - right,
+          top: crop.top - top,
+        });
       }
     });
     onClose();
@@ -49,14 +67,30 @@ export function CropDialog({ onClose }: { onClose: () => void }) {
       <div className="flex flex-col gap-3">
         <Row>
           <Field label={t('dialogs.crop.unit')}>
-            <SelectInput value={unit} onChange={setUnit} options={[{ value: 'mm', label: 'mm' }, { value: 'pt', label: 'pt' }, { value: 'in', label: 'in' }]} />
+            <SelectInput
+              value={unit}
+              onChange={setUnit}
+              options={[
+                { value: 'mm', label: 'mm' },
+                { value: 'pt', label: 'pt' },
+                { value: 'in', label: 'in' },
+              ]}
+            />
           </Field>
-          <div className="text-[12px] text-slate-500 self-end">{t('dialogs.crop.result', { w: (w / f).toFixed(1), h: (h / f).toFixed(1), unit })}</div>
+          <div className="text-[12px] text-slate-500 self-end">
+            {t('dialogs.crop.result', { w: (w / f).toFixed(1), h: (h / f).toFixed(1), unit })}
+          </div>
         </Row>
         <div className="grid grid-cols-4 gap-2">
           {(['top', 'right', 'bottom', 'left'] as const).map((k) => (
             <Field key={k} label={t(`dialogs.crop.${k}`)}>
-              <NumberInput value={m[k]} min={0} step={unit === 'pt' ? 1 : 0.5} onChange={(n) => setM({ ...m, [k]: Math.max(0, n) })} data-testid={`crop-${k}`} />
+              <NumberInput
+                value={m[k]}
+                min={0}
+                step={unit === 'pt' ? 1 : 0.5}
+                onChange={(n) => setM({ ...m, [k]: Math.max(0, n) })}
+                data-testid={`crop-${k}`}
+              />
             </Field>
           ))}
         </div>
@@ -65,7 +99,12 @@ export function CropDialog({ onClose }: { onClose: () => void }) {
       <ModalButtons>
         <Button onClick={() => void reset()}>{t('dialogs.crop.reset')}</Button>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!valid} onClick={() => void apply()} testId="crop-submit">
+        <Button
+          variant="primary"
+          disabled={!valid}
+          onClick={() => void apply()}
+          testId="crop-submit"
+        >
           {t('common.apply')}
         </Button>
       </ModalButtons>

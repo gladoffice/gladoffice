@@ -84,7 +84,15 @@ function loadAuthor(): string {
 }
 
 export const useAnnotationStore = create<AnnotationState>((set, get) => ({
-  style: { strokeColor: '#e11d1d', fillColor: null, strokeWidth: 2, opacity: 1, fontSize: 12, textColor: '#111111', highlightColor: '#ffeb3b' },
+  style: {
+    strokeColor: '#e11d1d',
+    fillColor: null,
+    strokeWidth: 2,
+    opacity: 1,
+    fontSize: 12,
+    textColor: '#111111',
+    highlightColor: '#ffeb3b',
+  },
   stamp: BUILTIN_STAMPS[0]!,
   selected: null,
   editing: null,
@@ -128,7 +136,10 @@ export const useAnnotationStore = create<AnnotationState>((set, get) => ({
     set({ findQuery });
   },
   setFindOptions(o) {
-    set({ findMatchCase: o.matchCase ?? get().findMatchCase, findWholeWord: o.wholeWord ?? get().findWholeWord });
+    set({
+      findMatchCase: o.matchCase ?? get().findMatchCase,
+      findWholeWord: o.wholeWord ?? get().findWholeWord,
+    });
   },
   setFindHits(findHits, findCurrent) {
     set({ findHits, findCurrent });

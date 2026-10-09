@@ -25,7 +25,9 @@ export interface ImagesToPdfOptions {
 }
 
 /** Width/height (and JFIF density when present) from a JPEG's headers. */
-export function jpegSize(bytes: Uint8Array): { width: number; height: number; dpi?: number } | null {
+export function jpegSize(
+  bytes: Uint8Array,
+): { width: number; height: number; dpi?: number } | null {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   let i = 2;
   let dpi: number | undefined;
@@ -35,18 +37,34 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number; dp
       continue;
     }
     const marker = bytes[i + 1]!;
-    if (marker === 0xd8 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01 || marker === 0xff) {
+    if (
+      marker === 0xd8 ||
+      (marker >= 0xd0 && marker <= 0xd7) ||
+      marker === 0x01 ||
+      marker === 0xff
+    ) {
       i += marker === 0xff ? 1 : 2;
       continue;
     }
     const len = (bytes[i + 2]! << 8) | bytes[i + 3]!;
-    if (marker === 0xe0 && len >= 16 && bytes[i + 4] === 0x4a && bytes[i + 5] === 0x46 && bytes[i + 6] === 0x49 && bytes[i + 7] === 0x46) {
+    if (
+      marker === 0xe0 &&
+      len >= 16 &&
+      bytes[i + 4] === 0x4a &&
+      bytes[i + 5] === 0x46 &&
+      bytes[i + 6] === 0x49 &&
+      bytes[i + 7] === 0x46
+    ) {
       const units = bytes[i + 11]!;
       const xd = (bytes[i + 12]! << 8) | bytes[i + 13]!;
       if (units === 1 && xd > 0) dpi = xd;
       else if (units === 2 && xd > 0) dpi = xd * 2.54;
     }
-    const isSof = (marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf);
+    const isSof =
+      (marker >= 0xc0 && marker <= 0xc3) ||
+      (marker >= 0xc5 && marker <= 0xc7) ||
+      (marker >= 0xc9 && marker <= 0xcb) ||
+      (marker >= 0xcd && marker <= 0xcf);
     if (isSof && i + 9 <= bytes.length) {
       const height = (bytes[i + 5]! << 8) | bytes[i + 6]!;
       const width = (bytes[i + 7]! << 8) | bytes[i + 8]!;
@@ -58,7 +76,10 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number; dp
   return null;
 }
 
-function pageSizeFor(image: ImageInput, opts: ImagesToPdfOptions): { width: number; height: number } {
+function pageSizeFor(
+  image: ImageInput,
+  opts: ImagesToPdfOptions,
+): { width: number; height: number } {
   if (!opts.pageSize || opts.pageSize === 'fit') {
     const dpi = image.dpi && image.dpi > 0 ? image.dpi : 96;
     const k = 72 / dpi;
@@ -70,7 +91,10 @@ function pageSizeFor(image: ImageInput, opts: ImagesToPdfOptions): { width: numb
 }
 
 /** Build a PDF with one page per image. */
-export async function imagesToPdf(images: ImageInput[], opts: ImagesToPdfOptions = {}): Promise<Uint8Array> {
+export async function imagesToPdf(
+  images: ImageInput[],
+  opts: ImagesToPdfOptions = {},
+): Promise<Uint8Array> {
   if (!images.length) throw new PdfError('INVALID_ARGUMENT', 'No images');
   const first = pageSizeFor(images[0]!, opts);
   const doc = await PdfDocument.open(await createBlankDocument(1, first));
@@ -92,7 +116,15 @@ export async function imagesToPdf(images: ImageInput[], opts: ImagesToPdfOptions
         x = (size.width - w) / 2;
         y = (size.height - h) / 2;
       }
-      const obj = createImageObject(doc, i, { rgba: image.rgba, jpeg: image.jpeg, width: image.width, height: image.height }, x, y, w, h);
+      const obj = createImageObject(
+        doc,
+        i,
+        { rgba: image.rgba, jpeg: image.jpeg, width: image.width, height: image.height },
+        x,
+        y,
+        w,
+        h,
+      );
       insertObject(doc, i, obj);
       generateContent(doc, i);
     });

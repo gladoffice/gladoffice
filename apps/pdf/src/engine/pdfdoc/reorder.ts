@@ -14,7 +14,8 @@ const INHERITABLE = ['Resources', 'MediaBox', 'CropBox', 'Rotate'] as const;
 export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
   const pdf = await RawPdf.parse(bytes);
   if (!pdf) throw new PdfError('INVALID_FILE', 'Cannot parse the document structure');
-  if (pdf.encrypted) throw new PdfError('UNSUPPORTED', 'Reordering an encrypted document is not supported');
+  if (pdf.encrypted)
+    throw new PdfError('UNSUPPORTED', 'Reordering an encrypted document is not supported');
   const pages = pdf.pageNumbers();
   const n = pages.length;
   const seen = new Set(order);
@@ -34,9 +35,13 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
   let newPages = pagesBody;
   const kids = pdf.valueSpan(newPages, 'Kids');
   const kidsText = `[ ${order.map((i) => `${pages[i]} 0 R`).join(' ')} ]`;
-  newPages = kids ? spliceValue(newPages, kids, kidsText) : newPages.replace(/>>\s*$/, ` /Kids ${kidsText} >>`);
+  newPages = kids
+    ? spliceValue(newPages, kids, kidsText)
+    : newPages.replace(/>>\s*$/, ` /Kids ${kidsText} >>`);
   const count = pdf.valueSpan(newPages, 'Count');
-  newPages = count ? spliceValue(newPages, count, String(n)) : newPages.replace(/>>\s*$/, ` /Count ${n} >>`);
+  newPages = count
+    ? spliceValue(newPages, count, String(n))
+    : newPages.replace(/>>\s*$/, ` /Count ${n} >>`);
   objects.push({ num: pagesNum, body: fromLatin1(newPages) });
 
   // Pages that hung off intermediate nodes now hang off the root: point
@@ -47,7 +52,9 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
     if (pdf.dictRef(body, 'Parent') === pagesNum) continue;
     let next = body;
     const parent = pdf.valueSpan(next, 'Parent');
-    next = parent ? spliceValue(next, parent, `${pagesNum} 0 R`) : next.replace(/>>\s*$/, ` /Parent ${pagesNum} 0 R >>`);
+    next = parent
+      ? spliceValue(next, parent, `${pagesNum} 0 R`)
+      : next.replace(/>>\s*$/, ` /Parent ${pagesNum} 0 R >>`);
     for (const key of INHERITABLE) {
       if (pdf.valueSpan(next, key)) continue;
       const inherited = inheritedValue(pdf, num, key, pagesNum);

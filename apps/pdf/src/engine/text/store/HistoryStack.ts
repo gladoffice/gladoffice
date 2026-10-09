@@ -1,8 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import { CompositeCommand } from "@/engine/text/commands/CompositeCommand";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { Command } from '@/engine/text/commands/Command';
+import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
 const DEFAULT_LIMIT = 200;
 
@@ -12,12 +12,12 @@ const COALESCE_WINDOW_MS = 600;
 
 /** A command threw mid-step, so the document no longer matches the history. */
 export class HistoryStepError extends Error {
-  readonly phase: "apply" | "revert";
+  readonly phase: 'apply' | 'revert';
   override readonly cause: unknown;
 
-  constructor(phase: "apply" | "revert", cause: unknown) {
+  constructor(phase: 'apply' | 'revert', cause: unknown) {
     super(`Command failed to ${phase}`);
-    this.name = "HistoryStepError";
+    this.name = 'HistoryStepError';
     this.phase = phase;
     this.cause = cause;
   }
@@ -76,10 +76,7 @@ export class HistoryStack {
       if (top instanceof CompositeCommand) {
         top.push(cmd);
       } else {
-        this.undoStack[this.undoStack.length - 1] = new CompositeCommand([
-          top,
-          cmd,
-        ]);
+        this.undoStack[this.undoStack.length - 1] = new CompositeCommand([top, cmd]);
       }
     } else {
       this.undoStack.push(cmd);
@@ -102,7 +99,7 @@ export class HistoryStack {
       // The command is already popped and the document is in an unknown
       // state, so the caller has to rebuild rather than keep undoing.
       this.lastCoalesceKey = null;
-      throw new HistoryStepError("revert", err);
+      throw new HistoryStepError('revert', err);
     }
     this.redoStack.push(cmd);
     // End the coalescing burst - a later edit starts a fresh undo step.
@@ -117,7 +114,7 @@ export class HistoryStack {
       cmd.apply(doc);
     } catch (err) {
       this.lastCoalesceKey = null;
-      throw new HistoryStepError("apply", err);
+      throw new HistoryStepError('apply', err);
     }
     this.undoStack.push(cmd);
     this.lastCoalesceKey = null;
@@ -136,9 +133,7 @@ export class HistoryStack {
   }
 
   /** Revert every command currently on the undo stack, in reverse order. */
-  undoAll(
-    doc: import("@/engine/text/model/EditorDocument").EditorDocument,
-  ): number {
+  undoAll(doc: import('@/engine/text/model/EditorDocument').EditorDocument): number {
     let count = 0;
     while (this.undoStack.length > 0) {
       this.undo(doc);

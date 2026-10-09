@@ -15,17 +15,37 @@ export function ApplyRedactionsDialog({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.applyRedactions.title')} description={count ? t('dialogs.applyRedactions.body', { count }) : t('dialogs.applyRedactions.none')} testId="apply-redactions-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.applyRedactions.title')}
+      description={
+        count ? t('dialogs.applyRedactions.body', { count }) : t('dialogs.applyRedactions.none')
+      }
+      testId="apply-redactions-dialog"
+    >
       {count > 0 && (
         <div className="flex flex-col gap-3">
-          <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">{t('dialogs.applyRedactions.warning')}</p>
-          <Checkbox label={t('dialogs.applyRedactions.rasterize')} checked={rasterize} onChange={setRasterize} testId="redact-rasterize" />
+          <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+            {t('dialogs.applyRedactions.warning')}
+          </p>
+          <Checkbox
+            label={t('dialogs.applyRedactions.rasterize')}
+            checked={rasterize}
+            onChange={setRasterize}
+            testId="redact-rasterize"
+          />
           <p className="text-[12px] text-slate-500">{t('dialogs.applyRedactions.rasterizeHint')}</p>
         </div>
       )}
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="danger" disabled={count === 0} onClick={() => void submit()} testId="apply-redactions-submit">
+        <Button
+          variant="danger"
+          disabled={count === 0}
+          onClick={() => void submit()}
+          testId="apply-redactions-submit"
+        >
           {t('dialogs.applyRedactions.submit')}
         </Button>
       </ModalButtons>

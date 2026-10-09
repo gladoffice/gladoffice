@@ -1,12 +1,9 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { RGBA } from "@/engine/text/types";
-import {
-  applyInkState,
-  collectMemberPtrs,
-} from "@/engine/text/commands/editTextHelpers";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { RGBA } from '@/engine/text/types';
+import { applyInkState, collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
 
 /** Render modes that paint an outline; 0 is fill-only, 3 is invisible. */
 const FILL_ONLY = 0;
@@ -24,7 +21,7 @@ interface MemberInk {
 // Outline a run's glyphs, or clear it. Width alone is invisible, so this also
 // moves the run between fill-only and fill-and-stroke render modes.
 export class SetTextOutlineCommand implements Command {
-  readonly type = "set-text-outline";
+  readonly type = 'set-text-outline';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly nextStroke: RGBA | null;
@@ -135,7 +132,7 @@ export class SetTextOutlineCommand implements Command {
 
   /** One width-stepper drag must not fill the undo stack. */
   coalesceKey(): string {
-    return "set-text-outline";
+    return 'set-text-outline';
   }
 
   describe(): string {
@@ -144,21 +141,9 @@ export class SetTextOutlineCommand implements Command {
 }
 
 interface OutlineModule {
-  FPDFPageObj_GetStrokeColor?: (
-    obj: number,
-    r: number,
-    g: number,
-    b: number,
-    a: number,
-  ) => boolean;
+  FPDFPageObj_GetStrokeColor?: (obj: number, r: number, g: number, b: number, a: number) => boolean;
   FPDFPageObj_GetStrokeWidth?: (obj: number, out: number) => boolean;
-  FPDFPageObj_SetStrokeColor?: (
-    obj: number,
-    r: number,
-    g: number,
-    b: number,
-    a: number,
-  ) => boolean;
+  FPDFPageObj_SetStrokeColor?: (obj: number, r: number, g: number, b: number, a: number) => boolean;
   FPDFPageObj_SetStrokeWidth?: (obj: number, width: number) => boolean;
   FPDFTextObj_GetTextRenderMode?: (obj: number) => number;
 }
@@ -173,7 +158,7 @@ function readMemberInk(
   let renderMode = fallback.renderMode;
   try {
     const v = mod.FPDFTextObj_GetTextRenderMode?.(ptr);
-    if (typeof v === "number" && v >= 0 && v <= 7) renderMode = v;
+    if (typeof v === 'number' && v >= 0 && v <= 7) renderMode = v;
   } catch {
     /* keep the run-level value */
   }
@@ -190,15 +175,15 @@ function readMemberInk(
     let stroke: RGBA | null = null;
     if (mod.FPDFPageObj_GetStrokeColor?.(ptr, r, g, b, a)) {
       stroke = {
-        r: m.pdfium.getValue(r, "i32") & 0xff,
-        g: m.pdfium.getValue(g, "i32") & 0xff,
-        b: m.pdfium.getValue(b, "i32") & 0xff,
-        a: m.pdfium.getValue(a, "i32") & 0xff,
+        r: m.pdfium.getValue(r, 'i32') & 0xff,
+        g: m.pdfium.getValue(g, 'i32') & 0xff,
+        b: m.pdfium.getValue(b, 'i32') & 0xff,
+        a: m.pdfium.getValue(a, 'i32') & 0xff,
       };
     }
     let strokeWidth = 0;
     if (mod.FPDFPageObj_GetStrokeWidth?.(ptr, w)) {
-      const raw = m.pdfium.getValue(w, "float");
+      const raw = m.pdfium.getValue(w, 'float');
       if (Number.isFinite(raw) && raw > 0) strokeWidth = raw;
     }
     return { ptr, renderMode, stroke, strokeWidth };

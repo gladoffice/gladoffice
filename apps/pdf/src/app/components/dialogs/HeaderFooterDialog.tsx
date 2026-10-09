@@ -5,7 +5,19 @@ import type { Base14 } from '@/engine/pdfium/objects';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { Button, Modal, ModalButtons } from './Modal';
-import { BASE14_OPTIONS, ColorInput, defaultScope, Field, hexToRgba, NumberInput, PageScopeField, resolveScope, Row, SelectInput, TextInput } from './form';
+import {
+  BASE14_OPTIONS,
+  ColorInput,
+  defaultScope,
+  Field,
+  hexToRgba,
+  NumberInput,
+  PageScopeField,
+  resolveScope,
+  Row,
+  SelectInput,
+  TextInput,
+} from './form';
 
 export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -23,7 +35,15 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   const submit = async () => {
     if (!pages?.length) return;
     await runDocumentOp('headerFooter', (doc) =>
-      addHeaderFooter(doc, { header: h, footer: f, margin, style: { font, size, color: hexToRgba(color) }, pages, startNumber: start, file: fileName }),
+      addHeaderFooter(doc, {
+        header: h,
+        footer: f,
+        margin,
+        style: { font, size, color: hexToRgba(color) },
+        pages,
+        startNumber: start,
+        file: fileName,
+      }),
     );
     onClose();
   };
@@ -33,7 +53,13 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
     </Field>
   );
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.headerFooter.title')} width="lg" description={t('dialogs.headerFooter.macros')}>
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.headerFooter.title')}
+      width="lg"
+      description={t('dialogs.headerFooter.macros')}
+    >
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-3 gap-2">
           {cell(t('dialogs.headerFooter.headerLeft'), h.left, (v) => setH({ ...h, left: v }))}

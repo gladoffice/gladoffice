@@ -4,9 +4,27 @@ import { addPageNumbers, type PageNumberPosition } from '@/engine/pdfium/decorat
 import type { Base14 } from '@/engine/pdfium/objects';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { Button, Modal, ModalButtons } from './Modal';
-import { BASE14_OPTIONS, ColorInput, defaultScope, Field, hexToRgba, NumberInput, PageScopeField, resolveScope, Row, SelectInput, TextInput } from './form';
+import {
+  BASE14_OPTIONS,
+  ColorInput,
+  defaultScope,
+  Field,
+  hexToRgba,
+  NumberInput,
+  PageScopeField,
+  resolveScope,
+  Row,
+  SelectInput,
+  TextInput,
+} from './form';
 
-const FORMATS = ['{page}', 'Page {page}', 'Page {page} of {total}', '{page} / {total}', '- {page} -'];
+const FORMATS = [
+  '{page}',
+  'Page {page}',
+  'Page {page} of {total}',
+  '{page} / {total}',
+  '- {page} -',
+];
 
 export function PageNumbersDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -21,19 +39,48 @@ export function PageNumbersDialog({ onClose }: { onClose: () => void }) {
   const pages = resolveScope(scope);
   const submit = async () => {
     if (!pages?.length || !format.trim()) return;
-    await runDocumentOp('pageNumbers', (doc) => addPageNumbers(doc, { position, format, start, margin, style: { font, size, color: hexToRgba(color) }, pages }));
+    await runDocumentOp('pageNumbers', (doc) =>
+      addPageNumbers(doc, {
+        position,
+        format,
+        start,
+        margin,
+        style: { font, size, color: hexToRgba(color) },
+        pages,
+      }),
+    );
     onClose();
   };
-  const positions: PageNumberPosition[] = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
+  const positions: PageNumberPosition[] = [
+    'top-left',
+    'top-center',
+    'top-right',
+    'bottom-left',
+    'bottom-center',
+    'bottom-right',
+  ];
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.pageNumbers.title')} width="md">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.pageNumbers.title')}
+      width="md"
+    >
       <div className="flex flex-col gap-3">
         <Row>
           <Field label={t('dialogs.pageNumbers.position')}>
-            <SelectInput value={position} onChange={setPosition} options={positions.map((p) => ({ value: p, label: t(`dialogs.pageNumbers.${p}`) }))} />
+            <SelectInput
+              value={position}
+              onChange={setPosition}
+              options={positions.map((p) => ({ value: p, label: t(`dialogs.pageNumbers.${p}`) }))}
+            />
           </Field>
           <Field label={t('dialogs.pageNumbers.format')} hint={t('dialogs.headerFooter.macros')}>
-            <TextInput list="page-number-formats" value={format} onChange={(e) => setFormat(e.target.value)} />
+            <TextInput
+              list="page-number-formats"
+              value={format}
+              onChange={(e) => setFormat(e.target.value)}
+            />
             <datalist id="page-number-formats">
               {FORMATS.map((f) => (
                 <option key={f} value={f} />
@@ -62,7 +109,12 @@ export function PageNumbersDialog({ onClose }: { onClose: () => void }) {
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!pages?.length} onClick={() => void submit()} testId="page-numbers-submit">
+        <Button
+          variant="primary"
+          disabled={!pages?.length}
+          onClick={() => void submit()}
+          testId="page-numbers-submit"
+        >
           {t('common.apply')}
         </Button>
       </ModalButtons>

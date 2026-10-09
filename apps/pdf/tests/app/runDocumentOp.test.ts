@@ -10,23 +10,42 @@ import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 
 describe('document operations pipeline', () => {
   beforeAll(async () => {
-    await useDocumentStore.getState().openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+    await useDocumentStore
+      .getState()
+      .openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
   });
 
-  it.each(['mutation', 'serialization'])('preserves the open document and history when %s fails', async (stage) => {
-    const state = useDocumentStore.getState();
-    const original = state.doc!;
-    const count = readFields(original, 0).length;
-    const historyLength = useHistoryStore.getState().past.length;
-    const ok = await runDocumentOp('field', (doc) => {
-      createField(doc, 0, { type: FIELD.TEXTFIELD, name: 'Should not survive', rect: { left: 10, bottom: 10, right: 100, top: 30 } });
-      if (stage === 'mutation') throw new Error('Injected mutation failure');
-    }, stage === 'serialization' ? { save: () => { throw new Error('Injected serialization failure'); } } : {});
-    expect(ok).toBe(false);
-    expect(useDocumentStore.getState().doc).toBe(original);
-    expect(readFields(original, 0)).toHaveLength(count);
-    expect(useHistoryStore.getState().past).toHaveLength(historyLength);
-  });
+  it.each(['mutation', 'serialization'])(
+    'preserves the open document and history when %s fails',
+    async (stage) => {
+      const state = useDocumentStore.getState();
+      const original = state.doc!;
+      const count = readFields(original, 0).length;
+      const historyLength = useHistoryStore.getState().past.length;
+      const ok = await runDocumentOp(
+        'field',
+        (doc) => {
+          createField(doc, 0, {
+            type: FIELD.TEXTFIELD,
+            name: 'Should not survive',
+            rect: { left: 10, bottom: 10, right: 100, top: 30 },
+          });
+          if (stage === 'mutation') throw new Error('Injected mutation failure');
+        },
+        stage === 'serialization'
+          ? {
+              save: () => {
+                throw new Error('Injected serialization failure');
+              },
+            }
+          : {},
+      );
+      expect(ok).toBe(false);
+      expect(useDocumentStore.getState().doc).toBe(original);
+      expect(readFields(original, 0)).toHaveLength(count);
+      expect(useHistoryStore.getState().past).toHaveLength(historyLength);
+    },
+  );
 
   it('rotates through the pipeline with undo/redo', async () => {
     expect(await pageActions.rotate([0], 1)).toBe(true);
@@ -41,7 +60,9 @@ describe('document operations pipeline', () => {
   });
 
   it('reorders, inserts and deletes', async () => {
-    await useDocumentStore.getState().openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+    await useDocumentStore
+      .getState()
+      .openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
     useViewStore.getState().setSelectedPages([1]);
     expect(await pageActions.moveTo([1], 0)).toBe(true);
     let st = useDocumentStore.getState();
@@ -53,6 +74,8 @@ describe('document operations pipeline', () => {
     expect(await pageActions.delete([1, 2])).toBe(true);
     expect(useDocumentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([842, 595]);
     expect(await pageActions.duplicate([0])).toBe(true);
-    expect(useDocumentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([842, 842, 595]);
+    expect(useDocumentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([
+      842, 842, 595,
+    ]);
   });
 });

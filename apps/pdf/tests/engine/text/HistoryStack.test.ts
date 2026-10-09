@@ -1,11 +1,11 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HistoryStack } from "@/engine/text/store/HistoryStack";
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HistoryStack } from '@/engine/text/store/HistoryStack';
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
-function makeCmd(type = "test") {
+function makeCmd(type = 'test') {
   const apply = vi.fn();
   const revert = vi.fn();
   const cmd: Command = { type, apply, revert };
@@ -14,15 +14,15 @@ function makeCmd(type = "test") {
 
 const fakeDoc = {} as unknown as EditorDocument;
 
-describe("HistoryStack", () => {
-  it("starts empty and reports neither undo nor redo", () => {
+describe('HistoryStack', () => {
+  it('starts empty and reports neither undo nor redo', () => {
     const h = new HistoryStack();
     expect(h.canUndo).toBe(false);
     expect(h.canRedo).toBe(false);
     expect(h.size()).toEqual({ undo: 0, redo: 0 });
   });
 
-  it("execute applies and pushes onto the undo stack", () => {
+  it('execute applies and pushes onto the undo stack', () => {
     const h = new HistoryStack();
     const { cmd, apply } = makeCmd();
     h.execute(cmd, fakeDoc);
@@ -31,7 +31,7 @@ describe("HistoryStack", () => {
     expect(h.canRedo).toBe(false);
   });
 
-  it("undo reverts the most recent command and moves it to redo", () => {
+  it('undo reverts the most recent command and moves it to redo', () => {
     const h = new HistoryStack();
     const { cmd, revert } = makeCmd();
     h.execute(cmd, fakeDoc);
@@ -42,7 +42,7 @@ describe("HistoryStack", () => {
     expect(h.canRedo).toBe(true);
   });
 
-  it("redo re-applies and shifts back to undo", () => {
+  it('redo re-applies and shifts back to undo', () => {
     const h = new HistoryStack();
     const { cmd, apply } = makeCmd();
     h.execute(cmd, fakeDoc);
@@ -55,10 +55,10 @@ describe("HistoryStack", () => {
     expect(h.canRedo).toBe(false);
   });
 
-  it("a new execute after undo discards the redo stack", () => {
+  it('a new execute after undo discards the redo stack', () => {
     const h = new HistoryStack();
-    const a = makeCmd("a");
-    const b = makeCmd("b");
+    const a = makeCmd('a');
+    const b = makeCmd('b');
     h.execute(a.cmd, fakeDoc);
     h.undo(fakeDoc);
     expect(h.canRedo).toBe(true);
@@ -66,35 +66,35 @@ describe("HistoryStack", () => {
     expect(h.canRedo).toBe(false);
   });
 
-  it("undo on an empty stack is a no-op and returns null", () => {
+  it('undo on an empty stack is a no-op and returns null', () => {
     const h = new HistoryStack();
     expect(h.undo(fakeDoc)).toBeNull();
   });
 
-  it("clear empties both stacks", () => {
+  it('clear empties both stacks', () => {
     const h = new HistoryStack();
-    h.execute(makeCmd("a").cmd, fakeDoc);
-    h.execute(makeCmd("b").cmd, fakeDoc);
+    h.execute(makeCmd('a').cmd, fakeDoc);
+    h.execute(makeCmd('b').cmd, fakeDoc);
     h.clear();
     expect(h.size()).toEqual({ undo: 0, redo: 0 });
   });
 
-  it("enforces the configured limit by dropping the oldest entry", () => {
+  it('enforces the configured limit by dropping the oldest entry', () => {
     const h = new HistoryStack(3);
-    h.execute(makeCmd("a").cmd, fakeDoc);
-    h.execute(makeCmd("b").cmd, fakeDoc);
-    h.execute(makeCmd("c").cmd, fakeDoc);
-    h.execute(makeCmd("d").cmd, fakeDoc);
+    h.execute(makeCmd('a').cmd, fakeDoc);
+    h.execute(makeCmd('b').cmd, fakeDoc);
+    h.execute(makeCmd('c').cmd, fakeDoc);
+    h.execute(makeCmd('d').cmd, fakeDoc);
     expect(h.size().undo).toBe(3);
   });
 });
 
 // Coalescing is what decides how much one Ctrl+Z reverts, and until now it was
 // only ever exercised through the browser suite.
-describe("HistoryStack coalescing", () => {
+describe('HistoryStack coalescing', () => {
   /** A command that groups with others sharing `key`. */
   function keyed(key: string | null, opts: { ignoresWindow?: boolean } = {}) {
-    const { cmd, apply, revert } = makeCmd("keyed");
+    const { cmd, apply, revert } = makeCmd('keyed');
     const full: Command = {
       ...cmd,
       apply,
@@ -107,61 +107,61 @@ describe("HistoryStack coalescing", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2024-01-01T00:00:00Z"));
+    vi.setSystemTime(new Date('2024-01-01T00:00:00Z'));
   });
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("groups same-key commands inside the 600ms window into one undo step", () => {
+  it('groups same-key commands inside the 600ms window into one undo step', () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     vi.advanceTimersByTime(300);
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     expect(h.size().undo).toBe(1);
   });
 
-  it("starts a new undo step once the window has elapsed", () => {
+  it('starts a new undo step once the window has elapsed', () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     vi.advanceTimersByTime(601);
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     expect(h.size().undo).toBe(2);
   });
 
-  it("never groups commands with different keys", () => {
+  it('never groups commands with different keys', () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
-    h.execute(keyed("run:2"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
+    h.execute(keyed('run:2'), fakeDoc);
     expect(h.size().undo).toBe(2);
   });
 
-  it("never groups commands that opt out of coalescing", () => {
+  it('never groups commands that opt out of coalescing', () => {
     const h = new HistoryStack();
     h.execute(keyed(null), fakeDoc);
     h.execute(keyed(null), fakeDoc);
     expect(h.size().undo).toBe(2);
   });
 
-  it("coalesceIgnoresTimeWindow groups however long the gap was", () => {
+  it('coalesceIgnoresTimeWindow groups however long the gap was', () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     vi.advanceTimersByTime(60_000);
-    h.execute(keyed("run:1", { ignoresWindow: true }), fakeDoc);
+    h.execute(keyed('run:1', { ignoresWindow: true }), fakeDoc);
     expect(h.size().undo).toBe(1);
   });
 
-  it("hands the hook the previous command, unwrapped from its group", () => {
+  it('hands the hook the previous command, unwrapped from its group', () => {
     const h = new HistoryStack();
-    const first = keyed("run:1");
-    const second = keyed("run:1");
+    const first = keyed('run:1');
+    const second = keyed('run:1');
     h.execute(first, fakeDoc);
     h.execute(second, fakeDoc);
     expect(h.size().undo).toBe(1); // first+second are now a CompositeCommand
 
     const seen: Array<Command | null> = [];
     const third: Command = {
-      ...keyed("run:1"),
+      ...keyed('run:1'),
       coalesceIgnoresTimeWindow: (previous: Command | null) => {
         seen.push(previous);
         return true;
@@ -173,12 +173,12 @@ describe("HistoryStack coalescing", () => {
     expect(seen).toEqual([second]);
   });
 
-  it("passes null to the hook when the undo stack is empty", () => {
+  it('passes null to the hook when the undo stack is empty', () => {
     const h = new HistoryStack();
     const seen: Array<Command | null> = [];
     h.execute(
       {
-        ...keyed("run:1"),
+        ...keyed('run:1'),
         coalesceIgnoresTimeWindow: (previous: Command | null) => {
           seen.push(previous);
           return false;
@@ -191,38 +191,38 @@ describe("HistoryStack coalescing", () => {
 
   it("does not charge a command's own apply() time to the idle window", () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     vi.advanceTimersByTime(300);
     // A slow command: 500ms of PDFium/render work inside apply().
     const slow: Command = {
-      type: "slow",
+      type: 'slow',
       apply: () => vi.advanceTimersByTime(500),
       revert: () => {},
-      coalesceKey: () => "run:1",
+      coalesceKey: () => 'run:1',
     };
     h.execute(slow, fakeDoc);
     expect(h.size().undo).toBe(1);
   });
 
-  it("undo ends the burst so the next edit cannot rejoin the step below", () => {
+  it('undo ends the burst so the next edit cannot rejoin the step below', () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     vi.advanceTimersByTime(700);
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     expect(h.size().undo).toBe(2);
     h.undo(fakeDoc);
     expect(h.size().undo).toBe(1);
     // Immediately after the undo, so inside the window - but the burst was
     // ended, so this must not merge into the step that is still on the stack.
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     expect(h.size().undo).toBe(2);
   });
 
-  it("breakCoalescing splits an otherwise groupable pair", () => {
+  it('breakCoalescing splits an otherwise groupable pair', () => {
     const h = new HistoryStack();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     h.breakCoalescing();
-    h.execute(keyed("run:1"), fakeDoc);
+    h.execute(keyed('run:1'), fakeDoc);
     expect(h.size().undo).toBe(2);
   });
 });

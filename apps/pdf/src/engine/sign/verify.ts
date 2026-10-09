@@ -30,7 +30,8 @@ export interface SignatureReport {
 
 function toBinary(bytes: Uint8Array): string {
   let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
   return s;
 }
 
@@ -54,12 +55,24 @@ function parseSigner(signedData: forge.asn1.Asn1): SignerInfo | null {
   let i = 0;
   const version = forge.asn1.derToInteger(v[i++]!.value as string);
   const issuerAndSerial = v[i++]!;
-  const digestAlgorithm = forge.asn1.derToOid((v[i++]!.value as forge.asn1.Asn1[])[0]!.value as string);
+  const digestAlgorithm = forge.asn1.derToOid(
+    (v[i++]!.value as forge.asn1.Asn1[])[0]!.value as string,
+  );
   let authenticatedAttributes: forge.asn1.Asn1 | undefined;
-  if (v[i]!.tagClass === forge.asn1.Class.CONTEXT_SPECIFIC && v[i]!.type === 0) authenticatedAttributes = v[i++];
-  const signatureAlgorithm = forge.asn1.derToOid((v[i++]!.value as forge.asn1.Asn1[])[0]!.value as string);
+  if (v[i]!.tagClass === forge.asn1.Class.CONTEXT_SPECIFIC && v[i]!.type === 0)
+    authenticatedAttributes = v[i++];
+  const signatureAlgorithm = forge.asn1.derToOid(
+    (v[i++]!.value as forge.asn1.Asn1[])[0]!.value as string,
+  );
   const signature = v[i++]!.value as string;
-  return { version, issuerAndSerial, digestAlgorithm, authenticatedAttributes, signatureAlgorithm, signature };
+  return {
+    version,
+    issuerAndSerial,
+    digestAlgorithm,
+    authenticatedAttributes,
+    signatureAlgorithm,
+    signature,
+  };
 }
 
 function mdFor(oid: string): forge.md.MessageDigest | null {
@@ -80,13 +93,17 @@ function mdFor(oid: string): forge.md.MessageDigest | null {
 function attrValue(attrs: forge.asn1.Asn1, oid: string): forge.asn1.Asn1 | null {
   for (const a of attrs.value as forge.asn1.Asn1[]) {
     const [type, set] = a.value as forge.asn1.Asn1[];
-    if (forge.asn1.derToOid(type!.value as string) === oid) return (set!.value as forge.asn1.Asn1[])[0] ?? null;
+    if (forge.asn1.derToOid(type!.value as string) === oid)
+      return (set!.value as forge.asn1.Asn1[])[0] ?? null;
   }
   return null;
 }
 
 /** Verify one CMS blob over `data`. */
-export function verifyCms(cmsDer: Uint8Array, data: Uint8Array): { intact: boolean; signer?: forge.pki.Certificate; signingTime?: Date; error?: string } {
+export function verifyCms(
+  cmsDer: Uint8Array,
+  data: Uint8Array,
+): { intact: boolean; signer?: forge.pki.Certificate; signingTime?: Date; error?: string } {
   try {
     const contentInfo = forge.asn1.fromDer(toBinary(cmsDer));
     const ci = contentInfo.value as forge.asn1.Asn1[];
@@ -99,25 +116,39 @@ export function verifyCms(cmsDer: Uint8Array, data: Uint8Array): { intact: boole
     const serialAsn = (signer.issuerAndSerial.value as forge.asn1.Asn1[])[1]!;
     const serial = forge.util.bytesToHex(serialAsn.value as string).replace(/^0+(?=.)/, '');
     const issuer = (signer.issuerAndSerial.value as forge.asn1.Asn1[])[0]!;
-    const cert = certs.find((c) => c.serialNumber.replace(/^0+(?=.)/, '').toLowerCase() === serial.toLowerCase() &&
-      forge.asn1.toDer(forge.pki.distinguishedNameToAsn1(c.issuer)).getBytes() === forge.asn1.toDer(issuer).getBytes());
+    const cert = certs.find(
+      (c) =>
+        c.serialNumber.replace(/^0+(?=.)/, '').toLowerCase() === serial.toLowerCase() &&
+        forge.asn1.toDer(forge.pki.distinguishedNameToAsn1(c.issuer)).getBytes() ===
+          forge.asn1.toDer(issuer).getBytes(),
+    );
     if (!cert) return { intact: false, error: 'No certificate' };
     const md = mdFor(signer.digestAlgorithm);
-    if (!md) return { intact: false, signer: cert, error: `Unsupported digest ${signer.digestAlgorithm}` };
+    if (!md)
+      return { intact: false, signer: cert, error: `Unsupported digest ${signer.digestAlgorithm}` };
     md.update(toBinary(data));
     const contentDigest = md.digest().getBytes();
     let signingTime: Date | undefined;
     let signedBytes: string;
     if (signer.authenticatedAttributes) {
       const mdAttr = attrValue(signer.authenticatedAttributes, forge.pki.oids.messageDigest);
-      if (!mdAttr || (mdAttr.value as string) !== contentDigest) return { intact: false, signer: cert, error: 'Document digest mismatch' };
+      if (!mdAttr || (mdAttr.value as string) !== contentDigest)
+        return { intact: false, signer: cert, error: 'Document digest mismatch' };
       const timeAttr = attrValue(signer.authenticatedAttributes, forge.pki.oids.signingTime);
       if (timeAttr) {
         const raw = timeAttr.value as string;
-        signingTime = timeAttr.type === forge.asn1.Type.UTCTIME ? forge.asn1.utcTimeToDate(raw) : forge.asn1.generalizedTimeToDate(raw);
+        signingTime =
+          timeAttr.type === forge.asn1.Type.UTCTIME
+            ? forge.asn1.utcTimeToDate(raw)
+            : forge.asn1.generalizedTimeToDate(raw);
       }
       // Signature is over the DER of the attributes as an explicit SET.
-      const set = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SET, true, signer.authenticatedAttributes.value as forge.asn1.Asn1[]);
+      const set = forge.asn1.create(
+        forge.asn1.Class.UNIVERSAL,
+        forge.asn1.Type.SET,
+        true,
+        signer.authenticatedAttributes.value as forge.asn1.Asn1[],
+      );
       signedBytes = forge.asn1.toDer(set).getBytes();
     } else {
       signedBytes = toBinary(data);
@@ -131,7 +162,12 @@ export function verifyCms(cmsDer: Uint8Array, data: Uint8Array): { intact: boole
     } catch {
       ok = false;
     }
-    return { intact: ok, signer: cert, signingTime, error: ok ? undefined : 'Signature does not verify' };
+    return {
+      intact: ok,
+      signer: cert,
+      signingTime,
+      error: ok ? undefined : 'Signature does not verify',
+    };
   } catch (e) {
     return { intact: false, error: e instanceof Error ? e.message : String(e) };
   }
@@ -153,14 +189,29 @@ export function countSignatures(doc: PdfDocument): number {
 }
 
 /** Verify every signature in an open document against its bytes (unsigned fields are skipped). */
-export function verifySignatures(doc: PdfDocument, bytes: Uint8Array, inspect?: (report: SignatureReport, cms: Uint8Array, data: Uint8Array) => void): SignatureReport[] {
+export function verifySignatures(
+  doc: PdfDocument,
+  bytes: Uint8Array,
+  inspect?: (report: SignatureReport, cms: Uint8Array, data: Uint8Array) => void,
+): SignatureReport[] {
   const m = doc.m;
   const out: SignatureReport[] = [];
   const count = m.FPDF_GetSignatureCount(doc.handle);
   for (let i = 0; i < count; i++) {
     const sig = m.FPDF_GetSignatureObject(doc.handle, i);
     if (!sig) continue;
-    const report: SignatureReport = { index: out.length, signer: '', issuer: '', selfSigned: false, reason: '', subFilter: '', intact: false, certificateValid: false, coversWholeDocument: false, docMdp: 0 };
+    const report: SignatureReport = {
+      index: out.length,
+      signer: '',
+      issuer: '',
+      selfSigned: false,
+      reason: '',
+      subFilter: '',
+      intact: false,
+      certificateValid: false,
+      coversWholeDocument: false,
+      docMdp: 0,
+    };
     report.subFilter = readUtf8(m, (b, l) => m.FPDFSignatureObj_GetSubFilter(sig, b, l));
     report.reason = readUtf16(m, (b, l) => m.FPDFSignatureObj_GetReason(sig, b, l));
     report.docMdp = m.FPDFSignatureObj_GetDocMDPPermission(sig);
@@ -172,7 +223,11 @@ export function verifySignatures(doc: PdfDocument, bytes: Uint8Array, inspect?: 
     const contentsLen = m.FPDFSignatureObj_GetContents(sig, 0, 0);
     const contents = withAlloc(m, Math.max(1, contentsLen), (p) => {
       m.FPDFSignatureObj_GetContents(sig, p, contentsLen);
-      return new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer, p, contentsLen).slice();
+      return new Uint8Array(
+        (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+        p,
+        contentsLen,
+      ).slice();
     });
     if (contentsLen === 0) continue; // unsigned field
     if (range.length !== 4) {
@@ -180,13 +235,22 @@ export function verifySignatures(doc: PdfDocument, bytes: Uint8Array, inspect?: 
       continue;
     }
     const [a, b, c, d] = range as [number, number, number, number];
-    if (a !== 0 || !range.every((n) => Number.isSafeInteger(n) && n >= 0) || b <= 0 || c <= b || c + d > bytes.length) {
+    if (
+      a !== 0 ||
+      !range.every((n) => Number.isSafeInteger(n) && n >= 0) ||
+      b <= 0 ||
+      c <= b ||
+      c + d > bytes.length
+    ) {
       out.push({ ...report, error: 'ByteRange outside the file' });
       continue;
     }
     // Only the signature hex string may be omitted, never a page or object.
     const gap = toBinary(bytes.subarray(b, c));
-    if (!/^<[\da-f\s]*>$/i.test(gap) || forge.util.hexToBytes(gap.slice(1, -1).replace(/\s/g, '')) !== toBinary(contents)) {
+    if (
+      !/^<[\da-f\s]*>$/i.test(gap) ||
+      forge.util.hexToBytes(gap.slice(1, -1).replace(/\s/g, '')) !== toBinary(contents)
+    ) {
       out.push({ ...report, error: 'ByteRange does not exclude exactly the signature Contents' });
       continue;
     }
@@ -206,7 +270,8 @@ export function verifySignatures(doc: PdfDocument, bytes: Uint8Array, inspect?: 
       // CMS signingTime is a claim; only a trusted timestamp can establish a
       // historical validation time (handled by verifySignaturesDetailed).
       const at = new Date();
-      report.certificateValid = v.signer.validity.notBefore <= at && at <= v.signer.validity.notAfter;
+      report.certificateValid =
+        v.signer.validity.notBefore <= at && at <= v.signer.validity.notAfter;
     }
     report.signingTime = v.signingTime;
     inspect?.(report, trimmed, data);

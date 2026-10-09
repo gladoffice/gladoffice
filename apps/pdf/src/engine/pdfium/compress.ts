@@ -17,7 +17,12 @@ export interface CompressOptions {
   flattenAnnotations?: boolean;
 }
 
-export type JpegEncoder = (rgba: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array | null>;
+export type JpegEncoder = (
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+  quality: number,
+) => Promise<Uint8Array | null>;
 
 export interface CompressReport {
   imagesResampled: number;
@@ -28,7 +33,10 @@ const FORMAT_GRAY = 1;
 const FORMAT_BGR = 2;
 const FORMAT_BGRA = 4;
 
-function readBitmapRgba(doc: PdfDocument, bitmap: number): { rgba: Uint8Array; width: number; height: number } | null {
+function readBitmapRgba(
+  doc: PdfDocument,
+  bitmap: number,
+): { rgba: Uint8Array; width: number; height: number } | null {
   const m = doc.m;
   const width = m.FPDFBitmap_GetWidth(bitmap);
   const height = m.FPDFBitmap_GetHeight(bitmap);
@@ -36,7 +44,9 @@ function readBitmapRgba(doc: PdfDocument, bitmap: number): { rgba: Uint8Array; w
   const buffer = m.FPDFBitmap_GetBuffer(bitmap);
   const format = m.FPDFBitmap_GetFormat(bitmap);
   if (width <= 0 || height <= 0 || !buffer) return null;
-  const heap = new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer);
+  const heap = new Uint8Array(
+    (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+  );
   const bpp = format === FORMAT_GRAY ? 1 : format === FORMAT_BGR ? 3 : 4;
   const rgba = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
@@ -60,7 +70,13 @@ function readBitmapRgba(doc: PdfDocument, bitmap: number): { rgba: Uint8Array; w
 }
 
 /** Box-filter downscale of RGBA pixels. */
-export function downscaleRgba(src: Uint8Array, sw: number, sh: number, dw: number, dh: number): Uint8Array {
+export function downscaleRgba(
+  src: Uint8Array,
+  sw: number,
+  sh: number,
+  dw: number,
+  dh: number,
+): Uint8Array {
   const out = new Uint8Array(dw * dh * 4);
   for (let y = 0; y < dh; y++) {
     const y0 = Math.floor((y * sh) / dh);
@@ -93,10 +109,19 @@ export function downscaleRgba(src: Uint8Array, sw: number, sh: number, dw: numbe
   return out;
 }
 
-function setImageFromRgba(doc: PdfDocument, page: number, obj: number, rgba: Uint8Array, width: number, height: number): boolean {
+function setImageFromRgba(
+  doc: PdfDocument,
+  page: number,
+  obj: number,
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+): boolean {
   const m = doc.m;
   const stride = width * 4;
-  const buf = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(stride * height);
+  const buf = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(
+    stride * height,
+  );
   try {
     copyRgbaToBgraHeap(m, rgba, buf, width, height, stride);
     const bitmap = m.FPDFBitmap_CreateEx(width, height, FORMAT_BGRA, buf, stride);
@@ -104,7 +129,9 @@ function setImageFromRgba(doc: PdfDocument, page: number, obj: number, rgba: Uin
     try {
       return withAlloc(m, 4, (pagesPtr) => {
         // FPDFImageObj_SetBitmap wants the pages that show the object, to refresh caches.
-        new DataView((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer).setUint32(pagesPtr, page, true);
+        new DataView(
+          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+        ).setUint32(pagesPtr, page, true);
         return m.FPDFImageObj_SetBitmap(pagesPtr, 1, obj, bitmap);
       });
     } finally {
@@ -120,7 +147,8 @@ export async function compressDocument(
   opts: CompressOptions,
   encodeJpeg?: JpegEncoder,
 ): Promise<CompressReport> {
-  if (!Number.isFinite(opts.maxDpi) || opts.maxDpi < 36 || opts.maxDpi > 2400) throw new Error('Invalid compression resolution');
+  if (!Number.isFinite(opts.maxDpi) || opts.maxDpi < 36 || opts.maxDpi > 2400)
+    throw new Error('Invalid compression resolution');
   const m = doc.m;
   const report: CompressReport = { imagesResampled: 0, imagesSeen: 0 };
   const done = new Set<number>();
@@ -136,7 +164,9 @@ export async function compressDocument(
       done.add(obj);
       report.imagesSeen++;
       const [pw, ph] = withAlloc(m, 8, (ptr) =>
-        m.FPDFImageObj_GetImagePixelSize(obj, ptr, ptr + 4) ? [readI32(m, ptr), readI32(m, ptr + 4)] : [0, 0],
+        m.FPDFImageObj_GetImagePixelSize(obj, ptr, ptr + 4)
+          ? [readI32(m, ptr), readI32(m, ptr + 4)]
+          : [0, 0],
       );
       if (pw <= 0 || ph <= 0) continue;
       const b = objectBounds(doc, obj);
@@ -161,8 +191,12 @@ export async function compressDocument(
       if (encodeJpeg && opts.jpegQuality !== undefined) {
         const jpeg = await encodeJpeg(small, dw, dh, opts.jpegQuality);
         if (jpeg) {
-          const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(jpeg.length);
-          new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer).set(jpeg, ptr);
+          const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(
+            jpeg.length,
+          );
+          new Uint8Array(
+            (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+          ).set(jpeg, ptr);
           ok = m.EPDFImageObj_SetJpeg(page, 0, obj, ptr, jpeg.length);
           free(m, ptr);
         }

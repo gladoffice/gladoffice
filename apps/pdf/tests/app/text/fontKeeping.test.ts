@@ -33,7 +33,9 @@ const hasPoppler = (() => {
 })();
 
 async function open(path: string) {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({
+    bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+  });
   const bytes = new Uint8Array(readFileSync(path));
   await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
   await enterEditMode();
@@ -42,13 +44,20 @@ async function open(path: string) {
 }
 afterEach(() => useDocumentStore.getState().close());
 
-const run = (startsWith: string) => editorStore.document!.page(0).runs.find((r) => r.text.startsWith(startsWith))!;
+const run = (startsWith: string) =>
+  editorStore.document!.page(0).runs.find((r) => r.text.startsWith(startsWith))!;
 
 /** Type `typed` at `at` in the run, one keystroke at a time. */
 function type(startsWith: string, at: number, typed: string): string {
   const { id, text: base } = run(startsWith);
   for (let i = 1; i <= typed.length; i++) {
-    editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: id, nextText: base.slice(0, at) + typed.slice(0, i) + base.slice(at) }));
+    editorStore.dispatch(
+      new EditTextCommand({
+        pageIndex: 0,
+        runId: id,
+        nextText: base.slice(0, at) + typed.slice(0, i) + base.slice(at),
+      }),
+    );
   }
   return base.slice(0, at) + typed + base.slice(at);
 }
@@ -76,8 +85,12 @@ async function substituted(original: Uint8Array, edited: Uint8Array): Promise<st
 
 /** Poppler's words on the line whose text contains `probe`, with their left edges. */
 function lineWords(bytes: Uint8Array, probe: string): Array<{ text: string; x0: number }> {
-  const bbox = execFileSync('pdftotext', ['-bbox', '-f', '1', '-l', '1', '-', '-'], { input: bytes }).toString();
-  const words = [...bbox.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>([^<]*)<\/word>/g)].map((w) => ({
+  const bbox = execFileSync('pdftotext', ['-bbox', '-f', '1', '-l', '1', '-', '-'], {
+    input: bytes,
+  }).toString();
+  const words = [
+    ...bbox.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>([^<]*)<\/word>/g),
+  ].map((w) => ({
     text: w[3]!.replace(/&amp;/g, '&'),
     x0: +w[1]!,
     y: Math.round(+w[2]!),
@@ -100,7 +113,10 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
     // Words before the edit stay put: no re-layout, no widened gaps.
     const before = lineWords(original, 'Kerning');
     for (const w of ['Kerning', 'check:', 'AVAT', 'Toyota', 'WAVE,', 'office']) {
-      expect(Math.abs(words.find((x) => x.text === w)!.x0 - before.find((x) => x.text === w)!.x0), w).toBeLessThan(0.5);
+      expect(
+        Math.abs(words.find((x) => x.text === w)!.x0 - before.find((x) => x.text === w)!.x0),
+        w,
+      ).toBeLessThan(0.5);
     }
   });
 
@@ -140,14 +156,17 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
   for (const [name, path] of Object.entries(FIXTURES)) {
     it(`${name}: letters the line already uses never change its font`, async () => {
       const original = await open(path);
-      const runs = editorStore.document!.page(0).runs
-        .filter((r) => /\p{L}{3,}/u.test(r.text) && !/[ﬀ-ﬄ]/u.test(r.text))
+      const runs = editorStore
+        .document!.page(0)
+        .runs.filter((r) => /\p{L}{3,}/u.test(r.text) && !/[ﬀ-ﬄ]/u.test(r.text))
         .slice(0, 12)
         .map((r) => r.text);
       useDocumentStore.getState().close();
       const failures: string[] = [];
       for (const text of runs) {
-        const word = [...text.matchAll(/\p{L}{3,}/gu)].sort((a, b) => b[0].length - a[0].length)[0]!;
+        const word = [...text.matchAll(/\p{L}{3,}/gu)].sort(
+          (a, b) => b[0].length - a[0].length,
+        )[0]!;
         const at = word.index! + Math.floor(word[0].length / 2);
         for (const typed of [text[at]!, text.slice(word.index!, word.index! + 2)]) {
           await open(path);
@@ -155,7 +174,10 @@ describe.skipIf(!hasPoppler)('typing keeps the embedded font', () => {
           const bad = await substituted(original, (await currentDocumentBytes())!);
           // A letter shown on the page only inside a ligature is not in the subset.
           const allowed = name === 'libreoffice' ? ['f'] : [];
-          if (bad.some((t) => !allowed.includes(t))) failures.push(`${JSON.stringify(text.slice(0, 30))} +${JSON.stringify(typed)}: ${JSON.stringify(bad)}`);
+          if (bad.some((t) => !allowed.includes(t)))
+            failures.push(
+              `${JSON.stringify(text.slice(0, 30))} +${JSON.stringify(typed)}: ${JSON.stringify(bad)}`,
+            );
           useDocumentStore.getState().close();
         }
       }
@@ -172,7 +194,13 @@ describe.skipIf(!hasPoppler)('spaces drawn over each other', () => {
     const line = run('Bold heading');
     expect(line.text).toContain('text followed');
     const at = line.text.indexOf('text followed') + 4;
-    editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: line.id, nextText: line.text.slice(0, at) + line.text.slice(at + 1) }));
+    editorStore.dispatch(
+      new EditTextCommand({
+        pageIndex: 0,
+        runId: line.id,
+        nextText: line.text.slice(0, at) + line.text.slice(at + 1),
+      }),
+    );
     const words = lineWords((await currentDocumentBytes())!, 'Bold');
     expect(words.map((w) => w.text)).toContain('textfollowed');
   });

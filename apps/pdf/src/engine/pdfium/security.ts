@@ -63,7 +63,8 @@ export function readPermissions(doc: PdfDocument): Permissions {
 /** Mark the document for AES-256 encryption on the next (full) save. */
 export function encryptDocument(doc: PdfDocument, opts: EncryptOptions): void {
   const owner = opts.ownerPassword || opts.userPassword;
-  if (!opts.userPassword && !owner) throw new PdfError('INVALID_ARGUMENT', 'A password is required');
+  if (!opts.userPassword && !owner)
+    throw new PdfError('INVALID_ARGUMENT', 'A password is required');
   const perms = (opts.permissions ?? ALL_PERMISSIONS) | 0xfffff000;
   if (!doc.m.EPDF_SetEncryption(doc.handle, opts.userPassword, owner, perms | 0)) {
     throw new PdfError('INTERNAL', 'EPDF_SetEncryption failed');
@@ -86,5 +87,6 @@ export function removeEncryption(doc: PdfDocument, ownerPassword?: string): void
       throw new PdfError('WRONG_PASSWORD', 'The owner password is required to remove security');
     }
   }
-  if (!doc.m.EPDF_RemoveEncryption(doc.handle)) throw new PdfError('INTERNAL', 'EPDF_RemoveEncryption failed');
+  if (!doc.m.EPDF_RemoveEncryption(doc.handle))
+    throw new PdfError('INTERNAL', 'EPDF_RemoveEncryption failed');
 }

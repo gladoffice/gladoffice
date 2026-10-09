@@ -10,8 +10,8 @@
  * revision, and a pass that turns out to be wrong can never destroy content
  * that was already there.
  */
-import { concatBytes, fromLatin1 } from "@/engine/text/pdfdoc/bytes";
-import type { RawPdf } from "@/engine/text/pdfdoc/raw";
+import { concatBytes, fromLatin1 } from '@/engine/text/pdfdoc/bytes';
+import type { RawPdf } from '@/engine/text/pdfdoc/raw';
 
 export interface RevisionObject {
   num: number;
@@ -20,14 +20,11 @@ export interface RevisionObject {
 }
 
 /** Build the body of a stream object from its dictionary and payload. */
-export function streamObject(
-  dictWithoutLength: string,
-  data: Uint8Array,
-): Uint8Array {
+export function streamObject(dictWithoutLength: string, data: Uint8Array): Uint8Array {
   const trimmed = dictWithoutLength.trim();
-  const inner = trimmed.replace(/^<<|>>$/g, "").trim();
+  const inner = trimmed.replace(/^<<|>>$/g, '').trim();
   const head = `<< ${inner} /Length ${data.length} >>\nstream\n`;
-  return concatBytes([fromLatin1(head), data, fromLatin1("\nendstream")]);
+  return concatBytes([fromLatin1(head), data, fromLatin1('\nendstream')]);
 }
 
 export function plainObject(body: string): Uint8Array {
@@ -40,10 +37,7 @@ export function plainObject(body: string): Uint8Array {
  * Returns null when the file's structure is not one this can extend safely -
  * the caller then keeps the original bytes, which is always a valid outcome.
  */
-export function appendRevision(
-  pdf: RawPdf,
-  objects: RevisionObject[],
-): Uint8Array | null {
+export function appendRevision(pdf: RawPdf, objects: RevisionObject[]): Uint8Array | null {
   if (objects.length === 0) return pdf.bytes;
   if (pdf.startXref < 0) return null;
 
@@ -57,7 +51,7 @@ export function appendRevision(
   // PDFium and most producers end the file with `%%EOF` and no trailing
   // newline; starting the revision on its own line keeps the appended
   // objects lexable regardless.
-  const lead = fromLatin1("\n");
+  const lead = fromLatin1('\n');
   parts.push(lead);
   at += lead.length;
 
@@ -70,8 +64,8 @@ export function appendRevision(
     gens.set(obj.num, gen);
     const header = fromLatin1(`${obj.num} ${gen} obj\n`);
     offsets.set(obj.num, at);
-    parts.push(header, obj.body, fromLatin1("\nendobj\n"));
-    at += header.length + obj.body.length + "\nendobj\n".length;
+    parts.push(header, obj.body, fromLatin1('\nendobj\n'));
+    at += header.length + obj.body.length + '\nendobj\n'.length;
   }
 
   // Above everything in the batch, not just above the file: callers allocate
@@ -86,16 +80,16 @@ export function appendRevision(
     sorted[sorted.length - 1].num + 1,
     xrefStreamNum >= 0 ? xrefStreamNum + 1 : 0,
   );
-  const idPart = pdf.trailerId ? ` /ID ${pdf.trailerId}` : "";
+  const idPart = pdf.trailerId ? ` /ID ${pdf.trailerId}` : '';
 
   if (xrefStreamNum < 0) {
     const xrefAt = at;
-    let table = "xref\n";
+    let table = 'xref\n';
     for (const [first, nums] of runsOf(sorted.map((o) => o.num))) {
       table += `${first} ${nums.length}\n`;
       for (const num of nums) {
-        const gen = String(gens.get(num) ?? 0).padStart(5, "0");
-        table += `${String(offsets.get(num) ?? 0).padStart(10, "0")} ${gen} n \n`;
+        const gen = String(gens.get(num) ?? 0).padStart(5, '0');
+        table += `${String(offsets.get(num) ?? 0).padStart(10, '0')} ${gen} n \n`;
       }
     }
     table +=
@@ -109,9 +103,7 @@ export function appendRevision(
   // Cross-reference-stream file: the update must be a stream too. A classic
   // table whose /Prev points at a stream is not a structure readers accept.
   offsets.set(xrefStreamNum, at);
-  const entryNums = [...sorted.map((o) => o.num), xrefStreamNum].sort(
-    (a, b) => a - b,
-  );
+  const entryNums = [...sorted.map((o) => o.num), xrefStreamNum].sort((a, b) => a - b);
   const groups = [...runsOf(entryNums)];
   const index: number[] = [];
   const rows: number[][] = [];
@@ -134,11 +126,11 @@ export function appendRevision(
     data[base + 6] = row[2] & 0xff;
   });
   const dict =
-    `<< /Type /XRef /W [1 4 2] /Index [${index.join(" ")}] ` +
+    `<< /Type /XRef /W [1 4 2] /Index [${index.join(' ')}] ` +
     `/Size ${size} /Root ${pdf.rootNum} 0 R /Prev ${pdf.startXref}${idPart} >>`;
   const xrefBody = streamObject(dict, data);
   const header = fromLatin1(`${xrefStreamNum} 0 obj\n`);
-  parts.push(header, xrefBody, fromLatin1("\nendobj\n"));
+  parts.push(header, xrefBody, fromLatin1('\nendobj\n'));
   parts.push(fromLatin1(`startxref\n${at}\n%%EOF\n`));
   return concatBytes(parts);
 }

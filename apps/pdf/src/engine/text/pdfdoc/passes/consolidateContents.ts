@@ -15,18 +15,14 @@
  * failure mode, and is invisible to everything else: one stream in, one
  * stream out, same bytes of content.
  */
-import {
-  concatBytes,
-  deflate,
-  fromLatin1,
-} from "@/engine/text/pdfdoc/bytes";
-import { RawPdf, spliceValue } from "@/engine/text/pdfdoc/raw";
+import { concatBytes, deflate, fromLatin1 } from '@/engine/text/pdfdoc/bytes';
+import { RawPdf, spliceValue } from '@/engine/text/pdfdoc/raw';
 import {
   appendRevision,
   plainObject,
   streamObject,
   type RevisionObject,
-} from "@/engine/text/pdfdoc/revision";
+} from '@/engine/text/pdfdoc/revision';
 
 export interface ConsolidateResult {
   bytes: Uint8Array;
@@ -34,9 +30,7 @@ export interface ConsolidateResult {
   pages: number[];
 }
 
-export async function consolidateContents(
-  bytes: Uint8Array,
-): Promise<ConsolidateResult | null> {
+export async function consolidateContents(bytes: Uint8Array): Promise<ConsolidateResult | null> {
   const pdf = await RawPdf.parse(bytes);
   if (!pdf) return null;
   if (pdf.encrypted) return null;
@@ -64,11 +58,11 @@ export async function consolidateContents(
       parts.push(data);
       // Parts join by concatenation, but a part ending mid-token would
       // fuse with the next one's first token; a separator is always legal.
-      parts.push(fromLatin1("\n"));
+      parts.push(fromLatin1('\n'));
     }
     if (!readable) continue;
 
-    const span = pdf.valueSpan(body, "Contents");
+    const span = pdf.valueSpan(body, 'Contents');
     if (!span) continue;
 
     const raw = concatBytes(parts);
@@ -78,8 +72,8 @@ export async function consolidateContents(
     objects.push({
       num: streamNum,
       body: packed
-        ? streamObject("<< /Filter /FlateDecode >>", packed)
-        : streamObject("<< >>", raw),
+        ? streamObject('<< /Filter /FlateDecode >>', packed)
+        : streamObject('<< >>', raw),
     });
     objects.push({
       num: pageNum,

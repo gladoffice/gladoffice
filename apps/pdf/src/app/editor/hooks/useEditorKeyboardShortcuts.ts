@@ -1,13 +1,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useEffect } from "react";
-import type { EditorStore } from "@/engine/text/store/EditorStore";
+import { useEffect } from 'react';
+import type { EditorStore } from '@/engine/text/store/EditorStore';
 import {
   findVisiblePageIndex,
   isFocusInContentEditable,
   isFocusInFormField,
   pageElements,
-} from "@/engine/text/util/dom";
+} from '@/engine/text/util/dom';
 
 interface KeyboardShortcutCallbacks {
   store: EditorStore;
@@ -47,13 +47,12 @@ export function useEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
       if (!meta) return;
       // Normalise: with Shift or CapsLock the letter arrives UPPERCASE.
       switch (e.key.toLowerCase()) {
-        case "z":
+        case 'z':
           // Form fields (Find/Replace/password) keep their NATIVE undo.
           if (isFocusInFormField()) return;
           // Blur an active editable before history so the overlay sync
           // effect can rewrite the DOM from the reverted model.
-          if (isFocusInContentEditable())
-            (document.activeElement as HTMLElement | null)?.blur();
+          if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
           if (e.shiftKey) {
             e.preventDefault();
             onRedo();
@@ -62,48 +61,45 @@ export function useEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
             onUndo();
           }
           return;
-        case "y":
+        case 'y':
           if (isFocusInFormField()) return;
-          if (isFocusInContentEditable())
-            (document.activeElement as HTMLElement | null)?.blur();
+          if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
           e.preventDefault();
           onRedo();
           return;
-        case "s":
+        case 's':
           e.preventDefault();
           // Commit the in-progress edit first: blur bakes the pending
           // text + wrap reflow, otherwise the download misses them.
-          if (isFocusInContentEditable())
-            (document.activeElement as HTMLElement | null)?.blur();
+          if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
           onSave();
           return;
-        case "d":
+        case 'd':
           // No focus guard: duplicate must work while a run's editable is
           // focused.
           e.preventDefault();
           if (store.selection.value.runIds.length === 0) return;
           onDuplicate();
           return;
-        case "a":
+        case 'a':
           // Guard covers contenteditable AND Find/password inputs (dom.ts).
           if (isFocusInContentEditable()) return;
           e.preventDefault();
           onSelectAll();
           return;
         // c / x / v are deliberately NOT handled here.
-        case "f":
+        case 'f':
           e.preventDefault();
           onOpenFind();
           return;
-        case "g":
+        case 'g':
           e.preventDefault();
           onFindNext(e.shiftKey);
           return;
-        case "m":
+        case 'm':
           if (store.selection.value.runIds.length < 2) return;
           e.preventDefault();
-          if (isFocusInContentEditable())
-            (document.activeElement as HTMLElement | null)?.blur();
+          if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
           onMergeSelection();
           return;
         default:
@@ -113,24 +109,24 @@ export function useEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
 
     function onPlainKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "?" || e.key === "F1") {
+      if (e.key === '?' || e.key === 'F1') {
         if (isFocusInContentEditable()) return;
         e.preventDefault();
         onToggleHelp();
         return;
       }
-      if (e.key === "F3") {
+      if (e.key === 'F3') {
         e.preventDefault();
         onFindNext(e.shiftKey);
         return;
       }
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         if (isFocusInContentEditable()) return;
         e.preventDefault();
         onEscape();
         return;
       }
-      if (e.key === "Delete") {
+      if (e.key === 'Delete') {
         if (isFocusInContentEditable()) return;
         const sel = store.selection.value;
         if (sel.runIds.length === 0 && sel.imageIds.length === 0) return;
@@ -142,9 +138,9 @@ export function useEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
 
     function onPageNav(e: KeyboardEvent) {
       if (isFocusInContentEditable()) return;
-      const isHome = e.key === "Home" && (e.ctrlKey || e.metaKey);
-      const isEnd = e.key === "End" && (e.ctrlKey || e.metaKey);
-      if (e.key !== "PageDown" && e.key !== "PageUp" && !isHome && !isEnd) {
+      const isHome = e.key === 'Home' && (e.ctrlKey || e.metaKey);
+      const isEnd = e.key === 'End' && (e.ctrlKey || e.metaKey);
+      if (e.key !== 'PageDown' && e.key !== 'PageUp' && !isHome && !isEnd) {
         return;
       }
       if (store.getState().pageCount === 0) return;
@@ -152,23 +148,22 @@ export function useEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
       if (pages.length === 0) return;
       const current = findVisiblePageIndex();
       let target = current;
-      if (e.key === "PageDown")
-        target = Math.min(pages.length - 1, current + 1);
-      else if (e.key === "PageUp") target = Math.max(0, current - 1);
+      if (e.key === 'PageDown') target = Math.min(pages.length - 1, current + 1);
+      else if (e.key === 'PageUp') target = Math.max(0, current - 1);
       else if (isHome) target = 0;
       else if (isEnd) target = pages.length - 1;
       if (target === current) return;
       e.preventDefault();
-      pages[target]?.scrollIntoView({ behavior: "smooth", block: "start" });
+      pages[target]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    window.addEventListener("keydown", onMetaKey);
-    window.addEventListener("keydown", onPlainKey);
-    window.addEventListener("keydown", onPageNav);
+    window.addEventListener('keydown', onMetaKey);
+    window.addEventListener('keydown', onPlainKey);
+    window.addEventListener('keydown', onPageNav);
     return () => {
-      window.removeEventListener("keydown", onMetaKey);
-      window.removeEventListener("keydown", onPlainKey);
-      window.removeEventListener("keydown", onPageNav);
+      window.removeEventListener('keydown', onMetaKey);
+      window.removeEventListener('keydown', onPlainKey);
+      window.removeEventListener('keydown', onPageNav);
     };
   }, [
     store,

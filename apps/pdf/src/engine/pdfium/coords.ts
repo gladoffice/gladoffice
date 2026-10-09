@@ -11,7 +11,13 @@ export interface DevicePoint {
  * Convert a point in the rendered page box (origin top-left, `scale` CSS px per
  * point of displayed size) to PDF user space.
  */
-export function deviceToPage(doc: PdfDocument, pageIndex: number, x: number, y: number, scale: number): DevicePoint {
+export function deviceToPage(
+  doc: PdfDocument,
+  pageIndex: number,
+  x: number,
+  y: number,
+  scale: number,
+): DevicePoint {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
   const page = doc.page(pageIndex);
@@ -23,7 +29,13 @@ export function deviceToPage(doc: PdfDocument, pageIndex: number, x: number, y: 
   });
 }
 
-export function pageToDevice(doc: PdfDocument, pageIndex: number, px: number, py: number, scale: number): DevicePoint {
+export function pageToDevice(
+  doc: PdfDocument,
+  pageIndex: number,
+  px: number,
+  py: number,
+  scale: number,
+): DevicePoint {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
   const page = doc.page(pageIndex);
@@ -31,7 +43,9 @@ export function pageToDevice(doc: PdfDocument, pageIndex: number, px: number, py
   const h = Math.max(1, Math.round(info.height * scale));
   return withAlloc(m, 8, (ptr) => {
     m.FPDF_PageToDevice(page, 0, 0, w, h, 0, px, py, ptr, ptr + 4);
-    const view = new DataView((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer);
+    const view = new DataView(
+      (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+    );
     return { x: view.getInt32(ptr, true), y: view.getInt32(ptr + 4, true) };
   });
 }
@@ -44,17 +58,40 @@ export interface DeviceRect {
 }
 
 /** A page-space rectangle (any corner order) as a device rectangle. */
-export function rectToDevice(doc: PdfDocument, pageIndex: number, r: { left: number; bottom: number; right: number; top: number }, scale: number): DeviceRect {
+export function rectToDevice(
+  doc: PdfDocument,
+  pageIndex: number,
+  r: { left: number; bottom: number; right: number; top: number },
+  scale: number,
+): DeviceRect {
   const a = pageToDevice(doc, pageIndex, r.left, r.bottom, scale);
   const b = pageToDevice(doc, pageIndex, r.right, r.top, scale);
-  return { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
+  return {
+    left: Math.min(a.x, b.x),
+    top: Math.min(a.y, b.y),
+    width: Math.abs(b.x - a.x),
+    height: Math.abs(b.y - a.y),
+  };
 }
 
 /** A device rectangle (two corners) as a normalised page-space rectangle. */
-export function deviceRectToPage(doc: PdfDocument, pageIndex: number, x0: number, y0: number, x1: number, y1: number, scale: number) {
+export function deviceRectToPage(
+  doc: PdfDocument,
+  pageIndex: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  scale: number,
+) {
   const a = deviceToPage(doc, pageIndex, x0, y0, scale);
   const b = deviceToPage(doc, pageIndex, x1, y1, scale);
-  return { left: Math.min(a.x, b.x), bottom: Math.min(a.y, b.y), right: Math.max(a.x, b.x), top: Math.max(a.y, b.y) };
+  return {
+    left: Math.min(a.x, b.x),
+    bottom: Math.min(a.y, b.y),
+    right: Math.max(a.x, b.x),
+    top: Math.max(a.y, b.y),
+  };
 }
 
 /**
@@ -62,7 +99,10 @@ export function deviceRectToPage(doc: PdfDocument, pageIndex: number, x0: number
  * PDF user space, derived from PDFium's own device→page mapping so /Rotate
  * and the crop box are honoured.
  */
-export function displayToPageMatrix(doc: PdfDocument, pageIndex: number): [number, number, number, number, number, number] {
+export function displayToPageMatrix(
+  doc: PdfDocument,
+  pageIndex: number,
+): [number, number, number, number, number, number] {
   const info = doc.pageInfo(pageIndex);
   const H = info.height;
   const k = 1000;

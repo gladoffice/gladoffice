@@ -4,7 +4,7 @@ import type {
   CharcodeResolver,
   CharcodeResolveResult,
   ResolverContext,
-} from "@/engine/text/charcode/CharcodeStrategy";
+} from '@/engine/text/charcode/CharcodeStrategy';
 
 // Strategy 2: scrape Unicode→charcode mappings by walking the page's existing
 // text via PDFium's text page API.
@@ -26,13 +26,9 @@ interface FontReadModule {
 const perPageCache = new Map<number, Map<number, Map<number, number>>>();
 
 export class ContentStreamResolver implements CharcodeResolver {
-  readonly name = "content-stream" as const;
+  readonly name = 'content-stream' as const;
 
-  resolve(
-    font: number,
-    text: string,
-    ctx: ResolverContext,
-  ): CharcodeResolveResult | null {
+  resolve(font: number, text: string, ctx: ResolverContext): CharcodeResolveResult | null {
     if (!font) return null;
     const unicodeToCharcode = getOrBuildMap(font, ctx);
     if (!unicodeToCharcode) {
@@ -40,7 +36,7 @@ export class ContentStreamResolver implements CharcodeResolver {
         charcodes: [],
         coverage: 0,
         missing: [...text],
-        note: "content-stream scan returned no entries for this font",
+        note: 'content-stream scan returned no entries for this font',
       };
     }
     const charcodes: number[] = [];
@@ -63,10 +59,7 @@ export class ContentStreamResolver implements CharcodeResolver {
   }
 }
 
-function getOrBuildMap(
-  font: number,
-  ctx: ResolverContext,
-): Map<number, number> | null {
+function getOrBuildMap(font: number, ctx: ResolverContext): Map<number, number> | null {
   let pageMap = perPageCache.get(ctx.pagePtr);
   if (!pageMap) {
     pageMap = buildPageMap(ctx);
@@ -97,7 +90,7 @@ function buildPageMap(ctx: ResolverContext): Map<number, Map<number, number>> {
     const count = tpMod.FPDFText_CountChars(textPage);
     const originOf = (i: number): string | null => {
       if (!tpMod.FPDFText_GetCharOrigin?.(textPage, i, xBuf, yBuf)) return null;
-      return `${m.pdfium.getValue(xBuf, "double")},${m.pdfium.getValue(yBuf, "double")}`;
+      return `${m.pdfium.getValue(xBuf, 'double')},${m.pdfium.getValue(yBuf, 'double')}`;
     };
     // Per-FONT counter (not per-text-object): every unique glyph we encounter
     // in a given font gets the next sequential CID starting at 1.
@@ -134,8 +127,9 @@ function buildPageMap(ctx: ResolverContext): Map<number, Map<number, number>> {
         end++;
       }
       if (end > i + 1) {
-        let key = "";
-        for (let k = i; k < end; k++) key += String.fromCodePoint(tpMod.FPDFText_GetUnicode(textPage, k));
+        let key = '';
+        for (let k = i; k < end; k++)
+          key += String.fromCodePoint(tpMod.FPDFText_GetUnicode(textPage, k));
         let seen = perFontLigatures.get(font);
         if (!seen) perFontLigatures.set(font, (seen = new Set()));
         if (!seen.has(key)) {

@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { addReply, ANNOT, createAnnotation, deleteAnnotation, flattenPage, readAnnotations, updateAnnotation } from '@/engine/pdfium/annots';
-import { searchPage, selectionRects, textRange, wordAt, charIndexAt } from '@/engine/pdfium/textsel';
+import {
+  addReply,
+  ANNOT,
+  createAnnotation,
+  deleteAnnotation,
+  flattenPage,
+  readAnnotations,
+  updateAnnotation,
+} from '@/engine/pdfium/annots';
+import {
+  searchPage,
+  selectionRects,
+  textRange,
+  wordAt,
+  charIndexAt,
+} from '@/engine/pdfium/textsel';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
@@ -36,17 +50,79 @@ describe('annotations', () => {
   it('creates every supported subtype and reads it back after a save', async () => {
     let doc = await PdfDocument.open(await makeFixture('text'));
     const hit = searchPage(doc, 0, 'Hello')[0]!;
-    createAnnotation(doc, 0, { subtype: ANNOT.HIGHLIGHT, quads: hit.rects, color: { r: 255, g: 255, b: 0 }, author: 'Tom', contents: 'important' });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.HIGHLIGHT,
+      quads: hit.rects,
+      color: { r: 255, g: 255, b: 0 },
+      author: 'Tom',
+      contents: 'important',
+    });
     createAnnotation(doc, 0, { subtype: ANNOT.UNDERLINE, quads: hit.rects });
-    createAnnotation(doc, 0, { subtype: ANNOT.TEXT, rect: { left: 300, bottom: 600, right: 320, top: 620 }, contents: 'A note', author: 'Tom' });
-    createAnnotation(doc, 0, { subtype: ANNOT.FREETEXT, rect: { left: 72, bottom: 500, right: 300, top: 540 }, fontSize: 14, contents: 'Text box', textColor: { r: 0, g: 0, b: 200 } });
-    createAnnotation(doc, 0, { subtype: ANNOT.SQUARE, rect: { left: 72, bottom: 300, right: 200, top: 400 }, color: { r: 255, g: 0, b: 0 }, interiorColor: { r: 0, g: 0, b: 255 }, strokeWidth: 3, opacity: 0.5 });
-    createAnnotation(doc, 0, { subtype: ANNOT.CIRCLE, rect: { left: 250, bottom: 300, right: 350, top: 400 } });
-    createAnnotation(doc, 0, { subtype: ANNOT.LINE, start: { x: 72, y: 250 }, end: { x: 300, y: 250 }, endings: [0, 5] });
-    createAnnotation(doc, 0, { subtype: ANNOT.POLYGON, vertices: [{ x: 400, y: 300 }, { x: 500, y: 300 }, { x: 450, y: 400 }] });
-    createAnnotation(doc, 0, { subtype: ANNOT.POLYLINE, vertices: [{ x: 400, y: 200 }, { x: 500, y: 220 }, { x: 450, y: 260 }] });
-    createAnnotation(doc, 0, { subtype: ANNOT.INK, paths: [[{ x: 72, y: 150 }, { x: 120, y: 180 }, { x: 160, y: 150 }]], color: { r: 0, g: 128, b: 0 }, strokeWidth: 2 });
-    createAnnotation(doc, 0, { subtype: ANNOT.STAMP, rect: { left: 350, bottom: 100, right: 550, top: 160 }, text: 'APPROVED', stampColor: { r: 0, g: 140, b: 0 } });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.TEXT,
+      rect: { left: 300, bottom: 600, right: 320, top: 620 },
+      contents: 'A note',
+      author: 'Tom',
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.FREETEXT,
+      rect: { left: 72, bottom: 500, right: 300, top: 540 },
+      fontSize: 14,
+      contents: 'Text box',
+      textColor: { r: 0, g: 0, b: 200 },
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.SQUARE,
+      rect: { left: 72, bottom: 300, right: 200, top: 400 },
+      color: { r: 255, g: 0, b: 0 },
+      interiorColor: { r: 0, g: 0, b: 255 },
+      strokeWidth: 3,
+      opacity: 0.5,
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.CIRCLE,
+      rect: { left: 250, bottom: 300, right: 350, top: 400 },
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.LINE,
+      start: { x: 72, y: 250 },
+      end: { x: 300, y: 250 },
+      endings: [0, 5],
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.POLYGON,
+      vertices: [
+        { x: 400, y: 300 },
+        { x: 500, y: 300 },
+        { x: 450, y: 400 },
+      ],
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.POLYLINE,
+      vertices: [
+        { x: 400, y: 200 },
+        { x: 500, y: 220 },
+        { x: 450, y: 260 },
+      ],
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.INK,
+      paths: [
+        [
+          { x: 72, y: 150 },
+          { x: 120, y: 180 },
+          { x: 160, y: 150 },
+        ],
+      ],
+      color: { r: 0, g: 128, b: 0 },
+      strokeWidth: 2,
+    });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.STAMP,
+      rect: { left: 350, bottom: 100, right: 550, top: 160 },
+      text: 'APPROVED',
+      stampColor: { r: 0, g: 140, b: 0 },
+    });
     doc = await reopen(doc);
     const list = readAnnotations(doc, 0);
     expect(list.map((a) => a.subtype)).toEqual([9, 10, 1, 3, 5, 6, 4, 7, 8, 15, 13]);
@@ -77,20 +153,38 @@ describe('annotations', () => {
 
   it('updates, replies, deletes (with replies) and flattens', async () => {
     let doc = await PdfDocument.open(await makeFixture('blank'));
-    const idx = createAnnotation(doc, 0, { subtype: ANNOT.SQUARE, rect: { left: 100, bottom: 100, right: 200, top: 200 }, contents: 'first' });
-    updateAnnotation(doc, 0, idx, { contents: 'second', color: { r: 0, g: 0, b: 0 }, rect: { left: 110, bottom: 110, right: 210, top: 210 }, opacity: 0.8 });
+    const idx = createAnnotation(doc, 0, {
+      subtype: ANNOT.SQUARE,
+      rect: { left: 100, bottom: 100, right: 200, top: 200 },
+      contents: 'first',
+    });
+    updateAnnotation(doc, 0, idx, {
+      contents: 'second',
+      color: { r: 0, g: 0, b: 0 },
+      rect: { left: 110, bottom: 110, right: 210, top: 210 },
+      opacity: 0.8,
+    });
     const reply = addReply(doc, 0, idx, 'Looks good', 'Reviewer');
     doc = await reopen(doc);
     const list = readAnnotations(doc, 0);
     expect(list).toHaveLength(2);
     expect(list[0]).toMatchObject({ contents: 'second', color: { r: 0, g: 0, b: 0 } });
     expect(list[0]!.rect.left).toBeCloseTo(110, 0);
-    expect(list[1]).toMatchObject({ contents: 'Looks good', author: 'Reviewer', inReplyTo: list[0]!.name });
+    expect(list[1]).toMatchObject({
+      contents: 'Looks good',
+      author: 'Reviewer',
+      inReplyTo: list[0]!.name,
+    });
     expect(reply).toBe(1);
     deleteAnnotation(doc, 0, 0);
     expect(readAnnotations(doc, 0)).toHaveLength(0);
 
-    createAnnotation(doc, 0, { subtype: ANNOT.FREETEXT, rect: { left: 72, bottom: 700, right: 300, top: 740 }, fontSize: 18, contents: 'Flattened text' });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.FREETEXT,
+      rect: { left: 72, bottom: 700, right: 300, top: 740 },
+      fontSize: 18,
+      contents: 'Flattened text',
+    });
     flattenPage(doc, 0);
     doc = await reopen(doc);
     expect(readAnnotations(doc, 0)).toHaveLength(0);
@@ -111,7 +205,11 @@ describe('image stamps', () => {
       rgba[i * 4 + 2] = 200;
       rgba[i * 4 + 3] = 255;
     }
-    createAnnotation(doc, 0, { subtype: ANNOT.STAMP, rect: { left: 100, bottom: 100, right: 300, top: 200 }, image: { rgba, width: w, height: h } });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.STAMP,
+      rect: { left: 100, bottom: 100, right: 300, top: 200 },
+      image: { rgba, width: w, height: h },
+    });
     doc = await reopen(doc);
     const list = readAnnotations(doc, 0);
     expect(list).toHaveLength(1);
@@ -138,7 +236,11 @@ describe('image stamps with transparency', () => {
       rgba[i + 2] = 200;
       rgba[i + 3] = 255;
     }
-    createAnnotation(doc, 0, { subtype: ANNOT.STAMP, rect: { left: 100, bottom: 100, right: 300, top: 200 }, image: { rgba, width: w, height: h } });
+    createAnnotation(doc, 0, {
+      subtype: ANNOT.STAMP,
+      rect: { left: 100, bottom: 100, right: 300, top: 200 },
+      image: { rgba, width: w, height: h },
+    });
     doc = await reopen(doc);
     const bmp = renderPage(doc, 0, { scale: 1 });
     const px = (x: number, y: number) => {

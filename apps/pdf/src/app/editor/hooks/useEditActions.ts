@@ -24,7 +24,9 @@ export function useEditActions() {
     for (const page of doc.loadedPages()) {
       for (const run of page.runs) {
         if (ids.has(run.id)) {
-          editorStore.dispatch(new AlignParagraphLinesCommand({ pageIndex: page.index, runId: run.id, mode }));
+          editorStore.dispatch(
+            new AlignParagraphLinesCommand({ pageIndex: page.index, runId: run.id, mode }),
+          );
         }
       }
     }
@@ -65,10 +67,17 @@ export function useEditActions() {
     const h = w * (decoded.height / decoded.width);
     // Centre in the visible page, then invert the CropBox/rotation transform
     // to raw PDF space (commands store raw coordinates).
-    const ll = DisplayTransform.fromData(snapshot.display).invert((snapshot.width - w) / 2, (snapshot.height - h) / 2);
+    const ll = DisplayTransform.fromData(snapshot.display).invert(
+      (snapshot.width - w) / 2,
+      (snapshot.height - h) / 2,
+    );
     const cmd = new InsertImageCommand({
       pageIndex,
-      rgba: new Uint8ClampedArray(decoded.rgba.buffer, decoded.rgba.byteOffset, decoded.rgba.byteLength),
+      rgba: new Uint8ClampedArray(
+        decoded.rgba.buffer,
+        decoded.rgba.byteOffset,
+        decoded.rgba.byteLength,
+      ),
       pixelWidth: decoded.width,
       pixelHeight: decoded.height,
       x: ll.x,
@@ -97,12 +106,22 @@ export function useEditActions() {
     }
   }, []);
 
-  const replaceSelectedImage = useCallback(async (replace: (image: DecodedImage, jpegBytes?: Uint8Array) => void) => {
-    const file = await pickImageFile();
-    if (!file) return;
-    const { decoded, jpegBytes } = await decodeImageForEmbed(file);
-    replace(decoded, jpegBytes);
-  }, []);
+  const replaceSelectedImage = useCallback(
+    async (replace: (image: DecodedImage, jpegBytes?: Uint8Array) => void) => {
+      const file = await pickImageFile();
+      if (!file) return;
+      const { decoded, jpegBytes } = await decodeImageForEmbed(file);
+      replace(decoded, jpegBytes);
+    },
+    [],
+  );
 
-  return { alignLines, mergeRuns, ungroupParagraph, insertImage, extractSelectedImage, replaceSelectedImage };
+  return {
+    alignLines,
+    mergeRuns,
+    ungroupParagraph,
+    insertImage,
+    extractSelectedImage,
+    replaceSelectedImage,
+  };
 }

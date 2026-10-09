@@ -26,7 +26,9 @@ async function withBigImage(): Promise<Uint8Array> {
 
 describe('compress', () => {
   it('box-filters pixels', () => {
-    const src = new Uint8Array([0, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 255]);
+    const src = new Uint8Array([
+      0, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 255,
+    ]);
     const out = downscaleRgba(src, 2, 2, 1, 1);
     expect(Array.from(out)).toEqual([127, 127, 127, 255]);
   });

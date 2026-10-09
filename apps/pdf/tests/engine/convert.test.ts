@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { documentText, extractImages, imagesToPdf, jpegSize, renderPagesToPng } from '@/engine/convert';
+import {
+  documentText,
+  extractImages,
+  imagesToPdf,
+  jpegSize,
+  renderPagesToPng,
+} from '@/engine/convert';
 import { extractPageText, FPDF_PAGEOBJ_IMAGE } from '@/engine/pdfium/text';
 import { makeFixture } from './helpers/fixtures';
 
@@ -34,8 +40,12 @@ describe('images → PDF', () => {
     ]);
     const doc = await PdfDocument.open(bytes);
     expect(doc.pageCount).toBe(2);
-    expect([Math.round(doc.pageInfo(0).width), Math.round(doc.pageInfo(0).height)]).toEqual([200, 100]);
-    expect([Math.round(doc.pageInfo(1).width), Math.round(doc.pageInfo(1).height)]).toEqual([72, 144]);
+    expect([Math.round(doc.pageInfo(0).width), Math.round(doc.pageInfo(0).height)]).toEqual([
+      200, 100,
+    ]);
+    expect([Math.round(doc.pageInfo(1).width), Math.round(doc.pageInfo(1).height)]).toEqual([
+      72, 144,
+    ]);
     const page = doc.page(0);
     expect(doc.m.FPDFPage_CountObjects(page)).toBe(1);
     expect(doc.m.FPDFPageObj_GetType(doc.m.FPDFPage_GetObject(page, 0))).toBe(FPDF_PAGEOBJ_IMAGE);
@@ -43,7 +53,10 @@ describe('images → PDF', () => {
   });
 
   it('centres images on fixed page sizes', async () => {
-    const bytes = await imagesToPdf([{ width: 400, height: 100, rgba: solidRgba(400, 100, [0, 128, 0]) }], { pageSize: 'a4', margin: 36 });
+    const bytes = await imagesToPdf(
+      [{ width: 400, height: 100, rgba: solidRgba(400, 100, [0, 128, 0]) }],
+      { pageSize: 'a4', margin: 36 },
+    );
     const doc = await PdfDocument.open(bytes);
     // Landscape A4 for a wide image.
     expect(Math.round(doc.pageInfo(0).width)).toBe(842);
@@ -54,7 +67,9 @@ describe('images → PDF', () => {
   it('reads JPEG dimensions', () => {
     // Minimal JPEG header: SOI, JFIF APP0 (dpi 300), SOF0 16x8.
     const jpeg = new Uint8Array([
-      0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, 0x01, 0x2c, 0x01, 0x2c, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x08, 0x00, 0x10, 0x01, 0x01, 0x11, 0x00,
+      0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, 0x01,
+      0x2c, 0x01, 0x2c, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x08, 0x00, 0x10, 0x01,
+      0x01, 0x11, 0x00,
     ]);
     expect(jpegSize(jpeg)).toEqual({ width: 16, height: 8, dpi: 300 });
     expect(jpegSize(new Uint8Array([1, 2, 3]))).toBeNull();
@@ -86,11 +101,19 @@ describe('PDF → images / text', () => {
 
 describe('extract images', () => {
   it('extracts a bitmap image as PNG and passes JPEGs through', async () => {
-    const bytes = await imagesToPdf([{ width: 30, height: 20, rgba: solidRgba(30, 20, [10, 20, 30]) }]);
+    const bytes = await imagesToPdf([
+      { width: 30, height: 20, rgba: solidRgba(30, 20, [10, 20, 30]) },
+    ]);
     const doc = await PdfDocument.open(bytes);
     const images = await extractImages(doc);
     expect(images).toHaveLength(1);
-    expect(images[0]).toMatchObject({ pageIndex: 0, kind: 'png', width: 30, height: 20, name: 'page1-image1.png' });
+    expect(images[0]).toMatchObject({
+      pageIndex: 0,
+      kind: 'png',
+      width: 30,
+      height: 20,
+      name: 'page1-image1.png',
+    });
     expect(Array.from(images[0]!.bytes.subarray(0, 4))).toEqual(PNG_SIG);
     doc.dispose();
 

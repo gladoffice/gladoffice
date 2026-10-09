@@ -100,7 +100,8 @@ export function renderPage(doc: PdfDocument, index: number, opts: RenderOptions)
     if (stride === w * 4) {
       data.set(heap);
     } else {
-      for (let y = 0; y < h; y++) data.set(heap.subarray(y * stride, y * stride + w * 4), y * w * 4);
+      for (let y = 0; y < h; y++)
+        data.set(heap.subarray(y * stride, y * stride + w * 4), y * w * 4);
     }
     return { width: w, height: h, data };
   } finally {

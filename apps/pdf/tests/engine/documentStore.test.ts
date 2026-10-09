@@ -26,9 +26,9 @@ describe('documentStore', () => {
 
   it('surfaces password errors without keeping a half-open state', async () => {
     const s = useDocumentStore.getState();
-    await expect(s.openBytes({ name: 'bad.pdf', bytes: new Uint8Array([0]) })).rejects.toMatchObject(
-      { code: 'INVALID_FILE' },
-    );
+    await expect(
+      s.openBytes({ name: 'bad.pdf', bytes: new Uint8Array([0]) }),
+    ).rejects.toMatchObject({ code: 'INVALID_FILE' });
     expect(useDocumentStore.getState().loading).toBe(false);
   });
 });

@@ -16,7 +16,12 @@ export function ToImagesDialog({ onClose }: { onClose: () => void }) {
     await convertActions.toImages({ format, dpi: Number(dpi), pages });
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.toImages.title')} testId="to-images-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.toImages.title')}
+      testId="to-images-dialog"
+    >
       <div className="flex flex-col gap-3">
         <div className="flex gap-4">
           <Radio name="fmt" value="png" current={format} onChange={setFormat} label="PNG" />
@@ -37,7 +42,12 @@ export function ToImagesDialog({ onClose }: { onClose: () => void }) {
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!pages?.length} onClick={() => void submit()} testId="to-images-submit">
+        <Button
+          variant="primary"
+          disabled={!pages?.length}
+          onClick={() => void submit()}
+          testId="to-images-submit"
+        >
           {t('dialogs.toImages.submit')}
         </Button>
       </ModalButtons>

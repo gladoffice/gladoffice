@@ -8,7 +8,17 @@ import { useViewStore } from '@/app/stores/viewStore';
 const input =
   'h-7 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-400';
 
-export function Field({ label, children, hint, className }: { label: string; children: ReactNode; hint?: string; className?: string }) {
+export function Field({
+  label,
+  children,
+  hint,
+  className,
+}: {
+  label: string;
+  children: ReactNode;
+  hint?: string;
+  className?: string;
+}) {
   return (
     <label className={clsx('block text-[12px] text-slate-600', className)}>
       <span className="mb-1 block">{label}</span>
@@ -26,7 +36,20 @@ export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={clsx(input, props.className)} />;
 }
 
-export function NumberInput({ value, onChange, min, max, step, ...rest }: { value: number; onChange: (n: number) => void; min?: number; max?: number; step?: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+export function NumberInput({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  ...rest
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
   return (
     <input
       {...rest}
@@ -44,9 +67,22 @@ export function NumberInput({ value, onChange, min, max, step, ...rest }: { valu
   );
 }
 
-export function SelectInput<T extends string>({ value, onChange, options, ...rest }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] } & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange'>) {
+export function SelectInput<T extends string>({
+  value,
+  onChange,
+  options,
+  ...rest
+}: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] } & Omit<
+  React.SelectHTMLAttributes<HTMLSelectElement>,
+  'value' | 'onChange'
+>) {
   return (
-    <select {...rest} className={clsx(input, rest.className)} value={value} onChange={(e) => onChange(e.target.value as T)}>
+    <select
+      {...rest}
+      className={clsx(input, rest.className)}
+      value={value}
+      onChange={(e) => onChange(e.target.value as T)}
+    >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
@@ -56,28 +92,75 @@ export function SelectInput<T extends string>({ value, onChange, options, ...res
   );
 }
 
-export function Checkbox({ label, checked, onChange, testId }: { label: string; checked: boolean; onChange: (v: boolean) => void; testId?: string }) {
+export function Checkbox({
+  label,
+  checked,
+  onChange,
+  testId,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  testId?: string;
+}) {
   return (
     <label className="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="checkbox" data-testid={testId} checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5" />
+      <input
+        type="checkbox"
+        data-testid={testId}
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-3.5 w-3.5"
+      />
       {label}
     </label>
   );
 }
 
-export function Radio<T extends string>({ name, value, current, onChange, label }: { name: string; value: T; current: T; onChange: (v: T) => void; label: string }) {
+export function Radio<T extends string>({
+  name,
+  value,
+  current,
+  onChange,
+  label,
+}: {
+  name: string;
+  value: T;
+  current: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
   return (
     <label className="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="radio" name={name} checked={current === value} onChange={() => onChange(value)} className="h-3.5 w-3.5" />
+      <input
+        type="radio"
+        name={name}
+        checked={current === value}
+        onChange={() => onChange(value)}
+        className="h-3.5 w-3.5"
+      />
       {label}
     </label>
   );
 }
 
-export function ColorInput({ value, onChange, label }: { value: string; onChange: (hex: string) => void; label: string }) {
+export function ColorInput({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (hex: string) => void;
+  label: string;
+}) {
   return (
     <Field label={label}>
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-7 w-14 cursor-pointer rounded border border-slate-300 bg-white p-0.5" />
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-7 w-14 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+      />
     </Field>
   );
 }
@@ -106,7 +189,15 @@ export function resolveScope(v: PageScopeValue): number[] | null {
 }
 
 /** Which pages an operation applies to. */
-export function PageScopeField({ value, onChange, allowSelected = true }: { value: PageScopeValue; onChange: (v: PageScopeValue) => void; allowSelected?: boolean }) {
+export function PageScopeField({
+  value,
+  onChange,
+  allowSelected = true,
+}: {
+  value: PageScopeValue;
+  onChange: (v: PageScopeValue) => void;
+  allowSelected?: boolean;
+}) {
   const { t } = useTranslation();
   const pages = useDocumentStore((s) => s.pages.length);
   const selected = useViewStore((s) => s.selectedPages.length);
@@ -115,12 +206,36 @@ export function PageScopeField({ value, onChange, allowSelected = true }: { valu
     <fieldset className="rounded border border-slate-200 p-2">
       <legend className="px-1 text-[12px] text-slate-600">{t('dialogs.scope.title')}</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <Radio name="scope" value="all" current={value.scope} onChange={(scope) => onChange({ ...value, scope })} label={t('dialogs.scope.all', { count: pages })} />
-        <Radio name="scope" value="current" current={value.scope} onChange={(scope) => onChange({ ...value, scope })} label={t('dialogs.scope.current')} />
+        <Radio
+          name="scope"
+          value="all"
+          current={value.scope}
+          onChange={(scope) => onChange({ ...value, scope })}
+          label={t('dialogs.scope.all', { count: pages })}
+        />
+        <Radio
+          name="scope"
+          value="current"
+          current={value.scope}
+          onChange={(scope) => onChange({ ...value, scope })}
+          label={t('dialogs.scope.current')}
+        />
         {allowSelected && selected > 0 && (
-          <Radio name="scope" value="selected" current={value.scope} onChange={(scope) => onChange({ ...value, scope })} label={t('dialogs.scope.selected', { count: selected })} />
+          <Radio
+            name="scope"
+            value="selected"
+            current={value.scope}
+            onChange={(scope) => onChange({ ...value, scope })}
+            label={t('dialogs.scope.selected', { count: selected })}
+          />
         )}
-        <Radio name="scope" value="range" current={value.scope} onChange={(scope) => onChange({ ...value, scope })} label={t('dialogs.scope.range')} />
+        <Radio
+          name="scope"
+          value="range"
+          current={value.scope}
+          onChange={(scope) => onChange({ ...value, scope })}
+          label={t('dialogs.scope.range')}
+        />
       </div>
       {value.scope === 'range' && (
         <input

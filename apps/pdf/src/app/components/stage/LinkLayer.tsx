@@ -6,7 +6,15 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { getPlatform } from '@/platform';
 
 /** Clickable hot-spots for the page's link annotations (viewer mode). */
-export function LinkLayer({ pageIndex, zoom, revision }: { pageIndex: number; zoom: number; revision: number }) {
+export function LinkLayer({
+  pageIndex,
+  zoom,
+  revision,
+}: {
+  pageIndex: number;
+  zoom: number;
+  revision: number;
+}) {
   const doc = useDocumentStore((s) => s.doc);
   const goToPage = useViewStore((s) => s.goToPage);
   // Reading the links is synchronous and cheap, so derive rather than sync via
@@ -14,7 +22,10 @@ export function LinkLayer({ pageIndex, zoom, revision }: { pageIndex: number; zo
   const links = useMemo<(PageLink & { device: DeviceRect })[]>(() => {
     if (!doc || doc.isDisposed || revision < 0) return [];
     try {
-      return readLinks(doc, pageIndex).map((l) => ({ ...l, device: rectToDevice(doc, pageIndex, l.rect, zoom) }));
+      return readLinks(doc, pageIndex).map((l) => ({
+        ...l,
+        device: rectToDevice(doc, pageIndex, l.rect, zoom),
+      }));
     } catch {
       return [];
     }
@@ -30,7 +41,12 @@ export function LinkLayer({ pageIndex, zoom, revision }: { pageIndex: number; zo
           title={l.uri ?? (l.pageIndex !== undefined ? `Page ${l.pageIndex + 1}` : undefined)}
           data-testid={`link-${pageIndex}-${l.index}`}
           className="absolute block cursor-pointer rounded-sm hover:bg-blue-500/10"
-          style={{ left: l.device.left, top: l.device.top, width: l.device.width, height: l.device.height }}
+          style={{
+            left: l.device.left,
+            top: l.device.top,
+            width: l.device.width,
+            height: l.device.height,
+          }}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

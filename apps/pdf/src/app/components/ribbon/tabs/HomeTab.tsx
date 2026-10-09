@@ -43,16 +43,60 @@ export function HomeTab() {
   return (
     <>
       <RibbonGroup label={t('ribbon.groups.tools')}>
-        <RibbonButton icon={Hand} label={t('ribbon.home.hand')} active={tool === 'hand'} onClick={() => setTool('hand')} testId="tool-hand" />
-        <RibbonButton icon={MousePointer2} label={t('ribbon.home.select')} active={tool === 'select'} onClick={() => setTool('select')} testId="tool-select" />
+        <RibbonButton
+          icon={Hand}
+          label={t('ribbon.home.hand')}
+          active={tool === 'hand'}
+          onClick={() => setTool('hand')}
+          testId="tool-hand"
+        />
+        <RibbonButton
+          icon={MousePointer2}
+          label={t('ribbon.home.select')}
+          active={tool === 'select'}
+          onClick={() => setTool('select')}
+          testId="tool-select"
+        />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.zoom')}>
-        <RibbonButton icon={ZoomIn} label={t('ribbon.home.zoomIn')} onClick={zoomIn} disabled={!hasDoc} testId="zoom-in" />
-        <RibbonButton icon={ZoomOut} label={t('ribbon.home.zoomOut')} onClick={zoomOut} disabled={!hasDoc} testId="zoom-out" />
+        <RibbonButton
+          icon={ZoomIn}
+          label={t('ribbon.home.zoomIn')}
+          onClick={zoomIn}
+          disabled={!hasDoc}
+          testId="zoom-in"
+        />
+        <RibbonButton
+          icon={ZoomOut}
+          label={t('ribbon.home.zoomOut')}
+          onClick={zoomOut}
+          disabled={!hasDoc}
+          testId="zoom-out"
+        />
         <RibbonStack>
-          <RibbonButton size="small" icon={StretchHorizontal} label={t('ribbon.home.fitWidth')} active={zoomMode === 'fit-width'} onClick={() => setZoomMode('fit-width')} disabled={!hasDoc} />
-          <RibbonButton size="small" icon={Maximize} label={t('ribbon.home.fitPage')} active={zoomMode === 'fit-page'} onClick={() => setZoomMode('fit-page')} disabled={!hasDoc} />
-          <RibbonButton size="small" icon={Search} label={t('ribbon.home.actualSize')} onClick={() => setZoom(1)} disabled={!hasDoc} />
+          <RibbonButton
+            size="small"
+            icon={StretchHorizontal}
+            label={t('ribbon.home.fitWidth')}
+            active={zoomMode === 'fit-width'}
+            onClick={() => setZoomMode('fit-width')}
+            disabled={!hasDoc}
+          />
+          <RibbonButton
+            size="small"
+            icon={Maximize}
+            label={t('ribbon.home.fitPage')}
+            active={zoomMode === 'fit-page'}
+            onClick={() => setZoomMode('fit-page')}
+            disabled={!hasDoc}
+          />
+          <RibbonButton
+            size="small"
+            icon={Search}
+            label={t('ribbon.home.actualSize')}
+            onClick={() => setZoom(1)}
+            disabled={!hasDoc}
+          />
         </RibbonStack>
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.edit')}>
@@ -78,18 +122,55 @@ export function HomeTab() {
         />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.sign')}>
-        <RibbonButton icon={Signature} label={t('ribbon.home.quickSign')} disabled={!hasDoc} onClick={() => openDialog('quickSign')} testId="home-quicksign" />
+        <RibbonButton
+          icon={Signature}
+          label={t('ribbon.home.quickSign')}
+          disabled={!hasDoc}
+          onClick={() => openDialog('quickSign')}
+          testId="home-quicksign"
+        />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.create')}>
-        <RibbonButton icon={Combine} label={t('ribbon.home.combine')} disabled={!hasDoc} onClick={() => void pageActions.combine()} />
-        <RibbonButton icon={FileText} label={t('ribbon.home.toWord')} disabled={!hasDoc} onClick={() => void convertActions.toOffice('docx')} />
+        <RibbonButton
+          icon={Combine}
+          label={t('ribbon.home.combine')}
+          disabled={!hasDoc}
+          onClick={() => void pageActions.combine()}
+        />
+        <RibbonButton
+          icon={FileText}
+          label={t('ribbon.home.toWord')}
+          disabled={!hasDoc}
+          onClick={() => void convertActions.toOffice('docx')}
+        />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.markup')}>
-        <RibbonButton icon={Highlighter} label={t('ribbon.home.highlight')} disabled={!hasDoc} active={tool === 'highlight'} onClick={() => setTool(tool === 'highlight' ? 'hand' : 'highlight')} testId="home-highlight" />
-        <RibbonButton icon={StickyNote} label={t('ribbon.home.note')} disabled={!hasDoc} active={tool === 'note'} onClick={() => setTool(tool === 'note' ? 'hand' : 'note')} testId="home-note" />
+        <RibbonButton
+          icon={Highlighter}
+          label={t('ribbon.home.highlight')}
+          disabled={!hasDoc}
+          active={tool === 'highlight'}
+          onClick={() => setTool(tool === 'highlight' ? 'hand' : 'highlight')}
+          testId="home-highlight"
+        />
+        <RibbonButton
+          icon={StickyNote}
+          label={t('ribbon.home.note')}
+          disabled={!hasDoc}
+          active={tool === 'note'}
+          onClick={() => setTool(tool === 'note' ? 'hand' : 'note')}
+          testId="home-note"
+        />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.find')}>
-        <RibbonButton icon={Search} label={t('ribbon.home.find')} disabled={!hasDoc} active={findOpen} onClick={() => setFindOpen(!findOpen)} testId="home-find" />
+        <RibbonButton
+          icon={Search}
+          label={t('ribbon.home.find')}
+          disabled={!hasDoc}
+          active={findOpen}
+          onClick={() => setFindOpen(!findOpen)}
+          testId="home-find"
+        />
       </RibbonGroup>
     </>
   );

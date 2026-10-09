@@ -170,8 +170,13 @@ export class PdfDocument {
     const m = this.m;
     const writer = m.PDFiumExt_OpenFileWriter();
     try {
-      const incremental = !!options.incremental && !this.redactedObjects && !this.fieldTooltips.size;
-      const ok = m.FPDF_SaveAsCopy(this.handle, writer, incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL);
+      const incremental =
+        !!options.incremental && !this.redactedObjects && !this.fieldTooltips.size;
+      const ok = m.FPDF_SaveAsCopy(
+        this.handle,
+        writer,
+        incremental ? FPDF_INCREMENTAL : FPDF_NO_INCREMENTAL,
+      );
       if (!ok) throw new PdfError('SAVE', 'PDFium could not serialise the document');
       const size = m.PDFiumExt_GetFileWriterSize(writer);
       return withAlloc(m, size, (out) => {
@@ -219,34 +224,46 @@ export class PdfDocument {
   }
 
   /** Kept in memory only, like the password used to open the native document. */
-  rememberPassword(password: string): void { this.passwords.add(password); }
+  rememberPassword(password: string): void {
+    this.passwords.add(password);
+  }
 
   setFieldTooltip(fieldObject: number, text: string): void {
     if (fieldObject <= 0) throw new PdfError('INTERNAL', 'Cannot identify the form field');
     this.fieldTooltips.set(fieldObject, text);
   }
 
-  fieldTooltip(fieldObject: number): string | undefined { return this.fieldTooltips.get(fieldObject); }
+  fieldTooltip(fieldObject: number): string | undefined {
+    return this.fieldTooltips.get(fieldObject);
+  }
 
   private finishSave(bytes: Uint8Array): Uint8Array {
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,
-      mutate: this.fieldTooltips.size ? (pdf) => {
-        const encrypt = stringEncryptor(pdf, [...this.passwords]);
-        const numbers = new Set(pdf.numbers);
-        for (const [num, text] of this.fieldTooltips) {
-          if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
-          const field = pdf.object(num);
-          set(field.value, 'TU', encrypt(text, num, field.gen));
-        }
-        for (const num of pdf.numbers) {
-          const object = pdf.object(num).value;
-          const parent = get(object, 'Parent');
-          const subtype = get(object, 'Subtype');
-          if (subtype?.kind === 'atom' && subtype.raw === '/Widget' && parent?.kind === 'ref' && this.fieldTooltips.has(parent.num)) set(object, 'TU', undefined);
-        }
-      } : undefined,
+      mutate: this.fieldTooltips.size
+        ? (pdf) => {
+            const encrypt = stringEncryptor(pdf, [...this.passwords]);
+            const numbers = new Set(pdf.numbers);
+            for (const [num, text] of this.fieldTooltips) {
+              if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
+              const field = pdf.object(num);
+              set(field.value, 'TU', encrypt(text, num, field.gen));
+            }
+            for (const num of pdf.numbers) {
+              const object = pdf.object(num).value;
+              const parent = get(object, 'Parent');
+              const subtype = get(object, 'Subtype');
+              if (
+                subtype?.kind === 'atom' &&
+                subtype.raw === '/Widget' &&
+                parent?.kind === 'ref' &&
+                this.fieldTooltips.has(parent.num)
+              )
+                set(object, 'TU', undefined);
+            }
+          }
+        : undefined,
     });
   }
 

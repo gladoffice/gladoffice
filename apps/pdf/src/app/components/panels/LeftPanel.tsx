@@ -37,14 +37,20 @@ export function LeftPanel() {
                 onClick={() => toggle(id)}
                 className={clsx(
                   'flex h-8 w-8 items-center justify-center rounded outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-                  panel === id ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:bg-slate-200',
+                  panel === id
+                    ? 'bg-white text-blue-700 shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-200',
                 )}
               >
                 <Icon size={17} />
               </button>
             </Tooltip.Trigger>
             <Tooltip.Portal>
-              <Tooltip.Content side="right" sideOffset={6} className="z-50 rounded bg-slate-900 px-2 py-1 text-xs text-white">
+              <Tooltip.Content
+                side="right"
+                sideOffset={6}
+                className="z-50 rounded bg-slate-900 px-2 py-1 text-xs text-white"
+              >
                 {t(key)}
               </Tooltip.Content>
             </Tooltip.Portal>
@@ -52,7 +58,12 @@ export function LeftPanel() {
         ))}
       </div>
       {panel && (
-        <div className={clsx('flex flex-col', panel === 'pages' ? 'w-[168px]' : panel === 'comments' ? 'w-[300px]' : 'w-[240px]')}>
+        <div
+          className={clsx(
+            'flex flex-col',
+            panel === 'pages' ? 'w-[168px]' : panel === 'comments' ? 'w-[300px]' : 'w-[240px]',
+          )}
+        >
           <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
             {t(PANELS.find((p) => p.id === panel)?.key ?? 'panels.pages')}
           </div>

@@ -14,7 +14,11 @@ export function Toasts() {
           onClick={() => dismiss(t.id)}
           className={clsx(
             'pointer-events-auto max-w-sm rounded-md px-3 py-2 text-left text-[13px] text-white shadow-lg',
-            t.kind === 'error' ? 'bg-red-600' : t.kind === 'success' ? 'bg-emerald-600' : 'bg-slate-800',
+            t.kind === 'error'
+              ? 'bg-red-600'
+              : t.kind === 'success'
+                ? 'bg-emerald-600'
+                : 'bg-slate-800',
           )}
         >
           {t.message}

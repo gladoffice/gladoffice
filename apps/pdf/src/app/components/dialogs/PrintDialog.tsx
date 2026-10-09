@@ -15,7 +15,12 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
     await printPages(pages, Number(quality));
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.print.title')} testId="print-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.print.title')}
+      testId="print-dialog"
+    >
       <div className="flex flex-col gap-3">
         <PageScopeField value={scope} onChange={setScope} />
         <Field label={t('dialogs.print.quality')}>
@@ -33,7 +38,12 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       </div>
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!pages?.length} onClick={() => void submit()} testId="print-submit">
+        <Button
+          variant="primary"
+          disabled={!pages?.length}
+          onClick={() => void submit()}
+          testId="print-submit"
+        >
           {t('dialogs.print.submit')}
         </Button>
       </ModalButtons>

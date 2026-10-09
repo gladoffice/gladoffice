@@ -1,11 +1,11 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { Page } from "@/engine/text/model/Page";
-import type { TextRun } from "@/engine/text/model/TextRun";
-import { writeUtf16 } from "@/engine/text/pdfiumShim";
-import { collectMemberPtrs } from "@/engine/text/commands/editTextHelpers";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { Page } from '@/engine/text/model/Page';
+import type { TextRun } from '@/engine/text/model/TextRun';
+import { writeUtf16 } from '@/engine/text/pdfiumShim';
+import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 
 // Narrowest base-14 glyph ("i") is ~0.22em, so ink well under ~0.15em per
 // visible char means the font produced .notdef / zero-width filler.
@@ -42,7 +42,7 @@ export class PdfiumTextWriter {
       return true;
     }
     const width = Math.max(0, bbox.right - bbox.left);
-    const visible = run.text.replace(/\s+/gu, "").length;
+    const visible = run.text.replace(/\s+/gu, '').length;
     const fontSize = run.fontSize > 0 ? run.fontSize : 0;
     if (visible > 0 && fontSize > 0) {
       if (width < visible * fontSize * MIN_INK_EM_PER_CHAR) {
@@ -64,13 +64,7 @@ export class PdfiumTextWriter {
       if (!ptr || seen.has(ptr)) continue;
       seen.add(ptr);
       try {
-        m.FPDFPageObj_SetFillColor(
-          ptr,
-          run.fill.r,
-          run.fill.g,
-          run.fill.b,
-          run.fill.a,
-        );
+        m.FPDFPageObj_SetFillColor(ptr, run.fill.r, run.fill.g, run.fill.b, run.fill.a);
       } catch {
         /* best-effort - stale ptrs silently skipped */
       }
@@ -91,8 +85,8 @@ function measureObjBboxPt(
   try {
     if (!m.FPDFPageObj_GetBounds(objPtr, l, b, r, t)) return null;
     return {
-      left: m.pdfium.getValue(l, "float"),
-      right: m.pdfium.getValue(r, "float"),
+      left: m.pdfium.getValue(l, 'float'),
+      right: m.pdfium.getValue(r, 'float'),
     };
   } finally {
     m.pdfium.wasmExports.free(l);

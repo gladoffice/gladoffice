@@ -21,7 +21,10 @@ function readAction(doc: PdfDocument, action: number): Pick<Bookmark, 'pageIndex
   const m = doc.m;
   const type = m.FPDFAction_GetType(action);
   if (type === PDFACTION_URI) {
-    return { pageIndex: null, uri: readUtf8(m, (buf, len) => m.FPDFAction_GetURIPath(doc.handle, action, buf, len)) };
+    return {
+      pageIndex: null,
+      uri: readUtf8(m, (buf, len) => m.FPDFAction_GetURIPath(doc.handle, action, buf, len)),
+    };
   }
   if (type === PDFACTION_GOTO) {
     const dest = m.FPDFAction_GetDest(doc.handle, action);
@@ -85,6 +88,7 @@ function writeNode(doc: PdfDocument, parent: number, node: Bookmark): void {
 
 /** Replace the whole outline. */
 export function writeBookmarks(doc: PdfDocument, list: Bookmark[]): void {
-  if (!doc.m.EPDFBookmark_Clear(doc.handle)) throw new PdfError('INTERNAL', 'EPDFBookmark_Clear failed');
+  if (!doc.m.EPDFBookmark_Clear(doc.handle))
+    throw new PdfError('INTERNAL', 'EPDFBookmark_Clear failed');
   for (const node of list) writeNode(doc, 0, node);
 }

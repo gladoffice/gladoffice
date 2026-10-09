@@ -16,7 +16,13 @@ export interface RenderedPage {
 }
 
 /** Render pages at `dpi`, handing each bitmap to `onPage` (for a custom encoder). */
-export async function renderPages(doc: PdfDocument, pages: number[], dpi: number, onPage: (page: RenderedPage) => Promise<void> | void, onProgress?: (done: number, total: number) => void): Promise<void> {
+export async function renderPages(
+  doc: PdfDocument,
+  pages: number[],
+  dpi: number,
+  onPage: (page: RenderedPage) => Promise<void> | void,
+  onProgress?: (done: number, total: number) => void,
+): Promise<void> {
   const scale = dpi / 72;
   for (let k = 0; k < pages.length; k++) {
     const i = pages[k]!;
@@ -27,14 +33,24 @@ export async function renderPages(doc: PdfDocument, pages: number[], dpi: number
 }
 
 /** Render pages to PNG files named `<base>-<n>.png`. */
-export async function renderPagesToPng(doc: PdfDocument, pages: number[], dpi: number, base = 'page', onProgress?: (done: number, total: number) => void): Promise<OutputFile[]> {
+export async function renderPagesToPng(
+  doc: PdfDocument,
+  pages: number[],
+  dpi: number,
+  base = 'page',
+  onProgress?: (done: number, total: number) => void,
+): Promise<OutputFile[]> {
   const out: OutputFile[] = [];
   await renderPages(
     doc,
     pages,
     dpi,
     async (p) => {
-      const png = await encodeRgbaAsPng({ rgba: new Uint8Array(p.rgba.buffer, p.rgba.byteOffset, p.rgba.byteLength), width: p.width, height: p.height });
+      const png = await encodeRgbaAsPng({
+        rgba: new Uint8Array(p.rgba.buffer, p.rgba.byteOffset, p.rgba.byteLength),
+        width: p.width,
+        height: p.height,
+      });
       out.push({ name: `${base}-${p.pageIndex + 1}.png`, bytes: png });
     },
     onProgress,

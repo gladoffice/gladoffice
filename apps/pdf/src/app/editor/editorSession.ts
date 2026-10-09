@@ -23,8 +23,13 @@ let pendingTextEdits: Promise<boolean> | null = null;
 export function withTextFonts(text: string, edit: () => void, supportedText = ''): void {
   const doc = editorStore.document;
   if (!doc) return;
-  const needsFont = [...text].some((ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch));
-  if (!pendingTextEdits && (!needsFont || [...text].every((ch) => /\s/u.test(ch) || fallbackFontFor(ch)))) {
+  const needsFont = [...text].some(
+    (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
+  );
+  if (
+    !pendingTextEdits &&
+    (!needsFont || [...text].every((ch) => /\s/u.test(ch) || fallbackFontFor(ch)))
+  ) {
     edit();
     return;
   }
@@ -38,9 +43,19 @@ export function withTextFonts(text: string, edit: () => void, supportedText = ''
     edit();
     return true;
   })().catch((error: unknown) => {
-    if (editorStore.document === doc) ui.showError(i18next.t('dialogs.error.title'), error instanceof FallbackFontError
-      ? i18next.t(error.reason === 'download' ? 'dialogs.error.fontDownload' : 'dialogs.error.fontCoverage')
-      : error instanceof Error ? error.message : String(error));
+    if (editorStore.document === doc)
+      ui.showError(
+        i18next.t('dialogs.error.title'),
+        error instanceof FallbackFontError
+          ? i18next.t(
+              error.reason === 'download'
+                ? 'dialogs.error.fontDownload'
+                : 'dialogs.error.fontCoverage',
+            )
+          : error instanceof Error
+            ? error.message
+            : String(error),
+      );
     return false;
   });
   const tracked = work.finally(() => {

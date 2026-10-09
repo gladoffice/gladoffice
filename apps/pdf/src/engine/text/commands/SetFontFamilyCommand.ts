@@ -1,25 +1,25 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import {
   cloneParagraphLineSlot,
   type ParagraphLineSlot,
   type TextRun,
-} from "@/engine/text/model/TextRun";
+} from '@/engine/text/model/TextRun';
 import {
   collectContainersByPtr,
   collectMemberPtrs,
   emitRunLines,
   planLineOrigins,
   removeMemberPtrs,
-} from "@/engine/text/commands/editTextHelpers";
-import { deviceFontEmitCount } from "@/engine/text/util/deviceFontEmbed";
+} from '@/engine/text/commands/editTextHelpers';
+import { deviceFontEmitCount } from '@/engine/text/util/deviceFontEmbed';
 
 // Re-emit a run's text in another family: PDFium has no SetFont accessor.
 // Device fonts embed when pre-warmed, else the nearest standard face.
 export class SetFontFamilyCommand implements Command {
-  readonly type = "set-font-family";
+  readonly type = 'set-font-family';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly nextFamily: string;
@@ -51,19 +51,10 @@ export class SetFontFamilyCommand implements Command {
     }
 
     // Detach every original object so the page stops painting them.
-    removeMemberPtrs(
-      m,
-      page,
-      this.prevMemberPtrs,
-      collectContainersByPtr(run),
-      run.containerPtr,
-    );
+    removeMemberPtrs(m, page, this.prevMemberPtrs, collectContainersByPtr(run), run.containerPtr);
 
     // Re-emit one base-14 object per visual line at descending baselines.
-    const lineHeight =
-      run.paragraphLineHeight > 0
-        ? run.paragraphLineHeight
-        : run.fontSize * 1.2;
+    const lineHeight = run.paragraphLineHeight > 0 ? run.paragraphLineHeight : run.fontSize * 1.2;
     // Prefer per-line SLOT ranges: run.text joins SOFT-wrapped lines with
     // separators a \n split can't see. Baseline stepping for the fallback case
     // comes from planLineOrigins so it cannot drift from EditTextCommand's.
@@ -76,11 +67,8 @@ export class SetFontFamilyCommand implements Command {
         })()
       : slots.map((s) => ({
           text: run.text
-            .slice(
-              Math.max(0, s.startChar),
-              Math.min(run.text.length, s.endChar),
-            )
-            .replace(/[\r\n]+$/, ""),
+            .slice(Math.max(0, s.startChar), Math.min(run.text.length, s.endChar))
+            .replace(/[\r\n]+$/, ''),
           x: s.matrixE,
           y: s.baselineY,
         }));
@@ -125,9 +113,8 @@ export class SetFontFamilyCommand implements Command {
     run.pdfiumObjPtr = lineAnchors.find((p) => p) ?? leaf[0];
     // `device:` marks glyphs from an embedded device font; a substituted run
     // keeps `base14:`, so nothing keying off that prefix changes meaning.
-    const embedded =
-      deviceFontEmitCount(doc, this.nextFamily) > deviceEmitsBefore;
-    run.fontId = `${embedded ? "device" : "base14"}:${this.nextFamily}`;
+    const embedded = deviceFontEmitCount(doc, this.nextFamily) > deviceEmitsBefore;
+    run.fontId = `${embedded ? 'device' : 'base14'}:${this.nextFamily}`;
     run.fontSubset = false;
     // Reset ALL model bookkeeping to the freshly-emitted objects so later
     // commands act on the live objects, not the removed originals.
@@ -176,8 +163,8 @@ export class SetFontFamilyCommand implements Command {
   }
 
   private reinsertOriginals(
-    m: import("@embedpdf/pdfium").WrappedPdfiumModule,
-    page: import("@/engine/text/model/Page").Page,
+    m: import('@embedpdf/pdfium').WrappedPdfiumModule,
+    page: import('@/engine/text/model/Page').Page,
   ): void {
     for (const ptr of this.prevMemberPtrs) {
       if (!ptr) continue;

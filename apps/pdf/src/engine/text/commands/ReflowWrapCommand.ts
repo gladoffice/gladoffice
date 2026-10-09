@@ -1,15 +1,12 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type {
-  ParagraphLineSlot,
-  TextRun,
-} from "@/engine/text/model/TextRun";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import { readUtf16 } from "@/engine/text/pdfiumShim";
-import { rotationFromMatrix } from "@/engine/text/commands/editTextHelpers";
-import { transformObject } from "@/engine/text/util/objectTransform";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { readUtf16 } from '@/engine/text/pdfiumShim';
+import { rotationFromMatrix } from '@/engine/text/commands/editTextHelpers';
+import { transformObject } from '@/engine/text/util/objectTransform';
 
 /** Reflow a text run's EXISTING glyph objects to fit within `maxWidthPt`. */
 
@@ -50,7 +47,7 @@ interface RunSnapshot {
 }
 
 export class ReflowWrapCommand implements Command {
-  readonly type = "reflow-wrap";
+  readonly type = 'reflow-wrap';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly maxWidthPt: number;
@@ -88,8 +85,7 @@ export class ReflowWrapCommand implements Command {
     if (leaves.length === 0) return;
 
     const fontSize = run.fontSize > 0 ? run.fontSize : 12;
-    const lineHeight =
-      run.paragraphLineHeight > 0 ? run.paragraphLineHeight : fontSize * 1.2;
+    const lineHeight = run.paragraphLineHeight > 0 ? run.paragraphLineHeight : fontSize * 1.2;
     const startX = Math.min(...leaves.map((l) => l.x));
     const topBaseline = Math.max(...leaves.map((l) => l.baseline));
     // Clamp the wrap width to the page measured from OUR OWN left edge - but
@@ -99,10 +95,7 @@ export class ReflowWrapCommand implements Command {
     // loses its last word: "...carry out various" drops "various" onto a line
     // of its own, on lines the user never touched.
     const rawRightEdge = page.display.cropLeft + page.display.cropWidth;
-    const maxWidth = Math.min(
-      this.maxWidthPt,
-      Math.max(fontSize * 4, rawRightEdge - startX),
-    );
+    const maxWidth = Math.min(this.maxWidthPt, Math.max(fontSize * 4, rawRightEdge - startX));
 
     // Reflow is only NEEDED when some line actually overflows the wrap width.
     {
@@ -165,17 +158,13 @@ export class ReflowWrapCommand implements Command {
     for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
       const w = words[wordIndex];
       const width = w.right - w.x;
-      const wordNonWs = w.glyphs.reduce(
-        (n, g) => n + g.text.replace(/\s+/g, "").length,
-        0,
-      );
+      const wordNonWs = w.glyphs.reduce((n, g) => n + g.text.replace(/\s+/g, '').length, 0);
       const breakCount = hardBreaks.get(cumNonWs) ?? 0;
       const hardBreakHere = breakCount > 0;
       // Consume the entry: a following word contributing zero non-ws chars
       // (a standalone space object) must not re-apply the same break.
       if (hardBreakHere) hardBreaks.delete(cumNonWs);
-      const widthBreak =
-        cursorX > startX && cursorX + width > startX + maxWidth;
+      const widthBreak = cursorX > startX && cursorX + width > startX + maxWidth;
       if (hardBreakHere || widthBreak) {
         // k consecutive newlines = k-1 blank lines + 1 content line; emit
         // empties so an intentional blank line survives reflow.
@@ -275,11 +264,7 @@ export class ReflowWrapCommand implements Command {
 }
 
 /** Read every leaf object's ACTUAL geometry + text straight from PDFium. */
-function extractLeaves(
-  m: WrappedPdfiumModule,
-  textPage: number,
-  run: TextRun,
-): Leaf[] {
+function extractLeaves(m: WrappedPdfiumModule, textPage: number, run: TextRun): Leaf[] {
   let ptrs: number[];
   let containers: number[];
   if (run.paragraphLeafPtrs.length > 0) {
@@ -343,15 +328,12 @@ function groupWords(leaves: Leaf[], gapThreshold: number): Word[] {
 }
 
 /** The non-whitespace char counts at which `text` has a hard "\n" break. */
-function hardBreakNonWsCounts(
-  text: string,
-  softStarts?: boolean[],
-): Map<number, number> {
+function hardBreakNonWsCounts(text: string, softStarts?: boolean[]): Map<number, number> {
   const out = new Map<number, number>();
   let nonWs = 0;
   let lineIndex = 0;
   for (const ch of text) {
-    if (ch === "\n") {
+    if (ch === '\n') {
       lineIndex += 1;
       // A break this command inserted to make the text fit is not the user's,
       // so it must stay re-flowable. Reading it back as forced would freeze the
@@ -405,14 +387,14 @@ function rebuildRunFromLines(
     const mergedFromTexts: string[] = [];
     const mergedFromBounds: Array<{ x: number; right: number }> = [];
     const mergedFromCharStarts: number[] = [];
-    let lineText = "";
+    let lineText = '';
     for (let wi = 0; wi < lineWords.length; wi++) {
       const w = lineWords[wi];
       // Separate words on a line with a single space when neither side
       // already carries one (per-glyph runs often embed trailing spaces).
-      const wText = w.glyphs.map((g) => g.text).join("");
+      const wText = w.glyphs.map((g) => g.text).join('');
       if (wi > 0 && !/\s$/.test(lineText) && !/^\s/.test(wText)) {
-        lineText += " ";
+        lineText += ' ';
       }
       for (const g of w.glyphs) {
         mergedFromPtrs.push(g.ptr);
@@ -442,9 +424,7 @@ function rebuildRunFromLines(
     lineTexts.push(lineText);
     cursorChar += lineText.length + 1; // +1 for "\n"
     memberPtrs.push(lineWords[0]?.glyphs[0]?.ptr ?? 0);
-    memberContainers.push(
-      lineWords[0]?.glyphs[0]?.container ?? run.containerPtr,
-    );
+    memberContainers.push(lineWords[0]?.glyphs[0]?.container ?? run.containerPtr);
     memberFs.push(baseline);
   }
 
@@ -463,19 +443,14 @@ function rebuildRunFromLines(
   // reads NaN), `exact` came back null, and the box kept its pre-edit line
   // count while the stale painted blocks were never replaced. Which breaks the
   // WRAP owns is recorded in paragraphSoftStarts instead.
-  const glyphDerived = lineTexts
-    .map((t, i) => (i === 0 ? t : "\n" + t))
-    .join("");
+  const glyphDerived = lineTexts.map((t, i) => (i === 0 ? t : '\n' + t)).join('');
   // PDFium collapses runs of intra-line spaces in the glyph stream.
-  const stripWs = (s: string): string => s.replace(/\s+/g, "");
-  if (
-    preReflowText.length > 0 &&
-    stripWs(glyphDerived) === stripWs(preReflowText)
-  ) {
+  const stripWs = (s: string): string => s.replace(/\s+/g, '');
+  if (preReflowText.length > 0 && stripWs(glyphDerived) === stripWs(preReflowText)) {
     const preLines = resegmentByLines(lineTexts, preReflowText);
     let cursor = 0;
     for (let i = 0; i < slots.length; i++) {
-      const preLine = preLines[i] ?? "";
+      const preLine = preLines[i] ?? '';
       slots[i].mergedFromCharStarts = slots[i].mergedFromCharStarts.map((cs) =>
         posAtNonWsIndex(preLine, nonWsLen(lineTexts[i].slice(0, cs))),
       );
@@ -483,7 +458,7 @@ function rebuildRunFromLines(
       slots[i].endChar = cursor + preLine.length;
       cursor += preLine.length + (i < slots.length - 1 ? 1 : 0);
     }
-    run.text = preLines.map((t, i) => (i === 0 ? t : "\n" + t)).join("");
+    run.text = preLines.map((t, i) => (i === 0 ? t : '\n' + t)).join('');
   } else {
     run.text = glyphDerived;
   }
@@ -506,10 +481,7 @@ function rebuildRunFromLines(
   };
 }
 
-function readObjBounds(
-  m: WrappedPdfiumModule,
-  ptr: number,
-): { x: number; right: number } | null {
+function readObjBounds(m: WrappedPdfiumModule, ptr: number): { x: number; right: number } | null {
   const l = m.pdfium.wasmExports.malloc(4);
   const b = m.pdfium.wasmExports.malloc(4);
   const r = m.pdfium.wasmExports.malloc(4);
@@ -517,8 +489,8 @@ function readObjBounds(
   try {
     if (!m.FPDFPageObj_GetBounds(ptr, l, b, r, t)) return null;
     return {
-      x: m.pdfium.getValue(l, "float"),
-      right: m.pdfium.getValue(r, "float"),
+      x: m.pdfium.getValue(l, 'float'),
+      right: m.pdfium.getValue(r, 'float'),
     };
   } catch {
     return null;
@@ -535,7 +507,7 @@ function readObjBaseline(m: WrappedPdfiumModule, ptr: number): number {
   const buf = m.pdfium.wasmExports.malloc(6 * 4);
   try {
     if (!m.FPDFPageObj_GetMatrix(ptr, buf)) return 0;
-    return m.pdfium.getValue(buf + 20, "float");
+    return m.pdfium.getValue(buf + 20, 'float');
   } catch {
     return 0;
   } finally {
@@ -543,14 +515,10 @@ function readObjBaseline(m: WrappedPdfiumModule, ptr: number): number {
   }
 }
 
-function readObjText(
-  m: WrappedPdfiumModule,
-  textPage: number,
-  ptr: number,
-): string {
+function readObjText(m: WrappedPdfiumModule, textPage: number, ptr: number): string {
   try {
     const len = m.FPDFTextObj_GetText(ptr, textPage, 0, 0);
-    if (len <= 2) return "";
+    if (len <= 2) return '';
     const buf = m.pdfium.wasmExports.malloc(len);
     try {
       m.FPDFTextObj_GetText(ptr, textPage, buf, len);
@@ -559,7 +527,7 @@ function readObjText(
       m.pdfium.wasmExports.free(buf);
     }
   } catch {
-    return "";
+    return '';
   }
 }
 
@@ -623,7 +591,7 @@ function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
 
 /** Count of non-whitespace characters in a string. */
 function nonWsLen(s: string): number {
-  return s.replace(/\s+/g, "").length;
+  return s.replace(/\s+/g, '').length;
 }
 
 // Position in `text` of the `idx`-th (0-based) non-whitespace char;
@@ -641,16 +609,13 @@ function posAtNonWsIndex(text: string, idx: number): number {
 
 // Re-segment `preReflowText` into per-visual-line texts that share the same
 // non-whitespace content as `lineTexts`.
-function resegmentByLines(
-  lineTexts: string[],
-  preReflowText: string,
-): string[] {
+function resegmentByLines(lineTexts: string[], preReflowText: string): string[] {
   const out: string[] = [];
   let cumNw = 0;
   for (const lt of lineTexts) {
     const nw = nonWsLen(lt);
     if (nw === 0) {
-      out.push("");
+      out.push('');
       continue;
     }
     const start = posAtNonWsIndex(preReflowText, cumNw);

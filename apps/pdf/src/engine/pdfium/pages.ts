@@ -58,7 +58,11 @@ export function rotatePages(doc: PdfDocument, indices: number[], quarterTurns: n
   }
 }
 
-function withSource<T>(source: Uint8Array | PdfDocument, password: string | undefined, fn: (src: PdfDocument) => Promise<T> | T): Promise<T> {
+function withSource<T>(
+  source: Uint8Array | PdfDocument,
+  password: string | undefined,
+  fn: (src: PdfDocument) => Promise<T> | T,
+): Promise<T> {
   if (source instanceof PdfDocument) return Promise.resolve(fn(source));
   return PdfDocument.open(source, password).then(async (src) => {
     try {
@@ -86,7 +90,8 @@ export async function importPages(
   return withSource(source, password, (src) => {
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     for (const i of list) {
-      if (i < 0 || i >= src.pageCount) throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
+      if (i < 0 || i >= src.pageCount)
+        throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
     }
     if (list.length === 0) return 0;
     doc.releaseAllPages();
@@ -149,22 +154,33 @@ export function saveHandle(doc: PdfDocument, handle: number): Uint8Array {
     const size = m.PDFiumExt_GetFileWriterSize(writer);
     return withAlloc(m, size, (buf) => {
       m.PDFiumExt_GetFileWriterData(writer, buf, size);
-      return closeXrefGaps(new Uint8Array(
-        (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
-        buf,
-        size,
-      ).slice());
+      return closeXrefGaps(
+        new Uint8Array(
+          (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+          buf,
+          size,
+        ).slice(),
+      );
     });
   } finally {
     m.PDFiumExt_CloseFileWriter(writer);
   }
 }
 
-function readBox(doc: PdfDocument, page: number, getter: (page: number, l: number, b: number, r: number, t: number) => boolean): Box | null {
+function readBox(
+  doc: PdfDocument,
+  page: number,
+  getter: (page: number, l: number, b: number, r: number, t: number) => boolean,
+): Box | null {
   const m = doc.m;
   return withAlloc(m, 16, (ptr) => {
     if (!getter(page, ptr, ptr + 4, ptr + 8, ptr + 12)) return null;
-    return { left: readF32(m, ptr), bottom: readF32(m, ptr + 4), right: readF32(m, ptr + 8), top: readF32(m, ptr + 12) };
+    return {
+      left: readF32(m, ptr),
+      bottom: readF32(m, ptr + 4),
+      right: readF32(m, ptr + 8),
+      top: readF32(m, ptr + 12),
+    };
   });
 }
 
@@ -211,7 +227,10 @@ export function clearCropBox(doc: PdfDocument, indices: number[]): void {
  */
 export function parsePageRanges(text: string, pageCount: number): number[] | null {
   const out: number[] = [];
-  const parts = text.split(',').map((p) => p.trim()).filter(Boolean);
+  const parts = text
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length === 0) return null;
   for (const part of parts) {
     const m = /^(\d+)?\s*(-\s*(\d+)?)?$/.exec(part);
@@ -227,7 +246,11 @@ export function parsePageRanges(text: string, pageCount: number): number[] | nul
 }
 
 /** Split into several documents, one per range (0-based index arrays). */
-export async function splitByRanges(bytes: Uint8Array, ranges: number[][], password?: string): Promise<Uint8Array[]> {
+export async function splitByRanges(
+  bytes: Uint8Array,
+  ranges: number[][],
+  password?: string,
+): Promise<Uint8Array[]> {
   const doc = await PdfDocument.open(bytes, password);
   try {
     const out: Uint8Array[] = [];

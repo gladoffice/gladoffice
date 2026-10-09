@@ -3,7 +3,15 @@ import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
-import { createImageObject, createRectObject, createTextObjects, objectsBounds, type Base14, type ImageSource, type RGBA } from './objects';
+import {
+  createImageObject,
+  createRectObject,
+  createTextObjects,
+  objectsBounds,
+  type Base14,
+  type ImageSource,
+  type RGBA,
+} from './objects';
 
 export const ANNOT = {
   UNKNOWN: 0,
@@ -48,7 +56,18 @@ const DA_FONT: Record<Base14, number> = {
   'Times-Bold': 9,
   'Times-Italic': 11,
 };
-export const LINE_ENDING = { None: 0, Square: 1, Circle: 2, Diamond: 3, OpenArrow: 4, ClosedArrow: 5, Butt: 6, ROpenArrow: 7, RClosedArrow: 8, Slash: 9 } as const;
+export const LINE_ENDING = {
+  None: 0,
+  Square: 1,
+  Circle: 2,
+  Diamond: 3,
+  OpenArrow: 4,
+  ClosedArrow: 5,
+  Butt: 6,
+  ROpenArrow: 7,
+  RClosedArrow: 8,
+  Slash: 9,
+} as const;
 
 export interface Point {
   x: number;
@@ -104,12 +123,27 @@ export type AnnotationSpec = BaseSpec &
   (
     | { subtype: 9 | 10 | 11 | 12; quads: Rect[] }
     | { subtype: 1; rect: Rect; icon?: string }
-    | { subtype: 3; rect: Rect; fontSize: number; font?: Base14; textColor?: RGB; align?: 0 | 1 | 2; callout?: Point[] }
+    | {
+        subtype: 3;
+        rect: Rect;
+        fontSize: number;
+        font?: Base14;
+        textColor?: RGB;
+        align?: 0 | 1 | 2;
+        callout?: Point[];
+      }
     | { subtype: 5 | 6; rect: Rect }
     | { subtype: 4; start: Point; end: Point; endings?: [number, number] }
     | { subtype: 7 | 8; vertices: Point[]; endings?: [number, number] }
     | { subtype: 15; paths: Point[][] }
-    | { subtype: 13; rect: Rect; image?: ImageSource; text?: string; stampColor?: RGB; font?: Base14 }
+    | {
+        subtype: 13;
+        rect: Rect;
+        image?: ImageSource;
+        text?: string;
+        stampColor?: RGB;
+        font?: Base14;
+      }
   );
 
 export interface AnnotationPatch {
@@ -134,7 +168,10 @@ function pdfDate(d = new Date()): string {
 }
 
 export function newAnnotName(): string {
-  const hex = () => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0');
+  const hex = () =>
+    Math.floor(Math.random() * 0xffffffff)
+      .toString(16)
+      .padStart(8, '0');
   return `otp-${hex()}-${hex()}`;
 }
 
@@ -181,12 +218,16 @@ function readStrokeWidth(doc: PdfDocument, annot: number): number {
     return style > 0 ? readF32(m, p) : -1;
   });
   if (bs >= 0) return bs;
-  return withAlloc(m, 12, (p) => (m.FPDFAnnot_GetBorder(annot, p, p + 4, p + 8) ? readF32(m, p + 8) : 1));
+  return withAlloc(m, 12, (p) =>
+    m.FPDFAnnot_GetBorder(annot, p, p + 4, p + 8) ? readF32(m, p + 8) : 1,
+  );
 }
 
 function pointsToHeap(doc: PdfDocument, pts: Point[]): { ptr: number; count: number } {
   const m = doc.m;
-  const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(Math.max(8, pts.length * 8));
+  const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(
+    Math.max(8, pts.length * 8),
+  );
   pts.forEach((p, i) => {
     writeF32(m, ptr + i * 8, p.x);
     writeF32(m, ptr + i * 8 + 4, p.y);
@@ -196,13 +237,19 @@ function pointsToHeap(doc: PdfDocument, pts: Point[]): { ptr: number; count: num
 
 function readPoints(doc: PdfDocument, ptr: number, count: number): Point[] {
   const out: Point[] = [];
-  for (let i = 0; i < count; i++) out.push({ x: readF32(doc.m, ptr + i * 8), y: readF32(doc.m, ptr + i * 8 + 4) });
+  for (let i = 0; i < count; i++)
+    out.push({ x: readF32(doc.m, ptr + i * 8), y: readF32(doc.m, ptr + i * 8 + 4) });
   return out;
 }
 
 function unionRect(rects: Rect[]): Rect {
   return rects.reduce(
-    (acc, r) => ({ left: Math.min(acc.left, r.left), bottom: Math.min(acc.bottom, r.bottom), right: Math.max(acc.right, r.right), top: Math.max(acc.top, r.top) }),
+    (acc, r) => ({
+      left: Math.min(acc.left, r.left),
+      bottom: Math.min(acc.bottom, r.bottom),
+      right: Math.max(acc.right, r.right),
+      top: Math.max(acc.top, r.top),
+    }),
     { left: Infinity, bottom: Infinity, right: -Infinity, top: -Infinity },
   );
 }
@@ -210,11 +257,21 @@ function unionRect(rects: Rect[]): Rect {
 function boundsOf(points: Point[], pad = 0): Rect {
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
-  return { left: Math.min(...xs) - pad, bottom: Math.min(...ys) - pad, right: Math.max(...xs) + pad, top: Math.max(...ys) + pad };
+  return {
+    left: Math.min(...xs) - pad,
+    bottom: Math.min(...ys) - pad,
+    right: Math.max(...xs) + pad,
+    top: Math.max(...ys) + pad,
+  };
 }
 
 /** Run `fn` with an annotation handle by index, closing it afterwards. */
-export function withAnnot<T>(doc: PdfDocument, pageIndex: number, index: number, fn: (annot: number) => T): T {
+export function withAnnot<T>(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  fn: (annot: number) => T,
+): T {
   const page = doc.page(pageIndex);
   const annot = doc.m.FPDFPage_GetAnnot(page, index);
   if (!annot) throw new PdfError('NOT_FOUND', `No annotation ${index} on page ${pageIndex + 1}`);
@@ -255,7 +312,9 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
       const icon = str(doc, annot, 'Name');
       if (icon) info.iconName = icon;
     }
-    if ([ANNOT.HIGHLIGHT, ANNOT.UNDERLINE, ANNOT.SQUIGGLY, ANNOT.STRIKEOUT].includes(subtype as 9)) {
+    if (
+      [ANNOT.HIGHLIGHT, ANNOT.UNDERLINE, ANNOT.SQUIGGLY, ANNOT.STRIKEOUT].includes(subtype as 9)
+    ) {
       const n = m.FPDFAnnot_CountAttachmentPoints(annot);
       const quads: Rect[] = [];
       withAlloc(m, 32, (q) => {
@@ -263,7 +322,12 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
           if (!m.FPDFAnnot_GetAttachmentPoints(annot, i, q)) continue;
           const xs = [0, 2, 4, 6].map((k) => readF32(m, q + k * 4));
           const ys = [1, 3, 5, 7].map((k) => readF32(m, q + k * 4));
-          quads.push({ left: Math.min(...xs), bottom: Math.min(...ys), right: Math.max(...xs), top: Math.max(...ys) });
+          quads.push({
+            left: Math.min(...xs),
+            bottom: Math.min(...ys),
+            right: Math.max(...xs),
+            top: Math.max(...ys),
+          });
         }
       });
       info.quads = quads;
@@ -312,13 +376,21 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
 }
 
 /** Every annotation on the page except widgets and popups (those have their own tools). */
-export function readAnnotations(doc: PdfDocument, pageIndex: number, includeAll = false): AnnotationInfo[] {
+export function readAnnotations(
+  doc: PdfDocument,
+  pageIndex: number,
+  includeAll = false,
+): AnnotationInfo[] {
   const page = doc.page(pageIndex);
   const n = doc.m.FPDFPage_GetAnnotCount(page);
   const out: AnnotationInfo[] = [];
   for (let i = 0; i < n; i++) {
     const info = readAnnotation(doc, pageIndex, i);
-    if (!includeAll && (info.subtype === ANNOT.WIDGET || info.subtype === ANNOT.POPUP || info.subtype === ANNOT.LINK)) continue;
+    if (
+      !includeAll &&
+      (info.subtype === ANNOT.WIDGET || info.subtype === ANNOT.POPUP || info.subtype === ANNOT.LINK)
+    )
+      continue;
     out.push(info);
   }
   return out;
@@ -334,7 +406,8 @@ function applyBase(doc: PdfDocument, annot: number, spec: BaseSpec): void {
   setStr(doc, annot, 'M', now);
   setStr(doc, annot, 'CreationDate', now);
   m.FPDFAnnot_SetFlags(annot, spec.flags ?? FLAG_PRINT);
-  if (spec.opacity !== undefined) m.EPDFAnnot_SetOpacity(annot, Math.round(Math.max(0, Math.min(1, spec.opacity)) * 255));
+  if (spec.opacity !== undefined)
+    m.EPDFAnnot_SetOpacity(annot, Math.round(Math.max(0, Math.min(1, spec.opacity)) * 255));
 }
 
 function applyQuads(doc: PdfDocument, annot: number, quads: Rect[]): void {
@@ -344,35 +417,64 @@ function applyQuads(doc: PdfDocument, annot: number, quads: Rect[]): void {
       // Quad order for text markup: upper-left, upper-right, lower-left, lower-right.
       const pts = [r.left, r.top, r.right, r.top, r.left, r.bottom, r.right, r.bottom];
       pts.forEach((v, k) => writeF32(m, q + k * 4, v));
-      if (!m.FPDFAnnot_AppendAttachmentPoints(annot, q)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendAttachmentPoints failed');
+      if (!m.FPDFAnnot_AppendAttachmentPoints(annot, q))
+        throw new PdfError('INTERNAL', 'FPDFAnnot_AppendAttachmentPoints failed');
     }
   });
 }
 
 /** Built-in stamp look: rounded frame + bold text in the stamp colour. */
-function buildTextStamp(doc: PdfDocument, pageIndex: number, annot: number, rect: Rect, text: string, color: RGB, font: Base14): void {
+function buildTextStamp(
+  doc: PdfDocument,
+  pageIndex: number,
+  annot: number,
+  rect: Rect,
+  text: string,
+  color: RGB,
+  font: Base14,
+): void {
   const m = doc.m;
   const w = rect.right - rect.left;
   const h = rect.top - rect.bottom;
   const stroke: RGBA = { ...color, a: 255 };
-  const frame = createRectObject(doc, rect.left + 1.5, rect.bottom + 1.5, w - 3, h - 3, { stroke, strokeWidth: 2 });
-  if (!m.FPDFAnnot_AppendObject(annot, frame)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
+  const frame = createRectObject(doc, rect.left + 1.5, rect.bottom + 1.5, w - 3, h - 3, {
+    stroke,
+    strokeWidth: 2,
+  });
+  if (!m.FPDFAnnot_AppendObject(annot, frame))
+    throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
   // Size the text to fit the frame with some padding.
   let size = h * 0.55;
-  let objects = createTextObjects(doc, text, { font, size, color: stroke }, { x: 0, y: 0, anchor: 'left' });
+  let objects = createTextObjects(
+    doc,
+    text,
+    { font, size, color: stroke },
+    { x: 0, y: 0, anchor: 'left' },
+  );
   if (objects.length) {
     const bounds = objectsBounds(doc, objects);
     const width = bounds.right - bounds.left;
     for (const obj of objects) m.FPDFPageObj_Destroy(obj);
     if (width > 0) size = Math.min(size, (size * (w - 16)) / width);
-    objects = createTextObjects(doc, text, { font, size, color: stroke }, { x: rect.left + w / 2, y: rect.bottom + h / 2, anchor: 'center', vertical: 'middle' });
-    for (const obj of objects) if (!m.FPDFAnnot_AppendObject(annot, obj)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
+    objects = createTextObjects(
+      doc,
+      text,
+      { font, size, color: stroke },
+      { x: rect.left + w / 2, y: rect.bottom + h / 2, anchor: 'center', vertical: 'middle' },
+    );
+    for (const obj of objects)
+      if (!m.FPDFAnnot_AppendObject(annot, obj))
+        throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
   }
   void pageIndex;
 }
 
 /** Create an annotation on a page. Returns its index. */
-export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: AnnotationSpec): number {
+export function createAnnotation(
+  doc: PdfDocument,
+  pageIndex: number,
+  spec: AnnotationSpec,
+): number {
   const m = doc.m;
   const page = doc.page(pageIndex);
   const annot = m.EPDFPage_CreateAnnot(page, spec.subtype);
@@ -394,7 +496,12 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
       case ANNOT.TEXT: {
         // A sticky note keeps a fixed icon size regardless of the rect handed in.
         const r = spec.rect;
-        writeAnnotRect(doc, annot, { left: r.left, bottom: r.top - 20, right: r.left + 20, top: r.top });
+        writeAnnotRect(doc, annot, {
+          left: r.left,
+          bottom: r.top - 20,
+          right: r.left + 20,
+          top: r.top,
+        });
         setStr(doc, annot, 'Name', spec.icon ?? 'Comment');
         setColor(doc, annot, COLOR_STROKE, spec.color ?? { r: 255, g: 210, b: 0 });
         m.EPDFAnnot_GenerateAppearance(annot);
@@ -406,7 +513,14 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
         setColor(doc, annot, COLOR_STROKE, spec.color ?? null);
         setColor(doc, annot, COLOR_INTERIOR, spec.interiorColor ?? null);
         const tc = spec.textColor ?? { r: 0, g: 0, b: 0 };
-        m.EPDFAnnot_SetDefaultAppearance(annot, DA_FONT[spec.font ?? 'Helvetica'], spec.fontSize, tc.r, tc.g, tc.b);
+        m.EPDFAnnot_SetDefaultAppearance(
+          annot,
+          DA_FONT[spec.font ?? 'Helvetica'],
+          spec.fontSize,
+          tc.r,
+          tc.g,
+          tc.b,
+        );
         setColor(doc, annot, COLOR_TEXT, tc);
         m.EPDFAnnot_SetTextAlignment(annot, spec.align ?? 0);
         if (spec.callout && spec.callout.length >= 2) {
@@ -437,10 +551,19 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
           writeF32(m, buf + 12, spec.end.y);
           m.EPDFAnnot_SetLine(annot, buf, buf + 8);
         });
-        m.EPDFAnnot_SetLineEndings(annot, spec.endings?.[0] ?? LINE_ENDING.None, spec.endings?.[1] ?? LINE_ENDING.None);
+        m.EPDFAnnot_SetLineEndings(
+          annot,
+          spec.endings?.[0] ?? LINE_ENDING.None,
+          spec.endings?.[1] ?? LINE_ENDING.None,
+        );
         m.EPDFAnnot_SetBorderStyle(annot, 1, width);
         setColor(doc, annot, COLOR_STROKE, spec.color ?? { r: 255, g: 0, b: 0 });
-        setColor(doc, annot, COLOR_INTERIOR, spec.interiorColor ?? spec.color ?? { r: 255, g: 0, b: 0 });
+        setColor(
+          doc,
+          annot,
+          COLOR_INTERIOR,
+          spec.interiorColor ?? spec.color ?? { r: 255, g: 0, b: 0 },
+        );
         m.EPDFAnnot_GenerateAppearance(annot);
         break;
       }
@@ -451,7 +574,11 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
         m.EPDFAnnot_SetVertices(annot, ptr, count);
         free(m, ptr);
         if (spec.subtype === ANNOT.POLYLINE) {
-          m.EPDFAnnot_SetLineEndings(annot, spec.endings?.[0] ?? LINE_ENDING.None, spec.endings?.[1] ?? LINE_ENDING.None);
+          m.EPDFAnnot_SetLineEndings(
+            annot,
+            spec.endings?.[0] ?? LINE_ENDING.None,
+            spec.endings?.[1] ?? LINE_ENDING.None,
+          );
         }
         m.EPDFAnnot_SetBorderStyle(annot, 1, width);
         setColor(doc, annot, COLOR_STROKE, spec.color ?? { r: 255, g: 0, b: 0 });
@@ -461,7 +588,8 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
       }
       case ANNOT.INK: {
         const all = spec.paths.flat();
-        if (all.length === 0) throw new PdfError('INVALID_ARGUMENT', 'Ink needs at least one point');
+        if (all.length === 0)
+          throw new PdfError('INVALID_ARGUMENT', 'Ink needs at least one point');
         writeAnnotRect(doc, annot, boundsOf(all, width + 2));
         for (const path of spec.paths) {
           if (!path.length) continue;
@@ -479,18 +607,38 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
         writeAnnotRect(doc, annot, spec.rect);
         const r = spec.rect;
         if (spec.image) {
-          const obj = createImageObject(doc, pageIndex, spec.image, r.left, r.bottom, r.right - r.left, r.top - r.bottom);
-          if (!m.FPDFAnnot_AppendObject(annot, obj)) throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
+          const obj = createImageObject(
+            doc,
+            pageIndex,
+            spec.image,
+            r.left,
+            r.bottom,
+            r.right - r.left,
+            r.top - r.bottom,
+          );
+          if (!m.FPDFAnnot_AppendObject(annot, obj))
+            throw new PdfError('INTERNAL', 'FPDFAnnot_AppendObject failed');
           if (spec.name === undefined) setStr(doc, annot, 'Name', '#Image');
         } else {
           const text = spec.text ?? 'DRAFT';
-          buildTextStamp(doc, pageIndex, annot, r, text, spec.stampColor ?? { r: 200, g: 0, b: 0 }, spec.font ?? 'Helvetica-Bold');
+          buildTextStamp(
+            doc,
+            pageIndex,
+            annot,
+            r,
+            text,
+            spec.stampColor ?? { r: 200, g: 0, b: 0 },
+            spec.font ?? 'Helvetica-Bold',
+          );
           setStr(doc, annot, 'Name', `#${text.replace(/\s+/g, '')}`);
         }
         break;
       }
       default:
-        throw new PdfError('UNSUPPORTED', `Unsupported annotation subtype ${(spec as { subtype: number }).subtype}`);
+        throw new PdfError(
+          'UNSUPPORTED',
+          `Unsupported annotation subtype ${(spec as { subtype: number }).subtype}`,
+        );
     }
     return m.FPDFPage_GetAnnotIndex(page, annot);
   } finally {
@@ -498,7 +646,12 @@ export function createAnnotation(doc: PdfDocument, pageIndex: number, spec: Anno
   }
 }
 
-export function updateAnnotation(doc: PdfDocument, pageIndex: number, index: number, patch: AnnotationPatch): void {
+export function updateAnnotation(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  patch: AnnotationPatch,
+): void {
   const m = doc.m;
   withAnnot(doc, pageIndex, index, (annot) => {
     const subtype = m.FPDFAnnot_GetSubtype(annot);
@@ -508,20 +661,46 @@ export function updateAnnotation(doc: PdfDocument, pageIndex: number, index: num
     if (patch.flags !== undefined) m.FPDFAnnot_SetFlags(annot, patch.flags);
     setColor(doc, annot, COLOR_STROKE, patch.color);
     setColor(doc, annot, COLOR_INTERIOR, patch.interiorColor);
-    if (patch.opacity !== undefined) m.EPDFAnnot_SetOpacity(annot, Math.round(Math.max(0, Math.min(1, patch.opacity)) * 255));
+    if (patch.opacity !== undefined)
+      m.EPDFAnnot_SetOpacity(annot, Math.round(Math.max(0, Math.min(1, patch.opacity)) * 255));
     if (patch.strokeWidth !== undefined) m.EPDFAnnot_SetBorderStyle(annot, 1, patch.strokeWidth);
-    if (subtype === ANNOT.FREETEXT && (patch.fontSize !== undefined || patch.textColor !== undefined)) {
-      const cur = withAlloc(m, 20, (p) => (m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16) ? { font: readI32(m, p), size: readF32(m, p + 4), r: readI32(m, p + 8), g: readI32(m, p + 12), b: readI32(m, p + 16) } : null));
+    if (
+      subtype === ANNOT.FREETEXT &&
+      (patch.fontSize !== undefined || patch.textColor !== undefined)
+    ) {
+      const cur = withAlloc(m, 20, (p) =>
+        m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
+          ? {
+              font: readI32(m, p),
+              size: readF32(m, p + 4),
+              r: readI32(m, p + 8),
+              g: readI32(m, p + 12),
+              b: readI32(m, p + 16),
+            }
+          : null,
+      );
       const font = cur?.font ?? DA_FONT.Helvetica;
       const size = patch.fontSize ?? cur?.size ?? 12;
       const c = patch.textColor ?? (cur ? { r: cur.r, g: cur.g, b: cur.b } : { r: 0, g: 0, b: 0 });
-      m.EPDFAnnot_SetDefaultAppearance(annot, font < 0 ? DA_FONT.Helvetica : font, size, c.r, c.g, c.b);
+      m.EPDFAnnot_SetDefaultAppearance(
+        annot,
+        font < 0 ? DA_FONT.Helvetica : font,
+        size,
+        c.r,
+        c.g,
+        c.b,
+      );
       setColor(doc, annot, COLOR_TEXT, c);
     }
     if (patch.translate) {
       const { dx, dy } = patch.translate;
       const cur = readAnnotRect(doc, annot);
-      const moved = { left: cur.left + dx, bottom: cur.bottom + dy, right: cur.right + dx, top: cur.top + dy };
+      const moved = {
+        left: cur.left + dx,
+        bottom: cur.bottom + dy,
+        right: cur.right + dx,
+        top: cur.top + dy,
+      };
       if (subtype === ANNOT.LINE) {
         withAlloc(m, 16, (buf) => {
           if (m.FPDFAnnot_GetLine(annot, buf, buf + 8)) {
@@ -607,7 +786,8 @@ export function deleteAnnotation(doc: PdfDocument, pageIndex: number, index: num
   const page = doc.page(pageIndex);
   // Take replies with it.
   const name = withAnnot(doc, pageIndex, index, (a) => str(doc, a, 'NM'));
-  if (!doc.m.FPDFPage_RemoveAnnot(page, index)) throw new PdfError('NOT_FOUND', `No annotation ${index}`);
+  if (!doc.m.FPDFPage_RemoveAnnot(page, index))
+    throw new PdfError('NOT_FOUND', `No annotation ${index}`);
   if (name) {
     for (let i = doc.m.FPDFPage_GetAnnotCount(page) - 1; i >= 0; i--) {
       const info = readAnnotation(doc, pageIndex, i);
@@ -617,7 +797,13 @@ export function deleteAnnotation(doc: PdfDocument, pageIndex: number, index: num
 }
 
 /** A reply is a hidden note bound to its parent through /IRT. */
-export function addReply(doc: PdfDocument, pageIndex: number, parentIndex: number, contents: string, author = ''): number {
+export function addReply(
+  doc: PdfDocument,
+  pageIndex: number,
+  parentIndex: number,
+  contents: string,
+  author = '',
+): number {
   const m = doc.m;
   const page = doc.page(pageIndex);
   const parentRect = withAnnot(doc, pageIndex, parentIndex, (a) => readAnnotRect(doc, a));
@@ -625,11 +811,17 @@ export function addReply(doc: PdfDocument, pageIndex: number, parentIndex: numbe
   if (!annot) throw new PdfError('INTERNAL', 'Cannot create reply');
   try {
     applyBase(doc, annot, { contents, author, flags: FLAG_PRINT | FLAG_HIDDEN });
-    writeAnnotRect(doc, annot, { left: parentRect.left, bottom: parentRect.top - 20, right: parentRect.left + 20, top: parentRect.top });
+    writeAnnotRect(doc, annot, {
+      left: parentRect.left,
+      bottom: parentRect.top - 20,
+      right: parentRect.left + 20,
+      top: parentRect.top,
+    });
     setStr(doc, annot, 'Name', 'Comment');
     const parent = m.FPDFPage_GetAnnot(page, parentIndex);
     try {
-      if (!m.EPDFAnnot_SetLinkedAnnot(annot, 'IRT', parent)) throw new PdfError('INTERNAL', 'Cannot link reply');
+      if (!m.EPDFAnnot_SetLinkedAnnot(annot, 'IRT', parent))
+        throw new PdfError('INTERNAL', 'Cannot link reply');
       m.EPDFAnnot_SetReplyType(annot, 1);
     } finally {
       m.FPDFPage_CloseAnnot(parent);

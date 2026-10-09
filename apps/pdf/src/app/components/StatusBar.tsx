@@ -65,7 +65,12 @@ export function StatusBar() {
           </span>
           {dirty && <span className="text-amber-700">{t('status.modified')}</span>}
           {badges.signed && (
-            <button type="button" className="flex items-center gap-1 text-green-700 hover:underline" onClick={() => setLeftPanel('signatures')} data-testid="status-signed">
+            <button
+              type="button"
+              className="flex items-center gap-1 text-green-700 hover:underline"
+              onClick={() => setLeftPanel('signatures')}
+              data-testid="status-signed"
+            >
               <ShieldCheck size={13} /> {t('status.signed')}
             </button>
           )}
@@ -76,7 +81,12 @@ export function StatusBar() {
           )}
           <span className="flex-1" />
           <span className="flex items-center gap-1">
-            <button type="button" aria-label={t('ribbon.home.zoomOut')} onClick={zoomOut} className="rounded p-0.5 hover:bg-slate-200">
+            <button
+              type="button"
+              aria-label={t('ribbon.home.zoomOut')}
+              onClick={zoomOut}
+              className="rounded p-0.5 hover:bg-slate-200"
+            >
               <Minus size={14} />
             </button>
             <select
@@ -86,14 +96,21 @@ export function StatusBar() {
               value={ZOOM_STEPS.includes(zoom) ? String(zoom) : 'custom'}
               onChange={(e) => e.target.value !== 'custom' && setZoom(Number(e.target.value))}
             >
-              {!ZOOM_STEPS.includes(zoom) && <option value="custom">{Math.round(zoom * 100)}%</option>}
+              {!ZOOM_STEPS.includes(zoom) && (
+                <option value="custom">{Math.round(zoom * 100)}%</option>
+              )}
               {ZOOM_STEPS.map((z) => (
                 <option key={z} value={String(z)}>
                   {Math.round(z * 100)}%
                 </option>
               ))}
             </select>
-            <button type="button" aria-label={t('ribbon.home.zoomIn')} onClick={zoomIn} className="rounded p-0.5 hover:bg-slate-200">
+            <button
+              type="button"
+              aria-label={t('ribbon.home.zoomIn')}
+              onClick={zoomIn}
+              className="rounded p-0.5 hover:bg-slate-200"
+            >
               <Plus size={14} />
             </button>
           </span>

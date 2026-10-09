@@ -7,7 +7,7 @@
  * unless it is certain it improved them. A document this cannot understand
  * is opened exactly as it arrived, which is always a valid outcome.
  */
-import { consolidateContents } from "@/engine/text/pdfdoc/passes/consolidateContents";
+import { consolidateContents } from '@/engine/text/pdfdoc/passes/consolidateContents';
 
 /**
  * Above this the parse the passes need costs more than the repairs are worth,
@@ -15,9 +15,7 @@ import { consolidateContents } from "@/engine/text/pdfdoc/passes/consolidateCont
  */
 const MAX_PREPARE_BYTES = 96 * 1024 * 1024;
 
-export async function prepareForEditing(
-  bytes: Uint8Array,
-): Promise<Uint8Array> {
+export async function prepareForEditing(bytes: Uint8Array): Promise<Uint8Array> {
   if (bytes.length > MAX_PREPARE_BYTES) return bytes;
   let out = bytes;
 
@@ -36,7 +34,7 @@ export async function prepareForEditing(
   return out;
 }
 
-const CONTENTS = "/Contents";
+const CONTENTS = '/Contents';
 const WHITESPACE = new Set([0x20, 0x09, 0x0d, 0x0a, 0x0c, 0x00]);
 const OPEN_BRACKET = 0x5b;
 

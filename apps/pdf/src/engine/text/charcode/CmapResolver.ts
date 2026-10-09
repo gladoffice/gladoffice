@@ -4,8 +4,8 @@ import type {
   CharcodeResolver,
   CharcodeResolveResult,
   ResolverContext,
-} from "@/engine/text/charcode/CharcodeStrategy";
-import { sha256Hex } from "@/engine/text/util/sha256";
+} from '@/engine/text/charcode/CharcodeStrategy';
+import { sha256Hex } from '@/engine/text/util/sha256';
 
 /** Strategy 1: parse the embedded font's cmap table. */
 
@@ -29,13 +29,9 @@ const fontShaCache = new Map<number, string | null>();
 const MAX_HASH_BYTES = 8 * 1024 * 1024;
 
 export class CmapResolver implements CharcodeResolver {
-  readonly name = "cmap" as const;
+  readonly name = 'cmap' as const;
 
-  resolve(
-    font: number,
-    text: string,
-    ctx: ResolverContext,
-  ): CharcodeResolveResult | null {
+  resolve(font: number, text: string, ctx: ResolverContext): CharcodeResolveResult | null {
     if (!font) return null;
     const cmap = getOrBuildCmap(font, ctx);
     if (!cmap) {
@@ -43,7 +39,7 @@ export class CmapResolver implements CharcodeResolver {
         charcodes: [],
         coverage: 0,
         missing: [...text],
-        note: "cmap unavailable for this font",
+        note: 'cmap unavailable for this font',
       };
     }
     const charcodes: number[] = [];
@@ -66,10 +62,7 @@ export class CmapResolver implements CharcodeResolver {
   }
 }
 
-function getOrBuildCmap(
-  font: number,
-  ctx: ResolverContext,
-): Map<number, number> | null {
+function getOrBuildCmap(font: number, ctx: ResolverContext): Map<number, number> | null {
   const cached = cmapCache.get(font);
   if (cached !== undefined) return cached;
   const built = buildCmap(font, ctx);
@@ -80,16 +73,14 @@ function getOrBuildCmap(
 /** Build + cache a font's cmap. */
 export function primeFontGlyphMap(
   font: number,
-  module: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  module: import('@embedpdf/pdfium').WrappedPdfiumModule,
 ): void {
   if (!font) return;
   getOrBuildCmap(font, { module, pagePtr: 0, docPtr: 0 });
 }
 
 /** Read a font's cached Unicode→glyphId cmap WITHOUT touching PDFium. */
-export function getCachedFontGlyphMap(
-  font: number,
-): Map<number, number> | null {
+export function getCachedFontGlyphMap(font: number): Map<number, number> | null {
   return cmapCache.get(font) ?? null;
 }
 
@@ -99,10 +90,7 @@ export function getCachedFontProgramSha256(font: number): string | null {
   return fontShaCache.get(font) ?? null;
 }
 
-function buildCmap(
-  font: number,
-  ctx: ResolverContext,
-): Map<number, number> | null {
+function buildCmap(font: number, ctx: ResolverContext): Map<number, number> | null {
   const bytes = readFontData(font, ctx.module);
   // Hash alongside the cmap parse - same single PDFium read serves both.
   if (!fontShaCache.has(font)) {
@@ -123,7 +111,7 @@ function buildCmap(
 /** Copy a font's embedded program bytes out of the WASM heap (null = none). */
 function readFontData(
   font: number,
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
 ): Uint8Array | null {
   const fontMod = m as unknown as FontDataModule;
   if (!fontMod.FPDFFont_GetFontData) return null;
@@ -133,7 +121,7 @@ function readFontData(
   try {
     const ok = fontMod.FPDFFont_GetFontData(font, 0, 0, sizePtr);
     if (!ok) return null;
-    const size = m.pdfium.getValue(sizePtr, "i32");
+    const size = m.pdfium.getValue(sizePtr, 'i32');
     if (size <= 0) return null;
     const dataPtr = m.pdfium.wasmExports.malloc(size);
     try {
@@ -151,9 +139,7 @@ function readFontData(
 }
 
 /** Minimal TrueType / OpenType cmap parser. */
-export function parseTrueTypeCmap(
-  bytes: Uint8Array,
-): Map<number, number> | null {
+export function parseTrueTypeCmap(bytes: Uint8Array): Map<number, number> | null {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (bytes.length < 12) return null;
 
@@ -226,10 +212,7 @@ function rankSubtable(platformId: number, encodingId: number): number {
 }
 
 /** Format 4: segment-mapping-to-delta. The most common cmap subtable. */
-function parseFormat4(
-  dv: DataView,
-  offset: number,
-): Map<number, number> | null {
+function parseFormat4(dv: DataView, offset: number): Map<number, number> | null {
   const length = dv.getUint16(offset + 2);
   if (offset + length > dv.byteLength) return null;
   const segCountX2 = dv.getUint16(offset + 6);
@@ -255,12 +238,8 @@ function parseFormat4(
       } else {
         // The spec's idRangeOffset trick: an offset INTO the
         // idRangeOffset array itself that points to the glyphIdArray.
-        const glyphIdOffset =
-          idRangeOffsetsOffset + i * 2 + idRangeOffset + (c - startCode) * 2;
-        if (
-          glyphIdOffset + 2 >
-          glyphIdArrayOffset + (length - (glyphIdArrayOffset - offset))
-        ) {
+        const glyphIdOffset = idRangeOffsetsOffset + i * 2 + idRangeOffset + (c - startCode) * 2;
+        if (glyphIdOffset + 2 > glyphIdArrayOffset + (length - (glyphIdArrayOffset - offset))) {
           continue;
         }
         const raw = dv.getUint16(glyphIdOffset);
@@ -316,10 +295,7 @@ function parseFormat12(dv: DataView, offset: number): Map<number, number> {
     // Skip inverted ranges; cap a single group's span so one huge/corrupt
     // group can't blow the entry budget.
     if (endCharCode < startCharCode) continue;
-    const last = Math.min(
-      endCharCode,
-      startCharCode + (MAX_CMAP_ENTRIES - out.size) - 1,
-    );
+    const last = Math.min(endCharCode, startCharCode + (MAX_CMAP_ENTRIES - out.size) - 1);
     for (let c = startCharCode; c <= last; c++) {
       const gid = startGlyphId + (c - startCharCode);
       if (gid !== 0) out.set(c, gid);

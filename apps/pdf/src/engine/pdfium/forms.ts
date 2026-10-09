@@ -6,7 +6,16 @@ import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
 import type { Base14, RGBA } from './objects';
 
-export const FIELD = { UNKNOWN: 0, PUSHBUTTON: 1, CHECKBOX: 2, RADIOBUTTON: 3, COMBOBOX: 4, LISTBOX: 5, TEXTFIELD: 6, SIGNATURE: 7 } as const;
+export const FIELD = {
+  UNKNOWN: 0,
+  PUSHBUTTON: 1,
+  CHECKBOX: 2,
+  RADIOBUTTON: 3,
+  COMBOBOX: 4,
+  LISTBOX: 5,
+  TEXTFIELD: 6,
+  SIGNATURE: 7,
+} as const;
 export type FieldType = (typeof FIELD)[keyof typeof FIELD];
 
 export const FIELD_FLAG = {
@@ -108,7 +117,13 @@ function str(doc: PdfDocument, annot: number, key: string): string {
 }
 
 /** Keep a font resource in /DA when zero asks PDFium to size the text automatically. */
-function setDefaultAppearance(doc: PdfDocument, annot: number, font: number, size: number, color: RGB): void {
+function setDefaultAppearance(
+  doc: PdfDocument,
+  annot: number,
+  font: number,
+  size: number,
+  color: RGB,
+): void {
   const m = doc.m;
   // The extension omits Tf for size zero. Seed the resource with a positive
   // size, then retain that resource in the valid auto-size declaration.
@@ -121,7 +136,11 @@ function setDefaultAppearance(doc: PdfDocument, annot: number, font: number, siz
 
 function readMk(doc: PdfDocument, annot: number, slot: number): RGB | null {
   const m = doc.m;
-  return withAlloc(m, 12, (p) => (m.EPDFAnnot_GetMKColor(annot, slot, p, p + 4, p + 8) ? { r: readI32(m, p), g: readI32(m, p + 4), b: readI32(m, p + 8) } : null));
+  return withAlloc(m, 12, (p) =>
+    m.EPDFAnnot_GetMKColor(annot, slot, p, p + 4, p + 8)
+      ? { r: readI32(m, p), g: readI32(m, p + 4), b: readI32(m, p + 8) }
+      : null,
+  );
 }
 
 function setMk(doc: PdfDocument, annot: number, slot: number, c: RGB | null | undefined): void {
@@ -140,8 +159,10 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
     name: readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldName(form, annot, b, l)),
     type,
     rect: readAnnotRect(doc, annot),
-    alternateName: doc.fieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(form, annot)) ??
-      (readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldAlternateName(form, annot, b, l)) || str(doc, annot, 'TU')),
+    alternateName:
+      doc.fieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(form, annot)) ??
+      (readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldAlternateName(form, annot, b, l)) ||
+        str(doc, annot, 'TU')),
     value: readUtf16(m, (b, l) => m.EPDFAnnot_GetFormFieldRawValue(form, annot, b, l)),
     flags,
     readOnly: (flags & FIELD_FLAG.READONLY) !== 0,
@@ -171,7 +192,8 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
       if (m.FPDFAnnot_GetFontSize(form, annot, p)) field.fontSize = readF32(m, p);
     });
     withAlloc(m, 12, (p) => {
-      if (m.FPDFAnnot_GetFontColor(form, annot, p, p + 4, p + 8)) field.textColor = { r: readI32(m, p), g: readI32(m, p + 4), b: readI32(m, p + 8) };
+      if (m.FPDFAnnot_GetFontColor(form, annot, p, p + 4, p + 8))
+        field.textColor = { r: readI32(m, p), g: readI32(m, p + 4), b: readI32(m, p + 8) };
     });
   }
   if (type === FIELD.TEXTFIELD) {
@@ -202,16 +224,23 @@ export function readFields(doc: PdfDocument, pageIndex: number): FormField[] {
 
 export function allFields(doc: PdfDocument): { pageIndex: number; field: FormField }[] {
   const out: { pageIndex: number; field: FormField }[] = [];
-  for (let p = 0; p < doc.pageCount; p++) for (const field of readFields(doc, p)) out.push({ pageIndex: p, field });
+  for (let p = 0; p < doc.pageCount; p++)
+    for (const field of readFields(doc, p)) out.push({ pageIndex: p, field });
   return out;
 }
 
-function withWidget<T>(doc: PdfDocument, pageIndex: number, index: number, fn: (annot: number) => T): T {
+function withWidget<T>(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  fn: (annot: number) => T,
+): T {
   const page = doc.page(pageIndex);
   const annot = doc.m.FPDFPage_GetAnnot(page, index);
   if (!annot) throw new PdfError('NOT_FOUND', `No annotation ${index}`);
   try {
-    if (doc.m.FPDFAnnot_GetSubtype(annot) !== ANNOT.WIDGET) throw new PdfError('INVALID_ARGUMENT', `Annotation ${index} is not a form field`);
+    if (doc.m.FPDFAnnot_GetSubtype(annot) !== ANNOT.WIDGET)
+      throw new PdfError('INVALID_ARGUMENT', `Annotation ${index} is not a form field`);
     return fn(annot);
   } finally {
     doc.m.FPDFPage_CloseAnnot(annot);
@@ -225,15 +254,24 @@ function setOptions(doc: PdfDocument, annot: number, options: string[]): void {
     const buf = new Uint8Array((label.length + 1) * 2);
     const view = new DataView(buf.buffer);
     for (let i = 0; i < label.length; i++) view.setUint16(i * 2, label.charCodeAt(i), true);
-    const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(buf.length);
-    new Uint8Array((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer).set(buf, ptr);
+    const ptr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(
+      buf.length,
+    );
+    new Uint8Array(
+      (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+    ).set(buf, ptr);
     return ptr;
   });
-  const arr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(ptrs.length * 4);
-  const view = new DataView((m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer);
+  const arr = (m.pdfium.wasmExports as unknown as { malloc: (n: number) => number }).malloc(
+    ptrs.length * 4,
+  );
+  const view = new DataView(
+    (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
+  );
   ptrs.forEach((p, i) => view.setUint32(arr + i * 4, p, true));
   try {
-    if (!m.EPDFAnnot_SetFormFieldOptions(doc.form, annot, arr, ptrs.length)) throw new PdfError('INTERNAL', 'EPDFAnnot_SetFormFieldOptions failed');
+    if (!m.EPDFAnnot_SetFormFieldOptions(doc.form, annot, arr, ptrs.length))
+      throw new PdfError('INTERNAL', 'EPDFAnnot_SetFormFieldOptions failed');
   } finally {
     free(m, arr);
     for (const p of ptrs) free(m, p);
@@ -244,7 +282,16 @@ let fieldCounter = 0;
 
 /** A unique default field name ("Text1", "Check2" …) not used in the document. */
 export function suggestFieldName(doc: PdfDocument, type: FieldType): string {
-  const prefix = { 1: 'Button', 2: 'Check', 3: 'Radio', 4: 'Combo', 5: 'List', 6: 'Text', 7: 'Signature', 0: 'Field' }[type];
+  const prefix = {
+    1: 'Button',
+    2: 'Check',
+    3: 'Radio',
+    4: 'Combo',
+    5: 'List',
+    6: 'Text',
+    7: 'Signature',
+    0: 'Field',
+  }[type];
   const taken = new Set(allFields(doc).map((f) => f.field.name));
   let n = ++fieldCounter;
   while (taken.has(`${prefix}${n}`)) n++;
@@ -261,35 +308,62 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     throw new PdfError('UNSUPPORTED', 'Signature fields are created through the signing module');
   }
   const name = spec.name?.trim() || suggestFieldName(doc, spec.type);
-  const annot = withUtf16(m, name, (ptr) => m.EPDFPage_CreateFormField(page, doc.form, spec.type, ptr));
+  const annot = withUtf16(m, name, (ptr) =>
+    m.EPDFPage_CreateFormField(page, doc.form, spec.type, ptr),
+  );
   if (!annot) throw new PdfError('INTERNAL', `Cannot create field of type ${spec.type}`);
   try {
     writeAnnotRect(doc, annot, spec.rect);
     // EmbedPDF names a toggle's "on" appearance state after /NM, which makes
     // the annotation name double as the export value.
     const isToggle = spec.type === FIELD.CHECKBOX || spec.type === FIELD.RADIOBUTTON;
-    withUtf16(m, isToggle ? spec.exportValue?.trim() || 'Yes' : newAnnotName(), (p) => m.FPDFAnnot_SetStringValue(annot, 'NM', p));
+    withUtf16(m, isToggle ? spec.exportValue?.trim() || 'Yes' : newAnnotName(), (p) =>
+      m.FPDFAnnot_SetStringValue(annot, 'NM', p),
+    );
     m.FPDFAnnot_SetFlags(annot, 4);
     let flags = spec.flags ?? 0;
     if (spec.type === FIELD.RADIOBUTTON) flags |= FIELD_FLAG.RADIO | FIELD_FLAG.NOTOGGLETOOFF;
     if (spec.type === FIELD.COMBOBOX) flags |= FIELD_FLAG.COMBO;
     if (spec.type === FIELD.PUSHBUTTON) flags |= FIELD_FLAG.PUSHBUTTON;
     m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags);
-    if (spec.alternateName) doc.setFieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot), spec.alternateName);
+    if (spec.alternateName)
+      doc.setFieldTooltip(
+        m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
+        spec.alternateName,
+      );
     m.EPDFAnnot_SetBorderStyle(annot, 1, spec.borderWidth ?? 1);
-    setMk(doc, annot, MK_BORDER, spec.borderColor === undefined ? { r: 0, g: 0, b: 0 } : spec.borderColor);
-    setMk(doc, annot, MK_BACKGROUND, spec.backgroundColor === undefined ? null : spec.backgroundColor);
-    if (spec.type === FIELD.TEXTFIELD || spec.type === FIELD.COMBOBOX || spec.type === FIELD.LISTBOX || spec.type === FIELD.PUSHBUTTON) {
+    setMk(
+      doc,
+      annot,
+      MK_BORDER,
+      spec.borderColor === undefined ? { r: 0, g: 0, b: 0 } : spec.borderColor,
+    );
+    setMk(
+      doc,
+      annot,
+      MK_BACKGROUND,
+      spec.backgroundColor === undefined ? null : spec.backgroundColor,
+    );
+    if (
+      spec.type === FIELD.TEXTFIELD ||
+      spec.type === FIELD.COMBOBOX ||
+      spec.type === FIELD.LISTBOX ||
+      spec.type === FIELD.PUSHBUTTON
+    ) {
       const tc = spec.textColor ?? { r: 0, g: 0, b: 0 };
       setDefaultAppearance(doc, annot, DA_FONT[spec.font ?? 'Helvetica'], spec.fontSize ?? 0, tc);
     }
-    if (spec.type === FIELD.TEXTFIELD && spec.maxLen) m.EPDFAnnot_SetNumberValue(annot, 'MaxLen', spec.maxLen);
-    if (spec.options?.length && (spec.type === FIELD.COMBOBOX || spec.type === FIELD.LISTBOX)) setOptions(doc, annot, spec.options);
-    if (spec.type === FIELD.PUSHBUTTON) withUtf16(m, spec.value ?? name, (p) => m.FPDFAnnot_SetStringValue(annot, 'CA', p));
+    if (spec.type === FIELD.TEXTFIELD && spec.maxLen)
+      m.EPDFAnnot_SetNumberValue(annot, 'MaxLen', spec.maxLen);
+    if (spec.options?.length && (spec.type === FIELD.COMBOBOX || spec.type === FIELD.LISTBOX))
+      setOptions(doc, annot, spec.options);
+    if (spec.type === FIELD.PUSHBUTTON)
+      withUtf16(m, spec.value ?? name, (p) => m.FPDFAnnot_SetStringValue(annot, 'CA', p));
     if (isToggle) {
       const on = spec.exportValue?.trim() || 'Yes';
       m.EPDFAnnot_GenerateFormFieldAP(annot);
-      if (spec.value === on) withUtf16(m, on, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
+      if (spec.value === on)
+        withUtf16(m, on, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
     } else if (spec.value !== undefined && spec.type !== FIELD.PUSHBUTTON) {
       withUtf16(m, spec.value, (p) => m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
     }
@@ -300,16 +374,41 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
   }
 }
 
-export function updateField(doc: PdfDocument, pageIndex: number, index: number, patch: FieldPatch): void {
+export function updateField(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  patch: FieldPatch,
+): void {
   const m = doc.m;
   withWidget(doc, pageIndex, index, (annot) => {
-    if (patch.alternateName !== undefined) doc.setFieldTooltip(m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot), patch.alternateName);
+    if (patch.alternateName !== undefined)
+      doc.setFieldTooltip(
+        m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
+        patch.alternateName,
+      );
     if (patch.flags !== undefined) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, patch.flags);
     if (patch.options) setOptions(doc, annot, patch.options);
     if (patch.fontSize !== undefined || patch.textColor !== undefined) {
-      const cur = withAlloc(m, 20, (p) => (m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16) ? { font: readI32(m, p), size: readF32(m, p + 4), r: readI32(m, p + 8), g: readI32(m, p + 12), b: readI32(m, p + 16) } : null));
+      const cur = withAlloc(m, 20, (p) =>
+        m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
+          ? {
+              font: readI32(m, p),
+              size: readF32(m, p + 4),
+              r: readI32(m, p + 8),
+              g: readI32(m, p + 12),
+              b: readI32(m, p + 16),
+            }
+          : null,
+      );
       const c = patch.textColor ?? (cur ? { r: cur.r, g: cur.g, b: cur.b } : { r: 0, g: 0, b: 0 });
-      setDefaultAppearance(doc, annot, cur && cur.font >= 0 ? cur.font : DA_FONT.Helvetica, patch.fontSize ?? cur?.size ?? 0, c);
+      setDefaultAppearance(
+        doc,
+        annot,
+        cur && cur.font >= 0 ? cur.font : DA_FONT.Helvetica,
+        patch.fontSize ?? cur?.size ?? 0,
+        c,
+      );
     }
     setMk(doc, annot, MK_BORDER, patch.borderColor);
     setMk(doc, annot, MK_BACKGROUND, patch.backgroundColor);
@@ -318,7 +417,8 @@ export function updateField(doc: PdfDocument, pageIndex: number, index: number, 
     m.EPDFAnnot_GenerateFormFieldAP(annot);
     // Renaming invalidates the form environment's field lookup until the
     // document is reloaded, so it must come last.
-    if (patch.name !== undefined && patch.name.trim()) withUtf16(m, patch.name.trim(), (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
+    if (patch.name !== undefined && patch.name.trim())
+      withUtf16(m, patch.name.trim(), (p) => m.EPDFAnnot_SetFormFieldName(doc.form, annot, p));
   });
 }
 
@@ -326,13 +426,19 @@ export function updateField(doc: PdfDocument, pageIndex: number, index: number, 
  * Fill a field. Text/combo: the string; check box/radio: `true`/`false`
  * (or the export value); list box: the selected labels.
  */
-export function setFieldValue(doc: PdfDocument, pageIndex: number, index: number, value: string | boolean | string[]): void {
+export function setFieldValue(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  value: string | boolean | string[],
+): void {
   const m = doc.m;
   withWidget(doc, pageIndex, index, (annot) => {
     const type = m.FPDFAnnot_GetFormFieldType(doc.form, annot);
     let text: string;
     if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON) {
-      const on = readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';
+      const on =
+        readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';
       text = value === true ? on : value === false ? 'Off' : String(value);
     } else if (Array.isArray(value)) {
       text = value.join('\n');
@@ -353,14 +459,20 @@ export function refreshFieldAppearance(doc: PdfDocument, pageIndex: number, inde
 
 export function deleteField(doc: PdfDocument, pageIndex: number, index: number): void {
   withWidget(doc, pageIndex, index, () => undefined);
-  if (!doc.m.FPDFPage_RemoveAnnot(doc.page(pageIndex), index)) throw new PdfError('NOT_FOUND', `No annotation ${index}`);
+  if (!doc.m.FPDFPage_RemoveAnnot(doc.page(pageIndex), index))
+    throw new PdfError('NOT_FOUND', `No annotation ${index}`);
 }
 
 /** Clear every field's value. */
 export function resetFields(doc: PdfDocument): void {
   for (const { pageIndex, field } of allFields(doc)) {
     if (field.type === FIELD.PUSHBUTTON || field.type === FIELD.SIGNATURE) continue;
-    setFieldValue(doc, pageIndex, field.index, field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON ? false : '');
+    setFieldValue(
+      doc,
+      pageIndex,
+      field.index,
+      field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON ? false : '',
+    );
   }
 }
 
@@ -375,8 +487,16 @@ export function flattenForms(doc: PdfDocument): void {
 
 /** Build a rectangle placement helper used by the UI when placing new fields. */
 export function defaultFieldRect(type: FieldType, x: number, y: number, pageWidth: number): Rect {
-  const w = type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON ? 14 : Math.min(160, pageWidth * 0.3);
-  const h = type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON ? 14 : type === FIELD.LISTBOX ? 60 : type === FIELD.SIGNATURE ? 40 : 22;
+  const w =
+    type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON ? 14 : Math.min(160, pageWidth * 0.3);
+  const h =
+    type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON
+      ? 14
+      : type === FIELD.LISTBOX
+        ? 60
+        : type === FIELD.SIGNATURE
+          ? 40
+          : 22;
   return { left: x, bottom: y - h, right: x + w, top: y };
 }
 

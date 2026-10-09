@@ -14,17 +14,22 @@ export function browserFont(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuf
   for (let i = 0; i < count; i++) {
     const at = 12 + i * 16;
     const tag = String.fromCharCode(...bytes.subarray(at, at + 4));
-    const start = v.getUint32(at + 8), length = v.getUint32(at + 12);
+    const start = v.getUint32(at + 8),
+      length = v.getUint32(at + 12);
     if (start < 12 + count * 16 || start + length > bytes.length || tables.has(tag)) return bytes;
     tables.set(tag, bytes.slice(start, start + length));
   }
   if (tables.has('OS/2')) return bytes;
-  const head = tables.get('head'), hhea = tables.get('hhea');
+  const head = tables.get('head'),
+    hhea = tables.get('hhea');
   if (!head || head.length < 54 || !hhea || hhea.length < 36) return bytes;
-  const h = new DataView(head.buffer), hh = new DataView(hhea.buffer);
-  const em = h.getUint16(18), style = h.getUint16(44);
+  const h = new DataView(head.buffer),
+    hh = new DataView(hhea.buffer);
+  const em = h.getUint16(18),
+    style = h.getUint16(44);
   if (em < 16 || em > 16384) return bytes;
-  const os2 = new Uint8Array(96), o = new DataView(os2.buffer);
+  const os2 = new Uint8Array(96),
+    o = new DataView(os2.buffer);
   o.setUint16(0, 4);
   o.setInt16(2, Math.round(em / 2));
   o.setUint16(4, style & 1 ? 700 : 400);
@@ -48,8 +53,9 @@ export function browserFont(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuf
   o.setUint16(94, 1);
   tables.set('OS/2', os2);
   h.setUint32(8, 0);
-  const entries = [...tables].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-  const n = entries.length, selector = Math.floor(Math.log2(n));
+  const entries = [...tables].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const n = entries.length,
+    selector = Math.floor(Math.log2(n));
   let at = 12 + n * 16;
   const out = new Uint8Array(at + entries.reduce((sum, [, b]) => sum + align4(b.length), 0));
   const result = new DataView(out.buffer);
@@ -61,7 +67,10 @@ export function browserFont(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuf
   let headOffset = 0;
   entries.forEach(([tag, data], i) => {
     const slot = 12 + i * 16;
-    out.set([...tag].map((c) => c.charCodeAt(0)), slot);
+    out.set(
+      [...tag].map((c) => c.charCodeAt(0)),
+      slot,
+    );
     result.setUint32(slot + 4, checksum(data));
     result.setUint32(slot + 8, at);
     result.setUint32(slot + 12, data.length);
@@ -77,7 +86,13 @@ const align4 = (n: number) => (n + 3) & ~3;
 function checksum(bytes: Uint8Array): number {
   let sum = 0;
   for (let i = 0; i < bytes.length; i += 4) {
-    sum = (sum + (((bytes[i] ?? 0) * 0x1000000) + ((bytes[i + 1] ?? 0) << 16) + ((bytes[i + 2] ?? 0) << 8) + (bytes[i + 3] ?? 0))) >>> 0;
+    sum =
+      (sum +
+        ((bytes[i] ?? 0) * 0x1000000 +
+          ((bytes[i + 1] ?? 0) << 16) +
+          ((bytes[i + 2] ?? 0) << 8) +
+          (bytes[i + 3] ?? 0))) >>>
+      0;
   }
   return sum;
 }

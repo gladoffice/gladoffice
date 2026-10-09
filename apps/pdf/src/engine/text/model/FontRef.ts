@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { FontDescriptor } from "@/engine/text/types";
+import type { FontDescriptor } from '@/engine/text/types';
 
 // A handle to a font inside a PDFium document. `pointer` is the FPDF_FONT
 // handle. `owned` decides whether `dispose` should call `FPDFFont_Close`.

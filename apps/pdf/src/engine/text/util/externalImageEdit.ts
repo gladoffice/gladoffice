@@ -16,10 +16,10 @@ export interface ExternalEditWatch {
 }
 
 export type ExternalEditOutcome =
-  | { status: "unsupported" }
-  | { status: "cancelled" }
-  | { status: "failed"; error: unknown }
-  | { status: "watching"; watch: ExternalEditWatch };
+  | { status: 'unsupported' }
+  | { status: 'cancelled' }
+  | { status: 'failed'; error: unknown }
+  | { status: 'watching'; watch: ExternalEditWatch };
 
 export interface ExternalImageEditOptions {
   pixels: ExternalEditPixels;
@@ -51,41 +51,39 @@ interface SavePickerOptions {
 }
 
 interface SavePickerHost {
-  showSaveFilePicker?: (
-    options?: SavePickerOptions,
-  ) => Promise<PickedFileHandle>;
+  showSaveFilePicker?: (options?: SavePickerOptions) => Promise<PickedFileHandle>;
 }
 
 const DEFAULT_POLL_MS = 1000;
 const MIN_POLL_MS = 100;
 
-function savePicker(): SavePickerHost["showSaveFilePicker"] {
+function savePicker(): SavePickerHost['showSaveFilePicker'] {
   return (globalThis as unknown as SavePickerHost).showSaveFilePicker;
 }
 
 /** False on Firefox and Safari, which have no File System Access write path. */
 export function isExternalImageEditSupported(): boolean {
-  return typeof savePicker() === "function";
+  return typeof savePicker() === 'function';
 }
 
 export async function startExternalImageEdit(
   options: ExternalImageEditOptions,
 ): Promise<ExternalEditOutcome> {
   const picker = savePicker();
-  if (typeof picker !== "function") return { status: "unsupported" };
-  const suggestedName = options.suggestedName ?? "image.png";
+  if (typeof picker !== 'function') return { status: 'unsupported' };
+  const suggestedName = options.suggestedName ?? 'image.png';
 
   let handle: PickedFileHandle | undefined;
   try {
     handle = await picker({
       suggestedName,
-      types: [{ description: "PNG image", accept: { "image/png": [".png"] } }],
+      types: [{ description: 'PNG image', accept: { 'image/png': ['.png'] } }],
     });
   } catch (error) {
-    if (isAbort(error)) return { status: "cancelled" };
-    return { status: "failed", error };
+    if (isAbort(error)) return { status: 'cancelled' };
+    return { status: 'failed', error };
   }
-  if (!handle) return { status: "cancelled" };
+  if (!handle) return { status: 'cancelled' };
 
   let seenAt: number;
   try {
@@ -95,11 +93,11 @@ export async function startExternalImageEdit(
     await writable.close();
     seenAt = (await handle.getFile()).lastModified;
   } catch (error) {
-    return { status: "failed", error };
+    return { status: 'failed', error };
   }
 
   return {
-    status: "watching",
+    status: 'watching',
     watch: watchFile(handle, handle.name ?? suggestedName, seenAt, options),
   };
 }
@@ -110,10 +108,7 @@ function watchFile(
   seenAt: number,
   options: ExternalImageEditOptions,
 ): ExternalEditWatch {
-  const every = Math.max(
-    MIN_POLL_MS,
-    options.pollIntervalMs ?? DEFAULT_POLL_MS,
-  );
+  const every = Math.max(MIN_POLL_MS, options.pollIntervalMs ?? DEFAULT_POLL_MS);
   let lastSeen = seenAt;
   let stopped = false;
   let reading = false;
@@ -156,29 +151,22 @@ function watchFile(
 
 function isAbort(error: unknown): boolean {
   return (
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    (error as { name?: string }).name === "AbortError"
+    (error as { name?: string }).name === 'AbortError'
   );
 }
 
-const PNG_SIGNATURE = new Uint8Array([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-]);
+const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 /** 8-bit RGBA PNG, no filtering - the file is a scratch pad for an editor. */
-export async function encodeRgbaAsPng(
-  pixels: ExternalEditPixels,
-): Promise<Uint8Array> {
+export async function encodeRgbaAsPng(pixels: ExternalEditPixels): Promise<Uint8Array> {
   const { width, height } = pixels;
   const rowBytes = width * 4;
   const raw = new Uint8Array((rowBytes + 1) * height);
   for (let y = 0; y < height; y++) {
     raw[y * (rowBytes + 1)] = 0;
-    raw.set(
-      pixels.rgba.subarray(y * rowBytes, y * rowBytes + rowBytes),
-      y * (rowBytes + 1) + 1,
-    );
+    raw.set(pixels.rgba.subarray(y * rowBytes, y * rowBytes + rowBytes), y * (rowBytes + 1) + 1);
   }
   const header = new Uint8Array(13);
   const view = new DataView(header.buffer);
@@ -188,9 +176,9 @@ export async function encodeRgbaAsPng(
   header[9] = 6;
   return concat([
     PNG_SIGNATURE,
-    pngChunk("IHDR", header),
-    pngChunk("IDAT", await zlibCompress(raw)),
-    pngChunk("IEND", new Uint8Array(0)),
+    pngChunk('IHDR', header),
+    pngChunk('IDAT', await zlibCompress(raw)),
+    pngChunk('IEND', new Uint8Array(0)),
   ]);
 }
 
@@ -212,9 +200,9 @@ interface CompressionHost {
 
 async function zlibCompress(raw: Uint8Array): Promise<Uint8Array> {
   const Ctor = (globalThis as unknown as CompressionHost).CompressionStream;
-  if (typeof Ctor !== "function") return zlibStored(raw);
+  if (typeof Ctor !== 'function') return zlibStored(raw);
   try {
-    const stream = new Ctor("deflate");
+    const stream = new Ctor('deflate');
     const writer = stream.writable.getWriter();
     // Not awaited before the read loop: a chunk larger than the queue would
     // otherwise deadlock against a reader that has not started yet.

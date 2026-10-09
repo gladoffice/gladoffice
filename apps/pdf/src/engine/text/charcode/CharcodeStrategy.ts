@@ -3,25 +3,25 @@
 // Strategy for resolving Unicode chars to font-specific charcodes when writing
 // new text into an existing embedded subset font.
 export type CharcodeStrategy =
-  | "helvetica" // Legacy: always fall back to Helvetica for new chars.
-  | "cmap" // Parse the embedded font's cmap table.
-  | "content-stream"; // Read raw PDF content streams to extract charcode bytes.
+  | 'helvetica' // Legacy: always fall back to Helvetica for new chars.
+  | 'cmap' // Parse the embedded font's cmap table.
+  | 'content-stream'; // Read raw PDF content streams to extract charcode bytes.
 
 export const CHARCODE_STRATEGIES: readonly CharcodeStrategy[] = [
-  "helvetica",
-  "cmap",
-  "content-stream",
+  'helvetica',
+  'cmap',
+  'content-stream',
 ] as const;
 
-const STORAGE_KEY = "pdfTextEditor.charcodeStrategy";
-const URL_PARAM = "charcodeStrategy";
+const STORAGE_KEY = 'pdfTextEditor.charcodeStrategy';
+const URL_PARAM = 'charcodeStrategy';
 
 // Resolve the active strategy: URL param wins over localStorage, which wins
 // over the default.
-export const DEFAULT_CHARCODE_STRATEGY: CharcodeStrategy = "content-stream";
+export const DEFAULT_CHARCODE_STRATEGY: CharcodeStrategy = 'content-stream';
 
 export function getActiveCharcodeStrategy(): CharcodeStrategy {
-  if (typeof window === "undefined") return DEFAULT_CHARCODE_STRATEGY;
+  if (typeof window === 'undefined') return DEFAULT_CHARCODE_STRATEGY;
   try {
     const url = new URL(window.location.href);
     const fromUrl = url.searchParams.get(URL_PARAM);
@@ -39,7 +39,7 @@ export function getActiveCharcodeStrategy(): CharcodeStrategy {
 }
 
 export function setActiveCharcodeStrategy(s: CharcodeStrategy): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(STORAGE_KEY, s);
   } catch {
@@ -66,17 +66,13 @@ export interface CharcodeResolver {
   readonly name: CharcodeStrategy;
   // Resolve every char in `text` to a charcode usable with
   // FPDFText_SetCharcodes against the given font pointer.
-  resolve(
-    font: number,
-    text: string,
-    ctx: ResolverContext,
-  ): CharcodeResolveResult | null;
+  resolve(font: number, text: string, ctx: ResolverContext): CharcodeResolveResult | null;
 }
 
 // Hooks every strategy needs: PDFium module access and the source page handle
 // (for content-stream parsing).
 export interface ResolverContext {
-  module: import("@embedpdf/pdfium").WrappedPdfiumModule;
+  module: import('@embedpdf/pdfium').WrappedPdfiumModule;
   pagePtr: number;
   docPtr: number;
 }

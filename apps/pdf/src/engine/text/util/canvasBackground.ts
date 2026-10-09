@@ -35,7 +35,7 @@ export function sampleRunBackground(
 ): Rgb | null {
   const { x, y, width, height } = rectInCanvasPx;
   if (width < 1 || height < 1) return null;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
 
   const margin = Math.max(1, Math.round(height * MARGIN_RATIO));
@@ -44,10 +44,7 @@ export function sampleRunBackground(
     { top: Math.round(y + height - margin), h: margin },
   ];
 
-  const buckets = new Map<
-    string,
-    { r: number; g: number; b: number; n: number }
-  >();
+  const buckets = new Map<string, { r: number; g: number; b: number; n: number }>();
   for (const band of bands) {
     const top = Math.max(0, Math.min(canvas.height - 1, band.top));
     const h = Math.max(1, Math.min(band.h, canvas.height - top));

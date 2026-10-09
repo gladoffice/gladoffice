@@ -25,14 +25,11 @@ export interface CharPositions {
   ends: number[];
 }
 
-const SPACE = new Set([" ", "\t"]);
+const SPACE = new Set([' ', '\t']);
 
 // Per-line word boxes, or null when the capture cannot place the text; the
 // caller then falls back to ordinary flow.
-export function buildExactLines(
-  text: string,
-  positions: CharPositions,
-): ExactLine[] | null {
+export function buildExactLines(text: string, positions: CharPositions): ExactLine[] | null {
   if (text.length === 0) return null;
   if (positions.starts.length !== text.length) return null;
   if (positions.ends.length !== text.length) return null;
@@ -40,7 +37,7 @@ export function buildExactLines(
   const lines: ExactLine[] = [];
   let lineStart = 0;
   for (let i = 0; i <= text.length; i += 1) {
-    if (i < text.length && text[i] !== "\n") continue;
+    if (i < text.length && text[i] !== '\n') continue;
     const built = buildLine(text, positions, lineStart, i);
     // A line without usable positions makes the whole run fall back, rather
     // than mixing exact and reflowed lines in one paragraph.
@@ -61,8 +58,7 @@ function buildLine(
   // are dropped here too; the caret still sees them in the text.
   let end = to;
   while (end > from && SPACE.has(text[end - 1])) end -= 1;
-  if (end === from)
-    return { left: firstFinite(positions.starts, from, to) ?? 0, tokens: [] };
+  if (end === from) return { left: firstFinite(positions.starts, from, to) ?? 0, tokens: [] };
 
   const left = positions.starts[from];
   if (!Number.isFinite(left)) return null;
@@ -81,8 +77,7 @@ function buildLine(
   for (let i = 0; i < spans.length; i += 1) {
     const span = spans[i];
     const width = span.space
-      ? (spaceGap(positions, spans, i) ??
-        tokenWidth(positions, span.from, span.to))
+      ? (spaceGap(positions, spans, i) ?? tokenWidth(positions, span.from, span.to))
       : tokenWidth(positions, span.from, span.to);
     if (width === null) return null;
     tokens.push({
@@ -91,8 +86,7 @@ function buildLine(
       space: span.space,
     });
   }
-  if (to > end)
-    tokens.push({ text: text.slice(end, to), width: 0, space: true });
+  if (to > end) tokens.push({ text: text.slice(end, to), width: 0, space: true });
   return { left, tokens };
 }
 
@@ -105,20 +99,14 @@ function spaceGap(
   if (!next) return null;
   const after = positions.starts[next.from];
   const prev = spans[i - 1];
-  const before = prev
-    ? positions.ends[prev.to - 1]
-    : positions.starts[spans[i].from];
+  const before = prev ? positions.ends[prev.to - 1] : positions.starts[spans[i].from];
   if (!Number.isFinite(before) || !Number.isFinite(after)) return null;
   return after >= before ? after - before : null;
 }
 
 // A token spans its first pen origin to the last origin-plus-advance, so boxes
 // tile without drift. Both endpoints must be real, never nearest-finite.
-function tokenWidth(
-  positions: CharPositions,
-  from: number,
-  to: number,
-): number | null {
+function tokenWidth(positions: CharPositions, from: number, to: number): number | null {
   const start = positions.starts[from];
   const finish = positions.ends[to - 1];
   if (!Number.isFinite(start) || !Number.isFinite(finish)) return null;
@@ -126,11 +114,7 @@ function tokenWidth(
   return width >= 0 ? width : null;
 }
 
-function firstFinite(
-  values: number[],
-  from: number,
-  to: number,
-): number | null {
+function firstFinite(values: number[], from: number, to: number): number | null {
   for (let i = from; i < to; i += 1) {
     if (Number.isFinite(values[i])) return values[i];
   }

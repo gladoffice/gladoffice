@@ -1,5 +1,14 @@
 /** Annotation mutations through the document pipeline, plus a per-revision read cache. */
-import { addReply, createAnnotation, deleteAnnotation, readAnnotations, updateAnnotation, type AnnotationInfo, type AnnotationPatch, type AnnotationSpec } from '@/engine/pdfium/annots';
+import {
+  addReply,
+  createAnnotation,
+  deleteAnnotation,
+  readAnnotations,
+  updateAnnotation,
+  type AnnotationInfo,
+  type AnnotationPatch,
+  type AnnotationSpec,
+} from '@/engine/pdfium/annots';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
@@ -9,7 +18,11 @@ const cache = new Map<string, AnnotationInfo[]>();
 let cachedDoc: PdfDocument | null = null;
 
 /** Annotations of a page, cached until the page's revision changes. */
-export function pageAnnotations(doc: PdfDocument, pageIndex: number, revision: number): AnnotationInfo[] {
+export function pageAnnotations(
+  doc: PdfDocument,
+  pageIndex: number,
+  revision: number,
+): AnnotationInfo[] {
   if (cachedDoc !== doc) {
     cache.clear();
     cachedDoc = doc;
@@ -34,7 +47,13 @@ export function hexToRgb(hex: string) {
 
 export function rgbToHex(c: { r: number; g: number; b: number } | null): string | null {
   if (!c) return null;
-  return `#${[c.r, c.g, c.b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[c.r, c.g, c.b]
+    .map((v) =>
+      Math.max(0, Math.min(255, Math.round(v)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 export const annotationActions = {
@@ -49,7 +68,9 @@ export const annotationActions = {
     if (ok && select && name) {
       const doc = useDocumentStore.getState().doc;
       const revision = useDocumentStore.getState().pageRevisions[pageIndex] ?? 0;
-      const found = doc ? pageAnnotations(doc, pageIndex, revision).find((a) => a.name === name) : undefined;
+      const found = doc
+        ? pageAnnotations(doc, pageIndex, revision).find((a) => a.name === name)
+        : undefined;
       if (found) useAnnotationStore.getState().select({ pageIndex, index: found.index, name });
     }
     return ok;
@@ -79,9 +100,12 @@ export function reconcileSelection(): void {
   const doc = useDocumentStore.getState().doc;
   if (!selected || !doc) return;
   const revision = useDocumentStore.getState().pageRevisions[selected.pageIndex] ?? 0;
-  const found = pageAnnotations(doc, selected.pageIndex, revision).find((a) => a.name === selected.name);
+  const found = pageAnnotations(doc, selected.pageIndex, revision).find(
+    (a) => a.name === selected.name,
+  );
   if (!found) useAnnotationStore.getState().select(null);
-  else if (found.index !== selected.index) useAnnotationStore.getState().select({ ...selected, index: found.index });
+  else if (found.index !== selected.index)
+    useAnnotationStore.getState().select({ ...selected, index: found.index });
 }
 
 useDocumentStore.subscribe((state, prev) => {

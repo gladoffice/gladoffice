@@ -1,23 +1,23 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useCallback } from "react";
-import { DeleteImageCommand } from "@/engine/text/commands/DeleteImageCommand";
-import { ReplaceImageCommand } from "@/engine/text/commands/ReplaceImageCommand";
-import type { DecodedImage } from "@/engine/text/pdfiumBitmapUtils";
-import { DeleteObjectCommand } from "@/engine/text/commands/DeleteObjectCommand";
-import { DuplicateRunCommand } from "@/engine/text/commands/DuplicateRunCommand";
-import { SetColourCommand } from "@/engine/text/commands/SetColourCommand";
-import { SetTextOutlineCommand } from "@/engine/text/commands/SetTextOutlineCommand";
-import { SetFontFamilyCommand } from "@/engine/text/commands/SetFontFamilyCommand";
-import { SetFontSizeCommand } from "@/engine/text/commands/SetFontSizeCommand";
-import { parseCssColor } from "@/engine/text/model/Color";
-import { ensureDeviceFontReady } from "@/engine/text/util/deviceFontEmbed";
-import type { EditorStore } from "@/engine/text/store/EditorStore";
-import { isItalicFamily } from "@/engine/text/util/fontFamily";
-import { italicCapability } from "@/engine/text/util/fontCapability";
-import { loadedLocalFonts } from "@/engine/text/util/localFonts";
-import { CompositeCommand } from "@/engine/text/commands/CompositeCommand";
-import type { Command } from "@/engine/text/commands/Command";
+import { useCallback } from 'react';
+import { DeleteImageCommand } from '@/engine/text/commands/DeleteImageCommand';
+import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
+import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
+import { DeleteObjectCommand } from '@/engine/text/commands/DeleteObjectCommand';
+import { DuplicateRunCommand } from '@/engine/text/commands/DuplicateRunCommand';
+import { SetColourCommand } from '@/engine/text/commands/SetColourCommand';
+import { SetTextOutlineCommand } from '@/engine/text/commands/SetTextOutlineCommand';
+import { SetFontFamilyCommand } from '@/engine/text/commands/SetFontFamilyCommand';
+import { SetFontSizeCommand } from '@/engine/text/commands/SetFontSizeCommand';
+import { parseCssColor } from '@/engine/text/model/Color';
+import { ensureDeviceFontReady } from '@/engine/text/util/deviceFontEmbed';
+import type { EditorStore } from '@/engine/text/store/EditorStore';
+import { isItalicFamily } from '@/engine/text/util/fontFamily';
+import { italicCapability } from '@/engine/text/util/fontCapability';
+import { loadedLocalFonts } from '@/engine/text/util/localFonts';
+import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
+import type { Command } from '@/engine/text/commands/Command';
 import { REGIONAL_FONTS } from '@/engine/fonts/fallback';
 import { useUiStore } from '@/app/stores/uiStore';
 import i18next from 'i18next';
@@ -124,8 +124,11 @@ export function useSelectionActions(store: EditorStore) {
       const ui = useUiStore.getState();
       if (bundled) ui.setBusy('textFonts');
       let ready = false;
-      try { ready = await ensureDeviceFontReady(family); }
-      finally { if (bundled && useUiStore.getState().busy === 'textFonts') ui.setBusy(null); }
+      try {
+        ready = await ensureDeviceFontReady(family);
+      } finally {
+        if (bundled && useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
+      }
       if (store.document !== doc || store.selection.value !== selection) return;
       if (bundled && !ready) {
         ui.showError(i18next.t('dialogs.error.title'), i18next.t('dialogs.error.fontDownload'));
@@ -152,11 +155,7 @@ export function useSelectionActions(store: EditorStore) {
       device: boolean;
     }> = [];
     forEachSelectedRun((run) => {
-      const cap = italicCapability(
-        run.fontId,
-        !isItalicFamily(run.fontId),
-        fonts,
-      );
+      const cap = italicCapability(run.fontId, !isItalicFamily(run.fontId), fonts);
       // No real italic cut for this face. Leave it alone: swapping the
       // document's own font for Helvetica-Oblique is not making it italic.
       if (!cap.family) return;
@@ -164,7 +163,7 @@ export function useSelectionActions(store: EditorStore) {
         pageIndex: run.pageIndex,
         runId: run.id,
         family: cap.family,
-        device: cap.source === "device",
+        device: cap.source === 'device',
       });
     });
     // Embedding is async and Command.apply is not, so warm the bytes first.
@@ -219,12 +218,7 @@ export function useSelectionActions(store: EditorStore) {
   }, [store]);
 
   const replaceImageById = useCallback(
-    (
-      pageIndex: number,
-      imageId: string,
-      image: DecodedImage,
-      jpegBytes?: Uint8Array,
-    ) => {
+    (pageIndex: number, imageId: string, image: DecodedImage, jpegBytes?: Uint8Array) => {
       const doc = store.document;
       if (!doc) return;
       // By id, not the live selection: an external edit can land long after

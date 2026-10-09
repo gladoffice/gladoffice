@@ -1,19 +1,17 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { deflateSync, inflateSync } from "node:zlib";
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { deflateSync, inflateSync } from 'node:zlib';
 import {
   encodeRgbaAsPng,
   isExternalImageEditSupported,
   startExternalImageEdit,
-} from "@/engine/text/util/externalImageEdit";
+} from '@/engine/text/util/externalImageEdit';
 
 const POLL_MS = 500;
 
 const PIXELS = {
-  rgba: new Uint8Array([
-    1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255, 10, 11, 12, 255,
-  ]),
+  rgba: new Uint8Array([1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255, 10, 11, 12, 255]),
   width: 2,
   height: 2,
 };
@@ -34,7 +32,7 @@ function fakeHandle() {
     failWith: null as unknown,
   };
   const handle = {
-    name: "picture.png",
+    name: 'picture.png',
     createWritable: async () => ({
       write: async (data: Uint8Array) => {
         state.written = data;
@@ -53,10 +51,7 @@ function fakeHandle() {
       return {
         lastModified: state.lastModified,
         arrayBuffer: async () =>
-          bytes.buffer.slice(
-            bytes.byteOffset,
-            bytes.byteOffset + bytes.byteLength,
-          ) as ArrayBuffer,
+          bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
       };
     },
   };
@@ -65,7 +60,7 @@ function fakeHandle() {
 
 function stubPicker(handle: unknown) {
   const picker = vi.fn(async (_options?: { suggestedName?: string }) => handle);
-  vi.stubGlobal("showSaveFilePicker", picker);
+  vi.stubGlobal('showSaveFilePicker', picker);
   return picker;
 }
 
@@ -83,9 +78,7 @@ function pngChunkBody(png: Uint8Array, type: string): Uint8Array | null {
 
 /** Expected PNG raw stream: one zero filter byte in front of every RGBA row. */
 function filteredScanlines(): Uint8Array {
-  return new Uint8Array([
-    0, 1, 2, 3, 255, 4, 5, 6, 255, 0, 7, 8, 9, 255, 10, 11, 12, 255,
-  ]);
+  return new Uint8Array([0, 1, 2, 3, 255, 4, 5, 6, 255, 0, 7, 8, 9, 255, 10, 11, 12, 255]);
 }
 
 class FakeCompressionStream {
@@ -129,41 +122,39 @@ class FakeCompressionStream {
   }
 }
 
-describe("encodeRgbaAsPng", () => {
+describe('encodeRgbaAsPng', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("writes a valid RGBA PNG using stored blocks when CompressionStream is absent", async () => {
-    vi.stubGlobal("CompressionStream", undefined);
+  it('writes a valid RGBA PNG using stored blocks when CompressionStream is absent', async () => {
+    vi.stubGlobal('CompressionStream', undefined);
     const png = await encodeRgbaAsPng(PIXELS);
 
     expect(Array.from(png.subarray(0, 8))).toEqual([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
     ]);
-    const ihdr = pngChunkBody(png, "IHDR");
-    expect(ihdr && Array.from(ihdr)).toEqual([
-      0, 0, 0, 2, 0, 0, 0, 2, 8, 6, 0, 0, 0,
-    ]);
-    const idat = pngChunkBody(png, "IDAT");
+    const ihdr = pngChunkBody(png, 'IHDR');
+    expect(ihdr && Array.from(ihdr)).toEqual([0, 0, 0, 2, 0, 0, 0, 2, 8, 6, 0, 0, 0]);
+    const idat = pngChunkBody(png, 'IDAT');
     expect(idat).not.toBeNull();
-    expect(
-      Array.from(inflateSync(Buffer.from(idat ?? new Uint8Array()))),
-    ).toEqual(Array.from(filteredScanlines()));
+    expect(Array.from(inflateSync(Buffer.from(idat ?? new Uint8Array())))).toEqual(
+      Array.from(filteredScanlines()),
+    );
   });
 
-  it("compresses through CompressionStream when the browser has one", async () => {
-    vi.stubGlobal("CompressionStream", FakeCompressionStream);
+  it('compresses through CompressionStream when the browser has one', async () => {
+    vi.stubGlobal('CompressionStream', FakeCompressionStream);
     const png = await encodeRgbaAsPng(PIXELS);
 
-    const idat = pngChunkBody(png, "IDAT");
-    expect(
-      Array.from(inflateSync(Buffer.from(idat ?? new Uint8Array()))),
-    ).toEqual(Array.from(filteredScanlines()));
+    const idat = pngChunkBody(png, 'IDAT');
+    expect(Array.from(inflateSync(Buffer.from(idat ?? new Uint8Array())))).toEqual(
+      Array.from(filteredScanlines()),
+    );
   });
 });
 
-describe("startExternalImageEdit", () => {
+describe('startExternalImageEdit', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -173,21 +164,21 @@ describe("startExternalImageEdit", () => {
     vi.unstubAllGlobals();
   });
 
-  it("reports unsupported instead of throwing where showSaveFilePicker is missing", async () => {
-    vi.stubGlobal("showSaveFilePicker", undefined);
+  it('reports unsupported instead of throwing where showSaveFilePicker is missing', async () => {
+    vi.stubGlobal('showSaveFilePicker', undefined);
 
     expect(isExternalImageEditSupported()).toBe(false);
-    await expect(
-      startExternalImageEdit({ pixels: PIXELS, onChange: vi.fn() }),
-    ).resolves.toEqual({ status: "unsupported" });
+    await expect(startExternalImageEdit({ pixels: PIXELS, onChange: vi.fn() })).resolves.toEqual({
+      status: 'unsupported',
+    });
   });
 
-  it("treats a cancelled picker as a normal outcome, not an error", async () => {
-    const abort = Object.assign(new Error("user cancelled"), {
-      name: "AbortError",
+  it('treats a cancelled picker as a normal outcome, not an error', async () => {
+    const abort = Object.assign(new Error('user cancelled'), {
+      name: 'AbortError',
     });
     vi.stubGlobal(
-      "showSaveFilePicker",
+      'showSaveFilePicker',
       vi.fn(() => Promise.reject(abort)),
     );
 
@@ -196,33 +187,31 @@ describe("startExternalImageEdit", () => {
       onChange: vi.fn(),
     });
 
-    expect(outcome).toEqual({ status: "cancelled" });
+    expect(outcome).toEqual({ status: 'cancelled' });
   });
 
-  it("writes the pixels out as a PNG under the suggested name", async () => {
+  it('writes the pixels out as a PNG under the suggested name', async () => {
     const { state, handle } = fakeHandle();
     const picker = stubPicker(handle);
 
     const outcome = await startExternalImageEdit({
       pixels: PIXELS,
-      suggestedName: "logo.png",
+      suggestedName: 'logo.png',
       onChange: vi.fn(),
     });
 
     expect(picker.mock.calls[0][0]).toMatchObject({
-      suggestedName: "logo.png",
+      suggestedName: 'logo.png',
     });
-    expect(Array.from(state.written?.subarray(0, 4) ?? [])).toEqual([
-      0x89, 0x50, 0x4e, 0x47,
-    ]);
-    expect(outcome.status).toBe("watching");
-    if (outcome.status === "watching") {
-      expect(outcome.watch.fileName).toBe("picture.png");
+    expect(Array.from(state.written?.subarray(0, 4) ?? [])).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    expect(outcome.status).toBe('watching');
+    if (outcome.status === 'watching') {
+      expect(outcome.watch.fileName).toBe('picture.png');
       outcome.watch.stop();
     }
   });
 
-  it("reports the edited bytes exactly once per external save", async () => {
+  it('reports the edited bytes exactly once per external save', async () => {
     const { state, handle } = fakeHandle();
     stubPicker(handle);
     const onChange = vi.fn();
@@ -231,7 +220,7 @@ describe("startExternalImageEdit", () => {
       pollIntervalMs: POLL_MS,
       onChange,
     });
-    expect(outcome.status).toBe("watching");
+    expect(outcome.status).toBe('watching');
 
     await vi.advanceTimersByTimeAsync(POLL_MS * 2);
     expect(onChange).not.toHaveBeenCalled();
@@ -250,14 +239,12 @@ describe("startExternalImageEdit", () => {
     state.bytes = new Uint8Array([2, 2, 2]);
     await vi.advanceTimersByTimeAsync(POLL_MS);
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(Array.from(onChange.mock.calls[1][0] as Uint8Array)).toEqual([
-      2, 2, 2,
-    ]);
+    expect(Array.from(onChange.mock.calls[1][0] as Uint8Array)).toEqual([2, 2, 2]);
 
-    if (outcome.status === "watching") outcome.watch.stop();
+    if (outcome.status === 'watching') outcome.watch.stop();
   });
 
-  it("never overlaps polls when a read is slower than the interval", async () => {
+  it('never overlaps polls when a read is slower than the interval', async () => {
     const { state, handle } = fakeHandle();
     stubPicker(handle);
     const onChange = vi.fn();
@@ -281,10 +268,10 @@ describe("startExternalImageEdit", () => {
     await vi.advanceTimersByTimeAsync(POLL_MS);
     expect(state.getFileCalls).toBe(2);
 
-    if (outcome.status === "watching") outcome.watch.stop();
+    if (outcome.status === 'watching') outcome.watch.stop();
   });
 
-  it("stops polling on a read error and reports it", async () => {
+  it('stops polling on a read error and reports it', async () => {
     const { state, handle } = fakeHandle();
     stubPicker(handle);
     const onError = vi.fn();
@@ -296,7 +283,7 @@ describe("startExternalImageEdit", () => {
     });
 
     state.getFileCalls = 0;
-    state.failWith = new Error("file gone");
+    state.failWith = new Error('file gone');
     await vi.advanceTimersByTimeAsync(POLL_MS);
     expect(onError).toHaveBeenCalledTimes(1);
 
@@ -304,7 +291,7 @@ describe("startExternalImageEdit", () => {
     expect(state.getFileCalls).toBe(1);
   });
 
-  it("stop() halts polling and is safe to call twice", async () => {
+  it('stop() halts polling and is safe to call twice', async () => {
     const { state, handle } = fakeHandle();
     stubPicker(handle);
     const onChange = vi.fn();
@@ -313,8 +300,8 @@ describe("startExternalImageEdit", () => {
       pollIntervalMs: POLL_MS,
       onChange,
     });
-    expect(outcome.status).toBe("watching");
-    if (outcome.status !== "watching") return;
+    expect(outcome.status).toBe('watching');
+    if (outcome.status !== 'watching') return;
 
     state.getFileCalls = 0;
     outcome.watch.stop();

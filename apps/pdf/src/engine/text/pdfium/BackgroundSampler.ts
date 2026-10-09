@@ -1,8 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { Page } from "@/engine/text/model/Page";
-import type { PageRect, RGBA } from "@/engine/text/types";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { Page } from '@/engine/text/model/Page';
+import type { PageRect, RGBA } from '@/engine/text/types';
 
 // Render the area of the page surrounding a text run and pick the dominant
 // background color.
@@ -42,8 +42,7 @@ export function sampleBackground(
     const bottom = Math.max(0, dy0 - MARGIN_POINTS);
     const widthPts = right - left;
     const heightPts = top - bottom;
-    if (widthPts <= 1 || heightPts <= 1)
-      return { fill: fallback, confident: false };
+    if (widthPts <= 1 || heightPts <= 1) return { fill: fallback, confident: false };
 
     const w = Math.max(8, Math.round(widthPts * SAMPLE_SCALE));
     const h = Math.max(8, Math.round(heightPts * SAMPLE_SCALE));
@@ -75,18 +74,14 @@ export function sampleBackground(
       const bufferPtr = m.FPDFBitmap_GetBuffer(bitmapPtr);
       const stride = m.FPDFBitmap_GetStride(bitmapPtr);
       const heap = new Uint8Array(
-        (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory })
-          .memory.buffer,
+        (m.pdfium.wasmExports as unknown as { memory: WebAssembly.Memory }).memory.buffer,
         bufferPtr,
         stride * h,
       );
 
       // Sample the border rings (top, bottom, left, right) plus the
       // four corners. Bucket by 4 bits per channel.
-      const buckets = new Map<
-        number,
-        { r: number; g: number; b: number; count: number }
-      >();
+      const buckets = new Map<number, { r: number; g: number; b: number; count: number }>();
       const samples: Array<[number, number]> = [];
       const ringWidth = 2;
       for (let y = 0; y < h; y++) {
@@ -112,13 +107,11 @@ export function sampleBackground(
         bucket.count += 1;
         buckets.set(key, bucket);
       }
-      let best: { r: number; g: number; b: number; count: number } | null =
-        null;
+      let best: { r: number; g: number; b: number; count: number } | null = null;
       for (const b of buckets.values()) {
         if (!best || b.count > best.count) best = b;
       }
-      if (!best || best.count === 0)
-        return { fill: fallback, confident: false };
+      if (!best || best.count === 0) return { fill: fallback, confident: false };
       return {
         fill: {
           r: Math.round(best.r / best.count),

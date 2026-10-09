@@ -1,7 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useEffect, useRef } from "react";
-import { isFocusInContentEditable } from "@/engine/text/util/dom";
+import { useEffect, useRef } from 'react';
+import { isFocusInContentEditable } from '@/engine/text/util/dom';
 
 export interface EditorClipboardCallbacks {
   /** True when any run or image is selected (images cut without carrying text). */
@@ -12,18 +12,18 @@ export interface EditorClipboardCallbacks {
   insertPastedText: (text: string, stripFormatting: boolean) => void;
 }
 
-const SINK_ID = "pdf-editor-clipboard-sink";
+const SINK_ID = 'pdf-editor-clipboard-sink';
 
 /** The off-screen textarea, created on first use. */
 function ensureSink(): HTMLTextAreaElement {
   let sink = document.getElementById(SINK_ID) as HTMLTextAreaElement | null;
   if (!sink) {
-    sink = document.createElement("textarea");
+    sink = document.createElement('textarea');
     sink.id = SINK_ID;
     sink.tabIndex = -1;
-    sink.setAttribute("aria-hidden", "true");
+    sink.setAttribute('aria-hidden', 'true');
     sink.style.cssText =
-      "position:fixed;top:0;left:-9999px;width:1px;height:1px;padding:0;border:0;opacity:0;";
+      'position:fixed;top:0;left:-9999px;width:1px;height:1px;padding:0;border:0;opacity:0;';
     document.body.appendChild(sink);
   }
   return sink;
@@ -73,7 +73,7 @@ export function useEditorClipboard(cbs: EditorClipboardCallbacks) {
     function releaseSink(restoreTo: HTMLElement | null): void {
       const sink = getSink();
       if (!sink) return;
-      sink.value = "";
+      sink.value = '';
       if (document.activeElement !== sink) return;
       // blur() first: focus() on <body> is a no-op, so without this the sink
       // keeps focus and the next keystroke is treated as an in-run edit.
@@ -95,11 +95,10 @@ export function useEditorClipboard(cbs: EditorClipboardCallbacks) {
       const sink = getSink();
       // Our own sink IS an editable element, so the guard below would eat the
       // very paste we set it up to receive.
-      const intoSink =
-        sink !== null && (e.target === sink || document.activeElement === sink);
+      const intoSink = sink !== null && (e.target === sink || document.activeElement === sink);
       // A caret inside a run (or in Find/Replace/password) keeps native paste.
       if (!intoSink && isFocusInContentEditable()) return;
-      const text = e.clipboardData?.getData("text/plain");
+      const text = e.clipboardData?.getData('text/plain');
       if (!text) return;
       e.preventDefault();
       ref.current.insertPastedText(text, stripFormatting);
@@ -108,7 +107,7 @@ export function useEditorClipboard(cbs: EditorClipboardCallbacks) {
     function onKeyDown(e: KeyboardEvent) {
       if (!e.ctrlKey && !e.metaKey) return;
       const key = e.key.toLowerCase();
-      if (key === "v") {
+      if (key === 'v') {
         // Recorded before any bail, or Ctrl+Shift+V would leave the flag set
         // for whatever pastes next.
         pastePlain = e.shiftKey;
@@ -118,7 +117,7 @@ export function useEditorClipboard(cbs: EditorClipboardCallbacks) {
         flushPending();
         const restoreTo = document.activeElement as HTMLElement | null;
         const sink = ensureSink();
-        sink.value = "";
+        sink.value = '';
         // Synchronous, and deliberately NOT preventDefault: the keystroke's own
         // default action is the paste.
         sink.focus({ preventScroll: true });
@@ -130,7 +129,7 @@ export function useEditorClipboard(cbs: EditorClipboardCallbacks) {
         });
         return;
       }
-      if (key !== "c" && key !== "x") return;
+      if (key !== 'c' && key !== 'x') return;
       // A caret inside a run (or in Find/Replace/password) keeps native
       // copy/cut over its own text.
       if (isFocusInContentEditable()) return;
@@ -153,24 +152,24 @@ export function useEditorClipboard(cbs: EditorClipboardCallbacks) {
         releaseSink(restoreTo);
         window.getSelection()?.removeAllRanges();
         // Only destroy the selection once the text is safely on the clipboard.
-        if (key === "x" && (text === null || clipboardWritten)) {
+        if (key === 'x' && (text === null || clipboardWritten)) {
           ref.current.deleteSelection();
         }
       });
     }
 
-    window.addEventListener("cut", onCut);
-    window.addEventListener("paste", onPaste);
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener('cut', onCut);
+    window.addEventListener('paste', onPaste);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       // Drop the pending release rather than flushing it: a cut's
       // deleteSelection() must not fire into a tree that is unmounting.
       if (pendingTimer !== null) clearTimeout(pendingTimer);
       pendingTimer = null;
       pendingRelease = null;
-      window.removeEventListener("cut", onCut);
-      window.removeEventListener("paste", onPaste);
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener('cut', onCut);
+      window.removeEventListener('paste', onPaste);
+      window.removeEventListener('keydown', onKeyDown);
       document.getElementById(SINK_ID)?.remove();
     };
   }, []);

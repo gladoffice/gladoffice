@@ -19,29 +19,28 @@ export interface SpellcheckLanguage {
   label: string;
 }
 
-export const SPELLCHECK_AUTO = "auto";
+export const SPELLCHECK_AUTO = 'auto';
 
 export const SPELLCHECK_LANGUAGES: readonly SpellcheckLanguage[] = [
-  { tag: "en-US", label: "English (United States)" },
-  { tag: "en-GB", label: "English (United Kingdom)" },
-  { tag: "de", label: "German" },
-  { tag: "fr", label: "French" },
-  { tag: "es", label: "Spanish" },
-  { tag: "it", label: "Italian" },
-  { tag: "pt", label: "Portuguese" },
-  { tag: "ar", label: "Arabic" },
-  { tag: "hi", label: "Hindi" },
+  { tag: 'en-US', label: 'English (United States)' },
+  { tag: 'en-GB', label: 'English (United Kingdom)' },
+  { tag: 'de', label: 'German' },
+  { tag: 'fr', label: 'French' },
+  { tag: 'es', label: 'Spanish' },
+  { tag: 'it', label: 'Italian' },
+  { tag: 'pt', label: 'Portuguese' },
+  { tag: 'ar', label: 'Arabic' },
+  { tag: 'hi', label: 'Hindi' },
 ];
 
 // Off by default: an unfocused overlay renders its text transparent, so
 // stray squiggles would sit over the PDFium bitmap with nothing under them.
-export const DEFAULT_SPELLCHECK_PREFERENCE: SpellcheckPreference =
-  Object.freeze({
-    enabled: false,
-    lang: SPELLCHECK_AUTO,
-  });
+export const DEFAULT_SPELLCHECK_PREFERENCE: SpellcheckPreference = Object.freeze({
+  enabled: false,
+  lang: SPELLCHECK_AUTO,
+});
 
-const STORAGE_KEY = "stirling.pdfTextEditor.spellcheck";
+const STORAGE_KEY = 'stirling.pdfTextEditor.spellcheck';
 
 // Deliberately loose: enough to reject junk ("not a tag", "") without
 // re-implementing BCP-47, which the browser validates anyway.
@@ -49,7 +48,7 @@ const TAG_PATTERN = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 
 function storage(): Storage | null {
   try {
-    if (typeof window === "undefined") return null;
+    if (typeof window === 'undefined') return null;
     return window.localStorage ?? null;
   } catch {
     /* localStorage may be absent or throw on access (blocked cookies) */
@@ -68,15 +67,15 @@ function readStored(): SpellcheckPreference | null {
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed || typeof parsed !== 'object') return null;
     const record = parsed as Record<string, unknown>;
     const lang =
-      typeof record.lang === "string" && record.lang.trim()
+      typeof record.lang === 'string' && record.lang.trim()
         ? record.lang.trim()
         : DEFAULT_SPELLCHECK_PREFERENCE.lang;
     return {
       enabled:
-        typeof record.enabled === "boolean"
+        typeof record.enabled === 'boolean'
           ? record.enabled
           : DEFAULT_SPELLCHECK_PREFERENCE.enabled,
       lang,
@@ -101,8 +100,7 @@ class SpellcheckStore {
   private listeners: Set<(p: SpellcheckPreference) => void> = new Set();
 
   get(): SpellcheckPreference {
-    if (!this.pref)
-      this.pref = readStored() ?? { ...DEFAULT_SPELLCHECK_PREFERENCE };
+    if (!this.pref) this.pref = readStored() ?? { ...DEFAULT_SPELLCHECK_PREFERENCE };
     return this.pref;
   }
 
@@ -112,8 +110,7 @@ class SpellcheckStore {
       enabled: next.enabled,
       lang: next.lang.trim() || SPELLCHECK_AUTO,
     };
-    if (value.enabled === current.enabled && value.lang === current.lang)
-      return;
+    if (value.enabled === current.enabled && value.lang === current.lang) return;
     this.pref = value;
     writeStored(value);
     this.notify(value);
@@ -162,9 +159,7 @@ export function setSpellcheckLang(lang: SpellcheckLang): void {
   store.set({ ...store.get(), lang });
 }
 
-export function subscribeSpellcheck(
-  listener: (p: SpellcheckPreference) => void,
-): () => void {
+export function subscribeSpellcheck(listener: (p: SpellcheckPreference) => void): () => void {
   return store.subscribe(listener);
 }
 
@@ -174,7 +169,7 @@ export function __resetSpellcheckForTests(): void {
 }
 
 function normalizeTag(tag: string | null | undefined): string | null {
-  if (typeof tag !== "string") return null;
+  if (typeof tag !== 'string') return null;
   const trimmed = tag.trim();
   return TAG_PATTERN.test(trimmed) ? trimmed : null;
 }

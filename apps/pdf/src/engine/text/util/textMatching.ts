@@ -31,7 +31,7 @@ export function foldForSearch(text: string, opts: MatchOptions = {}): string {
   if (!lower && !strip) return text;
   // ASCII can never change length under either fold, and this is the hot path.
   if (isAscii(text)) return lower ? text.toLowerCase() : text;
-  let out = "";
+  let out = '';
   for (const ch of text) out += foldChar(ch, lower, strip);
   return out;
 }
@@ -43,7 +43,7 @@ function foldChar(ch: string, lower: boolean, strip: boolean): string {
     if (lowered.length === c.length) c = lowered;
   }
   if (strip) {
-    const stripped = c.normalize("NFD").replace(COMBINING_MARK, "");
+    const stripped = c.normalize('NFD').replace(COMBINING_MARK, '');
     if (stripped.length === c.length) c = stripped;
   }
   return c;
@@ -70,10 +70,7 @@ function codePointBefore(text: string, index: number): string | null {
 }
 
 function isWholeWordAt(text: string, start: number, end: number): boolean {
-  return (
-    !isWordChar(codePointBefore(text, start)) &&
-    !isWordChar(codePointAt(text, end))
-  );
+  return !isWordChar(codePointBefore(text, start)) && !isWordChar(codePointAt(text, end));
 }
 
 /** Non-overlapping matches, left to right. Offsets index the original. */
@@ -103,11 +100,7 @@ export function findMatches(
 }
 
 /** Literal splice: `$&` and friends in `replacement` are inserted verbatim. */
-export function replaceMatch(
-  text: string,
-  match: TextMatch,
-  replacement: string,
-): string {
+export function replaceMatch(text: string, match: TextMatch, replacement: string): string {
   if (match.start < 0 || match.end > text.length || match.start > match.end) {
     return text;
   }
@@ -115,13 +108,9 @@ export function replaceMatch(
 }
 
 /** Same literal semantics as replaceMatch, for an ordered non-overlapping list. */
-export function replaceMatches(
-  text: string,
-  matches: TextMatch[],
-  replacement: string,
-): string {
+export function replaceMatches(text: string, matches: TextMatch[], replacement: string): string {
   if (matches.length === 0) return text;
-  let out = "";
+  let out = '';
   let cursor = 0;
   for (const m of matches) {
     if (m.start < cursor || m.end > text.length || m.start > m.end) continue;

@@ -12,7 +12,9 @@ import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 
 beforeAll(async () => {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({
+    bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+  });
   await preloadFallbackFontBytes();
 });
 
@@ -32,7 +34,11 @@ describe('editing a subset-font document', () => {
     const page = readPage(store, 0);
     const fox = page.runs.find((r) => r.text.includes('quick brown fox'))!;
     store.dispatch(
-      new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText: fox.text.replace('lazy dog', 'lazy cat') }),
+      new EditTextCommand({
+        pageIndex: 0,
+        runId: fox.id,
+        nextText: fox.text.replace('lazy dog', 'lazy cat'),
+      }),
     );
     expect(store.getState().dirty).toBe(true);
     const saved = await serialize(doc);
@@ -65,7 +71,11 @@ describe('editing a subset-font document', () => {
     // Cyrillic is outside the DejaVu subset and outside base-14 Latin-1, so the
     // word must be re-emitted in the bundled Noto Sans; the rest stays DejaVu.
     store.dispatch(
-      new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText: fox.text.replace('dog', 'дог') }),
+      new EditTextCommand({
+        pageIndex: 0,
+        runId: fox.id,
+        nextText: fox.text.replace('dog', 'дог'),
+      }),
     );
     const saved = await serialize(doc);
     pdf.dispose();
@@ -89,7 +99,9 @@ describe('editing a subset-font document', () => {
     const saved = await serialize(doc);
     pdf.dispose();
     expect(saved.length).toBeGreaterThan(prepared.length);
-    expect(Buffer.compare(Buffer.from(saved.subarray(0, prepared.length)), Buffer.from(prepared))).toBe(0);
+    expect(
+      Buffer.compare(Buffer.from(saved.subarray(0, prepared.length)), Buffer.from(prepared)),
+    ).toBe(0);
     const reopened = await PdfDocument.open(saved);
     expect(reopened.m.FPDF_GetSignatureCount(reopened.handle)).toBe(1);
     expect(extractPageText(reopened, 0)).toContain(run.text + '!');

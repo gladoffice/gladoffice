@@ -1,13 +1,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   embeddedFaceFamily,
   isEmbeddedFaceReady,
   onEmbeddedFaceLoaded,
   registerEmbeddedFace,
   resetEmbeddedFaces,
-} from "@/engine/text/util/embeddedFace";
+} from '@/engine/text/util/embeddedFace';
 
 type PdfiumModule = Parameters<typeof registerEmbeddedFace>[0];
 
@@ -30,7 +30,7 @@ class FakeFontFace {
   family: string;
   rec: FaceRecord;
   constructor(family: string, source: BufferSource) {
-    if (constructorThrows) throw new TypeError("malformed buffer");
+    if (constructorThrows) throw new TypeError('malformed buffer');
     this.family = family;
     this.rec = {
       family,
@@ -43,7 +43,7 @@ class FakeFontFace {
   load(): Promise<FakeFontFace> {
     return new Promise<FakeFontFace>((res, rej) => {
       this.rec.resolve = () => res(this);
-      this.rec.reject = () => rej(new Error("unsupported format"));
+      this.rec.reject = () => rej(new Error('unsupported format'));
     });
   }
 }
@@ -52,10 +52,7 @@ function faceFor(family: string): FaceRecord | undefined {
   return created.find((f) => f.family === family);
 }
 
-function makeModule(
-  data: Map<number, Uint8Array>,
-  heapBytes = 9 * 1024 * 1024,
-): PdfiumModule {
+function makeModule(data: Map<number, Uint8Array>, heapBytes = 9 * 1024 * 1024): PdfiumModule {
   const memory = { buffer: new ArrayBuffer(heapBytes) };
   let next = 8; // pointer 0 means "absent" to the code under test
   let live = 0;
@@ -67,7 +64,7 @@ function makeModule(
         malloc(n: number): number {
           const ptr = next;
           next += (n + 7) & ~7;
-          if (next > heapBytes) throw new Error("fake heap exhausted");
+          if (next > heapBytes) throw new Error('fake heap exhausted');
           live++;
           return ptr;
         },
@@ -79,12 +76,7 @@ function makeModule(
         return view().getInt32(ptr, true);
       },
     },
-    FPDFFont_GetFontData(
-      font: number,
-      buf: number,
-      len: number,
-      out: number,
-    ): boolean {
+    FPDFFont_GetFontData(font: number, buf: number, len: number, out: number): boolean {
       const bytes = data.get(font);
       if (!bytes) return false;
       if (buf && len >= bytes.length) {
@@ -99,8 +91,7 @@ function makeModule(
 
 function fontBytes(sig: string | number[], size = 64): Uint8Array {
   const bytes = new Uint8Array(size);
-  const head =
-    typeof sig === "string" ? [...sig].map((c) => c.charCodeAt(0)) : sig;
+  const head = typeof sig === 'string' ? [...sig].map((c) => c.charCodeAt(0)) : sig;
   bytes.set(head.slice(0, size), 0);
   return bytes;
 }
@@ -117,7 +108,7 @@ beforeEach(() => {
   constructorThrows = false;
   fontsAdd = vi.fn((face: FakeFontFace) => addedFamilies.push(face.family));
   fontsDelete = vi.fn();
-  Object.defineProperty(document, "fonts", {
+  Object.defineProperty(document, 'fonts', {
     value: { add: fontsAdd, delete: fontsDelete },
     configurable: true,
     writable: true,
@@ -129,17 +120,17 @@ beforeEach(() => {
 afterEach(() => {
   resetEmbeddedFaces();
   delete (globalThis as { FontFace?: unknown }).FontFace;
-  Reflect.deleteProperty(document, "fonts");
+  Reflect.deleteProperty(document, 'fonts');
 });
 
-describe("registerEmbeddedFace format sniff", () => {
-  it("accepts every signature a browser can load", () => {
+describe('registerEmbeddedFace format sniff', () => {
+  it('accepts every signature a browser can load', () => {
     const data = new Map<number, Uint8Array>([
       [11, fontBytes(TRUETYPE)],
-      [12, fontBytes("true")],
-      [13, fontBytes("OTTO")],
-      [14, fontBytes("wOFF")],
-      [15, fontBytes("wOF2")],
+      [12, fontBytes('true')],
+      [13, fontBytes('OTTO')],
+      [14, fontBytes('wOFF')],
+      [15, fontBytes('wOF2')],
     ]);
     const m = makeModule(data);
     for (const ptr of data.keys()) registerEmbeddedFace(m, ptr);
@@ -152,11 +143,11 @@ describe("registerEmbeddedFace format sniff", () => {
     ]);
   });
 
-  it("skips formats FontFace refuses, before building a face", () => {
+  it('skips formats FontFace refuses, before building a face', () => {
     const data = new Map<number, Uint8Array>([
-      [21, fontBytes("ttcf")], // TrueType collection
+      [21, fontBytes('ttcf')], // TrueType collection
       [22, fontBytes([0x01, 0x00, 0x04, 0x04])], // bare CFF
-      [23, fontBytes("%!PS")], // Type1
+      [23, fontBytes('%!PS')], // Type1
       [24, fontBytes(TRUETYPE, 3)], // too short to sniff
     ]);
     const m = makeModule(data);
@@ -164,21 +155,21 @@ describe("registerEmbeddedFace format sniff", () => {
     expect(created).toHaveLength(0);
   });
 
-  it("ignores a null pointer and a font PDFium has no data for", () => {
+  it('ignores a null pointer and a font PDFium has no data for', () => {
     const m = makeModule(new Map([[31, fontBytes(TRUETYPE)]]));
     registerEmbeddedFace(m, 0);
     registerEmbeddedFace(m, 32);
     expect(created).toHaveLength(0);
   });
 
-  it("tries a pointer once per document", () => {
+  it('tries a pointer once per document', () => {
     const m = makeModule(new Map([[41, fontBytes(TRUETYPE)]]));
     registerEmbeddedFace(m, 41);
     registerEmbeddedFace(m, 41);
     expect(created).toHaveLength(1);
   });
 
-  it("does nothing when FontFace is unavailable", () => {
+  it('does nothing when FontFace is unavailable', () => {
     delete (globalThis as { FontFace?: unknown }).FontFace;
     const m = makeModule(new Map([[51, fontBytes(TRUETYPE)]]));
     expect(() => registerEmbeddedFace(m, 51)).not.toThrow();
@@ -186,20 +177,20 @@ describe("registerEmbeddedFace format sniff", () => {
   });
 });
 
-describe("embedded face byte budget", () => {
+describe('embedded face byte budget', () => {
   const big = fontBytes(TRUETYPE, 8 * 1024 * 1024);
 
   function moduleOf(ptrs: number[], bytes: Uint8Array): PdfiumModule {
     return makeModule(new Map(ptrs.map((p) => [p, bytes])));
   }
 
-  it("rejects a face whose reported size is beyond the per-face cap", () => {
+  it('rejects a face whose reported size is beyond the per-face cap', () => {
     const over = fontBytes(TRUETYPE, MAX_FACE_BYTES + 1);
     registerEmbeddedFace(moduleOf([61], over), 61);
     expect(created).toHaveLength(0);
   });
 
-  it("frees the budget of a load that rejects", async () => {
+  it('frees the budget of a load that rejects', async () => {
     const ptrs = [71, 72, 73, 74, 75, 76];
     const m = moduleOf([...ptrs, 77], big);
     for (const ptr of ptrs) registerEmbeddedFace(m, ptr);
@@ -214,7 +205,7 @@ describe("embedded face byte budget", () => {
     expect(isEmbeddedFaceReady(77)).toBe(true);
   });
 
-  it("frees the budget when the FontFace constructor throws", () => {
+  it('frees the budget when the FontFace constructor throws', () => {
     constructorThrows = true;
     const ptrs = [81, 82, 83, 84, 85, 86];
     const m = moduleOf([...ptrs, 87], big);
@@ -226,7 +217,7 @@ describe("embedded face byte budget", () => {
     expect(created).toHaveLength(1);
   });
 
-  it("still skips a face once the budget is genuinely held", () => {
+  it('still skips a face once the budget is genuinely held', () => {
     const ptrs = [91, 92, 93, 94, 95, 96];
     const m = moduleOf([...ptrs, 97], big);
     for (const ptr of ptrs) registerEmbeddedFace(m, ptr);
@@ -234,7 +225,7 @@ describe("embedded face byte budget", () => {
     expect(created).toHaveLength(6);
   });
 
-  it("frees the whole budget on reset", () => {
+  it('frees the whole budget on reset', () => {
     const ptrs = [101, 102, 103, 104, 105, 106];
     const m = moduleOf([...ptrs, 107], big);
     for (const ptr of ptrs) registerEmbeddedFace(m, ptr);
@@ -244,8 +235,8 @@ describe("embedded face byte budget", () => {
   });
 });
 
-describe("resetEmbeddedFaces vs an in-flight load", () => {
-  it("drops a face that resolves after its document is gone", async () => {
+describe('resetEmbeddedFaces vs an in-flight load', () => {
+  it('drops a face that resolves after its document is gone', async () => {
     const m = makeModule(new Map([[111, fontBytes(TRUETYPE)]]));
     registerEmbeddedFace(m, 111);
     const pending = faceFor(embeddedFaceFamily(111));
@@ -258,7 +249,7 @@ describe("resetEmbeddedFaces vs an in-flight load", () => {
     expect(isEmbeddedFaceReady(111)).toBe(false);
   });
 
-  it("removes the faces it added and clears readiness", async () => {
+  it('removes the faces it added and clears readiness', async () => {
     const m = makeModule(new Map([[121, fontBytes(TRUETYPE)]]));
     registerEmbeddedFace(m, 121);
     faceFor(embeddedFaceFamily(121))?.resolve();
@@ -270,7 +261,7 @@ describe("resetEmbeddedFaces vs an in-flight load", () => {
     expect(isEmbeddedFaceReady(121)).toBe(false);
   });
 
-  it("re-registers a reused pointer for the new document", async () => {
+  it('re-registers a reused pointer for the new document', async () => {
     const m = makeModule(new Map([[131, fontBytes(TRUETYPE)]]));
     registerEmbeddedFace(m, 131);
     resetEmbeddedFaces();
@@ -284,8 +275,8 @@ describe("resetEmbeddedFaces vs an in-flight load", () => {
   });
 });
 
-describe("embedded face load signal", () => {
-  it("reports readiness only once the face is in document.fonts", async () => {
+describe('embedded face load signal', () => {
+  it('reports readiness only once the face is in document.fonts', async () => {
     const m = makeModule(new Map([[141, fontBytes(TRUETYPE)]]));
     registerEmbeddedFace(m, 141);
     expect(isEmbeddedFaceReady(141)).toBe(false);
@@ -296,7 +287,7 @@ describe("embedded face load signal", () => {
     expect(fontsAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("stays unready when the load rejects", async () => {
+  it('stays unready when the load rejects', async () => {
     const m = makeModule(new Map([[151, fontBytes(TRUETYPE)]]));
     const listener = vi.fn();
     onEmbeddedFaceLoaded(listener);
@@ -307,13 +298,13 @@ describe("embedded face load signal", () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
-  it("notifies subscribers once per successful load", async () => {
+  it('notifies subscribers once per successful load', async () => {
     const listener = vi.fn();
     onEmbeddedFaceLoaded(listener);
     const m = makeModule(
       new Map([
         [161, fontBytes(TRUETYPE)],
-        [162, fontBytes("OTTO")],
+        [162, fontBytes('OTTO')],
       ]),
     );
     registerEmbeddedFace(m, 161);
@@ -328,7 +319,7 @@ describe("embedded face load signal", () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
-  it("stops notifying after unsubscribe", async () => {
+  it('stops notifying after unsubscribe', async () => {
     const listener = vi.fn();
     const off = onEmbeddedFaceLoaded(listener);
     off();
@@ -341,7 +332,7 @@ describe("embedded face load signal", () => {
 
   it("keeps notifying a throwing subscriber's neighbours", async () => {
     const bad = vi.fn(() => {
-      throw new Error("subscriber blew up");
+      throw new Error('subscriber blew up');
     });
     const good = vi.fn();
     onEmbeddedFaceLoaded(bad);
@@ -353,7 +344,7 @@ describe("embedded face load signal", () => {
     expect(good).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps subscriptions across a document swap", async () => {
+  it('keeps subscriptions across a document swap', async () => {
     const listener = vi.fn();
     onEmbeddedFaceLoaded(listener);
     resetEmbeddedFaces();

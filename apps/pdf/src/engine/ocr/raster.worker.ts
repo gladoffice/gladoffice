@@ -25,6 +25,9 @@ host.onmessage = async ({ data }) => {
       host.postMessage({ id: data.id, raster }, [raster.png.buffer as ArrayBuffer]);
     }
   } catch (error) {
-    host.postMessage({ id: data.id, error: error instanceof Error ? error.message : String(error) });
+    host.postMessage({
+      id: data.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 };

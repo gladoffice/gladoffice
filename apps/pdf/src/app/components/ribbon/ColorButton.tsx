@@ -24,7 +24,10 @@ export function ColorButton({ label, value, onChange, disabled, testId }: ColorB
     >
       <span
         className="h-3.5 w-3.5 rounded-sm border border-slate-400"
-        style={{ background: value ?? 'linear-gradient(45deg,#ddd 25%,#fff 25%,#fff 50%,#ddd 50%,#ddd 75%,#fff 75%)' }}
+        style={{
+          background:
+            value ?? 'linear-gradient(45deg,#ddd 25%,#fff 25%,#fff 50%,#ddd 50%,#ddd 75%,#fff 75%)',
+        }}
       />
       <span className="whitespace-nowrap">{label}</span>
       <input

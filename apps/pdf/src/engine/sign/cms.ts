@@ -5,7 +5,8 @@ import { fromBinary } from './pkcs12';
 
 function toBinary(bytes: Uint8Array): string {
   let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
   return s;
 }
 
@@ -20,7 +21,11 @@ export function sha256(data: Uint8Array): Uint8Array {
  * Detached SignedData over `data` (content omitted), SHA-256 + RSA PKCS#1 v1.5,
  * with contentType / messageDigest / signingTime signed attributes.
  */
-export function signDetached(data: Uint8Array, id: DigitalId, signingTime = new Date()): Uint8Array {
+export function signDetached(
+  data: Uint8Array,
+  id: DigitalId,
+  signingTime = new Date(),
+): Uint8Array {
   const p7 = forge.pkcs7.createSignedData();
   p7.content = forge.util.createBuffer(toBinary(data));
   p7.addCertificate(id.certificate);

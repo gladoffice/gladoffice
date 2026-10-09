@@ -60,7 +60,12 @@ export function rangeAlert(text: string): { min: number | null; max: number | nu
   }
 }
 
-export const SCRIPT_LIMITS = { memoryBytes: 16 * 1024 * 1024, stackBytes: 512 * 1024, timeMs: 1000, maxScriptLength: 64 * 1024 };
+export const SCRIPT_LIMITS = {
+  memoryBytes: 16 * 1024 * 1024,
+  stackBytes: 512 * 1024,
+  timeMs: 1000,
+  maxScriptLength: 64 * 1024,
+};
 
 /** Acrobat-compatible subset, evaluated inside the sandbox before the field script. */
 const PRELUDE = String.raw`
@@ -203,7 +208,11 @@ function failed(req: FormScriptRequest, error: string): FormScriptResult {
 
 const FATAL = /out of memory|stack overflow|Maximum call stack/i;
 
-function evaluate(module: QuickJSWASMModule, req: FormScriptRequest, limits = SCRIPT_LIMITS): FormScriptResult {
+function evaluate(
+  module: QuickJSWASMModule,
+  req: FormScriptRequest,
+  limits = SCRIPT_LIMITS,
+): FormScriptResult {
   if (req.script.length > limits.maxScriptLength) return failed(req, 'Script too long');
   let fatal = false;
   const runtime = module.newRuntime();
@@ -217,7 +226,9 @@ function evaluate(module: QuickJSWASMModule, req: FormScriptRequest, limits = SC
     input.dispose();
     const prelude = vm.evalCode(PRELUDE, 'prelude.js');
     if (prelude.error) {
-      const message = String((vm.dump(prelude.error) as { message?: string })?.message ?? 'prelude failed');
+      const message = String(
+        (vm.dump(prelude.error) as { message?: string })?.message ?? 'prelude failed',
+      );
       prelude.error.dispose();
       fatal = FATAL.test(message);
       return failed(req, message);
@@ -227,7 +238,7 @@ function evaluate(module: QuickJSWASMModule, req: FormScriptRequest, limits = SC
     if (run.error) {
       const dumped = vm.dump(run.error) as { message?: string } | string;
       run.error.dispose();
-      const message = typeof dumped === 'string' ? dumped : dumped?.message ?? 'Script failed';
+      const message = typeof dumped === 'string' ? dumped : (dumped?.message ?? 'Script failed');
       fatal = FATAL.test(message);
       return failed(req, message);
     }
@@ -237,7 +248,11 @@ function evaluate(module: QuickJSWASMModule, req: FormScriptRequest, limits = SC
     const result: FormScriptResult = {
       rc: out.rc,
       value: out.value,
-      writes: Object.fromEntries(Object.entries(out.writes ?? {}).filter(([k]) => k in req.fields).map(([k, v]) => [k, String(v)])),
+      writes: Object.fromEntries(
+        Object.entries(out.writes ?? {})
+          .filter(([k]) => k in req.fields)
+          .map(([k, v]) => [k, String(v)]),
+      ),
       alerts: (out.alerts ?? []).map(String).slice(0, 20),
     };
     if (out.error) {
@@ -259,7 +274,11 @@ function evaluate(module: QuickJSWASMModule, req: FormScriptRequest, limits = SC
 }
 
 /** Evaluate one script. Never throws: engine failures come back as `error` (and `fatal`). */
-export function evaluateFormScript(module: QuickJSWASMModule, req: FormScriptRequest, limits = SCRIPT_LIMITS): FormScriptResult {
+export function evaluateFormScript(
+  module: QuickJSWASMModule,
+  req: FormScriptRequest,
+  limits = SCRIPT_LIMITS,
+): FormScriptResult {
   const result = evaluate(module, req, limits);
   if (result.error && FATAL.test(result.error)) result.fatal = true;
   return result;

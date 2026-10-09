@@ -18,17 +18,17 @@ export function cssFontShorthand(
 }
 
 function context(): CanvasRenderingContext2D | null {
-  if (typeof document === "undefined") return null;
-  if (!sharedCanvas) sharedCanvas = document.createElement("canvas");
-  return sharedCanvas.getContext("2d");
+  if (typeof document === 'undefined') return null;
+  if (!sharedCanvas) sharedCanvas = document.createElement('canvas');
+  return sharedCanvas.getContext('2d');
 }
 
 export function measureAdvancePx(text: string, font: string): number {
-  if (text === "") return 0;
+  if (text === '') return 0;
   const ctx = context();
   if (!ctx) return 0;
   ctx.font = font;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   return ctx.measureText(text).width;
 }
 
@@ -57,20 +57,17 @@ export function measureLongestTokenWidth(text: string, font: string): number {
   return max;
 }
 
-export function measureFontMetrics(
-  font: string,
-  fontSizePx: number,
-): FontMetrics {
+export function measureFontMetrics(font: string, fontSizePx: number): FontMetrics {
   const cached = metricsCache.get(font);
   if (cached) return cached;
   const fallback = { ascent: 0.8 * fontSizePx, descent: 0.2 * fontSizePx };
   const ctx = context();
   if (!ctx) return fallback;
   ctx.font = font;
-  const m = ctx.measureText("Hg");
+  const m = ctx.measureText('Hg');
   const ascent = m.fontBoundingBoxAscent;
   const descent = m.fontBoundingBoxDescent;
-  if (typeof ascent !== "number" || typeof descent !== "number") {
+  if (typeof ascent !== 'number' || typeof descent !== 'number') {
     return fallback;
   }
   const metrics = { ascent, descent };

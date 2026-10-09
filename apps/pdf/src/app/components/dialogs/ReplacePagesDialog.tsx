@@ -14,7 +14,9 @@ export function ReplacePagesDialog({ onClose }: { onClose: () => void }) {
   const pages = resolveScope(scope);
   const submit = async () => {
     if (!pages?.length || !file) return;
-    const source = range.trim() ? (parsePageRanges(range, Number.MAX_SAFE_INTEGER) ?? undefined) : undefined;
+    const source = range.trim()
+      ? (parsePageRanges(range, Number.MAX_SAFE_INTEGER) ?? undefined)
+      : undefined;
     await runDocumentOp('replace', (doc) => replacePages(doc, pages, file.bytes, source));
     onClose();
   };
@@ -25,12 +27,28 @@ export function ReplacePagesDialog({ onClose }: { onClose: () => void }) {
         <Row>
           <Field label={t('dialogs.replace.file')}>
             <div className="flex gap-2">
-              <TextInput readOnly value={file?.name ?? ''} placeholder={t('dialogs.insert.noFile')} />
-              <Button onClick={() => void getPlatform().openFiles({ filters: [PDF_FILTER] }).then((f) => f[0] && setFile(f[0]))}>{t('common.browse')}</Button>
+              <TextInput
+                readOnly
+                value={file?.name ?? ''}
+                placeholder={t('dialogs.insert.noFile')}
+              />
+              <Button
+                onClick={() =>
+                  void getPlatform()
+                    .openFiles({ filters: [PDF_FILTER] })
+                    .then((f) => f[0] && setFile(f[0]))
+                }
+              >
+                {t('common.browse')}
+              </Button>
             </div>
           </Field>
           <Field label={t('dialogs.insert.sourcePages')} hint={t('dialogs.scope.rangePlaceholder')}>
-            <TextInput value={range} onChange={(e) => setRange(e.target.value)} placeholder={t('dialogs.insert.allPages')} />
+            <TextInput
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              placeholder={t('dialogs.insert.allPages')}
+            />
           </Field>
         </Row>
       </div>

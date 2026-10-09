@@ -1,11 +1,11 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect } from "vitest";
-import { ReplaceImageCommand } from "@/engine/text/commands/ReplaceImageCommand";
-import { Page } from "@/engine/text/model/Page";
-import { ImageObject } from "@/engine/text/model/ImageObject";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { Affine, PageRect } from "@/engine/text/types";
+import { describe, it, expect } from 'vitest';
+import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
+import { Page } from '@/engine/text/model/Page';
+import { ImageObject } from '@/engine/text/model/ImageObject';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { Affine, PageRect } from '@/engine/text/types';
 
 const OLD_PTR = 42;
 /** 90-degree rotated placement: a naive (w,0,0,h,x,y) rebuild would flip it. */
@@ -23,7 +23,7 @@ interface FakeModule {
   bitmapsCreated: number;
   jpegLoads: number;
   generateCalls: number;
-  module: EditorDocument["module"];
+  module: EditorDocument['module'];
 }
 
 /** Stub PDFium: page objects are a pointer array (index 0 = bottom). */
@@ -46,7 +46,7 @@ function fakePdfium(
     bitmapsCreated: 0,
     jpegLoads: 0,
     generateCalls: 0,
-    module: null as unknown as EditorDocument["module"],
+    module: null as unknown as EditorDocument['module'],
   };
   let nextPtr = 1000;
   let brk = 64;
@@ -92,7 +92,7 @@ function fakePdfium(
     },
     pdfium: {
       setValue: (ptr: number, value: number, type: string) => {
-        if (type === "float") view.setFloat32(ptr, value, true);
+        if (type === 'float') view.setFloat32(ptr, value, true);
         else view.setInt32(ptr, value, true);
       },
       wasmExports: {
@@ -124,11 +124,7 @@ function fakePdfium(
     };
   }
   if (opts.insertAtIndex !== false) {
-    module.FPDFPage_InsertObjectAtIndex = (
-      _p: number,
-      ptr: number,
-      index: number,
-    ) => {
+    module.FPDFPage_InsertObjectAtIndex = (_p: number, ptr: number, index: number) => {
       objs.splice(index, 0, ptr);
       return true;
     };
@@ -139,7 +135,7 @@ function fakePdfium(
       return true;
     };
   }
-  state.module = module as unknown as EditorDocument["module"];
+  state.module = module as unknown as EditorDocument['module'];
   return state;
 }
 
@@ -147,7 +143,7 @@ function pageWithImage(): Page {
   const page = new Page({ index: 0, pagePtr: 1, width: 600, height: 800 });
   page.setImages([
     new ImageObject({
-      id: "img1",
+      id: 'img1',
       pageIndex: 0,
       pdfiumObjPtr: OLD_PTR,
       bounds: { ...BOX },
@@ -175,14 +171,14 @@ const REPLACEMENT = {
 function makeCommand(jpegBytes?: Uint8Array): ReplaceImageCommand {
   return new ReplaceImageCommand({
     pageIndex: 0,
-    imageId: "img1",
+    imageId: 'img1',
     image: REPLACEMENT,
     jpegBytes,
   });
 }
 
-describe("ReplaceImageCommand", () => {
-  it("keeps the existing placement matrix exactly, whatever the new pixel ratio", () => {
+describe('ReplaceImageCommand', () => {
+  it('keeps the existing placement matrix exactly, whatever the new pixel ratio', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);
     makeCommand().apply(fakeDoc(fake, page));
@@ -190,9 +186,7 @@ describe("ReplaceImageCommand", () => {
     const img = page.images[0];
     expect(img.pdfiumObjPtr).not.toBe(OLD_PTR);
     // The written matrix is the captured one, NOT a rebuilt (w,0,0,h,x,y).
-    expect(fake.matrixCalls).toEqual([
-      [img.pdfiumObjPtr, 0, 120, -80, 0, 300, 40],
-    ]);
+    expect(fake.matrixCalls).toEqual([[img.pdfiumObjPtr, 0, 120, -80, 0, 300, 40]]);
     expect(img.matrix).toEqual(ROTATED);
     expect(img.bounds).toEqual(BOX);
   });
@@ -205,7 +199,7 @@ describe("ReplaceImageCommand", () => {
     expect(fake.objs).toEqual([7, page.images[0].pdfiumObjPtr, 9]);
   });
 
-  it("detaches the old object WITHOUT destroying it, so undo is not a use-after-free", () => {
+  it('detaches the old object WITHOUT destroying it, so undo is not a use-after-free', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);
     makeCommand().apply(fakeDoc(fake, page));
@@ -214,7 +208,7 @@ describe("ReplaceImageCommand", () => {
     expect(fake.destroyed).toEqual([]);
   });
 
-  it("marks the page dirty and needing regeneration instead of generating content", () => {
+  it('marks the page dirty and needing regeneration instead of generating content', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);
     const rev0 = page.revision;
@@ -226,7 +220,7 @@ describe("ReplaceImageCommand", () => {
     expect(fake.generateCalls).toBe(0);
   });
 
-  it("revert restores the original object, matrix and bounds", () => {
+  it('revert restores the original object, matrix and bounds', () => {
     const page = pageWithImage();
     const fake = fakePdfium([7, OLD_PTR, 9]);
     const doc = fakeDoc(fake, page);
@@ -245,7 +239,7 @@ describe("ReplaceImageCommand", () => {
     expect(page.needsGenerateContent).toBe(true);
   });
 
-  it("redo re-attaches the same replacement instead of embedding twice", () => {
+  it('redo re-attaches the same replacement instead of embedding twice', () => {
     const page = pageWithImage();
     const fake = fakePdfium([7, OLD_PTR, 9]);
     const doc = fakeDoc(fake, page);
@@ -261,7 +255,7 @@ describe("ReplaceImageCommand", () => {
     expect(page.images[0].matrix).toEqual(ROTATED);
   });
 
-  it("falls back to the FS_MATRIX setter when FPDFImageObj_SetMatrix is missing", () => {
+  it('falls back to the FS_MATRIX setter when FPDFImageObj_SetMatrix is missing', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR], { imageMatrixSetter: false });
     makeCommand().apply(fakeDoc(fake, page));
@@ -271,26 +265,22 @@ describe("ReplaceImageCommand", () => {
     expect(page.images[0].matrix).toEqual(ROTATED);
   });
 
-  it("embeds supplied JPEG bytes as-is rather than re-encoding the bitmap", () => {
+  it('embeds supplied JPEG bytes as-is rather than re-encoding the bitmap', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR], { jpeg: true });
-    makeCommand(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).apply(
-      fakeDoc(fake, page),
-    );
+    makeCommand(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).apply(fakeDoc(fake, page));
 
     expect(fake.jpegLoads).toBe(1);
     expect(fake.bitmapsCreated).toBe(0);
-    expect(fake.matrixCalls.at(-1)?.slice(1)).toEqual([
-      0, 120, -80, 0, 300, 40,
-    ]);
+    expect(fake.matrixCalls.at(-1)?.slice(1)).toEqual([0, 120, -80, 0, 300, 40]);
   });
 
-  it("is a no-op for an unknown image id", () => {
+  it('is a no-op for an unknown image id', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);
     const cmd = new ReplaceImageCommand({
       pageIndex: 0,
-      imageId: "missing",
+      imageId: 'missing',
       image: REPLACEMENT,
     });
     cmd.apply(fakeDoc(fake, page));
@@ -301,12 +291,10 @@ describe("ReplaceImageCommand", () => {
     expect(page.revision).toBe(0);
   });
 
-  it("leaves the page untouched when the embed fails", () => {
+  it('leaves the page untouched when the embed fails', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);
-    (
-      fake.module as unknown as Record<string, unknown>
-    ).FPDFPageObj_NewImageObj = () => 0;
+    (fake.module as unknown as Record<string, unknown>).FPDFPageObj_NewImageObj = () => 0;
     makeCommand().apply(fakeDoc(fake, page));
 
     expect(fake.objs).toEqual([OLD_PTR]);

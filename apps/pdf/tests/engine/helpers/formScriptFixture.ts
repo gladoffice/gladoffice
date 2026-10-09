@@ -9,7 +9,8 @@ export interface ScriptFieldSpec {
   rect?: [number, number, number, number];
 }
 
-const literal = (s: string) => `(${s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')})`;
+const literal = (s: string) =>
+  `(${s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')})`;
 const js = (code: string) => `<< /S /JavaScript /JS ${literal(code)} >>`;
 
 /** `order`: field names listed in /AcroForm /CO (omit to leave /CO out). */
@@ -25,7 +26,12 @@ export function formScriptPdf(fields: ScriptFieldSpec[], order?: string[]): Uint
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     ...fields.map((f, i) => {
       const rect = f.rect ?? [72, 760 - i * 40, 272, 784 - i * 40];
-      const aa = [f.calculate ? `/C ${js(f.calculate)}` : '', f.validate ? `/V ${js(f.validate)}` : ''].filter(Boolean).join(' ');
+      const aa = [
+        f.calculate ? `/C ${js(f.calculate)}` : '',
+        f.validate ? `/V ${js(f.validate)}` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
       return `<< /Type /Annot /Subtype /Widget /FT /Tx /T ${literal(f.name)} /V ${literal(f.value ?? '')} /Rect [${rect.join(' ')}] /P 3 0 R /F 4 /DA (/Helv 12 Tf 0 g)${aa ? ` /AA << ${aa} >>` : ''} >>`;
     }),
   ];

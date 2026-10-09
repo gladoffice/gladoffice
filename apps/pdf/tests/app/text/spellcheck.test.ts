@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   DEFAULT_SPELLCHECK_PREFERENCE,
   SPELLCHECK_AUTO,
@@ -12,20 +12,19 @@ import {
   setSpellcheckLang,
   setSpellcheckPreference,
   subscribeSpellcheck,
-} from "@/engine/text/util/spellcheck";
+} from '@/engine/text/util/spellcheck';
 
-const STORAGE_KEY = "stirling.pdfTextEditor.spellcheck";
+const STORAGE_KEY = 'stirling.pdfTextEditor.spellcheck';
 
 const realStorage = window.localStorage;
 
 function setStorage(value: Storage | undefined): void {
-  (window as unknown as { localStorage: Storage | undefined }).localStorage =
-    value;
+  (window as unknown as { localStorage: Storage | undefined }).localStorage = value;
 }
 
 function throwingStorage(): Storage {
   const boom = () => {
-    throw new Error("localStorage is blocked");
+    throw new Error('localStorage is blocked');
   };
   return {
     get length(): number {
@@ -51,55 +50,53 @@ afterEach(() => {
   __resetSpellcheckForTests();
 });
 
-describe("spellcheck default state", () => {
-  it("is off and automatic with nothing persisted", () => {
+describe('spellcheck default state', () => {
+  it('is off and automatic with nothing persisted', () => {
     expect(getSpellcheckPreference()).toEqual({
       enabled: false,
       lang: SPELLCHECK_AUTO,
     });
   });
 
-  it("returns a stable snapshot reference until it changes", () => {
+  it('returns a stable snapshot reference until it changes', () => {
     const first = getSpellcheckPreference();
     expect(getSpellcheckPreference()).toBe(first);
     setSpellcheckEnabled(true);
     expect(getSpellcheckPreference()).not.toBe(first);
   });
 
-  it("offers en-US, en-GB and an RTL plus an Indic language", () => {
+  it('offers en-US, en-GB and an RTL plus an Indic language', () => {
     const tags = SPELLCHECK_LANGUAGES.map((l) => l.tag);
-    expect(tags).toEqual(
-      expect.arrayContaining(["en-US", "en-GB", "de", "fr", "es", "ar", "hi"]),
-    );
+    expect(tags).toEqual(expect.arrayContaining(['en-US', 'en-GB', 'de', 'fr', 'es', 'ar', 'hi']));
     expect(tags).not.toContain(SPELLCHECK_AUTO);
   });
 
-  it("exposes a frozen default so callers cannot mutate it", () => {
+  it('exposes a frozen default so callers cannot mutate it', () => {
     expect(Object.isFrozen(DEFAULT_SPELLCHECK_PREFERENCE)).toBe(true);
   });
 });
 
-describe("spellcheck persistence", () => {
-  it("round-trips through localStorage", () => {
+describe('spellcheck persistence', () => {
+  it('round-trips through localStorage', () => {
     setSpellcheckEnabled(true);
-    setSpellcheckLang("de");
-    expect(JSON.parse(realStorage.getItem(STORAGE_KEY) ?? "null")).toEqual({
+    setSpellcheckLang('de');
+    expect(JSON.parse(realStorage.getItem(STORAGE_KEY) ?? 'null')).toEqual({
       enabled: true,
-      lang: "de",
+      lang: 'de',
     });
     __resetSpellcheckForTests();
-    expect(getSpellcheckPreference()).toEqual({ enabled: true, lang: "de" });
+    expect(getSpellcheckPreference()).toEqual({ enabled: true, lang: 'de' });
   });
 
-  it("trims a padded tag and treats a blank one as automatic", () => {
-    setSpellcheckLang("  fr  ");
-    expect(getSpellcheckPreference().lang).toBe("fr");
-    setSpellcheckLang("   ");
+  it('trims a padded tag and treats a blank one as automatic', () => {
+    setSpellcheckLang('  fr  ');
+    expect(getSpellcheckPreference().lang).toBe('fr');
+    setSpellcheckLang('   ');
     expect(getSpellcheckPreference().lang).toBe(SPELLCHECK_AUTO);
   });
 
-  it("falls back to the default when the stored JSON is corrupt", () => {
-    realStorage.setItem(STORAGE_KEY, "{not json");
+  it('falls back to the default when the stored JSON is corrupt', () => {
+    realStorage.setItem(STORAGE_KEY, '{not json');
     __resetSpellcheckForTests();
     expect(getSpellcheckPreference()).toEqual({
       enabled: false,
@@ -107,13 +104,13 @@ describe("spellcheck persistence", () => {
     });
   });
 
-  it("ignores a stored value that is not an object", () => {
+  it('ignores a stored value that is not an object', () => {
     realStorage.setItem(STORAGE_KEY, '"enabled"');
     __resetSpellcheckForTests();
     expect(getSpellcheckPreference().enabled).toBe(false);
   });
 
-  it("keeps the valid half of a partially wrong-typed entry", () => {
+  it('keeps the valid half of a partially wrong-typed entry', () => {
     realStorage.setItem(STORAGE_KEY, '{"enabled":true,"lang":7}');
     __resetSpellcheckForTests();
     expect(getSpellcheckPreference()).toEqual({
@@ -122,7 +119,7 @@ describe("spellcheck persistence", () => {
     });
   });
 
-  it("degrades to memory when localStorage throws", () => {
+  it('degrades to memory when localStorage throws', () => {
     setStorage(throwingStorage());
     __resetSpellcheckForTests();
     expect(getSpellcheckPreference().enabled).toBe(false);
@@ -130,20 +127,20 @@ describe("spellcheck persistence", () => {
     expect(getSpellcheckPreference().enabled).toBe(true);
   });
 
-  it("degrades to memory when localStorage is absent", () => {
+  it('degrades to memory when localStorage is absent', () => {
     setStorage(undefined);
     __resetSpellcheckForTests();
     expect(getSpellcheckPreference()).toEqual({
       enabled: false,
       lang: SPELLCHECK_AUTO,
     });
-    expect(() => setSpellcheckLang("es")).not.toThrow();
-    expect(getSpellcheckPreference().lang).toBe("es");
+    expect(() => setSpellcheckLang('es')).not.toThrow();
+    expect(getSpellcheckPreference().lang).toBe('es');
   });
 });
 
-describe("spellcheck subscribers", () => {
-  it("notifies on change and stops after unsubscribe", () => {
+describe('spellcheck subscribers', () => {
+  it('notifies on change and stops after unsubscribe', () => {
     const seen: boolean[] = [];
     const unsubscribe = subscribeSpellcheck((p) => seen.push(p.enabled));
     setSpellcheckEnabled(true);
@@ -152,7 +149,7 @@ describe("spellcheck subscribers", () => {
     expect(seen).toEqual([true]);
   });
 
-  it("does not notify when the value is unchanged", () => {
+  it('does not notify when the value is unchanged', () => {
     const listener = vi.fn();
     subscribeSpellcheck(listener);
     setSpellcheckPreference({ enabled: false, lang: SPELLCHECK_AUTO });
@@ -161,10 +158,10 @@ describe("spellcheck subscribers", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps notifying after one listener throws", () => {
+  it('keeps notifying after one listener throws', () => {
     const later = vi.fn();
     subscribeSpellcheck(() => {
-      throw new Error("listener blew up");
+      throw new Error('listener blew up');
     });
     subscribeSpellcheck(later);
     setSpellcheckEnabled(true);
@@ -174,7 +171,7 @@ describe("spellcheck subscribers", () => {
     });
   });
 
-  it("survives a listener that unsubscribes another mid-notify", () => {
+  it('survives a listener that unsubscribes another mid-notify', () => {
     const later = vi.fn();
     let unsubscribeLater = () => {};
     subscribeSpellcheck(() => unsubscribeLater());
@@ -186,43 +183,39 @@ describe("spellcheck subscribers", () => {
   });
 });
 
-describe("resolveLang", () => {
-  it("returns null when spell-check is off", () => {
-    expect(resolveLang({ enabled: false, lang: "de" }, "fr")).toBeNull();
+describe('resolveLang', () => {
+  it('returns null when spell-check is off', () => {
+    expect(resolveLang({ enabled: false, lang: 'de' }, 'fr')).toBeNull();
   });
 
-  it("returns the explicit tag when one is chosen", () => {
-    expect(resolveLang({ enabled: true, lang: "en-GB" }, "fr")).toBe("en-GB");
+  it('returns the explicit tag when one is chosen', () => {
+    expect(resolveLang({ enabled: true, lang: 'en-GB' }, 'fr')).toBe('en-GB');
   });
 
-  it("trims an explicit tag", () => {
-    expect(resolveLang({ enabled: true, lang: " pt-BR " }, null)).toBe("pt-BR");
+  it('trims an explicit tag', () => {
+    expect(resolveLang({ enabled: true, lang: ' pt-BR ' }, null)).toBe('pt-BR');
   });
 
-  it("rejects an explicit tag that is not BCP-47 shaped", () => {
-    expect(resolveLang({ enabled: true, lang: "not a tag" }, "fr")).toBeNull();
+  it('rejects an explicit tag that is not BCP-47 shaped', () => {
+    expect(resolveLang({ enabled: true, lang: 'not a tag' }, 'fr')).toBeNull();
   });
 
-  it("falls back to the document language on auto", () => {
-    expect(resolveLang({ enabled: true, lang: SPELLCHECK_AUTO }, "hi")).toBe(
-      "hi",
-    );
+  it('falls back to the document language on auto', () => {
+    expect(resolveLang({ enabled: true, lang: SPELLCHECK_AUTO }, 'hi')).toBe('hi');
   });
 
-  it("returns null on auto with no usable document language", () => {
+  it('returns null on auto with no usable document language', () => {
     const pref = { enabled: true, lang: SPELLCHECK_AUTO };
     expect(resolveLang(pref, null)).toBeNull();
     expect(resolveLang(pref, undefined)).toBeNull();
-    expect(resolveLang(pref, "")).toBeNull();
-    expect(resolveLang(pref, "   ")).toBeNull();
-    expect(resolveLang(pref, "en_US")).toBeNull();
+    expect(resolveLang(pref, '')).toBeNull();
+    expect(resolveLang(pref, '   ')).toBeNull();
+    expect(resolveLang(pref, 'en_US')).toBeNull();
   });
 
-  it("accepts every offered language", () => {
+  it('accepts every offered language', () => {
     for (const lang of SPELLCHECK_LANGUAGES) {
-      expect(resolveLang({ enabled: true, lang: lang.tag }, null)).toBe(
-        lang.tag,
-      );
+      expect(resolveLang({ enabled: true, lang: lang.tag }, null)).toBe(lang.tag);
     }
   });
 });

@@ -26,7 +26,11 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
       dpi,
       (p) => {
         const info = doc.pageInfo(p.pageIndex);
-        out.push({ src: toDataUrl(p.rgba, p.width, p.height), width: info.width, height: info.height });
+        out.push({
+          src: toDataUrl(p.rgba, p.width, p.height),
+          width: info.width,
+          height: info.height,
+        });
       },
       (done, total) => useUiStore.getState().setBusyDetail(`${done} / ${total}`),
     );

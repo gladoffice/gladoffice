@@ -1,10 +1,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import {
-  fitTokenAdvance,
-  type TokenFit,
-} from "@/engine/text/util/lineLayout";
-import { measureAdvancePx } from "@/engine/text/util/textMetrics";
+import { fitTokenAdvance, type TokenFit } from '@/engine/text/util/lineLayout';
+import { measureAdvancePx } from '@/engine/text/util/textMetrics';
 
 export interface PaintToken {
   text: string;
@@ -29,17 +26,13 @@ export interface PaintOptions {
   advanceEm?: Map<string, number> | null;
 }
 
-const LINE_ATTR = "data-pdf-editor-line";
-const TOKEN_ATTR = "data-pdf-editor-token";
+const LINE_ATTR = 'data-pdf-editor-line';
+const TOKEN_ATTR = 'data-pdf-editor-token';
 
-export function paintLines(
-  el: HTMLElement,
-  lines: PaintLine[],
-  opts: PaintOptions,
-): void {
+export function paintLines(el: HTMLElement, lines: PaintLine[], opts: PaintOptions): void {
   const fragment = document.createDocumentFragment();
   lines.forEach((line, index) => {
-    const block = document.createElement("div");
+    const block = document.createElement('div');
     block.setAttribute(LINE_ATTR, String(index));
     // A painted block IS a line of the PDF: one text object, one pen origin,
     // and the page cannot wrap it. So the block must not wrap or grow either.
@@ -51,10 +44,10 @@ export function paintLines(
     block.style.lineHeight = `${line.heightPx}px`;
     block.style.marginTop = `${line.marginTopPx}px`;
     block.style.marginLeft = `${line.marginLeftPx}px`;
-    block.style.whiteSpace = "pre";
+    block.style.whiteSpace = 'pre';
 
     if (line.tokens.length === 0) {
-      block.appendChild(document.createElement("br"));
+      block.appendChild(document.createElement('br'));
     }
     for (const token of line.tokens) {
       block.appendChild(tokenSpan(token, opts));
@@ -65,8 +58,8 @@ export function paintLines(
 }
 
 function tokenSpan(token: PaintToken, opts: PaintOptions): HTMLSpanElement {
-  const span = document.createElement("span");
-  span.setAttribute(TOKEN_ATTR, "");
+  const span = document.createElement('span');
+  span.setAttribute(TOKEN_ATTR, '');
   span.textContent = token.text;
   span.dataset.adv = String(token.advancePx);
   span.dataset.src = token.text;
@@ -74,16 +67,10 @@ function tokenSpan(token: PaintToken, opts: PaintOptions): HTMLSpanElement {
   return span;
 }
 
-function applyFit(
-  span: HTMLSpanElement,
-  token: PaintToken,
-  opts: PaintOptions,
-): void {
+function applyFit(span: HTMLSpanElement, token: PaintToken, opts: PaintOptions): void {
   const fit = tokenFitFor(token, opts);
-  span.style.letterSpacing =
-    fit.letterSpacingPx !== 0 ? `${fit.letterSpacingPx}px` : "";
-  span.style.marginRight =
-    fit.marginRightPx !== 0 ? `${fit.marginRightPx}px` : "";
+  span.style.letterSpacing = fit.letterSpacingPx !== 0 ? `${fit.letterSpacingPx}px` : '';
+  span.style.marginRight = fit.marginRightPx !== 0 ? `${fit.marginRightPx}px` : '';
 }
 
 export function refitTokens(el: HTMLElement, opts: PaintOptions): void {
@@ -95,16 +82,12 @@ export function refitEditedTokens(el: HTMLElement, opts: PaintOptions): void {
   refit(el, opts, true);
 }
 
-function refit(
-  el: HTMLElement,
-  opts: PaintOptions,
-  changedOnly: boolean,
-): void {
+function refit(el: HTMLElement, opts: PaintOptions, changedOnly: boolean): void {
   for (const span of el.querySelectorAll<HTMLSpanElement>(`[${TOKEN_ATTR}]`)) {
     const advance = Number(span.dataset.adv);
     if (!Number.isFinite(advance)) continue;
-    const text = span.textContent ?? "";
-    const source = span.dataset.src ?? "";
+    const text = span.textContent ?? '';
+    const source = span.dataset.src ?? '';
     if (text === source) {
       // An estimate the user has since backspaced away is sized for text that
       // is no longer there, so replace it even on the per-keystroke pass.
@@ -116,7 +99,7 @@ function refit(
     }
     const target = predictedAdvance(text, source, advance, opts);
     if (target === null) continue;
-    span.dataset.est = "1";
+    span.dataset.est = '1';
     applyFit(span, { text, advancePx: target }, opts);
   }
 }
@@ -139,7 +122,7 @@ function predictedAdvance(
   sourceAdvancePx: number,
   opts: PaintOptions,
 ): number | null {
-  if (text === "" || source === "") return null;
+  if (text === '' || source === '') return null;
   const sourceNatural = measureAdvancePx(source, opts.font);
   if (!(sourceNatural > 0) || !(sourceAdvancePx > 0)) return null;
   const ratio = sourceAdvancePx / sourceNatural;
@@ -151,22 +134,14 @@ function predictedAdvance(
   let total = 0;
   for (const ch of text) {
     const em = table.get(ch);
-    total +=
-      em === undefined
-        ? measureAdvancePx(ch, opts.font) * ratio
-        : em * opts.fontSizePx;
+    total += em === undefined ? measureAdvancePx(ch, opts.font) * ratio : em * opts.fontSizePx;
   }
   return total > 0 ? total : null;
 }
 
 function tokenFitFor(token: PaintToken, opts: PaintOptions): TokenFit {
   const natural = measureAdvancePx(token.text, opts.font);
-  return fitTokenAdvance(
-    [...token.text].length,
-    natural,
-    token.advancePx,
-    opts.fontSizePx,
-  );
+  return fitTokenAdvance([...token.text].length, natural, token.advancePx, opts.fontSizePx);
 }
 
 export function paintPlainText(el: HTMLElement, text: string): void {
@@ -187,15 +162,15 @@ export function paintPlainText(el: HTMLElement, text: string): void {
  * empty line however the browser spells it, so key off the absence of text.
  */
 function blockLines(element: HTMLElement): string[] {
-  if ((element.textContent ?? "") === "") return [""];
-  const lines: string[] = [""];
+  if ((element.textContent ?? '') === '') return [''];
+  const lines: string[] = [''];
   const walk = (node: Node): void => {
     if (node.nodeType === Node.TEXT_NODE) {
-      lines[lines.length - 1] += node.textContent ?? "";
+      lines[lines.length - 1] += node.textContent ?? '';
       return;
     }
-    if (node instanceof HTMLElement && node.tagName === "BR") {
-      lines.push("");
+    if (node instanceof HTMLElement && node.tagName === 'BR') {
+      lines.push('');
       return;
     }
     for (const child of Array.from(node.childNodes)) walk(child);
@@ -211,27 +186,27 @@ function blockLines(element: HTMLElement): string[] {
  */
 export function readOverlayText(element: HTMLElement): string {
   const children = Array.from(element.childNodes);
-  if (children.length === 0) return "";
+  if (children.length === 0) return '';
   // Seeded with the line a leading <br> would terminate; without it a model
   // text starting with a newline lost its blank first line, pulling every line
   // below it up one leading.
-  const lines: string[] = [""];
+  const lines: string[] = [''];
   let lastWasTrailingBr = false;
   let sawBlock = false;
   for (const node of children) {
     if (node.nodeType === Node.TEXT_NODE) {
-      lines[lines.length - 1] += node.textContent ?? "";
+      lines[lines.length - 1] += node.textContent ?? '';
       lastWasTrailingBr = false;
       continue;
     }
     if (!(node instanceof HTMLElement)) continue;
-    if (node.tagName === "BR") {
-      lines.push("");
+    if (node.tagName === 'BR') {
+      lines.push('');
       lastWasTrailingBr = true;
       continue;
     }
     // Block children carry whole lines, so the seed is not one of them.
-    if (!sawBlock && lines.length === 1 && lines[0] === "") lines.length = 0;
+    if (!sawBlock && lines.length === 1 && lines[0] === '') lines.length = 0;
     sawBlock = true;
     for (const line of blockLines(node)) lines.push(line);
     lastWasTrailingBr = false;
@@ -239,7 +214,7 @@ export function readOverlayText(element: HTMLElement): string {
   // Browsers park a filler <br> at the end of a contenteditable; innerText
   // ignores it and so must we.
   if (lastWasTrailingBr) lines.pop();
-  return lines.join("\n").replace(/\u00A0/g, " ");
+  return lines.join('\n').replace(/\u00A0/g, ' ');
 }
 
 export function isLinePainted(el: HTMLElement): boolean {
@@ -248,8 +223,7 @@ export function isLinePainted(el: HTMLElement): boolean {
 
 function lineBlocks(el: HTMLElement): HTMLElement[] {
   return Array.from(el.children).filter(
-    (c): c is HTMLElement =>
-      c instanceof HTMLElement && c.hasAttribute(LINE_ATTR),
+    (c): c is HTMLElement => c instanceof HTMLElement && c.hasAttribute(LINE_ATTR),
   );
 }
 
@@ -274,7 +248,7 @@ export function plainCaretOffset(el: HTMLElement): number | null {
   } catch {
     return null;
   }
-  const host = document.createElement("div");
+  const host = document.createElement('div');
   host.appendChild(range.cloneContents());
   const chars = readOverlayText(host).length;
   // A caret parked on the container BETWEEN two line children sits at the
@@ -283,12 +257,8 @@ export function plainCaretOffset(el: HTMLElement): number | null {
   if (focusNode === el) {
     const idx = Math.min(focusOffset, el.childNodes.length);
     const children = Array.from(el.childNodes);
-    const isLineChild = (n: Node) =>
-      n instanceof HTMLElement && n.tagName !== "BR";
-    if (
-      children.slice(0, idx).some(isLineChild) &&
-      children.slice(idx).some(isLineChild)
-    ) {
+    const isLineChild = (n: Node) => n instanceof HTMLElement && n.tagName !== 'BR';
+    if (children.slice(0, idx).some(isLineChild) && children.slice(idx).some(isLineChild)) {
       return chars + 1;
     }
   }
@@ -301,10 +271,7 @@ export function plainCaretOffset(el: HTMLElement): number | null {
  * the line divs (often wrapped in a fresh div), which reads back as an extra
  * model line the user never typed.
  */
-export function normalizeContainerCaret(
-  el: HTMLElement,
-  selection: Selection,
-): void {
+export function normalizeContainerCaret(el: HTMLElement, selection: Selection): void {
   if (selection.rangeCount === 0) return;
   // A CARET only. Firefox anchors a select-all on the container too, and
   // collapsing that just before a Delete turns "replace the line" into
@@ -317,11 +284,7 @@ export function normalizeContainerCaret(
   // Container offset N sits between child N-1 and child N: land at the end of
   // the block before it (or the start of the first block for offset 0).
   let target: HTMLElement | null = null;
-  for (
-    let i = Math.min(anchorOffset, el.childNodes.length) - 1;
-    i >= 0;
-    i -= 1
-  ) {
+  for (let i = Math.min(anchorOffset, el.childNodes.length) - 1; i >= 0; i -= 1) {
     const child = el.childNodes[i];
     if (child instanceof HTMLElement && child.hasAttribute(LINE_ATTR)) {
       target = child;
@@ -331,8 +294,7 @@ export function normalizeContainerCaret(
   if (target) {
     let node: Node = target;
     while (node.lastChild) node = node.lastChild;
-    const at =
-      node.nodeType === Node.TEXT_NODE ? (node.textContent ?? "").length : 0;
+    const at = node.nodeType === Node.TEXT_NODE ? (node.textContent ?? '').length : 0;
     setCollapsed(selection, node, at);
     return;
   }
@@ -351,10 +313,10 @@ export function restoreCaretOffset(el: HTMLElement, offset: number): void {
   let remaining = target;
   if (blocks.length > 0) {
     scope = blocks[blocks.length - 1];
-    remaining = (scope.textContent ?? "").length;
+    remaining = (scope.textContent ?? '').length;
     let before = 0;
     for (const block of blocks) {
-      const length = (block.textContent ?? "").length;
+      const length = (block.textContent ?? '').length;
       if (target <= before + length) {
         scope = block;
         remaining = target - before;
@@ -368,7 +330,7 @@ export function restoreCaretOffset(el: HTMLElement, offset: number): void {
   let seen = 0;
   let node = walker.nextNode();
   while (node) {
-    const length = (node.nodeValue ?? "").length;
+    const length = (node.nodeValue ?? '').length;
     if (seen + length >= remaining) {
       setCollapsed(selection, node, remaining - seen);
       return;

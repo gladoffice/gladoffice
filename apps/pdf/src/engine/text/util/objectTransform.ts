@@ -1,11 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { Affine } from "@/engine/text/types";
-import {
-  composeAffine,
-  invertAffine,
-} from "@/engine/text/model/affine";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { Affine } from '@/engine/text/types';
+import { composeAffine, invertAffine } from '@/engine/text/model/affine';
 
 interface ClipPathModule {
   FPDFPageObj_TransformClipPath?: (

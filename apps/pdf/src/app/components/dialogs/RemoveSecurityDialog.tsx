@@ -15,7 +15,15 @@ export function RemoveSecurityDialog({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('dialogs.removeSecurity.title')} description={needsOwner ? t('dialogs.removeSecurity.needOwner') : t('dialogs.removeSecurity.body')} testId="remove-security-dialog">
+    <Modal
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t('dialogs.removeSecurity.title')}
+      description={
+        needsOwner ? t('dialogs.removeSecurity.needOwner') : t('dialogs.removeSecurity.body')
+      }
+      testId="remove-security-dialog"
+    >
       {needsOwner && (
         <form
           onSubmit={(e) => {
@@ -24,13 +32,24 @@ export function RemoveSecurityDialog({ onClose }: { onClose: () => void }) {
           }}
         >
           <Field label={t('dialogs.removeSecurity.ownerPassword')}>
-            <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus data-testid="remove-security-password" />
+            <TextInput
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              data-testid="remove-security-password"
+            />
           </Field>
         </form>
       )}
       <ModalButtons>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={needsOwner && !password} onClick={() => void submit()} testId="remove-security-submit">
+        <Button
+          variant="primary"
+          disabled={needsOwner && !password}
+          onClick={() => void submit()}
+          testId="remove-security-submit"
+        >
           {t('dialogs.removeSecurity.submit')}
         </Button>
       </ModalButtons>

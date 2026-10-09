@@ -1,15 +1,11 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Affine, PageRect } from "@/engine/text/types";
+import type { Affine, PageRect } from '@/engine/text/types';
 
 const IDENTITY: Affine = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
 /** Map a point through an affine: (x,y) -> (a·x + c·y + e, b·x + d·y + f). */
-export function applyAffine(
-  t: Affine,
-  x: number,
-  y: number,
-): { x: number; y: number } {
+export function applyAffine(t: Affine, x: number, y: number): { x: number; y: number } {
   return { x: t.a * x + t.c * y + t.e, y: t.b * x + t.d * y + t.f };
 }
 

@@ -80,7 +80,9 @@ export function readPage(store: EditorStore, index: number): PageSnapshot {
   if (!doc) throw new Error('no document');
   const page = doc.page(index);
   if (!page.loaded) PdfiumTextReader.populate(doc, page, store.groupingMode);
-  const pages = store.getState().pages.map((p) => (p.pageIndex === index ? snapshotOf(doc, index, p) : p));
+  const pages = store
+    .getState()
+    .pages.map((p) => (p.pageIndex === index ? snapshotOf(doc, index, p) : p));
   store.publishPages(pages);
   return pages[index]!;
 }
@@ -116,7 +118,10 @@ export interface SerializeOptions {
  * Serialise the edited document. Untouched documents hand back the opened
  * bytes unchanged; edited ones are saved and the shading repair re-applied.
  */
-export async function serialize(doc: EditorDocument, opts: SerializeOptions = {}): Promise<Uint8Array> {
+export async function serialize(
+  doc: EditorDocument,
+  opts: SerializeOptions = {},
+): Promise<Uint8Array> {
   if (documentIsPristine(doc)) return doc.openedBytes;
   const incremental = opts.incremental ?? documentIsSigned(doc);
   let bytes = PdfiumSave.serialize(doc, { incremental });

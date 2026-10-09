@@ -1,7 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { FIELD, defaultFieldRect, type FormField } from '@/engine/pdfium/forms';
-import { deviceRectToPage, deviceToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
+import {
+  deviceRectToPage,
+  deviceToPage,
+  rectToDevice,
+  type DeviceRect,
+} from '@/engine/pdfium/coords';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore, isFormTool } from '@/app/stores/viewStore';
 import { formActions, pageFields, TOOL_FIELD_TYPE, useFormStore } from '@/app/forms/formActions';
@@ -13,18 +18,37 @@ const HANDLES = ['nw', 'ne', 'se', 'sw'] as const;
  * Form widgets: HTML controls for filling in viewer mode; hit boxes with
  * move/resize while the Forms tab is active; drag-to-place for field tools.
  */
-export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: number; zoom: number; revision: number; design: boolean }) {
+export function FormLayer({
+  pageIndex,
+  zoom,
+  revision,
+  design,
+}: {
+  pageIndex: number;
+  zoom: number;
+  revision: number;
+  design: boolean;
+}) {
   const doc = useDocumentStore((s) => s.doc);
   const tool = useViewStore((s) => s.tool);
   const selected = useFormStore((s) => s.selected);
   const select = useFormStore((s) => s.select);
   const [band, setBand] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
-  const [drag, setDrag] = useState<{ index: number; handle: string; start: { x: number; y: number }; rect: DeviceRect; preview: DeviceRect } | null>(null);
+  const [drag, setDrag] = useState<{
+    index: number;
+    handle: string;
+    start: { x: number; y: number };
+    rect: DeviceRect;
+    preview: DeviceRect;
+  } | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
 
   const items = useMemo(() => {
     if (!doc || doc.isDisposed) return [] as { field: FormField; device: DeviceRect }[];
-    return pageFields(doc, pageIndex, revision).map((field) => ({ field, device: rectToDevice(doc, pageIndex, field.rect, zoom) }));
+    return pageFields(doc, pageIndex, revision).map((field) => ({
+      field,
+      device: rectToDevice(doc, pageIndex, field.rect, zoom),
+    }));
   }, [doc, pageIndex, revision, zoom]);
 
   const placing = isFormTool(tool);
@@ -53,7 +77,8 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
       return;
     }
     const spec = { type, rect } as Parameters<typeof formActions.create>[1];
-    if (type === FIELD.COMBOBOX || type === FIELD.LISTBOX) spec.options = ['Option 1', 'Option 2', 'Option 3'];
+    if (type === FIELD.COMBOBOX || type === FIELD.LISTBOX)
+      spec.options = ['Option 1', 'Option 2', 'Option 3'];
     if (type === FIELD.PUSHBUTTON) spec.value = 'Button';
     if (type === FIELD.RADIOBUTTON) {
       // Radios placed one after another join the same group.
@@ -69,8 +94,22 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
     if (!drag || !doc) return;
     const d = drag;
     setDrag(null);
-    if (Math.abs(d.preview.left - d.rect.left) < 1 && Math.abs(d.preview.top - d.rect.top) < 1 && Math.abs(d.preview.width - d.rect.width) < 1 && Math.abs(d.preview.height - d.rect.height) < 1) return;
-    const rect = deviceRectToPage(doc, pageIndex, d.preview.left, d.preview.top, d.preview.left + d.preview.width, d.preview.top + d.preview.height, zoom);
+    if (
+      Math.abs(d.preview.left - d.rect.left) < 1 &&
+      Math.abs(d.preview.top - d.rect.top) < 1 &&
+      Math.abs(d.preview.width - d.rect.width) < 1 &&
+      Math.abs(d.preview.height - d.rect.height) < 1
+    )
+      return;
+    const rect = deviceRectToPage(
+      doc,
+      pageIndex,
+      d.preview.left,
+      d.preview.top,
+      d.preview.left + d.preview.width,
+      d.preview.top + d.preview.height,
+      zoom,
+    );
     void formActions.update(pageIndex, d.index, { rect });
   };
 
@@ -95,19 +134,41 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
       onPointerUp={finishPlacement}
     >
       {band && (
-        <div className="pointer-events-none absolute border border-dashed border-blue-600 bg-blue-500/10" style={{ left: Math.min(band.x0, band.x1), top: Math.min(band.y0, band.y1), width: Math.abs(band.x1 - band.x0), height: Math.abs(band.y1 - band.y0) }} />
+        <div
+          className="pointer-events-none absolute border border-dashed border-blue-600 bg-blue-500/10"
+          style={{
+            left: Math.min(band.x0, band.x1),
+            top: Math.min(band.y0, band.y1),
+            width: Math.abs(band.x1 - band.x0),
+            height: Math.abs(band.y1 - band.y0),
+          }}
+        />
       )}
       {items.map(({ field, device }) => {
-        const isSel = selected?.pageIndex === pageIndex && selected.name === field.name && selected.index === field.index;
+        const isSel =
+          selected?.pageIndex === pageIndex &&
+          selected.name === field.name &&
+          selected.index === field.index;
         const box = drag && drag.index === field.index ? drag.preview : device;
-        const style: React.CSSProperties = { left: box.left, top: box.top, width: Math.max(box.width, 4), height: Math.max(box.height, 4), pointerEvents: placing ? 'none' : 'auto' };
+        const style: React.CSSProperties = {
+          left: box.left,
+          top: box.top,
+          width: Math.max(box.width, 4),
+          height: Math.max(box.height, 4),
+          pointerEvents: placing ? 'none' : 'auto',
+        };
         if (design) {
           return (
             <div
               key={`${field.index}:${field.name}`}
               data-testid={`field-${pageIndex}-${field.index}`}
               data-field-type={field.type}
-              className={clsx('absolute cursor-move border', isSel ? 'border-blue-600 bg-blue-500/10' : 'border-dashed border-blue-400/70 hover:bg-blue-500/10')}
+              className={clsx(
+                'absolute cursor-move border',
+                isSel
+                  ? 'border-blue-600 bg-blue-500/10'
+                  : 'border-dashed border-blue-400/70 hover:bg-blue-500/10',
+              )}
               style={style}
               title={field.name}
               onPointerDown={(e) => {
@@ -115,13 +176,23 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
                 e.stopPropagation();
                 select({ pageIndex, index: field.index, name: field.name });
                 e.currentTarget.setPointerCapture(e.pointerId);
-                setDrag({ index: field.index, handle: 'move', start: { x: e.clientX, y: e.clientY }, rect: device, preview: device });
+                setDrag({
+                  index: field.index,
+                  handle: 'move',
+                  start: { x: e.clientX, y: e.clientY },
+                  rect: device,
+                  preview: device,
+                });
               }}
               onPointerMove={(e) => {
                 if (!drag || drag.index !== field.index) return;
                 const dx = e.clientX - drag.start.x;
                 const dy = e.clientY - drag.start.y;
-                if (drag.handle === 'move') setDrag({ ...drag, preview: { ...drag.rect, left: drag.rect.left + dx, top: drag.rect.top + dy } });
+                if (drag.handle === 'move')
+                  setDrag({
+                    ...drag,
+                    preview: { ...drag.rect, left: drag.rect.left + dx, top: drag.rect.top + dy },
+                  });
                 else {
                   let { left, top, width, height } = drag.rect;
                   if (drag.handle.includes('e')) width = Math.max(6, width + dx);
@@ -139,17 +210,29 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
               }}
               onPointerUp={commitDrag}
             >
-              <span className="absolute -top-4 left-0 whitespace-nowrap rounded bg-blue-600 px-1 text-[9px] leading-4 text-white">{field.name}</span>
+              <span className="absolute -top-4 left-0 whitespace-nowrap rounded bg-blue-600 px-1 text-[9px] leading-4 text-white">
+                {field.name}
+              </span>
               {isSel &&
                 HANDLES.map((h) => (
                   <span
                     key={h}
                     className="absolute h-2 w-2 border border-blue-600 bg-white"
-                    style={{ left: h.includes('w') ? -4 : 'calc(100% - 4px)', top: h.includes('n') ? -4 : 'calc(100% - 4px)', cursor: `${h}-resize` }}
+                    style={{
+                      left: h.includes('w') ? -4 : 'calc(100% - 4px)',
+                      top: h.includes('n') ? -4 : 'calc(100% - 4px)',
+                      cursor: `${h}-resize`,
+                    }}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       e.currentTarget.setPointerCapture(e.pointerId);
-                      setDrag({ index: field.index, handle: h, start: { x: e.clientX, y: e.clientY }, rect: device, preview: device });
+                      setDrag({
+                        index: field.index,
+                        handle: h,
+                        start: { x: e.clientX, y: e.clientY },
+                        rect: device,
+                        preview: device,
+                      });
                     }}
                     onPointerMove={(e) => {
                       if (!drag || drag.handle !== h) return;
@@ -177,21 +260,45 @@ export function FormLayer({ pageIndex, zoom, revision, design }: { pageIndex: nu
             </div>
           );
         }
-        return <FillControl key={`${field.index}:${field.name}:${field.value}:${field.checked}`} field={field} pageIndex={pageIndex} style={style} zoom={zoom} />;
+        return (
+          <FillControl
+            key={`${field.index}:${field.name}:${field.value}:${field.checked}`}
+            field={field}
+            pageIndex={pageIndex}
+            style={style}
+            zoom={zoom}
+          />
+        );
       })}
     </div>
   );
 }
 
-function FillControl({ field, pageIndex, style, zoom }: { field: FormField; pageIndex: number; style: React.CSSProperties; zoom: number }) {
+function FillControl({
+  field,
+  pageIndex,
+  style,
+  zoom,
+}: {
+  field: FormField;
+  pageIndex: number;
+  style: React.CSSProperties;
+  zoom: number;
+}) {
   const disabled = field.readOnly;
   // The page bitmap already draws each field's value from its PDF appearance (what
   // prints and what other viewers show). The HTML control only shows its own text
   // while it is being edited, over an opaque background; otherwise the two
   // renderings, in different fonts, overlap into a doubled, ghosted value.
-  const font = { fontSize: Math.max(8, (field.fontSize || 10) * zoom), '--fill-color': rgbToHex(field.textColor ?? null) ?? '#000' } as React.CSSProperties;
+  const font = {
+    fontSize: Math.max(8, (field.fontSize || 10) * zoom),
+    '--fill-color': rgbToHex(field.textColor ?? null) ?? '#000',
+  } as React.CSSProperties;
   // A rejected value (validation script) or a failed save puts the control back to the stored value.
-  const commit = (v: string | boolean | string[], control?: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) =>
+  const commit = (
+    v: string | boolean | string[],
+    control?: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+  ) =>
     void formActions.setValue(pageIndex, field.index, v).then((ok) => {
       if (ok || !control?.isConnected) return;
       if (control instanceof HTMLSelectElement && control.multiple) {
@@ -199,14 +306,23 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
         for (const o of Array.from(control.options)) o.selected = selected.includes(o.value);
       } else control.value = field.value;
     });
-  const base = 'absolute box-border bg-transparent text-transparent caret-black outline-none focus:bg-white focus:text-(--fill-color) focus:ring-2 focus:ring-blue-500';
+  const base =
+    'absolute box-border bg-transparent text-transparent caret-black outline-none focus:bg-white focus:text-(--fill-color) focus:ring-2 focus:ring-blue-500';
   switch (field.type) {
     case FIELD.TEXTFIELD: {
       const multiline = (field.flags & (1 << 12)) !== 0;
       const password = (field.flags & (1 << 13)) !== 0;
       if (multiline) {
         return (
-          <textarea data-testid={`fill-${pageIndex}-${field.index}`} className={clsx(base, 'resize-none p-0.5')} style={{ ...style, ...font }} defaultValue={field.value} disabled={disabled} maxLength={field.maxLen || undefined} onBlur={(e) => e.target.value !== field.value && commit(e.target.value, e.target)} />
+          <textarea
+            data-testid={`fill-${pageIndex}-${field.index}`}
+            className={clsx(base, 'resize-none p-0.5')}
+            style={{ ...style, ...font }}
+            defaultValue={field.value}
+            disabled={disabled}
+            maxLength={field.maxLen || undefined}
+            onBlur={(e) => e.target.value !== field.value && commit(e.target.value, e.target)}
+          />
         );
       }
       return (
@@ -240,8 +356,17 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
       );
     case FIELD.COMBOBOX:
       return (
-        <select data-testid={`fill-${pageIndex}-${field.index}`} className={clsx(base, 'appearance-none px-0.5')} style={{ ...style, ...font }} defaultValue={field.value} disabled={disabled} onChange={(e) => commit(e.target.value, e.target)}>
-          {!field.options?.some((o) => o.label === field.value) && <option value={field.value}>{field.value}</option>}
+        <select
+          data-testid={`fill-${pageIndex}-${field.index}`}
+          className={clsx(base, 'appearance-none px-0.5')}
+          style={{ ...style, ...font }}
+          defaultValue={field.value}
+          disabled={disabled}
+          onChange={(e) => commit(e.target.value, e.target)}
+        >
+          {!field.options?.some((o) => o.label === field.value) && (
+            <option value={field.value}>{field.value}</option>
+          )}
           {field.options?.map((o) => (
             <option key={o.label} value={o.label}>
               {o.label}
@@ -260,7 +385,12 @@ function FillControl({ field, pageIndex, style, zoom }: { field: FormField; page
           style={{ ...style, ...font }}
           defaultValue={multi ? field.value.split('\n').filter(Boolean) : field.value}
           disabled={disabled}
-          onChange={(e) => commit(multi ? Array.from(e.target.selectedOptions).map((o) => o.value) : e.target.value, e.target)}
+          onChange={(e) =>
+            commit(
+              multi ? Array.from(e.target.selectedOptions).map((o) => o.value) : e.target.value,
+              e.target,
+            )
+          }
         >
           {field.options?.map((o) => (
             <option key={o.label} value={o.label}>

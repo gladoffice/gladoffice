@@ -38,7 +38,11 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
 }
 
 /** Apply `op` to the open document and commit the result. */
-export async function runDocumentOp(label: string, op: (doc: PdfDocument) => void | Promise<void>, opts: DocumentOpOptions = {}): Promise<boolean> {
+export async function runDocumentOp(
+  label: string,
+  op: (doc: PdfDocument) => void | Promise<void>,
+  opts: DocumentOpOptions = {},
+): Promise<boolean> {
   if (running) return false;
   running = true;
   try {
@@ -54,7 +58,9 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
       try {
         await op(doc);
         after = opts.save ? opts.save(doc) : saveDocument(doc);
-      } finally { doc.dispose(); }
+      } finally {
+        doc.dispose();
+      }
       if (useDocumentStore.getState().doc !== current.doc) return false;
       await useDocumentStore.getState().replaceBytes(after, opts.password);
       useHistoryStore.getState().push(label, before);
@@ -62,7 +68,10 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
       return true;
     });
   } catch (e) {
-    if (!(e instanceof DocumentOpCancelled)) useUiStore.getState().showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    if (!(e instanceof DocumentOpCancelled))
+      useUiStore
+        .getState()
+        .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
     return false;
   } finally {
     running = false;
@@ -70,7 +79,10 @@ export async function runDocumentOp(label: string, op: (doc: PdfDocument) => voi
 }
 
 /** Apply a bytes → bytes transformation (e.g. page reorder) and commit. */
-export async function runBytesOp(label: string, op: (bytes: Uint8Array) => Promise<Uint8Array>): Promise<boolean> {
+export async function runBytesOp(
+  label: string,
+  op: (bytes: Uint8Array) => Promise<Uint8Array>,
+): Promise<boolean> {
   if (running) return false;
   running = true;
   try {
@@ -89,7 +101,9 @@ export async function runBytesOp(label: string, op: (bytes: Uint8Array) => Promi
       return true;
     });
   } catch (e) {
-    useUiStore.getState().showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    useUiStore
+      .getState()
+      .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
     return false;
   } finally {
     running = false;
@@ -117,7 +131,10 @@ export async function redoDocumentOp(): Promise<boolean> {
 }
 
 /** Read-only computation over the current document (editor changes flushed first). */
-export async function readDocument<T>(label: string, fn: (doc: PdfDocument) => Promise<T> | T): Promise<T | null> {
+export async function readDocument<T>(
+  label: string,
+  fn: (doc: PdfDocument) => Promise<T> | T,
+): Promise<T | null> {
   return withBusy(label, async () => {
     const st = useDocumentStore.getState();
     if (!st.doc) return null;

@@ -22,7 +22,9 @@ describe('protect actions', () => {
     const st = useDocumentStore.getState();
     expect(st.pages[0]!.rotation).toBe(1);
     expect(isEncrypted(st.doc!)).toBe(true);
-    await expect(PdfDocument.open(st.file!.bytes)).rejects.toMatchObject({ code: 'NEEDS_PASSWORD' });
+    await expect(PdfDocument.open(st.file!.bytes)).rejects.toMatchObject({
+      code: 'NEEDS_PASSWORD',
+    });
     // Opened as user only: removing security needs the owner password.
     expect(protectActions.needsOwnerPassword()).toBe(true);
     expect(await protectActions.removeSecurity('wrong')).toBe(false);
@@ -36,8 +38,12 @@ describe('protect actions', () => {
   });
 
   it('protects a document with permissions', async () => {
-    await useDocumentStore.getState().openBytes({ name: 'plain.pdf', bytes: await makeFixture('text') });
-    expect(await protectActions.protect({ userPassword: 'open', ownerPassword: 'own', permissions: 4 })).toBe(true);
+    await useDocumentStore
+      .getState()
+      .openBytes({ name: 'plain.pdf', bytes: await makeFixture('text') });
+    expect(
+      await protectActions.protect({ userPassword: 'open', ownerPassword: 'own', permissions: 4 }),
+    ).toBe(true);
     const st = useDocumentStore.getState();
     expect(st.password).toBe('open');
     expect(readPermissions(st.doc!).print).toBe(true);
@@ -48,7 +54,9 @@ describe('protect actions', () => {
   });
 
   it('redacts, signs, and later changes are incremental so the signature survives', async () => {
-    await useDocumentStore.getState().openBytes({ name: 'sign.pdf', bytes: await makeFixture('text') });
+    await useDocumentStore
+      .getState()
+      .openBytes({ name: 'sign.pdf', bytes: await makeFixture('text') });
     const doc0 = useDocumentStore.getState().doc!;
     const hit = searchPage(doc0, 0, 'True')[0]!;
     expect(await protectActions.markText(0, hit.rects)).toBe(true);
@@ -61,7 +69,11 @@ describe('protect actions', () => {
     expect(await protectActions.sign({ pageIndex: 0, reason: 'ok' })).toBe(true);
     let st = useDocumentStore.getState();
     expect(countSignatures(st.doc!)).toBe(1);
-    expect(protectActions.verify()[0]).toMatchObject({ intact: true, coversWholeDocument: true, signer: 'Store Signer' });
+    expect(protectActions.verify()[0]).toMatchObject({
+      intact: true,
+      coversWholeDocument: true,
+      signer: 'Store Signer',
+    });
     // Saving hands back the exact signed bytes.
     expect(await currentDocumentBytes()).toBe(st.file!.bytes);
 
@@ -74,7 +86,9 @@ describe('protect actions', () => {
   });
 
   it('rewrites a signed PDF when redacting so its original revision is not recoverable', async () => {
-    await useDocumentStore.getState().openBytes({ name: 'signed-redaction.pdf', bytes: await makeFixture('text') });
+    await useDocumentStore
+      .getState()
+      .openBytes({ name: 'signed-redaction.pdf', bytes: await makeFixture('text') });
     const { id } = await createSelfSignedId({ name: 'Redaction Signer', password: 'x', days: 5 });
     useSignStore.getState().setId(id);
     expect(await protectActions.sign({ pageIndex: 0 })).toBe(true);
@@ -84,7 +98,9 @@ describe('protect actions', () => {
     expect(await protectActions.applyRedactions(false)).toBe(true);
     const result = useDocumentStore.getState();
     expect(extractPageText(result.doc!, 0)).not.toContain('True');
-    expect(Buffer.from(result.file!.bytes.subarray(0, signed.length)).equals(Buffer.from(signed))).toBe(false);
+    expect(
+      Buffer.from(result.file!.bytes.subarray(0, signed.length)).equals(Buffer.from(signed)),
+    ).toBe(false);
     expect(toLatin1(result.file!.bytes).match(/%%EOF/g)).toHaveLength(1);
     expect(protectActions.verify().every((signature) => !signature.intact)).toBe(true);
   });

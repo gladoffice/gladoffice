@@ -3,7 +3,7 @@
 // Ruler ticks and per-page guides. Pure and DOM-free so the geometry is
 // testable; positions are RAW PDF points, so they survive crop and rotation.
 
-export type GuideAxis = "x" | "y";
+export type GuideAxis = 'x' | 'y';
 
 /** A guide before it has been assigned an id by the store. */
 export interface GuideSeed {
@@ -22,7 +22,7 @@ export interface GuideSnap {
 }
 
 /** Orientation of a guide once drawn on the rendered (rotated) page. */
-export type GuideOrientation = "vertical" | "horizontal";
+export type GuideOrientation = 'vertical' | 'horizontal';
 
 export interface GuideLine {
   orientation: GuideOrientation;
@@ -99,11 +99,7 @@ export function snapToGuides(
   guides: readonly Guide[],
   toleranceInPoints: number,
 ): GuideSnap {
-  if (
-    !Number.isFinite(value) ||
-    !Number.isFinite(toleranceInPoints) ||
-    toleranceInPoints < 0
-  ) {
+  if (!Number.isFinite(value) || !Number.isFinite(toleranceInPoints) || toleranceInPoints < 0) {
     return { value, guide: null };
   }
   let best: Guide | null = null;
@@ -124,41 +120,31 @@ export function snapToGuides(
 }
 
 /** Where a raw-PDF guide lands on the rendered (cropped/rotated) page. */
-export function guideToLine(
-  guide: GuideSeed,
-  transform: GuideTransform,
-): GuideLine {
+export function guideToLine(guide: GuideSeed, transform: GuideTransform): GuideLine {
   const a =
-    guide.axis === "x"
-      ? transform.apply(guide.position, 0)
-      : transform.apply(0, guide.position);
+    guide.axis === 'x' ? transform.apply(guide.position, 0) : transform.apply(0, guide.position);
   const b =
-    guide.axis === "x"
-      ? transform.apply(guide.position, 1)
-      : transform.apply(1, guide.position);
+    guide.axis === 'x' ? transform.apply(guide.position, 1) : transform.apply(1, guide.position);
   // The linear part is a quarter-turn rotation, so exactly one display
   // coordinate stays constant along the line; that one names the orientation.
   return Math.abs(a.x - b.x) <= AXIS_EPSILON
-    ? { orientation: "vertical", position: a.x }
-    : { orientation: "horizontal", position: a.y };
+    ? { orientation: 'vertical', position: a.x }
+    : { orientation: 'horizontal', position: a.y };
 }
 
 /** Inverse of `guideToLine`: the raw-PDF guide a drawn line represents. */
-export function lineToGuide(
-  line: GuideLine,
-  transform: GuideTransform,
-): GuideSeed {
+export function lineToGuide(line: GuideLine, transform: GuideTransform): GuideSeed {
   const a =
-    line.orientation === "vertical"
+    line.orientation === 'vertical'
       ? transform.invert(line.position, 0)
       : transform.invert(0, line.position);
   const b =
-    line.orientation === "vertical"
+    line.orientation === 'vertical'
       ? transform.invert(line.position, 1)
       : transform.invert(1, line.position);
   return Math.abs(a.x - b.x) <= AXIS_EPSILON
-    ? { axis: "x", position: a.x }
-    : { axis: "y", position: a.y };
+    ? { axis: 'x', position: a.x }
+    : { axis: 'y', position: a.y };
 }
 
 const NO_GUIDES: Guide[] = [];
@@ -181,7 +167,7 @@ export class GuideStore {
     this.counter += 1;
     // Zero-padded so lexicographic id order matches creation order, which is
     // what `snapToGuides` leans on for its tie-break.
-    const id = `guide-${String(this.counter).padStart(6, "0")}`;
+    const id = `guide-${String(this.counter).padStart(6, '0')}`;
     const guide: Guide = { id, axis, position };
     this.byPage.set(pageIndex, [...this.get(pageIndex), guide]);
     this.notify(pageIndex);
@@ -250,12 +236,7 @@ function buildStepLadder(): number[] {
   return steps;
 }
 
-function pickStep(
-  scale: number,
-  minPx: number,
-  multipleOf: number,
-  minStep: number,
-): number {
+function pickStep(scale: number, minPx: number, multipleOf: number, minStep: number): number {
   for (const step of STEP_LADDER) {
     if (step < minStep || step * scale < minPx) continue;
     if (multipleOf > 0 && !isMultipleOf(step, multipleOf)) continue;

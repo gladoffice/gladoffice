@@ -6,7 +6,15 @@ import { Button } from './Modal';
 import { Field, TextInput } from './form';
 
 /** Picks an image file and decodes it into an `ImageSource`. */
-export function ImagePicker({ label, value, onChange }: { label: string; value: ImageSource | null; onChange: (v: ImageSource | null, name: string) => void }) {
+export function ImagePicker({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: ImageSource | null;
+  onChange: (v: ImageSource | null, name: string) => void;
+}) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const pick = async () => {
@@ -14,12 +22,19 @@ export function ImagePicker({ label, value, onChange }: { label: string; value: 
     if (!file) return;
     const { decoded, jpegBytes } = await decodeImageForEmbed(file);
     setName(file.name);
-    onChange({ rgba: decoded.rgba, width: decoded.width, height: decoded.height, jpeg: jpegBytes }, file.name);
+    onChange(
+      { rgba: decoded.rgba, width: decoded.width, height: decoded.height, jpeg: jpegBytes },
+      file.name,
+    );
   };
   return (
     <Field label={label}>
       <div className="flex gap-2">
-        <TextInput readOnly value={value ? `${name} (${value.width}×${value.height})` : ''} placeholder={t('dialogs.insert.noFile')} />
+        <TextInput
+          readOnly
+          value={value ? `${name} (${value.width}×${value.height})` : ''}
+          placeholder={t('dialogs.insert.noFile')}
+        />
         <Button onClick={() => void pick()}>{t('common.browse')}</Button>
       </div>
     </Field>

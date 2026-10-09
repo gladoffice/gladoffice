@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronRight, Indent, Outdent, Pencil, Plus, Trash2, Crosshair } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  Indent,
+  Outdent,
+  Pencil,
+  Plus,
+  Trash2,
+  Crosshair,
+} from 'lucide-react';
 import clsx from 'clsx';
 import { readBookmarks, writeBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -30,9 +39,26 @@ function clone(list: Bookmark[]): Bookmark[] {
   return list.map((b) => ({ ...b, children: clone(b.children) }));
 }
 
-function IconButton({ icon: Icon, label, onClick, disabled }: { icon: typeof Plus; label: string; onClick: () => void; disabled?: boolean }) {
+function IconButton({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+}: {
+  icon: typeof Plus;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <button type="button" title={label} aria-label={label} onClick={onClick} disabled={disabled} className="rounded p-1 text-slate-600 hover:bg-slate-200 disabled:opacity-40">
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="rounded p-1 text-slate-600 hover:bg-slate-200 disabled:opacity-40"
+    >
       <Icon size={14} />
     </button>
   );
@@ -65,7 +91,11 @@ export function BookmarksPanel() {
 
   const add = () => {
     const next = clone(list);
-    const node: Bookmark = { title: t('panels.bookmarkDefault', { page: currentPage + 1 }), pageIndex: currentPage, children: [] };
+    const node: Bookmark = {
+      title: t('panels.bookmarkDefault', { page: currentPage + 1 }),
+      pageIndex: currentPage,
+      children: [],
+    };
     if (selected) {
       const arr = parentList(next, selected);
       arr.splice(selected[selected.length - 1]! + 1, 0, node);
@@ -133,7 +163,10 @@ export function BookmarksPanel() {
       return (
         <div key={key}>
           <div
-            className={clsx('flex items-center gap-1 rounded py-0.5 pr-1 text-[12px]', isSel ? 'bg-blue-100 text-blue-900' : 'hover:bg-slate-200')}
+            className={clsx(
+              'flex items-center gap-1 rounded py-0.5 pr-1 text-[12px]',
+              isSel ? 'bg-blue-100 text-blue-900' : 'hover:bg-slate-200',
+            )}
             style={{ paddingLeft: 4 + depth * 14 }}
             onClick={() => {
               setSelected(path);
@@ -144,7 +177,10 @@ export function BookmarksPanel() {
           >
             <button
               type="button"
-              className={clsx('h-4 w-4 shrink-0 text-slate-500', b.children.length === 0 && 'invisible')}
+              className={clsx(
+                'h-4 w-4 shrink-0 text-slate-500',
+                b.children.length === 0 && 'invisible',
+              )}
               onClick={(e) => {
                 e.stopPropagation();
                 const next = new Set(collapsed);
@@ -174,7 +210,9 @@ export function BookmarksPanel() {
             ) : (
               <span className="flex-1 truncate">{b.title || '—'}</span>
             )}
-            <span className="shrink-0 text-[10px] text-slate-400">{b.pageIndex !== null ? b.pageIndex + 1 : b.uri ? '↗' : ''}</span>
+            <span className="shrink-0 text-[10px] text-slate-400">
+              {b.pageIndex !== null ? b.pageIndex + 1 : b.uri ? '↗' : ''}
+            </span>
           </div>
           {!isCollapsed && b.children.length > 0 && render(b.children, path, depth + 1)}
         </div>
@@ -185,14 +223,45 @@ export function BookmarksPanel() {
     <div className="flex h-full flex-col" data-testid="bookmarks-panel">
       <div className="flex items-center gap-0.5 border-b border-slate-200 px-1 py-0.5">
         <IconButton icon={Plus} label={t('panels.bookmarkAdd')} onClick={add} disabled={!doc} />
-        <IconButton icon={Pencil} label={t('panels.bookmarkRename')} onClick={() => selected && setEditing({ path: selected, title: at(list, selected)?.title ?? '' })} disabled={!selected} />
-        <IconButton icon={Crosshair} label={t('panels.bookmarkSetTarget')} onClick={retarget} disabled={!selected} />
-        <IconButton icon={Indent} label={t('panels.bookmarkIndent')} onClick={indent} disabled={!selected} />
-        <IconButton icon={Outdent} label={t('panels.bookmarkOutdent')} onClick={outdent} disabled={!selected || selected.length < 2} />
-        <IconButton icon={Trash2} label={t('panels.bookmarkDelete')} onClick={remove} disabled={!selected} />
+        <IconButton
+          icon={Pencil}
+          label={t('panels.bookmarkRename')}
+          onClick={() =>
+            selected && setEditing({ path: selected, title: at(list, selected)?.title ?? '' })
+          }
+          disabled={!selected}
+        />
+        <IconButton
+          icon={Crosshair}
+          label={t('panels.bookmarkSetTarget')}
+          onClick={retarget}
+          disabled={!selected}
+        />
+        <IconButton
+          icon={Indent}
+          label={t('panels.bookmarkIndent')}
+          onClick={indent}
+          disabled={!selected}
+        />
+        <IconButton
+          icon={Outdent}
+          label={t('panels.bookmarkOutdent')}
+          onClick={outdent}
+          disabled={!selected || selected.length < 2}
+        />
+        <IconButton
+          icon={Trash2}
+          label={t('panels.bookmarkDelete')}
+          onClick={remove}
+          disabled={!selected}
+        />
       </div>
       <div className="flex-1 overflow-y-auto p-1">
-        {list.length === 0 ? <p className="p-2 text-[12px] text-slate-500">{t('panels.bookmarksEmpty')}</p> : render(list, [], 0)}
+        {list.length === 0 ? (
+          <p className="p-2 text-[12px] text-slate-500">{t('panels.bookmarksEmpty')}</p>
+        ) : (
+          render(list, [], 0)
+        )}
       </div>
     </div>
   );

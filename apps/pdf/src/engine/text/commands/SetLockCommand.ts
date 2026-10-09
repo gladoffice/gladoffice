@@ -1,23 +1,18 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 
 /** Toggle the session-only `locked` flag on a text run or image object. */
 export class SetLockCommand implements Command {
-  readonly type = "set-lock";
+  readonly type = 'set-lock';
   private readonly pageIndex: number;
   private readonly runId: string | null;
   private readonly imageId: string | null;
   private readonly nextLocked: boolean;
   private prevLocked: boolean | null;
 
-  constructor(opts: {
-    pageIndex: number;
-    runId?: string;
-    imageId?: string;
-    locked: boolean;
-  }) {
+  constructor(opts: { pageIndex: number; runId?: string; imageId?: string; locked: boolean }) {
     this.pageIndex = opts.pageIndex;
     this.runId = opts.runId ?? null;
     this.imageId = opts.imageId ?? null;

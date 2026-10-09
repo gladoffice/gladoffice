@@ -2,8 +2,8 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 /** Shared types for the PDF text editor. */
 
-import type { DisplayTransformData } from "@/engine/text/model/DisplayTransform";
-import type { AnnotationBox } from "@/engine/text/model/AnnotationBox";
+import type { DisplayTransformData } from '@/engine/text/model/DisplayTransform';
+import type { AnnotationBox } from '@/engine/text/model/AnnotationBox';
 
 export interface RGBA {
   r: number; // 0..255
@@ -28,16 +28,16 @@ export interface Affine {
   f: number;
 }
 
-export type FontStyle = "normal" | "italic";
-export type FontWeight = "normal" | "bold";
+export type FontStyle = 'normal' | 'italic';
+export type FontWeight = 'normal' | 'bold';
 
 // How the reader clusters source text objects into editable runs. - "auto": run
 // `LineGrouper` then `ParagraphGrouper`.
-export type GroupingMode = "auto" | "line";
+export type GroupingMode = 'auto' | 'line';
 
 // How an editable text box grows when its content exceeds the source width:
 // "grow" widens to the right.
-export type WidthMode = "grow" | "wrap";
+export type WidthMode = 'grow' | 'wrap';
 
 export interface FontDescriptor {
   /** Stable id used internally for ref equality */

@@ -6,5 +6,9 @@ import {
 } from '@/engine/text/util/spellcheck';
 
 export function useSpellcheckPreference(): SpellcheckPreference {
-  return useSyncExternalStore(subscribeSpellcheck, getSpellcheckPreference, getSpellcheckPreference);
+  return useSyncExternalStore(
+    subscribeSpellcheck,
+    getSpellcheckPreference,
+    getSpellcheckPreference,
+  );
 }

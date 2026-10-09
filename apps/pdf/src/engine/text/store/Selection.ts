@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { SelectionState } from "@/engine/text/types";
+import type { SelectionState } from '@/engine/text/types';
 
 // Singleton "find highlight" state, kept off the SelectionState (which is used
 // for edit commands) so search highlights survive normal selection changes.

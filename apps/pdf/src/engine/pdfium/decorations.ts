@@ -52,16 +52,28 @@ export interface HeaderFooterSpec {
 }
 
 export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec): Promise<void> {
-  const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter((s): s is string => !!s);
+  const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
+    (s): s is string => !!s,
+  );
   await prepareFonts([...all, spec.file ?? '']);
   const total = doc.pageCount;
   spec.pages.forEach((pageIndex, k) => {
     const info = doc.pageInfo(pageIndex);
-    const mac: Macros = { page: (spec.startNumber ?? 1) + k, total, file: spec.file, date: spec.date };
+    const mac: Macros = {
+      page: (spec.startNumber ?? 1) + k,
+      total,
+      file: spec.file,
+      date: spec.date,
+    };
     const slots: [string | undefined, 'left' | 'center' | 'right', number, number][] = [
       [spec.header.left, 'left', spec.margin, info.height - spec.margin - spec.style.size],
       [spec.header.center, 'center', info.width / 2, info.height - spec.margin - spec.style.size],
-      [spec.header.right, 'right', info.width - spec.margin, info.height - spec.margin - spec.style.size],
+      [
+        spec.header.right,
+        'right',
+        info.width - spec.margin,
+        info.height - spec.margin - spec.style.size,
+      ],
       [spec.footer.left, 'left', spec.margin, spec.margin],
       [spec.footer.center, 'center', info.width / 2, spec.margin],
       [spec.footer.right, 'right', info.width - spec.margin, spec.margin],
@@ -69,7 +81,11 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
     let inserted = 0;
     for (const [template, anchor, x, y] of slots) {
       if (!template) continue;
-      const objects = createTextObjects(doc, expandMacros(template, mac), spec.style, { x, y, anchor });
+      const objects = createTextObjects(doc, expandMacros(template, mac), spec.style, {
+        x,
+        y,
+        anchor,
+      });
       for (const obj of objects) {
         insertObject(doc, pageIndex, obj);
         inserted++;
@@ -80,7 +96,8 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
   doc.invalidatePageInfo();
 }
 
-export type PageNumberPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+export type PageNumberPosition =
+  'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export interface PageNumberSpec {
   position: PageNumberPosition;
@@ -129,19 +146,36 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
     const objs: number[] = [];
     const place = (x: number, y: number) => {
       if (spec.kind === 'text') {
-        const objects = createTextObjects(doc, spec.text ?? '', spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } }, {
-          x,
-          y,
-          anchor: 'center',
-          vertical: 'middle',
-          rotation: spec.rotation,
-          opacity: spec.opacity,
-        });
+        const objects = createTextObjects(
+          doc,
+          spec.text ?? '',
+          spec.style ?? { font: 'Helvetica', size: 48, color: { r: 128, g: 128, b: 128, a: 255 } },
+          {
+            x,
+            y,
+            anchor: 'center',
+            vertical: 'middle',
+            rotation: spec.rotation,
+            opacity: spec.opacity,
+          },
+        );
         objs.push(...objects);
       } else if (spec.image) {
         const w = info.width * (spec.scale ?? 0.5);
         const h = (w * spec.image.height) / Math.max(1, spec.image.width);
-        objs.push(createImageObject(doc, pageIndex, spec.image, x - w / 2, y - h / 2, w, h, spec.rotation, spec.opacity));
+        objs.push(
+          createImageObject(
+            doc,
+            pageIndex,
+            spec.image,
+            x - w / 2,
+            y - h / 2,
+            w,
+            h,
+            spec.rotation,
+            spec.opacity,
+          ),
+        );
       }
     };
     if (spec.position === 'tile') {
@@ -151,7 +185,12 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
         for (let x = stepX / 2; x < info.width; x += stepX) place(x, y);
       }
     } else {
-      const y = spec.position === 'top' ? info.height * 0.85 : spec.position === 'bottom' ? info.height * 0.15 : info.height / 2;
+      const y =
+        spec.position === 'top'
+          ? info.height * 0.85
+          : spec.position === 'bottom'
+            ? info.height * 0.15
+            : info.height / 2;
       place(info.width / 2, y);
     }
     objs.forEach((obj, k) => insertObject(doc, pageIndex, obj, spec.behind ? k : undefined));
@@ -176,7 +215,10 @@ export function addBackground(doc: PdfDocument, spec: BackgroundSpec): void {
     const info = doc.pageInfo(pageIndex);
     let at = 0;
     if (spec.color) {
-      const rect = createRectObject(doc, 0, 0, info.width, info.height, { fill: spec.color, opacity: spec.opacity });
+      const rect = createRectObject(doc, 0, 0, info.width, info.height, {
+        fill: spec.color,
+        opacity: spec.opacity,
+      });
       insertObject(doc, pageIndex, rect, at++);
     }
     if (spec.image) {

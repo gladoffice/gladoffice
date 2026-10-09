@@ -43,7 +43,9 @@ const hasPoppler = (() => {
 
 /** Non-space characters of page 1 as Poppler reads them, counted. */
 function chars(bytes: Uint8Array): Map<string, number> {
-  const text = execFileSync('pdftotext', ['-f', '1', '-l', '1', '-', '-'], { input: bytes }).toString();
+  const text = execFileSync('pdftotext', ['-f', '1', '-l', '1', '-', '-'], {
+    input: bytes,
+  }).toString();
   const out = new Map<string, number>();
   for (const c of text.replace(/\s+/g, '').normalize('NFKC')) out.set(c, (out.get(c) ?? 0) + 1);
   return out;
@@ -58,12 +60,20 @@ function rowInk(bytes: Uint8Array, quarterTurn: boolean): number[] {
   const dir = mkdtempSync(join(tmpdir(), 'otp-ink-'));
   let pgm: Buffer;
   try {
-    execFileSync('pdftoppm', ['-f', '1', '-l', '1', '-r', '50', '-gray', '-singlefile', '-', join(dir, 'page')], { input: bytes });
+    execFileSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-r', '50', '-gray', '-singlefile', '-', join(dir, 'page')],
+      { input: bytes },
+    );
     pgm = readFileSync(join(dir, 'page.pgm'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  const [, w, h] = pgm.toString('latin1', 0, 40).split(/\s+/).map(Number) as [number, number, number];
+  const [, w, h] = pgm.toString('latin1', 0, 40).split(/\s+/).map(Number) as [
+    number,
+    number,
+    number,
+  ];
   if (!(w > 0 && h > 0)) throw new Error('pdftoppm gave no image');
   const off = pgm.length - w * h;
   const rows: number[] = new Array(quarterTurn ? w : h).fill(0);
@@ -90,14 +100,19 @@ function bands(rows: number[]): Array<[number, number]> {
   if (start >= 0) out.push([start, rows.length]);
   return out.filter(([a, b]) => sum(rows, a, b) > 2000);
 }
-const sum = (rows: number[], from: number, to: number) => rows.slice(from, to).reduce((a, b) => a + b, 0);
+const sum = (rows: number[], from: number, to: number) =>
+  rows.slice(from, to).reduce((a, b) => a + b, 0);
 
 /** Pairs of words on one line whose boxes overlap by more than 30%. */
 function overlaps(bytes: Uint8Array): string[] {
-  const bbox = execFileSync('pdftotext', ['-bbox', '-f', '1', '-l', '1', '-', '-'], { input: bytes }).toString();
-  const words = [...bbox.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g)].map(
-    (m) => ({ x0: +m[1]!, y0: +m[2]!, x1: +m[3]!, y1: +m[4]!, t: m[5]! }),
-  );
+  const bbox = execFileSync('pdftotext', ['-bbox', '-f', '1', '-l', '1', '-', '-'], {
+    input: bytes,
+  }).toString();
+  const words = [
+    ...bbox.matchAll(
+      /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g,
+    ),
+  ].map((m) => ({ x0: +m[1]!, y0: +m[2]!, x1: +m[3]!, y1: +m[4]!, t: m[5]! }));
   const out: string[] = [];
   for (let i = 0; i < words.length; i++) {
     for (let j = i + 1; j < words.length; j++) {
@@ -127,7 +142,10 @@ function session(text: string): string[] {
   for (let i = 0, n = 2 + Math.floor(rnd() * 6); i < n; i++) {
     const r = rnd();
     if (r < 0.5) {
-      const c = rnd() < 0.5 ? LETTERS[Math.floor(rnd() * LETTERS.length)]! : (own[Math.floor(rnd() * own.length)] ?? 'a');
+      const c =
+        rnd() < 0.5
+          ? LETTERS[Math.floor(rnd() * LETTERS.length)]!
+          : (own[Math.floor(rnd() * own.length)] ?? 'a');
       cur = cur.slice(0, pos) + c + cur.slice(pos);
       pos++;
     } else if (r < 0.65) {
@@ -147,7 +165,9 @@ function session(text: string): string[] {
 }
 
 async function open(bytes: Uint8Array) {
-  setFallbackFontSource({ bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')) });
+  setFallbackFontSource({
+    bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+  });
   await useDocumentStore.getState().openBytes({ name: 'doc.pdf', bytes });
   await enterEditMode();
   return readPage(editorStore, 0).runs;
@@ -156,57 +176,78 @@ afterEach(() => useDocumentStore.getState().close());
 
 describe.skipIf(!hasPoppler)('random typing sessions keep the page intact', () => {
   for (const path of DOCS) {
-    it(path.split('/').pop()!, async () => {
-      const bytes = new Uint8Array(readFileSync(path));
-      const runs = (await open(bytes)).filter((r) => /\p{L}{2,}/u.test(r.text)).slice(0, 5).map((r) => ({ id: r.id, text: r.text }));
-      // Baseline: the file as the app writes it untouched.
-      const saved = (await currentDocumentBytes()) ?? bytes;
-      const base = chars(saved);
-      const info = execFileSync('pdfinfo', ['-f', '1', '-l', '1', '-'], { input: saved }).toString();
-      const quarterTurn = /Page\s+1 rot:\s+(90|270)/.test(info);
-      const ink = rowInk(saved, quarterTurn);
-      const overlapping = new Set(overlaps(saved));
-      useDocumentStore.getState().close();
+    it(
+      path.split('/').pop()!,
+      async () => {
+        const bytes = new Uint8Array(readFileSync(path));
+        const runs = (await open(bytes))
+          .filter((r) => /\p{L}{2,}/u.test(r.text))
+          .slice(0, 5)
+          .map((r) => ({ id: r.id, text: r.text }));
+        // Baseline: the file as the app writes it untouched.
+        const saved = (await currentDocumentBytes()) ?? bytes;
+        const base = chars(saved);
+        const info = execFileSync('pdfinfo', ['-f', '1', '-l', '1', '-'], {
+          input: saved,
+        }).toString();
+        const quarterTurn = /Page\s+1 rot:\s+(90|270)/.test(info);
+        const ink = rowInk(saved, quarterTurn);
+        const overlapping = new Set(overlaps(saved));
+        useDocumentStore.getState().close();
 
-      const failures: string[] = [];
-      for (const { id, text } of runs) {
-        for (let k = 0; k < ROUNDS; k++) {
-          const steps = session(text);
-          const undoRedo = rnd() < 0.3;
-          await open(bytes);
-          for (const next of steps) editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: id, nextText: next }));
-          if (undoRedo) {
-            editorStore.undo();
-            editorStore.redo();
-          }
-          const out = (await currentDocumentBytes())!;
-          useDocumentStore.getState().close();
+        const failures: string[] = [];
+        for (const { id, text } of runs) {
+          for (let k = 0; k < ROUNDS; k++) {
+            const steps = session(text);
+            const undoRedo = rnd() < 0.3;
+            await open(bytes);
+            for (const next of steps)
+              editorStore.dispatch(
+                new EditTextCommand({ pageIndex: 0, runId: id, nextText: next }),
+              );
+            if (undoRedo) {
+              editorStore.undo();
+              editorStore.redo();
+            }
+            const out = (await currentDocumentBytes())!;
+            useDocumentStore.getState().close();
 
-          const final = steps[steps.length - 1] ?? text;
-          const expected = new Map(base);
-          for (const c of text.replace(/\s/g, '').normalize('NFKC')) expected.set(c, (expected.get(c) ?? 0) - 1);
-          for (const c of final.replace(/\s/g, '').normalize('NFKC')) expected.set(c, (expected.get(c) ?? 0) + 1);
-          const got = chars(out);
-          const wrong = [...new Set([...expected.keys(), ...got.keys()])]
-            .map((c) => [c, (got.get(c) ?? 0) - (expected.get(c) ?? 0)] as const)
-            .filter(([, d]) => d !== 0)
-            .map(([c, d]) => `${c}${d > 0 ? '+' : ''}${d}`);
-          const after = rowInk(out, quarterTurn);
-          // Deleting letters takes their ink away: scale the bar by what is left.
-          const kept = Math.min(1, final.replace(/\s/g, '').length / Math.max(1, text.replace(/\s/g, '').length));
-          const vanished = bands(ink).some(([y0, y1]) => sum(after, y0, y1) < 0.3 * kept * sum(ink, y0, y1));
-          const over = overlaps(out).filter((o) => !overlapping.has(o));
-          // Poppler must read the file as written, without repairing it.
-          const damaged = /Syntax Error/.test(spawnSync('pdfinfo', ['-'], { input: out }).stderr.toString());
-          if (wrong.length || vanished || over.length || damaged) {
-            failures.push(
-              `${JSON.stringify(text.slice(0, 40))} -> ${JSON.stringify(final.slice(0, 60))}${undoRedo ? ' (undo+redo)' : ''}:` +
-                `${wrong.length ? ` chars ${wrong.join(' ')}` : ''}${vanished ? ' vanished' : ''}${over.length ? ` overlap ${over.join(' ')}` : ''}${damaged ? ' damaged file' : ''}`,
+            const final = steps[steps.length - 1] ?? text;
+            const expected = new Map(base);
+            for (const c of text.replace(/\s/g, '').normalize('NFKC'))
+              expected.set(c, (expected.get(c) ?? 0) - 1);
+            for (const c of final.replace(/\s/g, '').normalize('NFKC'))
+              expected.set(c, (expected.get(c) ?? 0) + 1);
+            const got = chars(out);
+            const wrong = [...new Set([...expected.keys(), ...got.keys()])]
+              .map((c) => [c, (got.get(c) ?? 0) - (expected.get(c) ?? 0)] as const)
+              .filter(([, d]) => d !== 0)
+              .map(([c, d]) => `${c}${d > 0 ? '+' : ''}${d}`);
+            const after = rowInk(out, quarterTurn);
+            // Deleting letters takes their ink away: scale the bar by what is left.
+            const kept = Math.min(
+              1,
+              final.replace(/\s/g, '').length / Math.max(1, text.replace(/\s/g, '').length),
             );
+            const vanished = bands(ink).some(
+              ([y0, y1]) => sum(after, y0, y1) < 0.3 * kept * sum(ink, y0, y1),
+            );
+            const over = overlaps(out).filter((o) => !overlapping.has(o));
+            // Poppler must read the file as written, without repairing it.
+            const damaged = /Syntax Error/.test(
+              spawnSync('pdfinfo', ['-'], { input: out }).stderr.toString(),
+            );
+            if (wrong.length || vanished || over.length || damaged) {
+              failures.push(
+                `${JSON.stringify(text.slice(0, 40))} -> ${JSON.stringify(final.slice(0, 60))}${undoRedo ? ' (undo+redo)' : ''}:` +
+                  `${wrong.length ? ` chars ${wrong.join(' ')}` : ''}${vanished ? ' vanished' : ''}${over.length ? ` overlap ${over.join(' ')}` : ''}${damaged ? ' damaged file' : ''}`,
+              );
+            }
           }
         }
-      }
-      expect(failures).toEqual([]);
-    }, 120_000);
+        expect(failures).toEqual([]);
+      },
+      120_000,
+    );
   }
 });

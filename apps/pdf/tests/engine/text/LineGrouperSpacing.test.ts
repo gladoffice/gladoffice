@@ -1,25 +1,19 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, it, expect } from "vitest";
-import { Page } from "@/engine/text/model/Page";
-import { TextRun } from "@/engine/text/model/TextRun";
-import { LineGrouper } from "@/engine/text/pdfium/LineGrouper";
+import { describe, it, expect } from 'vitest';
+import { Page } from '@/engine/text/model/Page';
+import { TextRun } from '@/engine/text/model/TextRun';
+import { LineGrouper } from '@/engine/text/pdfium/LineGrouper';
 
 let ptr = 5000;
-function mkRun(opts: {
-  x: number;
-  width: number;
-  f: number;
-  fs: number;
-  text: string;
-}): TextRun {
+function mkRun(opts: { x: number; width: number; f: number; fs: number; text: string }): TextRun {
   return new TextRun({
     id: `r${ptr}`,
     pageIndex: 0,
     bounds: { x: opts.x, y: opts.f, width: opts.width, height: opts.fs },
     matrix: { a: opts.fs, b: 0, c: 0, d: opts.fs, e: opts.x, f: opts.f },
     text: opts.text,
-    fontId: "pdf:1:Helvetica",
+    fontId: 'pdf:1:Helvetica',
     fontSize: opts.fs,
     fill: { r: 0, g: 0, b: 0, a: 255 },
     fontSubset: false,
@@ -46,7 +40,7 @@ function joinLine(runs: TextRun[]): string {
   page.setRuns(runs);
   page.loaded = true;
   const groups = LineGrouper.apply(page);
-  expect(groups.length, "runs formed a single line group").toBe(1);
+  expect(groups.length, 'runs formed a single line group').toBe(1);
   return groups[0].representative.text;
 }
 
@@ -55,118 +49,118 @@ function runsBetween(text: string, before: string, after: string): number {
   return m ? m[1].length : 0;
 }
 
-describe("LineGrouper inter-run space synthesis", () => {
-  it("emits one space for normal 10pt word gaps", () => {
+describe('LineGrouper inter-run space synthesis', () => {
+  it('emits one space for normal 10pt word gaps', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "Hello", width: 25, gapAfter: 3.2 },
-          { text: "brave", width: 26, gapAfter: 3.2 },
-          { text: "world", width: 27 },
+          { text: 'Hello', width: 25, gapAfter: 3.2 },
+          { text: 'brave', width: 26, gapAfter: 3.2 },
+          { text: 'world', width: 27 },
         ],
         10,
       ),
     );
-    expect(text).toBe("Hello brave world");
+    expect(text).toBe('Hello brave world');
   });
 
-  it("keeps a justified stretched space as ONE space", () => {
+  it('keeps a justified stretched space as ONE space', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "The", width: 16, gapAfter: 7.4 },
-          { text: "quick", width: 25, gapAfter: 7.4 },
-          { text: "brown", width: 29, gapAfter: 7.4 },
-          { text: "foxes", width: 26 },
+          { text: 'The', width: 16, gapAfter: 7.4 },
+          { text: 'quick', width: 25, gapAfter: 7.4 },
+          { text: 'brown', width: 29, gapAfter: 7.4 },
+          { text: 'foxes', width: 26 },
         ],
         10,
       ),
     );
-    expect(text).toBe("The quick brown foxes");
+    expect(text).toBe('The quick brown foxes');
   });
 
-  it("keeps a justified stretched space as ONE when the space glyph is already in the run", () => {
+  it('keeps a justified stretched space as ONE when the space glyph is already in the run', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "The ", width: 16, gapAfter: 7.4 },
-          { text: "quick ", width: 25, gapAfter: 7.4 },
-          { text: "brown ", width: 29, gapAfter: 7.4 },
-          { text: "foxes", width: 26 },
+          { text: 'The ', width: 16, gapAfter: 7.4 },
+          { text: 'quick ', width: 25, gapAfter: 7.4 },
+          { text: 'brown ', width: 29, gapAfter: 7.4 },
+          { text: 'foxes', width: 26 },
         ],
         10,
       ),
     );
-    expect(text).toBe("The quick brown foxes");
+    expect(text).toBe('The quick brown foxes');
   });
 
-  it("keeps a stretched space as ONE on a two-object line with no line evidence", () => {
+  it('keeps a stretched space as ONE on a two-object line with no line evidence', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "widely", width: 30, gapAfter: 8 },
-          { text: "spaced", width: 32 },
+          { text: 'widely', width: 30, gapAfter: 8 },
+          { text: 'spaced', width: 32 },
         ],
         10,
       ),
     );
-    expect(text).toBe("widely spaced");
+    expect(text).toBe('widely spaced');
   });
 
-  it("keeps a genuine double space as TWO spaces", () => {
+  it('keeps a genuine double space as TWO spaces', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "Item", width: 20, gapAfter: 3.4 },
-          { text: "one", width: 17, gapAfter: 6.6 },
-          { text: "two", width: 18, gapAfter: 3.4 },
-          { text: "three", width: 24 },
+          { text: 'Item', width: 20, gapAfter: 3.4 },
+          { text: 'one', width: 17, gapAfter: 6.6 },
+          { text: 'two', width: 18, gapAfter: 3.4 },
+          { text: 'three', width: 24 },
         ],
         10,
       ),
     );
-    expect(text).toBe("Item one  two three");
+    expect(text).toBe('Item one  two three');
   });
 
-  it("expands a tab-like gap into several spaces", () => {
+  it('expands a tab-like gap into several spaces', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "Chapter", width: 38, gapAfter: 3.2 },
-          { text: "1", width: 5, gapAfter: 11.5 },
-          { text: "12", width: 11 },
+          { text: 'Chapter', width: 38, gapAfter: 3.2 },
+          { text: '1', width: 5, gapAfter: 11.5 },
+          { text: '12', width: 11 },
         ],
         10,
       ),
     );
-    expect(runsBetween(text, "Chapter", "1")).toBe(1);
-    expect(runsBetween(text, "1", "12")).toBeGreaterThanOrEqual(3);
+    expect(runsBetween(text, 'Chapter', '1')).toBe(1);
+    expect(runsBetween(text, '1', '12')).toBeGreaterThanOrEqual(3);
   });
 
-  it("scales with font size: a 24pt heading word gap stays one space", () => {
+  it('scales with font size: a 24pt heading word gap stays one space', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "Big", width: 44, gapAfter: 9.5 },
-          { text: "bold", width: 55, gapAfter: 9.5 },
-          { text: "title", width: 48 },
+          { text: 'Big', width: 44, gapAfter: 9.5 },
+          { text: 'bold', width: 55, gapAfter: 9.5 },
+          { text: 'title', width: 48 },
         ],
         24,
       ),
     );
-    expect(text).toBe("Big bold title");
+    expect(text).toBe('Big bold title');
   });
 
-  it("does not synthesise a space for a hairline kerning gap", () => {
+  it('does not synthesise a space for a hairline kerning gap', () => {
     const text = joinLine(
       lineOf(
         [
-          { text: "Wa", width: 16, gapAfter: 0.6 },
-          { text: "ter", width: 14 },
+          { text: 'Wa', width: 16, gapAfter: 0.6 },
+          { text: 'ter', width: 14 },
         ],
         10,
       ),
     );
-    expect(text).toBe("Water");
+    expect(text).toBe('Water');
   });
 });

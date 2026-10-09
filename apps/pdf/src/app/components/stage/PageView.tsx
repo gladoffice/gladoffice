@@ -109,17 +109,38 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
       {active && !editing && (tool === 'hand' || tool === 'select') && (
         <LinkLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />
       )}
-      {active && !editing && hasHits && <FindLayer pageIndex={info.index} zoom={cssWidth / info.width} />}
-      {active && !editing && <FormLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} design={tab === 'forms'} />}
-      {active && !editing && <AnnotLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />}
-      {active && !editing && (tool === 'select' || tool === 'redact-text' || (MARKUP_TOOLS as readonly string[]).includes(tool)) && (
-        <TextLayer pageIndex={info.index} zoom={cssWidth / info.width} />
+      {active && !editing && hasHits && (
+        <FindLayer pageIndex={info.index} zoom={cssWidth / info.width} />
       )}
-      {active && !editing && isAnnotTool(tool) && !(MARKUP_TOOLS as readonly string[]).includes(tool) && tool !== 'eraser' && (
-        <DrawLayer pageIndex={info.index} zoom={cssWidth / info.width} />
+      {active && !editing && (
+        <FormLayer
+          pageIndex={info.index}
+          zoom={cssWidth / info.width}
+          revision={revision}
+          design={tab === 'forms'}
+        />
       )}
+      {active && !editing && (
+        <AnnotLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />
+      )}
+      {active &&
+        !editing &&
+        (tool === 'select' ||
+          tool === 'redact-text' ||
+          (MARKUP_TOOLS as readonly string[]).includes(tool)) && (
+          <TextLayer pageIndex={info.index} zoom={cssWidth / info.width} />
+        )}
+      {active &&
+        !editing &&
+        isAnnotTool(tool) &&
+        !(MARKUP_TOOLS as readonly string[]).includes(tool) &&
+        tool !== 'eraser' && <DrawLayer pageIndex={info.index} zoom={cssWidth / info.width} />}
       {editing && active && (
-        <EditOverlay pageIndex={info.index} cssScale={cssWidth / info.width} paintedRevision={paintCount} />
+        <EditOverlay
+          pageIndex={info.index}
+          cssScale={cssWidth / info.width}
+          paintedRevision={paintCount}
+        />
       )}
     </div>
   );

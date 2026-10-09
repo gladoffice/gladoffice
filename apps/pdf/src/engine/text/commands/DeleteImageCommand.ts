@@ -1,13 +1,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { ImageObject } from "@/engine/text/model/ImageObject";
-import type { ImageObjectSnapshot } from "@/engine/text/types";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { ImageObject } from '@/engine/text/model/ImageObject';
+import type { ImageObjectSnapshot } from '@/engine/text/types';
 
 /** Remove an image object from a page. */
 export class DeleteImageCommand implements Command {
-  readonly type = "delete-image";
+  readonly type = 'delete-image';
   private readonly pageIndex: number;
   private readonly imageId: string;
   private snapshot: ImageObjectSnapshot | null;
@@ -34,9 +34,7 @@ export class DeleteImageCommand implements Command {
       const total = doc.module.FPDFPage_CountObjects(page.pagePtr);
       let foundIdx = -1;
       for (let i = 0; i < total; i++) {
-        if (
-          doc.module.FPDFPage_GetObject(page.pagePtr, i) === img.pdfiumObjPtr
-        ) {
+        if (doc.module.FPDFPage_GetObject(page.pagePtr, i) === img.pdfiumObjPtr) {
           foundIdx = i;
           break;
         }
@@ -55,23 +53,14 @@ export class DeleteImageCommand implements Command {
     if (!this.snapshot || !this.cachedObjPtr) return;
     const page = doc.page(this.pageIndex);
     const m = doc.module as unknown as {
-      FPDFPage_InsertObjectAtIndex?: (
-        page: number,
-        obj: number,
-        index: number,
-      ) => boolean;
+      FPDFPage_InsertObjectAtIndex?: (page: number, obj: number, index: number) => boolean;
       FPDFPage_InsertObject: (page: number, obj: number) => void;
     };
     const insertAt = m.FPDFPage_InsertObjectAtIndex;
     let inserted = false;
-    if (typeof insertAt === "function" && this.originalIndex >= 0) {
+    if (typeof insertAt === 'function' && this.originalIndex >= 0) {
       try {
-        inserted = insertAt.call(
-          m,
-          page.pagePtr,
-          this.cachedObjPtr,
-          this.originalIndex,
-        );
+        inserted = insertAt.call(m, page.pagePtr, this.cachedObjPtr, this.originalIndex);
       } catch {
         inserted = false;
       }
@@ -85,10 +74,7 @@ export class DeleteImageCommand implements Command {
         // Step the newly-inserted object down by removing+reinserting the
         // objects that should be ABOVE it.
         for (let i = this.originalIndex; i < lastIdx; i++) {
-          const ptr = doc.module.FPDFPage_GetObject(
-            page.pagePtr,
-            this.originalIndex,
-          );
+          const ptr = doc.module.FPDFPage_GetObject(page.pagePtr, this.originalIndex);
           if (!ptr || ptr === this.cachedObjPtr) break;
           doc.module.FPDFPage_RemoveObject(page.pagePtr, ptr);
           doc.module.FPDFPage_InsertObject(page.pagePtr, ptr);

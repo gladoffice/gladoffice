@@ -1,13 +1,13 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { collectMemberPtrs } from "@/engine/text/commands/editTextHelpers";
-import { transformObject } from "@/engine/text/util/objectTransform";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { collectMemberPtrs } from '@/engine/text/commands/editTextHelpers';
+import { transformObject } from '@/engine/text/util/objectTransform';
 
 /** Scale a text run so its effective on-page size matches `nextSize`. */
 export class SetFontSizeCommand implements Command {
-  readonly type = "set-font-size";
+  readonly type = 'set-font-size';
   private readonly pageIndex: number;
   private readonly runId: string;
   private readonly nextSize: number;
@@ -30,18 +30,9 @@ export class SetFontSizeCommand implements Command {
     const ratio = this.nextSize / Math.max(0.01, run.fontSize);
     // Scale about the run's own baseline anchor, NOT the page origin - scaling
     // about moves the glyphs diagonally and the move persists on save.
-    this.scaleAllPtrs(
-      doc,
-      collectMemberPtrs(run),
-      ratio,
-      run.matrix.e,
-      run.matrix.f,
-    );
+    this.scaleAllPtrs(doc, collectMemberPtrs(run), ratio, run.matrix.e, run.matrix.f);
     run.fontSize = this.nextSize;
-    run.matrix = scaleMatrix(
-      run.matrix,
-      this.nextSize / Math.max(0.01, this.prevSize),
-    );
+    run.matrix = scaleMatrix(run.matrix, this.nextSize / Math.max(0.01, this.prevSize));
     rescaleRunModel(run, ratio, run.matrix.e, run.matrix.f);
     // The glyph gaps scale with the glyphs, so the tracked letter-spacing
     // must scale too or a later edit re-emits with the stale pt value.
@@ -57,13 +48,7 @@ export class SetFontSizeCommand implements Command {
     const run = page.findRun(this.runId);
     if (!run || !run.pdfiumObjPtr) return;
     const ratio = this.prevSize / Math.max(0.01, run.fontSize);
-    this.scaleAllPtrs(
-      doc,
-      collectMemberPtrs(run),
-      ratio,
-      run.matrix.e,
-      run.matrix.f,
-    );
+    this.scaleAllPtrs(doc, collectMemberPtrs(run), ratio, run.matrix.e, run.matrix.f);
     run.fontSize = this.prevSize;
     run.matrix = scaleMatrix(run.matrix, ratio);
     rescaleRunModel(run, ratio, run.matrix.e, run.matrix.f);
@@ -116,7 +101,7 @@ export class SetFontSizeCommand implements Command {
 
 /** Mirror the PDFium object scaling in the run's model bookkeeping. */
 function rescaleRunModel(
-  run: import("@/engine/text/model/TextRun").TextRun,
+  run: import('@/engine/text/model/TextRun').TextRun,
   s: number,
   ax: number,
   ay: number,

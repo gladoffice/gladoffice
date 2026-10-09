@@ -1,16 +1,12 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import {
-  closeDocAndFreeBuffer,
-  getPdfiumModule,
-  openRawDocument,
-} from "@/engine/text/pdfiumShim";
-import type { PdfDocument } from "@/engine/pdfium/document";
-import { Page } from "@/engine/text/model/Page";
-import { DisplayTransform } from "@/engine/text/model/DisplayTransform";
-import { FontRef } from "@/engine/text/model/FontRef";
-import { prepareForEditing } from "@/engine/text/pdfdoc/prepareForEditing";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { closeDocAndFreeBuffer, getPdfiumModule, openRawDocument } from '@/engine/text/pdfiumShim';
+import type { PdfDocument } from '@/engine/pdfium/document';
+import { Page } from '@/engine/text/model/Page';
+import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+import { FontRef } from '@/engine/text/model/FontRef';
+import { prepareForEditing } from '@/engine/text/pdfdoc/prepareForEditing';
 
 // Lifetime-managed PDFium document wrapper for the PDF text editor. - Opens a
 // raw PDFium document pointer from bytes.
@@ -60,10 +56,7 @@ export class EditorDocument {
    * PDFium document. `openedBytes` must be the bytes that document was opened
    * from (after `prepareForEditing`), because the save-time repairs re-read them.
    */
-  static fromPdfDocument(
-    pdf: PdfDocument,
-    openedBytes: Uint8Array,
-  ): EditorDocument {
+  static fromPdfDocument(pdf: PdfDocument, openedBytes: Uint8Array): EditorDocument {
     const keep = openedBytes.length <= MAX_RETAINED_BYTES ? openedBytes : EMPTY;
     return new EditorDocument(pdf.m, pdf.handle, keep, pdf);
   }
@@ -73,10 +66,7 @@ export class EditorDocument {
     return this.host;
   }
 
-  static async open(
-    data: ArrayBuffer | Uint8Array,
-    password?: string,
-  ): Promise<EditorDocument> {
+  static async open(data: ArrayBuffer | Uint8Array, password?: string): Promise<EditorDocument> {
     const module = await getPdfiumModule();
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
     const prepared = await prepareForEditing(bytes);
@@ -156,12 +146,7 @@ export class EditorDocument {
     const height = this.module.FPDF_GetPageHeightF(pagePtr);
     // CropBox/rotation transform for the screen boundary; identity for normal
     // pages (CropBox==MediaBox, /Rotate==0) so behaviour is unchanged there.
-    const display = DisplayTransform.fromPage(
-      this.module,
-      pagePtr,
-      width,
-      height,
-    );
+    const display = DisplayTransform.fromPage(this.module, pagePtr, width, height);
     const page = new Page({ index, pagePtr, width, height, display });
     this.pageCache.set(index, page);
     return page;

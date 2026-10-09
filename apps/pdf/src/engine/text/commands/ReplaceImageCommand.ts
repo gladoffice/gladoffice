@@ -1,23 +1,16 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { Command } from "@/engine/text/commands/Command";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import type { ImageObject } from "@/engine/text/model/ImageObject";
-import type { Page } from "@/engine/text/model/Page";
-import type { Affine, PageRect } from "@/engine/text/types";
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { DecodedImage } from "@/engine/text/pdfiumBitmapUtils";
-import {
-  embedBitmapImageOnPage,
-  embedJpegImageOnPage,
-} from "@/engine/text/pdfiumBitmapUtils";
+import type { Command } from '@/engine/text/commands/Command';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import type { ImageObject } from '@/engine/text/model/ImageObject';
+import type { Page } from '@/engine/text/model/Page';
+import type { Affine, PageRect } from '@/engine/text/types';
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
+import { embedBitmapImageOnPage, embedJpegImageOnPage } from '@/engine/text/pdfiumBitmapUtils';
 
 interface ZOrderModule {
-  FPDFPage_InsertObjectAtIndex?: (
-    page: number,
-    obj: number,
-    index: number,
-  ) => boolean;
+  FPDFPage_InsertObjectAtIndex?: (page: number, obj: number, index: number) => boolean;
 }
 
 interface MatrixModule {
@@ -47,11 +40,7 @@ interface ActivityModule {
 
 // Hiding beats detaching for an object the page does not own: it is a pure
 // state flip, so undo is exact and nothing changes hands.
-function setActive(
-  m: EditorDocument["module"],
-  ptr: number,
-  active: boolean,
-): void {
+function setActive(m: EditorDocument['module'], ptr: number, active: boolean): void {
   if (!ptr) return;
   try {
     (m as unknown as ActivityModule).FPDFPageObj_SetIsActive?.(ptr, active);
@@ -61,7 +50,7 @@ function setActive(
 }
 
 export class ReplaceImageCommand implements Command {
-  readonly type = "replace-image";
+  readonly type = 'replace-image';
   private readonly pageIndex: number;
   private readonly imageId: string;
   private readonly image: DecodedImage;
@@ -180,11 +169,7 @@ export class ReplaceImageCommand implements Command {
   }
 }
 
-function objectIndex(
-  m: WrappedPdfiumModule,
-  pagePtr: number,
-  objPtr: number,
-): number {
+function objectIndex(m: WrappedPdfiumModule, pagePtr: number, objPtr: number): number {
   const total = m.FPDFPage_CountObjects(pagePtr);
   for (let i = 0; i < total; i++) {
     if (m.FPDFPage_GetObject(pagePtr, i) === objPtr) return i;
@@ -193,10 +178,7 @@ function objectIndex(
 }
 
 function supportsInsertAtIndex(m: WrappedPdfiumModule): boolean {
-  return (
-    typeof (m as unknown as ZOrderModule).FPDFPage_InsertObjectAtIndex ===
-    "function"
-  );
+  return typeof (m as unknown as ZOrderModule).FPDFPage_InsertObjectAtIndex === 'function';
 }
 
 /** Re-attach a detached object at `index`, appending when that is unavailable. */
@@ -207,7 +189,7 @@ function insertObjectAt(
   index: number,
 ): void {
   const insertAt = (m as unknown as ZOrderModule).FPDFPage_InsertObjectAtIndex;
-  if (typeof insertAt === "function" && index >= 0) {
+  if (typeof insertAt === 'function' && index >= 0) {
     try {
       if (insertAt.call(m, pagePtr, objPtr, index)) return;
     } catch {
@@ -217,25 +199,12 @@ function insertObjectAt(
   m.FPDFPage_InsertObject(pagePtr, objPtr);
 }
 
-function setImageMatrix(
-  m: WrappedPdfiumModule,
-  objPtr: number,
-  matrix: Affine,
-): void {
+function setImageMatrix(m: WrappedPdfiumModule, objPtr: number, matrix: Affine): void {
   const mod = m as unknown as MatrixModule;
   const direct = mod.FPDFImageObj_SetMatrix;
-  if (typeof direct === "function") {
+  if (typeof direct === 'function') {
     try {
-      const ok = direct.call(
-        m,
-        objPtr,
-        matrix.a,
-        matrix.b,
-        matrix.c,
-        matrix.d,
-        matrix.e,
-        matrix.f,
-      );
+      const ok = direct.call(m, objPtr, matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
       if (ok) return;
     } catch {
       /* fall through to the struct setter */
@@ -245,11 +214,7 @@ function setImageMatrix(
 }
 
 /** FS_MATRIX fallback for builds without the scalar `FPDFImageObj_SetMatrix`. */
-function writeMatrixStruct(
-  mod: MatrixModule,
-  objPtr: number,
-  matrix: Affine,
-): void {
+function writeMatrixStruct(mod: MatrixModule, objPtr: number, matrix: Affine): void {
   const setter = mod.FPDFPageObj_SetMatrix;
   const rt = mod.pdfium;
   if (!setter || !rt?.setValue || !rt.wasmExports?.malloc) return;
@@ -257,7 +222,7 @@ function writeMatrixStruct(
   if (!ptr) return;
   const values = [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f];
   try {
-    values.forEach((v, i) => rt.setValue?.(ptr + i * 4, v, "float"));
+    values.forEach((v, i) => rt.setValue?.(ptr + i * 4, v, 'float'));
     setter(objPtr, ptr);
   } catch {
     /* best-effort */

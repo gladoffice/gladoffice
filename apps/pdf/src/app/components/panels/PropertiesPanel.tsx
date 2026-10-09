@@ -60,8 +60,13 @@ export function PropertiesPanel() {
   const editing = tool === 'edit' || tool === 'addText';
   if (!editing && tab === 'forms' && fieldSelected) {
     return (
-      <div className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100" data-testid="properties-panel">
-        <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">{t('panels.properties')}</div>
+      <div
+        className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100"
+        data-testid="properties-panel"
+      >
+        <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
+          {t('panels.properties')}
+        </div>
         <div className="flex-1 overflow-y-auto">
           <FieldProperties />
         </div>
@@ -70,8 +75,13 @@ export function PropertiesPanel() {
   }
   if (!editing && annotSelected) {
     return (
-      <div className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100" data-testid="properties-panel">
-        <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">{t('panels.properties')}</div>
+      <div
+        className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100"
+        data-testid="properties-panel"
+      >
+        <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
+          {t('panels.properties')}
+        </div>
         <div className="flex-1 overflow-y-auto">
           <AnnotationProperties />
         </div>
@@ -82,18 +92,29 @@ export function PropertiesPanel() {
   const runs: { run: TextRunSnapshot; pageIndex: number }[] = [];
   const images: { image: ImageObjectSnapshot; pageIndex: number }[] = [];
   for (const page of state.pages) {
-    for (const r of page.runs) if (selection.runIds.includes(r.id)) runs.push({ run: r, pageIndex: page.pageIndex });
-    for (const im of page.images) if (selection.imageIds.includes(im.id)) images.push({ image: im, pageIndex: page.pageIndex });
+    for (const r of page.runs)
+      if (selection.runIds.includes(r.id)) runs.push({ run: r, pageIndex: page.pageIndex });
+    for (const im of page.images)
+      if (selection.imageIds.includes(im.id)) images.push({ image: im, pageIndex: page.pageIndex });
   }
   const total = runs.length + images.length;
 
   return (
-    <div className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100" data-testid="properties-panel">
-      <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">{t('panels.properties')}</div>
+    <div
+      className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-300 bg-slate-100"
+      data-testid="properties-panel"
+    >
+      <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
+        {t('panels.properties')}
+      </div>
       <div className="flex-1 overflow-y-auto px-3 py-2">
-        {total === 0 && <p className="text-[12px] text-slate-500">{t('edit.properties.nothing')}</p>}
+        {total === 0 && (
+          <p className="text-[12px] text-slate-500">{t('edit.properties.nothing')}</p>
+        )}
         {total > 1 && (
-          <p className="text-[12px] text-slate-600">{t('edit.properties.many', { count: total })}</p>
+          <p className="text-[12px] text-slate-600">
+            {t('edit.properties.many', { count: total })}
+          </p>
         )}
         {runs.length === 1 && images.length === 0 && (
           <div>
@@ -103,7 +124,9 @@ export function PropertiesPanel() {
               <span className="break-all">{runs[0]!.run.fontId.split(':').pop()}</span>
             </Row>
             <Row label={t('edit.properties.size')}>{fmt(runs[0]!.run.fontSize)} pt</Row>
-            {runs[0]!.run.fontSubset && <Row label={t('edit.properties.subset')}>{t('common.yes')}</Row>}
+            {runs[0]!.run.fontSubset && (
+              <Row label={t('edit.properties.subset')}>{t('common.yes')}</Row>
+            )}
             <Row label="X">{fmt(runs[0]!.run.bounds.x)}</Row>
             <Row label="Y">{fmt(runs[0]!.run.bounds.y)}</Row>
             <Row label={t('edit.properties.width')}>{fmt(runs[0]!.run.bounds.width)}</Row>
@@ -111,7 +134,9 @@ export function PropertiesPanel() {
             {runs[0]!.run.paragraphLineCount && runs[0]!.run.paragraphLineCount > 1 && (
               <Row label={t('edit.properties.lines')}>{runs[0]!.run.paragraphLineCount}</Row>
             )}
-            {runs[0]!.run.locked && <Row label={t('edit.properties.locked')}>{t('common.yes')}</Row>}
+            {runs[0]!.run.locked && (
+              <Row label={t('edit.properties.locked')}>{t('common.yes')}</Row>
+            )}
           </div>
         )}
         {images.length === 1 && runs.length === 0 && (

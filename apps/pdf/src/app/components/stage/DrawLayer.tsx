@@ -38,16 +38,24 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
   const rectOf = (a: Pt, b: Pt) => {
     const p = toPage(a);
     const q = toPage(b);
-    return { left: Math.min(p.x, q.x), bottom: Math.min(p.y, q.y), right: Math.max(p.x, q.x), top: Math.max(p.y, q.y) };
+    return {
+      left: Math.min(p.x, q.x),
+      bottom: Math.min(p.y, q.y),
+      right: Math.max(p.x, q.x),
+      top: Math.max(p.y, q.y),
+    };
   };
-  const create = (spec: AnnotationSpec, select = true) => void annotationActions.create(pageIndex, spec, select);
+  const create = (spec: AnnotationSpec, select = true) =>
+    void annotationActions.create(pageIndex, spec, select);
 
   const finishPoly = () => {
     const pts = poly;
     setPoly([]);
     setHover(null);
-    if (tool === 'polygon' && pts.length >= 3) create({ subtype: ANNOT.POLYGON, vertices: pts.map(toPage), ...base() });
-    else if (tool === 'polyline' && pts.length >= 2) create({ subtype: ANNOT.POLYLINE, vertices: pts.map(toPage), ...base() });
+    if (tool === 'polygon' && pts.length >= 3)
+      create({ subtype: ANNOT.POLYGON, vertices: pts.map(toPage), ...base() });
+    else if (tool === 'polyline' && pts.length >= 2)
+      create({ subtype: ANNOT.POLYLINE, vertices: pts.map(toPage), ...base() });
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -68,7 +76,11 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
     }
     if (tool === 'note') {
       const pp = toPage(p);
-      create({ subtype: ANNOT.TEXT, rect: { left: pp.x, bottom: pp.y - 20, right: pp.x + 20, top: pp.y }, color: hexToRgb(style.highlightColor === '#ffeb3b' ? '#ffd200' : style.highlightColor) });
+      create({
+        subtype: ANNOT.TEXT,
+        rect: { left: pp.x, bottom: pp.y - 20, right: pp.x + 20, top: pp.y },
+        color: hexToRgb(style.highlightColor === '#ffeb3b' ? '#ffd200' : style.highlightColor),
+      });
       useViewStore.getState().setLeftPanel('comments');
       return;
     }
@@ -81,8 +93,22 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
         w = Math.min(150, info.width * 0.4);
         h = (w * stamp.image.height) / Math.max(1, stamp.image.width);
       }
-      const rect = { left: pp.x - w / 2, bottom: pp.y - h / 2, right: pp.x + w / 2, top: pp.y + h / 2 };
-      create(stamp.kind === 'image' && stamp.image ? { subtype: ANNOT.STAMP, rect, image: stamp.image } : { subtype: ANNOT.STAMP, rect, text: stamp.text, stampColor: hexToRgb(stamp.color ?? '#c41e1e') });
+      const rect = {
+        left: pp.x - w / 2,
+        bottom: pp.y - h / 2,
+        right: pp.x + w / 2,
+        top: pp.y + h / 2,
+      };
+      create(
+        stamp.kind === 'image' && stamp.image
+          ? { subtype: ANNOT.STAMP, rect, image: stamp.image }
+          : {
+              subtype: ANNOT.STAMP,
+              rect,
+              text: stamp.text,
+              stampColor: hexToRgb(stamp.color ?? '#c41e1e'),
+            },
+      );
       return;
     }
     setBand({ start: p, end: p });
@@ -103,7 +129,8 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
     if (tool === 'ink' && path.length) {
       const pts = path;
       setPath([]);
-      if (pts.length >= 2) create({ subtype: ANNOT.INK, paths: [pts.map(toPage)], ...base() }, false);
+      if (pts.length >= 2)
+        create({ subtype: ANNOT.INK, paths: [pts.map(toPage)], ...base() }, false);
       return;
     }
     if (!band) return;
@@ -115,7 +142,14 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
     } else if (tool === 'ellipse') {
       if (!small) create({ subtype: ANNOT.CIRCLE, rect: rectOf(start, end), ...base() });
     } else if (tool === 'line' || tool === 'arrow') {
-      if (!small) create({ subtype: ANNOT.LINE, start: toPage(start), end: toPage(end), endings: tool === 'arrow' ? [LINE_ENDING.None, LINE_ENDING.ClosedArrow] : [0, 0], ...base() });
+      if (!small)
+        create({
+          subtype: ANNOT.LINE,
+          start: toPage(start),
+          end: toPage(end),
+          endings: tool === 'arrow' ? [LINE_ENDING.None, LINE_ENDING.ClosedArrow] : [0, 0],
+          ...base(),
+        });
     } else if (tool === 'textbox' || tool === 'callout') {
       const rect = small
         ? (() => {
@@ -128,12 +162,25 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
         rect,
         fontSize: style.fontSize,
         textColor: hexToRgb(style.textColor),
-        color: tool === 'callout' ? hexToRgb(style.strokeColor) : style.fillColor ? hexToRgb(style.strokeColor) : undefined,
+        color:
+          tool === 'callout'
+            ? hexToRgb(style.strokeColor)
+            : style.fillColor
+              ? hexToRgb(style.strokeColor)
+              : undefined,
         interiorColor: style.fillColor ? hexToRgb(style.fillColor) : null,
         strokeWidth: tool === 'callout' ? Math.max(1, style.strokeWidth) : style.fillColor ? 1 : 0,
         opacity: style.opacity,
         contents: '',
-        ...(tool === 'callout' ? { callout: [{ x: rect.left - 60, y: rect.bottom - 40 }, { x: rect.left - 20, y: rect.bottom + (rect.top - rect.bottom) / 2 }, { x: rect.left, y: rect.bottom + (rect.top - rect.bottom) / 2 }] } : {}),
+        ...(tool === 'callout'
+          ? {
+              callout: [
+                { x: rect.left - 60, y: rect.bottom - 40 },
+                { x: rect.left - 20, y: rect.bottom + (rect.top - rect.bottom) / 2 },
+                { x: rect.left, y: rect.bottom + (rect.top - rect.bottom) / 2 },
+              ],
+            }
+          : {}),
       };
       void annotationActions.create(pageIndex, spec, true).then(() => {
         const sel = useAnnotationStore.getState().selected;
@@ -162,16 +209,61 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
       }}
       tabIndex={-1}
     >
-      <svg className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: style.opacity }}>
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        style={{ opacity: style.opacity }}
+      >
         {band && (tool === 'rect' || tool === 'textbox' || tool === 'callout') && (
-          <rect x={Math.min(band.start.x, band.end.x)} y={Math.min(band.start.y, band.end.y)} width={Math.abs(band.end.x - band.start.x)} height={Math.abs(band.end.y - band.start.y)} fill={fill} stroke={stroke} strokeWidth={sw} strokeDasharray={tool === 'rect' ? undefined : '4 3'} />
+          <rect
+            x={Math.min(band.start.x, band.end.x)}
+            y={Math.min(band.start.y, band.end.y)}
+            width={Math.abs(band.end.x - band.start.x)}
+            height={Math.abs(band.end.y - band.start.y)}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={sw}
+            strokeDasharray={tool === 'rect' ? undefined : '4 3'}
+          />
         )}
         {band && tool === 'ellipse' && (
-          <ellipse cx={(band.start.x + band.end.x) / 2} cy={(band.start.y + band.end.y) / 2} rx={Math.abs(band.end.x - band.start.x) / 2} ry={Math.abs(band.end.y - band.start.y) / 2} fill={fill} stroke={stroke} strokeWidth={sw} />
+          <ellipse
+            cx={(band.start.x + band.end.x) / 2}
+            cy={(band.start.y + band.end.y) / 2}
+            rx={Math.abs(band.end.x - band.start.x) / 2}
+            ry={Math.abs(band.end.y - band.start.y) / 2}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={sw}
+          />
         )}
-        {band && (tool === 'line' || tool === 'arrow') && <line x1={band.start.x} y1={band.start.y} x2={band.end.x} y2={band.end.y} stroke={stroke} strokeWidth={sw} />}
-        {path.length > 1 && <polyline points={path.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />}
-        {previewPts.length > 1 && <polyline points={previewPts.map((p) => `${p.x},${p.y}`).join(' ')} fill={tool === 'polygon' ? fill : 'none'} stroke={stroke} strokeWidth={sw} />}
+        {band && (tool === 'line' || tool === 'arrow') && (
+          <line
+            x1={band.start.x}
+            y1={band.start.y}
+            x2={band.end.x}
+            y2={band.end.y}
+            stroke={stroke}
+            strokeWidth={sw}
+          />
+        )}
+        {path.length > 1 && (
+          <polyline
+            points={path.map((p) => `${p.x},${p.y}`).join(' ')}
+            fill="none"
+            stroke={stroke}
+            strokeWidth={sw}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+        {previewPts.length > 1 && (
+          <polyline
+            points={previewPts.map((p) => `${p.x},${p.y}`).join(' ')}
+            fill={tool === 'polygon' ? fill : 'none'}
+            stroke={stroke}
+            strokeWidth={sw}
+          />
+        )}
       </svg>
     </div>
   );

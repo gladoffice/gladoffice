@@ -1,22 +1,17 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import { TextRun } from "@/engine/text/model/TextRun";
-import { ImageObject } from "@/engine/text/model/ImageObject";
-import type { Page } from "@/engine/text/model/Page";
-import type { EditorDocument } from "@/engine/text/model/EditorDocument";
-import { LineGrouper } from "@/engine/text/pdfium/LineGrouper";
-import { ParagraphGrouper } from "@/engine/text/pdfium/ParagraphGrouper";
-import { PdfiumAnnotationReader } from "@/engine/text/pdfium/PdfiumAnnotationReader";
-import { primeFontGlyphMap } from "@/engine/text/charcode/CmapResolver";
-import type {
-  Affine,
-  GroupingMode,
-  PageRect,
-  RGBA,
-} from "@/engine/text/types";
-import { readUtf16 } from "@/engine/text/pdfiumShim";
-import { registerEmbeddedFace } from "@/engine/text/util/embeddedFace";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { TextRun } from '@/engine/text/model/TextRun';
+import { ImageObject } from '@/engine/text/model/ImageObject';
+import type { Page } from '@/engine/text/model/Page';
+import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { LineGrouper } from '@/engine/text/pdfium/LineGrouper';
+import { ParagraphGrouper } from '@/engine/text/pdfium/ParagraphGrouper';
+import { PdfiumAnnotationReader } from '@/engine/text/pdfium/PdfiumAnnotationReader';
+import { primeFontGlyphMap } from '@/engine/text/charcode/CmapResolver';
+import type { Affine, GroupingMode, PageRect, RGBA } from '@/engine/text/types';
+import { readUtf16 } from '@/engine/text/pdfiumShim';
+import { registerEmbeddedFace } from '@/engine/text/util/embeddedFace';
 
 /** PDFium page-object type constants - mirrors `public/fpdf_edit.h`. */
 const FPDF_PAGEOBJ_TEXT = 1;
@@ -25,11 +20,7 @@ const FPDF_PAGEOBJ_FORM = 5;
 
 /** Reads the editable objects out of a PDFium page. */
 export class PdfiumTextReader {
-  static populate(
-    doc: EditorDocument,
-    page: Page,
-    mode: GroupingMode = "auto",
-  ): void {
+  static populate(doc: EditorDocument, page: Page, mode: GroupingMode = 'auto'): void {
     if (page.loaded) return;
     const m = doc.module;
     const pagePtr = page.pagePtr;
@@ -44,19 +35,7 @@ export class PdfiumTextReader {
     try {
       // Recurse into form xobjects: InDesign/Quark wrap content in
       // FPDF_PAGEOBJ_FORM containers and the real text/images only show up.
-      walkObjects(
-        m,
-        pagePtr,
-        count,
-        runs,
-        images,
-        doc,
-        page,
-        [],
-        0,
-        IDENTITY,
-        textPagePtr,
-      );
+      walkObjects(m, pagePtr, count, runs, images, doc, page, [], 0, IDENTITY, textPagePtr);
 
       page.setRuns(runs);
       page.setImages(images);
@@ -66,7 +45,7 @@ export class PdfiumTextReader {
       // LineGrouper always runs (merges per-glyph/per-word source objects into
       // one line).
       LineGrouper.apply(page);
-      if (mode === "auto") ParagraphGrouper.apply(page);
+      if (mode === 'auto') ParagraphGrouper.apply(page);
       // Grouping is done.
       // One walk feeds both: each was reading the same characters with its
       // own WASM round-trips, doubling the cost of every page read.
@@ -138,12 +117,7 @@ function collectCharGeometry(
   if (page.runs.length === 0) return null;
   const probe = m as unknown as {
     FPDFText_GetLooseCharBox?: (tp: number, i: number, rect: number) => boolean;
-    FPDFText_GetCharOrigin?: (
-      tp: number,
-      i: number,
-      x: number,
-      y: number,
-    ) => boolean;
+    FPDFText_GetCharOrigin?: (tp: number, i: number, x: number, y: number) => boolean;
   };
   if (!probe.FPDFText_GetLooseCharBox) return null;
   const charCount = m.FPDFText_CountChars(textPagePtr);
@@ -165,7 +139,7 @@ function collectCharGeometry(
       const f = new Float32Array(heap.buffer, rectBuf, 4);
       let originX = Number.NaN;
       if (probe.FPDFText_GetCharOrigin?.(textPagePtr, i, xPtr, yPtr)) {
-        originX = m.pdfium.getValue(xPtr, "double");
+        originX = m.pdfium.getValue(xPtr, 'double');
       }
       out.push({
         cp,
@@ -262,10 +236,7 @@ function samePositions(prev: number[] | null, next: number[]): boolean {
 // Record where the engine put every glyph, indexed by code unit of `text`.
 // Both units of a surrogate pair share a value; synthesised spaces stay NaN.
 function captureCharPositions(geometry: CharGeometry[]): Set<TextRun> {
-  const glyphs = new Map<
-    TextRun,
-    Array<{ cp: number; x: number; end: number }>
-  >();
+  const glyphs = new Map<TextRun, Array<{ cp: number; x: number; end: number }>>();
   for (const g of geometry) {
     if (!g.run || !g.cp || !g.ok) continue;
     if (!Number.isFinite(g.originX) || g.right < g.originX) continue;
@@ -345,9 +316,7 @@ function alignToText(
   }
   // A capture that placed almost nothing is not worth trusting.
   const visible = [...text].filter((c) => !/\s/.test(c)).length;
-  return placed >= Math.max(1, Math.floor(visible * 0.6))
-    ? { starts, ends }
-    : null;
+  return placed >= Math.max(1, Math.floor(visible * 0.6)) ? { starts, ends } : null;
 }
 
 /** Walk a list of PDFium page objects, collecting text and image objects. */
@@ -373,10 +342,8 @@ function walkObjects(
   const formModule = m as PdfiumWithForms;
   // Container pointer for the current depth - either the page (path=[])
   // or the form xobject we're recursing into.
-  const containerPtr =
-    path.length === 0 ? 0 : getFormContainer(m, pagePtr, path);
-  const topLevelContainerPtr =
-    path.length === 0 ? 0 : m.FPDFPage_GetObject(pagePtr, path[0]);
+  const containerPtr = path.length === 0 ? 0 : getFormContainer(m, pagePtr, path);
+  const topLevelContainerPtr = path.length === 0 ? 0 : m.FPDFPage_GetObject(pagePtr, path[0]);
   for (let i = 0; i < count; i++) {
     const objPtr =
       path.length === 0
@@ -385,23 +352,15 @@ function walkObjects(
     if (!objPtr) continue;
     const type = m.FPDFPageObj_GetType(objPtr);
     if (type === FPDF_PAGEOBJ_TEXT) {
-      const indexId = [...path, i].join("-");
-      const run = readTextRun(
-        m,
-        doc,
-        page,
-        objPtr,
-        indexId,
-        transform,
-        textPagePtr,
-      );
+      const indexId = [...path, i].join('-');
+      const run = readTextRun(m, doc, page, objPtr, indexId, transform, textPagePtr);
       if (run) {
         run.containerPtr = containerPtr;
         run.topLevelContainerPtr = topLevelContainerPtr;
         runs.push(run);
       }
     } else if (type === FPDF_PAGEOBJ_IMAGE) {
-      const indexId = [...path, i].join("-");
+      const indexId = [...path, i].join('-');
       const img = readImage(m, page, objPtr, indexId, transform, containerPtr);
       if (img) images.push(img);
     } else if (type === FPDF_PAGEOBJ_FORM && depth < MAX_DEPTH) {
@@ -450,11 +409,7 @@ function composeAffine(parent: Affine, child: Affine): Affine {
 }
 
 /** Map a point through an affine. */
-function applyAffine(
-  t: Affine,
-  x: number,
-  y: number,
-): { x: number; y: number } {
+function applyAffine(t: Affine, x: number, y: number): { x: number; y: number } {
   return { x: t.a * x + t.c * y + t.e, y: t.b * x + t.d * y + t.f };
 }
 
@@ -479,18 +434,12 @@ function transformRect(t: Affine, r: PageRect): PageRect {
 
 /** True when the affine is (close to) the identity - skip work if so. */
 function isIdentity(t: Affine): boolean {
-  return (
-    t.a === 1 && t.b === 0 && t.c === 0 && t.d === 1 && t.e === 0 && t.f === 0
-  );
+  return t.a === 1 && t.b === 0 && t.c === 0 && t.d === 1 && t.e === 0 && t.f === 0;
 }
 
 // Re-walk to the form container at the given index path so the recursive call
 // can index its children.
-function getFormContainer(
-  m: WrappedPdfiumModule,
-  pagePtr: number,
-  path: number[],
-): number {
+function getFormContainer(m: WrappedPdfiumModule, pagePtr: number, path: number[]): number {
   const formModule = m as PdfiumWithForms;
   let current = m.FPDFPage_GetObject(pagePtr, path[0]);
   for (let i = 1; i < path.length; i++) {
@@ -506,10 +455,10 @@ function readBounds(m: WrappedPdfiumModule, objPtr: number): PageRect | null {
   const tPtr = m.pdfium.wasmExports.malloc(4);
   try {
     if (!m.FPDFPageObj_GetBounds(objPtr, lPtr, bPtr, rPtr, tPtr)) return null;
-    const left = m.pdfium.getValue(lPtr, "float");
-    const bottom = m.pdfium.getValue(bPtr, "float");
-    const right = m.pdfium.getValue(rPtr, "float");
-    const top = m.pdfium.getValue(tPtr, "float");
+    const left = m.pdfium.getValue(lPtr, 'float');
+    const bottom = m.pdfium.getValue(bPtr, 'float');
+    const right = m.pdfium.getValue(rPtr, 'float');
+    const top = m.pdfium.getValue(tPtr, 'float');
     return {
       x: Math.min(left, right),
       y: Math.min(bottom, top),
@@ -531,12 +480,12 @@ function readMatrix(m: WrappedPdfiumModule, objPtr: number): Affine {
     const ok = m.FPDFPageObj_GetMatrix(objPtr, buf);
     if (!ok) return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
     return {
-      a: m.pdfium.getValue(buf, "float"),
-      b: m.pdfium.getValue(buf + 4, "float"),
-      c: m.pdfium.getValue(buf + 8, "float"),
-      d: m.pdfium.getValue(buf + 12, "float"),
-      e: m.pdfium.getValue(buf + 16, "float"),
-      f: m.pdfium.getValue(buf + 20, "float"),
+      a: m.pdfium.getValue(buf, 'float'),
+      b: m.pdfium.getValue(buf + 4, 'float'),
+      c: m.pdfium.getValue(buf + 8, 'float'),
+      d: m.pdfium.getValue(buf + 12, 'float'),
+      e: m.pdfium.getValue(buf + 16, 'float'),
+      f: m.pdfium.getValue(buf + 20, 'float'),
     };
   } finally {
     m.pdfium.wasmExports.free(buf);
@@ -552,10 +501,10 @@ function readFill(m: WrappedPdfiumModule, objPtr: number): RGBA {
     const ok = m.FPDFPageObj_GetFillColor(objPtr, r, g, b, a);
     if (!ok) return { r: 0, g: 0, b: 0, a: 255 };
     return {
-      r: m.pdfium.getValue(r, "i32") & 0xff,
-      g: m.pdfium.getValue(g, "i32") & 0xff,
-      b: m.pdfium.getValue(b, "i32") & 0xff,
-      a: m.pdfium.getValue(a, "i32") & 0xff,
+      r: m.pdfium.getValue(r, 'i32') & 0xff,
+      g: m.pdfium.getValue(g, 'i32') & 0xff,
+      b: m.pdfium.getValue(b, 'i32') & 0xff,
+      a: m.pdfium.getValue(a, 'i32') & 0xff,
     };
   } finally {
     m.pdfium.wasmExports.free(r);
@@ -566,13 +515,7 @@ function readFill(m: WrappedPdfiumModule, objPtr: number): RGBA {
 }
 
 interface StrokeReaderModule {
-  FPDFPageObj_GetStrokeColor?: (
-    obj: number,
-    r: number,
-    g: number,
-    b: number,
-    a: number,
-  ) => boolean;
+  FPDFPageObj_GetStrokeColor?: (obj: number, r: number, g: number, b: number, a: number) => boolean;
   FPDFPageObj_GetStrokeWidth?: (obj: number, out: number) => boolean;
 }
 
@@ -598,17 +541,17 @@ function readStroke(
   const w = m.pdfium.wasmExports.malloc(4);
   try {
     if (!getColor(objPtr, r, g, b, a)) return { stroke: null, strokeWidth: 0 };
-    const alpha = m.pdfium.getValue(a, "i32") & 0xff;
+    const alpha = m.pdfium.getValue(a, 'i32') & 0xff;
     let strokeWidth = 0;
     if (getWidth && getWidth(objPtr, w)) {
-      const raw = m.pdfium.getValue(w, "float");
+      const raw = m.pdfium.getValue(w, 'float');
       if (Number.isFinite(raw) && raw > 0) strokeWidth = raw;
     }
     return {
       stroke: {
-        r: m.pdfium.getValue(r, "i32") & 0xff,
-        g: m.pdfium.getValue(g, "i32") & 0xff,
-        b: m.pdfium.getValue(b, "i32") & 0xff,
+        r: m.pdfium.getValue(r, 'i32') & 0xff,
+        g: m.pdfium.getValue(g, 'i32') & 0xff,
+        b: m.pdfium.getValue(b, 'i32') & 0xff,
         a: alpha,
       },
       strokeWidth,
@@ -624,14 +567,10 @@ function readStroke(
   }
 }
 
-function readTextObjString(
-  m: WrappedPdfiumModule,
-  textPagePtr: number,
-  objPtr: number,
-): string {
+function readTextObjString(m: WrappedPdfiumModule, textPagePtr: number, objPtr: number): string {
   // First call returns size in bytes for the UTF-16 buffer (including NUL).
   const len = m.FPDFTextObj_GetText(objPtr, textPagePtr, 0, 0);
-  if (len <= 2) return "";
+  if (len <= 2) return '';
   const buf = m.pdfium.wasmExports.malloc(len);
   try {
     m.FPDFTextObj_GetText(objPtr, textPagePtr, buf, len);
@@ -665,7 +604,7 @@ function readFontFamily(
   m: WrappedPdfiumModule,
   fontPtr: number,
 ): { family: string; subset: boolean } {
-  if (!fontPtr) return { family: "Unknown", subset: false };
+  if (!fontPtr) return { family: 'Unknown', subset: false };
   const familyRaw = readFontNameVia(m, fontPtr, m.FPDFFont_GetFamilyName);
   // Some PDFs carry the 6-letter subset tag only on /BaseFont, not the embedded
   // name table.
@@ -675,7 +614,7 @@ function readFontFamily(
   // serif/sans class - calling it "Unknown" silently substituted Helvetica
   // into serif documents.
   const nameRaw = familyRaw ?? baseRaw;
-  if (nameRaw == null) return { family: "Unknown", subset: false };
+  if (nameRaw == null) return { family: 'Unknown', subset: false };
   const tagged = SUBSET_TAG_RE.test(nameRaw);
   const family = tagged ? nameRaw.slice(7) : nameRaw;
   if (tagged) return { family, subset: true };
@@ -713,14 +652,13 @@ function readTextRun(
     let rawFontSize = 12;
     try {
       if (m.FPDFTextObj_GetFontSize(objPtr, sizePtr)) {
-        rawFontSize = m.pdfium.getValue(sizePtr, "float");
+        rawFontSize = m.pdfium.getValue(sizePtr, 'float');
       }
     } finally {
       m.pdfium.wasmExports.free(sizePtr);
     }
     // The on-page visible font size is `rawFontSize * |matrix scale|`.
-    const matrixScale =
-      Math.sqrt(matrix.a * matrix.a + matrix.b * matrix.b) || 1;
+    const matrixScale = Math.sqrt(matrix.a * matrix.a + matrix.b * matrix.b) || 1;
     const fontSize = rawFontSize * matrixScale;
 
     const fontPtr = m.FPDFTextObj_GetFont(objPtr);

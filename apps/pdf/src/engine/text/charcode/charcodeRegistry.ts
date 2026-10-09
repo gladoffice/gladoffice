@@ -4,7 +4,7 @@ import {
   findFontForChar,
   fontIsReusable,
   styleClassFromName,
-} from "@/engine/text/charcode/fontLookup";
+} from '@/engine/text/charcode/fontLookup';
 
 /** Re-export so the emit path can do per-char font lookup. */
 export { findFontForChar, fontIsReusable, styleClassFromName };
@@ -14,9 +14,9 @@ import {
   type CharcodeStrategy,
   getActiveCharcodeStrategy,
   type ResolverContext,
-} from "@/engine/text/charcode/CharcodeStrategy";
-import { CmapResolver } from "@/engine/text/charcode/CmapResolver";
-import { ContentStreamResolver } from "@/engine/text/charcode/ContentStreamResolver";
+} from '@/engine/text/charcode/CharcodeStrategy';
+import { CmapResolver } from '@/engine/text/charcode/CmapResolver';
+import { ContentStreamResolver } from '@/engine/text/charcode/ContentStreamResolver';
 
 /** Per-emit telemetry. */
 export interface CharcodeEvent {
@@ -28,20 +28,18 @@ export interface CharcodeEvent {
   missing: string[];
   note: string;
   outcome:
-    | "charcodes-ok"
-    | "charcodes-call-failed"
-    | "partial-coverage-fallback"
-    | "no-strategy"
-    | "no-font";
+    | 'charcodes-ok'
+    | 'charcodes-call-failed'
+    | 'partial-coverage-fallback'
+    | 'no-strategy'
+    | 'no-font';
 }
 
 const eventListeners = new Set<(e: CharcodeEvent) => void>();
 const recentEvents: CharcodeEvent[] = [];
 const MAX_RECENT = 50;
 
-export function subscribeCharcodeEvents(
-  cb: (e: CharcodeEvent) => void,
-): () => void {
+export function subscribeCharcodeEvents(cb: (e: CharcodeEvent) => void): () => void {
   eventListeners.add(cb);
   return () => eventListeners.delete(cb);
 }
@@ -54,7 +52,7 @@ function emitEvent(e: CharcodeEvent): void {
   recentEvents.push(e);
   if (recentEvents.length > MAX_RECENT) recentEvents.shift();
   // Expose recent events on window for emit-path-aware Playwright tests.
-  if (typeof window !== "undefined") {
+  if (typeof window !== 'undefined') {
     (
       window as unknown as {
         __charcode_events?: CharcodeEvent[];
@@ -73,16 +71,14 @@ function emitEvent(e: CharcodeEvent): void {
 /** Test-only: clear the in-memory recent-events buffer + window hook. */
 export function _clearRecentCharcodeEventsForTests(): void {
   recentEvents.length = 0;
-  if (typeof window !== "undefined") {
-    (
-      window as unknown as { __charcode_events?: CharcodeEvent[] }
-    ).__charcode_events = [];
+  if (typeof window !== 'undefined') {
+    (window as unknown as { __charcode_events?: CharcodeEvent[] }).__charcode_events = [];
   }
 }
 
 /** Public entry point for the emit path to record an attempt. */
 export function emitCharcodeEvent(
-  e: Omit<CharcodeEvent, "timestamp"> & {
+  e: Omit<CharcodeEvent, 'timestamp'> & {
     timestamp?: number;
   },
 ): void {
@@ -90,7 +86,7 @@ export function emitCharcodeEvent(
     ...e,
     // performance.now is available in browser + Node 16+.
     timestamp:
-      typeof performance !== "undefined" && performance.now
+      typeof performance !== 'undefined' && performance.now
         ? performance.now()
         : recentEvents.length,
   });
@@ -99,11 +95,11 @@ export function emitCharcodeEvent(
 const resolvers: Record<CharcodeStrategy, CharcodeResolver | null> = {
   helvetica: null, // legacy: do nothing, caller falls back.
   cmap: new CmapResolver(),
-  "content-stream": new ContentStreamResolver(),
+  'content-stream': new ContentStreamResolver(),
 };
 
 /** Client-side resolvers in the order they are tried when the active one falls short. */
-const CLIENT_ORDER: readonly CharcodeStrategy[] = ["content-stream", "cmap"];
+const CLIENT_ORDER: readonly CharcodeStrategy[] = ['content-stream', 'cmap'];
 
 // Get the resolver for the currently active strategy. Returns null for
 // `helvetica` (the legacy "always fall back" mode).
@@ -113,16 +109,12 @@ export function activeResolver(): CharcodeResolver | null {
 }
 
 interface SetCharcodesModule {
-  FPDFText_SetCharcodes?: (
-    textObj: number,
-    charcodesPtr: number,
-    count: number,
-  ) => boolean;
+  FPDFText_SetCharcodes?: (textObj: number, charcodesPtr: number, count: number) => boolean;
 }
 
 /** Write `charcodes` into `textObj` via FPDFText_SetCharcodes. */
 export function setCharcodesOn(
-  m: import("@embedpdf/pdfium").WrappedPdfiumModule,
+  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   textObj: number,
   charcodes: number[],
 ): boolean {
@@ -151,7 +143,7 @@ export function tryResolveCharcodes(
   allowContentStreamFallback = false,
 ): {
   strategy: CharcodeStrategy;
-  result: ReturnType<CharcodeResolver["resolve"]>;
+  result: ReturnType<CharcodeResolver['resolve']>;
 } | null {
   const wanted = [...text].length;
   const active = activeResolver();

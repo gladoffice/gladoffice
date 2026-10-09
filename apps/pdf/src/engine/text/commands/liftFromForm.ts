@@ -1,6 +1,6 @@
-import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
-import type { Page } from "@/engine/text/model/Page";
-import type { TextRun } from "@/engine/text/model/TextRun";
+import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import type { Page } from '@/engine/text/model/Page';
+import type { TextRun } from '@/engine/text/model/TextRun';
 
 // Text inside a form XObject is edited as page-level text. PDFium can take an
 // object out of a form but has no call to put one back, so an edit that removed
@@ -24,7 +24,7 @@ function readMatrix(m: WrappedPdfiumModule, obj: number): Matrix | null {
   const buf = m.pdfium.wasmExports.malloc(24);
   try {
     if (!m.FPDFPageObj_GetMatrix(obj, buf)) return null;
-    return [0, 4, 8, 12, 16, 20].map((o) => m.pdfium.getValue(buf + o, "float")) as Matrix;
+    return [0, 4, 8, 12, 16, 20].map((o) => m.pdfium.getValue(buf + o, 'float')) as Matrix;
   } finally {
     m.pdfium.wasmExports.free(buf);
   }
@@ -34,11 +34,22 @@ function readMatrix(m: WrappedPdfiumModule, obj: number): Matrix | null {
 function compose(outer: Matrix, inner: Matrix): Matrix {
   const [a, b, c, d, e, f] = outer;
   const [A, B, C, D, E, F] = inner;
-  return [a * A + c * B, b * A + d * B, a * C + c * D, b * C + d * D, a * E + c * F + e, b * E + d * F + f];
+  return [
+    a * A + c * B,
+    b * A + d * B,
+    a * C + c * D,
+    b * C + d * D,
+    a * E + c * F + e,
+    b * E + d * F + f,
+  ];
 }
 
 /** Form-space → page-space transform of `form`, and the page index of its top-level ancestor. */
-function locateForm(m: WrappedPdfiumModule, pagePtr: number, form: number): { toPage: Matrix; topIndex: number } | null {
+function locateForm(
+  m: WrappedPdfiumModule,
+  pagePtr: number,
+  form: number,
+): { toPage: Matrix; topIndex: number } | null {
   const fm = m as unknown as FormModule;
   const search = (container: number, toPage: Matrix, depth: number): Matrix | null => {
     const n = fm.FPDFFormObj_CountObjects?.(container) ?? 0;
@@ -81,9 +92,14 @@ export function liftRunOutOfForms(m: WrappedPdfiumModule, page: Page, run: TextR
   };
   for (const p of run.mergedFromPtrs) add(p, run.containerPtr);
   add(run.pdfiumObjPtr, run.containerPtr);
-  run.paragraphMemberPtrs.forEach((p, i) => add(p, run.paragraphMemberContainers[i] ?? run.containerPtr));
-  run.paragraphLeafPtrs.forEach((p, i) => add(p, run.paragraphLeafContainers[i] ?? run.containerPtr));
-  for (const slot of run.paragraphLineSlots) for (const p of slot.mergedFromPtrs) add(p, slot.containerPtr);
+  run.paragraphMemberPtrs.forEach((p, i) =>
+    add(p, run.paragraphMemberContainers[i] ?? run.containerPtr),
+  );
+  run.paragraphLeafPtrs.forEach((p, i) =>
+    add(p, run.paragraphLeafContainers[i] ?? run.containerPtr),
+  );
+  for (const slot of run.paragraphLineSlots)
+    for (const p of slot.mergedFromPtrs) add(p, slot.containerPtr);
   if (owned.size === 0) return true;
   if (!fm.FPDFFormObj_RemoveObject || !fm.FPDFPage_InsertObjectAtIndex) return false;
 
@@ -100,7 +116,8 @@ export function liftRunOutOfForms(m: WrappedPdfiumModule, page: Page, run: TextR
     if (!fm.FPDFFormObj_RemoveObject(container, ptr)) continue;
     m.FPDFPageObj_Transform(ptr, ...toPage);
     const after = inserted.get(topIndex) ?? 0;
-    if (!fm.FPDFPage_InsertObjectAtIndex(page.pagePtr, ptr, topIndex + 1 + after)) m.FPDFPage_InsertObject(page.pagePtr, ptr);
+    if (!fm.FPDFPage_InsertObjectAtIndex(page.pagePtr, ptr, topIndex + 1 + after))
+      m.FPDFPage_InsertObject(page.pagePtr, ptr);
     inserted.set(topIndex, after + 1);
   }
   run.containerPtr = 0;

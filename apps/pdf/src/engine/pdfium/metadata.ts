@@ -83,7 +83,9 @@ export function toPdfDate(d: Date): string {
 
 /** Parse a PDF date string; null when unparseable. */
 export function fromPdfDate(s: string): Date | null {
-  const m = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?([Zz+-])?(\d{2})?'?(\d{2})?/.exec(s.trim());
+  const m = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?([Zz+-])?(\d{2})?'?(\d{2})?/.exec(
+    s.trim(),
+  );
   if (!m) return null;
   const [, y, mo = '01', d = '01', h = '00', mi = '00', se = '00', tz, th = '00', tm = '00'] = m;
   let iso = `${y}-${mo}-${d}T${h}:${mi}:${se}`;

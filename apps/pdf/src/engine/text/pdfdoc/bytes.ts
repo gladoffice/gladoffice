@@ -15,15 +15,12 @@ const cache = new WeakMap<Uint8Array, string>();
 export function toLatin1(bytes: Uint8Array): string {
   const hit = cache.get(bytes);
   if (hit !== undefined) return hit;
-  let out = "";
+  let out = '';
   const CHUNK = 0x8000;
   for (let i = 0; i < bytes.length; i += CHUNK) {
     out += String.fromCharCode.apply(
       null,
-      bytes.subarray(
-        i,
-        Math.min(i + CHUNK, bytes.length),
-      ) as unknown as number[],
+      bytes.subarray(i, Math.min(i + CHUNK, bytes.length)) as unknown as number[],
     );
   }
   cache.set(bytes, out);
@@ -110,11 +107,11 @@ export function undoPngPredictor(
 async function throughStream(
   data: Uint8Array,
   format: CompressionFormat,
-  kind: "inflate" | "deflate",
+  kind: 'inflate' | 'deflate',
 ): Promise<Uint8Array> {
   const src = new Blob([data as BlobPart]).stream();
   const piped =
-    kind === "inflate"
+    kind === 'inflate'
       ? src.pipeThrough(new DecompressionStream(format))
       : src.pipeThrough(new CompressionStream(format));
   const buf = await new Response(piped).arrayBuffer();
@@ -128,10 +125,10 @@ async function throughStream(
  */
 export async function inflate(data: Uint8Array): Promise<Uint8Array | null> {
   try {
-    return await throughStream(data, "deflate", "inflate");
+    return await throughStream(data, 'deflate', 'inflate');
   } catch {
     try {
-      return await throughStream(data, "deflate-raw", "inflate");
+      return await throughStream(data, 'deflate-raw', 'inflate');
     } catch {
       return null;
     }
@@ -140,7 +137,7 @@ export async function inflate(data: Uint8Array): Promise<Uint8Array | null> {
 
 export async function deflate(data: Uint8Array): Promise<Uint8Array | null> {
   try {
-    return await throughStream(data, "deflate", "deflate");
+    return await throughStream(data, 'deflate', 'deflate');
   } catch {
     return null;
   }
