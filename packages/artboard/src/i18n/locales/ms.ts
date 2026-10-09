@@ -231,6 +231,11 @@ export default {
   'Browse templates': 'Layari templat',
   'Scroll back': 'Tatal ke belakang',
   'Scroll forward': 'Tatal ke hadapan',
+  'Generate semantic code': 'Jana kod semantik',
+  'Generating code…': 'Menjana kod…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML dan CSS responsif yang ditulis oleh penyedia AI anda, dibuka sebagai kod',
+  'Could not generate code: {error}': 'Tidak dapat menjana kod: {error}',
   'Export…': 'Eksport…',
   'Resize design…': 'Ubah saiz reka bentuk…',
   'Bulk create from spreadsheet…': 'Cipta pukal daripada hamparan…',

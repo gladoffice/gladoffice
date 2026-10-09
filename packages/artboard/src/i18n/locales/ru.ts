@@ -233,6 +233,11 @@ export default {
   'Browse templates': 'Обзор шаблонов',
   'Scroll back': 'Прокрутить назад',
   'Scroll forward': 'Прокрутить вперёд',
+  'Generate semantic code': 'Создать семантический код',
+  'Generating code…': 'Создание кода…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'Адаптивные HTML и CSS, написанные вашим ИИ-провайдером и открытые как код',
+  'Could not generate code: {error}': 'Не удалось создать код: {error}',
   'Export…': 'Экспорт…',
   'Resize design…': 'Изменить размер дизайна…',
   'Bulk create from spreadsheet…': 'Массовое создание из таблицы…',

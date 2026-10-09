@@ -3,6 +3,7 @@
 import { createContext } from 'svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
 import type { SearchResources } from '../search/templateSearch'
+import type { SemanticRequest } from '../export/semantic'
 
 /**
  * Where templates come from. `@gladoffice/templates` exports a ready-made one
@@ -42,6 +43,13 @@ export interface EditorConfig {
    * resized copies"). The copies feature is hidden when absent.
    */
   onCreateDocument?: (doc: ArtboardDocument) => void | Promise<void>
+  /**
+   * ask the user's AI provider (Web & App "Generate semantic code"); the button is
+   * hidden without it, and by the host's AI gate until a provider is configured
+   */
+  askAi?: (request: SemanticRequest) => Promise<string>
+  /** open generated code next to the design (the host's Code & Text) */
+  onOpenCode?: (name: string, html: string) => void
   /** persistence for the uploads library; uploads last one session without it */
   storage?: EditorStorage
   /** the unsaved-changes flag changed */

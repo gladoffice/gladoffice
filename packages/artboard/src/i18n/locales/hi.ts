@@ -231,6 +231,11 @@ export default {
   'Browse templates': 'टेम्पलेट ब्राउज़ करें',
   'Scroll back': 'पीछे स्क्रॉल करें',
   'Scroll forward': 'आगे स्क्रॉल करें',
+  'Generate semantic code': 'सिमैंटिक कोड बनाएँ',
+  'Generating code…': 'कोड बनाया जा रहा है…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'आपके AI प्रदाता द्वारा लिखे गए रिस्पॉन्सिव HTML और CSS, कोड के रूप में खुलते हैं',
+  'Could not generate code: {error}': 'कोड नहीं बनाया जा सका: {error}',
   'Export…': 'निर्यात करें…',
   'Resize design…': 'डिज़ाइन का आकार बदलें…',
   'Bulk create from spreadsheet…': 'स्प्रेडशीट से थोक में बनाएँ…',

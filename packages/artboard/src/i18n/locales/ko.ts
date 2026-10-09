@@ -231,6 +231,11 @@ export default {
   'Browse templates': '템플릿 찾아보기',
   'Scroll back': '뒤로 스크롤',
   'Scroll forward': '앞으로 스크롤',
+  'Generate semantic code': '시맨틱 코드 생성',
+  'Generating code…': '코드 생성 중…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'AI 제공자가 작성한 반응형 HTML과 CSS를 코드로 엽니다',
+  'Could not generate code: {error}': '코드를 생성하지 못했습니다: {error}',
   'Export…': '내보내기…',
   'Resize design…': '디자인 크기 조정…',
   'Bulk create from spreadsheet…': '스프레드시트로 일괄 만들기…',

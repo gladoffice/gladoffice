@@ -169,6 +169,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       platform,
       lang,
       ...(message.template ? { template: message.template } : {}),
+      ...(message.blank ? { blank: message.blank } : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       request: (command) => send({ type: 'command', command }),

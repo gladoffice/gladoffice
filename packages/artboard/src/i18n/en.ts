@@ -234,6 +234,11 @@ export const en = {
   'Browse templates': 'Browse templates',
   'Scroll back': 'Scroll back',
   'Scroll forward': 'Scroll forward',
+  'Generate semantic code': 'Generate semantic code',
+  'Generating code…': 'Generating code…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'Responsive HTML and CSS written by your AI provider, opened as code',
+  'Could not generate code: {error}': 'Could not generate code: {error}',
   'Export…': 'Export…',
   'Resize design…': 'Resize design…',
   'Bulk create from spreadsheet…': 'Bulk create from spreadsheet…',

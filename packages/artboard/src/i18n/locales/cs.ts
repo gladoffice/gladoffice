@@ -232,6 +232,11 @@ export default {
   'Browse templates': 'Procházet šablony',
   'Scroll back': 'Posunout zpět',
   'Scroll forward': 'Posunout vpřed',
+  'Generate semantic code': 'Vygenerovat sémantický kód',
+  'Generating code…': 'Generuje se kód…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'Responzivní HTML a CSS napsané vaším poskytovatelem AI, otevřené jako kód',
+  'Could not generate code: {error}': 'Kód se nepodařilo vygenerovat: {error}',
   'Export…': 'Exportovat…',
   'Resize design…': 'Změnit velikost návrhu…',
   'Bulk create from spreadsheet…': 'Hromadně vytvořit z tabulky…',

@@ -6,6 +6,7 @@ import {
   copyOfficeFile,
   isPlatformCancellation,
   SavePersistenceError,
+  type DesignBlank,
   type EditorHandle,
   type EditorKind,
   type EditorContext,
@@ -75,6 +76,8 @@ export class Tab {
    * Until then the shell's localized "Untitled …" wins over names editors invent.
    */
   named = false
+  /** the canvas of a new blank design (Home's Web & App card) */
+  blank?: DesignBlank
   /** name, time and size of the file as opened: a second pick of it is this tab */
   openedAs?: { name: string; lastModified: number; size: number }
 
@@ -330,6 +333,7 @@ export function createTab(
   saved?: SessionTab,
   activateOnCreate = true,
   template?: string,
+  blank?: DesignBlank,
 ): Tab {
   if (file) {
     const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
@@ -348,6 +352,8 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.template = template
+  tab.blank = blank
+  if (blank?.name && !saved) tab.title = blank.name
   tab.named = !!file && !saved
   if (file && !saved)
     tab.openedAs = { name: file.name, lastModified: file.lastModified, size: file.bytes.byteLength }
@@ -403,7 +409,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {
     if (!editorKinds.includes(data.kind)) return
-    const created = createTab(data.kind, data.file)
+    // a derived file opens in its own editor (a design's generated HTML in Code & Text)
+    const created = createTab((data.file && kindForFile(data.file)) || data.kind, data.file)
     // A derived copy exists nowhere yet: closing it asks to save.
     if (data.file) created.dirty = true
   } else if (data.type === 'command') {
@@ -429,6 +436,7 @@ function connect(tab: Tab): void {
       theme: theme.choice,
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
+      ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
       ai: ai.available,
     } satisfies ShellToEditor,
     location.origin,

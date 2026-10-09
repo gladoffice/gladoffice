@@ -165,3 +165,92 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
     .evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => [...item.types]))
   expect(types).toContain('image/png')
 })
+
+test('home lists the seven categories in order', async ({ page }) => {
+  await expect(page.locator('.create-card .card-title')).toHaveText([
+    'Document',
+    'Spreadsheet',
+    'Presentation',
+    'PDF',
+    'Design',
+    'Web & App',
+    'Code & Text',
+  ])
+})
+
+test('web design exports a zip with index.html and assets', async ({ page }, testInfo) => {
+  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  const frame = await designReady(page)
+  await expect(frame.getByText('1440 × 1024 px')).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Untitled website')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as HTML').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/\.zip$/)
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  const { unzipSync } = await import('fflate')
+  const names = Object.keys(unzipSync(new Uint8Array(await readFile(path))))
+  expect(names).toContain('index.html')
+})
+
+test('semantic export opens the generated code in Code & Text (mocked provider)', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  await page.route('https://api.anthropic.com/v1/messages', async (route) => {
+    const cors = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': 'POST',
+    }
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    requests.push(route.request().postData() ?? '')
+    await route.fulfill({
+      status: 200,
+      headers: { ...cors, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        content: [
+          {
+            type: 'text',
+            text: '```html\n<!doctype html><html><body><main><h1>Generated page</h1></main></body></html>\n```',
+          },
+        ],
+        stop_reason: 'end_turn',
+      }),
+    })
+  })
+  // No AI control shows until a provider is configured.
+  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  let frame = await designReady(page)
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('dialog', { name: 'Export' }).getByTitle('Export as HTML').click()
+  await expect(frame.getByRole('button', { name: 'Generate semantic code' })).toBeHidden()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  const panel = page.locator('#ai-panel')
+  await panel.locator('#provider').selectOption('anthropic')
+  await panel.locator('#model').fill('test-model')
+  await panel.locator('#key').fill('fake-gladoffice-test-key')
+  await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+
+  frame = await designReady(page)
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('dialog', { name: 'Export' }).getByTitle('Export as HTML').click()
+  await frame.getByRole('button', { name: 'Generate semantic code' }).click()
+  const code = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="code"]')
+  await expect(code.locator('.cm-content')).toContainText('Generated page', { timeout: 20_000 })
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('.html')
+  // the request carried the design's description and a render of its first page
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('semantic')
+  expect(requests[0]).toContain('image/png')
+})

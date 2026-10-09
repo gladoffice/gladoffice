@@ -230,6 +230,11 @@ export default {
   'Browse templates': '瀏覽範本',
   'Scroll back': '向後捲動',
   'Scroll forward': '向前捲動',
+  'Generate semantic code': '產生語意化程式碼',
+  'Generating code…': '產生程式碼中…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    '由你的 AI 供應商撰寫的回應式 HTML 與 CSS，並以程式碼開啟',
+  'Could not generate code: {error}': '無法產生程式碼：{error}',
   'Export…': '匯出…',
   'Resize design…': '調整設計尺寸…',
   'Bulk create from spreadsheet…': '從試算表批次建立…',

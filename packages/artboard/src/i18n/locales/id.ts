@@ -232,6 +232,11 @@ export default {
   'Browse templates': 'Jelajahi template',
   'Scroll back': 'Gulir mundur',
   'Scroll forward': 'Gulir maju',
+  'Generate semantic code': 'Buat kode semantik',
+  'Generating code…': 'Membuat kode…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML dan CSS responsif yang ditulis oleh penyedia AI Anda, dibuka sebagai kode',
+  'Could not generate code: {error}': 'Gagal membuat kode: {error}',
   'Export…': 'Ekspor…',
   'Resize design…': 'Ubah ukuran desain…',
   'Bulk create from spreadsheet…': 'Buat massal dari spreadsheet…',

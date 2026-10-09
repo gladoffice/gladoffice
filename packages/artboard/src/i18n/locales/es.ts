@@ -233,6 +233,11 @@ export default {
   'Browse templates': 'Explorar plantillas',
   'Scroll back': 'Desplazar hacia atrás',
   'Scroll forward': 'Desplazar hacia delante',
+  'Generate semantic code': 'Generar código semántico',
+  'Generating code…': 'Generando código…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML y CSS adaptables escritos por tu proveedor de IA y abiertos como código',
+  'Could not generate code: {error}': 'No se pudo generar el código: {error}',
   'Export…': 'Exportar…',
   'Resize design…': 'Cambiar tamaño del diseño…',
   'Bulk create from spreadsheet…': 'Creación en lote desde hoja de cálculo…',

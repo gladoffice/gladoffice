@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { htmlLang } from '@gladoffice/i18n'
-  import type { EditorKind, OfficeFile } from '@gladoffice/platform'
-  import { editorKinds, kindForFile, formatBytes } from '../file-kind'
+  import type { OfficeFile } from '@gladoffice/platform'
+  import { homeCategories, kindForFile, formatBytes } from '../file-kind'
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -22,8 +22,13 @@
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
   )
 
-  function create(kind: EditorKind): void {
+  function create({ id, kind, blank }: (typeof homeCategories)[number]): void {
     if (kind === 'pdf') void openFiles(['.pdf'])
+    else if (blank)
+      createTab(kind, undefined, undefined, true, undefined, {
+        ...blank,
+        name: t(`untitled_${id}`),
+      })
     else createTab(kind)
   }
   const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'code'
@@ -62,18 +67,19 @@
       <span>{t('sixTools')}</span>
     </div>
     <div class="create-grid">
-      {#each editorKinds as kind (kind)}
+      {#each homeCategories as category (category.id)}
+        {@const { id, kind } = category}
         <button
-          class="create-card {kind}"
-          data-kind={kind}
-          aria-label={t(`action_${kind}`)}
-          onclick={() => create(kind)}
+          class="create-card {id}"
+          data-kind={id}
+          aria-label={t(`action_${id}`)}
+          onclick={() => create(category)}
           onpointerenter={() => prefetchEditor(kind, true)}
           onfocus={() => prefetchEditor(kind, true)}
-          ><span class="file-icon">{@html fileTile(kind)}</span><span class="card-title"
-            >{t(`label_${kind}`)}</span
-          ><span class="card-description">{t(`description_${kind}`)}</span><span class="card-action"
-            >{t(`action_${kind}`)}<span aria-hidden="true">↗</span></span
+          ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
+            >{t(`label_${id}`)}</span
+          ><span class="card-description">{t(`description_${id}`)}</span><span class="card-action"
+            >{t(`action_${id}`)}<span aria-hidden="true">↗</span></span
           ></button
         >
       {/each}

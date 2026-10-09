@@ -232,6 +232,11 @@ export default {
   'Browse templates': 'Duyệt mẫu',
   'Scroll back': 'Cuộn lùi',
   'Scroll forward': 'Cuộn tiến',
+  'Generate semantic code': 'Tạo mã ngữ nghĩa',
+  'Generating code…': 'Đang tạo mã…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML và CSS đáp ứng do nhà cung cấp AI của bạn viết, mở dưới dạng mã',
+  'Could not generate code: {error}': 'Không thể tạo mã: {error}',
   'Export…': 'Xuất…',
   'Resize design…': 'Đổi kích thước thiết kế…',
   'Bulk create from spreadsheet…': 'Tạo hàng loạt từ bảng tính…',

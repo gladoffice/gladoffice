@@ -13,6 +13,7 @@ import { setTheme } from './components/host.svelte'
 import { closeOverlays } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { parseOab, serializeDoc } from './export/oab'
+import type { SemanticRequest } from './export/semantic'
 import { setLang } from './i18n'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
@@ -36,6 +37,8 @@ export interface ArtboardEditorContext extends EditorContext {
   ai?: boolean
   /** spec: ask the host to run a command it owns (Ctrl/Cmd+S sends `save`) */
   request?: (command: HostCommand) => void
+  /** the user's AI provider, for "Generate semantic code" (the island provides it) */
+  askAi?: (request: SemanticRequest) => Promise<string>
   /** template catalog for the Templates panel and for `template` below */
   templates?: TemplateLibrary
   /**
@@ -103,6 +106,17 @@ export async function mountEditor(
             name: oabFileName(copy.name),
             bytes: new TextEncoder().encode(serializeDoc(copy)),
             mimeType: OAB_MIME,
+            lastModified: Date.now(),
+          })
+      : undefined,
+    askAi: context.askAi,
+    onOpenCode: context.openNew
+      ? (name, html) =>
+          context.openNew?.({
+            id: crypto.randomUUID(),
+            name,
+            bytes: new TextEncoder().encode(html),
+            mimeType: 'text/html',
             lastModified: Date.now(),
           })
       : undefined,

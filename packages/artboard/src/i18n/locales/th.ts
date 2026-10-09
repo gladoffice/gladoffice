@@ -230,6 +230,11 @@ export default {
   'Browse templates': 'เรียกดูเทมเพลต',
   'Scroll back': 'เลื่อนย้อนกลับ',
   'Scroll forward': 'เลื่อนไปข้างหน้า',
+  'Generate semantic code': 'สร้างโค้ด Semantic',
+  'Generating code…': 'กำลังสร้างโค้ด…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'HTML และ CSS แบบ Responsive ที่เขียนโดยผู้ให้บริการ AI ของคุณ และเปิดเป็นโค้ด',
+  'Could not generate code: {error}': 'สร้างโค้ดไม่สำเร็จ: {error}',
   'Export…': 'ส่งออก…',
   'Resize design…': 'ปรับขนาดดีไซน์…',
   'Bulk create from spreadsheet…': 'สร้างเป็นชุดจากสเปรดชีต…',

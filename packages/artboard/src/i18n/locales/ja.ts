@@ -232,6 +232,11 @@ export default {
   'Browse templates': 'テンプレートを探す',
   'Scroll back': '前へスクロール',
   'Scroll forward': '次へスクロール',
+  'Generate semantic code': 'セマンティックコードを生成',
+  'Generating code…': 'コードを生成中…',
+  'Responsive HTML and CSS written by your AI provider, opened as code':
+    'AI プロバイダーが書いたレスポンシブな HTML と CSS を、コードとして開きます',
+  'Could not generate code: {error}': 'コードを生成できませんでした：{error}',
   'Export…': '書き出し…',
   'Resize design…': 'デザインのサイズ変更…',
   'Bulk create from spreadsheet…': 'スプレッドシートから一括作成…',

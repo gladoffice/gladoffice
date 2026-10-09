@@ -18,12 +18,15 @@
   --gladoffice-design-soft: #fbeefa;
   --gladoffice-pdf: #bd5a65;
   --gladoffice-pdf-soft: #fff0f1;
+  --gladoffice-web: #6247c9;
+  --gladoffice-web-soft: #f3f0ff;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-slides-tile: #d33922;
   --gladoffice-code-tile: #0fa3a3;
   --gladoffice-design-tile: #b5179e;
   --gladoffice-pdf-tile: #ef4444;
+  --gladoffice-web-tile: #6d4fd8;
   --gladoffice-tile-glyph: #ffffff;
   font-family:
     Inter,
@@ -54,12 +57,15 @@
   --gladoffice-design-soft: #43263f;
   --gladoffice-pdf: #e49ca8;
   --gladoffice-pdf-soft: #462d33;
+  --gladoffice-web: #b8a7ff;
+  --gladoffice-web-soft: #2f2a4a;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-slides-tile: #d33922;
   --gladoffice-code-tile: #0fa3a3;
   --gladoffice-design-tile: #b5179e;
   --gladoffice-pdf-tile: #ef4444;
+  --gladoffice-web-tile: #6d4fd8;
   --gladoffice-tile-glyph: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
@@ -82,12 +88,15 @@
     --gladoffice-design-soft: #43263f;
     --gladoffice-pdf: #e49ca8;
     --gladoffice-pdf-soft: #462d33;
+    --gladoffice-web: #b8a7ff;
+    --gladoffice-web-soft: #2f2a4a;
     --gladoffice-docs-tile: #3276cd;
     --gladoffice-sheets-tile: #4fa16b;
     --gladoffice-slides-tile: #d33922;
     --gladoffice-code-tile: #0fa3a3;
     --gladoffice-design-tile: #b5179e;
     --gladoffice-pdf-tile: #ef4444;
+    --gladoffice-web-tile: #6d4fd8;
     --gladoffice-tile-glyph: #ffffff;
   }
 }
@@ -494,6 +503,11 @@ h2 {
   --file-color: var(--gladoffice-pdf);
   --file-soft: var(--gladoffice-pdf-soft);
   --file-tile: var(--gladoffice-pdf-tile);
+}
+.web {
+  --file-color: var(--gladoffice-web);
+  --file-soft: var(--gladoffice-web-soft);
+  --file-tile: var(--gladoffice-web-tile);
 }
 .create-card {
   display: flex;

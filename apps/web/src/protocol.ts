@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorKind, OfficeFile, SaveResult } from '@gladoffice/platform'
+import type { DesignBlank, EditorKind, OfficeFile, SaveResult } from '@gladoffice/platform'
 import type { Lang } from '@gladoffice/i18n'
 
 export type ShellToEditor =
@@ -10,6 +10,7 @@ export type ShellToEditor =
       theme: string
       lang: Lang
       template?: string
+      blank?: DesignBlank
       ai: boolean
     }
   | { type: 'serialize'; requestId: string; background?: boolean }
