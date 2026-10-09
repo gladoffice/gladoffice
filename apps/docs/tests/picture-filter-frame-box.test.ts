@@ -10,8 +10,8 @@ import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { editorExtensions, pictureFilterCss } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions, pictureFilterCss } from '@gladoffice/docs-core/editor/extensions'
 
 /** replay a CSS filter list the way the compositor does (clamped per function) */
 function applyFilters(css: string, x: number): number {

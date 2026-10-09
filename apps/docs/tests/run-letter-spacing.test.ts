@@ -8,8 +8,8 @@
 import { describe, expect, it } from 'vitest'
 import { DOMSerializer } from '@tiptap/pm/model'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
-import { renderTextboxSpec } from '../src/renderer/editor/protected-render'
-import { runLetterSpacingCss } from '../src/renderer/line-metrics'
+import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
+import { runLetterSpacingCss } from '@gladoffice/docs-core/line-metrics'
 
 const render = (spec: unknown): HTMLElement =>
   DOMSerializer.renderSpec(document, spec as never).dom as HTMLElement

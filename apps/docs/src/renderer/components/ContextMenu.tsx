@@ -19,7 +19,7 @@ import { platformShortcuts } from '@gladoffice/i18n'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
 
 import { useI18n, type StringKey } from '../i18n/locale'
-import { wordRangeAtCaret } from '../editor/comments'
+import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
 import {
   bringForward,
   bringToFront,
@@ -27,10 +27,10 @@ import {
   sendToBack,
   setFloatingWrap,
   shapeWrapOf,
-} from '../editor/floating-z-order'
+} from '@gladoffice/docs-core/editor/floating-z-order'
 import { pasteFromClipboard } from '../editor/paste-actions'
-import { setTableAutoFit } from '../editor/table-properties'
-import { distributeSelectedColumns } from '../editor/table-sizing'
+import { setTableAutoFit } from '@gladoffice/docs-core/editor/table-properties'
+import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
 import {
   distributeRowsEvenly,
   inTableOrSelected,
@@ -42,14 +42,18 @@ import {
   type CellTextDirection,
   type CellVAlign,
   type TableSelectKind,
-} from '../editor/table-ops'
+} from '@gladoffice/docs-core/editor/table-ops'
 import type { TableDialogKind } from './TableDialogs'
 import { IconSparkle } from './icons'
 import { spellcheckEnabled } from '../spellcheck-pref'
-import { applySpellingSuggestion } from '../editor/spell-replace'
-import { linkRangeAt, linkTarget, removeLink } from '../editor/link-actions'
-import { fieldRangeAt, toggleFieldCodes, type FieldRange } from '../editor/field-codes'
-import type { SpellLanguages } from '../../shared/ipc'
+import { applySpellingSuggestion } from '@gladoffice/docs-core/editor/spell-replace'
+import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
+import {
+  fieldRangeAt,
+  toggleFieldCodes,
+  type FieldRange,
+} from '@gladoffice/docs-core/editor/field-codes'
+import type { SpellLanguages } from '@gladoffice/docs-core/shared/ipc'
 import { TRANSLATE_LANGS, appLangKey } from './translate-langs'
 
 export { FontDialog } from './FontDialog'

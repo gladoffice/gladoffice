@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { Fragment, Schema, type Node as PmNode } from '@tiptap/pm/model'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
@@ -6,7 +8,7 @@ import {
   fastForChild,
   withOriginalFindIndex,
   withOriginalForChild,
-} from '../src/renderer/editor/prosemirror-perf'
+} from '@gladoffice/docs-core/editor/prosemirror-perf'
 
 const schema = new Schema({
   nodes: {

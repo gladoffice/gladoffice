@@ -7,12 +7,12 @@ import { CellSelection, TableMap, mergeCells } from '@tiptap/pm/tables'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   blocksToPmDoc,
   pmDocToSavePlan,
   type PmNode as JsonNode,
-} from '../src/renderer/editor/convert'
+} from '@gladoffice/docs-core/editor/convert'
 import {
   canShiftCells,
   deleteCells,
@@ -27,11 +27,11 @@ import {
   splitGridCell,
   splitTableAtSelection,
   distributeRowsEvenly,
-} from '../src/renderer/editor/table-ops'
-import { distributeSelectedColumns } from '../src/renderer/editor/table-sizing'
-import { updateSelectedTableAttrs } from '../src/renderer/editor/table-properties'
-import { overlayLiveRowFlags } from '../src/renderer/pagination-lines'
-import { setToastEmitter } from '../src/renderer/components/toast-bus'
+} from '@gladoffice/docs-core/editor/table-ops'
+import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
+import { updateSelectedTableAttrs } from '@gladoffice/docs-core/editor/table-properties'
+import { overlayLiveRowFlags } from '@gladoffice/docs-core/pagination-lines'
+import { setToastEmitter } from '@gladoffice/docs-core/components/toast-bus'
 import { rowPatchFor } from '../src/renderer/components/TablePropertiesDialog'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }

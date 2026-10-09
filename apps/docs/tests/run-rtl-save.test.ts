@@ -5,8 +5,8 @@ import { TextSelection } from '@tiptap/pm/state'
 import { parseDocx, type Run } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 // w:rtl is a run-managed rPr group on the generate side: when a block is
 // regenerated after a real edit, the flag must come back from the PM model

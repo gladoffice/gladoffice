@@ -5,8 +5,8 @@ import { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { BLANK_BULLET_NUM_ID, buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { insertTableAt } from '../src/renderer/components/ribbon-tabs'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 async function openBlank() {
   const source = await buildBlankDocx()

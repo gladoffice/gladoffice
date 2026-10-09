@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 // Insert → Comment must start a new comment (not just toggle the pane), and it
 // follows the Review-tab gate: live under the comments-only restriction, dead
 // when a protection forbids commenting or there is nothing to anchor on.
@@ -5,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { Ribbon } from '../src/renderer/components/Ribbon'
 import { t } from '../src/renderer/i18n/locale'

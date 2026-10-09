@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Clipboard pastes started from the UI (ribbon Paste, its split menu, Paste
  * Special, the context menu). Every entry runs the editor's full paste
@@ -12,8 +14,8 @@ import {
   forceNextPasteMode,
   stashPastePayload,
   type PasteMode,
-} from './paste-options'
-import { isForeignPasteHtml } from './paste-web-html'
+} from '@gladoffice/docs-core/editor/paste-options'
+import { isForeignPasteHtml } from '@gladoffice/docs-core/editor/paste-web-html'
 
 export type ClipboardPayload = { html: string; text: string; image: Blob | null }
 

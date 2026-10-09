@@ -1,12 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   addQueueAnchor,
   clearQueueAnchors,
   queueAnchorRange,
   removeQueueAnchors,
-} from '../src/renderer/editor/ai-queue-anchors'
+} from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import {
   buildQueueInstruction,
   buildQueueSummary,
@@ -14,7 +16,7 @@ import {
   resolveQueue,
   resolveQueueItem,
   type DocsEditQueueItem,
-} from '../src/renderer/ai/edit-queue'
+} from '@gladoffice/docs-core/ai/edit-queue'
 
 interface JsonNode {
   type: string
@@ -178,7 +180,7 @@ describe('textless anchors (image/chart blocks)', () => {
 
   it('focusing an anchored image dispatches a node selection without throwing', async () => {
     const { NodeSelection, TextSelection } = await import('@tiptap/pm/state')
-    const { selectionForAnchor } = await import('../src/renderer/ai/edit-queue')
+    const { selectionForAnchor } = await import('@gladoffice/docs-core/ai/edit-queue')
     const editor = createEditor([para('intro text'), image()])
     let imagePos = -1
     editor.state.doc.forEach((node, offset) => {

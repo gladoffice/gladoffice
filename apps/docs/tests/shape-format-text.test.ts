@@ -19,9 +19,9 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { Ribbon } from '../src/renderer/components/Ribbon'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { setActiveSubEditor } from '../src/renderer/editor/active-editor'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { t } from '../src/renderer/i18n/locale'
 import { ribbonProps } from './helpers/ribbon-props'
 

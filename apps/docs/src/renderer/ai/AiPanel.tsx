@@ -6,21 +6,21 @@ import type { Editor } from '@tiptap/core'
 import type { Block } from '@gladoffice/docx-engine'
 import { AgentLoop, composeSkills, streamText, type AgentImage } from '@gladoffice/agent-core'
 import { imageGenerationAvailable, mediaAnalysisAvailable } from '@gladoffice/ai-provider/browser'
-import type { AiSettings, AttachmentAddResult, AttachmentMeta } from '../../shared/ipc'
-import { ATTACHMENT_IMAGE_EXTS } from '../../shared/ipc'
-import type { PmNode } from '../editor/convert'
-import { TABLE_TRAILING_SKIP } from '../editor/extensions'
-import { countWords, findNumId, type NumIds } from './protocol'
-import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from './doc-nav'
+import type { AiSettings, AttachmentAddResult, AttachmentMeta } from '@gladoffice/docs-core/shared/ipc'
+import { ATTACHMENT_IMAGE_EXTS } from '@gladoffice/docs-core/shared/ipc'
+import type { PmNode } from '@gladoffice/docs-core/editor/convert'
+import { TABLE_TRAILING_SKIP } from '@gladoffice/docs-core/editor/extensions'
+import { countWords, findNumId, type NumIds } from '@gladoffice/docs-core/ai/protocol'
+import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
 import {
   markDocSeen,
   type AiCommentsAccess,
   type AiDocExtras,
   type AiHeaderFooterAccess,
-} from './tools'
-import type { AiPageSetupAccess } from './page-setup'
-import type { AiNotesAccess } from './note-ops'
-import { createDocsSkill } from './docs-skill'
+} from '@gladoffice/docs-core/ai/tools'
+import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
+import type { AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
+import { createDocsSkill } from '@gladoffice/docs-core/ai/docs-skill'
 import {
   buildDocWriterRequest,
   countFragmentBlocks,
@@ -28,7 +28,7 @@ import {
   extractFragment,
   type DocWriteResult,
   type DocWriteSpec,
-} from './doc-writer'
+} from '@gladoffice/docs-core/ai/doc-writer'
 import { EditQueueCard } from './EditQueueCard'
 import {
   buildQueueInstruction,
@@ -36,15 +36,15 @@ import {
   liveItems,
   resolveQueue,
   type DocsEditQueueItem,
-} from './edit-queue'
-import { setInactiveSelectionShown } from '../editor/inactive-selection'
-import { applyRevisionsBy } from '../editor/revisions'
-import { DOCS_CONTINUE_INSTRUCTION } from './continuation'
-import { waitForFullContent } from '../phased-content'
+} from '@gladoffice/docs-core/ai/edit-queue'
+import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
+import { applyRevisionsBy } from '@gladoffice/docs-core/editor/revisions'
+import { DOCS_CONTINUE_INSTRUCTION } from '@gladoffice/docs-core/ai/continuation'
+import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { currentDocGeneration } from '../file-actions'
-import { createFilesSkill } from './files-skill'
-import { boundChatHistory } from './chat-retention'
-import { createElectronTransport } from './transport'
+import { createFilesSkill } from '@gladoffice/docs-core/ai/files-skill'
+import { boundChatHistory } from '@gladoffice/docs-core/ai/chat-retention'
+import { createElectronTransport } from '@gladoffice/docs-core/ai/transport'
 import { useI18n, t as tModule, aiLangDirective, type StringKey } from '../i18n/locale'
 import { Markdown } from '@gladoffice/ui'
 import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@gladoffice/ui'

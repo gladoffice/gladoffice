@@ -1,13 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it, vi } from 'vitest'
 import {
   MAX_PARA_ROUNDS,
   SettledParagraphCache,
   noteFloatTransaction,
-} from '../src/renderer/editor/settled-measure'
+} from '@gladoffice/docs-core/editor/settled-measure'
 import type { EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 function fakeView(el: HTMLElement) {
   return {

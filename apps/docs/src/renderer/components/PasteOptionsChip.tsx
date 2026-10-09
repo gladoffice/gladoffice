@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Post-paste floating "Paste options" chip (Word parity): after pasting
  * foreign HTML (web pages, Word, mail), a small button appears at the end of
@@ -26,7 +28,7 @@ import {
   type PasteMode,
   type PastePayload,
   type PasteRestore,
-} from '../editor/paste-options'
+} from '@gladoffice/docs-core/editor/paste-options'
 import { IconPaste } from './icons'
 
 type ChipState = {

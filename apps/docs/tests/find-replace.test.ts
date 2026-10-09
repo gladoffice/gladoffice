@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   RESULTS_LIST_CAP,
   compileFind,
@@ -12,7 +14,7 @@ import {
   matchContext,
   wildcardToRegExp,
   type FindOptions,
-} from '../src/renderer/editor/find'
+} from '@gladoffice/docs-core/editor/find'
 import {
   lineAtOffset,
   lineIndexAtPos,
@@ -20,7 +22,7 @@ import {
   resolveGoToIndex,
   visiblePageStartBlocks,
   type PageLayout,
-} from '../src/renderer/editor/goto'
+} from '@gladoffice/docs-core/editor/goto'
 import type { EditorView } from '@tiptap/pm/view'
 import { findMatches } from '../src/renderer/components/FindPanel'
 

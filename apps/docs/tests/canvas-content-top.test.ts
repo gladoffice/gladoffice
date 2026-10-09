@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { SectionInfo } from '@gladoffice/docx-engine'
-import { canvasContentTopPx, measureBlocks } from '../src/renderer/pagination'
+import { canvasContentTopPx, measureBlocks } from '@gladoffice/docs-core/pagination'
 
 const twipsToPx = (twips: number) => (twips / 1440) * 96
 

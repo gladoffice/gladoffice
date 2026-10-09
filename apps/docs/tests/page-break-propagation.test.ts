@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * r157: Enter inside a pageBreakBefore paragraph must leave the break on
  * exactly one half — the one starting with the original content. Cloning it
@@ -7,8 +9,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { insertPageBreak } from '../src/renderer/editor/page-break'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
 
 function makeEditor(blocks: Array<{ type?: string; pbb?: boolean; text?: string }>): Editor {
   return new Editor({

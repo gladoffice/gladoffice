@@ -42,7 +42,8 @@
     "pdfjs-dist": "^6.2.108",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ai-web": "*"
+    "@gladoffice/ai-web": "*",
+    "@gladoffice/docs-core": "*"
   },
   "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved.",
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."

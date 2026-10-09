@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { mergePPrFormat } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { paraBorderPadding } from '../src/renderer/editor/hf-dom'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { paraBorderPadding } from '@gladoffice/docs-core/editor/hf-dom'
 
 function paraStyle(attrs: Record<string, unknown>): CSSStyleDeclaration {
   const editor = new Editor({

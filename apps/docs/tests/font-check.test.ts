@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { checkMissingFonts, collectDocFonts } from '../src/renderer/font-check'
+import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 
 /** fake 2d context: known families get distinct widths, unknown ones inherit the generic fallback */
 function stubCanvas(availableFamilies: string[]) {

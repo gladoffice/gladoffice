@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { carryStreamedSamples, fillLineBoxes } from '../src/renderer/pagination-lines'
-import type { BlockBox } from '../src/renderer/pagination-types'
+import { carryStreamedSamples, fillLineBoxes } from '@gladoffice/docs-core/pagination-lines'
+import type { BlockBox } from '@gladoffice/docs-core/pagination-types'
 
 const rectOf = (top: number, height: number, width = 100) =>
   ({

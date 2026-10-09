@@ -8,7 +8,7 @@ import {
   compareParagraphs,
   editorBlockTexts,
   summarize,
-} from '../src/renderer/editor/compare'
+} from '@gladoffice/docs-core/editor/compare'
 import { compareWithFile, type ReviewContext } from '../src/renderer/review-actions'
 
 afterEach(() => vi.unstubAllGlobals())

@@ -9,9 +9,9 @@ import {
   parseDocx,
   saveDocx,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { applyRevisionsBy, collectRevisions } from '../src/renderer/editor/revisions'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { applyRevisionsBy, collectRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
  * Guard tests for AI edits recorded as tracked revisions (review accept/reject
@@ -23,7 +23,7 @@ const NUM_IDS = { bullet: BLANK_BULLET_NUM_ID, ordered: BLANK_ORDERED_NUM_ID }
 const TRACK = { author: 'AI Assistant' }
 
 async function createEditor(withText = false) {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const parsed = await parseDocx(await buildBlankDocx())
   const editor = new Editor({
     element: document.createElement('div'),

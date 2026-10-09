@@ -5,8 +5,8 @@ import { TextSelection } from '@tiptap/pm/state'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmTableToModel, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmTableToModel, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   applyTablePreset,
   repeatHeaderState,
@@ -14,7 +14,7 @@ import {
   setTableLookOption,
   toggleRepeatHeaderRows,
   updateSelectedTableAttrs,
-} from '../src/renderer/editor/table-properties'
+} from '@gladoffice/docs-core/editor/table-properties'
 
 const TABLE =
   '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/>' +

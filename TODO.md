@@ -18,7 +18,7 @@
 | 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成                                      |
 | 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 导入已合并；外壳集成未做                    |
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 未开始                                      |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 未开始                                      |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a docs-core 已抽出；6b 未做                |
 | 7    | Sheets 外层界面改用 Svelte                                                        | 未开始                                      |
 | 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 8a 画布富文本已完成；其余未开始             |
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
@@ -48,7 +48,7 @@
    - initialize 消息带上模板 id；
    - 首页加 `TemplateStrip` 和 `TemplateGallery`（`@gladoffice/artboard/gallery`，按需加载）；
    - 把 "Six tools" 文案改成七类。
-3. 阶段 5（Web & App）、7（Sheets 界面）、6（Docs 界面，先抽出 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
+3. 阶段 5（Web & App）、7（Sheets 界面）、6b（Docs 的 Svelte 界面，核心已在 `packages/docs-core`）、8（新 Slides）、9b（应用内 agent 面板），最后 10（重新打 deb，`%F` 模板还没打进去）。
 
 正在进行的子 agent 分支（各自的 worktree 在 `.claude/worktrees/`，用 `git worktree list` 查看；做完后合并进 `next`）：阶段 7 Sheets 界面、阶段 8a artboard 富文本（已完成，分支 `phase8a-rich-text`，待合并；CLI 的 `setText`/`fillFields` 需改用 `setPlainText`，见该分支 TODO）、阶段 6a 抽出 `packages/docs-core`。
 
@@ -74,6 +74,14 @@
 - PWA：新增 `manifest.webmanifest` 和图标。桌面版不注册 Service Worker。
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
+
+## 阶段 6a 明细（分支 `phase-6a-docs-core`）
+
+- [x] 新包 `@gladoffice/docs-core`（`packages/docs-core`，按子路径导入，如 `@gladoffice/docs-core/editor/convert`、`@gladoffice/docs-core/ai/ops`）：Tiptap schema 和扩展、DOCX 转换和保存、批注、修订、页眉页脚、域、页面设置、分页、AI 操作目录和执行器、docs 全部字符串表。194 个文件用 `git mv` 挪过来，历史可追
+- [x] `i18n/locale.tsx` 拆开：核心 `locale.ts`（字符串表、模块级语言、`t`）在包里；React 的 `LocaleProvider`/`useI18n` 留在 `apps/docs`，并转出核心，保证只有一个模块级语言
+- [x] 包里不许有 React：`tests/boundary.test.ts` 和 ESLint `no-restricted-imports` 双重检查；`@gladoffice/ui` 只能用无 React 的子路径（新增 `font-list`、`wordart-presets`、`shape-clip`）
+- [x] CLI 不再用 `../../../../apps/docs/...` 相对路径；CLI 打包后不再含 React
+- [ ] 留给 6b：`image-drop.ts`、`paste-actions.ts` 还依赖 React 功能区，留在 `apps/docs`；核心通过全局 `window.desktop`（`shared/ipc.ts`）访问宿主，Svelte 界面最好改成注入接口；只测核心的用例还在 `apps/docs/tests`
 
 ## 阶段 9a 明细（分支 `phase9a-cli`）
 

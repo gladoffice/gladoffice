@@ -2,9 +2,9 @@
 // Modified by GladOffice: browser adaptation and branding.
 import type { Editor } from '@tiptap/react'
 import { BLANK_BULLET_NUM_ID, BLANK_ORDERED_NUM_ID } from '@gladoffice/docx-engine'
-import type { McpCommandMessage, McpEditorCommand } from '../shared/ipc'
-import { executeTool, markDocSeen } from './ai/tools'
-import { findNumId, type NumIds } from './ai/protocol'
+import type { McpCommandMessage, McpEditorCommand } from '@gladoffice/docs-core/shared/ipc'
+import { executeTool, markDocSeen } from '@gladoffice/docs-core/ai/tools'
+import { findNumId, type NumIds } from '@gladoffice/docs-core/ai/protocol'
 import { save, type FileActionContext } from './file-actions'
 
 /**

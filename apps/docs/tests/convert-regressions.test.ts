@@ -14,7 +14,7 @@ import {
   tableModelToPmNode,
   textboxParaSignature,
   type PmNode,
-} from '../src/renderer/editor/convert'
+} from '@gladoffice/docs-core/editor/convert'
 
 describe('inlineToRuns hard break after atomic runs', () => {
   it('does not append the break char to a footnote reference run', () => {

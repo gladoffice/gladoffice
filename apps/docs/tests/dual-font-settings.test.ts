@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 
 const editors: Editor[] = []
@@ -163,7 +163,7 @@ it('routes CJK glyphs to the East Asian slot even when the Latin face also cover
 
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 it('keeps bilingual fonts and bold through the real editor save plan and reopen', async () => {
   const parsed = await parseDocx(
     await buildDocx({
@@ -211,7 +211,7 @@ it('a Latin-only edit keeps East Asian inheritance when import derived font from
   expect(run.style.getPropertyValue('--doc-east-asian-font')).toBe('')
 })
 
-import { scriptFontHtml } from '../src/renderer/editor/script-fonts'
+import { scriptFontHtml } from '@gladoffice/docs-core/editor/script-fonts'
 it('uses the same script font routing in the read-only split pane', () => {
   const editor = editorWith([
     { font: 'SimSun', eastAsiaFont: 'SimSun', fontAscii: 'Microsoft YaHei' },

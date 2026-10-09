@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { collectHeadings, type HeadingRef } from '../src/renderer/editor/headings'
-import { compileFind, findInDoc, type FindMatch } from '../src/renderer/editor/find'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { collectHeadings, type HeadingRef } from '@gladoffice/docs-core/editor/headings'
+import { compileFind, findInDoc, type FindMatch } from '@gladoffice/docs-core/editor/find'
 import {
   buildHeadingTree,
   deleteHeadingSubtree,
@@ -15,7 +17,7 @@ import {
   setHeadingLevel,
   subtreeRange,
   visibleRows,
-} from '../src/renderer/editor/nav-outline'
+} from '@gladoffice/docs-core/editor/nav-outline'
 
 const editors: Editor[] = []
 afterEach(() => editors.splice(0).forEach((e) => e.destroy()))

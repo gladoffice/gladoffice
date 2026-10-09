@@ -5,9 +5,9 @@ import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { executeOps } from '../src/renderer/ai/ops'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 // Word stores U+00A0 as a literal character inside w:t (no xml:space needed).
 // The field NodeView used to re-read its cached result from the DOM on every

@@ -22,9 +22,9 @@ import {
 } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { textboxBoxStyle } from '../src/renderer/editor/protected-render'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { textboxBoxStyle } from '@gladoffice/docs-core/editor/protected-render'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const WIDTH_EMU = 1800000
 const HEIGHT_EMU = 1080000

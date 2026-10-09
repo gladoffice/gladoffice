@@ -9,10 +9,10 @@ import {
   saveDocx,
 } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { serializeRangeToHtml } from '../src/renderer/ai/protocol'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { serializeRangeToHtml } from '@gladoffice/docs-core/ai/protocol'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
  * Guard tests for the table half of issue #175: the model can only rewrite a

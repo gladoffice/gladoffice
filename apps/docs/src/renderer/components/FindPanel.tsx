@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import { TextSelection, type Transaction } from '@tiptap/pm/state'
 import { useI18n, type StringKey } from '../i18n/locale'
-import { searchPluginKey } from '../editor/extensions'
+import { searchPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import {
   HIGHLIGHT_CAP,
   RESULTS_LIST_CAP,
@@ -15,7 +17,7 @@ import {
   type FindMatch,
   type FindMode,
   type FindOptions,
-} from '../editor/find'
+} from '@gladoffice/docs-core/editor/find'
 import {
   GOTO_TARGETS,
   blockIndexAtPos,
@@ -29,9 +31,9 @@ import {
   sectionPositions,
   type GoToTarget,
   type PageLayout,
-} from '../editor/goto'
+} from '@gladoffice/docs-core/editor/goto'
 
-export { foldCase } from '../editor/find'
+export { foldCase } from '@gladoffice/docs-core/editor/find'
 
 interface Range {
   from: number

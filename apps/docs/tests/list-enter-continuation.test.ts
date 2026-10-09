@@ -8,8 +8,8 @@
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 /** The Enter shortcut delegates to this command; commands.keyboardShortcut() builds its own
  * transaction and would discard the command's dispatch, so tests drive the command itself. */

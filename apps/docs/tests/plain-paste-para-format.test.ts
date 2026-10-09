@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Multi-line plain-text paste keeps the insertion paragraph's PARAGRAPH
  * formatting on every created paragraph (Word Keep Text Only formats like
@@ -10,8 +12,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { pasteTextSlice } from '../src/renderer/editor/paste-text'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { pasteTextSlice } from '@gladoffice/docs-core/editor/paste-text'
 
 class FakeClipboardEvent extends Event {
   clipboardData = null

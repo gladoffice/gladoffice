@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /** Transient feedback for user-triggered actions (save etc.): a fixed
  * top-center pill that auto-dismisses. The status bar stays the durable log.
- * Trigger via showToast from './toast-bus' (kept component-only here so React
+ * Trigger via showToast from '@gladoffice/docs-core/components/toast-bus' (kept component-only here so React
  * Fast Refresh works in dev). */
 import { useEffect, useState } from 'react'
-import { setToastEmitter, type ToastData } from './toast-bus'
+import { setToastEmitter, type ToastData } from '@gladoffice/docs-core/components/toast-bus'
 
 export function ToastHost() {
   const [toast, setToast] = useState<ToastData | null>(null)

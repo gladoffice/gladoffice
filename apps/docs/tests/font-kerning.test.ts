@@ -11,9 +11,9 @@ import { describe, expect, it } from 'vitest'
 import { DOMSerializer } from '@tiptap/pm/model'
 import type { ParsedDocFull, StyleDisplay, StyleInfo, TextboxDisplay } from '@gladoffice/docx-engine'
 import { docStyleCss } from '../src/renderer/doc-style-css'
-import { renderTextboxSpec } from '../src/renderer/editor/protected-render'
-import { TextStyleMark } from '../src/renderer/editor/marks'
-import { fontKerningCss, wordKerns } from '../src/renderer/line-metrics'
+import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
+import { TextStyleMark } from '@gladoffice/docs-core/editor/marks'
+import { fontKerningCss, wordKerns } from '@gladoffice/docs-core/line-metrics'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
 

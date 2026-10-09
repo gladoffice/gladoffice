@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { applyCase, nextCaseMode, transformCase } from '../src/renderer/editor/case-transform'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { applyCase, nextCaseMode, transformCase } from '@gladoffice/docs-core/editor/case-transform'
 
 describe('transformCase', () => {
   it('toggles the case of every cased letter', () => {

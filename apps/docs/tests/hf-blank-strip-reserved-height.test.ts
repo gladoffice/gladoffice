@@ -2,8 +2,8 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { HfParagraph } from '@gladoffice/docx-engine'
-import { hfHasVisibleContent, hfReservedHeightPx } from '../src/renderer/editor/hf-dom'
-import { estimateHfHeight } from '../src/renderer/line-metrics'
+import { hfHasVisibleContent, hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
+import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'
 
 // A4 text column with 720-twip side margins
 const contentW = ((11906 - 720 - 720) / 1440) * 96

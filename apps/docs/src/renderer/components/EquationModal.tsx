@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine'
 import { t, useI18n, type StringKey } from '../i18n/locale'
-import { equationBlockJson, inlineEquationNodeJson } from '../editor/equation'
+import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
 import { useModalKeys } from './modal-keys'
 
 /** Built-in equation library (the common preset set for the "Insert Equation" dropdown) */

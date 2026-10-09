@@ -1,12 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   computeSectionedSlicesF2,
   type BlockBox,
   type SectionGeom,
   type SliceOutputs,
-} from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/pagination'
 
 const cell = { type: 'docTableCell', content: [{ type: 'docParagraph' }] }
 const row = { type: 'docTableRow', content: [cell] }

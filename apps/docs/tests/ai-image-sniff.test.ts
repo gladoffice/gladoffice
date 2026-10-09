@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { sniffImageMime } from '../src/renderer/ai/tools'
+import { sniffImageMime } from '@gladoffice/docs-core/ai/tools'
 
 // the shared ai:fetch-image handler labels every non-png/gif content-type as
 // jpeg — the sniff must catch mislabeled webp/svg before they enter the docx

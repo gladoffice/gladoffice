@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 
 async function openNestedDoc() {

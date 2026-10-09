@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { NumberingDef, ParsedDocFull } from '@gladoffice/docx-engine'
 import { docStyleCss } from '../src/renderer/doc-style-css'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * A copy of one unformatted spreadsheet cell (Sheets/Excel put a 1x1 table on
  * the clipboard) pastes as text with the insertion point's formatting, like
@@ -8,8 +10,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { pasteTextSlice, singleCellPasteText } from '../src/renderer/editor/paste-text'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 
 // jsdom has no ClipboardEvent; the paste path only needs an Event shell
 class FakeClipboardEvent extends Event {

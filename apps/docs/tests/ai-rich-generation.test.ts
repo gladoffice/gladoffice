@@ -10,8 +10,8 @@ import {
   parseDocx,
   saveDocx,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
  * Guard tests for AI rich generation (tables / code blocks / quotes / TOC):
@@ -26,7 +26,7 @@ const NUM_IDS = { bullet: BLANK_BULLET_NUM_ID, ordered: BLANK_ORDERED_NUM_ID }
 
 async function loadEditorModule() {
   // extensions import react components indirectly; keep it lazy per test run
-  return import('../src/renderer/editor/extensions')
+  return import('@gladoffice/docs-core/editor/extensions')
 }
 
 async function createBlankEditor() {

@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { applySectionStartType, sectionFromSectPr, type SectionInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   applyResolvedPageSetup,
   describeSection,
@@ -12,10 +12,10 @@ import {
   resolvePageSetup,
   type AiPageSetupAccess,
   type ResolvedPageSetup,
-} from '../src/renderer/ai/page-setup'
-import { patchPendingSectPr, sectionIndexAtBlock } from '../src/renderer/ai/pending-sections'
-import { buildDocContext } from '../src/renderer/ai/protocol'
-import { executeTool, markDocSeen } from '../src/renderer/ai/tools'
+} from '@gladoffice/docs-core/ai/page-setup'
+import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
+import { buildDocContext } from '@gladoffice/docs-core/ai/protocol'
+import { executeTool, markDocSeen } from '@gladoffice/docs-core/ai/tools'
 
 const LETTER_SECT_PR =
   '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>'

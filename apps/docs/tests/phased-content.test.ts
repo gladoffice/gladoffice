@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import type { PmNode } from '../src/renderer/editor/convert'
+import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
   PHASED_CONTENT_SETTLED_EVENT,
   PHASE1_BLOCKS,
@@ -10,7 +12,7 @@ import {
   setContentPhased,
   waitForFullContent,
   type PhasedContentHost,
-} from '../src/renderer/phased-content'
+} from '@gladoffice/docs-core/phased-content'
 
 const docOf = (blocks: number): PmNode => ({
   type: 'doc',

@@ -30,12 +30,12 @@ import {
   sectionGeoms,
   type BlockBox,
   type TableRowBox,
-} from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/pagination'
 import {
   computeLineMetrics,
   estimateFootnoteHeight,
   resolveNoteStyle,
-} from '../src/renderer/line-metrics'
+} from '@gladoffice/docs-core/line-metrics'
 import { loBaselineMetrics } from './helpers/lo-fonts'
 import type { ParsedDoc, DocGrid, ParaFormat, StyleDisplay } from '@gladoffice/docx-engine'
 

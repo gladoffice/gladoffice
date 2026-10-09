@@ -9,7 +9,11 @@ provider is configured.
 ## Document (Docs, `.docx`)
 
 - **Now:** GenOffice Docs, a React island running on Tiptap with `docx-engine`.
-- **Phase 6:**
+- **Phase 6a (done):** the framework-free core (Tiptap schema and extensions, DOCX
+  import/export glue, comments, revisions, header/footer text, fields, page setup,
+  pagination, the AI op catalog and the docs string tables) lives in `packages/docs-core`.
+  The React island, the Svelte UI and the CLI import it from there.
+- **Phase 6b:**
   - The UI (ribbon, panels, dialogs and context menus) is rewritten in Svelte 5 and
     driven by one command registry.
   - The Tiptap editing core, the DOCX import/export and the fidelity tests stay.

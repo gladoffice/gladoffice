@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Paragraph formatting must survive the clipboard HTML round-trip:
  * copy/paste re-parses renderHTML output, and the paragraph CSS
@@ -8,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 function roundtripPara(
   attrs: Record<string, unknown>,

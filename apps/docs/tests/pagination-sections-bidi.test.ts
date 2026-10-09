@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { sectionBidi } from '../src/renderer/pagination-sections'
+import { sectionBidi } from '@gladoffice/docs-core/pagination-sections'
 
 type Section = Parameters<typeof sectionBidi>[0]
 const sec = (sectPrXml: string): Section => ({ sectPrXml }) as Section

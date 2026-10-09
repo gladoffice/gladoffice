@@ -31,6 +31,7 @@ function context(text?: string): EditorContext {
     platform: {
       files: {
         open: vi.fn(async () => []),
+        openHandles: vi.fn(async () => []),
         save: vi.fn(async (file) => file),
         fromFile: vi.fn(),
         get: vi.fn(),

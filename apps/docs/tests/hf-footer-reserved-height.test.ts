@@ -2,8 +2,12 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { HfParagraph } from '@gladoffice/docx-engine'
-import { hfReservedHeightPx, makeGapHfEl, hfStackedSpacingPx } from '../src/renderer/editor/hf-dom'
-import { estimateHfHeight } from '../src/renderer/line-metrics'
+import {
+  hfReservedHeightPx,
+  makeGapHfEl,
+  hfStackedSpacingPx,
+} from '@gladoffice/docs-core/editor/hf-dom'
+import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'
 
 // A4 text column of SAS-2 sample 017 (11909 - 1701 - 1418 twips)
 const contentW = ((11909 - 1701 - 1418) / 1440) * 96

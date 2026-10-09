@@ -8,12 +8,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   commentAnchors,
   commentIdsAt,
   removeCommentsFromDoc,
-} from '../src/renderer/editor/comments'
+} from '@gladoffice/docs-core/editor/comments'
 import {
   commentThreadAtCaret,
   deleteAllComments,

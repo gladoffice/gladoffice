@@ -9,8 +9,8 @@ import {
   hfCellTabLines,
   hfRowStyle,
   makeGapHfEl,
-} from '../src/renderer/editor/hf-dom'
-import { estimateHfHeight } from '../src/renderer/line-metrics'
+} from '@gladoffice/docs-core/editor/hf-dom'
+import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'
 
 const single = { style: 'single', szEighths: 12, color: 'auto' }
 

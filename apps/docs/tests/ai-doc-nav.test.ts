@@ -5,9 +5,9 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Editor } from '@tiptap/core'
 import { Markdown } from '@gladoffice/ui'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from '../src/renderer/ai/doc-nav'
-import { AGENT_SYSTEM_PROMPT } from '../src/renderer/ai/protocol'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
+import { AGENT_SYSTEM_PROMPT } from '@gladoffice/docs-core/ai/protocol'
 
 const editors = new Set<Editor>()
 afterEach(() => {

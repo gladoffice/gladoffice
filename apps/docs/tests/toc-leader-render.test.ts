@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { FieldDisplay } from '@gladoffice/docx-engine'
-import { renderFieldSpec } from '../src/renderer/editor/protected-render'
+import { renderFieldSpec } from '@gladoffice/docs-core/editor/protected-render'
 
 type Span = [string, Record<string, string>, string]
 

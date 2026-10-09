@@ -3,7 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { resolveTabTarget, type TabTargetInput } from '../src/renderer/editor/decoration-extensions'
+import {
+  resolveTabTarget,
+  type TabTargetInput,
+} from '@gladoffice/docs-core/editor/decoration-extensions'
 
 // Letter page, 1" margins: 6.5" column = 624px; a TOC-style right stop at the edge
 // (pinned to paraW - 1 so the 0.5px round-up cannot re-trigger a wrap)

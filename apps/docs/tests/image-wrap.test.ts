@@ -9,8 +9,8 @@ import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 async function openImageDoc(bodyXml = IMAGE_PARAGRAPH_XML, extraRels?: string) {
   const source = await buildDocx({ bodyXml, withImage: true, extraRels })

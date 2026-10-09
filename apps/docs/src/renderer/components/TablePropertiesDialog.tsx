@@ -6,15 +6,18 @@ import type { Command } from '@tiptap/pm/state'
 import { isInTable, selectedRect } from '@tiptap/pm/tables'
 import type { TableAutoFitMode } from '@gladoffice/docx-engine'
 import { useI18n, type StringKey } from '../i18n/locale'
-import { setTableAutoFit, updateSelectedTableAttrs } from '../editor/table-properties'
-import { setSelectedColumnWidth } from '../editor/table-sizing'
+import {
+  setTableAutoFit,
+  updateSelectedTableAttrs,
+} from '@gladoffice/docs-core/editor/table-properties'
+import { setSelectedColumnWidth } from '@gladoffice/docs-core/editor/table-sizing'
 import {
   editableOrToast,
   moveCaretInTable,
   setCellProps,
   setRowProps,
   type CellVAlign,
-} from '../editor/table-ops'
+} from '@gladoffice/docs-core/editor/table-ops'
 import { useModalKeys } from './modal-keys'
 import { LengthInput } from './LengthInput'
 import { IconTableProperties } from './icons'

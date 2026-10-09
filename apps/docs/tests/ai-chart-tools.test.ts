@@ -4,9 +4,9 @@ import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildChartDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 const NUM_IDS = { bullet: null, ordered: null }
 

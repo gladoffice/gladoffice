@@ -3,8 +3,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { TableModel } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { tableModelToPmNode } from '../src/renderer/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
 
 const editors = new Set<Editor>()
 afterEach(() => {

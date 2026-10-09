@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Hyperlink viewing/editing: the caret on an existing
  * link must expose its range and address (the Ctrl+K dialog pre-fills and
@@ -7,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Editor, getMarkRange } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const makeEditor = (content?: object) =>
   new Editor({

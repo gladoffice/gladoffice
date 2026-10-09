@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,8 +39,10 @@ const LOCALES = [
   'zh-TW',
 ] as const
 
-const DOCS_APP = join(__dirname, '..', 'src', 'renderer', 'i18n', 'app')
-const DOCS_RIBBON = join(__dirname, '..', 'src', 'renderer', 'i18n', 'ribbon')
+// the docs string tables live in the framework-free core package
+const DOCS_I18N = join(__dirname, '..', '..', '..', 'packages', 'docs-core', 'src', 'i18n')
+const DOCS_APP = join(DOCS_I18N, 'app')
+const DOCS_RIBBON = join(DOCS_I18N, 'ribbon')
 const SLIDES_RIBBON = join(__dirname, '..', '..', 'slides', 'src', 'renderer', 'i18n', 'ribbon')
 
 function keysIn(dir: string, file: string, family: 'appLang' | 'ribbonLang'): string[] {

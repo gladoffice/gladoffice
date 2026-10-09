@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { wordSegmentAt, wordUnitAt } from '../src/renderer/editor/word-range'
+import { wordSegmentAt, wordUnitAt } from '@gladoffice/docs-core/editor/word-range'
 
 describe('wordSegmentAt', () => {
   it('finds the word under the offset and the one a caret just left', () => {

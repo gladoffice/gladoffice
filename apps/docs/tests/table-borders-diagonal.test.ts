@@ -1,15 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { CellSelection } from '@tiptap/pm/tables'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   setSelectionBorders,
   sideLine,
   type BorderLine,
   type TableBorderMode,
-} from '../src/renderer/editor/table-borders'
-import { cellDiagonalCss } from '../src/renderer/editor/border-metrics'
+} from '@gladoffice/docs-core/editor/table-borders'
+import { cellDiagonalCss } from '@gladoffice/docs-core/editor/border-metrics'
 
 interface JsonNode {
   type: string

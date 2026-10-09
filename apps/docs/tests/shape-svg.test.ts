@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
 import {
   shapeBackgroundImage,
   shapePaths,
   shapeTextInsetsPx,
-} from '../src/renderer/editor/shape-svg'
-import { textboxBoxStyle } from '../src/renderer/editor/protected-render'
+} from '@gladoffice/docs-core/editor/shape-svg'
+import { textboxBoxStyle } from '@gladoffice/docs-core/editor/protected-render'
 
 function decodedSvg(url: string | null): string {
   expect(url).toBeTruthy()

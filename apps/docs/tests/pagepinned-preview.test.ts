@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { pinnedFloatPage, type PageSlice } from '../src/renderer/pagination'
+import { pinnedFloatPage, type PageSlice } from '@gladoffice/docs-core/pagination'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

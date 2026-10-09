@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Word Ctrl+Enter parity: a page break in front of text
  * moves that text to the next page with NO coupled blank line, and deleting
@@ -6,8 +8,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { insertPageBreak } from '../src/renderer/editor/page-break'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
 
 const makeEditor = (text: string) =>
   new Editor({

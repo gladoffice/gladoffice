@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, it, expect } from 'vitest'
 import {
   DEFAULT_SHAPE_EMU,
@@ -5,7 +7,7 @@ import {
   commitTargetY,
   drawRectToEmu,
   resolveDrawRect,
-} from '../src/renderer/editor/shape-draw'
+} from '@gladoffice/docs-core/editor/shape-draw'
 
 describe('resolveDrawRect', () => {
   it('free drag down-right maps to the dragged rectangle', () => {

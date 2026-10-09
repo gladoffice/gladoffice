@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
@@ -9,7 +11,7 @@ import {
   type InkPoint,
   type InkStroke,
   type InkTool,
-} from '../editor/ink'
+} from '@gladoffice/docs-core/editor/ink'
 
 /**
  * Transparent drawing layer covering the page (pen/highlighter/eraser). Lives inside
@@ -76,7 +78,15 @@ function pickAnchor(positions: AnchorPositions, start: InkPoint): number | null 
   return best
 }
 
-export function InkOverlay({ tool, color, width, zoom, annotations, onAdd, onRemove }: InkOverlayProps) {
+export function InkOverlay({
+  tool,
+  color,
+  width,
+  zoom,
+  annotations,
+  onAdd,
+  onRemove,
+}: InkOverlayProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
   const [anchors, setAnchors] = useState<AnchorPositions>(new Map())
   const [livePoints, setLivePoints] = useState<InkPoint[] | null>(null)
@@ -229,7 +239,10 @@ export function InkOverlay({ tool, color, width, zoom, annotations, onAdd, onRem
           return null
         })}
         {livePoints && drawing && (
-          <path d={strokePathD(livePoints)} {...strokeStyle({ tool, color, width, points: livePoints })} />
+          <path
+            d={strokePathD(livePoints)}
+            {...strokeStyle({ tool, color, width, points: livePoints })}
+          />
         )}
       </svg>
     </div>

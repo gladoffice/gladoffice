@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * The per-block --doc-line-factor must follow the live text, not the
  * text the block had when its DOM was first rendered (blockAttrs bakes it into
@@ -5,8 +7,8 @@
  */
 import { Editor } from '@tiptap/core'
 import { afterEach, describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { lineHeightFactor, setDocFontTable } from '../src/renderer/line-metrics'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { lineHeightFactor, setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 
 const factorOf = (editor: Editor, index = 0): string => {
   const p = editor.view.dom.querySelectorAll('p')[index] as HTMLElement

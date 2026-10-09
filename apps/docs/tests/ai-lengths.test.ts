@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { MAX_LENGTH_EMU, parseEmu, parsePoints, parseTwips } from '../src/renderer/ai/lengths'
+import { MAX_LENGTH_EMU, parseEmu, parsePoints, parseTwips } from '@gladoffice/docs-core/ai/lengths'
 
 describe('AI length parsers', () => {
   it('parse normal lengths unchanged', () => {

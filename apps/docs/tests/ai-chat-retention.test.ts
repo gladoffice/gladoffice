@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 // Every completed AI turn pins a full-document JSON snapshot on its chat entry
 // and renders an inline roll-back action from it. Nothing released them, so a
 // 122-page document over 20 turns of conversation held hundreds of MB in React
@@ -7,7 +9,7 @@ import {
   MAX_CHAT_ENTRIES,
   MAX_ROLLBACK_SNAPSHOTS,
   boundChatHistory,
-} from '../src/renderer/ai/chat-retention'
+} from '@gladoffice/docs-core/ai/chat-retention'
 
 interface Entry {
   role: 'user' | 'assistant'

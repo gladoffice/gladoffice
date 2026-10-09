@@ -1,7 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { markTableSeamSlices, seamWindow, TABLE_SEAM_PX } from '../src/renderer/pagination-slices'
-import type { BlockBox, PageSlice } from '../src/renderer/pagination-types'
+import {
+  markTableSeamSlices,
+  seamWindow,
+  TABLE_SEAM_PX,
+} from '@gladoffice/docs-core/pagination-slices'
+import type { BlockBox, PageSlice } from '@gladoffice/docs-core/pagination-types'
 
 const block = (tag: string, top: number, height: number): BlockBox => ({
   el: document.createElement(tag),

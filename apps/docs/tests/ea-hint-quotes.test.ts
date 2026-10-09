@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { eaHintQuoteRanges } from '../src/renderer/editor/decoration-extensions'
+import { eaHintQuoteRanges } from '@gladoffice/docs-core/editor/decoration-extensions'
 
 const hinted = '<w:rPr><w:rFonts w:hint="eastAsia"/><w:color w:val="000000"/></w:rPr>'
 

@@ -16,7 +16,7 @@ import type {
   StyleDisplay,
   StyleInfo,
 } from '@gladoffice/docx-engine'
-import { hfParasOf } from './editor/hf-text'
+import { hfParasOf } from '@gladoffice/docs-core/editor/hf-text'
 import type { HfKind, HfResolved } from './hf-sections'
 
 export interface HfPhantomSpec {

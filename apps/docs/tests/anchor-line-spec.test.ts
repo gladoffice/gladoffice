@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { DocProtected, anchorLineSpec } from '../src/renderer/editor/extensions'
+import { DocProtected, anchorLineSpec } from '@gladoffice/docs-core/editor/extensions'
 
 describe('anchorLineSpec', () => {
   it('lays the line out with the paragraph format but leaves the page break on the picture', () => {

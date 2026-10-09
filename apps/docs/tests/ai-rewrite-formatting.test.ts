@@ -10,9 +10,9 @@ import {
   parseDocx,
   saveDocx,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { buildDocContext, getSelectionScope } from '../src/renderer/ai/protocol'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { buildDocContext, getSelectionScope } from '@gladoffice/docs-core/ai/protocol'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
  * Guard tests for issue #175: an AI rewrite of selected text (replace_blocks)
@@ -61,7 +61,7 @@ function track(editor: Editor): Editor {
 }
 
 async function createEditor(blocks: PmNode[]) {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const parsed = await parseDocx(await buildBlankDocx())
   const editor = track(
     new Editor({
@@ -353,7 +353,7 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
       pmDocToSavePlan(author.getJSON() as PmNode, blank.blocks).saveBlocks,
     )
     const parsed = await parseDocx(authored)
-    const { editorExtensions } = await import('../src/renderer/editor/extensions')
+    const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
     const editor = track(
       new Editor({
         element: document.createElement('div'),

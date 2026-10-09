@@ -7,7 +7,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { NoteInfo } from '@gladoffice/docx-engine'
 import { PageEndnotes, PageFootnotes } from '../src/renderer/components/PageNoteAreas'
-import { endnotesAnchorY } from '../src/renderer/pagination'
+import { endnotesAnchorY } from '@gladoffice/docs-core/pagination'
 
 function render(element: React.ReactElement): { container: HTMLElement; unmount: () => void } {
   const container = document.createElement('div')

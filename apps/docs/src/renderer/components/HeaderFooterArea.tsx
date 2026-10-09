@@ -35,14 +35,18 @@ import {
   hfParaLineHeightCss,
   hfParaIndentStyle,
   hfStackedSpacingPx,
-} from '../editor/hf-dom'
-import { hfParasOf, PAGE_TOKEN } from '../editor/hf-text'
-import { mountHfEditor, type HfEditorHandle } from '../editor/hf-editor'
-import { dkStyleProps } from '../editor/dark-page'
-import { INLINE_RULE_CLASS, inlineRuleStyle } from '../editor/inline-rule'
-import { textColorValue } from '../editor/text-color'
-import { textOutlineCssValue } from '../editor/text-outline'
-import { cssRunFontFamily, fontKerningCss, runLetterSpacingCss } from '../line-metrics'
+} from '@gladoffice/docs-core/editor/hf-dom'
+import { hfParasOf, PAGE_TOKEN } from '@gladoffice/docs-core/editor/hf-text'
+import { mountHfEditor, type HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'
+import { dkStyleProps } from '@gladoffice/docs-core/editor/dark-page'
+import { INLINE_RULE_CLASS, inlineRuleStyle } from '@gladoffice/docs-core/editor/inline-rule'
+import { textColorValue } from '@gladoffice/docs-core/editor/text-color'
+import { textOutlineCssValue } from '@gladoffice/docs-core/editor/text-outline'
+import {
+  cssRunFontFamily,
+  fontKerningCss,
+  runLetterSpacingCss,
+} from '@gladoffice/docs-core/line-metrics'
 
 export interface HfValue {
   text: string

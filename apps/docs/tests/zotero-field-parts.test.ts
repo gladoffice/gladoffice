@@ -5,8 +5,8 @@ import { TextSelection } from '@tiptap/pm/state'
 import JSZip from 'jszip'
 import { buildBlankDocx, parseDocx, saveDocx, type Block } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { ZoteroDocumentController } from '../src/renderer/zotero/controller'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>

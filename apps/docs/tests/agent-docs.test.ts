@@ -3,10 +3,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { AgentLoop, type AgentStreamCallbacks, type AgentTransport } from '@gladoffice/agent-core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { createDocsSkill } from '../src/renderer/ai/docs-skill'
-import { buildDocContext, countWords } from '../src/renderer/ai/protocol'
-import { executeTool } from '../src/renderer/ai/tools'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { createDocsSkill } from '@gladoffice/docs-core/ai/docs-skill'
+import { buildDocContext, countWords } from '@gladoffice/docs-core/ai/protocol'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { appendStreamedNodes } from '../src/renderer/file-actions'
 
 /**

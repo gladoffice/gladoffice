@@ -16,8 +16,8 @@ import {
   pageBorderStyleOf,
   rowFillAttrs,
   syncPageBorders,
-} from '../src/renderer/editor/pagination-gaps'
-import { createLineRectsCache, singleCutCell } from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/editor/pagination-gaps'
+import { createLineRectsCache, singleCutCell } from '@gladoffice/docs-core/pagination'
 
 const rowOf = (cells: number): HTMLTableRowElement => {
   const tr = document.createElement('tr')

@@ -17,9 +17,13 @@ import {
 } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { bringToFront, setFloatingWrap, shapeWrapOf } from '../src/renderer/editor/floating-z-order'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import {
+  bringToFront,
+  setFloatingWrap,
+  shapeWrapOf,
+} from '@gladoffice/docs-core/editor/floating-z-order'
 
 /**
  * The gallery shape buildShapeParagraphXml writes is centered; an explicit

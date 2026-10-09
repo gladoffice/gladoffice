@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { formatPageNumber } from '../src/renderer/pagination-hf'
+import { formatPageNumber } from '@gladoffice/docs-core/pagination-hf'
 
 describe('formatPageNumber finite guard', () => {
   it('keeps normal numbering unchanged', () => {

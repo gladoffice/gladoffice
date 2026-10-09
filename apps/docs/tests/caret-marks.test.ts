@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Arrowing away from a fresh empty paragraph and back must not drop the
  * pending format (Word keeps it on the paragraph mark): Calibri text +
@@ -5,7 +7,7 @@
  */
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const CALIBRI = { font: 'Calibri', sizeHalfPoints: 24 }
 

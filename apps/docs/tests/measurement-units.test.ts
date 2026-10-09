@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Editor } from '@tiptap/core'
@@ -21,7 +23,7 @@ import {
   pickSpecial,
   specialFromFirstLine,
 } from '../src/renderer/components/paragraph-special-indent'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { LocaleProvider, setModuleLang } from '../src/renderer/i18n/locale'
 
 Object.assign(window, { desktop: { onLanguageChanged: () => () => undefined } })

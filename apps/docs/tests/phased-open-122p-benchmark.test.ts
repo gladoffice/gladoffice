@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Regression benchmark for the 122-page open.
  *
@@ -24,11 +26,11 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { PHASED_APPEND } from '../src/renderer/editor/streaming-tail-guard'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { appendStreamedNodes } from '../src/renderer/file-actions'
-import { carryStreamedSamples, fillLineBoxes } from '../src/renderer/pagination-lines'
-import type { BlockBox, SectionGeom } from '../src/renderer/pagination-types'
+import { carryStreamedSamples, fillLineBoxes } from '@gladoffice/docs-core/pagination-lines'
+import type { BlockBox, SectionGeom } from '@gladoffice/docs-core/pagination-types'
 import {
   PHASE1_BLOCKS,
   PHASE_CHUNK_BLOCKS,
@@ -36,7 +38,7 @@ import {
   isPhasedContentPending,
   setContentPhased,
   type PhasedContentHost,
-} from '../src/renderer/phased-content'
+} from '@gladoffice/docs-core/phased-content'
 
 /** top-level blocks in the reported 122-page document: 64 + 10 * 128 */
 const PAGES_122_BLOCKS = PHASE1_BLOCKS + 10 * PHASE_CHUNK_BLOCKS

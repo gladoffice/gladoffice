@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it, vi } from 'vitest'
 import { act, createElement, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { tableModelToPmNode } from '../src/renderer/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
 import { cachedByDoc } from '../src/renderer/doc-cache'
 import { shallowEqual, useShallowStable, useStableCallbacks } from '../src/renderer/use-stable'
 import {
@@ -15,8 +17,8 @@ import {
 import { Ribbon } from '../src/renderer/components/Ribbon'
 import { CommentsPanel } from '../src/renderer/components/CommentsPanel'
 // spy on a function the ribbon home tab calls on every render → precise re-render detector
-vi.mock('../src/renderer/font-list', { spy: true })
-import { fontFamiliesFor } from '../src/renderer/font-list'
+vi.mock('@gladoffice/docs-core/font-list', { spy: true })
+import { fontFamiliesFor } from '@gladoffice/docs-core/font-list'
 import { ribbonProps } from './helpers/ribbon-props'
 
 function makeEditor(): Editor {

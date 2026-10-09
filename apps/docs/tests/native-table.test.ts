@@ -21,19 +21,23 @@ import {
   pmDocToSavePlan,
   pmTableToModel,
   type PmNode,
-} from '../src/renderer/editor/convert'
-import { editorExtensions, rowHeightCss, tableRowEatCss } from '../src/renderer/editor/extensions'
+} from '@gladoffice/docs-core/editor/convert'
+import {
+  editorExtensions,
+  rowHeightCss,
+  tableRowEatCss,
+} from '@gladoffice/docs-core/editor/extensions'
 
 /** Word default cell margins are 0 top/bottom; declared row heights carry them (2026-09-23 probe) */
 const PAD = 'var(--doc-cell-pad-t,0px) + var(--doc-cell-pad-b,0px)'
-import { renderTableSpec } from '../src/renderer/editor/protected-render'
-import { collectRevisions, type TrackChangesStorage } from '../src/renderer/editor/revisions'
+import { renderTableSpec } from '@gladoffice/docs-core/editor/protected-render'
+import { collectRevisions, type TrackChangesStorage } from '@gladoffice/docs-core/editor/revisions'
 import {
   constrainSelectedTableWidth,
   constrainTableWidthAtCell,
   fitColumnWidths,
   setSelectedColumnWidth,
-} from '../src/renderer/editor/table-sizing'
+} from '@gladoffice/docs-core/editor/table-sizing'
 
 const TABLE =
   '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/></w:tblPr>' +

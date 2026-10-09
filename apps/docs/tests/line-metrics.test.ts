@@ -51,8 +51,8 @@ import {
   textHasComplexScript,
   textHasHangul,
   wordMetricAliasFace,
-} from '../src/renderer/line-metrics'
-import { hangulSpaceOffsets } from '../src/renderer/line-metrics'
+} from '@gladoffice/docs-core/line-metrics'
+import { hangulSpaceOffsets } from '@gladoffice/docs-core/line-metrics'
 
 const TWIPS_TO_PX = 96 / 1440
 
@@ -894,9 +894,7 @@ describe('cssFontFamily', () => {
       expect(cssFontFamily('Noto Sans CJK SC')).toMatch(
         /'GladOffice Batang','GladOffice Serif KR',serif$/,
       )
-      expect(cssDualFontFamily('Calibri', 'Noto Sans CJK SC')).toMatch(
-        /'GladOffice Serif KR',serif$/,
-      )
+      expect(cssDualFontFamily('Calibri', 'Noto Sans CJK SC')).toMatch(/'GladOffice Serif KR',serif$/)
       stubCanvas(['Source Han Sans CN'])
       expect(cssFontFamily('Source Han Sans CN')).not.toContain('GladOffice Serif KR')
     })

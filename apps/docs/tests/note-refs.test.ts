@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as ProseNode } from '@tiptap/pm/model'
 import type { Run } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { inlineToRuns, runsToInline, type PmNode } from '../src/renderer/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { inlineToRuns, runsToInline, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
   buildNotesContext,
   editNoteText,
   noteInsertPos,
   protectedNoteMarkBlock,
-} from '../src/renderer/ai/note-ops'
+} from '@gladoffice/docs-core/ai/note-ops'
 
 function createEditor(content: PmNode[]): Editor {
   return new Editor({

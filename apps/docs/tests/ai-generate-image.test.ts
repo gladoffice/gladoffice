@@ -2,8 +2,8 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { executeTool } from '../src/renderer/ai/tools'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 const editors = new Set<Editor>()
 afterEach(() => {

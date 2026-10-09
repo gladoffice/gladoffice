@@ -5,10 +5,10 @@ import { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { executeOps } from '../src/renderer/ai/ops'
-import { evaluateIf, formatFieldDate, formatSeqNumber } from '../src/renderer/ai/field-ops'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { evaluateIf, formatFieldDate, formatSeqNumber } from '@gladoffice/docs-core/ai/field-ops'
 
 interface JsonNode {
   type: string

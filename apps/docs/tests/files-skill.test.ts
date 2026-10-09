@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AttachmentMeta, AttachmentReadResult } from '../src/shared/ipc'
-import { createFilesSkill } from '../src/renderer/ai/files-skill'
+import type { AttachmentMeta, AttachmentReadResult } from '@gladoffice/docs-core/shared/ipc'
+import { createFilesSkill } from '@gladoffice/docs-core/ai/files-skill'
 
 const ATT: AttachmentMeta = {
   path: '/tmp/notes.md',
@@ -35,7 +37,11 @@ describe('files skill', () => {
       text: 'hello'.repeat(10),
     })
     const skill = createFilesSkill(() => [ATT])
-    const result = await skill.executeTool({ id: 't1', name: 'read_attachment', input: { index: 0 } })
+    const result = await skill.executeTool({
+      id: 't1',
+      name: 'read_attachment',
+      input: { index: 0 },
+    })
     expect(readAttachment).toHaveBeenCalledWith('/tmp/notes.md', 0, 24_000)
     expect(result.isError).toBeFalsy()
     expect(result.mutated).toBeFalsy()

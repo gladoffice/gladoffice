@@ -17,7 +17,13 @@ export default defineConfig({
       '@gladoffice/ai-provider/browser': local('../../packages/ai-provider/src/browser.ts'),
       '@gladoffice/ai-provider': local('../../packages/ai-provider/src/index.ts'),
       '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
+      // the framework-free Docs core (packages/docs-core), by subpath
+      '@gladoffice/docs-core': local('../../packages/docs-core/src'),
       // subpath before the bare name: string aliases are prefix replacements
+      '@gladoffice/ui/ai-panel-prefs': local('../../packages/ui/src/ai-panel-prefs.ts'),
+      '@gladoffice/ui/font-list': local('../../packages/ui/src/font-list.ts'),
+      '@gladoffice/ui/shape-clip': local('../../packages/ui/src/shape-clip.ts'),
+      '@gladoffice/ui/wordart-presets': local('../../packages/ui/src/wordart-presets.ts'),
       '@gladoffice/ui/headless-export': local('../../packages/ui/src/headless-export.ts'),
       '@gladoffice/ui/safe-external-url': local('../../packages/ui/src/safe-external-url.ts'),
       '@gladoffice/ui': local('../../packages/ui/src/index.ts'),

@@ -8,8 +8,8 @@ import {
   buildBlankDocx,
   parseDocx,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
  * Guard tests for tool-protocol echo: a model that saw
@@ -21,7 +21,7 @@ import { executeTool } from '../src/renderer/ai/tools'
 const NUM_IDS = { bullet: BLANK_BULLET_NUM_ID, ordered: BLANK_ORDERED_NUM_ID }
 
 async function createBlankEditor() {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const bytes = await buildBlankDocx()
   const parsed = await parseDocx(bytes)
   const editor = new Editor({

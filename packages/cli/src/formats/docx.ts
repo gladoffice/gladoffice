@@ -25,9 +25,9 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type { FloatSpec } from '../../../../apps/docs/src/renderer/ai/floating-ops'
-import type { AiNotesAccess, NoteKind } from '../../../../apps/docs/src/renderer/ai/note-ops'
-import type { AiCommentsAccess } from '../../../../apps/docs/src/renderer/ai/tools'
+import type { FloatSpec } from '@gladoffice/docs-core/ai/floating-ops'
+import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
+import type { AiCommentsAccess } from '@gladoffice/docs-core/ai/tools'
 import { ensureDom } from '../dom'
 import type { PathContext } from '../fs'
 import type { BatchMode } from '../batch'
@@ -45,11 +45,10 @@ import { imageSize } from './image-size'
 import { applySectionEdits, pageSetupAccess } from './docx-sections'
 
 /**
- * The Word editing surface lives in the docs renderer (Tiptap document,
- * restricted-HTML parser, op executor, save plan). Those modules are pure
- * apart from needing a DOM, so gladoffice runs them under jsdom. They are loaded
- * lazily, after the DOM exists, and by relative path until they move into a
- * package of their own.
+ * The Word editing surface lives in @gladoffice/docs-core (Tiptap document,
+ * restricted-HTML parser, op executor, save plan), shared with the Docs
+ * editor. Those modules are framework-free but need a DOM, so gladoffice runs
+ * them under jsdom. They are loaded lazily, after the DOM exists.
  */
 async function docsModules() {
   await ensureDom()
@@ -71,20 +70,20 @@ async function docsModules() {
     tableOps,
   ] = await Promise.all([
     import('@tiptap/core'),
-    import('../../../../apps/docs/src/renderer/editor/extensions'),
-    import('../../../../apps/docs/src/renderer/editor/convert'),
-    import('../../../../apps/docs/src/renderer/ai/protocol'),
-    import('../../../../apps/docs/src/renderer/ai/ops'),
-    import('../../../../apps/docs/src/renderer/ai/tools'),
-    import('../../../../apps/docs/src/renderer/i18n/locale'),
-    import('../../../../apps/docs/src/renderer/editor/comments'),
-    import('../../../../apps/docs/src/renderer/editor/hf-text'),
-    import('../../../../apps/docs/src/renderer/editor/revisions'),
-    import('../../../../apps/docs/src/renderer/ai/page-setup'),
-    import('../../../../apps/docs/src/renderer/ai/revision-ops'),
-    import('../../../../apps/docs/src/renderer/ai/floating-ops'),
-    import('../../../../apps/docs/src/renderer/ai/note-ops'),
-    import('../../../../apps/docs/src/renderer/ai/table-ops'),
+    import('@gladoffice/docs-core/editor/extensions'),
+    import('@gladoffice/docs-core/editor/convert'),
+    import('@gladoffice/docs-core/ai/protocol'),
+    import('@gladoffice/docs-core/ai/ops'),
+    import('@gladoffice/docs-core/ai/tools'),
+    import('@gladoffice/docs-core/i18n/locale'),
+    import('@gladoffice/docs-core/editor/comments'),
+    import('@gladoffice/docs-core/editor/hf-text'),
+    import('@gladoffice/docs-core/editor/revisions'),
+    import('@gladoffice/docs-core/ai/page-setup'),
+    import('@gladoffice/docs-core/ai/revision-ops'),
+    import('@gladoffice/docs-core/ai/floating-ops'),
+    import('@gladoffice/docs-core/ai/note-ops'),
+    import('@gladoffice/docs-core/ai/table-ops'),
   ])
   locale.setModuleLang('en')
   return {

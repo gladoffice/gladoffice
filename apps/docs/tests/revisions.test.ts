@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { addRowAfter, deleteRow } from '@tiptap/pm/tables'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import {
   blocksToPmDoc,
   pmDocToSavePlan,
   tableModelToPmNode,
   type PmNode,
-} from '../src/renderer/editor/convert'
+} from '@gladoffice/docs-core/editor/convert'
 import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,
@@ -27,7 +27,7 @@ import {
   rejectAllRevisions,
   rejectCurrentRevision,
   type TrackChangesStorage,
-} from '../src/renderer/editor/revisions'
+} from '@gladoffice/docs-core/editor/revisions'
 
 interface JsonNode {
   type: string

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Word truth (probe 2026-09-01, MS Mincho 10.5pt, w:jc="both", both
  * characterSpacingControl values): compression exists only under
@@ -21,7 +23,7 @@ import {
   usesEastAsianRules,
   type HangLineChars,
   type ShrinkLineChars,
-} from '../src/renderer/editor/cjk-punct-shrink'
+} from '@gladoffice/docs-core/editor/cjk-punct-shrink'
 
 const EM = 14
 

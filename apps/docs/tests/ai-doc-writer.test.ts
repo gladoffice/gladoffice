@@ -9,20 +9,20 @@ import {
   buildBlankDocx,
   parseDocx,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc } from '../src/renderer/editor/convert'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import {
   buildDocWriterRequest,
   countFragmentBlocks,
   DraftLanding,
   extractFragment,
   type AiDocWriter,
-} from '../src/renderer/ai/doc-writer'
-import { executeTool } from '../src/renderer/ai/tools'
+} from '@gladoffice/docs-core/ai/doc-writer'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 const NUM_IDS = { bullet: BLANK_BULLET_NUM_ID, ordered: BLANK_ORDERED_NUM_ID }
 
 async function createBlankEditor() {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const parsed = await parseDocx(await buildBlankDocx())
   const editor = new Editor({
     element: document.createElement('div'),

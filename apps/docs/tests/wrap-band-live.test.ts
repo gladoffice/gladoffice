@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
-import { textboxBandBottom, textboxBandTop } from '../src/renderer/editor/extensions'
+import { textboxBandBottom, textboxBandTop } from '@gladoffice/docs-core/editor/extensions'
 
 describe('wrapTopAndBottom band vs live box height', () => {
   const box: TextboxDisplay = { paras: [], bandTopPx: 20, bandBottomPx: 70, heightPx: 50 }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Paste options for foreign HTML: the default-mode setting, the per-paste
  * handshake shared by the paste entry points, and the merge-formatting
@@ -10,7 +12,7 @@ import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import { DOMParser as PmDOMParser, Fragment, Slice as PmSlice } from '@tiptap/pm/model'
 import type { EditorState, Transaction } from '@tiptap/pm/state'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   beginForeignPaste,
   capturePasteRestore,
@@ -28,9 +30,9 @@ import {
   takeTextReroute,
   type PasteMode,
   type PasteRestore,
-} from '../src/renderer/editor/paste-options'
-import { pasteTextSlice } from '../src/renderer/editor/paste-text'
-import { isForeignPasteHtml } from '../src/renderer/editor/paste-web-html'
+} from '@gladoffice/docs-core/editor/paste-options'
+import { pasteTextSlice } from '@gladoffice/docs-core/editor/paste-text'
+import { isForeignPasteHtml } from '@gladoffice/docs-core/editor/paste-web-html'
 
 class FakeClipboardEvent extends Event {
   clipboardData = null

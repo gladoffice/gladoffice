@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 /**
  * Pending selection-scoped edits, shown above the composer. Rows resolve
  * their anchors against the live document on every render, so the excerpt
@@ -12,7 +14,7 @@ import {
   resolveQueueItem,
   truncate,
   type DocsEditQueueItem,
-} from './edit-queue'
+} from '@gladoffice/docs-core/ai/edit-queue'
 
 interface Props {
   items: DocsEditQueueItem[]

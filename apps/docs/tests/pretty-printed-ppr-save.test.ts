@@ -5,8 +5,8 @@ import { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
-import { executeTool } from '../src/renderer/ai/tools'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
  * Third-party generators (PHPWord, docx4j...) pretty-print document.xml, so
@@ -37,7 +37,7 @@ const PLAIN_P =
 const BODY = `\n\t\t${HEADING_P}\n\t\t${SECTION_P}\n\t\t${PLAIN_P}\n\t\t`
 
 async function roundTrip(ops: unknown[]) {
-  const { editorExtensions } = await import('../src/renderer/editor/extensions')
+  const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
   const parsed = await parseDocx(await buildDocx({ bodyXml: BODY }))
   const editor = new Editor({
     element: document.createElement('div'),

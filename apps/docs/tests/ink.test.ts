@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { Block, InkInfo } from '@gladoffice/docx-engine'
-import { pmDocToSavePlan, type PmNode } from '../src/renderer/editor/convert'
+import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
   annotationsFromParsed,
   buildInkImages,
@@ -13,7 +13,7 @@ import {
   type InkAnnotation,
   type InkRaster,
   type InkStroke,
-} from '../src/renderer/editor/ink'
+} from '@gladoffice/docs-core/editor/ink'
 
 const STROKE: InkStroke = {
   tool: 'pen',

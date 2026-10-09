@@ -22,23 +22,23 @@ import {
   removeCommentFromDoc,
   removeCommentsFromDoc,
   wordRangeAtCaret,
-} from './editor/comments'
+} from '@gladoffice/docs-core/editor/comments'
 import {
   blockTexts,
   compareParagraphs,
   editorBlockTexts,
   type CompareEntry,
-} from './editor/compare'
-import { pendingCommentPluginKey } from './editor/extensions'
-import type { InkAnnotation } from './editor/ink'
-import { renumber } from './ai/note-ops'
+} from '@gladoffice/docs-core/editor/compare'
+import { pendingCommentPluginKey } from '@gladoffice/docs-core/editor/extensions'
+import type { InkAnnotation } from '@gladoffice/docs-core/editor/ink'
+import { renumber } from '@gladoffice/docs-core/ai/note-ops'
 import {
   TRACK_IGNORE,
   acceptAllRevisions,
   acceptCurrentRevision,
   rejectAllRevisions,
   rejectCurrentRevision,
-} from './editor/revisions'
+} from '@gladoffice/docs-core/editor/revisions'
 import { t } from './i18n/locale'
 
 /** open the note text dialog; id set = editing an existing note */

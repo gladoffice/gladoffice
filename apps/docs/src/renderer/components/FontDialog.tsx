@@ -5,10 +5,10 @@ import type { Editor } from '@tiptap/core'
 import type { Selection, Transaction } from '@tiptap/pm/state'
 import { Dropdown, isSymbolFontFamily, type DropdownOption } from '@gladoffice/ui'
 import { useI18n, type StringKey } from '../i18n/locale'
-import { fontFamiliesFor, systemFamiliesBesidesCandidates } from '../font-list'
+import { fontFamiliesFor, systemFamiliesBesidesCandidates } from '@gladoffice/docs-core/font-list'
 import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../font-sizes'
 import { useSystemFontFamilies } from '../system-fonts'
-import { charScaleEm, cssFontFamily, wordKerns } from '../line-metrics'
+import { charScaleEm, cssFontFamily, wordKerns } from '@gladoffice/docs-core/line-metrics'
 import { useModalKeys } from './modal-keys'
 
 /**

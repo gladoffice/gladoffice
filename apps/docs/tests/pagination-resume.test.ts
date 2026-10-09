@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { firstChangedTopLevelIndex } from '../src/renderer/editor/pagination-fast-path'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { firstChangedTopLevelIndex } from '@gladoffice/docs-core/editor/pagination-fast-path'
 import {
   isResumePage,
   sliceWithLineSplit,
@@ -11,7 +13,7 @@ import {
   type PassResume,
   type SectionGeom,
   type SliceOutputs,
-} from '../src/renderer/pagination'
+} from '@gladoffice/docs-core/pagination'
 
 // deterministic pseudo-random documents: paragraphs with line boxes, keep
 // rules, explicit breaks, empty marks, oversized blocks, several sections

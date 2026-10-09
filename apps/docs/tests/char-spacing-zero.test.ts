@@ -10,10 +10,10 @@ import { Editor } from '@tiptap/core'
 import { DOMSerializer } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
-import { editorExtensions } from '../src/renderer/editor/extensions'
-import { inlineToRuns, runsToInline } from '../src/renderer/editor/convert'
-import { renderTextboxSpec } from '../src/renderer/editor/protected-render'
-import { runLetterSpacingCss } from '../src/renderer/line-metrics'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { inlineToRuns, runsToInline } from '@gladoffice/docs-core/editor/convert'
+import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
+import { runLetterSpacingCss } from '@gladoffice/docs-core/line-metrics'
 
 const ZERO = /^0(px|pt)?$/
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import type { Command } from '@tiptap/pm/state'
@@ -9,7 +11,7 @@ import {
   insertRowsOrColumns,
   splitCellsInto,
   type DeleteCellsMode,
-} from '../editor/table-ops'
+} from '@gladoffice/docs-core/editor/table-ops'
 import { useModalKeys } from './modal-keys'
 import { LengthInput } from './LengthInput'
 import { TWIPS_PER_CM } from '../list-presets'

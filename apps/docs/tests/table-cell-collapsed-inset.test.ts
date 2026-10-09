@@ -5,15 +5,15 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import type { TableModel } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { cellPadPx, collapsedEdgePx } from '../src/renderer/editor/border-metrics'
-import { blocksToPmDoc, collapsedCellBw } from '../src/renderer/editor/convert'
+import { cellPadPx, collapsedEdgePx } from '@gladoffice/docs-core/editor/border-metrics'
+import { blocksToPmDoc, collapsedCellBw } from '@gladoffice/docs-core/editor/convert'
 import {
   editorExtensions,
   modelEdgeBorders,
   outerBorderPx,
   tableEdgeBorders,
-} from '../src/renderer/editor/extensions'
-import { renderTableSpec } from '../src/renderer/editor/protected-render'
+} from '@gladoffice/docs-core/editor/extensions'
+import { renderTableSpec } from '@gladoffice/docs-core/editor/protected-render'
 
 const single = { style: 'single', szEighths: 4 }
 const nil = { style: 'nil' }

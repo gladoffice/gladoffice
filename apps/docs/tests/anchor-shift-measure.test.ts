@@ -1,5 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
 import { describe, expect, it } from 'vitest'
-import { anchorBoxLift, computeSectionedSlicesF2, measureBlocks } from '../src/renderer/pagination'
+import {
+  anchorBoxLift,
+  computeSectionedSlicesF2,
+  measureBlocks,
+} from '@gladoffice/docs-core/pagination'
 import { hoistWindow, pinnedCloneCss } from '../src/renderer/components/PaginationPreview'
 
 const rectOf = (top: number, height: number) =>
