@@ -27,6 +27,7 @@
     library,
     onOpen,
     badges = DEFAULT_TEMPLATE_VIEW.badges,
+    height,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -34,7 +35,16 @@
     onOpen: (meta: TemplateMeta) => void | Promise<void>
     /** facet ids whose badges the card shows (see facets.ts) */
     badges?: string[]
+    /**
+     * a fixed card height in px (a row of cards); the width follows the template,
+     * within 0.6–2.2 so a long page shows its top and a banner stays short
+     */
+    height?: number
   } = $props()
+
+  const ratio = $derived(
+    height ? Math.min(2.2, Math.max(0.6, meta.width / meta.height)) : meta.width / meta.height,
+  )
 
   const shown = $derived(cardBadges(meta, badges))
   const badgeText = (badge: CardBadge) => (badge.raw ? badge.text : t(badge.text, badge.params))
@@ -95,13 +105,18 @@
       }
     }}
     data-testid="template-card"
-    class="group block w-full cursor-pointer text-left"
+    class="group block cursor-pointer text-left {height ? 'w-max' : 'w-full'}"
     title="{loc.name} — {category}"
   >
     <div
-      class="relative w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg"
-      style:aspect-ratio="{meta.width} / {meta.height}"
-      style:max-height="340px"
+      data-card-frame
+      data-ratio={ratio}
+      class="relative overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg {height
+        ? ''
+        : 'w-full'}"
+      style:aspect-ratio={height ? `${ratio}` : `${meta.width} / ${meta.height}`}
+      style:height={height ? `${height}px` : undefined}
+      style:max-height={height ? undefined : '340px'}
     >
       {#if template}
         <!-- fill the card box with a scaled live render of page 1 -->
@@ -183,7 +198,10 @@
         </svg>
       </button>
     </div>
-    <div class="mt-1.5 px-0.5">
+    <div
+      class="mt-1.5 px-0.5"
+      style:max-width={height ? `${Math.round(height * ratio)}px` : undefined}
+    >
       <p class="truncate text-[13px] font-medium text-ink-800">{loc.name}</p>
       <p class="text-[11px] text-ink-400">{category}</p>
     </div>

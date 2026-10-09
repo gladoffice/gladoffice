@@ -230,6 +230,8 @@ export default {
   'Add QR code': 'Aggiungi codice QR',
   'Browse icons': 'Sfoglia icone',
   'Browse templates': 'Sfoglia modelli',
+  'Scroll back': 'Scorri indietro',
+  'Scroll forward': 'Scorri avanti',
   'Export…': 'Esporta…',
   'Resize design…': 'Ridimensiona design…',
   'Bulk create from spreadsheet…': 'Crea in serie da foglio di calcolo…',

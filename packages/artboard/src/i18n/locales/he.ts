@@ -228,6 +228,8 @@ export default {
   'Add QR code': 'הוספת קוד QR',
   'Browse icons': 'עיון באייקונים',
   'Browse templates': 'עיון בתבניות',
+  'Scroll back': 'גלילה אחורה',
+  'Scroll forward': 'גלילה קדימה',
   'Export…': 'ייצוא…',
   'Resize design…': 'שינוי גודל העיצוב…',
   'Bulk create from spreadsheet…': 'יצירה בכמות גדולה מגיליון אלקטרוני…',

@@ -230,6 +230,8 @@ export default {
   'Add QR code': 'Thêm mã QR',
   'Browse icons': 'Duyệt biểu tượng',
   'Browse templates': 'Duyệt mẫu',
+  'Scroll back': 'Cuộn lùi',
+  'Scroll forward': 'Cuộn tiến',
   'Export…': 'Xuất…',
   'Resize design…': 'Đổi kích thước thiết kế…',
   'Bulk create from spreadsheet…': 'Tạo hàng loạt từ bảng tính…',

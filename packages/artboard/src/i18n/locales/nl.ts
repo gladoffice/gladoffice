@@ -231,6 +231,8 @@ export default {
   'Add QR code': 'QR-code toevoegen',
   'Browse icons': 'Pictogrammen bekijken',
   'Browse templates': 'Sjablonen bekijken',
+  'Scroll back': 'Terugscrollen',
+  'Scroll forward': 'Vooruitscrollen',
   'Export…': 'Exporteren…',
   'Resize design…': 'Ontwerp aanpassen…',
   'Bulk create from spreadsheet…': 'Bulksgewijs maken vanuit spreadsheet…',

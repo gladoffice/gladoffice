@@ -230,6 +230,8 @@ export default {
   'Add QR code': 'QR コードを追加',
   'Browse icons': 'アイコンを探す',
   'Browse templates': 'テンプレートを探す',
+  'Scroll back': '前へスクロール',
+  'Scroll forward': '次へスクロール',
   'Export…': '書き出し…',
   'Resize design…': 'デザインのサイズ変更…',
   'Bulk create from spreadsheet…': 'スプレッドシートから一括作成…',

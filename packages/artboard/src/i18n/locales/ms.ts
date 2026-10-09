@@ -229,6 +229,8 @@ export default {
   'Add QR code': 'Tambah kod QR',
   'Browse icons': 'Layari ikon',
   'Browse templates': 'Layari templat',
+  'Scroll back': 'Tatal ke belakang',
+  'Scroll forward': 'Tatal ke hadapan',
   'Export…': 'Eksport…',
   'Resize design…': 'Ubah saiz reka bentuk…',
   'Bulk create from spreadsheet…': 'Cipta pukal daripada hamparan…',

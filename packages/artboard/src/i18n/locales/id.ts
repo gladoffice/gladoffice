@@ -230,6 +230,8 @@ export default {
   'Add QR code': 'Tambah kode QR',
   'Browse icons': 'Jelajahi ikon',
   'Browse templates': 'Jelajahi template',
+  'Scroll back': 'Gulir mundur',
+  'Scroll forward': 'Gulir maju',
   'Export…': 'Ekspor…',
   'Resize design…': 'Ubah ukuran desain…',
   'Bulk create from spreadsheet…': 'Buat massal dari spreadsheet…',

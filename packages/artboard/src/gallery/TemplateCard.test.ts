@@ -45,6 +45,26 @@ function renderCard() {
 }
 
 describe('TemplateCard', () => {
+  it('at a fixed height takes its width from the template, within limits', () => {
+    const library: TemplateLibrary = { index: [], load: vi.fn(async () => template) }
+    const box = (width: number, height: number) => {
+      const { container, unmount } = render(TemplateCard, {
+        meta: { ...meta, id: `${width}x${height}`, width, height },
+        library,
+        onOpen: vi.fn(),
+        height: 160,
+      })
+      const frame = container.querySelector<HTMLElement>('[data-card-frame]')!
+      const style = [frame.style.height, frame.dataset.ratio]
+      unmount()
+      return style
+    }
+    expect(box(1920, 1080)).toEqual(['160px', `${1920 / 1080}`])
+    // a very tall page shows its top, a very wide one stays short
+    expect(box(1080, 6000)).toEqual(['160px', '0.6'])
+    expect(box(1500, 300)).toEqual(['160px', '2.2'])
+  })
+
   it('asks the host to open the template when the card is clicked', async () => {
     const { onOpen } = renderCard()
     await fireEvent.click(screen.getByTestId('template-card'))

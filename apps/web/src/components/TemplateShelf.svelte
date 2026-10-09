@@ -18,7 +18,8 @@
   import { createTab } from '../lib/workspace.svelte'
   import { templateView } from '../template-view'
 
-  // One template from each of the most used categories.
+  // One template from each of the most used categories, one scrolling row; the
+  // same categories are chips that open the gallery there.
   const categories = [
     'presentation',
     'social-post',
@@ -28,12 +29,17 @@
     'invitation',
     'infographic',
     'business-card',
+    'website',
+    'mobile-app',
+    'social-story',
+    'certificate',
   ]
   const items = $derived(
     pickOnePerCategory(templateLibrary.index, { categories, locale: currentLang() }),
   )
   let dialog = $state<HTMLDialogElement>()
   let galleryOpen = $state(false)
+  let galleryCategory = $state<string | undefined>()
 
   $effect(() => void setLang(currentLang()))
   $effect(() => setTheme(theme.effective))
@@ -42,7 +48,8 @@
     dialog?.close()
     createTab('design', undefined, undefined, true, meta.id)
   }
-  function seeAll(): void {
+  function seeAll(category?: string): void {
+    galleryCategory = category
     galleryOpen = true
     dialog?.showModal()
   }
@@ -55,8 +62,11 @@
     library={templateLibrary}
     onOpen={open}
     total={templateLibrary.index.length}
-    onSeeAll={seeAll}
+    onSeeAll={() => seeAll()}
     badges={templateView.badges}
+    layout="row"
+    chips={categories}
+    onCategory={seeAll}
   />
 </section>
 
@@ -75,7 +85,12 @@
   </div>
   {#if galleryOpen}
     <div class="gladoffice-artboard template-gallery-body">
-      <TemplateGallery library={templateLibrary} onOpen={open} view={templateView} />
+      <TemplateGallery
+        library={templateLibrary}
+        onOpen={open}
+        view={templateView}
+        bind:category={galleryCategory}
+      />
     </div>
   {/if}
 </dialog>

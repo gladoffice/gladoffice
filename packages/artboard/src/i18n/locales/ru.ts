@@ -231,6 +231,8 @@ export default {
   'Add QR code': 'Добавить QR-код',
   'Browse icons': 'Обзор значков',
   'Browse templates': 'Обзор шаблонов',
+  'Scroll back': 'Прокрутить назад',
+  'Scroll forward': 'Прокрутить вперёд',
   'Export…': 'Экспорт…',
   'Resize design…': 'Изменить размер дизайна…',
   'Bulk create from spreadsheet…': 'Массовое создание из таблицы…',

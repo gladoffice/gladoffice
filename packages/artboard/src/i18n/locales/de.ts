@@ -229,6 +229,8 @@ export default {
   'Add QR code': 'QR-Code hinzufügen',
   'Browse icons': 'Symbole durchsuchen',
   'Browse templates': 'Vorlagen durchsuchen',
+  'Scroll back': 'Zurück scrollen',
+  'Scroll forward': 'Weiter scrollen',
   'Export…': 'Exportieren…',
   'Resize design…': 'Designgröße ändern…',
   'Bulk create from spreadsheet…': 'Serienerstellung aus Tabelle…',

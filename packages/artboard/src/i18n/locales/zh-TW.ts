@@ -228,6 +228,8 @@ export default {
   'Add QR code': '新增 QR 碼',
   'Browse icons': '瀏覽圖示',
   'Browse templates': '瀏覽範本',
+  'Scroll back': '向後捲動',
+  'Scroll forward': '向前捲動',
   'Export…': '匯出…',
   'Resize design…': '調整設計尺寸…',
   'Bulk create from spreadsheet…': '從試算表批次建立…',
