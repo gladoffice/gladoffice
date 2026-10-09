@@ -65,6 +65,14 @@
 - [x] 4174 preview 三引擎全量 E2E：Chromium 80/80、Firefox 80/80、WebKit 80/80。
 - [x] 修复并行 worktree 污染 lint：排除 `.claude/worktrees/`，固定当前 checkout 的 TypeScript 配置根目录；新增回归测试，先失败再通过。
 
+### PDF 验收补齐（2026-10-09，验证中）
+
+- [x] 从导入历史恢复 22 个浏览器用例，覆盖编辑/选词、脱敏、表单/脚本、签名/密码、CJK、页面布局、批注、批处理、测量、转换、打印、OCR、标签页、最近文件和实时语言切换；Chromium 专项 22/22。
+- [x] 扁平化验收先失败，定位并修复自动字号缺失字体声明，以及 PDFium 注释矩形上下坐标次序错误；PDF 全套 716 项通过后，再补的字号修改和图章外观 2 项也通过。
+- [x] 全量类型检查通过，lint 0 错误 / 11 个原有警告，英文注释、主题颜色、许可证检查通过。
+- [ ] 完成扩展后的三引擎全量 102 个 E2E、全量单元测试和构建检查。
+- [ ] `apps/pdf` Prettier 单独提交。
+
 ## 阶段 1 结果
 
 - 外壳改为 Svelte 5（runes）：`apps/web/src/App.svelte`、`components/`、`lib/*.svelte.ts`。旧的 `main.ts` 逻辑原样搬进 `lib/workspace.svelte.ts`。

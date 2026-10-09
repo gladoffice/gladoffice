@@ -1,0 +1,49 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm 4 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << >> /Annots [6 0 R 7 0 R 8 0 R 9 0 R 10 0 R] >>
+endobj
+4 0 obj
+<< /Fields [6 0 R 7 0 R 8 0 R 9 0 R 10 0 R] /CO [8 0 R 9 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >> >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (a) /V (2) /Rect [72 760 272 784] /P 3 0 R /F 4 /DA (/Helv 12 Tf 0 g) >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (b) /V (3) /Rect [72 720 272 744] /P 3 0 R /F 4 /DA (/Helv 12 Tf 0 g) >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (total) /V () /Rect [72 680 272 704] /P 3 0 R /F 4 /DA (/Helv 12 Tf 0 g) /AA << /C << /S /JavaScript /JS (AFSimple_Calculate\("SUM", new Array \("a", "b"\)\);) >> >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (double) /V () /Rect [72 640 272 664] /P 3 0 R /F 4 /DA (/Helv 12 Tf 0 g) /AA << /C << /S /JavaScript /JS (event.value = this.getField\("total"\).value * 2;) >> >> >>
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (age) /V () /Rect [72 600 272 624] /P 3 0 R /F 4 /DA (/Helv 12 Tf 0 g) /AA << /V << /S /JavaScript /JS (AFRange_Validate\(true, 0, true, 120\);) >> >> >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000074 00000 n 
+0000000131 00000 n 
+0000000260 00000 n 
+0000000395 00000 n 
+0000000492 00000 n 
+0000000624 00000 n 
+0000000756 00000 n 
+0000000984 00000 n 
+0000001210 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+1424
+%%EOF

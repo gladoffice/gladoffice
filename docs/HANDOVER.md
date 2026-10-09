@@ -122,14 +122,23 @@ then code. Commit at each green step.
 
 ### 4.3 PDF (`apps/pdf`, gladoffice-pdf island) — test gaps
 
-- [ ] E2E acceptance still missing:
+- [x] E2E acceptance implemented (Chromium passes; full phase checks in progress):
   - `pdf edits existing text in place and saves`
   - `redaction removes content` (apply a redaction, save, reopen, assert the text is gone
     via the PDF text layer)
-- [ ] Port the remaining gladoffice-pdf flows into `e2e/web`: edit text, edit selection,
-      forms (fill, flatten, scripts), protect (password), signatures, CJK text, page layout.
-      The original specs are in git history (`git log -- apps/pdf/tests/e2e` before the
-      phase 3 commits).
+- [x] Restore the imported browser flows as 22 tests in `e2e/web/pdf-*.spec.ts`:
+      text/selection, forms/flatten/scripts, passwords/signatures, CJK/cache failure,
+      page layout, review, Bates/compare, measurement, batch, HTML/images/print, OCR,
+      navigation, recent files, tabs and live language. Standalone file/language/tab
+      controls now use the shell lifecycle. The original specs and two restored MIT
+      fixtures come from `cb677b18:apps/pdf/tests/e2e`; embedded-font fixtures are reused.
+      Saved text replacement uses PDF.js instead of the original Poppler subprocess,
+      retaining its exact sentence assertion and keeping the tests portable.
+- [x] The flattening regression exposed two bugs: the zero-size field default
+      appearance omitted its font, and annotation rectangles used PDF array ordering
+      in a native `FS_RECTF` buffer. Both are fixed in the PDF app, with three focused
+      unit tests covering create/update/flatten and upright moved/resized stamps.
+- [ ] Finish the phase verification with the expanded 102-test browser suites.
 - [ ] Scanned pages in PDF→Office conversion stay images; wire tesseract (already
       bundled for OCR) into the conversion worker as an option.
 - [ ] The imported gladoffice-pdf sources are not Prettier-formatted (about 320 files). Run

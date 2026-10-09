@@ -118,10 +118,44 @@ provider is configured.
 - **OCR:** tesseract with English bundled. Other languages are fetched on demand from
   our origin (tessdata `fast`, the 21 UI languages).
 - **Languages:** the UI is translated from 4 languages to 21.
+- **Browser parity:** editing an existing text object keeps its embedded font whenever
+  that font contains the replacement glyphs. Redaction removes the underlying content;
+  saving and reopening must confirm the removal through text extraction. Form creation,
+  filling, flattening, sandboxed scripts, password protection, digital and visual
+  signatures, CJK font loading, page layout and the remaining imported browser flows
+  are exercised through the shell's file lifecycle. Scripted forms run only after the
+  user enables scripts. A failed CJK font fetch preserves the original text.
+  Filled auto-size form fields keep a valid default font and their text appearance
+  when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
+  memory order while the document model exposes named coordinates.
 - **Acceptance:**
   - `pdf opens, annotates, edits text and saves`
+  - `pdf edits existing text in place and saves`
   - `pdf converts to docx, pptx and xlsx in the browser`
   - `redaction removes content`
+  - `pdf selection replaces a word without substituting its font`
+  - `loads an embedded font missing OS/2 with its original glyph metrics`
+  - `pdf highlights, comments, draws and places visual signatures`
+  - `pdf forms fill, export and flatten without losing their values`
+  - `flattened auto-size text fields keep their filled value after save and reopen`
+  - `switching a filled field to auto-size keeps its flattened text`
+  - `moving and resizing an image stamp keeps its upright appearance`
+  - `pdf form scripts run only after explicit enablement`
+  - `pdf password protection survives save and rejects a wrong password`
+  - `pdf digital signatures survive save and validate against a trusted certificate`
+  - `pdf page layout operations survive save and reopen`
+  - `pdf CJK edits load self-hosted fonts and reuse their cache`
+  - `pdf failed CJK font download keeps the original text`
+  - `pdf opens, paints pages, navigates and zooms`
+  - `pdf Bates numbering and comparison expose saved and original differences`
+  - `pdf calibrated measurements save annotations and labels`
+  - `pdf batch exports sequential Bates files and a report`
+  - `pdf HTML conversion paginates without executing scripts or requesting external resources`
+  - `pdf images convert to a new file, export and print`
+  - `pdf OCR adds a searchable text layer using self-hosted assets`
+  - `pdf tabs preserve edits and ask before discarding them`
+  - `pdf recent files reopen after reload without native file handles`
+  - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
 
 ## Design (`.oab`)

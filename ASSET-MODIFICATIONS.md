@@ -59,3 +59,9 @@ the comment text of five code-art sources in `assets/src`.
 - `fonts/RareHan.ttf.gz`: gladoffice-pdf's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed from "GladOffice PDF Rare Han" to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.
 - `fonts/NotoSans*.ttf`: unchanged from gladoffice-pdf (Noto Sans, Noto Sans CJK 2.004 regional subsets at weight 400; OFL-1.1).
 - `tessdata/*.traineddata.gz`: tesseract-ocr/tessdata_fast models (Apache-2.0), unmodified apart from gzip compression; English came with gladoffice-pdf, the other 20 languages were added for GladOffice.
+
+## PDF browser fixtures
+
+`e2e/web/fixtures/pdf/sample.pdf` and `form-scripts.pdf` are unchanged MIT test fixtures
+from the imported gladoffice-pdf tree at `cb677b18:apps/pdf/tests/e2e/fixtures/`. Restored
+for the shell browser parity tests; the font fixtures are reused at their existing paths.

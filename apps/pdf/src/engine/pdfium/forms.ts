@@ -107,6 +107,18 @@ function str(doc: PdfDocument, annot: number, key: string): string {
   return readUtf16(doc.m, (buf, len) => doc.m.FPDFAnnot_GetStringValue(annot, key, buf, len));
 }
 
+/** Keep a font resource in /DA when zero asks PDFium to size the text automatically. */
+function setDefaultAppearance(doc: PdfDocument, annot: number, font: number, size: number, color: RGB): void {
+  const m = doc.m;
+  // The extension omits Tf for size zero. Seed the resource with a positive
+  // size, then retain that resource in the valid auto-size declaration.
+  m.EPDFAnnot_SetDefaultAppearance(annot, font, size === 0 ? 1 : size, color.r, color.g, color.b);
+  if (size === 0) {
+    const appearance = str(doc, annot, 'DA').replace(/(\/\S+)\s+1\s+Tf\b/, '$1 0 Tf');
+    withUtf16(m, appearance, (ptr) => m.FPDFAnnot_SetStringValue(annot, 'DA', ptr));
+  }
+}
+
 function readMk(doc: PdfDocument, annot: number, slot: number): RGB | null {
   const m = doc.m;
   return withAlloc(m, 12, (p) => (m.EPDFAnnot_GetMKColor(annot, slot, p, p + 4, p + 8) ? { r: readI32(m, p), g: readI32(m, p + 4), b: readI32(m, p + 8) } : null));
@@ -269,7 +281,7 @@ export function createField(doc: PdfDocument, pageIndex: number, spec: FieldSpec
     setMk(doc, annot, MK_BACKGROUND, spec.backgroundColor === undefined ? null : spec.backgroundColor);
     if (spec.type === FIELD.TEXTFIELD || spec.type === FIELD.COMBOBOX || spec.type === FIELD.LISTBOX || spec.type === FIELD.PUSHBUTTON) {
       const tc = spec.textColor ?? { r: 0, g: 0, b: 0 };
-      m.EPDFAnnot_SetDefaultAppearance(annot, DA_FONT[spec.font ?? 'Helvetica'], spec.fontSize ?? 0, tc.r, tc.g, tc.b);
+      setDefaultAppearance(doc, annot, DA_FONT[spec.font ?? 'Helvetica'], spec.fontSize ?? 0, tc);
     }
     if (spec.type === FIELD.TEXTFIELD && spec.maxLen) m.EPDFAnnot_SetNumberValue(annot, 'MaxLen', spec.maxLen);
     if (spec.options?.length && (spec.type === FIELD.COMBOBOX || spec.type === FIELD.LISTBOX)) setOptions(doc, annot, spec.options);
@@ -297,7 +309,7 @@ export function updateField(doc: PdfDocument, pageIndex: number, index: number, 
     if (patch.fontSize !== undefined || patch.textColor !== undefined) {
       const cur = withAlloc(m, 20, (p) => (m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16) ? { font: readI32(m, p), size: readF32(m, p + 4), r: readI32(m, p + 8), g: readI32(m, p + 12), b: readI32(m, p + 16) } : null));
       const c = patch.textColor ?? (cur ? { r: cur.r, g: cur.g, b: cur.b } : { r: 0, g: 0, b: 0 });
-      m.EPDFAnnot_SetDefaultAppearance(annot, cur && cur.font >= 0 ? cur.font : DA_FONT.Helvetica, patch.fontSize ?? cur?.size ?? 0, c.r, c.g, c.b);
+      setDefaultAppearance(doc, annot, cur && cur.font >= 0 ? cur.font : DA_FONT.Helvetica, patch.fontSize ?? cur?.size ?? 0, c);
     }
     setMk(doc, annot, MK_BORDER, patch.borderColor);
     setMk(doc, annot, MK_BACKGROUND, patch.backgroundColor);

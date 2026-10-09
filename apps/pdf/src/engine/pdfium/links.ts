@@ -29,7 +29,7 @@ export function readAnnotRect(doc: PdfDocument, annot: number): Rect {
   const m = doc.m;
   return withAlloc(m, 16, (ptr) => {
     m.FPDFAnnot_GetRect(annot, ptr);
-    return { left: readF32(m, ptr), bottom: readF32(m, ptr + 4), right: readF32(m, ptr + 8), top: readF32(m, ptr + 12) };
+    return { left: readF32(m, ptr), top: readF32(m, ptr + 4), right: readF32(m, ptr + 8), bottom: readF32(m, ptr + 12) };
   });
 }
 
@@ -37,9 +37,10 @@ export function writeAnnotRect(doc: PdfDocument, annot: number, rect: Rect): boo
   const m = doc.m;
   return withAlloc(m, 16, (ptr) => {
     writeF32(m, ptr, Math.min(rect.left, rect.right));
-    writeF32(m, ptr + 4, Math.min(rect.bottom, rect.top));
+    // FS_RECTF is left, top, right, bottom (public/fpdfview.h).
+    writeF32(m, ptr + 4, Math.max(rect.bottom, rect.top));
     writeF32(m, ptr + 8, Math.max(rect.left, rect.right));
-    writeF32(m, ptr + 12, Math.max(rect.bottom, rect.top));
+    writeF32(m, ptr + 12, Math.min(rect.bottom, rect.top));
     return m.FPDFAnnot_SetRect(annot, ptr);
   });
 }

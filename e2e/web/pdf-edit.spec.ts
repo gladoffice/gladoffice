@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// Adapted from the imported gladoffice-pdf browser suite (cb677b18).
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { extractPageText, pageTextObjectFonts } from '../../apps/pdf/src/engine/pdfium/text'
+import { fallbackFileApis } from './helpers'
+import {
+  dragPdf,
+  inspectPdf,
+  openPdf,
+  pageCoordinates,
+  saveAndReopenPdf,
+  subsetPdf,
+  chromiumPdf,
+  independentlyReadPdfText,
+} from './pdf-helpers'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('pdf edits existing text in place and saves', async ({ page }, info) => {
+  const frame = await openPdf(page, subsetPdf)
+  await frame.getByTestId('home-edit').click()
+  const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
+  await expect(run).toContainText('quick brown fox')
+  await run.click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' the fox')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
+  const saved = await saveAndReopenPdf(page, info, 'edited-subset.pdf')
+  expect(saved.bytes.length).toBeLessThan(readFileSync(subsetPdf).length * 1.3)
+  await inspectPdf(saved.bytes, (doc) => {
+    expect(extractPageText(doc, 0)).toContain('the fox')
+    const fonts = pageTextObjectFonts(doc, 0)
+    expect(fonts.length).toBeGreaterThan(0)
+    for (const font of fonts) {
+      expect(font.baseFont).toMatch(/DejaVuSans|LiberationSerif/)
+      expect(font.embedded).toBe(true)
+    }
+  })
+  await saved.frame.getByTestId('home-edit').click()
+  await expect(saved.frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText(
+    'the fox',
+  )
+})
+
+test('redaction removes content', async ({ page }, info) => {
+  const frame = await openPdf(page)
+  const at = await pageCoordinates(frame)
+  await frame.getByTestId('tab-protect').click()
+  await frame.getByTestId('protect-redact-text').click()
+  await dragPdf(page, at, [70, 747], [170, 747])
+  await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="28"]')).toHaveCount(1)
+  await frame.getByTestId('protect-redact-area').click()
+  await dragPdf(page, at, [300, 650], [500, 600])
+  await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="28"]')).toHaveCount(2)
+  await frame.getByTestId('protect-apply-redactions').click()
+  await frame.getByTestId('apply-redactions-submit').click()
+  await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="28"]')).toHaveCount(0)
+  const saved = await saveAndReopenPdf(page, info, 'redacted.pdf')
+  await inspectPdf(saved.bytes, (doc) => {
+    expect(extractPageText(doc, 0)).not.toContain('Sample')
+    expect(extractPageText(doc, 1)).toContain('Sample page 2')
+  })
+  await saved.frame.getByTestId('home-find').click()
+  await saved.frame.getByTestId('find-input').fill('Sample')
+  await expect(saved.frame.getByTestId('find-count')).toContainText('1 of 1')
+})
+
+test('pdf selection replaces a word without substituting its font', async ({ page }, info) => {
+  const frame = await openPdf(page, chromiumPdf)
+  await frame.getByTestId('home-edit').click()
+  const run = frame.locator('[data-testid^="pdf-editor-run-"]', { hasText: 'We propose' }).first()
+  await run.click({ position: { x: 4, y: 4 } })
+  const word = await run.evaluate((el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const at = node.textContent!.indexOf('complete')
+      if (at < 0) continue
+      const range = document.createRange()
+      range.setStart(node, at + 2)
+      range.setEnd(node, at + 3)
+      const box = range.getBoundingClientRect()
+      const parent = el.getBoundingClientRect()
+      return { x: box.left + box.width / 2 - parent.left, y: box.top + box.height / 2 - parent.top }
+    }
+    throw new Error('Fixture word not found')
+  })
+  await run.dblclick({ position: word })
+  await expect.poll(() => run.evaluate(() => getSelection()!.toString())).toBe('complete')
+  const selectionBackground = await run.evaluate(
+    (el) =>
+      getComputedStyle(el.querySelector('[data-pdf-editor-token]') ?? el, '::selection')
+        .backgroundColor,
+  )
+  expect(selectionBackground).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
+  await page.keyboard.type('whole', { delay: 30 })
+  await page.keyboard.press('Escape')
+  const saved = await saveAndReopenPdf(page, info, 'replaced-word.pdf')
+  // Use the portable independent reader in place of the original Poppler CLI.
+  expect(await independentlyReadPdfText(saved.bytes)).toContain(
+    'We propose a whole identity refresh',
+  )
+  await inspectPdf(saved.bytes, (doc) => {
+    for (const font of pageTextObjectFonts(doc, 0))
+      expect(font.baseFont).not.toMatch(/Times|Helvetica/)
+  })
+})
