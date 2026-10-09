@@ -166,9 +166,8 @@ export const en = {
   compat_ole: 'embedded objects',
   compat_object: 'unknown objects',
   compat_media: 'video and audio',
-  compat_table: 'merged table cells',
+  compat_table: 'right-to-left, bevelled or vertical tables',
   compat_text: 'vertical text or text columns',
-  compat_3d: '3D shapes',
   compat_animation: 'emphasis, exit and motion-path animations',
   compat_morph: 'the Morph transition',
 }

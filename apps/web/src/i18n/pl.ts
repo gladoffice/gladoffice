@@ -169,9 +169,8 @@ export default {
   compat_ole: 'obiekty osadzone',
   compat_object: 'nieznane obiekty',
   compat_media: 'wideo i dźwięk',
-  compat_table: 'scalone komórki tabeli',
+  compat_table: 'tabele od prawej do lewej, ze skosem lub pionowe',
   compat_text: 'tekst pionowy lub kolumny tekstu',
-  compat_3d: 'kształty 3D',
   compat_animation: 'animacje wyróżnienia, wyjścia i ścieżki ruchu',
   compat_morph: 'przejście Morph',
 } satisfies ShellStrings

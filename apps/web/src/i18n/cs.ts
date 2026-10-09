@@ -169,9 +169,8 @@ export default {
   compat_ole: 'vložené objekty',
   compat_object: 'neznámé objekty',
   compat_media: 'video a zvuk',
-  compat_table: 'sloučené buňky tabulky',
+  compat_table: 'tabulky zprava doleva, se zkosenými hranami nebo svislé',
   compat_text: 'svislý text nebo sloupce textu',
-  compat_3d: '3D tvary',
   compat_animation: 'animace zdůraznění, zmizení a po dráze',
   compat_morph: 'přechod Morph',
 } satisfies ShellStrings

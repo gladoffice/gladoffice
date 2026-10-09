@@ -190,7 +190,7 @@ Its `shapeId` keys into `SHAPES` (A/data/shapes.ts:105); each entry is one path 
 | Flip                                                                      | `transform.flipH`/`flipV`                                                          | `flipH`/`flipV`                                                                                                                                                 | (a)                                                                                                                                                                                                                                                                                           |
 | Shadow                                                                    | `shadow` (outer)                                                                   | `shadow`                                                                                                                                                        | (a). Inner and perspective shadows are approx.                                                                                                                                                                                                                                                |
 | Glow, reflection, soft edge, fill overlay                                 | `glow`, `reflection`, `softEdge`, `fillOverlay` (E/types.ts:547-556)               | none                                                                                                                                                            | (c) approx.                                                                                                                                                                                                                                                                                   |
-| 3D                                                                        | `scene3d` (E/types.ts:511)                                                         | none                                                                                                                                                            | (c) hard trigger when it has `extrusionEmu > 0` or `bevelTop`. Otherwise ignored.                                                                                                                                                                                                             |
+| 3D                                                                        | `scene3d` (E/types.ts:511)                                                         | none                                                                                                                                                            | (c) approx: drawn flat, the report says `shape.3d`. (A hard trigger until the corpus sweep below.)                                                                                                                                                                                            |
 | Text in the shape                                                         | `text`                                                                             | a sibling text element; the two are grouped (decision 6)                                                                                                        | (a)                                                                                                                                                                                                                                                                                           |
 
 ### Lines and connectors
@@ -481,18 +481,23 @@ walks `slide.elements` and group children recursively, and `slide.decorations`. 
 non-empty result means **hard**: the file opens in GenOffice Slides, and a banner offers
 "Open in the new Slides anyway". Every rule is a predicate, so it can be tested.
 
-| Code             | Predicate                                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chart`          | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                                         |
-| `smartart`       | passthrough with `kind === 'smartart'`                                                                                                                                               |
-| `ole`            | passthrough with `kind === 'ole'`                                                                                                                                                    |
-| `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                       |
-| `media`          | `el.type === 'picture' && el.media`                                                                                                                                                  |
-| `complex-table`  | `el.type === 'table'` and any of: a cell with `gridSpan > 1` or `rowSpan > 1`; `rows.length * colWidths.length > 64`; `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set |
-| `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                             |
-| `shape-3d`       | `scene3d.extrusionEmu > 0` or `scene3d.bevelTop`                                                                                                                                     |
-| `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                |
-| `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                                              |
+| Code             | Predicate                                                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chart`          | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                                           |
+| `smartart`       | passthrough with `kind === 'smartart'`                                                                                                                                                 |
+| `ole`            | passthrough with `kind === 'ole'`                                                                                                                                                      |
+| `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                         |
+| `media`          | `el.type === 'picture' && el.media`                                                                                                                                                    |
+| `complex-table`  | `el.type === 'table'` and any of: `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as positioned groups (`table.as-group`, approx) |
+| `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                               |
+| `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                  |
+| `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                                                |
+
+**Corpus sweep (2026-10-09).** 23 local decks (776 slides) all imported without an
+error. 13 needed compatibility mode: charts (5 decks), media (3), animations, and in 3
+decks only a 3D shape on one slide or merged table cells. Those two now import
+approximately (a 3D shape drawn flat, merged cells as positioned groups) instead of
+sending the whole deck away. Charts are the largest remaining gap.
 
 **Soft items** never route on their own. They go in the import report as `info` or
 `approx`. If more than 25 % of the imported elements are affected by at least one
@@ -591,7 +596,7 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
    - `complex pptx offers compatibility mode`: the fixtures are built in the test with
      `addChart` (E/chart-insert.ts:344), a diagram `graphicFrame` through
      `appendRawElements` (`addSmartArt` writes a plain shape group, which imports as a
-     group), `addMedia` (E/media-insert.ts:178), `mergeTableCells` (E/core.ts:3706), a
+     group), `addMedia` (E/media-insert.ts:178), a right-to-left table, a
      `spin` animation and a `morph` transition.
    - `placeholder-only deck opens in the new Slides`
    - `entrance animations import; the rest is a reason`: done with step 4, ahead of

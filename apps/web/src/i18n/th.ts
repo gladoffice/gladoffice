@@ -166,9 +166,8 @@ export default {
   compat_ole: 'วัตถุที่ฝังไว้',
   compat_object: 'วัตถุที่ไม่รู้จัก',
   compat_media: 'วิดีโอและเสียง',
-  compat_table: 'เซลล์ตารางที่ผสาน',
+  compat_table: 'ตารางแบบขวาไปซ้าย ตารางแบบขอบนูน หรือตารางแนวตั้ง',
   compat_text: 'ข้อความแนวตั้งหรือคอลัมน์ข้อความ',
-  compat_3d: 'รูปร่าง 3 มิติ',
   compat_animation: 'ภาพเคลื่อนไหวเน้น ออก และเส้นทางการเคลื่อนที่',
   compat_morph: 'การเปลี่ยนสไลด์แบบ Morph',
 } satisfies ShellStrings

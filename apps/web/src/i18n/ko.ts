@@ -169,9 +169,8 @@ export default {
   compat_ole: '포함된 개체',
   compat_object: '알 수 없는 개체',
   compat_media: '비디오 및 오디오',
-  compat_table: '병합된 표 셀',
+  compat_table: '오른쪽에서 왼쪽 방향, 입체(베벨) 효과 또는 세로 표',
   compat_text: '세로 텍스트 또는 텍스트 열',
-  compat_3d: '3D 도형',
   compat_animation: '강조, 끝내기 및 이동 경로 애니메이션',
   compat_morph: 'Morph 전환',
 } satisfies ShellStrings

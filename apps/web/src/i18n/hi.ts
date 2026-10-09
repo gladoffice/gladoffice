@@ -167,9 +167,8 @@ export default {
   compat_ole: 'एम्बेडेड ऑब्जेक्ट',
   compat_object: 'अज्ञात ऑब्जेक्ट',
   compat_media: 'वीडियो और ऑडियो',
-  compat_table: 'मर्ज की गई तालिका कक्ष',
+  compat_table: 'दाएँ-से-बाएँ, बेवेल वाली या वर्टिकल तालिकाएँ',
   compat_text: 'वर्टिकल टेक्स्ट या टेक्स्ट कॉलम',
-  compat_3d: '3D आकृतियाँ',
   compat_animation: 'ज़ोर, निकास और गति-पथ एनिमेशन',
   compat_morph: 'Morph ट्रांज़िशन',
 } satisfies ShellStrings

@@ -170,9 +170,8 @@ export default {
   compat_ole: '埋め込みオブジェクト',
   compat_object: '不明なオブジェクト',
   compat_media: 'ビデオとオーディオ',
-  compat_table: '結合された表のセル',
+  compat_table: '右から左へ表示する表、面取り付きの表、縦書きの表',
   compat_text: '縦書きテキストまたはテキストの段組み',
-  compat_3d: '3D 図形',
   compat_animation: '強調・終了・モーションパスのアニメーション',
   compat_morph: 'Morph 画面切り替え',
 } satisfies ShellStrings

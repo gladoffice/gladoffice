@@ -16,6 +16,7 @@ import {
   setSlideAnimations,
   setSlideTransition,
   type OpenedPptx,
+  type TableElement,
 } from '@gladoffice/pptx-engine'
 import { compatReasons, importPptx } from '../src/index'
 
@@ -69,13 +70,6 @@ describe('compatibility mode', () => {
           }),
       ],
       [
-        'complex-table',
-        (o) => {
-          const table = addTable(o, 0, { rows: 2, cols: 2, offset: box })!
-          mergeTableCells(o, 0, table.elementId, { kind: 'merge-right', row: 0, col: 0 })
-        },
-      ],
-      [
         'animation',
         (o) => {
           addElement(o.deck.slides[0]!, { kind: 'rect', offset: box })
@@ -88,6 +82,15 @@ describe('compatibility mode', () => {
       ],
       ['morph', (o) => setSlideTransition(o.deck.slides[0]!, 'morph')],
     ]
+    // merged cells import as a positioned group; a right-to-left table does not
+    const tables = await deck((o) => {
+      const table = addTable(o, 0, { rows: 2, cols: 2, offset: box })!
+      mergeTableCells(o, 0, table.elementId, { kind: 'merge-right', row: 0, col: 0 })
+    })
+    expect(compatReasons(tables)).toEqual([])
+    const table = tables.deck.slides[0]!.elements.find((e) => e.type === 'table') as TableElement
+    table.rtl = true
+    expect(compatReasons(tables).map((r) => r.code)).toEqual(['complex-table'])
     for (const [code, build] of cases) {
       const opened = await deck(build)
       expect(

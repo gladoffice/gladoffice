@@ -169,9 +169,8 @@ export default {
   compat_ole: 'objek tersemat',
   compat_object: 'objek tidak dikenal',
   compat_media: 'video dan audio',
-  compat_table: 'sel tabel yang digabung',
+  compat_table: 'tabel kanan-ke-kiri, berbevel, atau vertikal',
   compat_text: 'teks vertikal atau kolom teks',
-  compat_3d: 'bentuk 3D',
   compat_animation: 'animasi penekanan, keluar, dan jalur gerak',
   compat_morph: 'transisi Morph',
 } satisfies ShellStrings

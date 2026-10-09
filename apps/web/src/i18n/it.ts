@@ -170,9 +170,8 @@ export default {
   compat_ole: 'oggetti incorporati',
   compat_object: 'oggetti sconosciuti',
   compat_media: 'video e audio',
-  compat_table: 'celle di tabella unite',
+  compat_table: 'tabelle da destra a sinistra, con smussatura o verticali',
   compat_text: 'testo verticale o colonne di testo',
-  compat_3d: 'forme 3D',
   compat_animation: 'animazioni di enfasi, uscita e percorso di movimento',
   compat_morph: 'la transizione Morph',
 } satisfies ShellStrings

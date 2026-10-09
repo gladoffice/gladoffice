@@ -164,9 +164,8 @@ export default {
   compat_ole: 'الكائنات المضمّنة',
   compat_object: 'كائنات غير معروفة',
   compat_media: 'الفيديو والصوت',
-  compat_table: 'خلايا الجدول المدمجة',
+  compat_table: 'الجداول من اليمين إلى اليسار أو ذات الحواف المشطوفة أو العمودية',
   compat_text: 'النص العمودي أو أعمدة النص',
-  compat_3d: 'الأشكال ثلاثية الأبعاد',
   compat_animation: 'رسوم التأكيد والخروج ومسار الحركة المتحركة',
   compat_morph: 'انتقال Morph',
 } satisfies ShellStrings

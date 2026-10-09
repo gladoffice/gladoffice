@@ -168,9 +168,8 @@ export default {
   compat_ole: 'đối tượng nhúng',
   compat_object: 'đối tượng không xác định',
   compat_media: 'video và âm thanh',
-  compat_table: 'ô bảng đã hợp nhất',
+  compat_table: 'bảng từ phải sang trái, có vát cạnh hoặc dọc',
   compat_text: 'văn bản dọc hoặc cột văn bản',
-  compat_3d: 'hình dạng 3D',
   compat_animation: 'hoạt ảnh nhấn mạnh, thoát và đường di chuyển',
   compat_morph: 'hiệu ứng chuyển tiếp Morph',
 } satisfies ShellStrings
