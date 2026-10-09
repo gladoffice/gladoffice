@@ -30,6 +30,8 @@ import { inlineBlobImages } from './html/bundle'
 /** one line of text, in the element's own coordinates (y = baseline) */
 export interface TextLine {
   y: number
+  /** a paragraph aligned differently from its box (simple layout only) */
+  anchor?: 'start' | 'middle' | 'end'
   /**
    * pieces of the line drawn from their left edge (list markers, items, runs, …). `style`
    * is the run's overrides (absent for list markers and plain text); a `flow` piece goes
@@ -256,17 +258,35 @@ function transformText(text: string, mode: TextElement['textTransform']): string
 /** explicit line breaks only; x follows the alignment (used without a browser) */
 function simpleLines(el: TextElement): TextLine[] {
   const lh = el.fontSize * el.lineHeight
-  const x = el.align === 'center' ? el.width / 2 : el.align === 'right' ? el.width : 0
   let item = 0
   const paragraphs = textParagraphs(el)
+  const content = paragraphs.reduce(
+    (h, p) => h + lh + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0),
+    0,
+  )
   // a fixed-height box places its text as the canvas does (vertical alignment)
-  const top = (el.height - paragraphs.length * lh) * verticalShift(el)
-  return paragraphs.map((p, i) => {
+  let top = (el.height - content) * verticalShift(el)
+  return paragraphs.map((p) => {
+    // a paragraph's own alignment, spacing and list level (schema 3)
+    const align = p.align ?? el.align
+    const indent = (p.level ?? 0) * 1.4 * el.fontSize
+    const x = align === 'center' ? el.width / 2 : align === 'right' ? el.width : indent
+    const anchor =
+      align === el.align
+        ? undefined
+        : align === 'center'
+          ? 'middle'
+          : align === 'right'
+            ? 'end'
+            : 'start'
+    top += p.spaceBefore ?? 0
+    const lineTop = top
+    top += lh + (p.spaceAfter ?? 0)
     const line = p.runs.map((r) => r.text).join('')
     let marker = ''
     if (el.listStyle === 'bullet' && line.trim()) marker = '• '
     if (el.listStyle === 'number' && line.trim()) marker = `${++item}. `
-    const y = top + i * lh + (lh - el.fontSize) / 2 + el.fontSize * 0.8
+    const y = lineTop + (lh - el.fontSize) / 2 + el.fontSize * 0.8
     if (!el.paragraphs) return { y, segments: [{ x, text: marker + line }] }
     // runs flow one after another from the line's start
     const runs = p.runs
@@ -274,7 +294,7 @@ function simpleLines(el: TextElement): TextLine[] {
       .map((r) => ({ x, text: r.text, style: r as TextRunStyle, flow: true }))
     const segments = marker ? [{ x, text: marker }, ...runs] : runs
     if (segments[0]) segments[0] = { ...segments[0], flow: false }
-    return { y, segments }
+    return { y, ...(anchor ? { anchor } : {}), segments }
   })
 }
 
@@ -335,7 +355,7 @@ function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
         .filter((s) => s.text.length > 0)
         .map(
           (s) =>
-            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y)}"`}${runAttrs(el, s.style)}>${esc(transformText(s.text, el.textTransform))}</tspan>`,
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y)}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${esc(transformText(s.text, el.textTransform))}</tspan>`,
         ),
     )
     .join('')

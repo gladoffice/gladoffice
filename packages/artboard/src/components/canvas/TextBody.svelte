@@ -11,6 +11,8 @@
     selectionOffsets,
     selectOffsets,
     writeEditorDom,
+    paragraphCss,
+    paragraphData,
   } from '../../text/dom'
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
 
@@ -28,7 +30,12 @@
       const line = p.runs.map((r) => r.text).join('')
       const blank = !line.trim()
       if (!blank) n++
-      return { line, runs: p.runs, marker: blank ? '' : list === 'bullet' ? '•' : `${n}.` }
+      return {
+        line,
+        runs: p.runs,
+        para: paragraphCss(p) || undefined,
+        marker: blank ? '' : list === 'bullet' ? '•' : `${n}.`,
+      }
     })
   })
 
@@ -83,7 +90,10 @@
   function startEditing(box: HTMLElement) {
     editBox = box
     shownRevision = untrack(() => bridge?.textRevision ?? 0)
-    writeEditorDom(box, untrack(() => el))
+    writeEditorDom(
+      box,
+      untrack(() => el),
+    )
     const id = untrack(() => el.id)
     const frame = requestAnimationFrame(() => {
       box.focus()
@@ -182,7 +192,7 @@
   ></div>
 {:else if list}
   <div bind:this={node} style={textCss(el)}>
-    {#each rows as row, i (i)}<div style:display="flex">
+    {#each rows as row, i (i)}<div style={row.para} style:display="flex">
         <span style:width={LIST_INDENT} style:flex-shrink="0" style:text-align="left"
           >{row.marker}</span
         ><span style:flex="1" style:min-width="0"
@@ -191,6 +201,19 @@
                   style={runCss(el, run) || undefined}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
+      </div>{/each}
+  </div>
+{:else if paragraphs && paragraphs.some((p) => paragraphData(p))}
+  <!-- paragraphs with their own alignment, spacing or level are blocks -->
+  <div bind:this={node} style={textCss(el)}>
+    {#each paragraphs as p, i (i)}<div
+        data-para={paragraphData(p)}
+        style={paragraphCss(p) || undefined}
+      >
+        {#each p.runs as run, j (j)}{#if run.text}<span
+              data-run={runData(run)}
+              style={runCss(el, run) || undefined}>{run.text}</span
+            >{/if}{/each}{#if !p.runs.some((r) => r.text)}{BLANK}{/if}
       </div>{/each}
   </div>
 {:else if paragraphs}

@@ -296,7 +296,10 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
     layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
   const paragraphs: Array<Array<TextRun & RunStyle>> = []
   const source: Paragraph[] = []
+  /** whether each artboard paragraph starts or ends its pptx paragraph (soft breaks split one) */
+  const edges: Array<{ first: boolean; last: boolean }> = []
   for (const p of body.paragraphs) {
+    let first = true
     let line: Array<TextRun & RunStyle> = []
     const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
     for (const run of p.runs) {
@@ -307,6 +310,8 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
         if (i > 0) {
           paragraphs.push(line)
           source.push(p)
+          edges.push({ first, last: false })
+          first = false
           line = []
         }
         if (part) line.push({ text: part, ...style })
@@ -315,8 +320,9 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
     if (!line.length) line.push({ text: '', ...runStyle(mark ?? { text: '' }, scale, fallback) })
     paragraphs.push(line)
     source.push(p)
+    edges.push({ first, last: true })
   }
-  return { paragraphs, source }
+  return { paragraphs, source, edges }
 }
 
 /** the most common value of each style key, weighted by characters */
@@ -362,14 +368,10 @@ function textElement(
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
   if (body.vert || (body.numCol ?? 1) > 1 || body.txWarp || body.extrusion3d)
     note(ctx, 'text.layout', 'approx', name)
-  const { paragraphs, source } = textRuns(body, layout)
+  const { paragraphs, source, edges } = textRuns(body, layout)
   const all = paragraphs.flat()
   const base = commonStyle(all)
   const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
-  if (source.some((p) => (p.align ?? 'left') !== (p0.align ?? 'left')))
-    note(ctx, 'text.paragraph-align', 'approx', name)
-  if (source.some((p) => p.spaceBefore || p.spaceAfter || p.spaceBeforePct || p.spaceAfterPct))
-    note(ctx, 'text.paragraph-spacing', 'approx', name)
   if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info', name)
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)
   if (runs.some((r) => r.baseline)) note(ctx, 'text.baseline', 'approx', name)
@@ -378,6 +380,10 @@ function textElement(
   if (runs.some((r) => r.latinFont && r.eaFont && r.latinFont !== r.eaFont))
     note(ctx, 'text.second-font', 'info', name)
 
+  // the box takes the most common alignment; paragraphs that differ keep their own
+  const aligns = new Map<string, number>()
+  for (const p of source) aligns.set(p.align ?? 'left', (aligns.get(p.align ?? 'left') ?? 0) + 1)
+  const boxAlign = [...aligns].sort((a, b) => b[1] - a[1])[0]![0] as TextElement['align']
   const pt = base.fontSize / 2
   const lineHeight = p0.lineExact
     ? round(p0.lineExact / pt)
@@ -389,7 +395,6 @@ function textElement(
     note(ctx, 'text.bullet', 'approx', name)
   if (bullet === 'number' && (p0.bullet?.numType ?? 'arabicPeriod') !== 'arabicPeriod')
     note(ctx, 'text.numbering', 'approx', name)
-  if (source.some((p) => (p.level ?? 0) > 0)) note(ctx, 'text.list-level', 'approx', name)
   const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
   if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx', name)
   if (body.wrap === false) note(ctx, 'text.no-wrap', 'approx', name)
@@ -411,7 +416,7 @@ function textElement(
     width: round(width),
     height: round(height),
     ...base,
-    align: p0.align ?? 'left',
+    align: boxAlign,
     lineHeight: round(lineHeight * (1 - (body.lnSpcReduction ?? 0))),
     autoHeight,
     ...(!autoHeight && anchor !== 'top' ? { verticalAlign: anchor } : {}),
@@ -421,7 +426,27 @@ function textElement(
   })
   const link = textLink(body, ctx)
   if (link) el.link = link
-  el.paragraphs = paragraphs.map((line) => ({ runs: line.map((r) => ({ ...r })) }))
+  // each paragraph's own alignment, spacing and level (schema 3); a soft break keeps
+  // the spacing on the outer ends of its pptx paragraph
+  const scale = body.fontScale ?? 1
+  const spacing = (pts: number | undefined, pct: number | undefined, line: RunStyle[]) => {
+    const size = line[0]?.fontSize ?? base.fontSize
+    const px = pts ? pts * 2 * scale : pct ? (pct / 100) * 1.2 * size : 0
+    return px > 0 ? round(px) : undefined
+  }
+  el.paragraphs = paragraphs.map((line, i) => {
+    const p = source[i]!
+    const { first, last } = edges[i]!
+    const before = first ? spacing(p.spaceBefore, p.spaceBeforePct, line) : undefined
+    const after = last ? spacing(p.spaceAfter, p.spaceAfterPct, line) : undefined
+    return {
+      align: p.align ?? 'left',
+      ...(before ? { spaceBefore: before } : {}),
+      ...(after ? { spaceAfter: after } : {}),
+      ...(p.level ? { level: Math.min(8, p.level) } : {}),
+      runs: line.map((r) => ({ ...r })),
+    }
+  })
   el.text = paragraphs.map((line) => line.map((r) => r.text).join('')).join('\n')
   normalizeText(el)
   return el

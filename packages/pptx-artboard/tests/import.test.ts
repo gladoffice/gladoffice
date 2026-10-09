@@ -232,4 +232,34 @@ describe('PPTX import', () => {
     const geometry = (again.deck.slides[0]!.elements[0] as PptxShape).customGeometry
     expect(geometry).toBeTruthy()
   })
+
+  it('pptx paragraph spacing, alignment and levels round-trip', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Paragraphs' })
+    const text = createText({
+      x: 100,
+      y: 100,
+      width: 1200,
+      height: 600,
+      fontSize: 40,
+      autoHeight: false,
+      text: 'Agenda\nResults\nDetails',
+    })
+    text.paragraphs = [
+      { runs: [{ text: 'Agenda' }], align: 'center', spaceAfter: 24 },
+      { runs: [{ text: 'Results' }], spaceBefore: 12 },
+      { runs: [{ text: 'Details' }], level: 1 },
+    ]
+    doc.pages[0]!.elements.push(text)
+    const { doc: back, report } = await importPptx((await exportPptx(doc)).bytes)
+    const t = back.pages[0]!.elements[0] as TextElement
+    expect(textParagraphs(t).map(({ runs, ...p }) => p)).toEqual([
+      { align: 'center', spaceAfter: 24 },
+      { spaceBefore: 12 },
+      { level: 1 },
+    ])
+    const codes = report.items.map((i) => i.code)
+    expect(codes).not.toContain('text.paragraph-spacing')
+    expect(codes).not.toContain('text.paragraph-align')
+    expect(codes).not.toContain('text.list-level')
+  })
 })

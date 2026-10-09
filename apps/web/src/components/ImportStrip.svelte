@@ -2,7 +2,7 @@
 <!-- What opening a .pptx found, above the Slides editor (docs/spec/editors.md). -->
 <script lang="ts">
   import { icon } from '../icons'
-  import { importStrip } from '../import-report'
+  import { importStrip, readableList } from '../import-report'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { reopenSlides, type Tab } from '../lib/workspace.svelte'
 
@@ -10,9 +10,7 @@
   const strip = $derived(importStrip(tab.importSummary))
   let open = $state(false)
   let closed = $state(false)
-  // conjunction lists separate items in every language ("1, 3 and 5", "1、3和5")
-  const list = (items: string[]) =>
-    new Intl.ListFormat(currentLang(), { type: 'conjunction' }).format(items)
+  const list = (items: string[]) => readableList(currentLang(), items)
 </script>
 
 {#if strip && !closed}

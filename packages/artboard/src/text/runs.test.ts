@@ -41,7 +41,9 @@ describe('text runs', () => {
       },
     ])
     expect(el.text).toBe('Hello world')
-    expect(el.paragraphs).toEqual([{ runs: [{ text: 'Hello', fontWeight: 700 }, { text: ' world' }] }])
+    expect(el.paragraphs).toEqual([
+      { runs: [{ text: 'Hello', fontWeight: 700 }, { text: ' world' }] },
+    ])
 
     setParagraphs(el, [{ runs: [{ text: 'plain', color: '#111111' }] }, { runs: [] }])
     expect(el.text).toBe('plain\n')
@@ -55,7 +57,10 @@ describe('text runs', () => {
       { runs: [{ text: 'b', color: '#ff0000', italic: true }] },
     ])
     expect(el.color).toBe('#ff0000')
-    expect(el.paragraphs).toEqual([{ runs: [{ text: 'a' }] }, { runs: [{ text: 'b', italic: true }] }])
+    expect(el.paragraphs).toEqual([
+      { runs: [{ text: 'a' }] },
+      { runs: [{ text: 'b', italic: true }] },
+    ])
   })
 
   it('styling a selection changes only its runs', () => {
@@ -109,7 +114,9 @@ describe('text runs', () => {
     const el = text('Hello world')
     styleRange(el, 0, 5, { fontWeight: 700, color: '#ff0000' })
     clearRunStyles(el, ['color'])
-    expect(el.paragraphs).toEqual([{ runs: [{ text: 'Hello', fontWeight: 700 }, { text: ' world' }] }])
+    expect(el.paragraphs).toEqual([
+      { runs: [{ text: 'Hello', fontWeight: 700 }, { text: ' world' }] },
+    ])
     clearRunStyles(el)
     expect(el.paragraphs).toBeUndefined()
     expect(el.text).toBe('Hello world')

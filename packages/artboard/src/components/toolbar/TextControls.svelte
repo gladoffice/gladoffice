@@ -32,6 +32,7 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import SliderRow from './SliderRow.svelte'
+  import { alignBox } from '../../text/runs'
   import { clearFormatting, shownStyle, styleText, toggleText } from './textStyle'
 
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
@@ -146,7 +147,9 @@
 <IconBtn
   label="{t('Text align')}: {t(tx.align)} {t('(click to cycle)')}"
   onclick={() =>
-    set({ align: ALIGN_ORDER[(ALIGN_ORDER.indexOf(tx.align) + 1) % ALIGN_ORDER.length] })}
+    update((el) =>
+      alignBox(el, ALIGN_ORDER[(ALIGN_ORDER.indexOf(tx.align) + 1) % ALIGN_ORDER.length]),
+    )}
 >
   <Icon icon={ALIGN_ICONS[tx.align]} size={15} />
 </IconBtn>
