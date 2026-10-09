@@ -158,7 +158,7 @@ export default {
   importTables: 'الجداول (أصبحت الآن مجموعات من الأشكال)',
   importAnimations: 'الرسوم المتحركة',
   importSlides: 'الانتقالات وإعدادات الشرائح',
-  importObjects: 'المخططات والكائنات الأخرى (غير معروضة)',
+  importObjects: 'المخططات (أصبحت الآن صورًا) والكائنات غير المدعومة',
   compat_chart: 'المخططات',
   compat_smartart: 'SmartArt',
   compat_ole: 'الكائنات المضمّنة',

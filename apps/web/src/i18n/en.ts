@@ -160,7 +160,7 @@ export const en = {
   importTables: 'Tables (now groups of shapes)',
   importAnimations: 'Animations',
   importSlides: 'Transitions and slide settings',
-  importObjects: 'Charts and other objects (not shown)',
+  importObjects: 'Charts (now pictures) and unsupported objects',
   compat_chart: 'charts',
   compat_smartart: 'SmartArt',
   compat_ole: 'embedded objects',

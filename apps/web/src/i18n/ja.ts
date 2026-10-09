@@ -164,7 +164,7 @@ export default {
   importTables: '表（現在は図形のグループ）',
   importAnimations: 'アニメーション',
   importSlides: '画面切り替えとスライドの設定',
-  importObjects: 'グラフなどのオブジェクト（表示されません）',
+  importObjects: 'グラフ（現在は画像）とサポートされていないオブジェクト',
   compat_chart: 'グラフ',
   compat_smartart: 'SmartArt',
   compat_ole: '埋め込みオブジェクト',

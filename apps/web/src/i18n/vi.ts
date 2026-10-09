@@ -162,7 +162,7 @@ export default {
   importTables: 'Bảng (nay là nhóm hình dạng)',
   importAnimations: 'Hoạt ảnh',
   importSlides: 'Chuyển tiếp và cài đặt slide',
-  importObjects: 'Biểu đồ và các đối tượng khác (không hiển thị)',
+  importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
   compat_chart: 'biểu đồ',
   compat_smartart: 'SmartArt',
   compat_ole: 'đối tượng nhúng',

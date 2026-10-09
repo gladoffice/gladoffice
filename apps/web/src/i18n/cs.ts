@@ -163,7 +163,7 @@ export default {
   importTables: 'Tabulky (nyní skupiny tvarů)',
   importAnimations: 'Animace',
   importSlides: 'Přechody a nastavení snímků',
-  importObjects: 'Grafy a další objekty (nezobrazeno)',
+  importObjects: 'Grafy (nyní obrázky) a nepodporované objekty',
   compat_chart: 'grafy',
   compat_smartart: 'SmartArt',
   compat_ole: 'vložené objekty',

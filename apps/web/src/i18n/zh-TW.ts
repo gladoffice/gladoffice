@@ -153,7 +153,7 @@ export default {
   importTables: '表格（現為圖案群組）',
   importAnimations: '動畫',
   importSlides: '轉場與投影片設定',
-  importObjects: '圖表與其他物件（不顯示）',
+  importObjects: '圖表（現為圖片）與不支援的物件',
   compat_chart: '圖表',
   compat_smartart: 'SmartArt',
   compat_ole: '內嵌物件',

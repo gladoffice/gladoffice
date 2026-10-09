@@ -163,7 +163,7 @@ export default {
   importTables: '표(이제 도형 그룹)',
   importAnimations: '애니메이션',
   importSlides: '화면 전환 및 슬라이드 설정',
-  importObjects: '차트 및 기타 개체(표시되지 않음)',
+  importObjects: '차트(이제 그림) 및 지원되지 않는 개체',
   compat_chart: '차트',
   compat_smartart: 'SmartArt',
   compat_ole: '포함된 개체',

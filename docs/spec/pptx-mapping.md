@@ -264,13 +264,13 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
 
 ### Charts, SmartArt, OLE, media, unknown objects
 
-| pptx                      | Engine source                                                                                             | Class                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Chart                     | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (c) hard trigger                                                                     |
-| SmartArt                  | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (c) hard trigger. Opening anyway imports `previewShapes` as a locked group (approx). |
-| OLE object                | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (c) hard trigger. Opening anyway imports the preview picture (approx).               |
-| Other visible passthrough | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                     |
-| Ink                       | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                               |
+| pptx                      | Engine source                                                                                             | Class                                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Chart                     | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (c) hard trigger. Opened in the new Slides anyway, a chart the render tree draws becomes an SVG picture (`chart-svg.ts`, approx) |
+| SmartArt                  | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (c) hard trigger. Opening anyway imports `previewShapes` as a locked group (approx).                                             |
+| OLE object                | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (c) hard trigger. Opening anyway imports the preview picture (approx).                                                           |
+| Other visible passthrough | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                 |
+| Ink                       | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                           |
 
 ### Animations
 

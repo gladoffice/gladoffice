@@ -169,7 +169,7 @@ export default {
   importTables: 'Tabellen (jetzt Formengruppen)',
   importAnimations: 'Animationen',
   importSlides: 'Übergänge und Folieneinstellungen',
-  importObjects: 'Diagramme und andere Objekte (nicht angezeigt)',
+  importObjects: 'Diagramme (jetzt Bilder) und nicht unterstützte Objekte',
   compat_chart: 'Diagramme',
   compat_smartart: 'SmartArt',
   compat_ole: 'eingebettete Objekte',

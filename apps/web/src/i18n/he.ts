@@ -157,7 +157,7 @@ export default {
   importTables: 'טבלאות (כעת קבוצות של צורות)',
   importAnimations: 'הנפשות',
   importSlides: 'מעברים והגדרות שקופית',
-  importObjects: 'תרשימים ואובייקטים אחרים (לא מוצגים)',
+  importObjects: 'תרשימים (כעת תמונות) ואובייקטים שאינם נתמכים',
   compat_chart: 'תרשימים',
   compat_smartart: 'SmartArt',
   compat_ole: 'אובייקטים מוטמעים',

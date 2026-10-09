@@ -163,7 +163,7 @@ export default {
   importTables: 'Tabel (sekarang berupa grup bentuk)',
   importAnimations: 'Animasi',
   importSlides: 'Transisi dan pengaturan slide',
-  importObjects: 'Bagan dan objek lain (tidak ditampilkan)',
+  importObjects: 'Bagan (sekarang berupa gambar) dan objek yang tidak didukung',
   compat_chart: 'bagan',
   compat_smartart: 'SmartArt',
   compat_ole: 'objek tersemat',

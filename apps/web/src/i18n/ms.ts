@@ -164,7 +164,7 @@ export default {
   importTables: 'Jadual (kini kumpulan bentuk)',
   importAnimations: 'Animasi',
   importSlides: 'Peralihan dan tetapan slaid',
-  importObjects: 'Carta dan objek lain (tidak dipaparkan)',
+  importObjects: 'Carta (kini gambar) dan objek yang tidak disokong',
   compat_chart: 'carta',
   compat_smartart: 'SmartArt',
   compat_ole: 'objek terbenam',
