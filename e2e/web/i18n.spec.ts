@@ -143,6 +143,36 @@ test('switching language updates an in-page editor live', async ({ page }) => {
   await expect(code.locator('.cm-content')).toContainText('still here')
 })
 
+test('Sheets chrome follows language and theme live', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await page.evaluate(() => ((window as Window & { gladofficeMarker?: number }).gladofficeMarker = 1))
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const tabs = frame.locator('.ribbon-tabs')
+  await expect(tabs.getByRole('button', { name: 'Home', exact: true })).toBeVisible()
+  await tabs.getByRole('button', { name: 'Data', exact: true }).click()
+  await expect(frame.locator('[data-ribbon-body] [aria-label="Sort & Filter"]')).toBeVisible()
+  await chooseLanguage(page, 'Français')
+  await expect(frame.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
+  await expect(tabs.getByRole('button', { name: 'Accueil', exact: true })).toBeVisible()
+  // The open tab and its band stay where they were, now in French.
+  await expect(tabs.getByRole('button', { name: 'Données', exact: true })).toHaveClass(/active/)
+  await expect(frame.locator('[data-ribbon-body] [aria-label="Trier et filtrer"]')).toBeVisible()
+  await expect(frame.locator('html')).toHaveAttribute('lang', 'fr-FR')
+  expect(
+    await page.evaluate(() => (window as Window & { gladofficeMarker?: number }).gladofficeMarker),
+  ).toBe(1)
+  const header = frame.locator('.excel-header')
+  const light = await header.evaluate((node) => getComputedStyle(node).backgroundColor)
+  await page.locator('#theme-button').click()
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect
+    .poll(() => header.evaluate((node) => getComputedStyle(node).backgroundColor))
+    .not.toBe(light)
+})
+
 test.describe('a German browser', () => {
   test.use({ locale: 'de-DE', colorScheme: 'light' })
 
