@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'Ngắt dòng tự động',
   preview: 'Xem trước',
+  find: 'Tìm',
+  syntax: 'Cú pháp',
+  plainText: 'Văn bản thuần',
+  position: 'Dòng {line}, Cột {col}',
   previewOf: 'Xem trước {name}',
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải là tệp văn bản UTF-8 hoặc UTF-16 nên không thể chỉnh sửa tại đây.',

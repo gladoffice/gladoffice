@@ -24,6 +24,19 @@
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做 |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                 |
 
+## 功能对照（2026-10-09 审计）
+
+原版（GenOffice、gladoffice-pdf、artboard）每项用户可见功能的对照见 [`docs/spec/parity/`](docs/spec/parity/README.md)。规则：原有功能默认保留；确实没必要的可以去掉，但必须在表里写明理由；每个功能尽量有测试，修复或重写时一并补测试。
+
+- [ ] 回归，优先修复（README「Fix first」）：
+  - Design：生成多尺寸副本、⌘K、File 菜单、导出走平台保存（Claude）
+  - Docs：比较文档；打印、导出 HTML、偏好设置、快捷键这几项缺入口；缩放快捷键（Codex，6b 时一并处理）
+  - Slides 兼容模式：浏览器桥缺 12 个方法（Codex）
+  - PDF：GenOffice 独有的 28 项（Codex）
+  - 离线：PWA 缺 .oab 关联，缺持久化存储申请（Claude）
+- [ ] 补测试：「present」但 Test=`none` 的功能（Docs 74、Sheets 38、Slides 33、PDF 17、外壳与设计 24、Code 5）
+- [ ] 所有者审阅各表 `drop?` 项
+
 ## 阶段 0 明细
 
 - [x] 打 tag `legacy-web-v0`，建分支 `next`

@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'Bungkus baris',
   preview: 'Pratinjau',
+  find: 'Cari',
+  syntax: 'Sintaks',
+  plainText: 'Teks biasa',
+  position: 'Baris {line}, Kol {col}',
   previewOf: 'Pratinjau {name}',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan file teks dalam UTF-8 atau UTF-16, sehingga tidak dapat diedit di sini.',

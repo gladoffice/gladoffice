@@ -6,20 +6,26 @@
   import { locale, t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import type { TemplateSearch } from '../search/templateSearch'
-  import { chroma, hue, luminance } from '../utils/color'
-  import { catalogLanguages, languageName, rankByLanguage } from '../utils/lang'
+  import { rankByLanguage } from '../utils/lang'
+  import {
+    DEFAULT_TEMPLATE_VIEW,
+    TEMPLATE_FACETS,
+    filterByFacets,
+    type TemplateView,
+  } from './facets'
   import { getCatalogSearch, prefetchCatalogSearch } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
 
   /**
-   * The full template gallery: category list, search, orientation / language / color /
-   * photo / author filters and an endlessly growing grid of cards.
+   * The full template gallery: category list, search, the host's choice of facet
+   * filters (see facets.ts) and an endlessly growing grid of cards.
    */
   let {
     library,
     onOpen,
     category = $bindable(),
     query = $bindable(''),
+    view = DEFAULT_TEMPLATE_VIEW,
   }: {
     library: TemplateLibrary
     /** open the template as a new design (the host decides how) */
@@ -28,80 +34,32 @@
     category?: string
     /** search text (bind it to keep it in the host's URL) */
     query?: string
+    /** which facets filter the gallery and badge the cards */
+    view?: TemplateView
   } = $props()
-
-  type Orientation = 'all' | 'portrait' | 'landscape' | 'square'
-
-  const ORIENTATION_LABELS: Record<Orientation, string> = {
-    all: 'All',
-    portrait: 'Portrait',
-    landscape: 'Landscape',
-    square: 'Square',
-  }
 
   const index = $derived(library.index)
   const byId = $derived(new Map(index.map((tpl) => [tpl.id, tpl])))
   const categories = $derived(library.categories ?? [...new Set(index.map((tpl) => tpl.category))])
   const categoryName = (id: string) => t(library.categoryLabel?.(id) ?? id)
 
-  /** Distinct template authors, most recent first */
-  const authors = $derived(
-    Array.from(new Set(index.map((tpl) => tpl.author).filter((a): a is string => !!a))).sort(
-      (a, b) => b.localeCompare(a),
-    ),
-  )
-
-  const languages = $derived(catalogLanguages(index))
-
-  const isHue = (c: string, from: number, to: number) => {
-    if (chroma(c) < 0.2) return false
-    const h = hue(c)
-    return from < to ? h >= from && h < to : h >= from || h < to
-  }
-
-  /** Color families for the palette filter (swatches show template colors, not chrome) */
-  const COLOR_FILTERS: {
-    id: string
-    label: string
-    swatch: string
-    test: (c: string) => boolean
-  }[] = [
-    { id: 'red', label: 'Red', swatch: '#e5383b', test: (c) => isHue(c, 345, 15) },
-    { id: 'orange', label: 'Orange', swatch: '#f77f00', test: (c) => isHue(c, 15, 42) },
-    { id: 'yellow', label: 'Yellow', swatch: '#fcbf49', test: (c) => isHue(c, 42, 68) },
-    { id: 'green', label: 'Green', swatch: '#2a9d8f', test: (c) => isHue(c, 68, 165) },
-    { id: 'teal', label: 'Teal', swatch: '#00b4d8', test: (c) => isHue(c, 165, 200) },
-    { id: 'blue', label: 'Blue', swatch: '#3a86ff', test: (c) => isHue(c, 200, 250) },
-    { id: 'purple', label: 'Purple', swatch: '#8338ec', test: (c) => isHue(c, 250, 290) },
-    { id: 'pink', label: 'Pink', swatch: '#ff5d8f', test: (c) => isHue(c, 290, 345) },
-    {
-      id: 'black',
-      label: 'Black',
-      swatch: '#111318',
-      test: (c) => luminance(c) < 0.16 && chroma(c) < 0.2,
-    },
-    {
-      id: 'white',
-      label: 'White',
-      swatch: '#ffffff',
-      test: (c) => luminance(c) > 0.9 && chroma(c) < 0.12,
-    },
-  ]
-
   const PAGE = 48
 
-  function orientationOf(meta: TemplateMeta): Orientation {
-    const r = meta.width / meta.height
-    if (r > 1.05) return 'landscape'
-    if (r < 0.95) return 'portrait'
-    return 'square'
-  }
-
-  let orientation = $state<Orientation>('all')
-  let author = $state('all')
-  let lang = $state('mine')
-  let color = $state<string | null>(null)
-  let noPhotos = $state(false)
+  /** The facets this host shows, with their choices for the current catalogue */
+  const filters = $derived(
+    view.filters
+      .map((id) => TEMPLATE_FACETS[id])
+      .filter((facet) => !!facet?.filter)
+      .map((facet) => ({
+        id: facet!.id,
+        filter: facet!.filter!,
+        options: facet!.filter!.options(index, locale.current),
+      }))
+      .filter(({ filter, options }) => options.length >= (filter.minOptions ?? 2)),
+  )
+  // each facet starts at its "no filter" choice
+  let choices = $state<Record<string, string>>({})
+  const choice = (id: string) => choices[id] ?? TEMPLATE_FACETS[id]?.filter?.any ?? ''
 
   // the multilingual index (several MB) loads only once the user searches
   let engine = $state.raw<TemplateSearch | null>(null)
@@ -129,16 +87,12 @@
         .filter((meta): meta is TemplateMeta => !!meta)
     }
     if (category) list = list.filter((meta) => meta.category === category)
-    if (orientation !== 'all') list = list.filter((meta) => orientationOf(meta) === orientation)
-    if (author !== 'all') list = list.filter((meta) => meta.author === author)
-    if (lang !== 'mine' && lang !== 'all') list = list.filter((meta) => meta.lang === lang)
-    if (color) {
-      const f = COLOR_FILTERS.find((c) => c.id === color)!
-      list = list.filter((meta) => meta.palette.some(f.test))
-    }
-    if (noPhotos) list = list.filter((meta) => !meta.photos)
+    list = filterByFacets(
+      list,
+      Object.fromEntries(filters.map(({ id }) => [id, choice(id)])),
+    )
     // relevance order while searching; otherwise designs in the user's language first
-    if (!query.trim() && lang === 'mine') list = rankByLanguage(list, locale.current)
+    if (!query.trim() && choice('language') === 'mine') list = rankByLanguage(list, locale.current)
     return list
   })
 
@@ -227,77 +181,76 @@
             </button>
           {/if}
         </div>
-        <div class="flex rounded-xl bg-ink-100 p-0.5">
-          {#each ['all', 'portrait', 'landscape', 'square'] as const as o (o)}
-            <button
-              type="button"
-              onclick={() => (orientation = o)}
-              aria-pressed={orientation === o}
-              class="rounded-lg px-3 py-2 text-xs font-semibold {orientation === o
-                ? 'bg-surface text-ink-900 shadow-sm'
-                : 'text-ink-500'}"
-            >
-              {t(ORIENTATION_LABELS[o])}
-            </button>
-          {/each}
-        </div>
+        {#each filters.filter(({ filter }) => filter.control === 'segmented') as { id, filter, options } (id)}
+          <div class="flex rounded-xl bg-ink-100 p-0.5" role="group" aria-label={t(filter.label)}>
+            {#each options as option (option.value)}
+              <button
+                type="button"
+                onclick={() => (choices[id] = option.value)}
+                aria-pressed={choice(id) === option.value}
+                class="rounded-lg px-3 py-2 text-xs font-semibold {choice(id) === option.value
+                  ? 'bg-surface text-ink-900 shadow-sm'
+                  : 'text-ink-500'}"
+              >
+                {option.raw ? option.label : t(option.label)}
+              </button>
+            {/each}
+          </div>
+        {/each}
       </div>
 
-      <!-- secondary filters -->
+      <!-- other filters, in the host's order -->
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <select
-          bind:value={lang}
-          aria-label={t('Language of the design')}
-          class="rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
-        >
-          <option value="mine">{t('My language first')}</option>
-          <option value="all">{t('All languages')}</option>
-          {#each languages as { code, count } (code)}
-            <option value={code}>{languageName(code, locale.current)} ({count})</option>
-          {/each}
-        </select>
-
-        <div
-          class="flex items-center gap-1 rounded-xl border border-ink-200 px-2 py-1.5"
-          role="group"
-          aria-label={t('Color')}
-        >
-          {#each COLOR_FILTERS as c (c.id)}
-            <button
-              type="button"
-              title={t(c.label)}
-              aria-label={t(c.label)}
-              aria-pressed={color === c.id}
-              onclick={() => (color = color === c.id ? null : c.id)}
-              class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {color ===
-              c.id
-                ? 'scale-110 ring-2 ring-brand-500 ring-offset-1'
-                : 'border-ink-200'}"
-              style:background={c.swatch}
-            ></button>
-          {/each}
-        </div>
-
-        <label
-          class="flex cursor-pointer items-center gap-2 rounded-xl border border-ink-200 px-3 py-2 text-xs font-medium text-ink-700"
-        >
-          <input type="checkbox" bind:checked={noPhotos} class="accent-brand-600" />
-          {t('No photos needed')}
-        </label>
-
-        {#if authors.length > 1}
-          <select
-            bind:value={author}
-            aria-label={t('Made with')}
-            title={t('Made with')}
-            class="ml-auto rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs text-ink-500 outline-none focus:border-brand-400"
-          >
-            <option value="all">{t('Made with: any model')}</option>
-            {#each authors as a (a)}
-              <option value={a}>{a}</option>
-            {/each}
-          </select>
-        {/if}
+        {#each filters.filter(({ filter }) => filter.control !== 'segmented') as { id, filter, options } (id)}
+          {#if filter.control === 'select'}
+            <select
+              value={choice(id)}
+              onchange={(event) => (choices[id] = event.currentTarget.value)}
+              aria-label={t(filter.label)}
+              title={t(filter.label)}
+              class="rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
+            >
+              {#each options as option (option.value)}
+                <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
+              {/each}
+            </select>
+          {:else if filter.control === 'swatches'}
+            <div
+              class="flex items-center gap-1 rounded-xl border border-ink-200 px-2 py-1.5"
+              role="group"
+              aria-label={t(filter.label)}
+            >
+              {#each options as option (option.value)}
+                <button
+                  type="button"
+                  title={t(option.label)}
+                  aria-label={t(option.label)}
+                  aria-pressed={choice(id) === option.value}
+                  onclick={() => (choices[id] = choice(id) === option.value ? filter.any : option.value)}
+                  class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {choice(
+                    id,
+                  ) === option.value
+                    ? 'scale-110 ring-2 ring-brand-500 ring-offset-1'
+                    : 'border-ink-200'}"
+                  style:background={option.swatch}
+                ></button>
+              {/each}
+            </div>
+          {:else if filter.control === 'toggle'}
+            <label
+              class="flex cursor-pointer items-center gap-2 rounded-xl border border-ink-200 px-3 py-2 text-xs font-medium text-ink-700"
+            >
+              <input
+                type="checkbox"
+                checked={choice(id) !== filter.any}
+                onchange={(event) =>
+                  (choices[id] = event.currentTarget.checked ? options[0]!.value : filter.any)}
+                class="accent-brand-600"
+              />
+              {t(options[0]!.label)}
+            </label>
+          {/if}
+        {/each}
       </div>
 
       <!-- small screens: categories as chips -->
@@ -320,7 +273,7 @@
         {#if results.length}
           <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {#each results.slice(0, shown) as meta (meta.id)}
-              <TemplateCard {meta} {library} {onOpen} />
+              <TemplateCard {meta} {library} {onOpen} badges={view.badges} />
             {/each}
           </div>
           {#if shown < results.length}

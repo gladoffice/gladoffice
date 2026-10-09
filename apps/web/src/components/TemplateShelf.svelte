@@ -16,6 +16,7 @@
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme } from '../lib/theme.svelte'
   import { createTab } from '../lib/workspace.svelte'
+  import { templateView } from '../template-view'
 
   // One template from each of the most used categories.
   const categories = [
@@ -55,6 +56,7 @@
     onOpen={open}
     total={templateLibrary.index.length}
     onSeeAll={seeAll}
+    badges={templateView.badges}
   />
 </section>
 
@@ -73,7 +75,7 @@
   </div>
   {#if galleryOpen}
     <div class="gladoffice-artboard template-gallery-body">
-      <TemplateGallery library={templateLibrary} onOpen={open} />
+      <TemplateGallery library={templateLibrary} onOpen={open} view={templateView} />
     </div>
   {/if}
 </dialog>

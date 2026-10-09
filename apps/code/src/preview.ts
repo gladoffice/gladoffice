@@ -22,10 +22,13 @@ const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" c
 const markdownStyle =
   '<style>body{font:15px/1.6 system-ui,sans-serif;margin:16px;color:#242424;background:#fff}img{max-width:100%}pre{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}</style>'
 
+// YAML (---) or TOML (+++) front matter at the very top is metadata, not text.
+const frontMatter = /^\uFEFF?(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(\r?\n|$)/
+
 /** A complete document for the preview frame's srcdoc. */
 export function previewDocument(kind: 'markdown' | 'html', text: string): string {
   if (kind === 'html') return `<!doctype html>${head}${text}`
-  const html = DOMPurify.sanitize(marked.parse(text, { async: false }))
+  const html = DOMPurify.sanitize(marked.parse(text.replace(frontMatter, ''), { async: false }))
   return `<!doctype html><html><head>${head}${markdownStyle}</head><body>${html}</body></html>`
 }
 

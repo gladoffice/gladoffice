@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'ตัดบรรทัดอัตโนมัติ',
   preview: 'ตัวอย่าง',
+  find: 'ค้นหา',
+  syntax: 'ไวยากรณ์',
+  plainText: 'ข้อความธรรมดา',
+  position: 'บรรทัด {line}, คอลัมน์ {col}',
   previewOf: 'ตัวอย่างของ {name}',
   editorLabel: 'ข้อความของ {name}',
   notText: '“{name}” ไม่ใช่ไฟล์ข้อความแบบ UTF-8 หรือ UTF-16 จึงแก้ไขที่นี่ไม่ได้',

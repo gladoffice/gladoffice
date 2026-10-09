@@ -55,7 +55,7 @@
 
 <footer class="status-bar" oncontextmenu={openStats}>
   <div class="status-left">
-    <span class="status-msg">{s.statusMessage}</span>
+    <span class="status-msg" role="status" aria-live="polite">{s.statusMessage}</span>
   </div>
   <div class="status-right">
     <!-- One-of-N view switcher: a radiogroup, not a second set of View-tab buttons. -->

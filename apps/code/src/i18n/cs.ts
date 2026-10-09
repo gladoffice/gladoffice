@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'Zalamovat řádky',
   preview: 'Náhled',
+  find: 'Najít',
+  syntax: 'Syntaxe',
+  plainText: 'Prostý text',
+  position: 'Řádek {line}, sl. {col}',
   previewOf: 'Náhled souboru {name}',
   editorLabel: 'Text souboru {name}',
   notText:

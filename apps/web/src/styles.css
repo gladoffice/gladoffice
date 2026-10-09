@@ -1032,3 +1032,9 @@ h2 {
   overflow: auto;
   padding: 0 20px 20px;
 }
+/* Keyboard shortcuts mean nothing on touch screens. */
+@media (hover: none) and (pointer: coarse) {
+  .keyboard-hint {
+    display: none;
+  }
+}

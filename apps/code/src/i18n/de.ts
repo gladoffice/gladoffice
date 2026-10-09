@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'Zeilen umbrechen',
   preview: 'Vorschau',
+  find: 'Suchen',
+  syntax: 'Syntax',
+  plainText: 'Nur Text',
+  position: 'Zeile {line}, Spalte {col}',
   previewOf: 'Vorschau von {name}',
   editorLabel: 'Text von {name}',
   notText:

@@ -393,6 +393,7 @@ export default {
   Category: 'קטגוריה',
   'All categories': 'כל הקטגוריות',
   'Language of the design': 'שפת העיצוב',
+  Orientation: 'כיוון',
   'My language first': 'השפה שלי קודם',
   'All languages': 'כל השפות',
   'No templates match “{query}”.': 'אין תבניות התואמות “{query}”.',

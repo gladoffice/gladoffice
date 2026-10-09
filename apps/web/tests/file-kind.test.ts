@@ -55,6 +55,7 @@ describe('file routing', () => {
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.oab')
+    expect(fileKind('poster.oab')).toBe('design')
   })
 })
 

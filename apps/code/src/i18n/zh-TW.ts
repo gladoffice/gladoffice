@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: '自動換行',
   preview: '預覽',
+  find: '尋找',
+  syntax: '語法',
+  plainText: '純文字',
+  position: '行 {line}，欄 {col}',
   previewOf: '{name} 的預覽',
   editorLabel: '{name} 的文字',
   notText: '「{name}」不是 UTF-8 或 UTF-16 編碼的文字檔，因此無法在此編輯。',

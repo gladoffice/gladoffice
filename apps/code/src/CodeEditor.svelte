@@ -12,11 +12,18 @@
     lineNumbers,
   } from '@codemirror/view'
   import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
-  import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
+  import {
+    highlightSelectionMatches,
+    openSearchPanel,
+    search,
+    searchKeymap,
+  } from '@codemirror/search'
   import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language'
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
-  import { loadSyntax, syntaxFor } from './languages'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import type { TextEncodingName } from '@gladoffice/platform'
+  import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import { previewDocument, previewKindFor, svgImageUrl } from './preview'
   import { codeHighlight, codeTheme } from './theme'
   import { translate, type CodeKey, type CodeStrings } from './strings'
@@ -25,6 +32,8 @@
   let {
     text,
     name,
+    encoding,
+    bom,
     lang,
     strings,
     onEdit,
@@ -35,6 +44,8 @@
   }: {
     text: string
     name: string
+    encoding: TextEncodingName
+    bom: boolean
     lang: string
     strings: CodeStrings
     onEdit: (text: string) => void
@@ -51,6 +62,15 @@
   let wrap = $state(false)
   let showPreview = $state(previewKind !== null)
   let current = $state(initialText)
+  let syntax = $state<Syntax>(untrack(() => syntaxFor(name)))
+  let line = $state(1)
+  let column = $state(1)
+  const lineEndings = /\r\n/.test(initialText) ? 'CRLF' : 'LF'
+  const encodingName = untrack(
+    () =>
+      ({ 'utf-8': 'UTF-8', 'utf-16le': 'UTF-16 LE', 'utf-16be': 'UTF-16 BE' })[encoding] +
+      (bom ? ' BOM' : ''),
+  )
   let host: HTMLDivElement
   let view: EditorView | undefined
   const wrapping = new Compartment()
@@ -99,6 +119,12 @@
           language.of([]),
           labels.of(EditorView.contentAttributes.of({ 'aria-label': t('editorLabel', { name }) })),
           EditorView.updateListener.of((update) => {
+            if (update.selectionSet || update.docChanged) {
+              const head = update.state.selection.main.head
+              const at = update.state.doc.lineAt(head)
+              line = at.number
+              column = head - at.from + 1
+            }
             if (!update.docChanged) return
             // sliceDoc joins lines with the document's own line separator.
             current = update.state.sliceDoc()
@@ -108,11 +134,22 @@
       }),
     })
     onView(view)
-    void loadSyntax(syntaxFor(name), name).then((extension) => {
-      if (extension && view) view.dispatch({ effects: language.reconfigure(extension) })
-    })
     return () => view?.destroy()
   })
+
+  // Each language pack loads on demand; a later choice wins over a slow load.
+  $effect(() => {
+    const chosen = syntax
+    let stale = false
+    void loadSyntax(chosen, name).then((extension) => {
+      if (!stale) view?.dispatch({ effects: language.reconfigure(extension ?? []) })
+    })
+    return () => (stale = true)
+  })
+
+  function find(): void {
+    if (view) openSearchPanel(view)
+  }
 
   $effect(() => {
     view?.dispatch({ effects: wrapping.reconfigure(wrap ? EditorView.lineWrapping : []) })
@@ -128,12 +165,51 @@
 <div class="gladoffice-code">
   <div class="code-toolbar">
     <FileMenu {lang} {onOpen} {onSave} {onSaveAs} />
-    <label class="code-toggle"><input type="checkbox" bind:checked={wrap} /> {t('wrap')}</label>
-    {#if previewKind}
-      <label class="code-toggle"
-        ><input type="checkbox" bind:checked={showPreview} /> {t('preview')}</label
+    <div class="code-tools" role="group">
+      <button
+        type="button"
+        class="code-tool"
+        title={`${t('find')} (${platformShortcuts('⌘F')})`}
+        onclick={find}
       >
-    {/if}
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg
+        >
+        <span class="code-tool-label">{t('find')}</span>
+      </button>
+      <button
+        type="button"
+        class="code-tool"
+        title={t('wrap')}
+        aria-pressed={wrap}
+        onclick={() => (wrap = !wrap)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M2 4h12M2 8h9.5a2.5 2.5 0 0 1 0 5H8m0 0 2-2m-2 2 2 2M2 12h3" /></svg
+        >
+        <span class="code-tool-label">{t('wrap')}</span>
+      </button>
+      {#if previewKind}
+        <button
+          type="button"
+          class="code-tool"
+          title={t('preview')}
+          aria-pressed={showPreview}
+          onclick={() => (showPreview = !showPreview)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" /><path d="M8 2.5v11" /></svg
+          >
+          <span class="code-tool-label">{t('preview')}</span>
+        </button>
+      {/if}
+    </div>
+    <select class="code-syntax" aria-label={t('syntax')} bind:value={syntax}>
+      <option value="plain">{t('plainText')}</option>
+      {#each Object.entries(syntaxNames) as [id, label] (id)}
+        <option value={id}>{label}</option>
+      {/each}
+    </select>
   </div>
   <div class="code-body" class:split={previewKind && showPreview}>
     <div class="code-source" bind:this={host}></div>
@@ -150,5 +226,13 @@
         {/if}
       </div>
     {/if}
+  </div>
+  <div class="code-status">
+    <span>{t('position', { line, col: column })}</span>
+    <span class="code-status-end">
+      <span>{syntax === 'plain' ? t('plainText') : syntaxNames[syntax]}</span>
+      <span>{encodingName}</span>
+      <span>{lineEndings}</span>
+    </span>
   </div>
 </div>

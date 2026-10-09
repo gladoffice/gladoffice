@@ -23,6 +23,15 @@ describe('syntax and preview choice', () => {
 })
 
 describe('previews', () => {
+  it('leaves YAML front matter out of the rendered Markdown', () => {
+    const page = previewDocument('markdown', '---\ntitle: Notes\ntags: [a]\n---\n\n# Body\n')
+    expect(page).toContain('<h1>Body</h1>')
+    expect(page).not.toContain('title: Notes')
+    expect(page).not.toContain('<hr')
+    // A rule later in the text is still a rule.
+    expect(previewDocument('markdown', 'Text\n\n---\n\nMore')).toContain('<hr')
+  })
+
   it('renders Markdown without scripts or remote requests', () => {
     const page = previewDocument(
       'markdown',

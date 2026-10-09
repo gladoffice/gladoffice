@@ -4,6 +4,10 @@ import type { CodeStrings } from '../strings'
 export default {
   wrap: 'Zawijaj wiersze',
   preview: 'Podgląd',
+  find: 'Znajdź',
+  syntax: 'Składnia',
+  plainText: 'Zwykły tekst',
+  position: 'Wiersz {line}, kol. {col}',
   previewOf: 'Podgląd: {name}',
   editorLabel: 'Tekst: {name}',
   notText:

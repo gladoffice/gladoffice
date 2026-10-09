@@ -19,6 +19,7 @@
     onSeeAll,
     onCategory,
     columns = 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
+    badges,
   }: {
     title: string
     items: TemplateMeta[]
@@ -28,6 +29,8 @@
     total?: number
     onSeeAll?: () => void
     onCategory?: (category: string) => void
+    /** facet ids whose badges the cards show (default: see facets.ts) */
+    badges?: string[]
     /** grid column classes: one of the presets in this file's examples */
     columns?:
       | 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
@@ -57,7 +60,7 @@
       <div class="grid items-start gap-4 {columns}">
         {#each items as meta (meta.id)}
           <div>
-            <TemplateCard {meta} {library} {onOpen} />
+            <TemplateCard {meta} {library} {onOpen} {badges} />
             {#if onCategory}
               <button
                 type="button"

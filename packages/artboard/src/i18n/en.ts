@@ -398,6 +398,7 @@ export const en = {
   Category: 'Category',
   'All categories': 'All categories',
   'Language of the design': 'Language of the design',
+  Orientation: 'Orientation',
   'My language first': 'My language first',
   'All languages': 'All languages',
   'No templates match “{query}”.': 'No templates match “{query}”.',

@@ -5,6 +5,10 @@ import { format, type Params } from '@gladoffice/i18n'
 export const en = {
   wrap: 'Wrap lines',
   preview: 'Preview',
+  find: 'Find',
+  syntax: 'Syntax',
+  plainText: 'Plain text',
+  position: 'Ln {line}, Col {col}',
   previewOf: 'Preview of {name}',
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file in UTF-8 or UTF-16, so it cannot be edited here.',

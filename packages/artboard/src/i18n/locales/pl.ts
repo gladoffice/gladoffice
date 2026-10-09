@@ -398,6 +398,7 @@ export default {
   Category: 'Kategoria',
   'All categories': 'Wszystkie kategorie',
   'Language of the design': 'Język projektu',
+  Orientation: 'Orientacja',
   'My language first': 'Najpierw mój język',
   'All languages': 'Wszystkie języki',
   'No templates match “{query}”.': 'Żaden szablon nie pasuje do zapytania „{query}”.',

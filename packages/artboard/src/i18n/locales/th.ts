@@ -393,6 +393,7 @@ export default {
   Category: 'หมวดหมู่',
   'All categories': 'ทุกหมวดหมู่',
   'Language of the design': 'ภาษาของดีไซน์',
+  Orientation: 'การวางแนว',
   'My language first': 'ภาษาของฉันก่อน',
   'All languages': 'ทุกภาษา',
   'No templates match “{query}”.': 'ไม่มีเทมเพลตที่ตรงกับ “{query}”',

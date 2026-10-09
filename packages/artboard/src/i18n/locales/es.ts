@@ -398,6 +398,7 @@ export default {
   Category: 'Categoría',
   'All categories': 'Todas las categorías',
   'Language of the design': 'Idioma del diseño',
+  Orientation: 'Orientación',
   'My language first': 'Mi idioma primero',
   'All languages': 'Todos los idiomas',
   'No templates match “{query}”.': 'Ninguna plantilla coincide con “{query}”.',

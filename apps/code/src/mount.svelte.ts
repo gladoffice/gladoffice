@@ -34,6 +34,8 @@ export async function mountEditor(
   const props = $state({
     text,
     name,
+    encoding: decoded.encoding,
+    bom: decoded.bom,
     lang: context.lang,
     strings,
     onEdit(next: string) {

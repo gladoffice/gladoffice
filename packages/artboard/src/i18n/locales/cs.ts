@@ -396,6 +396,7 @@ export default {
   Category: 'Kategorie',
   'All categories': 'Všechny kategorie',
   'Language of the design': 'Jazyk návrhu',
+  Orientation: 'Orientace',
   'My language first': 'Nejdřív můj jazyk',
   'All languages': 'Všechny jazyky',
   'No templates match “{query}”.': 'Dotazu „{query}“ neodpovídají žádné šablony.',

@@ -66,19 +66,88 @@
 .code-toolbar {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 6px 10px;
+  gap: var(--space-3);
+  min-height: var(--toolbar-height);
+  padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
-  font-size: 13px;
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
 }
-.code-toggle {
+.code-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.code-tool {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
   color: var(--text-secondary);
+  font: inherit;
+  white-space: nowrap;
   cursor: pointer;
-  user-select: none;
+}
+.code-tool svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.code-tool:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.code-tool[aria-pressed='true'] {
+  border-color: var(--code-selection);
+  background: var(--code-active-line);
+  color: var(--accent-dark);
+}
+.code-tool:focus-visible,
+.code-syntax:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.code-syntax {
+  margin-inline-start: auto;
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.code-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--statusbar-height);
+  padding: 0 var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.code-status-end {
+  display: flex;
+  gap: var(--space-4);
+  overflow: hidden;
 }
 .code-body {
   flex: 1;
@@ -113,7 +182,24 @@
   max-width: 100%;
   margin: 16px auto;
 }
+@media (max-width: 560px) {
+  /* icons only; the label stays as the accessible name */
+  .code-tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .code-tool {
+    padding: 0 var(--space-2);
+  }
+}
 @media (max-width: 720px) {
+  .code-status-end > :first-child {
+    display: none;
+  }
   .code-body.split {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;

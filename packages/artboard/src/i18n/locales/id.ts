@@ -395,6 +395,7 @@ export default {
   Category: 'Kategori',
   'All categories': 'Semua kategori',
   'Language of the design': 'Bahasa desain',
+  Orientation: 'Orientasi',
   'My language first': 'Bahasa saya lebih dulu',
   'All languages': 'Semua bahasa',
   'No templates match “{query}”.': 'Tidak ada template yang cocok dengan “{query}”.',
