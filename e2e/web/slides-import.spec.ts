@@ -43,7 +43,11 @@ test('placeholder-only deck opens in the new Slides', async ({ page }) => {
   await expect(strip).toBeVisible()
   await strip.getByRole('button', { name: 'Details' }).click()
   await expect(strip.getByText('Text layout and formatting')).toBeVisible()
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('01_standard_business')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
+    '01_standard_business.pptx',
+  )
+  // slide numbers are listed with separators in every language
+  await expect(strip.getByText(/^Slides 1, 2, 3,? and 5$/)).toBeVisible()
 })
 
 test('a complex pptx opens in compatibility mode with a way back', async ({ page }) => {
