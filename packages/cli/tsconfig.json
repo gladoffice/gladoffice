@@ -12,6 +12,7 @@
     // resolve sibling source packages by path (worktree-safe, see pdf2docx/tsconfig.json)
     "paths": {
       "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],
+      "@gladoffice/markdown-docx": ["../markdown-docx/src/index.ts"],
       "@gladoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
       "@gladoffice/pdf2docx": ["../pdf2docx/src/index.ts"],
       "@gladoffice/pptx-ops": ["../pptx-ops/src/index.ts"],

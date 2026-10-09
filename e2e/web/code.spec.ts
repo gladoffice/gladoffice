@@ -2,7 +2,7 @@
 // Code & Text (docs/spec/editors.md): the plain-text editor, its previews and
 // the fallback for any text file no other editor claims.
 import { expect, test } from '@playwright/test'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -115,6 +115,24 @@ test('mermaid diagrams render as images; a broken one shows its error', async ({
     .toBeGreaterThan(50)
   await expect(preview.locator('.diagram-error')).toHaveCount(1)
   expect(foreign).toEqual([])
+})
+
+test('a Markdown file exports as a Word document', async ({ page }) => {
+  await dropFile(
+    page,
+    'report.md',
+    Buffer.from('# Quarterly report\n\n- first\n- second\n'),
+    'text/markdown',
+  )
+  const code = await editor(page, 'code')
+  const download = page.waitForEvent('download')
+  await code.locator('.gladoffice-file-menu-trigger').click()
+  await code.getByRole('menuitem', { name: /^Export as Word…/ }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('report.docx')
+  const bytes = await readFile(await file.path())
+  expect([...bytes.subarray(0, 2)]).toEqual([0x50, 0x4b])
+  expect(bytes.includes(Buffer.from('word/document.xml'))).toBe(true)
 })
 
 test('html preview cannot run scripts', async ({ page }) => {

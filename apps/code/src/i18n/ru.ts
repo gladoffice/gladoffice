@@ -9,6 +9,7 @@ export default {
   plainText: 'Обычный текст',
   position: 'Стр {line}, стлб {col}',
   print: 'Печать…',
+  exportWord: 'Экспортировать в Word…',
   diagram: 'Диаграмма',
   previewOf: 'Предпросмотр: {name}',
   editorLabel: 'Текст: {name}',

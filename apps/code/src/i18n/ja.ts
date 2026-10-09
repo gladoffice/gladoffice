@@ -9,6 +9,7 @@ export default {
   plainText: 'プレーンテキスト',
   position: '{line} 行、{col} 列',
   print: '印刷…',
+  exportWord: 'Word としてエクスポート…',
   diagram: 'ダイアグラム',
   previewOf: '{name} のプレビュー',
   editorLabel: '{name} のテキスト',

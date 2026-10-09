@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view'
 import {
   decodeText,
   encodeText,
+  isPlatformCancellation,
   mimeTypeForName,
   type EditorContext,
   type EditorHandle,
@@ -14,6 +15,26 @@ import { loadStrings, translate } from './strings'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+/** An image the Word export can embed: inline data only, nothing is fetched. */
+async function inlineImage(src: string) {
+  const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/.exec(src)
+  if (!match) return null
+  try {
+    const bytes = Uint8Array.from(atob(match[2]!), (c) => c.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: match[1] }))
+    const size = { widthPx: bitmap.width, heightPx: bitmap.height }
+    bitmap.close()
+    return {
+      base64: match[2]!,
+      mime: match[1] as 'image/png' | 'image/jpeg' | 'image/gif',
+      ...size,
+    }
+  } catch {
+    return null
+  }
+}
 
 /** The Code & Text editor, mounted directly in the shell page. */
 export async function mountEditor(
@@ -46,6 +67,27 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
+    async onExportWord(markdown: string) {
+      try {
+        const { markdownToDocx } = await import('@gladoffice/markdown-docx')
+        await context.platform.files.save(
+          {
+            id: crypto.randomUUID(),
+            name: `${name.replace(/\.(md|markdown)$/i, '')}.docx`,
+            bytes: await markdownToDocx(markdown, inlineImage),
+            mimeType: DOCX_MIME,
+            lastModified: Date.now(),
+          },
+          { saveAs: true },
+        )
+      } catch (error) {
+        // closing the save dialog is not a failure
+        if (!isPlatformCancellation(error))
+          await context.platform.dialogs.alert(
+            error instanceof Error ? error.message : String(error),
+          )
+      }
+    },
     onView(next: EditorView) {
       view = next
     },

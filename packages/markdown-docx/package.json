@@ -1,0 +1,32 @@
+{
+  "name": "@gladoffice/markdown-docx",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Markdown ↔ HTML ↔ Word through a headless Tiptap editor, shared by the CLI and Code & Text",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/docx-engine": "*",
+    "@tiptap/core": "3.31.0",
+    "@tiptap/extension-image": "3.31.0",
+    "@tiptap/extension-list": "3.31.0",
+    "@tiptap/extension-mathematics": "3.31.0",
+    "@tiptap/extension-table": "3.31.0",
+    "@tiptap/markdown": "3.31.0",
+    "@tiptap/starter-kit": "3.31.0",
+    "katex": "^0.16.47"
+  },
+  "devDependencies": {
+    "jsdom": "^30.1.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: moved from apps/markdown and packages/cli."
+}

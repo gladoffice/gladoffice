@@ -9,6 +9,7 @@ export default {
   plainText: 'Texto simples',
   position: 'Ln {line}, Col {col}',
   print: 'Imprimir…',
+  exportWord: 'Exportar como Word…',
   diagram: 'Diagrama',
   previewOf: 'Visualização de {name}',
   editorLabel: 'Texto de {name}',

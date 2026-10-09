@@ -285,6 +285,11 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
   block that does not parse shows its error above its source). Diagrams and formulas
   are document content and keep their own colours in both themes.
+- **Export as Word:** File › Export as Word (Markdown files) builds a .docx through
+  `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and saves
+  it through the platform (picker, download or desktop dialog). Display formulas become
+  Word equations, inline ones keep their LaTeX; inline (`data:`) images are embedded,
+  linked ones become their alt text, so nothing is fetched.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
   to a PDF.
@@ -299,4 +304,5 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `Ctrl+P prints the rendered Markdown, not the app`
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
+  - `a Markdown file exports as a Word document`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.

@@ -9,6 +9,7 @@ export default {
   plainText: 'Teks biasa',
   position: 'Baris {line}, Kol {col}',
   print: 'Cetak…',
+  exportWord: 'Ekspor sebagai Word…',
   diagram: 'Diagram',
   previewOf: 'Pratinjau {name}',
   editorLabel: 'Teks {name}',

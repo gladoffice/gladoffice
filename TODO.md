@@ -39,7 +39,10 @@
 - [ ] 所有者审阅各表 `drop?` 项
 - [x] Code & Text（Claude，带测试）：工具栏与状态栏、打印（Ctrl+P，浏览器里即导出 PDF）、
       KaTeX 公式和 Mermaid 图（首次用到才加载，自托管）、front matter 不再渲染
-- [ ] Code & Text：Markdown 导出 Word（把 CLI 的 markdown-docx 抽成浏览器可用的包）；WaveDrom
+- [x] Code & Text：Markdown 导出 Word。CLI 的 `formats/markdown-docx.ts` 和无头 Tiptap 编辑器已移到
+      新包 `packages/markdown-docx`（`@gladoffice/markdown-docx`），CLI 的 `formats/markdown.ts` 只保留 jsdom
+      和本地图片读取（**Codex 注意**：以后改 Markdown→Word 请改新包）
+- [ ] 行内公式导出为 Word 公式（目前保留 LaTeX 源码，块级公式已是 OMML）；WaveDrom
 - [ ] Docs 打开/保存 .md（承接原 Markdown 编辑器的所见即所得编辑，6b 时考虑）
 
 ## 2026-10-09 修掉的真实 bug（都带回归测试）

@@ -9,6 +9,7 @@ export default {
   plainText: '일반 텍스트',
   position: '줄 {line}, 열 {col}',
   print: '인쇄…',
+  exportWord: 'Word로 내보내기…',
   diagram: '다이어그램',
   previewOf: '{name} 미리 보기',
   editorLabel: '{name} 텍스트',

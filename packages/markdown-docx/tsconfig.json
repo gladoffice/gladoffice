@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"]
+    }
+  },
+  "include": ["src", "tests"]
+}

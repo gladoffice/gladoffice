@@ -9,6 +9,7 @@ export default {
   plainText: 'ข้อความธรรมดา',
   position: 'บรรทัด {line}, คอลัมน์ {col}',
   print: 'พิมพ์…',
+  exportWord: 'ส่งออกเป็น Word…',
   diagram: 'แผนภาพ',
   previewOf: 'ตัวอย่างของ {name}',
   editorLabel: 'ข้อความของ {name}',

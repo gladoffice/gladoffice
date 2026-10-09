@@ -39,6 +39,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@gladoffice/markdown-docx": "*",
     "jsdom": "^28.0.0"
   },
   "devDependencies": {

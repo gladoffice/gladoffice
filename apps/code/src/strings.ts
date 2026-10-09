@@ -10,6 +10,7 @@ export const en = {
   plainText: 'Plain text',
   position: 'Ln {line}, Col {col}',
   print: 'Print…',
+  exportWord: 'Export as Word…',
   diagram: 'Diagram',
   previewOf: 'Preview of {name}',
   editorLabel: 'Text of {name}',

@@ -9,6 +9,7 @@ export default {
   plainText: '純文字',
   position: '行 {line}，欄 {col}',
   print: '列印…',
+  exportWord: '匯出為 Word…',
   diagram: '圖示',
   previewOf: '{name} 的預覽',
   editorLabel: '{name} 的文字',

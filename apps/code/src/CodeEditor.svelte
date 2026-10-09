@@ -42,6 +42,7 @@
     onOpen,
     onSave,
     onSaveAs,
+    onExportWord,
     onView,
   }: {
     text: string
@@ -54,6 +55,7 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
+    onExportWord: (markdown: string) => Promise<void>
     onView: (view: EditorView) => void
   } = $props()
 
@@ -216,7 +218,21 @@
       {onSave}
       {onSaveAs}
       extraItems={[
-        { label: t('print'), shortcut: '⌘P', separatorBefore: true, onSelect: () => void print() },
+        ...(previewKind === 'markdown'
+          ? [
+              {
+                label: t('exportWord'),
+                separatorBefore: true,
+                onSelect: () => void onExportWord(current),
+              },
+            ]
+          : []),
+        {
+          label: t('print'),
+          shortcut: '⌘P',
+          separatorBefore: previewKind !== 'markdown',
+          onSelect: () => void print(),
+        },
       ]}
     />
     <div class="code-tools" role="group">

@@ -4,25 +4,26 @@
 
 ## Repository layout (target)
 
-| Path                  | What                                                                                                                                                                               | License          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `apps/web`            | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
-| `apps/docs`           | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
-| `apps/sheets`         | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/slides`         | GenOffice Slides, kept as the PPTX compatibility mode                                                                                                                              | Apache-2.0 + MIT |
-| `apps/pdf`            | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
-| `apps/code`           | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
-| `packages/docs-core`  | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
-| `packages/artboard`   | artboard editor (Svelte 5): Design, Web & App and the new Slides canvas                                                                                                        | Apache-2.0              |
-| `packages/templates`  | artboard template library, validator, search index                                                                                                                             | MIT              |
-| `packages/platform`   | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
-| `packages/ui`         | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
-| `packages/i18n`       | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
-| `packages/ai-web`     | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
-| `packages/agent-core` | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
-| `packages/cli`        | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                                  | Apache-2.0 + MIT |
-| Engines               | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
-| `apps/desktop`        | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
+| Path                     | What                                                                                                                                                                               | License          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `apps/web`               | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
+| `apps/docs`              | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
+| `apps/sheets`            | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
+| `apps/slides`            | GenOffice Slides, kept as the PPTX compatibility mode                                                                                                                              | Apache-2.0 + MIT |
+| `apps/pdf`               | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
+| `apps/code`              | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
+| `packages/docs-core`     | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
+| `packages/artboard`      | artboard editor (Svelte 5): Design, Web & App and the new Slides canvas                                                                                                        | Apache-2.0              |
+| `packages/templates`     | artboard template library, validator, search index                                                                                                                             | MIT              |
+| `packages/platform`      | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
+| `packages/ui`            | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
+| `packages/i18n`          | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
+| `packages/ai-web`        | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
+| `packages/agent-core`    | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
+| `packages/cli`           | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                                  | Apache-2.0 + MIT |
+| `packages/markdown-docx` | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
+| Engines                  | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
+| `apps/desktop`           | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
 
