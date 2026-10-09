@@ -123,3 +123,41 @@ test('Home shows templates in one even row, and category chips open the gallery 
     gallery.getByRole('button', { name: 'Resume', exact: true }).first(),
   ).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('a design exports as PNG and JPG at its size, and copies as an image', async ({
+  page,
+  context,
+}, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  const frame = await designReady(page)
+  const exportAs = async (format: 'PNG' | 'JPG') => {
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+    const dialog = frame.getByRole('dialog', { name: 'Export' })
+    await dialog.getByTitle(`Export as ${format}`).click()
+    await dialog.getByRole('button', { name: '1x', exact: true }).click()
+    const next = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+    const download = await next
+    const path = testInfo.outputPath(download.suggestedFilename())
+    await download.saveAs(path)
+    await expect(dialog).toBeHidden()
+    return readFile(path)
+  }
+  const png = await exportAs('PNG')
+  expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
+  // IHDR width and height of a 1080 × 1080 design at 1×
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1080])
+  const jpg = await exportAs('JPG')
+  expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('button', { name: 'Copy this page as an image' }).click()
+  await expect(frame.getByText('Copied — paste it anywhere')).toBeVisible()
+  const types = await frame
+    .locator('body')
+    .evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => [...item.types]))
+  expect(types).toContain('image/png')
+})

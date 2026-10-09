@@ -17,6 +17,9 @@
     children: Snippet
   } = $props()
 
+  const headingId = $props.id()
+  let panel = $state<HTMLDivElement>()
+
   $effect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -24,6 +27,20 @@
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
+  })
+
+  // A named modal dialog: it takes focus on open (its first control, not the
+  // close button) and hands it back to whatever had it on close.
+  $effect(() => {
+    if (!open || !panel) return
+    const opener = document.activeElement as HTMLElement | null
+    const first = panel.querySelector<HTMLElement>(
+      'input, select, textarea, button:not([data-close]), [tabindex]:not([tabindex="-1"])',
+    )
+    ;(first ?? panel).focus({ preventScroll: true })
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
   })
 </script>
 
@@ -36,13 +53,19 @@
     }}
   >
     <div
-      class="oab-pop max-h-[85vh] overflow-auto rounded-2xl bg-surface p-5 shadow-2xl oab-scroll"
+      bind:this={panel}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={headingId}
+      tabindex="-1"
+      class="oab-pop max-h-[85vh] overflow-auto rounded-2xl bg-surface p-5 shadow-2xl outline-none oab-scroll"
       style:width="{width}px"
     >
       <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-base font-bold text-ink-900">{title}</h2>
+        <h2 id={headingId} class="text-base font-bold text-ink-900">{title}</h2>
         <button
           type="button"
+          data-close
           onclick={onClose}
           class="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
           aria-label={t('Close')}

@@ -75,6 +75,8 @@ export class Tab {
    * Until then the shell's localized "Untitled …" wins over names editors invent.
    */
   named = false
+  /** name, time and size of the file as opened: a second pick of it is this tab */
+  openedAs?: { name: string; lastModified: number; size: number }
 
   constructor(
     readonly id: string,
@@ -347,6 +349,8 @@ export function createTab(
   )
   tab.template = template
   tab.named = !!file && !saved
+  if (file && !saved)
+    tab.openedAs = { name: file.name, lastModified: file.lastModified, size: file.bytes.byteLength }
   workspace.tabs.push(tab)
   tab.loadingTimer = window.setTimeout(() => {
     if (!tab.closed && !tab.channel) tab.failure = t('editorLoadFailed')
@@ -496,7 +500,13 @@ export async function mountInPage(
 }
 
 export async function openFile(file: OfficeFile): Promise<void> {
-  const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
+  const existing = workspace.tabs.find(
+    (tab) =>
+      tab.file?.id === file.id ||
+      (tab.openedAs?.name === file.name &&
+        tab.openedAs.lastModified === file.lastModified &&
+        tab.openedAs.size === file.bytes.byteLength),
+  )
   if (existing) {
     activate(existing.id)
     return
