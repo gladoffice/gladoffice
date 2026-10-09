@@ -53,3 +53,44 @@ for (const viewport of viewports) {
     }
   })
 }
+
+// The longest translations, where editor chrome is most likely to run out of room.
+const longest = ['de', 'ru', 'fr', 'pl', 'nl', 'vi'] as const
+
+test.describe('editor chrome in long languages', () => {
+  for (const lang of longest) {
+    test(`Sheets ribbon and Code & Text toolbar fit in ${lang}`, async ({ page }) => {
+      await fallbackFileApis(page)
+      await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.goto('/')
+      await page.locator('.create-card.sheets').click()
+      const sheets = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+      await expect(sheets.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+      // ribbon tabs, not the quick-access buttons; pressing the open tab would fold the ribbon
+      for (const tab of await sheets.locator('.ribbon-tabs > button:not(.qa-btn)').all()) {
+        if (!(await tab.evaluate((el) => el.classList.contains('active')))) await tab.click()
+        // groups fold a moment after the tab opens
+        await expect
+          .poll(() => sheets.locator('.ribbon').evaluate((el) => el.scrollWidth - el.clientWidth), {
+            message: (await tab.textContent()) ?? '',
+          })
+          .toBeLessThanOrEqual(1)
+      }
+      await page.locator('header .brand').click()
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({ width, height: 800 })
+        await page.locator('.create-card.code').click()
+        const toolbar = page.locator('.editor-panel:not([hidden]) .code-toolbar')
+        await expect(toolbar).toBeVisible()
+        const overflow = await toolbar.evaluate((el) =>
+          [...el.querySelectorAll<HTMLElement>('button, select')]
+            .filter((c) => c.getBoundingClientRect().right > el.getBoundingClientRect().right + 1)
+            .map((c) => c.textContent?.trim()),
+        )
+        expect(overflow, `${width}px`).toEqual([])
+        await page.locator('header .brand').click()
+      }
+    })
+  }
+})

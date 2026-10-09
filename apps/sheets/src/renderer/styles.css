@@ -695,6 +695,17 @@ html.gladoffice-popover-open .ribbon-tabs {
 
 /* Modified by GladOffice: a group that does not fit folds into one button that
    opens the whole group below it (Excel's narrow-window behaviour). */
+/* Modified by GladOffice: a narrow window first drops the labels under large buttons;
+   they stay the buttons' accessible names and appear in the tooltip. */
+.ribbon.compact .ribbon-tool.large > span:not(.tool-icon-row) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .ribbon-group-fold {
   align-self: stretch;
   flex-direction: column;
