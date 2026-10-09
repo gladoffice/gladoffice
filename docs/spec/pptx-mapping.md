@@ -591,10 +591,13 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
    - `exported deck re-imports to the same document`: geometry within 1 px, runs equal.
 5. **Compatibility and routing.**
    - `complex pptx offers compatibility mode`: the fixtures are built in the test with
-     `addChart` (E/chart-insert.ts:344), `addSmartArt` (E/smartart.ts:63), `addMedia`
-     (E/media-insert.ts:178), `mergeTableCells` (E/core.ts:3706), a `spin` animation and
-     a `morph` transition.
+     `addChart` (E/chart-insert.ts:344), a diagram `graphicFrame` through
+     `appendRawElements` (`addSmartArt` writes a plain shape group, which imports as a
+     group), `addMedia` (E/media-insert.ts:178), `mergeTableCells` (E/core.ts:3706), a
+     `spin` animation and a `morph` transition.
    - `placeholder-only deck opens in the new Slides`
+   - `entrance animations import; the rest is a reason`: done with step 4, ahead of
+     step 6. Tables as groups also landed with step 4.
 6. **Remaining (b) extensions:** paragraph fields, `ShapeElement.path`, run `baseline` and
    `link`, image `stretch`. Also tables as groups, animation import, the metafile callback,
    and dropping the `custom-geometry` trigger.

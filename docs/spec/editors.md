@@ -113,16 +113,43 @@ provider is configured.
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
     number and elapsed time, with the audience view in its own window.
-- **Compatibility mode.** GenOffice Slides (React island) opens a PPTX when the import
-  report says the file needs features the new editor lacks: charts, SmartArt, OLE
-  objects, media, complex tables and the other triggers in
-  [pptx-mapping.md](pptx-mapping.md) §3. Layout and master placeholders are flattened
-  on import and do not trigger it. The user can also choose it explicitly. It is
-  removed once the new editor's import covers the PPTX corpus.
+- **Opening PowerPoint files (8b step 5).**
+  - Home's "New Slides" opens the new Slides on a blank 16:9 deck (1920 × 1080). A new
+    deck saves as `.oab`; Export writes PowerPoint.
+  - A `.pptx` opens in a Slides tab. Inside the editor frame the new Slides imports it
+    and runs `compatReasons` ([pptx-mapping.md](pptx-mapping.md), Compatibility mode).
+    With no hard reason the deck opens in the new Slides. Otherwise the same frame
+    mounts GenOffice Slides instead (**compatibility mode**) before anything is drawn,
+    so the user never sees one editor replaced by another and the shell page never
+    loads the PowerPoint engines. Layout and master placeholders are flattened on
+    import and do not trigger it.
+  - The shell draws a strip above the editor, so neither editor has to:
+    - compatibility mode: "This presentation uses features the new Slides cannot edit
+      yet: charts, SmartArt. It opened in compatibility mode." with **Open in the new
+      Slides anyway**;
+    - the new Slides with approximated or lost items: "Imported from PowerPoint: N
+      things look different." with **Details** (the report grouped by kind, with slide
+      numbers), **Open in compatibility mode** and a close button.
+    - Switching reopens the file from its bytes in the same place in the tab bar;
+      unsaved changes are confirmed first.
+  - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx`, rebuilt through
+    `exportPptx` (user decision, 2026-10-09). The first save asks where, suggesting
+    the original name, so the original file is never overwritten unless the user picks
+    it; later saves write there. Export still offers `.oab`, the lossless format.
+    Compatibility mode saves as it always has: GenOffice keeps the parts it does not
+    edit byte for byte.
+  - Compatibility mode goes away once the new editor's import covers the PPTX corpus.
+  - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
+    without importing). Editors send `{ type: 'import-report', mode, compat, items }`
+    once after mounting a `.pptx`.
 - **Acceptance:**
   - `a template becomes a deck and exports a valid pptx`
   - `pptx corpus imports with a report and no crash`
   - `complex pptx offers compatibility mode`
+  - `placeholder-only deck opens in the new Slides`
+  - `a complex pptx opens in compatibility mode with a way back`
+  - `a pptx edited in the new Slides saves as pptx after asking where`
+  - `New Slides opens a blank deck in the new Slides`
   - `per-run text styles survive save and export`
   - `a deck shows a slide rail and speaker notes, and notes survive save`
   - `a deck exports as PowerPoint`

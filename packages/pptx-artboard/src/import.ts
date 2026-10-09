@@ -12,6 +12,8 @@ import {
   uid,
   type ArtboardDocument,
   type CanvasElement,
+  type AnimationEffect,
+  type ElementAnimation,
   type ElementLink,
   type Fill,
   type GroupElement,
@@ -24,6 +26,8 @@ import {
   type TextRun,
 } from '@gladoffice/artboard/model'
 import {
+  elementSpid,
+  getSlideAnimations,
   getSlideHidden,
   getSlideNotes,
   getSlideTransition,
@@ -31,6 +35,7 @@ import {
   type Paragraph,
   type PictureElement as PptxPicture,
   type Slide,
+  type SlideAnimation,
   type SlideElement,
   type TableElement as PptxTable,
   type TextBody,
@@ -52,6 +57,7 @@ import {
   type ShapeRenderNode,
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
+import { compatReasons, type CompatReason } from './compat'
 import { EMU_PER_PX } from './units'
 
 export interface ImportReportItem {
@@ -66,6 +72,8 @@ export interface ImportReportItem {
 }
 
 export interface ImportReport {
+  /** hard reasons: the deck belongs in compatibility mode */
+  compat: CompatReason[]
   items: ImportReportItem[]
 }
 
@@ -157,6 +165,8 @@ interface SlideContext {
   pageIds: string[]
   report: Map<string, ImportReportItem>
   pictures: Array<{ el: ImageElement; mediaRef: string; slide: number }>
+  /** imported elements by their pptx shape id, for animations */
+  bySpid: Map<number, CanvasElement>
   media: Map<string, Uint8Array>
 }
 
@@ -691,6 +701,14 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
 }
 
 function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null {
+  const el = nodeElementInner(node, ctx)
+  const src = ctx.byId.get(node.sourceId)
+  const spid = el && src ? elementSpid(src) : null
+  if (spid != null) ctx.bySpid.set(spid, el!)
+  return el
+}
+
+function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | null {
   switch (node.type) {
     case 'shape':
     case 'text':
@@ -707,6 +725,75 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
     default:
       note(ctx, 'object.unsupported', 'lost', ctx.byId.get(node.sourceId)?.name)
       return null
+  }
+}
+
+// ── animations ──────────────────────────────────────────────────────────
+
+const DIRECTIONS: Record<string, AnimationEffect> = {
+  left: 'fly-left',
+  right: 'fly-right',
+  top: 'fly-down',
+  bottom: 'fly-up',
+}
+
+function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
+  switch (a.effect) {
+    case 'fade':
+    case 'appear':
+      return 'fade'
+    case 'flyIn':
+      return DIRECTIONS[a.direction ?? 'bottom'] ?? 'fly-up'
+    case 'zoom':
+      return 'zoom'
+    case 'wipe':
+      return 'wipe'
+    case 'wipeDown':
+    case 'splitIn':
+    case 'bounce':
+    case 'flipIn':
+      note(ctx, 'animation.effect', 'approx')
+      return a.effect === 'wipeDown' ? 'wipe' : 'fade'
+    default:
+      // emphasis, exit and motion paths send the deck to compatibility mode
+      note(ctx, 'animation.effect', 'lost')
+      return null
+  }
+}
+
+/**
+ * The main sequence as artboard entrance animations: each click starts a step; a
+ * step's delay counts from the start of the step before it in the same group.
+ */
+function importAnimations(slide: Slide, ctx: SlideContext) {
+  let order = 0
+  let prev: { start: number; end: number } | null = null
+  let anchor = 0
+  for (const a of getSlideAnimations(slide)) {
+    const el = ctx.bySpid.get(a.spid)
+    if (a.trigger === 'onClick') {
+      order += 1
+      prev = null
+    }
+    const duration = a.effect === 'appear' ? 1 : a.durationMs
+    let start: number
+    if (!prev) start = a.delayMs
+    else if (a.trigger === 'afterPrev') start = prev.end + a.delayMs
+    else start = anchor + a.delayMs
+    if (!prev || a.trigger !== 'withPrev') anchor = !prev ? 0 : prev.end
+    const effect = el ? animationEffect(a, ctx) : null
+    if (!el) note(ctx, 'animation.target', 'lost')
+    if (el && effect) {
+      const animation: ElementAnimation = {
+        effect,
+        duration,
+        delay: Math.max(0, start - (prev?.start ?? 0)),
+        trigger: order === 0 ? 'auto' : 'click',
+        order,
+      }
+      el.animation = animation
+    }
+    prev = { start, end: start + duration }
   }
 }
 
@@ -754,7 +841,15 @@ export async function importPptx(
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)
-    const ctx: SlideContext = { index, byId, pageIds, report, pictures, media: archive.entries }
+    const ctx: SlideContext = {
+      index,
+      byId,
+      pageIds,
+      report,
+      pictures,
+      media: archive.entries,
+      bySpid: new Map(),
+    }
     const render = buildRenderSlide(slide, deck.size, {
       fitWidthPx: width,
       media,
@@ -786,6 +881,7 @@ export async function importPptx(
       if (node.decoration) el.locked = true
       elements.push(el)
     }
+    importAnimations(slide, ctx)
     if (getSlideHidden(slide)) note(ctx, 'slide.hidden', 'info')
     const page: Page = { id: pageIds[index]!, background, elements }
     const t = transition(slide, ctx)
@@ -802,5 +898,5 @@ export async function importPptx(
     if (url) el.src = url
     else note({ index: slide, report } as SlideContext, 'picture.metafile', 'lost', el.name)
   }
-  return { doc, report: { items: [...report.values()] } }
+  return { doc, report: { compat: compatReasons(opened), items: [...report.values()] } }
 }
