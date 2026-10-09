@@ -8,6 +8,7 @@ export default {
   syntax: '構文',
   plainText: 'プレーンテキスト',
   position: '{line} 行、{col} 列',
+  print: '印刷…',
   previewOf: '{name} のプレビュー',
   editorLabel: '{name} のテキスト',
   notText:

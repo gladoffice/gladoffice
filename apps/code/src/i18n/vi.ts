@@ -8,6 +8,7 @@ export default {
   syntax: 'Cú pháp',
   plainText: 'Văn bản thuần',
   position: 'Dòng {line}, Cột {col}',
+  print: 'In…',
   previewOf: 'Xem trước {name}',
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải là tệp văn bản UTF-8 hoặc UTF-16 nên không thể chỉnh sửa tại đây.',

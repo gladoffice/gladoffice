@@ -67,8 +67,13 @@ provider is configured.
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
   AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
   provider is configured.
+- **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
+  button that opens the whole group below it, as in Excel; the band never scrolls a
+  command out of reach. A new workbook (and a new Slides deck) starts clean.
 - **Acceptance:**
   - `Sheets chrome follows language and theme live`
+  - `a narrow window folds ribbon groups instead of scrolling them away`
+  - `a new sheets document is not marked unsaved before any edit`
   - `the ribbon renders every tab from the command registry`
   - `every registry command is handled by the chrome or the dispatcher`
   - `Sheets dialogs: aria-modal, Escape closes, Tab stays inside`
@@ -268,9 +273,18 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
 
 - **Editor:** CodeMirror 6, with syntax modes for common languages, search, line
   numbers, soft wrap and the theme tokens.
+- **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
+  buttons for Find, Wrap lines and Preview (icons only on phones), and a syntax picker
+  for files whose name does not tell. The status bar shows line and column, syntax,
+  encoding with its byte-order mark, and LF or CRLF.
 - **Preview:** Markdown, HTML and SVG get a split preview, which can be turned off.
-  HTML previews run in a sandboxed iframe with scripts disabled. SVG is sanitised before
-  display.
+  Previews run in a sandboxed iframe with scripts disabled and a CSP that blocks every
+  load except our own fonts. SVG is sanitised before display. Markdown front matter is
+  not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
+  fonts self-hosted); prices such as `$5 and 10$` stay text.
+- **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
+  or the text itself from a hidden script-less frame; in a browser this is also the way
+  to a PDF.
 - **Fallback:** this editor opens any text file that no other editor claims. Encoding is
   detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
 - **Acceptance:**
@@ -279,3 +293,6 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `html preview cannot run scripts`
   - `svg preview is sanitised`
   - `binary files are refused`
+  - `Ctrl+P prints the rendered Markdown, not the app`
+  - `markdown formulas render with self-hosted fonts`
+  - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.

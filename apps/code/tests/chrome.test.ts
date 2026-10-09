@@ -110,6 +110,29 @@ describe('Code & Text chrome', () => {
     md.handle.dispose()
   })
 
+  it('File › Print prints from a sandboxed frame that cannot run script', async () => {
+    const { host, handle } = await open(file('a.md', '# Printed'))
+    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    const item = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((b) =>
+      b.textContent?.startsWith('Print…'),
+    )!
+    expect(item).toBeDefined()
+    item.click()
+    await vi.waitFor(() => expect(document.querySelector('iframe.code-print')).not.toBeNull())
+    const frame = document.querySelector<HTMLIFrameElement>('iframe.code-print')!
+    expect(frame.getAttribute('sandbox')).toBe('allow-modals allow-same-origin')
+    expect(frame.srcdoc).toContain('<h1>Printed</h1>')
+    handle.dispose()
+  })
+
+  it('the preview frame never runs script', async () => {
+    const { host, handle } = await open(file('a.md', '# A'))
+    const sandbox = host.querySelector('.code-preview iframe')!.getAttribute('sandbox')!
+    expect(sandbox.split(/\s+/)).not.toContain('allow-scripts')
+    handle.dispose()
+  })
+
   it('a new document is UTF-8 plain text', async () => {
     const { status, handle } = await open()
     expect(status()).toContain('UTF-8')

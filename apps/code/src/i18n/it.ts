@@ -8,6 +8,7 @@ export default {
   syntax: 'Sintassi',
   plainText: 'Testo normale',
   position: 'Ri {line}, Col {col}',
+  print: 'Stampa…',
   previewOf: 'Anteprima di {name}',
   editorLabel: 'Testo di {name}',
   notText:

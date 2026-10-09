@@ -8,6 +8,7 @@ export default {
   syntax: 'Syntax',
   plainText: 'Nur Text',
   position: 'Zeile {line}, Spalte {col}',
+  print: 'Drucken…',
   previewOf: 'Vorschau von {name}',
   editorLabel: 'Text von {name}',
   notText:

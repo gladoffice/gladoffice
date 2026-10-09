@@ -32,6 +32,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "dompurify": "^3.4.16",
+    "katex": "^0.16.47",
     "marked": "^17.0.6",
     "svelte": "^5.57.2"
   },

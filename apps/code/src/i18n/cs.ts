@@ -8,6 +8,7 @@ export default {
   syntax: 'Syntaxe',
   plainText: 'Prostý text',
   position: 'Řádek {line}, sl. {col}',
+  print: 'Tisk…',
   previewOf: 'Náhled souboru {name}',
   editorLabel: 'Text souboru {name}',
   notText:

@@ -8,6 +8,7 @@ export default {
   syntax: 'Sintaks',
   plainText: 'Teks biasa',
   position: 'Baris {line}, Lajur {col}',
+  print: 'Cetak…',
   previewOf: 'Pratonton {name}',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan fail teks dalam UTF-8 atau UTF-16, jadi tidak boleh disunting di sini.',

@@ -9,6 +9,7 @@ export const en = {
   syntax: 'Syntax',
   plainText: 'Plain text',
   position: 'Ln {line}, Col {col}',
+  print: 'Print…',
   previewOf: 'Preview of {name}',
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file in UTF-8 or UTF-16, so it cannot be edited here.',

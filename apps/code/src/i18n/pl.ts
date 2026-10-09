@@ -8,6 +8,7 @@ export default {
   syntax: 'Składnia',
   plainText: 'Zwykły tekst',
   position: 'Wiersz {line}, kol. {col}',
+  print: 'Drukuj…',
   previewOf: 'Podgląd: {name}',
   editorLabel: 'Tekst: {name}',
   notText:

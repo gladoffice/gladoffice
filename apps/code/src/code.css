@@ -209,3 +209,11 @@
     border-top: 1px solid var(--border);
   }
 }
+/* the hidden frame File › Print prints from */
+iframe.code-print {
+  position: fixed;
+  width: 0;
+  height: 0;
+  border: 0;
+  visibility: hidden;
+}
