@@ -43,7 +43,9 @@ export async function createSheetsBridge(context: EditorContext) {
   let queued = true
   let exporting = false
   let closed = false
-  let dirty = !context.file || context.file.bytes.byteLength === 0
+  // A new workbook starts clean, like every other editor's new document: closing it
+  // untouched asks nothing.
+  let dirty = false
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined

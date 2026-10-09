@@ -436,7 +436,7 @@ textarea:disabled {
  * all under .dialog-backdrop (z-index: 40) — and "dialogs always dismiss the
  * popover first" covers only dialogs opened FROM a popover, not popovers
  * opened INSIDE a dialog. */
-.excel-header:has(.menu-select-drop, .sheets-color-pop) {
+.excel-header:has(.menu-select-drop, .sheets-color-pop, .ribbon-group-pop) {
   z-index: 1500;
 }
 
@@ -691,6 +691,40 @@ html.gladoffice-popover-open .ribbon-tabs {
 
 .ribbon-group:last-child::after {
   display: none;
+}
+
+/* Modified by GladOffice: a group that does not fit folds into one button that
+   opens the whole group below it (Excel's narrow-window behaviour). */
+.ribbon-group-fold {
+  align-self: stretch;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ribbon-group-fold:hover,
+.ribbon-group-fold[aria-expanded='true'] {
+  background: var(--ribbon-hover);
+}
+
+.ribbon-group-pop {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  height: 72px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
 }
 
 .ribbon-group-content {

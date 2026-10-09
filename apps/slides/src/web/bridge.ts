@@ -23,7 +23,9 @@ export async function createSlidesBridge(context: EditorContext) {
   if (file.bytes.byteLength === 0) file = { ...file, bytes: await createBlankPptx() }
   let pending = true
   let exporting = false
-  let dirty = !context.file || context.file.bytes.byteLength === 0
+  // A new deck starts clean, like every other editor's new document: closing it
+  // untouched asks nothing.
+  let dirty = false
   const serializer = new PresentationSerializer(file)
   let closed = false
   let savePromise: Promise<OfficeFile> | undefined
