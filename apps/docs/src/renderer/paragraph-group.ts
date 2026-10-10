@@ -7,7 +7,7 @@ import { effectiveBidi, selectionHasBidi } from '@gladoffice/docs-core/editor/di
 import { runUiOps } from '@gladoffice/docs-core/ai/ops'
 import { activeParaAttrs } from './style-actions'
 import { rememberListPreset, type ListPresetKind } from './list-presets'
-import type { ListDialogKind } from './components/ListDialogs'
+import type { ListDialogKind } from './list-dialog-model'
 
 export interface ParagraphGroupProps {
   editor: Editor

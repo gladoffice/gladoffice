@@ -6,7 +6,6 @@
   "private": true,
   "description": "AI-native streaming docx editor with paragraph-patch save",
   "scripts": {
-    "dev:renderer": "vite --config vite.renderer.config.ts",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
