@@ -18,5 +18,5 @@ describe('lazy artboard agent surface', () => {
     agent.dispose()
     const after = await agent.inspect({ requestId: 'r2', sessionId: 'artboard-lazy-1' })
     expect(after).toMatchObject({ ok: false, code: 'disposed' })
-  })
+  }, 30_000) // the first use imports the whole surface module cold
 })
