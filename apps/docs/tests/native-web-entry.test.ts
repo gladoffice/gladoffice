@@ -437,10 +437,25 @@ it('Docs browser entry changes language and AI availability without replacing th
   expect(view.target.querySelector('.rb-font-family')?.getAttribute('aria-label')).toBe(
     translate('fr', 'ribbonFontFamilyTip'),
   )
+  // The AI assistant is the shell's dock; Docs renders only the entries that open it.
+  const aiEntries = () =>
+    [...view.target.querySelectorAll<HTMLButtonElement>('.ai-entry')].map((button) =>
+      button.textContent?.trim(),
+    )
+  expect(aiEntries()).toEqual([])
   flushSync(() => view.handle.setAi!(true))
-  await vi.waitFor(() => expect(view.target.querySelector('.ai-dock')).not.toBeNull())
+  await vi.waitFor(() =>
+    expect(aiEntries()).toEqual(
+      expect.arrayContaining([
+        translate('fr', 'ribbonAiPanel'),
+        translate('fr', 'aiSummarizeBtn'),
+        translate('fr', 'aiPolishBtn'),
+        translate('fr', 'aiTidyBtn'),
+      ]),
+    ),
+  )
   flushSync(() => view.handle.setAi!(false))
-  expect(view.target.querySelector('.ai-dock')).toBeNull()
+  expect(aiEntries()).toEqual([])
   expect(bridge()!.editor).toBe(editor)
   expect(editor.state.doc.textContent).toBe('Original document.')
   expect(await view.handle.save()).toEqual(original)
@@ -881,6 +896,37 @@ it('Docs browser entry routes injected legacy conversion through save and recove
   acknowledge(handle, { ...capture, name: 'renamed.rtf' })
   await vi.waitFor(() => expect(ctx.onTitle).toHaveBeenLastCalledWith('renamed.rtf'))
   expect((await handle.save()).bytes).toEqual(capture.bytes)
+})
+
+it('Docs browser entry reports conversion progress to the saving shell', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-rtf-progress',
+    name: 'source.rtf',
+    mimeType: 'application/rtf',
+    bytes: new TextEncoder().encode('{\\rtf1 Original document.}'),
+    lastModified: 1,
+  }
+  const editing = await docx()
+  const convert = vi.fn(
+    async (request: {
+      direction: 'import' | 'export'
+      onProgress?: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+    }) => {
+      if (request.direction === 'import') return { bytes: editing.bytes, diagnostics: [] }
+      request.onProgress?.('download', 0.5)
+      request.onProgress?.('convert')
+      return { bytes: new TextEncoder().encode('{\\rtf1 Saved.}'), diagnostics: [] }
+    },
+  )
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, context(file), { converter: { convert } })
+  cleanups.push(() => handle.dispose())
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  const onProgress = vi.fn()
+  const capture = await handle.save({ onProgress })
+  expect(new TextDecoder().decode(capture.bytes)).toBe('{\\rtf1 Saved.}')
+  expect(onProgress).toHaveBeenCalledTimes(2)
 })
 
 it('Docs browser entry rejects retained HTML export callbacks after disposal', async () => {

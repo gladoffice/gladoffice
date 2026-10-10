@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: the Sheets ribbon (formerly ExcelShell.tsx) as one command registry
 // that drives the Svelte toolbar, its menus and the keyboard shortcuts.
+import { SHEETS_TRANSLATE_LANGUAGES } from '@gladoffice/ai-web/agent-panel-sheets-presets'
 import { platformShortcuts } from '@gladoffice/i18n'
 import type { MenuOption } from '@gladoffice/ui/svelte/menu'
 import {
@@ -162,8 +163,8 @@ export interface AiButton extends Common {
   readonly label: Label
   readonly tip: Label
   readonly icon: string
-  /// 'toggle' opens or closes the AI panel; otherwise the prompt it sends.
-  readonly run: 'toggle' | ChromeKey
+  /// 'toggle' opens or closes the AI panel; otherwise the trusted dock preset it sends.
+  readonly run: 'toggle' | 'sheets.check' | 'sheets.analyze'
 }
 
 export type RibbonItem =
@@ -268,21 +269,6 @@ export const FUNCTION_CATEGORIES: readonly (readonly [ChromeKey, string, string]
   ['appFnCatMore', '⋯', 'All'],
 ]
 
-/** Review > Translate targets, shown in their native names (never localized). */
-const TRANSLATE_LANGUAGES = [
-  'English',
-  '简体中文',
-  '繁體中文',
-  '日本語',
-  '한국어',
-  'Español',
-  'Français',
-  'Deutsch',
-  'Português',
-  'Русский',
-  'العربية',
-] as const
-
 const AI_CHECK_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.25C15.2802 3.25 18.75 6.71979 18.75 11C18.75 15.2802 15.2802 18.75 11 18.75C6.71979 18.75 3.25 15.2802 3.25 11C3.25 6.71979 6.71979 3.25 11 3.25Z"/><path d="M7.5 10.8235L9.64097 12.9645C9.93755 13.2611 10.4177 13.2634 10.7171 12.9697L14.7647 9"/><path d="M20 20.5L16.5 17"/></svg>'
 const AI_ANALYZE_ICON =
@@ -310,14 +296,14 @@ const HOME: RibbonTab = {
           label: 'aiCheckBtn',
           tip: 'aiCheckBtn',
           icon: AI_CHECK_ICON,
-          run: 'aiCheckPrompt',
+          run: 'sheets.check',
         },
         {
           kind: 'ai-button',
           label: 'aiAnalyzeBtn',
           tip: 'aiAnalyzeBtn',
           icon: AI_ANALYZE_ICON,
-          run: 'aiAnalyzePrompt',
+          run: 'sheets.analyze',
         },
       ],
     },
@@ -1129,7 +1115,8 @@ const REVIEW: RibbonTab = {
           'appTranslate',
           '文',
           'appTranslateTitle',
-          () => TRANSLATE_LANGUAGES.map((language) => ({ value: language, label: language })),
+          () =>
+            SHEETS_TRANSLATE_LANGUAGES.map((language) => ({ value: language, label: language })),
           { ai: true, pick: (language) => `ai-run:${language}` },
         ),
       ],
@@ -1560,7 +1547,7 @@ export interface ChromeCommandHost {
     pivotEditSeed(): PivotEditSeed | null
     refreshPivot(): string | null
     command(command: string): void
-    runAi(prompt: string): void
+    runAiPreset(presetId: string): void
   }
   readonly t: Translate
   openDialog(dialog: ChromeDialog): void
@@ -1599,7 +1586,7 @@ export function runChromeCommand(command: string, host: ChromeCommandHost): bool
     return true
   }
   if (command.startsWith('ai-run:')) {
-    host.actions.runAi(host.t('appTranslatePrompt', { language: command.slice('ai-run:'.length) }))
+    host.actions.runAiPreset(`sheets.translate:${command.slice('ai-run:'.length)}`)
     return true
   }
   if (command === 'formula-bar-toggle') {

@@ -22,11 +22,12 @@ Paths below are relative to `apps/docs/src` unless otherwise stated.
 
 The native route is `web/index.ts` → `web/mount.ts` →
 `web-svelte/BrowserDocs.svelte` → `web-svelte/Docs.svelte`. The Docs root and
-controller have no Docs-local runtime TSX dependency. BrowserDocs also supplies
-`LegacyAiSurfaces.svelte`, so the production editor still loads React for AI.
-Provider visibility does not make those static imports disappear from the bundle.
+controller have no Docs-local runtime TSX dependency. Update (2026-10-10): the AI
+surfaces are retired too — AI runs in the shell dock and the Ask AI popover is
+native Svelte, so the four AI files below are deleted; the list is kept as the
+audit record.
 
-Of 65 Docs-local TSX files at the audit baseline, retain these seven until phase 9b:
+Of 65 Docs-local TSX files at the audit baseline, these seven were retained until phase 9b:
 
 - `renderer/components/legacy-ai-surfaces.tsx`
 - `renderer/ai/AiPanel.tsx` and `renderer/ai/EditQueueCard.tsx`

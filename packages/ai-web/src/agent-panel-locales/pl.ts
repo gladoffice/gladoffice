@@ -48,4 +48,9 @@ export default {
   toolFailed: 'Błąd narzędzia',
   keyboardHint: 'Enter, aby wysłać · Shift+Enter, aby dodać nowy wiersz · Esc, aby zatrzymać',
   noSaveNote: 'Zmiany AI nie są zapisywane automatycznie.',
+  copyReply: 'Kopiuj odpowiedź',
+  copied: 'Skopiowano',
+  continue: 'Kontynuuj',
+  incomplete: 'Odpowiedź zatrzymała się przed zakończeniem.',
+  trackRevisions: 'Śledź edycje AI jako zmiany',
 } satisfies AgentPanelStrings

@@ -32,9 +32,9 @@ describe('docs-core', () => {
   it('translates through the module-level language', () => {
     const before = getLang()
     setModuleLang('en')
-    expect(t('aiEmptyDraftTitle')).toBe('Let AI draft this document for you')
+    expect(t('aiSummarizeBtn')).toBe('AI Summarize')
     setModuleLang('fr')
-    expect(t('aiEmptyDraftTitle')).toBe("Laissez l'IA rédiger ce document pour vous")
+    expect(t('aiSummarizeBtn')).toBe('Résumé IA')
     setModuleLang(before)
   })
 })

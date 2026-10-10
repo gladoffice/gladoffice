@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
@@ -230,6 +231,49 @@ it('preserves collapse and compact preferences and keyboard shortcuts', async ()
   press('F1', { ctrlKey: true, isComposing: true })
   expect(root.dataset.density).toBe('compact')
 })
+it('scrolls a keyboard-focused tab into the narrow tab strip in both directions', async () => {
+  const scrolled: [string | null, unknown][] = []
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+    configurable: true,
+    value(this: HTMLElement, options: unknown) {
+      scrolled.push([this.dataset.ribbonTab ?? null, options])
+    },
+  })
+  // jsdom's input-modality heuristic depends on earlier events; pin it per step.
+  let keyboard = false
+  const original = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+    this: Element,
+    selector: string,
+  ) {
+    if (selector !== ':focus-visible') return original.call(this, selector)
+    return keyboard && document.activeElement === this
+  })
+  cleanups.push(() => {
+    delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView
+  })
+  const nearest = { block: 'nearest', inline: 'nearest' }
+  for (const lang of ['en', 'ar'] as const) {
+    const view = ui({ lang })
+    scrolled.length = 0
+    const tabs = [...view.target.querySelectorAll<HTMLElement>('[data-ribbon-tab]')]
+    const last = tabs.at(-1)!.dataset.ribbonTab!
+    // Mouse focus must not scroll the tab away from the pointer.
+    keyboard = false
+    view.tab('insert').focus()
+    expect(scrolled).toEqual([])
+    keyboard = true
+    press('End', {}, view.tab('insert'))
+    expect(document.activeElement).toBe(view.tab(last))
+    press('Home', {}, view.tab(last))
+    expect(document.activeElement).toBe(view.tab('home'))
+    expect(scrolled).toEqual([
+      [last, nearest],
+      ['home', nearest],
+    ])
+    await view.dispose()
+  }
+})
 it('keeps persistent font actions alive across tabs and clears them on disposal', async () => {
   const view = ui()
   const actions = view.actions()!
@@ -375,7 +419,8 @@ it('hides AI without a provider and cancels stale actions after removal in every
   view.props.aiAvailable = true
   await view.select('home')
   view.button('aiSummarizeBtn').click()
-  expect(onAiPreset).toHaveBeenCalledWith(translate('en', 'aiSummarizePrompt'))
+  expect(onAiPreset).toHaveBeenCalledWith('docs.summarize')
+  expect(await presetPrompt('docs.summarize')).toBe(translate('en', 'aiSummarizePrompt'))
   await view.select('review')
   view.button('ribbonTranslate').click()
   await settle()

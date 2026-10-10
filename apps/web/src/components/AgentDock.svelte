@@ -18,6 +18,8 @@
     type AgentAttachmentStrings,
   } from '@gladoffice/ai-web/agent-attachments-strings'
   import { loadPdfAgentPresets } from '@gladoffice/ai-web/agent-panel-pdf-presets'
+  import { loadSheetsAgentPresets } from '@gladoffice/ai-web/agent-panel-sheets-presets'
+  import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
   import { createAgentDockController } from '../agent-dock'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -29,14 +31,23 @@
 
   let { onAiSettings }: { onAiSettings(): void } = $props()
 
-  let pdfPresets = $state.raw<readonly AgentPanelLaunchPreset[]>([])
+  // Trusted bundled registries per editor kind, in the shell language.
+  const presetLoaders: Record<
+    string,
+    (lang: string) => Promise<readonly AgentPanelLaunchPreset[]>
+  > = { pdf: loadPdfAgentPresets, docs: loadDocsAgentPresets, sheets: loadSheetsAgentPresets }
+  // Composer chips: PDF lists every whole-document preset; Docs and Sheets their ribbon trio/pair.
+  const chipIds: Record<string, readonly string[]> = {
+    docs: ['docs.summarize', 'docs.polish', 'docs.tidy'],
+    sheets: ['sheets.check', 'sheets.analyze'],
+  }
+  let registry = $state.raw<Record<string, readonly AgentPanelLaunchPreset[]>>({})
   // Bumped after every sync so the active model is read again.
   let version = $state(0)
   const controller = createAgentDockController({
     createModel: createAgentPanelModel,
     createLauncher: createAgentPanelLauncher,
-    resolvePreset: (kind, id) =>
-      kind === 'pdf' ? pdfPresets.find((preset) => preset.id === id) : undefined,
+    resolvePreset: (kind, id) => registry[kind]?.find((preset) => preset.id === id),
     open(tabId) {
       if (workspace.active !== tabId) return
       agentDock.open = true
@@ -74,9 +85,11 @@
         session: tab.agentSession,
         attachments: mount?.attachments,
         editQueue: mount?.editQueue,
+        track: mount?.track,
         ...(mount
           ? {
               releaseSelection: (id: string) => mount.releaseSelection(id),
+              navigate: (href: string) => mount.navigate(href),
               abandonWriter: () => mount.abandonWriter(),
               setOcr: (enabled: boolean) => mount.setOcr(enabled),
             }
@@ -168,6 +181,8 @@
     const current = tab
     const request = current?.agentLaunch
     if (!current || !request || !current.agentSession) return
+    // A preset waits for its kind's registry, which loads with the first tab of that kind.
+    if (request.presetId && !registry[current.kind]) return
     untrack(() => {
       if (!controller.model(current.id)) return
       current.agentLaunch = undefined
@@ -199,22 +214,36 @@
       live = false
     }
   })
+  // Load only the registries of open editor kinds; a language switch reloads them.
+  const presetKinds = $derived(
+    [...new Set(workspace.tabs.map((tab) => tab.kind))]
+      .filter((kind) => kind in presetLoaders)
+      .join(),
+  )
   $effect(() => {
     const lang = currentLang()
     let live = true
-    loadPdfAgentPresets(lang).then(
-      (presets) => {
-        if (live) pdfPresets = presets
-      },
-      () => {},
-    )
+    for (const kind of presetKinds.split(',').filter(Boolean))
+      presetLoaders[kind](lang).then(
+        (presets) => {
+          if (live) registry = { ...registry, [kind]: presets }
+        },
+        () => {},
+      )
     return () => {
       live = false
     }
   })
-  const presets = $derived(
-    tab?.kind === 'pdf' ? pdfPresets.filter((preset) => !preset.requiresSelection) : [],
-  )
+  const presets = $derived.by(() => {
+    const kind = tab?.kind ?? ''
+    const all = registry[kind] ?? []
+    const chips = chipIds[kind]
+    return chips
+      ? all.filter((preset) => chips.includes(preset.id))
+      : kind === 'pdf'
+        ? all.filter((preset) => !preset.requiresSelection)
+        : []
+  })
 </script>
 
 <!-- The panel inside is the labelled landmark; the dock is only its frame. -->
@@ -231,6 +260,9 @@
         {presets}
         focusRequest={panelFocus}
         onClose={closeAgentDock}
+        onNavigate={(href) => {
+          if (tab) controller.navigate(tab.id, href)
+        }}
       />
     </div>
   {:else if tab}

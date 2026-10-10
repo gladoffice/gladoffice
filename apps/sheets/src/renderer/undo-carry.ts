@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: register formula-safe style replay before installing carried history.
 /**
  * Cross-save undo: the ⌘S pipeline swaps the whole workbook session (new
  * sessionId, new `file-<sha>` Univer unit), which used to wipe the undo
@@ -36,6 +38,7 @@
 import { IUndoRedoService } from '@univerjs/core'
 
 import type { UniverRuntime } from './univer-state'
+import { ensureStyleReplayMutation, STYLE_REPLAY_MUTATION } from './style-replay-undo'
 
 /// Custom mutation id used by pushVisualUndo (univer-sync.ts) for chart /
 /// visual edit steps; its params are registry tokens resolving to closures.
@@ -213,6 +216,16 @@ export function consumePendingUndoCarry(runtime: UniverRuntime, unitId: string):
     return
   }
   try {
+    // Carried user actions may hold formula-safe style replay mutations.
+    const carried = [...(carry?.items ?? []), ...(carry?.redoItems ?? [])] as CarriedUndoItem[]
+    if (
+      carried.some((item) =>
+        [...item.undoMutations, ...item.redoMutations].some(
+          (mutation) => mutation.id === STYLE_REPLAY_MUTATION,
+        ),
+      )
+    )
+      ensureStyleReplayMutation(runtime)
     const notArtifact = (item: CarriedUndoItem): boolean => !isLoadArtifact(item)
     const racedUndo = (service._undoStacks?.get(unitId) ?? []).filter(notArtifact)
     // A raced edit the user already undid sits on the redo stack; it must

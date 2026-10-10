@@ -48,4 +48,9 @@ export default {
   toolFailed: 'ツールの実行に失敗',
   keyboardHint: 'Enterで送信 · Shift+Enterで改行 · Escで停止',
   noSaveNote: 'AIによる変更は自動保存されません。',
+  copyReply: '回答をコピー',
+  copied: 'コピーしました',
+  continue: '続ける',
+  incomplete: '回答が完了する前に停止しました。',
+  trackRevisions: 'AIの編集を変更履歴として記録',
 } satisfies AgentPanelStrings

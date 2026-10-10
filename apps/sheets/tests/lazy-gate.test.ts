@@ -317,7 +317,6 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
       lazyWorkbookRef: { current: state },
       lazyPreviewRef: { current: null },
-      setPreview: vi.fn(),
       autoApplySafePlan: vi.fn().mockResolvedValue({ ok: true }),
     } as unknown as PlanContext
   }
@@ -556,7 +555,6 @@ describe('proposeOperations: structural anchor bounds (10 rows × 5 columns grid
       univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
       lazyWorkbookRef: { current: state },
       lazyPreviewRef: { current: null },
-      setPreview: vi.fn(),
       autoApplySafePlan: vi.fn().mockResolvedValue({ ok: true }),
     } as unknown as PlanContext
   }

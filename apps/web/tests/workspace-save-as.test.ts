@@ -94,6 +94,7 @@ beforeEach(async () => {
   workspace = await import('../src/lib/workspace.svelte')
 })
 afterEach(async () => {
+  vi.useRealTimers()
   for (const tab of [...workspace.workspace.tabs]) {
     tab.dirty = false
     await workspace.closeTab(tab)
@@ -111,7 +112,11 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[0])
-  expect(save).toHaveBeenCalledExactlyOnceWith({ background: false, format: 'md' })
+  expect(save).toHaveBeenCalledExactlyOnceWith({
+    background: false,
+    format: 'md',
+    onProgress: expect.any(Function),
+  })
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.md' }),
     { saveAs: true, extensions: ['md', 'markdown'] },
@@ -129,7 +134,11 @@ it('a same-format Save As keeps the mounted editor', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[0])
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(save).toHaveBeenCalledExactlyOnceWith({ background: false, format: 'docx' })
+  expect(save).toHaveBeenCalledExactlyOnceWith({
+    background: false,
+    format: 'docx',
+    onProgress: expect.any(Function),
+  })
   expect(f.files.save).toHaveBeenCalledWith(expect.anything(), {
     saveAs: true,
     extensions: ['docx'],
@@ -142,7 +151,10 @@ it('Save never asks for a type and a closed chooser cancels without serializing'
   const tab = await mounted()
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.askSaveFormat).not.toHaveBeenCalled()
-  expect(save).toHaveBeenCalledExactlyOnceWith({ background: false })
+  expect(save).toHaveBeenCalledExactlyOnceWith({
+    background: false,
+    onProgress: expect.any(Function),
+  })
   expect(f.files.save).toHaveBeenCalledWith(expect.anything(), { saveAs: false })
   save.mockClear()
   f.askSaveFormat.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
@@ -163,4 +175,49 @@ it('a document edited during a cross-format save stays mounted and asks where ne
   expect(workspace.workspace.tabs).toContain(tab)
   expect(tab.dirty).toBe(true)
   expect(tab.saveAsFirst).toBe(true)
+})
+
+it('a slow save that keeps reporting progress outlives the capture timeout', async () => {
+  const tab = await mounted()
+  vi.useFakeTimers()
+  let progress!: () => void
+  let finish!: (file: OfficeFile) => void
+  save.mockImplementationOnce(
+    (options) =>
+      new Promise<OfficeFile>((resolve) => {
+        progress = options!.onProgress!
+        finish = resolve
+      }),
+  )
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  const saving = workspace.saveTab(tab, true)
+  await vi.waitFor(() => expect(save).toHaveBeenCalled())
+  for (let step = 0; step < 3; step++) {
+    await vi.advanceTimersByTimeAsync(100_000)
+    progress()
+  }
+  await vi.advanceTimersByTimeAsync(100_000)
+  finish({ ...source, bytes: new Uint8Array([1]) })
+  expect(await saving).toBe(true)
+  expect(f.files.save).toHaveBeenCalledOnce()
+})
+
+it('a save that stops reporting progress still times out', async () => {
+  const tab = await mounted()
+  vi.useFakeTimers()
+  let progress!: () => void
+  save.mockImplementationOnce(
+    (options) =>
+      new Promise<OfficeFile>(() => {
+        progress = options!.onProgress!
+      }),
+  )
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  const saving = workspace.saveTab(tab, true)
+  await vi.waitFor(() => expect(save).toHaveBeenCalled())
+  await vi.advanceTimersByTimeAsync(100_000)
+  progress()
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect(await saving).toBe(false)
+  expect(f.files.save).not.toHaveBeenCalled()
 })

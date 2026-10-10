@@ -1223,8 +1223,6 @@ export const id = {
   appTranslate: 'Terjemahkan',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemahkan pilihan dengan AI',
-  appTranslatePrompt:
-    'Terjemahkan teks dalam rentang terpilih ke {language} dan tulis kembali ke sel yang sama.',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Hapus',
   appNoteAtSelection: 'Catatan pada pilihan',

@@ -430,9 +430,11 @@ interface in `docs/spec/ai.md` is not the complete current TypeScript contract.
 
 Open product gates:
 
-1. Claude must mount the production shell dock and connect the supplied tab
-   session/launch hooks, trusted attachments, Docs writer/queue ports, and
-   Code/Design/new Slides adapters. Shared test-host UI does not prove this wiring.
+1. The production shell dock is mounted with tab sessions, trusted attachments,
+   the Docs writer/queue/track ports and Code/Design/new Slides adapters; Docs and
+   Sheets editor entry points launch into it and their React panels are retired
+   (`docs/spec/docs-legacy-ai-boundary.md`). The full-build browser matrix is
+   still due.
 2. Complete strong Sheets mixed source/output engineering described in 4.7.
    Other editor output participants need their own real mutation authority;
    generic host reservations alone cannot provide it.
@@ -662,10 +664,11 @@ sessions rather than rebuilding converters. See
 - Preserve Docs' explicit visual-editor choice for text-derived copies; do not
   silently route those copies to Code or displace Code's normal text-file route.
 - doc/odt/rtf route to Docs and go through `apps/docs/src/web/docs-converter.ts`,
-  which adapts the `@gladoffice/office-convert` API. Until that package lands,
-  `apps/docs/src/web/office-convert.ts` is a stand-in with the same API that
-  reports the converter unavailable (a localized message, never a crash); swap
-  the one import in `docs-converter.ts` when the package exists.
+  which uses the real `@gladoffice/office-convert` package (the stand-in is gone).
+  Save as type lists doc/odt/rtf only when `available('docx', format)` is true;
+  a build without the converter modules reports it unavailable (a localized
+  message, never a crash). Conversion progress restarts the shell's capture
+  timeout, so a slow first download never fails a moving save.
 - The LibreOffice WebAssembly measurements are in 4.11 above; do not duplicate
   that build.
 - Sheets formats/printing and PPTX/ODF conversion remain their assigned owners'
@@ -713,10 +716,16 @@ WebAssembly converter. Native IronCalc and native PDFium only if users hit the l
 - Cleanup on `claude/cleanup` (2026-10-10): the old React Docs root, its 55
   adapters and helpers, `web/text-bridge.ts`, five unused Docs manifest
   dependencies (including `@tiptap/react`) and the desktop-only provider modules
-  `search-settings.ts` and `media-protocols.ts` are deleted. The per-editor React
-  AI panels of Docs and Sheets stay: the dock has no Docs/Sheets presets, a compose
-  launch carries no instruction, and the Docs queue is still filled by the React
-  Ask AI popover. The gap table is in `docs/spec/docs-legacy-ai-boundary.md`.
+  `search-settings.ts` and `media-protocols.ts` are deleted.
+- Dock parity on `claude/dock-parity` (2026-10-10): the per-editor React AI panels
+  of Docs (`AiPanel`, `EditQueueCard`, `AiAskPopover`, the legacy boundary) and
+  Sheets (`AiChatPanel` and its private agent loop) are deleted. Docs and Sheets
+  ribbon, Review, context menu and toggle actions launch trusted presets or a
+  compose into the shell dock; launches carry a typed instruction (`send` for Ask
+  AI → Send now and the Sheets selection Ask); the Docs Ask AI popover is native
+  Svelte; the dock adds Copy reply, Continue, `docnav://`/`sheetnav://` citation
+  buttons and the Docs "Track AI edits as revisions" toggle. The completed parity
+  table is in `docs/spec/docs-legacy-ai-boundary.md`.
 - Knip already ran as an audit. Its findings include dynamic/public/owned entry
   points; it is not a license to delete everything flagged. See
   [the classified audit](../handoff/dot/cleanup-audit.md). No clean final Knip

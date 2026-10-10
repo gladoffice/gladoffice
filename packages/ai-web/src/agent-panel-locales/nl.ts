@@ -49,4 +49,9 @@ export default {
   toolFailed: 'Tool mislukt',
   keyboardHint: 'Enter om te versturen · Shift+Enter voor een nieuwe regel · Esc om te stoppen',
   noSaveNote: 'AI-wijzigingen worden niet automatisch opgeslagen.',
+  copyReply: 'Antwoord kopiëren',
+  copied: 'Gekopieerd',
+  continue: 'Doorgaan',
+  incomplete: 'Het antwoord is gestopt voordat het klaar was.',
+  trackRevisions: 'AI-bewerkingen als wijzigingen bijhouden',
 } satisfies AgentPanelStrings

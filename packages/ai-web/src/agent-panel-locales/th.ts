@@ -48,4 +48,9 @@ export default {
   toolFailed: 'เครื่องมือทำงานล้มเหลว',
   keyboardHint: 'Enter เพื่อส่ง · Shift+Enter เพื่อขึ้นบรรทัดใหม่ · Esc เพื่อหยุด',
   noSaveNote: 'การเปลี่ยนแปลงจาก AI จะไม่ถูกบันทึกโดยอัตโนมัติ',
+  copyReply: 'คัดลอกคำตอบ',
+  copied: 'คัดลอกแล้ว',
+  continue: 'ดำเนินการต่อ',
+  incomplete: 'คำตอบหยุดก่อนที่จะเสร็จสมบูรณ์',
+  trackRevisions: 'ติดตามการแก้ไขของ AI เป็นการเปลี่ยนแปลง',
 } satisfies AgentPanelStrings

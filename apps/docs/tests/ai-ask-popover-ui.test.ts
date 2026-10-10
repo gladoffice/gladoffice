@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { act, createElement, type ComponentProps } from 'react'
-import { createRoot } from 'react-dom/client'
+import { flushSync, mount, unmount, type ComponentProps } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { CellSelection } from '@tiptap/pm/tables'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -9,10 +8,15 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { addQueueAnchor, AI_QUEUE_ANCHOR_CLICK } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { getLang, setModuleLang, translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { EDIT_INSTRUCTION_MAX, type DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
-import { AiAskPopover } from '../src/renderer/components/AiAskPopover'
-import { LocaleProvider } from '../src/renderer/i18n/locale'
+import AiAskPopover from '../src/web-svelte/AiAskPopover.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 
 type Props = ComponentProps<typeof AiAskPopover>
+/** Run a change, then settle Svelte effects (the React suite's act). */
+const act = (change: () => unknown) => {
+  change()
+  flushSync()
+}
 type Kind = 'text' | 'image' | 'chart' | 'native-chart' | 'table' | 'cells' | 'legacy-table'
 const disposers: (() => void)[] = []
 const initialLang = getLang()
@@ -23,21 +27,12 @@ const initialRootAttributes = ['lang', 'dir'].map((name) => ({
 let changeLanguage: ((lang: Lang) => void) | undefined
 
 beforeEach(() => {
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal(
     'fetch',
     vi.fn(() => {
       throw new Error('No network requests are allowed')
     }),
   )
-  vi.stubGlobal('desktop', {
-    onLanguageChanged: (listener: (lang: Lang) => void) => {
-      changeLanguage = listener
-      return () => {
-        changeLanguage = undefined
-      }
-    },
-  })
 })
 afterEach(() => {
   for (const dispose of disposers.splice(0).reverse()) dispose()
@@ -103,15 +98,15 @@ function setup(kind: Kind = 'text', initial: Partial<Props> = {}) {
     bottom: 170,
   }))
   const target = document.body.appendChild(document.createElement('div'))
-  const root = createRoot(target)
   const items = new Map<string, DocsEditQueueItem>()
   const onSendNow = vi.fn(),
     onQueueAdd = vi.fn(),
     onQueueUpdate = vi.fn(),
     onQueueRemove = vi.fn()
   const getItem = vi.fn((qid: string) => items.get(qid))
-  let props: Props = {
+  const props = createComponentProps<Props>({
     editor,
+    lang: 'en',
     queueFull: false,
     getItem,
     onSendNow,
@@ -119,24 +114,18 @@ function setup(kind: Kind = 'text', initial: Partial<Props> = {}) {
     onQueueUpdate,
     onQueueRemove,
     ...initial,
+  })
+  const render = (patch: Partial<Props> = {}) => act(() => Object.assign(props, patch))
+  const component = mount(AiAskPopover, { target, props })
+  flushSync()
+  changeLanguage = (lang) => {
+    props.lang = lang
   }
-  const render = (patch: Partial<Props> = {}) => {
-    props = { ...props, ...patch }
-    act(() =>
-      root.render(
-        createElement(LocaleProvider, {
-          initial: 'en',
-          children: createElement(AiAskPopover, props),
-        }),
-      ),
-    )
-  }
-  render()
   let disposed = false
   const dispose = () => {
     if (disposed) return
     disposed = true
-    act(() => root.unmount())
+    act(() => unmount(component))
   }
   disposers.push(() => {
     dispose()

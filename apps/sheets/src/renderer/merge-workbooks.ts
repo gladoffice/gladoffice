@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: the dock merge opens run attachments through a caller-supplied opener.
 /**
  * Merge workbooks: pick one or more spreadsheet files and append every sheet
  * to the current workbook.
@@ -314,15 +316,18 @@ export async function mergeWorkbooksIntoCurrent(deps: MergeWorkbooksDeps): Promi
   }
 }
 
-/** AI entry point: open explicit attachment paths and run the shared core. */
+/**
+ * AI entry point (the dock's merge_attached_workbooks): the structure lock is
+ * checked before the caller opens the run's attachments, then the shared core runs.
+ */
 export async function mergeAttachedWorkbooks(
   deps: MergeWorkbooksDeps,
-  paths: string[],
+  open: () => Promise<WorkbookFile[] | null>,
 ): Promise<MergeSourcesResult> {
   if (workbookStructureLocked(deps.lazyWorkbookRef.current)) {
     throw new Error(t('appMergeWorkbooksLocked'))
   }
-  const sources = await window.desktopApi.openWorkbooksForMerge(paths)
+  const sources = await open()
   if (!sources || sources.length === 0) throw new Error(t('appMergeWorkbooksFailed'))
   return mergeSourcesIntoCurrent(deps, sources)
 }

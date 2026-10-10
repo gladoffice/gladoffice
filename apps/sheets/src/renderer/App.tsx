@@ -9,7 +9,6 @@ import {
 import { sheetsJournalPermit } from './ai/shared-agent-mutation-authority'
 import { createSheetsAgentHost } from './ai/shared-agent-host'
 import { createSheetsAgentSurface } from './ai/shared-agent'
-import { hostedAccountUiAllowed } from '../shared/web-capabilities'
 import { focusWorksheet } from './sheet-focus'
 import {
   activateFormulaClosure,
@@ -66,12 +65,11 @@ import { installSheetsMcpBridge, type McpSheetHandlers } from './mcp-bridge'
 import { renameChartRefsForSheet } from './workbook-ops'
 import {
   proposeOperations as proposeOperationsImpl,
-  runDeterministicPlan as runDeterministicPlanImpl,
   structuralDeleteFormulaErrorSync,
   type PlanContext,
 } from './plan-operations'
 import { isNumericIdentifierText } from './cell-warning'
-import { consumePendingUndoCarry, undoStackDepth } from './undo-carry'
+import { consumePendingUndoCarry } from './undo-carry'
 import { shouldRunSaveTick } from './save-scheduler'
 import {
   useCallback,
@@ -81,16 +79,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { createPortal } from 'react-dom'
-import {
-  aiPanelInitiallyOpen,
-  rememberAiPanelOpen,
-  useAutoSavePref,
-  type AiScopeQuoteData,
-} from '@gladoffice/ui'
+import { useAutoSavePref } from '@gladoffice/ui'
 import type { SheetsChrome } from '../chrome/store.svelte'
 import type { ChromeActions, ChromeSnapshot } from '../chrome/types'
-import { AiChatPanel } from './ai/AiChatPanel'
 import { AiSelectionAsk } from './ai/AiSelectionAsk'
 
 import {
@@ -145,13 +136,6 @@ import '@univerjs/preset-sheets-table/lib/index.css'
 import { greenTheme } from '@univerjs/themes'
 import { createUniver } from './create-univer'
 
-import {
-  AgentLoop,
-  COMPLETED_VIA_TOOLS_TEXT,
-  composeSkills,
-  type AgentImage,
-} from '@gladoffice/agent-core'
-import { imageGenerationAvailable, type AiSettings } from '@gladoffice/ai-provider/browser'
 import { type WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import {
   columnLabel,
@@ -179,15 +163,12 @@ import {
   type CrossHighlightHandle,
 } from './cross-highlight'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { createElectronTransport } from './ai/transport'
 import {
   MAX_READ_RANGE_CELLS,
   type ActiveSheetInfo,
   type FrozenSelection,
   type SheetsSkillDeps,
 } from './ai/tools'
-import { scopeLabel, type AiChatMessage } from './ai/AiChatPanel'
-import { pruneFailedExchange } from './ai/retry-prune'
 import { parseSheetNavHref } from './ai/sheet-nav'
 import {
   boundsToA1,
@@ -201,19 +182,7 @@ import { createAiDocument } from './ai/create-document'
 import { createWorkbookSkill } from './ai/workbook-skill'
 import { findWorkbookCells, selectWorkbookRange } from './ai/workbook-search'
 import { traceWorkbookDependents, traceWorkbookPrecedents } from './ai/formula-audit'
-import { createFilesSkill } from './ai/files-skill'
-import { createMergeSkill } from './ai/merge-skill'
-import { mergeAttachedWorkbooks } from './merge-workbooks'
-import { createSearchSkill } from './ai/search-skill'
-import { createImageSkill } from './ai/image-skill'
-import { ATTACHMENT_IMAGE_EXTS } from '../shared/desktop-api'
-import type {
-  AttachmentAddResult,
-  AttachmentMeta,
-  MenuAction,
-  WorkbookFile,
-  WorkbookVisualObject,
-} from '../shared/desktop-api'
+import type { MenuAction, WorkbookFile, WorkbookVisualObject } from '../shared/desktop-api'
 import type { StructuralJournalOp } from './edit-journal'
 import {
   AUTO_FILL_COMMAND,
@@ -221,7 +190,6 @@ import {
   BLOCKED_COMMAND_PATTERN,
   CF_MUTATIONS,
   CF_RULE_COMMAND_PATTERN,
-  CHAT_STORAGE_KEY,
   COPY_SHEET_COMMAND,
   DEFINED_NAME_MUTATIONS,
   DV_EDIT_COMMAND_PATTERN,
@@ -238,12 +206,10 @@ import {
   MOVE_ROWS_MUTATION,
   MOVE_RANGE_MUTATION,
   NOTE_MUTATIONS,
-  PERSIST_TOOL_FIELD_MAX,
   pixelsToCharacterWidth,
   REMOVE_NUMFMT_MUTATION,
   REORDER_RANGE_MUTATION,
   ROW_COLUMN_MUTATIONS,
-  safeJsonInput,
   SET_FROZEN_MUTATION,
   SET_NUMFMT_MUTATION,
   TOGGLE_GRIDLINES_MUTATION,
@@ -419,7 +385,7 @@ import {
   shiftVisualForStructuralOp,
 } from './edit-journal'
 import { shiftPinnedCells } from './formula-closure'
-import { getLang, t, aiLangDirective } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
 import { planStillMatches } from './lazy-plan'
 import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from './view-transform'
 import { selectionFormatEquals, toSelectionFormat, type SelectionFormat } from './selection-format'
@@ -491,16 +457,13 @@ function dateTextKind(value: string): 'date-like' | 'text' {
 export function App({
   queuedWorkbookAtBoot = false,
   chrome,
-  sheetBody,
   agentBinding,
 }: {
   queuedWorkbookAtBoot?: boolean
-  /** Shared surface only; legacy controls remain until the dock is mounted. */
+  /** The shell agent dock's binding: the shared surface, launches and citations. */
   agentBinding?: SheetsAgentBinding
   /// The Svelte chrome: this controller publishes its snapshot and actions to it.
   chrome: SheetsChrome
-  /// The frame's grid row the AI panel renders into.
-  sheetBody: HTMLElement
 }): React.JSX.Element {
   const adapterRef = useRef(new InMemoryWorkbookAdapter(initialSnapshot))
   const univerRef = useRef<UniverRuntime | null>(null)
@@ -544,8 +507,6 @@ export function App({
   const visualViewportKeyRef = useRef('')
   const demoVisualDisposablesRef = useRef<{ dispose(): void }[]>([])
   const demoVisualInstallTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [prompt, setPrompt] = useState('')
-  const [preview, setPreview] = useState<ChangePlan | null>(null)
   const [_revision, setRevision] = useState(0)
   const [workbookFile, setWorkbookFile] = useState<WorkbookFile | null>(null)
   const [pendingEdits, setPendingEditsState] = useState(0)
@@ -728,18 +689,10 @@ export function App({
   const [aiScopeDismissed, setAiScopeDismissed] = useState(false)
   const aiScopeDismissedRef = useRef(aiScopeDismissed)
   aiScopeDismissedRef.current = aiScopeDismissed
-  /// Selection scope of the run in flight. undefined = no run owns a scope
-  /// (report the live selection); null = the user dropped it. The ref is what
-  /// the skill's getActiveSheetInfo reads mid-run; the state is what the chip
-  /// renders from, so both are written together by setAiRunScope.
-  const aiRunScopeRef = useRef<FrozenSelection | null | undefined>(undefined)
-  const [aiRunScope, setAiRunScopeState] = useState<FrozenSelection | null | undefined>(undefined)
   /// `sheetId!A1` of the scope currently on the chip; the refresh compares
   /// against it so an unchanged selection never resets the dismissed flag.
   const aiScopeKeyRef = useRef<string | null>(null)
   /// The AI panel's open state persists, so a closed panel stays closed next time.
-  const [aiOpen, setAiOpen] = useState(() => aiPanelInitiallyOpen('ai-sheets-show-ai'))
-  useEffect(() => rememberAiPanelOpen('ai-sheets-show-ai', aiOpen), [aiOpen])
   /// The focused floating visual (chart/shape/image); charts surface a
   /// contextual Chart Design ribbon tab while selected.
   const [selectedVisual, setSelectedVisual] = useState<WorkbookVisualObject | null>(null)
@@ -779,13 +732,6 @@ export function App({
     viewRow: number
     viewColumn: number
   } | null>(null)
-  /// Set by a save's reopen: the next session-id change continues the same
-  /// AI conversation instead of rehydrating it (which would show the live
-  /// turn a second time under "Earlier conversation").
-  const chatContinuesRef = useRef(false)
-  /// Bumped per chat resolution; a resolution that awaited past a newer one
-  /// must not write ids or history for a workbook that is no longer open.
-  const chatResolveGenRef = useRef(0)
   /// Fresh handleSave for the AutoSave tick (assigned each render, like
   /// menuActionRef, so the interval closure never goes stale).
   const handleSaveRef = useRef<
@@ -820,7 +766,7 @@ export function App({
 
   /** App-scope state bundle for the extracted plan builders (plan-operations.ts). */
   function planContext(): PlanContext {
-    return { adapterRef, univerRef, lazyWorkbookRef, lazyPreviewRef, setPreview, autoApplySafePlan }
+    return { adapterRef, univerRef, lazyWorkbookRef, lazyPreviewRef, autoApplySafePlan }
   }
 
   /** App-scope refs/state bundle for the extracted pivot actions (pivot-actions.ts). */
@@ -855,7 +801,6 @@ export function App({
       shapeEditRef,
       setMessage,
       setRevision,
-      setPreview,
       setPendingEdits,
       pivotContext,
       queueDemoVisualInstall,
@@ -980,66 +925,9 @@ export function App({
     return proposeOperationsImpl(planContext(), operations, summary)
   }
 
-  function runDeterministicPlan(instruction: string): { text: string; isError?: boolean } {
-    return runDeterministicPlanImpl(planContext(), instruction)
-  }
-
-  // ---- AI: real LLM agent (falls back to the deterministic planner above
-  // when no provider is configured — see isAgentConfigured/handleSend) ----
-  const [aiSettings, setAiSettingsState] = useState<AiSettings | null>(null)
-  const aiSettingsRef = useRef<AiSettings | null>(null)
-  aiSettingsRef.current = aiSettings
-
-  /** gsk login state for the cloud-tools gate (refreshed on mount and window focus) */
-  const gskLoggedInRef = useRef(false)
-  useEffect(() => {
-    let alive = true
-    const refresh = () => {
-      void window.desktopApi
-        ?.aiGskStatus()
-        .then((s) => {
-          if (alive) gskLoggedInRef.current = !!s?.loggedIn
-        })
-        .catch(() => {})
-    }
-    refresh()
-    window.addEventListener('focus', refresh)
-    return () => {
-      alive = false
-      window.removeEventListener('focus', refresh)
-    }
-  }, [])
-  const [aiBusy, setAiBusy] = useState(false)
-  // Display history survives restarts via localStorage; the AgentLoop's model
-  // context does not, so restored turns are read-only transcript.
-  const [chat, setChat] = useState<readonly AiChatMessage[]>([])
-  /** History loaded from project-store (read-only transcript, not fed to the model) */
-  const [historicChat, setHistoricChat] = useState<readonly AiChatMessage[]>([])
-  // ── Chat attachments (same structure as docs/slides: text types go through the
-  // read_attachment tool, images go multimodal) ──
-  const [attachments, setAttachments] = useState<readonly AttachmentMeta[]>([])
-  const [attachNotice, setAttachNotice] = useState<string | null>(null)
-  const attachmentsRef = useRef(attachments)
-  attachmentsRef.current = attachments
-  /** Attachments consumed by earlier sends this session: sending clears the composer, but the
-      files skill must keep reading them mid-run and in follow-up turns. Deduped by path. */
-  const sentAttachmentsRef = useRef<readonly AttachmentMeta[]>([])
-  /** composer attachments plus everything already sent this session (deduped by path) */
-  const availableAttachments = (): AttachmentMeta[] => {
-    const seen = new Set<string>()
-    return [...sentAttachmentsRef.current, ...attachmentsRef.current].filter((a) =>
-      seen.has(a.path) ? false : (seen.add(a.path), true),
-    )
-  }
-  /** Synchronous re-entrancy guard between runAgent trigger and loop.run
-   * (loop.busy is still false while attachment images load asynchronously) */
-  const runStartingRef = useRef(false)
   /** The shell can repeat its queued-open nudge while the renderer starts.
    * Only one picker/open request may own the workbook session at a time. */
   const workbookOpeningRef = useRef(false)
-  /** Current session's projectId/chatId (resolved when the workbook opens) */
-  const chatRefIdsRef = useRef<{ projectId: string; chatId: string } | null>(null)
-
   // File renamed externally (in the shell Home list) → sync the title-bar file
   // name (the save path is synced by the main process)
   useEffect(
@@ -1081,495 +969,6 @@ export function App({
     if (!selectedVisual) setChartDialog(null)
   }, [selectedVisual])
 
-  // ── One-time migration: import legacy localStorage history into project-store ──
-  useEffect(() => {
-    const api = (window as Window & { projectApi?: typeof window.projectApi }).projectApi
-    if (!api) return
-    const raw = localStorage.getItem(CHAT_STORAGE_KEY)
-    if (!raw) return
-    try {
-      const parsed: unknown = JSON.parse(raw)
-      if (!Array.isArray(parsed) || parsed.length === 0) {
-        localStorage.removeItem(CHAT_STORAGE_KEY)
-        return
-      }
-      const msgs = parsed.filter(
-        (
-          e,
-        ): e is {
-          role: 'user' | 'assistant'
-          text: string
-          tools?: Array<{ summary: string; isError?: boolean }>
-        } =>
-          !!e &&
-          typeof e === 'object' &&
-          ((e as { role: string }).role === 'user' ||
-            (e as { role: string }).role === 'assistant') &&
-          typeof (e as { text: string }).text === 'string',
-      )
-      if (msgs.length === 0) {
-        localStorage.removeItem(CHAT_STORAGE_KEY)
-        return
-      }
-      // Get the default project's chatId (unsaved-0 marks the file-less default chat)
-      const tempChatId = 'unsaved-legacy'
-      void api
-        .resolveChat({ filePath: null, tempChatId })
-        .then(async (ids) => {
-          for (const m of msgs) {
-            const appendArgs: Parameters<typeof api.appendChat>[0] = {
-              projectId: ids.projectId,
-              chatId: ids.chatId,
-              role: m.role,
-              text: m.text,
-            }
-            if (m.tools && m.tools.length > 0) {
-              appendArgs.tools = m.tools.map((t) => ({
-                name: '',
-                summary: t.summary,
-                isError: !!t.isError,
-              }))
-            }
-            await api.appendChat(appendArgs)
-          }
-          localStorage.removeItem(CHAT_STORAGE_KEY)
-        })
-        .catch(() => {
-          // A failed migration doesn't affect normal use; retried on next launch
-        })
-    } catch {
-      localStorage.removeItem(CHAT_STORAGE_KEY)
-    }
-  }, [])
-
-  // ── project-store: resolve chatId and load history when a workbook opens ──
-  useEffect(() => {
-    const api = (window as Window & { projectApi?: typeof window.projectApi }).projectApi
-    if (!api) return
-    const continues = chatContinuesRef.current
-    chatContinuesRef.current = false
-    const previous = chatRefIdsRef.current
-    const generation = ++chatResolveGenRef.current
-    const stale = () => chatResolveGenRef.current !== generation
-    // Reset (new workbook or new session)
-    chatRefIdsRef.current = null
-    if (!continues) setHistoricChat([])
-    const tempChatId = `unsaved-${Date.now()}`
-    const sessionId = workbookFile?.sessionId
-    const resolveArgs: Parameters<typeof api.resolveChat>[0] = { filePath: null, tempChatId }
-    if (sessionId !== undefined) resolveArgs.sessionId = sessionId
-    void api
-      .resolveChat(resolveArgs)
-      .then(async (ids) => {
-        if (continues) {
-          // A save swapped the sidecar session under the same conversation:
-          // the panel already shows every turn, so only re-point persistence.
-          // A draft that just hit disk carries its unsaved-* transcript along.
-          const bound =
-            previous && previous.chatId !== ids.chatId && previous.chatId.startsWith('unsaved-')
-              ? await api.rebindChat({
-                  projectId: previous.projectId,
-                  tempChatId: previous.chatId,
-                  ...(sessionId !== undefined ? { sessionId } : { newChatId: ids.chatId }),
-                })
-              : ids
-          if (!stale()) chatRefIdsRef.current = bound
-          return
-        }
-        if (stale()) return
-        chatRefIdsRef.current = ids
-        const msgs = await api.loadChat({
-          projectId: ids.projectId,
-          chatId: ids.chatId,
-          limit: 200,
-        })
-        if (stale() || msgs.length === 0) return
-        setHistoricChat(
-          msgs.map((m) => ({
-            role: m.role,
-            text: m.text,
-            tools:
-              m.tools?.map((t) => ({
-                summary: t.summary,
-                isError: !!t.isError,
-                ...(t.name ? { name: t.name } : {}),
-                ...(t.output ? { output: t.output.slice(0, 2000) } : {}),
-              })) ?? [],
-            // stored metadata only: no thumbnail read for history, the chips render name/size
-            ...(m.attachments && m.attachments.length > 0
-              ? {
-                  attachments: m.attachments
-                    .filter((a) => a.path)
-                    .map((a) => ({
-                      name: a.name,
-                      path: a.path ?? '',
-                      ext: a.ext ?? '',
-                      sizeBytes: a.sizeBytes ?? 0,
-                    })),
-                }
-              : {}),
-            ...(m.scope ? { scope: m.scope } : {}),
-          })),
-        )
-        // Restore model context: follow-ups after reopening the file continue the
-        // previous conversation (only when the loop is idle and has no history)
-        agentLoopRef.current?.restore(msgs.map((m) => ({ role: m.role, text: m.text })))
-      })
-      .catch(() => {
-        /* silent */
-      })
-  }, [workbookFile?.sessionId])
-
-  const persistChatMessage = (
-    role: 'user' | 'assistant',
-    text: string,
-    tools?: Array<{
-      name?: string
-      summary: string
-      isError?: boolean
-      input?: string
-      output?: string
-    }>,
-    attachments?: readonly AttachmentMeta[],
-    scope?: AiScopeQuoteData,
-  ): boolean => {
-    // Reports whether a write was issued: right after a workbook opens the
-    // chat refs resolve asynchronously, and a send in that window is dropped.
-    const ids = chatRefIdsRef.current
-    const api = (window as Window & { projectApi?: typeof window.projectApi }).projectApi
-    if (!ids || !api) return false
-    void api
-      .appendChat({
-        projectId: ids.projectId,
-        chatId: ids.chatId,
-        role,
-        text,
-        ...(tools && tools.length > 0
-          ? { tools: tools.map((t) => ({ ...t, name: t.name ?? '' })) }
-          : {}),
-        ...(attachments && attachments.length > 0
-          ? {
-              attachments: attachments.map((a) => ({
-                name: a.name,
-                path: a.path,
-                ext: a.ext,
-                sizeBytes: a.sizeBytes,
-              })),
-            }
-          : {}),
-        ...(scope ? { scope } : {}),
-      })
-      .catch(() => {
-        /* silent */
-      })
-    return true
-  }
-
-  function appendChat(entry: AiChatMessage): void {
-    setChat((previous) => [...previous, entry])
-  }
-
-  function patchLastAssistant(patch: (entry: AiChatMessage) => AiChatMessage): void {
-    setChat((previous) => {
-      const index = previous.length - 1
-      const last = previous[index]
-      if (!last || last.role !== 'assistant') return previous
-      const next = previous.slice()
-      next[index] = patch(last)
-      return next
-    })
-  }
-
-  /** Tool activity for the whole run (args/output included, accumulated across
-   * turns) — for full transcript persistence */
-  const runToolsRef = useRef<
-    Array<{ name: string; summary: string; isError?: boolean; input?: string; output?: string }>
-  >([])
-  /** AI plans apply asynchronously after propose_operations returns. Run
-   * completion waits for these before doing the run's single auto-save. */
-  const aiApplyPromisesRef = useRef<Promise<boolean>[]>([])
-  /** Last non-empty streamed text of the run: a final empty turn falls back to
-   * it instead of wiping the model's own summary from the tool-call turn. */
-  const runLastTextRef = useRef('')
-  /** true once any tool of the run mutated the workbook */
-  const runMutatedRef = useRef(false)
-
-  const agentLoopRef = useRef<AgentLoop | null>(null)
-  if (!agentLoopRef.current) {
-    agentLoopRef.current = new AgentLoop({
-      transport: createElectronTransport(() => aiSettingsRef.current!),
-      systemSuffix: aiLangDirective,
-      skill: composeSkills('sheets+files', '', [
-        createWorkbookSkill(sheetsSkillDeps()),
-        createFilesSkill(availableAttachments),
-        createMergeSkill({
-          getAttachments: availableAttachments,
-          mergePaths: (paths) => {
-            const runtime = univerRef.current
-            if (!runtime) throw new Error(t('appMergeWorkbooksFailed'))
-            return mergeAttachedWorkbooks({ runtime, lazyWorkbookRef, setMessage }, paths)
-          },
-        }),
-        createSearchSkill(),
-        createImageSkill(() =>
-          imageGenerationAvailable(aiSettingsRef.current, gskLoggedInRef.current),
-        ),
-      ]),
-      events: {
-        onText: (text) => {
-          if (text) runLastTextRef.current = text
-          // Status bar (and the ribbon-row status span) show a short state only;
-          // the full streamed prose lives in the chat panel.
-          setMessage(t('appAiThinking'))
-          // When the model retries successfully and keeps streaming after a
-          // mid-run failure (e.g. one apply error), clear the error flag —
-          // otherwise the whole successful message stays rendered in red.
-          patchLastAssistant((entry) => ({ ...entry, text, isError: false }))
-        },
-        onToolStart: (call) => {
-          // Live "running" chip: replaced in place by onToolExecuted
-          patchLastAssistant((entry) => ({
-            ...entry,
-            tools: [
-              ...entry.tools,
-              {
-                summary: call.name.replace(/[_-]+/g, ' '),
-                isError: false,
-                name: call.name,
-                running: true,
-              },
-            ],
-          }))
-        },
-        onToolExecuted: ({ call, execution }) => {
-          if (execution.mutated) runMutatedRef.current = true
-          const input = safeJsonInput(call.input)
-          const output = execution.output
-            ? execution.output.slice(0, PERSIST_TOOL_FIELD_MAX)
-            : undefined
-          runToolsRef.current.push({
-            name: call.name,
-            summary: execution.summary,
-            isError: !!execution.isError,
-            ...(input !== undefined ? { input } : {}),
-            ...(output !== undefined ? { output } : {}),
-          })
-          patchLastAssistant((entry) => {
-            // Swap out the running placeholder pushed by onToolStart (parse-fail calls have none)
-            const tools = [...entry.tools]
-            if (tools.at(-1)?.running) tools.pop()
-            return {
-              ...entry,
-              tools: [
-                ...tools,
-                {
-                  summary: execution.summary,
-                  isError: !!execution.isError,
-                  name: call.name,
-                  ...(execution.output ? { output: execution.output.slice(0, 2000) } : {}),
-                },
-              ],
-            }
-          })
-        },
-        onDone: ({ text, cancelled, turnLimit, truncated }) => {
-          // Prefer tool summaries when the model finished via tools with no prose
-          // (agent-core fills history with COMPLETED_VIA_TOOLS_TEXT so follow-ups
-          // stay provider-safe; the UI can show the real work that ran).
-          const toolSummaries = (() => {
-            const lines: string[] = []
-            const seen = new Set<string>()
-            for (const tool of runToolsRef.current) {
-              if (!tool.summary || tool.isError || seen.has(tool.summary)) continue
-              seen.add(tool.summary)
-              lines.push(tool.summary)
-              if (lines.length >= 8) break
-            }
-            return lines.join('\n')
-          })()
-          // A cancelled run must keep the "stopped" notice: earlier narration or
-          // tool summaries would make an aborted run read as completed.
-          const prose =
-            text && text !== COMPLETED_VIA_TOOLS_TEXT
-              ? text
-              : cancelled
-                ? ''
-                : runLastTextRef.current || toolSummaries || text
-          // A final empty turn must not claim completion: reuse the model's last
-          // streamed text; with none, only a mutating run gets the "done" phrasing.
-          const fallback = cancelled
-            ? t('appAiStopped')
-            : runLastTextRef.current ||
-              toolSummaries ||
-              (runMutatedRef.current ? t('appAiNoSummary') : t('appAiNoAction'))
-          const baseText = turnLimit
-            ? [prose, t('appAiTurnLimit')].filter(Boolean).join('\n\n')
-            : prose || fallback
-          const finalText = truncated
-            ? [baseText, t('appAiTruncatedNote')].filter(Boolean).join('\n\n')
-            : baseText
-          setMessage(cancelled ? t('appAiStopped') : t('appAiDone'))
-          patchLastAssistant((entry) => ({
-            ...entry,
-            text: finalText,
-            streaming: false,
-            isError: false,
-            // A stop mid-tool can leave a running placeholder behind — drop it
-            tools: entry.tools.filter((tl) => !tl.running),
-          }))
-          // Persist the assistant message (side effect outside the updater;
-          // tools stores the run's complete activity)
-          if (!cancelled && finalText) {
-            persistChatMessage('assistant', finalText, runToolsRef.current)
-          }
-          setAiRunScope(undefined)
-          void autoSaveCompletedAiRun().finally(() => setAiBusy(false))
-        },
-        onError: (error) => {
-          setMessage(error)
-          setChat((previous) => {
-            const next = [...previous]
-            // the loop rolled this run's user message out of the model context — surface that
-            for (let i = next.length - 1; i >= 0; i--) {
-              const entry = next[i]!
-              if (entry.role === 'user') {
-                next[i] = { ...entry, undelivered: true }
-                break
-              }
-            }
-            const last = next.at(-1)
-            if (last?.role === 'assistant') {
-              next[next.length - 1] = {
-                ...last,
-                text: error,
-                isError: true,
-                streaming: false,
-                tools: last.tools.filter((tl) => !tl.running),
-              }
-            }
-            return next
-          })
-          if (hostedAccountUiAllowed()) {
-            // Signed-out failures get an inline sign-in button; detected via
-            // gsk status rather than matching the localized error text
-            void window.desktopApi
-              .aiGskStatus()
-              .then((status) => {
-                if (status.loggedIn) return
-                setChat((previous) => {
-                  const next = [...previous]
-                  const last = next.at(-1)
-                  if (last?.role === 'assistant' && last.isError) {
-                    next[next.length - 1] = { ...last, loginRequired: true }
-                  }
-                  return next
-                })
-              })
-              .catch(() => {})
-          }
-          setAiRunScope(undefined)
-          void autoSaveCompletedAiRun().finally(() => setAiBusy(false))
-        },
-      },
-    })
-  }
-
-  function isAgentConfigured(): boolean {
-    const settings = aiSettingsRef.current
-    if (!settings) return false
-    const config = settings.providers[settings.provider]
-    if (!config?.model) return false
-    // LegacyCloud's key never lands in the settings file; the main process injects
-    // it from the gsk login state. When logged out, requests return an error
-    // guiding sign-in — not intercepted here.
-    return settings.provider === 'legacyCloud' || !!config.apiKey
-  }
-
-  /** Image attachments read as base64 and sent multimodal with this user message
-   * (≤5MB each, max 20; same structure as docs/slides) */
-  const MAX_IMAGES_PER_MESSAGE = 20
-  async function collectImageAttachments(atts: readonly AttachmentMeta[]): Promise<AgentImage[]> {
-    const imageAtts = atts.filter((a) => ATTACHMENT_IMAGE_EXTS.has(a.ext))
-    const images: AgentImage[] = []
-    const failures: string[] = []
-    for (const att of imageAtts.slice(0, MAX_IMAGES_PER_MESSAGE)) {
-      const result = await window.desktopApi.readAttachmentImage(att.path)
-      if (result.ok && result.base64 && result.mime) {
-        images.push({ base64: result.base64, mime: result.mime })
-      } else {
-        failures.push(result.error ?? t('appAttachmentReadFailed', { name: att.name }))
-      }
-    }
-    if (imageAtts.length > MAX_IMAGES_PER_MESSAGE) {
-      failures.push(t('appTooManyImages', { max: MAX_IMAGES_PER_MESSAGE }))
-    }
-    if (failures.length > 0) {
-      setAttachNotice(failures.join('；'))
-      window.setTimeout(() => setAttachNotice(null), 5000)
-    }
-    return images
-  }
-
-  function runAgent(instruction: string, sentAttachments: readonly AttachmentMeta[]): void {
-    const loop = agentLoopRef.current
-    if (!instruction.trim() || !loop || loop.busy || runStartingRef.current) return
-    runStartingRef.current = true
-    // Freeze the selection scope for the whole run: users go on clicking around
-    // while the AI works, so a live read would retarget "this column" mid-run.
-    // Released in onDone/onError, which own the rest of the run teardown.
-    setAiRunScope(aiScopeDismissed ? null : aiScope)
-    aiApplyPromisesRef.current = []
-    runLastTextRef.current = ''
-    runMutatedRef.current = false
-    setAiBusy(true)
-    setMessage(t('appAiThinking'))
-    appendChat({ role: 'assistant', text: '', tools: [], streaming: true })
-    void collectImageAttachments(sentAttachments)
-      .then((images) => {
-        runStartingRef.current = false
-        loop.run(instruction, images)
-      })
-      .catch(() => {
-        runStartingRef.current = false
-        loop.run(instruction)
-      })
-  }
-
-  const mergeAttachments = (result: AttachmentAddResult | null): void => {
-    if (!result) return
-    if (result.accepted.length > 0) {
-      setAttachments((prev) => {
-        const seen = new Set(prev.map((a) => a.path))
-        return [...prev, ...result.accepted.filter((a) => !seen.has(a.path))]
-      })
-    }
-    if (result.rejected.length > 0) {
-      setAttachNotice(result.rejected.join('；'))
-      window.setTimeout(() => setAttachNotice(null), 5000)
-    }
-  }
-
-  async function handlePickAttachments(): Promise<void> {
-    mergeAttachments(await window.desktopApi.pickAttachments())
-  }
-
-  async function handleAddAttachmentPaths(paths: readonly string[]): Promise<void> {
-    if (paths.length === 0) return
-    mergeAttachments(await window.desktopApi.addAttachmentPaths([...paths]))
-  }
-
-  async function handleAddPastedImage(data: ArrayBuffer, ext: string): Promise<void> {
-    mergeAttachments(await window.desktopApi.addPastedImage(data, ext))
-  }
-
-  function handleRemoveAttachment(path: string): void {
-    setAttachments((prev) => prev.filter((a) => a.path !== path))
-  }
-
-  function handleStopAgent(): void {
-    agentLoopRef.current?.cancel()
-  }
-
   /// A citation link in an AI answer ([B12](sheetnav://B12)): jump the grid to
   /// the cited cell or range through the same path the Name Box uses.
   function handleAiCitation(href: string): void {
@@ -1579,22 +978,8 @@ export function App({
     if (error !== null) setMessage(error)
   }
 
-  function handleNewChat(): void {
-    agentLoopRef.current?.reset()
-    setAiRunScope(undefined)
-    setAiBusy(false)
-    setChat([])
-    setHistoricChat([])
-    // Unsent composer attachments would otherwise ride into the next chat's
-    // file context (availableAttachments merges sent + live) — same as docs
-    // (#224) and slides. The typed draft itself is kept.
-    setAttachments([])
-    setAttachNotice(null)
-    sentAttachmentsRef.current = []
-    setPreview(null)
-    lazyPreviewRef.current = null
-    setMessage(t('appNewConversation'))
-  }
+  const handleAiCitationRef = useRef(handleAiCitation)
+  handleAiCitationRef.current = handleAiCitation
 
   /** DSL context the AgentSkill reads/writes through — reuses the exact same
    * preview-then-apply path handlePlan/handleLazyPlan already exercise. */
@@ -1604,7 +989,7 @@ export function App({
   }
 
   function getActiveSheetInfo(): ActiveSheetInfo {
-    return getActiveSheetInfoImpl(readContext(), aiRunScopeRef.current)
+    return getActiveSheetInfoImpl(readContext())
   }
 
   function sheetsSkillDeps(): SheetsSkillDeps {
@@ -1646,8 +1031,13 @@ export function App({
 
   useEffect(() => {
     if (!agentBinding) return
+    const openWorkbookFiles = window.desktopApi?.openWorkbookFilesForMerge
     const host = createSheetsAgentHost({
       sessionId: agentBinding.sessionId,
+      // merge_attached_workbooks: dock attachments open as merge sources.
+      ...(openWorkbookFiles
+        ? { openForMerge: (files) => openWorkbookFiles.call(window.desktopApi, files) }
+        : {}),
       planContext,
       readers: sheetsSkillDeps,
       selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),
@@ -1665,7 +1055,10 @@ export function App({
       ...(agentBinding.outputHost ? { outputs: agentBinding.outputHost } : {}),
     })
     agentBinding.register(surface)
+    // Citation links in dock answers select the cited range like the Name Box.
+    agentBinding.setNavigator((href) => handleAiCitationRef.current(href))
     return () => {
+      agentBinding.setNavigator(null)
       agentBinding.register(null)
       surface.dispose()
       host.dispose()
@@ -1674,10 +1067,6 @@ export function App({
     // on every React render would lose a run's frozen selection and receipts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agentBinding])
-
-  useEffect(() => {
-    void window.desktopApi.getAiSettings().then(setAiSettingsState)
-  }, [])
 
   useEffect(() => {
     // Univer paints the grid on canvas, so it can't follow the CSS tokens —
@@ -3189,68 +2578,6 @@ export function App({
     crossHighlightRef.current?.setVisible(crossHighlightVisible)
   }, [crossHighlightVisible])
 
-  function handleSend(
-    overrideInstruction?: string,
-    overrideAttachments?: readonly AttachmentMeta[],
-    retryIndex?: number,
-  ): void {
-    const instruction = (overrideInstruction ?? prompt).trim()
-    if (!instruction || aiBusy) return
-    runToolsRef.current = []
-    // The message consumes the composer attachments: they ride along (echoed on the
-    // bubble, images multimodal, files via the files skill) and the composer clears.
-    // Retry passes the failed message's original set instead.
-    const sentAtts = overrideAttachments ?? attachmentsRef.current
-    const agentConfigured = isAgentConfigured()
-    // Retry re-sends in place: drop the failed bubble and its error reply instead
-    // of stacking a "Not sent" duplicate above the resent copy.
-    const alreadyPersisted = retryIndex !== undefined && chat[retryIndex]?.persisted === true
-    if (retryIndex !== undefined) {
-      setChat((previous) => pruneFailedExchange(previous, retryIndex))
-    }
-    // A retried message was usually persisted by its original send — but that
-    // write is skipped while the chat refs are still resolving, so re-issue it
-    // then instead of dropping the question from the stored transcript.
-    // a retry quotes what the failed message quoted; a fresh send the live scope runAgent freezes for the run
-    const scope =
-      retryIndex !== undefined
-        ? chat[retryIndex]?.scope
-        : aiScope && !aiScopeDismissed
-          ? { label: scopeLabel(aiScope.a1, aiScope.columns ?? null, t) }
-          : undefined
-    const persisted =
-      alreadyPersisted || persistChatMessage('user', instruction, undefined, sentAtts, scope)
-    appendChat({
-      role: 'user',
-      text: instruction,
-      tools: [],
-      persisted,
-      ...(sentAtts.length > 0 ? { attachments: sentAtts } : {}),
-      ...(scope ? { scope } : {}),
-    })
-    if (!overrideInstruction) setPrompt('')
-    // the deterministic path consumes the composer too — the bubble already echoes the set
-    if (!overrideAttachments && sentAtts.length > 0) {
-      const seen = new Set(sentAttachmentsRef.current.map((a) => a.path))
-      sentAttachmentsRef.current = [
-        ...sentAttachmentsRef.current,
-        ...sentAtts.filter((a) => !seen.has(a.path)),
-      ]
-      setAttachments([])
-    }
-    // real LLM configured → let the agent read context and propose operations;
-    // otherwise fall back to the local, deterministic regex planner
-    // (kept for offline use and for the fixed micro-DSL it still supports).
-    if (agentConfigured) {
-      runAgent(instruction, sentAtts)
-      return
-    }
-    const outcome = runDeterministicPlan(instruction)
-    setMessage(outcome.text)
-    appendChat({ role: 'assistant', text: outcome.text, tools: [], isError: outcome.isError })
-    persistChatMessage('assistant', outcome.text)
-  }
-
   /// AI edits on imported workbooks preview against the live sheet, then
   /// apply through Univer commands so they enter the edit journal exactly
   /// like manual edits (and save with ⌘S).
@@ -3333,49 +2660,6 @@ export function App({
     if (runtime) queueDemoVisualInstall(runtime)
   }
 
-  /** Default worksheet names carry no content signal, so they never name the file. */
-  const DEFAULT_SHEET_NAME_RE = /^(sheet|工作表|ワークシート|シート)\s*\d*$/i
-
-  /** Waits for every plan submitted during one AI run, then persists all
-   * successful writes in one save. A canceled/failed Save As leaves both the
-   * journal and inline undo available. */
-  async function autoSaveCompletedAiRun(): Promise<void> {
-    const applies = aiApplyPromisesRef.current
-    aiApplyPromisesRef.current = []
-    if (applies.length === 0) return
-    const results = await Promise.all(applies)
-    if (!results.some(Boolean)) return
-    const state = lazyWorkbookRef.current
-    if (!state || journalSize(state.editJournal) === 0) return
-    // AutoSave off = the user decides when the file is written: the
-    // run's edits stay pending in the journal, so the offered Undo / ⌘Z keeps
-    // working (saving would reopen the session and reset the undo stack).
-    if (!autoSaveRef.current) {
-      setMessage(t('appAiChangesNotSaved'))
-      return
-    }
-    // AutoSave-driven write after an AI run: silent like the interval autosave.
-    await handleSave('save', true)
-    const after = lazyWorkbookRef.current
-    if (after && journalSize(after.editJournal) === 0) {
-      // Saving reopens the sidecar session and resets Univer's undo stack.
-      patchLastAssistant(({ autoApplied: _autoApplied, ...entry }) => entry)
-      // Sheets' analog of slides' deckName: propose the first AI-named sheet as
-      // the file name. The main process no-ops unless the file still carries the
-      // shell's auto-created untitled name, so user-chosen names are never touched.
-      const candidate = after.file.sheets
-        .map((sheet) => sheet.name.trim())
-        .find((name) => name.length > 0 && !DEFAULT_SHEET_NAME_RE.test(name))
-      if (candidate) {
-        try {
-          await window.desktopApi.autoRenameWorkbook(after.file.sessionId, candidate)
-        } catch {
-          // naming is best-effort; the save itself already succeeded
-        }
-      }
-    }
-  }
-
   /**
    * Auto-apply a just-proposed plan without the manual Apply click.
    *
@@ -3391,39 +2675,21 @@ export function App({
     if (!(await commitActiveEditor())) {
       return { ok: false, reason: t('appApplyTxFailed') }
     }
-    const opCount =
-      plan.cellChanges.length +
-      plan.formatChanges.length +
-      plan.sheetRenames.length +
-      plan.structuralChanges.length
     const state = lazyWorkbookRef.current
     if (state) {
-      const undoDepthBefore = undoStackDepth(univerRef.current)
       // Lazy path reads lazyPreviewRef (a ref, already set by the caller) —
       // safe to invoke synchronously right after propose.
       const apply = handleLazyApply(state).then((outcome) => {
-        if (outcome.ok) {
-          const undoSteps = Math.max(0, undoStackDepth(univerRef.current) - undoDepthBefore)
-          // Patch last assistant message with inline undo button.
-          patchLastAssistant((entry) => ({
-            ...entry,
-            autoApplied: {
-              opCount: (entry.autoApplied?.opCount ?? 0) + opCount,
-              undoSteps: (entry.autoApplied?.undoSteps ?? 0) + undoSteps,
-            },
-          }))
-        } else {
+        if (!outcome.ok) {
           // No manual-apply entry point: the failure reason is already in the
           // chat/status bar, and the preview card just collapses.
           lazyPreviewRef.current = null
-          setPreview(null)
         }
         return outcome
       })
-      aiApplyPromisesRef.current.push(apply.then((outcome) => outcome.ok))
       return apply
     }
-    // Non-lazy path: apply the passed plan directly (setPreview is async, so we
+    // Non-lazy path: apply the passed plan directly (the caller's state is async, so we
     // cannot rely on the preview state within the same tick).
     try {
       const receipt = adapterRef.current.apply(plan)
@@ -3482,16 +2748,7 @@ export function App({
       }
       const revision = prunedRevision ?? receipt.revision
       setRevision(revision)
-      setPreview(null)
       setMessage(t('appAppliedRevision', { revision }))
-      // Patch last assistant message to show inline undo button.
-      patchLastAssistant((entry) => ({
-        ...entry,
-        autoApplied: {
-          opCount: (entry.autoApplied?.opCount ?? 0) + opCount,
-          undoSteps: (entry.autoApplied?.undoSteps ?? 0) + 1,
-        },
-      }))
       return Promise.resolve({ ok: true })
     } catch (error: unknown) {
       // Fall back to leaving the preview up so the user can Apply manually.
@@ -3507,7 +2764,6 @@ export function App({
     if (!stored || !runtime) return { ok: false, reason: t('appApplyTxFailed') }
     if (stored.sessionId !== state.file.sessionId) {
       lazyPreviewRef.current = null
-      setPreview(null)
       setMessage(t('appPreviewOtherWorkbook'))
       return { ok: false, reason: t('appPreviewOtherWorkbook') }
     }
@@ -3515,22 +2771,8 @@ export function App({
     const worksheet = workbook?.getSheetBySheetId(stored.sheetId)
     if (!workbook || !worksheet) {
       lazyPreviewRef.current = null
-      setPreview(null)
       setMessage(t('appPreviewSheetGone'))
       return { ok: false, reason: t('appPreviewSheetGone') }
-    }
-    const reportFailure = (reason: string): void => {
-      // The chat answer already promised the change — surface the failure
-      // there too, or it silently never lands on the canvas.
-      patchLastAssistant((entry) =>
-        entry.text.includes(reason)
-          ? entry
-          : {
-              ...entry,
-              text: `${entry.text}\n\n${t('appApplyFailed', { reason })}`,
-              isError: true,
-            },
-      )
     }
     let verified: ApplyOutcome | null = null
     const outcome = await applyChangePlan(
@@ -3553,7 +2795,6 @@ export function App({
           if (stillMatches) return null
           const reason = t('appWorkbookChangedSincePreview')
           setMessage(reason)
-          reportFailure(reason)
           verified = { ok: false, reason }
           return verified
         },
@@ -3561,9 +2802,8 @@ export function App({
     )
     if (outcome.ok) {
       lazyPreviewRef.current = null
-      setPreview(null)
     } else if (outcome !== verified && outcome.reason) {
-      reportFailure(outcome.reason)
+      setMessage(outcome.reason)
     }
     return outcome
   }
@@ -3628,11 +2868,6 @@ export function App({
   function handleUndo(steps?: number): void {
     const count =
       typeof steps === 'number' && Number.isFinite(steps) ? Math.max(1, Math.floor(steps)) : 1
-    const fromAiBatch = typeof steps === 'number'
-    const clearInlineUndo = () => {
-      if (!fromAiBatch) return
-      patchLastAssistant(({ autoApplied: _autoApplied, ...entry }) => entry)
-    }
     // Mirror ⌘Z: interactive grid edits live on Univer's undo stack even in a
     // blank in-memory workbook, so drain that stack first; the adapter's
     // revision history (AI plan applies) is the fallback once it is empty.
@@ -3641,7 +2876,6 @@ export function App({
       if (!api) return
       void (async () => {
         for (let step = 0; step < count; step += 1) await api.undo()
-        clearInlineUndo()
       })()
       return
     }
@@ -3658,9 +2892,7 @@ export function App({
       )
       queueDemoVisualInstallForActiveSheet()
       setRevision(receipt.revision)
-      setPreview(null)
       setMessage(t('appUndoCommitted', { revision: receipt.revision }))
-      clearInlineUndo()
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appUndoFailed'))
     }
@@ -3876,14 +3108,6 @@ export function App({
     }
   }
 
-  /// Moves the run's scope in the ref and in state together: the ref is read
-  /// mid-run by getActiveSheetInfo, the state is what the chip renders, and a
-  /// chip fed from anything else would drift from the run it describes.
-  function setAiRunScope(scope: FrozenSelection | null | undefined): void {
-    aiRunScopeRef.current = scope
-    setAiRunScopeState(scope)
-  }
-
   /// Data extent of a sheet, floored by the file's own used range: cells stream
   /// into Univer lazily, so getLastRow/getLastColumn undercount a sheet the user
   /// has not scrolled through yet. The floor comes from the same screen-space
@@ -4010,7 +3234,6 @@ export function App({
     opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
   ): Promise<boolean> {
     if (!(await commitActiveEditor())) return false
-    if (opts?.continueChat) chatContinuesRef.current = true
     const selected: WorkbookFile = {
       ...opened,
       visuals: opened.visuals.map((visual) =>
@@ -4151,7 +3374,6 @@ export function App({
       }
     }
     setRevision(0)
-    setPreview(null)
     lazyPreviewRef.current = null
     setPendingEdits(0)
     // Slicers/timelines belong to the previous workbook's session only;
@@ -4697,11 +3919,14 @@ export function App({
       )
   })
 
-  const aiScopeChip = resolveScopeChip(aiRunScope, aiScope, aiScopeDismissed)
-  /// Opens the AI panel and sends this instruction (ribbon AI entries, Translate).
-  const runAi = (instruction: string): void => {
-    setAiOpen(true)
-    handleSend(instruction)
+  const aiScopeChip = resolveScopeChip(undefined, aiScope, aiScopeDismissed)
+  /// Ribbon AI entries and Translate send a trusted preset in the shell agent dock;
+  /// the selection Ask sends the typed instruction there, with the selected range.
+  const runAiPreset = (presetId: string): void => {
+    agentBinding?.launch({ presetId })
+  }
+  const askAi = (instruction: string): void => {
+    agentBinding?.launch({ instruction })
   }
 
   // What the Svelte chrome echoes, rebuilt on every render and published after it.
@@ -4728,7 +3953,6 @@ export function App({
     calcManual,
     activeCellA1,
     selectionInPivot: isSelectionInPivotImpl(pivotContext()),
-    aiOpen,
   }
   // The chrome calls these at event time; they close over this render's state.
   const actions: ChromeActions = {
@@ -4742,8 +3966,11 @@ export function App({
     isCellEditing,
     openWorkbook: () => void handleInspectWorkbook(),
     dismissCsvNotice: () => setEmptyCsvNotice(false),
-    toggleAi: () => setAiOpen((open) => !open),
-    runAi,
+    // The ribbon AI assistant opens the shell's agent dock with the selection.
+    toggleAi: () => {
+      agentBinding?.launch()
+    },
+    runAiPreset,
     sortColumns: sortColumnOptions,
     definedNames: definedNameRows,
     definedNameAction: handleDefinedNameAction,
@@ -4819,46 +4046,12 @@ export function App({
           onClose={() => setChartDialog(null)}
         />
       )}
-      {/* The AI panel docks in the chrome's sheet body; phase 9b moves it to Svelte. */}
-      {createPortal(
-        <AiChatPanel
-          isOpen={aiOpen}
-          hasContent={sheetHasContent}
-          chat={chat}
-          historicChat={historicChat}
-          attachments={attachments}
-          attachNotice={attachNotice}
-          onPickAttachments={() => void handlePickAttachments()}
-          onAddAttachmentPaths={(paths) => void handleAddAttachmentPaths(paths)}
-          onAddPastedImage={(data, ext) => void handleAddPastedImage(data, ext)}
-          onRemoveAttachment={handleRemoveAttachment}
-          prompt={prompt}
-          preview={preview}
-          aiBusy={aiBusy}
-          onPromptChange={setPrompt}
-          onSend={handleSend}
-          onStop={handleStopAgent}
-          onNewChat={handleNewChat}
-          onUndo={handleUndo}
-          scopeRange={aiScopeChip.range}
-          scopeColumns={aiScopeChip.columns ?? null}
-          scopeLocked={aiScopeChip.locked}
-          onScopeDismiss={() => {
-            setAiScopeDismissed(true)
-            setAiSelectionAskAnchor(null)
-          }}
-          onCitation={handleAiCitation}
-          onExpand={() => setAiOpen(true)}
-          onCollapse={() => setAiOpen(false)}
-        />,
-        sheetBody,
-      )}
-      {aiSelectionAskAnchor && aiScopeChip.range && !aiBusy && (
+      {aiSelectionAskAnchor && aiScopeChip.range && (
         <AiSelectionAsk
           anchor={aiSelectionAskAnchor}
           range={aiScopeChip.range}
           onDismiss={() => setAiSelectionAskAnchor(null)}
-          onSend={runAi}
+          onSend={askAi}
         />
       )}
       {findReplaceService && (

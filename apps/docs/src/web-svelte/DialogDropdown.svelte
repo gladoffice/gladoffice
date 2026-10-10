@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: use the shared dropdown's token styles and keyboard behavior without React. -->
+<!-- Modified by GladOffice: use the shared dropdown's token styles and keyboard behavior without React; preview option faces only for rows on screen. -->
 <script lang="ts">
   import { onMount, tick } from 'svelte'
+  import { restedPreviews } from './rested-previews.svelte'
   let {
     value,
     options,
@@ -9,15 +10,19 @@
     onOpen,
     ariaLabel,
     disabled = false,
+    previewFamily,
   }: {
     value: string
-    options: readonly { value: string; label: string; fontFamily?: string; disabled?: boolean }[]
+    options: readonly { value: string; label: string; disabled?: boolean }[]
     onPick: (value: string) => void
     onOpen?: () => void
     ariaLabel: string
     disabled?: boolean
+    /** CSS font-family that previews an option; asked only for the rows on screen. */
+    previewFamily?: (value: string) => string | undefined
   } = $props()
   const id = $props.id()
+  const previews = restedPreviews()
   let wrap: HTMLSpanElement
   let open = $state(false)
   let active = $state('')
@@ -109,7 +114,7 @@
       if (!wrap.contains(event.relatedTarget as Node)) open = false
     }}
   >
-    <span class="gs-dd-value" style:font-family={selected?.fontFamily}
+    <span class="gs-dd-value" style:font-family={selected && previewFamily?.(selected.value)}
       >{selected?.label ?? value}</span
     >
     <span class="gs-dd-caret" aria-hidden="true"
@@ -125,7 +130,13 @@
     >
   </button>
   {#if open}
-    <div class="gs-dd-pop" role="listbox" id={`${id}-list`} aria-label={ariaLabel}>
+    <div
+      class="gs-dd-pop"
+      role="listbox"
+      id={`${id}-list`}
+      aria-label={ariaLabel}
+      {@attach previews.list}
+    >
       {#each options as option, index (option.value)}
         <button
           type="button"
@@ -138,7 +149,10 @@
           data-value={option.value}
           title={option.label}
           class={`gs-dd-item${option.value === value ? ' selected' : ''}${option.value === active ? ' active' : ''}`}
-          style:font-family={option.fontFamily}
+          {@attach previewFamily && previews.row(option.value)}
+          style:font-family={previewFamily && previews.shows(option.value)
+            ? previewFamily(option.value)
+            : undefined}
           onmouseenter={() => {
             if (!option.disabled) active = option.value
           }}

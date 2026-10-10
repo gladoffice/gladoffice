@@ -48,4 +48,9 @@ export default {
   toolFailed: 'فشلت الأداة',
   keyboardHint: 'Enter للإرسال · Shift+Enter لسطر جديد · Esc للإيقاف',
   noSaveNote: 'لا تُحفظ تغييرات الذكاء الاصطناعي تلقائيًا.',
+  copyReply: 'نسخ الرد',
+  copied: 'تم النسخ',
+  continue: 'متابعة',
+  incomplete: 'توقفت الإجابة قبل اكتمالها.',
+  trackRevisions: 'تعقب تعديلات الذكاء الاصطناعي كتغييرات',
 } satisfies AgentPanelStrings

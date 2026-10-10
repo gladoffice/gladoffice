@@ -76,7 +76,13 @@ test('one LibreOffice converts file after file', async ({ page }) => {
   await page.goto('/')
   const manifest = await page.evaluate(async () => {
     const response = await fetch('convert/manifest.json')
-    return response.ok ? ((await response.json()) as { modules: Record<string, string> }) : null
+    // a static host answers a missing file with the app shell, like @gladoffice/office-convert expects
+    if (!response.ok) return null
+    try {
+      return (await response.json()) as { modules: Record<string, string> }
+    } catch {
+      return null
+    }
   })
   test.skip(!manifest, 'built without GLADOFFICE_CONVERT_DIR')
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true)

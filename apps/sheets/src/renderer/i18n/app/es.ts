@@ -1263,8 +1263,6 @@ export const es = {
   appTranslate: 'Traducir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traducir la selección con IA',
-  appTranslatePrompt:
-    'Traduce el texto del rango seleccionado a {language} y escribe las traducciones en las mismas celdas.',
   appNewCommentDetail: 'Agregar o editar',
   appDeleteLabel: 'Eliminar',
   appNoteAtSelection: 'Nota en la selección',

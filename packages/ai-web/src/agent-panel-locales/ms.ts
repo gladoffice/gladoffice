@@ -48,4 +48,9 @@ export default {
   toolFailed: 'Alat gagal',
   keyboardHint: 'Enter untuk menghantar · Shift+Enter untuk baris baharu · Esc untuk menghentikan',
   noSaveNote: 'Perubahan AI tidak disimpan secara automatik.',
+  copyReply: 'Salin balasan',
+  copied: 'Disalin',
+  continue: 'Teruskan',
+  incomplete: 'Jawapan terhenti sebelum selesai.',
+  trackRevisions: 'Jejak suntingan AI sebagai perubahan',
 } satisfies AgentPanelStrings

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: own document preferences with Svelte runes and injected subscriptions.
-import {
-  DEFAULT_AI_PANEL_PREFS,
-  normalizeAiPanelPrefs,
-} from '../../../../packages/ui/src/ai-panel-prefs'
+// Modified by GladOffice: the AI panel preference left with the panel; the shell owns the AI dock.
 import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 
 export function createDocumentTheme(host: DesktopApi) {
@@ -90,36 +87,6 @@ export function createDocumentAutoSavePreference(host: DesktopApi) {
     set(on: boolean) {
       localStorage.setItem('aidocs.autoSave', JSON.stringify({ on, base: global.updatedAt }))
       value = on
-    },
-  }
-}
-
-export function createDocumentAiPanelPreference(host: DesktopApi) {
-  let prefs = $state.raw(DEFAULT_AI_PANEL_PREFS)
-  $effect(() => {
-    let alive = true
-    const apply = (next: unknown) => {
-      if (alive) prefs = normalizeAiPanelPrefs(next)
-    }
-    void host
-      .getAiPanelPrefs()
-      .then(apply)
-      .catch(() => {})
-    const off = host.onAiPanelPrefsChanged(apply)
-    return () => {
-      alive = false
-      off()
-    }
-  })
-  return {
-    get openInNewDocs() {
-      return prefs.openInNewDocs
-    },
-    initialOpen(available: boolean): boolean {
-      return available && prefs.openInNewDocs && localStorage.getItem('aidocs.showAi') !== '0'
-    },
-    remember(open: boolean, available: boolean): void {
-      if (available && prefs.openInNewDocs) localStorage.setItem('aidocs.showAi', open ? '1' : '0')
     },
   }
 }

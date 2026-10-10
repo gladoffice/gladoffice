@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { initI18n } from '@/app/i18n';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { PagesPanel } from '@/app/components/panels/PagesPanel';
+
+const queue = vi.hoisted(() => ({
+  enqueueRender: vi.fn((_key: string, _priority: number, run: () => unknown) =>
+    Promise.resolve(run()),
+  ),
+  cancelRender: vi.fn(),
+}));
+vi.mock('@/app/render/renderQueue', () => ({
+  ...queue,
+  RenderCancelled: class RenderCancelled extends Error {},
+}));
+vi.mock('@/engine/pdfium/render', () => ({
+  renderThumbnail: () => ({ width: 120, height: 170, data: new Uint8ClampedArray(120 * 170 * 4) }),
+}));
+
+/** One observer per thumbnail; `report` plays the browser telling it where its node is. */
+const observers: {
+  node: Element;
+  callback: IntersectionObserverCallback;
+  options?: IntersectionObserverInit;
+}[] = [];
+class FakeObserver {
+  constructor(
+    private callback: IntersectionObserverCallback,
+    private options?: IntersectionObserverInit,
+  ) {}
+  observe(node: Element) {
+    observers.push({ node, callback: this.callback, options: this.options });
+  }
+  unobserve() {}
+  disconnect() {}
+}
+function report(node: Element, isIntersecting: boolean) {
+  for (const o of observers.filter((o) => o.node === node))
+    o.callback([{ isIntersecting, target: node } as IntersectionObserverEntry], {} as never);
+}
+
+beforeAll(() => {
+  initI18n();
+  vi.stubGlobal('IntersectionObserver', FakeObserver);
+  vi.stubGlobal(
+    'ImageData',
+    class {
+      constructor(
+        public data: Uint8ClampedArray,
+        public width: number,
+        public height: number,
+      ) {}
+    },
+  );
+});
+afterEach(() => {
+  cleanup();
+  observers.length = 0;
+  queue.enqueueRender.mockClear();
+  queue.cancelRender.mockClear();
+});
+
+it('PDF thumbnail releases its render when it leaves the viewport and renders again on return', async () => {
+  useDocumentStore.setState({
+    doc: { isDisposed: false } as never,
+    pages: [
+      { index: 0, width: 595, height: 842, rotation: 0 },
+      { index: 1, width: 595, height: 842, rotation: 0 },
+    ],
+    pageRevisions: [1, 1],
+  });
+  render(<PagesPanel />);
+  const canvas = screen.getByTestId('thumb-0').querySelector('canvas')!;
+  // The margin is measured from the scrolling panel, not the window.
+  const options = observers.find((o) => o.node === canvas)?.options;
+  expect(options?.root === screen.getByTestId('pages-panel')).toBe(true);
+  expect(options?.rootMargin).toBe('300px 0px');
+
+  await act(async () => report(canvas, true));
+  expect(queue.enqueueRender).toHaveBeenCalledTimes(1);
+  expect(canvas.width).toBe(120);
+  expect(canvas.height).toBe(170);
+
+  // Far away: the pending job is dropped and the bitmap released; the box keeps its size.
+  await act(async () => report(canvas, false));
+  expect(queue.cancelRender).toHaveBeenCalledWith('thumb:0:1');
+  expect(canvas.width).toBe(0);
+  expect(canvas.height).toBe(0);
+  expect(canvas.style.aspectRatio).toBe('595 / 842');
+
+  await act(async () => report(canvas, true));
+  expect(queue.enqueueRender).toHaveBeenCalledTimes(2);
+  expect(canvas.width).toBe(120);
+});

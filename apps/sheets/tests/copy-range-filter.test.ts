@@ -189,7 +189,6 @@ describe('filtered copy_range on the demo workbook', () => {
       univerRef: { current: null },
       lazyWorkbookRef: { current: null },
       lazyPreviewRef: { current: null },
-      setPreview: vi.fn(),
       autoApplySafePlan: vi.fn().mockResolvedValue({ ok: true }),
     }
   }
@@ -266,7 +265,6 @@ describe('add_sheet rows/columns', () => {
         univerRef: { current: null },
         lazyWorkbookRef: { current: null },
         lazyPreviewRef: { current: null },
-        setPreview: vi.fn(),
         autoApplySafePlan: vi.fn().mockImplementation((plan) => {
           adapter.apply(plan)
           return Promise.resolve({ ok: true })

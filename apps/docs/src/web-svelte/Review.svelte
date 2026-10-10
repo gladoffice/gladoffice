@@ -3,7 +3,7 @@
 <script lang="ts">
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
-  import { TRANSLATE_LANGS, ribbonLangKey } from '../renderer/components/translate-langs'
+  import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
   import iconEditor from '../renderer/assets/icon-editor.png'
   import iconTranslate from '../renderer/assets/icon-translate.png'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
@@ -41,15 +41,16 @@
     opener?.focus()
     close()
   }
-  function rewrite(selection: StringKey, whole: StringKey, values?: Record<string, string>) {
+  /** Trusted dock presets: the `-selection` variant when text is selected. */
+  function rewrite(whole: string, selection: string) {
     if (!props.aiAvailable || !loaded || props.readOnly || props.isProtected) return
-    if (!props.editor.state.selection.empty) props.onAiPreset(t(selection, values))
+    if (!props.editor.state.selection.empty) props.onAiPreset(selection)
     else {
       if (localStorage.getItem(AI_REWRITE_ACK_KEY) !== '1') {
         if (!window.confirm(t('ribbonAiRewriteConfirm'))) return
         localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
       }
-      props.onAiPreset(t(whole, values))
+      props.onAiPreset(whole)
     }
   }
 </script>
@@ -112,7 +113,7 @@
         class="rb-big gladoffice-ai"
         disabled={!loaded || props.readOnly || props.isProtected}
         data-tip={`${t('ribbonEditorTip')} — ${t('ribbonAiCreditNote')}`}
-        onclick={() => rewrite('ribbonEditorSelectionPrompt', 'ribbonEditorPrompt')}
+        onclick={() => rewrite('docs.proofread', 'docs.proofread-selection')}
       >
         <span class="rb-big-icon"
           ><span class="ai-feature-icon" aria-hidden="true"
@@ -162,9 +163,7 @@
                 disabled={!loaded || props.readOnly || props.isProtected}
                 onclick={() => {
                   close()
-                  rewrite('ribbonTranslateSelectionPrompt', 'ribbonTranslatePrompt', {
-                    lang: t(ribbonLangKey(code)),
-                  })
+                  rewrite(`docs.translate:${code}`, `docs.translate-selection:${code}`)
                 }}>{t('ribbonTranslateTo', { lang: t(ribbonLangKey(code)) })}</button
               >
             {/each}
@@ -245,7 +244,7 @@
         data-tip={`${t('ribbonAiCommentsTip', { count: props.openCommentCount })} — ${t('ribbonAiCreditNote')}`}
         onclick={() => {
           if (props.aiAvailable && commentWritable && props.openCommentCount > 0)
-            props.onAiPreset(t('ribbonAiCommentsPrompt'))
+            props.onAiPreset('docs.comments')
         }}
       >
         <span class="rb-big-icon"
@@ -358,7 +357,7 @@
         data-tip={`${t('ribbonAiRevisionsTip', { count: props.revisionCount })} — ${t('ribbonAiCreditNote')}`}
         onclick={() => {
           if (props.aiAvailable && loaded && props.revisionCount > 0)
-            props.onAiPreset(t('ribbonAiRevisionsPrompt'))
+            props.onAiPreset('docs.revisions')
         }}
       >
         <span class="rb-big-icon"

@@ -419,7 +419,11 @@ describe('ai panel messages follow their own content direction', () => {
     // Panel chrome follows the UI language; message text must follow its own
     // content, so every message body carries dir="auto" (markup contract in
     // source, no browser needed)
-    const panel = readFileSync(join(__dirname, '../src/renderer/ai/AiPanel.tsx'), 'utf8')
+    // The shared agent dock (packages/ai-web) replaced the Docs React panel.
+    const panel = readFileSync(
+      join(__dirname, '../../../packages/ai-web/src/AgentPanel.svelte'),
+      'utf8',
+    )
     const hits = panel.match(/dir="auto"/g) ?? []
     expect(hits.length).toBeGreaterThanOrEqual(3)
   })

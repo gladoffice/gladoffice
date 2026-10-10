@@ -79,6 +79,11 @@ In right-to-left languages the order mirrors.
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). Save, background recovery and editors without a
   format list are unchanged. Docs is the only editor with a list today.
+- **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
+  save step is slow but moving (a format conversion downloading, starting or running)
+  reports `capture-progress` (`EditorSaveOptions.onProgress`), and each report restarts
+  the 120 s. Tests: `a slow save that keeps reporting progress outlives the capture
+timeout`, `a save that stops reporting progress still times out`.
 - **Recovery.**
   - A recovery copy is written within seconds of each edit.
   - Open tabs come back after a reload.

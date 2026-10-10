@@ -52,9 +52,17 @@ export interface AgentLocalAttachment {
 export type AttachmentReadResult =
   | { ok: true; text: string; totalChars: number; offset: number; end: number }
   | { ok: false; error: string }
+export type AttachmentFileResult =
+  | { ok: true; name: string; bytes: Uint8Array }
+  | { ok: false; code: 'unsupported' | 'expired' | 'aborted' | 'invalid'; error: string }
 export interface AgentAttachmentCapture {
   readonly files: readonly AgentLocalAttachment[]
   read(id: string, offset: number, signal?: AbortSignal): Promise<AttachmentReadResult>
+  /**
+   * The exact bytes of one captured file for an executing editor tool (Sheets merge).
+   * Only lower-case extensions in `accept` are read; anything else is refused unread.
+   */
+  file(id: string, accept: readonly string[], signal?: AbortSignal): Promise<AttachmentFileResult>
   dispose(): void
 }
 export interface AgentAttachmentRegistry {
@@ -371,6 +379,43 @@ export function createAgentAttachmentRegistry(
             offset,
             end: offset + page.length,
           }
+        },
+        async file(id, accept, signal) {
+          if (controller.signal.aborted || signal?.aborted)
+            return { ok: false, code: 'aborted', error: CANCELED }
+          const entry = selected.get(id)
+          if (!entry) return { ok: false, code: 'expired', error: UNAVAILABLE }
+          const name = entry.metadata.name
+          const dot = name.lastIndexOf('.')
+          const extension = dot < 0 ? '' : name.slice(dot + 1).toLowerCase()
+          if (!accept.includes(extension))
+            return {
+              ok: false,
+              code: 'unsupported',
+              error: 'This attachment type is not accepted.',
+            }
+          const limit = byteLimit(entry.kind)
+          const buffer = await cancellable<ArrayBuffer | null>(
+            entry.file
+              .slice(0, limit + 1)
+              .arrayBuffer()
+              .catch(() => null),
+            signal ? [controller.signal, signal] : [controller.signal],
+            null,
+          )
+          if (controller.signal.aborted || signal?.aborted)
+            return { ok: false, code: 'aborted', error: CANCELED }
+          if (
+            !buffer ||
+            buffer.byteLength !== entry.metadata.sizeBytes ||
+            buffer.byteLength > limit
+          )
+            return {
+              ok: false,
+              code: 'invalid',
+              error: 'The attachment exceeds the bounded read size.',
+            }
+          return { ok: true, name, bytes: new Uint8Array(buffer) }
         },
         dispose() {
           controller.abort()

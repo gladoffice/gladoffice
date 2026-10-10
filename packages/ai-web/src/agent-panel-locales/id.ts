@@ -50,4 +50,9 @@ export default {
   toolFailed: 'Alat gagal',
   keyboardHint: 'Enter untuk mengirim · Shift+Enter untuk baris baru · Esc untuk menghentikan',
   noSaveNote: 'Perubahan AI tidak disimpan secara otomatis.',
+  copyReply: 'Salin balasan',
+  copied: 'Tersalin',
+  continue: 'Lanjutkan',
+  incomplete: 'Jawaban berhenti sebelum selesai.',
+  trackRevisions: 'Lacak suntingan AI sebagai perubahan',
 } satisfies AgentPanelStrings

@@ -158,8 +158,6 @@ export interface FileActionContext {
   setShowPrintDialog: (show: boolean) => void
   setStatus: (status: string) => void
   setRecent: (paths: string[]) => void
-  showAiOnNewDocument: boolean
-  setShowAi: (show: boolean) => void
   setDoc: StateSetter<DocState | null>
   setAiPanelKey: StateSetter<number>
   setDocCss: (css: string) => void
@@ -696,13 +694,6 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.onWriteProtectionLoaded(null)
     ctx.setCompareResult(null)
     ctx.dirtyRef.current = false
-    // A new document answers the same question the window's first render does,
-    // rather than forcing the panel open: the setting is called "open the AI
-    // panel *in new documents*", and a hardcoded true overrode it on every
-    // draft (the opening document was the only one that respected it) (#1589).
-    // With the setting on this is the remembered state, which is what the
-    // reader last chose, so nothing changes for them.
-    ctx.setShowAi(ctx.showAiOnNewDocument)
     // The web edition hides AI until a provider is configured; the usual hint
     // points at the AI pane, so say nothing rather than send readers to it.
     ctx.setStatus(document.documentElement.dataset.gladofficeAi === 'off' ? '' : t('appNewDocCreated'))

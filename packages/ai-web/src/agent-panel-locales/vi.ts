@@ -48,4 +48,9 @@ export default {
   toolFailed: 'Công cụ thất bại',
   keyboardHint: 'Enter để gửi · Shift+Enter để xuống dòng · Esc để dừng',
   noSaveNote: 'Các thay đổi của AI không được lưu tự động.',
+  copyReply: 'Sao chép câu trả lời',
+  copied: 'Đã sao chép',
+  continue: 'Tiếp tục',
+  incomplete: 'Câu trả lời đã dừng trước khi hoàn tất.',
+  trackRevisions: 'Theo dõi chỉnh sửa của AI dưới dạng thay đổi',
 } satisfies AgentPanelStrings
