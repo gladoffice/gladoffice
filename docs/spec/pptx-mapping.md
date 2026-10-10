@@ -195,6 +195,15 @@ Its `shapeId` keys into `SHAPES` (A/data/shapes.ts:105); each entry is one path 
 | 3D                                                                        | `scene3d` (E/types.ts:511)                                                         | none                                                                                                                                                            | (c) approx: drawn flat, the report says `shape.3d`. (A hard trigger until the corpus sweep below.)                                                                                                                                                                                            |
 | Text in the shape                                                         | `text`                                                                             | a sibling text element; the two are grouped (decision 6)                                                                                                        | (a)                                                                                                                                                                                                                                                                                           |
 
+Presets with yellow handles in the artboard (`roundRect`, `triangle`, `parallelogram`,
+`trapezoid`, `chevron`, `rightArrow`, `leftArrow`, `donut`; A/data/adjust.ts) import as
+that library shape with `adjust` (the preset's `avLst`, defaults filled in) and draw from
+ECMA-376's formulas; export writes the preset with its `avLst`. Office fonts without a
+self-hosted face draw in metric-compatible faces under their own name (Calibri: Carlito,
+Cambria: Caladea, Arial, Times New Roman and Courier New: Liberation; A/fonts/office.ts);
+other unavailable families are listed in the import summary's `fonts`. HTML and SVG
+exports name such fonts but do not bundle the substitute faces.
+
 ### Lines and connectors
 
 Connectors parse into a `TextElement` with a line preset (E/parse.ts:692-720). The render

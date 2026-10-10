@@ -3,6 +3,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement, TableElement } from '../../types'
   import { connectorBox, connectorEnds, nearestSite } from '../../utils/connectors'
+  import { ADJUSTABLE, adjustmentsOf } from '../../data/adjust'
   import { resizeColumn, resizeRow, scaleTable, scaleTableFrom } from '../../utils/table'
   import { scaleRunSizes, scaleTextFrom } from '../../text/runs'
   import {
@@ -119,6 +120,49 @@
       rotation ? `transform:rotate(${rotation}deg)` : '',
       'pointer-events:none',
     ].join(';')
+  }
+
+  // ─────────────────────────── adjustment handles
+
+  /** the shape's yellow handles (a shape from the library with a parameter) */
+  const adjustHandles = $derived.by(() => {
+    const el = singleEl
+    if (el?.type !== 'shape' || el.path || !single || single.p.nested) return []
+    const a = adjustmentsOf(el.shapeId, el.adjust)
+    return a ? ADJUSTABLE[el.shapeId]!.handles(a, el.width, el.height) : []
+  })
+
+  /** drags a yellow handle: the shape's adjustment follows (PowerPoint) */
+  const beginAdjust = (name: string, e: PointerEvent) => {
+    const el = singleEl
+    if (el?.type !== 'shape') return
+    e.stopPropagation()
+    const def = ADJUSTABLE[el.shapeId]!
+    const box = { x: el.x, y: el.y, w: el.width, h: el.height, rotation: el.rotation ?? 0 }
+    startDrag(e, {
+      threshold: 1,
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        // the pointer in the shape's own px: turned back about its center, unflipped
+        const p = toPagePoint(ev.clientX, ev.clientY)
+        const a = (-box.rotation * Math.PI) / 180
+        const cx = box.x + box.w / 2
+        const cy = box.y + box.h / 2
+        let dx = (p.x - cx) * Math.cos(a) - (p.y - cy) * Math.sin(a)
+        let dy = (p.x - cx) * Math.sin(a) + (p.y - cy) * Math.cos(a)
+        if (el.flipH) dx = -dx
+        if (el.flipV) dy = -dy
+        const value = Math.round(def.set(name, dx + box.w / 2, dy + box.h / 2, box.w, box.h))
+        editor.updateElements(
+          [el.id],
+          (d) => {
+            if (d.type === 'shape') d.adjust = { ...def.defaults, ...d.adjust, [name]: value }
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => editor.endGesture(),
+    })
   }
 
   // ─────────────────────────── single-element transforms
@@ -393,6 +437,17 @@
       {#if !locked}
         {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
         {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
+        {#each adjustHandles as h (h.name)}
+          <div
+            role="presentation"
+            class="oab-adjust-handle"
+            data-adjust={h.name}
+            style="left:{singleEl.type === 'shape' && singleEl.flipH
+              ? 100 - h.x
+              : h.x}%;top:{singleEl.type === 'shape' && singleEl.flipV ? 100 - h.y : h.y}%"
+            onpointerdown={(e) => beginAdjust(h.name, e)}
+          ></div>
+        {/each}
         {#if singleEl.type === 'line' && singleEl.connector}
           <!-- a connector has no rotate handle: its ends are dragged -->
         {:else if singleEl.type === 'line'}

@@ -2113,6 +2113,7 @@
   --ab-on-dark: #ffffff;
   --ab-badge: #1f232d;
   --ab-guide: #f0418c;
+  --ab-adjust: #ffc000;
   --ab-ruler-guide: #8a8f9c;
   --ab-crop-dim: rgb(20 22 30 / 45%);
   --ab-scrollbar: #c9cedd;
@@ -2360,6 +2361,19 @@
   height: 100vh;
   pointer-events: none;
   z-index: 10;
+}
+
+.gladoffice-artboard .oab-adjust-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--ab-adjust);
+  border: 1px solid var(--ab-shadow);
+  transform: rotate(45deg);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
 }
 
 .gladoffice-artboard .oab-connector-end {

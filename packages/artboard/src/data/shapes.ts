@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { ADJUSTABLE } from './adjust'
 /**
  * Shape library. Every shape is one SVG path inside a 0 0 100 100 viewBox,
  * stretched to the element box (preserveAspectRatio="none"), so authors can
@@ -579,9 +580,17 @@ export function shapeGeometry(el: {
   fillRule?: 'evenodd'
   width: number
   height: number
+  adjust?: Record<string, number>
 }): { d: string; fillRule?: 'evenodd' } {
   if (el.path) return { d: el.path, ...(el.fillRule ? { fillRule: el.fillRule } : {}) }
   const def = shapeById(el.shapeId)
+  // a shape whose yellow handles moved draws from PowerPoint's formulas
+  const adjustable = el.adjust ? ADJUSTABLE[el.shapeId] : undefined
+  if (adjustable)
+    return {
+      d: adjustable.path({ ...adjustable.defaults, ...el.adjust }, el.width, el.height),
+      ...(def.fillRule ? { fillRule: def.fillRule } : {}),
+    }
   return {
     d: def.pathFor ? def.pathFor(el.width, el.height) : def.path,
     ...(def.fillRule ? { fillRule: def.fillRule } : {}),

@@ -160,6 +160,7 @@ export default {
   importShapes: '圖案、填色與效果',
   importLines: '線條與連接線',
   importPictures: '圖片',
+  importFonts: '字型以相近字型顯示',
   importTables: '表格（部分儲存格格式已簡化）',
   importCharts: '圖表（依資料重新繪製，採用預設樣式）',
   importAnimations: '動畫',

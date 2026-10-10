@@ -171,6 +171,7 @@ export default {
   importShapes: 'Фигуры, заливки и эффекты',
   importLines: 'Линии и соединители',
   importPictures: 'Изображения',
+  importFonts: 'Шрифты, показанные похожим шрифтом',
   importTables: 'Таблицы (часть форматирования ячеек упрощена)',
   importCharts: 'Диаграммы (перерисованы по данным, со стилем по умолчанию)',
   importAnimations: 'Анимации',

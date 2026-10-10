@@ -417,6 +417,8 @@ export interface ShapeElement extends ElementBase, Effects {
   fillRule?: 'evenodd'
   /** a pen or highlighter stroke from the Draw tab: the eraser removes it (utils/ink.ts) */
   ink?: boolean
+  /** the yellow handles' values, PowerPoint's own (`a:avLst`; data/adjust.ts) */
+  adjust?: Record<string, number>
   fill: Fill
   /** a picture or texture fill (schema 3), drawn inside the outline instead of `fill` */
   fillImage?: BackgroundImage

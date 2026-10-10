@@ -170,6 +170,7 @@ export default {
   importShapes: 'Tvary, výplně a efekty',
   importLines: 'Čáry a spojnice',
   importPictures: 'Obrázky',
+  importFonts: 'Písma zobrazená podobným písmem',
   importTables: 'Tabulky (část formátování buněk zjednodušena)',
   importCharts: 'Grafy (překreslené z dat, s výchozím stylem)',
   importAnimations: 'Animace',

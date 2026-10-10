@@ -164,6 +164,7 @@ export default {
   importShapes: 'צורות, מילויים ואפקטים',
   importLines: 'קווים ומחברים',
   importPictures: 'תמונות',
+  importFonts: 'גופנים שמוצגים בגופן דומה',
   importTables: 'טבלאות (חלק מעיצוב התאים פושט)',
   importCharts: 'תרשימים (שורטטו מחדש מהנתונים שלהם, עם עיצוב ברירת מחדל)',
   importAnimations: 'הנפשות',
