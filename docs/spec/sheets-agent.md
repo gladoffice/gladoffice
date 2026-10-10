@@ -595,3 +595,10 @@ It never reports `undone` or a clean failure for a partially applied state.
 - `mixed undo holds the source save barrier until finalization and never saves`
 - `mixed undo restores a sheet-name cycle through compensation without corrupting formula identity`
 - `mixed undo rejects a later overlapping manual edit and preserves later unrelated history`
+- `mixed undo keeps native undo redo movement and complete journal callbacks at %s format targets` (99, 100, 104)
+- `shared runtime sends a mixed Sheets run and reconciles its whole-run undo after a lost output acknowledgement`
+- `mixed undo never overwrites a manual edit made to a target while unresolved`
+
+These run against real Univer commands and the real `createAgentOutputHost` strong
+host (`apps/sheets/tests/shared-agent-mixed-*.test.ts`); the runtime case uses a mock
+provider over a real MessageChannel RPC.
