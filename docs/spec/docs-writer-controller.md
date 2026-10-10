@@ -68,21 +68,80 @@ and removes signal listeners. Tabs/controllers keep all state separate.
 - `discard and authority cancellation remove the real draft without changing content`
 - `kept partial content preserves unrelated manual edits and track-change behavior`
 
-## Integration TODO (not implemented by this extraction)
+## Production integration
 
-The production `createDocsAgentMount` still supplies no writer. The existing shared
-surface prepares `write_document` on a detached editor; it does not display the
-legacy live document draft. Its injected-writer tests do not prove production
-streaming or visible draft UI. Existing React `AiPanel.tsx` remains unchanged until
-its replacement is mounted and accepted.
+The trusted shell owns one writer host per tab agent session
+(`apps/web/src/agent-writer-host.ts`, loaded lazily with the session). It owns
+the controller, the configured direct-provider transport from `@gladoffice/ai-web`
+and the shell's live language, captured per write as a by-language directive
+(`packages/docs-core/src/ai/lang-directive.ts`); the editor frame never selects
+the language, provider or model. Only the pure request helpers
+(`doc-writer-request.ts`) are imported by the shell, never the editor schema.
 
-Claude's shell/iframe integration must bind the trusted configured transport and
-live language to a per-session controller, supply the existing `getWriter` port
-through a credential-free channel, and render safe draft/progress/Keep/Discard UI.
-The UI must distinguish stopping a writer stream (partial choice, authority still
-valid) from canceling the shared run (terminal, no Keep). Forget, New chat, tab
-close, source replacement and permission/access loss must hard-cancel before
-retiring the channel. Stale decisions carry a write/session identity and reject.
-The guarded shared adapter, not a retained UI draft, decides final adoption.
-Actual mounted streaming, draft visibility, keyboard focus, live locale/theme and
-all shared-run cancellation paths remain production integration acceptance gates.
+A write is accepted only for the shell session's currently running run ID while
+the provider is available; its access generation is captured. The host
+hard-cancels (abandons) the write when that run stops, is replaced or finishes,
+when the provider generation changes or is forgotten, on deactivation and New
+chat, and disposes it on tab close before the RPC client/server retire. A second
+write while one is active is rejected without affecting the first.
+
+### Channel
+
+Messages use the tab's existing MessagePort, scoped by the mount session ID and
+an editor-minted write request ID. Editor to shell: `write` (run ID and the
+bounded plan/title/context only), `stop`, `decide` (controller write ID plus
+keep) and `cancel`. Shell to editor: `update` (writing or partial snapshot:
+write ID, cumulative fragment, block count, safe partial reason), `decided`
+(accepted boolean) and `result` (ok, fragment, truncated, safe fixed error).
+Fragments are at most 200,000 characters; progress is coalesced to one
+snapshot per 100 ms while partial and result flush immediately. Unknown fields,
+foreign sessions and malformed shapes are ignored or rejected. Provider
+configuration, keys, transport objects and raw provider errors never cross;
+result errors are replaced by fixed text unless they are one of the
+controller's own safe messages. A decision for another request or write ID, or
+a repeated decision, is answered `accepted: false` and cannot affect a later
+write. The editor client settles a write locally as canceled as soon as its
+signal aborts (it sends `cancel` but never waits for the shell), and settles
+every pending write and decision when the channel is disposed; late shell
+events are ignored.
+
+### Docs adapter and UI
+
+`EditorContext.agentWriter` carries the client port. `createDocsAgentMount`
+passes a `getWriter` built from it, so `write_document` appears in the
+production manifest only when the shell supplied a writer port and the document
+is editable. The surface hands the port the tool input; the port renders a
+history-free `DraftLanding` in the live document at the same position the
+canonical tool computes, feeds the same snapshots to the canonical detached
+preparation, and removes the live draft before the result returns (and at once
+on cancellation). Draft transactions do not advance the adapter's body revision
+but are kept in its step journal; any manual edit during the draft still makes
+the run stale. The guarded shared surface then installs the prepared result as
+one undoable transaction. A policy-revision change while writing cancels it.
+
+The Docs frame shows a status card while writing (`aiWritingDocument` with a
+Stop button) and, for partial output, the existing Keep/Discard card
+(`aiPartialTitle`, `aiPartialBody`, `aiPartialAdopt`, `aiPartialDiscard`).
+Stop stops only the writer stream and keeps the run's authority, so Keep can
+still adopt. Canceling the shared run, Forget, New chat, tab close, source
+replacement and permission loss are terminal: the card disappears, no Keep is
+offered and late output is ignored. The card is hidden with every other AI
+surface until a provider is configured.
+
+Acceptance (apps/web): `writer host streams one authorized write with captured
+language and coalesced progress`, `writer host rejects writes outside the running
+session run`, `writer host hard-cancels on run stop access change deactivate and
+dispose`, `writer host rejects stale and duplicate decisions`, `writer channel
+messages never carry provider configuration or raw diagnostics`, `writer client
+settles locally on abort and ignores late shell events`, `workspace routes writer
+messages and disposes the host before the channel`.
+
+Acceptance (Docs, real editor): `the production mount advertises write_document
+only with a writer port`, `a mounted write streams a visible live draft and
+installs one undoable edit`, `Stop then Keep adopts the partial through the
+guarded surface`, `Stop then Discard leaves the document unchanged`, `canceling
+the run mid-stream removes the draft without late application`, `the writer card
+renders progress Stop and Keep Discard in the live language`.
+
+The browser acceptance (`e2e/web/docs-writer.spec.ts`, mocked SSE provider) needs
+the shared dock to start a run from the page; it is added when the dock lands.

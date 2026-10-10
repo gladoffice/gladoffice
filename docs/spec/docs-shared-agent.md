@@ -29,11 +29,12 @@ edit. Every provider activation requires a new access generation.
 Long-form writing is advertised only with an injected Docs writer. The reusable
 [writer controller](docs-writer-controller.md) supplies the framework-free
 streaming, retry, partial-decision and lifecycle implementation; the production
-mount still does not inject it. A
+mount injects it through the shell's credential-free writer channel. A
 writer or attachment resolver that ignores cancellation cannot delay Stop forever
 or commit late: its work is isolated, cancellation settles the call, and late
-results are ignored. The prepared document installs as one transaction; this does
-not claim the legacy live document draft-preview UI has been replaced.
+results are ignored. The prepared document installs as one transaction. The
+production port also renders the live, history-free draft in the document; draft
+transactions keep the journal but do not advance the body revision.
 
 Picture insertion requires a trusted attachment resolver and a reference of the
 form `attachment:ID` in the canonical picture URL field. The ID must be explicitly
@@ -124,7 +125,8 @@ entry disposes the adapter synchronously before controller teardown starts.
 The editor-local binding owns capture/launch and queue ports for later shared UI
 integration. Launch is an explicit method, never an effect of mounting or provider
 availability. Without an injected host, it cannot request shell UI. The browser
-mount does not advertise writer or image tools until trusted local ports exist.
+mount advertises `write_document` only when the shell supplied
+`EditorContext.agentWriter`; image tools wait for a trusted attachment port.
 This exposes the production document authority, not a mounted shared panel; legacy
 surfaces remain intact until the shared UI and full queue/preset bridge are ready.
 

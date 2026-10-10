@@ -181,3 +181,17 @@ does not claim cancellation of an external file write that was already dispatche
 
 Acceptance: `runtime disposal settles pending exports and rejects late output
 requests`; `replacement mounts cannot consume old export acknowledgements`.
+
+## Docs writer host
+
+Each workspace agent mount also routes `agent-writer-request` messages to a
+shell-owned writer host, loaded lazily together with the agent session. The host
+is the only owner of the Docs writer controller, the configured provider
+transport and the live shell language; see
+[the writer controller](docs-writer-controller.md#production-integration) for the
+message contract. Before the session exists every write is answered with a
+fixed failure. `deactivate()` abandons an active write before stopping the
+session; `dispose()` disposes the host synchronously before the session, RPC
+server and client are retired. `abandonWriter()` is the hook for New chat and
+other shell-side source invalidation. Writer messages contain no provider
+configuration or credentials.
