@@ -65,9 +65,11 @@
   - [ ] 新 Slides 剩余 P2：母版继承仍是“展开 + 关闭时传播”，没有渲染时链接（243）；右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式）（229）；“导出为 PDF”保持图片，带真文字的 PDF 走“打印 › 另存为 PDF”（36，原因见规范）
   - [x] 新 Slides P3：批注（90、145）：批注窗格（列表、⌘Enter 发布、删除、计数）、元素和幻灯片右键菜单“新建批注”、画布标记、PowerPoint 经典批注读写（2026-10-10）
   - [ ] 新 Slides P3（剩 39 项未完成），见 `docs/spec/parity/slides-replacement.md`
-  - [ ] 待用户决定（2026-10-10 讨论）：桌面版目前与网页版是同一份 WASM 代码跑在系统 WebView 里（Rust 只有窗口和文件对话框）。候选的原生加速：本机装了 LibreOffice 时桌面版直接用它转换；Sheets 大表重算用原生 IronCalc；PDF 渲染用原生 PDFium。Linux 的 WebKitGTK 比 Chrome 慢，需要实测
-  - [ ] 兼容模式退役：语料不再需要兼容模式后，经用户同意删除 `apps/slides`
+  - [x] 用户已决定（2026-10-10）：首要目标是网页版（静态、无后端、无账号、免费）；桌面版近期不做，以后做时继续用同一份 WASM，只在本机装了 LibreOffice 时用它转换（见 `docs/HANDOVER.md` §4.12）
+  - [ ] 兼容模式退役：用户决定（2026-10-10）等新 Slides 覆盖语料里仍需兼容模式的文稿后再删 `apps/slides`；剩余各项做完后重扫语料，再请用户确认
+  - [ ] 新 Slides 剩余项并行（2026-10-10 起）：Opus 子代理 `slides-text`（文字和格式：200、201、192、189、190、188、187、210、92、185、104、70）和 `slides-show`（放映、动画、视图、右键菜单、插入：121、229、233、232、153、128、89、96、85、203、99、109）各用独立工作树；Claude 做画布交互（82、84、175、176、178、179、83、101–103）；pptx 读写的单元可测项（48、243、209、245）写成任务清单交给 Dot
   - [ ] 手机窄屏（用户要求 2026-10-10，后半段做）：所有界面在 390×844 下可用。现状：外壳首页有窄屏 E2E（`shell.spec.ts`、`layout.spec.ts`）；Design/新 Slides 有手机布局（底部标签加面板抽屉），但 2026-10 新加的表格、图表、媒体、版式、幻灯片浏览、打印等对话框和工具栏没有在窄屏下测过；Sheets、Code & Text 未系统检查；Docs 和 PDF 归 Codex（见下方 Codex ⑥）；兼容模式 Slides 要退役，不做窄屏。Claude 负责外壳、新 Slides、Design、Web & App、Sheets、Code & Text。做法：每个编辑器加一条 390×844 的 E2E（打开、主要工具栏可达、对话框不超出屏幕、无横向滚动），逐个修
+  - [ ] 需要你在本机 Safari（macOS）手动验证：Sheets「插入 › 屏幕截图」。本机 Linux 的 Playwright WebKit 播放不了 MediaStream（`video.play()` 一直不返回），对应 E2E 在 WebKit 下跳过（`e2e/web/sheets-output.spec.ts`）。步骤：打开任意表格 → 插入 › 屏幕截图 → 选一个窗口 → 状态栏显示“Picture inserted”，图片出现在活动单元格
 - **原 Codex 任务（2026-10-10 起由 Claude 接管，见文件顶部「Dot 成果整合与接管」）：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项验收；③ 9b 应用内 AI 正式接入；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ Docs 的格式入口（docm/dotx/dotm、txt/md/html 已完成，转换器就绪后接 doc/odt/rtf，跨格式另存）；⑥ Docs 和 PDF 手机窄屏（云端 32 项有范围验收已过）。Slides 兼容模式的桥接停做。
 - **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径已完成（`@gladoffice/ui/svelte/{Dropdown,MenuSelect,EditableMenuSelect,ColorPicker,ColorDropdown}.svelte`、`svelte/menu`、`popover-dismiss`、`wheel-zoom`、`symbol-fonts`、`color-palette`、`shape-library`；见 `docs/spec/architecture.md`。Docs 字体框用 `EditableMenuSelect commitOn="enter"`：失焦丢弃草稿但不关列表，Enter/Escape 不阻止冒泡，用 `onDone` 把焦点还给编辑器；颜色控件需传 `themeColors`/`standardColors`；`menu-select*`、`color-tool*` 的样式目前只在 Sheets，Docs 需自带）；Docs 打开和另存 `.md` 的路由与编辑器选择入口外壳侧已完成：Codex 合并 6b 时在 `apps/web/src/file-kind.ts` 的 `markdownEditors` 里加上 `'docs'`，`e2e/web/shell-markdown.spec.ts` 的切换测试就会启用（现在跳过）。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。

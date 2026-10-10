@@ -148,5 +148,9 @@ instead of adopting`, `the writer card renders progress Stop and Keep Discard in
 the live language`, `Docs browser entry advertises write_document and shows the
 live draft card with a shell writer port`.
 
-The browser acceptance (`e2e/web/docs-writer.spec.ts`, mocked SSE provider) needs
-the shared dock to start a run from the page; it is added when the dock lands.
+Browser acceptance (`e2e/web/docs-writer.spec.ts`, Chromium, an in-page mocked
+streaming provider that holds each response open until the test releases it):
+`a dock request streams a visible draft and one Undo removes the written text`,
+`Stop with partial output then Keep keeps the written text`, `Stop with partial
+output then Discard leaves the document unchanged`, `closing the tab mid-stream
+applies nothing later`.

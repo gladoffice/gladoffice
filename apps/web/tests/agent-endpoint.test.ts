@@ -162,3 +162,75 @@ it('editor endpoint does not announce a late mount after disposal', () => {
   expect(send).not.toHaveBeenCalled()
   expect(state.current.setAi).not.toHaveBeenCalled()
 })
+
+it('endpoint routes queue requests and selection release to the editor handle', async () => {
+  const listeners = new Set<(value: unknown) => void>()
+  const queue = {
+    snapshot: {
+      items: [{ id: 'q1', summary: 'Intro', instruction: 'Shorten', live: true }],
+      maxItems: 10,
+      maxInstructionLength: 500,
+    },
+    subscribe: vi.fn((listener: (value: unknown) => void) => {
+      listeners.add(listener)
+      listener(queue.snapshot)
+      return () => listeners.delete(listener)
+    }),
+    locate: vi.fn(),
+    editInstruction: vi.fn(),
+    remove: vi.fn(),
+    clear: vi.fn(),
+    prepareBatch: vi.fn(async () => null),
+    consume: vi.fn(),
+    releaseBatch: vi.fn(),
+  }
+  const releaseAgentSelection = vi.fn()
+  const current = { ...handle(), agentQueue: queue, releaseAgentSelection } as EditorHandle
+  const send = vi.fn()
+  const endpoint = createEditorAgentEndpoint({
+    sessionId: 'mount-a',
+    handle: () => current,
+    send,
+    setAvailability: vi.fn(),
+  })
+  // Requests before the editor is ready still reach its queue.
+  endpoint.ready()
+  expect(send).toHaveBeenCalledWith({
+    type: 'agent-ready',
+    sessionId: 'mount-a',
+    available: true,
+    queue: true,
+  })
+  expect(send).toHaveBeenCalledWith(
+    expect.objectContaining({ type: 'agent-queue-event', kind: 'snapshot' }),
+  )
+  expect(
+    endpoint.receive({
+      type: 'agent-queue-request',
+      sessionId: 'mount-a',
+      requestId: 'r1',
+      action: 'locate',
+      id: 'q1',
+    }),
+  ).toBe(true)
+  await vi.waitFor(() =>
+    expect(send).toHaveBeenCalledWith({
+      type: 'agent-queue-event',
+      sessionId: 'mount-a',
+      kind: 'reply',
+      requestId: 'r1',
+      ok: true,
+    }),
+  )
+  expect(queue.locate).toHaveBeenCalledWith('q1')
+  expect(
+    endpoint.receive({ type: 'agent-selection-release', sessionId: 'other', selectionId: 's' }),
+  ).toBe(true)
+  expect(releaseAgentSelection).not.toHaveBeenCalled()
+  endpoint.receive({ type: 'agent-selection-release', sessionId: 'mount-a', selectionId: 'sel-1' })
+  expect(releaseAgentSelection).toHaveBeenCalledExactlyOnceWith('sel-1')
+  endpoint.dispose()
+  expect(listeners.size).toBe(0)
+  endpoint.receive({ type: 'agent-selection-release', sessionId: 'mount-a', selectionId: 'sel-2' })
+  expect(releaseAgentSelection).toHaveBeenCalledTimes(1)
+})

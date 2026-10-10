@@ -11,6 +11,7 @@ import type {
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
 import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
+import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentOutputDiscardRequest, AgentOutputDiscardResponse } from './agent-output-discard'
 import type {
   AgentOutputReservationRequest,
@@ -23,6 +24,8 @@ export type ShellToEditor =
   | AgentRpcRequest
   | AgentHostResponse
   | AgentWriterEvent
+  | AgentQueueRequest
+  | AgentSelectionRelease
   | AgentOutputDiscardRequest
   | AgentOutputReservationRequest
   | {
@@ -61,9 +64,11 @@ export type EditorToShell =
   | AgentHostRequest
   | AgentHostLaunch
   | AgentWriterRequest
+  | AgentQueueEvent
   | AgentOutputDiscardResponse
   | AgentOutputReservationResponse
-  | { type: 'agent-ready'; sessionId: string; available: boolean }
+  /** `queue`: the editor exposes a batch edit queue (docs/spec/workspace-agent-host.md). */
+  | { type: 'agent-ready'; sessionId: string; available: boolean; queue?: boolean }
   | { type: 'ready' }
   | { type: 'mounted' }
   | { type: 'capture-deferred'; requestId: string }

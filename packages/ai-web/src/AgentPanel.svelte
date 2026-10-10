@@ -5,11 +5,13 @@
   import { agentPanelBusy, type AgentPanelProps, type AgentPanelSnapshot } from './agent-panel'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
+  import { agentAttachmentEnglish } from './agent-attachments-strings'
 
   let {
     model,
     strings,
     queueStrings,
+    attachmentStrings = agentAttachmentEnglish,
     lang,
     theme,
     presets = [],
@@ -316,6 +318,9 @@
       {:else if snapshot.queuePending}{t('preparing')}
       {:else if snapshot.queueError}{tq('unavailable')}
       {:else if snapshot.preparingAttachments}{t('attaching')}
+      {:else if snapshot.notice === 'attachmentFailed' && snapshot.attachmentError}{attachmentStrings[
+          snapshot.attachmentError
+        ]}
       {:else if snapshot.notice}{t(snapshot.notice)}
       {:else if snapshot.session.error}{t('actionFailed')}{/if}
     </div>
@@ -470,6 +475,17 @@
           onkeydown={keydown}
           onpaste={paste}
           aria-describedby={`${id}-hint`}></textarea>
+        {#if snapshot.canAttach && snapshot.canOcr}
+          <label class="ocr-toggle">
+            <input
+              type="checkbox"
+              checked={snapshot.ocrEnabled}
+              disabled={snapshot.preparingAttachments}
+              onchange={(event) => model.setOcr(event.currentTarget.checked)}
+            />
+            <span>{attachmentStrings.ocrToggle}</span>
+          </label>
+        {/if}
         <div class="row composer-actions">
           {#if snapshot.canAttach}
             <input bind:this={picker} type="file" multiple hidden onchange={fileChange} />
@@ -688,6 +704,18 @@
   }
   .attachments span {
     overflow-wrap: anywhere;
+  }
+  .ocr-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+  .ocr-toggle input {
+    margin-block-start: 0.2em;
+    accent-color: var(--color-border-brand);
   }
   .composer-actions {
     justify-content: flex-start;

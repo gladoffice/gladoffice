@@ -184,6 +184,43 @@ export interface AgentHostPort {
   undoOutputs(request: AgentOutputUndoCommit): Promise<Reply<AgentOutputUndoResult>>
 }
 
+/** One editor-owned queued edit; the editor resolves its live anchor (docs/spec/docs-ai-queue-ui.md). */
+export interface AgentEditQueueItem {
+  id: string
+  summary: string
+  instruction: string
+  live: boolean
+}
+export interface AgentEditQueueSnapshot {
+  items: readonly AgentEditQueueItem[]
+  maxItems: number
+  maxInstructionLength: number
+}
+export interface AgentEditQueueBatch {
+  id: string
+  /** An opaque editor-owned multi-range capture, never model-supplied target authority. */
+  selectionId: string
+  instruction: string
+  displayText: string
+  /** Includes consumed orphaned entries; the port preserves entries changed after preparation. */
+  itemIds: readonly string[]
+}
+/** An editor's batch edit queue, driven by the shared agent panel (possibly across frames). */
+export interface AgentEditQueuePort {
+  readonly snapshot: AgentEditQueueSnapshot
+  subscribe(listener: (snapshot: AgentEditQueueSnapshot) => void): () => void
+  locate(id: string): void | Promise<void>
+  editInstruction(id: string, instruction: string): void | Promise<void>
+  remove(id: string): void | Promise<void>
+  clear(): void | Promise<void>
+  /** Resolve live anchors at activation, order execution bottom-up and capture immutable scope. */
+  prepareBatch(): Promise<AgentEditQueueBatch | null>
+  /** Consume only the exact prepared entries, after the runtime accepts the batch. */
+  consume(batchId: string): void | Promise<void>
+  /** Release the temporary capture after rejection or run settlement, never while it is active. */
+  releaseBatch(batchId: string): void | Promise<void>
+}
+
 /** Bounded long-form writer plan; the shell adds the language, provider and model. */
 export interface AgentWriterSpec {
   plan: string

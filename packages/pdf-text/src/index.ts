@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Real, selectable text in PDFs made from laid-out HTML pages: read the words of a page
+ * (`readWords`, which hides them), take a picture of the page, then draw the words over
+ * it in subset embedded faces (`embedFaces`, `drawWords`).
+ */
+export { faceLoader, loadFontkit } from './faces'
+export { drawWords, embedFaces, type EmbeddedFace } from './pdf'
+export {
+  fetchSubsetWasm,
+  subsetter,
+  subsetWasmUrl,
+  type Subsetter,
+  type WasmSource,
+} from './subset'
+export {
+  readWords,
+  rgba,
+  type FaceChooser,
+  type FaceLoader,
+  type FaceSource,
+  type LoadedFace,
+  type Word,
+} from './words'

@@ -7,8 +7,8 @@
  * paper-size pages itself: rows never split, the heading strip and title rows repeat,
  * each print area starts a new page (`pageStarts`, the rule the fit-to-page scale
  * counts with), and every page gets its header and footer with its number filled in.
- * Print hands the pages to `window.print()` from a hidden frame; Export PDF captures
- * each page as an image and writes them with jsPDF.
+ * Print hands the pages to `window.print()` from a hidden frame; Export PDF writes
+ * them with pdf-lib, real text over a picture of the rest (`@gladoffice/pdf-text`).
  */
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
 import { paperInches } from '../renderer/print-html'
@@ -241,32 +241,78 @@ export function removePrintFrame(): void {
   document.querySelector(`iframe.${FRAME_CLASS}`)?.remove()
 }
 
+/**
+ * A page (as modern-screenshot's foreignObject SVG) as a JPEG at twice its CSS size, on
+ * white. The SVG is decoded in this document, not the print frame's: WebKit never fires
+ * `load` for an image made in a frame without scripts, so modern-screenshot's own
+ * rasterising waited out its 30-second timeout on every page.
+ */
+async function pagePicture(page: HTMLElement, svg: SVGElement): Promise<Uint8Array> {
+  const { width, height } = page.getBoundingClientRect()
+  const markup = new XMLSerializer()
+    .serializeToString(svg)
+    // characters XML does not allow (modern-screenshot's own clean-up)
+    // eslint-disable-next-line no-control-regex -- matching control characters is the point
+    .replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu, '')
+  const image = new Image()
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.ceil(width * 2)
+  canvas.height = Math.ceil(height * 2)
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('The page picture could not be drawn.')
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.92),
+  )
+  if (!blob) throw new Error('The page picture could not be encoded.')
+  return new Uint8Array(await blob.arrayBuffer())
+}
+
 /** Print: the pages to the browser's print dialog. */
 export async function printPages(request: PrintRequest): Promise<void> {
   const frame = await preparePrintFrame(request)
   frame.contentWindow?.print()
 }
 
-/** Export PDF: every page captured at twice the CSS pixel density, one PDF page each. */
+/**
+ * Export PDF: one PDF page per print page. Its text is drawn as real PDF text over a
+ * picture of everything else (`@gladoffice/pdf-text`), captured at twice the CSS pixel density.
+ */
 export async function pagesToPdf(request: PrintRequest): Promise<Uint8Array> {
   const frame = await preparePrintFrame(request)
   try {
     // loaded only when someone exports
-    const [{ domToJpeg }, { jsPDF }] = await Promise.all([
+    const [{ domToForeignObjectSvg }, { PDFDocument }, text, { chooseFaces }] = await Promise.all([
       import('modern-screenshot'),
-      import('jspdf'),
+      import('pdf-lib'),
+      import('@gladoffice/pdf-text'),
+      import('./pdf-fonts'),
     ])
     const { paper } = geometry(request)
     const size: [number, number] = [paper.width * POINTS_PER_INCH, paper.height * POINTS_PER_INCH]
-    const orientation = size[0] > size[1] ? 'landscape' : 'portrait'
-    const pdf = new jsPDF({ unit: 'pt', format: size, orientation })
-    const pages = Array.from(frame.contentDocument?.querySelectorAll('.sheet-page') ?? [])
-    for (const [index, page] of pages.entries()) {
-      const image = await domToJpeg(page, { scale: 2, quality: 0.92, backgroundColor: '#ffffff' })
-      if (index > 0) pdf.addPage(size, orientation)
-      pdf.addImage(image, 'JPEG', 0, 0, size[0], size[1])
+    const pdf = await PDFDocument.create()
+    pdf.registerFontkit(await text.loadFontkit())
+    const load = text.faceLoader()
+    const pages = Array.from(
+      frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
+    )
+    const drawn = []
+    for (const page of pages) {
+      const words = await text.readWords(page, chooseFaces, load)
+      const jpeg = await pdf.embedJpg(await pagePicture(page, await domToForeignObjectSvg(page)))
+      const out = pdf.addPage(size)
+      out.drawImage(jpeg, { x: 0, y: 0, width: size[0], height: size[1] })
+      drawn.push({ out, words, pxToPt: size[0] / page.getBoundingClientRect().width })
     }
-    return new Uint8Array(pdf.output('arraybuffer'))
+    // each face embedded once, cut to the characters of the whole document
+    const all = drawn.flatMap((page) => page.words)
+    const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
+    for (const { out, words, pxToPt } of drawn) await text.drawWords(out, words, pxToPt, faces)
+    return await pdf.save()
   } finally {
     frame.remove()
   }

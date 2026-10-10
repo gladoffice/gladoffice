@@ -4,6 +4,7 @@
      tab keeps its conversation and receipt Undo after Forget. -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
+  import { format } from '@gladoffice/i18n'
   import AgentPanel from '@gladoffice/ai-web/AgentPanel.svelte'
   import { createAgentPanelModel, type AgentPanelSnapshot } from '@gladoffice/ai-web/agent-panel'
   import {
@@ -11,6 +12,11 @@
     type AgentPanelLaunchPreset,
   } from '@gladoffice/ai-web/agent-panel-launch'
   import { createAgentPanelLocale } from '@gladoffice/ai-web/agent-panel-locale'
+  import {
+    agentAttachmentEnglish,
+    loadAgentAttachmentStrings,
+    type AgentAttachmentStrings,
+  } from '@gladoffice/ai-web/agent-attachments-strings'
   import { loadPdfAgentPresets } from '@gladoffice/ai-web/agent-panel-pdf-presets'
   import { createAgentDockController } from '../agent-dock'
   import { icon } from '../icons'
@@ -19,6 +25,7 @@
   import { notify } from '../lib/notices.svelte'
   import { workspace, ai, activeTab } from '../lib/workspace.svelte'
   import { agentDock, closeAgentDock } from '../lib/agent-dock.svelte'
+  import { askConfirm } from '../lib/dialogs.svelte'
 
   let { onAiSettings }: { onAiSettings(): void } = $props()
 
@@ -35,6 +42,17 @@
       agentDock.open = true
       agentDock.focusRequest += 1
     },
+    // Clearing an editor's batch queue asks in the shell's own dialog.
+    confirmClear: (count) => {
+      const strings = panelLocale.queueStrings
+      return askConfirm({
+        title: strings.title,
+        message: format(strings.confirmClear, {
+          count: new Intl.NumberFormat(panelLocale.lang).format(count),
+        }),
+        confirm: strings.clear,
+      })
+    },
   })
   const locale = createAgentPanelLocale()
   let panelLocale = $state.raw(locale.snapshot)
@@ -47,13 +65,24 @@
 
   // One model per tab session; a session that ends disposes its model.
   $effect(() => {
-    const sources = workspace.tabs.map((tab) => ({
-      id: tab.id,
-      kind: tab.kind,
-      sessionId: tab.agentSessionId,
-      session: tab.agentSession,
-      attachments: tab.agentMount?.attachments,
-    }))
+    const sources = workspace.tabs.map((tab) => {
+      const mount = tab.agentMount
+      return {
+        id: tab.id,
+        kind: tab.kind,
+        sessionId: tab.agentSessionId,
+        session: tab.agentSession,
+        attachments: mount?.attachments,
+        editQueue: mount?.editQueue,
+        ...(mount
+          ? {
+              releaseSelection: (id: string) => mount.releaseSelection(id),
+              abandonWriter: () => mount.abandonWriter(),
+              setOcr: (enabled: boolean) => mount.setOcr(enabled),
+            }
+          : {}),
+      }
+    })
     const active = workspace.active
     untrack(() => {
       controller.sync(sources, active)
@@ -83,6 +112,29 @@
         snapshot.session.status !== 'idle'),
   )
   const shown = $derived(agentDock.open && !!tab && (ai.available || history))
+  // New chat: a conversation, a run or captured selections exist and nothing is uncertain.
+  const canNewChat = $derived(
+    !!snapshot &&
+      !snapshot.disposed &&
+      !snapshot.undoPending &&
+      !['stopping', 'indeterminate', 'disposed'].includes(snapshot.session.status) &&
+      (snapshot.session.messages.length > 0 ||
+        snapshot.session.status !== 'idle' ||
+        snapshot.queue.length > 0 ||
+        snapshot.hasLastRequest),
+  )
+  let clearing = $state(false)
+  async function newChat() {
+    const current = tab
+    if (!current || clearing) return
+    clearing = true
+    try {
+      // A refusal (an uncertain outcome) keeps everything; the panel shows the status.
+      await controller.newChat(current.id)
+    } finally {
+      clearing = false
+    }
+  }
   $effect(() => {
     if (agentDock.open && !ai.available && !history) untrack(closeAgentDock)
   })
@@ -132,6 +184,21 @@
         notify(t('languageLoadFailed'), true)
     })
   })
+  // Attachment reasons and the OCR label follow the shell language.
+  let attachmentStrings = $state.raw<AgentAttachmentStrings>(agentAttachmentEnglish)
+  $effect(() => {
+    const lang = currentLang()
+    let live = true
+    loadAgentAttachmentStrings(lang).then(
+      (strings) => {
+        if (live) attachmentStrings = strings
+      },
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  })
   $effect(() => {
     const lang = currentLang()
     let live = true
@@ -158,6 +225,7 @@
         {model}
         strings={panelLocale.strings}
         queueStrings={panelLocale.queueStrings}
+        {attachmentStrings}
         lang={panelLocale.lang}
         theme={theme.effective}
         {presets}
@@ -177,6 +245,13 @@
     </div>
   {/if}
   <div class="agent-dock-footer">
+    {#if model}
+      <button
+        class="agent-dock-new-chat"
+        disabled={!canNewChat || clearing}
+        onclick={() => void newChat()}>{t('agentNewChat')}</button
+      >
+    {/if}
     <button class="agent-dock-settings" onclick={onAiSettings}>{t('aiSettings')}</button>
   </div>
 </div>
@@ -214,9 +289,26 @@
   }
   .agent-dock-footer {
     display: flex;
+    align-items: center;
+    gap: var(--space-2);
     justify-content: flex-end;
     padding: var(--space-1) var(--space-4) var(--space-2);
     border-block-start: 1px solid var(--border);
+  }
+  .agent-dock-new-chat {
+    margin-inline-end: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-3);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-sm);
+  }
+  .agent-dock-new-chat:hover:enabled {
+    background: var(--hover);
+  }
+  .agent-dock-new-chat:disabled {
+    opacity: 0.55;
   }
   .agent-dock-settings {
     border: 0;

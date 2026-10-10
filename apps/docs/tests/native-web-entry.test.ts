@@ -716,6 +716,43 @@ it('Docs browser entry advertises write_document and shows the live draft card w
   expect(target.querySelector('.ai-writer-card')).toBeNull()
 })
 
+it('Docs browser entry exposes its batch edit queue and releases captured selections', async () => {
+  const requestAgent = vi.fn()
+  const file = await docx()
+  const ctx = context(file)
+  ctx.agentSessionId = 'docs-native-queue'
+  ctx.agentHost = { requestAgent } as unknown as NonNullable<typeof ctx.agentHost>
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const editor = await editorReady()
+  expect(handle.agentQueue).toBeDefined()
+  const rows = vi.fn()
+  const unsubscribe = handle.agentQueue!.subscribe(rows)
+  expect(rows).toHaveBeenLastCalledWith(expect.objectContaining({ items: [] }))
+  const surface = handle.agent!
+  const request = { sessionId: 'docs-native-queue', requestId: 'queue-request' }
+  editor.commands.setTextSelection({ from: 1, to: 9 })
+  const captured = await surface.inspect(request)
+  if (!captured.ok) throw new Error(captured.message)
+  const selectionId = captured.value.selection!.id
+  expect(await surface.inspect({ ...request, requestId: 'again', selectionId })).toMatchObject({
+    ok: true,
+  })
+  handle.releaseAgentSelection!(selectionId)
+  expect(await surface.inspect({ ...request, requestId: 'released', selectionId })).toMatchObject({
+    ok: false,
+    code: 'expired',
+  })
+  // Unknown IDs are ignored.
+  handle.releaseAgentSelection!('unknown')
+  unsubscribe()
+})
+
 it.each(['docm', 'dotx', 'dotm'] as const)(
   'Docs browser entry preserves source-format identity through save and copies: %s',
   async (extension) => {

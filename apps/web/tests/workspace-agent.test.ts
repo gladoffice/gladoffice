@@ -1151,3 +1151,87 @@ it('strong multi-output undo refuses an edited mounted output and releases the o
   expect(first.state.doc.toString()).toBe('ok AB')
   expect(other.state.doc.toString()).toBe('user AB')
 })
+
+it('workspace releases the selection of a dropped launch', async () => {
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  let context: EditorContext | undefined
+  await workspace.mountInPage(
+    a,
+    document.createElement('div'),
+    loader((value) => {
+      context = value
+    }),
+  )
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  const released = vi.fn()
+  ;(handles.at(-1) as EditorHandle).releaseAgentSelection = released
+  // Without a provider the host refuses the launch and the capture is released.
+  context!.agentHost!.requestAgent({
+    sessionId: a.agentSessionId,
+    requestId: 'refused',
+    intent: 'compose',
+    selectionId: 'sel-refused',
+  })
+  expect(released).toHaveBeenCalledExactlyOnceWith('sel-refused')
+  released.mockClear()
+  await settings.setConfiguration({
+    provider: 'openai',
+    model: 'test',
+    apiKey: 'mock',
+    remember: false,
+  })
+  const launch = (requestId: string, selectionId?: string) =>
+    context!.agentHost!.requestAgent({
+      sessionId: a.agentSessionId,
+      requestId,
+      intent: 'compose',
+      ...(selectionId ? { selectionId } : {}),
+    })
+  // A launch for an inactive tab is dropped and its capture released.
+  workspace.activate(b.id, false)
+  launch('inactive', 'sel-inactive')
+  await vi.waitFor(() => expect(released).toHaveBeenCalledWith('sel-inactive'))
+  expect(a.agentLaunch).toBeUndefined()
+  // A newer unrouted launch replaces the older one, releasing it.
+  workspace.activate(a.id, false)
+  launch('first', 'sel-first')
+  await vi.waitFor(() => expect(a.agentLaunch?.requestId).toBe('first'))
+  launch('second', 'sel-second')
+  await vi.waitFor(() => expect(a.agentLaunch?.requestId).toBe('second'))
+  expect(released).toHaveBeenCalledWith('sel-first')
+  // Switching tabs before the dock routes it drops and releases the pending launch.
+  workspace.activate(b.id, false)
+  expect(a.agentLaunch).toBeUndefined()
+  expect(released).toHaveBeenCalledWith('sel-second')
+  expect(released).toHaveBeenCalledTimes(3)
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it('workspace OCR is off by default and set per session with the UI language', async () => {
+  const { ocrLanguagesFor } = await import('../src/workspace-agent')
+  expect(ocrLanguagesFor('en')).toEqual(['eng'])
+  expect(ocrLanguagesFor('zh-TW')).toEqual(['chi_tra', 'eng'])
+  expect(ocrLanguagesFor('ms')).toEqual(['msa', 'eng'])
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  await workspace.mountInPage(a, document.createElement('div'), loader())
+  await workspace.mountInPage(b, document.createElement('div'), loader())
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  const image = () =>
+    new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'scan.png', { type: 'image/png' })
+  // An image needs the opt-in.
+  expect(() => a.agentMount!.attachments!.register([image()])).toThrow(
+    expect.objectContaining({ code: 'needsOcr' }),
+  )
+  a.agentMount!.setOcr(true)
+  expect(a.agentMount!.attachments!.register([image()])[0]!.name).toBe('scan.png')
+  // The other tab's session keeps its own choice.
+  expect(() => b.agentMount!.attachments!.register([image()])).toThrow(
+    expect.objectContaining({ code: 'needsOcr' }),
+  )
+  a.agentMount!.setOcr(false)
+  expect(() => a.agentMount!.attachments!.register([image()])).toThrow()
+  expect(fetch).not.toHaveBeenCalled()
+})

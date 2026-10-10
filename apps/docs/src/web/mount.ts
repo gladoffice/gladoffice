@@ -607,6 +607,13 @@ export async function mountEditor(
       async reserveAgentOutput() {
         return outputReservation.reserve()
       },
+      // The shell dock drives this editor-owned queue across the tab channel.
+      get agentQueue() {
+        return agent?.queue
+      },
+      releaseAgentSelection(selectionId) {
+        if (!disposed) agent?.releaseSelection(selectionId)
+      },
       save(options?: { background?: boolean }) {
         try {
           outputReservation.assertWritable()

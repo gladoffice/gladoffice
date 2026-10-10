@@ -4,6 +4,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
+import { configureProvider } from './agent-helpers'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -84,17 +85,6 @@ async function mockProvider(page: Page, replies: (Reply | Promise<Reply>)[]) {
       })
   })
   return requests
-}
-
-async function configureProvider(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
-  const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('anthropic')
-  await panel.locator('#model').fill('test-model')
-  // Memory only; every provider request below is answered by the mock.
-  await panel.locator('#key').fill('fake-gladoffice-test-key')
-  await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
 }
 
 const dock = (page: Page) => page.locator('#agent-dock')
@@ -312,4 +302,71 @@ test('the agent dock follows the shell language and theme live', async ({ page }
   await page.locator('#theme-button').click()
   await expect(panel).toHaveAttribute('data-theme', 'dark')
   expect(requests).toHaveLength(0)
+})
+
+test('New chat clears the conversation and keeps receipt Undo', async ({ page }) => {
+  const requests = await mockProvider(page, [
+    streamedInsert('<p>Kept across New chat</p>'),
+    text('I added the sentence.'),
+    text('A fresh answer.'),
+  ])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  await openDock(page)
+  const newChat = dock(page).getByRole('button', { name: 'New chat', exact: true })
+  await expect(newChat).toBeDisabled()
+  await composer(page).fill('Add a sentence at the start.')
+  await composer(page).press('Enter')
+  await expect(transcript(page)).toContainText('I added the sentence.')
+  await expect(frame.locator('.tiptap').first()).toContainText('Kept across New chat')
+  await composer(page).fill('An unsent idea')
+  await newChat.click()
+  await expect(transcript(page)).not.toContainText('I added the sentence.')
+  await expect(transcript(page)).not.toContainText('Add a sentence at the start.')
+  await expect(composer(page)).toHaveValue('An unsent idea')
+  await expect(dock(page).getByRole('button', { name: 'Use last prompt' })).toHaveCount(0)
+  expect(requests).toHaveLength(2)
+  // The earlier change stays listed and undoable.
+  await dock(page).getByRole('button', { name: 'Undo run' }).click()
+  await expect(frame.locator('.tiptap').first()).not.toContainText('Kept across New chat')
+  // The next request starts without the earlier conversation.
+  await composer(page).fill('A new question')
+  await composer(page).press('Enter')
+  await expect(transcript(page)).toContainText('A fresh answer.')
+  expect(requests).toHaveLength(3)
+  expect(requests[2]).toContain('A new question')
+  expect(requests[2]).not.toContain('Add a sentence at the start.')
+  expect(requests[2]).not.toContain('I added the sentence.')
+})
+
+test('the Docs batch edit queue is shown and sent from the dock', async ({ page }) => {
+  const requests = await mockProvider(page, [text('I will apply the queued edits.')])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  const body = frame.locator('.tiptap').first()
+  await body.click()
+  await page.keyboard.type('Tide pools hold small worlds.')
+  await openDock(page)
+  const queue = dock(page).getByLabel('Queued edits', { exact: true })
+  await expect(queue).toHaveCount(0)
+  // Queue a passage in Docs: the dock shows it live.
+  await body.locator('p').first().click({ clickCount: 3 })
+  await frame.locator('.ai-ask-trigger').click()
+  await frame.getByPlaceholder('Describe the change…').fill('Make it formal')
+  await frame.getByRole('button', { name: 'Add to queue', exact: true }).click()
+  await expect(queue).toContainText('Make it formal')
+  await expect(queue).toContainText('Tide pools hold small worlds.')
+  // Editing in the dock round-trips through the Docs queue.
+  await queue.getByRole('button', { name: 'Edit instruction' }).click()
+  const instruction = queue.getByRole('textbox', { name: 'Instruction' })
+  await instruction.fill('Make it formal and short')
+  await instruction.press('Enter')
+  await expect(queue).toContainText('Make it formal and short')
+  expect(requests).toHaveLength(0)
+  // One explicit batch Send makes one request and consumes the row.
+  await queue.getByRole('button', { name: 'Send queued edits' }).click()
+  await expect(transcript(page)).toContainText('I will apply the queued edits.')
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('Make it formal and short')
+  await expect(queue).toHaveCount(0)
 })

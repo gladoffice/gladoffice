@@ -167,9 +167,27 @@ Unit tests run the real parsers on small fixtures in Node (Office parsers in-thr
 instead of the worker, the Sheets WASM converter instantiated directly, pdf.js with
 its in-process worker, tesseract.js with the repository's tessdata); the browser
 worker, pdf.js worker and own-origin asset paths are covered by the Chromium E2E,
-which attaches a docx and a PDF in the shell dock. OCR in the browser and the UI
-toggle that sets the opt-in are not covered by an E2E yet: the dock has no OCR
-toggle. No real provider is used.
+which attaches a docx and a PDF in the shell dock, and an image with the dock's OCR
+toggle off (refused with the `needsOcr` message) and on (recognized in the browser
+from own-origin tessdata). No real provider is used.
+
+## Shell dock OCR toggle
+
+The dock's panel shows a checkbox labelled with `ocrToggle` beside Attach for each
+tab session with an attachment registry. It is off when the session starts and
+applies to that session only. The workspace mount passes
+`ocr: () => (on ? { languages } : null)` to the registry; the languages are the
+tessdata code of the shell's current UI language followed by `eng` (just `eng` for
+English); all 21 UI languages have bundled tessdata. Registration failures show the
+localized message for their code (`loadAgentAttachmentStrings(lang)`); any other
+failure keeps the panel's generic attachment error.
+
+- `the OCR toggle is off by default and forwards the per-session choice`
+- `attachment failures show the localized reason for their code`
+- `a panel without an OCR port shows no toggle`
+- `without localized attachment strings the English reason is shown`
+- `workspace OCR is off by default and set per session with the UI language`
+- `an image needs the OCR opt-in, and with OCR on its recognized text reaches the provider`
 
 Additional bounded-resource acceptance:
 

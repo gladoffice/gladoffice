@@ -7,7 +7,14 @@ export class FakeTab {
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   mounted = $state(true)
-  agentMount: { attachments?: unknown } | undefined = undefined
+  agentMount:
+    | {
+        attachments?: unknown
+        editQueue?: unknown
+        releaseSelection?(id: string): void
+        abandonWriter?(): void
+      }
+    | undefined = undefined
   constructor(
     readonly id: string,
     readonly kind: string,
