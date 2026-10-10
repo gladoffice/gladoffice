@@ -41,7 +41,10 @@ font filename or font weight. Missing styles are not synthesized.
 
 Resolve only internal font relationships on `ppt/presentation.xml`. Missing,
 external, non-font and undecodable parts are skipped independently, preserving
-other usable faces. Read-only extraction does not edit archive bytes. Returning
+other usable faces. Only the exact OOXML Transitional and Strict font relationship
+types qualify; an unrelated vocabulary with a `/font` suffix does not. Font family
+names decode XML numeric character references as well as named XML entities.
+Read-only extraction does not edit archive bytes. Returning
 faces does not add them to the artboard model or embed them in a fresh export.
 Rendering registration and temporary-font lifetime remain UI work; parity row 48
 is partial until that wiring is complete. MTX support has the version and resource
@@ -60,6 +63,8 @@ boundaries documented in its own specification.
 - `import returns every declared embedded face with its family and style`
 - `bad font relationships do not discard other embedded faces`
 - `a presentation without embedded fonts returns an empty font list`
+- `font families decode numeric XML character references once`
+- `font relationships use the exact Transitional or Strict vocabulary`
 - `embedded font extraction leaves an unchanged package byte-identical`
 
 Tests construct EOT containers around the existing Carlito TTF and minimal PPTX

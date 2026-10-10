@@ -295,6 +295,43 @@ describe('PPTX embedded font import', () => {
     expect((await importPptx(await createBlankPptx())).fonts).toEqual([])
   })
 
+  it('font families decode numeric XML character references once', async () => {
+    const zip = await JSZip.loadAsync(
+      await presentation([{ family: 'Encoded family', style: 'regular', data: eot() }]),
+    )
+    const path = 'ppt/presentation.xml'
+    zip.file(
+      path,
+      (await zip.file(path)!.async('string')).replace(
+        'Encoded family',
+        'Carlito&#32;Review&#x20;Face&#x1F642; &amp;#32;',
+      ),
+    )
+    const { fonts } = await importPptx(await zip.generateAsync({ type: 'uint8array' }))
+    expect(fonts.map((face) => face.family)).toEqual(['Carlito Review Face🙂 &#32;'])
+  })
+
+  it('font relationships use the exact Transitional or Strict vocabulary', async () => {
+    const { fonts } = await importPptx(
+      await presentation([
+        { family: 'Transitional', style: 'regular', data: eot(), type: FONT_REL },
+        {
+          family: 'Strict',
+          style: 'regular',
+          data: eot(),
+          type: 'http://purl.oclc.org/ooxml/officeDocument/relationships/font',
+        },
+        {
+          family: 'Unrelated',
+          style: 'regular',
+          data: eot(),
+          type: 'https://example.test/relationships/font',
+        },
+      ]),
+    )
+    expect(fonts.map((face) => face.family)).toEqual(['Transitional', 'Strict'])
+  })
+
   it('import decodes compressed embedded fonts with their declared styles', async () => {
     const { fonts } = await importPptx(
       await presentation([

@@ -108,9 +108,13 @@ export function decodeEmbeddedFont(bytes: Uint8Array): Uint8Array | null {
 
 const PRESENTATION = 'ppt/presentation.xml'
 const STYLES = ['regular', 'bold', 'italic', 'boldItalic'] as const
-const FONT_REL = /\/relationships\/font$/
+const FONT_RELS = new Set([
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/font',
+  'http://purl.oclc.org/ooxml/officeDocument/relationships/font',
+])
 const parser = new XMLParser({
   ignoreAttributes: false,
+  htmlEntities: true,
   attributeNamePrefix: '@_',
   removeNSPrefix: true,
   parseTagValue: false,
@@ -167,7 +171,7 @@ export function readEmbeddedFonts(archive: PackageArchive): EmbeddedFont[] {
       const rel = relationships.get(id)
       if (
         !rel ||
-        !FONT_REL.test(rel.type) ||
+        !FONT_RELS.has(rel.type) ||
         (rel.targetMode && rel.targetMode.toLowerCase() !== 'internal')
       )
         continue
