@@ -1,3 +1,4 @@
+// Modified by GladOffice: connect captured PDF feature dialogs.
 import { useTranslation } from 'react-i18next';
 import {
   Bookmark,
@@ -22,6 +23,7 @@ import { RibbonMenuButton } from '../RibbonMenuButton';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useViewStore } from '@/app/stores/viewStore';
+import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 import { allPages, pageActions, targetPages } from '@/app/document/pageActions';
 
 export function LayoutTab() {
@@ -33,6 +35,12 @@ export function LayoutTab() {
   const setLeftPanel = useViewStore((s) => s.setLeftPanel);
   const tool = useViewStore((s) => s.tool);
   const setTool = useViewStore((s) => s.setTool);
+  const doc = useDocumentStore((s) => s.doc);
+  const busy = useUiStore((s) => s.busy !== null);
+  const permissions = doc && !doc.isDisposed ? readPermissions(doc) : null;
+  const owner = !!doc && !doc.isDisposed && isOwnerUnlocked(doc);
+  const canModify = !!permissions && (owner || permissions.modify) && !busy;
+  const canCopy = !!permissions && (owner || permissions.copy) && !busy;
   const d = !hasDoc;
 
   return (
@@ -106,6 +114,36 @@ export function LayoutTab() {
           label={t('ribbon.layout.split')}
           disabled={d || pageCount <= 1}
           onClick={() => openDialog('split')}
+        />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.pages')}>
+        <RibbonButton
+          icon={RotateCw}
+          label={t('ribbon.layout.reverse')}
+          disabled={!canModify || pageCount < 2}
+          onClick={() => void pageActions.reverse()}
+          testId="layout-reverse"
+        />
+        <RibbonButton
+          icon={Crop}
+          label={t('ribbon.layout.pageSize')}
+          disabled={!canModify}
+          onClick={() => openDialog('pageSize')}
+          testId="layout-page-size"
+        />
+        <RibbonButton
+          icon={FileOutput}
+          label={t('ribbon.layout.nup')}
+          disabled={!canCopy}
+          onClick={() => openDialog('nup')}
+          testId="layout-nup"
+        />
+        <RibbonButton
+          icon={Scissors}
+          label={t('ribbon.layout.splitGrid')}
+          disabled={!canCopy}
+          onClick={() => openDialog('splitGrid')}
+          testId="layout-split-grid"
         />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.decorate')}>

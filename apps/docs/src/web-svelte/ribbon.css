@@ -1,0 +1,164 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.docs-ribbon {
+  min-width: 0;
+  max-width: 100%;
+}
+.docs-ribbon .ribbon-tabs {
+  min-width: 0;
+  padding-inline: 4px;
+  gap: 2px;
+}
+.docs-ribbon-tab-list {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.docs-ribbon-tab-list::-webkit-scrollbar {
+  display: none;
+}
+.docs-ribbon .ribbon-tab {
+  flex: 0 0 auto;
+}
+.docs-ribbon-slot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.docs-ribbon-slot:empty {
+  display: none;
+}
+.docs-ribbon .gladoffice-file-menu-panel {
+  left: auto;
+  right: auto;
+  inset-inline-start: 0;
+  min-width: min(230px, calc(100vw - 12px));
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 80px);
+  box-sizing: border-box;
+  overflow: auto;
+}
+.docs-ribbon .ribbon-body {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  height: auto;
+  min-height: 80px;
+}
+.docs-ribbon.ribbon-compact .ribbon-body {
+  height: auto;
+  min-height: 38px;
+}
+.docs-ribbon-content,
+.docs-ribbon-content > .table-ribbon-body,
+.docs-ribbon-content > .hf-ribbon-body,
+.docs-ribbon-content > [data-testid='docs-insert'] {
+  display: contents;
+}
+.docs-ribbon-folds {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: min(120px, 100%);
+  max-width: 100%;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+}
+.docs-ribbon-folds:empty {
+  display: none;
+}
+.docs-ribbon-fold-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 8px;
+  min-width: min(80px, 100%);
+  max-width: 100%;
+  min-height: 30px;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+}
+.docs-ribbon-fold-button span {
+  overflow-wrap: anywhere;
+}
+.docs-ribbon-fold-button svg {
+  flex-shrink: 0;
+}
+.docs-ribbon-fold-button:hover,
+.docs-ribbon-fold-button[aria-expanded='true'] {
+  background: var(--hover);
+}
+.docs-ribbon .docs-ribbon-group-folded {
+  display: none;
+}
+.docs-ribbon .docs-ribbon-group-open {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 0;
+  height: auto;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-menu);
+  z-index: 150;
+}
+.docs-ribbon .docs-ribbon-group-open .ribbon-group-items {
+  min-height: 58px;
+}
+.docs-ribbon .docs-ribbon-group-open .ribbon-group-label {
+  display: block;
+}
+.docs-ribbon .docs-ribbon-panel {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  z-index: 160;
+}
+.docs-ribbon-has-folds .ribbon-sep {
+  display: none;
+}
+.docs-ribbon-has-folds .ribbon-body {
+  gap: 6px;
+  height: auto;
+  min-height: 80px;
+}
+.docs-ribbon-has-folds.ribbon-compact .ribbon-body {
+  min-height: 38px;
+}
+.docs-ribbon .ribbon-body[hidden] {
+  display: none;
+}
+@media (max-width: 540px) {
+  .docs-ribbon .ribbon-tabs {
+    flex-wrap: wrap;
+  }
+  .docs-ribbon-tab-list {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .docs-ribbon-slot-trailing {
+    margin-inline-start: auto;
+  }
+  .docs-ribbon .ribbon-body {
+    padding-inline: 6px;
+  }
+}

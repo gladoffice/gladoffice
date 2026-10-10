@@ -185,7 +185,6 @@ describe('sanitizeAiSettings', () => {
       gskToolsEnabled: 'yes',
       maxOutputTokens: 'lots',
       media: { provider: 'legacyCloud' },
-      search: ['nope'],
     })
     expect(sanitized!.providers.openai.apiKey).toBe('12345')
     expect(sanitized!.providers.openai.model).toBe('gpt-4o')
@@ -193,7 +192,6 @@ describe('sanitizeAiSettings', () => {
     expect(sanitized!.gskToolsEnabled).toBeUndefined()
     expect(sanitized!.maxOutputTokens).toBeUndefined()
     expect(sanitized!.media).toEqual({ provider: 'legacyCloud' })
-    expect(sanitized!.search).toBeUndefined()
   })
 })
 

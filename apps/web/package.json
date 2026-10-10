@@ -13,11 +13,14 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@gladoffice/agent-core": "*",
     "@gladoffice/artboard": "*",
+    "@gladoffice/docs-core": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",
-    "svelte": "^5.57.2"
+    "svelte": "^5.57.2",
+    "@gladoffice/ai-web": "*"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.4",

@@ -1,0 +1,109 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: render generic prompts in Svelte with document and permission guards. -->
+<script lang="ts">
+  import { onMount, untrack } from 'svelte'
+  import type { Lang } from '@gladoffice/i18n'
+  import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import type { PromptModalProps } from '../renderer/field-prompt-props'
+  import Dialog from './Dialog.svelte'
+
+  let {
+    title,
+    placeholder,
+    initial = '',
+    multiline = false,
+    allowEmpty = false,
+    onSubmit,
+    onClose,
+    canSubmit = true,
+    documentKey,
+    returnFocus,
+    lang,
+    inputLabel,
+    spellcheck,
+    selectOnOpen = true,
+    okKey = 'appOk',
+    cancelKey = 'appCancel',
+  }: PromptModalProps & {
+    lang: Lang
+    inputLabel?: string
+    spellcheck?: boolean
+    selectOnOpen?: boolean
+    okKey?: StringKey
+    cancelKey?: StringKey
+  } = $props()
+  let value = $state(untrack(() => initial))
+  let finished = $state(false)
+  let disposed = false
+  let control = $state<HTMLInputElement | HTMLTextAreaElement>()
+  const sourceDocument = untrack(() => documentKey)
+  const opener = untrack(() => returnFocus ?? (document.activeElement as HTMLElement | null))
+  const allowed = $derived(
+    !finished &&
+      canSubmit &&
+      Object.is(sourceDocument, documentKey) &&
+      (allowEmpty || !!value.trim()),
+  )
+  onMount(() => () => {
+    disposed = true
+  })
+  $effect(() => {
+    const element = control
+    untrack(() => {
+      if (!element) return
+      element.focus({ preventScroll: true })
+      if (selectOnOpen) element.select()
+    })
+  })
+  function close() {
+    if (finished || disposed) return
+    finished = true
+    onClose()
+  }
+  function submit() {
+    if (disposed || !allowed) return
+    finished = true
+    onSubmit(value.trim())
+    onClose()
+  }
+  function keydown(event: KeyboardEvent) {
+    if (event.isComposing || event.key !== 'Enter') return
+    if (!multiline || event.ctrlKey || event.metaKey) {
+      event.preventDefault()
+      event.stopPropagation()
+      submit()
+    }
+  }
+</script>
+
+<Dialog label={title} onClose={close} returnFocus={returnFocus ?? opener}>
+  <label>
+    {#if inputLabel}{inputLabel}{/if}
+    {#if multiline}
+      <textarea
+        bind:this={control}
+        class="prompt-textarea"
+        rows={4}
+        bind:value
+        {placeholder}
+        {spellcheck}
+        aria-label={inputLabel ?? title}
+        onkeydown={keydown}></textarea>
+    {:else}
+      <input
+        bind:this={control}
+        bind:value
+        {placeholder}
+        {spellcheck}
+        aria-label={inputLabel ?? title}
+        onkeydown={keydown}
+      />
+    {/if}
+  </label>
+  <div class="modal-actions">
+    <button type="button" class="btn-ghost" onclick={close}>{translate(lang, cancelKey)}</button>
+    <button type="button" class="btn-primary" disabled={!allowed} onclick={submit}
+      >{translate(lang, okKey)}</button
+    >
+  </div>
+</Dialog>

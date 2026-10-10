@@ -1,4 +1,9 @@
 import { create } from 'zustand';
+import {
+  clampSidebarWidth,
+  loadViewPreferences,
+  saveViewPreferences,
+} from '@/app/preferences/view-preferences';
 
 export type AnnotTool =
   | 'highlight'
@@ -69,15 +74,25 @@ export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 8;
 
 export interface ViewState {
+  facing: boolean;
+  setFacing(value: boolean): void;
+  readingKey: string | null;
+  setReadingKey(id: string | null): void;
   zoom: number;
   zoomMode: ZoomMode;
   currentPage: number;
   /** Set to request the stage to scroll to a page; the stage clears it. */
-  scrollTarget: { page: number; nonce: number } | null;
+  scrollTarget: { page: number; nonce: number; fraction?: number } | null;
   tool: Tool;
   tab: RibbonTab;
   leftPanel: LeftPanel | null;
   rightPanel: boolean;
+  sidebarWidth: number;
+  setSidebarWidth(width: number): void;
+  night: boolean;
+  ribbonCollapsed: boolean;
+  setNight(value: boolean): void;
+  setRibbonCollapsed(value: boolean): void;
   /** Pages selected in the Pages pane (0-based). */
   selectedPages: number[];
 
@@ -86,7 +101,7 @@ export interface ViewState {
   zoomOut(): void;
   setZoomMode(mode: ZoomMode): void;
   setCurrentPage(index: number): void;
-  goToPage(index: number): void;
+  goToPage(index: number, fraction?: number): void;
   setTool(tool: Tool): void;
   setTab(tab: RibbonTab): void;
   setLeftPanel(panel: LeftPanel | null): void;
@@ -112,6 +127,14 @@ export function nextZoomStep(zoom: number, direction: 1 | -1): number {
 }
 
 export const useViewStore = create<ViewState>((set, get) => ({
+  facing: false,
+  setFacing(facing) {
+    set({ facing });
+  },
+  readingKey: null,
+  setReadingKey(readingKey) {
+    set({ readingKey });
+  },
   zoom: 1,
   zoomMode: 'fit-width',
   currentPage: 0,
@@ -120,6 +143,23 @@ export const useViewStore = create<ViewState>((set, get) => ({
   tab: 'home',
   leftPanel: 'pages',
   rightPanel: false,
+  sidebarWidth: loadViewPreferences().sidebarWidth,
+  night: loadViewPreferences().night,
+  ribbonCollapsed: loadViewPreferences().ribbonCollapsed,
+  setNight(night) {
+    set({ night });
+    saveViewPreferences({ night });
+  },
+  setRibbonCollapsed(ribbonCollapsed) {
+    set({ ribbonCollapsed });
+    saveViewPreferences({ ribbonCollapsed });
+  },
+  setSidebarWidth(width) {
+    const sidebarWidth = clampSidebarWidth(width, globalThis.innerWidth ?? 1024);
+    if (get().sidebarWidth === sidebarWidth) return;
+    set({ sidebarWidth });
+    saveViewPreferences({ sidebarWidth });
+  },
   selectedPages: [],
 
   setZoom(zoom) {
@@ -137,14 +177,22 @@ export const useViewStore = create<ViewState>((set, get) => ({
   setCurrentPage(index) {
     if (get().currentPage !== index) set({ currentPage: index });
   },
-  goToPage(index) {
-    set({ currentPage: index, scrollTarget: { page: index, nonce: Date.now() + Math.random() } });
+  goToPage(index, fraction) {
+    set({
+      currentPage: index,
+      scrollTarget: {
+        page: index,
+        nonce: Date.now() + Math.random(),
+        ...(fraction === undefined ? {} : { fraction: Math.max(0, Math.min(1, fraction)) }),
+      },
+    });
   },
   setTool(tool) {
     set({ tool });
   },
   setTab(tab) {
-    set({ tab });
+    set({ tab, ribbonCollapsed: false });
+    saveViewPreferences({ ribbonCollapsed: false });
   },
   setLeftPanel(panel) {
     set({ leftPanel: panel });

@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test } from '@playwright/test'
+import { editor, fallbackFileApis, saveDownload } from './helpers'
+import { inspectPdf, openPdf, saveAndReopenPdf } from './pdf-helpers'
+import { extractDocumentText } from '../../apps/pdf/src/engine/pdfium/text'
+
+test('PDF paper dialog saves searchable vector pages at the selected landscape size', async ({
+  page,
+}, info) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const frame = await openPdf(page)
+  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('layout-page-size').click()
+  const dialog = frame.getByTestId('page-tools-dialog')
+  await dialog.getByTestId('page-tools-paper').selectOption('A5')
+  await dialog.getByRole('combobox', { name: 'Orientation', exact: true }).selectOption('landscape')
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(frame.getByTestId('busy')).toHaveCount(0)
+  const saved = await saveAndReopenPdf(page, info, 'landscape-paper.pdf')
+  const actual = await inspectPdf(saved.bytes, (doc) => ({
+    pages: Array.from({ length: doc.pageCount }, (_, index) => doc.pageInfo(index)),
+    text: extractDocumentText(doc),
+  }))
+  expect(actual.pages).toHaveLength(2)
+  for (const size of actual.pages) expect(size).toMatchObject({ width: 595, height: 420 })
+  expect(actual.text[0]).toContain('Sample page 1')
+  expect(actual.text[1]).toContain('Sample page 2')
+})
+
+for (const mode of ['nup', 'grid'] as const) {
+  test(`PDF ${mode} opens vector output in a new tab and retains the source`, async ({
+    page,
+  }, info) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const source = await openPdf(page)
+    const sourceTab = page.locator('.tab[aria-selected="true"]')
+    const sourceId = await sourceTab.getAttribute('id')
+    await source.getByTestId('tab-layout').click()
+    await source.getByTestId(mode === 'nup' ? 'layout-nup' : 'layout-split-grid').click()
+    const dialog = source.getByTestId('page-tools-dialog')
+    await expect(
+      dialog.getByText(
+        'Form fields become page content in the result. The source keeps its editable fields.',
+      ),
+    ).toBeVisible()
+    if (mode === 'nup') {
+      await dialog.getByLabel('Pages per sheet', { exact: true }).fill('2')
+      await dialog
+        .getByRole('combobox', { name: 'Page sequence', exact: true })
+        .selectOption('vertical')
+      await dialog.getByLabel('Show separator lines', { exact: true }).check()
+    } else {
+      await dialog
+        .getByRole('combobox', { name: 'Pages per source page', exact: true })
+        .selectOption('4')
+    }
+    await dialog.getByRole('button', { name: 'Open result', exact: true }).click()
+    await expect(page.locator('.tab')).toHaveCount(2)
+    const result = await editor(page, 'pdf')
+    await expect(result.getByTestId('page-count')).toContainText(mode === 'nup' ? '1' : '8')
+    const saved = await saveDownload(page, info, `${mode}-result.pdf`)
+    const output = await inspectPdf(saved.bytes, (doc) => ({
+      count: doc.pageCount,
+      text: extractDocumentText(doc).join('\n'),
+      objects: Array.from({ length: doc.pageCount }, (_, index) => {
+        const page = doc.page(index)
+        return Array.from({ length: doc.m.FPDFPage_CountObjects(page) }, (_, object) =>
+          doc.m.FPDFPageObj_GetType(doc.m.FPDFPage_GetObject(page, object)),
+        )
+      }),
+    }))
+    expect(output.count).toBe(mode === 'nup' ? 1 : 8)
+    expect(output.text).toContain('Sample page 1')
+    expect(output.text).toContain('Sample page 2')
+    expect(output.objects.flat()).not.toContain(3)
+    await page.locator(`[id="${sourceId}"]`).click()
+    await expect(source.getByTestId('page-count')).toContainText('2')
+    await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/is-dirty/)
+    const original = await saveDownload(page, info, `${mode}-source.pdf`)
+    expect(await inspectPdf(original.bytes, (doc) => doc.pageCount)).toBe(2)
+    const text = await inspectPdf(original.bytes, extractDocumentText)
+    expect(text[0]).toContain('Sample page 1')
+    expect(text[1]).toContain('Sample page 2')
+  })
+}
+
+test('PDF page tool dialogs keep every field and action reachable on narrow RTL layouts', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const frame = await openPdf(page)
+  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('layout-nup').click()
+  const dialog = frame.getByTestId('page-tools-dialog')
+  await dialog.getByTestId('page-tools-count').fill('13')
+  await page.locator('#language-button').click()
+  await page.locator('[role="menuitemradio"][lang="ar-SA"]').click()
+  await expect(dialog).toHaveAttribute('dir', 'rtl')
+  await expect(dialog.getByTestId('page-tools-count')).toHaveValue('13')
+  await page.setViewportSize({ width: 320, height: 480 })
+  await expect
+    .poll(() =>
+      dialog.evaluate((element) => {
+        const view = element.ownerDocument.defaultView!
+        const bounds = element.getBoundingClientRect()
+        return (
+          bounds.left >= 0 &&
+          bounds.right <= view.innerWidth &&
+          element.scrollWidth <= element.clientWidth + 1
+        )
+      }),
+    )
+    .toBe(true)
+  for (const control of await dialog.locator('input,select,button').all()) {
+    await control.scrollIntoViewIfNeeded()
+    await expect(control).toBeVisible()
+    expect(
+      await control.evaluate((element) => {
+        const view = element.ownerDocument.defaultView!
+        const bounds = element.getBoundingClientRect()
+        return (
+          bounds.width > 0 &&
+          bounds.left >= 0 &&
+          bounds.right <= view.innerWidth &&
+          bounds.top >= 0 &&
+          bounds.bottom <= view.innerHeight
+        )
+      }),
+    ).toBe(true)
+  }
+  await dialog.getByTestId('page-tools-count').focus()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})

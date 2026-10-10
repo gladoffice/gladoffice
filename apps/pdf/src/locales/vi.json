@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "In…",
-    "properties": "Thuộc tính…"
+    "properties": "Thuộc tính…",
+    "cjkRegion": "Dạng ký tự CJK",
+    "cjkAuto": "Tự động",
+    "cjkSC": "Tiếng Trung giản thể",
+    "cjkTC": "Tiếng Trung phồn thể",
+    "cjkJP": "Tiếng Nhật"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Dấu trang",
       "links": "Liên kết",
       "attachments": "Tệp đính kèm",
-      "compress": "Nén"
+      "compress": "Nén",
+      "reverse": "Đảo thứ tự trang",
+      "pageSize": "Co giãn theo khổ giấy",
+      "nup": "Nhiều trang trên một tờ",
+      "splitGrid": "Chia theo lưới"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Bình thường (150 dpi)",
       "high": "Cao (300 dpi)",
       "hint": "Các trang được kết xuất thành hình ảnh và chuyển cho hộp thoại in của hệ thống.",
-      "submit": "In…"
+      "submit": "In…",
+      "permissionDenied": "Tài liệu này không cho phép in.",
+      "highQualityDenied": "Tài liệu này chỉ cho phép in ở độ phân giải 150 DPI trở xuống."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Viết câu trả lời…",
     "delete": "Xóa",
     "author": "Tác giả",
-    "contents": "Nhận xét"
+    "contents": "Nhận xét",
+    "marginLabel": "Nhận xét của trang",
+    "edit": "Chỉnh sửa nhận xét",
+    "saveFailed": "Không thể lưu nhận xét. Bản nháp của bạn vẫn còn ở đây.",
+    "unnamedThread": "Nhận xét được nhập này không có ID cố định. Bạn có thể đọc tại đây."
   },
   "find": {
     "placeholder": "Tìm trong tài liệu…",
@@ -619,7 +634,10 @@
     "clear": "Xóa sạch",
     "saved": "Chữ ký đã lưu",
     "use": "Dùng chữ ký này",
-    "place": "Đặt chữ ký"
+    "place": "Đặt chữ ký",
+    "blackAndWhite": "Đen trắng",
+    "fillField": "Thêm chữ ký trực quan",
+    "visualHint": "Thao tác này đặt một dấu hiển thị vào trường. Nó không ký số cho PDF."
   },
   "forms": {
     "signatureHint": "Kéo để đặt trường chữ ký trống; ký bằng Bảo vệ ▸ Ký.",
@@ -641,6 +659,24 @@
     "none": "không có",
     "delete": "Xóa trường",
     "imported": "Đã điền {{count}} trường",
+    "fill": {
+      "group": "Điền biểu mẫu",
+      "previous": "Trường trước",
+      "next": "Trường tiếp theo",
+      "finish": "Hoàn tất điền",
+      "progress": "{{current}} / {{total}}",
+      "check": "Dấu tích",
+      "cross": "Dấu chéo",
+      "complete": "Đã điền đầy đủ tất cả các trường bắt buộc.",
+      "missing_one": "Điền {{count}} trường bắt buộc.",
+      "missing_other": "Điền {{count}} trường bắt buộc.",
+      "missing_zero": "Điền {{count}} trường bắt buộc.",
+      "missing_two": "Điền {{count}} trường bắt buộc.",
+      "missing_few": "Điền {{count}} trường bắt buộc.",
+      "missing_many": "Điền {{count}} trường bắt buộc.",
+      "rejected": "Giá trị của trường không được chấp nhận. Hãy sửa trước khi hoàn tất.",
+      "unavailable": "Hiện không thể điền biểu mẫu này."
+    },
     "scripts": {
       "hint": "Chạy các tập lệnh tính toán và xác thực của biểu mẫu này. Chúng chạy trong môi trường sandbox cô lập có giới hạn thời gian và bộ nhớ, và chỉ khi tùy chọn này được bật.",
       "none": "Tài liệu này không có tập lệnh tính toán hoặc xác thực.",
@@ -651,6 +687,13 @@
       "rangeMin": "Giá trị phải lớn hơn hoặc bằng {{min}}.",
       "rangeMax": "Giá trị phải nhỏ hơn hoặc bằng {{max}}.",
       "error": "Lỗi tập lệnh biểu mẫu ở trường \"{{field}}\": {{message}}"
+    },
+    "xfa": {
+      "title": "Biểu mẫu XFA",
+      "openMessage": "PDF này chứa biểu mẫu XFA. GladOffice chỉ hỗ trợ các trường AcroForm; các trường XFA có thể không hiển thị hoặc hoạt động đúng.",
+      "saveTitle": "Lưu biểu mẫu XFA này?",
+      "saveMessage": "Việc lưu PDF này có thể làm mất dữ liệu biểu mẫu XFA. Hãy giữ một bản sao của tệp gốc trước khi tiếp tục.",
+      "continueSave": "Vẫn lưu"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Trang {{page}} / {{total}}",
     "scannedNotice": "Hầu hết các trang là hình ảnh quét, nên chúng vẫn là hình ảnh trong tệp mới. Hãy chạy OCR trước để có văn bản chỉnh sửa được.",
     "noImages": "Không tìm thấy hình ảnh"
+  },
+  "imageTools": {
+    "crop": "Cắt ảnh",
+    "cutout": "Xóa nền",
+    "opacity": "Độ mờ đục của ảnh",
+    "cropHint": "Kéo các tay nắm cắt ảnh hoặc dùng phím mũi tên. Enter áp dụng; Escape hủy.",
+    "preview": "Xem trước ảnh",
+    "cropSelection": "Vùng cắt",
+    "topLeft": "Tay nắm cắt trên trái",
+    "topRight": "Tay nắm cắt trên phải",
+    "bottomLeft": "Tay nắm cắt dưới trái",
+    "bottomRight": "Tay nắm cắt dưới phải",
+    "tolerance": "Dung sai",
+    "opacityValue": "Độ mờ đục",
+    "unavailable": "Không thể chỉnh sửa ảnh này nữa. Hãy chọn lại ảnh và thử lại."
+  },
+  "pageTools": {
+    "paperHint": "Co giãn tất cả {{count}} trang theo khổ giấy đã chọn.",
+    "nupHint": "Đặt tất cả {{count}} trang lên các tờ mới.",
+    "perSheet": "Số trang mỗi tờ",
+    "direction": "Thứ tự trang",
+    "horizontal": "Ngang",
+    "vertical": "Dọc",
+    "separator": "Hiện đường phân cách",
+    "countError": "Nhập số nguyên từ 2 đến 16.",
+    "gridHint": "Chia từng trang trong {{count}} trang thành lưới.",
+    "perPage": "Số trang mỗi trang nguồn",
+    "splitCount": "1 thành {{count}}",
+    "openResult": "Mở kết quả",
+    "preview": "Xem trước bố cục",
+    "orientation": "Hướng",
+    "portrait": "Dọc",
+    "landscape": "Ngang",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Trong kết quả, các trường biểu mẫu trở thành nội dung trang. Tài liệu nguồn vẫn giữ các trường có thể chỉnh sửa."
+  },
+  "view": {
+    "resizeSidebar": "Đổi kích thước thanh bên",
+    "night": "Hiển thị ban đêm",
+    "collapseRibbon": "Thu gọn dải băng",
+    "expandRibbon": "Mở rộng dải băng",
+    "facingPages": "Trang đối diện",
+    "headingOutline": "Tiêu đề"
   }
 }

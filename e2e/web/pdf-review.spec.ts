@@ -17,8 +17,13 @@ test('pdf highlights, comments, draws and places visual signatures', async ({ pa
   await expect(frame.getByTestId('page-0')).toBeVisible()
   await frame.getByRole('button', { name: 'Fit page' }).click()
   await frame.getByTestId('tab-review').click()
-  const box = (await frame.getByTestId('page-0').boundingBox())!
-  const s = box.width / 595
+  let box = (await frame.getByTestId('page-0').boundingBox())!
+  let s = box.width / 595
+  // Comment margins and selection panels can move the page after each new annotation.
+  async function refreshCoordinates() {
+    box = (await frame.getByTestId('page-0').boundingBox())!
+    s = box.width / 595
+  }
   const tx = (x: number) => box.x + x * s
   const ty = (y: number) => box.y + (842 - y) * s
 
@@ -32,6 +37,7 @@ test('pdf highlights, comments, draws and places visual signatures', async ({ pa
 
   // A sticky note with a comment typed in the properties panel.
   await frame.getByTestId('tool-note').click()
+  await refreshCoordinates()
   await page.mouse.click(tx(400), ty(720))
   await expect(frame.getByTestId('prop-contents')).toBeVisible()
   await frame.getByTestId('prop-contents').fill('Please check this')
@@ -40,12 +46,14 @@ test('pdf highlights, comments, draws and places visual signatures', async ({ pa
 
   // A rectangle and a pencil stroke.
   await frame.getByTestId('tool-rect').click()
+  await refreshCoordinates()
   await page.mouse.move(tx(320), ty(600))
   await page.mouse.down()
   await page.mouse.move(tx(500), ty(450), { steps: 10 })
   await page.mouse.up()
   await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="5"]')).toHaveCount(1)
   await frame.getByTestId('tool-ink').click()
+  await refreshCoordinates()
   await page.mouse.move(tx(100), ty(300))
   await page.mouse.down()
   for (let i = 1; i <= 10; i++) await page.mouse.move(tx(100 + i * 15), ty(300 + (i % 2) * 20))
@@ -66,6 +74,7 @@ test('pdf highlights, comments, draws and places visual signatures', async ({ pa
   await frame.getByTestId('quicksign-tab-type').click()
   await frame.getByTestId('quicksign-typed').fill('Tom Chen')
   await frame.getByTestId('quicksign-place').click()
+  await refreshCoordinates()
   await page.mouse.click(tx(400), ty(200))
   await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="13"]')).toHaveCount(1)
 

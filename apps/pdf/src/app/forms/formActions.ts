@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Form field mutations through the document pipeline, plus a per-revision read cache. */
 import {
+  allFields,
   createField,
   deleteField,
   FIELD,
@@ -22,6 +24,7 @@ import {
   readDocument,
   runBytesOp,
   runDocumentOp,
+  type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
 import {
   commitFieldValue,
@@ -35,6 +38,21 @@ import i18next from 'i18next';
 import { addSignatureField } from '@/engine/sign/placeholder';
 import { getPlatform } from '@/platform';
 import { create } from 'zustand';
+import { useViewStore } from '@/app/stores/viewStore';
+import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { currentDocumentBytes } from '@/app/editor/editorSession';
+import {
+  createFieldFocusController,
+  fieldProgress,
+  logicalFieldKey,
+  logicalFields,
+  nextField,
+  type LogicalField,
+} from './field-navigation';
+import { missingRequiredFields } from './required-fields';
+import { completedSignatureFields } from './signature-completion';
+import { staticFormMark, type StaticFormMark } from './static-form-marks';
 
 const cache = new Map<string, FormField[]>();
 let cachedDoc: PdfDocument | null = null;
@@ -64,16 +82,56 @@ export interface SelectedField {
 }
 
 interface FormUiState {
+  filling: boolean;
+  focusRevision: number;
   selected: SelectedField | null;
   select(sel: SelectedField | null): void;
 }
 
 export const useFormStore = create<FormUiState>((set) => ({
   selected: null,
+  filling: false,
+  focusRevision: 0,
   select(selected) {
-    set({ selected });
+    set({ selected, filling: false });
   },
 }));
+
+export function canFillForms(): boolean {
+  const { doc, loading } = useDocumentStore.getState();
+  if (!doc || doc.isDisposed || loading) return false;
+  const permissions = readPermissions(doc);
+  return isOwnerUnlocked(doc) || permissions.fillForms;
+}
+
+export const formFieldFocus = createFieldFocusController({
+  getDocument: () => useDocumentStore.getState().sourceGeneration,
+  goToField: ({ pageIndex }) => useViewStore.getState().goToPage(pageIndex),
+  onChange: () => useFormStore.setState((state) => ({ focusRevision: state.focusRevision + 1 })),
+});
+
+export interface FormFillResult {
+  status: 'complete' | 'missing' | 'rejected' | 'stale' | 'unavailable';
+  missing: LogicalField[];
+}
+let pendingFieldCommit: Promise<boolean> | null = null;
+let fillingRequest = 0;
+
+async function prepareFilling(request: number): Promise<FormFillResult['status'] | null> {
+  const { sourceGeneration } = useDocumentStore.getState();
+  if (!canFillForms()) return 'unavailable';
+  const pending = pendingFieldCommit;
+  const accepted = await formFieldFocus.commitActive();
+  const previousAccepted = pending ? await pending : true;
+  const current = useDocumentStore.getState();
+  if (request !== fillingRequest || current.sourceGeneration !== sourceGeneration || !current.doc)
+    return 'stale';
+  if (!canFillForms()) return 'unavailable';
+  if (!accepted || !previousAccepted) return 'rejected';
+  useFormStore.setState({ filling: true, selected: null });
+  useViewStore.getState().setTool('hand');
+  return null;
+}
 
 const XFDF_FILTER = { name: 'XFDF', extensions: ['xfdf', 'xml'] };
 
@@ -170,24 +228,169 @@ export const formActions = {
     }
     return runDocumentOp('field', (doc) => updateField(doc, pageIndex, index, patch));
   },
-  /** Resolves false when nothing changed (including a value rejected by a validation script). */
-  async setValue(
+  /** A rejected or stale field commit never adds a history entry. */
+  setValue(
     pageIndex: number,
     index: number,
     value: string | boolean | string[],
+    guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    if (!useDocumentStore.getState().formScripts) {
-      const ok = await runDocumentOp('fill', (doc) => setFieldValue(doc, pageIndex, index, value));
-      if (ok) hintAvailableScripts();
+    const captured = useDocumentStore.getState();
+    const expected = captured.doc;
+    if (
+      !expected ||
+      !canFillForms() ||
+      !Number.isInteger(pageIndex) ||
+      pageIndex < 0 ||
+      pageIndex >= expected.pageCount ||
+      !Number.isInteger(index) ||
+      index < 0
+    )
+      return Promise.resolve(false);
+    const field = expected && readFields(expected, pageIndex).find((item) => item.index === index);
+    if (
+      !field ||
+      field.readOnly ||
+      field.type === FIELD.SIGNATURE ||
+      field.type === FIELD.PUSHBUTTON ||
+      field.type === FIELD.UNKNOWN
+    )
+      return Promise.resolve(false);
+    const assertCurrent = () => {
+      guard.assertCurrent?.();
+      const current = useDocumentStore.getState();
+      if (
+        current.doc !== expected ||
+        current.sourceGeneration !== captured.sourceGeneration ||
+        current.formScripts !== captured.formScripts ||
+        current.revision !== captured.revision ||
+        current.pageRevisions !== captured.pageRevisions ||
+        !canFillForms()
+      )
+        throw new DocumentOpCancelled();
+    };
+    const work = (async () => {
+      let outcome: ScriptOutcome | null = null;
+      const ok = await runDocumentOp(
+        'fill',
+        async (doc) => {
+          assertCurrent();
+          const target = readFields(doc, pageIndex).find((item) => item.index === index);
+          if (
+            !target ||
+            target.name !== field.name ||
+            target.type !== field.type ||
+            target.readOnly
+          )
+            throw new DocumentOpCancelled();
+          if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
+          else {
+            outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+            if (!outcome.accepted) throw new DocumentOpCancelled();
+          }
+        },
+        { assertCurrent, onCommitted: guard.onCommitted },
+      );
+      if (useDocumentStore.getState().sourceGeneration === captured.sourceGeneration) {
+        report(outcome);
+        if (ok && !captured.formScripts) hintAvailableScripts();
+      }
       return ok;
+    })();
+    pendingFieldCommit = work;
+    void work
+      .finally(() => {
+        if (pendingFieldCommit === work) pendingFieldCommit = null;
+      })
+      .catch(() => {
+        /* The caller receives committed-acknowledgement errors. */
+      });
+    return work;
+  },
+  fillProgress() {
+    const { doc, loading } = useDocumentStore.getState();
+    return fieldProgress(
+      doc && !loading ? logicalFields(allFields(doc)) : [],
+      formFieldFocus.active(),
+    );
+  },
+  async navigateField(direction: 1 | -1): Promise<boolean> {
+    const active = formFieldFocus.active();
+    const request = ++fillingRequest;
+    if (await prepareFilling(request)) return false;
+    const { doc } = useDocumentStore.getState();
+    if (!doc) return false;
+    const target = nextField(logicalFields(allFields(doc)), active, direction);
+    if (!target) return false;
+    formFieldFocus.request(target);
+    return true;
+  },
+  previousField(): Promise<boolean> {
+    return formActions.navigateField(-1);
+  },
+  nextField(): Promise<boolean> {
+    return formActions.navigateField(1);
+  },
+  async finishFilling(): Promise<FormFillResult> {
+    const request = ++fillingRequest;
+    const blocked = await prepareFilling(request);
+    if (blocked) return { status: blocked, missing: [] };
+    const current = useDocumentStore.getState();
+    const doc = current.doc;
+    if (!doc) return { status: 'unavailable', missing: [] };
+    const fields = allFields(doc);
+    let signatures = new Set<string>();
+    if (
+      fields.some(
+        ({ field }) => field.required && field.type === FIELD.SIGNATURE && !field.readOnly,
+      )
+    ) {
+      const bytes = await currentDocumentBytes();
+      const after = useDocumentStore.getState();
+      if (
+        request !== fillingRequest ||
+        !bytes ||
+        after.doc !== doc ||
+        after.sourceGeneration !== current.sourceGeneration ||
+        after.revision !== current.revision ||
+        after.pageRevisions !== current.pageRevisions
+      )
+        return { status: 'stale', missing: [] };
+      if (!canFillForms()) return { status: 'unavailable', missing: [] };
+      signatures = completedSignatureFields(doc, bytes);
     }
-    let outcome: ScriptOutcome | null = null;
-    const ok = await runDocumentOp('fill', async (doc) => {
-      outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
-      if (!outcome.accepted) throw new DocumentOpCancelled();
-    });
-    report(outcome);
-    return ok;
+    const missing = missingRequiredFields(fields, (field) =>
+      signatures.has(logicalFieldKey(field)),
+    );
+    if (missing[0]) formFieldFocus.request(missing[0].target);
+    return { status: missing.length ? 'missing' : 'complete', missing };
+  },
+  async chooseStaticMark(kind: StaticFormMark, label: string): Promise<boolean> {
+    const generation = useDocumentStore.getState().sourceGeneration;
+    const request = ++fillingRequest;
+    const pending = pendingFieldCommit;
+    const accepted = await formFieldFocus.commitActive();
+    const previousAccepted = pending ? await pending : true;
+    if (
+      !accepted ||
+      !previousAccepted ||
+      generation !== useDocumentStore.getState().sourceGeneration ||
+      request !== fillingRequest
+    )
+      return false;
+    const { doc, loading } = useDocumentStore.getState();
+    if (
+      !doc ||
+      loading ||
+      doc.isDisposed ||
+      (!isOwnerUnlocked(doc) && !readPermissions(doc).annotate)
+    )
+      return false;
+    useAnnotationStore
+      .getState()
+      .setStamp({ kind: 'image', image: staticFormMark(kind), width: 24, label });
+    useViewStore.getState().setTool('stamp');
+    return true;
   },
   async remove(pageIndex: number, index: number): Promise<boolean> {
     const ok = await runDocumentOp('field', (doc) => deleteField(doc, pageIndex, index));
@@ -211,10 +414,28 @@ export const formActions = {
     return runDocumentOp('flatten', (doc) => flattenForms(doc));
   },
   async exportXfdf(): Promise<boolean> {
-    const st = useDocumentStore.getState();
-    const xml = await readDocument('export', (doc) => exportXfdf(doc, st.file?.name ?? ''));
-    if (!xml) return false;
-    const name = (st.file?.name ?? 'form.pdf').replace(/\.pdf$/i, '') + '.xfdf';
+    const captured = useDocumentStore.getState();
+    const source = captured.doc;
+    if (!source || source.isDisposed || captured.loading) return false;
+    const isCurrent = () => {
+      const current = useDocumentStore.getState();
+      return (
+        current.doc === source &&
+        !source.isDisposed &&
+        !current.loading &&
+        current.sourceGeneration === captured.sourceGeneration &&
+        current.revision === captured.revision &&
+        current.pageRevisions === captured.pageRevisions &&
+        (isOwnerUnlocked(source) || readPermissions(source).copy)
+      );
+    };
+    if (!isCurrent()) return false;
+    const sourceName = captured.file?.name ?? 'form.pdf';
+    const xml = await readDocument('export', (doc) =>
+      doc === source && isCurrent() ? exportXfdf(doc, sourceName) : null,
+    );
+    if (!xml || !isCurrent()) return false;
+    const name = sourceName.replace(/\.pdf$/i, '') + '.xfdf';
     return (await getPlatform().saveAs(name, new TextEncoder().encode(xml), [XFDF_FILTER])).ok;
   },
   async importXfdf(): Promise<boolean> {
@@ -244,6 +465,10 @@ export const TOOL_FIELD_TYPE: Record<string, FieldType> = {
 };
 
 useDocumentStore.subscribe((state, prev) => {
+  if (state.sourceGeneration !== prev.sourceGeneration) {
+    formFieldFocus.sync();
+    useFormStore.setState({ selected: null, filling: false });
+  }
   if (state.doc !== prev.doc) {
     const sel = useFormStore.getState().selected;
     if (!state.doc || !sel) {

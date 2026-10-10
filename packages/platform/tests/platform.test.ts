@@ -89,12 +89,103 @@ function mockHandle(name = 'original.docx') {
 }
 
 describe('browser platform', () => {
+  it.each(['docx', 'docm', 'dotx', 'dotm'])(
+    'rejects a renamed %s output family before opening a writer',
+    async (extension) => {
+      const { storage } = fixture()
+      const { handle, writer } = mockHandle('wrong.pdf')
+      const platform = createPlatform({
+        storage,
+        pickers: () => ({ showSaveFilePicker: async () => handle }),
+      })
+      const input = {
+        ...file(),
+        name: `source.${extension}`,
+        mimeType: mimeTypeForName(`source.${extension}`),
+      }
+      await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+        code: 'unsupported',
+      })
+      expect(handle.createWritable).not.toHaveBeenCalled()
+      expect(writer.write).not.toHaveBeenCalled()
+      expect(await platform.files.get(input.id)).toBeUndefined()
+    },
+  )
+
+  it.each(['doc', 'odt', 'rtf'])(
+    'rejects a renamed %s output before opening a writer',
+    async (extension) => {
+      const { storage } = fixture()
+      const { handle, writer } = mockHandle('wrong.docx')
+      const platform = createPlatform({
+        storage,
+        pickers: () => ({ showSaveFilePicker: async () => handle }),
+      })
+      const input = { ...file(), name: `source.${extension}` }
+      await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+        code: 'unsupported',
+      })
+      expect(handle.createWritable).not.toHaveBeenCalled()
+      expect(writer.write).not.toHaveBeenCalled()
+    },
+  )
+
+  it('Save As with a chosen format restricts the picker and rejects another extension before writing', async () => {
+    const { storage } = fixture()
+    const wrong = mockHandle('notes.docx')
+    const right = mockHandle('Notes.MARKDOWN')
+    const picker = vi.fn().mockResolvedValueOnce(wrong.handle).mockResolvedValueOnce(right.handle)
+    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+    const input = {
+      ...file(),
+      name: 'notes.md',
+      bytes: new TextEncoder().encode('# Notes'),
+      mimeType: 'text/markdown',
+    }
+    await expect(
+      platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] }),
+    ).rejects.toMatchObject({ code: 'unsupported', message: expect.stringContaining('.md') })
+    expect(picker).toHaveBeenLastCalledWith({
+      suggestedName: 'notes.md',
+      types: [{ description: 'Files', accept: { 'text/markdown': ['.md', '.markdown'] } }],
+    })
+    expect(wrong.handle.createWritable).not.toHaveBeenCalled()
+    expect(await platform.files.get(input.id)).toBeUndefined()
+    // a matching extension, in any case, is written
+    const saved = await platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] })
+    expect(saved.name).toBe('Notes.MARKDOWN')
+    expect(right.writer.write).toHaveBeenCalledWith(input.bytes)
+  })
+
+  it('a chosen format applies to plain text outputs too, and the download keeps the given name', async () => {
+    const { storage, download, platform } = fixture()
+    const input = { ...file(), name: 'notes.txt', mimeType: 'text/plain' }
+    const saved = await platform.files.save(input, { saveAs: true, extensions: ['txt'] })
+    expect(saved.name).toBe('notes.txt')
+    expect(download).toHaveBeenCalledOnce()
+    const { handle } = mockHandle('notes.html')
+    const picking = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    await expect(
+      picking.files.save(input, { saveAs: true, extensions: ['txt'] }),
+    ).rejects.toMatchObject({ code: 'unsupported' })
+    expect(handle.createWritable).not.toHaveBeenCalled()
+  })
+
   it('exports a file to a chosen place without adding it to recents or recovery', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle('poster.png')
     const picker = vi.fn(async () => handle)
     const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
-    const png = { id: 'x', name: 'poster.png', bytes: new Uint8Array([1, 2]), mimeType: 'image/png', lastModified: 1 }
+    const png = {
+      id: 'x',
+      name: 'poster.png',
+      bytes: new Uint8Array([1, 2]),
+      mimeType: 'image/png',
+      lastModified: 1,
+    }
     expect(await platform.files.export(png)).toBe('file-system')
     expect(picker).toHaveBeenCalledWith({ suggestedName: 'poster.png' })
     expect(writer.write).toHaveBeenCalledWith(new Uint8Array([1, 2]))
@@ -103,12 +194,21 @@ describe('browser platform', () => {
 
   it('exports by download where there is no save picker, and reports a closed picker', async () => {
     const { platform, download } = fixture()
-    const svg = { id: 'y', name: 'logo.svg', bytes: new Uint8Array([3]), mimeType: 'image/svg+xml', lastModified: 1 }
+    const svg = {
+      id: 'y',
+      name: 'logo.svg',
+      bytes: new Uint8Array([3]),
+      mimeType: 'image/svg+xml',
+      lastModified: 1,
+    }
     expect(await platform.files.export(svg)).toBe('download')
     expect(download).toHaveBeenCalledWith(expect.objectContaining({ name: 'logo.svg' }))
     expect(await platform.files.recent()).toEqual([])
     const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
-    const picky = createPlatform({ storage: new MemoryStorage(), pickers: () => ({ showSaveFilePicker: cancel }) })
+    const picky = createPlatform({
+      storage: new MemoryStorage(),
+      pickers: () => ({ showSaveFilePicker: cancel }),
+    })
     await expect(picky.files.export(svg)).rejects.toSatisfy(isPlatformCancellation)
   })
 
@@ -446,6 +546,16 @@ describe('browser platform', () => {
 describe('boundary helpers', () => {
   it('maps known extensions without case sensitivity', () => {
     expect(mimeTypeForName('DECK.PPTX')).toContain('presentationml')
+    expect(mimeTypeForName('Macro.DOCM')).toBe('application/vnd.ms-word.document.macroEnabled.12')
+    expect(mimeTypeForName('Template.DOTX')).toBe(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+    )
+    expect(mimeTypeForName('MacroTemplate.DOTM')).toBe(
+      'application/vnd.ms-word.template.macroEnabled.12',
+    )
+    expect(mimeTypeForName('Old.DOC')).toBe('application/msword')
+    expect(mimeTypeForName('open.odt')).toBe('application/vnd.oasis.opendocument.text')
+    expect(mimeTypeForName('rich.rtf')).toBe('application/rtf')
     expect(mimeTypeForName('unknown')).toBe('application/octet-stream')
   })
   it('sanitizes download names without accepting paths', () =>
@@ -469,7 +579,13 @@ describe('boundary helpers', () => {
 describe('copyOfficeFile', () => {
   it('turns a reactive proxy of a file into a plain one that crosses postMessage', () => {
     // Svelte $state lists hand out proxies; an editor frame only accepts clonable data.
-    const file = { id: 'f', name: 'a.pdf', bytes: new Uint8Array([1, 2]), mimeType: 'application/pdf', lastModified: 1 }
+    const file = {
+      id: 'f',
+      name: 'a.pdf',
+      bytes: new Uint8Array([1, 2]),
+      mimeType: 'application/pdf',
+      lastModified: 1,
+    }
     const proxy = new Proxy(file, {})
     expect(() => structuredClone(proxy)).toThrow()
     const copy = copyOfficeFile(proxy)

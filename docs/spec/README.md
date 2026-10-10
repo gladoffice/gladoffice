@@ -13,7 +13,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | Spec                               | Covers                                                            |
 | ---------------------------------- | ----------------------------------------------------------------- |
 | [architecture.md](architecture.md) | Repository layout, editor contract, build, hosting, packaging     |
-| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, settings     |
+| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, agent dock   |
 | [editors.md](editors.md)           | Each editor category: scope, sources, acceptance                  |
 | [i18n.md](i18n.md)                 | Languages, live switching, glossary, translation process          |
 | [ai.md](ai.md)                     | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
@@ -75,7 +75,10 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
   - React islands (GenOffice Docs, Sheets and Slides compatibility mode, and gladoffice-pdf)
     run in same-origin iframes. This keeps their global CSS and `window.*` bridges
     contained.
-  - Svelte editors mount directly in the shell page.
+  - Svelte editors mount directly in the shell page. Docs keeps its existing iframe
+    during phase 6b while embedded fonts, metrics, note formatting and document CSS
+    still have frame-scoped state. Its Svelte controller receives an injected host;
+    moving that editor into the shell requires scoping those remaining shared states.
 - **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`, `apps/slides`
   and `apps/pdf` are the editors, and `apps/pdf` is gladoffice-pdf. `apps/code` is the new
   CodeMirror editor. artboard's editor becomes `packages/artboard` and its templates
@@ -104,3 +107,33 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 | 8     | New Slides on the artboard canvas with rich text and PPTX import and export                           |
 | 9     | In-app agent panels; CLI and MCP without cloud or Electron                                            |
 | 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                        |
+
+## PDF selective inverse specifications
+
+The shared agent contract is refined by these implementation-specific specifications:
+
+- [Selective graph inverses](pdf-agent-graph-inverse.md) define membership, resource dependency and conflict checks.
+- [Page sequence inverses](pdf-agent-page-sequence-inverse.md) define the native delete, insertion and duplication backend.
+- [Page sequence adapter](pdf-agent-page-sequence-adapter.md) defines source guards, receipts and per-tool/whole-run composition.
+- [Created decoration inverses](pdf-agent-created-decoration-inverse.md) define exact native fingerprints and guarded staging.
+- [Redaction inverses](pdf-agent-redaction-inverse.md) define reversible content/annotation graph handling.
+- [Manual redaction scope](pdf-redaction-text-scope.md) defines exact Unicode terms and bounded annotation cleanup.
+
+These contracts preserve explicit protected-document and bounded-resource limits.
+Source tests and independent inverse review do not substitute for production-browser acceptance.
+
+## Current integration and acceptance references
+
+- [Current handover and local acceptance commands](../HANDOVER.md)
+- [Shared AI session and streaming contract](ai-session-runtime.md)
+- [Local attachment reader contract](ai-local-attachments.md)
+- [Reusable Docs writer controller](docs-writer-controller.md)
+- [Sheets source and mixed-output authority](sheets-agent.md)
+- [Code & Text, Design and new Slides agent surfaces](agent-editors.md)
+- [Native atomic-save contract](desktop-atomic-save.md)
+- [Linux native notice inventory](desktop-native-notices.md)
+- [Desktop verification gates](desktop-verification.md)
+
+## Provider retirement
+
+[Retired hosted-provider source cleanup](ai-provider-retirement.md) specifies direct-provider defaults, fail-closed selection and compatibility boundaries.

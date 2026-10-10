@@ -1,0 +1,404 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: render the Review ribbon with Svelte and guard stale menu actions. -->
+<script lang="ts">
+  import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
+  import { TRANSLATE_LANGS, ribbonLangKey } from '../renderer/components/translate-langs'
+  import iconEditor from '../renderer/assets/icon-editor.png'
+  import iconTranslate from '../renderer/assets/icon-translate.png'
+  import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
+  import Icon from './ReviewIcon.svelte'
+  let props: ReviewProps = $props()
+  const t: TFunc = (key, values) => translate(props.lang, key, values)
+  const loaded = $derived(props.hasDoc && !props.editor.isDestroyed)
+  const commentWritable = $derived(
+    loaded && !props.readOnly && (!props.isProtected || props.commentsAllowed),
+  )
+  const revisionWritable = $derived(
+    loaded && !props.readOnly && !props.isProtected && !props.trackChangesForced,
+  )
+  const menus: Record<string, HTMLButtonElement | undefined> = {}
+  const modes: readonly [RevisionDisplayMode, StringKey][] = [
+    ['simple', 'ribbonRevDisplaySimple'],
+    ['all', 'ribbonRevDisplayAll'],
+    ['none', 'ribbonRevDisplayNone'],
+    ['original', 'ribbonRevDisplayOriginal'],
+  ]
+  $effect(() => {
+    if (!props.aiAvailable && props.dropdown === 'translate') props.setDropdown(() => null)
+  })
+  const close = () => props.setDropdown(() => null)
+  const toggle = (id: string) => props.setDropdown((previous) => (previous === id ? null : id))
+  function command(allowed: boolean, run: () => void) {
+    if (allowed) run()
+    close()
+  }
+  function escape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !props.dropdown) return
+    const opener = menus[props.dropdown]
+    event.preventDefault()
+    event.stopPropagation()
+    opener?.focus()
+    close()
+  }
+  function rewrite(selection: StringKey, whole: StringKey, values?: Record<string, string>) {
+    if (!props.aiAvailable || !loaded || props.readOnly || props.isProtected) return
+    if (!props.editor.state.selection.empty) props.onAiPreset(t(selection, values))
+    else {
+      if (localStorage.getItem(AI_REWRITE_ACK_KEY) !== '1') {
+        if (!window.confirm(t('ribbonAiRewriteConfirm'))) return
+        localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
+      }
+      props.onAiPreset(t(whole, values))
+    }
+  }
+</script>
+
+{#snippet action(
+  label: StringKey,
+  tip: string,
+  kind: import('svelte').ComponentProps<typeof Icon>['kind'],
+  disabled: boolean,
+  run: () => void,
+  active = false,
+)}
+  <button
+    class:active
+    class="rb-big"
+    data-review-command={label}
+    {disabled}
+    data-tip={tip}
+    aria-pressed={active}
+    onclick={() => {
+      if (!disabled && loaded) run()
+    }}
+  >
+    <span class="rb-big-icon"><Icon {kind} /></span><span>{t(label)}</span>
+  </button>
+{/snippet}
+{#snippet opener(
+  id: string,
+  label: StringKey,
+  tip: string,
+  kind: import('svelte').ComponentProps<typeof Icon>['kind'],
+  disabled: boolean,
+  active = false,
+)}
+  <button
+    bind:this={menus[id]}
+    class:active
+    class="rb-big"
+    data-review-command={label}
+    {disabled}
+    data-tip={tip}
+    aria-expanded={props.dropdown === id}
+    aria-haspopup="menu"
+    onclick={() => {
+      if (!disabled && loaded) toggle(id)
+    }}
+  >
+    <span class="rb-big-icon"><Icon {kind} /><Icon kind="Caret" size={10} /></span><span
+      >{t(label)}</span
+    >
+  </button>
+{/snippet}
+
+<!-- The ribbon host owns outside-click dismissal and selection preservation. -->
+<svelte:window onkeydown={escape} />
+<div class="ribbon-group">
+  <div class="ribbon-group-items">
+    {#if props.aiAvailable}
+      <button
+        class="rb-big gladoffice-ai"
+        disabled={!loaded || props.readOnly || props.isProtected}
+        data-tip={`${t('ribbonEditorTip')} — ${t('ribbonAiCreditNote')}`}
+        onclick={() => rewrite('ribbonEditorSelectionPrompt', 'ribbonEditorPrompt')}
+      >
+        <span class="rb-big-icon"
+          ><span class="ai-feature-icon" aria-hidden="true"
+            ><img src={iconEditor} width="22" height="22" alt="" /></span
+          ></span
+        ><span>{t('ribbonEditorBtn')}</span>
+      </button>
+    {/if}
+    {@render action(
+      'ribbonSpellcheckBtn',
+      t('ribbonSpellcheckTip'),
+      'Spellcheck',
+      !loaded,
+      () => props.onSpellcheck(!props.spellcheck),
+      props.spellcheck,
+    )}
+  </div>
+  <div class="ribbon-group-label">{t('ribbonGroupProofing')}</div>
+</div>
+<div class="ribbon-sep"></div>
+{#if props.aiAvailable}
+  <div class="ribbon-group">
+    <div class="ribbon-group-items">
+      <div class="rb-split-wrap gladoffice-ai">
+        <button
+          bind:this={menus.translate}
+          class="rb-big"
+          disabled={!loaded || props.readOnly || props.isProtected}
+          data-tip={`${t('ribbonTranslateTip')} — ${t('ribbonAiCreditNote')}`}
+          aria-expanded={props.dropdown === 'translate'}
+          aria-haspopup="menu"
+          onclick={() => {
+            if (props.aiAvailable && loaded && !props.readOnly && !props.isProtected)
+              toggle('translate')
+          }}
+        >
+          <span class="rb-big-icon"
+            ><span class="ai-feature-icon" aria-hidden="true"
+              ><img src={iconTranslate} width="22" height="22" alt="" /></span
+            ><Icon kind="Caret" size={10} /></span
+          ><span>{t('ribbonTranslate')}</span>
+        </button>
+        {#if props.dropdown === 'translate'}
+          <div data-rb-panel="" class="layout-menu">
+            {#each TRANSLATE_LANGS as { code } (code)}
+              <button
+                disabled={!loaded || props.readOnly || props.isProtected}
+                onclick={() => {
+                  close()
+                  rewrite('ribbonTranslateSelectionPrompt', 'ribbonTranslatePrompt', {
+                    lang: t(ribbonLangKey(code)),
+                  })
+                }}>{t('ribbonTranslateTo', { lang: t(ribbonLangKey(code)) })}</button
+              >
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+    <div class="ribbon-group-label">{t('ribbonGroupLanguage')}</div>
+  </div>
+  <div class="ribbon-sep"></div>
+{/if}
+<div class="ribbon-group">
+  <div class="ribbon-group-items">
+    {@render action(
+      'ribbonNewComment',
+      t(props.canComment ? 'ribbonNewCommentTip' : 'ribbonNewCommentSelectTip'),
+      'Comment',
+      !commentWritable || !props.canComment,
+      props.onNewComment,
+    )}
+    <div class="rb-split-wrap">
+      {@render opener(
+        'deleteComment',
+        'ribbonDeleteComment',
+        t('ribbonDeleteCommentTip'),
+        'Trash',
+        !commentWritable || props.commentCount === 0,
+      )}
+      {#if props.dropdown === 'deleteComment'}
+        <div data-rb-panel="" class="layout-menu">
+          <button
+            disabled={!commentWritable || !props.commentAtCaret}
+            onclick={() => command(commentWritable && props.commentAtCaret, props.onDeleteComment)}
+            >{t('ribbonDeleteComment')}</button
+          >
+          <button
+            disabled={!commentWritable || props.resolvedCommentCount === 0}
+            onclick={() =>
+              command(commentWritable && props.resolvedCommentCount > 0, () =>
+                props.onDeleteAllComments(true),
+              )}>{t('ribbonDeleteResolvedComments')}</button
+          >
+          <button
+            disabled={!commentWritable || props.commentCount === 0}
+            onclick={() =>
+              command(commentWritable && props.commentCount > 0, () =>
+                props.onDeleteAllComments(false),
+              )}>{t('ribbonDeleteAllComments')}</button
+          >
+        </div>
+      {/if}
+    </div>
+    {@render action(
+      'ribbonPrevComment',
+      t('ribbonPrevCommentTip'),
+      'CommentPrev',
+      !loaded || props.openCommentCount === 0,
+      () => props.onGotoComment(-1),
+    )}
+    {@render action(
+      'ribbonNextComment',
+      t('ribbonNextCommentTip'),
+      'CommentNext',
+      !loaded || props.openCommentCount === 0,
+      () => props.onGotoComment(1),
+    )}
+    {@render action(
+      'ribbonShowComments',
+      t('ribbonShowCommentsTip', { count: props.commentCount }),
+      'Comments',
+      !loaded,
+      props.onShowComments,
+    )}
+    {#if props.aiAvailable}
+      <button
+        class="rb-big gladoffice-ai"
+        disabled={!commentWritable || props.openCommentCount === 0}
+        data-tip={`${t('ribbonAiCommentsTip', { count: props.openCommentCount })} — ${t('ribbonAiCreditNote')}`}
+        onclick={() => {
+          if (props.aiAvailable && commentWritable && props.openCommentCount > 0)
+            props.onAiPreset(t('ribbonAiCommentsPrompt'))
+        }}
+      >
+        <span class="rb-big-icon"
+          ><span class="ai-feature-icon" aria-hidden="true"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              ><path
+                d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 3V11.5a7.5 7.5 0 0 1 7.5-7.5h2A7.5 7.5 0 0 1 20 11.5z"
+              /><path
+                d="M17 14l.26.7c.34.91.5 1.37.84 1.7.33.33.79.5 1.7.84l.7.26-.7.26c-.91.34-1.37.5-1.7.84-.34.33-.5.79-.84 1.7L17 21l-.26-.7c-.34-.91-.5-1.37-.84-1.7-.33-.34-.79-.5-1.7-.84l-.7-.26.7-.26c.91-.34 1.37-.5 1.7-.84.34-.33.5-.79.84-1.7L17 14z"
+              /></svg
+            ></span
+          ></span
+        ><span>{t('ribbonAiComments')}</span>
+      </button>
+    {/if}
+  </div>
+  <div class="ribbon-group-label">{t('ribbonGroupComments')}</div>
+</div>
+<div class="ribbon-sep"></div>
+<div class="ribbon-group">
+  <div class="ribbon-group-items">
+    {@render action(
+      'ribbonTrackChanges',
+      t('ribbonTrackChangesTip'),
+      'TrackChanges',
+      !revisionWritable,
+      () => props.onTrackChanges(!props.trackChanges),
+      props.trackChanges,
+    )}
+    <div class="rb-split-wrap">
+      {@render opener(
+        'revDisplay',
+        'ribbonRevDisplay',
+        t('ribbonRevDisplayTip'),
+        'Book',
+        !loaded,
+        props.revisionDisplay === 'none' || props.revisionDisplay === 'original',
+      )}
+      {#if props.dropdown === 'revDisplay'}
+        <div data-rb-panel="" class="layout-menu">
+          {#each modes as [mode, label] (mode)}
+            <button
+              disabled={!loaded}
+              onclick={() => command(loaded, () => props.onRevisionDisplay(mode))}
+              >{t(label)}{props.revisionDisplay === mode ? ' ✓' : ''}</button
+            >
+          {/each}
+        </div>
+      {/if}
+    </div>
+    {#each ['accept', 'reject'] as kind (kind)}
+      <div class="rb-split-wrap">
+        {@render opener(
+          `${kind}Rev`,
+          kind === 'accept' ? 'ribbonAccept' : 'ribbonReject',
+          t(kind === 'accept' ? 'ribbonAcceptTip' : 'ribbonRejectTip', {
+            count: props.revisionCount,
+          }),
+          kind === 'accept' ? 'Accept' : 'Reject',
+          !revisionWritable || props.revisionCount === 0,
+        )}
+        {#if props.dropdown === `${kind}Rev`}
+          <div data-rb-panel="" class="layout-menu">
+            {#each [false, true] as all (all)}
+              <button
+                disabled={!revisionWritable || props.revisionCount === 0}
+                onclick={() =>
+                  command(revisionWritable && props.revisionCount > 0, () =>
+                    (kind === 'accept' ? props.onAcceptRevision : props.onRejectRevision)(all),
+                  )}
+                >{t(
+                  kind === 'accept'
+                    ? all
+                      ? 'ribbonAcceptAll'
+                      : 'ribbonAcceptOne'
+                    : all
+                      ? 'ribbonRejectAll'
+                      : 'ribbonRejectOne',
+                )}</button
+              >
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/each}
+    {@render action(
+      'ribbonPrevChange',
+      t('ribbonPrevChangeTip'),
+      'Undo',
+      !loaded || props.revisionCount === 0,
+      () => props.onGotoRevision(-1),
+    )}
+    {@render action(
+      'ribbonNextChange',
+      t('ribbonNextChangeTip'),
+      'Redo',
+      !loaded || props.revisionCount === 0,
+      () => props.onGotoRevision(1),
+    )}
+    {#if props.aiAvailable}
+      <button
+        class="rb-big gladoffice-ai"
+        disabled={!loaded || props.revisionCount === 0}
+        data-tip={`${t('ribbonAiRevisionsTip', { count: props.revisionCount })} — ${t('ribbonAiCreditNote')}`}
+        onclick={() => {
+          if (props.aiAvailable && loaded && props.revisionCount > 0)
+            props.onAiPreset(t('ribbonAiRevisionsPrompt'))
+        }}
+      >
+        <span class="rb-big-icon"
+          ><span class="ai-feature-icon" aria-hidden="true"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              ><path d="M4 5h16M4 9h12M4 13h9M4 17h7" /><path
+                d="M17 14l.26.7c.34.91.5 1.37.84 1.7.33.33.79.5 1.7.84l.7.26-.7.26c-.91.34-1.37.5-1.7.84-.34.33-.5.79-.84 1.7L17 21l-.26-.7c-.34-.91-.5-1.37-.84-1.7-.33-.34-.79-.5-1.7-.84l-.7-.26.7-.26c.91-.34 1.37-.5 1.7-.84.34-.33.5-.79.84-1.7L17 14z"
+              /><path d="M19.5 4.5l-7 7-2 .5.5-2 7-7z" /></svg
+            ></span
+          ></span
+        ><span>{t('ribbonAiRevisions')}</span>
+      </button>
+    {/if}
+  </div>
+  <div class="ribbon-group-label">{t('ribbonGroupTracking')}</div>
+</div>
+<div class="ribbon-sep"></div>
+<div class="ribbon-group">
+  <div class="ribbon-group-items">
+    {@render action('ribbonCompare', t('ribbonCompareTip'), 'Compare', !loaded, props.onCompare)}
+  </div>
+  <div class="ribbon-group-label">{t('ribbonCompare')}</div>
+</div>
+<div class="ribbon-sep"></div>
+<div class="ribbon-group">
+  <div class="ribbon-group-items">
+    {@render action(
+      'ribbonProtectDoc',
+      t('ribbonProtectDocTip'),
+      'Lock',
+      !loaded,
+      props.onProtectDoc,
+      props.protectActive,
+    )}
+  </div>
+  <div class="ribbon-group-label">{t('ribbonGroupProtect')}</div>
+</div>

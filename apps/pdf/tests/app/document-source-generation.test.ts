@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest';
+import type { PdfDocument } from '@/engine/pdfium/document';
+import { PdfDocument as Document } from '@/engine/pdfium/document';
+import { useDocumentStore } from '@/app/stores/documentStore';
+
+function candidate() {
+  return {
+    dispose: vi.fn(),
+    allPageInfos: () => [{ width: 100, height: 100, rotation: 0 }],
+  } as unknown as PdfDocument;
+}
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+const file = (name: string) => ({ name, bytes: new Uint8Array([1]) });
+afterEach(() => {
+  useDocumentStore.getState().close();
+  vi.restoreAllMocks();
+});
+
+it('source generation starts at open intent and survives replacement and Save As', async () => {
+  const before = useDocumentStore.getState().sourceGeneration;
+  const first = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open').mockReturnValueOnce(first.promise).mockResolvedValueOnce(candidate());
+  const pending = useDocumentStore.getState().openBytes(file('one.pdf'));
+  expect(useDocumentStore.getState().sourceGeneration).toBe(before + 1);
+  first.resolve(candidate());
+  await pending;
+  const generation = useDocumentStore.getState().sourceGeneration;
+  await useDocumentStore.getState().replaceBytes(new Uint8Array([2]));
+  useDocumentStore.getState().setFile(file('saved-as.pdf'));
+  expect(useDocumentStore.getState().sourceGeneration).toBe(generation);
+  useDocumentStore.getState().close();
+  expect(useDocumentStore.getState().sourceGeneration).toBe(generation + 1);
+});
+
+it('late opens dispose their candidate without replacing a newer source', async () => {
+  const first = deferred<PdfDocument>(),
+    second = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open').mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+  const a = useDocumentStore.getState().openBytes(file('one.pdf'));
+  const b = useDocumentStore.getState().openBytes(file('two.pdf'));
+  const newer = candidate(),
+    older = candidate();
+  second.resolve(newer);
+  await b;
+  first.resolve(older);
+  await a;
+  expect(useDocumentStore.getState().doc).toBe(newer);
+  expect(useDocumentStore.getState().file?.name).toBe('two.pdf');
+  expect(older.dispose).toHaveBeenCalledOnce();
+  expect(newer.dispose).not.toHaveBeenCalled();
+});
+
+it('late open failures do not clear a newer request loading state', async () => {
+  const first = deferred<PdfDocument>(),
+    second = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open').mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+  const a = useDocumentStore.getState().openBytes(file('one.pdf'));
+  const b = useDocumentStore.getState().openBytes(file('two.pdf'));
+  first.reject(new Error('old request failed'));
+  await a;
+  expect(useDocumentStore.getState().loading).toBe(true);
+  second.resolve(candidate());
+  await b;
+});
+
+it('closing prevents late open and replacement results from resurrecting a source', async () => {
+  const open = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open').mockReturnValueOnce(open.promise);
+  const request = useDocumentStore.getState().openBytes(file('one.pdf'));
+  useDocumentStore.getState().close();
+  const stale = candidate();
+  open.resolve(stale);
+  await request;
+  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(stale.dispose).toHaveBeenCalledOnce();
+  const replacement = deferred<PdfDocument>();
+  vi.mocked(Document.open)
+    .mockResolvedValueOnce(candidate())
+    .mockReturnValueOnce(replacement.promise);
+  await useDocumentStore.getState().openBytes(file('again.pdf'));
+  const replace = useDocumentStore.getState().replaceBytes(new Uint8Array([2]));
+  useDocumentStore.getState().close();
+  const staleReplacement = candidate();
+  replacement.resolve(staleReplacement);
+  await replace;
+  expect(staleReplacement.dispose).toHaveBeenCalledOnce();
+  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(useDocumentStore.getState().loading).toBe(false);
+});
+
+it('a newer open intent invalidates a replacement even while the old document is displayed', async () => {
+  const replacement = deferred<PdfDocument>(),
+    opened = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open')
+    .mockResolvedValueOnce(candidate())
+    .mockReturnValueOnce(replacement.promise)
+    .mockReturnValueOnce(opened.promise);
+  await useDocumentStore.getState().openBytes(file('one.pdf'));
+  const replace = useDocumentStore.getState().replaceBytes(new Uint8Array([2]));
+  const opening = useDocumentStore.getState().openBytes(file('two.pdf'));
+  const stale = candidate();
+  replacement.resolve(stale);
+  await replace;
+  expect(stale.dispose).toHaveBeenCalledOnce();
+  expect(useDocumentStore.getState().file?.name).toBe('one.pdf');
+  expect(useDocumentStore.getState().loading).toBe(true);
+  opened.resolve(candidate());
+  await opening;
+});
+
+it('replacement checks the operation assertion after reopening and returns the exact installed document', async () => {
+  const original = candidate(),
+    next = candidate();
+  vi.spyOn(Document, 'open').mockResolvedValueOnce(original).mockResolvedValueOnce(next);
+  await useDocumentStore.getState().openBytes(file('one.pdf'));
+  const assertCurrent = vi.fn(() => {
+    expect(useDocumentStore.getState().doc).toBe(original);
+  });
+  expect(
+    await useDocumentStore.getState().replaceBytes(new Uint8Array([2]), undefined, assertCurrent),
+  ).toBe(next);
+  expect(assertCurrent).toHaveBeenCalledOnce();
+  expect(original.dispose).toHaveBeenCalledOnce();
+});
+
+it('failed replacement assertions dispose candidates and preserve the live source', async () => {
+  const original = candidate(),
+    next = candidate();
+  vi.spyOn(Document, 'open').mockResolvedValueOnce(original).mockResolvedValueOnce(next);
+  await useDocumentStore.getState().openBytes(file('one.pdf'));
+  await expect(
+    useDocumentStore.getState().replaceBytes(new Uint8Array([2]), undefined, () => {
+      throw new Error('permission revoked');
+    }),
+  ).rejects.toThrow('permission revoked');
+  expect(next.dispose).toHaveBeenCalledOnce();
+  expect(original.dispose).not.toHaveBeenCalled();
+  expect(useDocumentStore.getState().doc).toBe(original);
+});
+
+it.each(['open', 'replace'] as const)(
+  'failed %s page inspection disposes only the candidate',
+  async (operation) => {
+    const original = candidate(),
+      broken = candidate();
+    vi.spyOn(broken, 'allPageInfos').mockImplementation(() => {
+      throw new Error('invalid pages');
+    });
+    vi.spyOn(Document, 'open').mockResolvedValueOnce(original).mockResolvedValueOnce(broken);
+    await useDocumentStore.getState().openBytes(file('one.pdf'));
+    await expect(
+      operation === 'open'
+        ? useDocumentStore.getState().openBytes(file('broken.pdf'))
+        : useDocumentStore.getState().replaceBytes(new Uint8Array([2])),
+    ).rejects.toThrow('invalid pages');
+    expect(broken.dispose).toHaveBeenCalledOnce();
+    expect(original.dispose).not.toHaveBeenCalled();
+    expect(useDocumentStore.getState().doc).toBe(original);
+    expect(useDocumentStore.getState().file?.name).toBe('one.pdf');
+  },
+);
+
+it('a replacement finishing after Save As preserves the new file identity', async () => {
+  const next = deferred<PdfDocument>();
+  vi.spyOn(Document, 'open').mockResolvedValueOnce(candidate()).mockReturnValueOnce(next.promise);
+  await useDocumentStore.getState().openBytes(file('original.pdf'));
+  const bytes = new Uint8Array([2]);
+  const replacement = useDocumentStore.getState().replaceBytes(bytes);
+  useDocumentStore.getState().setFile(file('saved-as.pdf'));
+  next.resolve(candidate());
+  await replacement;
+  expect(useDocumentStore.getState().file?.name).toBe('saved-as.pdf');
+  expect(useDocumentStore.getState().file?.bytes).toBe(bytes);
+});

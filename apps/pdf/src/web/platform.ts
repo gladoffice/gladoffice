@@ -1,14 +1,38 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The editor's file access, through the GladOffice shell's platform (pickers, downloads). */
+import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import {
   isPlatformCancellation,
   mimeTypeForName,
+  type EditorContext,
   type Platform as GladOfficePlatform,
 } from '@gladoffice/platform';
-import { PDF_FILTER, type Platform } from '@/platform';
+import { PDF_FILTER, type OpenedFile, type Platform } from '@/platform';
 
-export function gladofficePlatform(host: GladOfficePlatform): Platform {
+export function gladofficePlatform(
+  host: GladOfficePlatform,
+  options: {
+    openNew?: EditorContext['openNew'];
+    isCurrent?: () => boolean;
+    exportFile?: EditorContext['exportFile'];
+  } = {},
+): Platform {
   return {
+    ...(options.openNew
+      ? {
+          openNew(file: OpenedFile) {
+            if (options.isCurrent?.() === false || !file.bytes.length) return false;
+            options.openNew!({
+              id: crypto.randomUUID(),
+              name: file.name,
+              bytes: file.bytes.slice(),
+              mimeType: mimeTypeForName(file.name),
+              lastModified: Date.now(),
+            });
+            return true;
+          },
+        }
+      : {}),
     async openFiles(opts = {}) {
       const accept = (opts.filters ?? [PDF_FILTER]).flatMap((filter) =>
         filter.extensions.map((ext) => `.${ext}`),
@@ -22,19 +46,29 @@ export function gladofficePlatform(host: GladOfficePlatform): Platform {
       }
     },
     async saveAs(name, bytes) {
-      const file = {
-        id: crypto.randomUUID(),
-        name,
-        bytes,
-        mimeType: mimeTypeForName(name),
-        lastModified: Date.now(),
-      };
+      const mutationLease = pdfMutationGate.enter();
       try {
-        const saved = await host.files.save(file, { saveAs: true });
-        return { ok: true, name: saved.name };
-      } catch (error) {
-        if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
-        throw error;
+        if (options.isCurrent?.() === false) return { ok: false, cancelled: true };
+        const file = {
+          id: crypto.randomUUID(),
+          name,
+          bytes: bytes.slice(),
+          mimeType: mimeTypeForName(name),
+          lastModified: Date.now(),
+        };
+        try {
+          if (options.exportFile) {
+            if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
+          } else {
+            await host.files.export(file);
+          }
+          return { ok: true, name: file.name };
+        } catch (error) {
+          if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
+          throw error;
+        }
+      } finally {
+        mutationLease?.release();
       }
     },
     async openExternal(url) {

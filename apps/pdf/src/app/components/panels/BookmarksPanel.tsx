@@ -1,4 +1,8 @@
-import { useState } from 'react';
+// SPDX-License-Identifier: Apache-2.0
+import { useEffect, useState } from 'react';
+import { buildHeadingOutline, type HeadingNode } from '@/app/navigation/heading-outline';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
+import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
@@ -65,9 +69,16 @@ function IconButton({
 }
 
 export function BookmarksPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const doc = useDocumentStore((s) => s.doc);
   const revision = useDocumentStore((s) => s.revision);
+  const pageRevisions = useDocumentStore((s) => s.pageRevisions);
+  const [generated, setGenerated] = useState<{
+    doc: typeof doc;
+    revision: number;
+    pageRevisions: number[];
+    nodes: HeadingNode[];
+  } | null>(null);
   const currentPage = useViewStore((s) => s.currentPage);
   const goToPage = useViewStore((s) => s.goToPage);
   const [list, setList] = useState<Bookmark[]>(() => (doc ? readBookmarks(doc) : []));
@@ -83,6 +94,32 @@ export function BookmarksPanel() {
     setList(doc ? readBookmarks(doc) : []);
     setSelected(null);
   }
+
+  useEffect(() => {
+    if (!doc || doc.isDisposed || list.length) return;
+    let cancelled = false;
+    const isCurrent = () =>
+      !cancelled &&
+      useDocumentStore.getState().doc === doc &&
+      useDocumentStore.getState().revision === revision &&
+      useDocumentStore.getState().pageRevisions === pageRevisions;
+    void buildHeadingOutline(doc, isCurrent)
+      .then((nodes) => {
+        if (nodes && isCurrent()) setGenerated({ doc, revision, pageRevisions, nodes });
+      })
+      .catch(() => {
+        /* Unsupported text extraction leaves the existing empty state. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, revision, pageRevisions, list.length]);
+  const generatedNodes =
+    generated?.doc === doc &&
+    generated.revision === revision &&
+    generated.pageRevisions === pageRevisions
+      ? generated.nodes
+      : [];
 
   const commit = (next: Bookmark[]) => {
     setList(next);
@@ -221,7 +258,7 @@ export function BookmarksPanel() {
 
   return (
     <div className="flex h-full flex-col" data-testid="bookmarks-panel">
-      <div className="flex items-center gap-0.5 border-b border-slate-200 px-1 py-0.5">
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-slate-200 px-1 py-0.5 sm:flex-nowrap">
         <IconButton icon={Plus} label={t('panels.bookmarkAdd')} onClick={add} disabled={!doc} />
         <IconButton
           icon={Pencil}
@@ -258,7 +295,14 @@ export function BookmarksPanel() {
       </div>
       <div className="flex-1 overflow-y-auto p-1">
         {list.length === 0 ? (
-          <p className="p-2 text-[12px] text-slate-500">{t('panels.bookmarksEmpty')}</p>
+          generatedNodes.length ? (
+            <SvelteFeature
+              component={HeadingOutline}
+              props={{ lang: i18n.language, nodes: generatedNodes, onNavigate: goToPage }}
+            />
+          ) : (
+            <p className="p-2 text-[12px] text-slate-500">{t('panels.bookmarksEmpty')}</p>
+          )
         ) : (
           render(list, [], 0)
         )}

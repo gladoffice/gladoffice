@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { createAgentSession, type AgentSession } from '../src/agent-session'
+import { forgetConfiguration, setConfiguration } from '../src/settings'
+import { config, editor, response } from './agent-session-fixtures'
+
+vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
+const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
+vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
+const sessions: AgentSession[] = []
+const event = (data: unknown) =>
+  `data: ${typeof data === 'string' ? data : JSON.stringify(data)}\n\n`
+const finish = (reason = 'stop') =>
+  event({ choices: [{ index: 0, delta: {}, finish_reason: reason }] }) + event('[DONE]')
+async function start() {
+  await setConfiguration(config)
+  let controller!: ReadableStreamDefaultController<Uint8Array>
+  const canceled = vi.fn()
+  const body = new ReadableStream<Uint8Array>({
+    start(value) {
+      controller = value
+    },
+    cancel: canceled,
+  })
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(body, { headers: { 'content-type': 'text/event-stream' } }))
+    .mockResolvedValueOnce(response('Finished'))
+  const state = editor()
+  const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
+  sessions.push(session)
+  const result = session.send({ text: 'Append text' })
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce())
+  return {
+    state,
+    session,
+    result,
+    fetch,
+    canceled,
+    write(text: string) {
+      controller.enqueue(new TextEncoder().encode(text))
+    },
+    tool(args = '{"text":" AI"}') {
+      controller.enqueue(
+        new TextEncoder().encode(
+          event({
+            choices: [
+              {
+                index: 0,
+                delta: {
+                  tool_calls: [
+                    { index: 0, id: 'call', function: { name: 'append', arguments: args } },
+                  ],
+                },
+              },
+            ],
+          }),
+        ),
+      )
+    },
+  }
+}
+afterEach(async () => {
+  for (const session of sessions.splice(0)) await session.dispose()
+  store.get.mockReset()
+  store.set.mockReset()
+  await forgetConfiguration()
+})
+
+it('real AgentSession snapshots update before the provider response ends', async () => {
+  const run = await start()
+  run.write(event({ choices: [{ index: 0, delta: { content: 'Early text' } }] }))
+  await vi.waitFor(() => expect(run.session.snapshot.text).toBe('Early text'))
+  expect(run.session.snapshot.status).toBe('running')
+  expect(run.state.surface.endRun).not.toHaveBeenCalled()
+  run.write(event({ choices: [{ index: 0, delta: { content: ' completes.' } }] }) + finish())
+  expect(await run.result).toMatchObject({
+    accepted: true,
+    outcome: 'finished',
+    text: 'Early text completes.',
+  })
+  expect(run.session.snapshot.messages.filter((message) => message.role === 'assistant')).toEqual([
+    expect.objectContaining({ text: 'Early text completes.' }),
+  ])
+  expect(run.state.surface.execute).not.toHaveBeenCalled()
+  expect(run.fetch).toHaveBeenCalledOnce()
+})
+
+it('real AgentLoop executes streamed tools only after terminal validation', async () => {
+  const run = await start()
+  run.tool('{"text":')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(run.state.surface.execute).not.toHaveBeenCalled()
+  run.write(
+    event({
+      choices: [
+        { index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: '" AI"}' } }] } },
+      ],
+    }),
+  )
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(run.state.surface.execute).not.toHaveBeenCalled()
+  run.write(finish('tool_calls'))
+  expect(await run.result).toMatchObject({ accepted: true, outcome: 'finished', text: 'Finished' })
+  expect(run.state.document()).toBe('base AI')
+  expect(run.state.surface.execute).toHaveBeenCalledOnce()
+  expect(run.session.snapshot.receipts).toHaveLength(1)
+  expect(run.fetch).toHaveBeenCalledTimes(2)
+})
+
+it.each(['stopped', 'failed'] as const)(
+  '%s streamed runs never execute buffered editor calls',
+  async (outcome) => {
+    const run = await start()
+    run.write(event({ choices: [{ index: 0, delta: { content: 'Working' } }] }))
+    run.tool()
+    await vi.waitFor(() => expect(run.session.snapshot.text).toBe('Working'))
+    if (outcome === 'stopped') await run.session.stop()
+    else run.write(event({ error: { message: config.apiKey } }))
+    expect(await run.result).toMatchObject({
+      accepted: true,
+      outcome: 'canceled',
+      error:
+        outcome === 'stopped' ? null : 'The AI run failed. Its editor effects are being checked.',
+    })
+    expect(run.state.surface.execute).not.toHaveBeenCalled()
+    expect(run.state.document()).toBe('base')
+    expect(run.session.snapshot.receipts).toEqual([])
+    expect(JSON.stringify(run.session.snapshot)).not.toContain(config.apiKey)
+    expect(run.canceled).toHaveBeenCalledOnce()
+  },
+)

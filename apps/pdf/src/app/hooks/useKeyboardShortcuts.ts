@@ -1,4 +1,9 @@
 import { useEffect } from 'react';
+import {
+  hasKeyboardOwner,
+  isEditableTarget as isEditable,
+  navigationAction,
+} from '@/app/view/keyboard-navigation';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -8,18 +13,44 @@ import { annotationActions } from '@/app/annotations/annotationActions';
 import { textRange } from '@/engine/pdfium/textsel';
 import { formActions, useFormStore } from '@/app/forms/formActions';
 
-function isEditable(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
-
 export function useKeyboardShortcuts() {
   // Open, Save and Save As belong to the host shell, which catches their shortcuts first.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (hasKeyboardOwner(e, useUiStore.getState().dialog !== null, false)) return;
       const mod = e.ctrlKey || e.metaKey;
       const view = useViewStore.getState();
       const hasDoc = useDocumentStore.getState().doc !== null;
+      const stage = document.querySelector<HTMLElement>('[data-testid="page-stage"]');
+      const navigation = navigationAction(e, {
+        pageCount: useDocumentStore.getState().pages.length,
+        currentPage: view.currentPage,
+        facing: view.facing,
+        editing: view.tool === 'edit' || view.tool === 'addText',
+        dialogOpen: false,
+        viewportHeight: stage?.clientHeight ?? 0,
+      });
+      if (navigation && stage) {
+        e.preventDefault();
+        if (navigation.kind === 'page') {
+          view.goToPage(navigation.page);
+          if (navigation.focusThumbnail) {
+            view.selectPage(navigation.page, 'single');
+            document
+              .querySelector<HTMLElement>(`[data-testid="thumb-${navigation.page}"]`)
+              ?.focus({ preventScroll: true });
+          }
+        } else {
+          stage.scrollTop =
+            navigation.kind === 'edge'
+              ? navigation.edge === 'start'
+                ? 0
+                : stage.scrollHeight
+              : Math.max(0, stage.scrollTop + navigation.delta);
+          stage.dispatchEvent(new Event('scroll'));
+        }
+        return;
+      }
       if (mod && e.key.toLowerCase() === 'p' && hasDoc) {
         e.preventDefault();
         useUiStore.getState().openDialog('print');

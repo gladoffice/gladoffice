@@ -15,6 +15,13 @@ export interface EmbeddedFace {
   baseline: number
 }
 
+/**
+ * One glyph per character, as the pages lay text out (`font-variant-ligatures: none`):
+ * fontkit's default shaping would join "ti" or "fi" into a ligature glyph whose text
+ * pdf.js and search tools cannot read back.
+ */
+const NO_LIGATURES = { liga: false, clig: false, dlig: false, hlig: false, calt: false }
+
 /** Embeds every face `words` use, each subset to the characters drawn in it. */
 export async function embedFaces(
   pdf: PDFDocument,
@@ -29,7 +36,10 @@ export async function embedFaces(
     const face = await load(words.find((w) => w.face.url === url)!.face)
     if (!face) continue
     const bytes = await subsetter.subset(face.bytes, [...new Set(text)].join(''))
-    faces.set(url, { font: await pdf.embedFont(bytes, { subset: false }), baseline: face.baseline })
+    faces.set(url, {
+      font: await pdf.embedFont(bytes, { subset: false, features: NO_LIGATURES }),
+      baseline: face.baseline,
+    })
   }
   return faces
 }

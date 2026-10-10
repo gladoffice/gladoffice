@@ -1,136 +1,128 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: mount native Svelte note areas and preserve numbering, layout and action assertions.
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+import { flushSync } from 'svelte'
 import type { NoteInfo } from '@gladoffice/docx-engine'
-import { PageEndnotes, PageFootnotes } from '../src/renderer/components/PageNoteAreas'
+import PageNotes from '../src/web-svelte/PageNotes.svelte'
+import type { PageNotesProps } from '../src/renderer/header-footer-ui'
+import { renderNative } from './helpers/native-component'
 import { endnotesAnchorY } from '@gladoffice/docs-core/pagination'
 
-function render(element: React.ReactElement): { container: HTMLElement; unmount: () => void } {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(element))
-  return {
-    container,
-    unmount: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
+vi.mock('react', () => {
+  throw new Error('Native page notes must not import React')
+})
+function render(props: Omit<PageNotesProps, 'lang' | 'canEdit'>) {
+  return renderNative(PageNotes, { ...props, lang: 'en', canEdit: true })
 }
 
 const note = (id: string, text: string): NoteInfo => ({ id, text })
 
 describe('PageEndnotes — canvas endnote area (Word parity)', () => {
-  it('renders no heading, roman superscript markers, and the entry text', () => {
-    const { container, unmount } = render(
-      createElement(PageEndnotes, {
-        notes: [note('1', 'first'), note('2', 'second')],
-        top: null,
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('renders no heading, roman superscript markers, and the entry text', async () => {
+    const { container, unmount } = render({
+      kind: 'endnote',
+      notes: [note('1', 'first'), note('2', 'second')],
+      top: null,
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     // Word shows no "Endnotes" heading: the area starts at the numbered entries
     expect(container.querySelector('.page-notes-label')).toBeNull()
     const sups = Array.from(container.querySelectorAll('.page-note sup'), (s) => s.textContent)
     expect(sups).toEqual(['i', 'ii'])
     expect(container.textContent).toContain('first')
-    unmount()
+    await unmount()
   })
 
-  it('omits the numeral for notes without a self-reference mark run (Word probe: empty endnotes keep their line but show no number)', () => {
-    const { container, unmount } = render(
-      createElement(PageEndnotes, {
-        notes: [{ id: '1', text: '', noRefMark: true }, note('2', 'second')],
-        top: null,
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('omits the numeral for notes without a self-reference mark run (Word probe: empty endnotes keep their line but show no number)', async () => {
+    const { container, unmount } = render({
+      kind: 'endnote',
+      notes: [{ id: '1', text: '', noRefMark: true }, note('2', 'second')],
+      top: null,
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     const rows = Array.from(container.querySelectorAll('.page-note'))
     expect(rows).toHaveLength(2)
     expect(rows[0].querySelector('sup')).toBeNull()
     expect(rows[1].querySelector('sup')?.textContent).toBe('ii')
-    unmount()
+    await unmount()
   })
 
-  it('anchors at the measured flow end when a top is provided', () => {
-    const { container, unmount } = render(
-      createElement(PageEndnotes, {
-        notes: [note('1', 'x')],
-        top: 421.5,
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('anchors at the measured flow end when a top is provided', async () => {
+    const { container, unmount } = render({
+      kind: 'endnote',
+      notes: [note('1', 'x')],
+      top: 421.5,
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     const area = container.querySelector('.page-endnotes') as HTMLElement
     expect(area.classList.contains('page-endnotes-anchored')).toBe(true)
     expect(area.style.top).toBe('421.5px')
-    unmount()
+    await unmount()
   })
 
-  it('falls back to flow stacking before the first measure (no anchor class)', () => {
-    const { container, unmount } = render(
-      createElement(PageEndnotes, {
-        notes: [note('1', 'x')],
-        top: null,
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('falls back to flow stacking before the first measure (no anchor class)', async () => {
+    const { container, unmount } = render({
+      kind: 'endnote',
+      notes: [note('1', 'x')],
+      top: null,
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     const area = container.querySelector('.page-endnotes') as HTMLElement
     expect(area.classList.contains('page-endnotes-anchored')).toBe(false)
     expect(area.style.top).toBe('')
-    unmount()
+    await unmount()
   })
 
-  it('forwards edit/delete to the handlers', () => {
+  it('forwards edit/delete to the handlers', async () => {
     const onEdit = vi.fn()
     const onDelete = vi.fn()
-    const { container, unmount } = render(
-      createElement(PageEndnotes, { notes: [note('7', 'x')], top: 10, onEdit, onDelete }),
-    )
+    const { container, unmount } = render({
+      kind: 'endnote',
+      notes: [note('7', 'x')],
+      top: 10,
+      onEdit,
+      onDelete,
+    })
     const [edit, del] = Array.from(container.querySelectorAll<HTMLButtonElement>('.page-note-btn'))
-    act(() => edit.click())
-    act(() => del.click())
+    flushSync(() => edit.click())
+    flushSync(() => del.click())
     expect(onEdit).toHaveBeenCalledWith('7')
     expect(onDelete).toHaveBeenCalledWith('7')
-    unmount()
+    await unmount()
   })
 })
 
 describe('PageFootnotes — end-of-document footnote list', () => {
-  it('skips entries already shown in page gaps but keeps full-list numbering', () => {
-    const { container, unmount } = render(
-      createElement(PageFootnotes, {
-        notes: [note('a', 'one'), note('b', 'two'), note('c', 'three')],
-        skipIds: new Set(['a', 'b']),
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('skips entries already shown in page gaps but keeps full-list numbering', async () => {
+    const { container, unmount } = render({
+      kind: 'footnote',
+      notes: [note('a', 'one'), note('b', 'two'), note('c', 'three')],
+      skipIds: new Set(['a', 'b']),
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     const sups = Array.from(container.querySelectorAll('.page-note sup'), (s) => s.textContent)
     expect(sups).toEqual(['3'])
     expect(container.textContent).toContain('three')
-    unmount()
+    await unmount()
   })
 
-  it('renders nothing when every entry lives in a page gap', () => {
-    const { container, unmount } = render(
-      createElement(PageFootnotes, {
-        notes: [note('a', 'one')],
-        skipIds: new Set(['a']),
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('renders nothing when every entry lives in a page gap', async () => {
+    const { container, unmount } = render({
+      kind: 'footnote',
+      notes: [note('a', 'one')],
+      skipIds: new Set(['a']),
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     expect(container.querySelector('.page-notes')).toBeNull()
-    unmount()
+    await unmount()
   })
 })
 
@@ -168,19 +160,18 @@ describe('endnotesAnchorY — flow-end anchor for the endnote area', () => {
 })
 
 describe('note areas: engine numbering', () => {
-  it('markers follow the supplied numbers (body order / numStart) instead of list position', () => {
-    const { container, unmount } = render(
-      createElement(PageFootnotes, {
-        notes: [note('a', 'first'), note('b', 'second')],
-        skipIds: new Set<string>(),
-        numberOf: (n) => (n.id === 'a' ? 6 : 5),
-        onEdit: () => {},
-        onDelete: () => {},
-      }),
-    )
+  it('markers follow the supplied numbers (body order / numStart) instead of list position', async () => {
+    const { container, unmount } = render({
+      kind: 'footnote',
+      notes: [note('a', 'first'), note('b', 'second')],
+      skipIds: new Set<string>(),
+      numberOf: (n) => (n.id === 'a' ? 6 : 5),
+      onEdit: () => {},
+      onDelete: () => {},
+    })
     const sups = Array.from(container.querySelectorAll('.page-note sup'), (s) => s.textContent)
     expect(sups).toEqual(['6', '5'])
-    unmount()
+    await unmount()
   })
 })
 

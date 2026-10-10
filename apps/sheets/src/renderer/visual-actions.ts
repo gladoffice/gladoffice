@@ -612,6 +612,8 @@ export async function insertAiChartVisual(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: AddChartOperation,
+  assertCurrent?: () => void,
+  committed?: () => void,
 ): Promise<void> {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const target = workbook?.getSheetBySheetId(op.sheetId)
@@ -627,7 +629,9 @@ export async function insertAiChartVisual(
     anchorCell: op.anchorCell,
     values,
   })
+  assertCurrent?.()
   pushVisualAddUndo(ctx, runtime, state, visual)
+  committed?.()
   queueCtxVisualInstall(ctx, runtime)
 }
 

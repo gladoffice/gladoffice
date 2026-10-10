@@ -11,11 +11,8 @@ import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
-import {
-  applyParagraphStyle,
-  applyParagraphStyleId,
-  setParaAttrs,
-} from '../src/renderer/components/ribbon-tabs'
+import { applyParagraphStyle, applyParagraphStyleId } from '../src/renderer/style-actions'
+import { setParaAttrs } from '../src/renderer/paragraph-actions'
 
 const styled = { type: 'docTextStyle', attrs: { sizeHalfPoints: 48, color: 'FF0000' } }
 

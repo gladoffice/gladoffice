@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
@@ -84,13 +84,11 @@ describe('independent font settings', () => {
   })
 })
 
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+import { flushSync } from 'svelte'
 import { vi } from 'vitest'
-import { Ribbon } from '../src/renderer/components/Ribbon'
-import { ribbonProps } from './helpers/ribbon-props'
+import { mountNativeRibbon } from './helpers/native-ribbon'
 it('shows one font box naming the caret script and routes picks like Word', async () => {
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -100,16 +98,12 @@ it('shows one font box naming the caret script and routes picks like Word', asyn
     },
   )
   const editor = editorWith([{ font: 'SimSun', fontAscii: 'Times New Roman', sizeHalfPoints: 28 }])
-  const host = document.createElement('div')
-  document.body.append(host)
-  const root = createRoot(host)
-  const render = () =>
-    act(() => root.render(createElement(Ribbon, ribbonProps(editor, computeFormatState(editor)))))
+  const { container: host, render, dispose } = mountNativeRibbon(editor, 'en')
   const box = () => host.querySelector<HTMLInputElement>('input.rb-font-family')
   const setNative = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
   // Enter commits; blur alone restores the shown name (Word)
   const pick = (name: string) =>
-    act(() => {
+    flushSync(() => {
       box()!.focus()
       setNative.call(box(), name)
       box()!.dispatchEvent(new Event('input', { bubbles: true }))
@@ -147,9 +141,9 @@ it('shows one font box naming the caret script and routes picks like Word', asyn
       eaSlotEmpty: false,
     })
   } finally {
-    act(() => root.unmount())
-    host.remove()
+    dispose()
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   }
 })
 it('routes CJK glyphs to the East Asian slot even when the Latin face also covers CJK', () => {

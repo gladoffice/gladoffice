@@ -18,6 +18,16 @@ const placeholders = (s: string) =>
   [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]!).sort();
 const locales = join(process.cwd(), 'src', 'locales');
 
+function expectLabels(keys: string[]): void {
+  for (const lng of LANGS) {
+    const bundle = leaves(JSON.parse(readFileSync(join(locales, `${lng}.json`), 'utf8')));
+    for (const key of keys) {
+      expect(bundle.get(key), `${lng}: ${key}`).toEqual(expect.any(String));
+      expect(bundle.get(key)!.trim(), `${lng}: ${key}`).not.toBe('');
+    }
+  }
+}
+
 describe('UI languages', () => {
   it('has one dictionary per GladOffice language and nothing else', () => {
     const files = readdirSync(locales)
@@ -25,6 +35,80 @@ describe('UI languages', () => {
       .map((f) => f.slice(0, -5))
       .sort();
     expect(files).toEqual([...LANGS].sort());
+  });
+
+  it('every dictionary provides the CJK glyph preference labels', () => {
+    expectLabels(['cjkRegion', 'cjkAuto', 'cjkSC', 'cjkTC', 'cjkJP'].map((key) => `file.${key}`));
+  });
+
+  it('every dictionary provides the image and visual signature tool labels', () => {
+    expectLabels([
+      'imageTools.crop',
+      'imageTools.cutout',
+      'imageTools.opacity',
+      'imageTools.cropHint',
+      'imageTools.preview',
+      'imageTools.cropSelection',
+      'imageTools.topLeft',
+      'imageTools.topRight',
+      'imageTools.bottomLeft',
+      'imageTools.bottomRight',
+      'imageTools.tolerance',
+      'imageTools.opacityValue',
+      'imageTools.unavailable',
+      'quickSign.blackAndWhite',
+      'quickSign.fillField',
+      'quickSign.visualHint',
+    ]);
+  });
+
+  it('every dictionary provides the derived page tool labels', () => {
+    expectLabels([
+      'ribbon.layout.reverse',
+      'ribbon.layout.pageSize',
+      'ribbon.layout.nup',
+      'ribbon.layout.splitGrid',
+      'pageTools.paperHint',
+      'pageTools.letter',
+      'pageTools.legal',
+      'pageTools.nupHint',
+      'pageTools.perSheet',
+      'pageTools.direction',
+      'pageTools.horizontal',
+      'pageTools.vertical',
+      'pageTools.separator',
+      'pageTools.countError',
+      'pageTools.gridHint',
+      'pageTools.perPage',
+      'pageTools.splitCount',
+      'pageTools.openResult',
+      'pageTools.preview',
+      'pageTools.orientation',
+      'pageTools.portrait',
+      'pageTools.landscape',
+      'pageTools.formsHint',
+    ]);
+  });
+
+  it('every dictionary provides the reading view labels', () => {
+    expectLabels([
+      'view.resizeSidebar',
+      'view.night',
+      'view.collapseRibbon',
+      'view.expandRibbon',
+      'view.facingPages',
+      'view.headingOutline',
+    ]);
+  });
+
+  it('every dictionary provides the XFA warning labels', () => {
+    expectLabels([
+      'forms.xfa.title',
+      'forms.xfa.openMessage',
+      'forms.xfa.saveTitle',
+      'forms.xfa.saveMessage',
+      'forms.xfa.continueSave',
+    ]);
   });
 });
 

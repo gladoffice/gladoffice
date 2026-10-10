@@ -1,5 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 export type * from './types'
+export type * from './agent'
+export {
+  createAgentRpcClient,
+  createAgentRpcServer,
+  createDirectAgentSurface,
+  isAgentRpcRequest,
+  isAgentRpcResponse,
+} from './agent-rpc'
+export type {
+  AgentRpcMethods,
+  AgentRpcMethod,
+  AgentRpcRequest,
+  AgentRpcResponse,
+  AgentRpcClient,
+  AgentRpcClientOptions,
+  AgentRpcServer,
+  AgentRpcServerOptions,
+} from './agent-rpc'
 export { IndexedDbStorage } from './storage'
 export { createPlatform, copyOfficeFile, SavePersistenceError } from './platform'
 export type { PlatformOptions } from './platform'

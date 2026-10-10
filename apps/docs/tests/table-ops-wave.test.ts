@@ -32,7 +32,7 @@ import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-si
 import { updateSelectedTableAttrs } from '@gladoffice/docs-core/editor/table-properties'
 import { overlayLiveRowFlags } from '@gladoffice/docs-core/pagination-lines'
 import { setToastEmitter } from '@gladoffice/docs-core/components/toast-bus'
-import { rowPatchFor } from '../src/renderer/components/TablePropertiesDialog'
+import { rowPatchFor } from '../src/renderer/table-dialog-values'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
 

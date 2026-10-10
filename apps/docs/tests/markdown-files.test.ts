@@ -1,0 +1,325 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { Editor, type JSONContent } from '@tiptap/core'
+import { encodeText, decodeText } from '@gladoffice/platform'
+import { parseMarkdown } from '@gladoffice/markdown-docx'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
+import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
+import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
+
+const editors: Editor[] = []
+afterEach(() => {
+  editors.splice(0).forEach((editor) => editor.destroy())
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+async function open(
+  text: string,
+  encoding = 'utf-8' as 'utf-8' | 'utf-16le' | 'utf-16be',
+  bom = false,
+) {
+  const imported = await importMarkdownFile(encodeText(text, encoding, bom))
+  expect(imported.ok, JSON.stringify(imported.diagnostics)).toBe(true)
+  if (!imported.ok) throw new Error('Import failed')
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: [...editorExtensions, MarkdownMetadata],
+    editorProps: { handleScrollToSelection: () => true },
+    content: imported.document,
+  })
+  editors.push(editor)
+  const save = async () => {
+    const result = await exportMarkdownFile(editor.getJSON(), imported.source)
+    expect(result.ok, JSON.stringify(result.diagnostics)).toBe(true)
+    if (!result.ok) throw new Error('Export failed')
+    return {
+      ...result,
+      tree: await parseMarkdown(
+        decodeText(result.bytes)!.text.replace(imported.source.frontmatter, ''),
+      ),
+    }
+  }
+  return { imported, editor, save }
+}
+function textNodes(value: unknown): string {
+  return JSON.stringify(value)
+}
+
+it('Markdown files import editable headings and inline formatting and save edits', async () => {
+  const view = await open(
+    '# Heading\n\n**bold** *italic* ~~strike~~ `literal *code*` [link](https://example.com "Title")\n',
+  )
+  expect([...view.imported.docxBytes.subarray(0, 2)]).toEqual([80, 75])
+  expect(view.editor.state.doc.firstChild?.type.name).toBe('docHeading')
+  let codeFont: unknown
+  view.editor.state.doc.descendants((node) => {
+    if (node.text === 'literal *code*')
+      codeFont = node.marks.find((mark) => mark.type.name === 'docTextStyle')?.attrs.fontAscii
+  })
+  expect(codeFont).toBe('Consolas')
+  view.editor.commands.insertContentAt(1, 'Edited ')
+  const saved = await view.save()
+  expect(saved.markdown).toContain('# Edited Heading')
+  expect(saved.markdown).toContain('**bold**')
+  expect(saved.markdown).toContain('*italic*')
+  expect(saved.markdown).toContain('~~strike~~')
+  expect(saved.markdown).toContain('`literal *code*`')
+  expect(saved.markdown).toContain('[link](https://example.com "Title")')
+})
+
+it('Markdown files preserve nested loose lists, ordered starts and task state', async () => {
+  const view = await open(
+    '7. Seven\n\n   Continuation\n\n   - Nested\n8. Eight\n\n- [ ] Open\n- [x] Done\n',
+  )
+  const saved = await view.save()
+  expect(saved.markdown).toContain('7. Seven')
+  expect(saved.markdown).toContain('8. Eight')
+  expect(saved.markdown).toMatch(/Seven\n\n\s+Continuation/)
+  expect(saved.markdown).toContain('- Nested')
+  expect(saved.markdown).toContain('- [ ] Open')
+  expect(saved.markdown).toContain('- [x] Done')
+  let at = -1
+  view.editor.state.doc.descendants((node, pos) => {
+    if (node.isText && node.text?.startsWith('☐')) at = pos
+  })
+  expect(at).toBeGreaterThan(0)
+  view.editor.commands.insertContentAt({ from: at, to: at + 1 }, '☑')
+  expect((await view.save()).markdown).toContain('- [x] Open')
+})
+
+it('Markdown files preserve quotes, code languages, dividers and formulas', async () => {
+  const view = await open(
+    '> Quoted **bold**\n>\n> Second paragraph\n\n```ts\nconst value = `code`;\n\nnext();\n```\n\n---\n\nInline $x^2$\n\n$$\ny^2\n$$\n',
+  )
+  const saved = await view.save()
+  expect(saved.markdown).toContain('> Quoted **bold**')
+  let codeFont: unknown
+  view.editor.state.doc.descendants((node) => {
+    if (node.text?.startsWith('const value')) {
+      const style = node.marks.find((mark) => mark.type.name === 'docTextStyle')?.attrs
+      codeFont = style?.fontAscii ?? style?.font
+    }
+  })
+  expect(codeFont).toBe('Consolas')
+  expect(saved.markdown).toContain('> Second paragraph')
+  expect(saved.markdown).toContain('```ts\nconst value = `code`;\n\nnext();\n```')
+  expect(saved.tree.content?.some((node) => node.type === 'horizontalRule')).toBe(true)
+  expect(textNodes(saved.tree)).toContain('inlineMath')
+  expect(textNodes(saved.tree)).toContain('blockMath')
+})
+
+it('Markdown files preserve table cells and inline formatting after edits', async () => {
+  const view = await open('| A | B |\n|---|---|\n| **bold** | [link](https://example.com) |\n')
+  expect(view.editor.state.doc.firstChild?.type.name).toBe('docTable')
+  view.editor.commands.insertContentAt(4, 'Edited ')
+  const saved = await view.save()
+  expect(saved.markdown).toContain('Edited A')
+  expect(saved.markdown).toContain('**bold**')
+  expect(saved.markdown).toContain('[link](https://example.com)')
+  expect(saved.tree.content?.[0]?.content).toHaveLength(2)
+})
+
+it('Markdown files preserve inert image references without network requests', async () => {
+  const fetch = vi.fn(() => {
+    throw new Error('Unexpected network')
+  })
+  vi.stubGlobal('fetch', fetch)
+  const view = await open(
+    'Before ![remote](https://example.com/pic.png "Remote") after\n\n![local](assets/pic.png)\n',
+  )
+  expect(view.editor.view.dom.querySelector('img[src^="https:"]')).toBeNull()
+  expect(view.editor.view.dom.querySelector('img[src^="assets/"]')).toBeNull()
+  expect(view.imported.diagnostics.some((item) => item.code === 'image-not-embedded')).toBe(true)
+  const saved = await view.save()
+  expect(saved.markdown).toContain('Before ![remote](https://example.com/pic.png "Remote") after')
+  expect(saved.markdown).toContain('![local](assets/pic.png)')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it('Markdown files embed data images and export replacement image bytes', async () => {
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(async () => ({ width: 2, height: 3, close: vi.fn() })),
+  )
+  const png = 'data:image/png;base64,iVBORw0KGgo='
+  const view = await open(`![pixel](${png})`)
+  const first = view.editor.state.doc.firstChild!
+  expect(first.attrs.imageDataUrl).toBe(png)
+  view.editor.view.dispatch(
+    view.editor.state.tr.setNodeMarkup(0, undefined, {
+      ...first.attrs,
+      imageReplace: { mime: 'image/png', base64: 'bmV3' },
+      imageDataUrl: 'data:image/png;base64,bmV3',
+    }),
+  )
+  expect((await view.save()).markdown).toContain('![pixel](data:image/png;base64,bmV3)')
+})
+
+it('Markdown files retain frontmatter, encoding, BOM and line endings', async () => {
+  for (const encoding of ['utf-8', 'utf-16le', 'utf-16be'] as const) {
+    const view = await open(
+      '---\r\ntitle: "Kept exactly"\r\n---\r\n\r\n# Heading\r\n',
+      encoding,
+      true,
+    )
+    expect(view.editor.state.doc.textContent).toBe('Heading')
+    view.editor.commands.insertContentAt(1, 'New ')
+    const saved = await view.save(),
+      decoded = decodeText(saved.bytes)!
+    expect(decoded.encoding).toBe(encoding)
+    expect(decoded.bom).toBe(true)
+    expect(decoded.text).toContain('---\r\ntitle: "Kept exactly"\r\n---\r\n')
+    expect(decoded.text).toContain('# New Heading\r\n')
+    expect(decoded.text.replace(/\r\n/g, '')).not.toContain('\n')
+  }
+})
+
+it('Markdown metadata survives edits, moves and undo', async () => {
+  const view = await open('First\n\n```js\ncode();\n```\n')
+  view.editor.commands.setTextSelection(view.editor.state.doc.firstChild!.nodeSize + 1)
+  expect(moveBlocks(view.editor, -1)).toBe(true)
+  expect((await view.save()).markdown).toMatch(/^```js/)
+  view.editor.commands.undo()
+  expect((await view.save()).markdown).toMatch(/^First/)
+})
+
+it('Markdown files refuse unsupported content and missing metadata instead of dropping it', async () => {
+  const view = await open('# Kept')
+  const missing = await exportMarkdownFile({ type: 'doc', content: [] }, view.imported.source)
+  expect(missing.ok).toBe(false)
+  expect(missing.diagnostics).toEqual(
+    expect.arrayContaining([expect.objectContaining({ code: 'missing-metadata' })]),
+  )
+  view.editor.commands.insertContentAt(view.editor.state.doc.content.size, {
+    type: 'docProtected',
+    attrs: { blockType: 'chart', label: 'Chart' },
+  })
+  const unsupported = await exportMarkdownFile(view.editor.getJSON(), view.imported.source)
+  expect(unsupported.ok).toBe(false)
+  expect(unsupported).not.toHaveProperty('bytes')
+  expect(unsupported.diagnostics).toEqual(
+    expect.arrayContaining([expect.objectContaining({ code: 'unsupported-node' })]),
+  )
+})
+
+it('Markdown files report invalid text input without creating editing bytes', async () => {
+  const result = await importMarkdownFile(new Uint8Array([0, 255, 254, 0]))
+  expect(result.ok).toBe(false)
+  expect(result).not.toHaveProperty('docxBytes')
+  expect(result.diagnostics).toEqual([expect.objectContaining({ code: 'invalid-encoding' })])
+})
+
+it('Markdown ordered starts are visible in the editing numbering definitions', async () => {
+  const view = await open('7. Seven\n8. Eight\n')
+  const first = view.editor.state.doc.firstChild!
+  const definition = view.imported.parsed.numbering.get(String(first.attrs.numId))!
+  expect(definition.startOverrides[0] ?? definition.levels[0].start).toBe(7)
+})
+
+it('Markdown lists preserve native item splitting and newly inserted nested lists', async () => {
+  const view = await open('7. Seven\n')
+  view.editor.commands.setTextSelection(4)
+  const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+  expect(
+    view.editor.view.someProp('handleKeyDown', (handler) => handler(view.editor.view, event)),
+  ).toBe(true)
+  expect((await view.save()).markdown).toContain('7. Sev\n8. en')
+  const append = view.editor.state.doc.content.size
+  view.editor.commands.insertContentAt(append, [
+    { type: 'docParagraph', content: [{ type: 'text', text: 'New list' }] },
+    {
+      type: 'docListItem',
+      attrs: { kind: 'bullet', ilvl: 0 },
+      content: [{ type: 'text', text: 'Parent' }],
+    },
+    {
+      type: 'docListItem',
+      attrs: { kind: 'bullet', ilvl: 1 },
+      content: [{ type: 'text', text: 'Nested' }],
+    },
+    {
+      type: 'docListItem',
+      attrs: { kind: 'bullet', ilvl: 0 },
+      content: [{ type: 'text', text: 'Next' }],
+    },
+  ])
+  const saved = await view.save()
+  expect(saved.markdown).toMatch(/- Parent\n\s+- Nested\n- Next/)
+})
+
+it('Markdown files refuse merged tables, edited image placeholders and foreign source metadata', async () => {
+  const table = await open('| A | B |\n|---|---|\n| C | D |\n')
+  const json: JSONContent = table.editor.getJSON()
+  json.content![0].content![0].content![0].attrs!.colspan = 2
+  expect((await exportMarkdownFile(json, table.imported.source)).diagnostics).toContainEqual(
+    expect.objectContaining({ code: 'unsupported-table' }),
+  )
+  const image = await open('- ![Alt](local.png)')
+  image.editor.commands.insertContentAt(2, 'changed')
+  expect(
+    (await exportMarkdownFile(image.editor.getJSON(), image.imported.source)).diagnostics,
+  ).toContainEqual(expect.objectContaining({ code: 'edited-image-placeholder' }))
+  expect((await exportMarkdownFile(table.editor.getJSON(), image.imported.source)).ok).toBe(false)
+})
+
+it('Markdown raw HTML is diagnosed while code containing HTML stays editable', async () => {
+  const unsupported = await importMarkdownFile(
+    encodeText('<video src="private.mp4">Caption</video>', 'utf-8', false),
+  )
+  expect(unsupported.ok).toBe(false)
+  expect(unsupported.diagnostics).toContainEqual(
+    expect.objectContaining({ code: 'unsupported-html' }),
+  )
+  const view = await open(
+    '```html\n<video src="private.mp4">Caption</video>\n```\n\n`<span>code</span>`\n',
+  )
+  expect((await view.save()).markdown).toContain('<video src="private.mp4">Caption</video>')
+})
+
+it('Markdown files disclose loose item spacing normalization and reject unsafe links', async () => {
+  const view = await open('- First\n\n- Second\n')
+  expect(view.imported.diagnostics).toContainEqual(
+    expect.objectContaining({ code: 'list-spacing-normalized', severity: 'warning' }),
+  )
+  expect((await view.save()).diagnostics).toContainEqual(
+    expect.objectContaining({ code: 'list-spacing-normalized' }),
+  )
+  const link = await importMarkdownFile(
+    encodeText('[unsafe](javascript:alert%281%29)', 'utf-8', false),
+  )
+  expect(link.ok).toBe(false)
+  expect(link.diagnostics).toContainEqual(expect.objectContaining({ code: 'unsafe-link' }))
+})
+
+it('Markdown files preserve list toggles and diagnose unsupported structure edits', async () => {
+  const view = await open('- First\n- Second\n')
+  const first = view.editor.state.doc.firstChild!
+  view.editor.view.dispatch(
+    view.editor.state.tr.setNodeMarkup(0, undefined, { ...first.attrs, kind: 'ordered' }),
+  )
+  expect((await view.save()).markdown).toContain('1. First')
+  view.editor.view.dispatch(
+    view.editor.state.tr.setNodeMarkup(0, view.editor.schema.nodes.docParagraph, first.attrs),
+  )
+  expect((await view.save()).markdown).toMatch(/^First\n\n- Second/)
+  view.editor.view.dispatch(
+    view.editor.state.tr.setNodeMarkup(0, view.editor.schema.nodes.docListItem, {
+      ...first.attrs,
+      ilvl: 2,
+    }),
+  )
+  const depth = await exportMarkdownFile(view.editor.getJSON(), view.imported.source)
+  expect(depth.ok).toBe(false)
+  expect(depth.diagnostics).toContainEqual(expect.objectContaining({ code: 'changed-list-depth' }))
+  const code = await open('```js\ncode\n```')
+  code.editor.view.dispatch(
+    code.editor.state.tr.setNodeMarkup(0, code.editor.schema.nodes.docHeading, {
+      ...code.editor.state.doc.firstChild!.attrs,
+      level: 2,
+    }),
+  )
+  expect(
+    (await exportMarkdownFile(code.editor.getJSON(), code.imported.source)).diagnostics,
+  ).toContainEqual(expect.objectContaining({ code: 'changed-block-kind' }))
+})

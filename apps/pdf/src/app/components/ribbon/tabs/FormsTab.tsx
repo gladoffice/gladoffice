@@ -1,3 +1,5 @@
+// Modified by GladOffice: retain native form design alongside fill controls.
+import { FormFillHost } from '../FormFillHost';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -59,6 +61,7 @@ export function FormsTab() {
   );
   return (
     <>
+      <FormFillHost />
       <RibbonGroup label={t('ribbon.groups.fields')}>
         {btn('field-text', TextCursorInput, t('ribbon.forms.textField'), 'field-text')}
         {btn('field-checkbox', SquareCheck, t('ribbon.forms.checkbox'), 'field-checkbox')}

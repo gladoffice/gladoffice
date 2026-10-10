@@ -14,9 +14,7 @@ export const CJK_FONT_ASSET = 'fonts/NotoSansSC-Regular.ttf';
 export const CJK_FONT_SOURCE: FallbackFontSource = {
   // Regular-weight instance of Noto Sans CJK 2.004; see scripts/build-cjk-font.py.
   sha256: 'f458e44ee905492527a5f5026db7101bbaf46595773f5b55162056a345ad661e',
-  cache: true,
 };
-export const FONT_CACHE = 'gladoffice-pdf-fonts-v1';
 export const REGIONAL_FONTS = {
   SC: { family: 'Noto Sans SC', asset: CJK_FONT_ASSET, sha256: CJK_FONT_SOURCE.sha256! },
   TC: {
@@ -80,19 +78,13 @@ async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
 async function readProgram(source: FallbackFontSource): Promise<Uint8Array | null> {
   if (source.bytes?.length) return source.bytes;
   if (!source.url) return null;
-  let cache: Cache | undefined;
-  try {
-    if (source.cache && typeof caches !== 'undefined') cache = await caches.open(FONT_CACHE);
-  } catch {
-    /* Storage may be unavailable in private browsing. */
-  }
+  const cache = source.cache;
   const validate = (bytes: Uint8Array) =>
     bytes.length > 0 && (!source.sha256 || sha256Hex(bytes) === source.sha256);
   if (cache) {
     try {
-      const hit = await cache.match(source.url);
-      if (hit) {
-        const bytes = new Uint8Array(await hit.arrayBuffer());
+      const bytes = await cache.get(source.url);
+      if (bytes) {
         if (validate(bytes)) return bytes;
         await cache.delete(source.url);
       }
@@ -111,10 +103,7 @@ async function readProgram(source: FallbackFontSource): Promise<Uint8Array | nul
   if (!validate(bytes)) return null;
   if (cache) {
     try {
-      await cache.put(
-        source.url,
-        new Response(bytes.slice().buffer, { headers: { 'Content-Type': 'font/ttf' } }),
-      );
+      await cache.put(source.url, bytes);
     } catch {
       /* Quota exhaustion still permits using the font this session. */
     }

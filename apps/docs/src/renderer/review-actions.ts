@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: injected comparison picker and read-only ink guards for browser and Svelte hosts.
 /**
  * Review-tab actions: footnotes/endnotes, comments, revisions, ink
  * annotations and compare (document protection lives in ProtectDialog +
@@ -10,7 +10,7 @@ import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, parseDocx, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
 import type { Dispatch, SetStateAction } from 'react'
-import { fetchDocBytes } from './doc-bytes'
+import type { ComparisonFile } from '../web/host'
 import type { DocState } from './doc-state'
 import {
   addCommentToRange,
@@ -39,7 +39,7 @@ import {
   rejectAllRevisions,
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
-import { t } from './i18n/locale'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 
 /** open the note text dialog; id set = editing an existing note */
 export interface NotePrompt {
@@ -49,6 +49,7 @@ export interface NotePrompt {
 
 /** The App state the review actions need; built fresh per call. */
 export interface ReviewContext {
+  pickComparisonFile(): Promise<ComparisonFile | null>
   editor: Editor | null
   doc: DocState | null
   dirtyRef: { current: boolean }
@@ -328,12 +329,14 @@ export function handleRevision(
 // ---- Draw: overlay annotations ----
 
 export function addInk(ctx: ReviewContext, annotation: InkAnnotation): void {
+  if (!ctx.doc || !ctx.editor || ctx.editor.isDestroyed || !ctx.editor.isEditable) return
   ctx.setInkAnnotations((prev) => [...prev, annotation])
   ctx.setInksDirty(true)
   ctx.dirtyRef.current = true
 }
 
 export function removeInks(ctx: ReviewContext, ids: string[]): void {
+  if (!ctx.doc || !ctx.editor || ctx.editor.isDestroyed || !ctx.editor.isEditable) return
   const gone = new Set(ids)
   ctx.setInkAnnotations((prev) => prev.filter((a) => !gone.has(a.id)))
   ctx.setInksDirty(true)
@@ -341,6 +344,7 @@ export function removeInks(ctx: ReviewContext, ids: string[]): void {
 }
 
 export function clearInks(ctx: ReviewContext): void {
+  if (!ctx.doc || !ctx.editor || ctx.editor.isDestroyed || !ctx.editor.isEditable) return
   ctx.setInkAnnotations([])
   ctx.setInksDirty(true)
   ctx.dirtyRef.current = true
@@ -350,15 +354,10 @@ export function clearInks(ctx: ReviewContext): void {
 /** Compare: pick a second .docx and diff it against the open document */
 export async function compareWithFile(ctx: ReviewContext): Promise<void> {
   if (!ctx.doc) return
-  const other = await window.desktop.openDocx()
-  if (!other) return
-  // password-protected comparison target: not wired through the decrypt prompt (yet)
-  if ('needsPassword' in other) {
-    ctx.setStatus(t('appCompareFailed', { error: t('appDocPwdTitle') }))
-    return
-  }
   try {
-    const otherParsed = await parseDocx(await fetchDocBytes(other.dataUrl))
+    const other = await ctx.pickComparisonFile()
+    if (!other) return
+    const otherParsed = await parseDocx(other.bytes)
     const entries = compareParagraphs(
       ctx.editor
         ? editorBlockTexts(ctx.editor.getJSON(), ctx.doc.parsed.blocks)

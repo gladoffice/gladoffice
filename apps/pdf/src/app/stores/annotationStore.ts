@@ -15,6 +15,8 @@ export interface AnnotStyle {
 }
 
 export interface StampChoice {
+  /** Preferred PDF-point width for compact marks; omitted keeps signature sizing. */
+  width?: number;
   kind: 'text' | 'image';
   text?: string;
   color?: string;

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/th.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -85,6 +88,7 @@ export const th = {
   appExportingPdf: 'กำลังส่งออก PDF…',
   appExportingHtml: 'กำลังส่งออก HTML…',
   appExportPdf: 'ส่งออก PDF',
+  appExportHtml: 'ส่งออก HTML…',
   appExportPdfFailed: 'ส่งออก PDF ไม่สำเร็จ: {error}',
   appExportHtmlFailed: 'ส่งออก HTML ไม่สำเร็จ: {error}',
   appPrintGroupFailed: 'พิมพ์กลุ่มหน้าไม่สำเร็จ',
@@ -110,6 +114,8 @@ export const th = {
   appExportImagesProgress: 'กำลังส่งออกรูปภาพ {count} รูป…',
   appExportImagesDone: 'ส่งออกรูปภาพ {count} รูปไปยัง {dir} แล้ว',
   appExportImagesFailed: 'ส่งออกรูปภาพไม่สำเร็จ: {error}',
+  appExportImagesCanceled: 'ยกเลิกการส่งออกรูปภาพแล้ว',
+  appExportImages: 'ส่งออกหน้าเป็นรูปภาพ…',
   appMixedExportOpening:
     'เอกสารมีขนาดกระดาษผสม: กำลังเปิดตัวอย่างการแบ่งหน้าเพื่อส่งออกแบบรวมทีละหน้า…',
   appSelectTextToComment: 'เลือกข้อความที่ต้องการใส่ข้อคิดเห็นก่อน',
@@ -165,6 +171,9 @@ export const th = {
   appOpenReadOnly: 'เปิดแบบอ่านอย่างเดียว',
   appProtectPwdOptional: 'รหัสผ่านป้องกัน',
   appWrongPassword: 'รหัสผ่านไม่ถูกต้อง',
+  appProtectFailed: 'ไม่สามารถอัปเดตการตั้งค่าการป้องกันได้: {error}',
+  appPasswordFailed: 'ไม่สามารถตรวจสอบรหัสผ่านได้: {error}',
+  appProtectPasswordUnavailable: 'การเข้ารหัสด้วยรหัสผ่านไม่พร้อมใช้งานสำหรับเอกสารนี้',
   appCompareFailed: 'เปรียบเทียบไม่สำเร็จ: {error}',
   appCompareResult: 'ผลการเปรียบเทียบ',
   appCompareWithPrefix: 'เปรียบเทียบกับ ',
@@ -301,13 +310,13 @@ export const th = {
   appTabBar: 'แถบ',
   appTabClear: 'ล้าง',
   appAiSettings: 'การตั้งค่า AI',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'กำลังตรวจสอบ…',
   appLoggedIn: 'ลงชื่อเข้าใช้แล้ว',
   appLoggedInEmail: 'ลงชื่อเข้าใช้แล้ว: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'กำลังรอการลงชื่อเข้าใช้ในเบราว์เซอร์…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'โมเดล',
   appCut: 'ตัด',
   appCopy: 'คัดลอก',
@@ -515,4 +524,34 @@ export const th = {
   appUpdateStyleTip: 'อัปเดตสไตล์นี้ด้วยรูปแบบของส่วนที่เลือกปัจจุบัน (เขียนกลับไปยัง styles.xml)',
   appNewStyleFromSelection: 'สร้างสไตล์ใหม่จากส่วนที่เลือกปัจจุบัน',
   appStyleNamePlaceholder: 'ชื่อสไตล์',
+  // Markdown block controls
+  appMdBlockStyle: 'รูปแบบบล็อก',
+  appMdText: 'ข้อความ',
+  appMdCodeBlock: 'บล็อกโค้ด',
+  appMdInlineCode: 'โค้ดในบรรทัด',
+  appMdTaskList: 'รายการงาน',
+  appMdTaskToggle: 'สลับสถานะงาน',
+  appMdDivider: 'เส้นคั่น',
+  appMdSlashMenu: 'แทรกบล็อก',
+  appMdNoResults: 'ไม่มีคำสั่งที่ตรงกัน',
+  appMdBlockActions: 'ลากเพื่อย้ายหรือเปิดการทำงานของบล็อก',
+  appMdAddBelow: 'เพิ่มด้านล่าง',
+  appMdDuplicate: 'ทำสำเนาบล็อก',
+  appMdMoveUp: 'ย้ายบล็อกขึ้น',
+  appMdMoveDown: 'ย้ายบล็อกลง',
+  appMdDelete: 'ลบบล็อก',
+  appMdOpenUnsupported:
+    'เอกสาร Markdown นี้มีเนื้อหาที่ Docs ไม่สามารถเก็บรักษาไว้ได้ โปรดเปิดใน Code & Text',
+  appMdSaveUnsupported:
+    'การแก้ไขนี้ไม่สามารถบันทึกเป็น Markdown ได้ โปรดยกเลิกการแก้ไขหรือส่งออกสำเนา Word',
+  appMdImportWarning:
+    'เนื้อหา Markdown บางส่วนแสดงเป็นตัวยึดตำแหน่ง โดยจะเก็บรักษาต้นฉบับไว้เมื่อบันทึก',
+  appDocsFormatOpenUnsupported: 'ไม่สามารถเปิดเอกสารรูปแบบนี้ได้ รายละเอียด: {details}',
+  appDocsFormatSaveUnsupported: 'ไม่สามารถบันทึกเอกสารนี้ในรูปแบบต้นฉบับได้ รายละเอียด: {details}',
+  appDocsFormatWarning: 'หมายเหตุเกี่ยวกับการแปลงรูปแบบ: {details}',
+  appDocsConverterUnavailable: 'รูปแบบนี้ต้องใช้ตัวแปลงเอกสาร ซึ่งไม่มีในบิลด์นี้',
+  appDocsConverterDownload: 'กำลังดาวน์โหลดตัวแปลงเอกสาร… {percent}',
+  appDocsConverterStart: 'กำลังเริ่มตัวแปลงเอกสาร…',
+  appDocsConverterConvert: 'กำลังแปลงเอกสาร… {percent}',
+  appDocsConverterCancelled: 'ยกเลิกการแปลงเอกสารแล้ว',
 } satisfies Record<keyof typeof zh, string>

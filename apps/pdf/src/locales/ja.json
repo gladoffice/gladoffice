@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "印刷…",
-    "properties": "プロパティ…"
+    "properties": "プロパティ…",
+    "cjkRegion": "CJK 字形",
+    "cjkAuto": "自動",
+    "cjkSC": "簡体字中国語",
+    "cjkTC": "繁体字中国語",
+    "cjkJP": "日本語"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "しおり",
       "links": "リンク",
       "attachments": "添付ファイル",
-      "compress": "圧縮"
+      "compress": "圧縮",
+      "reverse": "ページ順を逆転",
+      "pageSize": "用紙サイズに合わせる",
+      "nup": "集約",
+      "splitGrid": "グリッドで分割"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "標準（150 dpi）",
       "high": "高画質（300 dpi）",
       "hint": "ページは画像としてレンダリングされ、システムの印刷ダイアログに渡されます。",
-      "submit": "印刷…"
+      "submit": "印刷…",
+      "permissionDenied": "この文書は印刷を許可していません。",
+      "highQualityDenied": "この文書は150 DPI以下の解像度でのみ印刷を許可しています。"
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "返信を入力…",
     "delete": "削除",
     "author": "作成者",
-    "contents": "コメント"
+    "contents": "コメント",
+    "marginLabel": "ページのコメント",
+    "edit": "コメントを編集",
+    "saveFailed": "コメントを保存できませんでした。下書きはここに残っています。",
+    "unnamedThread": "このインポートされたコメントには永続的な ID がありません。ここで読むことができます。"
   },
   "find": {
     "placeholder": "ドキュメント内を検索…",
@@ -619,7 +634,10 @@
     "clear": "クリア",
     "saved": "保存済みの署名",
     "use": "この署名を使用",
-    "place": "署名を配置"
+    "place": "署名を配置",
+    "blackAndWhite": "白黒",
+    "fillField": "署名画像を追加",
+    "visualHint": "フィールドに見た目の署名を配置します。PDF にデジタル署名は付きません。"
   },
   "forms": {
     "signatureHint": "ドラッグして空の署名フィールドを配置します。署名するには「保護 ▸ 署名」を使用します。",
@@ -641,6 +659,24 @@
     "none": "なし",
     "delete": "フィールドを削除",
     "imported": "{{count}} 個のフィールドに入力しました",
+    "fill": {
+      "group": "フォームに入力",
+      "previous": "前のフィールド",
+      "next": "次のフィールド",
+      "finish": "入力を完了",
+      "progress": "{{current}} / {{total}}",
+      "check": "チェックマーク",
+      "cross": "バツ印",
+      "complete": "すべての必須フィールドに入力済みです。",
+      "missing_one": "必須フィールド {{count}} 個に入力してください。",
+      "missing_other": "必須フィールド {{count}} 個に入力してください。",
+      "missing_zero": "必須フィールド {{count}} 個に入力してください。",
+      "missing_two": "必須フィールド {{count}} 個に入力してください。",
+      "missing_few": "必須フィールド {{count}} 個に入力してください。",
+      "missing_many": "必須フィールド {{count}} 個に入力してください。",
+      "rejected": "フィールドの値が受け付けられませんでした。入力を完了する前に修正してください。",
+      "unavailable": "現在、このフォームには入力できません。"
+    },
     "scripts": {
       "hint": "このフォームの計算スクリプトと検証スクリプトを実行します。時間とメモリに制限のある分離されたサンドボックスで、オンの間だけ実行されます。",
       "none": "このドキュメントには計算スクリプトも検証スクリプトもありません。",
@@ -651,6 +687,13 @@
       "rangeMin": "値は {{min}} 以上にしてください。",
       "rangeMax": "値は {{max}} 以下にしてください。",
       "error": "フィールド「{{field}}」のフォーム スクリプト エラー: {{message}}"
+    },
+    "xfa": {
+      "title": "XFA フォーム",
+      "openMessage": "この PDF には XFA フォームが含まれています。GladOffice は AcroForm フィールドにのみ対応しており、XFA フィールドは正しく表示・動作しない場合があります。",
+      "saveTitle": "この XFA フォームを保存しますか？",
+      "saveMessage": "この PDF を保存すると、XFA フォームのデータが失われる可能性があります。続行する前に元のファイルのコピーを残してください。",
+      "continueSave": "そのまま保存"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "{{page}} / {{total}} ページ",
     "scannedNotice": "ほとんどのページはスキャンした画像のため、新しいファイルでも画像のままになります。編集可能なテキストにするには、先に OCR を実行してください。",
     "noImages": "画像が見つかりません"
+  },
+  "imageTools": {
+    "crop": "画像をトリミング",
+    "cutout": "背景を削除",
+    "opacity": "画像の不透明度",
+    "cropHint": "トリミングハンドルをドラッグするか、矢印キーを使います。Enter で適用、Escape でキャンセルします。",
+    "preview": "画像プレビュー",
+    "cropSelection": "トリミング範囲",
+    "topLeft": "左上のトリミングハンドル",
+    "topRight": "右上のトリミングハンドル",
+    "bottomLeft": "左下のトリミングハンドル",
+    "bottomRight": "右下のトリミングハンドル",
+    "tolerance": "許容値",
+    "opacityValue": "不透明度",
+    "unavailable": "この画像は編集できなくなりました。選択し直して再試行してください。"
+  },
+  "pageTools": {
+    "paperHint": "全 {{count}} ページを選択した用紙サイズに合わせます。",
+    "nupHint": "全 {{count}} ページを新しい用紙に配置します。",
+    "perSheet": "用紙あたりのページ数",
+    "direction": "ページの配置順",
+    "horizontal": "横方向",
+    "vertical": "縦方向",
+    "separator": "区切り線を表示",
+    "countError": "2 から 16 までの整数を入力してください。",
+    "gridHint": "{{count}} ページそれぞれをグリッドで分割します。",
+    "perPage": "元のページあたりの分割数",
+    "splitCount": "1 ページを {{count}} ページに",
+    "openResult": "結果を開く",
+    "preview": "レイアウトプレビュー",
+    "orientation": "用紙の向き",
+    "portrait": "縦",
+    "landscape": "横",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "結果ではフォームフィールドがページの内容になります。元の文書ではフィールドを引き続き編集できます。"
+  },
+  "view": {
+    "resizeSidebar": "サイドバーのサイズ変更",
+    "night": "夜間表示",
+    "collapseRibbon": "リボンを折りたたむ",
+    "expandRibbon": "リボンを展開",
+    "facingPages": "見開き",
+    "headingOutline": "見出し"
   }
 }

@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Header & footer, page numbers, watermarks and backgrounds. */
 import type { PdfDocument } from './document';
+import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
 import {
   createImageObject,
   createRectObject,
@@ -52,6 +54,7 @@ export interface HeaderFooterSpec {
 }
 
 export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec): Promise<void> {
+  const group = createDecorationIdentity('header-footer');
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
     (s): s is string => !!s,
   );
@@ -87,6 +90,7 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
         anchor,
       });
       for (const obj of objects) {
+        markDecorationObject(doc, obj, group);
         insertObject(doc, pageIndex, obj);
         inserted++;
       }
@@ -140,6 +144,7 @@ export interface WatermarkSpec {
 }
 
 export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promise<void> {
+  const group = createDecorationIdentity('watermark');
   if (spec.kind === 'text') await prepareFonts([spec.text ?? '']);
   for (const pageIndex of spec.pages) {
     const info = doc.pageInfo(pageIndex);
@@ -193,7 +198,10 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             : info.height / 2;
       place(info.width / 2, y);
     }
-    objs.forEach((obj, k) => insertObject(doc, pageIndex, obj, spec.behind ? k : undefined));
+    objs.forEach((obj, k) => {
+      markDecorationObject(doc, obj, group);
+      insertObject(doc, pageIndex, obj, spec.behind ? k : undefined);
+    });
     if (objs.length) generateContent(doc, pageIndex);
   }
   doc.invalidatePageInfo();

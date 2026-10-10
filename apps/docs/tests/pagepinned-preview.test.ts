@@ -9,7 +9,7 @@ import {
   hoistPaperClamp,
   hoistSlotOf,
   pinnedCloneCss,
-} from '../src/renderer/components/PaginationPreview'
+} from '../src/renderer/pagination-preview-model'
 
 const slice = (start: number, end: number): PageSlice => ({ start, end, section: 0 })
 

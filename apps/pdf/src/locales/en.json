@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Print…",
-    "properties": "Properties…"
+    "properties": "Properties…",
+    "cjkRegion": "CJK glyph forms",
+    "cjkAuto": "Automatic",
+    "cjkSC": "Simplified Chinese",
+    "cjkTC": "Traditional Chinese",
+    "cjkJP": "Japanese"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Bookmarks",
       "links": "Links",
       "attachments": "Attachments",
-      "compress": "Compress"
+      "compress": "Compress",
+      "reverse": "Reverse pages",
+      "pageSize": "Scale to paper",
+      "nup": "N-up",
+      "splitGrid": "Split into grid"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normal (150 dpi)",
       "high": "High (300 dpi)",
       "hint": "The pages are rendered as images and handed to the system print dialog.",
-      "submit": "Print…"
+      "submit": "Print…",
+      "permissionDenied": "This document does not allow printing.",
+      "highQualityDenied": "This document allows printing only at 150 DPI or lower."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Write a reply…",
     "delete": "Delete",
     "author": "Author",
-    "contents": "Comment"
+    "contents": "Comment",
+    "marginLabel": "Page comments",
+    "edit": "Edit comment",
+    "saveFailed": "The comment could not be saved. Your draft is still here.",
+    "unnamedThread": "This imported comment has no persistent ID. You can read it here."
   },
   "find": {
     "placeholder": "Find in document…",
@@ -619,7 +634,10 @@
     "clear": "Clear",
     "saved": "Saved signatures",
     "use": "Use this signature",
-    "place": "Place signature"
+    "place": "Place signature",
+    "blackAndWhite": "Black & white",
+    "fillField": "Add visual signature",
+    "visualHint": "This places a visual mark in the field. It does not digitally sign the PDF."
   },
   "forms": {
     "signatureHint": "Drag to place an empty signature field; sign it with Protect ▸ Sign.",
@@ -641,6 +659,24 @@
     "none": "none",
     "delete": "Delete field",
     "imported": "{{count}} field(s) filled",
+    "fill": {
+      "group": "Fill form",
+      "previous": "Previous field",
+      "next": "Next field",
+      "finish": "Finish filling",
+      "progress": "{{current}} / {{total}}",
+      "check": "Check mark",
+      "cross": "Cross mark",
+      "complete": "All required fields are complete.",
+      "missing_one": "Complete {{count}} required field.",
+      "missing_other": "Complete {{count}} required fields.",
+      "missing_zero": "Complete {{count}} required fields.",
+      "missing_two": "Complete {{count}} required fields.",
+      "missing_few": "Complete {{count}} required fields.",
+      "missing_many": "Complete {{count}} required fields.",
+      "rejected": "The field value was not accepted. Correct it before finishing.",
+      "unavailable": "This form cannot be filled right now."
+    },
     "scripts": {
       "hint": "Run this form's calculation and validation scripts. They run in an isolated sandbox with time and memory limits, and only while this is on.",
       "none": "This document has no calculation or validation scripts.",
@@ -651,6 +687,13 @@
       "rangeMin": "The value must be greater than or equal to {{min}}.",
       "rangeMax": "The value must be less than or equal to {{max}}.",
       "error": "Form script error in field \"{{field}}\": {{message}}"
+    },
+    "xfa": {
+      "title": "XFA form",
+      "openMessage": "This PDF contains an XFA form. GladOffice supports AcroForm fields only; XFA fields may not display or work correctly.",
+      "saveTitle": "Save this XFA form?",
+      "saveMessage": "Saving this PDF may lose XFA form data. Keep a copy of the original file before continuing.",
+      "continueSave": "Save anyway"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Page {{page}} of {{total}}",
     "scannedNotice": "Most pages are scanned images, so they stay images in the new file. Run OCR first to get editable text.",
     "noImages": "No images found"
+  },
+  "imageTools": {
+    "crop": "Crop image",
+    "cutout": "Remove background",
+    "opacity": "Image opacity",
+    "cropHint": "Drag the crop handles or use the arrow keys. Enter applies; Escape cancels.",
+    "preview": "Image preview",
+    "cropSelection": "Crop selection",
+    "topLeft": "Top-left crop handle",
+    "topRight": "Top-right crop handle",
+    "bottomLeft": "Bottom-left crop handle",
+    "bottomRight": "Bottom-right crop handle",
+    "tolerance": "Tolerance",
+    "opacityValue": "Opacity",
+    "unavailable": "The image can no longer be edited. Select it again and retry."
+  },
+  "pageTools": {
+    "paperHint": "Scale all {{count}} pages to the chosen paper size.",
+    "nupHint": "Place all {{count}} pages on new sheets.",
+    "perSheet": "Pages per sheet",
+    "direction": "Page sequence",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "separator": "Show separator lines",
+    "countError": "Enter a whole number from 2 to 16.",
+    "gridHint": "Divide each of the {{count}} pages into a grid.",
+    "perPage": "Pages per source page",
+    "splitCount": "1 into {{count}}",
+    "openResult": "Open result",
+    "preview": "Layout preview",
+    "orientation": "Orientation",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Form fields become page content in the result. The source keeps its editable fields."
+  },
+  "view": {
+    "resizeSidebar": "Resize sidebar",
+    "night": "Night display",
+    "collapseRibbon": "Collapse ribbon",
+    "expandRibbon": "Expand ribbon",
+    "facingPages": "Facing pages",
+    "headingOutline": "Headings"
   }
 }

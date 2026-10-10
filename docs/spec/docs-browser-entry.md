@@ -1,0 +1,75 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs native browser entry
+
+The production browser entry mounts the complete Svelte Docs root in the existing
+isolated iframe. Its injected file host uses the shell's open, save and export
+capabilities. The legacy React AI surfaces remain a separate optional boundary
+until phase 9b. No React document root or ribbon is mounted by this entry.
+
+Browser spelling uses the editable element's native spelling attribute. Opening
+a document, enabling spelling or requesting a recheck never pauses selection
+observation, consumes the user's keystrokes or injects native desktop keystrokes.
+The first pointer selection remains available to immediate ribbon commands.
+Enabling spelling and requesting a recheck are separate transitions: both retain
+an existing range, leave ordinary typing keydown and keypress uncancelled, and observe
+the next pointer selection without waiting for a native spelling response.
+
+Child editor props follow the editor object identity. Document transactions still
+refresh live formatting and history state, but do not recreate child subscriptions
+or reset a captured paste, format-painter payload or picture dialog. The native
+root must preserve the existing paste-options browser acceptance: reapplying the
+captured clipboard format remains available and independently undoable.
+
+Untouched DOCX files return their exact source bytes and metadata. Serialization
+does not acknowledge persistence. The handle accepts `saved(file)` and the
+iframe's `gladoffice-save-complete` event, adopts the matching captured snapshot,
+updates the filename, and preserves content and undo history. Edits made during
+persistence stay dirty. An acknowledged saved archive becomes the exact-byte
+baseline for subsequent clean captures. Notifications from another document or
+after disposal are ignored.
+
+HTML export goes through `context.exportFile` or the platform export capability;
+cancelled exports report cancellation and do not change the source identity or
+recent documents. Live shell language and provider changes update existing
+components without rebuilding the document. Disposal releases the controller,
+observers, listeners, object URLs and only the legacy bridge owned by this mount.
+Failed preferences or UI initialization releases the same resources before the
+mount rejects. Language changes received during asynchronous initialization are
+retained and applied before the first document surface becomes interactive.
+Persistence notifications must match the current source identity as well as a
+captured payload; a foreign file with identical bytes cannot rename this editor.
+Capture and acknowledgement share a serial queue. A capture requested after a
+persistence notification waits until the saved baseline has been adopted. Recovery
+captures return current bytes without retaining a persistence receipt; only user
+save captures can be acknowledged by the shell. Byte buffers passed from another
+frame or realm are accepted by type, while ordinary arrays and other views are rejected.
+
+Markdown imports use the existing enriched-document session. The host keeps the
+source file separate from its editing DOCX, returns source bytes on untouched
+saves, and pairs captures with persistence receipts. Unsupported saves report
+diagnostics without replacement bytes. The browser entry enables the native Markdown controls for Markdown sources
+only, and those controls serialize semantic changes back to Markdown. Source/visual
+routing follows its separate contract. Saving commits pending in-place edits before
+capturing the source document and its receipt, as the DOCX save path does.
+
+Acceptance criteria:
+
+- `Docs browser spelling preserves immediate selection and keyboard input after enabling`
+- `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
+- `Docs browser entry mounts the native Svelte root and preserves untouched bytes`
+- `Docs browser entry adopts saved identity without resetting undo or cleaning later edits`
+- `Docs browser entry handles iframe saved events and rejects foreign acknowledgements`
+- `Docs browser entry exports through the shell and preserves cancellation`
+- `Docs browser entry changes language and AI availability without replacing the document`
+- `Docs browser entry releases its editor and legacy bridge on disposal`
+- `Docs browser entry preserves Markdown source and saves semantic edits as Markdown`
+- `Docs browser entry cleans up when theme settings initialization fails`
+- `Docs browser entry cleans up when aiPanelPrefs settings initialization fails`
+- `Docs browser entry retains language changes received while preferences are loading`
+- `Docs background captures preserve pending user save receipts for docx`
+- `Docs background captures preserve pending user save receipts for markdown`
+
+- `Docs browser entry accepts byte buffers from another realm and rejects invalid payloads`
+
+- `Docs browser entry wires Markdown tools to source-format saves`

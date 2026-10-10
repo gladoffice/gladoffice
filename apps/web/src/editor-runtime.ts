@@ -9,21 +9,29 @@ import {
 } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
+import { captureEditor } from './capture-editor'
 import { focusClickedEditable } from './editable-focus'
 import { installFocusGuard } from './focus-guard'
 import { isLang } from '@gladoffice/i18n'
-import { setAiAvailable, setTheme, type EditorToShell, type ShellToEditor } from './protocol'
+import {
+  captureFailure,
+  setAiAvailable,
+  setTheme,
+  type EditorToShell,
+  type ShellToEditor,
+} from './protocol'
 import { applyDocumentLanguage } from './language'
+import { createAgentOutputReservation } from './agent-output-reservation'
+import { createAgentOutputDiscard } from './agent-output-discard'
+import { createAgentHostClient } from './agent-host-rpc'
+import { createAgentWriterClient } from './agent-writer-rpc'
+import { createEditorAgentEndpoint } from './agent-endpoint'
+import { createEditorFileBridge } from './editor-file-bridge'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
 /** a new Slides deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
-/** exports waiting for the shell to save them */
-const exports = new Map<
-  string,
-  { resolve: (saved: boolean) => void; reject: (error: Error) => void }
->()
 
 interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -57,8 +65,16 @@ const loaders = Object.fromEntries(
 ) as Record<EditorKind, () => Promise<EditorModule>>
 
 let handle: EditorHandle | undefined
+let files: ReturnType<typeof createEditorFileBridge> | undefined
 let port: MessagePort | undefined
 let disposed = false
+let disposedHandle: EditorHandle | undefined
+function disposeHandle(): void {
+  files?.dispose()
+  if (!handle || handle === disposedHandle) return
+  disposedHandle = handle
+  handle.dispose()
+}
 let captureDeferred = false
 const activePointers = new Set<number>()
 const resumeCapture = () => {
@@ -109,14 +125,64 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const message = event.data
   if (message?.type !== 'initialize' || !Object.hasOwn(loaders, message.kind) || !event.ports[0])
     return
+  if (
+    message.agentSessionId !== undefined &&
+    (typeof message.agentSessionId !== 'string' ||
+      !message.agentSessionId.length ||
+      message.agentSessionId.length > 256)
+  )
+    return
   port = event.ports[0]
+  files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
   const lang = isLang(message.lang) ? message.lang : 'en'
   applyDocumentLanguage(lang)
   setTheme(currentTheme)
-  setAiAvailable(message.ai)
+  const agentEndpoint = createEditorAgentEndpoint({
+    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
+    handle: () => handle,
+    send,
+    setAvailability: setAiAvailable,
+  })
+  const agentHost = message.agentSessionId
+    ? createAgentHostClient({ sessionId: message.agentSessionId, send })
+    : undefined
+  const agentWriter = message.agentSessionId
+    ? createAgentWriterClient({ sessionId: message.agentSessionId, send })
+    : undefined
+  const outputReservation = createAgentOutputReservation({
+    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
+    reserve: () => handle?.reserveAgentOutput?.(),
+    send,
+  })
+  const outputDiscard = createAgentOutputDiscard({
+    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
+    send,
+    dispose() {
+      disposed = true
+      outputReservation.dispose()
+      agentWriter?.dispose()
+      agentHost?.dispose()
+      agentEndpoint.dispose()
+      disposeHandle()
+      // Keep the owned port alive so a lost discard acknowledgement can replay.
+    },
+  })
+  agentEndpoint.setAi(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
+    if (outputReservation.receive(data) || outputDiscard.receive(data)) return
+    if (
+      files?.receive(data) ||
+      agentHost?.receive(data) ||
+      agentWriter?.receive(data) ||
+      agentEndpoint.receive(data)
+    )
+      return
     if (data.type === 'serialize') {
+      if (!data.background) {
+        outputDiscard.changed()
+        outputReservation.changed()
+      }
       if (data.background) {
         const active = document.activeElement
         let editing: boolean | undefined
@@ -144,15 +210,14 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       }
       try {
         if (!handle) throw new Error('The editor is still loading. Please try again in a moment.')
-        send({ type: 'serialized', requestId: data.requestId, file: await handle.save() })
+        send({
+          type: 'serialized',
+          requestId: data.requestId,
+          file: await captureEditor(handle, data),
+        })
       } catch (error) {
-        send({ type: 'failed', requestId: data.requestId, message: messageForError(error) })
+        send(captureFailure(error, data.requestId, messageForError(error)))
       }
-    } else if (data.type === 'exported') {
-      const settle = exports.get(data.requestId)
-      exports.delete(data.requestId)
-      if (data.outcome === 'failed') settle?.reject(new Error(data.message))
-      else settle?.resolve(data.outcome === 'saved')
     } else if (data.type === 'saved')
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', {
@@ -171,13 +236,18 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       handle?.setLang?.(data.lang)
       // GenOffice renderers listen through their desktop-API language hooks.
       window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }))
-    } else if (data.type === 'ai') setAiAvailable(data.available)
+    } else if (data.type === 'ai') agentEndpoint.setAi(data.available)
     else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
       focusGuard.handOver(() => handle?.focus?.())
     } else if (data.type === 'dispose') {
       disposed = true
-      handle?.dispose()
+      outputDiscard.dispose()
+      outputReservation.dispose()
+      agentWriter?.dispose()
+      agentHost?.dispose()
+      agentEndpoint.dispose()
+      disposeHandle()
       port?.close()
     }
   }
@@ -190,7 +260,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const root = document.querySelector<HTMLElement>('#editor-root')!
     const blank =
       message.blank ?? (newSlides && !message.file && !message.template ? NEW_DECK : undefined)
-    const context: EditorContext = {
+    const makeContext = (bridge: ReturnType<typeof createEditorFileBridge>): EditorContext => ({
+      ...(message.agentSessionId ? { agentSessionId: message.agentSessionId } : {}),
+      ...(agentHost ? { agentHost: agentHost.host } : {}),
+      ...(agentWriter ? { agentWriter: agentWriter.port } : {}),
       file: message.file,
       platform,
       lang,
@@ -202,17 +275,20 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
             onImportReport: (summary) => send({ type: 'import-report', summary }),
           }
         : {}),
-      onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
+      onDirty: (dirty: boolean) => {
+        if (dirty) {
+          outputDiscard.changed()
+          outputReservation.changed()
+        }
+        send({ type: 'dirty', dirty })
+      },
       onTitle: (title: string) => send({ type: 'title', title }),
       request: (command) => send({ type: 'command', command }),
-      openNew: (file) => send({ type: 'new-document', kind: message.kind, file }),
-      exportFile: (file) =>
-        new Promise<boolean>((resolve, reject) => {
-          const requestId = crypto.randomUUID()
-          exports.set(requestId, { resolve, reject })
-          send({ type: 'export', requestId, file })
-        }),
-    }
+      openNew: bridge.openNew,
+      exportFile: bridge.exportFile,
+    })
+    let context = makeContext(files)
+
     try {
       const { mountEditor } = await loaders[newSlides ? 'design' : message.kind]()
       if (disposed) return
@@ -221,6 +297,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         send({ type: 'import-report', summary: { mode: 'compat', compat: [], items: [] } })
     } catch (error) {
       if (!newSlides || (error as Error | undefined)?.name !== 'NeedsCompatibility') throw error
+      files.dispose()
+      if (disposed) return
+      files = createEditorFileBridge({ kind: message.kind, send })
+      context = makeContext(files)
       const compat = (error as Error & { compat: ImportSummary['compat'] }).compat
       send({ type: 'import-report', summary: { mode: 'compat', compat, items: [] } })
       root.replaceChildren()
@@ -229,10 +309,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       handle = await mountEditor(root, context)
     }
     if (disposed) {
-      handle?.dispose()
+      disposeHandle()
       return
     }
     setTheme(currentTheme)
+    agentEndpoint.ready()
     handle?.setTheme?.(effectiveTheme(currentTheme))
     darkScheme.addEventListener('change', () => {
       if (currentTheme !== 'light' && currentTheme !== 'dark')
@@ -241,8 +322,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     window.dispatchEvent(
       new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),
     )
+    // Save As › Save as type (docs/spec/shell.md)
+    const formats = handle?.saveFormats?.()
+    if (formats) send({ type: 'save-formats', formats })
     send({ type: 'mounted' })
   } catch (error) {
+    files?.dispose()
     send({ type: 'failed', message: messageForError(error) })
   }
 })

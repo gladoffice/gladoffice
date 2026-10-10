@@ -1,3 +1,7 @@
+// Modified by GladOffice: connect captured PDF feature dialogs.
+import { ImageToolsHost } from './ImageToolsHost';
+import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
+import { PageToolsHost } from './PageToolsHost';
 import { useUiStore } from '@/app/stores/uiStore';
 import { InsertPagesDialog } from './InsertPagesDialog';
 import { DeletePagesDialog } from './DeletePagesDialog';
@@ -36,6 +40,12 @@ export function Dialogs() {
   if (!dialog) return null;
   const props = { onClose: close, payload: dialog.payload };
   switch (dialog.kind) {
+    case 'imageTools':
+      return <ImageToolsHost request={dialog} />;
+    case 'pageSize':
+    case 'nup':
+    case 'splitGrid':
+      return <PageToolsHost key={dialog.kind} request={dialog} />;
     case 'bates':
       return <BatesDialog {...props} />;
     case 'html':
@@ -75,7 +85,12 @@ export function Dialogs() {
     case 'properties':
       return <PropertiesDialog {...props} />;
     case 'quickSign':
-      return <QuickSignDialog {...props} />;
+      return (
+        <QuickSignDialog
+          {...props}
+          target={dialog.payload?.target as VisualSignatureTarget | undefined}
+        />
+      );
     case 'protect':
       return <ProtectDialog {...props} />;
     case 'removeSecurity':

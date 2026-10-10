@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+import { PdfError } from '../errors';
+import { PdfDocument } from '../pdfium/document';
+import { createBlankDocument } from '../pdfium/create';
+import { deletePages, importPages } from '../pdfium/pages';
+import { DisplayTransform } from '../text/model/DisplayTransform';
+import { pageGrid } from './page-tools-layout';
+import { flattenPageWidgets } from './page-tools-widgets';
+import { pageToolCheckpoint } from './page-tools-lifetime';
+
+export type GridCount = 2 | 4 | 9;
+
+/** Copy and crop each source page in displayed reading order, keeping vector objects. */
+export async function createGridSplit(
+  bytes: Uint8Array,
+  count: GridCount,
+  password?: string,
+  signal?: AbortSignal,
+): Promise<Uint8Array> {
+  if (![2, 4, 9].includes(count))
+    throw new PdfError('INVALID_ARGUMENT', 'Grid split requires 2, 4 or 9 cells');
+  const { cols, rows } = pageGrid(count);
+  const source = await PdfDocument.open(bytes, password);
+  let output: PdfDocument | undefined;
+  let appearances: PdfDocument | undefined;
+  try {
+    output = await PdfDocument.open(await createBlankDocument());
+    appearances = await PdfDocument.open(bytes, password);
+    for (let index = 0; index < source.pageCount; index++) {
+      await pageToolCheckpoint(signal);
+      flattenPageWidgets(source, appearances, index);
+      const info = source.pageInfo(index);
+      const transform = DisplayTransform.fromPage(
+        source.m,
+        source.page(index),
+        info.width,
+        info.height,
+      );
+      const start = output.pageCount;
+      await importPages(
+        output,
+        source,
+        start,
+        Array.from({ length: count }, () => index),
+      );
+      for (let cell = 0; cell < count; cell++) {
+        const col = cell % cols;
+        const row = Math.floor(cell / cols);
+        const first = transform.invert(
+          (col * info.width) / cols,
+          info.height - (row * info.height) / rows,
+        );
+        const opposite = transform.invert(
+          ((col + 1) * info.width) / cols,
+          info.height - ((row + 1) * info.height) / rows,
+        );
+        const box = [
+          Math.min(first.x, opposite.x),
+          Math.min(first.y, opposite.y),
+          Math.max(first.x, opposite.x),
+          Math.max(first.y, opposite.y),
+        ] as const;
+        const page = output.page(start + cell);
+        output.m.FPDFPage_SetMediaBox(page, ...box);
+        output.m.FPDFPage_SetCropBox(page, ...box);
+        output.releasePage(start + cell);
+        output.invalidatePageInfo(start + cell);
+      }
+    }
+    deletePages(output, [0]);
+    return output.save();
+  } finally {
+    appearances?.dispose();
+    output?.dispose();
+    source.dispose();
+  }
+}

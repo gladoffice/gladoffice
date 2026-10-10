@@ -49,6 +49,42 @@
         "role": "Editor"
       },
       {
+        "ext": ["docm"],
+        "name": "Word macro-enabled document",
+        "mimeType": "application/vnd.ms-word.document.macroEnabled.12",
+        "role": "Editor"
+      },
+      {
+        "ext": ["dotx"],
+        "name": "Word template",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
+        "role": "Editor"
+      },
+      {
+        "ext": ["dotm"],
+        "name": "Word macro-enabled template",
+        "mimeType": "application/vnd.ms-word.template.macroEnabled.12",
+        "role": "Editor"
+      },
+      {
+        "ext": ["doc"],
+        "name": "Word 97-2003 document",
+        "mimeType": "application/msword",
+        "role": "Editor"
+      },
+      {
+        "ext": ["odt"],
+        "name": "OpenDocument text",
+        "mimeType": "application/vnd.oasis.opendocument.text",
+        "role": "Editor"
+      },
+      {
+        "ext": ["rtf"],
+        "name": "Rich Text Format document",
+        "mimeType": "application/rtf",
+        "role": "Editor"
+      },
+      {
         "ext": ["xlsx"],
         "name": "Excel workbook",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -154,7 +190,11 @@
     "linux": {
       "deb": {
         "depends": [],
-        "desktopTemplate": "./gladoffice.desktop"
+        "desktopTemplate": "./gladoffice.desktop",
+        "files": {
+          "/usr/share/mime/packages/gladoffice.xml": "./resources/gladoffice.xml",
+          "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses"
+        }
       }
     },
     "macOS": {

@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs narrow status controls
+
+Below 640px, the status bar uses content-sized rows instead of squeezing the
+Page/Word Count/Track Changes controls behind the fixed view/zoom strip. The
+left controls and status message wrap within the viewport. The view/zoom controls
+use a separate row, with the slider taking the remaining width. Every native
+button and input stays visible, keyboard reachable and center-point clickable.
+Long translated labels may wrap; no controls are hidden to make the bar fit.
+
+Desktop retains its existing 24px single-row layout and 110px slider. Viewing,
+zoom, navigation, Word Count and protected tracking callbacks remain unchanged.
+The document viewport may become shorter to accommodate the phone status rows;
+this changes no document content, saved preferences or export geometry.
+
+The failing production regression at en/390 reports the Word Count button at
+x79.15..125.08 clipped by `status-left`, while the view/zoom strip starts near
+x70. This is application-control clipping, not permissible canvas panning.
+
+Acceptance criteria:
+
+- `Docs phone navigation Find and side panes recover from persisted wide state`
+- `Docs Svelte status bar preserves navigation, statistics and protected tracking`
+
+The existing browser flow keeps its inner-overflow, bounds, hit-test and saved
+byte assertions. Its locale/width matrix must run on a rebuilt production
+artifact; component tests alone cannot establish responsive geometry.

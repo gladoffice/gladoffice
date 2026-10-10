@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: moved from apps/docs/src/renderer/editor/spell-replace.ts.
+// Modified by GladOffice: reject late spelling fallbacks after caller target or permission changes.
 import type { Editor } from '@tiptap/core'
 import type { Node as PMNode } from '@tiptap/pm/model'
 
@@ -79,10 +80,13 @@ export function applySpellingSuggestion(
   word: string,
   replacement: string,
   blinkReplace?: (replacement: string) => Promise<void>,
+  canApply: () => boolean = () => true,
 ): void {
+  if (editor.isDestroyed || !editor.isEditable || !canApply()) return
   const range = pos != null ? misspelledRangeAt(editor.state.doc, pos, word) : null
   const fallback = () => {
-    if (range) replaceMisspelledWord(editor, range.from, word, replacement)
+    if (range && !editor.isDestroyed && editor.isEditable && canApply())
+      replaceMisspelledWord(editor, range.from, word, replacement)
   }
   if (!blinkReplace) return fallback()
   // Blink replaces the marker under the selection, and a right-click inside a

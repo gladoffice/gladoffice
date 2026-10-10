@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/ru.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -88,6 +91,7 @@ export const ru = {
   appExportingPdf: 'Экспорт PDF…',
   appExportingHtml: 'Экспорт HTML…',
   appExportPdf: 'Экспорт в PDF',
+  appExportHtml: 'Экспорт в HTML…',
   appExportPdfFailed: 'Не удалось экспортировать PDF: {error}',
   appExportHtmlFailed: 'Не удалось экспортировать HTML: {error}',
   appPrintGroupFailed: 'не удалось напечатать группу страниц',
@@ -114,6 +118,8 @@ export const ru = {
   appExportImagesProgress: 'Экспорт {count} изображений…',
   appExportImagesDone: 'Экспортировано {count} изображений в {dir}',
   appExportImagesFailed: 'Не удалось экспортировать изображения: {error}',
+  appExportImagesCanceled: 'Экспорт изображений отменен',
+  appExportImages: 'Экспорт страниц в виде изображений…',
   appMixedExportOpening:
     'Смешанные форматы бумаги: открывается предварительный просмотр страниц для постраничного объединения при экспорте…',
   appSelectTextToComment: 'Сначала выделите текст для примечания',
@@ -168,6 +174,9 @@ export const ru = {
   appOpenReadOnly: 'Открыть только для чтения',
   appProtectPwdOptional: 'Пароль защиты',
   appWrongPassword: 'Неверный пароль',
+  appProtectFailed: 'Не удалось обновить параметры защиты: {error}',
+  appPasswordFailed: 'Не удалось проверить пароль: {error}',
+  appProtectPasswordUnavailable: 'Шифрование паролем недоступно для этого документа.',
   appCompareFailed: 'Не удалось сравнить: {error}',
   appCompareResult: 'Результаты сравнения',
   appCompareWithPrefix: 'По сравнению с ',
@@ -307,13 +316,13 @@ export const ru = {
   appTabBar: 'С чертой',
   appTabClear: 'Очистить',
   appAiSettings: 'Настройки ИИ',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Проверка…',
   appLoggedIn: 'Выполнен вход',
   appLoggedInEmail: 'Выполнен вход: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Ожидание входа через браузер…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Модель',
   appCut: 'Вырезать',
   appCopy: 'Копировать',
@@ -524,4 +533,36 @@ export const ru = {
     'Обновить этот стиль по формату текущего выделения (записывается обратно в styles.xml)',
   appNewStyleFromSelection: 'Создать стиль из текущего выделения',
   appStyleNamePlaceholder: 'Имя стиля',
+  // Markdown block controls
+  appMdBlockStyle: 'Стиль блока',
+  appMdText: 'Текст',
+  appMdCodeBlock: 'Блок кода',
+  appMdInlineCode: 'Код в строке',
+  appMdTaskList: 'Список задач',
+  appMdTaskToggle: 'Изменить статус задачи',
+  appMdDivider: 'Разделитель',
+  appMdSlashMenu: 'Вставить блок',
+  appMdNoResults: 'Нет подходящих команд',
+  appMdBlockActions: 'Перетащите для перемещения или откройте действия блока',
+  appMdAddBelow: 'Добавить ниже',
+  appMdDuplicate: 'Дублировать блок',
+  appMdMoveUp: 'Переместить блок вверх',
+  appMdMoveDown: 'Переместить блок вниз',
+  appMdDelete: 'Удалить блок',
+  appMdOpenUnsupported:
+    'Этот документ Markdown содержит данные, которые Docs не может сохранить. Откройте его в Code & Text.',
+  appMdSaveUnsupported:
+    'Это изменение нельзя сохранить в формате Markdown. Отмените его или экспортируйте копию в формате Word.',
+  appMdImportWarning:
+    'Часть содержимого Markdown показана в виде заполнителей. Исходный текст сохраняется при сохранении файла.',
+  appDocsFormatOpenUnsupported: 'Не удалось открыть этот формат документа. Подробности: {details}',
+  appDocsFormatSaveUnsupported:
+    'Этот документ нельзя сохранить в исходном формате. Подробности: {details}',
+  appDocsFormatWarning: 'Примечания к преобразованию формата: {details}',
+  appDocsConverterUnavailable:
+    'Для этого формата нужен конвертер документов, который недоступен в этой сборке.',
+  appDocsConverterDownload: 'Загрузка конвертера документов… {percent}',
+  appDocsConverterStart: 'Запуск конвертера документов…',
+  appDocsConverterConvert: 'Преобразование документа… {percent}',
+  appDocsConverterCancelled: 'Преобразование документа отменено.',
 } satisfies Record<keyof typeof zh, string>

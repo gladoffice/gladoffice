@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { needsFreshSaveGesture } from '../src/save-intent'
+import type { SaveFormat } from '@gladoffice/platform'
+import {
+  currentSaveFormat,
+  needsFreshSaveGesture,
+  needsSaveFormatChoice,
+  saveFormatList,
+} from '../src/save-intent'
 
 describe('native save activation', () => {
   it('requests a real continuation click when slow serialization exhausts activation', () => {
@@ -10,5 +16,36 @@ describe('native save activation', () => {
     expect(needsFreshSaveGesture(true, { isActive: true })).toBe(false)
     expect(needsFreshSaveGesture(false, { isActive: false })).toBe(false)
     expect(needsFreshSaveGesture(true, undefined)).toBe(false)
+  })
+})
+
+describe('save as type', () => {
+  const formats: SaveFormat[] = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'md', extensions: ['md', 'markdown'], mimeType: 'text/markdown', notice: 'lossy' },
+    { id: 'txt', extensions: ['txt'], mimeType: 'text/plain', notice: 'lossy' },
+  ]
+  it('the save format chooser preselects the current format by extension', () => {
+    expect(currentSaveFormat(formats, 'Report.DOCX')?.id).toBe('docx')
+    expect(currentSaveFormat(formats, 'notes.markdown')?.id).toBe('md')
+    expect(currentSaveFormat(formats, 'Untitled')).toBeUndefined()
+    expect(currentSaveFormat(formats, undefined)).toBeUndefined()
+  })
+  it('asks for a type only on Save As with more than one format', () => {
+    expect(needsSaveFormatChoice(true, formats)).toBe(true)
+    expect(needsSaveFormatChoice(false, formats)).toBe(false)
+    expect(needsSaveFormatChoice(true, formats.slice(0, 1))).toBe(false)
+    expect(needsSaveFormatChoice(true, undefined)).toBe(false)
+  })
+  it('accepts only well-formed format lists from an editor frame', () => {
+    expect(saveFormatList(formats)).toEqual(formats)
+    expect(saveFormatList([{ id: 'docx', extensions: [], mimeType: 'x' }])).toBeUndefined()
+    expect(saveFormatList([{ id: 'a b', extensions: ['a'], mimeType: 'x' }])).toBeUndefined()
+    expect(saveFormatList([{ id: 'a', extensions: ['../a'], mimeType: 'x' }])).toBeUndefined()
+    expect(
+      saveFormatList([{ id: 'a', extensions: ['a'], mimeType: 'x', notice: 'other' }]),
+    ).toBeUndefined()
+    expect(saveFormatList('docx')).toBeUndefined()
+    expect(saveFormatList([])).toBeUndefined()
   })
 })

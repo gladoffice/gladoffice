@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: use the framework-free layout model rather than the React adapter.
 import { describe, expect, it } from 'vitest'
 import {
   MARGIN_PRESETS,
   PAPER_SIZES,
   paperSizeCaption,
   paperSizeKeyOf,
-} from '../src/renderer/components/ribbon-layout-tab'
+} from '../src/renderer/layout-ribbon-model'
 import { formatLength } from '../src/renderer/units'
 
 const cm = (twips: number) => formatLength(twips, 'cm')

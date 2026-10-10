@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, tick, unmount } from 'svelte'
+import { LANGS, type Lang } from '@gladoffice/i18n'
+import {
+  DEFAULT_SECTION,
+  PAGE_MARK,
+  TOTAL_PAGES_MARK,
+  type HeaderFooter,
+} from '@gladoffice/docx-engine'
+import { measureBlocks, sliceWithLineSplit, type PageSlice } from '@gladoffice/docs-core/pagination'
+import { syncPreviewLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import Pagination from '../src/web-svelte/PagePreview.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
+import type { PreviewProps } from '../src/renderer/pagination-preview-props'
+
+vi.mock('react', () => {
+  throw new Error('Svelte pagination must not import React')
+})
+vi.mock('@gladoffice/docs-core/pagination', async (load) => {
+  const original = await load<typeof import('@gladoffice/docs-core/pagination')>()
+  return { ...original, measureBlocks: vi.fn(), sliceWithLineSplit: vi.fn() }
+})
+vi.mock('@gladoffice/docs-core/editor/line-numbers', () => ({ syncPreviewLineNumbers: vi.fn() }))
+const disposers: (() => Promise<void>)[] = []
+const slices: PageSlice[] = [0, 1, 2].map((i) => ({
+  start: i * 800,
+  end: (i + 1) * 800,
+  section: 0,
+}))
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    measureText: (text: string) => ({ width: text.length * 7 }),
+  } as unknown as CanvasRenderingContext2D)
+  vi.mocked(sliceWithLineSplit).mockReturnValue(slices.map((slice) => ({ ...slice })))
+  vi.mocked(measureBlocks).mockImplementation((pm) => ({
+    blocks: [...pm.children].map((el, i) => ({
+      top: i * 800,
+      height: 100,
+      el: el as HTMLElement,
+      docxIndex: i,
+    })),
+    totalHeight: 2200,
+    floats: [],
+    sectBreaks: new Set<number>(),
+  }))
+})
+afterEach(async () => {
+  for (const dispose of disposers.splice(0).reverse()) await dispose()
+  vi.clearAllMocks()
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+function source(text = 'Actual content') {
+  const editor = document.body.appendChild(document.createElement('div'))
+  editor.innerHTML = `<div class="doc-zoom" style="zoom: 1.5"><div class="editor-scroll"><div class="ProseMirror"><p data-idx="0"><strong>${text}</strong></p><p data-idx="1">Second</p><p data-idx="2">Third</p></div></div></div>`
+  return editor.querySelector<HTMLElement>('.ProseMirror')!
+}
+async function setup(extra: Partial<PreviewProps> = {}) {
+  const pm = extra.source ?? source()
+  const opener = document.body.appendChild(document.createElement('button'))
+  opener.focus()
+  const target = document.body.appendChild(document.createElement('div'))
+  const close = vi.fn()
+  const exportPdf = vi.fn()
+  const clear = vi.fn()
+  const props = createComponentProps<PreviewProps>({
+    lang: 'en' as Lang,
+    source: pm,
+    section: { ...DEFAULT_SECTION },
+    canvasTop: 0,
+    sections: [],
+    hfParts: {},
+    colFlow: null,
+    colMode: 'none' as const,
+    hf: {
+      header: null,
+      footer: null,
+      headerFirst: null,
+      footerFirst: null,
+      headerEven: null,
+      footerEven: null,
+      titlePg: false,
+      evenOddHf: false,
+    },
+    watermark: null,
+    onClose: close,
+    onExportPdf: exportPdf,
+    clearPageGaps: clear,
+    ...extra,
+  })
+  const component = mount(Pagination, { target, props })
+  flushSync()
+  await tick()
+  let mounted = true
+  const dispose = async () => {
+    if (mounted) {
+      mounted = false
+      await unmount(component)
+    }
+  }
+  disposers.push(dispose)
+  return { target, props, pm, close, exportPdf, clear, opener, dispose }
+}
+it('Docs Svelte preview snapshots its own editor and restores zoom and measurement state', async () => {
+  const other = source('Wrong editor')
+  const pm = source()
+  const before = pm.innerHTML
+  vi.mocked(measureBlocks).mockImplementationOnce((measured) => {
+    expect(measured).toBe(pm)
+    expect(pm.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1')
+    expect(pm.classList.contains('measuring-columns')).toBe(true)
+    return {
+      blocks: [{ top: 0, height: 2200 }],
+      totalHeight: 2200,
+      floats: [],
+      sectBreaks: new Set<number>(),
+    }
+  })
+  const ui = await setup({ source: pm, colMode: 'uniform' })
+  expect(ui.clear).toHaveBeenCalledOnce()
+  expect(pm.innerHTML).toBe(before)
+  expect(pm.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1.5')
+  expect(pm.classList.contains('measuring-columns')).toBe(false)
+  expect(other.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1.5')
+  expect(ui.target.querySelectorAll('.pv-page')).toHaveLength(3)
+  expect(ui.target.querySelector('.pv-content strong')!.textContent).toBe('Actual content')
+  expect(ui.target.textContent).not.toContain('Wrong editor')
+  expect(ui.target.querySelector('.pv-scroll')!.getAttribute('aria-hidden')).toBe('true')
+  expect([...ui.target.querySelectorAll('.pv-page')].every((el) => el.hasAttribute('inert'))).toBe(
+    true,
+  )
+  expect(syncPreviewLineNumbers).toHaveBeenCalledWith(
+    ui.target.querySelector('.pv-scroll'),
+    expect.any(Array),
+    undefined,
+  )
+})
+it('Docs Svelte preview preserves section geometry rich header variants and page fields', async () => {
+  const rich: HeaderFooter = {
+    text: `Page ${PAGE_MARK}/${TOTAL_PAGES_MARK}`,
+    pageNumber: true,
+    paras: [
+      {
+        runs: [
+          {
+            text: `Page ${PAGE_MARK}/${TOTAL_PAGES_MARK}`,
+            bold: true,
+            italic: true,
+            underline: true,
+          },
+        ],
+      },
+      {
+        runs: [],
+        cells: [{ widthTwips: 1440, paras: [[{ text: 'Table cell', bold: true }]] }],
+      },
+      { runs: [{ text: 'Left\tRight' }], tabStops: [{ pos: 3000, val: 'right' }] },
+      {
+        runs: [{ text: 'Floating box' }],
+        boxAnchored: true,
+        box: {
+          id: 1,
+          widthPx: 100,
+          posHRel: 'margin',
+          posXPx: 20,
+          posVRel: 'paragraph',
+          posYPx: 30,
+          anchorPara: 0,
+        },
+      },
+    ],
+  }
+  const ui = await setup({
+    section: { ...DEFAULT_SECTION, marginLeft: 720, marginRight: 2160 },
+    mirrorMargins: true,
+    hf: {
+      header: rich,
+      footer: { text: `Footer ${PAGE_MARK}` },
+      headerFirst: { text: 'First header' },
+      footerFirst: null,
+      headerEven: { text: 'Even header' },
+      footerEven: null,
+      titlePg: true,
+      evenOddHf: true,
+    },
+  })
+  const pages = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  expect(pages[0].querySelector('.page-hf-header')!.textContent).toBe('First header')
+  expect(pages[1].querySelector('.page-hf-header')!.textContent).toBe('Even header')
+  expect(pages[2].querySelector('.page-hf-header')!.textContent).toContain('Page 3/3')
+  expect(pages[2].querySelector('.page-hf-cell')!.textContent).toBe('Table cell')
+  expect(pages[2].querySelector('.page-hf-header span[style*="font-weight"]')).not.toBeNull()
+  expect(pages[2].querySelector('.page-hf-tabbed')).not.toBeNull()
+  expect(pages[2].querySelector<HTMLElement>('.page-hf-textbox')!.style.top).toBe('30px')
+  expect(pages[2].querySelector('.page-hf-footer')!.textContent).toBe('Footer 3')
+  expect(pages[0].style.width).toBe('816px')
+  expect(pages[0].style.getPropertyValue('--pv-ml')).toBe('48px')
+  expect(pages[1].style.getPropertyValue('--pv-ml')).toBe('144px')
+  const pending = { text: 'Pending header' }
+  ui.props.resolveHf = () => ({ value: pending })
+  await tick()
+  expect(pages[0].querySelector('.page-hf-header')!.textContent).toBe('Pending header')
+})
+
+it('Docs Svelte preview preserves mixed paper sizes section numbering and pending strips', async () => {
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const section = (firstBlockIndex: number, lastBlockIndex: number) => ({
+    settings: { ...DEFAULT_SECTION },
+    firstBlockIndex,
+    lastBlockIndex,
+    sectPrXml: '',
+    startType: 'nextPage' as const,
+    titlePg: true,
+    headerRefs: {},
+    footerRefs: {},
+  })
+  const first = { ...section(0, 0), pageNumberStart: 3, pageNumberFmt: 'upperRoman' }
+  const second = {
+    ...section(1, 2),
+    pageNumberStart: 7,
+    settings: {
+      ...DEFAULT_SECTION,
+      pageWidth: 15840,
+      pageHeight: 12240,
+      orientation: 'landscape' as const,
+    },
+  }
+  const resolve = vi.fn((_sections, index, kind, variant) => ({
+    value: { text: `${index} ${kind} ${variant} ${PAGE_MARK}` },
+  }))
+  const ui = await setup({ sections: [first, second], resolveHf: resolve })
+  const pages = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  expect(pages.map((page) => page.style.width)).toEqual(['816px', '1056px'])
+  expect(pages.map((page) => page.style.height)).toEqual(['1056px', '816px'])
+  expect(pages[0].querySelector('.page-hf-header')!.textContent).toBe('0 header first III')
+  expect(pages[1].querySelector('.page-hf-footer')!.textContent).toBe('1 footer first 7')
+  expect(resolve).toHaveBeenCalledWith(expect.any(Array), 1, 'header', 'first')
+})
+
+it('Docs Svelte preview restores an existing measurement state after a failed snapshot', async () => {
+  const ui = await setup({ colMode: 'uniform' })
+  ui.pm.classList.add('measuring-columns')
+  vi.mocked(measureBlocks).mockImplementationOnce(() => {
+    throw new Error('Measurement failed')
+  })
+  expect(() => snapshotPreview(ui.props)).toThrow('Measurement failed')
+  expect(ui.pm.classList.contains('measuring-columns')).toBe(true)
+  expect(ui.pm.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1.5')
+})
+it('Docs Svelte preview preserves columns repeated headers notes watermarks and markup', async () => {
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    {
+      start: 0,
+      end: 1600,
+      section: 0,
+      regions: [
+        {
+          top: 0,
+          height: 800,
+          section: 0,
+          columns: [
+            { start: 0, end: 800 },
+            { start: 800, end: 1600, repeatHeader: { top: 0, height: 25 } },
+          ],
+        },
+      ],
+    },
+    { start: 1600, end: 2400, section: 0, repeatHeader: { top: 0, height: 25 } },
+  ])
+  const pm = source()
+  const marker = pm.querySelector('strong')!
+  marker.className = 'doc-comment'
+  marker.setAttribute('data-comment-ids', '7')
+  marker.getClientRects = () =>
+    [{ top: 50, bottom: 66, left: 10, right: 50, width: 40, height: 16 }] as unknown as DOMRectList
+  const ui = await setup({
+    source: pm,
+    colFlow: { cols: 2, colWidthPx: 200, gapPx: 20 },
+    colMode: 'uniform',
+    watermark: 'Draft',
+    watermarkDirty: true,
+    comments: [
+      { id: '7', author: 'A', initials: 'AB', text: 'Check this' },
+      { id: '8', parentId: '7', author: 'B', text: 'Reply' },
+    ],
+    pageFootnotesOf: () => [
+      [
+        {
+          id: 'f1',
+          no: 1,
+          text: 'Note',
+          height: 30,
+          richParas: [[{ text: 'Rich note', bold: true, italic: true, color: 'FF0000' }]],
+        },
+      ],
+    ],
+    endnoteItems: [{ id: 'e1', no: 1, text: 'Endnote', height: 25 }],
+  })
+  expect(ui.target.querySelectorAll('.pv-col')).toHaveLength(2)
+  expect(ui.target.querySelector('.pv-col:nth-child(2) .pv-clip')!.getAttribute('style')).toContain(
+    '25px',
+  )
+  expect(ui.target.querySelectorAll('.page-watermark')).toHaveLength(2)
+  expect(ui.target.querySelector('.pv-footnotes')!.textContent).toContain('Rich note')
+  expect(ui.target.querySelector('.pv-footnotes span[style*="font-weight"]')).not.toBeNull()
+  expect(ui.target.querySelector('.pv-endnotes')!.textContent).toContain('Endnote')
+  expect(ui.target.querySelector('.pv-comment-bubble')!.textContent).toContain(
+    'Check this\nB: Reply',
+  )
+  expect(ui.target.querySelector('.pv-comment-leaders path')).not.toBeNull()
+})
+it('Docs Svelte preview keeps page clones and focus through all 21 languages', async () => {
+  const ui = await setup()
+  const page = ui.target.querySelector('.pv-page')
+  const button = ui.target.querySelector<HTMLButtonElement>('.pv-close')!
+  button.focus()
+  for (const lang of LANGS) {
+    ui.props.lang = lang
+    await tick()
+    expect(ui.target.querySelector('.pv-title')!.textContent).toBe(
+      translate(lang, 'appPaginationPreview'),
+    )
+    expect(ui.target.querySelector('.pv-page')).toBe(page)
+    expect(document.activeElement).toBe(button)
+  }
+  expect(measureBlocks).toHaveBeenCalledOnce()
+  button.click()
+  expect(ui.exportPdf).toHaveBeenCalledOnce()
+})
+it('Docs Svelte preview scopes dynamic rules and releases Escape listeners', async () => {
+  const ui = await setup()
+  const root = ui.target.querySelector<HTMLElement>('.pagination-preview')!
+  expect(root.id).not.toBe('')
+  const styles = [...root.querySelectorAll('style')].map((el) => el.textContent).join('')
+  expect(styles).toContain(`#${root.id} `)
+  ui.props.suppressEscape = true
+  await tick()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  expect(ui.close).not.toHaveBeenCalled()
+  ui.props.suppressEscape = false
+  await tick()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true }))
+  expect(ui.close).not.toHaveBeenCalled()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  expect(ui.close).toHaveBeenCalledOnce()
+  await ui.dispose()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  expect(ui.close).toHaveBeenCalledOnce()
+})

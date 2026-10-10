@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+async function openStyles(page: Page) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({
+    bodyXml: '<w:p><w:r><w:t>Style target</w:t></w:r></w:p>',
+    extraStylesXml:
+      '<w:style w:type="character" w:styleId="Emphasis"><w:name w:val="Emphasis"/><w:rPr><w:i/><w:color w:val="123456"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Unlisted"><w:name w:val="Custom hidden"/><w:semiHidden/><w:rPr><w:b/></w:rPr></w:style>',
+  })
+  await dropFile(
+    page,
+    'Styles.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  await expect(content).toHaveText('Style target')
+  await content.click()
+  await frame.getByRole('button', { name: 'Styles Pane', exact: true }).click()
+  const pane = frame.locator('.styles-pane')
+  await expect(pane).toBeVisible()
+  return { frame, content, pane }
+}
+
+test('Docs Styles searches all styles, applies to the selection, and saves character formatting', async ({
+  page,
+}, testInfo) => {
+  const { frame, content, pane } = await openStyles(page)
+  await expect(pane.locator('[data-style-id="Unlisted"]')).toHaveCount(0)
+  await pane.locator('.styles-pane-foot select').selectOption('all')
+  const search = pane.getByRole('searchbox', { name: 'Search styles' })
+  await search.fill('Unlisted')
+  await expect(pane.getByRole('listbox').getByRole('option')).toHaveCount(1)
+  await pane.locator('[data-style-id="Unlisted"]').click()
+  await expect(content.locator('p')).toHaveAttribute('data-style', 'Unlisted')
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(content.locator('p')).not.toHaveAttribute('data-style', 'Unlisted')
+  await search.fill('Emphasis')
+  await frame.getByRole('button', { name: 'Select All', exact: true }).click()
+  await pane.locator('[data-style-id="Emphasis"]').click()
+  await expect(content.locator('span[data-style="Emphasis"]')).toHaveText('Style target')
+  const saved = await saveDownload(page, testInfo, 'styled.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.blocks[0].runs?.map((run) => [run.text, run.styleId])).toEqual([
+    ['Style target', 'Emphasis'],
+  ])
+})
+
+test('Docs Styles creates an inherited heading and preserves formatting when its name changes', async ({
+  page,
+}, testInfo) => {
+  const { frame, content, pane } = await openStyles(page)
+  await pane.getByRole('button', { name: 'New Style…', exact: true }).click()
+  const dialog = frame.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  const name = dialog.getByRole('textbox', { name: 'Name', exact: true })
+  await name.fill('Normal')
+  await expect(dialog.getByRole('button', { name: 'OK', exact: true })).toBeDisabled()
+  await name.fill('Derived heading')
+  await dialog
+    .getByRole('combobox', { name: 'Style based on', exact: true })
+    .selectOption('Heading1')
+  await dialog.getByRole('spinbutton', { name: 'Size', exact: true }).fill('24')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(content.locator('h1')).toHaveText('Style target')
+  await pane.locator('[data-style-id="Derivedheading"]').click({ button: 'right' })
+  await frame
+    .locator('.styles-pane .ctx-menu')
+    .getByRole('button', { name: 'Modify…', exact: true })
+    .click()
+  await expect(dialog.getByRole('spinbutton', { name: 'Size', exact: true })).toHaveValue('24')
+  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Renamed heading')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  const saved = await saveDownload(page, testInfo, 'defined-style.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.styles.get('Derivedheading')).toMatchObject({
+    name: 'Renamed heading',
+    basedOn: 'Heading1',
+    headingLevel: 1,
+    display: { sizeHalfPoints: 48 },
+  })
+  expect(parsed.blocks[0]).toMatchObject({ styleId: 'Derivedheading', type: 'heading', level: 1 })
+})

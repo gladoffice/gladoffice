@@ -1,0 +1,186 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: port the Home Clipboard group to Svelte around shared editor commands. -->
+<script lang="ts">
+  import type { Editor } from '@tiptap/core'
+  import type { Lang } from '@gladoffice/i18n'
+  import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import { pasteFromClipboard } from '@gladoffice/docs-core/editor/paste-actions'
+  import type { PasteMode } from '@gladoffice/docs-core/editor/paste-options'
+  import type { PainterState } from '../renderer/format-painter'
+  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import PasteSpecial from './PasteSpecial.svelte'
+  import Icon from './ClipboardIcon.svelte'
+
+  let {
+    editor,
+    lang,
+    hasDoc,
+    canEdit,
+    painter,
+    painterAllowed,
+    onPainterClick,
+    onPainterDoubleClick,
+    open,
+    onOpen,
+    onPasteDefaults,
+  }: {
+    editor: Editor
+    lang: Lang
+    hasDoc: boolean
+    canEdit: boolean
+    painter: PainterState | null
+    painterAllowed: boolean
+    onPainterClick(): void
+    onPainterDoubleClick(): void
+    open: boolean
+    onOpen(open: boolean): void
+    onPasteDefaults?: () => void
+  } = $props()
+  const modes: readonly [PasteMode, StringKey][] = [
+    ['source', 'appPasteKeepSource'],
+    ['merge', 'appPasteMergeFormat'],
+    ['text', 'appPasteTextOnly'],
+  ]
+  let trigger = $state<HTMLButtonElement>()
+  let live = $state(false)
+  let writable = $state(false)
+  let special = $state(false)
+  const editable = $derived(hasDoc && canEdit && writable)
+  const painterLabel = $derived(
+    translate(lang, painter ? 'ribbonPainterActiveTip' : 'ribbonPainterTip'),
+  )
+  $effect(() => {
+    const current = editor
+    special = false
+    const refresh = () => {
+      live = !current.isDestroyed
+      writable = live && current.isEditable
+    }
+    refresh()
+    current.on('update', refresh)
+    current.on('destroy', refresh)
+    return () => {
+      current.off('update', refresh)
+      current.off('destroy', refresh)
+    }
+  })
+  $effect(() => {
+    if (open && !editable) onOpen(false)
+  })
+  $effect(() => {
+    if (!open) return
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      event.preventDefault()
+      onOpen(false)
+      trigger?.focus()
+    }
+    window.addEventListener('keydown', escape, true)
+    return () => window.removeEventListener('keydown', escape, true)
+  })
+  function paste(mode?: PasteMode) {
+    onOpen(false)
+    if (editable) void pasteFromClipboard(editor, mode)
+  }
+  function clipboard(action: 'cut' | 'copy') {
+    if (!hasDoc || editor.isDestroyed || (action === 'cut' && !editable)) return
+    editor.view.dom.ownerDocument.execCommand(action)
+    editor.commands.focus()
+  }
+  function portal(node: HTMLDivElement) {
+    node.ownerDocument.body.append(node)
+    return { destroy: () => node.remove() }
+  }
+</script>
+
+<!-- The host supplies .ribbon-group so both mounting paths preserve the ribbon layout. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="ribbon-group-items"
+  onpointerdown={(event) => keepDocumentFocus(editor, event)}
+  onmousedown={(event) => keepDocumentFocus(editor, event)}
+>
+  <div class="rb-split-wrap rb-big-split">
+    <button
+      class="rb-big"
+      disabled={!editable}
+      aria-label={translate(lang, 'ribbonPaste')}
+      onclick={() => paste()}
+    >
+      <span class="rb-big-icon"><Icon kind="paste" size={28} /></span>
+    </button>
+    <button
+      class={`rb-big-split-caret ${open ? 'active' : ''}`}
+      disabled={!editable}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      data-testid="ribbon-paste-menu"
+      bind:this={trigger}
+      onclick={() => onOpen(!open)}
+    >
+      <span>{translate(lang, 'ribbonPaste')}</span>
+      <span class="rb-caret-inline"><Icon kind="caret" size={10} /></span>
+    </button>
+    {#if open}
+      <div data-rb-panel="" class="spacing-menu paste-menu" role="menu">
+        {#each modes as [mode, key] (mode)}
+          <button role="menuitem" onclick={() => paste(mode)}
+            ><Icon kind={mode} size={16} />{translate(lang, key)}</button
+          >
+        {/each}
+        <div class="spacing-menu-sep"></div>
+        <button
+          role="menuitem"
+          onclick={() => {
+            onOpen(false)
+            special = true
+          }}
+        >
+          {translate(lang, 'ribbonPasteSpecial')}
+        </button>
+        {#if onPasteDefaults}
+          <button
+            role="menuitem"
+            onclick={() => {
+              onOpen(false)
+              onPasteDefaults?.()
+            }}
+          >
+            {translate(lang, 'ribbonSetDefaultPaste')}
+          </button>
+        {/if}
+      </div>
+    {/if}
+  </div>
+  <div class="rb-col">
+    <button
+      class="rb-small"
+      disabled={!editable}
+      data-tip={translate(lang, 'ribbonCutTip')}
+      aria-label={translate(lang, 'ribbonCutTip')}
+      onclick={() => clipboard('cut')}><Icon kind="cut" /></button
+    >
+    <button
+      class="rb-small"
+      disabled={!hasDoc || !live}
+      data-tip={translate(lang, 'ribbonCopyTip')}
+      aria-label={translate(lang, 'ribbonCopyTip')}
+      onclick={() => clipboard('copy')}><Icon kind="copy" /></button
+    >
+    <button
+      class={`rb-small ${painter ? 'active' : ''}`}
+      disabled={!editable || !painterAllowed}
+      aria-pressed={!!painter}
+      data-tip={painterLabel}
+      aria-label={painterLabel}
+      onclick={onPainterClick}
+      ondblclick={onPainterDoubleClick}><Icon kind="painter" /></button
+    >
+  </div>
+</div>
+<div class="ribbon-group-label">{translate(lang, 'ribbonGroupClipboard')}</div>
+{#if special && live}
+  <div use:portal>
+    <PasteSpecial {editor} {lang} onClose={() => (special = false)} returnFocus={trigger} />
+  </div>
+{/if}

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/ar.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -83,6 +86,7 @@ export const ar = {
   appExportingPdf: 'جارٍ تصدير PDF…',
   appExportingHtml: 'جارٍ تصدير HTML…',
   appExportPdf: 'تصدير PDF',
+  appExportHtml: 'تصدير HTML…',
   appExportPdfFailed: 'فشل تصدير PDF: {error}',
   appExportHtmlFailed: 'فشل تصدير HTML: {error}',
   appPrintGroupFailed: 'فشلت طباعة مجموعة الصفحات',
@@ -109,6 +113,8 @@ export const ar = {
   appExportImagesProgress: 'جارٍ تصدير {count} صورة…',
   appExportImagesDone: 'تم تصدير {count} صورة إلى {dir}',
   appExportImagesFailed: 'فشل تصدير الصور: {error}',
+  appExportImagesCanceled: 'تم إلغاء تصدير الصور',
+  appExportImages: 'تصدير الصفحات كصور…',
   appMixedExportOpening:
     'أحجام ورق مختلطة: جارٍ فتح معاينة ترقيم الصفحات للتصدير مع الدمج حسب الصفحات…',
   appSelectTextToComment: 'حدد النص المراد التعليق عليه أولاً',
@@ -162,6 +168,9 @@ export const ar = {
   appOpenReadOnly: 'فتح للقراءة فقط',
   appProtectPwdOptional: 'كلمة مرور الحماية',
   appWrongPassword: 'كلمة المرور غير صحيحة',
+  appProtectFailed: 'تعذّر تحديث إعدادات الحماية: {error}',
+  appPasswordFailed: 'تعذّر التحقق من كلمة المرور: {error}',
+  appProtectPasswordUnavailable: 'التشفير بكلمة مرور غير متاح لهذا المستند.',
   appCompareFailed: 'فشلت المقارنة: {error}',
   appCompareResult: 'نتائج المقارنة',
   appCompareWithPrefix: 'مقارنةً بـ ',
@@ -298,13 +307,13 @@ export const ar = {
   appTabBar: 'شريط',
   appTabClear: 'مسح',
   appAiSettings: 'إعدادات الذكاء الاصطناعي',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'جارٍ التحقق…',
   appLoggedIn: 'تم تسجيل الدخول',
   appLoggedInEmail: 'تم تسجيل الدخول: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'في انتظار تسجيل الدخول عبر المتصفح…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'النموذج',
   appCut: 'قص',
   appCopy: 'نسخ',
@@ -513,4 +522,33 @@ export const ar = {
   appUpdateStyleTip: 'تحديث هذا النمط بتنسيق التحديد الحالي (يُكتب مرة أخرى في styles.xml)',
   appNewStyleFromSelection: 'نمط جديد من التحديد الحالي',
   appStyleNamePlaceholder: 'اسم النمط',
+  // Markdown block controls
+  appMdBlockStyle: 'نمط الكتلة',
+  appMdText: 'نص',
+  appMdCodeBlock: 'كتلة شيفرة',
+  appMdInlineCode: 'شيفرة مضمنة',
+  appMdTaskList: 'قائمة مهام',
+  appMdTaskToggle: 'تبديل حالة المهمة',
+  appMdDivider: 'فاصل',
+  appMdSlashMenu: 'إدراج كتلة',
+  appMdNoResults: 'لا توجد أوامر مطابقة',
+  appMdBlockActions: 'اسحب للنقل أو افتح إجراءات الكتلة',
+  appMdAddBelow: 'إضافة أدناه',
+  appMdDuplicate: 'تكرار الكتلة',
+  appMdMoveUp: 'نقل الكتلة لأعلى',
+  appMdMoveDown: 'نقل الكتلة لأسفل',
+  appMdDelete: 'حذف الكتلة',
+  appMdOpenUnsupported:
+    'يحتوي مستند Markdown هذا على محتوى لا يستطيع Docs الحفاظ عليه. افتحه في Code & Text.',
+  appMdSaveUnsupported: 'لا يمكن حفظ هذا التعديل بصيغة Markdown. تراجع عنه أو صدّر نسخة Word.',
+  appMdImportWarning: 'يُعرض بعض محتوى Markdown كعناصر نائبة. يُحفظ مصدره عند الحفظ.',
+  appDocsFormatOpenUnsupported: 'تعذّر فتح هذا المستند بهذه الصيغة. التفاصيل: {details}',
+  appDocsFormatSaveUnsupported: 'لا يمكن حفظ هذا المستند بصيغته الأصلية. التفاصيل: {details}',
+  appDocsFormatWarning: 'ملاحظات تحويل الصيغة: {details}',
+  appDocsConverterUnavailable:
+    'يحتاج هذا التنسيق إلى محوّل المستندات، وهو غير متوفر في هذا الإصدار.',
+  appDocsConverterDownload: 'جارٍ تنزيل محوّل المستندات… {percent}',
+  appDocsConverterStart: 'جارٍ تشغيل محوّل المستندات…',
+  appDocsConverterConvert: 'جارٍ تحويل المستند… {percent}',
+  appDocsConverterCancelled: 'تم إلغاء تحويل المستند.',
 } satisfies Record<keyof typeof zh, string>

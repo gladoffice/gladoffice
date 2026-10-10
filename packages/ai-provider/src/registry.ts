@@ -41,7 +41,7 @@ function metaOf(id: AiProviderId): AiProviderMeta {
 
 /**
  * Model families that fix sampling and reject a temperature field, on any
- * route — vendor API, the LegacyCloud proxy, OpenRouter's vendor-prefixed ids,
+ * route — vendor API, OpenRouter's vendor-prefixed ids,
  * or a mirror behind a custom base URL. Kimi K3 answers "only 1 is allowed";
  * OpenAI's GPT-5 and GPT-6 reasoning families reject any temperature other
  * than the default outright, and the o-series reasoning models (o1/o3/o4) likewise
@@ -200,7 +200,13 @@ function fixedEndpoint(
 
 export const AI_PROVIDER_ADAPTERS: Record<AiProviderId, ProviderAdapter> = {
   legacyCloud: {
-    meta: metaOf('legacyCloud'),
+    meta: {
+      id: 'legacyCloud',
+      label: 'Removed hosted provider',
+      models: [],
+      defaultModel: '',
+      keyPlaceholder: '',
+    },
     capabilities: { auth: 'disabled', vision: false },
     // Retain the identifier so old settings receive an explicit error instead of
     // silently routing document contents or credentials to a removed service.
@@ -246,7 +252,7 @@ export const AI_PROVIDER_ADAPTERS: Record<AiProviderId, ProviderAdapter> = {
     meta: metaOf('openai'),
     capabilities: { auth: 'api-key', vision: true },
     // every current OpenAI model accepts the renamed field, so it is safe endpoint-wide;
-    // other openai-compatible vendors (and the LiteLLM-backed LegacyCloud proxy) still expect `max_tokens`
+    // other OpenAI-compatible vendors still expect `max_tokens`
     resolveEndpoint: fixedEndpoint('openai-compatible', 'https://api.openai.com/v1', {
       useMaxCompletionTokens: true,
     }),

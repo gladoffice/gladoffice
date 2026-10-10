@@ -15,7 +15,7 @@ import {
 } from '@gladoffice/docs-core/editor/paste-options'
 
 const insertImageFromDataUrl = vi.fn(async (..._args: unknown[]) => true)
-vi.mock('../src/renderer/components/ribbon-tabs', () => ({
+vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({
   insertImageFromDataUrl: (...args: unknown[]) => insertImageFromDataUrl(...args),
 }))
 
@@ -43,7 +43,7 @@ g.DataTransfer = FakeDataTransfer
 g.ClipboardEvent = FakeClipboardEvent
 
 const { pastePayload, pasteFromClipboard, readClipboardPayload } =
-  await import('../src/renderer/editor/paste-actions')
+  await import('@gladoffice/docs-core/editor/paste-actions')
 
 const FOREIGN = `<meta charset='utf-8'><p style="font-family: Arial;">web <b>text</b></p>`
 const INTERNAL = `<div data-pm-slice="1 1 []"><p>ours</p></div>`
@@ -83,6 +83,27 @@ beforeEach(() => {
 })
 
 describe('pastePayload', () => {
+  it('UI paste events retain data when the browser discards constructor clipboardData', () => {
+    vi.stubGlobal(
+      'ClipboardEvent',
+      class extends Event {
+        clipboardData = new FakeDataTransfer()
+      },
+    )
+    const { editor, pasteHTML } = makeEditor()
+    try {
+      expect(pastePayload(editor, { html: FOREIGN, text: 'web text', image: null }, 'text')).toBe(
+        true,
+      )
+      const event = pasteHTML.mock.calls[0]![1] as ClipboardEvent
+      expect(event.clipboardData?.getData('text/plain')).toBe('web text')
+      expect(event.clipboardData?.getData('text/html')).toBe(FOREIGN)
+    } finally {
+      editor.destroy()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('default paste of foreign HTML arms the default mode and stashes the chip payload', () => {
     setDefaultPasteMode('merge')
     const { editor, pasteHTML, pasteText } = makeEditor()

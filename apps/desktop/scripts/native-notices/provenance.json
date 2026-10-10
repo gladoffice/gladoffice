@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "alloc-stdlib@0.3.0": {
+      "revision": "0a81fd6928ea3b33c8cd484aa4575d50ffb98012",
+      "license": "BSD-3-Clause",
+      "texts": [
+        {
+          "file": "licenses/alloc-stdlib-0.3.0-LICENSE",
+          "sha256": "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae",
+          "source": "https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE"
+        }
+      ]
+    },
+    "defmt-parser@1.0.0": {
+      "revision": "4a8cdb44891ed57b8ff5a023b6bec7137c48708f",
+      "license": "MIT OR Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/defmt-parser-1.0.0-LICENSE-MIT",
+          "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
+          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/4a8cdb44891ed57b8ff5a023b6bec7137c48708f/LICENSE-MIT"
+        },
+        {
+          "file": "licenses/defmt-parser-1.0.0-LICENSE-APACHE",
+          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90",
+          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/4a8cdb44891ed57b8ff5a023b6bec7137c48708f/LICENSE-APACHE"
+        }
+      ]
+    },
+    "dlopen2@0.8.2": {
+      "revision": "cc80e4a0a90d499b677fdf7743699b4b3a43a989",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/dlopen2-cc80e4a0-LICENSE",
+          "sha256": "39fa265207450e77c62e90c5594a06c085b655d8374c7ced4bf7894b6bd95dd2",
+          "source": "https://raw.githubusercontent.com/OpenByteDev/dlopen2/cc80e4a0a90d499b677fdf7743699b4b3a43a989/LICENSE"
+        }
+      ]
+    },
+    "dlopen2_derive@0.4.3": {
+      "revision": "cc80e4a0a90d499b677fdf7743699b4b3a43a989",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/dlopen2-cc80e4a0-LICENSE",
+          "sha256": "39fa265207450e77c62e90c5594a06c085b655d8374c7ced4bf7894b6bd95dd2",
+          "source": "https://raw.githubusercontent.com/OpenByteDev/dlopen2/cc80e4a0a90d499b677fdf7743699b4b3a43a989/LICENSE"
+        }
+      ]
+    },
+    "libappindicator-sys@0.9.0": {
+      "revision": "eafd1e3682a1247f595410266091e9684021cb6f",
+      "license": "Apache-2.0 OR MIT",
+      "texts": [
+        {
+          "file": "licenses/libappindicator-0.9.0-LICENSE-MIT",
+          "sha256": "eb227437252b2a7a9c1fc342c93ade1f3d7ce38cc6dd754f613db07d53ceff0b",
+          "source": "Cargo registry libappindicator@0.9.0/LICENSE-MIT; same published source revision eafd1e3682a1247f595410266091e9684021cb6f"
+        },
+        {
+          "file": "licenses/libappindicator-0.9.0-LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": "Cargo registry libappindicator@0.9.0/LICENSE-APACHE; same published source revision eafd1e3682a1247f595410266091e9684021cb6f"
+        }
+      ]
+    },
+    "tauri-plugin@2.7.1": {
+      "revision": "30da1fd6e17de6107ecc850c95dfb16b5729f2dd",
+      "license": "Apache-2.0 OR MIT",
+      "texts": [
+        {
+          "file": "licenses/tauri-2.12.1-LICENSE-MIT",
+          "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+          "source": "https://raw.githubusercontent.com/tauri-apps/tauri/30da1fd6e17de6107ecc850c95dfb16b5729f2dd/LICENSE-MIT"
+        },
+        {
+          "file": "licenses/tauri-2.12.1-LICENSE-APACHE-2.0",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "source": "https://raw.githubusercontent.com/tauri-apps/tauri/30da1fd6e17de6107ecc850c95dfb16b5729f2dd/LICENSE-APACHE-2.0"
+        }
+      ]
+    },
+    "selectors@0.38.0": {
+      "revision": "572ecba2d1600e7c3d490586692a209faf703baa",
+      "license": "MPL-2.0",
+      "texts": [
+        {
+          "file": "licenses/selectors-0.38.0-LICENSE-MPL-2.0",
+          "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+          "source": "https://www.mozilla.org/media/MPL/2.0/index.txt; selectors@0.38.0/lib.rs explicitly applies MPL-2.0"
+        }
+      ]
+    }
+  }
+}

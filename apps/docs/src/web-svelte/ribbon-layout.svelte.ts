@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: Apache-2.0
+import { onMount, tick, untrack } from 'svelte'
+import type { RibbonDensity } from '../renderer/ribbon-density'
+
+interface Group {
+  node: HTMLElement
+  key: string
+  label: string
+}
+interface LayoutContext {
+  id: string
+  root(): HTMLElement
+  body(): HTMLElement
+  content(): HTMLElement
+  tab(): string
+  density(): RibbonDensity
+  language(): string
+  label(node: HTMLElement): string
+  closeDropdown(): void
+  hasDropdown(): boolean
+}
+const GROUPS = '.ribbon-group, .table-tool-group'
+const PANELS = '[data-rb-panel], .gs-dd-pop'
+const FOCUSABLE =
+  'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
+
+/** Fold complete groups without cloning or moving a component's DOM. */
+export function createRibbonLayout(context: LayoutContext) {
+  let folded = $state.raw<Group[]>([])
+  let open = $state.raw<Group | null>(null)
+  let autoCompact = $state(false)
+  let mounted = false
+  let generation = 0
+  let groups: Group[] = []
+  let sequence = 0
+  const identities = new WeakMap<HTMLElement, string>()
+  let launcher: HTMLButtonElement | null = null
+
+  function bounds() {
+    const rect = context.root().getBoundingClientRect()
+    return {
+      left: Math.max(6, rect.width ? rect.left + 6 : 6),
+      right: Math.min(window.innerWidth - 6, rect.width ? rect.right - 6 : window.innerWidth - 6),
+      bottom: window.innerHeight - 6,
+    }
+  }
+  function position(node: HTMLElement, anchor: HTMLElement) {
+    const area = bounds()
+    const trigger = anchor.getBoundingClientRect()
+    const naturalHeight = node.scrollHeight || node.getBoundingClientRect().height
+    const below = area.bottom - trigger.bottom - 4
+    const above = trigger.top - 10
+    const placeBelow = below >= Math.min(naturalHeight, 160) || below >= above
+    node.style.maxWidth = `${Math.max(1, area.right - area.left)}px`
+    node.style.maxHeight = `${Math.max(1, placeBelow ? below : above)}px`
+    const rect = node.getBoundingClientRect()
+    const left = context.root().dir === 'rtl' ? trigger.right - rect.width : trigger.left
+    node.style.left = `${Math.max(area.left, Math.min(left, area.right - rect.width))}px`
+    node.style.top = `${Math.max(6, Math.min(placeBelow ? trigger.bottom + 4 : trigger.top - rect.height - 4, area.bottom - rect.height))}px`
+  }
+  function positionPanels() {
+    for (const panel of context.content().querySelectorAll<HTMLElement>(PANELS)) {
+      const anchor =
+        panel.parentElement?.querySelector<HTMLElement>('button, input') ?? panel.parentElement
+      if (!anchor) continue
+      panel.classList.add('docs-ribbon-panel')
+      position(panel, anchor)
+    }
+  }
+  function clearGroup(group: Group) {
+    group.node.classList.remove('docs-ribbon-group-folded', 'docs-ribbon-group-open')
+    for (const name of ['left', 'top', 'max-width', 'max-height'])
+      group.node.style.removeProperty(name)
+  }
+  function close(restore = false) {
+    open?.node.classList.remove('docs-ribbon-group-open')
+    open = null
+    if (restore && launcher?.isConnected) launcher.focus({ preventScroll: true })
+    launcher = null
+  }
+  async function toggle(group: Group, trigger: HTMLButtonElement, keyboard: boolean) {
+    if (open === group) {
+      close(true)
+      return
+    }
+    close()
+    context.closeDropdown()
+    open = group
+    launcher = trigger
+    group.node.classList.add('docs-ribbon-group-open')
+    position(group.node, trigger)
+    await tick()
+    if (open !== group) return
+    position(group.node, trigger)
+    if (keyboard) group.node.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true })
+  }
+  function collect(): Group[] {
+    return [...context.content().querySelectorAll<HTMLElement>(GROUPS)]
+      .filter((node) => !node.parentElement?.closest(GROUPS))
+      .map((node) => {
+        let key = identities.get(node)
+        if (!key) {
+          key = `${context.tab()}-${sequence++}`
+          identities.set(node, key)
+        }
+        node.id ||= `${context.id}-group-${key}`
+        node.dataset.ribbonGroup = key
+        return {
+          node,
+          key,
+          label:
+            node.dataset.ribbonLabel ??
+            node.querySelector('.ribbon-group-label')?.textContent?.trim() ??
+            context.label(node),
+        }
+      })
+  }
+  async function fit() {
+    if (!mounted) return
+    const current = ++generation
+    const focused = document.activeElement
+    const previousOpen =
+      open?.node ?? groups.find((group) => focused && group.node.contains(focused))?.node
+    const previousLauncher = launcher
+    groups.forEach(clearGroup)
+    groups = collect()
+    folded = []
+    autoCompact = false
+    await tick()
+    if (generation !== current) return
+    const body = context.body()
+    if (!body.clientWidth || context.density() === 'collapsed') {
+      return
+    }
+    const overflow = () => body.scrollWidth > body.clientWidth + 1
+    if (context.density() === 'full' && overflow()) {
+      autoCompact = true
+      await tick()
+      if (generation !== current) return
+    }
+    const next: Group[] = []
+    for (const group of [...groups].reverse()) {
+      if (!overflow()) break
+      group.node.classList.add(
+        'docs-ribbon-group-folded',
+        ...(group.node === previousOpen ? ['docs-ribbon-group-open'] : []),
+      )
+      next.unshift(group)
+      folded = [...next]
+      await tick()
+      if (generation !== current) return
+    }
+    open = folded.find((group) => group.node === previousOpen) ?? null
+    launcher = open
+      ? previousLauncher?.isConnected && previousLauncher.dataset.ribbonFold === open.key
+        ? previousLauncher
+        : context.root().querySelector<HTMLButtonElement>(`[data-ribbon-fold="${open.key}"]`)
+      : null
+    if (open && launcher?.isConnected) {
+      open.node.classList.add('docs-ribbon-group-open')
+      position(open.node, launcher)
+    }
+    positionPanels()
+  }
+  $effect(() => {
+    context.tab()
+    context.density()
+    context.language()
+    untrack(() => {
+      void fit()
+    })
+  })
+  onMount(() => {
+    mounted = true
+    let width = -1
+    const resize = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width ?? context.body().clientWidth
+      if (next !== width) {
+        width = next
+        void fit()
+      }
+    })
+    resize.observe(context.body())
+    const mutations = new MutationObserver((records) => {
+      const structural = records.some((record) =>
+        [...record.addedNodes, ...record.removedNodes].some(
+          (node) => node instanceof Element && (node.matches(GROUPS) || node.querySelector(GROUPS)),
+        ),
+      )
+      if (structural) void fit()
+      else positionPanels()
+    })
+    mutations.observe(context.content(), { childList: true, subtree: true })
+    const onResize = () => {
+      void fit()
+    }
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (open && !open.node.contains(target) && !launcher?.contains(target)) close()
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (!open || event.isComposing || event.defaultPrevented) return
+      if (event.key === 'Escape') {
+        if (context.hasDropdown()) return
+        event.preventDefault()
+        close(true)
+      } else if (event.key === 'Tab') {
+        const controls = [...open.node.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+          (node) => node.tabIndex >= 0 && !node.closest('[hidden]'),
+        )
+        if (!controls.length) return
+        const index = controls.indexOf(document.activeElement as HTMLElement)
+        if (
+          index < 0 ||
+          (!event.shiftKey && index === controls.length - 1) ||
+          (event.shiftKey && index === 0)
+        ) {
+          event.preventDefault()
+          controls[event.shiftKey ? controls.length - 1 : 0].focus()
+        }
+      }
+    }
+    const onBlur = () => close()
+    document.addEventListener('pointerdown', onPointer, true)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('blur', onBlur)
+    window.addEventListener('resize', onResize)
+    document.fonts?.addEventListener('loadingdone', onResize)
+    void document.fonts?.ready.then(() => {
+      if (mounted) void fit()
+    })
+    void fit()
+    return () => {
+      mounted = false
+      ++generation
+      close()
+      groups.forEach(clearGroup)
+      resize.disconnect()
+      mutations.disconnect()
+      document.removeEventListener('pointerdown', onPointer, true)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('resize', onResize)
+      document.fonts?.removeEventListener('loadingdone', onResize)
+    }
+  })
+  return {
+    get folded() {
+      return folded
+    },
+    get open() {
+      return open
+    },
+    get autoCompact() {
+      return autoCompact
+    },
+    toggle,
+    close,
+    fit,
+  }
+}

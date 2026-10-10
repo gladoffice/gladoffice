@@ -1,31 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
 import { defaultAiMediaSettings, resolveAiMediaSettings } from './media'
-import { defaultAiSearchSettings, resolveAiSearchSettings } from './search-settings'
 import type { AiProviderId, AiProviderMeta, AiSettings, LegacyAiSettings } from './types'
-
-/**
- * LegacyCloud server-side LLM proxy endpoints. All three protocols share the
- * api_key from the gsk login; model ids follow the proxy's own naming scheme,
- * which differs from the official vendor ids.
- */
-export const LEGACY_CLOUD_LLM_BASE_URLS = {
-  anthropic: 'about:blank#removed-cloud-service',
-  openai: 'about:blank#removed-cloud-service',
-} as const
-
-/**
- * Splits GladOffice usage out of the proxy's default "Claw" billing bucket
- * (the backend attributes gsk-key traffic by X-Agent-Type). Only sent to the
- * LegacyCloud proxy — never to direct vendor APIs.
- */
-export const LEGACY_CLOUD_AGENT_TYPE = 'gladoffice'
-
-export function legacyCloudAttributionHeaders(baseUrl?: string): Record<string, string> {
-  return baseUrl?.startsWith('about:blank#removed-cloud-service')
-    ? { 'X-Agent-Type': LEGACY_CLOUD_AGENT_TYPE }
-    : {}
-}
 
 /**
  * OpenCode Zen / Go route and cache per conversation and answer 400
@@ -41,34 +17,10 @@ export function opencodeSessionHeaders(
     : {}
 }
 
-/** DeepSeek V4.1 Flash under the LegacyCloud pool spelling, shared by the direct provider so the two lists read alike */
+/** Stored versioned DeepSeek model spelling, mapped to the vendor wire id by the registry. */
 export const DEEPSEEK_V41_FLASH = 'deep-seek-v4.1-flash'
 
 export const AI_PROVIDERS: AiProviderMeta[] = [
-  {
-    id: 'legacyCloud',
-    label: 'LegacyCloud',
-    // must stay within the proxy's served set (GET /api/llm_proxy/v1/models);
-    // bare gpt-5.6 and the gemini family dropped off it (verified 2026-08-31).
-    // DeepSeek goes by the proxy's hyphenated pool id; V4.1 Flash takes images
-    // (live-verified 2026-09-15). gpt-6-astra: chat, tool call and image
-    // input all live-verified through the proxy 2026-09-17; claude-opus-5-5,
-    // gpt-6-sol and gpt-6-luna the same way 2026-09-24
-    models: [
-      'claude-opus-5-5',
-      'claude-opus-4-7',
-      'claude-opus-4-8',
-      'claude-sonnet-4-6',
-      'gpt-6-astra',
-      'gpt-6-sol',
-      'gpt-6-luna',
-      'gpt-5.6-terra',
-      'gpt-5.6-luna',
-      DEEPSEEK_V41_FLASH,
-    ],
-    defaultModel: 'claude-opus-4-7',
-    keyPlaceholder: 'Not required - sign in to LegacyCloud',
-  },
   {
     id: 'codex',
     label: 'Codex CLI',
@@ -120,9 +72,8 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
     label: 'DeepSeek',
     // GET api.deepseek.com/v1/models serves `deepseek-v4-pro` and
     // `deepseek-flash` (verified 2026-09-21); the latter is V4.1 Flash with
-    // native vision. We list it under the LegacyCloud pool spelling so both
-    // providers show the same versioned name; the adapter maps it back to
-    // the unversioned wire id (see DEEPSEEK_WIRE_IDS in registry.ts).
+    // native vision. Keep the stored versioned spelling for compatibility;
+    // the adapter maps it back to the unversioned wire id (see DEEPSEEK_WIRE_IDS in registry.ts).
     models: ['deepseek-v4-pro', DEEPSEEK_V41_FLASH],
     defaultModel: 'deepseek-v4-pro',
     keyPlaceholder: 'sk-...',
@@ -449,7 +400,8 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
 export function defaultAiSettings(
   defaultApiKeys?: Partial<Record<AiProviderId, string>>,
 ): AiSettings {
-  const providers = {} as AiSettings['providers']
+  // Compatibility tombstone for old editor settings contracts; never carries credentials.
+  const providers = { legacyCloud: { apiKey: '', model: '' } } as AiSettings['providers']
   for (const meta of AI_PROVIDERS) {
     providers[meta.id] = {
       apiKey: defaultApiKeys?.[meta.id] ?? '',
@@ -459,45 +411,32 @@ export function defaultAiSettings(
     }
   }
   return {
-    provider: 'legacyCloud',
+    provider: 'openai',
     providers,
-    gskToolsEnabled: true,
+    gskToolsEnabled: false,
     media: defaultAiMediaSettings(),
-    search: defaultAiSearchSettings(),
   }
 }
 
-/** false only on an explicit opt-out; absent (pre-toggle settings files) means on */
-export function cloudToolsEnabled(settings: Pick<AiSettings, 'gskToolsEnabled'>): boolean {
-  return settings.gskToolsEnabled !== false
+/** Compatibility predicate for retiring editor contracts; hosted tools are unavailable. */
+export function cloudToolsEnabled(_settings: Pick<AiSettings, 'gskToolsEnabled'>): boolean {
+  return false
 }
 
-/**
- * The stored provider selection is honored only when its config is usable
- * (api-key providers need a key and a model id; custom also needs a base URL).
- * Codex can auto-discover its executable. Anything else — including unknown
- * ids from a hand-edited
- * settings file — falls back to legacyCloud, so a half-filled setup degrades
- * to the signed-in default instead of silently disabling AI.
- */
-export function activeProvider(settings: AiSettings): AiProviderId {
+/** Honor only an explicitly selected usable provider; never substitute another destination. */
+export function activeProvider(settings: AiSettings): Exclude<AiProviderId, 'legacyCloud'> | null {
   const provider = settings.provider
-  if (provider === 'legacyCloud') return 'legacyCloud'
+  if (provider === 'legacyCloud') return null
   const meta = AI_PROVIDERS.find((m) => m.id === provider)
   const config = settings.providers?.[provider]
-  if (!meta || !config) return 'legacyCloud'
+  if (!meta || !config) return null
   if (meta.needsCliPath) return provider
-  // Trim-aware: in-memory settings bypass the trimConfigs applied to
-  // persisted files, and a whitespace-only key/URL/model is a 401, not a config.
-  if (!config.model?.trim()) return 'legacyCloud'
+  if (!config.model?.trim()) return null
   if (meta.needsBaseUrl) {
-    // Custom OpenAI-compatible endpoints (Ollama, LM Studio, vLLM) accept
-    // anonymous requests: base URL + model suffice, the key stays optional.
-    if (!config.baseUrl?.trim()) return 'legacyCloud'
-    return provider
+    // Explicit custom endpoints may be local servers that do not require a key.
+    return config.baseUrl?.trim() ? provider : null
   }
-  if (!config.apiKey?.trim()) return 'legacyCloud'
-  return provider
+  return config.apiKey?.trim() ? provider : null
 }
 
 /**
@@ -516,15 +455,6 @@ const RETIRED_MODELS: Partial<Record<AiProviderId, Record<string, string>>> = {
     'deepseek-v4-flash': DEEPSEEK_V41_FLASH,
     'deepseek-v4-flash-vision-exp': DEEPSEEK_V41_FLASH,
     'deepseek-flash': DEEPSEEK_V41_FLASH,
-  },
-  // proxy stopped serving bare gpt-5.6 (400) and removed the gemini route
-  // entirely (405), verified 2026-08-31; gemini selections fall back to the
-  // provider default since no gemini id is served at all
-  legacyCloud: {
-    'gpt-5.6': 'gpt-5.6-terra',
-    'gemini-3.1-pro-preview': 'claude-opus-4-7',
-    'gemini-3-flash-preview': 'claude-opus-4-7',
-    'gemini-3.7-flash': 'claude-opus-4-7',
   },
 }
 
@@ -568,7 +498,7 @@ function mergeProviderConfigs(
 ): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...defaults }
   for (const [id, config] of Object.entries(stored)) {
-    if (isRecord(config)) merged[id] = config
+    if (id !== 'legacyCloud' && isRecord(config)) merged[id] = config
   }
   return merged
 }
@@ -625,9 +555,8 @@ export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSett
     providers: migrateRetiredModels(
       trimConfigs(mergeProviderConfigs(defaults.providers, storedProviders)),
     ),
-    gskToolsEnabled: settings.gskToolsEnabled ?? defaults.gskToolsEnabled ?? true,
+    gskToolsEnabled: false,
     media: resolveAiMediaSettings(settings.media ?? defaults.media),
-    search: resolveAiSearchSettings(settings.search ?? defaults.search),
     // clamped on read: a hand-edited settings file with an absurd cap must not be
     // forwarded to the endpoint verbatim
     ...(settings.maxOutputTokens !== undefined || defaults.maxOutputTokens !== undefined

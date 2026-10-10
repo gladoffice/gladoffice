@@ -1,7 +1,9 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice: share native XFA detection with the live PDF editor.
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { getDroppedBase14Chars } from '@/engine/text/commands/editTextHelpers';
+import { detectXfaForm } from '@/engine/pdfium/xfa';
 
 // Only losses that are HIGH-confidence under the save path: signatures (the
 // save goes incremental), XFA, encryption, and characters an edit had to drop.
@@ -17,19 +19,12 @@ export interface SaveRisks {
 export function detectSaveRisks(doc: EditorDocument): SaveRisks {
   const m = doc.module;
   let signatures = 0;
-  let xfaForm = false;
+  const xfaForm = detectXfaForm(m, doc.docPtr);
   let encrypted = false;
   try {
     signatures = Math.max(0, m.FPDF_GetSignatureCount(doc.docPtr));
   } catch {
     /* API absent in older builds - treat as no signatures */
-  }
-  try {
-    // FORMTYPE: 0 none, 1 acroform, 2 xfa-full, 3 xfa-foreground.
-    const formType = m.FPDF_GetFormType(doc.docPtr);
-    xfaForm = formType === 2 || formType === 3;
-  } catch {
-    /* API absent - treat as no XFA */
   }
   try {
     // Revision -1 means unencrypted; >= 0 means an encryption dict is present.

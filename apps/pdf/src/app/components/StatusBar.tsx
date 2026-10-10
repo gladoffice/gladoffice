@@ -35,10 +35,12 @@ export function StatusBar() {
     setPageInput(String(currentPage + 1));
   }
 
-  const commitPage = () => {
+  const commitPage = (explicit = false) => {
     const n = parseInt(pageInput, 10);
-    if (Number.isFinite(n) && n >= 1 && n <= pageCount) goToPage(n - 1);
-    else setPageInput(String(currentPage + 1));
+    if (Number.isFinite(n) && n >= 1 && n <= pageCount) {
+      // Leaving an unchanged field must not reset a scrolled page to its top.
+      if (explicit || n - 1 !== currentPage) goToPage(n - 1);
+    } else setPageInput(String(currentPage + 1));
   };
 
   return (
@@ -56,8 +58,8 @@ export function StatusBar() {
               className="h-5 w-10 rounded border border-slate-300 bg-white px-1 text-center"
               value={pageInput}
               onChange={(e) => setPageInput(e.target.value)}
-              onBlur={commitPage}
-              onKeyDown={(e) => e.key === 'Enter' && commitPage()}
+              onBlur={() => commitPage()}
+              onKeyDown={(e) => e.key === 'Enter' && commitPage(true)}
             />
             <span data-testid="page-count">
               {t('status.of')} {pageCount}

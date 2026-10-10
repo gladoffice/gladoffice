@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { platform } from '@gladoffice/platform'
+import { platform, type AgentAccess } from '@gladoffice/platform'
 import type { AiConfiguration } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
@@ -8,10 +8,14 @@ const STORAGE_KEY = 'gladoffice.ai.configuration.v1'
 const VAULT_KEY = '__gladofficeAiSessionVault'
 const REVISION_KEY = '__gladofficeAiSessionRevision'
 const LISTENERS_KEY = '__gladofficeAiConfigurationListeners'
+const ACCESS_LISTENERS_KEY = '__gladofficeAiAccessListeners'
+export type AgentAccessChangeReason = 'configuration' | 'hydration'
+type AccessListener = (access: AgentAccess, reason: AgentAccessChangeReason) => void
 type VaultHost = typeof globalThis & {
   [VAULT_KEY]?: AiConfiguration | null
   [REVISION_KEY]?: number
   [LISTENERS_KEY]?: Set<() => void>
+  [ACCESS_LISTENERS_KEY]?: Set<AccessListener>
 }
 export interface ConfigurationUpdateResult {
   configuration: AiConfiguration
@@ -40,6 +44,26 @@ function vault(): VaultHost {
     }
   }
   return globalThis as VaultHost
+}
+/** Key-free synchronous view; call getConfiguration once to hydrate saved settings. */
+export function getAgentAccess(): AgentAccess {
+  const host = vault()
+  return { generation: host[REVISION_KEY] ?? 0, available: !!host[VAULT_KEY] }
+}
+/** Access intent is delivered before any persistence await, unlike settings UI notifications. */
+export function onAgentAccessChange(listener: AccessListener): () => void {
+  const listeners = (vault()[ACCESS_LISTENERS_KEY] ??= new Set())
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+function notifyAccess(host: VaultHost, reason: AgentAccessChangeReason = 'configuration'): void {
+  for (const listener of [...(host[ACCESS_LISTENERS_KEY] ?? [])]) {
+    try {
+      listener({ generation: host[REVISION_KEY] ?? 0, available: !!host[VAULT_KEY] }, reason)
+    } catch {
+      /* A failing consumer cannot prevent revocation in another session. */
+    }
+  }
 }
 /** Called after a key is saved or forgotten in any same-origin frame. */
 export function onConfigurationChange(listener: () => void): () => void {
@@ -111,7 +135,9 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
   try {
     const configuration = validateConfiguration(saved)
     if (!configuration.remember) return null
+    nextRevision(host)
     host[VAULT_KEY] = configuration
+    notifyAccess(host, 'hydration')
     return { ...configuration }
   } catch {
     return null
@@ -121,19 +147,41 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
 export async function setConfiguration(input: AiConfiguration): Promise<ConfigurationUpdateResult> {
   const config = validateConfiguration(input)
   const host = vault()
+  const previous = copyVault(host)
   const revision = nextRevision(host)
-  if (!config.remember) host[VAULT_KEY] = config
+  // A remembered replacement is unavailable until storage acknowledges it. The
+  // old provider is revoked now, never after a slow persistence operation.
+  host[VAULT_KEY] = config.remember ? null : config
+  notifyAccess(host)
   try {
     await platform.settings.set(STORAGE_KEY, config.remember ? config : null)
   } catch (error) {
-    if (config.remember) throw error
+    if (config.remember) {
+      if ((host[REVISION_KEY] ?? 0) === revision) {
+        nextRevision(host)
+        host[VAULT_KEY] = previous
+        notifyAccess(host)
+        notifyChange(host)
+      }
+      // Storage implementations may echo their input, including the key.
+      // eslint-disable-next-line preserve-caught-error -- Storage errors may contain the provider key.
+      throw new Error(
+        error instanceof DOMException && error.name === 'QuotaExceededError'
+          ? 'Quota exceeded. AI settings could not be stored.'
+          : 'AI settings could not be stored.',
+      )
+    }
     notifyChange(host)
     return {
       configuration: { ...config },
       warning: en.sessionNotStored,
     }
   }
-  if ((host[REVISION_KEY] ?? 0) === revision) host[VAULT_KEY] = config
+  if ((host[REVISION_KEY] ?? 0) === revision) {
+    if (config.remember) nextRevision(host)
+    host[VAULT_KEY] = config
+    if (config.remember) notifyAccess(host)
+  }
   notifyChange(host)
   return { configuration: { ...config } }
 }
@@ -143,6 +191,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   // Revocation takes effect immediately, even while storage is blocked or a
   // prior settings read/write is pending. Null also suppresses future reloads.
   host[VAULT_KEY] = null
+  notifyAccess(host)
   notifyChange(host)
   try {
     await platform.settings.set(STORAGE_KEY, null)

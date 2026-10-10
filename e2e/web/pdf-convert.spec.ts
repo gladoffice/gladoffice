@@ -6,8 +6,14 @@ import { unzipSync } from 'fflate'
 import { encodeRgbaAsPng } from '../../apps/pdf/src/engine/convert'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 import { rasterizePage } from '../../apps/pdf/src/engine/pdfium/redact'
+import { createBlankDocument } from '../../apps/pdf/src/engine/pdfium/create'
+import {
+  createTextObject,
+  generateContent,
+  insertObject,
+} from '../../apps/pdf/src/engine/pdfium/objects'
 import { fallbackFileApis, saveDownload } from './helpers'
-import { inspectPdf, openPdf, samplePdf } from './pdf-helpers'
+import { inspectPdf, openPdf } from './pdf-helpers'
 
 function solidPng(w: number, h: number, rgb: [number, number, number]): Promise<Uint8Array> {
   const rgba = new Uint8Array(w * h * 4)
@@ -87,10 +93,22 @@ test('pdf images convert to a new file, export and print', async ({ page }, info
 test('pdf OCR adds a searchable text layer using self-hosted assets', async ({ page }, info) => {
   test.setTimeout(90_000)
   const scanned = info.outputPath('scanned.pdf')
-  await inspectPdf(readFileSync(samplePdf), (doc) => {
-    rasterizePage(doc, 0, 150)
-    rasterizePage(doc, 1, 150)
-    expect(extractPageText(doc, 0).trim()).toBe('')
+  const blank = await createBlankDocument(2, { width: 360, height: 160 })
+  await inspectPdf(blank, (doc) => {
+    // Full sentences let orientation detection recognize a confident upright scan.
+    // Keep two pages to exercise the complete OCR job and saved text on both pages.
+    for (let i = 0; i < 2; i++) {
+      const text = createTextObject(
+        doc,
+        `Sample page ${i + 1} contains searchable words.`,
+        { font: 'Helvetica', size: 14, color: { r: 0, g: 0, b: 0, a: 255 } },
+        { x: 20, y: 100, anchor: 'left' },
+      )
+      insertObject(doc, i, text)
+      generateContent(doc, i)
+      rasterizePage(doc, i, 150)
+      expect(extractPageText(doc, i).trim()).toBe('')
+    }
     writeFileSync(scanned, doc.save())
   })
   const external: string[] = []
@@ -113,7 +131,7 @@ test('pdf OCR adds a searchable text layer using self-hosted assets', async ({ p
   const saved = await saveDownload(page, info, 'searchable.pdf')
   await inspectPdf(saved.bytes, (doc) => {
     expect(extractPageText(doc, 0)).toContain('Sample')
-    expect(extractPageText(doc, 1).trim().length).toBeGreaterThan(3)
+    expect(extractPageText(doc, 1)).toContain('searchable words')
   })
   expect(external).toEqual([])
 })

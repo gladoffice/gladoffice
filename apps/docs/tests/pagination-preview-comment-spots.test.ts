@@ -2,7 +2,7 @@
 // Modified by GladOffice: browser adaptation and branding.
 import { describe, expect, it } from 'vitest'
 import type { CommentInfo } from '@gladoffice/docx-engine'
-import { measureCommentSpots } from '../src/renderer/components/PaginationPreview'
+import { measureCommentSpots } from '../src/renderer/pagination-preview-model'
 
 /** stub layout: jsdom has no layout engine, so anchors declare their rects */
 type Rect = { top: number; bottom: number; left: number; right: number; height: number }

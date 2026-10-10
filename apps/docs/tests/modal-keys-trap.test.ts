@@ -1,9 +1,10 @@
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: exercise the shared Svelte dialog and framework-free focus helpers.
+import { createRawSnippet } from 'svelte'
+import { act, render } from './helpers/native-test-ui'
+import Dialog from '../src/web-svelte/Dialog.svelte'
 import { describe, expect, it, vi } from 'vitest'
-import { trapTab, useModalKeys } from '../src/renderer/components/modal-keys'
-
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+import { trapTab } from '../src/renderer/modal-behavior'
 
 function keydown(
   key: string,
@@ -83,28 +84,14 @@ describe('trapTab', () => {
   })
 })
 
-function Modal({ onClose }: { onClose: () => void }) {
-  const keys = useModalKeys(onClose)
-  return createElement(
-    'div',
-    { ref: keys.ref, onKeyDown: keys.onKeyDown },
-    createElement('button', null, 'ok'),
-  )
-}
-
-function mountModal(): { onClose: ReturnType<typeof vi.fn>; cleanup: () => void } {
+function mountModal() {
   const onClose = vi.fn()
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(createElement(Modal, { onClose })))
-  return {
+  const view = render(Dialog, {
+    label: 'Test modal',
     onClose,
-    cleanup: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
+    children: createRawSnippet(() => ({ render: () => '<button>ok</button>' })),
+  })
+  return { onClose, cleanup: view.unmount }
 }
 
 const windowEscape = () =>
@@ -112,7 +99,7 @@ const windowEscape = () =>
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
   })
 
-describe('useModalKeys Escape fallback', () => {
+describe('Svelte Dialog Escape fallback', () => {
   it('closes on Escape when focus has left the modal', () => {
     const { onClose, cleanup } = mountModal()
     try {

@@ -6,7 +6,7 @@ import { closeActive, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf, openPdf, subsetPdf } from './pdf-helpers'
 
 // Route failures must reach the font loader rather than the shell service worker.
-// The PDF font loader's own Cache Storage remains available for the warm-cache test.
+// The PDF font loader's own IndexedDB storage remains available for the warm-cache test.
 test.use({ serviceWorkers: 'block' })
 
 async function openForEditing(page: Page) {

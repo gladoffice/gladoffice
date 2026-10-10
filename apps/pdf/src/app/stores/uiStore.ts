@@ -1,3 +1,4 @@
+// Modified by GladOffice: connect captured PDF feature dialogs.
 import { create } from 'zustand';
 import type { OpenedFile } from '@/platform/types';
 
@@ -19,6 +20,10 @@ export type DialogKind =
   | 'measure'
   | 'batch'
   | 'html'
+  | 'imageTools'
+  | 'pageSize'
+  | 'nup'
+  | 'splitGrid'
   | 'insertPages'
   | 'deletePages'
   | 'extractPages'

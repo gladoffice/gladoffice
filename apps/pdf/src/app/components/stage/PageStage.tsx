@@ -1,8 +1,10 @@
+// Modified by GladOffice: abandon canceled gestures and track current page papers independently of margins.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore, RECT_TOOLS } from '@/app/stores/viewStore';
 import { PageView } from './PageView';
+import type { CommentMarginProps } from '@/app/annotations/comment-threads';
 import { MarqueeSelector } from '@/app/editor/components/MarqueeSelector';
 import { editorStore } from '@/app/editor/editorSession';
 import { useUiStore } from '@/app/stores/uiStore';
@@ -10,9 +12,19 @@ import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useFormStore } from '@/app/forms/formActions';
 import { deviceRectToPage } from '@/engine/pdfium/coords';
 import { protectActions } from '@/app/protect/protectActions';
+import '@/web-svelte/view-controls.css';
+import {
+  fitRows,
+  layoutRows,
+  STAGE_PADDING as PADDING,
+  type PageMarginGeometry,
+} from '@/app/view/spread';
+import {
+  captureReadingPosition,
+  readReadingPosition,
+  flushReadingPositions,
+} from '@/app/view/reading-position';
 
-const GAP = 16;
-const PADDING = 24;
 /** Pages within this many viewport heights are rendered ahead of time. */
 const NEAR_FACTOR = 1;
 
@@ -32,10 +44,21 @@ function useDevicePixelRatio(): number {
 }
 
 /** Continuous vertical page stage with virtualised rendering. */
-export function PageStage() {
+const EMPTY_MARGINS: readonly (PageMarginGeometry | undefined)[] = [];
+
+export function PageStage({
+  pageMargins = EMPTY_MARGINS,
+  pageComments = [],
+}: {
+  pageMargins?: readonly (PageMarginGeometry | undefined)[];
+  pageComments?: readonly (CommentMarginProps | undefined)[];
+} = {}) {
   const pages = useDocumentStore((s) => s.pages);
   const pageRevisions = useDocumentStore((s) => s.pageRevisions);
   const zoom = useViewStore((s) => s.zoom);
+  const facing = useViewStore((s) => s.facing);
+  const readingKey = useViewStore((s) => s.readingKey);
+  const night = useViewStore((s) => s.night);
   const zoomMode = useViewStore((s) => s.zoomMode);
   const setZoomRaw = useViewStore.setState;
   const tool = useViewStore((s) => s.tool);
@@ -60,87 +83,186 @@ export function PageStage() {
     return () => ro.disconnect();
   }, []);
 
-  // Fit modes derive the zoom from the viewport.
-  useLayoutEffect(() => {
-    if (!pages.length || !viewport.width || zoomMode === 'custom') return;
-    const maxW = Math.max(...pages.map((p) => p.width));
-    const current = pages[Math.min(currentPage, pages.length - 1)] ?? pages[0]!;
-    const usableW = viewport.width - PADDING * 2;
-    const usableH = viewport.height - PADDING * 2;
-    const next =
-      zoomMode === 'fit-width'
-        ? usableW / maxW
-        : Math.min(usableW / current.width, usableH / current.height);
-    if (Number.isFinite(next) && Math.abs(next - zoom) > 1e-3) {
-      setZoomRaw({ zoom: Math.min(8, Math.max(0.1, next)) });
-    }
-  }, [pages, viewport, zoomMode, currentPage, zoom, setZoomRaw]);
-
-  // Layout: page tops in CSS px.
-  const layout = useMemo(() => {
-    const tops: number[] = [];
-    let y = PADDING;
-    for (const p of pages) {
-      tops.push(y);
-      y += Math.round(p.height * zoom) + GAP;
-    }
-    return { tops, total: y - GAP + PADDING };
-  }, [pages, zoom]);
-
-  // Keep the same page anchored when the zoom changes.
+  const layout = useMemo(
+    () => layoutRows(pages, facing, zoom, viewport.width, pageMargins),
+    [pages, facing, zoom, viewport.width, pageMargins],
+  );
+  const restoredKey = useRef<string | null>(null);
+  const pendingRestore = useRef<ReturnType<typeof readReadingPosition>>(null);
   const anchor = useRef<{ page: number; fraction: number } | null>(null);
-  const prevZoom = useRef(zoom);
+  const previousLayout = useRef(layout);
+  const captureCurrent = useRef<() => void>(() => {});
+
+  // Restore preferences only once per file identity, after real measurement.
+  useLayoutEffect(() => {
+    if (
+      !readingKey ||
+      !pages.length ||
+      !viewport.width ||
+      !viewport.height ||
+      restoredKey.current === readingKey
+    )
+      return;
+    restoredKey.current = readingKey;
+    const saved = readReadingPosition(readingKey, pages.length);
+    anchor.current = null;
+    if (!saved && scrollerRef.current) {
+      scrollerRef.current.scrollTop = 0;
+      setScrollTop(0);
+    }
+    if (saved) {
+      pendingRestore.current = saved;
+      useViewStore.setState({
+        facing: saved.facing,
+        zoom: saved.zoom,
+        zoomMode: saved.zoomMode,
+        currentPage: saved.page,
+      });
+    }
+  }, [readingKey, pages.length, viewport.width, viewport.height]);
+
+  // Fit uses the same row geometry as virtualization, navigation and hit testing.
+  useLayoutEffect(() => {
+    const saved = pendingRestore.current;
+    // The restore above updates the store before this render's layout effects finish.
+    // Do not let the previous fit preferences overwrite the newly restored zoom.
+    if (
+      saved &&
+      (facing !== saved.facing || zoomMode !== saved.zoomMode || currentPage !== saved.page)
+    )
+      return;
+    if (!pages.length || !viewport.width || !viewport.height || zoomMode === 'custom') return;
+    const next = fitRows(pages, facing, zoomMode, viewport, currentPage, pageMargins);
+    if (Math.abs(next - zoom) > 1e-3) setZoomRaw({ zoom: next });
+  }, [pages, facing, viewport, zoomMode, currentPage, zoom, setZoomRaw, pageMargins]);
+
   useLayoutEffect(() => {
     const el = scrollerRef.current;
-    if (!el) return;
-    if (prevZoom.current !== zoom && anchor.current) {
-      const top = layout.tops[anchor.current.page] ?? 0;
-      const h = Math.round((pages[anchor.current.page]?.height ?? 0) * zoom);
-      el.scrollTop = top + anchor.current.fraction * h - viewport.height / 2;
-      setScrollTop(el.scrollTop);
+    if (!el || !viewport.width || !pages.length) return;
+    const saved = pendingRestore.current;
+    // Wait until restored preferences and derived fit zoom have reached the DOM.
+    if (saved) {
+      const expectedZoom =
+        saved.zoomMode === 'custom'
+          ? saved.zoom
+          : fitRows(pages, saved.facing, saved.zoomMode, viewport, saved.page, pageMargins);
+      if (
+        facing !== saved.facing ||
+        zoomMode !== saved.zoomMode ||
+        Math.abs(zoom - expectedZoom) > 1e-3
+      )
+        return;
+      const row = layout.rows[layout.rowForPage[saved.page] ?? 0]!;
+      el.scrollTop = Math.max(0, row.top + saved.fraction * row.height - PADDING);
+      pendingRestore.current = null;
+    } else if (previousLayout.current !== layout && anchor.current) {
+      const page = Math.min(pages.length - 1, anchor.current.page);
+      const row = layout.rows[layout.rowForPage[page] ?? 0]!;
+      el.scrollTop = Math.max(0, row.top + anchor.current.fraction * row.height - PADDING);
     }
-    prevZoom.current = zoom;
-  }, [zoom, layout, pages, viewport.height]);
+    previousLayout.current = layout;
+    setScrollTop(el.scrollTop);
+  }, [layout, pages, viewport, facing, zoom, zoomMode, pageMargins]);
+
+  useLayoutEffect(() => {
+    captureCurrent.current = () => {
+      const el = scrollerRef.current;
+      // The shell may detach the iframe before pagehide/disposal; its zero scroll is not reading.
+      if (
+        !el ||
+        !el.isConnected ||
+        !el.clientWidth ||
+        !el.clientHeight ||
+        !pages.length ||
+        !readingKey ||
+        restoredKey.current !== readingKey ||
+        pendingRestore.current
+      )
+        return;
+      const top = el.scrollTop + PADDING;
+      const row =
+        layout.rows.find((r) => top < r.top + r.height + 16) ??
+        layout.rows[layout.rows.length - 1]!;
+      const fraction = Math.max(0, Math.min(1, (top - row.top) / Math.max(1, row.height)));
+      anchor.current = { page: row.pages[0]!, fraction };
+      captureReadingPosition(readingKey, { ...anchor.current, zoom, zoomMode, facing });
+    };
+  }, [layout, pages.length, readingKey, zoom, zoomMode, facing]);
 
   const onScroll = useCallback(() => {
     const el = scrollerRef.current;
-    if (!el) return;
+    // Hiding/removing an iframe can emit a zero scroll before its final pagehide.
+    if (!el || !el.isConnected || !el.clientWidth || !el.clientHeight) return;
     setScrollTop(el.scrollTop);
+    captureCurrent.current();
   }, []);
 
-  // Current page = page whose box is nearest the viewport centre.
+  // Keep a requested second page selected while its shared row remains current.
   useEffect(() => {
-    if (!pages.length) return;
+    if (!pages.length || !viewport.height || pendingRestore.current) return;
     const centre = scrollTop + viewport.height / 2;
-    let best = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < pages.length; i++) {
-      const top = layout.tops[i] ?? 0;
-      const h = Math.round(pages[i]!.height * zoom);
-      const dist = centre < top ? top - centre : centre > top + h ? centre - (top + h) : 0;
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
+    let best = layout.rows[0]!;
+    let distance = Infinity;
+    for (const row of layout.rows) {
+      // Comment margins reserve layout space but are not part of the displayed paper.
+      const paperHeight = Math.max(
+        ...row.pages.map((page) => Math.round(pages[page]!.height * zoom)),
+      );
+      const next = Math.max(row.top - centre, centre - row.top - paperHeight, 0);
+      if (next < distance) {
+        best = row;
+        distance = next;
       }
     }
-    setCurrentPage(best);
-    const top = layout.tops[best] ?? 0;
-    const h = Math.max(1, Math.round(pages[best]!.height * zoom));
-    anchor.current = { page: best, fraction: (centre - top) / h };
-  }, [scrollTop, viewport.height, layout, pages, zoom, setCurrentPage]);
+    const selected = useViewStore.getState().currentPage;
+    if (!best.pages.includes(selected)) setCurrentPage(best.pages[0]!);
+    // Persist the row intersecting the viewport's top, not its centre.
+    const top = scrollTop + PADDING;
+    const row =
+      layout.rows.find((r) => top < r.top + r.height + 16) ?? layout.rows[layout.rows.length - 1]!;
+    const fraction = Math.max(0, Math.min(1, (top - row.top) / Math.max(1, row.height)));
+    anchor.current = { page: row.pages[0]!, fraction };
+    if (readingKey && restoredKey.current === readingKey)
+      captureReadingPosition(readingKey, { ...anchor.current, zoom, zoomMode, facing });
+  }, [
+    scrollTop,
+    viewport.height,
+    layout,
+    pages,
+    zoom,
+    zoomMode,
+    facing,
+    readingKey,
+    setCurrentPage,
+  ]);
 
-  // Programmatic navigation.
-  useEffect(() => {
-    // A freshly mounted stage (e.g. a tab brought back) must measure itself first.
+  useLayoutEffect(() => {
+    const flush = () => {
+      captureCurrent.current();
+      flushReadingPositions();
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
+
+  // Fractions belong to each displayed page, even when its partner is taller.
+  useLayoutEffect(() => {
     if (!scrollTarget || !viewport.width) return;
     const el = scrollerRef.current;
-    const top = layout.tops[scrollTarget.page];
+    const page = Math.max(0, Math.min(pages.length - 1, scrollTarget.page));
+    const top = layout.tops[page];
     if (el && top !== undefined) {
-      el.scrollTop = Math.max(0, top - PADDING);
+      el.scrollTop = Math.max(
+        0,
+        top + (scrollTarget.fraction ?? 0) * Math.round(pages[page]!.height * zoom) - PADDING,
+      );
       setScrollTop(el.scrollTop);
     }
     useViewStore.setState({ scrollTarget: null });
-  }, [scrollTarget, layout, viewport.width]);
+  }, [scrollTarget, layout, viewport.width, pages, zoom]);
 
   // Ctrl/⌘ + wheel zooms.
   useEffect(() => {
@@ -259,6 +381,13 @@ export function PageStage() {
     drag.current = null;
     setPanning(false);
   };
+  const onPointerCancel = () => {
+    // A browser-owned touch gesture can cancel a pointer before its intended release.
+    band.current = null;
+    setBandRect(null);
+    drag.current = null;
+    setPanning(false);
+  };
 
   const windowTop = scrollTop - viewport.height * NEAR_FACTOR;
   const windowBottom = scrollTop + viewport.height * (1 + NEAR_FACTOR);
@@ -270,8 +399,10 @@ export function PageStage() {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
       data-testid="page-stage"
+      tabIndex={0}
+      data-pdf-night={night}
       className={clsx(
         'relative h-full w-full overflow-auto bg-slate-300/70',
         tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
@@ -279,14 +410,26 @@ export function PageStage() {
       )}
     >
       {editing && <MarqueeSelector store={editorStore} />}
-      <div className="relative" style={{ height: layout.total, minWidth: '100%' }}>
+      <div
+        className="relative"
+        style={{ height: layout.total, width: layout.width, minWidth: '100%' }}
+      >
         {pages.map((info, i) => {
           const top = layout.tops[i] ?? 0;
           const h = Math.round(info.height * zoom);
           const visible = top + h >= scrollTop && top <= scrollTop + viewport.height;
           const active = top + h >= windowTop && top <= windowBottom;
           return (
-            <div key={info.index} className="absolute left-0 right-0" style={{ top }}>
+            <div
+              key={info.index}
+              className="absolute"
+              style={{
+                top,
+                left: layout.lefts[i],
+                width: Math.round(info.width * zoom),
+                height: h,
+              }}
+            >
               {bandRect && bandRect.page === info.index && (
                 <div
                   className={clsx(
@@ -296,7 +439,7 @@ export function PageStage() {
                       : 'border-blue-500 bg-blue-500/10',
                   )}
                   style={{
-                    left: `calc(50% - ${Math.round(info.width * zoom) / 2}px + ${bandRect.left}px)`,
+                    left: bandRect.left,
                     top: bandRect.top,
                     width: bandRect.width,
                     height: bandRect.height,
@@ -311,6 +454,7 @@ export function PageStage() {
                 priority={visible ? 0 : 1}
                 dpr={dpr}
                 editing={editing}
+                commentMargin={pageComments[i]}
               />
             </div>
           );

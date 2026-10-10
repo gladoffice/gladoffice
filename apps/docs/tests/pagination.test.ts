@@ -64,7 +64,7 @@ import {
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
 import { rowFillAttrs } from '@gladoffice/docs-core/editor/pagination-gaps'
-import { bodyWindowHeight, verticalPageCss } from '../src/renderer/components/PaginationPreview'
+import { bodyWindowHeight, verticalPageCss } from '../src/renderer/pagination-preview-model'
 
 const block = (top: number, height: number, extra?: Partial<BlockBox>): BlockBox => ({
   top,

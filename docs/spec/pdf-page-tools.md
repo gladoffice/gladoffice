@@ -1,0 +1,125 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PDF page tools
+
+This restores P10–P13 (PDF-128, PDF-130, PDF-132 and PDF-133) from
+[the PDF parity plan](pdf-parity-plan.md). Reverse and paper sizing change the
+current document through its existing operation/history pipeline. N-up and grid
+split open generated PDFs in new tabs, retaining the edited source. No operation
+rasterizes page content. UI integration belongs to the PDF host owner.
+
+## Reverse
+
+- `PDF Reverse reverses every page once while retaining bookmark and link targets`
+- `PDF Reverse undo restores the original order and flushed text edits`
+- `PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform`
+- `PDF Reverse leaves a one-page document and empty history unchanged`
+
+Reverse uses the existing page-tree permutation implementation, preserving page
+object identities. It applies to the whole document, independent of the selected
+thumbnails. The existing encrypted-reorder limitation remains explicit: failure
+leaves bytes, security, selection and history intact. It does not disable other
+encrypted-document operations.
+
+## Scale to paper
+
+- `PDF paper size scales and centers mixed rotated pages including nonzero box origins`
+- `PDF paper size transforms widget and annotation geometry with the page content`
+- `PDF paper size survives save and reopen with searchable text and exact undo`
+- `PDF paper size rejects invalid dimensions before changing any page`
+- `PDF paper size retains encryption and respects document modification permissions`
+
+All pages fit uniformly inside the selected paper dimensions, as displayed after
+rotation. Media and crop boxes describe the centered result. Text remains
+searchable and editable; annotations, widgets and page-link targets remain
+associated with their content. Annotation strokes and default text appearances
+scale consistently with their geometry. Existing paper presets and portrait/landscape
+choices are retained. A successful edit creates one undo entry.
+
+## N-up
+
+- `PDF N-up places 2 through 16 source pages in the selected traversal order`
+- `PDF N-up handles blank, mixed-size and rotated pages and a partially filled last sheet`
+- `PDF N-up preserves visible annotation and widget appearances as vector content`
+- `PDF N-up keeps selected button appearances and excludes invisible, hidden and non-viewable widgets`
+- `PDF N-up separators and saved page content match the preview without changing the source tab`
+
+The first displayed source page determines output sheet size; 2-up swaps its
+width and height. The grid uses two columns and one row for 2-up, otherwise
+ceil(sqrt(count)) columns and enough rows. Horizontal order runs left to right,
+then down; vertical order runs top to bottom, then right. Each source page is
+centered and uniformly fitted in its cell. Optional separators are document
+content, independent of chrome theme. A final partly occupied sheet retains the
+empty cells. Composed annotation/widget appearances remain visible; the original
+interactive fields remain available in the untouched source document.
+
+## Grid split
+
+- `PDF grid split produces 2, 4 or 9 pages per source page in displayed reading order`
+- `PDF grid split maps rotated offset crop boxes without losing vector text`
+- `PDF grid split opens its result while retaining the edited source document`
+- `PDF grid split preserves selected button appearances and excludes hidden widgets`
+- `PDF generated page tools remain cancellable through the busy overlay`
+- `PDF generated page tools retain source history and flush pending text into both output modes`
+
+Grid split copies and crops pages in displayed left-to-right, top-to-bottom order.
+It respects the effective crop box and rotation. Two cells divide the displayed
+page vertically; four and nine cells use square grids. The existing range/file
+Split command remains separate.
+
+Derived grid output keeps normal annotations. Widget appearances become vector
+page content before import, because PDFium page imports do not register their
+AcroForm field tree. It does not promise editable result fields. The dialog
+explains this boundary; the source retains its editable fields and exact bytes.
+Hidden and non-viewable fields do not become visible page content.
+
+## Dialog and operation lifetime
+
+- `PDF paper dialog submits every preset in portrait or landscape`
+- `PDF N-up dialog validates counts and previews the selected traversal`
+- `PDF grid dialog offers 2, 4 and 9 cells and explains form output`
+- `PDF page tool dialogs retain drafts and focus across live language changes`
+- `PDF page tool dialogs prevent duplicate submissions and abort canceled or stale work`
+- `PDF page tool dialogs retain drafts after a failed operation and permit a fresh retry`
+- `PDF busy page tool dialogs keep Cancel keyboard reachable and ignore IME Escape`
+- `PDF page tool dialogs trap Tab and restore focus without stealing external focus`
+- `PDF page tools cancel stale document work and recheck live permissions before committing or opening output`
+- `PDF page operations cancel after mutation or output reopen without changing source bytes or history`
+- `PDF page tool dialogs keep every field and action reachable on narrow RTL layouts`
+
+Dialogs use explicit live language, document identity, permission and host props.
+Escape and Cancel discard drafts. Invalid input cannot start an operation. A
+document replacement, disposal, canceled request or revoked permission prevents
+late mutation or generated-tab opening. Output operations flush pending edits
+through the existing authority and open through the shared generated-document
+host route; they do not substitute a download.
+
+`runDocumentOp` and `runBytesOp` accept an optional `assertCurrent` guard. They
+capture the source generation and document, recheck after asynchronous work and
+before serialization, and pass the guard into candidate-byte replacement. The
+replacement rechecks after reopening and returns the installed document receipt.
+Only the still-current receipt records history and dirtiness. A cancellation
+disposes the candidate without an error dialog or a new history entry.
+
+## Validation boundaries
+
+Engine tests reopen saved PDFs and inspect text, page boxes, geometry and
+annotation/field state. App tests exercise the real operation/history pipeline.
+Browser acceptance is authored separately and is only reported as verified after
+the integration owner's built-preview run. Copied GenOffice geometry retains its
+Apache-2.0 provenance; original wrappers and tests use Apache-2.0.
+
+## Host integration contract
+
+`PageToolsDialog` receives mode (`size`, `nup` or `grid`), live `lang`, a stable
+`documentKey`, `pageCount`, `firstPageSize`, live `canApply`, `onApply(request,
+signal): Promise<boolean>` and `onClose`. The host mounts it with `SvelteFeature`.
+`canApply` describes document validity and permissions; it must not include the
+operation's own busy state. The dialog prevents repeat submission, while the
+existing global busy overlay exposes cancellation during output generation.
+
+The host captures the opening document and routes size requests to
+`pageActions.scaleToPaper`, N-up to `pageActions.nup`, and grid requests to
+`pageActions.splitGrid`, passing that document, signal and a live permission
+callback. The dialog closes only after a successful current operation. Source
+replacement, permission loss and disposal invalidate pending results.

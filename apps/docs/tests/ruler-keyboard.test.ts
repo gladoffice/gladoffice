@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+// Modified by GladOffice: mount the native Svelte ruler while retaining all geometry and interaction assertions.
+import { flushSync } from 'svelte'
+import { mountSvelte } from './helpers/mount-svelte'
+import Ruler from '../src/web-svelte/Ruler.svelte'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type { Editor } from '@tiptap/core'
 import type { SectionSettings, TabStop } from '@gladoffice/docx-engine'
 import {
   MAX_RULER_INCHES,
-  Ruler,
   rulerDims,
   snapTabTwips,
   stableStopIds,
-} from '../src/renderer/components/Ruler'
-import { getLang, setModuleLang } from '../src/renderer/i18n/locale'
+} from '../src/renderer/ruler-model'
 import { setMeasurementUnit } from '../src/renderer/units'
 
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-
-const originalLang = getLang()
+beforeEach(() => setMeasurementUnit('in'))
 afterEach(() => {
-  setModuleLang(originalLang)
   setMeasurementUnit(null)
+})
+
+vi.mock('react', () => {
+  throw new Error('Ruler tests must mount native Svelte without React')
 })
 
 const section = (over: Partial<SectionSettings> = {}): SectionSettings => ({
@@ -45,24 +45,17 @@ function mount(
     isActive: () => true,
     getAttributes: () => ({ tabStops: JSON.stringify(stops) }),
   } as unknown as Editor
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root: Root = createRoot(container)
-  act(() => {
-    root.render(createElement(Ruler, { section: section(sectionOver), editor, onTabStopsChange }))
-  })
-  return {
-    container,
+  const view = mountSvelte(Ruler, {
+    lang: 'en',
+    section: section(sectionOver),
+    editor,
     onTabStopsChange,
-    cleanup: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
+  })
+  return { ...view, onTabStopsChange }
 }
 
 function keydown(el: Element, key: string, shift = false): void {
-  act(() => {
+  flushSync(() => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, shiftKey: shift }))
   })
 }
@@ -88,24 +81,18 @@ function mountLive(stops: TabStop[]): {
     isActive: () => true,
     getAttributes: () => ({ tabStops: JSON.stringify(current) }),
   } as unknown as Editor
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root: Root = createRoot(container)
-  const render = () => {
-    act(() => {
-      root.render(createElement(Ruler, { section: section(), editor, onTabStopsChange }))
-    })
-  }
-  render()
+  const view = mountSvelte(Ruler, {
+    lang: 'en',
+    section: section(),
+    editor,
+    onTabStopsChange,
+    revision: 0,
+  })
   return {
-    container,
-    render,
+    ...view,
+    render: () => view.update({ revision: view.props.revision! + 1 }),
     emitted: () => last,
-    marker: (i) => container.querySelector(`[data-ruler-stop="${i}"]`),
-    cleanup: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
+    marker: (i) => view.container.querySelector(`[data-ruler-stop="${i}"]`),
   }
 }
 
@@ -138,7 +125,6 @@ describe('rulerDims', () => {
 
 describe('Ruler keyboard operation', () => {
   it('exposes stops as sliders with accessible names', () => {
-    setModuleLang('en')
     setMeasurementUnit('cm')
     const { container, cleanup } = mount([{ pos: 1440, val: 'left' }])
     try {
@@ -265,4 +251,27 @@ describe('Ruler tab stop nudge across a neighbour', () => {
     const healed = stableStopIds(all, ['s0', 's2', 's2'], all)
     expect(new Set(healed).size).toBe(3)
   })
+})
+
+it('keeps the focused inherited stop when its move inserts a clear marker', () => {
+  const view = mountLive([{ pos: 1440, val: 'left', inherited: true }])
+  try {
+    const original = view.marker(0)!
+    original.focus()
+    keydown(original, 'ArrowRight', true)
+    expect(view.emitted()).toEqual([
+      { pos: 1440, val: 'clear' },
+      { pos: 2160, val: 'left' },
+    ])
+    view.render()
+    expect(view.marker(1)).toBe(original)
+    expect(document.activeElement).toBe(original)
+    keydown(original, 'ArrowRight')
+    expect(view.emitted()).toEqual([
+      { pos: 1440, val: 'clear' },
+      { pos: 2220, val: 'left' },
+    ])
+  } finally {
+    view.cleanup()
+  }
 })
