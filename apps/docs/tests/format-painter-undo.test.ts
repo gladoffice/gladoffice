@@ -3,7 +3,7 @@
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { applyPainterFormat, type PainterFormat } from '../src/renderer/components/Ribbon'
+import { applyPainterFormat, type PainterFormat } from '@gladoffice/docs-core/editor/format-painter'
 
 const para = (text: string) => ({
   type: 'docParagraph',
@@ -19,6 +19,24 @@ const HEADING: PainterFormat = {
 const types = (editor: Editor) => editor.state.doc.content.content.map((n) => n.type.name)
 
 describe('format painter undo grouping', () => {
+  it.each(['read-only', 'destroyed'])('does not brush a %s editor', (state) => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: { type: 'doc', content: [para('alpha one')] },
+      editorProps: { handleScrollToSelection: () => true },
+    })
+    const before = editor.getJSON()
+    if (state === 'destroyed') editor.destroy()
+    else editor.setEditable(false)
+    try {
+      expect(() => applyPainterFormat(editor, HEADING, 1, 6, 1)).not.toThrow()
+      if (!editor.isDestroyed) expect(editor.getJSON()).toEqual(before)
+    } finally {
+      editor.destroy()
+    }
+  })
+
   it('undoes quick strokes on neighbouring paragraphs one at a time', () => {
     const editor = new Editor({
       element: document.createElement('div'),

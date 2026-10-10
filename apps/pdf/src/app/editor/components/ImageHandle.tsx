@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import React from 'react';
 import { Rnd } from 'react-rnd';
 import type { ImageObjectSnapshot, PageRect } from '@/engine/text/types';
@@ -29,6 +29,7 @@ export function ImageHandle({
 }: ImageHandleProps) {
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const resizeDelta = useRef<{ width: number; height: number } | null>(null);
 
   // Map the image's raw-PDF AABB into display-PDF space (4 corners through the
   // transform, then min/max), then to CSS px.
@@ -45,8 +46,11 @@ export function ImageHandle({
   const dispMaxY = Math.max(...dispCorners.map((c) => c.y));
   const left = dispMinX * scale;
   const top = (pageHeight - dispMaxY) * scale;
-  const width = Math.max(8, (dispMaxX - dispMinX) * scale);
-  const height = Math.max(8, (dispMaxY - dispMinY) * scale);
+  const imageWidth = (dispMaxX - dispMinX) * scale;
+  const imageHeight = (dispMaxY - dispMinY) * scale;
+  // Keep small images selectable without treating the padded hit area as content.
+  const width = Math.max(8, imageWidth);
+  const height = Math.max(8, imageHeight);
 
   function cssToPdfBounds(
     leftCss: number,
@@ -83,6 +87,8 @@ export function ImageHandle({
   return (
     <Rnd
       size={{ width, height }}
+      minWidth={8}
+      minHeight={8}
       position={{ x: left, y: top }}
       disableDragging={locked}
       enableResizing={
@@ -101,19 +107,35 @@ export function ImageHandle({
         onSelect();
       }}
       onResizeStart={() => {
-        if (locked) return;
+        resizeDelta.current = null;
+        if (locked) return false;
         onSelect();
+      }}
+      onResize={(_e, _dir, _ref, delta) => {
+        resizeDelta.current = delta;
       }}
       onDragStop={(_, data) => {
         setDragging(false);
-        const next = cssToPdfBounds(data.x, data.y, width, height);
+        if (locked) return;
+        const delta = transform.invertVector((data.x - left) / scale, -(data.y - top) / scale);
+        const next = { ...b, x: b.x + delta.x, y: b.y + delta.y };
         const moved =
           Math.abs(next.x - image.bounds.x) > 0.01 || Math.abs(next.y - image.bounds.y) > 0.01;
         if (!moved) return;
         onTransformCommit(next);
       }}
-      onResizeStop={(_e, _dir, ref, _delta, position) => {
-        const next = cssToPdfBounds(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
+      onResizeStop={(_e, _dir, _ref, _delta, position) => {
+        // Rnd can retain its last resize delta across a subsequent no-move press.
+        // Only a resize callback from this gesture supplies a document change.
+        const delta = resizeDelta.current;
+        resizeDelta.current = null;
+        if (locked || !delta || (delta.width === 0 && delta.height === 0)) return;
+        const next = cssToPdfBounds(
+          position.x,
+          position.y,
+          imageWidth + delta.width,
+          imageHeight + delta.height,
+        );
         const changed =
           Math.abs(next.x - image.bounds.x) > 0.01 ||
           Math.abs(next.y - image.bounds.y) > 0.01 ||

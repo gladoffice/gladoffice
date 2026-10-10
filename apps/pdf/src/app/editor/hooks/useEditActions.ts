@@ -5,12 +5,10 @@ import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import { UngroupParagraphCommand } from '@/engine/text/commands/UngroupParagraphCommand';
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
-import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
 import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
-import { encodeRgbaAsPng } from '@/engine/text/util/externalImageEdit';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 import { useViewStore } from '@/app/stores/viewStore';
-import { getPlatform, IMAGE_FILTER } from '@/platform';
+import { exportSelectedImage } from '@/app/document/exportActions';
 
 const INSERTED_IMAGE_RATIO = 0.4;
 
@@ -91,19 +89,7 @@ export function useEditActions() {
   }, []);
 
   const extractSelectedImage = useCallback(async () => {
-    const doc = editorStore.document;
-    if (!doc) return;
-    const id = editorStore.selection.value.imageIds[0];
-    if (!id) return;
-    for (const page of doc.loadedPages()) {
-      const image = page.findImage(id);
-      if (!image) continue;
-      const pixels = readImageObjectPixels(doc, page.index, image.pdfiumObjPtr);
-      if (!pixels) return;
-      const png = await encodeRgbaAsPng(pixels);
-      await getPlatform().saveAs(`image-p${page.index + 1}.png`, png, [IMAGE_FILTER]);
-      return;
-    }
+    await exportSelectedImage();
   }, []);
 
   const replaceSelectedImage = useCallback(

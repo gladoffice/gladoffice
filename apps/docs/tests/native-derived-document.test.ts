@@ -1,0 +1,288 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { Blob as NodeBlob } from 'node:buffer'
+import { webcrypto } from 'node:crypto'
+import { URL as NodeURL } from 'node:url'
+import { flushSync } from 'svelte'
+import type { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
+import JSZip from 'jszip'
+import { buildBlankDocx } from '@gladoffice/docx-engine'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { mountEditor } from '../src/web/mount'
+
+const cleanups: (() => void | Promise<void>)[] = []
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const CURRENT_DOCUMENT = 'gladoffice:current-document'
+const bridge = () => (window as unknown as { __aidocs?: { editor: Editor } }).__aidocs
+
+beforeEach(() => {
+  localStorage.clear()
+  document.title = ''
+  // These are real in-memory browser APIs, so local source fetch stays real.
+  vi.stubGlobal('Blob', NodeBlob)
+  vi.stubGlobal('URL', NodeURL)
+  if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
+  vi.spyOn(globalThis, 'fetch')
+  vi.stubGlobal('desktop', undefined)
+  vi.stubGlobal('projectApi', undefined)
+  vi.stubGlobal('__gladofficeAiSessionVault', null)
+  vi.stubGlobal('CSS', { escape: (value: string) => value })
+  vi.stubGlobal('matchMedia', (media: string) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+    }),
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new EventTarget(), {
+      status: 'loaded',
+      ready: Promise.resolve(),
+      check: () => true,
+      load: async () => [],
+    }),
+  })
+  Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] })
+  Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => new DOMRect(),
+  })
+  Element.prototype.scrollTo ??= () => {}
+  Element.prototype.scrollIntoView ??= () => {}
+})
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
+  const urls = vi
+    .mocked(fetch)
+    .mock.calls.map(([input]) =>
+      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+    )
+  expect(urls.every((url) => url.startsWith('blob:nodedata:'))).toBe(true)
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+  delete (window as unknown as Record<string, unknown>).__aidocs
+  delete (window as unknown as Record<string, unknown>).__gladofficeControl
+})
+
+function context(file?: OfficeFile): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    openNew: vi.fn(),
+    platform: {
+      files: {
+        open: vi.fn(async () => []),
+        openHandles: vi.fn(async () => []),
+        save: vi.fn(async (saved) => saved),
+        export: vi.fn(async () => 'download' as const),
+        fromFile: vi.fn(),
+        get: vi.fn(),
+        recent: vi.fn(async () => []),
+        remove: vi.fn(),
+        lastSaveResult: vi.fn(),
+      },
+      settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
+      autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
+      clipboard: { readText: vi.fn(async () => ''), writeText: vi.fn() },
+      dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
+      subscribe: () => () => {},
+    },
+  }
+}
+async function source(): Promise<OfficeFile> {
+  const zip = await JSZip.loadAsync(await buildBlankDocx())
+  const xml = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    xml.replace('<w:p/>', '<w:p><w:r><w:t>Original document.</w:t></w:r></w:p>'),
+  )
+  zip.file('customXml/preserved.xml', '<extension>Preserve the original archive.</extension>')
+  return {
+    id: 'derived-source',
+    name: 'Source.docx',
+    mimeType: DOCX_MIME,
+    lastModified: 1234,
+    bytes: await zip.generateAsync({ type: 'uint8array' }),
+  }
+}
+async function open(options: { file?: OfficeFile | null; canDerive?: boolean } = {}) {
+  const ctx = context(options.file === null ? undefined : (options.file ?? (await source())))
+  if (options.canDerive === false) delete ctx.openNew
+  const target = document.body.appendChild(document.createElement('div'))
+  const blank = vi.fn()
+  window.addEventListener('gladoffice-new-request', blank)
+  cleanups.push(() => window.removeEventListener('gladoffice-new-request', blank))
+  const handle = await mountEditor(target, ctx)
+  const api = window.desktop
+  let disposed = false
+  const dispose = async () => {
+    if (disposed) return
+    disposed = true
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  }
+  cleanups.push(dispose)
+  const path = ctx.file ? `${ctx.file.id}/${ctx.file.name}` : CURRENT_DOCUMENT
+  return { ctx, target, handle, api, path, blank, dispose }
+}
+async function ready(view: Awaited<ReturnType<typeof open>>) {
+  const file = await view.handle.save()
+  await vi.waitFor(() => expect(bridge()?.editor.isDestroyed).toBe(false))
+  return { editor: bridge()!.editor, file }
+}
+function append(editor: Editor, text: string) {
+  flushSync(() =>
+    editor.view.dispatch(
+      closeHistory(editor.state.tr).insertText(text, editor.state.doc.content.size - 1),
+    ),
+  )
+}
+function copied(view: Awaited<ReturnType<typeof open>>) {
+  expect(view.ctx.openNew).toHaveBeenCalledOnce()
+  expect(view.blank).not.toHaveBeenCalled()
+  expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
+  expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
+  return vi.mocked(view.ctx.openNew!).mock.calls[0][0]
+}
+async function documentXml(file: OfficeFile) {
+  return (await JSZip.loadAsync(file.bytes)).file('word/document.xml')!.async('string')
+}
+
+it('Docs New Window derives a saved document without changing the source', async () => {
+  const view = await open()
+  const { editor, file } = await ready(view)
+  const titleCalls = vi.mocked(view.ctx.onTitle).mock.calls.length
+  await view.api.openNewTab(view.path)
+  const copy = copied(view)
+  expect(copy).toMatchObject({ name: file.name, mimeType: file.mimeType, bytes: file.bytes })
+  expect(copy.id).not.toBe(file.id)
+  expect(copy.id).toMatch(/^[0-9a-f-]{36}$/i)
+  expect(copy.bytes).not.toBe(file.bytes)
+  expect(copy.bytes).not.toBe(view.ctx.file!.bytes)
+  expect(bridge()!.editor).toBe(editor)
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  expect(vi.mocked(view.ctx.onTitle).mock.calls).toHaveLength(titleCalls)
+  expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false)
+  copy.bytes[0] ^= 0xff
+  expect(await view.handle.save()).toEqual(file)
+})
+
+it('Docs New Window includes unsaved edits and preserves source undo and dirty state', async () => {
+  const view = await open()
+  const { editor, file } = await ready(view)
+  append(editor, ' Unsaved edit.')
+  await view.api.openNewTab(view.path)
+  const copy = copied(view)
+  expect(copy.id).not.toBe(file.id)
+  expect(copy).toMatchObject({ name: file.name, mimeType: DOCX_MIME })
+  expect(await documentXml(copy)).toContain('Unsaved edit.')
+  expect(bridge()!.editor).toBe(editor)
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  const stillSource = await view.handle.save()
+  expect(stillSource).toMatchObject({ id: file.id, name: file.name, mimeType: file.mimeType })
+  expect(await documentXml(stillSource)).toContain('Unsaved edit.')
+  flushSync(() => expect(editor.commands.undo()).toBe(true))
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  flushSync(() => expect(editor.commands.redo()).toBe(true))
+  expect(editor.state.doc.textContent).toBe('Original document. Unsaved edit.')
+})
+
+it('Docs New Window copies a pathless edited document through an explicit sentinel', async () => {
+  const view = await open({ file: null })
+  const { editor, file } = await ready(view)
+  const titleCalls = vi.mocked(view.ctx.onTitle).mock.calls.length
+  append(editor, 'New unsaved content.')
+  await view.api.openNewTab(CURRENT_DOCUMENT)
+  const copy = copied(view)
+  expect(copy.id).not.toBe(file.id)
+  expect(copy.name).toBe(file.name)
+  expect(copy.mimeType).toBe(DOCX_MIME)
+  expect(await documentXml(copy)).toContain('New unsaved content.')
+  expect(editor.state.doc.textContent).toBe('New unsaved content.')
+  expect(bridge()!.editor).toBe(editor)
+  expect(vi.mocked(view.ctx.onTitle).mock.calls).toHaveLength(titleCalls)
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  const stillSource = await view.handle.save()
+  expect(stillSource).toMatchObject({ id: file.id, name: file.name, mimeType: file.mimeType })
+  expect(await documentXml(stillSource)).toContain('New unsaved content.')
+  flushSync(() => expect(editor.commands.undo()).toBe(true))
+  expect(editor.state.doc.textContent).toBe('')
+})
+
+it('Docs New Window preserves Markdown source format and exact untouched bytes', async () => {
+  const file = {
+    id: 'markdown-source',
+    name: 'Notes.md',
+    mimeType: 'text/markdown',
+    lastModified: 1234,
+    bytes: new TextEncoder().encode('\uFEFF# Heading\r\n\r\nOriginal Markdown.\r\n'),
+  }
+  const view = await open({ file })
+  await view.api.openNewTab(view.path)
+  const copy = copied(view)
+  expect(copy.id).not.toBe(file.id)
+  expect(copy).toMatchObject({ name: 'Notes.md', mimeType: 'text/markdown', bytes: file.bytes })
+  expect(copy.bytes).not.toBe(file.bytes)
+  copy.bytes[0] ^= 0xff
+  expect(await view.handle.save()).toEqual(file)
+})
+
+it('Docs New Window fails explicitly when the host cannot open derived documents', async () => {
+  const view = await open({ canDerive: false })
+  const { file } = await ready(view)
+  const result = await view.api.openNewTab(view.path).then(
+    () => null,
+    (error) => error,
+  )
+  expect.soft(result).toBeInstanceOf(Error)
+  expect.soft(view.blank).not.toHaveBeenCalled()
+  expect(await view.handle.save()).toEqual(file)
+  expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
+})
+
+it('Docs New Window cancels pending serialization and ignores stale callbacks after disposal', async () => {
+  const view = await open()
+  const { editor } = await ready(view)
+  append(editor, 'Pending copy.')
+  const pending = view.api.openNewTab(view.path).then(
+    () => undefined,
+    () => undefined,
+  )
+  await view.dispose()
+  await pending
+  await view.api.openNewTab(view.path).catch(() => {})
+  expect(view.ctx.openNew).not.toHaveBeenCalled()
+  expect(view.blank).not.toHaveBeenCalled()
+  expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
+})
+
+it.each([null, undefined])(
+  'Docs New Window keeps null and omitted arguments as blank-document commands (%s)',
+  async (argument) => {
+    const view = await open()
+    const { file } = await ready(view)
+    if (argument === undefined) await view.api.openNewTab()
+    else await view.api.openNewTab(argument)
+    expect(view.blank).toHaveBeenCalledOnce()
+    expect((view.blank.mock.calls[0][0] as CustomEvent).detail).toEqual({ kind: 'docs' })
+    expect(view.ctx.openNew).not.toHaveBeenCalled()
+    expect(await view.handle.save()).toEqual(file)
+  },
+)

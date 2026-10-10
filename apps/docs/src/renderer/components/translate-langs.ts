@@ -1,4 +1,4 @@
-import type { StringKey } from '../i18n/locale'
+import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 
 /**
  * Languages the AI backend can translate into, in the order both dropdowns

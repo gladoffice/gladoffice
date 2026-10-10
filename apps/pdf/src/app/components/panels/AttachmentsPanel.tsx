@@ -5,12 +5,12 @@ import {
   addAttachment,
   deleteAttachment,
   listAttachments,
-  readAttachment,
   type Attachment,
 } from '@/engine/pdfium/attachments';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { getPlatform } from '@/platform';
+import { exportAttachment } from '@/app/document/exportActions';
 
 function fmtSize(n: number): string {
   return n > 1024 * 1024
@@ -38,13 +38,7 @@ export function AttachmentsPanel() {
   };
   const save = async (a: Attachment) => {
     if (!doc) return;
-    const bytes = readAttachment(doc, a.index);
-    const ext = a.name.split('.').pop() ?? '';
-    await getPlatform().saveAs(
-      a.name,
-      bytes,
-      ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : undefined,
-    );
+    await exportAttachment(doc, a, revision);
   };
   const remove = (a: Attachment) =>
     void runDocumentOp('detach', (d) => deleteAttachment(d, a.index));

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: share framework-free gallery ordering, labels and preview styles.
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { CSSProperties } from 'react'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
 import type { StringKey, TFunc } from './i18n/locale'
 import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
@@ -184,9 +183,22 @@ export function styleLabel(info: Pick<StyleInfo, 'name'>, t: TFunc): string {
 }
 
 /** card preview: the style's resolved face, weight, slant, color and caps at gallery scale */
-export function stylePreviewCss(info: StyleInfo, docDefaults?: DocDefaults): CSSProperties {
+type PreviewCss = Partial<
+  Pick<
+    CSSStyleDeclaration,
+    | 'fontFamily'
+    | 'fontSize'
+    | 'fontStyle'
+    | 'textDecoration'
+    | 'fontVariant'
+    | 'textTransform'
+    | 'color'
+  >
+> & { fontWeight?: number }
+
+export function stylePreviewCss(info: StyleInfo, docDefaults?: DocDefaults): PreviewCss {
   const d = info.display ?? {}
-  const css: CSSProperties = {}
+  const css: PreviewCss = {}
   const face = d.fontAscii ?? d.font
   if (face) css.fontFamily = cssFontFamily(face)
   if (info.type === 'paragraph') {

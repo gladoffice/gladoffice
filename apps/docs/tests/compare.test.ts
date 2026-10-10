@@ -66,12 +66,9 @@ describe('editorBlockTexts', () => {
 it('compares the live unsaved document after picking the original DOCX', async () => {
   const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Saved</w:t></w:r></w:p>' })
   const parsed = await parseDocx(bytes)
-  vi.stubGlobal('desktop', {
-    openDocx: async () => ({ name: 'original.docx', dataUrl: 'test://original' }),
-  })
-  vi.stubGlobal('fetch', async () => ({ ok: true, arrayBuffer: async () => bytes.buffer }))
   const setCompareResult = vi.fn()
   const ctx = {
+    pickComparisonFile: async () => ({ name: 'original.docx', bytes }),
     doc: { parsed },
     editor: {
       getJSON: () => ({
@@ -127,4 +124,26 @@ describe('compareParagraphs', () => {
     expect(compareParagraphs([], ['x'])[0].kind).toBe('added')
     expect(compareParagraphs(['x'], [])[0].kind).toBe('removed')
   })
+})
+
+it('Docs Compare cancellation and picker failures preserve the document', async () => {
+  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Original</w:t></w:r></w:p>' })
+  const parsed = await parseDocx(bytes)
+  const ctx = {
+    editor: null,
+    doc: { parsed },
+    pickComparisonFile: vi.fn(async () => null),
+    setCompareResult: vi.fn(),
+    setStatus: vi.fn(),
+  } as unknown as ReviewContext
+  await compareWithFile(ctx)
+  expect(ctx.setCompareResult).not.toHaveBeenCalled()
+  expect(ctx.setStatus).not.toHaveBeenCalled()
+  ctx.pickComparisonFile = async () => {
+    throw new Error('Picker unavailable')
+  }
+  await compareWithFile(ctx)
+  expect(ctx.setStatus).toHaveBeenLastCalledWith(expect.stringContaining('Picker unavailable'))
+  expect(ctx.setCompareResult).not.toHaveBeenCalled()
+  expect(blockTexts(parsed.blocks)).toEqual(['Original'])
 })

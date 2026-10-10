@@ -1,12 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 
-const src = new URL('./src', import.meta.url).pathname;
+const src = fileURLToPath(new URL('./src', import.meta.url));
+const svelteRoot = dirname(createRequire(import.meta.url).resolve('svelte/package.json'));
 
 export default defineConfig({
   // component tests run the same React Compiler output as the app
-  plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })],
-  resolve: { alias: { '@': src } },
+  plugins: [svelte(), react({ babel: { plugins: ['babel-plugin-react-compiler'] } })],
+  resolve: {
+    alias: [
+      { find: /^svelte$/, replacement: join(svelteRoot, 'src/index-client.js') },
+      {
+        find: /^svelte\/reactivity$/,
+        replacement: join(svelteRoot, 'src/reactivity/index-client.js'),
+      },
+      { find: '@', replacement: src },
+    ],
+  },
   test: {
     projects: [
       {

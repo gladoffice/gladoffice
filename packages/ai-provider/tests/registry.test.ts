@@ -21,7 +21,11 @@ describe('provider registry', () => {
     for (const meta of AI_PROVIDERS) {
       expect(AI_PROVIDER_ADAPTERS[meta.id].meta).toBe(meta)
     }
-    expect(Object.keys(AI_PROVIDER_ADAPTERS).sort()).toEqual(AI_PROVIDERS.map((m) => m.id).sort())
+    expect(
+      Object.keys(AI_PROVIDER_ADAPTERS)
+        .filter((id) => id !== 'legacyCloud')
+        .sort(),
+    ).toEqual(AI_PROVIDERS.map((m) => m.id).sort())
   })
 
   it('keeps old hosted-provider settings recognizable but refuses every endpoint', () => {

@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice: moved core imports and direct Svelte Ribbon regression coverage.
 // Insert → Comment must start a new comment (not just toggle the pane), and it
 // follows the Review-tab gate: live under the comments-only restriction, dead
 // when a protection forbids commenting or there is nothing to anchor on.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
-import { Ribbon } from '../src/renderer/components/Ribbon'
-import { t } from '../src/renderer/i18n/locale'
-import { ribbonProps } from './helpers/ribbon-props'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import {
+  mountNativeRibbon,
+  stubRibbonResizeObserver,
+  type NativeRibbon,
+} from './helpers/native-ribbon'
 
 function makeEditor(): Editor {
   return new Editor({
@@ -26,47 +27,40 @@ function makeEditor(): Editor {
 
 describe('Insert → Comment', () => {
   let editor: Editor
-  let root: Root
+  let ribbon: NativeRibbon | undefined
   let container: HTMLElement
   const onNewComment = vi.fn()
 
   beforeEach(() => {
+    stubRibbonResizeObserver()
     editor = makeEditor()
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
   })
 
   afterEach(() => {
-    act(() => root.unmount())
-    container.remove()
+    ribbon?.dispose()
+    ribbon = undefined
+    vi.unstubAllGlobals()
     editor.destroy()
     onNewComment.mockClear()
   })
 
   function renderInsertTab(overrides: Record<string, unknown>) {
-    act(() =>
-      root.render(
-        createElement(Ribbon, {
-          ...ribbonProps(editor, computeFormatState(editor)),
-          onNewComment,
-          ...overrides,
-        }),
-      ),
-    )
+    if (ribbon) ribbon.render({ onNewComment, ...overrides })
+    else ribbon = mountNativeRibbon(editor, 'en', { onNewComment, ...overrides })
+    container = ribbon.container
     const insertTab = [...container.querySelectorAll<HTMLButtonElement>('.ribbon-tab')].find(
-      (b) => b.textContent === t('ribbonTabInsert'),
+      (b) => b.textContent === translate('en', 'ribbonTabInsert'),
     )!
-    act(() => insertTab.click())
+    flushSync(() => insertTab.click())
     return [...container.querySelectorAll<HTMLButtonElement>('button.rb-big')].find(
-      (b) => b.textContent === t('ribbonComment'),
+      (b) => b.textContent === translate('en', 'ribbonComment'),
     )!
   }
 
   it('starts a new comment when an anchor is available', () => {
     const btn = renderInsertTab({ canComment: true })
     expect(btn.disabled).toBe(false)
-    act(() => btn.click())
+    flushSync(() => btn.click())
     expect(onNewComment).toHaveBeenCalledTimes(1)
   })
 

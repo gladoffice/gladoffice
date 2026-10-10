@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/pt.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -87,6 +90,7 @@ export const pt = {
   appExportingPdf: 'Exportando PDF…',
   appExportingHtml: 'Exportando HTML…',
   appExportPdf: 'Exportar PDF',
+  appExportHtml: 'Exportar HTML…',
   appExportPdfFailed: 'Falha ao exportar PDF: {error}',
   appExportHtmlFailed: 'Falha ao exportar HTML: {error}',
   appPrintGroupFailed: 'falha ao imprimir o grupo de páginas',
@@ -113,6 +117,8 @@ export const pt = {
   appExportImagesProgress: 'Exportando {count} imagens…',
   appExportImagesDone: '{count} imagens exportadas para {dir}',
   appExportImagesFailed: 'Falha ao exportar imagens: {error}',
+  appExportImagesCanceled: 'Exportação de imagens cancelada',
+  appExportImages: 'Exportar páginas como imagens…',
   appMixedExportOpening:
     'Tamanhos de papel mistos: abrindo a visualização de paginação para exportar mesclando por página…',
   appSelectTextToComment: 'Selecione primeiro o texto a comentar',
@@ -167,6 +173,10 @@ export const pt = {
   appOpenReadOnly: 'Abrir como somente leitura',
   appProtectPwdOptional: 'Senha de proteção',
   appWrongPassword: 'Senha incorreta',
+  appProtectFailed: 'Não foi possível atualizar as configurações de proteção: {error}',
+  appPasswordFailed: 'Não foi possível verificar a senha: {error}',
+  appProtectPasswordUnavailable:
+    'A criptografia por senha não está disponível para este documento.',
   appCompareFailed: 'Falha na comparação: {error}',
   appCompareResult: 'Resultados da comparação',
   appCompareWithPrefix: 'Comparado com ',
@@ -304,13 +314,13 @@ export const pt = {
   appTabBar: 'Barra',
   appTabClear: 'Limpar',
   appAiSettings: 'Configurações de IA',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Verificando…',
   appLoggedIn: 'Conectado',
   appLoggedInEmail: 'Conectado: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Aguardando login no navegador…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Modelo',
   appCut: 'Recortar',
   appCopy: 'Copiar',
@@ -519,4 +529,37 @@ export const pt = {
   appUpdateStyleTip: 'Atualizar este estilo com a seleção atual (gravado de volta em styles.xml)',
   appNewStyleFromSelection: 'Novo estilo a partir da seleção atual',
   appStyleNamePlaceholder: 'Nome do estilo',
+  // Markdown block controls
+  appMdBlockStyle: 'Estilo de bloco',
+  appMdText: 'Texto',
+  appMdCodeBlock: 'Bloco de código',
+  appMdInlineCode: 'Código em linha',
+  appMdTaskList: 'Lista de tarefas',
+  appMdTaskToggle: 'Marcar/desmarcar tarefa',
+  appMdDivider: 'Separador',
+  appMdSlashMenu: 'Inserir bloco',
+  appMdNoResults: 'Nenhum comando correspondente',
+  appMdBlockActions: 'Arrastar para mover ou abrir as ações do bloco',
+  appMdAddBelow: 'Adicionar abaixo',
+  appMdDuplicate: 'Duplicar bloco',
+  appMdMoveUp: 'Mover bloco para cima',
+  appMdMoveDown: 'Mover bloco para baixo',
+  appMdDelete: 'Excluir bloco',
+  appMdOpenUnsupported:
+    'Este documento Markdown contém conteúdo que o Docs não pode preservar. Abra-o no Code & Text.',
+  appMdSaveUnsupported:
+    'Esta edição não pode ser salva como Markdown. Desfaça-a ou exporte uma cópia do Word.',
+  appMdImportWarning:
+    'Parte do conteúdo Markdown é exibida como espaços reservados. Seu código-fonte é preservado ao salvar.',
+  appDocsFormatOpenUnsupported:
+    'Não foi possível abrir este formato de documento. Detalhes: {details}',
+  appDocsFormatSaveUnsupported:
+    'Este documento não pode ser salvo em seu formato de origem. Detalhes: {details}',
+  appDocsFormatWarning: 'Notas sobre a conversão de formato: {details}',
+  appDocsConverterUnavailable:
+    'Este formato precisa do conversor de documentos, que não está disponível nesta versão.',
+  appDocsConverterDownload: 'Baixando o conversor de documentos… {percent}',
+  appDocsConverterStart: 'Iniciando o conversor de documentos…',
+  appDocsConverterConvert: 'Convertendo o documento… {percent}',
+  appDocsConverterCancelled: 'A conversão do documento foi cancelada.',
 } satisfies Record<keyof typeof zh, string>

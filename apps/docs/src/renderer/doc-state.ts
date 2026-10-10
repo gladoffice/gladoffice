@@ -11,6 +11,9 @@ export type HfVariantKey = 'headerFirst' | 'footerFirst' | 'headerEven' | 'foote
 export type HfVariantsState = Record<HfVariantKey, HeaderFooter | null>
 export type HfView = 'default' | 'first' | 'even'
 
+/** Document rendering modes shared by the canvas and both UIs. */
+export type ViewMode = 'print' | 'web' | 'outline'
+
 export const EMPTY_HF_VARIANTS: HfVariantsState = {
   headerFirst: null,
   footerFirst: null,

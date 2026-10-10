@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice: fail closed without safe Form APIs; real nested round trips are tested separately.
 import { describe, it, expect } from 'vitest';
 import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
 import { Page } from '@/engine/text/model/Page';
@@ -178,6 +179,62 @@ function makeCommand(jpegBytes?: Uint8Array): ReplaceImageCommand {
 }
 
 describe('ReplaceImageCommand', () => {
+  it('PDF image replacement changes pixels and affine placement in one undo step', () => {
+    const page = pageWithImage();
+    const fake = fakePdfium([7, OLD_PTR, 9]);
+    const doc = fakeDoc(fake, page);
+    const matrix = { a: 0, b: 60, c: -40, d: 0, e: 280, f: 70 };
+    const cmd = new ReplaceImageCommand({
+      pageIndex: 0,
+      imageId: 'img1',
+      image: REPLACEMENT,
+      matrix,
+    });
+    cmd.apply(doc);
+    const replacement = page.images[0].pdfiumObjPtr;
+    expect(page.images[0].matrix).toEqual(matrix);
+    expect(page.images[0].bounds).toEqual({ x: 240, y: 70, width: 40, height: 60 });
+    expect(fake.objs).toEqual([7, replacement, 9]);
+    cmd.revert(doc);
+    expect(page.images[0].matrix).toEqual(ROTATED);
+    expect(page.images[0].bounds).toEqual(BOX);
+    expect(fake.objs).toEqual([7, OLD_PTR, 9]);
+    cmd.apply(doc);
+    expect(page.images[0].matrix).toEqual(matrix);
+    expect(fake.objs).toEqual([7, replacement, 9]);
+    expect(fake.newImageObjs).toBe(1);
+  });
+
+  it('nested replacement fails without a Form-preserving backend instead of lifting a corrupt overlay', () => {
+    const page = pageWithImage();
+    page.images[0].containerPtr = 77;
+    const fake = fakePdfium([7, 77, 9]);
+    expect(() => makeCommand().apply(fakeDoc(fake, page))).toThrow();
+    expect(fake.objs).toEqual([7, 77, 9]);
+    expect(page.images[0].pdfiumObjPtr).toBe(OLD_PTR);
+    expect(page.images[0].containerPtr).toBe(77);
+    expect(page.dirty).toBe(false);
+    expect(fake.newImageObjs).toBe(0);
+  });
+
+  it('image replacement rolls back pixels when writing its affine matrix fails', () => {
+    const page = pageWithImage();
+    const fake = fakePdfium([7, OLD_PTR, 9]);
+    let writes = 0;
+    Object.assign(fake.module, {
+      FPDFImageObj_SetMatrix: () => false,
+      // The first write belongs to the embed helper; the second sets the crop.
+      FPDFPageObj_SetMatrix: () => ++writes === 1,
+    });
+    makeCommand().apply(fakeDoc(fake, page));
+    expect(fake.objs).toEqual([7, OLD_PTR, 9]);
+    expect(page.images[0].pdfiumObjPtr).toBe(OLD_PTR);
+    expect(page.images[0].matrix).toEqual(ROTATED);
+    expect(page.needsGenerateContent).toBe(false);
+    expect(fake.destroyed).toHaveLength(1);
+    expect(fake.destroyed).not.toContain(OLD_PTR);
+  });
+
   it('keeps the existing placement matrix exactly, whatever the new pixel ratio', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);
@@ -191,13 +248,16 @@ describe('ReplaceImageCommand', () => {
     expect(img.bounds).toEqual(BOX);
   });
 
-  it("puts the replacement back in the old object's z-order slot", () => {
-    const page = pageWithImage();
-    const fake = fakePdfium([7, OLD_PTR, 9]);
-    makeCommand().apply(fakeDoc(fake, page));
+  it.each([true, false])(
+    "puts the replacement back in the old object's z-order slot with indexed insertion %s",
+    (insertAtIndex) => {
+      const page = pageWithImage();
+      const fake = fakePdfium([7, OLD_PTR, 9], { insertAtIndex });
+      makeCommand().apply(fakeDoc(fake, page));
 
-    expect(fake.objs).toEqual([7, page.images[0].pdfiumObjPtr, 9]);
-  });
+      expect(fake.objs).toEqual([7, page.images[0].pdfiumObjPtr, 9]);
+    },
+  );
 
   it('detaches the old object WITHOUT destroying it, so undo is not a use-after-free', () => {
     const page = pageWithImage();

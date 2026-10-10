@@ -60,7 +60,7 @@ interface EditorContext {
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
 }
 interface EditorHandle {
-  save(): Promise<OfficeFile> // serialize only; the shell writes the file
+  save(options?: { background?: boolean }): Promise<OfficeFile> // serialize only; the shell writes the file
   saved?(file: OfficeFile): void // the shell wrote it, perhaps under a new name
   dispose(): void
   focus?(): void
@@ -70,6 +70,20 @@ interface EditorHandle {
   agent?: AgentSurface // see ai.md
 }
 ```
+
+Both iframe and in-page hosts forward the serialization request's `background`
+flag to `save`. Only `true` identifies a recovery capture; `false` or omission
+identifies a user save. Editors can avoid retaining persistence receipts for
+recovery, which must not replace a pending user-save receipt. Existing editors
+that implement `save()` without arguments remain compatible. Capturing either
+kind does not acknowledge persistence or alter the shell's error handling.
+
+Acceptance criteria:
+
+- `editor capture forwards background recovery without acknowledging persistence`
+- `editor capture forwards explicit and omitted user-save purposes`
+- `editor capture supports existing zero-argument saves`
+- `editor capture preserves serialization failures for the host`
 
 - **Svelte editors** (Code & Text, Design, Web & App, new Slides, and later Docs and
   Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from

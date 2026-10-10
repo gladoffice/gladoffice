@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { flushSync, mount, unmount } from 'svelte'
+import { buildBlankDocx, DEFAULT_SECTION, parseDocx } from '@gladoffice/docx-engine'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { mountPagination, type PaginationContext } from '../src/renderer/pagination-controller'
+import Pagination from '../src/web-svelte/Pagination.svelte'
+
+vi.mock('react', () => {
+  throw new Error('Pagination must load without React')
+})
+
+const disposals: (() => void)[] = []
+const editors: Editor[] = []
+const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts')
+const originalRangeRects = Object.getOwnPropertyDescriptor(Range.prototype, 'getClientRects')
+let fonts: EventTarget
+let fontsReady: { promise: Promise<FontFaceSet>; resolve: (value: FontFaceSet) => void }
+let parsed: Awaited<ReturnType<typeof parseDocx>>
+
+beforeAll(async () => {
+  parsed = await parseDocx(await buildBlankDocx())
+})
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  fonts = new EventTarget()
+  let resolve!: (value: FontFaceSet) => void
+  const promise = new Promise<FontFaceSet>((done) => {
+    resolve = done
+  })
+  fontsReady = { promise, resolve }
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(fonts, { status: 'loading', ready: fontsReady.promise }),
+  })
+  // jsdom has no layout. Each paragraph is one measured line in this fixture.
+  Object.defineProperty(Range.prototype, 'getClientRects', {
+    configurable: true,
+    value(this: Range) {
+      const node = this.commonAncestorContainer
+      const element = node instanceof Element ? node : node.parentElement
+      const paragraph = element?.closest('p')
+      return paragraph ? [paragraph.getBoundingClientRect()] : []
+    },
+  })
+})
+
+afterEach(() => {
+  for (const dispose of disposals.splice(0)) dispose()
+  for (const editor of editors.splice(0)) editor.destroy()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+  if (originalFonts) Object.defineProperty(document, 'fonts', originalFonts)
+  else Reflect.deleteProperty(document, 'fonts')
+  if (originalRangeRects)
+    Object.defineProperty(Range.prototype, 'getClientRects', originalRangeRects)
+  else Reflect.deleteProperty(Range.prototype, 'getClientRects')
+  document.body.replaceChildren()
+})
+
+const paragraph = (text: string) => ({
+  type: 'docParagraph',
+  content: [{ type: 'text', text }],
+})
+
+async function fixture(count: number) {
+  const scroller = document.body.appendChild(document.createElement('div'))
+  scroller.className = 'editor-scroll'
+  const wrap = scroller.appendChild(document.createElement('div'))
+  wrap.className = 'page-wrap'
+  const editor = new Editor({
+    element: wrap.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: Array.from({ length: count }, (_, i) => paragraph(`Page ${i + 1}`)),
+    },
+  })
+  editors.push(editor)
+  const pm = editor.view.dom
+  const rect = (top: number, height: number) => new DOMRect(0, top, 624, height)
+  vi.spyOn(scroller, 'getBoundingClientRect').mockImplementation(() => rect(0, 500))
+  vi.spyOn(pm, 'getBoundingClientRect').mockImplementation(() =>
+    rect(0, pm.children.length * 500 + 192),
+  )
+  const onMeasure = vi.fn()
+  const measureSingleFlow = <T>(element: HTMLElement, fn: () => T): T => {
+    onMeasure()
+    for (const [index, child] of [...element.children].entries()) {
+      if (child instanceof HTMLElement && child.tagName === 'P') {
+        child.getBoundingClientRect = () => rect(96 + index * 500, 500)
+      }
+    }
+    return fn()
+  }
+  const context = {
+    scroller,
+    editor,
+    doc: { parsed, filePath: null, fileName: 'Pages.docx', hash: '' },
+    section: DEFAULT_SECTION,
+    sections: [],
+    zoom: 100,
+    canvasTop: 96,
+    effTopSingle: 96,
+    effBottomSingle: 96,
+    viewMode: 'print',
+    readMode: false,
+    hasVertical: false,
+    colMode: 'none',
+    mirrorMargins: false,
+    titlePg: false,
+    evenOddHf: false,
+    delSectBreaks: undefined,
+    endnoteItems: [],
+    hfSections: [],
+    pendingWatermarkImage: null,
+    watermarkDirty: false,
+    singleFirstContentH: undefined,
+    singleHfPx: { headerPx: 0, footerPx: 0 },
+    comments: [],
+    measureSingleFlow,
+    hfHeightsOf: () => [],
+    colGeomsFor: (geoms) => geoms,
+    blockMetaOf: () => undefined,
+    pageFootnotesOf: (_blocks, slices) => slices.map(() => []),
+    hfResolveAt: () => ({ value: null, owner: 0 }),
+    editNote: vi.fn(),
+    setPageInfo: vi.fn(),
+    setLastPageNo: vi.fn(),
+    setEndnotesAreaTop: vi.fn(),
+    setGapNoteIds: vi.fn(),
+    setHfMeasureEpoch: vi.fn(),
+    pageLayoutRef: { current: null },
+    locateCaretPageRef: { current: vi.fn() },
+    dirtyRef: { current: false },
+    marginHandlersRef: { current: {} },
+  } satisfies PaginationContext
+  return {
+    context: context as PaginationContext,
+    editor,
+    scroller,
+    measureSingleFlow: onMeasure,
+    setHfMeasureEpoch: context.setHfMeasureEpoch,
+  }
+}
+
+it('Docs pagination measures the owning editor and preserves page slices after edits', async () => {
+  const other = await fixture(1)
+  const own = await fixture(3)
+  const original = other.editor.getJSON()
+  disposals.push(mountPagination(own.context))
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(3)
+  expect(
+    own.context.pageLayoutRef.current?.blocks.every((block) =>
+      own.editor.view.dom.contains(block.el ?? null),
+    ),
+  ).toBe(true)
+  expect(other.editor.view.dom.querySelector('.page-gap')).toBeNull()
+  own.editor.commands.setContent({ type: 'doc', content: [paragraph('Edited page')] })
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(1)
+  expect(own.editor.getText()).toBe('Edited page')
+  expect(other.editor.getJSON()).toEqual(original)
+})
+
+it('Docs pagination disposes listeners, timers and late font callbacks', async () => {
+  const own = await fixture(3)
+  const dispose = mountPagination(own.context)
+  disposals.push(dispose)
+  own.editor.commands.insertContent('Pending edit')
+  fonts.dispatchEvent(new Event('loadingdone'))
+  dispose()
+  const measurements = own.measureSingleFlow.mock.calls.length
+  const lastPage = vi.mocked(own.context.setLastPageNo).mock.calls.length
+  const pageInfo = vi.mocked(own.context.setPageInfo).mock.calls.length
+  fontsReady.resolve(document.fonts)
+  fonts.dispatchEvent(new Event('loadingdone'))
+  own.scroller.dispatchEvent(new Event('scroll'))
+  own.editor.commands.insertContent('After disposal')
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(own.measureSingleFlow).toHaveBeenCalledTimes(measurements)
+  expect(own.context.setLastPageNo).toHaveBeenCalledTimes(lastPage)
+  expect(own.context.setPageInfo).toHaveBeenCalledTimes(pageInfo)
+  expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+})
+
+it('Docs Svelte pagination shares canvas layout and releases it on disposal', async () => {
+  const own = await fixture(3)
+  const instance = mount(Pagination, { target: own.scroller, props: { context: own.context } })
+  flushSync()
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(3)
+  own.editor.commands.setContent({ type: 'doc', content: [paragraph('One remaining page')] })
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(1)
+  await unmount(instance)
+  const measurements = own.measureSingleFlow.mock.calls.length
+  fontsReady.resolve(document.fonts)
+  fonts.dispatchEvent(new Event('loadingdone'))
+  own.editor.commands.insertContent('After unmount')
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(own.measureSingleFlow).toHaveBeenCalledTimes(measurements)
+  expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+})

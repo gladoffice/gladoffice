@@ -30,13 +30,6 @@
       "@gladoffice/ui/*": ["../ui/src/*"]
     }
   },
-  // ambient declarations travel with the sources gladoffice reuses: package module shims and the
-  // window globals the docs core references
-  "include": [
-    "src",
-    "tests",
-    "../pdf2docx/src/bidi-js.d.ts",
-    "../pptx-ops/src/raw.d.ts",
-    "../docs-core/src/env.d.ts"
-  ]
+  // Ambient module shims travel with the source packages the CLI reuses.
+  "include": ["src", "tests", "../pdf2docx/src/bidi-js.d.ts", "../pptx-ops/src/raw.d.ts"]
 }

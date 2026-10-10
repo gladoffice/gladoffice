@@ -1,25 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
-import { describe, expect, it, vi } from 'vitest'
-import { act, createElement, useState } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+// Modified by GladOffice: verify stable native controls, live callbacks and document-derived state without React hooks.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
 import { cachedByDoc } from '../src/renderer/doc-cache'
-import { shallowEqual, useShallowStable, useStableCallbacks } from '../src/renderer/use-stable'
 import {
   computeFormatState,
   EMPTY_FORMAT_STATE,
-  type RibbonFormatState,
 } from '../src/renderer/components/ribbon-format-state'
-import { Ribbon } from '../src/renderer/components/Ribbon'
-import { CommentsPanel } from '../src/renderer/components/CommentsPanel'
-// spy on a function the ribbon home tab calls on every render → precise re-render detector
-vi.mock('@gladoffice/docs-core/font-list', { spy: true })
-import { fontFamiliesFor } from '@gladoffice/docs-core/font-list'
+import Ribbon from '../src/web-svelte/Ribbon.svelte'
+import CommentsPanel from '../src/web-svelte/CommentsPanel.svelte'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { ribbonProps } from './helpers/ribbon-props'
+import { act, render, nativeRoot, nativeRootEnvironment } from './helpers/native-test-ui'
+
+vi.mock('react', () => {
+  throw new Error('Render isolation must exercise native Svelte components')
+})
+beforeEach(nativeRootEnvironment)
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 function makeEditor(): Editor {
   return new Editor({
@@ -37,14 +41,6 @@ function makeEditor(): Editor {
       ],
     },
   })
-}
-
-function mount(element: React.ReactElement): { root: Root; container: HTMLElement } {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(element))
-  return { root, container }
 }
 
 describe('cachedByDoc', () => {
@@ -65,54 +61,6 @@ describe('cachedByDoc', () => {
   })
 })
 
-describe('shallowEqual / useShallowStable', () => {
-  it('compares own enumerable fields with Object.is', () => {
-    expect(shallowEqual({ a: 1, b: null }, { a: 1, b: null })).toBe(true)
-    expect(shallowEqual({ a: 1 }, { a: 2 })).toBe(false)
-    expect(shallowEqual({ a: 1 }, { a: 1, b: 1 })).toBe(false)
-    const o = {}
-    expect(shallowEqual({ a: o }, { a: o })).toBe(true)
-    expect(shallowEqual({ a: {} }, { a: {} })).toBe(false)
-  })
-
-  it('keeps the previous reference while values are equal', () => {
-    const seen: Array<Record<string, unknown>> = []
-    let setInput: (v: Record<string, unknown>) => void = () => {}
-    function Probe() {
-      const [input, set] = useState<Record<string, unknown>>({ a: 1 })
-      setInput = set
-      seen.push(useShallowStable(input))
-      return null
-    }
-    const { root } = mount(createElement(Probe))
-    act(() => setInput({ a: 1 }))
-    act(() => setInput({ a: 2 }))
-    expect(seen[1]).toBe(seen[0])
-    expect(seen[2]).not.toBe(seen[0])
-    expect(seen[2]).toEqual({ a: 2 })
-    act(() => root.unmount())
-  })
-})
-
-describe('useStableCallbacks', () => {
-  it('returns stable identities that dispatch into the latest closure', () => {
-    const bundles: Array<{ get: () => number }> = []
-    let bump: () => void = () => {}
-    function Probe() {
-      const [n, setN] = useState(0)
-      bump = () => setN((v) => v + 1)
-      bundles.push(useStableCallbacks({ get: () => n }))
-      return null
-    }
-    const { root } = mount(createElement(Probe))
-    act(() => bump())
-    expect(bundles[1]).toBe(bundles[0])
-    expect(bundles[1].get).toBe(bundles[0].get)
-    expect(bundles[1].get()).toBe(1)
-    act(() => root.unmount())
-  })
-})
-
 describe('computeFormatState', () => {
   it('returns the shared empty state without an editor', () => {
     expect(computeFormatState(null)).toBe(EMPTY_FORMAT_STATE)
@@ -125,7 +73,9 @@ describe('computeFormatState', () => {
     editor.commands.setTextSelection(8)
     const b = computeFormatState(editor)
     expect(a).not.toBe(b)
-    expect(shallowEqual(a, b)).toBe(true)
+    expect(
+      Object.keys(a).every((key) => Object.is(a[key as keyof typeof a], b[key as keyof typeof b])),
+    ).toBe(true)
     editor.destroy()
   })
 
@@ -141,7 +91,7 @@ describe('computeFormatState', () => {
     editor.commands.setTextSelection(28) // inside the bold run
     const bold = computeFormatState(editor)
     expect(bold.bold).toBe(true)
-    expect(shallowEqual(plain, bold)).toBe(false)
+    expect(bold).not.toEqual(plain)
 
     editor.commands.setTextSelection(21) // inside the heading
     const heading = computeFormatState(editor)
@@ -178,49 +128,106 @@ describe('computeFormatState', () => {
   })
 })
 
-/* ---- memoized ribbon: full-prop smoke render + skip on unchanged formatState ---- */
-
 const noop = () => {}
 
-describe('Ribbon render isolation', () => {
-  it('is wrapped in React.memo', () => {
-    expect((Ribbon as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'))
+function ribbonView(editor: Editor, onFind = noop) {
+  return render(Ribbon, {
+    ...ribbonProps(editor, computeFormatState(editor)),
+    lang: 'en',
+    onFind,
+    pickImage: async () => null,
+    windowCommands: {
+      openNew: async () => {},
+      list: async () => [],
+      focus: async () => {},
+    },
   })
+}
 
-  it('skips re-render when formatState and callbacks are unchanged', () => {
+describe('Ribbon render isolation', () => {
+  it('preserves the focused font draft and control identity across equal prop updates', async () => {
     const editor = makeEditor()
     editor.commands.setTextSelection(3)
-    const fs1 = computeFormatState(editor)
-    editor.commands.setTextSelection(28)
-    const fsBold = computeFormatState(editor)
-
-    const renders = () => vi.mocked(fontFamiliesFor).mock.calls.length
-    let bump: () => void = () => {}
-    let setFs: (fs: RibbonFormatState) => void = () => {}
-    const base = ribbonProps(editor, fs1)
-    function Host() {
-      const [, setTick] = useState(0)
-      const [fs, set] = useState(fs1)
-      bump = () => setTick((t) => t + 1)
-      setFs = set
-      return createElement(Ribbon, { ...base, formatState: fs })
-    }
-    const { root, container } = mount(createElement(Host))
-    expect(container.querySelector('.ribbon')).not.toBeNull()
-    const afterMount = renders()
-    expect(afterMount).toBeGreaterThan(0)
-
-    act(() => bump()) // parent re-render, identical props: memo must bail out
-    expect(renders()).toBe(afterMount)
-
-    act(() => setFs(fsBold)) // format actually changed: ribbon re-renders
-    expect(renders()).toBeGreaterThan(afterMount)
-    expect(container.querySelector('.rb-icon.active')).not.toBeNull()
-
-    act(() => root.unmount())
+    const view = ribbonView(editor)
+    const input = view.container.querySelector<HTMLInputElement>(
+      `input[aria-label="${translate('en', 'ribbonFontFamilyTip')}"]`,
+    )!
+    act(() => {
+      input.focus()
+      input.value = 'Draft family'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const selection = editor.state.selection.toJSON()
+    view.rerender({ ...view.props, formatState: { ...view.props.formatState } })
+    expect(view.container.querySelector('input')).toBe(input)
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe('Draft family')
+    expect(editor.state.selection.toJSON()).toEqual(selection)
+    await view.unmount()
     editor.destroy()
   })
+
+  it('retains controls while reflecting changed formatting state', async () => {
+    const editor = makeEditor()
+    editor.commands.setTextSelection(3)
+    const view = ribbonView(editor)
+    const bold = view.container.querySelector<HTMLButtonElement>(
+      `button[aria-label="${translate('en', 'ribbonBoldTip')}"]`,
+    )!
+    expect(bold.classList.contains('active')).toBe(false)
+    editor.commands.setTextSelection(28)
+    view.rerender({ formatState: computeFormatState(editor) })
+    expect(
+      view.container.querySelector(`button[aria-label="${translate('en', 'ribbonBoldTip')}"]`),
+    ).toBe(bold)
+    expect(bold.classList.contains('active')).toBe(true)
+    await view.unmount()
+    editor.destroy()
+  })
+
+  it('dispatches existing controls into the latest callback', async () => {
+    const editor = makeEditor()
+    const first = vi.fn()
+    const latest = vi.fn()
+    const view = ribbonView(editor, first)
+    const find = [...view.container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (button) => button.dataset.tip === translate('en', 'ribbonFindTip'),
+    )!
+    view.rerender({ onFind: latest })
+    act(() => find.click())
+    expect(first).not.toHaveBeenCalled()
+    expect(latest).toHaveBeenCalledOnce()
+    expect(find.isConnected).toBe(true)
+    await view.unmount()
+    editor.destroy()
+  })
+
+  it('native document caret updates preserve ribbon inputs and report current marks', async () => {
+    const view = await nativeRoot()
+    const editor = view.controller.editor
+    editor.commands.setContent(makeEditorContent())
+    act(() => editor.commands.setTextSelection(3))
+    const input = view.container.querySelector<HTMLInputElement>(
+      `input[aria-label="${translate('en', 'ribbonFontFamilyTip')}"]`,
+    )!
+    const before = editor.state.doc
+    act(() => editor.commands.setTextSelection(8))
+    expect(
+      view.container.querySelector(`input[aria-label="${translate('en', 'ribbonFontFamilyTip')}"]`),
+    ).toBe(input)
+    expect(view.controller.formatState.bold).toBe(false)
+    act(() => editor.commands.setTextSelection(28))
+    expect(view.controller.formatState.bold).toBe(true)
+    expect(editor.state.doc).toBe(before)
+  })
 })
+
+function makeEditorContent() {
+  const editor = makeEditor()
+  const content = editor.getJSON()
+  editor.destroy()
+  return content
+}
 
 describe('CommentsPanel anchor scan', () => {
   it('shows anchor text collected in a single DOM pass', () => {
@@ -235,22 +242,22 @@ describe('CommentsPanel anchor scan', () => {
     document.body.appendChild(pm)
 
     const comments = [{ id: 'c1', author: 'A', text: 'note', done: false }]
-    const { root, container } = mount(
-      createElement(CommentsPanel, {
-        comments: comments as never,
-        docNode: editor.state.doc,
-        composing: false,
-        onSubmitNew: noop,
-        onReply: noop,
-        onEdit: noop,
-        onResolve: noop,
-        onCancelNew: noop,
-        onDelete: noop,
-        onClose: noop,
-      }),
-    )
+    const { unmount, container } = render(CommentsPanel, {
+      lang: 'en',
+      anchorRoot: pm,
+      comments: comments as never,
+      docNode: editor.state.doc,
+      composing: false,
+      onSubmitNew: noop,
+      onReply: noop,
+      onEdit: noop,
+      onResolve: noop,
+      onCancelNew: noop,
+      onDelete: noop,
+      onClose: noop,
+    })
     expect(container.querySelector('.comment-anchor')?.textContent).toContain('anchored text')
-    act(() => root.unmount())
+    void unmount()
     pm.remove()
     editor.destroy()
   })

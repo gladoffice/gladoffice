@@ -61,7 +61,9 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     cssWidth = ((size.width - margin * 2) * 4) / 3,
     cssHeight = ((size.height - margin * 2) * 4) / 3;
   const frame = document.createElement('iframe');
-  frame.setAttribute('sandbox', 'allow-same-origin');
+  // WebKit needs scripts enabled for the trusted renderer's nested frame callbacks.
+  // Input scripts are removed by sanitization and forbidden by htmlDocument's CSP.
+  frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${cssWidth}px;height:${cssHeight}px;border:0;pointer-events:none`;
   let doc: PdfDocument | undefined;

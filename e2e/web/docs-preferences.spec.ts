@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+async function openDocument(page: Page) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Preferences target</w:t></w:r></w:p>' })
+  await dropFile(
+    page,
+    'Preferences.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  await expect(content).toHaveText('Preferences target')
+  return { frame, content }
+}
+
+test('Docs preferences browser changes units without dirtying document content', async ({
+  page,
+}) => {
+  const { frame, content } = await openDocument(page)
+  const before = await content.innerHTML()
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Preferences', exact: true })
+  const unit = dialog.getByRole('combobox')
+  await expect(unit).toBeFocused()
+  await expect(unit.locator('option')).toHaveCount(5)
+  for (const value of ['in', 'cm', 'mm', 'pt', 'pi']) {
+    await unit.selectOption(value)
+    await expect
+      .poll(() =>
+        frame.locator('body').evaluate(() => localStorage.getItem('aidocs.measurementUnit')),
+      )
+      .toBe(value)
+  }
+  await unit.press('Shift+Tab')
+  await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(unit).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
+  await expect(unit).toHaveValue('pi')
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  expect(await content.innerHTML()).toBe(before)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
+test('Docs shortcuts browser filters and restores editor focus', async ({ page }) => {
+  const { frame, content } = await openDocument(page)
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+/')
+  const dialog = frame.getByRole('dialog', { name: 'Keyboard Shortcuts', exact: true })
+  const search = dialog.getByRole('searchbox', { name: 'Search shortcuts', exact: true })
+  await expect(search).toBeFocused()
+  await search.fill('F9')
+  await expect(dialog.locator('.sc-row')).toHaveCount(2)
+  await search.fill('  PAGE BREAK ')
+  await expect(dialog.locator('.sc-row')).toHaveCount(1)
+  await search.fill('does-not-exist')
+  await expect(dialog.locator('.sc-row')).toHaveCount(0)
+  await expect(dialog.locator('.sc-empty')).toBeVisible()
+  await search.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(content).toBeFocused()
+  await page.keyboard.press('ControlOrMeta+/')
+  await expect(search).toHaveValue('')
+  await expect(dialog.locator('.sc-group')).toHaveCount(7)
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(content).toBeFocused()
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
+test('Docs AutoCorrect browser saves rules and paste defaults across reopening', async ({
+  page,
+}) => {
+  const { frame, content } = await openDocument(page)
+  const open = async () => {
+    await frame.getByTestId('ribbon-paste-menu').click()
+    await frame.getByRole('menuitem', { name: 'Set Default Paste…', exact: true }).click()
+  }
+  await open()
+  const dialog = frame.getByRole('dialog', { name: 'AutoCorrect Options', exact: true })
+  const checks = dialog.getByRole('checkbox')
+  await expect(checks).toHaveCount(6)
+  await expect(dialog.getByRole('radio')).toHaveCount(3)
+  await checks.nth(0).locator('..').click()
+  await checks.nth(5).locator('..').click()
+  await dialog.getByRole('radio').nth(2).locator('..').click()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+  await open()
+  await expect(checks.nth(0)).not.toBeChecked()
+  await expect(checks.nth(5)).toBeChecked()
+  await expect(dialog.getByRole('radio').nth(2)).toBeChecked()
+  await dialog.getByRole('button', { name: 'Restore Defaults', exact: true }).click()
+  for (let index = 0; index < 5; index++) await expect(checks.nth(index)).toBeChecked()
+  await expect(checks.nth(5)).not.toBeChecked()
+  await expect(dialog.getByRole('radio').nth(0)).toBeChecked()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(content).toHaveText('Preferences target')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})

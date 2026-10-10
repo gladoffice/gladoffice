@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/he.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -82,6 +85,7 @@ export const he = {
   appExportingPdf: 'מייצא PDF…',
   appExportingHtml: 'מייצא HTML…',
   appExportPdf: 'ייצוא PDF',
+  appExportHtml: 'ייצוא HTML…',
   appExportPdfFailed: 'ייצוא PDF נכשל: {error}',
   appExportHtmlFailed: 'ייצוא HTML נכשל: {error}',
   appPrintGroupFailed: 'הדפסת קבוצת העמודים נכשלה',
@@ -107,6 +111,8 @@ export const he = {
   appExportImagesProgress: 'מייצא {count} תמונות…',
   appExportImagesDone: '{count} תמונות יוצאו אל {dir}',
   appExportImagesFailed: 'ייצוא התמונות נכשל: {error}',
+  appExportImagesCanceled: 'ייצוא התמונות בוטל',
+  appExportImages: 'ייצוא עמודים כתמונות…',
   appMixedExportOpening:
     'גודלי נייר מעורבים: נפתחת תצוגה מקדימה של עימוד לייצוא עם איחוד לפי עמודים…',
   appSelectTextToComment: 'תחילה סמנו את הטקסט שעליו תרצו להעיר',
@@ -159,6 +165,9 @@ export const he = {
   appOpenReadOnly: 'פתיחה לקריאה בלבד',
   appProtectPwdOptional: 'סיסמת הגנה',
   appWrongPassword: 'סיסמה שגויה',
+  appProtectFailed: 'לא ניתן לעדכן את הגדרות ההגנה: {error}',
+  appPasswordFailed: 'לא ניתן לאמת את הסיסמה: {error}',
+  appProtectPasswordUnavailable: 'הצפנה באמצעות סיסמה אינה זמינה למסמך זה.',
   appCompareFailed: 'ההשוואה נכשלה: {error}',
   appCompareResult: 'תוצאות השוואה',
   appCompareWithPrefix: 'בהשוואה ל-',
@@ -295,13 +304,13 @@ export const he = {
   appTabBar: 'קו',
   appTabClear: 'נקה',
   appAiSettings: 'הגדרות AI',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'בודק…',
   appLoggedIn: 'מחובר',
   appLoggedInEmail: 'מחובר: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'ממתין להתחברות בדפדפן…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'מודל',
   appCut: 'גזירה',
   appCopy: 'העתקה',
@@ -510,4 +519,32 @@ export const he = {
   appUpdateStyleTip: 'עדכון סגנון זה לפי הקטע המסומן הנוכחי (נכתב חזרה אל styles.xml)',
   appNewStyleFromSelection: 'סגנון חדש מהקטע המסומן הנוכחי',
   appStyleNamePlaceholder: 'שם הסגנון',
+  // Markdown block controls
+  appMdBlockStyle: 'סגנון בלוק',
+  appMdText: 'טקסט',
+  appMdCodeBlock: 'בלוק קוד',
+  appMdInlineCode: 'קוד בשורה',
+  appMdTaskList: 'רשימת משימות',
+  appMdTaskToggle: 'שינוי מצב המשימה',
+  appMdDivider: 'קו מפריד',
+  appMdSlashMenu: 'הוספת בלוק',
+  appMdNoResults: 'אין פקודות תואמות',
+  appMdBlockActions: 'גררו להזזה או פתחו את פעולות הבלוק',
+  appMdAddBelow: 'הוספה מתחת',
+  appMdDuplicate: 'שכפול בלוק',
+  appMdMoveUp: 'הזזת בלוק למעלה',
+  appMdMoveDown: 'הזזת בלוק למטה',
+  appMdDelete: 'מחיקת בלוק',
+  appMdOpenUnsupported:
+    'מסמך Markdown זה מכיל תוכן ש-Docs אינו יכול לשמר. פתחו אותו ב-Code & Text.',
+  appMdSaveUnsupported: 'לא ניתן לשמור עריכה זו כ-Markdown. בטלו אותה או ייצאו עותק Word.',
+  appMdImportWarning: 'חלק מתוכן Markdown מוצג כמצייני מיקום. המקור שלו נשמר בעת השמירה.',
+  appDocsFormatOpenUnsupported: 'לא ניתן היה לפתוח פורמט מסמך זה. פרטים: {details}',
+  appDocsFormatSaveUnsupported: 'לא ניתן לשמור מסמך זה בפורמט המקור שלו. פרטים: {details}',
+  appDocsFormatWarning: 'הערות על המרת פורמט: {details}',
+  appDocsConverterUnavailable: 'פורמט זה דורש את ממיר המסמכים, שאינו זמין בגרסה זו.',
+  appDocsConverterDownload: 'מוריד את ממיר המסמכים… {percent}',
+  appDocsConverterStart: 'מפעיל את ממיר המסמכים…',
+  appDocsConverterConvert: 'ממיר את המסמך… {percent}',
+  appDocsConverterCancelled: 'המרת המסמך בוטלה.',
 } satisfies Record<keyof typeof zh, string>

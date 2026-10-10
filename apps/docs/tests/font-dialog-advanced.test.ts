@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: test the framework-free font dialog model without its React adapter.
 /**
  * Font dialog Advanced tab and effects: the docTextStyle attrs it writes round-trip
  * to the run model (both directions) and untouched fields stay out of the patch.
@@ -15,7 +15,7 @@ import {
   fontTabAttrs,
   selectionRanges,
   setTextStyleWithScale,
-} from '../src/renderer/components/FontDialog'
+} from '../src/renderer/font-dialog-model'
 import { blocksToPmDoc, inlineToRuns, runsToInline } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 

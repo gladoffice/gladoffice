@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Imprimer…",
-    "properties": "Propriétés…"
+    "properties": "Propriétés…",
+    "cjkRegion": "Formes des glyphes CJK",
+    "cjkAuto": "Automatique",
+    "cjkSC": "Chinois simplifié",
+    "cjkTC": "Chinois traditionnel",
+    "cjkJP": "Japonais"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Signets",
       "links": "Liens",
       "attachments": "Pièces jointes",
-      "compress": "Compresser"
+      "compress": "Compresser",
+      "reverse": "Inverser les pages",
+      "pageSize": "Adapter au format papier",
+      "nup": "Plusieurs pages par feuille",
+      "splitGrid": "Diviser en grille"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normale (150 dpi)",
       "high": "Haute (300 dpi)",
       "hint": "Les pages sont converties en images puis transmises à la boîte de dialogue d'impression du système.",
-      "submit": "Imprimer…"
+      "submit": "Imprimer…",
+      "permissionDenied": "Ce document n’autorise pas l’impression.",
+      "highQualityDenied": "Ce document autorise uniquement l’impression à 150 DPI ou moins."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Écrire une réponse…",
     "delete": "Supprimer",
     "author": "Auteur",
-    "contents": "Commentaire"
+    "contents": "Commentaire",
+    "marginLabel": "Commentaires de la page",
+    "edit": "Modifier le commentaire",
+    "saveFailed": "Le commentaire n’a pas pu être enregistré. Votre brouillon est toujours ici.",
+    "unnamedThread": "Ce commentaire importé n’a pas d’identifiant persistant. Vous pouvez le lire ici."
   },
   "find": {
     "placeholder": "Rechercher dans le document…",
@@ -619,7 +634,10 @@
     "clear": "Effacer",
     "saved": "Signatures enregistrées",
     "use": "Utiliser cette signature",
-    "place": "Placer la signature"
+    "place": "Placer la signature",
+    "blackAndWhite": "Noir et blanc",
+    "fillField": "Ajouter une signature visuelle",
+    "visualHint": "Cela place une marque visuelle dans le champ. Le PDF n’est pas signé numériquement."
   },
   "forms": {
     "signatureHint": "Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.",
@@ -641,6 +659,24 @@
     "none": "aucun",
     "delete": "Supprimer le champ",
     "imported": "{{count}} champ(s) rempli(s)",
+    "fill": {
+      "group": "Remplir le formulaire",
+      "previous": "Champ précédent",
+      "next": "Champ suivant",
+      "finish": "Terminer la saisie",
+      "progress": "{{current}} / {{total}}",
+      "check": "Coche",
+      "cross": "Croix",
+      "complete": "Tous les champs obligatoires sont remplis.",
+      "missing_one": "Remplissez {{count}} champ obligatoire.",
+      "missing_other": "Remplissez {{count}} champs obligatoires.",
+      "missing_zero": "Remplissez {{count}} champ obligatoire.",
+      "missing_two": "Remplissez {{count}} champs obligatoires.",
+      "missing_few": "Remplissez {{count}} champs obligatoires.",
+      "missing_many": "Remplissez {{count}} champs obligatoires.",
+      "rejected": "La valeur du champ n’a pas été acceptée. Corrigez-la avant de terminer.",
+      "unavailable": "Ce formulaire ne peut pas être rempli pour le moment."
+    },
     "scripts": {
       "hint": "Exécute les scripts de calcul et de validation de ce formulaire. Ils tournent dans un bac à sable isolé, avec des limites de temps et de mémoire, et uniquement tant que cette option est activée.",
       "none": "Ce document ne contient aucun script de calcul ni de validation.",
@@ -651,6 +687,13 @@
       "rangeMin": "La valeur doit être supérieure ou égale à {{min}}.",
       "rangeMax": "La valeur doit être inférieure ou égale à {{max}}.",
       "error": "Erreur de script dans le champ « {{field}} » : {{message}}"
+    },
+    "xfa": {
+      "title": "Formulaire XFA",
+      "openMessage": "Ce PDF contient un formulaire XFA. GladOffice ne prend en charge que les champs AcroForm ; les champs XFA risquent de ne pas s’afficher ou fonctionner correctement.",
+      "saveTitle": "Enregistrer ce formulaire XFA ?",
+      "saveMessage": "L’enregistrement de ce PDF risque de perdre les données du formulaire XFA. Conservez une copie du fichier original avant de continuer.",
+      "continueSave": "Enregistrer quand même"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Page {{page}} sur {{total}}",
     "scannedNotice": "La plupart des pages sont des images numérisées ; elles restent des images dans le nouveau fichier. Lancez d’abord l’OCR pour obtenir du texte modifiable.",
     "noImages": "Aucune image trouvée"
+  },
+  "imageTools": {
+    "crop": "Recadrer l’image",
+    "cutout": "Supprimer l’arrière-plan",
+    "opacity": "Opacité de l’image",
+    "cropHint": "Faites glisser les poignées de recadrage ou utilisez les touches fléchées. Enter applique ; Escape annule.",
+    "preview": "Aperçu de l’image",
+    "cropSelection": "Zone de recadrage",
+    "topLeft": "Poignée de recadrage en haut à gauche",
+    "topRight": "Poignée de recadrage en haut à droite",
+    "bottomLeft": "Poignée de recadrage en bas à gauche",
+    "bottomRight": "Poignée de recadrage en bas à droite",
+    "tolerance": "Tolérance",
+    "opacityValue": "Opacité",
+    "unavailable": "Cette image ne peut plus être modifiée. Sélectionnez-la à nouveau et réessayez."
+  },
+  "pageTools": {
+    "paperHint": "Adapte les {{count}} pages au format de papier choisi.",
+    "nupHint": "Place les {{count}} pages sur de nouvelles feuilles.",
+    "perSheet": "Pages par feuille",
+    "direction": "Ordre des pages",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "separator": "Afficher les lignes de séparation",
+    "countError": "Saisissez un nombre entier de 2 à 16.",
+    "gridHint": "Divise chacune des {{count}} pages en une grille.",
+    "perPage": "Pages par page source",
+    "splitCount": "1 en {{count}}",
+    "openResult": "Ouvrir le résultat",
+    "preview": "Aperçu de la disposition",
+    "orientation": "Orientation",
+    "portrait": "Portrait",
+    "landscape": "Paysage",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Dans le résultat, les champs de formulaire deviennent du contenu de page. Le document source conserve ses champs modifiables."
+  },
+  "view": {
+    "resizeSidebar": "Redimensionner la barre latérale",
+    "night": "Affichage nocturne",
+    "collapseRibbon": "Réduire le ruban",
+    "expandRibbon": "Développer le ruban",
+    "facingPages": "Pages en vis-à-vis",
+    "headingOutline": "Titres"
   }
 }

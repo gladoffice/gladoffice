@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: guarded annotation operations and undoable imported thread identity.
 /** Annotation mutations through the document pipeline, plus a per-revision read cache. */
 import {
   addReply,
   createAnnotation,
   deleteAnnotation,
+  ensureAnnotationThreadNames,
   readAnnotations,
   updateAnnotation,
   type AnnotationInfo,
@@ -12,7 +15,7 @@ import {
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 
 const cache = new Map<string, AnnotationInfo[]>();
 let cachedDoc: PdfDocument | null = null;
@@ -57,14 +60,62 @@ export function rgbToHex(c: { r: number; g: number; b: number } | null): string 
 }
 
 export const annotationActions = {
+  /** Promote an imported /IRT component in one history step before margin editing. */
+  async ensureName(
+    pageIndex: number,
+    index: number,
+    guard: DocumentOpGuard = {},
+  ): Promise<string | null> {
+    const state = useDocumentStore.getState();
+    if (!state.doc || state.doc.isDisposed) return null;
+    const target = pageAnnotations(state.doc, pageIndex, state.pageRevisions[pageIndex] ?? 0).find(
+      (a) => a.index === index,
+    );
+    if (!target || target.flags & (64 | 128)) return null;
+    if (target.name) {
+      try {
+        guard.assertCurrent?.();
+        return target.name;
+      } catch {
+        return null;
+      }
+    }
+    let name = '';
+    const ok = await runDocumentOp(
+      'annotate',
+      (doc) => {
+        name = ensureAnnotationThreadNames(doc, pageIndex, index);
+      },
+      guard,
+    );
+    if (!ok || !name) return null;
+    const current = useDocumentStore.getState();
+    const found =
+      current.doc &&
+      pageAnnotations(current.doc, pageIndex, current.pageRevisions[pageIndex] ?? 0).find(
+        (a) => a.name === name,
+      );
+    if (found) useAnnotationStore.getState().select({ pageIndex, index: found.index, name });
+    return found ? name : null;
+  },
+
   /** Create and select the new annotation. */
-  async create(pageIndex: number, spec: AnnotationSpec, select = true): Promise<boolean> {
+  async create(
+    pageIndex: number,
+    spec: AnnotationSpec,
+    select = true,
+    guard: DocumentOpGuard = {},
+  ): Promise<boolean> {
     const author = useAnnotationStore.getState().author;
     let name = '';
-    const ok = await runDocumentOp('annotate', (doc) => {
-      const idx = createAnnotation(doc, pageIndex, { author, ...spec });
-      name = readAnnotations(doc, pageIndex, true).find((a) => a.index === idx)?.name ?? '';
-    });
+    const ok = await runDocumentOp(
+      'annotate',
+      (doc) => {
+        const idx = createAnnotation(doc, pageIndex, { author, ...spec });
+        name = readAnnotations(doc, pageIndex, true).find((a) => a.index === idx)?.name ?? '';
+      },
+      guard,
+    );
     if (ok && select && name) {
       const doc = useDocumentStore.getState().doc;
       const revision = useDocumentStore.getState().pageRevisions[pageIndex] ?? 0;
@@ -76,21 +127,43 @@ export const annotationActions = {
     return ok;
   },
 
-  update(pageIndex: number, index: number, patch: AnnotationPatch): Promise<boolean> {
-    return runDocumentOp('annotate', (doc) => updateAnnotation(doc, pageIndex, index, patch));
+  update(
+    pageIndex: number,
+    index: number,
+    patch: AnnotationPatch,
+    guard: DocumentOpGuard = {},
+  ): Promise<boolean> {
+    return runDocumentOp(
+      'annotate',
+      (doc) => updateAnnotation(doc, pageIndex, index, patch),
+      guard,
+    );
   },
 
-  async remove(pageIndex: number, index: number): Promise<boolean> {
-    const ok = await runDocumentOp('annotate', (doc) => deleteAnnotation(doc, pageIndex, index));
+  async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
+    const ok = await runDocumentOp(
+      'annotate',
+      (doc) => deleteAnnotation(doc, pageIndex, index),
+      guard,
+    );
     if (ok) useAnnotationStore.getState().select(null);
     return ok;
   },
 
-  reply(pageIndex: number, index: number, contents: string): Promise<boolean> {
+  reply(
+    pageIndex: number,
+    index: number,
+    contents: string,
+    guard: DocumentOpGuard = {},
+  ): Promise<boolean> {
     const author = useAnnotationStore.getState().author;
-    return runDocumentOp('annotate', (doc) => {
-      addReply(doc, pageIndex, index, contents, author);
-    });
+    return runDocumentOp(
+      'annotate',
+      (doc) => {
+        addReply(doc, pageIndex, index, contents, author);
+      },
+      guard,
+    );
   },
 };
 

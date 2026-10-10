@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+// Modified by GladOffice: mount the native Svelte ruler while retaining all geometry and interaction assertions.
+import { flushSync } from 'svelte'
+import { mountSvelte } from './helpers/mount-svelte'
+import { setMeasurementUnit } from '../src/renderer/units'
+import Ruler from '../src/web-svelte/Ruler.svelte'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type { Editor } from '@tiptap/core'
 import type { SectionSettings } from '@gladoffice/docx-engine'
 import {
-  Ruler,
   applyIndentDrag,
   clampMarginDrag,
   cssLengthToTwips,
@@ -14,15 +15,16 @@ import {
   snapIndentTwips,
   type BodyBounds,
   type ParagraphIndents,
-} from '../src/renderer/components/Ruler'
-import { getLang, setModuleLang } from '../src/renderer/i18n/locale'
+} from '../src/renderer/ruler-model'
 
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-
-const originalLang = getLang()
+beforeEach(() => setMeasurementUnit('in'))
 afterEach(() => {
-  setModuleLang(originalLang)
+  setMeasurementUnit(null)
   vi.restoreAllMocks()
+})
+
+vi.mock('react', () => {
+  throw new Error('Ruler tests must mount native Svelte without React')
 })
 
 const section: SectionSettings = {
@@ -152,42 +154,28 @@ function mount(
     getAttributes: () => attrs,
     ...editorOver,
   } as unknown as Editor
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root: Root = createRoot(container)
-  act(() => {
-    root.render(
-      createElement(Ruler, {
-        section,
-        editor,
-        onTabStopsChange: vi.fn(),
-        onIndentsChange: props.indents ? onIndentsChange : undefined,
-        onMarginsChange: props.margins ? onMarginsChange : undefined,
-      }),
-    )
+  const view = mountSvelte(Ruler, {
+    lang: 'en',
+    section,
+    editor,
+    onTabStopsChange: vi.fn(),
+    onIndentsChange: props.indents ? onIndentsChange : undefined,
+    onMarginsChange: props.margins ? onMarginsChange : undefined,
   })
-  return {
-    container,
-    onIndentsChange,
-    onMarginsChange,
-    cleanup: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
+  return { ...view, onIndentsChange, onMarginsChange }
 }
 
 const marker = (container: HTMLElement, label: string) =>
   container.querySelector(`[aria-label="${label}"]`) as HTMLElement
 
 function keydown(el: Element, key: string, shift = false): void {
-  act(() => {
+  flushSync(() => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, shiftKey: shift }))
   })
 }
 
 function mouse(type: string, target: EventTarget, clientX: number, altKey = false): void {
-  act(() => {
+  flushSync(() => {
     target.dispatchEvent(
       new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 10, altKey }),
     )
@@ -196,7 +184,6 @@ function mouse(type: string, target: EventTarget, clientX: number, altKey = fals
 
 describe('Ruler indent and margin handles', () => {
   it('renders the four markers at the paragraph indents and the margin handles', () => {
-    setModuleLang('en')
     const m = mount({ indentLeft: 720, indentFirstLine: -360, indentRight: 0 })
     expect(marker(m.container, 'First Line Indent').getAttribute('aria-valuenow')).toBe('1800')
     expect(marker(m.container, 'Hanging Indent').getAttribute('aria-valuenow')).toBe('2160')
@@ -208,19 +195,21 @@ describe('Ruler indent and margin handles', () => {
   })
 
   it('arrow keys nudge markers on the 1/16 inch grid, Shift by half an inch', () => {
-    setModuleLang('en')
     const m = mount({ indentLeft: 720, indentFirstLine: -360 })
     keydown(marker(m.container, 'First Line Indent'), 'ArrowRight')
-    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentFirstLine: -270 })
+    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentFirstLine: -270 }, expect.anything())
     keydown(marker(m.container, 'Hanging Indent'), 'ArrowRight', true)
-    expect(m.onIndentsChange).toHaveBeenLastCalledWith({
-      indentLeft: 1440,
-      indentFirstLine: -1080,
-    })
+    expect(m.onIndentsChange).toHaveBeenLastCalledWith(
+      {
+        indentLeft: 1440,
+        indentFirstLine: -1080,
+      },
+      expect.anything(),
+    )
     keydown(marker(m.container, 'Left Indent'), 'ArrowLeft')
-    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentLeft: 630 })
+    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentLeft: 630 }, expect.anything())
     keydown(marker(m.container, 'Right Indent'), 'ArrowLeft', true)
-    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentRight: 720 })
+    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentRight: 720 }, expect.anything())
     keydown(marker(m.container, 'Left Margin'), 'ArrowLeft')
     expect(m.onMarginsChange).toHaveBeenLastCalledWith({ left: 1350, right: 1440 })
     keydown(marker(m.container, 'Right Margin'), 'ArrowLeft', true)
@@ -229,7 +218,6 @@ describe('Ruler indent and margin handles', () => {
   })
 
   it('mouse drag commits once on release, snapped unless Option is held', () => {
-    setModuleLang('en')
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
       left: 0,
       top: 0,
@@ -254,12 +242,15 @@ describe('Ruler indent and margin handles', () => {
     mouse('mouseup', document, 148)
     expect(document.querySelector('.ruler-drag-guide')).toBeNull()
     expect(m.onIndentsChange).toHaveBeenCalledTimes(1)
-    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentLeft: 2970 - 1440 })
+    expect(m.onIndentsChange).toHaveBeenLastCalledWith(
+      { indentLeft: 2970 - 1440 },
+      expect.anything(),
+    )
 
     const right = marker(m.container, 'Right Indent')
     mouse('mousedown', right, 600)
     mouse('mouseup', document, 593, true)
-    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentRight: 105 })
+    expect(m.onIndentsChange).toHaveBeenLastCalledWith({ indentRight: 105 }, expect.anything())
 
     const margin = marker(m.container, 'Left Margin')
     mouse('mousedown', margin, 96)
@@ -271,7 +262,6 @@ describe('Ruler indent and margin handles', () => {
   })
 
   it('hides the margin handles and measures from the cell when the caret is in a table', () => {
-    setModuleLang('en')
     const page = document.createElement('div')
     page.className = 'doc-page'
     const cell = document.createElement('td')

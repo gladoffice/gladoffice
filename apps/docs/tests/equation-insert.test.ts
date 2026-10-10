@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: exercise framework-free equation insertion and saved output directly.
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import {
-  BUILTIN_EQUATIONS,
-  insertEquationFromLatex,
-} from '../src/renderer/components/EquationModal'
+import { BUILTIN_EQUATIONS, insertEquationFromLatex } from '../src/renderer/insert-equation'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 

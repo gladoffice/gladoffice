@@ -30,6 +30,13 @@ const REACT = /^(?:react|react-dom|@tiptap\/react|preact|svelte)(?:\/|$)/
 const files = walk(src).filter((f) => /\.(?:ts|tsx|js|jsx|mts)$/.test(f))
 
 describe('docs-core boundary', () => {
+  it('Docs core uses injected hosts without a desktop global', () => {
+    const bad = files
+      .filter((file) => /\b(?:window|globalThis)\.desktop\b/.test(readFileSync(file, 'utf8')))
+      .map((file) => relative(pkg, file))
+    expect(bad).toEqual([])
+  })
+
   it('has sources to check', () => {
     expect(files.length).toBeGreaterThan(150)
   })

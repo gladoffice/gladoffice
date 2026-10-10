@@ -12,7 +12,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
-import { clearParagraphFormatting } from '../src/renderer/components/ribbon-tabs'
+import { clearParagraphFormatting } from '../src/renderer/paragraph-actions'
 
 function makeEditor(texts: string[] = ['first block', 'second block']): Editor {
   return new Editor({
@@ -106,7 +106,7 @@ describe('Shift+F3 case ring', () => {
   })
 })
 
-describe('hanging indent (⌘T / ⇧⌘T)', () => {
+describe('hanging indent operations', () => {
   it('indents the block and pulls the first line back', () => {
     const editor = makeEditor(['paragraph'])
     selectAll(editor, 3, 3)

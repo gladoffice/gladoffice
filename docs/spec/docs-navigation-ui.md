@@ -1,0 +1,69 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs navigation and find UI
+
+The Svelte navigation pane and Find panel retain the GenOffice behavior and use
+framework-free Docs core search, outline, and Go To operations. Temporary React
+adapters keep the original exports until the document root is migrated. Their
+Svelte dependency graph must not import React.
+
+The navigation pane keeps headings, page thumbnails and search results. Heading
+menus retain promote/demote, insert before/after, delete, select content, collapse
+and expand all, and levels 1–9. Dragging moves the entire heading subtree and is
+undoable. Read-only documents allow selection and navigation but no mutation.
+Page thumbnails clone the measured canvas blocks, load near the viewport, follow
+pagination and zoom, indicate the current page and search hits, and jump on click.
+Pane width and heading depth/tab preferences survive reopening; queries and
+collapsed headings belong to the editor session. New documents never inherit an
+old query. Storage errors do not interrupt interaction.
+
+Below 640px, the displayed navigation width is capped at 60% of the editor viewport,
+so a saved desktop width cannot hide Close or
+consume the entire phone document area. The ordinary 180px minimum lowers with
+that cap on smaller viewports. Window resizing never overwrites the saved preferred
+width; returning to desktop restores its existing 180–560px bounds. Pointer and keyboard resize start from
+the displayed width, and the separator values and thumbnails use that same width.
+
+Find retains case, whole-word, wildcard, regex and half/full-width options,
+validation errors, capped result lists, replacement groups and paragraph marks,
+Replace/Replace All and undo. Enter and Shift+Enter use fresh search results even
+before the debounce elapses. Changes to the document rescan the current query. Result clicks also flush pending
+scans so they cannot navigate positions from an older document.
+Large scans cancel when superseded or disposed. Closing clears owned decorations.
+Below 640px, Find stays inset within the editor workspace, including its expanded
+results. Search, replacement and Go To rows may wrap; their inputs shrink within
+the available width, and every option, result and Close control remains reachable.
+Short viewports use vertical panel scrolling rather than clipping controls.
+Desktop positioning and field widths remain unchanged. The existing phone browser
+flow checks panel bounds and inner overflow after expanding results, then checks
+replacement and Go To controls without applying a replacement.
+Go To retains page, section, line, bookmark, comment, footnote, endnote, table and
+heading targets, absolute and relative numbers, Previous/Next and missing-target
+feedback. A jump keeps the Go To field focused and synchronizes the native caret when
+returning to the document, so the browser retains the target. Repeated jumps
+replace the pending focus handler; editor destruction removes it.
+Shortcut nonces focus the appropriate field, including bookmark select.
+Live language changes retain focus and inputs. Editor replacement and unmount
+release listeners, observers, timers and pending scans.
+
+Acceptance criteria (test names):
+
+- `Docs Svelte navigation jumps, collapses and restores the editor session`
+- `Docs Svelte navigation menus change heading levels, insert, select and delete with undo`
+- `Docs Svelte navigation reorders complete subtrees and fences read-only edits`
+- `Docs Svelte navigation searches immediately, follows edits and restores its previous tab`
+- `Docs Svelte navigation remembers width and survives unavailable storage`
+- `Docs Svelte navigation caps saved width on phones without replacing the desktop preference`
+- `Docs phone navigation Find and side panes recover from persisted wide state`
+- `Docs Svelte page thumbnails clone canvas blocks, filter hits and jump to the page`
+- `Docs Svelte Find refreshes options, validates patterns and navigates capped results`
+- `Docs Svelte Find replaces fresh matches, groups and paragraph marks with undo`
+- `Docs Svelte Find routes every Go To target and relative movement`
+- `Docs Svelte Go To synchronizes the document caret without losing field focus`
+- `Docs Svelte Find focuses shortcut targets and preserves inputs across language changes`
+- `Docs Svelte search cancels stale scans and clears decorations on disposal`
+- `Docs navigation browser menus reorder, select and edit headings with undo`
+- `Docs navigation browser pages and results jump to document content`
+- `Docs find browser shortcuts replace and navigate Go To targets`
+
+These tests cover audited gaps DOCS-220, DOCS-221, DOCS-222 and DOCS-228.

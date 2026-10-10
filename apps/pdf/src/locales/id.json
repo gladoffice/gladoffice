@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Cetak…",
-    "properties": "Properti…"
+    "properties": "Properti…",
+    "cjkRegion": "Bentuk glif CJK",
+    "cjkAuto": "Otomatis",
+    "cjkSC": "Mandarin sederhana",
+    "cjkTC": "Mandarin tradisional",
+    "cjkJP": "Jepang"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Markah",
       "links": "Tautan",
       "attachments": "Lampiran",
-      "compress": "Kompres"
+      "compress": "Kompres",
+      "reverse": "Balik urutan halaman",
+      "pageSize": "Sesuaikan ke ukuran kertas",
+      "nup": "Beberapa halaman per lembar",
+      "splitGrid": "Pisahkan menjadi kisi"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normal (150 dpi)",
       "high": "Tinggi (300 dpi)",
       "hint": "Halaman dirender sebagai gambar lalu diteruskan ke dialog cetak sistem.",
-      "submit": "Cetak…"
+      "submit": "Cetak…",
+      "permissionDenied": "Dokumen ini tidak mengizinkan pencetakan.",
+      "highQualityDenied": "Dokumen ini hanya mengizinkan pencetakan pada resolusi 150 DPI atau lebih rendah."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Tulis balasan…",
     "delete": "Hapus",
     "author": "Penulis",
-    "contents": "Komentar"
+    "contents": "Komentar",
+    "marginLabel": "Komentar halaman",
+    "edit": "Edit komentar",
+    "saveFailed": "Komentar tidak dapat disimpan. Draf Anda masih ada di sini.",
+    "unnamedThread": "Komentar yang diimpor ini tidak memiliki ID permanen. Anda dapat membacanya di sini."
   },
   "find": {
     "placeholder": "Cari di dokumen…",
@@ -619,7 +634,10 @@
     "clear": "Bersihkan",
     "saved": "Tanda tangan tersimpan",
     "use": "Gunakan tanda tangan ini",
-    "place": "Tempatkan tanda tangan"
+    "place": "Tempatkan tanda tangan",
+    "blackAndWhite": "Hitam putih",
+    "fillField": "Tambahkan tanda tangan visual",
+    "visualHint": "Ini menempatkan tanda visual di bidang. Ini tidak menandatangani PDF secara digital."
   },
   "forms": {
     "signatureHint": "Seret untuk menempatkan bidang tanda tangan kosong; tandatangani dengan Lindungi ▸ Tanda tangani.",
@@ -641,6 +659,24 @@
     "none": "tidak ada",
     "delete": "Hapus bidang",
     "imported": "{{count}} bidang terisi",
+    "fill": {
+      "group": "Isi formulir",
+      "previous": "Bidang sebelumnya",
+      "next": "Bidang berikutnya",
+      "finish": "Selesaikan pengisian",
+      "progress": "{{current}} / {{total}}",
+      "check": "Tanda centang",
+      "cross": "Tanda silang",
+      "complete": "Semua bidang wajib sudah diisi.",
+      "missing_one": "Isi {{count}} bidang wajib.",
+      "missing_other": "Isi {{count}} bidang wajib.",
+      "missing_zero": "Isi {{count}} bidang wajib.",
+      "missing_two": "Isi {{count}} bidang wajib.",
+      "missing_few": "Isi {{count}} bidang wajib.",
+      "missing_many": "Isi {{count}} bidang wajib.",
+      "rejected": "Nilai bidang tidak diterima. Perbaiki sebelum menyelesaikan pengisian.",
+      "unavailable": "Formulir ini tidak dapat diisi saat ini."
+    },
     "scripts": {
       "hint": "Jalankan skrip perhitungan dan validasi formulir ini. Skrip berjalan dalam sandbox terisolasi dengan batas waktu dan memori, dan hanya saat opsi ini aktif.",
       "none": "Dokumen ini tidak memiliki skrip perhitungan atau validasi.",
@@ -651,6 +687,13 @@
       "rangeMin": "Nilai harus lebih besar dari atau sama dengan {{min}}.",
       "rangeMax": "Nilai harus kurang dari atau sama dengan {{max}}.",
       "error": "Kesalahan skrip formulir pada bidang \"{{field}}\": {{message}}"
+    },
+    "xfa": {
+      "title": "Formulir XFA",
+      "openMessage": "PDF ini berisi formulir XFA. GladOffice hanya mendukung bidang AcroForm; bidang XFA mungkin tidak ditampilkan atau berfungsi dengan benar.",
+      "saveTitle": "Simpan formulir XFA ini?",
+      "saveMessage": "Menyimpan PDF ini dapat menyebabkan hilangnya data formulir XFA. Simpan salinan berkas asli sebelum melanjutkan.",
+      "continueSave": "Tetap simpan"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Halaman {{page}} dari {{total}}",
     "scannedNotice": "Sebagian besar halaman adalah gambar hasil pindaian, sehingga tetap berupa gambar di file baru. Jalankan OCR terlebih dahulu untuk mendapatkan teks yang dapat diedit.",
     "noImages": "Gambar tidak ditemukan"
+  },
+  "imageTools": {
+    "crop": "Pangkas gambar",
+    "cutout": "Hapus latar belakang",
+    "opacity": "Opasitas gambar",
+    "cropHint": "Seret gagang pangkas atau gunakan tombol panah. Enter menerapkan; Escape membatalkan.",
+    "preview": "Pratinjau gambar",
+    "cropSelection": "Area pangkas",
+    "topLeft": "Gagang pangkas kiri atas",
+    "topRight": "Gagang pangkas kanan atas",
+    "bottomLeft": "Gagang pangkas kiri bawah",
+    "bottomRight": "Gagang pangkas kanan bawah",
+    "tolerance": "Toleransi",
+    "opacityValue": "Opasitas",
+    "unavailable": "Gambar ini tidak dapat diedit lagi. Pilih kembali dan coba lagi."
+  },
+  "pageTools": {
+    "paperHint": "Sesuaikan semua {{count}} halaman ke ukuran kertas yang dipilih.",
+    "nupHint": "Tempatkan semua {{count}} halaman pada lembar baru.",
+    "perSheet": "Halaman per lembar",
+    "direction": "Urutan halaman",
+    "horizontal": "Horizontal",
+    "vertical": "Vertikal",
+    "separator": "Tampilkan garis pemisah",
+    "countError": "Masukkan bilangan bulat dari 2 hingga 16.",
+    "gridHint": "Bagi masing-masing dari {{count}} halaman menjadi kisi.",
+    "perPage": "Halaman per halaman sumber",
+    "splitCount": "1 menjadi {{count}}",
+    "openResult": "Buka hasil",
+    "preview": "Pratinjau tata letak",
+    "orientation": "Orientasi",
+    "portrait": "Potret",
+    "landscape": "Lanskap",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Dalam hasil, bidang formulir menjadi konten halaman. Dokumen sumber tetap memiliki bidang yang dapat diedit."
+  },
+  "view": {
+    "resizeSidebar": "Ubah ukuran bilah samping",
+    "night": "Tampilan malam",
+    "collapseRibbon": "Ciutkan pita",
+    "expandRibbon": "Perluas pita",
+    "facingPages": "Halaman berhadapan",
+    "headingOutline": "Judul"
   }
 }

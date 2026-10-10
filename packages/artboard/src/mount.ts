@@ -20,6 +20,7 @@ import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate } from './utils/factory'
 import { inlineTemplateImages } from './utils/inlineImages'
+import { createLazyArtboardAgentSurface } from './agent/lazy'
 
 /** Media type of `.oab` files (a JSON snapshot of the design). */
 export const OAB_MIME = 'application/vnd.gladoffice.oab+json'
@@ -207,10 +208,15 @@ export async function mountEditor(
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
 
+  // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
+  const agent = context.agentSessionId
+    ? createLazyArtboardAgentSurface(context.agentSessionId)
+    : undefined
   let disposed = false
   const dispose = () => {
     if (disposed) return
     disposed = true
+    agent?.dispose()
     if (active === entry) active = null
     void unmount(app)
     closeOverlays()
@@ -248,6 +254,7 @@ export async function mountEditor(
       fileId = file.id
       fileName = file.name
     },
+    ...(agent ? { agent } : {}),
     dispose,
     focus() {
       container.querySelector<HTMLElement>('.oab-viewport')?.focus({ preventScroll: true })

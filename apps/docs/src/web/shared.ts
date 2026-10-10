@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { createLegacyAiBridge } from '@gladoffice/ai-web'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 type BrowserTheme = 'light' | 'dark' | 'system'
@@ -47,21 +47,97 @@ export function exactBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.slice().buffer
 }
 
-export function createSession(context: EditorContext, extension: string, mimeType: string) {
-  const id = context.file?.id ?? crypto.randomUUID()
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024
+function imageMime(type: string) {
+  const mime = type.split(';', 1)[0].trim().toLowerCase()
+  if (!/^image\/[a-z0-9][a-z0-9.+_-]*$/.test(mime))
+    throw new Error('The URL did not return an image')
+  return mime
+}
+function checkImageSize(size: number) {
+  if (size > MAX_IMAGE_BYTES) throw new Error('Image exceeds the 50 MB limit')
+}
+
+/** Percent escapes represent bytes, including binary values that are not valid UTF-8. */
+function percentBytes(value: string): Uint8Array {
+  const bytes = new TextEncoder().encode(value)
+  let length = 0
+  for (let i = 0; i < bytes.length; i++) {
+    const hex = String.fromCharCode(bytes[i + 1], bytes[i + 2])
+    if (bytes[i] === 37 && /^[\da-f]{2}$/i.test(hex)) {
+      bytes[length++] = Number.parseInt(hex, 16)
+      i += 2
+    } else bytes[length++] = bytes[i]
+  }
+  return bytes.subarray(0, length)
+}
+
+/** Embedded images need no connection; other image reads stay on our own origin. */
+export async function readImageBytes(
+  src: string,
+  signal?: AbortSignal,
+): Promise<{ bytes: Uint8Array; mime: string }> {
+  const url = new URL(src, location.href)
+  if (url.protocol === 'data:') {
+    const data = url.href.slice(5).split('#', 1)[0]
+    const comma = data.indexOf(',')
+    if (comma < 0) throw new Error('Invalid image data URL')
+    const header = data.slice(0, comma)
+    const mime = imageMime(header)
+    const payload = data.slice(comma + 1)
+    const bytes = /;base64$/i.test(header)
+      ? fromBase64(decodeURIComponent(payload))
+      : percentBytes(payload)
+    checkImageSize(bytes.length)
+    return { bytes, mime }
+  }
+  if (!['https:', 'http:', 'blob:'].includes(url.protocol))
+    throw new Error('Unsupported image URL scheme')
+  if (url.origin !== location.origin) throw new Error('Only same-origin image URLs are allowed')
+  const response = await fetch(url.href, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    mode: 'same-origin',
+    redirect: 'error',
+    ...(signal ? { signal } : {}),
+  })
+  if (!response.ok) throw new Error(`Image download failed (${response.status})`)
+  const blob = await response.blob()
+  const mime = imageMime(blob.type)
+  checkImageSize(blob.size)
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), mime }
+}
+
+/** Frame boundaries retain the byte-buffer type without sharing its constructor. */
+export function isByteBuffer(value: unknown): value is Uint8Array {
+  return (
+    ArrayBuffer.isView(value) && Object.prototype.toString.call(value) === '[object Uint8Array]'
+  )
+}
+
+export function createSession(
+  context: EditorContext,
+  extension: string,
+  mimeType: string,
+  options: { listenForSaves?: boolean } = {},
+) {
+  const initialId = context.file?.id ?? crypto.randomUUID()
   const contentType = context.file?.mimeType || mimeType
   let name = context.file?.name ?? `Untitled.${extension}`
   let current: OfficeFile | undefined = context.file
     ? { ...context.file, bytes: context.file.bytes.slice() }
     : undefined
   const urls = new Set<string>()
-  const saved = (event: Event) => {
-    const file = (event as CustomEvent<{ file?: OfficeFile }>).detail?.file
-    if (!file || file.id !== id || !(file.bytes instanceof Uint8Array)) return
+  const adoptSaved = (file: OfficeFile) => {
     current = { ...file, bytes: file.bytes.slice() }
     name = file.name
   }
-  window.addEventListener('gladoffice-save-complete', saved)
+  const saved = (event: Event) => {
+    const file = (event as CustomEvent<{ file?: OfficeFile }>).detail?.file
+    if (!file || file.id !== (current?.id ?? initialId) || !isByteBuffer(file.bytes)) return
+    adoptSaved(file)
+  }
+  if (options.listenForSaves !== false) window.addEventListener('gladoffice-save-complete', saved)
 
   const makeFile = (bytes: Uint8Array, nextName = name): OfficeFile => {
     name = nextName
@@ -74,10 +150,19 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
     ) {
       return { ...current, bytes: current.bytes.slice() }
     }
-    return { id, name, bytes: bytes.slice(), mimeType: contentType, lastModified: Date.now() }
+    return {
+      id: current?.id ?? initialId,
+      name,
+      bytes: bytes.slice(),
+      mimeType: current?.mimeType ?? contentType,
+      lastModified: Date.now(),
+    }
   }
   return {
-    id,
+    get id() {
+      return current?.id ?? initialId
+    },
+    adoptSaved,
     get name() {
       return name
     },
@@ -85,7 +170,7 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
       return current
     },
     get path() {
-      return `${id}/${name}`
+      return `${current?.id ?? initialId}/${name}`
     },
     makeFile,
     objectUrl(bytes: Uint8Array, type = contentType) {
@@ -116,7 +201,11 @@ export function requestShellSave(saveAs = false) {
 }
 
 /** Explicit browser capabilities. Unsupported native functions never report success. */
-export function commonApi(context: EditorContext) {
+export function commonApi(
+  context: EditorContext,
+  exportSource: () => unknown = () => context.file,
+) {
+  const lifetime = new AbortController()
   const prefs = signal<[typeof DEFAULT_AI_PANEL_PREFS]>()
   const ai = createLegacyAiBridge()
   const themes = signal<[BrowserTheme]>()
@@ -186,21 +275,8 @@ export function commonApi(context: EditorContext) {
       error: 'Image search requires a browser-compatible search provider.',
     }),
     async fetchImage(url: string) {
-      const parsed = new URL(url, location.href)
-      if (!['https:', 'http:', 'data:', 'blob:'].includes(parsed.protocol))
-        throw new Error('Unsupported image URL scheme')
-      const response = await fetch(parsed.href, {
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-      })
-      if (!response.ok)
-        throw new Error(
-          `Image download failed (${response.status}); the image host must allow CORS.`,
-        )
-      const blob = await response.blob()
-      if (!blob.type.startsWith('image/')) throw new Error('The URL did not return an image')
-      if (blob.size > 50 * 1024 * 1024) throw new Error('Image exceeds the 50 MB limit')
-      return { base64: toBase64(new Uint8Array(await blob.arrayBuffer())), mime: blob.type }
+      const { bytes, mime } = await readImageBytes(url)
+      return { base64: toBase64(bytes), mime }
     },
     async pickImageData() {
       const [file] = await context.platform.files.open({
@@ -209,19 +285,31 @@ export function commonApi(context: EditorContext) {
       return file ? { base64: toBase64(file.bytes), mime: file.mimeType, name: file.name } : null
     },
     async saveImageAs(src: string) {
-      const result = await this.fetchImage(src)
-      const extension = result.mime.split('/')[1]?.replace('jpeg', 'jpg') ?? 'png'
-      const file = await context.platform.files.save(
-        {
+      const source = exportSource()
+      const isCurrent = () => !lifetime.signal.aborted && exportSource() === source
+      if (!isCurrent()) return { ok: false }
+      try {
+        const { bytes, mime } = await readImageBytes(src, lifetime.signal)
+        if (!isCurrent()) return { ok: false }
+        const extension = mime
+          .split('/')[1]
+          .split('+', 1)[0]
+          .replace(/^jpeg$/, 'jpg')
+        const file: OfficeFile = {
           id: crypto.randomUUID(),
           name: `Image.${extension}`,
-          mimeType: result.mime,
-          bytes: fromBase64(result.base64),
+          mimeType: mime,
+          bytes,
           lastModified: Date.now(),
-        },
-        { saveAs: true },
-      )
-      return { ok: true, path: file.name }
+        }
+        if (context.exportFile) {
+          if (!(await context.exportFile(file))) return { ok: false }
+        } else await context.platform.files.export(file)
+        return isCurrent() ? { ok: true, path: file.name } : { ok: false }
+      } catch (error) {
+        if (!isCurrent() || isPlatformCancellation(error)) return { ok: false }
+        throw error
+      }
     },
     onViewImage: noEvent,
     // Files dropped from the browser have no OS path. Insertion uses File bytes.
@@ -237,6 +325,8 @@ export function commonApi(context: EditorContext) {
     setAiSettings: async () =>
       unsupported('Legacy AI settings; configure BYOK in the suite Settings'),
     dispose() {
+      if (lifetime.signal.aborted) return
+      lifetime.abort()
       window.removeEventListener('gladoffice-theme-changed', themeChanged)
       themes.clear()
       prefs.clear()

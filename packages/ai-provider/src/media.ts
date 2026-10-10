@@ -23,20 +23,6 @@ export const DEEPSEEK_MEDIA_BASE_URL = 'https://api.deepseek.com/v1'
 // models in step with the chat catalog in providers.ts.
 export const AI_MEDIA_PROVIDERS: AiMediaProviderMeta[] = [
   {
-    id: 'legacyCloud',
-    label: 'LegacyCloud',
-    description: 'Image generation, media analysis and search through your LegacyCloud sign-in',
-    keyPlaceholder: 'Not required - sign in to LegacyCloud',
-    defaultBaseUrl: '',
-    imageProtocol: 'openai-images',
-    imageModels: [],
-    defaultImageModel: '',
-    analysisProtocol: 'openai-chat',
-    analysisModels: [],
-    defaultAnalysisModel: '',
-    videoAnalysis: true,
-  },
-  {
     id: 'openai',
     label: 'OpenAI',
     description: 'GPT Image for generation and editing; GPT chat models for image analysis',
@@ -227,9 +213,9 @@ export function defaultAiMediaSettings(): AiMediaSettings {
     }
   }
   return {
-    imageProvider: 'legacyCloud',
-    analysisProvider: 'legacyCloud',
-    videoAnalysisProvider: 'legacyCloud',
+    imageProvider: 'openai',
+    analysisProvider: 'openai',
+    videoAnalysisProvider: 'gemini',
     providers,
   }
 }
@@ -246,7 +232,8 @@ export function resolveAiMediaSettings(
   if (!stored) return defaults
   const providers = { ...defaults.providers }
   for (const [id, config] of Object.entries(stored.providers ?? {})) {
-    if (!config || typeof config !== 'object') continue
+    // The retired hosted id is dropped so its stored credentials are not kept.
+    if (id === 'legacyCloud' || !config || typeof config !== 'object') continue
     // Hand-edited settings files can carry non-string values: trim only
     // strings (like the search-settings guard) instead of crashing.
     const str = (v: unknown, fallback: string): string =>
@@ -288,35 +275,34 @@ export function mediaConfigUsable(
 
 /**
  * The stored provider for one capability, honored only when it exists, has
- * that capability and is usable; anything else falls back to legacyCloud so a
- * half-filled setup degrades to the signed-in default.
+ * that capability and is usable; anything else leaves the capability disabled.
  */
 export function activeMediaProvider(
   settings: Pick<AiSettings, 'media'>,
   capability: MediaCapability,
-): AiMediaProviderId {
+): AiMediaProviderId | null {
   const media = settings.media
-  if (!media) return 'legacyCloud'
+  if (!media) return null
   const id =
     capability === 'image'
       ? media.imageProvider
       : capability === 'video'
         ? media.videoAnalysisProvider
         : media.analysisProvider
-  if (!id || id === 'legacyCloud') return 'legacyCloud'
+  if (!id) return null
   const meta = getMediaProviderMeta(id)
-  if (!meta || !providerHasCapability(meta, capability)) return 'legacyCloud'
-  if (!mediaConfigUsable(meta, media.providers?.[id])) return 'legacyCloud'
+  if (!meta || !providerHasCapability(meta, capability)) return null
+  if (!mediaConfigUsable(meta, media.providers?.[id])) return null
   return id
 }
 
-/** the active BYOK config for one capability, or null when it runs through LegacyCloud */
+/** The explicitly selected BYOK config, or null when that capability is unavailable. */
 export function activeMediaConfig(
   settings: Pick<AiSettings, 'media'>,
   capability: MediaCapability,
-): { provider: Exclude<AiMediaProviderId, 'legacyCloud'>; config: AiMediaProviderConfig } | null {
+): { provider: AiMediaProviderId; config: AiMediaProviderConfig } | null {
   const provider = activeMediaProvider(settings, capability)
-  if (provider === 'legacyCloud') return null
+  if (provider === null) return null
   return { provider, config: settings.media!.providers[provider] }
 }
 
@@ -334,16 +320,16 @@ function byokModel(
 
 function capabilityAvailable(
   settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
-  gskLoggedIn: boolean,
+  _gskLoggedIn: boolean,
   capability: MediaCapability,
 ): boolean {
-  if (!settings) return gskLoggedIn
+  if (!settings) return false
   const model = byokModel(settings, capability)
   if (model !== null) return model !== ''
-  return gskLoggedIn && settings.gskToolsEnabled !== false
+  return false
 }
 
-/** live predicate for the generate_image tool: BYOK image model configured, or gsk login + cloud tools on */
+/** Live predicate for the generate_image tool: an explicitly configured BYOK image model. */
 export function imageGenerationAvailable(
   settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
   gskLoggedIn: boolean,

@@ -1,8 +1,11 @@
+// Modified by GladOffice: mount persistent comment margins and save warning controls.
+// Modified by GladOffice: reserve narrow document width by stacking Properties below the stage row.
 import { Tooltip } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Ribbon } from './components/ribbon/Ribbon';
 import { LeftPanel } from './components/panels/LeftPanel';
-import { PageStage } from './components/stage/PageStage';
+import { CommentedPageStage } from './components/stage/CommentedPageStage';
+import { XfaWarningHost } from './components/dialogs/XfaWarningHost';
 import { StatusBar } from './components/StatusBar';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PasswordDialog } from './components/dialogs/PasswordDialog';
@@ -49,14 +52,16 @@ export function App() {
         }}
       >
         <Ribbon />
-        <div className="flex min-h-0 flex-1">
-          {hasDoc && <LeftPanel />}
-          <main className="relative flex min-w-0 flex-1 flex-col">
-            {hasDoc && <FindBar />}
-            <div className="relative min-h-0 flex-1">
-              {hasDoc ? <PageStage /> : <WelcomeScreen />}
-            </div>
-          </main>
+        <div className="flex min-h-0 flex-1 flex-col sm:flex-row" data-testid="pdf-workspace">
+          <div className="flex min-h-0 min-w-0 flex-1">
+            {hasDoc && <LeftPanel />}
+            <main className="relative flex min-w-0 flex-1 flex-col">
+              {hasDoc && <FindBar />}
+              <div className="relative min-h-0 flex-1">
+                {hasDoc ? <CommentedPageStage /> : <WelcomeScreen />}
+              </div>
+            </main>
+          </div>
           {showProps && <PropertiesPanel />}
         </div>
         {editing && <EditorHotkeys />}
@@ -64,6 +69,7 @@ export function App() {
         <PasswordDialog />
         <ErrorDialog />
         <Dialogs />
+        <XfaWarningHost />
         {busy && (
           <div
             className="fixed inset-0 z-[60] flex items-center justify-center bg-white/40"

@@ -8,18 +8,26 @@ originals had, checked against the code on `next`.
 
 ## Rules
 
+The owner's 2026-10-10 decision supersedes the original audit's verification
+requirements: preserve features, but dedicated tests for every row and deletion of
+unused React code are not milestone gates. Run relevant regression tests for changes;
+reserve full three-engine and 21-language matrices for milestones. Unfinished features
+remain to-do, and any proposed removal needs a reason. See `TODO.md` and
+`docs/HANDOVER.md` for the current scope and verification policy.
+
 1. **The originals set the bar.** A feature they had stays, unless we judge it
    genuinely unnecessary. Then it is dropped _with the reason written in its row_
    (`drop?` rows are proposals; the owner can overrule any of them).
-2. **Every feature gets a test where a test is possible.** The `Test` column names
-   the unit test or end-to-end spec that covers the row; `none` is a gap to fill.
-   A fix or a rewrite of a feature lands with its test.
+2. **Keep regression coverage.** The `Test` column names the unit test or end-to-end
+   spec found during the audit; `none` records missing evidence, not a mandatory
+   dedicated-test task. Actual fixes receive targeted regression tests.
 3. **These tables are an audit, not a ledger.** Do not keep editing rows. Turn
    `missing` rows and `none` tests into work in `TODO.md` / `docs/HANDOVER.md`;
    once a row's feature and test exist, the test is the record.
-4. **Before retiring a React editor** (Docs phase 6b, Slides compatibility mode),
-   walk its table: every `present` row must still be present in the new editor and
-   covered by a test.
+4. **Before retiring a React editor**, check that its features remain available in
+   the replacement. Docs may retain unused React sources after phase 6b. Slides
+   retirement follows the replacement plan and owner approval in
+   `docs/HANDOVER.md`; work on the compatibility bridge has stopped.
 
 Status values: `present`, `better`, `missing` (an original had it; today it is gone,
 broken or unreachable), `drop?` (proposed drop, reason given), `desktop-only` (needed

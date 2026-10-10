@@ -1,0 +1,541 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PDF parity implementation plan
+
+This is a read-only source audit and implementation plan at `1ee1b7c2`.
+It covers the 28 additional missing items in [the PDF parity audit](parity/pdf.md)
+and the PDF section of `TODO.md`: 24 non-AI items and four phase 9b items.
+It does not change the one-time audit, close ledger items, or drop features.
+No tests, builds, servers, or browsers were run for this plan. Test references
+below identify existing assertions, not newly verified results.
+
+Sources are the current gladoffice-pdf implementation in `apps/pdf`, the original
+import at `cb677b18`, and the GenOffice implementation at `legacy-web-v0`.
+Legacy paths in this document are relative to `apps/pdf/src/renderer`, unless
+prefixed with `main/`; legacy tests are under `apps/pdf/tests` at that tag.
+Current paths beginning with `app/`, `engine/`, or `web/` are relative to
+`apps/pdf/src`. Proposed files are explicitly marked **new**.
+
+## Findings and feature boundaries
+
+None of the 28 is only a missing test at this snapshot. Four have the principal
+operation or detector already present and mainly need an exposed command and
+lifecycle integration: PDF-030, PDF-051, PDF-117, and PDF-128. Many others can reuse
+existing mutation pipelines, but still need actual interaction or algorithm work.
+The separate 18 behavior-test entries in the ledger must not be counted as these
+28 missing features.
+
+| ID      | Current evidence and missing behavior                                                                                                                                                                                                                                                                        | Legacy or imported reference; implementation batch                                                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PDF-030 | `engine/pdfium/create.ts` creates blank PDFs; `app/hooks/useFileActions.ts` exposes `newBlank` only to `WelcomeScreen.tsx`. The current File menu omits it, while shell Home and `new-pdf` palette commands open a picker. An empty PDF tab can display Welcome, but normal shell entry does not create one. | `cb677b18:app/components/ribbon/FileMenu.tsx` calls `newBlank` and displays the platform shortcut. Restore a real new-document route, preserving the current tab. **P01**.                                                           |
+| PDF-051 | Regional SC/TC/JP fonts, verified cache, and `setCjkRegion` exist. `web/index.ts` chooses from UI/browser language at mount and on every language change; no explicit selector survives that update.                                                                                                         | Imported File menu exposes SC/TC/JP and persists `gladoffice-pdf-cjk-region`. `tests/engine/cjk.test.ts` already checks the selected glyph program. Add preference precedence and UI, not another font loader. **P01**.                  |
+| PDF-055 | `app/components/panels/LeftPanel.tsx` hard-codes widths of 168/240/300 pixels. No resize handle or persisted width.                                                                                                                                                                                          | `view-config.ts`: persisted width, minimum 120, maximum `min(320, 40% of viewport)`, defensive clamping. Adapt to current panel types and narrow viewports. **P02**.                                                                 |
+| PDF-057 | `BookmarksPanel.tsx` reads/writes actual bookmarks through `engine/pdfium/navigation.ts`; text extraction exists, but no heading fallback.                                                                                                                                                                   | `heading-outline.ts` and its tests: weighted body size, size tiers, wrapped headings, repeated-header rejection, bounded/cancellable scan. Replace its PDF.js input adapter with PDFium text geometry. **P04**.                      |
+| PDF-060 | `PageStage.tsx` virtualizes one page per vertical row; `viewStore.ts` has no spread state.                                                                                                                                                                                                                   | `spread.ts` and tests pair pages 1+2, 3+4, including an odd last page; navigation steps a whole row. **P03**.                                                                                                                        |
+| PDF-061 | Shell light/dark theme exists; PDF pages have no independent night display. Theme selection is not this feature.                                                                                                                                                                                             | Legacy page-canvas inversion/hue rotation is display-only. Add a separate view preference; never change exported page content. **P02**.                                                                                              |
+| PDF-062 | Stage keeps an in-memory zoom anchor, but no per-file persistent page/fraction/zoom/fit state.                                                                                                                                                                                                               | `view-state.ts` and tests: bounded 100-entry LRU, sanitized storage, fractional row position and fit mode. Replace filesystem path keys with shell file identity. **P03**.                                                           |
+| PDF-063 | `useKeyboardShortcuts.ts` handles find, copy, print, undo, zoom and tools, but not the requested page/viewport navigation. Native focused scrolling is incomplete.                                                                                                                                           | `keyNav.ts`, `key-nav.test.ts`: left/right step rows; up/down step in thumbnails and scroll otherwise; Space/PageUp/PageDown/Home/End. Keep editable-control ownership. **P03**.                                                     |
+| PDF-064 | `ribbon/Ribbon.tsx` always renders its 92-pixel tab panel; clicking the active tab only selects it.                                                                                                                                                                                                          | Legacy collapse/expand and active-tab behavior. Preserve access to every command and contextual Edit tab. **P02**.                                                                                                                   |
+| PDF-077 | `CommentsPanel.tsx` already lists annotations and replies in the left sidebar; `annotationActions.ts` and `annots.ts` persist `/IRT` relationships. No beside-page cards or leader lines.                                                                                                                    | `NoteMargin.tsx`, `note-margin-layout.ts`, `note-threads.ts` and their tests. Reuse the current annotation authority, not the legacy pending-edit store. **P05**.                                                                    |
+| PDF-099 | `ImageHandle.tsx` handles object transforms; `ReplaceImageCommand` replaces pixels while preserving matrix, object slot and undo. Existing `CropDialog.tsx` crops pages, not images.                                                                                                                         | `image-bake.ts`, `ImageDialogs.tsx` and tests supply crop behavior. Drag handles, Enter apply, Escape cancel and a changed image footprint still need implementation. **P06**.                                                       |
+| PDF-100 | Pixel reading/replacement exists; no cutout command or tolerance UI in PDF.                                                                                                                                                                                                                                  | Legacy `cutout.ts`; the same pure implementation already exists in `packages/ui/src/cutout.ts`. Reuse it through a framework-free import rather than copy another algorithm. **P06**.                                                |
+| PDF-101 | No selected-image opacity command. Watermark opacity and annotation opacity are different features. RGBA replacement is available.                                                                                                                                                                           | `image-bake.ts:multiplyAlpha` and tests. Preview from immutable source pixels, then one undoable commit. **P06**.                                                                                                                    |
+| PDF-105 | `QuickSignDialog.tsx` accepts an image without cleanup; draw/type/image and saved signatures already exist.                                                                                                                                                                                                  | `SignatureDialog.tsx:toBlackAndWhite`: luminance thresholds turn light paper transparent and keep dark ink, multiplying existing alpha. **P07**.                                                                                     |
+| PDF-106 | `/Sig` fields can be created through `formActions.createSignatureField`; `FormLayer.tsx` falls through to a noninteractive div when filling that type. QuickSign always enters free placement.                                                                                                               | `signature-field.ts`, `signature-field.test.ts`, `form-catalog.test.ts`: fit with an 8% inset, retain aspect ratio, associate the visual signature with the field. **P07**.                                                          |
+| PDF-113 | Native controls allow local Tab navigation. No document-wide Previous/Next field controls or progress. `allFields` and current field selection exist.                                                                                                                                                        | Legacy `App.tsx:stepFormWidget` wraps and scrolls/focuses the target, including virtualized pages; `form-catalog.ts` defines ordering. **P08**.                                                                                      |
+| PDF-114 | Field `required`, `readOnly`, values, checked state and options are read/written, but no Finish validation.                                                                                                                                                                                                  | Legacy `completeForm` checks logical required fields, focuses the first missing field and reports completion. A visual signature never satisfies a required digital signature. **P08**.                                              |
+| PDF-116 | Add-text and stamp placement exist, but no check/cross flat-form tools. Creating an AcroForm checkbox would change the requested behavior.                                                                                                                                                                   | `static-form-fill.ts` and tests paint transparent check/cross images for the existing movable placement pipeline. **P08**.                                                                                                           |
+| PDF-117 | `engine/text/util/documentRisks.ts:detectSaveRisks` detects XFA types 2/3 and has focused tests. No app/web caller presents the warning.                                                                                                                                                                     | Legacy form catalog detects XFA and warns about AcroForm-only support. Adapt the detector to the live `PdfDocument`; the existing helper currently expects `EditorDocument`. **P09**.                                                |
+| PDF-128 | `pageActions.reorder` and `engine/pdfdoc/reorder.ts` already apply permutations while retaining page objects. No Reverse command.                                                                                                                                                                            | Legacy reverse-page action. Call the existing permutation path with reversed indices; retain its identity-preservation assertions. **P10**.                                                                                          |
+| PDF-130 | Insert/crop/rotate exists; there is no scale-all-pages-to-paper operation. Changing only the page box would clip rather than scale.                                                                                                                                                                          | `main/save-pdf.ts:setPageSizeBytes` scales content and annotations uniformly, centers using the media-box origin, accounts for rotation, and sets media/crop boxes. **P11**.                                                         |
+| PDF-132 | `pageActions.combine` merges files; it does not place several source pages on one sheet. No N-up operation.                                                                                                                                                                                                  | `main/save-pdf.ts:mergePagesBytes`: 2–16 pages, horizontal/vertical traversal, separator option, mixed sizes/rotation, blank sources, incomplete last sheet. **P12**.                                                                |
+| PDF-133 | `splitByRanges` produces several files from page ranges; it does not cut each page into a grid.                                                                                                                                                                                                              | `main/save-pdf.ts:splitPagesBytes`: 2/4/9 cells in displayed reading order, mapping the crop through `/Rotate`, retaining vector content via page copies. **P13**.                                                                   |
+| PDF-137 | `decorations.ts` immediately writes text/image objects for watermarks and headers/footers. No selectable decoration group or explicit Remove command; Undo alone does not preserve later unrelated edits.                                                                                                    | Legacy `App.tsx` selects `stampPreview` and clears the pending stamp configuration. That preview is explicitly unsaved; save acknowledgement clears it. Do not claim legacy recognition of arbitrary historical watermarks. **P14**. |
+| PDF-152 | Current PDF app/web entry has no AI panel or injected provider capability.                                                                                                                                                                                                                                   | `ai/AiPanel.tsx`, web AI adapter and selection scope. Reuse the phase 9b BYOK surface. **P15a**, phase 9b.                                                                                                                           |
+| PDF-153 | Existing page text selection has no Ask AI popover.                                                                                                                                                                                                                                                          | `AiAskPopover.tsx`; capture selection before composer focus collapses it. **P15b**, phase 9b.                                                                                                                                        |
+| PDF-154 | No PDF summary/key-points/review-summary/process-notes/fill-form presets.                                                                                                                                                                                                                                    | Legacy Ribbon preset callbacks. These are explicit user actions, not automatic provider calls. **P15b**, phase 9b.                                                                                                                   |
+| PDF-155 | Current manual operations exist across text, annotations, forms, pages, images and metadata, but no PDF agent adapter exposes them.                                                                                                                                                                          | `ai/tools.ts`, `ai-tools.test.ts` and the edit-ops registry. Adapt validated operations to current authorities; do not resurrect Electron IPC or old browser stubs. **P15c**, phase 9b.                                              |
+
+## Reuse and integration contracts
+
+Keep gladoffice-pdf's two mutation authorities. Page/form/annotation/decorations use
+`app/document/runDocumentOp.ts` and `runBytesOp`; they flush text edits, operate
+on a temporary document, commit bytes, and add history. Selected text/image edits
+use `app/editor/editorSession.ts` and the existing command/history model. Image
+crop may compose pixel replacement and a matrix change in one command; replacing
+pixels alone intentionally preserves the old footprint and cannot implement crop.
+Do not add a third legacy overlay/history store.
+
+Capture document identity and object/field identity before asynchronous decode,
+font loading, scanning, or dialogs. A new document, disposal, canceled operation,
+changed permission or missing target prevents a late commit. Use current values
+when executing an agent tool. Display preferences never dirty a file or enter
+document undo. Ordinary edits must preserve the existing signed-document save
+path in `app/document/saveDocument.ts`; visual signatures and certificate signing
+remain separate.
+
+New UI uses Svelte 5 and explicit live language/permission/host props. The existing
+PDF React island can mount those components through one small PDF-local adapter
+until its root is rewritten. Do not copy React UI into new feature implementations
+or make a complete PDF root rewrite a prerequisite for these 24 features. The
+suite build already loads the Svelte plugin; PDF's own `vitest.config.ts` currently
+loads only React, and its `typecheck` script is only `tsc`. P00 must supply real
+Svelte compilation and checking before any new component is considered tested.
+
+All new chrome uses shared theme tokens; page content, signature pixels and
+separator strokes retain document colors in both themes. New strings require a
+delegated Sol 6.1 high translator with the English source, i18n glossary and
+placeholder rules; the coordinating model neither writes nor reviews translations.
+No runtime font/CDN requests are added. AI remains hidden until a configured
+provider exists and sends no request before an explicit user action.
+
+Copied GenOffice algorithms retain Apache-2.0 and a `Modified by GladOffice:` line;
+original GladOffice code is Apache-2.0. Existing gladoffice-pdf/Stirling Apache-2.0 notices remain.
+Implementation handoffs identify copied assets/code for the integration owner to
+record in `ASSET-MODIFICATIONS.md`. No retained upstream engine package needs
+modification for this plan.
+
+## File ownership and batches
+
+The owner names below are implementation roles, not assignments already made.
+One agent owns each role in its own worktree. Workers can proceed in parallel on
+their exclusive files; they supply exact mount/prop patches to the integration
+owner. Existing shared files are never edited concurrently.
+
+**Integration owner I** exclusively owns `app/App.tsx`, `web/index.ts`,
+`web/platform.ts`, `app/hooks/useFileActions.ts`, `app/stores/{viewStore,uiStore}.ts`,
+`app/components/dialogs/Dialogs.tsx`, `app/components/ribbon/{Ribbon,FileMenu}.tsx`,
+all existing `app/components/ribbon/tabs/*.tsx`, and `app/components/stage/PageView.tsx`.
+I also owns the narrow shell changes listed in P01, the PDF Svelte adapter/config,
+and any package export addition. Existing CSS integration is I's responsibility;
+feature workers use separate PDF-local token-based styles. `documentStore.ts`,
+`runDocumentOp.ts`, `saveDocument.ts` and `editorSession.ts` remain shared authority:
+only I changes them after a feature test demonstrates an indispensable fix.
+
+The following new test paths are under `apps/pdf/tests`; new browser paths are
+under `e2e/web`. Existing shared browser specs need not be edited by feature workers.
+
+### P00 — component and host prerequisite, owner I
+
+Add **new** `app/components/SvelteFeature.tsx` and
+`web-svelte/component-props.svelte.ts`, following the existing Docs shallow-props
+bridge pattern. Configure `apps/pdf/vitest.config.ts` and PDF typechecking to
+compile/check real Svelte components; add only necessary package/config changes.
+Do not deep-proxy opaque document or PDFium identities. Add a framework-free
+`@gladoffice/ui/cutout` subpath in `packages/ui/package.json` for the existing pure
+module if no equivalent export has been added by then. Do not import the shared
+React barrel just to reach that function.
+
+Acceptance in **new** `app/svelte-feature.test.ts`:
+
+- `PDF feature props preserve raw document identity across live language updates`
+- `PDF feature unmount disposes its Svelte instance and pending callbacks`
+
+This prerequisite does not count as one of the 28 features.
+
+### P01 — new PDF and regional glyph preference, owner I
+
+Two sequential commits: PDF-030, then PDF-051. Own the existing File menu, host
+entry and file actions listed above. For New, use shell `context.openNew` rather
+than the current `openFile` path that exports a generated file when a PDF is
+already open. The shell owner changes the PDF branch of
+`apps/web/src/components/{Home,CommandPalette}.svelte` and, if needed, the existing
+`apps/web/src/lib/workspace.svelte.ts` new-tab route; preserve Open as a separate
+command. Create blank bytes with the current engine and ensure the resulting tab
+has a usable document and initial Save As behavior. Route Ctrl/Cmd+N through the
+host's active-editor command handling where the browser delivers it. A browser
+may reserve its New Window shortcut, so the visible File command is mandatory
+and desktop shortcut verification remains part of phase 10.
+
+For CJK, add **new** `app/preferences/cjk-region.ts` and
+`web-svelte/CjkRegionMenu.svelte`. Preserve automatic UI/browser-language choice
+when no override exists; an explicit SC/TC/JP override wins until changed and
+survives a live UI language switch and reopen. Reuse the existing font cache,
+checksum, retry and regional glyph machinery. Do not rewrite already embedded
+glyphs merely because the preference changes.
+
+Acceptance in **new** `app/pdf-file-commands.test.ts`,
+`app/cjk-preference.test.ts`, and `pdf-file-commands.spec.ts`:
+
+- `PDF New opens a blank editable tab without replacing the dirty source tab`
+- `PDF New creates saveable blank bytes from the File menu and command palette`
+- `PDF delivered New shortcut uses the same host route as the File command`
+- `PDF explicit CJK choice survives language changes and embeds the selected regional glyphs`
+- `PDF automatic CJK choice follows language only when no explicit override exists`
+
+### P02 — sidebar, night display and ribbon collapse, owner V
+
+Three commits, one owner. Exclusive existing file:
+`app/components/panels/LeftPanel.tsx`. Add **new**
+`app/preferences/view-preferences.ts`, `web-svelte/SidebarResize.svelte`,
+`web-svelte/ViewControls.svelte`, and `web-svelte/view-controls.css`.
+I wires store, ribbon and page-canvas classes. Reuse current panel contents.
+Provide pointer and keyboard resizing, cancel/cleanup, storage failure handling
+and viewport clamping. Night mode applies to page rendering, not chrome, print,
+download, text extraction or stored annotation colors. Collapse preserves the
+active tab and drafts; choosing another tab exposes its controls.
+
+Acceptance in **new** `app/view-preferences.test.ts`,
+`app/svelte-view-controls.test.ts`, and `pdf-view-controls.spec.ts`:
+
+- `PDF sidebar resize is keyboard accessible, clamped and restored after reopen`
+- `PDF night display leaves saved bytes and printed page pixels unchanged`
+- `PDF active-tab click collapses and restores the ribbon without losing its command state`
+
+### P03 — facing layout, navigation and reading position, owner S
+
+Three dependent commits: row geometry, keyboard routing, then persistence.
+Exclusive existing files: `app/components/stage/PageStage.tsx`,
+`app/components/panels/PagesPanel.tsx`, `app/hooks/useKeyboardShortcuts.ts`.
+Add **new** `app/view/{spread,keyboard-navigation,reading-position}.ts`.
+I wires store and controls. Facing layout measures both page widths and the taller
+page per row, updates fit/virtualization/scroll targets, and shares geometry with
+persisted positions. Keep PDF-space hit testing local to each page.
+
+Use `OfficeFile.id`, not filename or a temporary PDFium handle, for persisted
+reading state; saving/replacing bytes must not reset that identity. Restore only
+after document and viewport geometry are ready, clamp after page deletion, flush
+on disposal, and bound storage. Shortcuts must ignore editable controls, IME,
+modal dialogs and editor-owned keys; never steal Space from a focused button.
+
+Acceptance in **new** `app/spread.test.ts`, `app/pdf-navigation.test.ts`,
+`app/reading-position.test.ts`, and `pdf-reading.spec.ts`:
+
+- `PDF facing view pairs pages from page one and fits mixed-size rotated rows`
+- `PDF navigation steps facing rows and respects form, text editor and dialog focus`
+- `PDF page coordinate tools still hit the correct page in facing view`
+- `PDF reopen restores file-specific page fraction and fit mode without dirtying content`
+- `PDF reading state survives save, clamps deleted pages and tolerates corrupt or full storage`
+
+### P04 — generated heading outline, owner O
+
+Exclusive existing file: `app/components/panels/BookmarksPanel.tsx`.
+Add **new** `engine/pdfium/heading-lines.ts` and
+`app/navigation/heading-outline.ts`. Reuse `withTextPage` and PDFium character/font
+geometry; do not instantiate the whole text editor to scan headings. Preserve
+actual bookmark CRUD and prefer embedded bookmarks when present. A generated
+outline is read-only navigation, does not add bookmarks or dirty the PDF, and is
+invalidated after relevant text/page changes. Adapt legacy bounded scans and
+heuristics; stop work on document change/disposal.
+
+Acceptance in **new** `engine/heading-lines.test.ts`,
+`app/heading-outline.test.ts`, and `pdf-heading-outline.spec.ts`:
+
+- `PDF without bookmarks exposes a nested heading outline and navigates to its baseline`
+- `PDF heading outline ignores repeated headers and ambiguous size distributions`
+- `PDF embedded bookmarks win and stale heading scans cannot replace a new document outline`
+
+### P05 — beside-page comment threads, owner C
+
+Add **new** `app/annotations/{comment-threads,note-margin-layout}.ts`,
+`web-svelte/CommentMargin.svelte`, and `web-svelte/comment-margin.css`.
+I mounts the margin from PageView and forwards stage geometry from P03; C supplies
+the narrow integration patch. Current CommentsPanel remains a view of the same
+annotation records. Use persistent annotation names and `/IRT`, current coordinate
+conversion, and `annotationActions`; do not duplicate PDF date or save code.
+Keep the active thread/draft anchored while neighboring cards avoid overlap.
+Zoom, rotation, facing view, scrolling, language changes and sidebar selection
+must preserve draft/focus and leader-line alignment.
+
+Acceptance in **new** `app/comment-margin-layout.test.ts`,
+`app/svelte-comment-margin.test.ts`, and `pdf-comment-margin.spec.ts`:
+
+- `PDF comment cards align with page pins and avoid overlap while the active draft stays anchored`
+- `PDF margin and sidebar edit the same saved thread with reply and delete undo`
+- `PDF comment drafts and leader lines survive zoom, facing view and live language changes`
+
+### P06 — image crop, cutout and opacity, owner M
+
+Three commits sharing one image-session adapter. Exclusive existing files:
+`app/editor/hooks/{useSelectionActions,useToolbarController}.ts` and
+`app/editor/components/ImageHandle.tsx`. Add **new**
+`app/editor/image-edit-session.ts`, `engine/text/util/image-bake.ts`,
+`web-svelte/{ImageCrop,ImageCutout,ImageOpacity}.svelte`, and
+`web-svelte/image-edits.css`. A necessary composite command belongs to M in a
+**new** `engine/text/commands/CropImageCommand.ts`; reuse existing
+`ReplaceImageCommand`, matrix operations and `CompositeCommand` where sufficient.
+I adds the contextual Edit commands.
+
+Read original pixels once and keep previews reversible. Crop changes both the
+kept pixels and placement using the full affine transform, including rotation,
+reflection and nested images; the legacy axis-aligned helper alone is insufficient
+for the current engine. Cutout uses the shared edge-connected flood fill and
+tolerance. Opacity multiplies original alpha, never the previous preview. Capture
+the document and image before decoding; accept a commit only for that live target.
+
+Acceptance in **new** `engine/image-bake.test.ts`,
+`app/image-edit-session.test.ts`, `app/svelte-image-edits.test.ts`, and
+`pdf-image-edits.spec.ts`:
+
+- `PDF image crop drag and Enter preserve the kept region under affine placement in one undo step`
+- `PDF image crop Escape restores the original pixels and placement`
+- `PDF cutout removes only edge-connected background at the selected tolerance`
+- `PDF image opacity previews do not compound and saved alpha survives reopen and undo`
+- `PDF late image decode cannot replace another selection or a reopened document`
+
+Retain `ReplaceImageCommand.test.ts` assertions for z-order, exact matrix, failure
+atomicity, detached-object lifetime and redo reuse; add real PDF saved-render
+coverage rather than relying only on mocked pointer calls.
+
+### P07 — signature image cleanup and field placement, owner F
+
+First commit cleanup; second targeted field placement. Exclusive existing files:
+`app/components/dialogs/QuickSignDialog.tsx` and
+`app/components/stage/FormLayer.tsx`. Add **new**
+`app/forms/signature-placement.ts`, `engine/pdfium/visual-signatures.ts`,
+`web-svelte/SignatureImageOptions.svelte`. F also owns P08 so field rendering and
+focus changes cannot race another worker. I wires the target-carrying dialog entry.
+
+Reuse RGBA decode and stamp creation. Fit an image/drawn/typed signature into the
+captured empty field, preserving aspect ratio and margin. Associate the visual
+stamp with its field across save/reopen so moving a nearby stamp cannot change
+which field it belongs to. A signed digital field and a read-only field cannot be
+overwritten. Do not create a cryptographic `/V` from a visual mark.
+
+Acceptance in **new** `engine/visual-signatures.test.ts`,
+`app/signature-placement.test.ts`, and `pdf-visual-signatures.spec.ts`:
+
+- `PDF signature cleanup removes white paper while preserving transparent dark ink`
+- `PDF clicking an empty signature field fits the chosen visual signature and preserves its field association`
+- `PDF visual signature placement cancels safely and never completes or overwrites a digital signature`
+
+### P08 — field navigation, completion and flat-form marks, owner F
+
+Three commits after the P07 field contract. Exclusive existing file in addition
+to FormLayer: `app/forms/formActions.ts`. Add **new**
+`app/forms/{field-navigation,required-fields,static-form-marks}.ts` and
+`web-svelte/FormFillControls.svelte`. I wires the Forms ribbon and mark tool.
+Read current values through existing field actions, including validation scripts;
+commit or reject the focused draft before Finish reports success. Count logical
+required fields once, aggregate radio groups, skip read-only/nonfillable fields,
+and focus/scroll the first missing widget. Use current certificate information
+for digital-signature completion; a visual mark alone remains insufficient.
+Flat-form marks use the existing image/stamp placement and selection pipeline.
+
+Acceptance in **new** `app/field-navigation.test.ts`,
+`app/required-fields.test.ts`, `engine/static-form-marks.test.ts`, and
+`pdf-form-completion.spec.ts`:
+
+- `PDF Previous and Next field wrap through document order and focus a virtualized target with progress`
+- `PDF Finish reports each empty required field once and focuses the first missing field`
+- `PDF Finish respects rejected field scripts, radio groups, read-only fields and digital signatures`
+- `PDF flat-form check and cross marks remain movable, removable and undoable after placement`
+
+### P09 — XFA notice and save warning, owner R
+
+Add **new** `app/forms/xfa-warning.ts` and `web-svelte/XfaWarning.svelte`.
+R may narrowly adapt `engine/text/util/documentRisks.ts` to a small shared detector
+input if necessary, preserving its existing tests. I wires open/save lifecycles
+in the real web mount, including user save versus background recovery; warnings
+must not spawn dialogs during recovery. Detect through PDFium, not a raw `/XFA`
+substring that could occur in page text. Present the translated AcroForm-only
+limitation on open and the applicable data-loss warning before user persistence;
+keep cancellation and accepted saves in the shell's existing flow.
+
+Acceptance in **new** `app/xfa-warning.test.ts` and `pdf-xfa-warning.spec.ts`:
+
+- `PDF XFA forms show the AcroForm-only warning while ordinary AcroForms do not`
+- `PDF user save warns about XFA data loss and cancellation leaves the document and dirty state intact`
+- `PDF background recovery does not open an XFA confirmation dialog`
+
+Do not copy `describeSaveRisks` English bullets directly into UI or assume all its
+historical encryption wording describes the current protected save implementation.
+
+### P10 — reverse page order, owner G
+
+Exclusive existing file: `app/document/pageActions.ts`; G retains it through
+P11–P13, in separate commits. Add `reverse` using `reorder`; I wires Layout.
+Add **new** `app/reverse-pages.test.ts` and `pdf-reverse-pages.spec.ts`:
+
+- `PDF Reverse reverses every page once while retaining bookmark and link targets`
+- `PDF Reverse undo restores the original order and flushed text edits`
+- `PDF Reverse preserves encryption or leaves the source untouched on an unsupported transform`
+
+Keep the inherited encrypted-reorder restriction explicit; do not use this
+feature to impose a new restriction on unrelated encrypted-document edits.
+See the compatibility boundary below.
+
+### P11 — scale all pages, owner G
+
+Add **new** `engine/pdfium/page-size.ts`,
+`web-svelte/PageSizeDialog.svelte`, `engine/page-size.test.ts`, and
+`pdf-page-size.spec.ts`. Reuse PDFium content/annotation transforms and boxes;
+port the legacy paper presets and rotation/centering math, not its `pdf-lib`
+dependency. I wires the dialog. Validate before mutation and commit one history
+entry, preserving editable vector content, widgets, annotations and page links.
+
+- `PDF paper size scales and centers mixed rotated pages including nonzero box origins`
+- `PDF paper size transforms widget and annotation geometry with the page content`
+- `PDF paper size survives save and reopen with searchable text and exact undo`
+
+### P12 — N-up output, owner G
+
+Add **new** `engine/pdfium/nup.ts`, `web-svelte/NupDialog.svelte`,
+`engine/nup.test.ts`, and `pdf-nup.spec.ts`. Reuse page XObject import and matrix
+APIs; evaluate `FPDF_ImportNPagesToOne` against the full contract before selecting
+it. Legacy allows 2–16 pages, two traversal directions and separators; its 2-up
+sheet swaps the first displayed page dimensions. Preserve vector/searchable
+content and visible annotation/widget appearances. Use the generated-document
+host route from P01 for output, keeping source edits intact. Do not silently
+substitute a download for opening the resulting PDF.
+
+- `PDF N-up places 2 through 16 source pages in the selected traversal order`
+- `PDF N-up handles blank, mixed-size and rotated pages and a partially filled last sheet`
+- `PDF N-up separators and saved page content match the preview without changing the source tab`
+
+### P13 — split each page into a grid, owner G
+
+Add **new** `engine/pdfium/split-grid.ts`,
+`web-svelte/SplitGridDialog.svelte`, `engine/split-grid.test.ts`, and
+`pdf-split-grid.spec.ts`. Reuse `importPages`, page boxes and current PDF saving.
+Duplicate/crop pages instead of rasterizing them. Keep this command visibly
+distinct from the existing range/file Split dialog; output opens through P01.
+
+- `PDF grid split produces 2, 4 or 9 pages per source page in displayed reading order`
+- `PDF grid split maps rotated offset crop boxes without losing vector text`
+- `PDF grid split opens its result while retaining the edited source document`
+
+### P14 — select and remove applied decorations, owner D
+
+Exclusive existing files: `engine/pdfium/decorations.ts` and
+`app/components/dialogs/{WatermarkDialog,HeaderFooterDialog}.tsx`.
+Add **new** `engine/pdfium/decoration-groups.ts`,
+`app/document/decoration-actions.ts`, and
+`web-svelte/DecorationSelection.svelte`. I mounts selection from PageView.
+Give inserted watermark/header/footer objects explicit group identity before
+generation; PDFium object marks are available in the installed binding. First
+prove those marks survive content generation and `replaceBytes`. Use that identity
+to remove the selected group while preserving later unrelated text or drawings.
+Keep the current vector/CJK decoration output; do not regress to legacy full-page
+raster stamps merely to obtain selection.
+
+The parity minimum is selecting/removing the set applied in the current editing
+session, as demonstrated by legacy unsaved `stampPreview`. The new engine's
+immediate byte commits mean transient object pointers are insufficient even for
+that minimum. Persisted marks should also make GladOffice-created groups selectable
+after reopen; verify that behavior explicitly. Do not infer that arbitrary
+unmarked imported text is a watermark and delete lookalike document content.
+
+Acceptance in **new** `engine/decoration-groups.test.ts`,
+`app/decoration-selection.test.ts`, and `pdf-decoration-removal.spec.ts`:
+
+- `PDF applied watermark and header-footer groups can be selected and removed after later edits`
+- `PDF decoration removal undo restores only the removed group and preserves unrelated content`
+- `PDF saved GladOffice decoration identity survives reopen and cannot match unmarked body text`
+
+### P15 — AI panel, selection actions, presets and tools, phase 9b owner A
+
+Keep four ledger items; split implementation into three commits or smaller:
+P15a panel/scope (152), P15b popover/presets (153/154), P15c operations (155).
+Add **new** `web-svelte/{AiPanel,AiAskPopover}.svelte` and
+`app/ai/{pdf-capabilities,selection-scope,presets,tools}.ts`.
+I wires live provider capability and panel slots; phase 9b owns shared provider,
+agent surface and runtime. Reuse `packages/{agent-core,ai-provider,ai-web}` where
+applicable after their phase 9b contracts are fixed. No new PDF-owned provider
+settings store, cloud service or automatic requests.
+
+Map read/search/navigation to existing text/navigation helpers; annotation and
+reply tools to `annotationActions`; field tools to `formActions`; page tools to
+`pageActions`; text/image tools to the editor command model; decorations/metadata
+to their current document operations. Reuse P06/P08/P11–P14 for the newly restored
+manual capabilities. Validate tool inputs, permissions and document identity, and
+keep atomic undo. Legacy tool code is a behavior/schema reference, not a backend
+that can be copied intact: it expects PDF.js, old pending edits and IPC operations.
+
+Acceptance in **new** `app/pdf-ai-tools.test.ts`,
+`app/svelte-pdf-ai.test.ts`, and `pdf-ai.spec.ts`, using a fake configured provider:
+
+- `PDF AI controls are hidden without a provider and update live when the provider is removed`
+- `PDF AI panel keeps captured text selection as scope after composer focus`
+- `PDF Ask AI actions and presets send only after an explicit user action`
+- `PDF AI tools read and mutate through the same validated undoable operations as manual commands`
+- `PDF canceled or stale AI tool calls cannot edit a different document`
+
+## Parallel order and acceptance gates
+
+P00 precedes component mounting. P01–P02, P04–P06, P09, P10 and the pure portions
+of P07 can proceed on disjoint files once I owns integration. P03 owns stage
+geometry; P05 waits for its agreed margin coordinates before mounting. P07 then
+P08 share F's field files. G serializes P10–P13. D can develop P14 separately,
+then integrates after stage selection contracts stabilize. I integrates one
+feature commit at a time; language work runs independently through the required
+translator. P15 remains phase 9b and does not delay the other 24 items.
+
+Every implementation starts with its detailed spec and failing behavior tests.
+Use pure tests for geometry/state, real component tests for focus/drafts/language,
+and browser tests that invoke the actual command and inspect saved PDF output.
+Mock clipboard/provider/file-picker boundaries when needed, not the editing
+operation being accepted. Engine tests must reopen output and inspect page count,
+text, relevant objects, geometry or rendered pixels. Preserve the existing 22
+browser flows; a newer feature name is not evidence that an older flow regressed
+or that a new gap has closed.
+
+Each batch reports focused test counts, types, lint/format and licensing provenance.
+Run one Vitest worker and serial lightweight checks in implementation worktrees.
+The integration owner schedules aggregate checks and the shared 4174 browser gate;
+no feature worker starts another build/server. Live 21-language coverage must retain
+draft values, selection, focus and usable bounded controls. Browser acceptance
+starts with one engine and a short failure limit, then covers the other engines.
+
+## The other 18 ledger entries are evidence work
+
+These are outside the 28-feature implementation count. Audit their actual assertions
+before adding tests or updating the separate ledger; do not rebuild working features.
+
+| IDs                | Existing source/test evidence and remaining direct evidence                                                                                                                                                                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 040                | Shell `recovery.ts`, `tests/recovery.test.ts` and capture tests already cover queue ordering. Add actual PDF edited-byte crash recovery and clean/dirty restoration, not another fake recovery queue test.                                                                                         |
+| 042                | OS association belongs to desktop/platform phase 10. Browser file opening is not an OS Open-with test. HANDOVER records the desktop-entry rebuild still pending.                                                                                                                                   |
+| 047                | Shell Home owns recents/open/drop; PDF Welcome owns New/Open in an empty tab. `pdf-shell-lifecycle.spec.ts` tests recents and tab retention. P01 covers the missing New route; retain a direct drop/welcome flow rather than reinstating a second recents store.                                   |
+| 049                | The suite owns the PWA update prompt. Require an actual update lifecycle check with a PDF edit preserved; do not add a second PDF updater.                                                                                                                                                         |
+| 059                | `pdf-open.spec.ts` already asserts total count and that clicking the second thumbnail updates the page input to 2. Add direct page-input edits, invalid input, boundaries and page-count updates rather than repeat thumbnail navigation.                                                          |
+| 068                | `useKeyboardShortcuts.ts` implements selected-page-text copy. Add clipboard output and editable-field focus assertions; a find/search test is not copy coverage.                                                                                                                                   |
+| 069, 070           | `pdf-convert.spec.ts` explicitly presses Ctrl/Cmd+P, opens Print, invokes print and asserts two page images. PDF-070 already has direct browser evidence in source; no duplicate shortcut test is needed. Extend PDF-069 with current/custom output-page assertions; default all-pages is covered. |
+| 079, 080           | `AnnotationProperties.tsx` and current color controls exist; `pdf-review.spec.ts` changes note contents and saves. It does not exhaust stroke/fill/opacity/width/size or the picker choices. Test the resulting annotation values.                                                                 |
+| 089, 090           | Text move/delete commands and editor interaction exist. Current `pdf-edit.spec.ts` proves replacement/redaction, not these two actions; add saved text/geometry plus undo.                                                                                                                         |
+| 093, 094, 095, 098 | Existing insert, image handles, matrix/transform and delete commands are separate from P06's new pixel edits. Add real image-object save/undo routes rather than accepting `ReplaceImageCommand` mock tests as complete UI evidence.                                                               |
+| 103, 104           | `pdf-review.spec.ts` already types and places a visual signature and verifies a saved stamp. Draw/image/color plus saved-signature reuse/delete still need direct assertions; combine with P07 fixtures without confusing them with digital signing in `pdf-signatures.spec.ts`.                   |
+
+## Dependencies and genuine unresolved risks
+
+There is no external credential or owner drop decision needed to begin P00–P14.
+The following are concrete engineering prerequisites, not reasons to reduce scope:
+
+1. **Blank and generated-file routing.** Current PDF `openFile` deliberately exports
+   a generated file when a document is already open; current Home/palette PDF
+   actions open a picker. P01 must establish new-tab routing before P12/P13 can
+   claim their existing source stays open and their result opens for editing.
+2. **Svelte test/type support.** PDF's local configuration is React-only today.
+   New `.svelte` files without the P00 compile/check path would provide false
+   validation. Keep config/package edits narrowly owned and reviewed.
+3. **Encrypted reverse boundary.** `engine/pdfdoc/reorder.ts` explicitly rejects
+   encrypted PDFs, while other current operations support encrypted files.
+   GenOffice's encrypted documents were view-only, so this is not evidence that
+   the requested reverse command requires a new encryption engine. P10 must
+   retain the existing safe failure and explain the inherited limitation without
+   disabling other editing or silently removing security. Extending encrypted
+   reorder would require a separately tested page-tree/security implementation;
+   it is not a blocker for restoring the legacy reverse command.
+4. **PDFium composition fidelity.** The installed `@embedpdf/pdfium` declarations
+   expose `FPDFPage_TransFormWithClip`, `FPDFPage_TransformAnnots`, page XObject
+   APIs, `FPDF_ImportNPagesToOne` and object marks. Binding availability is not
+   evidence of correct widget/annotation appearances, rotated crop handling or
+   mark persistence. P11–P14 start with saved-output fixtures before UI work.
+   N-up page embedding must not silently omit visible annotations/forms; grid
+   splitting and scaling must preserve their applicable geometry and content.
+5. **Signature semantics.** Current form inventory exposes field type/value but
+   visual association and targeted placement still need design/tests. Preserve
+   existing certificate verification and never equate a drawn mark with digital
+   signing. The legacy tests provide association and fit cases to adapt.
+6. **XFA warning lifecycle.** Detection exists, but the real shell save/recovery
+   boundary must be involved. A dialog shown only from the PDF File button would
+   miss the shell shortcut and save route. Use the existing background-capture
+   distinction and test cancellation through the actual host handle.
+7. **Phase 9b runtime.** Four AI items depend on the shared BYOK panel/agent
+   capability contract. Their manual operations can be implemented first; no real
+   provider calls are needed for acceptance. Legacy stubs do not constitute
+   implementation of advertised tools.
+
+Optional OCR in scanned PDF-to-Office conversion and duplicate Noto CJK assets
+remain separate HANDOVER 4.3 work. They are neither hidden prerequisites for these
+28 items nor completed by restoring the CJK preference.

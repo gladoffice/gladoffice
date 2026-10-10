@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.pdf-view-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pdf-view-controls button,
+.pdf-ribbon-toggle {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.pdf-view-controls button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.pdf-view-controls button:disabled {
+  opacity: 0.5;
+}
+.pdf-view-controls button:focus-visible,
+.pdf-ribbon-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pdf-ribbon-toggle {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  height: 28px;
+}
+[data-pdf-night='true'] .pdf-paper > canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+@media print {
+  [data-pdf-night='true'] .pdf-paper > canvas {
+    filter: none;
+  }
+}

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/hi.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -86,6 +89,7 @@ export const hi = {
   appExportingPdf: 'PDF निर्यात हो रहा है…',
   appExportingHtml: 'HTML निर्यात हो रहा है…',
   appExportPdf: 'PDF निर्यात करें',
+  appExportHtml: 'HTML निर्यात करें…',
   appExportPdfFailed: 'PDF निर्यात विफल: {error}',
   appExportHtmlFailed: 'HTML निर्यात विफल: {error}',
   appPrintGroupFailed: 'पृष्ठ समूह प्रिंट करने में विफल',
@@ -112,6 +116,8 @@ export const hi = {
   appExportImagesProgress: '{count} छवियाँ निर्यात की जा रही हैं…',
   appExportImagesDone: '{count} छवियाँ {dir} में निर्यात की गईं',
   appExportImagesFailed: 'छवि निर्यात विफल: {error}',
+  appExportImagesCanceled: 'छवि निर्यात रद्द किया गया',
+  appExportImages: 'पृष्ठों को छवियों के रूप में निर्यात करें…',
   appMixedExportOpening:
     'मिश्रित कागज़ आकार: पृष्ठ अनुसार मर्ज करके निर्यात के लिए पृष्ठांकन पूर्वावलोकन खोला जा रहा है…',
   appSelectTextToComment: 'पहले वह टेक्स्ट चुनें जिस पर टिप्पणी करनी है',
@@ -166,6 +172,9 @@ export const hi = {
   appOpenReadOnly: 'केवल पढ़ने के लिए खोलें',
   appProtectPwdOptional: 'सुरक्षा पासवर्ड',
   appWrongPassword: 'गलत पासवर्ड',
+  appProtectFailed: 'सुरक्षा सेटिंग्स अपडेट नहीं की जा सकीं: {error}',
+  appPasswordFailed: 'पासवर्ड सत्यापित नहीं किया जा सका: {error}',
+  appProtectPasswordUnavailable: 'इस दस्तावेज़ के लिए पासवर्ड एन्क्रिप्शन उपलब्ध नहीं है।',
   appCompareFailed: 'तुलना विफल: {error}',
   appCompareResult: 'तुलना परिणाम',
   appCompareWithPrefix: 'इससे तुलना: ',
@@ -303,13 +312,13 @@ export const hi = {
   appTabBar: 'बार',
   appTabClear: 'साफ़ करें',
   appAiSettings: 'AI सेटिंग्स',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'जाँच हो रही है…',
   appLoggedIn: 'साइन इन किया गया',
   appLoggedInEmail: 'साइन इन: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'ब्राउज़र साइन-इन की प्रतीक्षा हो रही है…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'मॉडल',
   appCut: 'काटें',
   appCopy: 'कॉपी करें',
@@ -518,4 +527,36 @@ export const hi = {
   appUpdateStyleTip: 'वर्तमान चयन से इस शैली को अपडेट करें (styles.xml में वापस लिखा जाता है)',
   appNewStyleFromSelection: 'वर्तमान चयन से नई शैली',
   appStyleNamePlaceholder: 'शैली का नाम',
+  // Markdown block controls
+  appMdBlockStyle: 'ब्लॉक शैली',
+  appMdText: 'टेक्स्ट',
+  appMdCodeBlock: 'कोड ब्लॉक',
+  appMdInlineCode: 'इनलाइन कोड',
+  appMdTaskList: 'कार्य सूची',
+  appMdTaskToggle: 'कार्य की स्थिति बदलें',
+  appMdDivider: 'विभाजक',
+  appMdSlashMenu: 'ब्लॉक डालें',
+  appMdNoResults: 'कोई मेल खाने वाला कमांड नहीं',
+  appMdBlockActions: 'खींचकर स्थान बदलें या ब्लॉक की कार्रवाइयाँ खोलें',
+  appMdAddBelow: 'नीचे जोड़ें',
+  appMdDuplicate: 'ब्लॉक की प्रतिलिपि बनाएँ',
+  appMdMoveUp: 'ब्लॉक ऊपर ले जाएँ',
+  appMdMoveDown: 'ब्लॉक नीचे ले जाएँ',
+  appMdDelete: 'ब्लॉक हटाएँ',
+  appMdOpenUnsupported:
+    'इस Markdown दस्तावेज़ में ऐसी सामग्री है जिसे Docs सुरक्षित नहीं रख सकता। इसे Code & Text में खोलें।',
+  appMdSaveUnsupported:
+    'इस बदलाव को Markdown के रूप में सहेजा नहीं जा सकता। इसे पूर्ववत करें या Word की प्रति निर्यात करें।',
+  appMdImportWarning:
+    'कुछ Markdown सामग्री प्लेसहोल्डर के रूप में दिखाई जाती है। सहेजते समय उसका स्रोत सुरक्षित रहता है।',
+  appDocsFormatOpenUnsupported: 'इस दस्तावेज़ प्रारूप को खोला नहीं जा सका। विवरण: {details}',
+  appDocsFormatSaveUnsupported:
+    'इस दस्तावेज़ को इसके मूल प्रारूप में सहेजा नहीं जा सकता। विवरण: {details}',
+  appDocsFormatWarning: 'प्रारूप रूपांतरण संबंधी टिप्पणियाँ: {details}',
+  appDocsConverterUnavailable:
+    'इस फ़ॉर्मेट के लिए दस्तावेज़ कनवर्टर चाहिए, जो इस बिल्ड में उपलब्ध नहीं है।',
+  appDocsConverterDownload: 'दस्तावेज़ कनवर्टर डाउनलोड हो रहा है… {percent}',
+  appDocsConverterStart: 'दस्तावेज़ कनवर्टर शुरू हो रहा है…',
+  appDocsConverterConvert: 'दस्तावेज़ को कनवर्ट किया जा रहा है… {percent}',
+  appDocsConverterCancelled: 'दस्तावेज़ का रूपांतरण रद्द कर दिया गया।',
 } satisfies Record<keyof typeof zh, string>

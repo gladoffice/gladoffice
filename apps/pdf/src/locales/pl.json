@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Drukuj…",
-    "properties": "Właściwości…"
+    "properties": "Właściwości…",
+    "cjkRegion": "Formy glifów CJK",
+    "cjkAuto": "Automatycznie",
+    "cjkSC": "Chiński uproszczony",
+    "cjkTC": "Chiński tradycyjny",
+    "cjkJP": "Japoński"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Zakładki",
       "links": "Łącza",
       "attachments": "Załączniki",
-      "compress": "Kompresuj"
+      "compress": "Kompresuj",
+      "reverse": "Odwróć kolejność stron",
+      "pageSize": "Dopasuj do papieru",
+      "nup": "Wiele stron na arkuszu",
+      "splitGrid": "Podziel na siatkę"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normalna (150 dpi)",
       "high": "Wysoka (300 dpi)",
       "hint": "Strony są renderowane jako obrazy i przekazywane do systemowego okna drukowania.",
-      "submit": "Drukuj…"
+      "submit": "Drukuj…",
+      "permissionDenied": "Ten dokument nie zezwala na drukowanie.",
+      "highQualityDenied": "Ten dokument zezwala na drukowanie tylko w rozdzielczości 150 DPI lub niższej."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Napisz odpowiedź…",
     "delete": "Usuń",
     "author": "Autor",
-    "contents": "Komentarz"
+    "contents": "Komentarz",
+    "marginLabel": "Komentarze do strony",
+    "edit": "Edytuj komentarz",
+    "saveFailed": "Nie można zapisać komentarza. Wersja robocza nadal jest tutaj.",
+    "unnamedThread": "Ten zaimportowany komentarz nie ma trwałego identyfikatora. Możesz go tutaj przeczytać."
   },
   "find": {
     "placeholder": "Znajdź w dokumencie…",
@@ -619,7 +634,10 @@
     "clear": "Wyczyść",
     "saved": "Zapisane podpisy",
     "use": "Użyj tego podpisu",
-    "place": "Umieść podpis"
+    "place": "Umieść podpis",
+    "blackAndWhite": "Czarno-biały",
+    "fillField": "Dodaj podpis wizualny",
+    "visualHint": "Umieszcza znak wizualny w polu. Nie podpisuje cyfrowo pliku PDF."
   },
   "forms": {
     "signatureHint": "Przeciągnij, aby umieścić puste pole podpisu; podpisz je poleceniem Zabezpieczenia ▸ Podpisz.",
@@ -641,6 +659,24 @@
     "none": "brak",
     "delete": "Usuń pole",
     "imported": "Wypełnione pola: {{count}}",
+    "fill": {
+      "group": "Wypełnij formularz",
+      "previous": "Poprzednie pole",
+      "next": "Następne pole",
+      "finish": "Zakończ wypełnianie",
+      "progress": "{{current}} / {{total}}",
+      "check": "Znacznik wyboru",
+      "cross": "Krzyżyk",
+      "complete": "Wszystkie wymagane pola są wypełnione.",
+      "missing_one": "Wypełnij {{count}} wymagane pole.",
+      "missing_other": "Wypełnij {{count}} wymaganego pola.",
+      "missing_zero": "Wypełnij {{count}} wymaganych pól.",
+      "missing_two": "Wypełnij {{count}} wymaganych pól.",
+      "missing_few": "Wypełnij {{count}} wymagane pola.",
+      "missing_many": "Wypełnij {{count}} wymaganych pól.",
+      "rejected": "Wartość pola nie została zaakceptowana. Popraw ją przed zakończeniem.",
+      "unavailable": "Tego formularza nie można teraz wypełnić."
+    },
     "scripts": {
       "hint": "Uruchamiaj skrypty obliczeń i weryfikacji tego formularza. Działają w izolowanym środowisku z limitami czasu i pamięci, i tylko wtedy, gdy ta opcja jest włączona.",
       "none": "Ten dokument nie zawiera skryptów obliczeń ani weryfikacji.",
@@ -651,6 +687,13 @@
       "rangeMin": "Wartość musi być większa lub równa {{min}}.",
       "rangeMax": "Wartość musi być mniejsza lub równa {{max}}.",
       "error": "Błąd skryptu formularza w polu „{{field}}”: {{message}}"
+    },
+    "xfa": {
+      "title": "Formularz XFA",
+      "openMessage": "Ten PDF zawiera formularz XFA. GladOffice obsługuje tylko pola AcroForm; pola XFA mogą nie wyświetlać się lub nie działać poprawnie.",
+      "saveTitle": "Zapisać ten formularz XFA?",
+      "saveMessage": "Zapisanie tego pliku PDF może spowodować utratę danych formularza XFA. Przed kontynuowaniem zachowaj kopię oryginalnego pliku.",
+      "continueSave": "Zapisz mimo to"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Strona {{page}} z {{total}}",
     "scannedNotice": "Większość stron to zeskanowane obrazy, więc w nowym pliku pozostaną obrazami. Najpierw uruchom OCR, aby uzyskać edytowalny tekst.",
     "noImages": "Nie znaleziono obrazów"
+  },
+  "imageTools": {
+    "crop": "Przytnij obraz",
+    "cutout": "Usuń tło",
+    "opacity": "Krycie obrazu",
+    "cropHint": "Przeciągnij uchwyty przycinania lub użyj klawiszy strzałek. Enter zatwierdza; Escape anuluje.",
+    "preview": "Podgląd obrazu",
+    "cropSelection": "Obszar przycinania",
+    "topLeft": "Lewy górny uchwyt przycinania",
+    "topRight": "Prawy górny uchwyt przycinania",
+    "bottomLeft": "Lewy dolny uchwyt przycinania",
+    "bottomRight": "Prawy dolny uchwyt przycinania",
+    "tolerance": "Tolerancja",
+    "opacityValue": "Krycie",
+    "unavailable": "Nie można już edytować tego obrazu. Zaznacz go ponownie i spróbuj jeszcze raz."
+  },
+  "pageTools": {
+    "paperHint": "Dopasuj wszystkie strony ({{count}}) do wybranego rozmiaru papieru.",
+    "nupHint": "Rozmieść wszystkie strony ({{count}}) na nowych arkuszach.",
+    "perSheet": "Strony na arkuszu",
+    "direction": "Kolejność stron",
+    "horizontal": "Poziomo",
+    "vertical": "Pionowo",
+    "separator": "Pokaż linie podziału",
+    "countError": "Wpisz liczbę całkowitą od 2 do 16.",
+    "gridHint": "Podziel każdą stronę (łącznie {{count}}) na siatkę.",
+    "perPage": "Strony na stronę źródłową",
+    "splitCount": "1 na {{count}}",
+    "openResult": "Otwórz wynik",
+    "preview": "Podgląd układu",
+    "orientation": "Orientacja",
+    "portrait": "Pionowa",
+    "landscape": "Pozioma",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "W wyniku pola formularza stają się treścią strony. Dokument źródłowy zachowuje pola, które można edytować."
+  },
+  "view": {
+    "resizeSidebar": "Zmień rozmiar panelu bocznego",
+    "night": "Widok nocny",
+    "collapseRibbon": "Zwiń wstążkę",
+    "expandRibbon": "Rozwiń wstążkę",
+    "facingPages": "Sąsiadujące strony",
+    "headingOutline": "Nagłówki"
   }
 }

@@ -1,0 +1,77 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PDF form filling
+
+P08 adds document-wide Previous/Next, required-field completion, and check/cross
+marks. Form values continue through `formActions.setValue` and `runDocumentOp`;
+there is no additional document, history, or pending-value store.
+
+Navigation uses page order then widget annotation order. Read-only fields,
+unknown fields and push buttons are excluded. Widgets sharing a fully qualified
+field name and type form one logical field; unnamed widgets remain independent.
+Radio groups count once and prefer their checked widget. Progress is one-based
+when a logical field is active, and zero before the first field is visited.
+Previous/Next wrap. Focus requests remain pending while a virtual page mounts,
+then focus the exact matching widget and scroll it into view. New requests,
+document replacement and disposal invalidate stale focus work.
+
+Finish first awaits the focused control's actual commit, including any blur
+commit already running. A rejected validation script cannot report success.
+After commit, it reads the current document rather than a draft or stale cache.
+Empty required logical fields are reported once, and the first missing writable
+widget receives focus. Whitespace-only text and empty choices are incomplete;
+unchecked checkboxes and radio groups with no selected widget are incomplete.
+Read-only and nonfillable fields are excluded. A required signature is complete
+only when its own digital signature verifies against current bytes and its
+certificate is valid. A visual signature, arbitrary nonempty `/V`, or a valid
+signature on a different field never satisfies it. Trust-chain acceptance remains
+the existing signature panel's separate responsibility.
+
+Field UI registrations contain only control callbacks and focus identity, never
+shadow field values. They are removed with the control. Async completion captures
+source identity, then rechecks the current document and permission after each
+await; document switching, revocation or disposal cannot focus or mutate a new
+source. Mutation-time checks use the existing document operation authority.
+
+Check/cross marks are small transparent image stamps generated from deterministic
+line geometry, independent of installed fonts or canvas glyph support. The existing
+stamp tool places, selects, moves, resizes, deletes and undoes them. They do not
+create AcroForm fields or alter any digital signature field value. The existing
+annotation permission is required when choosing or placing a mark.
+
+New controls are Svelte hosted by the PDF-local feature bridge. They accept live
+translated labels and preserve focus on label updates. The integrator owns Forms
+ribbon/toolbar mounting, page-stage navigation, document-source identity, save
+boundaries and translation delegation.
+
+Acceptance criteria:
+
+- `PDF Previous and Next field wrap through document order and focus a virtualized target with progress`
+- `PDF Finish reports each empty required field once and focuses the first missing field`
+- `PDF Finish respects rejected field scripts, radio groups, read-only fields and digital signatures`
+- `PDF flat-form check and cross marks remain movable, removable and undoable after placement`
+- `PDF form controls preserve focus and update labels without remounting`
+
+## Source-session identity
+
+`DocumentState.sourceGeneration` increments synchronously when `openBytes` starts
+and when the document closes. It stays stable through `replaceBytes`, undo, and
+`setFile` (including Save As). Late open results/errors cannot replace a newer
+source or clear its loading state. Late replacement candidates are disposed when
+another open/close or replacement supersedes their captured source/document.
+These lifetime checks are shared by forms, XFA and root save/mutation integration.
+
+## Form-data export authority
+
+XFDF is a derived copy of field data. Export requires copy permission or an
+owner-unlocked source; permission to fill fields alone does not authorize copying
+their values. Capture the live source session, document, revision/page revisions
+and filename before waiting for pending edits. Recheck that capture and current
+copy permission before reading fields and immediately before opening the derived
+export picker. Loading, disposal, source switches, edits and permission revocation
+cancel the request. User cancellation leaves source bytes, identity, dirty state
+and history unchanged.
+
+- `XFDF export refuses fill-only documents and accepts an owner-unlocked source`
+- `XFDF export cancels stale source, revision and permission captures before delivery`
+- `XFDF export delivers current field values without changing source identity or history`

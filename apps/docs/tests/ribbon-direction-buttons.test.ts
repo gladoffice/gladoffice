@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
 // Word shows the LTR/RTL paragraph buttons only with an RTL editing language;
 // here that means an RTL UI language or an RTL paragraph under the selection.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import type { Lang } from '@gladoffice/i18n'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
-import { Ribbon } from '../src/renderer/components/Ribbon'
-import { LocaleProvider, setModuleLang, t } from '../src/renderer/i18n/locale'
-import { ribbonProps } from './helpers/ribbon-props'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import {
+  mountNativeRibbon,
+  stubRibbonResizeObserver,
+  type NativeRibbon,
+} from './helpers/native-ribbon'
 
 function makeEditor(): Editor {
   return new Editor({
@@ -34,35 +34,24 @@ function makeEditor(): Editor {
 
 describe('paragraph direction buttons', () => {
   let editor: Editor
-  let root: Root
-  let container: HTMLElement
+  let ribbon: NativeRibbon | undefined
 
   beforeEach(() => {
+    stubRibbonResizeObserver()
     editor = makeEditor()
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
-    ;(window as unknown as { desktop: unknown }).desktop = { onLanguageChanged: () => () => {} }
   })
 
   afterEach(() => {
-    act(() => root.unmount())
-    container.remove()
+    ribbon?.dispose()
+    ribbon = undefined
+    vi.unstubAllGlobals()
     editor.destroy()
-    setModuleLang('zh')
   })
 
   function render(lang: Lang) {
-    setModuleLang(lang)
-    act(() =>
-      root.render(
-        createElement(LocaleProvider, {
-          initial: lang,
-          children: createElement(Ribbon, ribbonProps(editor, computeFormatState(editor))),
-        }),
-      ),
-    )
-    return container.querySelector(`[aria-label="${t('ribbonDirRtlTip')}"]`)
+    if (ribbon) ribbon.render({ lang })
+    else ribbon = mountNativeRibbon(editor, lang)
+    return ribbon.container.querySelector(`[aria-label="${translate(lang, 'ribbonDirRtlTip')}"]`)
   }
 
   function placeCursor(pos: number) {

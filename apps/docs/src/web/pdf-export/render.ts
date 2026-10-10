@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The preview's sheets as one PDF (docs/spec/docs-pdf-export.md, Pages): one PDF page
+ * per sheet at that sheet's paper size, a 192 dpi picture of everything but the text,
+ * the text over it as real PDF text in subset embedded faces (`@gladoffice/pdf-text`),
+ * and link annotations over web and mail links. Loaded only when the user exports.
+ */
+import { domToForeignObjectSvg } from 'modern-screenshot'
+import { PDFDocument, PDFHexString, type PDFPage } from 'pdf-lib'
+import {
+  drawWords,
+  embedFaces,
+  faceLoader,
+  fetchSubsetWasm,
+  loadFontkit,
+  pagePicture,
+  readWords,
+  subsetter,
+  type Word,
+} from '@gladoffice/pdf-text'
+import { CJK_FACE_URL, chooseFaces } from './faces'
+import { pictureFontCss } from './picture-fonts'
+import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
+
+/** The export no longer belongs to a live document or preview. */
+export class PdfExportCancelled extends Error {
+  constructor() {
+    super('PDF export canceled')
+    this.name = 'PdfExportCancelled'
+  }
+}
+
+/**
+ * Renders `sheets` (laid out in one pagination preview) into PDF bytes. `isCurrent` is
+ * checked between pages; once it fails the export stops with `PdfExportCancelled`.
+ */
+export async function renderSheets(
+  sheets: readonly HTMLElement[],
+  isCurrent: () => boolean,
+): Promise<Uint8Array> {
+  const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
+  if (!preview) throw new PdfExportCancelled()
+  const check = () => {
+    if (!isCurrent()) throw new PdfExportCancelled()
+  }
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(await loadFontkit())
+  const load = faceLoader()
+  const subset = subsetter(fetchSubsetWasm)
+  // one font stylesheet for every page picture, cut to the document's characters
+  const fontCss = await pictureFontCss(sheets, load, subset, CJK_FACE_URL)
+  check()
+  const font = fontCss ? { cssText: fontCss } : (false as const)
+  const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
+  const holder = createHolder(preview)
+  try {
+    for (const sheet of sheets) {
+      check()
+      const size = sheetPoints(sheet)
+      const copy = await copySheet(sheet, holder)
+      check()
+      const pxToPt = size.width / copy.getBoundingClientRect().width
+      const links = sheetLinks(copy)
+      const words = await readWords(copy, chooseFaces, load)
+      const svg = await domToForeignObjectSvg(copy, { fetchFn: ownOriginOnly, font })
+      const jpeg = await pdf.embedJpg(await pagePicture(copy, svg))
+      const page = pdf.addPage([size.width, size.height])
+      page.drawImage(jpeg, { x: 0, y: 0, width: size.width, height: size.height })
+      addLinks(page, links, pxToPt)
+      drawn.push({ page, words, pxToPt })
+    }
+  } finally {
+    holder.remove()
+  }
+  check()
+  // each face embedded once, cut to the characters of the whole document
+  const all = drawn.flatMap((entry) => entry.words)
+  const faces = await embedFaces(pdf, all, load, subset)
+  for (const { page, words, pxToPt } of drawn) await drawWords(page, words, pxToPt, faces)
+  check()
+  return pdf.save()
+}
+
+/** modern-screenshot fetches only our own origin (fonts, blob: and data: pictures). */
+async function ownOriginOnly(url: string): Promise<string | false> {
+  try {
+    const target = new URL(url, document.baseURI)
+    if (target.protocol === 'data:' || target.protocol === 'blob:') return false
+    if (target.origin === location.origin) return false
+  } catch {
+    /* unparsable: drop it */
+  }
+  // anything else is left out of the picture: no third-party requests
+  return 'data:,'
+}
+
+/** Link annotations (URI actions) over the page's links. */
+function addLinks(page: PDFPage, links: readonly SheetLink[], pxToPt: number): void {
+  const height = page.getHeight()
+  const context = page.doc.context
+  for (const link of links) {
+    let href: string
+    try {
+      href = new URL(link.url).href
+    } catch {
+      continue
+    }
+    // URI strings are 7-bit ASCII (the URL parser percent-encodes the rest)
+    const hex = Array.from(href, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+    const annotation = context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [
+        link.left * pxToPt,
+        height - link.bottom * pxToPt,
+        link.right * pxToPt,
+        height - link.top * pxToPt,
+      ],
+      Border: [0, 0, 0],
+      A: { Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) },
+    })
+    page.node.addAnnot(context.register(annotation))
+  }
+}

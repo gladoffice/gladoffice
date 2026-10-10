@@ -6,7 +6,7 @@ import {
   computeSectionedSlicesF2,
   measureBlocks,
 } from '@gladoffice/docs-core/pagination'
-import { hoistWindow, pinnedCloneCss } from '../src/renderer/components/PaginationPreview'
+import { hoistWindow, pinnedCloneCss } from '../src/renderer/pagination-preview-model'
 
 const rectOf = (top: number, height: number) =>
   ({

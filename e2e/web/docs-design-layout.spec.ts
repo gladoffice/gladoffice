@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { parseDocx, readPageColor, readSections } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+async function openDocument(page: Page, sections = false) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const firstSection = sections
+    ? '<w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:pPr>'
+    : ''
+  const bytes = await buildDocx({
+    bodyXml: `<w:p>${firstSection}<w:r><w:t>First section</w:t></w:r></w:p><w:p><w:r><w:t>Second section</w:t></w:r></w:p>`,
+  })
+  await dropFile(
+    page,
+    'Design and Layout.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText('First section')
+  return { frame, content }
+}
+
+test('Docs Design saves themes and page backgrounds', async ({ page }, testInfo) => {
+  const { frame, content } = await openDocument(page)
+  await content.getByText('First section', { exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Design', exact: true }).click()
+  await frame.getByRole('button', { name: 'Themes', exact: true }).click()
+  await frame.getByRole('button', { name: 'Facet', exact: true }).click()
+  await frame.getByRole('button', { name: 'Page Color', exact: true }).click()
+  await frame.locator('.gcp-standard-row [data-pos="6-0"]').click()
+  await frame.getByRole('button', { name: 'Watermark', exact: true }).click()
+  await frame.getByRole('button', { name: 'Custom Text Watermark…', exact: true }).click()
+  const prompt = frame.getByRole('dialog', { name: 'Custom Text Watermark', exact: true })
+  const field = prompt.getByRole('textbox', { name: 'Custom Text Watermark', exact: true })
+  await expect(field).toBeFocused()
+  await field.fill('  Review copy  ')
+  await field.press('Enter')
+  await expect(prompt).toHaveCount(0)
+  await expect(frame.getByRole('button', { name: 'Watermark', exact: true })).toBeFocused()
+  await frame.getByRole('button', { name: 'Page Borders', exact: true }).click()
+  await frame.getByRole('button', { name: 'Box (single line)', exact: true }).click()
+  const saved = await saveDownload(page, testInfo, 'design.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.themeFonts).toMatchObject({ major: 'Trebuchet MS', minor: 'Trebuchet MS' })
+  expect(parsed.themeColors).toMatchObject({ accent1: '90C226', accent2: '54A021' })
+  expect(readPageColor(parsed)).toBe('C00000')
+  expect(parsed.watermarkText).toBe('Review copy')
+  expect(readSections(parsed)[0].settings.pageBorder).toBe(true)
+})
+
+test('Docs Layout saves scoped setup and undoable paragraph formatting', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openDocument(page, true)
+  await content.getByText('Second section', { exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Layout', exact: true }).click()
+  await frame.getByRole('button', { name: 'Columns', exact: true }).click()
+  await frame.getByRole('button', { name: 'Two', exact: true }).click()
+  await frame.getByRole('button', { name: 'Orientation', exact: true }).click()
+  await frame.getByRole('button', { name: 'Landscape', exact: true }).click()
+  const indent = frame.getByRole('textbox', { name: 'Indent Left', exact: true })
+  await indent.fill('-0.25 in')
+  await indent.press('Enter')
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  const undone = await saveDownload(page, testInfo, 'layout-undo.docx')
+  const restored = await parseDocx(undone.bytes)
+  const restoredTarget = restored.blocks.find((block) =>
+    block.runs?.some((run) => run.text === 'Second section'),
+  )
+  expect(restoredTarget?.format?.indentLeft ?? 0).toBe(0)
+  await frame.getByRole('button', { name: 'Redo', exact: true }).click()
+  const saved = await saveDownload(page, testInfo, 'layout.docx')
+  const parsed = await parseDocx(saved.bytes)
+  const sections = readSections(parsed)
+  expect(sections).toHaveLength(2)
+  expect(sections[0].settings).toMatchObject({ columns: 1, orientation: 'portrait' })
+  expect(sections[1].settings).toMatchObject({ columns: 2, orientation: 'landscape' })
+  const target = parsed.blocks.find((block) =>
+    block.runs?.some((run) => run.text === 'Second section'),
+  )
+  expect(target?.format?.indentLeft).toBe(-360)
+})

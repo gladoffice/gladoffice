@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+async function openDocument(page: Page) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:p><w:fldSimple w:instr="PAGE"><w:r><w:t>3</w:t></w:r></w:fldSimple></w:p>' +
+      '<w:p><w:bookmarkStart w:id="1" w:name="Here"/><w:r><w:t>Link target</w:t></w:r><w:bookmarkEnd w:id="1"/></w:p>' +
+      '<w:p><w:hyperlink w:anchor="Here"><w:r><w:t>Go to target</w:t></w:r></w:hyperlink></w:p>' +
+      '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>' +
+      ['A', 'B']
+        .map(
+          (row) =>
+            '<w:tr>' +
+            [1, 2]
+              .map((column) => `<w:tc><w:p><w:r><w:t>${row}${column}</w:t></w:r></w:p></w:tc>`)
+              .join('') +
+            '</w:tr>',
+        )
+        .join('') +
+      '</w:tbl><w:p/>',
+  })
+  await dropFile(
+    page,
+    'Context menu.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText('Link target')
+  return { frame, content }
+}
+
+test('Docs context menu table actions preserve selection and undo', async ({ page }) => {
+  const { frame, content } = await openDocument(page)
+  const table = content.locator('table')
+  await table.getByText('A1', { exact: true }).click({ button: 'right' })
+  const menu = frame.locator('.ctx-menu')
+  const insert = menu.getByRole('menuitem', { name: 'Insert', exact: true })
+  await insert.focus()
+  await insert.press('ArrowRight')
+  await expect(menu.getByRole('menuitem', { name: 'Insert Above', exact: true })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(menu).toHaveCount(0)
+  await expect(table.locator('tr')).toHaveCount(3)
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(table.locator('tr')).toHaveCount(2)
+  await table.getByText('A1', { exact: true }).click({ button: 'right' })
+  await menu.getByRole('menuitem', { name: 'Cell Alignment', exact: true }).click()
+  await menu.getByRole('menuitem', { name: 'Align Bottom Right', exact: true }).click()
+  await expect(table.locator('td').first()).toHaveCSS('vertical-align', 'bottom')
+  await expect(table.locator('td').first().locator('p')).toHaveCSS('text-align', 'right')
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(table.locator('td').first().locator('p')).not.toHaveCSS('text-align', 'right')
+})
+
+test('Docs context menu keyboard routes field editing and safe links', async ({ page }) => {
+  const { frame, content } = await openDocument(page)
+  await content.locator('[data-instr-field]').click({ button: 'right' })
+  const menu = frame.locator('.ctx-menu')
+  const field = menu.getByRole('menuitem', { name: 'Edit Field…', exact: true })
+  await field.focus()
+  await field.press('Enter')
+  const dialog = frame.getByRole('dialog', { name: 'Field', exact: true })
+  await expect(dialog.getByRole('textbox', { name: 'Field code', exact: true })).toHaveValue('PAGE')
+  await dialog.getByRole('textbox').press('Escape')
+  await expect(content).toBeFocused()
+  await content.getByText('Go to target', { exact: true }).click({ button: 'right' })
+  const open = menu.getByRole('menuitem', { name: 'Open Hyperlink', exact: true })
+  await expect(open).toBeEnabled()
+  await open.focus()
+  await open.press('Enter')
+  await expect(menu).toHaveCount(0)
+  await expect(content.getByText('Link target', { exact: true })).toBeVisible()
+  await content.getByText('Go to target', { exact: true }).click({ button: 'right' })
+  await menu.getByRole('menuitem', { name: 'Remove Hyperlink', exact: true }).click()
+  await expect(content.locator('a[href="#Here"]')).toHaveCount(0)
+  await expect(content).toContainText('Go to target')
+})

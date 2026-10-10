@@ -1,0 +1,102 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: migrate Equation modal to Svelte with captured target and live permission guards. -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
+  import { createInsertSession, type InsertDialogProps } from '../renderer/insert-session.svelte'
+  import {
+    equationPreview,
+    insertEquationFromLatex,
+    insertInlineEquationFromLatex,
+    type MathEditTarget,
+  } from '../renderer/insert-equation'
+  import Dialog from './Dialog.svelte'
+  let {
+    editor,
+    lang,
+    onClose,
+    canEdit = true,
+    documentKey,
+    returnFocus,
+    editTarget,
+  }: InsertDialogProps & { editTarget?: MathEditTarget } = $props()
+  const t: TFunc = (key, values) => translate(lang, key, values)
+  const session = createInsertSession(
+    () => editor,
+    () => canEdit,
+    () => documentKey,
+  )
+  const original = untrack(() => editTarget)
+  let latex = $state(original?.latex ?? '')
+  let inline = $state(original?.kind === 'inline')
+  const preview = $derived(equationPreview(latex))
+  const supported = $derived(
+    !!session.target.schema.nodes[inline ? 'docInlineMath' : 'docProtected'],
+  )
+  const canInsert = $derived(
+    session.writable && supported && preview !== null && 'mathml' in preview,
+  )
+  function insert() {
+    if (!session.valid() || !supported || !preview || !('mathml' in preview)) return
+    const target = session.target
+    if (original) {
+      const node = target.state.doc.nodeAt(original.pos)
+      if (original.kind === 'inline' && node?.type.name === 'docInlineMath') {
+        target.view.dispatch(
+          target.state.tr.setNodeMarkup(
+            original.pos,
+            undefined,
+            inlineEquationNodeJson(latex).attrs,
+          ),
+        )
+      } else if (
+        original.kind === 'block' &&
+        node?.type.name === 'docProtected' &&
+        node.attrs.formulaDisplay
+      ) {
+        target.view.dispatch(
+          target.state.tr.replaceWith(
+            original.pos,
+            original.pos + node.nodeSize,
+            target.schema.nodeFromJSON(equationBlockJson(latex)),
+          ),
+        )
+      } else return
+    } else if (inline) insertInlineEquationFromLatex(target, latex)
+    else insertEquationFromLatex(target, latex)
+    onClose()
+  }
+</script>
+
+<Dialog label={t('appInsertEquation')} class="equation-modal" {onClose} {returnFocus}>
+  <label
+    >LaTeX<input
+      bind:value={latex}
+      placeholder={t('appLatexPlaceholder')}
+      onkeydown={(event) => {
+        if (event.key === 'Enter' && !event.isComposing) {
+          event.preventDefault()
+          insert()
+        }
+      }}
+    /></label
+  >
+  <div class="equation-preview">
+    {#if preview === null}<span class="equation-preview-hint">{t('appLatexPreviewHint')}</span>
+    {:else if 'error' in preview}<span class="equation-preview-error"
+        >{preview.error || t('appPreviewUnavailable')}</span
+      >
+    {:else}<span>{@html preview.mathml}</span>{/if}
+  </div>
+  {#if !original}<label class="equation-inline-toggle"
+      ><input type="checkbox" bind:checked={inline} />{t('appInlineEquationToggle')}</label
+    >{/if}
+  <div class="modal-actions">
+    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button><button
+      class="btn-primary"
+      disabled={!canInsert}
+      onclick={insert}>{t(original ? 'appUpdate' : 'appInsert')}</button
+    >
+  </div>
+</Dialog>

@@ -13,7 +13,9 @@
     createTab,
     openFiles,
     saveTab,
+    ai,
   } from '../lib/workspace.svelte'
+  import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
 
   let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
 
@@ -55,6 +57,15 @@
         run: () => void toggleTheme(),
       },
       { id: 'ai', label: t('aiSettings'), run: onAiSettings },
+      ...(tab && (ai.available || agentDock.open)
+        ? [
+            {
+              id: 'agent-dock',
+              label: t(agentDock.open ? 'agentDockClose' : 'agentDockOpen'),
+              run: toggleAgentDock,
+            },
+          ]
+        : []),
       ...LANGS.map((code) => ({
         id: `lang-${code}`,
         label: t('languageNamed', { name: nativeLanguageNames[code] }),

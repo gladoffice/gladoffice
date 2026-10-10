@@ -2,15 +2,18 @@
 // Modified by GladOffice: moved from apps/docs/src/renderer/ai/transport.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import { createIpcTransport, type AgentTransport } from '@gladoffice/agent-core'
-import type { AiSettings } from '../shared/ipc'
+import type { AiSettings, DesktopApi } from '../shared/ipc'
 import { t } from '../i18n/locale'
 
-/** The shared IPC transport wired to the docs preload bridge (window.desktop). */
-export function createElectronTransport(getSettings: () => AiSettings): AgentTransport {
+/** An injected streaming transport shared by browser and test hosts. */
+export function createDocsTransport(
+  getSettings: () => AiSettings,
+  host: Pick<DesktopApi, 'onAiStream' | 'aiStream' | 'aiStreamCancel'>,
+): AgentTransport {
   return createIpcTransport<AiSettings>({
-    onStream: (listener) => window.desktop.onAiStream(listener),
-    start: (request) => window.desktop.aiStream(request),
-    cancel: (requestId) => void window.desktop.aiStreamCancel(requestId),
+    onStream: (listener) => host.onAiStream(listener),
+    start: (request) => host.aiStream(request),
+    cancel: (requestId) => void host.aiStreamCancel(requestId),
     getSettings,
     unknownErrorText: () => t('aiUnknownError'),
     timeoutErrorText: () => t('aiTimeoutError'),

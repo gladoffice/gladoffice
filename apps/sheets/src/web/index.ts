@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, EditorOutputReservation, Reply } from '@gladoffice/platform'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import { App } from '../renderer/App'
@@ -10,6 +10,8 @@ import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/
 import { mountChrome } from '../chrome/mount'
 import { installDocumentFontTail } from './lazy-fonts'
 import { createSheetsBridge } from './bridge'
+import { createSheetsAgentBinding } from '../renderer/ai/shared-agent-binding'
+import { installEditorFocusGuard } from './editor-focus-guard'
 import '@gladoffice/ui/tokens.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
@@ -56,6 +58,10 @@ export async function mountEditor(
     frame.chrome.lang = next
   })
   const reactHost = container.appendChild(document.createElement('div'))
+  const stopFocusGuard = installEditorFocusGuard()
+  const agentBinding = context.agentSessionId
+    ? createSheetsAgentBinding(context.agentSessionId, context.agentHost)
+    : undefined
   const root = createRoot(reactHost)
   root.render(
     React.createElement(LocaleProvider, {
@@ -64,15 +70,47 @@ export async function mountEditor(
         queuedWorkbookAtBoot: true,
         chrome: frame.chrome,
         sheetBody: frame.sheetBody,
+        ...(agentBinding ? { agentBinding } : {}),
       }),
     }),
   )
+  // While an AI output reservation is held the editor is inert: input waits
+  // visibly instead of being dropped by the command gate.
+  const initialInert = container.inert === true
+  const outputLocks = new Set<EditorOutputReservation>()
+  const updateInert = () => {
+    container.inert = initialInert || outputLocks.size > 0
+  }
   return {
+    ...(agentBinding ? { agent: agentBinding.surface } : {}),
+    ...(agentBinding
+      ? {
+          releaseAgentSelection: (selectionId: string) =>
+            agentBinding.releaseSelection(selectionId),
+          async reserveAgentOutput(): Promise<Reply<EditorOutputReservation>> {
+            const reserved = agentBinding.reserveOutput()
+            if (!reserved.ok) return reserved
+            const lock: EditorOutputReservation = {
+              release() {
+                if (!outputLocks.delete(lock)) return
+                updateInert()
+                reserved.value.release()
+              },
+            }
+            outputLocks.add(lock)
+            updateInert()
+            return { ok: true, value: lock }
+          },
+        }
+      : {}),
     save: bridge.save,
     focus: () => window.focus(),
     dispose: () => {
+      for (const lock of [...outputLocks]) lock.release()
+      agentBinding?.dispose()
       stopLang()
       root.unmount()
+      stopFocusGuard()
       frame.destroy()
       bridge.dispose()
     },

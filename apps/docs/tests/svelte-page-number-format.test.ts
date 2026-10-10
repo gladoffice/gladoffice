@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import PageNumberFormat from '../src/web-svelte/PageNumberFormat.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import type { ComponentProps } from 'svelte'
+
+const cleanup: (() => Promise<void>)[] = []
+afterEach(async () => {
+  for (const dispose of cleanup.splice(0)) await dispose()
+})
+function dialog() {
+  const target = document.body.appendChild(document.createElement('div'))
+  const onApply = vi.fn()
+  const props = createComponentProps<ComponentProps<typeof PageNumberFormat>>({
+    lang: 'en',
+    initial: { fmt: 'decimal', start: '' },
+    documentKey: {},
+    sectionIndex: 1,
+    sectionCount: 3,
+    canEdit: true,
+    onApply,
+    onClose: vi.fn(),
+  })
+  const instance = mount(PageNumberFormat, { target, props })
+  flushSync()
+  cleanup.push(async () => {
+    await unmount(instance)
+    target.remove()
+  })
+  return {
+    target,
+    props,
+    onApply,
+    apply: () => target.querySelector<HTMLButtonElement>('.btn-primary')!.click(),
+  }
+}
+it('Docs page-number format exposes every existing number format', () => {
+  const { target, onApply, apply } = dialog()
+  const formats = [
+    'decimal',
+    'numberInDash',
+    'lowerLetter',
+    'upperLetter',
+    'lowerRoman',
+    'upperRoman',
+    'chineseCounting',
+  ]
+  for (const [index, fmt] of formats.entries()) {
+    target.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!.click()
+    flushSync()
+    const options = target.querySelectorAll<HTMLElement>('[role="option"]')
+    expect(options.length).toBe(7)
+    options[index].click()
+    flushSync()
+    apply()
+    expect(onApply).toHaveBeenLastCalledWith({ fmt, start: '' })
+  }
+})
+it('Docs page-number format applies continue and restart without changing draft on language switch', () => {
+  const { target, props, onApply, apply } = dialog()
+  apply()
+  expect(onApply).toHaveBeenLastCalledWith({ fmt: 'decimal', start: '' })
+  const input = target.querySelector('input')!
+  input.value = '7'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+  input.focus()
+  flushSync(() => {
+    props.lang = 'fr'
+  })
+  expect(input.value).toBe('7')
+  expect(document.activeElement).toBe(input)
+  apply()
+  expect(onApply).toHaveBeenLastCalledWith({ fmt: 'decimal', start: '7' })
+})
+it('Docs page-number format rejects invalid starts and stale document or section ownership', () => {
+  const { target, props, onApply, apply } = dialog()
+  const input = target.querySelector('input')!
+  for (const value of ['-1', '1.5']) {
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    apply()
+    expect(onApply).not.toHaveBeenCalled()
+  }
+  input.value = '5'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync(() => {
+    props.canEdit = false
+  })
+  apply()
+  expect(onApply).not.toHaveBeenCalled()
+  flushSync(() => {
+    props.canEdit = true
+    props.sectionIndex = 2
+  })
+  apply()
+  expect(onApply).not.toHaveBeenCalled()
+  flushSync(() => {
+    props.sectionIndex = 1
+    props.documentKey = {}
+  })
+  apply()
+  expect(onApply).not.toHaveBeenCalled()
+})

@@ -7,7 +7,7 @@
 // search query: it would seed every new session, so opening any other document
 // would land on Results already running the previous document's search.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { readNavPrefs } from '../src/renderer/components/NavPane'
+import { readNavPrefs } from '../src/renderer/navigation-session'
 
 const KEY = 'aidocs.navPrefs'
 

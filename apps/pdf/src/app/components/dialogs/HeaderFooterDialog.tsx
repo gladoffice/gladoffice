@@ -1,8 +1,8 @@
-import { useState } from 'react';
+// SPDX-License-Identifier: Apache-2.0
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addHeaderFooter } from '@/engine/pdfium/decorations';
 import type { Base14 } from '@/engine/pdfium/objects';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { decorationActions } from '@/app/document/decoration-actions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { Button, Modal, ModalButtons } from './Modal';
 import {
@@ -21,6 +21,27 @@ import {
 
 export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  const currentDocument = useDocumentStore((state) => state.doc);
+  const generation = useDocumentStore((state) => state.sourceGeneration);
+  const [owner] = useState(() => useDocumentStore.getState());
+  const operation = useRef<AbortController | null>(null);
+  const alive = useRef(true);
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      operation.current?.abort();
+    };
+  }, []);
+  useEffect(() => {
+    if (generation !== owner.sourceGeneration) operation.current?.abort();
+  }, [generation, owner.sourceGeneration]);
+  const current = currentDocument === owner.doc && generation === owner.sourceGeneration;
+  const close = () => {
+    operation.current?.abort();
+    onClose();
+  };
   const fileName = useDocumentStore((s) => s.file?.name ?? '');
   const [h, setH] = useState({ left: '', center: '', right: '' });
   const [f, setF] = useState({ left: '', center: 'Page {page} of {total}', right: '' });
@@ -33,9 +54,12 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   const pages = resolveScope(scope);
   const any = [...Object.values(h), ...Object.values(f)].some((s) => s.trim());
   const submit = async () => {
-    if (!pages?.length) return;
-    await runDocumentOp('headerFooter', (doc) =>
-      addHeaderFooter(doc, {
+    if (!pages?.length || !current || !owner.doc || operation.current) return;
+    const run = new AbortController();
+    operation.current = run;
+    setPending(true);
+    const ok = await decorationActions.headerFooter(
+      {
         header: h,
         footer: f,
         margin,
@@ -43,9 +67,14 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
         pages,
         startNumber: start,
         file: fileName,
-      }),
+      },
+      { document: owner.doc, signal: run.signal },
     );
-    onClose();
+    operation.current = null;
+    if (alive.current) {
+      setPending(false);
+      if (ok && !run.signal.aborted) onClose();
+    }
   };
   const cell = (label: string, value: string, set: (v: string) => void) => (
     <Field label={label}>
@@ -55,7 +84,7 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       open
-      onOpenChange={(o) => !o && onClose()}
+      onOpenChange={(o) => !o && close()}
       title={t('dialogs.headerFooter.title')}
       width="lg"
       description={t('dialogs.headerFooter.macros')}
@@ -89,8 +118,12 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
         <PageScopeField value={scope} onChange={setScope} />
       </div>
       <ModalButtons>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" disabled={!any || !pages?.length} onClick={() => void submit()}>
+        <Button onClick={close}>{t('common.cancel')}</Button>
+        <Button
+          variant="primary"
+          disabled={!any || !pages?.length || !current || pending}
+          onClick={() => void submit()}
+        >
           {t('common.apply')}
         </Button>
       </ModalButtons>

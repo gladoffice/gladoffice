@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/nl.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -89,6 +92,7 @@ export const nl = {
   appExportingPdf: 'PDF exporteren…',
   appExportingHtml: 'HTML exporteren…',
   appExportPdf: 'PDF exporteren',
+  appExportHtml: 'HTML exporteren…',
   appExportPdfFailed: 'PDF-export mislukt: {error}',
   appExportHtmlFailed: 'HTML-export mislukt: {error}',
   appPrintGroupFailed: 'afdrukken van paginagroep mislukt',
@@ -115,6 +119,8 @@ export const nl = {
   appExportImagesProgress: '{count} afbeeldingen exporteren…',
   appExportImagesDone: '{count} afbeeldingen geëxporteerd naar {dir}',
   appExportImagesFailed: 'Exporteren van afbeeldingen mislukt: {error}',
+  appExportImagesCanceled: 'Export van afbeeldingen geannuleerd',
+  appExportImages: "Pagina's exporteren als afbeeldingen…",
   appMixedExportOpening:
     'Gemengde papierformaten: pagineringsvoorbeeld wordt geopend om per pagina samengevoegd te exporteren…',
   appSelectTextToComment: 'Selecteer eerst de tekst waarop je een opmerking wilt plaatsen',
@@ -173,6 +179,10 @@ export const nl = {
   appOpenReadOnly: 'Alleen-lezen openen',
   appProtectPwdOptional: 'Beveiligingswachtwoord',
   appWrongPassword: 'Onjuist wachtwoord',
+  appProtectFailed: 'Kan de beveiligingsinstellingen niet bijwerken: {error}',
+  appPasswordFailed: 'Kan het wachtwoord niet controleren: {error}',
+  appProtectPasswordUnavailable:
+    'Versleuteling met een wachtwoord is niet beschikbaar voor dit document.',
   appCompareFailed: 'Vergelijken mislukt: {error}',
   appCompareResult: 'Vergelijkingsresultaten',
   appCompareWithPrefix: 'Vergeleken met ',
@@ -313,13 +323,13 @@ export const nl = {
   appTabBar: 'Balk',
   appTabClear: 'Wissen',
   appAiSettings: 'AI-instellingen',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Controleren…',
   appLoggedIn: 'Aangemeld',
   appLoggedInEmail: 'Aangemeld: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Wachten op aanmelding in de browser…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Model',
   appCut: 'Knippen',
   appCopy: 'Kopiëren',
@@ -529,4 +539,36 @@ export const nl = {
     'Deze stijl bijwerken met de huidige selectie (teruggeschreven naar styles.xml)',
   appNewStyleFromSelection: 'Nieuwe stijl op basis van de huidige selectie',
   appStyleNamePlaceholder: 'Stijlnaam',
+  // Markdown block controls
+  appMdBlockStyle: 'Blokstijl',
+  appMdText: 'Tekst',
+  appMdCodeBlock: 'Codeblok',
+  appMdInlineCode: 'Inlinecode',
+  appMdTaskList: 'Takenlijst',
+  appMdTaskToggle: 'Taak aan-/uitvinken',
+  appMdDivider: 'Scheidingslijn',
+  appMdSlashMenu: 'Blok invoegen',
+  appMdNoResults: 'Geen overeenkomende opdrachten',
+  appMdBlockActions: 'Sleep om te verplaatsen of open de blokacties',
+  appMdAddBelow: 'Hieronder toevoegen',
+  appMdDuplicate: 'Blok dupliceren',
+  appMdMoveUp: 'Blok omhoog verplaatsen',
+  appMdMoveDown: 'Blok omlaag verplaatsen',
+  appMdDelete: 'Blok verwijderen',
+  appMdOpenUnsupported:
+    'Dit Markdown-document bevat inhoud die Docs niet kan behouden. Open het in Code & Text.',
+  appMdSaveUnsupported:
+    'Deze bewerking kan niet als Markdown worden opgeslagen. Maak deze ongedaan of exporteer een Word-kopie.',
+  appMdImportWarning:
+    'Sommige Markdown-inhoud wordt als tijdelijke aanduidingen weergegeven. De bron blijft bij het opslaan behouden.',
+  appDocsFormatOpenUnsupported: 'Dit documentformaat kon niet worden geopend. Details: {details}',
+  appDocsFormatSaveUnsupported:
+    'Dit document kan niet in het oorspronkelijke formaat worden opgeslagen. Details: {details}',
+  appDocsFormatWarning: 'Opmerkingen over formaatconversie: {details}',
+  appDocsConverterUnavailable:
+    'Voor deze indeling is de documentconverter nodig, die in deze build niet beschikbaar is.',
+  appDocsConverterDownload: 'Documentconverter downloaden… {percent}',
+  appDocsConverterStart: 'Documentconverter starten…',
+  appDocsConverterConvert: 'Document converteren… {percent}',
+  appDocsConverterCancelled: 'De documentconversie is geannuleerd.',
 } satisfies Record<keyof typeof zh, string>

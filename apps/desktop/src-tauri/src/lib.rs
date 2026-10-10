@@ -7,32 +7,15 @@ use std::sync::Mutex;
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{Emitter, Manager, State};
 
-/// Extensions the suite opens; matches the file associations in tauri.conf.json.
-const OPENABLE: &[&str] = &[
-    "docx", "xlsx", "pptx", "pdf", "oab", "md", "markdown", "txt", "html", "htm", "svg", "json",
-    "csv",
-];
+mod atomic_save;
+pub use atomic_save::write_atomically;
+
+mod launch_files;
+pub use launch_files::openable_paths;
 
 /// Files handed to the app before the page was ready to receive them.
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<Vec<String>>);
-
-/// Keep only arguments that name existing files the suite can open.
-pub fn openable_paths<I: IntoIterator<Item = String>>(args: I) -> Vec<String> {
-    args.into_iter()
-        .skip(1)
-        .filter(|arg| !arg.starts_with('-'))
-        .filter(|arg| {
-            let path = std::path::Path::new(arg);
-            let extension = path
-                .extension()
-                .and_then(|e| e.to_str())
-                .map(|e| e.to_ascii_lowercase())
-                .unwrap_or_default();
-            OPENABLE.contains(&extension.as_str()) && path.is_file()
-        })
-        .collect()
-}
 
 fn deliver(app: &tauri::AppHandle, files: Vec<String>) {
     if files.is_empty() {
@@ -75,20 +58,6 @@ fn write_file(request: Request<'_>) -> Result<(), String> {
         return Err("The save request has no file contents.".into());
     };
     write_atomically(std::path::Path::new(&path), bytes)
-}
-
-/// Write a sibling file, then rename it over the original, so a failed save
-/// never leaves a truncated document behind.
-pub fn write_atomically(path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
-    let mut temporary = path.as_os_str().to_owned();
-    temporary.push(".gladoffice-tmp");
-    let temporary = std::path::PathBuf::from(temporary);
-    std::fs::write(&temporary, bytes)
-        .map_err(|error| format!("Cannot write {}: {error}", temporary.display()))?;
-    std::fs::rename(&temporary, path).map_err(|error| {
-        let _ = std::fs::remove_file(&temporary);
-        format!("Cannot replace {}: {error}", path.display())
-    })
 }
 
 pub fn percent_decode(text: &str) -> Result<String, String> {
@@ -146,33 +115,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn keeps_only_existing_openable_files() {
-        let dir = std::env::temp_dir();
-        let docx = dir.join("gladoffice-launch-test.docx");
-        std::fs::write(&docx, b"PK").unwrap();
-        let args = vec![
-            "gladoffice".to_string(),
-            "--flag".to_string(),
-            docx.to_string_lossy().into_owned(),
-            dir.join("missing.pdf").to_string_lossy().into_owned(),
-            "program.exe".to_string(),
-        ];
-        assert_eq!(openable_paths(args), vec![docx.to_string_lossy().into_owned()]);
-        std::fs::remove_file(docx).unwrap();
-    }
-
-    #[test]
     fn decodes_percent_encoded_paths() {
         assert_eq!(percent_decode("C%3A%5CDocs%5C%E6%8A%A5%E5%91%8A.docx").unwrap(), "C:\\Docs\\报告.docx");
         assert_eq!(percent_decode("/home/a b.md").unwrap(), "/home/a b.md");
-    }
-
-    #[test]
-    fn replaces_files_atomically() {
-        let path = std::env::temp_dir().join("gladoffice-atomic-test.txt");
-        std::fs::write(&path, b"old").unwrap();
-        write_atomically(&path, b"new").unwrap();
-        assert_eq!(std::fs::read(&path).unwrap(), b"new");
-        std::fs::remove_file(path).unwrap();
     }
 }

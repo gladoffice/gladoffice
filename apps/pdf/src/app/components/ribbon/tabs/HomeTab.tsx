@@ -24,9 +24,15 @@ import { pageActions } from '@/app/document/pageActions';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { convertActions } from '@/app/convert/convertActions';
+import { SvelteFeature } from '../../SvelteFeature';
+import ViewControls from '@/web-svelte/ViewControls.svelte';
 
 export function HomeTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const facing = useViewStore((s) => s.facing);
+  const setFacing = useViewStore((s) => s.setFacing);
+  const night = useViewStore((s) => s.night);
+  const setNight = useViewStore((s) => s.setNight);
   const tool = useViewStore((s) => s.tool);
   const setTool = useViewStore((s) => s.setTool);
   const zoomIn = useViewStore((s) => s.zoomIn);
@@ -119,6 +125,19 @@ export function HomeTab() {
             else void enterEditMode().then(() => setTool('addText'));
           }}
           testId="home-type-text"
+        />
+      </RibbonGroup>
+      <RibbonGroup label={t('ribbon.groups.navigation')}>
+        <SvelteFeature
+          component={ViewControls}
+          props={{
+            lang: i18n.language,
+            night,
+            facing,
+            disabled: !hasDoc,
+            onNight: setNight,
+            onFacing: setFacing,
+          }}
         />
       </RibbonGroup>
       <RibbonGroup label={t('ribbon.groups.sign')}>

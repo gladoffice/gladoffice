@@ -1,6 +1,14 @@
-import { useMemo, useRef, useState } from 'react';
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: captured visual signature field launchers.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
+import {
+  captureVisualSignatureTarget,
+  type VisualSignatureTarget,
+} from '@/app/forms/signature-placement';
 import { FIELD, defaultFieldRect, type FormField } from '@/engine/pdfium/forms';
+import { signatureFieldMatches } from '@/engine/pdfium/visual-signatures';
 import {
   deviceRectToPage,
   deviceToPage,
@@ -9,7 +17,14 @@ import {
 } from '@/engine/pdfium/coords';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore, isFormTool } from '@/app/stores/viewStore';
-import { formActions, pageFields, TOOL_FIELD_TYPE, useFormStore } from '@/app/forms/formActions';
+import {
+  canFillForms,
+  formActions,
+  formFieldFocus,
+  pageFields,
+  TOOL_FIELD_TYPE,
+  useFormStore,
+} from '@/app/forms/formActions';
 import { rgbToHex } from '@/app/annotations/annotationActions';
 
 const HANDLES = ['nw', 'ne', 'se', 'sw'] as const;
@@ -23,15 +38,18 @@ export function FormLayer({
   zoom,
   revision,
   design,
+  onSignField,
 }: {
   pageIndex: number;
   zoom: number;
   revision: number;
   design: boolean;
+  onSignField?: (target: VisualSignatureTarget) => void;
 }) {
   const doc = useDocumentStore((s) => s.doc);
   const tool = useViewStore((s) => s.tool);
   const selected = useFormStore((s) => s.selected);
+  const filling = useFormStore((s) => s.filling);
   const select = useFormStore((s) => s.select);
   const [band, setBand] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const [drag, setDrag] = useState<{
@@ -44,10 +62,19 @@ export function FormLayer({
   const layerRef = useRef<HTMLDivElement | null>(null);
 
   const items = useMemo(() => {
-    if (!doc || doc.isDisposed) return [] as { field: FormField; device: DeviceRect }[];
+    if (!doc || doc.isDisposed)
+      return [] as {
+        field: FormField;
+        device: DeviceRect;
+        signatureTarget: VisualSignatureTarget | null;
+      }[];
     return pageFields(doc, pageIndex, revision).map((field) => ({
       field,
       device: rectToDevice(doc, pageIndex, field.rect, zoom),
+      signatureTarget:
+        field.type === FIELD.SIGNATURE
+          ? captureVisualSignatureTarget(pageIndex, field.index)
+          : null,
     }));
   }, [doc, pageIndex, revision, zoom]);
 
@@ -144,7 +171,7 @@ export function FormLayer({
           }}
         />
       )}
-      {items.map(({ field, device }) => {
+      {items.map(({ field, device, signatureTarget }) => {
         const isSel =
           selected?.pageIndex === pageIndex &&
           selected.name === field.name &&
@@ -157,7 +184,7 @@ export function FormLayer({
           height: Math.max(box.height, 4),
           pointerEvents: placing ? 'none' : 'auto',
         };
-        if (design) {
+        if (design && (!filling || placing)) {
           return (
             <div
               key={`${field.index}:${field.name}`}
@@ -267,6 +294,8 @@ export function FormLayer({
             pageIndex={pageIndex}
             style={style}
             zoom={zoom}
+            onSignField={onSignField}
+            signatureTarget={signatureTarget}
           />
         );
       })}
@@ -279,13 +308,26 @@ function FillControl({
   pageIndex,
   style,
   zoom,
+  onSignField,
+  signatureTarget,
 }: {
   field: FormField;
   pageIndex: number;
   style: React.CSSProperties;
   zoom: number;
+  signatureTarget: VisualSignatureTarget | null;
+  onSignField?: (target: VisualSignatureTarget) => void;
 }) {
-  const disabled = field.readOnly;
+  const { t } = useTranslation();
+  const document = useDocumentStore((state) => state.doc);
+  const generation = useDocumentStore((state) => state.sourceGeneration);
+  const loading = useDocumentStore((state) => state.loading);
+  const disabled = field.readOnly || loading || !canFillForms();
+  const controlRef = useRef<
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement | null
+  >(null);
+  const pending = useRef<Promise<boolean> | null>(null);
+  const rejected = useRef(false);
   // The page bitmap already draws each field's value from its PDF appearance (what
   // prints and what other viewers show). The HTML control only shows its own text
   // while it is being edited, over an opaque background; otherwise the two
@@ -294,39 +336,136 @@ function FillControl({
     fontSize: Math.max(8, (field.fontSize || 10) * zoom),
     '--fill-color': rgbToHex(field.textColor ?? null) ?? '#000',
   } as React.CSSProperties;
-  // A rejected value (validation script) or a failed save puts the control back to the stored value.
+  // The existing operation owns values; this ref only joins blur and Finish to
+  // the same in-flight promise so a rejected script cannot race a success notice.
   const commit = (
     v: string | boolean | string[],
     control?: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
-  ) =>
-    void formActions.setValue(pageIndex, field.index, v).then((ok) => {
-      if (ok || !control?.isConnected) return;
-      if (control instanceof HTMLSelectElement && control.multiple) {
-        const selected = field.value.split('\n');
-        for (const o of Array.from(control.options)) o.selected = selected.includes(o.value);
-      } else control.value = field.value;
-    });
+  ): Promise<boolean> => {
+    if (pending.current) return pending.current;
+    if (useDocumentStore.getState().doc !== document || disabled) return Promise.resolve(false);
+    const value = Array.isArray(v) ? v.join('\n') : v;
+    if (value === field.value) return Promise.resolve(!rejected.current);
+    const work = formActions
+      .setValue(pageIndex, field.index, v)
+      .then((ok) => {
+        rejected.current = !ok;
+        if (!ok && control?.isConnected) {
+          if (control instanceof HTMLSelectElement && control.multiple) {
+            const selected = field.value.split('\n');
+            for (const option of Array.from(control.options))
+              option.selected = selected.includes(option.value);
+          } else control.value = field.value;
+        }
+        return ok;
+      })
+      .finally(() => {
+        if (pending.current === work) pending.current = null;
+      });
+    pending.current = work;
+    return work;
+  };
+  const commitDraft = (): Promise<boolean> => {
+    if (pending.current) return pending.current;
+    const control = controlRef.current;
+    if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)
+      return commit(control.value, control);
+    if (control instanceof HTMLSelectElement)
+      return commit(
+        control.multiple
+          ? Array.from(control.selectedOptions).map((option) => option.value)
+          : control.value,
+        control,
+      );
+    return Promise.resolve(!rejected.current);
+  };
+  useEffect(() => {
+    if (disabled || !controlRef.current) return;
+    return formFieldFocus.register(
+      generation,
+      { pageIndex, field },
+      {
+        commit: commitDraft,
+        focus: () => {
+          const control = controlRef.current;
+          if (!control?.isConnected || useDocumentStore.getState().doc !== document) return;
+          control.focus({ preventScroll: true });
+          control.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        },
+      },
+    );
+  });
+  const fillProps = {
+    ref: (
+      control:
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement | null,
+    ) => {
+      controlRef.current = control;
+    },
+    onFocus: () => {
+      rejected.current = false;
+      formFieldFocus.activate(generation, { pageIndex, field });
+    },
+    onInput: () => {
+      rejected.current = false;
+    },
+  };
   const base =
     'absolute box-border bg-transparent text-transparent caret-black outline-none focus:bg-white focus:text-(--fill-color) focus:ring-2 focus:ring-blue-500';
   switch (field.type) {
+    case FIELD.SIGNATURE: {
+      const target = onSignField && signatureTarget;
+      return (
+        <button
+          {...fillProps}
+          type="button"
+          className={clsx(base, 'cursor-pointer')}
+          style={style}
+          disabled={disabled}
+          data-testid={`fill-${pageIndex}-${field.index}`}
+          aria-label={
+            target
+              ? `${t('quickSign.fillField')}: ${field.alternateName || field.name}`
+              : field.alternateName || field.name
+          }
+          onClick={() => {
+            if (!target) {
+              useViewStore.getState().setLeftPanel('signatures');
+              return;
+            }
+            const current = captureVisualSignatureTarget(pageIndex, field.index);
+            if (
+              current &&
+              current.document === target.document &&
+              signatureFieldMatches(current.document, target.field)
+            )
+              onSignField?.(current);
+          }}
+        />
+      );
+    }
     case FIELD.TEXTFIELD: {
       const multiline = (field.flags & (1 << 12)) !== 0;
       const password = (field.flags & (1 << 13)) !== 0;
       if (multiline) {
         return (
           <textarea
+            {...fillProps}
             data-testid={`fill-${pageIndex}-${field.index}`}
             className={clsx(base, 'resize-none p-0.5')}
             style={{ ...style, ...font }}
             defaultValue={field.value}
             disabled={disabled}
             maxLength={field.maxLen || undefined}
-            onBlur={(e) => e.target.value !== field.value && commit(e.target.value, e.target)}
+            onBlur={(e) => {
+              void commit(e.target.value, e.target);
+            }}
           />
         );
       }
       return (
         <input
+          {...fillProps}
           data-testid={`fill-${pageIndex}-${field.index}`}
           type={password ? 'password' : 'text'}
           className={clsx(base, 'px-0.5')}
@@ -335,7 +474,9 @@ function FillControl({
           disabled={disabled}
           maxLength={field.maxLen || undefined}
           title={field.alternateName || field.name}
-          onBlur={(e) => e.target.value !== field.value && commit(e.target.value, e.target)}
+          onBlur={(e) => {
+            void commit(e.target.value, e.target);
+          }}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       );
@@ -344,6 +485,7 @@ function FillControl({
     case FIELD.RADIOBUTTON:
       return (
         <button
+          {...fillProps}
           type="button"
           data-testid={`fill-${pageIndex}-${field.index}`}
           aria-pressed={field.checked}
@@ -357,6 +499,7 @@ function FillControl({
     case FIELD.COMBOBOX:
       return (
         <select
+          {...fillProps}
           data-testid={`fill-${pageIndex}-${field.index}`}
           className={clsx(base, 'appearance-none px-0.5')}
           style={{ ...style, ...font }}
@@ -378,6 +521,7 @@ function FillControl({
       const multi = (field.flags & (1 << 21)) !== 0;
       return (
         <select
+          {...fillProps}
           data-testid={`fill-${pageIndex}-${field.index}`}
           multiple={multi}
           size={Math.max(2, field.options?.length ?? 2)}

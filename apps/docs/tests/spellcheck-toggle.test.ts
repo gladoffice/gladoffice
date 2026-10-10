@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice: moved core imports and direct Svelte Ribbon regression coverage.
 // Review → Spelling toggles the native check-as-you-type spellchecker (r168):
 // the ribbon button flips the persisted pref, and the editorProps route (App's
 // setOptions call) must actually move the spellcheck attribute on the editable
 // DOM — a direct DOM write would be reverted by ProseMirror's attribute deco.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
-import { Ribbon } from '../src/renderer/components/Ribbon'
 import { SPELLCHECK_KEY, spellcheckEnabled } from '../src/renderer/spellcheck-pref'
-import { t } from '../src/renderer/i18n/locale'
-import { ribbonProps } from './helpers/ribbon-props'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import {
+  mountNativeRibbon,
+  stubRibbonResizeObserver,
+  type NativeRibbon,
+} from './helpers/native-ribbon'
 
 function makeEditor(): Editor {
   return new Editor({
@@ -63,38 +64,32 @@ describe('editorProps route', () => {
 
 describe('Review → Spelling toggle', () => {
   let editor: Editor
-  let root: Root
+  let ribbon: NativeRibbon | undefined
   let container: HTMLElement
   const onSpellcheck = vi.fn()
 
   function renderRibbon(spellcheck: boolean) {
-    act(() =>
-      root.render(
-        createElement(Ribbon, {
-          ...ribbonProps(editor, computeFormatState(editor)),
-          spellcheck,
-          onSpellcheck,
-        }),
-      ),
-    )
+    if (ribbon) ribbon.render({ spellcheck, onSpellcheck })
+    else ribbon = mountNativeRibbon(editor, 'en', { spellcheck, onSpellcheck })
+    container = ribbon.container
   }
 
   const spellingButton = () =>
     [...container.querySelectorAll<HTMLButtonElement>('.rb-big')].find(
       // the icon's SVG text glyph ("abc") is part of textContent, so match the label span
-      (b) => b.querySelector('span:last-child')?.textContent === t('ribbonSpellcheckBtn'),
+      (b) =>
+        b.querySelector('span:last-child')?.textContent === translate('en', 'ribbonSpellcheckBtn'),
     )
 
   beforeEach(() => {
+    stubRibbonResizeObserver()
     editor = makeEditor()
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
   })
 
   afterEach(() => {
-    act(() => root.unmount())
-    container.remove()
+    ribbon?.dispose()
+    ribbon = undefined
+    vi.unstubAllGlobals()
     editor.destroy()
     onSpellcheck.mockClear()
   })
@@ -102,24 +97,24 @@ describe('Review → Spelling toggle', () => {
   it('shows an active toggle that reports the flipped state on click', () => {
     renderRibbon(true)
     const reviewTab = [...container.querySelectorAll<HTMLButtonElement>('.ribbon-tab')].find(
-      (b) => b.textContent === t('ribbonTabReview'),
+      (b) => b.textContent === translate('en', 'ribbonTabReview'),
     )!
-    act(() => reviewTab.click())
+    flushSync(() => reviewTab.click())
     const btn = spellingButton()!
     expect(btn.className).toContain('active')
-    act(() => btn.click())
+    flushSync(() => btn.click())
     expect(onSpellcheck).toHaveBeenCalledWith(false)
   })
 
   it('renders inactive when spellcheck is off and re-enables on click', () => {
     renderRibbon(false)
     const reviewTab = [...container.querySelectorAll<HTMLButtonElement>('.ribbon-tab')].find(
-      (b) => b.textContent === t('ribbonTabReview'),
+      (b) => b.textContent === translate('en', 'ribbonTabReview'),
     )!
-    act(() => reviewTab.click())
+    flushSync(() => reviewTab.click())
     const btn = spellingButton()!
     expect(btn.className).not.toContain('active')
-    act(() => btn.click())
+    flushSync(() => btn.click())
     expect(onSpellcheck).toHaveBeenCalledWith(true)
   })
 })

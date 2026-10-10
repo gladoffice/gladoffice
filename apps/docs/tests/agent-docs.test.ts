@@ -7,6 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createDocsSkill } from '@gladoffice/docs-core/ai/docs-skill'
 import { buildDocContext, countWords } from '@gladoffice/docs-core/ai/protocol'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
+import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { appendStreamedNodes } from '../src/renderer/file-actions'
 
 /**
@@ -421,11 +422,9 @@ describe('blank-document detection', () => {
 describe('web_search backend failures', () => {
   it("method 'error' surfaces as a tool error instead of '(no results)'", async () => {
     const editor = createEditor(fixture())
-    const w = window as unknown as { desktop?: unknown }
-    const saved = w.desktop
-    w.desktop = {
+    const dispose = bindDocsHost(editor, {
       webSearch: async () => ({ results: [], method: 'error', error: 'Serper 502' }),
-    }
+    })
     try {
       const exec = await executeTool(
         editor,
@@ -436,7 +435,7 @@ describe('web_search backend failures', () => {
       expect(exec.output).toContain('Serper 502')
       expect(exec.output).not.toContain('(no results)')
     } finally {
-      w.desktop = saved
+      dispose()
     }
   })
 })
@@ -453,23 +452,21 @@ describe('insert_image freshness baseline', () => {
     }
   }
 
-  const withImageStubs = async (fn: (release: () => void) => Promise<void>) => {
-    const w = window as unknown as { desktop?: unknown }
-    const savedDesktop = w.desktop
+  const withImageStubs = async (editor: Editor, fn: (release: () => void) => Promise<void>) => {
     const savedImage = globalThis.Image
     let release!: () => void
-    w.desktop = {
+    const dispose = bindDocsHost(editor, {
       fetchImage: () =>
         new Promise((resolve) => {
           // real PNG magic bytes: the tool sniffs the payload before trusting the mime
           release = () => resolve({ mime: 'image/png', base64: 'iVBORw0KGgoAAAAA' })
         }),
-    }
+    })
     globalThis.Image = FakeImage as unknown as typeof Image
     try {
       await fn(() => release())
     } finally {
-      w.desktop = savedDesktop
+      dispose()
       globalThis.Image = savedImage
     }
   }
@@ -490,7 +487,7 @@ describe('insert_image freshness baseline', () => {
   it('user edits during the download keep index-addressed writes stale', async () => {
     const editor = createEditor(fixture())
     await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-    await withImageStubs(async (release) => {
+    await withImageStubs(editor, async (release) => {
       const pending = executeTool(
         editor,
         { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
@@ -510,7 +507,7 @@ describe('insert_image freshness baseline', () => {
   it('an undisturbed insert_image keeps the baseline current (no forced re-read)', async () => {
     const editor = createEditor(fixture())
     await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-    await withImageStubs(async (release) => {
+    await withImageStubs(editor, async (release) => {
       const pending = executeTool(
         editor,
         { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
@@ -529,11 +526,9 @@ describe('abort during async tools', () => {
   it('insert_image aborted mid-download writes nothing', async () => {
     const editor = createEditor(fixture())
     const before = JSON.stringify(editor.getJSON())
-    const w = window as unknown as { desktop?: { fetchImage(url: string): Promise<unknown> } }
-    const saved = w.desktop
-    w.desktop = {
+    const dispose = bindDocsHost(editor, {
       fetchImage: async () => ({ mime: 'image/png', base64: 'AAAA' }),
-    }
+    })
     try {
       const ctrl = new AbortController()
       ctrl.abort()
@@ -549,7 +544,7 @@ describe('abort during async tools', () => {
       expect(exec.output).toContain('stopped by the user')
       expect(JSON.stringify(editor.getJSON())).toBe(before)
     } finally {
-      w.desktop = saved
+      dispose()
     }
   })
 })
