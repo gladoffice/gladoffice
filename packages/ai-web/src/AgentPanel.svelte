@@ -2,7 +2,12 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
   import { format, htmlDir } from '@gladoffice/i18n'
-  import { agentPanelBusy, type AgentPanelProps, type AgentPanelSnapshot } from './agent-panel'
+  import {
+    agentPanelBusy,
+    agentReplySegments,
+    type AgentPanelProps,
+    type AgentPanelSnapshot,
+  } from './agent-panel'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
@@ -18,6 +23,7 @@
     focusRequest = 0,
     spellcheck = true,
     onClose,
+    onNavigate,
   }: AgentPanelProps = $props()
   let snapshot = $state.raw<AgentPanelSnapshot>(untrack(() => model.snapshot))
   let panel: HTMLElement | undefined = $state()
@@ -29,6 +35,8 @@
   let editingQueueId: string | null = $state(null)
   let queueDraft = $state('')
   let manualFold: boolean | null = $state(null)
+  let copiedIndex: number | null = $state(null)
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined
   let alive = true
   let previousFocus: Element | null = null
   let seenFocusRequest = 0
@@ -195,6 +203,14 @@
     model.selectQueued(id)
     composer?.focus({ preventScroll: true })
   }
+  function copyReply(text: string, index: number) {
+    void navigator.clipboard?.writeText(text).catch(() => {})
+    copiedIndex = index
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+      if (alive && copiedIndex === index) copiedIndex = null
+    }, 1200)
+  }
   function paste(event: ClipboardEvent) {
     const files = Array.from(event.clipboardData?.files ?? [])
     if (!files.length || !snapshot.canAttach) return
@@ -240,7 +256,24 @@
         {#if (message.role === 'user' || message.role === 'assistant') && message.text}
           <article class:from-user={message.role === 'user'}>
             <h3>{t(message.role === 'user' ? 'you' : 'assistant')}</h3>
-            <p class="message" dir="auto">{message.text}</p>
+            {#if message.role === 'assistant'}
+              <p class="message" dir="auto">
+                {#each agentReplySegments(message.text) as segment, part (part)}{#if 'href' in segment && onNavigate}<button
+                      type="button"
+                      class="citation"
+                      onclick={() => onNavigate(segment.href)}>{segment.label}</button
+                    >{:else if 'href' in segment}{segment.label}{:else}{segment.text}{/if}{/each}
+              </p>
+              <button
+                type="button"
+                class="copy"
+                aria-live="polite"
+                onclick={() => copyReply(message.text, index)}
+                >{t(copiedIndex === index ? 'copied' : 'copyReply')}</button
+              >
+            {:else}
+              <p class="message" dir="auto">{message.text}</p>
+            {/if}
           </article>
         {/if}
       {/each}
@@ -249,6 +282,16 @@
           <h3>{t('assistant')}</h3>
           <p class="message" dir="auto">{snapshot.session.text}</p>
         </article>
+      {/if}
+      {#if snapshot.session.incomplete && available && !busy}
+        <div class="row incomplete">
+          <p class="muted">{t('incomplete')}</p>
+          <button
+            type="button"
+            disabled={snapshot.submitting || snapshot.queuePending || snapshot.undoPending}
+            onclick={() => model.continueRun(t('continue'))}>{t('continue')}</button
+          >
+        </div>
       {/if}
     </div>
     {#if snapshot.session.tools.length}
@@ -475,6 +518,17 @@
           onkeydown={keydown}
           onpaste={paste}
           aria-describedby={`${id}-hint`}></textarea>
+        {#if snapshot.track}
+          <label class="ocr-toggle">
+            <input
+              type="checkbox"
+              checked={snapshot.track.track}
+              disabled={snapshot.track.forced}
+              onchange={(event) => model.setTrack(event.currentTarget.checked)}
+            />
+            <span>{t('trackRevisions')}</span>
+          </label>
+        {/if}
         {#if snapshot.canAttach && snapshot.canOcr}
           <label class="ocr-toggle">
             <input
@@ -620,6 +674,24 @@
     margin-block-end: var(--space-4);
     padding: var(--space-3);
     border-radius: var(--radius-md);
+  }
+  .citation {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-border-brand);
+    text-decoration: underline;
+  }
+  .citation:hover:enabled {
+    background: transparent;
+  }
+  .copy {
+    margin-block-start: var(--space-2);
+    min-block-size: 0;
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
   }
   .from-user,
   .scope,

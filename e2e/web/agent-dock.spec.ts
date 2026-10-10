@@ -370,3 +370,146 @@ test('the Docs batch edit queue is shown and sent from the dock', async ({ page 
   expect(requests[0]).toContain('Make it formal and short')
   await expect(queue).toHaveCount(0)
 })
+
+test('a Docs ribbon AI preset opens the dock and sends its trusted prompt', async ({ page }) => {
+  const requests = await mockProvider(page, [text('Here is the summary.')])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  await frame.locator('.tiptap').first().click()
+  await page.keyboard.type('Tide pools hold small worlds.')
+  await frame.locator('.ai-entry', { hasText: 'AI Summarize' }).click()
+  await expect(dock(page)).toBeVisible()
+  await expect(transcript(page)).toContainText('Here is the summary.')
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('Summarize the main content and key points of this document')
+  expect(requests[0]).toContain('Tide pools hold small worlds.')
+})
+
+test('Docs Ask AI Send now sends the typed instruction with the selection through the dock', async ({
+  page,
+}) => {
+  const requests = await mockProvider(page, [text('Rewritten formally.')])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  const body = frame.locator('.tiptap').first()
+  await body.click()
+  await page.keyboard.type('Tide pools hold small worlds.')
+  await body.locator('p').first().click({ clickCount: 3 })
+  await frame.locator('.ai-ask-trigger').click()
+  await frame.getByPlaceholder('Describe the change…').fill('Make it formal')
+  await frame.getByRole('button', { name: 'Send now', exact: true }).click()
+  await expect(dock(page)).toBeVisible()
+  await expect(transcript(page)).toContainText('Rewritten formally.')
+  await expect(transcript(page)).toContainText('Make it formal')
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('Make it formal')
+  expect(requests[0]).toContain('Selected text')
+})
+
+test('a citation in a Docs answer selects the cited paragraph; Copy reply copies it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await mockProvider(page, [text('The answer is in [the second paragraph](docnav://block/1).')])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  await frame.locator('.tiptap').first().click()
+  await page.keyboard.type('First paragraph.')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Second paragraph here.')
+  await openDock(page)
+  await composer(page).fill('Where is it?')
+  await composer(page).press('Enter')
+  const citation = transcript(page).getByRole('button', { name: 'the second paragraph' })
+  // Ask AI appears only for a focused, nonempty editor selection.
+  await expect(frame.locator('.ai-ask-trigger')).toHaveCount(0)
+  await citation.click()
+  await expect(frame.locator('.ai-ask-trigger')).toBeVisible()
+  await frame.locator('.ai-ask-trigger').click()
+  await expect(frame.locator('.ai-ask-pop-sub')).toHaveText('Second paragraph here.')
+  await frame.locator('.ai-ask-pop-input').press('Escape')
+  await transcript(page).getByRole('button', { name: 'Copy reply' }).click()
+  await expect(transcript(page).getByRole('button', { name: 'Copied' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'The answer is in [the second paragraph](docnav://block/1).',
+  )
+})
+
+test('a Sheets ribbon AI Check opens the dock and sends its trusted prompt', async ({ page }) => {
+  const requests = await mockProvider(page, [text('No problems found.')])
+  await configureProvider(page)
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('body').evaluate(() =>
+    (
+      window as Window & {
+        __gladofficeDebug?: {
+          univerAPI?: {
+            getActiveWorkbook(): {
+              getActiveSheet(): { getRange(a1: string): { setValue(v: string): void } }
+            }
+          }
+        }
+      }
+    ).__gladofficeDebug?.univerAPI
+      ?.getActiveWorkbook()
+      .getActiveSheet()
+      .getRange('B2')
+      .setValue('42'),
+  )
+  const check = frame.locator('.ai-entry', { hasText: 'AI Check' })
+  await expect(check).toBeEnabled()
+  await check.click()
+  await expect(dock(page)).toBeVisible()
+  await expect(transcript(page)).toContainText('No problems found.')
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('Check this sheet for problems')
+})
+
+test('the dock merges attached spreadsheets into the open workbook', async ({ page }) => {
+  const requests = await mockProvider(page, [
+    {
+      content: [
+        { type: 'tool_use', id: 'toolu_merge', name: 'merge_attached_workbooks', input: {} },
+      ],
+      stop_reason: 'tool_use',
+    },
+    text('Merged both files.'),
+  ])
+  await configureProvider(page)
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await page.locator('#agent-dock-button').click()
+  await expect(dock(page)).toBeVisible()
+  const chooser = page.waitForEvent('filechooser')
+  await dock(page).getByRole('button', { name: 'Attach files' }).click()
+  await (
+    await chooser
+  ).setFiles([
+    { name: 'Regions.csv', mimeType: 'text/csv', buffer: Buffer.from('Region,Total\nNorth,5\n') },
+    { name: 'Costs.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Cost\nPaper,3\n') },
+  ])
+  await composer(page).fill('Merge the attached files into this workbook.')
+  await composer(page).press('Enter')
+  await expect(transcript(page)).toContainText('Merged both files.')
+  expect(requests[0]).toContain('merge_attached_workbooks')
+  expect(requests[1]).toContain('Merged 2 sheets from 2 files')
+  const names = () =>
+    frame.locator('body').evaluate(() =>
+      (
+        window as Window & {
+          __gladofficeDebug?: {
+            univerAPI?: { getActiveWorkbook(): { getSheets(): { getSheetName(): string }[] } }
+          }
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getSheets()
+        .map((sheet) => sheet.getSheetName()),
+    )
+  await expect.poll(names).toEqual(expect.arrayContaining(['Regions', 'Costs']))
+  // The merge is one undoable run in the dock.
+  await dock(page).getByRole('button', { name: 'Undo run' }).click()
+  await expect.poll(names).not.toEqual(expect.arrayContaining(['Regions']))
+})

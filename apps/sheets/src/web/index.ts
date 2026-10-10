@@ -69,7 +69,6 @@ export async function mountEditor(
       children: React.createElement(App, {
         queuedWorkbookAtBoot: true,
         chrome: frame.chrome,
-        sheetBody: frame.sheetBody,
         ...(agentBinding ? { agentBinding } : {}),
       }),
     }),
@@ -87,6 +86,7 @@ export async function mountEditor(
       ? {
           releaseAgentSelection: (selectionId: string) =>
             agentBinding.releaseSelection(selectionId),
+          navigateAgentLink: (href: string) => agentBinding.navigate(href),
           async reserveAgentOutput(): Promise<Reply<EditorOutputReservation>> {
             const reserved = agentBinding.reserveOutput()
             if (!reserved.ok) return reserved

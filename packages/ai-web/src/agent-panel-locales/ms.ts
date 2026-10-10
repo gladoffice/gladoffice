@@ -48,4 +48,9 @@ export default {
   toolFailed: 'Alat gagal',
   keyboardHint: 'Enter untuk menghantar · Shift+Enter untuk baris baharu · Esc untuk menghentikan',
   noSaveNote: 'Perubahan AI tidak disimpan secara automatik.',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

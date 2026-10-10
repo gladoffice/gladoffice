@@ -1220,8 +1220,6 @@ export const hi = {
   appTranslate: 'अनुवाद करें',
   appGroupLanguage: 'भाषा',
   appTranslateTitle: 'चयन का AI से अनुवाद करें',
-  appTranslatePrompt:
-    'चयनित रेंज के पाठ का {language} में अनुवाद करें और अनुवाद उन्हीं सेल में लिखें।',
   appNewCommentDetail: 'जोड़ें या संपादित करें',
   appDeleteLabel: 'हटाएँ',
   appNoteAtSelection: 'चयन पर नोट',

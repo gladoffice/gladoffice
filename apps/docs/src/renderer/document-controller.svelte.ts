@@ -22,13 +22,11 @@ import { createZoomWheelClassifier } from '../../../../packages/ui/src/wheel-zoo
 import {
   createDocumentTheme,
   createDocumentAutoSavePreference,
-  createDocumentAiPanelPreference,
 } from './document-preferences.svelte'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
 import { insertPageBreakAt } from './insert-actions'
 import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
-const AI_REVISION_AUTHOR = 'AI Assistant'
 type SetStateAction<T> = T | ((previous: T) => T)
 type CSSProperties = Record<string, string | number | undefined>
 type DocumentMouseEvent = MouseEvent
@@ -94,7 +92,6 @@ import {
   type NumberingDef,
   type DocProtection,
   type WriteProtection,
-  nextNoteId,
   PAGE_MARK,
   type HeaderFooter,
   type NoteInfo,
@@ -102,7 +99,6 @@ import {
   type SectionInfo,
   type SectionSettings,
   type SourceInfo,
-  pendingHeadingLevel,
   pictureWatermarkPreviewImage,
   previewFontSettings,
   type StyleInfo,
@@ -113,28 +109,9 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type {
-  AiDocContent,
-  AiSettings,
-  MenuCommand,
-  OpenDocxResult,
-} from '@gladoffice/docs-core/shared/ipc'
-import { AI_PROVIDERS } from '@gladoffice/docs-core/shared/ipc'
+import type { AiDocContent, MenuCommand, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
 import { ZoteroDocumentController } from './zotero/controller'
-import type {
-  AiCommentsAccess,
-  AiDocExtras,
-  AiHeaderFooterAccess,
-} from '@gladoffice/docs-core/ai/tools'
-import type { AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
-import {
-  applyResolvedPageSetup,
-  describeSection,
-  type AiPageSetupAccess,
-} from '@gladoffice/docs-core/ai/page-setup'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
-import { protectedNoteMarkBlock, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
-import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import {
   insertHfField,
   insertHfInstrField,
@@ -144,11 +121,7 @@ import {
 import type { HfAction, HfEditingInfo } from './header-footer-ui'
 import { hfCommitTarget, hfLinked, resolveHf, withHfLink, type HfSectionState } from './hf-sections'
 import { hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from './hf-phantom'
-import {
-  EDIT_QUEUE_MAX,
-  selectionForAnchor,
-  type DocsEditQueueItem,
-} from '@gladoffice/docs-core/ai/edit-queue'
+import { EDIT_QUEUE_MAX, type DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
 import {
   addQueueAnchor,
   clearQueueAnchors,
@@ -336,7 +309,6 @@ import {
 } from './numbering-actions'
 import {
   addInk as addInkImpl,
-  addCommentAt as addCommentAtImpl,
   cancelNewComment as cancelNewCommentImpl,
   clearInks as clearInksImpl,
   commentThreadAtCaret as commentThreadAtCaretImpl,
@@ -424,15 +396,6 @@ function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
   }
   if (b.table) walkTable(b.table)
   return out
-}
-const DEFAULT_SETTINGS: AiSettings = {
-  provider: 'anthropic',
-  providers: Object.fromEntries(
-    AI_PROVIDERS.map((p) => [
-      p.id,
-      { apiKey: '', model: p.defaultModel, baseUrl: p.needsBaseUrl ? '' : undefined },
-    ]),
-  ) as AiSettings['providers'],
 }
 const TABLE_MENU_COMMANDS: Partial<Record<MenuCommand, (widthPx: number) => Command>> = {
   'table-insert-rows-above': (w) => insertRowsOrColumns(1, 'above', w),
@@ -614,23 +577,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const setRecent = (value: string[] | ((previous: string[]) => string[])): void => {
     _recent =
       typeof value === 'function' ? (value as (previous: string[]) => string[])(_recent) : value
-  }
-
-  let settings = $state.raw<AiSettings>(DEFAULT_SETTINGS)
-  const setSettings = (value: AiSettings | ((previous: AiSettings) => AiSettings)): void => {
-    settings =
-      typeof value === 'function'
-        ? (value as (previous: AiSettings) => AiSettings)(settings)
-        : value
-  }
-
-  const aiPanelPreference = createDocumentAiPanelPreference(host)
-  let showAi = $state.raw((() => aiPanelPreference.initialOpen(options.aiAvailable?.() ?? false))())
-  const setShowAi = (value: typeof showAi | ((previous: typeof showAi) => typeof showAi)): void => {
-    showAi =
-      typeof value === 'function'
-        ? (value as (previous: typeof showAi) => typeof showAi)(showAi)
-        : value
   }
 
   let spellcheck = $state.raw(spellcheckEnabled())
@@ -1980,49 +1926,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let aiPreset = $state.raw<{
-    text: string
-    nonce: number
-    autoRun?: boolean
-  } | null>(null)
-  const setAiPreset = (
-    value:
-      | {
-          text: string
-          nonce: number
-          autoRun?: boolean
-        }
-      | null
-      | ((
-          previous: {
-            text: string
-            nonce: number
-            autoRun?: boolean
-          } | null,
-        ) => {
-          text: string
-          nonce: number
-          autoRun?: boolean
-        } | null),
-  ): void => {
-    aiPreset =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: {
-                text: string
-                nonce: number
-                autoRun?: boolean
-              } | null,
-            ) => {
-              text: string
-              nonce: number
-              autoRun?: boolean
-            } | null
-          )(aiPreset)
-        : value
-  }
-
   let editQueue = $state.raw<DocsEditQueueItem[]>([])
   const setEditQueue = (
     value: DocsEditQueueItem[] | ((previous: DocsEditQueueItem[]) => DocsEditQueueItem[]),
@@ -2839,14 +2742,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void []
     return untrack(() => {
       void host.getRecentFiles().then(setRecent)
-      void host.getAiSettings().then(setSettings)
-    })
-  })
-
-  $effect(() => {
-    void [showAi]
-    return untrack(() => {
-      aiPanelPreference.remember(showAi, options.aiAvailable?.() ?? false)
     })
   })
 
@@ -3234,9 +3129,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   $effect(() => {
-    void [showAi, darkPage]
+    void [darkPage]
     return untrack(() => {
-      host.reportViewMenuState?.({ aiSidebar: showAi, darkCanvas: darkPage })
+      // The AI assistant is the shell's agent dock; this editor has no AI sidebar.
+      host.reportViewMenuState?.({ aiSidebar: false, darkCanvas: darkPage })
     })
   })
 
@@ -3342,7 +3238,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get current(): FileActionContext {
       return {
         host: host,
-        showAiOnNewDocument: aiPanelPreference.initialOpen(options.aiAvailable?.() ?? false),
         editor,
         doc,
         dirtyRef,
@@ -3354,7 +3249,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         setShowPrintDialog,
         setStatus,
         setRecent,
-        setShowAi,
         setDoc,
         setAiPanelKey,
         setDocCss,
@@ -5254,8 +5148,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       )
         return
       localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
-      setShowAi(true)
-      setAiPreset({ text: t('ribbonEditorPrompt'), nonce: Date.now(), autoRun: true })
+      launchAgent('send-preset', { presetId: 'docs.proofread' })
     }
   })
 
@@ -5886,7 +5779,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
             zoomFit('page')
             break
           case 'toggle-ai':
-            setShowAi((v) => !v)
+            launchAgent('compose')
             break
           case 'toggle-dark':
             updateDarkPage(!darkPageRef.current)
@@ -6517,16 +6410,22 @@ export function createDocumentController(options: DocumentControllerOptions) {
     setEditQueue((queue) => queue.filter((i) => !qids.includes(i.qid)))
   }
 
-  const queueFocus = (qid: string): void => {
-    const selection = selectionForAnchor(editor, qid)
-    if (!selection) return
-    editor.view.dispatch(editor.state.tr.setSelection(selection).scrollIntoView())
-    editor.view.focus()
+  // The shell agent dock's launcher, registered by the mount (ai/mount-controller).
+  type AgentLaunchIntent = 'compose' | 'send-preset' | 'send'
+  type AgentLauncher = (
+    intent: AgentLaunchIntent,
+    extra?: { presetId?: string; instruction?: string },
+  ) => boolean
+  let agentLauncher: AgentLauncher | null = null
+  const setAgentLauncher = (launcher: AgentLauncher | null): void => {
+    agentLauncher = launcher
   }
+  /** Explicit AI actions open the shell dock; nothing launches without a provider. */
+  const launchAgent: AgentLauncher = (intent, extra) =>
+    !!options.aiAvailable?.() && !!agentLauncher && agentLauncher(intent, extra)
 
   const askSendNow = (text: string): void => {
-    setShowAi(true)
-    setAiPreset({ text, nonce: Date.now(), autoRun: true })
+    launchAgent('send', { instruction: text })
   }
 
   const agentStores = createDocsAgentStores(
@@ -6535,127 +6434,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     () => hfSections,
   )
 
-  const aiCommentsAccess = $derived.by<AiCommentsAccess>(() => {
-    void []
-    return (() => ({
-      list: () => reviewCtxRef.current.comments,
-      reply: (parentId, text) =>
-        replyToCommentImpl(reviewCtxRef.current, parentId, text, AI_REVISION_AUTHOR),
-      resolve: (id) => {
-        const ctx = reviewCtxRef.current
-        if (!ctx.comments.some((c) => c.id === id)) return false
-        resolveCommentImpl(ctx, id, true)
-        return true
-      },
-      add: (range, text, meta) =>
-        addCommentAtImpl(
-          reviewCtxRef.current,
-          range,
-          text,
-          meta.author ?? AI_REVISION_AUTHOR,
-          meta.initials,
-        ),
-      remove: (id) => {
-        const ctx = reviewCtxRef.current
-        if (!ctx.comments.some((c) => c.id === id)) return false
-        deleteCommentImpl(ctx, id)
-        return true
-      },
-    }))()
-  })
-
-  const aiNotesMirror: { current: Record<'footnote' | 'endnote', NoteInfo[] | null> } = {
-    current: {
-      footnote: null,
-      endnote: null,
-    },
-  }
-
-  $effect(() => {
-    void [footnotes, endnotes]
-    return untrack(() => {
-      aiNotesMirror.current = { footnote: null, endnote: null }
-    })
-  })
-
-  const aiNotesAccess = $derived.by<AiNotesAccess>(() => {
-    void []
-    return (() => {
-      const list = (kind: 'footnote' | 'endnote') =>
-        aiNotesMirror.current[kind] ??
-        (kind === 'footnote' ? reviewCtxRef.current.footnotes : reviewCtxRef.current.endnotes)
-      const commit = (kind: 'footnote' | 'endnote', next: NoteInfo[]) => {
-        aiNotesMirror.current[kind] = next
-        ;(kind === 'footnote'
-          ? reviewCtxRef.current.setFootnotes
-          : reviewCtxRef.current.setEndnotes)(next)
-        reviewCtxRef.current.setNotesDirty(true)
-      }
-      return {
-        list,
-        add: (kind, text) => {
-          const id = nextNoteId(list(kind))
-          commit(kind, [...list(kind), { id, text }])
-          return id
-        },
-        remove: (kind, id) => {
-          const current = list(kind)
-          if (!current.some((n) => n.id === id)) return false
-          commit(
-            kind,
-            current.filter((n) => n.id !== id),
-          )
-          return true
-        },
-        replace: (kind, id, next) => {
-          const current = list(kind)
-          if (!current.some((n) => n.id === id)) return false
-          commit(
-            kind,
-            current.map((n) => (n.id === id ? next : n)),
-          )
-          return true
-        },
-        protectedMarkBlock: (kind, id) => {
-          const { editor, doc } = reviewCtxRef.current
-          if (!editor || !doc) return null
-          return protectedNoteMarkBlock(
-            editor.state.doc,
-            (block) =>
-              typeof block.attrs.genXml === 'string'
-                ? block.attrs.genXml
-                : typeof block.attrs.docxIndex === 'number'
-                  ? (doc.parsed.blocks[block.attrs.docxIndex]?.originalXml ?? '')
-                  : '',
-            kind,
-            id,
-          )
-        },
-      }
-    })()
-  })
-
-  const aiHfCtx = $derived({
-    overlay: new Map<string, HeaderFooter>(),
-    valueOf(kind: 'header' | 'footer', view: HfView): HeaderFooter | null {
-      const pending = this.overlay.get(`${kind}:${view}`)
-      if (pending) return pending
-      return hfValueAt(kind === 'header' ? 0 : lastSectionIdx, kind, view)
-    },
-    commit: commitHf,
-    titlePg,
-    evenOddHf,
-    multiHf,
-    locked: isProtected || readMode,
-  })
-
-  const aiHfCtxRef = {
-    get current() {
-      return aiHfCtx
-    },
-  }
-
-  const aiStyleUpsertsRef = {
+  // The Styles dialog's definition upserts (Docs.svelte onUpsert).
+  const styleUpsertsRef = {
     get current() {
       return styleUpserts
     },
@@ -6666,9 +6446,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     return (up: StyleUpsert): string | null => {
       const ctx = fileCtxRef.current
       if (!ctx.doc) return 'no document is open'
-      const prev = aiStyleUpsertsRef.current[up.styleId]
+      const prev = styleUpsertsRef.current[up.styleId]
       const next = {
-        ...aiStyleUpsertsRef.current,
+        ...styleUpsertsRef.current,
         [up.styleId]: prev
           ? {
               ...prev,
@@ -6681,246 +6461,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       ctx.setStyleUpserts(next)
       return null
     }
-  })
-
-  const aiDocExtras = $derived.by<AiDocExtras>(() => {
-    void [upsertStyleDef]
-    return (() => ({
-      styles: {
-        list: () => {
-          const ctx = fileCtxRef.current
-          const out = new Map<string, AiStyleInfo>()
-          for (const s of ctx.doc?.parsed.styles.values() ?? []) {
-            if (s.linkedCharShell) continue
-            out.set(s.styleId, {
-              styleId: s.styleId,
-              name: s.name,
-              type: s.type,
-              ...(s.basedOn ? { basedOn: s.basedOn } : {}),
-              ...(s.headingLevel ? { headingLevel: s.headingLevel } : {}),
-            })
-          }
-          const upserts = aiStyleUpsertsRef.current
-          const parsed = (id: string) => ctx.doc?.parsed.styles.get(id)
-          for (const up of Object.values(upserts)) {
-            const cur = out.get(up.styleId)
-            const headingLevel = pendingHeadingLevel(up.styleId, (id) => upserts[id], parsed)
-            out.set(up.styleId, {
-              styleId: up.styleId,
-              name: up.name ?? cur?.name ?? up.styleId,
-              type: cur?.type ?? up.type ?? 'paragraph',
-              ...(up.basedOn === undefined
-                ? cur?.basedOn
-                  ? { basedOn: cur.basedOn }
-                  : {}
-                : up.basedOn
-                  ? { basedOn: up.basedOn }
-                  : {}),
-              ...(headingLevel ? { headingLevel } : {}),
-              pending: true,
-            })
-          }
-          return [...out.values()]
-        },
-        upsert: upsertStyleDef,
-      },
-      watermark: {
-        current: () => fileCtxRef.current.watermark,
-        set: (spec) => {
-          const ctx = fileCtxRef.current
-          if (!ctx.doc) return 'no document is open'
-          if (spec && 'image' in spec) {
-            ctx.setWatermark(null)
-            ctx.setWatermarkStyle(null)
-            ctx.setWatermarkPicture(spec)
-          } else if (spec) {
-            const { text, ...style } = spec
-            ctx.setWatermark(text)
-            ctx.setWatermarkStyle(Object.keys(style).length > 0 ? style : null)
-            ctx.setWatermarkPicture(null)
-          } else {
-            ctx.setWatermark(null)
-            ctx.setWatermarkStyle(null)
-            ctx.setWatermarkPicture(null)
-          }
-          ctx.setWatermarkDirty(true)
-          return null
-        },
-      },
-    }))()
-  })
-
-  const aiHfAccess = $derived.by<AiHeaderFooterAccess>(() => {
-    void []
-    return (() => ({
-      read: () => {
-        const ctx = aiHfCtxRef.current
-        const textOf = (kind: 'header' | 'footer', view: HfView) => {
-          const value = ctx.valueOf(kind, view)
-          return value ? hfEditText(value) : ''
-        }
-        return {
-          header: textOf('header', 'default'),
-          footer: textOf('footer', 'default'),
-          headerFirst: ctx.titlePg ? textOf('header', 'first') : null,
-          footerFirst: ctx.titlePg ? textOf('footer', 'first') : null,
-          headerEven: ctx.evenOddHf ? textOf('header', 'even') : null,
-          footerEven: ctx.evenOddHf ? textOf('footer', 'even') : null,
-          titlePg: ctx.titlePg,
-          evenOddHf: ctx.evenOddHf,
-          multiSection: ctx.multiHf,
-        }
-      },
-      set: (kind, view, text) => {
-        const ctx = aiHfCtxRef.current
-        if (ctx.locked) return 'the document is read-only; headers/footers cannot be edited'
-        if (view === 'first' && !ctx.titlePg) {
-          setTitlePg(true)
-          setTitlePgDirty(true)
-          ctx.titlePg = true
-        }
-        if (view === 'even' && !ctx.evenOddHf) {
-          setEvenOddHf(true)
-          setEvenOddHfDirty(true)
-          ctx.evenOddHf = true
-        }
-        const next = applyHfText(ctx.valueOf(kind, view), text)
-        ctx.commit(kind, next, view)
-        ctx.overlay.set(`${kind}:${view}`, next)
-        return null
-      },
-    }))()
-  })
-
-  const aiPageCtx = $derived({
-    sections: sections.map((s) => ({ ...s })),
-    effective: sections.map((_s, i) => effectiveSectPrXml(i) ?? ''),
-    locked: isProtected || readMode,
-    isBlank: !doc,
-  })
-
-  const aiPageCtxRef = {
-    get current() {
-      return aiPageCtx
-    },
-  }
-
-  const aiPageSetupAccess = $derived.by<AiPageSetupAccess>(() => {
-    void [editor]
-    return (() => ({
-      list: () => {
-        const ctx = aiPageCtxRef.current
-        if (!editor || ctx.isBlank || ctx.sections.length === 0) return []
-        const pmDoc = editor.state.doc
-        const ranges = ctx.sections.map(() => ({ first: -1, last: -1 }))
-        for (let i = 0; i < pmDoc.childCount; i++) {
-          const r = ranges[sectionIndexAtBlock(pmDoc, ctx.sections, i)]!
-          if (r.first < 0) r.first = i
-          r.last = i
-        }
-        return ctx.sections.map((sec, i) =>
-          describeSection(sec, i, Math.max(ranges[i]!.first, 0), Math.max(ranges[i]!.last, 0)),
-        )
-      },
-      current: (index) => aiPageCtxRef.current.sections[index],
-      set: (index, resolved) => {
-        const ctx = aiPageCtxRef.current
-        if (ctx.locked) return 'the document is read-only; the page setup cannot be changed'
-        const sec = ctx.sections[index]
-        if (!sec || !editor) return `section ${index} does not exist`
-        const nextXml = applyResolvedPageSetup(ctx.effective[index] ?? sec.sectPrXml, resolved)
-        const next: SectionInfo = {
-          ...sec,
-          settings: resolved.settings,
-          titlePg: resolved.titlePg ?? sec.titlePg,
-          ...(resolved.pgNum
-            ? { pageNumberStart: resolved.pgNum.start, pageNumberFmt: resolved.pgNum.fmt }
-            : {}),
-        }
-        if (sec.pendingBreak) {
-          if (!patchPendingSectPr(editor, ctx.sections, index, nextXml))
-            return `section ${index} was removed from the document`
-          next.sectPrXml = nextXml
-        }
-        ctx.sections[index] = next
-        ctx.effective[index] = nextXml
-        setSections((prev) => prev.map((s, i) => (i === index ? next : s)))
-        if (sec.pendingBreak) return null
-        if (ctx.sections.length <= 1 || index === ctx.sections.length - 1) {
-          setSection(resolved.settings)
-          setSectionDirty(true)
-          if (resolved.titlePg !== undefined) {
-            setTitlePg(resolved.titlePg)
-            setTitlePgDirty(true)
-          }
-          if (resolved.pgNum) setPgNumEdit(resolved.pgNum)
-        } else {
-          setSectionsDirty((d) => (d.includes(index) ? d : [...d, index]))
-          if (resolved.pgNum) setPgNumDirtySections((d) => (d.includes(index) ? d : [...d, index]))
-        }
-        return null
-      },
-      insertBreak: (type, afterBlockIndex) => {
-        const ctx = aiPageCtxRef.current
-        if (ctx.locked) return 'the document is read-only; a section break cannot be inserted'
-        if (!editor || ctx.isBlank) return 'no document is open'
-        const pmDoc = editor.state.doc
-        const ownerIdx = sectionIndexAtBlock(pmDoc, ctx.sections, Math.max(afterBlockIndex, 0))
-        const owner = ctx.sections[ownerIdx]
-        const copyXml = ctx.effective[ownerIdx]
-        insertSectionBreakRef.current(
-          type,
-          afterBlockIndex,
-          copyXml ? { sectPr: copyXml, sections: ctx.sections } : undefined,
-        )
-        if (!owner || !copyXml) return null
-        // until the save re-reads the file, the new section is modelled here: it
-        // owns the blocks up to the break (by docxIndex), the owner keeps the rest
-        let lastDocx: number | null = null
-        for (let i = Math.min(afterBlockIndex, pmDoc.childCount - 1); i >= 0; i--) {
-          const di = pmDoc.child(i).attrs?.docxIndex as number | null | undefined
-          if (di !== null && di !== undefined) {
-            lastDocx = di
-            break
-          }
-        }
-        const created: SectionInfo = {
-          ...owner,
-          pendingBreak: true,
-          sectPrXml: copyXml,
-          lastBlockIndex: lastDocx ?? owner.firstBlockIndex - 1,
-        }
-        // the remainder starts with the chosen type; a pending owner's sectPr was
-        // patched in place by insertSectionBreak, the others get it written on save
-        const remainderXml = applySectionStartType(copyXml, type)
-        const ownerNext: SectionInfo = {
-          ...owner,
-          firstBlockIndex: created.lastBlockIndex + 1,
-          startType: type,
-          ...(owner.pendingBreak ? { sectPrXml: remainderXml } : {}),
-        }
-        ctx.sections.splice(ownerIdx, 0, created)
-        ctx.sections[ownerIdx + 1] = ownerNext
-        ctx.effective.splice(ownerIdx, 0, copyXml)
-        ctx.effective[ownerIdx + 1] = remainderXml
-        setSections((prev) => {
-          const next = [...prev]
-          next.splice(ownerIdx, 0, created)
-          if (next[ownerIdx + 1]) {
-            next[ownerIdx + 1] = {
-              ...next[ownerIdx + 1]!,
-              firstBlockIndex: ownerNext.firstBlockIndex,
-              startType: type,
-            }
-          }
-          return next
-        })
-        const shift = (d: number[]) => d.map((i) => (i >= ownerIdx ? i + 1 : i))
-        setSectionsDirty(shift)
-        setPgNumDirtySections(shift)
-        return null
-      },
-    }))()
   })
 
   const ribbonActions = $derived({
@@ -6950,7 +6490,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onOpen: () => void openFile(),
     onSave: () => void save(false),
     onSaveAs: () => void save(true),
-    onToggleAi: () => setShowAi((v) => !v),
+    onToggleAi: () => {
+      launchAgent('compose')
+    },
     onSection: (next: SectionSettings) => {
       // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
       setSections((prev) =>
@@ -7024,11 +6566,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onZoomFit: zoomFit,
     onZoomDialog: () => setShowZoomDialog(true),
     onDarkPage: updateDarkPage,
-    onAiPreset: (text: string) => {
-      if (!options.aiAvailable?.()) return
-      // Word's Editor / Translate start working as soon as they're clicked
-      setShowAi(true)
-      setAiPreset({ text, nonce: Date.now(), autoRun: true })
+    // Word's Editor / Translate start working as soon as they're clicked
+    onAiPreset: (presetId: string) => {
+      launchAgent('send-preset', { presetId })
     },
     onHeader: (next: HeaderFooter) => commitHfAt(0, 'header', headerAreaView, next),
     onPageNumFormat: openPgNumModal,
@@ -7386,18 +6926,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get setRecent() {
       return setRecent
-    },
-    get settings() {
-      return settings
-    },
-    get setSettings() {
-      return setSettings
-    },
-    get showAi() {
-      return showAi
-    },
-    get setShowAi() {
-      return setShowAi
     },
     get spellcheck() {
       return spellcheck
@@ -8089,12 +7617,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setTornDown() {
       return setTornDown
     },
-    get aiPreset() {
-      return aiPreset
-    },
-    get setAiPreset() {
-      return setAiPreset
-    },
     get editQueue() {
       return editQueue
     },
@@ -8758,50 +8280,20 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get queueConsume() {
       return queueConsume
     },
-    get queueFocus() {
-      return queueFocus
-    },
     get askSendNow() {
       return askSendNow
+    },
+    get launchAgent() {
+      return launchAgent
+    },
+    get setAgentLauncher() {
+      return setAgentLauncher
     },
     get agentStores() {
       return agentStores
     },
-    get aiCommentsAccess() {
-      return aiCommentsAccess
-    },
-    get aiNotesMirror() {
-      return aiNotesMirror
-    },
-    get aiNotesAccess() {
-      return aiNotesAccess
-    },
-    get aiHfCtx() {
-      return aiHfCtx
-    },
-    get aiHfCtxRef() {
-      return aiHfCtxRef
-    },
-    get aiStyleUpsertsRef() {
-      return aiStyleUpsertsRef
-    },
     get upsertStyleDef() {
       return upsertStyleDef
-    },
-    get aiDocExtras() {
-      return aiDocExtras
-    },
-    get aiHfAccess() {
-      return aiHfAccess
-    },
-    get aiPageCtx() {
-      return aiPageCtx
-    },
-    get aiPageCtxRef() {
-      return aiPageCtxRef
-    },
-    get aiPageSetupAccess() {
-      return aiPageSetupAccess
     },
     get ribbonActions() {
       return ribbonActions

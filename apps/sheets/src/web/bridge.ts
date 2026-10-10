@@ -210,13 +210,26 @@ export async function createSheetsBridge(context: EditorContext) {
           async (file) => (await open(file)).metadata,
         ),
       ),
-    openWorkbooksForMerge: async (ids: string[]) =>
+    // Dock attachments arrive as bytes; csv/tsv/xls convert like a normal open.
+    openWorkbookFilesForMerge: async (files: { name: string; bytes: Uint8Array }[]) =>
       Promise.all(
-        ids.map(async (id) => {
-          const file = await context.platform.files.get(id)
-          if (!file) throw new Error('Workbook is no longer available.')
-          return (await open(file)).metadata
-        }),
+        files.map(
+          async (file) =>
+            (
+              await open(
+                await importable(
+                  {
+                    id: crypto.randomUUID(),
+                    name: file.name,
+                    bytes: file.bytes,
+                    mimeType: MIME,
+                    lastModified: Date.now(),
+                  },
+                  client,
+                ),
+              )
+            ).metadata,
+        ),
       ),
     reopenWorkbook: async (id: string) => {
       // Recover from the same immutable input the cumulative journal targets,

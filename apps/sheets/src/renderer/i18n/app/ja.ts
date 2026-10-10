@@ -1271,8 +1271,6 @@ export const ja = {
   appTranslate: '翻訳',
   appGroupLanguage: '言語',
   appTranslateTitle: 'AI で選択範囲を翻訳',
-  appTranslatePrompt:
-    '選択範囲のテキストを{language}に翻訳し、訳文を元のセルに書き戻してください。',
   appNewCommentDetail: '追加または編集',
   appDeleteLabel: '削除',
   appNoteAtSelection: '選択位置のメモ',

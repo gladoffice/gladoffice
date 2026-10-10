@@ -14,7 +14,7 @@ export interface ViewTabProps {
   onZoomFit: (mode: 'width' | 'page') => void
   onZoomDialog: () => void
   aiAvailable?: boolean
-  showAi: boolean
+  /** Opens the shell's AI assistant dock with the current selection. */
   onToggleAi: () => void
   darkPage: boolean
   onDarkPage: (v: boolean) => void

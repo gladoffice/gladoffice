@@ -8,8 +8,6 @@ import { SheetsChrome } from './store.svelte'
 
 export interface MountedChrome {
   readonly chrome: SheetsChrome
-  /** The grid row the React AI panel renders into. */
-  readonly sheetBody: HTMLElement
   destroy(): void
 }
 
@@ -22,11 +20,9 @@ export function mountChrome(target: HTMLElement, lang: Lang): MountedChrome {
   const removeKeys = installKeyboard(chrome)
   const app = mount(Chrome, { target, context: chromeContext(chrome) })
   flushSync()
-  const sheetBody = target.querySelector<HTMLElement>('.sheet-body')
-  if (!sheetBody) throw new Error('The Sheets frame did not render.')
+  if (!target.querySelector('.sheet-body')) throw new Error('The Sheets frame did not render.')
   return {
     chrome,
-    sheetBody,
     destroy() {
       removeKeys()
       void unmount(app)

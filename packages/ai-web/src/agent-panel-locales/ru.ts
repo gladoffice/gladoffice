@@ -48,4 +48,9 @@ export default {
   toolFailed: 'Ошибка инструмента',
   keyboardHint: 'Enter — отправить · Shift+Enter — новая строка · Esc — остановить',
   noSaveNote: 'Изменения ИИ не сохраняются автоматически.',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

@@ -48,4 +48,9 @@ export default {
   toolFailed: '도구 실행 실패',
   keyboardHint: 'Enter로 보내기 · Shift+Enter로 줄 바꿈 · Esc로 중지',
   noSaveNote: 'AI 변경 사항은 자동으로 저장되지 않습니다.',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

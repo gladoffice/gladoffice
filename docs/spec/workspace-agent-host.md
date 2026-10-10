@@ -250,6 +250,45 @@ carries only the editor's opaque selection handle and its model instruction.
 A request without a reply within 30 seconds fails, and disposal fails every
 pending request, so the panel's pending state cannot stick.
 
+## Citation links and the track toggle
+
+Two more message families share the tab's owned channel, scoped by the mount
+session ID, validated for exact shapes and ignored after disposal:
+
+- shell to editor `agent-navigate` (`sessionId`, `href` up to 512 characters):
+  fire-and-forget; the endpoint calls `EditorHandle.navigateAgentLink`, and the
+  editor follows only its own scheme (Docs `docnav://block/N` selects the block,
+  Sheets `sheetnav://Sheet!A1` selects the range through Go To).
+- editor to shell `agent-track` (`sessionId`, `track`, `forced`): pushed after
+  `agent-ready` and whenever the effective state changes, from
+  `EditorHandle.agentTrack`; identical snapshots are not resent. The workspace
+  mount creates its remote port before the session, so the dock's model has it.
+- shell to editor `agent-track-set` (`sessionId`, `track`: `true`, `false` or
+  `null` to follow the document again): the user's per-tab override. A document
+  that forces tracking keeps it on.
+
+Acceptance: `endpoint routes citation navigation and the track toggle to the
+editor handle`, `the dock track toggle follows the document and overrides it per
+tab; citations reach the editor`.
+
+## Run attachments
+
+`AgentHostPort.readAttachment` (`sessionId`, `requestId`, `runId`,
+`operationId`, `attachmentId`, `accept`) gives an executing editor tool the bytes
+of one file the user attached to that run. The shell host answers only while the
+run is active under the current provider generation, the named operation is
+executing, and the ID is in the run's `BeginRequest.attachmentIds`; the session
+reads it from that run's own attachment capture. A name whose lower-case extension
+is not in `accept` (at most 16 entries of 1 to 8 letters or digits) is refused
+unread. The reply carries `name` and a copied `bytes` buffer (up to 64 MiB, within
+the registry's per-file limits). The iframe RPC validates the exact shapes. Only
+Sheets `merge_attached_workbooks` uses it.
+
+Acceptance: `the host reads a run attachment only during an executing operation of
+that run`; `host RPC carries run attachment reads and copies the bytes`; ai-web `a
+run capture hands an executing tool the exact bytes of an accepted attachment
+only`, `the session reads attachment files only for its active run`.
+
 ## Selection release
 
 `agent-selection-release` (`sessionId`, `selectionId`) asks the editor to drop one

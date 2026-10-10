@@ -2,7 +2,12 @@
 // Per-tab lifecycle of the shared agent panel in the shell dock
 // (docs/spec/shell.md, Agent dock). It owns UI models and launchers only; each
 // AgentSession belongs to its tab's editor mount (workspace-agent.ts).
-import type { AgentEditQueuePort, AgentLaunchRequest, Reply } from '@gladoffice/platform'
+import type {
+  AgentEditQueuePort,
+  AgentLaunchRequest,
+  AgentTrackPort,
+  Reply,
+} from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import type { AgentPanelModel, AgentPanelModelOptions } from '@gladoffice/ai-web/agent-panel'
@@ -30,6 +35,10 @@ export interface AgentDockSource {
   abandonWriter?(): void
   /** The session's opt-in to on-device OCR for attachments. */
   setOcr?(enabled: boolean): void
+  /** The editor's "Track AI edits as revisions" state (Docs). */
+  track?: AgentTrackPort
+  /** Follow a citation link from an answer in the tab's editor. */
+  navigate?(href: string): void
 }
 export interface AgentDockDependencies {
   createModel(session: AgentSession, options: AgentPanelModelOptions): AgentPanelModel
@@ -77,6 +86,7 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     const release = source.releaseSelection
     const model = deps.createModel(source.session, {
       ...(release ? { releaseSelection: (id: string) => release(id) } : {}),
+      ...(source.track ? { track: source.track } : {}),
       ...(registry && source.setOcr
         ? { ocr: { set: (enabled: boolean) => source.setOcr!(enabled) } }
         : {}),
@@ -213,6 +223,16 @@ export function createAgentDockController(deps: AgentDockDependencies) {
         }
       }
       return reply
+    },
+    /** Follow a citation link in the tab's editor; only the active tab's answers offer one. */
+    navigate(tabId: string, href: string): void {
+      const entry = entries.get(tabId)
+      if (disposed || !entry || active !== tabId) return
+      try {
+        entry.source.navigate?.(href)
+      } catch {
+        /* Navigation is best effort. */
+      }
     },
     /** New chat for a tab: hard-cancel its Docs write, then reset its model and session. */
     async newChat(tabId: string): Promise<boolean> {

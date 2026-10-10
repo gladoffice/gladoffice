@@ -1203,8 +1203,6 @@ export const en = {
   appTranslate: 'Translate',
   appGroupLanguage: 'Language',
   appTranslateTitle: 'Translate the selection with AI',
-  appTranslatePrompt:
-    'Translate the text in the selected range into {language} and write the translations back to the same cells.',
   appNewCommentDetail: 'Add or edit',
   appDeleteLabel: 'Delete',
   appNoteAtSelection: 'Note at selection',

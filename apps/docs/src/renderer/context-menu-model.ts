@@ -43,7 +43,7 @@ import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/edito
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
 import type { SpellLanguages } from '@gladoffice/docs-core/shared/ipc'
 import { spellcheckEnabled } from './spellcheck-pref'
-import { TRANSLATE_LANGS, appLangKey } from './components/translate-langs'
+import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
 import type { ContextMenuState, EditorContextMenuProps } from './context-menu-props'
 
@@ -378,7 +378,7 @@ export function contextMenuItems(
         ai: true,
         requiresAi: true,
         disabled: !selected || selected.length > 20,
-        run: () => props.onAiPreset(t('appSynonymsPrompt', { text: selected })),
+        run: () => props.onAiPreset('docs.synonyms'),
       }),
       item('translate', 'appTranslate', {
         ai: true,
@@ -388,10 +388,7 @@ export function contextMenuItems(
           id: `translate-${code}`,
           label: t('appTranslateTo', { lang: t(appLangKey(code)) }),
           requiresAi: true,
-          run: () =>
-            props.onAiPreset(
-              t('appTranslateSelectionPrompt', { lang: t(appLangKey(code)), text: selected }),
-            ),
+          run: () => props.onAiPreset(`docs.translate-replace:${code}`),
         })),
       }),
     )

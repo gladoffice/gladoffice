@@ -39,7 +39,6 @@ function setup(status = false) {
       zoom: 100,
       viewMode: 'print',
       readMode: false,
-      showAi: false,
       darkPage: false,
       showRuler: false,
       showNav: false,
@@ -63,9 +62,7 @@ function setup(status = false) {
       onReadMode: (value: boolean) => {
         props.readMode = value
       },
-      onToggleAi: () => {
-        props.showAi = !props.showAi
-      },
+      onToggleAi: () => {},
       onDarkPage: (value: boolean) => {
         props.darkPage = value
       },

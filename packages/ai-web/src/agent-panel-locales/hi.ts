@@ -48,4 +48,9 @@ export default {
   toolFailed: 'टूल विफल हुआ',
   keyboardHint: 'भेजने के लिए Enter · नई पंक्ति के लिए Shift+Enter · रोकने के लिए Esc',
   noSaveNote: 'AI के बदलाव अपने-आप सहेजे नहीं जाते।',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

@@ -47,6 +47,11 @@ export const agentPanelEnglish = {
   toolFailed: 'Tool failed',
   keyboardHint: 'Enter to send · Shift+Enter for a new line · Esc to stop',
   noSaveNote: 'AI changes are not saved automatically.',
+  copyReply: 'Copy reply',
+  copied: 'Copied',
+  continue: 'Continue',
+  incomplete: 'The answer stopped before it was finished.',
+  trackRevisions: 'Track AI edits as revisions',
 } as const
 
 export type AgentPanelKey = keyof typeof agentPanelEnglish

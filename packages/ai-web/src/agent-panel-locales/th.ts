@@ -48,4 +48,9 @@ export default {
   toolFailed: 'เครื่องมือทำงานล้มเหลว',
   keyboardHint: 'Enter เพื่อส่ง · Shift+Enter เพื่อขึ้นบรรทัดใหม่ · Esc เพื่อหยุด',
   noSaveNote: 'การเปลี่ยนแปลงจาก AI จะไม่ถูกบันทึกโดยอัตโนมัติ',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

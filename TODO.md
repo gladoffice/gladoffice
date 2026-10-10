@@ -183,13 +183,13 @@
 
 ### 阶段 6b 收口（`codex/6b-docs-ui`）
 
-- [x] 原生 Svelte 根组件、完整功能区/上下文页签、面板、对话框、菜单、打印及文档生命周期已接入；`docs-core` 无 React。旧 AI 界面独立保留至 9b。
+- [x] 原生 Svelte 根组件、完整功能区/上下文页签、面板、对话框、菜单、打印及文档生命周期已接入；`docs-core` 无 React。旧 AI 界面已由外壳 AI 停靠栏取代并删除（`claude/dock-parity`）。
 - [x] 比较、打印/HTML 导出/偏好设置/快捷键入口、编辑器缩放、Mac Editing、焦点/选区、粘贴/格式刷、保存取消及派生文档等回归已修复；现有断言保留。
 - [x] 最近完整基线 `8e4e4e75`：Docs 4438/4438、构建和产物检查通过（45.2 KiB Brotli）；表格/视图、图片导出及形状文字浏览器用例通过。`3518014f` 手机段落对话框 fr/de/ru/ar 4/4 通过。
 - [x] `a7a1d087` 修复左右环绕形状重开后被正文透明区域挡住点击：正式 Chromium 3/3，包含正常点击、左右保存重开、正文光标；相关 Docs 单测 113/113、文件路由 22/22，lint 和静态检查通过。
 - [ ] 最终里程碑：`a7a1d087` 运行时代码的构建/产物检查（45.2 KiB Brotli）、全仓类型/lint/静态检查及 Chromium 362/362 已通过，含 Docs 语言/布局 87/87；Firefox/WebKit 在同一产物验收中。先前暂停中断的检查不计通过。
 - [x] 旧 React 根组件清理（2026-10-10，`claude/cleanup`）：删除 `App.tsx`、备用 renderer 入口、55 个 React 适配组件和孤立 helper、`web/text-bridge.ts`，以及 `@tiptap/react` 等 5 个无人引用的依赖；不再为原 74 个 Test=none 项逐项补专门测试。
-- [ ] Docs/Sheets 旧 React AI 面板暂不能删：AI 停靠栏还缺一键预设（总结、润色、F7 改写、翻译、同义词、Sheets 检查/分析）、选区提问"立即发送"、回复内链接/继续/复制，且 Docs 队列仍由 React 选区提问弹窗产生。对照表和删除条件见 `docs/spec/docs-legacy-ai-boundary.md`。
+- [x] Docs/Sheets 旧 React AI 面板已删除（2026-10-10，`claude/dock-parity`）：一键预设（总结、润色、整理、F7 校对、批注/修订审阅、翻译、同义词、Sheets 检查/分析/翻译）、选区提问"立即发送"、原生 Svelte 选区提问弹窗、回复复制/继续/引用链接、"AI 编辑记为修订"开关都已在 AI 停靠栏实现；Docs 和 Sheets 的 AI 按钮都打开停靠栏。对照表见 `docs/spec/docs-legacy-ai-boundary.md`。新英文界面字符串（copyReply、copied、continue、incomplete、trackRevisions）需要 20 种语言翻译。
 - [ ] 6b 后接 Docs 格式入口：docm/dotx/dotm、txt/md/html；转换器就绪后接 doc/odt/rtf。已有 Markdown 会话、转换和工具复用，不重写。
 - [ ] 停止开发的成果保留：Slides 兼容桥分支 `codex/slides-compat-bridge`；Sheets 分支 `codex/sheets-parity-tests` 的 Goal Seek/Subtotal/分组及格式撤销修复可复用（截至 `8c782d80`，67 个工作簿用例通过），不继续覆盖率补齐。均未混入 Docs 产物。
 - [ ] 最新 `next@ea3b7d20` 已带入 Claude 的六处 lint 修复、Sheets 格式支持及新功能标准；合并版验收待完成。
@@ -216,12 +216,12 @@
 
 - [x] Sheets 的功能区（含图表设计上下文选项卡）、菜单、19 个对话框、状态栏、快速访问栏、Toast 改用 Svelte 5（`apps/sheets/src/chrome`）；Univer 和 iframe island 不变
 - [x] 一个命令注册表 `src/chrome/commands.ts` 驱动功能区、菜单和快捷键；对话框命令由 chrome 处理，其余交给原有的 `ribbon-actions.ts`
-- [x] `App.tsx` 保留为 React 控制器：每次渲染把快照发布到 Svelte store，AI 面板通过 portal 渲染进框架
+- [x] `App.tsx` 保留为 React 控制器：每次渲染把快照发布到 Svelte store；旧 AI 面板已删除，AI 在外壳停靠栏
 - [x] 删除 React 版 ExcelShell、ribbon-icons、对应对话框、开发用 renderer 入口；浏览器版里只会提示“不可用”的“屏幕截图”入口一并删除
 - [x] 新增 2 个界面字符串（数字格式、颜色选项），20 种语言由 Sonnet 子代理翻译，有键和占位符测试
-- [ ] 仍为 React：AI 面板和选区提问（阶段 9b）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
+- [ ] 仍为 React：选区提问弹窗（经停靠栏发送）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
 - [ ] Svelte 版 `ColorPicker`/`Dropdown`/`MenuSelect` 暂放在 `apps/sheets/src/chrome/controls`；阶段 6（Docs）需要时再移到 `packages/ui`
-- [x] `AiChatPanel` 不再跨应用引用 `apps/docs` 的 `GladOfficeMark`，改用 Sheets 自带的同一图标（2026-10-10）；面板本身因停靠栏缺口暂留，见 `docs/spec/docs-legacy-ai-boundary.md`
+- [x] `AiChatPanel` 及其图标副本已随旧面板删除（2026-10-10，`claude/dock-parity`）
 
 ## 阶段 6a 明细（分支 `phase-6a-docs-core`）
 

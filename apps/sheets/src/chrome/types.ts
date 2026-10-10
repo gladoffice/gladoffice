@@ -107,7 +107,6 @@ export interface ChromeSnapshot {
   /// The selection lies in a pivot table (Insert and Data hints).
   readonly selectionInPivot: boolean
   /// The AI panel is open (the panel itself stays React).
-  readonly aiOpen: boolean
 }
 
 export const EMPTY_SNAPSHOT: ChromeSnapshot = {
@@ -133,7 +132,6 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   calcManual: false,
   activeCellA1: '',
   selectionInPivot: false,
-  aiOpen: false,
 }
 
 /** What the chrome asks of the controller. Error-returning actions give a message or null. */
@@ -150,9 +148,10 @@ export interface ChromeActions {
   isCellEditing(): boolean
   openWorkbook(): void
   dismissCsvNotice(): void
+  /// Open the shell agent dock with the current selection.
   toggleAi(): void
-  /// Open the AI panel and send this instruction.
-  runAi(prompt: string): void
+  /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).
+  runAiPreset(presetId: string): void
   sortColumns(): { label: string; colIndex: number }[]
   definedNames(): {
     names: DefinedNameRow[]

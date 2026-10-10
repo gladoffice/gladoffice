@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { untrack } from 'svelte'
-import type { AgentSurface, EditorContext, Reply } from '@gladoffice/platform'
+import type {
+  AgentSurface,
+  AgentTrackPort,
+  AgentTrackState,
+  EditorContext,
+  Reply,
+} from '@gladoffice/platform'
+import { navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
 import { BLANK_BULLET_NUM_ID, BLANK_ORDERED_NUM_ID } from '@gladoffice/docx-engine'
 import { findNumId } from '@gladoffice/docs-core/ai/protocol'
 import { resolveQueue } from '@gladoffice/docs-core/ai/edit-queue'
@@ -46,6 +53,33 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       findNumId(controller.doc?.parsed.blocks ?? [], 'ordered') ??
       (controller.doc?.isBlank ? BLANK_ORDERED_NUM_ID : null),
   })
+  // "Track AI edits as revisions": the document's mode unless the dock overrides it for
+  // this mount; a document that forces tracking keeps it on.
+  let trackOverride = $state<boolean | null>(null)
+  const trackState = (): AgentTrackState => {
+    const forced = controller.trackChangesForced
+    return {
+      track: forced || (trackOverride ?? controller.trackChanges),
+      forced,
+    }
+  }
+  const trackListeners = new Set<(state: AgentTrackState) => void>()
+  let trackShown = ''
+  const track: AgentTrackPort = {
+    get snapshot() {
+      return trackState()
+    },
+    subscribe(listener) {
+      trackListeners.add(listener)
+      listener(trackState())
+      return () => {
+        trackListeners.delete(listener)
+      }
+    },
+    set(value) {
+      if (!disposed && (value === null || typeof value === 'boolean')) trackOverride = value
+    },
+  }
   // Only a shell-supplied, credential-free port enables write_document.
   const writer = context.agentWriter
     ? createDocsAgentWriter({
@@ -67,10 +101,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
           getWriter: (run: { runId: string; input: Record<string, unknown> }) => writer.forRun(run),
         }
       : {}),
-    getTrack: () =>
-      controller.trackChanges || controller.trackChangesForced
-        ? { author: 'AI Assistant' }
-        : undefined,
+    getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
   })
   const queue = createDocsAgentQueue({
     editor: controller.editor,
@@ -102,6 +133,15 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         queue.refresh()
       })
     })
+    $effect.pre(() => {
+      const state = trackState()
+      const key = JSON.stringify(state)
+      if (key === trackShown) return
+      trackShown = key
+      untrack(() => {
+        for (const listener of [...trackListeners]) listener(state)
+      })
+    })
   })
   const unavailable = (): Reply<never> | null =>
     disposed
@@ -115,7 +155,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       return unavailable() ?? adapter.surface.inspect(request)
     },
   }
-  return {
+  const mount = {
     surface,
     queue,
     /** Live draft progress and Stop/Keep/Discard controls; absent without a writer port. */
@@ -123,32 +163,59 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     captureSelection() {
       return unavailable() ?? adapter.captureSelection()
     },
-    /** Call only from an explicit editor UI action, before moving composer focus. */
-    launch(intent: 'compose' | 'send-preset' = 'compose', presetId?: string): Reply<string> {
+    /**
+     * Call only from an explicit editor UI action, before moving composer focus.
+     * A range selection is captured and attached; whole-document actions carry none.
+     */
+    launch(
+      intent: 'compose' | 'send-preset' | 'send' = 'compose',
+      extra: { presetId?: string; instruction?: string } = {},
+    ): Reply<string | undefined> {
       const error = unavailable()
       if (error) return error
       if (!context.agentHost)
         return { ok: false, code: 'unsupported', message: 'The shared AI host is unavailable.' }
-      if (intent === 'send-preset' && !presetId)
-        return { ok: false, code: 'invalid', message: 'An explicit preset is required.' }
-      const captured = adapter.captureSelection()
-      if (!captured.ok) return captured
+      const instruction = extra.instruction?.trim()
+      if (
+        (intent === 'send-preset' && !extra.presetId) ||
+        (intent === 'send' && !instruction) ||
+        (extra.presetId && instruction !== undefined)
+      )
+        return {
+          ok: false,
+          code: 'invalid',
+          message: 'An explicit preset or instruction is required.',
+        }
+      let selectionId: string | undefined
+      if (!controller.editor.state.selection.empty) {
+        const captured = adapter.captureSelection()
+        if (!captured.ok) return captured
+        selectionId = captured.value.id
+      }
       const request = {
         requestId: crypto.randomUUID(),
         sessionId,
-        selectionId: captured.value.id,
         intent,
-        ...(presetId ? { presetId } : {}),
+        ...(selectionId ? { selectionId } : {}),
+        ...(extra.presetId ? { presetId: extra.presetId } : {}),
+        ...(instruction ? { instruction } : {}),
       }
       try {
         context.agentHost.requestAgent(request)
-        return { ok: true, value: captured.value.id }
+        return { ok: true, value: selectionId }
       } catch {
-        adapter.releaseSelection(captured.value.id)
+        if (selectionId) adapter.releaseSelection(selectionId)
         return { ok: false, code: 'unsupported', message: 'The shared AI host is unavailable.' }
       }
     },
     releaseSelection: adapter.releaseSelection,
+    track,
+    /** Follow a `docnav://block/N` citation from an answer; anything else is ignored. */
+    navigate(href: string) {
+      if (disposed || controller.editor.isDestroyed || typeof href !== 'string') return
+      const index = parseDocNavHref(href)
+      if (index !== null) navigateToBlock(controller.editor, index)
+    },
     dispose() {
       if (disposed) return
       disposed = true
@@ -157,6 +224,11 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       adapter.dispose()
       releaseEffects()
       queue.dispose()
+      trackListeners.clear()
+      controller.setAgentLauncher(null)
     },
   }
+  // The editor's AI buttons, Ask popover and shortcuts launch through this mount.
+  controller.setAgentLauncher((intent, extra) => mount.launch(intent, extra).ok)
+  return mount
 }

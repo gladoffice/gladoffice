@@ -1167,7 +1167,6 @@ export const he = {
   appTranslate: 'תרגם',
   appGroupLanguage: 'שפה',
   appTranslateTitle: 'תרגום הבחירה עם AI',
-  appTranslatePrompt: 'תרגם את הטקסט בטווח הנבחר ל{language} וכתוב את התרגומים חזרה לאותם תאים.',
   appNewCommentDetail: 'הוסף או ערוך',
   appDeleteLabel: 'מחק',
   appNoteAtSelection: 'הערה במיקום הבחירה',

@@ -191,11 +191,10 @@
   {:else if item.kind === 'ai-button'}
     <button
       class="ribbon-tool as-button large ai-entry"
-      class:active={item.run === 'toggle' && c.s.aiOpen}
       disabled={item.run !== 'toggle' && !c.s.sheetHasContent}
       data-tip={text(item.tip)}
       onclick={() =>
-        item.run === 'toggle' ? chrome.actions.toggleAi() : chrome.actions.runAi(c.t(item.run))}
+        item.run === 'toggle' ? chrome.actions.toggleAi() : chrome.actions.runAiPreset(item.run)}
     >
       <span class="tool-icon-row">
         {#if item.run === 'toggle'}{@html item.icon}{:else}<span

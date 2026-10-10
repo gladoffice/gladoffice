@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
@@ -418,7 +419,8 @@ it('hides AI without a provider and cancels stale actions after removal in every
   view.props.aiAvailable = true
   await view.select('home')
   view.button('aiSummarizeBtn').click()
-  expect(onAiPreset).toHaveBeenCalledWith(translate('en', 'aiSummarizePrompt'))
+  expect(onAiPreset).toHaveBeenCalledWith('docs.summarize')
+  expect(await presetPrompt('docs.summarize')).toBe(translate('en', 'aiSummarizePrompt'))
   await view.select('review')
   view.button('ribbonTranslate').click()
   await settle()

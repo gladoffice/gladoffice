@@ -5,6 +5,18 @@ import { agentPanelBusy, type AgentPanelModel, type AgentPanelPreset } from './a
 
 export interface AgentPanelLaunchPreset extends AgentPanelPreset {
   requiresSelection?: boolean
+  /** The prompt's `{text}` takes the captured selection summary after inspection. */
+  selectionText?: boolean
+}
+/** Longest typed editor instruction a launch may carry. */
+export const AGENT_LAUNCH_INSTRUCTION_MAX = 4096
+/** A typed instruction is trimmed text of 1 to 4,096 characters. */
+export function validLaunchInstruction(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim().length > 0 &&
+    value.trim().length <= AGENT_LAUNCH_INSTRUCTION_MAX
+  )
 }
 export type AgentPanelLaunchOutcome =
   { kind: 'composed' } | { kind: 'sent'; run: AgentSessionRunResult }
@@ -58,9 +70,14 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       !input ||
       !validId(input.requestId) ||
       input.sessionId !== options.sessionId ||
-      !['compose', 'send-preset'].includes(input.intent) ||
+      !['compose', 'send-preset', 'send'].includes(input.intent) ||
       (input.selectionId !== undefined && !validId(input.selectionId)) ||
-      (input.presetId !== undefined && !validId(input.presetId))
+      (input.presetId !== undefined && !validId(input.presetId)) ||
+      (input.instruction !== undefined && !validLaunchInstruction(input.instruction)) ||
+      // A launch carries a trusted preset or a typed instruction, never both.
+      (input.instruction !== undefined && input.presetId !== undefined) ||
+      (input.intent === 'send' && input.instruction === undefined) ||
+      (input.intent === 'send-preset' && input.presetId === undefined)
     )
       return Promise.resolve(fail('invalid', 'The editor action is invalid.'))
     // Copy only authority identifiers; ignored caller fields cannot become model input.
@@ -70,6 +87,7 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       intent: input.intent,
       ...(input.selectionId !== undefined ? { selectionId: input.selectionId } : {}),
       ...(input.presetId !== undefined ? { presetId: input.presetId } : {}),
+      ...(input.instruction !== undefined ? { instruction: input.instruction.trim() } : {}),
     }
     const fingerprint = JSON.stringify(request)
     const prior = requests.get(request.requestId)
@@ -124,6 +142,9 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
         if (!valid()) return fail('stale', 'This editor action is no longer active.')
         if (!reply.ok) return fail(reply.code, 'The captured editor context is unavailable.')
         const context = reply.value
+        // Trusted prompt first, then the editor-inspected selection as a value.
+        if (preset?.selectionText)
+          preset.prompt = preset.prompt.replaceAll('{text}', context.selection?.summary ?? '')
         const current = options.session.snapshot.context
         if (
           !validId(context.contextId) ||
@@ -145,6 +166,7 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
         }
         if (!valid() || blocked()) return fail('stale', 'This editor action is no longer active.')
         if (request.intent === 'compose') {
+          const draft = preset?.prompt ?? request.instruction
           if (!sameComposer())
             return fail('conflict', 'The composer changed while preparing this action.')
           const composed = options.model.composeLaunch({
@@ -154,18 +176,18 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
                     id: request.requestId,
                     selectionId: context.selection.id,
                     summary: context.selection.summary,
-                    ...(preset ? { prompt: preset.prompt } : {}),
+                    ...(draft !== undefined ? { prompt: draft } : {}),
                   },
                 }
               : {}),
-            ...(preset ? { preset } : {}),
+            ...(draft !== undefined ? { draft } : {}),
           })
           return composed
             ? { ok: true, value: { kind: 'composed' } }
             : fail('conflict', 'The composer is busy.')
         }
         const run = await options.model.sendPreset({
-          text: preset!.prompt,
+          text: request.intent === 'send' ? request.instruction! : preset!.prompt,
           contextId: context.contextId,
           ...(request.selectionId ? { selectionId: request.selectionId } : {}),
         })

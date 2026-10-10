@@ -92,6 +92,16 @@ export interface SheetsAgentHost {
     inverses: readonly SheetsAgentInverse[],
     guard: SheetsAgentGuard,
   ): Promise<SheetsMixedUndo>
+  /** Data > Merge Workbooks for run attachments; one tail-only inverse per import. */
+  mergeWorkbooks?(
+    /** Reads the run's attachments; called only after the structure-lock check. */
+    load: () => Promise<{ name: string; bytes: Uint8Array }[]>,
+    guard: SheetsAgentGuard,
+    committed: (inverse: SheetsAgentInverse, after: DocumentStamp) => void,
+  ): Promise<
+    | { ok: true; result: { importedSheets: number; files: number; sheetNames: string[] } }
+    | { ok: false; error: string }
+  >
   /** Quiesce and block every workbook mutation/save authority until release. */
   reserveOutput?(): Reply<EditorOutputReservation>
   /** Unsaved CSV copy of one worksheet; never touches the file system. */
@@ -121,6 +131,8 @@ interface Run {
   pending: Set<Promise<Reply<CallResult>>>
   fingerprint: string
   indeterminate: boolean
+  /** The user's attachments for this Send, in the model's index order. */
+  attachmentIds: string[]
 }
 interface ReceiptEntry {
   receipt: AgentReceipt
@@ -183,6 +195,33 @@ const OUTPUT_TOOL: AgentToolDef = {
     required: [],
   },
 }
+/** Spreadsheet attachments the merge accepts (the old panel's merge-skill set). */
+const SPREADSHEET_EXTENSIONS = ['xlsx', 'xlsm', 'xls', 'csv', 'tsv']
+const MERGE_PROMPT = `## Merging attached spreadsheets
+When the user attaches spreadsheet files (xlsx/xlsm/xls/csv/tsv) and asks to merge, combine, consolidate, or process them together:
+- Call merge_attached_workbooks FIRST. It imports every sheet of the chosen attachments into the current workbook engine-side (fast, exact) and reports the new sheet names. Never reconstruct spreadsheet contents from read_attachment text for merging; that path is lossy and slow.
+- Afterwards the data IS in the current workbook: use get_workbook_context / read_range / aggregate_range on the reported sheets, and create_document to emit new files if the user wants separate outputs.
+- Formulas in the sources arrive as their computed values. The merge has tail-only undo.`
+/** The old panel's merge_attached_workbooks, now on the dock path (docs/spec/sheets-agent.md). */
+const MERGE_TOOL: AgentToolDef = {
+  name: 'merge_attached_workbooks',
+  description:
+    'Import every sheet of the attached spreadsheet files (xlsx/xlsm/xls/csv/tsv) into the current workbook, engine-side. ' +
+    'Returns the created sheet names. Use this before analyzing or restructuring attached spreadsheet data; ' +
+    'never rebuild attachment contents cell-by-cell from text.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      indexes: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Attachment indexes to merge (0-based, from the attachment list). Omit to merge every spreadsheet attachment.',
+      },
+    },
+    required: [],
+  },
+}
 const sortedKey = (ids: readonly string[]) => JSON.stringify([...ids].sort())
 
 /** Per-tab lifecycle and receipt ledger; all document work stays in the live host. */
@@ -200,6 +239,12 @@ export function createSheetsAgentSurface(options: {
     typeof options.outputs.prepareOutputUndo === 'function' &&
     typeof options.outputs.undoOutputs === 'function' &&
     typeof host.outputFile === 'function'
+      ? options.outputs
+      : undefined
+  // Run attachments reach the editor only through the shell host's guarded read.
+  const attachmentPort =
+    typeof options.outputs?.readAttachment === 'function' &&
+    typeof host.mergeWorkbooks === 'function'
       ? options.outputs
       : undefined
   let disposed = false,
@@ -303,7 +348,7 @@ export function createSheetsAgentSurface(options: {
       domain: 'sheets',
       catalogRevision: 'workbook-dsl-shared-v1',
       policyRevision,
-      systemPrompt: prompt,
+      systemPrompt: attachmentPort && allowed.edit ? `${prompt}\n\n${MERGE_PROMPT}` : prompt,
       tools:
         !access.available || !allowed.read
           ? []
@@ -323,6 +368,9 @@ export function createSheetsAgentSurface(options: {
                 undo:
                   tool.name === 'propose_operations' ? ('tail-only' as const) : ('none' as const),
               })),
+              ...(attachmentPort && allowed.edit
+                ? [{ tool: MERGE_TOOL, effect: 'source-edit' as const, undo: 'tail-only' as const }]
+                : []),
               ...(outputs
                 ? [
                     {
@@ -340,7 +388,8 @@ export function createSheetsAgentSurface(options: {
       checkRequest(request)
       const run = getRun(request.runId)
       let expected = request.expected
-      const edit = request.call.name === 'propose_operations'
+      const edit =
+        request.call.name === 'propose_operations' || request.call.name === MERGE_TOOL.name
       const guard: SheetsAgentGuard = {
         assertCurrent: () => checkRun(run, expected, edit),
         committed: () => {
@@ -360,6 +409,7 @@ export function createSheetsAgentSurface(options: {
       if (request.call.inputError || request.call.truncated)
         throw new SheetsAgentError('invalid', 'The workbook arguments are incomplete')
       if (request.call.name === OUTPUT_TOOL.name) return publish(run, request, guard)
+      if (request.call.name === MERGE_TOOL.name) return merge(run, request, guard)
       const before = current()
       const effectReceipts: AgentReceipt[] = []
       const readers = host.readers(run.selection, run.sheetId)
@@ -409,6 +459,110 @@ export function createSheetsAgentSurface(options: {
         receipts: structuredClone(effectReceipts),
       }
     })
+  }
+  /** Import the run's spreadsheet attachments through the Data > Merge Workbooks core. */
+  async function merge(
+    run: Run,
+    request: CallRequest,
+    guard: SheetsAgentGuard,
+  ): Promise<CallResult> {
+    const summary = 'Merge attached workbooks'
+    const before = current()
+    const refuse = (output: string): CallResult => ({
+      execution: { output, isError: true, mutated: false, summary },
+      current: current(),
+      receipts: [],
+    })
+    const input = request.call.input as { indexes?: unknown }
+    if (
+      input.indexes !== undefined &&
+      (!Array.isArray(input.indexes) ||
+        input.indexes.length > 64 ||
+        !input.indexes.every((index) => Number.isSafeInteger(index) && (index as number) >= 0))
+    )
+      return refuse('indexes must be a list of attachment indexes (0-based integers).')
+    const chosen = (input.indexes as number[] | undefined) ?? run.attachmentIds.map((_, i) => i)
+    const skipped: string[] = []
+    let read = 0
+    const load = async () => {
+      const files: { name: string; bytes: Uint8Array }[] = []
+      for (const index of [...new Set(chosen)]) {
+        const attachmentId = run.attachmentIds[index]
+        if (!attachmentId) {
+          skipped.push(`attachment ${index} (no such attachment)`)
+          continue
+        }
+        guard.assertCurrent()
+        let reply: Reply<{ name: string; bytes: Uint8Array }>
+        try {
+          reply = await attachmentPort!.readAttachment!({
+            sessionId,
+            requestId: id('read-attachment'),
+            runId: run.id,
+            operationId: request.operationId,
+            attachmentId,
+            accept: [...SPREADSHEET_EXTENSIONS],
+          })
+        } catch {
+          reply = failure('aborted', 'The attachment could not be read')
+        }
+        if (reply.ok) files.push({ name: reply.value.name, bytes: reply.value.bytes })
+        else
+          skipped.push(
+            reply.code === 'unsupported'
+              ? `attachment ${index} (not a spreadsheet)`
+              : `attachment ${index} (${reply.message})`,
+          )
+      }
+      read = files.length
+      if (!files.length)
+        throw new Error(
+          'No spreadsheet attachments to merge. Ask the user to attach xlsx/xlsm/xls/csv/tsv files.',
+        )
+      guard.assertCurrent()
+      return files
+    }
+    guard.assertCurrent()
+    const effectReceipts: AgentReceipt[] = []
+    const merged = await host.mergeWorkbooks!(load, guard, (inverse, after) => {
+      const receipt: AgentReceipt = {
+        id: id('receipt'),
+        runId: run.id,
+        operationId: request.operationId,
+        summary,
+        undo: inverse.undo,
+        kind: 'source-edit',
+        before,
+        after,
+      }
+      receipts.push({ receipt, inverse, undone: false })
+      effectReceipts.push(receipt)
+    })
+    if (!merged.ok && !read && !effectReceipts.length)
+      return refuse(
+        [merged.error, ...(skipped.length ? [`Skipped: ${skipped.join('; ')}`] : [])].join('\n'),
+      )
+    const lines = merged.ok
+      ? [
+          `Merged ${merged.result.importedSheets} sheets from ${merged.result.files} files into the current workbook.`,
+          `New sheets: ${merged.result.sheetNames.join(', ')}`,
+          'Source formulas were imported as computed values.',
+        ]
+      : [`Merge failed: ${merged.error}`]
+    if (skipped.length) lines.push(`Skipped: ${skipped.join('; ')}`)
+    return {
+      execution: {
+        output: lines.join('\n'),
+        summary,
+        mutated: effectReceipts.length > 0,
+        ...(merged.ok ? {} : { isError: true }),
+      },
+      current: (() => {
+        const last = effectReceipts.at(-1)
+        return last?.kind === 'source-edit' ? last.after : current()
+      })(),
+      receipts: structuredClone(effectReceipts),
+    }
   }
   /** Copy one worksheet into an unsaved output; the host adopts it or nothing happens. */
   async function publish(
@@ -723,6 +877,8 @@ export function createSheetsAgentSurface(options: {
     captureSelection(value = host.selection()) {
       try {
         if (disposed) throw new SheetsAgentError('disposed', 'The workbook editor is closed')
+        // Nothing selected: the caller launches without a selection.
+        if (!value) throw new SheetsAgentError('invalid', 'Nothing is selected')
         const selectionId = id('selection')
         selections.set(selectionId, { stamp: current(), value: structuredClone(value) })
         if (selections.size > 32) selections.delete(selections.keys().next().value!)
@@ -840,6 +996,7 @@ export function createSheetsAgentSurface(options: {
             pending: new Set(),
             fingerprint,
             indeterminate: false,
+            attachmentIds: [...request.attachmentIds],
           }
           runs.set(run.id, run)
           return runState(run)
