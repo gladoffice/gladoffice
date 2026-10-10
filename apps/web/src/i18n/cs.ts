@@ -151,6 +151,11 @@ export default {
   importDetails: 'Podrobnosti',
   importHideDetails: 'Skrýt podrobnosti',
   importOpenCompat: 'Otevřít v režimu kompatibility',
+  markdownStripLabel: 'Editor Markdownu',
+  markdownAsSource: 'Úprava zdroje Markdownu.',
+  markdownAsDocument: 'Úprava Markdownu jako dokumentu.',
+  markdownEditDocument: 'Upravit jako dokument',
+  markdownEditSource: 'Upravit zdroj',
   importCompat:
     'Tato prezentace používá funkce, které nový editor prezentací zatím neumí upravovat: {features}. Byla otevřena v režimu kompatibility.',
   importCompatChosen: 'Tato prezentace je otevřená v režimu kompatibility.',

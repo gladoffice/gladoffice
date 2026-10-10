@@ -152,6 +152,11 @@ export default {
   importDetails: 'Подробности',
   importHideDetails: 'Скрыть подробности',
   importOpenCompat: 'Открыть в режиме совместимости',
+  markdownStripLabel: 'Редактор Markdown',
+  markdownAsSource: 'Редактирование исходного кода Markdown.',
+  markdownAsDocument: 'Редактирование Markdown как документа.',
+  markdownEditDocument: 'Редактировать как документ',
+  markdownEditSource: 'Редактировать исходный код',
   importCompat:
     'Эта презентация использует функции, которые новый редактор презентаций пока не умеет редактировать: {features}. Она открыта в режиме совместимости.',
   importCompatChosen: 'Эта презентация открыта в режиме совместимости.',

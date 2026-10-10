@@ -150,6 +150,11 @@ export default {
   importDetails: 'Chi tiết',
   importHideDetails: 'Ẩn chi tiết',
   importOpenCompat: 'Mở ở chế độ tương thích',
+  markdownStripLabel: 'Trình chỉnh sửa Markdown',
+  markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
+  markdownAsDocument: 'Đang chỉnh sửa Markdown dưới dạng tài liệu.',
+  markdownEditDocument: 'Chỉnh sửa dưới dạng tài liệu',
+  markdownEditSource: 'Chỉnh sửa nguồn',
   importCompat:
     'Bản trình bày này dùng các tính năng mà trình chỉnh sửa bản trình bày mới chưa thể chỉnh sửa: {features}. Bản trình bày đã được mở ở chế độ tương thích.',
   importCompatChosen: 'Bản trình bày này đang mở ở chế độ tương thích.',

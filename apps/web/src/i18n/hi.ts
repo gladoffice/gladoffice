@@ -149,6 +149,11 @@ export default {
   importDetails: 'विवरण',
   importHideDetails: 'विवरण छिपाएँ',
   importOpenCompat: 'संगतता मोड में खोलें',
+  markdownStripLabel: 'Markdown एडिटर',
+  markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
+  markdownAsDocument: 'Markdown को दस्तावेज़ के रूप में संपादित किया जा रहा है।',
+  markdownEditDocument: 'दस्तावेज़ के रूप में संपादित करें',
+  markdownEditSource: 'स्रोत संपादित करें',
   importCompat:
     'यह प्रेज़ेंटेशन ऐसी सुविधाओं का उपयोग करता है जिन्हें नया प्रेज़ेंटेशन एडिटर अभी संपादित नहीं कर सकता: {features}। इसे संगतता मोड में खोला गया।',
   importCompatChosen: 'यह प्रेज़ेंटेशन संगतता मोड में खुला है।',

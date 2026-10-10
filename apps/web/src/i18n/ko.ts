@@ -151,6 +151,11 @@ export default {
   importDetails: '세부 정보',
   importHideDetails: '세부 정보 숨기기',
   importOpenCompat: '호환 모드로 열기',
+  markdownStripLabel: 'Markdown 편집기',
+  markdownAsSource: 'Markdown 소스를 편집하고 있습니다.',
+  markdownAsDocument: 'Markdown을 문서로 편집하고 있습니다.',
+  markdownEditDocument: '문서로 편집',
+  markdownEditSource: '소스 편집',
   importCompat:
     '이 프레젠테이션은 새 슬라이드 편집기에서 아직 편집할 수 없는 기능을 사용합니다: {features}. 호환 모드로 열렸습니다.',
   importCompatChosen: '이 프레젠테이션은 호환 모드로 열려 있습니다.',

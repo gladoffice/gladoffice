@@ -148,6 +148,11 @@ export const en = {
   importDetails: 'Details',
   importHideDetails: 'Hide details',
   importOpenCompat: 'Open in compatibility mode',
+  markdownStripLabel: 'Markdown editor',
+  markdownAsSource: 'Editing the Markdown source.',
+  markdownAsDocument: 'Editing Markdown as a document.',
+  markdownEditDocument: 'Edit as a document',
+  markdownEditSource: 'Edit the source',
   importCompat:
     'This presentation uses features the new Slides cannot edit yet: {features}. It opened in compatibility mode.',
   importCompatChosen: 'This presentation is open in compatibility mode.',

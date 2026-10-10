@@ -153,6 +153,11 @@ export default {
   importDetails: 'Details',
   importHideDetails: 'Details verbergen',
   importOpenCompat: 'Openen in compatibiliteitsmodus',
+  markdownStripLabel: 'Markdown-editor',
+  markdownAsSource: 'De Markdown-bron wordt bewerkt.',
+  markdownAsDocument: 'Markdown wordt als document bewerkt.',
+  markdownEditDocument: 'Als document bewerken',
+  markdownEditSource: 'De bron bewerken',
   importCompat:
     'Deze presentatie gebruikt functies die de nieuwe presentatie-editor nog niet kan bewerken: {features}. Ze is geopend in compatibiliteitsmodus.',
   importCompatChosen: 'Deze presentatie is geopend in compatibiliteitsmodus.',

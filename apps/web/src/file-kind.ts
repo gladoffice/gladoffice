@@ -94,9 +94,39 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
 }
 
 /** The editor for a file, looking at its bytes when the name and type do not say. */
+/**
+ * Editors that open Markdown, the first being the default (docs/spec/editors.md, Docs ›
+ * Markdown): Code & Text edits the source; Docs joins with phase 6b for WYSIWYG
+ * editing. With more than one, the tab offers the other and the choice is remembered.
+ */
+export const markdownEditors: EditorKind[] = ['code']
+const MARKDOWN_EDITOR_KEY = 'gladoffice-markdown-editor'
+
+export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
+
+/** the editor a Markdown file opens in: the last one chosen, else the default */
+export function markdownEditor(): EditorKind {
+  try {
+    const chosen = localStorage.getItem(MARKDOWN_EDITOR_KEY) as EditorKind | null
+    if (chosen && markdownEditors.includes(chosen)) return chosen
+  } catch {
+    // storage blocked: the default
+  }
+  return markdownEditors[0]!
+}
+
+export function rememberMarkdownEditor(kind: EditorKind): void {
+  try {
+    localStorage.setItem(MARKDOWN_EDITOR_KEY, kind)
+  } catch {
+    // storage blocked: the choice lasts for this tab only
+  }
+}
+
 export function kindForFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): EditorKind | undefined {
+  if (isMarkdown(file.name)) return markdownEditor()
   const kind = fileKind(file.name, file.mimeType)
   if (kind) return kind
   const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''

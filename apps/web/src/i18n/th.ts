@@ -148,6 +148,11 @@ export default {
   importDetails: 'รายละเอียด',
   importHideDetails: 'ซ่อนรายละเอียด',
   importOpenCompat: 'เปิดในโหมดความเข้ากันได้',
+  markdownStripLabel: 'ตัวแก้ไข Markdown',
+  markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',
+  markdownAsDocument: 'กำลังแก้ไข Markdown เป็นเอกสาร',
+  markdownEditDocument: 'แก้ไขเป็นเอกสาร',
+  markdownEditSource: 'แก้ไขต้นฉบับ',
   importCompat:
     'งานนำเสนอนี้ใช้ฟีเจอร์ที่ตัวแก้ไขงานนำเสนอใหม่ยังแก้ไขไม่ได้: {features} จึงเปิดในโหมดความเข้ากันได้',
   importCompatChosen: 'งานนำเสนอนี้เปิดอยู่ในโหมดความเข้ากันได้',

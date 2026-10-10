@@ -500,6 +500,14 @@ Two fields PowerPoint decks need most, both optional and absent by default
 
 ## Code & Text
 
+- **Markdown editor choice (shell):** `.md` and `.markdown` open in the first editor of
+  `markdownEditors` (`apps/web/src/file-kind.ts`): Code & Text, which edits the source.
+  Docs joins the list with phase 6b for WYSIWYG editing. With two editors, a strip
+  above a Markdown tab names the current one and reopens the file in the other in the
+  same place (asking about unsaved changes first); the choice is remembered in
+  `localStorage['gladoffice-markdown-editor']` for the next Markdown file. Acceptance:
+  `Markdown opens in the chosen editor`, `a Markdown tab switches between source and
+document editing`.
 - **Editor:** CodeMirror 6, with syntax modes for common languages, search, line
   numbers, soft wrap and the theme tokens.
 - **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle

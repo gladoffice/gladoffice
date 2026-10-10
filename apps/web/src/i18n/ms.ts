@@ -152,6 +152,11 @@ export default {
   importDetails: 'Butiran',
   importHideDetails: 'Sembunyikan butiran',
   importOpenCompat: 'Buka dalam mod keserasian',
+  markdownStripLabel: 'Editor Markdown',
+  markdownAsSource: 'Mengedit sumber Markdown.',
+  markdownAsDocument: 'Mengedit Markdown sebagai dokumen.',
+  markdownEditDocument: 'Edit sebagai dokumen',
+  markdownEditSource: 'Edit sumber',
   importCompat:
     'Persembahan ini menggunakan ciri yang belum boleh disunting oleh editor persembahan baharu: {features}. Ia dibuka dalam mod keserasian.',
   importCompatChosen: 'Persembahan ini dibuka dalam mod keserasian.',

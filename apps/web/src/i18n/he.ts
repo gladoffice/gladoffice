@@ -145,6 +145,11 @@ export default {
   importDetails: 'פרטים',
   importHideDetails: 'הסתר פרטים',
   importOpenCompat: 'פתח במצב תאימות',
+  markdownStripLabel: 'עורך Markdown',
+  markdownAsSource: 'עריכת מקור Markdown.',
+  markdownAsDocument: 'עריכת Markdown כמסמך.',
+  markdownEditDocument: 'ערוך כמסמך',
+  markdownEditSource: 'ערוך את המקור',
   importCompat:
     'המצגת הזו משתמשת בתכונות שעורך המצגות החדש עדיין לא יכול לערוך: {features}. היא נפתחה במצב תאימות.',
   importCompatChosen: 'המצגת הזו פתוחה במצב תאימות.',

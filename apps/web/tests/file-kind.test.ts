@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   homeCategories,
   editorKinds,
@@ -100,5 +100,35 @@ describe('route safety', () => {
     expect(readHashRoute('#/%')).toBe('home')
     expect(readHashRoute('')).toBe('home')
     expect(readHashRoute('#/document-id')).toBe('document-id')
+  })
+})
+
+describe('Markdown opens in the chosen editor', () => {
+  it('Code & Text by default; a remembered editor only while it opens Markdown', async () => {
+    const { markdownEditors, markdownEditor, rememberMarkdownEditor, isMarkdown } =
+      await import('../src/file-kind')
+    const md = { name: 'Notes.md', mimeType: 'text/markdown', bytes: new Uint8Array([35]) }
+    expect(isMarkdown('a.MARKDOWN')).toBe(true)
+    expect(isMarkdown('a.mdx')).toBe(false)
+    const before = [...markdownEditors]
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+    })
+    try {
+      expect(kindForFile(md)).toBe('code')
+      // Docs offers WYSIWYG Markdown from phase 6b
+      markdownEditors.splice(0, markdownEditors.length, 'code', 'docs')
+      rememberMarkdownEditor('docs')
+      expect(markdownEditor()).toBe('docs')
+      expect(kindForFile(md)).toBe('docs')
+      // a choice no longer offered falls back to the default
+      markdownEditors.splice(1)
+      expect(kindForFile(md)).toBe('code')
+    } finally {
+      markdownEditors.splice(0, markdownEditors.length, ...before)
+      vi.unstubAllGlobals()
+    }
   })
 })

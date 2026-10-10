@@ -153,6 +153,11 @@ export default {
   importDetails: 'Detalhes',
   importHideDetails: 'Ocultar detalhes',
   importOpenCompat: 'Abrir no modo de compatibilidade',
+  markdownStripLabel: 'Editor de Markdown',
+  markdownAsSource: 'Editando o código-fonte do Markdown.',
+  markdownAsDocument: 'Editando o Markdown como documento.',
+  markdownEditDocument: 'Editar como documento',
+  markdownEditSource: 'Editar o código-fonte',
   importCompat:
     'Esta apresentação usa recursos que o novo editor de apresentações ainda não consegue editar: {features}. Ela foi aberta no modo de compatibilidade.',
   importCompatChosen: 'Esta apresentação está aberta no modo de compatibilidade.',
