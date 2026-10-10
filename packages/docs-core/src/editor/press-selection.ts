@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+import { Extension } from '@tiptap/core'
+import { Plugin, TextSelection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
+
+/**
+ * Keep the caret a mouse press places when that press also focuses the editor.
+ *
+ * When the editor gains focus, ProseMirror restores its own (previous) selection about
+ * 20 ms later unless it has read a newer one from the page by then. Firefox reports a
+ * press's selection only when the button is released, so a press that focuses the
+ * editor, or follows a focus whose restore has not run yet, lands at the old caret.
+ */
+export const PressSelectionSync = Extension.create({
+  name: 'pressSelectionSync',
+  addProseMirrorPlugins() {
+    // ProseMirror's restore runs 20 ms after the editor gains focus; timers fire in
+    // order, so this flag stays up until that restore has run.
+    let restorePending = false
+    let restoreTimer: ReturnType<typeof setTimeout> | undefined
+    const followPress = (view: EditorView, event: MouseEvent) => {
+      if (event.detail > 1 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)
+        return
+      const hit = view.posAtCoords({ left: event.clientX, top: event.clientY })
+      if (!hit) return
+      const { doc } = view.state
+      const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null
+      if (inside?.isAtom || !doc.resolve(hit.pos).parent.inlineContent) return
+      if (view.state.selection.empty && view.state.selection.head === hit.pos) return
+      view.dispatch(
+        view.state.tr.setSelection(TextSelection.create(doc, hit.pos)).setMeta('pointer', true),
+      )
+    }
+    return [
+      new Plugin({
+        props: {
+          handleDOMEvents: {
+            focus() {
+              restorePending = true
+              clearTimeout(restoreTimer)
+              restoreTimer = setTimeout(() => (restorePending = false), 40)
+              return false
+            },
+            mousedown(view, event) {
+              if (event.button !== 0) return false
+              // A focus restore is already queued: move the selection to the press so the
+              // restore keeps it, wherever the press's own selection report lands.
+              if (restorePending) followPress(view, event)
+              // A press that focuses the editor queues the restore after this timer, so
+              // announcing the press's selection here lets ProseMirror read it first.
+              const document = view.dom.ownerDocument
+              setTimeout(() => {
+                if (!view.isDestroyed) document.dispatchEvent(new Event('selectionchange'))
+              }, 0)
+              return false
+            },
+          },
+        },
+      }),
+    ]
+  },
+})
