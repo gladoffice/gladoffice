@@ -22,9 +22,10 @@ faces and are unsupported.
   merging an EUDC face is outside this adapter's scope.
 - De-obfuscate font data when flag `0x10000000` is set by XORing each byte with
   `0x50`. This happens before any decompression and never changes the input.
-- MTX flag `0x4` requires the separate `decodeMtx` implementation. Until that module
-  is integrated, return null for compressed fonts, even if their bytes happen to
-  resemble sfnt data. Never pass compressed bytes off as a decoded font.
+- MTX flag `0x4` invokes the separate [MicroType Express decoder](pptx-mtx.md)
+  after XOR removal. Validate its reconstructed sfnt before returning it. Invalid
+  or unsupported compressed fonts return null, even if their input bytes happen
+  to resemble sfnt data. Never pass compressed bytes off as a decoded font.
 - Validate the sfnt signature, table-directory extent and table ranges. Do not
   claim to replace a browser font sanitizer or enforce font licensing through
   binary decoding. There is no font registration, installation or network access.
@@ -43,7 +44,8 @@ external, non-font and undecodable parts are skipped independently, preserving
 other usable faces. Read-only extraction does not edit archive bytes. Returning
 faces does not add them to the artboard model or embed them in a fresh export.
 Rendering registration and temporary-font lifetime remain UI work; parity row 48
-is partial until that wiring and MTX support are complete.
+is partial until that wiring is complete. MTX support has the version and resource
+boundaries documented in its own specification.
 
 ## Acceptance tests
 
@@ -53,10 +55,19 @@ is partial until that wiring and MTX support are complete.
 - `bare single-face sfnt data decodes from a nonzero byte offset`
 - `corrupt input returns null without throwing`
 - `compressed bytes are not mistaken for an uncompressed font`
+- `compressed EOT reconstructs TrueType glyphs after optional XOR removal`
+- `import decodes compressed embedded fonts with their declared styles`
 - `import returns every declared embedded face with its family and style`
 - `bad font relationships do not discard other embedded faces`
 - `a presentation without embedded fonts returns an empty font list`
 - `embedded font extraction leaves an unchanged package byte-identical`
 
 Tests construct EOT containers around the existing Carlito TTF and minimal PPTX
-archives in memory. No binary fixture or copied implementation is introduced.
+archives in memory, plus real LZCOMP/CTF payloads from the MTX test-only encoder.
+No binary fixture or copied implementation is introduced.
+
+The two original-release EOT fonts documented in [MTX verification](pptx-mtx.md)
+also pass through this complete EOT decoder, including generated XOR-obfuscated
+variants. The decoded outputs match the pure MTX results, and FontTools verifies
+all 391 Font Awesome and 279 Glyphicons glyphs, instructions and checksums. This
+checks container/decompression integration without claiming browser registration.

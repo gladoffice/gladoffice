@@ -2,6 +2,7 @@
 // EOT framing and PPTX font relationships (docs/spec/pptx-embedded-fonts.md).
 import { XMLParser } from 'fast-xml-parser'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
+import { decodeMtx } from './mtx'
 
 export interface EmbeddedFont {
   family: string
@@ -91,9 +92,14 @@ export function decodeEmbeddedFont(bytes: Uint8Array): Uint8Array | null {
       dword() // EUDC processing flags
       take(dword()) // The optional EUDC font is distinct from the primary face.
     }
-    if (cursor !== fontStart || flags & COMPRESSED) return null
-    const font = new Uint8Array(bytes.subarray(fontStart))
+    if (cursor !== fontStart) return null
+    let font: Uint8Array = new Uint8Array(bytes.subarray(fontStart))
     if (flags & XOR) for (let i = 0; i < font.length; i++) font[i] ^= 0x50
+    if (flags & COMPRESSED) {
+      const decoded = decodeMtx(font)
+      if (!decoded) return null
+      font = decoded
+    }
     return isSfnt(font) ? font : null
   } catch {
     return null

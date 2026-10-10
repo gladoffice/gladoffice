@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { createBlankPptx } from '@gladoffice/pptx-engine'
 import { decodeEmbeddedFont } from '../src/embedded-fonts'
 import { importPptx, savePptxOnto } from '../src/index'
+import { ctf, FontBytes, mtx, sum32, table } from './mtx-fixtures'
 
 const ttf = new Uint8Array(
   readFileSync(resolve(import.meta.dirname, '../../ui/src/fonts/Carlito-Regular.ttf')),
@@ -21,7 +22,7 @@ interface EotOptions {
 }
 
 /** Build the published EOT fields independently of the decoder. */
-function eot(font = ttf, options: EotOptions = {}): Uint8Array {
+function eot(font: Uint8Array = ttf, options: EotOptions = {}): Uint8Array {
   const version = options.version ?? 0x00020001
   const flags = options.flags ?? 0
   const bytes: number[] = [...new Uint8Array(80)]
@@ -66,6 +67,28 @@ function eot(font = ttf, options: EotOptions = {}): Uint8Array {
 function expectFont(bytes: Uint8Array | null) {
   expect(bytes).not.toBeNull()
   expect(Buffer.compare(Buffer.from(bytes!), Buffer.from(ttf))).toBe(0)
+}
+
+function compressedFont(): Uint8Array {
+  const empty = new FontBytes().word(0).finish()
+  const triangle = new FontBytes()
+    .word(1)
+    .compact(2)
+    .byte(11, 1, 10)
+    .byte(10, 20, 10)
+    .compact(0)
+    .compact(0)
+    .finish()
+  return mtx(ctf([empty, triangle]))
+}
+
+function expectReconstructedFont(bytes: Uint8Array | null) {
+  expect(bytes).not.toBeNull()
+  expect(sum32(bytes!)).toBe(0xb1b0afba)
+  expect(table(bytes!, 'loca')).toEqual(new FontBytes().long(0).long(0).long(30).finish())
+  expect(table(bytes!, 'glyf').subarray(0, 10)).toEqual(
+    new FontBytes().word(1, 0, 0, 10, 20).finish(),
+  )
 }
 
 describe('embedded font decoding', () => {
@@ -171,6 +194,16 @@ describe('embedded font decoding', () => {
     expect(decodeEmbeddedFont(eot(ttf, { flags: 0x4 }))).toBeNull()
     expect(decodeEmbeddedFont(eot(ttf, { flags: 0x10000004 }))).toBeNull()
   })
+
+  it.each([0x4, 0x10000004])(
+    'compressed EOT reconstructs TrueType glyphs after optional XOR removal (%i)',
+    (flags) => {
+      const input = eot(compressedFont(), { version: 0x00020002, flags })
+      const before = input.slice()
+      expectReconstructedFont(decodeEmbeddedFont(input))
+      expect(input).toEqual(before)
+    },
+  )
 })
 
 interface Face {
@@ -262,21 +295,48 @@ describe('PPTX embedded font import', () => {
     expect((await importPptx(await createBlankPptx())).fonts).toEqual([])
   })
 
-  it('embedded font extraction leaves an unchanged package byte-identical', async () => {
-    const bytes = await presentation([{ family: 'Carlito', style: 'regular', data: eot() }])
-    const original = bytes.slice()
-    const { doc, source, fonts } = await importPptx(bytes)
-    expect(fonts).toHaveLength(1)
-    fonts[0]!.bytes.fill(0)
-    expect(Buffer.compare(Buffer.from(bytes), Buffer.from(original))).toBe(0)
-    const saved = await savePptxOnto(doc, { bytes, source, snapshot: structuredClone(doc) })
-    const before = await JSZip.loadAsync(original)
-    const after = await JSZip.loadAsync(saved.bytes)
-    expect(Object.keys(after.files).sort()).toEqual(Object.keys(before.files).sort())
-    for (const path of Object.keys(before.files).filter((p) => !before.files[p]!.dir)) {
-      const a = await before.file(path)!.async('nodebuffer')
-      const b = await after.file(path)!.async('nodebuffer')
-      expect(Buffer.compare(a, b), path).toBe(0)
-    }
+  it('import decodes compressed embedded fonts with their declared styles', async () => {
+    const { fonts } = await importPptx(
+      await presentation([
+        { family: 'Embedded MTX', style: 'regular', data: eot(compressedFont(), { flags: 0x4 }) },
+        {
+          family: 'Embedded MTX',
+          style: 'boldItalic',
+          data: eot(compressedFont(), { flags: 0x10000004 }),
+        },
+        {
+          family: 'Corrupt MTX',
+          style: 'regular',
+          data: eot(new Uint8Array([3, 0]), { flags: 0x4 }),
+        },
+      ]),
+    )
+    expect(fonts.map(({ family, bold, italic }) => ({ family, bold, italic }))).toEqual([
+      { family: 'Embedded MTX', bold: false, italic: false },
+      { family: 'Embedded MTX', bold: true, italic: true },
+    ])
+    for (const font of fonts) expectReconstructedFont(font.bytes)
   })
+
+  it.each(['uncompressed', 'MTX with XOR'])(
+    'embedded font extraction leaves an unchanged package byte-identical (%s)',
+    async (kind) => {
+      const data = kind === 'uncompressed' ? eot() : eot(compressedFont(), { flags: 0x10000004 })
+      const bytes = await presentation([{ family: 'Embedded', style: 'regular', data }])
+      const original = bytes.slice()
+      const { doc, source, fonts } = await importPptx(bytes)
+      expect(fonts).toHaveLength(1)
+      fonts[0]!.bytes.fill(0)
+      expect(Buffer.compare(Buffer.from(bytes), Buffer.from(original))).toBe(0)
+      const saved = await savePptxOnto(doc, { bytes, source, snapshot: structuredClone(doc) })
+      const before = await JSZip.loadAsync(original)
+      const after = await JSZip.loadAsync(saved.bytes)
+      expect(Object.keys(after.files).sort()).toEqual(Object.keys(before.files).sort())
+      for (const path of Object.keys(before.files).filter((p) => !before.files[p]!.dir)) {
+        const a = await before.file(path)!.async('nodebuffer')
+        const b = await after.file(path)!.async('nodebuffer')
+        expect(Buffer.compare(a, b), path).toBe(0)
+      }
+    },
+  )
 })
