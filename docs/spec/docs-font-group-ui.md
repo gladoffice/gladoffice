@@ -26,6 +26,17 @@ change the Latin slot; East Asian choices update both slots. Enter on an unchang
 font leaves latent Latin formatting intact. A size commit normalizes mixed runs.
 Text-style patches preserve unrelated per-run formatting.
 
+The font menu previews each family in its own face, but only for the rows on
+screen once the menu has rested for 150 ms after opening or scrolling. Rows that
+scroll away go back to the interface font; every row, name, section and keyboard
+path stays in the menu. The Font dialog's Latin and East Asian font lists follow
+the same rule, and resolve a family's preview chain (which probes the machine's
+fonts) only for those rows. Before this, opening either list styled every row at
+once: with 602 families the ribbon menu's first open blocked for 4.8 s and the
+Font dialog's for 18 s on the development server. Font faces are not written
+incrementally here (the bundled faces are a static stylesheet and a document's
+embedded faces are added in one pass), so there is no stylesheet writer to batch.
+
 The existing boolean underline toggle is preserved. The baseline has no
 underline-style menu or Font-dialog launcher, so this block adds neither.
 Highlight names keep the existing OOXML name labels. All other labels use existing
@@ -51,6 +62,11 @@ Acceptance criteria (test names):
 - loads system fonts only on gestures and ignores late results after cancellation
 - delegates size steps to the persistent controller and preserves explicit size commits
 - scopes highlighted-font scrolling to the owning group
+- previews font faces only for rows on screen after the menu rests
+- returns rows that scroll away to the interface font
+- Svelte dropdown previews option faces only for rows on screen after the list rests
+- Docs font list previews only the rows near the viewport (browser guard)
+- Docs Font dialog font list previews only the rows near the viewport (browser guard)
 - saves and reopens font, size, marks, highlight and color changes in the browser
 
 The browser acceptance suite is authored here and run by the coordinating agent

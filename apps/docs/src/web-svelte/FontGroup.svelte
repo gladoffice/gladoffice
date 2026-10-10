@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: extract the Home Font group into Svelte with scoped drafts and live permissions. -->
+<!-- Modified by GladOffice: extract the Home Font group into Svelte with scoped drafts and live permissions; preview faces only for rows on screen. -->
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from 'svelte'
   import type { Editor } from '@tiptap/core'
@@ -21,6 +21,7 @@
   import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
   import type { FontGroupProps } from './font-group-props'
   import Icon from './FontGroupIcon.svelte'
+  import { restedPreviews } from './rested-previews.svelte'
   import ReviewIcon from './ReviewIcon.svelte'
   import RibbonColorPalette from './RibbonColorPalette.svelte'
 
@@ -77,6 +78,7 @@
       section: 's',
     })),
   ])
+  const previews = restedPreviews()
   let revision = $state(0)
   let disposed = false
   let fontRequest = 0
@@ -448,7 +450,7 @@
         >
         {#if menu === 'fontFamily' && writable}
           {@const context = session}
-          <div data-rb-panel="" class="spacing-menu rb-font-family-menu">
+          <div data-rb-panel="" class="spacing-menu rb-font-family-menu" {@attach previews.list}>
             {#each ['b', 's'] as section}
               {@const items = fontItems.filter((item) => item.section === section)}
               {#if items.length}<div>
@@ -458,11 +460,12 @@
                   {#each items as item (item.key)}<button
                       type="button"
                       data-font-key={item.key}
+                      {@attach previews.row(item.key)}
                       class:active={item.name === props.fs.fontFamily}
                       class:kbd-focus={item.key === fontHighlight}
-                      style:font-family={isSymbolFontFamily(item.name)
-                        ? undefined
-                        : cssFontFamily(item.name)}
+                      style:font-family={previews.shows(item.key) && !isSymbolFontFamily(item.name)
+                        ? cssFontFamily(item.name)
+                        : undefined}
                       onclick={() => setFont(item.name, context)}>{item.name}</button
                     >{/each}
                 </div>{/if}

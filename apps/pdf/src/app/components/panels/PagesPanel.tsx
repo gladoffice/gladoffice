@@ -1,3 +1,4 @@
+// Modified by GladOffice: thumbnails far from the screen release their renders.
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ContextMenu } from 'radix-ui';
@@ -9,6 +10,7 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
 import { pageActions } from '@/app/document/pageActions';
+import { nearView } from '@gladoffice/ui/in-view';
 
 const THUMB_WIDTH = 120;
 const DRAG_MIME = 'application/x-gladoffice-pdf-pages';
@@ -44,20 +46,21 @@ const Thumb = memo(function Thumb({
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => setVisible(entries.some((e) => e.isIntersecting)),
-      {
-        rootMargin: '300px 0px',
-      },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    // The panel scrolls on its own: measure the margin from it, not from the window.
+    const root = el.closest('[data-testid="pages-panel"]');
+    return nearView(setVisible, { root, rootMargin: '300px 0px' })(el) ?? undefined;
   }, []);
 
   useEffect(() => {
     const key = `thumb:${info.index}:${revision}`;
     if (!visible) {
       cancelRender(key);
+      // Far from the screen: release the bitmap; CSS keeps the box at the page's size.
+      const c = canvasRef.current;
+      if (c && c.width) {
+        c.width = 0;
+        c.height = 0;
+      }
       return;
     }
     let cancelled = false;

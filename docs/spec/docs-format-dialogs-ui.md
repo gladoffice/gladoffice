@@ -39,6 +39,10 @@ traps focus and returns to an explicit launcher, otherwise to the captured edito
 A dropdown handles Escape before the dialog and preserves trigger focus. Its
 selection callback may explicitly return focus to the editor. Drafts,
 selected tabs and active control focus survive every live language switch.
+The Font dialog's font lists preview a family in its own face only for the
+rows on screen, once the list has rested for 150 ms; the dropdown asks the
+dialog for a family's preview chain only for those rows and for the chosen
+value (see docs-font-group-ui.md).
 
 Acceptance criteria (test names):
 
@@ -60,6 +64,7 @@ Acceptance criteria (test names):
 - `Svelte format dialogs preserve drafts and focus in all 21 languages`
 - `Svelte format dropdowns retain keyboard navigation and local Escape dismissal`
 - `Svelte dropdown leaves callback-directed focus intact`
+- `Svelte dropdown previews option faces only for rows on screen after the list rests`
 - `Docs Font dialog applies both tabs and saves character formatting`
 - `Docs phone list and formatting dialogs keep every field and action reachable`
 - `Docs Paragraph dialog applies both tabs and restores them with one undo`

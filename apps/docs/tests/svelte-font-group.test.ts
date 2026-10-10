@@ -27,6 +27,7 @@ afterEach(async () => {
   for (const dispose of disposers.splice(0)) await dispose()
   document.body.replaceChildren()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
   fontCache.load.mockReset().mockResolvedValue([])
 })
@@ -405,6 +406,72 @@ it('scopes highlighted-font scrolling to the owning group', async () => {
   await type(second.font(), 'ge')
   expect(right.scrollIntoView).toHaveBeenCalled()
   expect(wrong.scrollIntoView).not.toHaveBeenCalled()
+})
+
+/** IntersectionObserver stand-in: `report` plays the browser saying a row is on screen. */
+function fakeViewport() {
+  const observers: { node: Element; callback: IntersectionObserverCallback }[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe(node: Element) {
+        observers.push({ node, callback: this.callback })
+      }
+      unobserve() {}
+      disconnect() {
+        const mine = observers.filter((o) => o.callback === this.callback)
+        for (const o of mine) observers.splice(observers.indexOf(o), 1)
+      }
+    },
+  )
+  return (node: Element, isIntersecting: boolean) => {
+    for (const o of observers.filter((o) => o.node === node))
+      o.callback([{ isIntersecting, target: node } as IntersectionObserverEntry], {} as never)
+    flushSync()
+  }
+}
+
+it('previews font faces only for rows on screen after the menu rests', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const report = fakeViewport()
+  const view = ui()
+  await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
+  const row = (name: string) =>
+    view.target.querySelector<HTMLButtonElement>(`[data-font-key="b:${name}"]`)!
+  report(row('Arial'), true)
+  report(row('Georgia'), true)
+  vi.advanceTimersByTime(100)
+  flushSync()
+  // Still moving: no row has started its face yet.
+  expect(row('Arial').style.fontFamily).toBe('')
+  vi.advanceTimersByTime(50)
+  flushSync()
+  expect(row('Arial').style.fontFamily).toContain('Arial')
+  expect(row('Georgia').style.fontFamily).toContain('Georgia')
+  expect(row('Verdana').style.fontFamily).toBe('')
+  expect(row('Verdana').textContent).toBe('Verdana')
+})
+
+it('returns rows that scroll away to the interface font', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const report = fakeViewport()
+  const view = ui()
+  await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
+  const row = (name: string) =>
+    view.target.querySelector<HTMLButtonElement>(`[data-font-key="b:${name}"]`)!
+  report(row('Arial'), true)
+  vi.advanceTimersByTime(150)
+  flushSync()
+  expect(row('Arial').style.fontFamily).toContain('Arial')
+  report(row('Arial'), false)
+  report(row('Tahoma'), true)
+  vi.advanceTimersByTime(150)
+  flushSync()
+  expect(row('Arial').style.fontFamily).toBe('')
+  expect(row('Tahoma').style.fontFamily).toContain('Tahoma')
+  row('Arial').click()
+  expect(attrs(view.props.editor).fontAscii).toBe('Arial')
 })
 
 it('refuses a pending Enter when the document changes before the cancellation effect', async () => {
