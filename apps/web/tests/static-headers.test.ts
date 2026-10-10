@@ -16,6 +16,19 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("media-src 'self' data: blob:;")
     }
   })
+  it('isolates every page across origins, for the threaded office-format converter', () => {
+    for (const path of [
+      '/',
+      '/index.html',
+      '/editor.html',
+      '/assets/x.js',
+      '/convert/writer/a.bin',
+    ]) {
+      const headers = headersForPath(rules, path)
+      expect(headers['Cross-Origin-Opener-Policy']).toBe('same-origin')
+      expect(headers['Cross-Origin-Embedder-Policy']).toBe('require-corp')
+    }
+  })
   it('serves nested WASM with the right MIME and immutable asset caching', () => {
     const headers = headersForPath(rules, '/assets/engine-1234.wasm')
     expect(headers['Content-Type']).toBe('application/wasm')

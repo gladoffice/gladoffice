@@ -26,6 +26,11 @@ export function hasOfficeFace(family: string): boolean {
   return family.toLowerCase() in ALIASES
 }
 
+/** The metric-compatible face family that draws an Office family, if any. */
+export function officeFamily(family: string): (typeof ALIASES)[string] | undefined {
+  return ALIASES[family.toLowerCase()]
+}
+
 /** @font-face rules for an Office family (empty when it is not one). */
 export async function officeFaceRules(family: string): Promise<string> {
   const key = ALIASES[family.toLowerCase()]

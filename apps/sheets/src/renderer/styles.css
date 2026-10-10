@@ -6036,3 +6036,23 @@ textarea:focus {
 body > div:has([data-u-comp='find-replace-dialog']) {
   display: none !important;
 }
+
+/* Modified by GladOffice: a phone's window (TODO.md, narrow screens). Every dialog fits
+   inside it; its fields reflow within the card instead of running past the edge. */
+@media (max-width: 600px) {
+  .format-cells-dialog,
+  .select-data-dialog,
+  .insert-function-dialog,
+  .screenshot-dialog,
+  .icons-dialog,
+  .equation-dialog,
+  .link-dialog,
+  .sort-dialog,
+  .name-manager-dialog,
+  .recommended-charts-dialog,
+  .modal {
+    /* width only: an overflow box would clip the dropdowns these dialogs open */
+    min-width: 0;
+    max-width: calc(100vw - 16px);
+  }
+}

@@ -114,6 +114,58 @@ describe('pageToSvg', () => {
     expect(pattern.querySelector('image')!.getAttribute('opacity')).toBe('0.75')
   })
 
+  it('a pattern fill draws PowerPoint’s 8 × 8 cell in its two colours', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({
+        width: 200,
+        height: 100,
+        fill: '#ff0000',
+        fillPattern: { preset: 'ltHorz', fg: '#ff0000', bg: '#ffffff' },
+      }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    const pattern = svg.querySelector('pattern')!
+    expect(svg.querySelector('g > path')!.getAttribute('fill')).toBe(`url(#${pattern.id})`)
+    expect(pattern.getAttribute('viewBox')).toBe('0 0 8 8')
+    expect([pattern.getAttribute('width'), pattern.getAttribute('height')]).toEqual(['12', '12'])
+    expect(pattern.querySelector('rect')!.getAttribute('fill')).toBe('#ffffff')
+    // light horizontal: one full row of the eight
+    expect(pattern.querySelector('path')!.getAttribute('d')).toBe('M0 0h8v1h-8Z')
+  })
+
+  it('a bevel draws as a lit band inside the edge', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({ width: 200, height: 100, bevel: { width: 10, height: 10, preset: 'circle' } }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    const band = svg.querySelector('path[clip-path]')!
+    expect(band.getAttribute('stroke-width')).toBe('20')
+    expect(svg.querySelectorAll('linearGradient stop').length).toBe(4)
+  })
+
+  it('a preset’s own lines and shades draw apart from its fill', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({ shapeId: 'prst:cube', stroke: '#000000', strokeWidth: 2 }),
+      createShape({ shapeId: 'prst:leftBracket', x: 300, width: 20 }),
+    )
+    const paths = [...parse(pageToSvg(d, 0)).querySelectorAll('g > path')]
+    // the cube: fill, two shades, then its edges stroked with no fill
+    expect(
+      paths.slice(0, 4).map((p) => [p.getAttribute('fill'), p.getAttribute('stroke')]),
+    ).toEqual([
+      ['#5b6cf4', null],
+      ['#000000', null],
+      ['#ffffff', null],
+      ['none', '#000000'],
+    ])
+    // the bracket comes as a line: no fill, an outline
+    expect(paths[4]!.getAttribute('fill')).toBe('transparent')
+    expect(paths[5]!.getAttribute('stroke')).toBe('#1f232d')
+  })
+
   it('text box margins pad the SVG text', () => {
     const first = (insets?: { l: number; t: number; r: number; b: number }) => {
       const d = doc()

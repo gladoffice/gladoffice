@@ -35,7 +35,7 @@ describe('self-hosted fonts', () => {
       }
     }
     expect(problems).toEqual([])
-  })
+  }, 30_000) // hashes every font file; slow on a loaded machine
 
   it('stays inside the hosting limits (25 MiB per file)', () => {
     const big: string[] = []

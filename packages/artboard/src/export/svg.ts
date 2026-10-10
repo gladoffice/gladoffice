@@ -2,14 +2,15 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
-import { shapeGeometry } from '../data/shapes'
+import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
 import { fitted } from '../text/autofit'
-import { warpDrawn, warpLength, warpPath } from '../text/warp'
+import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
+  PatternFill,
   ArtboardDocument,
   BackgroundImage,
   CanvasElement,
@@ -27,7 +28,8 @@ import { cellBoxes, cellText } from '../utils/table'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import { SCRIPT_SIZE } from '../text/dom'
 import { withPageNumber } from '../text/field'
-import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { PATTERN_CELL, patternPath } from '../utils/patterns'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
@@ -228,9 +230,21 @@ function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): 
   return `url(#${id})`
 }
 
+/** a pattern fill: PowerPoint's 8 × 8 cell in its two colours, at its size in px */
+function patternFill(defs: Defs, pattern: PatternFill): string {
+  const id = defs.id()
+  defs.add(
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PATTERN_CELL}" height="${PATTERN_CELL}" viewBox="0 0 8 8"><rect width="8" height="8" fill="${esc(pattern.bg)}"/><path d="${patternPath(pattern.preset)}" fill="${esc(pattern.fg)}" shape-rendering="crispEdges"/></pattern>`,
+  )
+  return `url(#${id})`
+}
+
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
+  // a preset's own line (brackets, a cube's edges) is stroked apart from its fill
+  const outline =
+    geometry.line !== undefined ? scalePath(geometry.line, el.width / 100, el.height / 100) : d
   const dash = strokeDash(el)
   // the outline: its gradient or colour, cap, join and dashes
   const line = (paint: string, width: number) =>
@@ -253,11 +267,11 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
       `<mask id="${mask}" maskUnits="userSpaceOnUse" x="${n(-pad)}" y="${n(-pad)}" width="${n(el.width + 2 * pad)}" height="${n(el.height + 2 * pad)}">${bands
         .map(
           (b) =>
-            `<path d="${d}"${rule} fill="none"${line(b.keep ? '#fff' : '#000', el.strokeWidth * b.width)}/>`,
+            `<path d="${outline}"${rule} fill="none"${line(b.keep ? '#fff' : '#000', el.strokeWidth * b.width)}/>`,
         )
         .join('')}</mask>`,
     )
-    compound = `<path d="${d}" fill="none"${line(strokePaint, el.strokeWidth)} mask="url(#${mask})"/>`
+    compound = `<path d="${outline}" fill="none"${line(strokePaint, el.strokeWidth)} mask="url(#${mask})"/>`
   }
   const shadow = shadowLayers(
     defs,
@@ -266,7 +280,31 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.width,
     el.height,
   )
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${el.fillImage ? pictureFill(defs, el.fillImage, el.width, el.height) : paint(defs, el.fill)}"${rule}${stroke}/>${compound}</g>${shadow.over}`
+  const fillPaint = el.fillImage
+    ? pictureFill(defs, el.fillImage, el.width, el.height)
+    : el.fillPattern
+      ? patternFill(defs, el.fillPattern)
+      : paint(defs, el.fill)
+  const shades = /^(transparent|none)$/i.test(fillPaint)
+    ? ''
+    : (geometry.shades ?? [])
+        .map(
+          (s) =>
+            `<path d="${scalePath(s.d, el.width / 100, el.height / 100)}" fill="${SHADES[s.shade].color}" fill-opacity="${SHADES[s.shade].opacity}"/>`,
+        )
+        .join('')
+  const own = outline !== d && stroke ? `<path d="${outline}" fill="none"${stroke}/>` : ''
+  // PowerPoint's top bevel, approximated: a lit band inside the edge
+  let bevel = ''
+  if (el.bevel && !/^(transparent|none)$/i.test(fillPaint)) {
+    const clip = defs.id()
+    const light = defs.id()
+    defs.add(
+      `<clipPath id="${clip}"><path d="${d}"${rule}/></clipPath><linearGradient id="${light}" x1="0" y1="0" x2="1" y2="1">${BEVEL_LIGHT.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}" stop-opacity="${s.opacity}"/>`).join('')}</linearGradient>`,
+    )
+    bevel = `<path d="${d}" fill="none" stroke="url(#${light})" stroke-width="${n(el.bevel.width * 2)}" stroke-linejoin="round" clip-path="url(#${clip})"/>`
+  }
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${bevel}${own}${compound}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {
@@ -462,11 +500,27 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
   return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${el.fontWeight}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
+/** WordArt envelope warp: each glyph stretched between the preset's lines */
+function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
+  const stroke =
+    el.strokeWidth && el.strokeColor
+      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      : ''
+  return `<g${shadowFilter(defs, el.shadow)}>${glyphs
+    .map(
+      (g) =>
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="'${esc(g.style.fontFamily)}', sans-serif" font-size="${n(g.style.fontSize)}" font-weight="${g.style.fontWeight}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+    )
+    .join('')}</g>`
+}
+
 function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
   // a shrinking box draws at its scale
   const el = fitted(box)
-  const warp = warpDrawn(el.warp?.preset) ? warpPath(el) : null
+  const warp = el.warp ? warpPath(el) : null
   if (warp) return warpSvg(el, defs, warp)
+  const glyphs = el.warp ? warpGlyphs(el) : null
+  if (glyphs) return envelopeSvg(el, defs, glyphs)
   const lines = measure ? measure(el) : simpleLines(el)
   const anchor = measure
     ? 'start'

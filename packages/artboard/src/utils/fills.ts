@@ -63,3 +63,14 @@ export function gradientVariation(
     stops: stops.map((c, i) => ({ color: c, offset: i })),
   }
 }
+
+/**
+ * A top bevel as a lighting gradient (approx): a band round the edge, its width the
+ * bevel's, lit from the top left and shaded to the bottom right.
+ */
+export const BEVEL_LIGHT = [
+  { offset: 0, color: '#ffffff', opacity: 0.65 },
+  { offset: 0.45, color: '#ffffff', opacity: 0 },
+  { offset: 0.55, color: '#000000', opacity: 0 },
+  { offset: 1, color: '#000000', opacity: 0.4 },
+]

@@ -10,8 +10,8 @@ describe('adjustment handles', () => {
     expect(def.path({ adj: 25000 }, 400, 200)).toMatch(/^M12\.5 0H87\.5A12\.5 25 /)
     expect(def.handles({ adj: 25000 }, 400, 200)).toEqual([{ name: 'adj', x: 12.5, y: 0 }])
     // dragging the handle to x = 100 px sets the radius to half the short side (the most)
-    expect(def.set('adj', 100, 0, 400, 200)).toBe(50000)
-    expect(def.set('adj', -5, 0, 400, 200)).toBe(0)
+    expect(def.set!('adj', 100, 0, 400, 200)).toBe(50000)
+    expect(def.set!('adj', -5, 0, 400, 200)).toBe(0)
   })
 
   it("a right arrow's shaft and head have their own handles", () => {
@@ -19,8 +19,8 @@ describe('adjustment handles', () => {
     const [shaft, head] = def.handles({ adj1: 50000, adj2: 50000 }, 400, 200)
     expect(shaft).toEqual({ name: 'adj1', x: 0, y: 25 })
     expect(head).toEqual({ name: 'adj2', x: 75, y: 0 })
-    expect(def.set('adj1', 0, 0, 400, 200)).toBe(100000)
-    expect(def.set('adj2', 200, 0, 400, 200)).toBe(100000)
+    expect(def.set!('adj1', 0, 0, 400, 200)).toBe(100000)
+    expect(def.set!('adj2', 200, 0, 400, 200)).toBe(100000)
   })
 
   it('a shape draws from its adjustments once it has them, from the library before', () => {
@@ -32,7 +32,8 @@ describe('adjustment handles', () => {
   it('maps PowerPoint presets to the library shapes that have handles', () => {
     expect(adjustableFor('roundRect')).toBe('rounded-rect')
     expect(adjustableFor('donut')).toBe('ring')
-    expect(adjustableFor('star5')).toBeUndefined()
+    expect(adjustableFor('star5')).toBe('prst:star5')
+    expect(adjustableFor('flowChartProcess')).toBeUndefined()
     expect(adjustmentsOf('triangle', { adj: 10000 })).toEqual({ adj: 10000 })
     expect(adjustmentsOf('rect', undefined)).toBeNull()
   })

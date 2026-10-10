@@ -60,17 +60,21 @@
   - [x] chartex 图表：漏斗图、旭日图、瀑布图、直方图、帕累托图、箱形图、树状图都能显示（图片，`packages/pptx-artboard/src/chartex.ts`）（2026-10-10）
   - [x] CSV/TSV 编辑器选择（Sheets ↔ Code & Text）和 Code & Text 的 CSV 表格预览
   - [x] 同类格式：pptm/ppsx（保存仍为原类型、保留宏）、potx/xltx/xltm（作为新文档打开）
-  - [ ] Sheets 导出 PDF 改为真文字（现在是图片）
+  - [x] Sheets 导出 PDF 改为真文字（2026-10-10，`@gladoffice/pdf-text`：隐藏文字层、hb-subset 子集化嵌入字体）
   - [ ] LibreOffice：Writer 版裁剪 ICU（含字符集表）后约 24.4 MB（brotli，35 份结果和裁剪前一致）；Impress、Calc 版已编译并实测（ppt/odp/xls/ods 往返都正确）；继续：Impress/Calc 同样裁剪、去掉 JS↔UNO 绑定、试按需加载；转换器接入应用（doc/ppt/xls/odt/odp/ods/rtf 打开时转换；二进制放哪里需要用户定）
   - [x] 转换器接口 `@gladoffice/office-convert`（2026-10-10）：`convert(bytes, from, to)`、`canConvert`、`ConverterUnavailableError`，按格式族选 Writer/Impress/Calc；Docs 那边（gladoffice-e7）照此接口接入。实际运行（worker、字体挂载）待下面两项决定后接
-  - [ ] 待用户决定：①LibreOffice 的 WASM 放哪：`soffice.wasm` 解压后约 110 MB，超过 Cloudflare Pages 免费版单文件 25 MiB 上限，需要拆分片或放 R2（同域路由）；②多线程版需要跨源隔离（COOP/COEP），建议整站开启（我们本来就不加载第三方资源），需实测各编辑器
-  - [ ] .pptx 保存移到 Worker；大文件自动保存放后台
+  - [x] 用户已决定（2026-10-10）：LibreOffice 的 WASM 拆成分片放 Pages（每片 < 25 MiB，按内容哈希命名，浏览器里拼回再编译）；整站开启跨源隔离（COOP same-origin + COEP require-corp）。见 `docs/HANDOVER.md` §4.13
+  - [x] 整站 COOP/COEP（2026-10-10）：`_headers` 已加；编辑器改为接收外壳算好的实际主题（Firefox 隔离 frame 读不到系统深色模式）；`e2e/web/isolation.spec.ts`
+  - [x] LibreOffice 转换器接入（2026-10-10）：`tools/lo-wasm/runtime`（隐藏 frame、wasm 分片拼回、每种格式一个转换脚本）、`package.mjs`（分片 < 24 MiB，目录带内容哈希，`convert/manifest.json`）、`patches/no-dynamic-execution.patch`（不用 eval，符合 CSP）、`@gladoffice/office-convert` 默认 frame 运行器；`GLADOFFICE_CONVERT_DIR` 时构建把它复制进 dist（不进离线预缓存）。Chromium、WebKit 通过（`e2e/web/convert.spec.ts`）
+  - [ ] 转换器在 Firefox 里连续转换会内存不足（2026-10-10 实测）：每次转换开一个新的 LibreOffice（共享内存固定 1 GiB），Firefox 在框架移除后不释放这块内存，同一页面第 4 个文件就报 out of memory。修法：每个模块只开一个 LibreOffice 并反复使用（BroadcastChannel 把后续任务交给它，文件按任务编号命名，存完关闭文档），出错或长时间空闲才换新的。在此之前 `convert.spec` 在 Firefox 跳过
+  - [ ] 转换器余项：~~Impress、Calc 的 ICU 裁剪~~（`tools/lo-wasm/trim-icu.sh`）；~~部署流程~~（不在 CI 里编译：在构建机上编译、裁剪、打包，`convert/` 作为发布附件保存，部署构建时设 `GLADOFFICE_CONVERT_DIR`，见 HANDOVER §4.13）；~~MPL-2.0 源码说明~~（每个模块文件夹带 `SOURCE.txt` 和 `patches/`）。剩：发布时由用户确认关于页里 LibreOffice 源码链接的措辞
+  - [x] .pptx 保存移到 Worker（`pptx/pptxSaver.ts`，没有 Worker 或 Worker 出错时在页面里保存）；后台自动保存在拖动或编辑文字时推迟（`capture-state.ts`）
   - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and the new Slides, see `docs/spec/agent-editors.md`
   - [x] 新 Slides P2 完成一批（2026-10-10）：打印和 ⌘P（经外壳转发）、设置背景格式（图片拉伸/平铺/透明度、隐藏背景图形、重置、全部应用）、段落（缩进、按段落对齐、段前段后）、强调和退出动画与“添加动画”、放映的笔/激光笔/黑白屏、演讲者视图计时暂停/时钟/缩略图条、右键菜单（PowerPoint 顺序、另存为图片、文字菜单）、SmartArt 和 OLE 按后备图形导入、chartex 图表
   - [x] 幻灯片母版视图（150）：母版和版式作为页面编辑，关闭时把占位符、背景图形、背景传到幻灯片；pptx 母版/版式部件写回背景、移动、缩放、删除（2026-10-10）
-  - [ ] 新 Slides 剩余 P2：母版继承仍是“展开 + 关闭时传播”，没有渲染时链接（243）；右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式）（229）；“导出为 PDF”保持图片，带真文字的 PDF 走“打印 › 另存为 PDF”（36，原因见规范）
+  - [ ] 新 Slides 剩余 P2：母版继承仍是“展开 + 关闭时传播”，没有渲染时链接（243）；右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式）（229）；~~“导出为 PDF”带真文字（36）~~（2026-10-10 完成：页面图片上加可选中、可搜索的文字层，Office 字体用度量兼容字体，中文用 Noto Sans SC；链接可点）
   - [x] 新 Slides P3：批注（90、145）：批注窗格（列表、⌘Enter 发布、删除、计数）、元素和幻灯片右键菜单“新建批注”、画布标记、PowerPoint 经典批注读写（2026-10-10）
-  - [ ] 新 Slides P3（剩 39 项未完成），见 `docs/spec/parity/slides-replacement.md`
+  - [ ] 新 Slides 剩余（2026-10-10：139 行中 135 完成、2 项待做、2 项放弃）：48 嵌入字体、209 图片重新着色效果，交给 Dot；艺术字 Button、Button: Pour 变形已能绘制，语料里已没有需要兼容模式的文稿。见 `docs/spec/parity/slides-replacement.md`
   - [x] 用户已决定（2026-10-10）：首要目标是网页版（静态、无后端、无账号、免费）；桌面版近期不做，以后做时继续用同一份 WASM，只在本机装了 LibreOffice 时用它转换（见 `docs/HANDOVER.md` §4.12）
   - [ ] 兼容模式退役：用户决定（2026-10-10）等新 Slides 覆盖语料里仍需兼容模式的文稿后再删 `apps/slides`；剩余各项做完后重扫语料，再请用户确认
   - [ ] 新 Slides 剩余项并行（2026-10-10 起）：Opus 子代理 `slides-text`（文字和格式：200、201、192、189、190、188、187、210、92、185、104、70）和 `slides-show`（放映、动画、视图、右键菜单、插入：121、229、233、232、153、128、89、96、85、203、99、109）各用独立工作树；Claude 做画布交互（82、84、175、176、178、179、83、101–103）；pptx 读写的单元可测项（48、243、209、245）写成任务清单交给 Dot

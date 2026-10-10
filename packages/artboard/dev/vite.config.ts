@@ -16,6 +16,6 @@ export default defineConfig({
     fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] },
   },
   optimizeDeps: {
-    include: ['fflate', 'jspdf', 'modern-screenshot', 'immer', 'minisearch', 'qrcode-generator'],
+    include: ['fflate', 'pdf-lib', 'modern-screenshot', 'immer', 'minisearch', 'qrcode-generator'],
   },
 })

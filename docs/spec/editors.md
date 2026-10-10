@@ -899,7 +899,17 @@ saved as pptx`.
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
   with a text box selected replaces its text, as in PowerPoint.
 - **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
-  box, fill, line and text.
+  box, fill, line and text; the new shape's yellow handles start from their defaults.
+- **Shape gallery:** Insert › Shapes and Change Shape offer PowerPoint's gallery, in its
+  groups and with its names (Rectangles, Basic Shapes, Block Arrows, Equation Shapes,
+  Flowchart, Stars and Banners, Callouts, Action Buttons), then the library's own shapes.
+  Each preset is `prst:<preset>` drawn from ECMA-376's presetShapeDefinitions at the
+  element's size (`data/ooxml-geometry.ts`, generated `data/ooxml-shapes.ts`): outline-only
+  paths are stroked apart from the fill, shaded paths draw the fill darker or lighter, and
+  every adjustment's yellow handle works. Brackets, braces and arcs come with an outline
+  and no fill. Acceptance: `has a library shape for every OOXML preset shape`, `every
+library preset round-trips as itself, not as a freeform`, `the shape gallery offers
+PowerPoint's groups and inserts a cube`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes
@@ -1155,6 +1165,28 @@ shape round-trips through PowerPoint`, `the slide background menu follows PowerP
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
 small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
 
+### Pattern fill, group fill and bevel (new Slides P3)
+
+- **Pattern fill (schema 3):** `ShapeElement.fillPattern` (`preset`, PowerPoint's
+  `ST_PresetPatternVal`, `fg`, `bg`), drawn instead of `fill`, which keeps the foreground.
+  An SVG pattern of the preset's 8 × 8 cell (`utils/patterns.ts`, the masks the slide
+  renderer uses) at 12 px, PowerPoint's 8 device pixels at 96 dpi; the SVG export the same.
+- **The Fill color popover** (shape toolbar) has Solid, Gradient and Pattern: PowerPoint's
+  48 patterns in its order, then Foreground or Background and the colour picker for it. A
+  pattern replaces a picture fill; a solid or gradient colour replaces the pattern.
+- **Group fill:** a shape with `<a:grpFill/>` takes its group's fill on import (the engine
+  resolves it); groups are written flattened, so the child keeps that fill.
+- **Bevel (schema 3, approx):** `ShapeElement.bevel` (`width`, `height` in px, `preset`,
+  PowerPoint's `ST_BevelPresetType`), drawn as a band of the bevel's width inside the
+  outline, lit from the top left and shaded to the bottom right; the import report says
+  `shape.bevel`. Every preset draws the same band.
+- **PowerPoint:** `<a:pattFill prst>` with `fgClr` and `bgClr` both ways; `<a:sp3d><a:bevelT
+w h prst>` both ways (written with a straight-on `scene3d`).
+- **Acceptance:** `pattern fills round-trip through PowerPoint in their two colours`, `a
+shape with <a:grpFill/> takes its group's fill`, `a top bevel draws as a lighting
+gradient and round-trips`, `a pattern fill draws PowerPoint's 8 × 8 cell in its two
+colours`, `the fill popover sets a pattern fill` (E2E).
+
 ### Themes (new Slides P3)
 
 - **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
@@ -1191,15 +1223,31 @@ unless the theme changed`.
   `adj`; schema 3). Arch up, arch down, circle (and their pour forms), wave 1, wave 2,
   wave 4 and double wave draw the text along their line, stretched over it (an SVG
   `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
-  shows the text unwarped. The envelope presets (inflate, deflate, chevron, triangle,
-  slant, fade, cascade, can, button…) still send a deck to compatibility mode; opened
-  anyway, they draw the text unwarped (approx) and keep their preset. `<a:prstTxWarp>`
-  imports and exports both ways; a warped box keeps its size.
+  shows the text unwarped. The 28 envelope presets (plain, stop, triangles, chevrons,
+  rings, curves, cans, inflates, deflates, fades, slants, cascades) stretch each
+  paragraph over the box's width between the preset's top and bottom lines
+  (ECMA-376's presetTextWarpDefinitions, `data/ooxml-warps.ts`), glyph by glyph: each
+  glyph is scaled to the band's height at its middle and slanted with it (approx: its
+  sides stay straight). Paragraphs share a band from top to bottom; a preset with
+  several bands (deflate-inflate, deflate-inflate-deflate, Button: Pour) gives the
+  paragraphs to them in turn, so fewer paragraphs than bands leave the last bands empty;
+  a band's text spans the band's own width (Button: Pour's middle band is narrower).
+  Button sets its paragraphs on its three lines in turn (top arc, middle, bottom arc;
+  further paragraphs join the last), glyph by glyph: each glyph turns with its line and
+  keeps its size, the text stretched over the line; the top arc's glyphs hang from it,
+  the bottom arc's stand on it (approx). Text Effects ›
+  Transform (text toolbar) offers PowerPoint's warp gallery, each warp previewed by its
+  lines, and No Transform. `<a:prstTxWarp>` imports and exports both ways; a warped box
+  keeps its size.
 - **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
 colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
 round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
   `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
-round-trip through PowerPoint`.
+round-trip through PowerPoint`, `envelope warps stretch each glyph between the preset's
+lines`, `the button sets its paragraphs on its three lines`, `the poured button keeps
+each band's text inside the band`, `an envelope warp exports its glyphs, each with its
+own transform`, `the
+Transform gallery warps WordArt` (E2E).
 
 ### Shape Styles (new Slides P3)
 
