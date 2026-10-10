@@ -632,6 +632,9 @@
 .gladoffice-artboard .w-2\.5 {
     width: calc(var(--spacing) * 2.5);
   }
+.gladoffice-artboard .w-3 {
+    width: calc(var(--spacing) * 3);
+  }
 .gladoffice-artboard .w-3\.5 {
     width: calc(var(--spacing) * 3.5);
   }

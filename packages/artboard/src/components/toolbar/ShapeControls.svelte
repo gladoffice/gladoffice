@@ -122,7 +122,31 @@
   label="Fill color"
   allowGradient
   value={s.fill}
-  onChange={(fill) => set({ fill }, true)}
+  onChange={(fill) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type !== 'shape') return
+        el.fill = fill
+        delete el.fillPattern
+      },
+      { transient: true },
+    )}
+  pattern={s.fillPattern ?? null}
+  onPattern={(pattern) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type !== 'shape') return
+        // a pattern replaces a picture fill; the fill keeps its foreground
+        if (pattern) {
+          el.fillPattern = { ...pattern }
+          el.fill = pattern.fg
+          delete el.fillImage
+        } else delete el.fillPattern
+      },
+      { transient: true },
+    )}
 />
 <PictureFillPopover {els} {ids} />
 <Popover width={264}>

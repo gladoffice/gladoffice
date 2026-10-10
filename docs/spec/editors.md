@@ -806,6 +806,28 @@ shape round-trips through PowerPoint`, `the slide background menu follows PowerP
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
 small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
 
+### Pattern fill, group fill and bevel (new Slides P3)
+
+- **Pattern fill (schema 3):** `ShapeElement.fillPattern` (`preset`, PowerPoint's
+  `ST_PresetPatternVal`, `fg`, `bg`), drawn instead of `fill`, which keeps the foreground.
+  An SVG pattern of the preset's 8 × 8 cell (`utils/patterns.ts`, the masks the slide
+  renderer uses) at 12 px, PowerPoint's 8 device pixels at 96 dpi; the SVG export the same.
+- **The Fill color popover** (shape toolbar) has Solid, Gradient and Pattern: PowerPoint's
+  48 patterns in its order, then Foreground or Background and the colour picker for it. A
+  pattern replaces a picture fill; a solid or gradient colour replaces the pattern.
+- **Group fill:** a shape with `<a:grpFill/>` takes its group's fill on import (the engine
+  resolves it); groups are written flattened, so the child keeps that fill.
+- **Bevel (schema 3, approx):** `ShapeElement.bevel` (`width`, `height` in px, `preset`,
+  PowerPoint's `ST_BevelPresetType`), drawn as a band of the bevel's width inside the
+  outline, lit from the top left and shaded to the bottom right; the import report says
+  `shape.bevel`. Every preset draws the same band.
+- **PowerPoint:** `<a:pattFill prst>` with `fgClr` and `bgClr` both ways; `<a:sp3d><a:bevelT
+w h prst>` both ways (written with a straight-on `scene3d`).
+- **Acceptance:** `pattern fills round-trip through PowerPoint in their two colours`, `a
+shape with <a:grpFill/> takes its group's fill`, `a top bevel draws as a lighting
+gradient and round-trips`, `a pattern fill draws PowerPoint's 8 × 8 cell in its two
+colours`, `the fill popover sets a pattern fill` (E2E).
+
 ### Themes (new Slides P3)
 
 - **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,

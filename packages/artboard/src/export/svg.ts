@@ -10,6 +10,7 @@ import { warpDrawn, warpLength, warpPath } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
+  PatternFill,
   ArtboardDocument,
   BackgroundImage,
   CanvasElement,
@@ -27,7 +28,8 @@ import { cellBoxes, cellText } from '../utils/table'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import { SCRIPT_SIZE } from '../text/dom'
 import { withPageNumber } from '../text/field'
-import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { PATTERN_CELL, patternPath } from '../utils/patterns'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
@@ -228,6 +230,15 @@ function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): 
   return `url(#${id})`
 }
 
+/** a pattern fill: PowerPoint's 8 × 8 cell in its two colours, at its size in px */
+function patternFill(defs: Defs, pattern: PatternFill): string {
+  const id = defs.id()
+  defs.add(
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PATTERN_CELL}" height="${PATTERN_CELL}" viewBox="0 0 8 8"><rect width="8" height="8" fill="${esc(pattern.bg)}"/><path d="${patternPath(pattern.preset)}" fill="${esc(pattern.fg)}" shape-rendering="crispEdges"/></pattern>`,
+  )
+  return `url(#${id})`
+}
+
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
@@ -271,7 +282,9 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
   )
   const fillPaint = el.fillImage
     ? pictureFill(defs, el.fillImage, el.width, el.height)
-    : paint(defs, el.fill)
+    : el.fillPattern
+      ? patternFill(defs, el.fillPattern)
+      : paint(defs, el.fill)
   const shades = /^(transparent|none)$/i.test(fillPaint)
     ? ''
     : (geometry.shades ?? [])
@@ -281,7 +294,17 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
         )
         .join('')
   const own = outline !== d && stroke ? `<path d="${outline}" fill="none"${stroke}/>` : ''
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${own}${compound}</g>${shadow.over}`
+  // PowerPoint's top bevel, approximated: a lit band inside the edge
+  let bevel = ''
+  if (el.bevel && !/^(transparent|none)$/i.test(fillPaint)) {
+    const clip = defs.id()
+    const light = defs.id()
+    defs.add(
+      `<clipPath id="${clip}"><path d="${d}"${rule}/></clipPath><linearGradient id="${light}" x1="0" y1="0" x2="1" y2="1">${BEVEL_LIGHT.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}" stop-opacity="${s.opacity}"/>`).join('')}</linearGradient>`,
+    )
+    bevel = `<path d="${d}" fill="none" stroke="url(#${light})" stroke-width="${n(el.bevel.width * 2)}" stroke-linejoin="round" clip-path="url(#${clip})"/>`
+  }
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${bevel}${own}${compound}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {

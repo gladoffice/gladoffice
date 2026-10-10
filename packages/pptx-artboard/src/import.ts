@@ -649,7 +649,13 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     effects(node, ctx, name)
     return lineNode(node, ctx)
   }
-  if (node.extrusion) note(ctx, 'shape.3d', 'approx', name)
+  // a straight-on top bevel draws as a lighting gradient; other 3-D draws flat
+  const scene = src?.scene3d
+  const bevel = scene?.bevelTop
+  const flatBevel =
+    !!bevel && !scene!.extrusionEmu && !scene!.cameraRot && /Front$/.test(scene!.cameraPreset)
+  if (bevel) note(ctx, 'shape.bevel', 'approx', name)
+  if (node.extrusion && !flatBevel) note(ctx, 'shape.3d', 'approx', name)
   if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx', name)
   const body = src?.text
   const local = { x: 0, y: 0, w, h }
@@ -679,6 +685,11 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     note(ctx, 'shape.open-path', 'approx', name)
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill', name) : undefined
+  // a pattern fill: PowerPoint's preset in its two colours
+  const pattern =
+    node.fill.kind === 'pattern'
+      ? { preset: node.fill.preset, fg: css(node.fill.fg), bg: css(node.fill.bg) }
+      : undefined
   const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
   const shape = createShape({
     shapeId,
@@ -687,8 +698,18 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     y: round(y),
     width: round(w),
     height: round(h),
-    fill: picture ? 'transparent' : fill(node.fill, ctx, name),
+    fill: picture ? 'transparent' : pattern ? pattern.fg : fill(node.fill, ctx, name),
     ...(picture ? { fillImage: picture } : {}),
+    ...(pattern ? { fillPattern: pattern } : {}),
+    ...(bevel
+      ? {
+          bevel: {
+            width: round(bevel.wEmu / EMU_PER_PX),
+            height: round(bevel.hEmu / EMU_PER_PX),
+            preset: bevel.preset,
+          },
+        }
+      : {}),
     strokeWidth: stroke ? round(stroke.widthPx) : 0,
     ...(stroke
       ? { stroke: css(stroke.color), strokeStyle: strokeStyle(stroke), ...strokeLook(stroke) }
