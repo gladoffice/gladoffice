@@ -372,7 +372,7 @@ describe('PowerPoint table style round trips', () => {
     )
     expect(tableOf(restored)).toMatchObject({ styleId: CUSTOM, firstRow: true, bandRow: true })
   })
-  describe('known oab table sanitizer regression', () => {
+  describe('the oab table sanitizer', () => {
     let before: TableElement['rows'][number]['cells'][number]['paragraphs']
     let after: typeof before
     beforeAll(async () => {
@@ -382,9 +382,8 @@ describe('PowerPoint table style round trips', () => {
       after = tableOf(restored).rows[0]!.cells[0]!.paragraphs
       expect(before?.[0]?.runs[0]?.color).toBe('#ffffff')
     })
-    // sanitizeTable promotes color into a temporary holder and discards it.
-    // Setup is outside it.fails so unrelated import/parser errors cannot satisfy it.
-    it.fails('oab table sanitization preserves uniform cell run formatting', () => {
+    // cells keep uniform run formatting: there is no element to lift it to
+    it('oab table sanitization preserves uniform cell run formatting', () => {
       expect(after).toEqual(before)
     })
   })

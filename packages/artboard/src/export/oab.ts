@@ -9,7 +9,7 @@ import type {
   TableElement,
   TextElement,
 } from '../types'
-import { sanitizeParagraphs } from '../text/runs'
+import { cleanParagraphs, sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
@@ -281,10 +281,10 @@ function sanitizeTable(t: TableElement) {
       const c = raw[i] as Record<string, unknown> | undefined
       const cell: TableCell = { text: typeof c?.text === 'string' ? c.text : '' }
       if (!c || typeof c !== 'object') return cell
+      // a cell keeps its runs' formatting as written: it has no element to lift it to
       if (c.paragraphs !== undefined) {
-        const holder = { text: cell.text, paragraphs: c.paragraphs } as unknown as TextElement
-        sanitizeParagraphs(holder)
-        if (holder.paragraphs) cell.paragraphs = holder.paragraphs
+        const paragraphs = cleanParagraphs(c.paragraphs, cell.text)
+        if (paragraphs) cell.paragraphs = paragraphs
       }
       if (typeof c.fill === 'string' && COLOR.test(c.fill)) cell.fill = c.fill
       if (VERTICAL_ALIGN.has(c.verticalAlign as string))
