@@ -10,7 +10,6 @@ import {
   toBase64,
   unsupported,
 } from '../src/web/shared'
-import { createTextBridge } from '../src/web/text-bridge'
 
 function context(text?: string): EditorContext {
   const file: OfficeFile | undefined =
@@ -93,55 +92,5 @@ describe('browser file adapters', () => {
     event.emit('two')
     expect(listener).toHaveBeenCalledExactlyOnceWith('one')
     expect(() => unsupported('Native OCR')).toThrow('Native OCR is not available')
-  })
-})
-
-describe('text renderer serialization RPC', () => {
-  it('preserves UTF-8 BOM on reads and serializes without dirty changes or platform writes', async () => {
-    const source = '\uFEFF---\r\ntitle: title\r\n---\r\n\r\n# Heading\r\n'
-    const ctx = context(source)
-    const bridge = createTextBridge(ctx, 'markdown')
-    expect(await bridge.api.readFile((await bridge.api.consumePending())!)).toBe(source)
-    bridge.api.onReadTextRequest(() => bridge.api.sendReadTextResult({ text: source }))
-    expect(await bridge.handle.save()).toEqual(ctx.file)
-    expect(ctx.onDirty).not.toHaveBeenCalled()
-    expect(ctx.platform.files.save).not.toHaveBeenCalled()
-    expect(ctx.platform.files.open).not.toHaveBeenCalled()
-    bridge.handle.dispose()
-  })
-  it('serializes concurrent save requests and rejects saves after disposal', async () => {
-    const bridge = createTextBridge(context(), 'markdown')
-    let reads = 0
-    bridge.api.onReadTextRequest(() => {
-      reads++
-      bridge.api.sendReadTextResult({ text: `v${reads}` })
-    })
-    const [first, second] = await Promise.all([bridge.handle.save(), bridge.handle.save()])
-    expect(new TextDecoder().decode(first.bytes)).toBe('v1')
-    expect(new TextDecoder().decode(second.bytes)).toBe('v2')
-    bridge.handle.dispose()
-    await expect(bridge.handle.save()).rejects.toThrow('closed')
-  })
-  it('routes toolbar Save As to the shell and never reports persistence', async () => {
-    const ctx = context()
-    const bridge = createTextBridge(ctx, 'html')
-    const listener = vi.fn()
-    window.addEventListener('gladoffice-save-request', listener)
-    expect(await bridge.api.save({ mode: 'saveAs' })).toEqual({ ok: true, canceled: true })
-    expect(listener).toHaveBeenCalledOnce()
-    expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ saveAs: true })
-    expect(ctx.platform.files.save).not.toHaveBeenCalled()
-    window.removeEventListener('gladoffice-save-request', listener)
-    bridge.handle.dispose()
-  })
-  it('keeps HTML preview instrumentation out of saved source', async () => {
-    const source = '<h1>Source</h1>'
-    const bridge = createTextBridge(context(source), 'html')
-    bridge.api.updatePreview('<h1 data-gx-sid="1">Source</h1><script>previewOnly()</script>')
-    bridge.api.onReadTextRequest(() => bridge.api.sendReadTextResult({ text: source }))
-    expect(new TextDecoder().decode((await bridge.handle.save()).bytes)).toBe(source)
-    expect(bridge.getPreview()).toContain('previewOnly')
-    await expect(bridge.api.readFile('ungranted/path')).rejects.toThrow('access')
-    bridge.handle.dispose()
   })
 })

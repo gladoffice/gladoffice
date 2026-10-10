@@ -2,11 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import * as providers from '../src/providers'
 import { AI_MEDIA_PROVIDERS, activeMediaProvider, imageGenerationAvailable } from '../src/media'
-import { AI_SEARCH_PROVIDERS, activeSearchProvider } from '../src/search-settings'
 
 describe('retired hosted-provider surface', () => {
   it('catalogs omit the retired hosted provider', () => {
-    for (const catalog of [providers.AI_PROVIDERS, AI_MEDIA_PROVIDERS, AI_SEARCH_PROVIDERS]) {
+    for (const catalog of [providers.AI_PROVIDERS, AI_MEDIA_PROVIDERS]) {
       expect(catalog.some((entry) => entry.id === 'legacyCloud')).toBe(false)
     }
   })
@@ -18,7 +17,6 @@ describe('retired hosted-provider surface', () => {
     expect(activeMediaProvider(settings, 'image')).toBeNull()
     expect(activeMediaProvider(settings, 'analysis')).toBeNull()
     expect(activeMediaProvider(settings, 'video')).toBeNull()
-    expect(activeSearchProvider(settings)).toBeNull()
     expect(providers.cloudToolsEnabled(settings)).toBe(false)
     expect(imageGenerationAvailable(settings, true)).toBe(false)
   })
@@ -41,16 +39,14 @@ describe('retired hosted-provider surface', () => {
           imageProvider: 'legacyCloud',
           providers: { legacyCloud: { apiKey: 'fake-retired-key' } },
         },
-        search: { provider: 'legacyCloud' },
       },
       providers.defaultAiSettings(),
     )
     expect(settings.providers.legacyCloud).toEqual({ apiKey: '', model: '' })
-    expect(settings.media?.providers.legacyCloud).toBeUndefined()
+    expect(settings.media?.providers).not.toHaveProperty('legacyCloud')
     expect(settings.gskToolsEnabled).toBe(false)
     expect(providers.activeProvider(settings)).toBeNull()
     expect(activeMediaProvider(settings, 'image')).toBeNull()
-    expect(activeSearchProvider(settings)).toBeNull()
     expect(imageGenerationAvailable(settings, true)).toBe(false)
   })
 

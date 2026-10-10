@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Browser-build metadata only. No imports of desktop protocols, proxy catalogs,
- * native sessions, sign-in state, search backends, or credential persistence. */
+ * native sessions, sign-in state, or credential persistence. */
 import type {
   AiProviderConfig,
   AiProviderId,
   AiProviderMeta,
   AiSettings,
   AiMediaProviderMeta,
-  AiSearchProviderMeta,
 } from './types'
 export type {
   AiProviderConfig,
@@ -67,7 +66,6 @@ export function mediaAnalysisAvailable(..._options: unknown[]): boolean {
   return false
 }
 export const AI_MEDIA_PROVIDERS: AiMediaProviderMeta[] = []
-export const AI_SEARCH_PROVIDERS: AiSearchProviderMeta[] = []
 export const DEFAULT_MAX_OUTPUT_TOKENS = 4096
 export const MIN_MAX_OUTPUT_TOKENS = 1
 export const MAX_MAX_OUTPUT_TOKENS = 65536

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
 import { defaultAiMediaSettings, resolveAiMediaSettings } from './media'
-import { defaultAiSearchSettings, resolveAiSearchSettings } from './search-settings'
 import type { AiProviderId, AiProviderMeta, AiSettings, LegacyAiSettings } from './types'
 
 /**
@@ -416,7 +415,6 @@ export function defaultAiSettings(
     providers,
     gskToolsEnabled: false,
     media: defaultAiMediaSettings(),
-    search: defaultAiSearchSettings(),
   }
 }
 
@@ -559,7 +557,6 @@ export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSett
     ),
     gskToolsEnabled: false,
     media: resolveAiMediaSettings(settings.media ?? defaults.media),
-    search: resolveAiSearchSettings(settings.search ?? defaults.search),
     // clamped on read: a hand-edited settings file with an absurd cap must not be
     // forwarded to the endpoint verbatim
     ...(settings.maxOutputTokens !== undefined || defaults.maxOutputTokens !== undefined

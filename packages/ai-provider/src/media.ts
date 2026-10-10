@@ -232,6 +232,7 @@ export function resolveAiMediaSettings(
   if (!stored) return defaults
   const providers = { ...defaults.providers }
   for (const [id, config] of Object.entries(stored.providers ?? {})) {
+    // The retired hosted id is dropped so its stored credentials are not kept.
     if (id === 'legacyCloud' || !config || typeof config !== 'object') continue
     // Hand-edited settings files can carry non-string values: trim only
     // strings (like the search-settings guard) instead of crashing.
@@ -279,7 +280,7 @@ export function mediaConfigUsable(
 export function activeMediaProvider(
   settings: Pick<AiSettings, 'media'>,
   capability: MediaCapability,
-): Exclude<AiMediaProviderId, 'legacyCloud'> | null {
+): AiMediaProviderId | null {
   const media = settings.media
   if (!media) return null
   const id =
@@ -288,7 +289,7 @@ export function activeMediaProvider(
       : capability === 'video'
         ? media.videoAnalysisProvider
         : media.analysisProvider
-  if (!id || id === 'legacyCloud') return null
+  if (!id) return null
   const meta = getMediaProviderMeta(id)
   if (!meta || !providerHasCapability(meta, capability)) return null
   if (!mediaConfigUsable(meta, media.providers?.[id])) return null
@@ -299,7 +300,7 @@ export function activeMediaProvider(
 export function activeMediaConfig(
   settings: Pick<AiSettings, 'media'>,
   capability: MediaCapability,
-): { provider: Exclude<AiMediaProviderId, 'legacyCloud'>; config: AiMediaProviderConfig } | null {
+): { provider: AiMediaProviderId; config: AiMediaProviderConfig } | null {
   const provider = activeMediaProvider(settings, capability)
   if (provider === null) return null
   return { provider, config: settings.media!.providers[provider] }
