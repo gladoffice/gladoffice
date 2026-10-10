@@ -438,4 +438,5 @@ export const ko = {
   dlgFrResultValue: '내용',
   dlgFrResultsCount: '셀 {count}개 찾음',
   dlgFrResultsTruncated: '{count}개 중 처음 {shown}개 표시',
+  dlgScreenshotFailed: '캡처하지 못했습니다. 다시 시도하세요.',
 } satisfies Record<keyof typeof zh, string>

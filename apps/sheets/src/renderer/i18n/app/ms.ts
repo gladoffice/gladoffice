@@ -1351,4 +1351,8 @@ export const ms = {
   appGoTo: 'Pergi Ke',
   appInsertCells: 'Sisip Sel…',
   appDeleteCells: 'Padam Sel…',
+  appScreenshot: 'Tangkapan skrin',
+  appMenuPrint: 'Cetak…',
+  appMenuExportPdf: 'Eksport PDF…',
+  appMenuExportCsv: 'Eksport CSV…',
 } satisfies Record<keyof typeof zh, string>

@@ -443,4 +443,5 @@ export const vi = {
   dlgFrResultValue: 'Nội dung',
   dlgFrResultsCount: 'Tìm thấy {count} ô',
   dlgFrResultsTruncated: 'Hiển thị {shown} đầu tiên trong {count}',
+  dlgScreenshotFailed: 'Chụp màn hình không thành công. Vui lòng thử lại.',
 } satisfies Record<keyof typeof zh, string>

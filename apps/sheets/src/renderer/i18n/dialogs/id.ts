@@ -444,4 +444,5 @@ export const id = {
   dlgFrResultValue: 'Isi',
   dlgFrResultsCount: '{count} sel ditemukan',
   dlgFrResultsTruncated: 'Menampilkan {shown} pertama dari {count}',
+  dlgScreenshotFailed: 'Gagal menangkap. Silakan coba lagi.',
 } satisfies Record<keyof typeof zh, string>

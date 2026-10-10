@@ -440,4 +440,5 @@ export const ar = {
   dlgFrResultValue: 'المحتوى',
   dlgFrResultsCount: 'تم العثور على {count} خلية',
   dlgFrResultsTruncated: 'عرض أول {shown} من {count}',
+  dlgScreenshotFailed: 'فشل الالتقاط. حاول مرة أخرى.',
 } satisfies Record<keyof typeof zh, string>

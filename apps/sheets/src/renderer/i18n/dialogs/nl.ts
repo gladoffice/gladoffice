@@ -443,4 +443,5 @@ export const nl = {
   dlgFrResultValue: 'Inhoud',
   dlgFrResultsCount: '{count} cel(len) gevonden',
   dlgFrResultsTruncated: 'Eerste {shown} van {count} weergegeven',
+  dlgScreenshotFailed: 'Vastleggen mislukt. Probeer het opnieuw.',
 } satisfies Record<keyof typeof zh, string>

@@ -445,4 +445,5 @@ export const pl = {
   dlgFrResultValue: 'Zawartość',
   dlgFrResultsCount: 'Znaleziono {count} komórek',
   dlgFrResultsTruncated: 'Wyświetlono pierwsze {shown} z {count}',
+  dlgScreenshotFailed: 'Przechwytywanie nie powiodło się. Spróbuj ponownie.',
 } satisfies Record<keyof typeof zh, string>

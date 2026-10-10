@@ -1390,4 +1390,8 @@ export const pt = {
   appGoTo: 'Ir para',
   appInsertCells: 'Inserir células…',
   appDeleteCells: 'Excluir células…',
+  appScreenshot: 'Captura de tela',
+  appMenuPrint: 'Imprimir…',
+  appMenuExportPdf: 'Exportar PDF…',
+  appMenuExportCsv: 'Exportar CSV…',
 } satisfies Record<keyof typeof zh, string>

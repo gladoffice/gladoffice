@@ -47,6 +47,50 @@ provider is configured.
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - Second step (done): output in the browser. The web build and the desktop app run the
+    same code; every file goes out through the shell's `exportFile`, so the desktop app
+    shows its save dialog and a cancel writes nothing.
+    - File › Export CSV writes the active sheet's displayed values as
+      `<workbook stem>.csv` (UTF-8 with a byte-order mark, as before). It does not ask
+      about formulas first: the menu item says CSV, and the status message names the
+      exported sheet when the workbook has more than one.
+    - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
+      area, print titles, scaling and fit-to-page, headers and footers with their
+      pictures, gridlines, headings, charts and pictures), then cut it into fixed
+      paper-size pages (`src/web/print-pages.ts`): rows never split, the heading strip
+      and title rows repeat on every page, each print area starts a new page (the same
+      rule as the fit-to-page scale, `pageStarts` in `print-scale.ts`), and the header
+      and footer are filled in per page, with the first-page and even-page variants and
+      the page number and count. The pages print from a hidden, script-less iframe with
+      `window.print()`, with `@page` set to the paper size and no browser margins. The
+      browser does not report a cancelled print dialog, so the status says the job was
+      sent.
+    - File › Export PDF renders the same pages to images (DOM capture with
+      `modern-screenshot`, twice the CSS pixel density, JPEG) and writes them, one per
+      PDF page at the paper size, with `jsPDF`. Both load only when the user exports.
+      Deliberate limit: the PDF text is an image, not selectable text; drawing the text
+      itself would need every font embedded, and the browser's own print dialog still
+      offers "Save as PDF" with real text.
+    - Limit kept from the desktop app: columns wider than the page are cut at the right
+      margin (no across-then-down page order); fit-to-width scaling avoids it.
+    - Insert › Screenshot asks the browser for a screen, window or tab
+      (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
+      cell, through the same path as Insert › Pictures. Closing the browser's picker
+      does nothing.
+  - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
+    `File › Export CSV saves the active sheet as <stem>.csv`,
+    `Ctrl+P and File › Print print the sheet's pages, not the app`,
+    `File › Export PDF saves one PDF page per print page`,
+    `Insert › Screenshot inserts the captured screen as a picture`,
+    `Insert › Screenshot does nothing when the picker is closed`.
+  - Acceptance (unit, `apps/sheets/tests/print-pages.test.ts`):
+    `pageStarts breaks pages where countPages counts them`,
+    `print pages repeat the title rows on every page`,
+    `a merge across a page break keeps its cells on the next page`,
+    `print pages fill in the page number and page count`,
+    `first-page and even-page headers replace the default one`,
+    `paper size follows the orientation`; `global-shortcuts.test.ts` ›
+    `Ctrl/⌘P prints the workbook`.
 - **Acceptance:**
   - `xlsx opens, edits and saves`
   - `formulas recalculate`

@@ -446,4 +446,5 @@ export const ru = {
   dlgFrResultValue: 'Содержимое',
   dlgFrResultsCount: 'Найдено ячеек: {count}',
   dlgFrResultsTruncated: 'Показаны первые {shown} из {count}',
+  dlgScreenshotFailed: 'Не удалось сделать снимок. Повторите попытку.',
 } satisfies Record<keyof typeof zh, string>

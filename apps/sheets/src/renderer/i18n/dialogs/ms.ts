@@ -442,4 +442,5 @@ export const ms = {
   dlgFrResultValue: 'Kandungan',
   dlgFrResultsCount: '{count} sel ditemui',
   dlgFrResultsTruncated: 'Menunjukkan {shown} pertama daripada {count}',
+  dlgScreenshotFailed: 'Tangkapan gagal. Sila cuba lagi.',
 } satisfies Record<keyof typeof zh, string>

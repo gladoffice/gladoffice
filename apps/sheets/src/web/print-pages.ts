@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Print and Export PDF in the browser (docs/spec/editors.md, Sheets, Formats and output).
+ * `print-html.ts` lays the active sheet out as one long HTML page plus the paper,
+ * margins, scale and header/footer templates the desktop app handed to Chromium's
+ * printToPDF. A browser has no such call, so this module cuts the layout into
+ * paper-size pages itself: rows never split, the heading strip and title rows repeat,
+ * each print area starts a new page (`pageStarts`, the rule the fit-to-page scale
+ * counts with), and every page gets its header and footer with its number filled in.
+ * Print hands the pages to `window.print()` from a hidden frame; Export PDF captures
+ * each page as an image and writes them with jsPDF.
+ */
+import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
+import { paperInches } from '../renderer/print-html'
+import { pageStarts } from '../renderer/print-scale'
+
+type PrintRequest = WorkbookExportPdfRequest
+
+interface Box {
+  readonly top: number
+  readonly height: number
+}
+
+/** Where one print area's parts sit, in CSS px from the area's top. */
+export interface AreaMetrics {
+  /** The heading strip and title rows: where the first body row starts. */
+  readonly headPx: number
+  /** The body rows, in order. */
+  readonly rows: readonly Box[]
+  /** The floating pictures and charts (`.pv`), in document order. */
+  readonly visuals: readonly Box[]
+}
+
+const FRAME_CLASS = 'sheets-print'
+const PX_PER_INCH = 96
+const POINTS_PER_INCH = 72
+
+/** Measures a laid-out print area. */
+export function measureArea(area: HTMLElement): AreaMetrics {
+  const origin = area.getBoundingClientRect().top
+  const box = (element: Element): Box => {
+    const rect = element.getBoundingClientRect()
+    return { top: rect.top - origin, height: rect.height }
+  }
+  const table = area.querySelector('table')
+  const rows = Array.from(table?.tBodies[0]?.rows ?? [], box)
+  return {
+    headPx: rows[0]?.top ?? (table ? box(table).height : 0),
+    rows,
+    visuals: Array.from(area.querySelectorAll(':scope > .pv'), box),
+  }
+}
+
+function geometry(request: PrintRequest) {
+  const paper = paperInches(request.pageSize, request.landscape)
+  const margins = request.margins
+  const bodyWidthIn = Math.max(paper.width - margins.left - margins.right, 0.1)
+  const bodyHeightIn = Math.max(paper.height - margins.top - margins.bottom, 0.1)
+  return {
+    paper,
+    bodyWidthIn,
+    bodyHeightIn,
+    /** The page body in unscaled layout px: the sheet is laid out this wide, then scaled. */
+    contentWidthPx: (bodyWidthIn * PX_PER_INCH) / request.scale,
+    capacityPx: (bodyHeightIn * PX_PER_INCH) / request.scale,
+  }
+}
+
+/** The header and footer templates of a page (1-based), with its number filled in. */
+export function headerFooterFor(
+  request: PrintRequest,
+  page: number,
+  total: number,
+): { header?: string; footer?: string } {
+  const variant =
+    page === 1 && request.firstPage
+      ? request.firstPage
+      : page % 2 === 0 && request.evenPages
+        ? request.evenPages
+        : request
+  const fill = (template: string) =>
+    template
+      .replaceAll('<span class="pageNumber"></span>', String(page))
+      .replaceAll('<span class="totalPages"></span>', String(total))
+  return {
+    ...(variant.headerTemplate ? { header: fill(variant.headerTemplate) } : {}),
+    ...(variant.footerTemplate ? { footer: fill(variant.footerTemplate) } : {}),
+  }
+}
+
+/** For each body row, the first row of the merges that cover it (itself when none). */
+function mergeStarts(rows: readonly HTMLTableRowElement[]): number[] {
+  const starts = rows.map((_, index) => index)
+  rows.forEach((row, index) => {
+    for (const cell of Array.from(row.cells)) {
+      const last = Math.min(index + cell.rowSpan, rows.length)
+      for (let covered = index + 1; covered < last; covered += 1)
+        starts[covered] = Math.min(starts[covered]!, index)
+    }
+  })
+  return starts
+}
+
+/** One print area cut into the contents of its pages. */
+function areaPages(area: HTMLElement, metrics: AreaMetrics, capacityPx: number): string[] {
+  const table = area.querySelector('table')
+  if (!table) return []
+  const rows = Array.from(table.tBodies[0]?.rows ?? [])
+  const merges = mergeStarts(rows)
+  const visuals = Array.from(area.querySelectorAll<HTMLElement>(':scope > .pv'))
+  const colgroup = table.querySelector('colgroup')?.outerHTML ?? ''
+  const thead = table.tHead?.outerHTML ?? ''
+  const head = metrics.headPx
+  const rowTop = (index: number) => metrics.rows[index]?.top ?? head
+  const starts = pageStarts(
+    { repeatedHeightPt: head, rowHeightsPt: metrics.rows.map((row) => row.height) },
+    capacityPx,
+  )
+  return starts.map((start, page) => {
+    const end = starts[page + 1] ?? rows.length
+    // A merged cell that starts on an earlier page still owns its cells here: copy
+    // the rows from where it starts and slide them up out of view.
+    let from = start
+    while (from < rows.length && merges[from]! < from) from = merges[from]!
+    const sliceTop = rowTop(start)
+    const sliceBottom = end > start ? rowTop(end - 1) + metrics.rows[end - 1]!.height : sliceTop
+    const hidden = sliceTop - rowTop(from)
+    // the copy has no rows between the title rows and `from`
+    const shift = rowTop(from) - head
+    const placed = visuals.flatMap((visual, index) => {
+      const box = metrics.visuals[index]
+      if (!box) return []
+      const overlaps = box.top < sliceBottom && box.top + box.height > sliceTop
+      if (!overlaps && !(page === 0 && box.top < head)) return []
+      const copy = visual.cloneNode(true) as HTMLElement
+      copy.style.top = `${round(box.top - shift)}px`
+      return [copy.outerHTML]
+    })
+    const body = rows
+      .slice(from, end)
+      .map((row) => row.outerHTML)
+      .join('')
+    return (
+      `<div class="sheet-page-clip" style="height:${round(head + sliceBottom - sliceTop)}px">` +
+      `<div class="area" style="top:${round(-hidden)}px"><table>${colgroup}${thead}` +
+      `<tbody>${body}</tbody></table>${placed.join('')}</div>` +
+      // the title rows cover the rows slid up behind them
+      (hidden > 0 && thead ? `<table class="sheet-page-head">${colgroup}${thead}</table>` : '') +
+      `</div>`
+    )
+  })
+}
+
+/**
+ * The print document: one `.sheet-page` per printed page, each the size of the paper,
+ * from a source document that holds `request.html` laid out `contentWidthPx` wide.
+ */
+export function buildPrintPages(
+  source: Document,
+  request: PrintRequest,
+  measure: (area: HTMLElement) => AreaMetrics = measureArea,
+): string {
+  const { paper, bodyWidthIn, bodyHeightIn, contentWidthPx, capacityPx } = geometry(request)
+  const contents = Array.from(source.querySelectorAll<HTMLElement>('body > .area')).flatMap(
+    (area) => areaPages(area, measure(area), capacityPx),
+  )
+  if (contents.length === 0) contents.push('')
+  const margins = request.margins
+  const pages = contents.map((content, index) => {
+    const { header, footer } = headerFooterFor(request, index + 1, contents.length)
+    return (
+      `<div class="sheet-page" style="width:${paper.width}in;height:${paper.height}in">` +
+      (header ? `<div class="sheet-page-header">${header}</div>` : '') +
+      `<div class="sheet-page-body" style="left:${margins.left}in;top:${margins.top}in;` +
+      `width:${round(bodyWidthIn)}in;height:${round(bodyHeightIn)}in">` +
+      `<div class="sheet-page-content" style="width:${round(contentWidthPx)}px;` +
+      `transform:scale(${request.scale})">${content}</div></div>` +
+      (footer ? `<div class="sheet-page-footer">${footer}</div>` : '') +
+      `</div>`
+    )
+  })
+  // Document content, not chrome: white paper in either theme, like the desktop export.
+  const css = `@page { size:${paper.width}in ${paper.height}in; margin:0; }
+html, body { margin:0; padding:0; background:#fff; }
+* { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.sheet-page { position:relative; overflow:hidden; background:#fff; break-after:page; }
+.sheet-page:last-child { break-after:auto; }
+.sheet-page-header { position:absolute; left:0; top:0; width:100%; }
+.sheet-page-footer { position:absolute; left:0; bottom:0; width:100%; }
+.sheet-page-body { position:absolute; overflow:hidden; }
+.sheet-page-content { transform-origin:0 0; }
+.sheet-page-clip { position:relative; overflow:hidden; }
+.sheet-page-clip > .area { position:absolute; left:0; }
+.sheet-page-head { position:absolute; left:0; top:0; background:#fff; }`
+  const lang = source.documentElement.getAttribute('lang')?.replace(/[^\w-]/g, '') ?? ''
+  return (
+    `<!doctype html><html lang="${lang}"><head>${source.head.innerHTML}<style>${css}</style>` +
+    `</head><body>${pages.join('')}</body></html>`
+  )
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+async function load(frame: HTMLIFrameElement, html: string): Promise<Document> {
+  const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }))
+  frame.srcdoc = html
+  await loaded
+  const doc = frame.contentDocument
+  if (!doc) throw new Error('The print layout could not be prepared.')
+  await doc.fonts?.ready
+  await Promise.all(Array.from(doc.images, (image) => image.decode().catch(() => undefined)))
+  return doc
+}
+
+/**
+ * Lays the sheet out in a hidden frame, then replaces it with the pages. Same origin
+ * so the editor can measure and print it; no scripts run inside. The frame stays
+ * until the next print or export: the browser may still be printing from it.
+ */
+export async function preparePrintFrame(request: PrintRequest): Promise<HTMLIFrameElement> {
+  removePrintFrame()
+  const frame = document.createElement('iframe')
+  frame.className = FRAME_CLASS
+  frame.setAttribute('sandbox', 'allow-modals allow-same-origin')
+  frame.setAttribute('aria-hidden', 'true')
+  frame.tabIndex = -1
+  // laid out as wide as the page body, so cells wrap the way they print
+  const width = Math.ceil(geometry(request).contentWidthPx)
+  frame.style.cssText =
+    `position:fixed;left:0;top:0;width:${width}px;height:100px;border:0;` +
+    'visibility:hidden;pointer-events:none'
+  document.body.append(frame)
+  const source = await load(frame, request.html)
+  await load(frame, buildPrintPages(source, request))
+  return frame
+}
+
+export function removePrintFrame(): void {
+  document.querySelector(`iframe.${FRAME_CLASS}`)?.remove()
+}
+
+/** Print: the pages to the browser's print dialog. */
+export async function printPages(request: PrintRequest): Promise<void> {
+  const frame = await preparePrintFrame(request)
+  frame.contentWindow?.print()
+}
+
+/** Export PDF: every page captured at twice the CSS pixel density, one PDF page each. */
+export async function pagesToPdf(request: PrintRequest): Promise<Uint8Array> {
+  const frame = await preparePrintFrame(request)
+  try {
+    // loaded only when someone exports
+    const [{ domToJpeg }, { jsPDF }] = await Promise.all([
+      import('modern-screenshot'),
+      import('jspdf'),
+    ])
+    const { paper } = geometry(request)
+    const size: [number, number] = [paper.width * POINTS_PER_INCH, paper.height * POINTS_PER_INCH]
+    const orientation = size[0] > size[1] ? 'landscape' : 'portrait'
+    const pdf = new jsPDF({ unit: 'pt', format: size, orientation })
+    const pages = Array.from(frame.contentDocument?.querySelectorAll('.sheet-page') ?? [])
+    for (const [index, page] of pages.entries()) {
+      const image = await domToJpeg(page, { scale: 2, quality: 0.92, backgroundColor: '#ffffff' })
+      if (index > 0) pdf.addPage(size, orientation)
+      pdf.addImage(image, 'JPEG', 0, 0, size[0], size[1])
+    }
+    return new Uint8Array(pdf.output('arraybuffer'))
+  } finally {
+    frame.remove()
+  }
+}

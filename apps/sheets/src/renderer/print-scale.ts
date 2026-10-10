@@ -1,3 +1,4 @@
+// Modified by GladOffice: pageStarts gives the browser print pages the same breaks.
 /// Excel's fit-to-page scale: the printout shrinks (never grows) until it
 /// fits in `fitToWidth` pages across and `fitToHeight` pages tall; 0 leaves
 /// that axis unconstrained, and both 0 means 100%. Rows never split across
@@ -63,19 +64,23 @@ export function fitToPageScale(input: FitToPageInput): number {
 /// remaining space moves to the next page), and the repeated header takes
 /// its share of every page.
 export function countPages(areas: readonly PrintAreaHeights[], capacityPt: number): number {
-  let pages = 0
-  for (const area of areas) {
-    pages += 1
-    let used = area.repeatedHeightPt
-    for (const row of area.rowHeightsPt) {
-      if (used + row > capacityPt && used > area.repeatedHeightPt) {
-        pages += 1
-        used = area.repeatedHeightPt
-      }
-      used += row
+  return areas.reduce((pages, area) => pages + pageStarts(area, capacityPt).length, 0)
+}
+
+/// The body row each page of one area starts with (the first is always 0),
+/// under the rule countPages counts by. Any unit works as long as the
+/// heights and the capacity share it.
+export function pageStarts(area: PrintAreaHeights, capacityPt: number): number[] {
+  const starts = [0]
+  let used = area.repeatedHeightPt
+  area.rowHeightsPt.forEach((row, index) => {
+    if (used + row > capacityPt && used > area.repeatedHeightPt) {
+      starts.push(index)
+      used = area.repeatedHeightPt
     }
-  }
-  return pages
+    used += row
+  })
+  return starts
 }
 
 function sumHeights(heights: readonly number[]): number {

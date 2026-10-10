@@ -447,4 +447,5 @@ export const de = {
   dlgFrResultValue: 'Inhalt',
   dlgFrResultsCount: '{count} Zelle(n) gefunden',
   dlgFrResultsTruncated: 'Erste {shown} von {count} angezeigt',
+  dlgScreenshotFailed: 'Aufnahme fehlgeschlagen. Bitte erneut versuchen.',
 } satisfies Record<keyof typeof zh, string>

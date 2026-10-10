@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import {
   blankXlsxBuffer,
@@ -14,10 +14,14 @@ import { createBrowserServices } from './browser-services'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { planWorkbookChanges } from './save-plan'
+import { pagesToPdf, printPages, removePrintFrame } from './print-pages'
+import { captureDisplayFrame } from './screen-capture'
 import {
   workbookFileSchema,
   workbookSaveRequestSchema,
   type DesktopApi,
+  type WorkbookExportCsvRequest,
+  type WorkbookExportPdfRequest,
   type WorkbookFile,
   type WorkbookSaveRequest,
   type WorkbookCellEdit,
@@ -65,6 +69,18 @@ async function importable(file: OfficeFile, client: XlsxWorkerClient): Promise<O
 type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
 export async function createSheetsBridge(context: EditorContext) {
   const services = createBrowserServices(context)
+  /** An export through the shell: its save dialog or a download; false when cancelled. */
+  const saveExport = async (name: string, bytes: Uint8Array, mimeType: string) => {
+    const file = { id: crypto.randomUUID(), name, bytes, mimeType, lastModified: Date.now() }
+    if (context.exportFile) return context.exportFile(file)
+    try {
+      await context.platform.files.export(file)
+      return true
+    } catch (error) {
+      if (isPlatformCancellation(error)) return false
+      throw error
+    }
+  }
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
   const client = new XlsxWorkerClient({
@@ -311,22 +327,29 @@ export async function createSheetsBridge(context: EditorContext) {
     ),
     readLocalImage: async ({ path }: { path: string }) => services.api.readAttachmentImage(path),
     fetchImage: services.unsupported('Remote image downloads; open a local image instead'),
-    captureScreenSources: services.unsupported('Desktop screen capture'),
-    captureScreenSource: services.unsupported('Desktop screen capture'),
-    exportPdf: services.unsupported('Spreadsheet PDF export'),
-    printWorkbook: services.unsupported('Spreadsheet printing'),
-    exportCsv: async (request: { content: string }) => {
-      const exported = await context.platform.files.save(
-        {
-          id: crypto.randomUUID(),
-          name: current.file.name.replace(/\.xlsx$/i, '.csv'),
-          bytes: new TextEncoder().encode(request.content),
-          mimeType: 'text/csv',
-          lastModified: Date.now(),
-        },
-        { saveAs: true },
-      )
-      return { canceled: false, path: exported.name }
+    // The browser draws its own picker, so there is no source list to offer.
+    captureScreenSources: services.unsupported('A list of capturable windows'),
+    captureScreenSource: captureDisplayFrame,
+    exportPdf: async (request: WorkbookExportPdfRequest) => {
+      const bytes = await pagesToPdf(request)
+      return (await saveExport(request.fileName, bytes, 'application/pdf'))
+        ? { canceled: false as const, path: request.fileName }
+        : { canceled: true as const }
+    },
+    printWorkbook: async (request: WorkbookExportPdfRequest) => {
+      // The browser does not say whether the dialog printed or was closed.
+      await printPages(request)
+      return { ok: true as const }
+    },
+    exportCsv: async (request: WorkbookExportCsvRequest) => {
+      // UTF-8 with a byte-order mark, so Excel reads the reopened file as UTF-8
+      const text = new TextEncoder().encode(request.content)
+      const bytes = new Uint8Array(text.length + 3)
+      bytes.set([0xef, 0xbb, 0xbf])
+      bytes.set(text, 3)
+      return (await saveExport(request.fileName, bytes, 'text/csv'))
+        ? { canceled: false as const, path: request.fileName }
+        : { canceled: true as const }
     },
     replyRecoveryPrompt: () => {},
     reportMcpResult: services.unsupported('Desktop command integration'),
@@ -412,6 +435,7 @@ export async function createSheetsBridge(context: EditorContext) {
       sessions.clear()
       snapshotSessions.clear()
       transfers.clear()
+      removePrintFrame()
       window.removeEventListener('gladoffice-save-complete', saved)
     },
   }

@@ -442,4 +442,5 @@ export const ja = {
   dlgFrResultValue: '内容',
   dlgFrResultsCount: '{count} 個のセルが見つかりました',
   dlgFrResultsTruncated: '{count} 件中先頭の {shown} 件を表示',
+  dlgScreenshotFailed: 'キャプチャに失敗しました。もう一度お試しください。',
 } satisfies Record<keyof typeof zh, string>

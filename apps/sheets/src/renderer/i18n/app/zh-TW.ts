@@ -1262,4 +1262,8 @@ export const zhTW = {
   appGoTo: '到',
   appInsertCells: '插入儲存格…',
   appDeleteCells: '刪除儲存格…',
+  appScreenshot: '螢幕擷取畫面',
+  appMenuPrint: '列印…',
+  appMenuExportPdf: '匯出 PDF…',
+  appMenuExportCsv: '匯出 CSV…',
 } satisfies Record<keyof typeof zh, string>

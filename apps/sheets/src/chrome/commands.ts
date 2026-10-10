@@ -659,6 +659,7 @@ const INSERT: RibbonTab = {
         box('row-stack', [
           { kind: 'widget', widget: 'shapes' },
           row('appIcons', '✧', 'appIcons', 'insert-icons'),
+          row('appScreenshot', '⧉', 'appScreenshot', 'insert-screenshot'),
         ]),
       ],
     },

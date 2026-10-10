@@ -444,4 +444,5 @@ export const cs = {
   dlgFrResultValue: 'Obsah',
   dlgFrResultsCount: 'Nalezeno {count} buněk',
   dlgFrResultsTruncated: 'Zobrazeno prvních {shown} z {count}',
+  dlgScreenshotFailed: 'Zachycení se nezdařilo. Zkuste to znovu.',
 } satisfies Record<keyof typeof zh, string>

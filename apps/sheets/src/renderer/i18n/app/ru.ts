@@ -1368,4 +1368,8 @@ export const ru = {
   appGoTo: 'Перейти',
   appInsertCells: 'Вставить ячейки…',
   appDeleteCells: 'Удалить ячейки…',
+  appScreenshot: 'Снимок экрана',
+  appMenuPrint: 'Печать…',
+  appMenuExportPdf: 'Экспорт в PDF…',
+  appMenuExportCsv: 'Экспорт в CSV…',
 } satisfies Record<keyof typeof zh, string>

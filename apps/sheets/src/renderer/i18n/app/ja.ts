@@ -1399,4 +1399,8 @@ export const ja = {
   appGoTo: 'ジャンプ',
   appInsertCells: 'セルの挿入…',
   appDeleteCells: 'セルの削除…',
+  appScreenshot: 'スクリーンショット',
+  appMenuPrint: '印刷…',
+  appMenuExportPdf: 'PDF をエクスポート…',
+  appMenuExportCsv: 'CSV をエクスポート…',
 } satisfies Record<keyof typeof zh, string>

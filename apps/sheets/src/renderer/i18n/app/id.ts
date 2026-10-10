@@ -1350,4 +1350,8 @@ export const id = {
   appGoTo: 'Buka',
   appInsertCells: 'Sisipkan Sel…',
   appDeleteCells: 'Hapus Sel…',
+  appScreenshot: 'Cuplikan layar',
+  appMenuPrint: 'Cetak…',
+  appMenuExportPdf: 'Ekspor PDF…',
+  appMenuExportCsv: 'Ekspor CSV…',
 } satisfies Record<keyof typeof zh, string>

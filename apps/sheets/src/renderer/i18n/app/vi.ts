@@ -1340,4 +1340,8 @@ export const vi = {
   appGoTo: 'Đi tới',
   appInsertCells: 'Chèn ô…',
   appDeleteCells: 'Xóa ô…',
+  appScreenshot: 'Ảnh chụp màn hình',
+  appMenuPrint: 'In…',
+  appMenuExportPdf: 'Xuất PDF…',
+  appMenuExportCsv: 'Xuất CSV…',
 } satisfies Record<keyof typeof zh, string>

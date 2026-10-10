@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The browser print pages (src/web/print-pages.ts): the print-html layout cut into
+// paper-size pages with their headers and footers, for Print and Export PDF.
+import { describe, expect, it } from 'vitest'
+
+import {
+  buildSheetPrintPayload,
+  paperInches,
+  type PrintWorksheet,
+} from '../src/renderer/print-html'
+import { countPages, pageStarts } from '../src/renderer/print-scale'
+import type { EffectivePageSetup } from '../src/renderer/print-settings'
+import { buildPrintPages, type AreaMetrics } from '../src/web/print-pages'
+
+const PT = 96 / 72
+
+type Merge = { row: number; column: number; rows: number; columns: number }
+
+function worksheet(rows: number, merges: Merge[] = []): PrintWorksheet {
+  const value = (row: number, column: number) => `R${row + 1}C${column + 1}`
+  return {
+    getLastRow: () => rows - 1,
+    getLastColumn: () => 1,
+    getRowHeight: () => 20,
+    getColumnWidth: () => 100,
+    getMergedRanges: () =>
+      merges.map((merge) => ({
+        getRow: () => merge.row,
+        getColumn: () => merge.column,
+        getHeight: () => merge.rows,
+        getWidth: () => merge.columns,
+      })),
+    getRange: ((row: number, column: number, numRows: number = 1, numColumns: number = 1) => {
+      const grid = Array.from({ length: numRows }, (_, r) =>
+        Array.from({ length: numColumns }, (_, c) => value(row + r, column + c)),
+      )
+      return { getDisplayValues: () => grid, getValues: () => grid, getCellStyleData: () => null }
+    }) as PrintWorksheet['getRange'],
+  }
+}
+
+function setup(overrides: Partial<EffectivePageSetup> = {}): EffectivePageSetup {
+  return {
+    orientation: 'portrait',
+    paperSize: 9,
+    scale: 100,
+    fitToWidth: 0,
+    fitToHeight: 0,
+    fitToPage: false,
+    margins: { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 },
+    printGridlines: false,
+    printHeadings: false,
+    printAreas: [],
+    printTitles: null,
+    header: null,
+    footer: null,
+    firstPage: null,
+    evenPages: null,
+    headerFooterScaleWithDoc: true,
+    headerFooterPictures: [],
+    ...overrides,
+  }
+}
+
+/** jsdom has no layout: rows measure at their stated height (in pt). */
+function measure(area: HTMLElement): AreaMetrics {
+  const height = (row: HTMLTableRowElement) =>
+    Number(/height:([\d.]+)pt/.exec(row.getAttribute('style') ?? '')?.[1] ?? 0) * PT
+  const table = area.querySelector('table')!
+  let top = 0
+  for (const row of Array.from(table.tHead?.rows ?? [])) top += height(row)
+  const headPx = top
+  const rows = Array.from(table.tBodies[0]?.rows ?? []).map((row) => {
+    const box = { top, height: height(row) }
+    top += box.height
+    return box
+  })
+  return { headPx, rows, visuals: [] }
+}
+
+function pages(html: string): HTMLElement[] {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  return Array.from(doc.querySelectorAll<HTMLElement>('.sheet-page'))
+}
+
+function render(rows: number, overrides: Partial<EffectivePageSetup> = {}, merges: Merge[] = []) {
+  const request = buildSheetPrintPayload(
+    worksheet(rows, merges),
+    setup(overrides),
+    'Book.pdf',
+    'Data',
+  )
+  const source = new DOMParser().parseFromString(request.html, 'text/html')
+  return { request, pages: pages(buildPrintPages(source, request, measure)) }
+}
+
+describe('pageStarts', () => {
+  it('pageStarts breaks pages where countPages counts them', () => {
+    const area = { repeatedHeightPt: 30, rowHeightsPt: [100, 100, 40, 300, 10, 10, 120] }
+    for (const capacity of [100, 150, 250, 400, 1000]) {
+      const starts = pageStarts(area, capacity)
+      expect(starts[0]).toBe(0)
+      expect(starts.length, String(capacity)).toBe(countPages([area], capacity))
+    }
+    expect(pageStarts(area, 250)).toEqual([0, 2, 3, 4])
+    expect(pageStarts({ repeatedHeightPt: 0, rowHeightsPt: [] }, 100)).toEqual([0])
+  })
+})
+
+describe('buildPrintPages', () => {
+  it('print pages repeat the title rows on every page', () => {
+    // 20px rows; A4 portrait between 0.75in margins holds 978px: the title row and 47
+    // body rows a page
+    const { pages: printed } = render(100, { printTitles: '1:1' })
+    expect(printed.length).toBe(3)
+    for (const page of printed) {
+      expect(page.querySelector('thead')?.textContent).toContain('R1C1')
+    }
+    expect(printed[0]!.textContent).toContain('R2C1')
+    // the page body shows rows up to its own last one, not the next page's
+    const second = printed[1]!.querySelector('tbody')!.textContent
+    expect(second).not.toContain('R2C1')
+    expect(printed[2]!.textContent).toContain('R100C1')
+  })
+
+  it('a merge across a page break keeps its cells on the next page', () => {
+    // A46:A50 is merged; page 1 holds rows 1 to 48
+    const { pages: printed } = render(60, {}, [{ row: 45, column: 0, rows: 5, columns: 1 }])
+    expect(printed.length).toBe(2)
+    const second = printed[1]!
+    // the copy starts at the merge, slid up behind the (empty) head
+    const rows = Array.from(second.querySelectorAll('.area tbody tr'))
+    expect(rows[0]!.textContent).toBe('R46C1R46C2')
+    expect(rows[3]!.textContent).toBe('R49C2')
+    expect(second.querySelector<HTMLElement>('.area')!.style.top).toBe('-60px')
+    expect(second.querySelector('.sheet-page-clip')!.getAttribute('style')).toBe('height:240px')
+  })
+
+  it('print pages fill in the page number and page count', () => {
+    const { pages: printed } = render(100, { footer: { center: 'Page &P of &N' } })
+    expect(printed.length).toBe(3)
+    expect(printed.map((page) => page.querySelector('.sheet-page-footer')?.textContent)).toEqual([
+      'Page 1 of 3',
+      'Page 2 of 3',
+      'Page 3 of 3',
+    ])
+    expect(printed[0]!.querySelector('.sheet-page-header')).toBeNull()
+  })
+
+  it('first-page and even-page headers replace the default one', () => {
+    const { pages: printed } = render(100, {
+      header: { center: 'Odd' },
+      firstPage: { header: { center: 'First' }, footer: null },
+      evenPages: { header: { left: 'Even' }, footer: null },
+    })
+    expect(printed.map((page) => page.querySelector('.sheet-page-header')?.textContent)).toEqual([
+      'First',
+      'Even',
+      'Odd',
+    ])
+  })
+
+  it('paper size follows the orientation', () => {
+    expect(paperInches('A4', false)).toEqual({ width: 8.27, height: 11.69 })
+    expect(paperInches('A4', true)).toEqual({ width: 11.69, height: 8.27 })
+    expect(paperInches({ width: 5.5, height: 8.5 }, true)).toEqual({ width: 8.5, height: 5.5 })
+    const { pages: landscape } = render(10, { orientation: 'landscape' })
+    expect(landscape[0]!.getAttribute('style')).toContain('width:11.69in;height:8.27in')
+    const html = buildPrintPages(
+      new DOMParser().parseFromString(render(1).request.html, 'text/html'),
+      render(1).request,
+      measure,
+    )
+    expect(html).toContain('size:8.27in 11.69in')
+  })
+})

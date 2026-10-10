@@ -1389,4 +1389,8 @@ export const it = {
   appGoTo: 'Vai a',
   appInsertCells: 'Inserisci celle…',
   appDeleteCells: 'Elimina celle…',
+  appScreenshot: 'Schermata',
+  appMenuPrint: 'Stampa…',
+  appMenuExportPdf: 'Esporta PDF…',
+  appMenuExportCsv: 'Esporta CSV…',
 } satisfies Record<keyof typeof zh, string>
