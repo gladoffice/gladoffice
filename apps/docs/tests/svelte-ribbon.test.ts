@@ -238,19 +238,34 @@ it('scrolls a keyboard-focused tab into the narrow tab strip in both directions'
       scrolled.push([this.dataset.ribbonTab ?? null, options])
     },
   })
+  // jsdom's input-modality heuristic depends on earlier events; pin it per step.
+  let keyboard = false
+  const original = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+    this: Element,
+    selector: string,
+  ) {
+    if (selector !== ':focus-visible') return original.call(this, selector)
+    return keyboard && document.activeElement === this
+  })
   cleanups.push(() => {
     delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView
   })
+  const nearest = { block: 'nearest', inline: 'nearest' }
   for (const lang of ['en', 'ar'] as const) {
     const view = ui({ lang })
     scrolled.length = 0
     const tabs = [...view.target.querySelectorAll<HTMLElement>('[data-ribbon-tab]')]
     const last = tabs.at(-1)!.dataset.ribbonTab!
-    press('End', {}, view.tab('home'))
+    // Mouse focus must not scroll the tab away from the pointer.
+    keyboard = false
+    view.tab('insert').focus()
+    expect(scrolled).toEqual([])
+    keyboard = true
+    press('End', {}, view.tab('insert'))
     expect(document.activeElement).toBe(view.tab(last))
     press('Home', {}, view.tab(last))
     expect(document.activeElement).toBe(view.tab('home'))
-    const nearest = { block: 'nearest', inline: 'nearest' }
     expect(scrolled).toEqual([
       [last, nearest],
       ['home', nearest],
