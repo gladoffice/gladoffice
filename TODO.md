@@ -12,7 +12,9 @@
 
 - 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
 - [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
-- [ ] 真实实现缺口（进行中）：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、Office/PDF 附件提取、Code/Design/新 Slides 的 AI 接口。
+- [x] 真实实现缺口第一轮（已合入 `claude/dot-integration`，2026-10-10）：共享 AI 停靠面板与附件入口（Office/PDF/OCR 提取）、Docs writer 注入与草稿 Keep/Discard、Sheets 混合源/输出原子撤销（带校验的补偿）、AI 输出强保留与撤销、Code/Design/新 Slides 的 AI 接口（artboard 按需加载）、Docs 分页 PDF（`@gladoffice/pdf-text`：真实文字层、hb-subset 嵌字、链接）与逐页 PNG 导出、跨格式另存（Save as type 对话框）并接入真实 `@gladoffice/office-convert`（`available()` 探测，转换器未部署时 doc/odt/rtf 不出现）、清理旧 Docs React 根/Genspark 残留/无用依赖（-11,001 行）。
+  - 验证（合入 next 前）：`typecheck:all`、lint（0 错误/10 项已有警告）、英文与主题检查通过；`test:all` 除 3 个 artboard 测试在高负载下 5 s 超时外全部通过（单独重跑 432/432，`lazy.test.ts` 已改 30 s）；生产构建首屏 JS 64.9 KiB Brotli（多出约 5 KiB 是外壳侧 AI 通信模块，预算 150 KiB）；Chromium E2E 503 通过，3 个失败均已处理：页眉页脚单独重跑通过（负载），`docs-pdf-export` 关闭中导出被生产 service worker 预缓存绕过路由（测试修正后 4/4），`pdf-mobile` 手机可达性遍历 30–100 s（加 `test.slow()`，未改断言）。
+- [ ] 第二轮（进行中）：AI 停靠面板与旧 React AI 面板功能对齐（Docs/Sheets 一键预设、选区带指令发送、Svelte Ask AI 弹层、继续/复制/跳转链接、AI 修订开关），对齐后才切换按钮并删旧面板——绝不先删功能；转换进度保活（`claude/convert-keepalive`：转换在动时外壳 120 s 超时自动续期，已提交待合入）。
 - [ ] 长列表卡顿（用户反馈，经 a6 转达）：Docs 字体选择、样式与模板库，PDF 长文档页面缩略图与字体列表。先测（活跃渲染数、DOM 节点、滚动单步耗时），再按 a6 在 artboard 的做法处理：只渲染视口附近、字体预览滚动停下后再加载、`@font-face` 同帧批量写入。复用 a6 的 `nearView`（等它进 next）。
 - [ ] 窄屏（a6 在 390×844 探测）：Docs 编辑框横向溢出（scrollWidth 669），功能区标签与 Home 分组在屏幕外；PDF 功能区标签与工具在屏幕外。修好后把 docs/pdf 加进 `e2e/web/narrow.spec.ts` 的 EDITORS。
 - [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
