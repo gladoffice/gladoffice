@@ -115,4 +115,26 @@ describe('text box options', () => {
       shadow: { x: 4, y: 4, color: '#00000066' },
     })
   })
+
+  it('WordArt warps round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Warp' })
+    doc.pages[0]!.elements.push(
+      createText({
+        text: 'Arched',
+        autoHeight: false,
+        height: 300,
+        warp: { preset: 'textArchUp', adj: { adj: 10800000 } },
+      }),
+      createText({ y: 600, text: 'Inflated', warp: { preset: 'textInflate' } }),
+    )
+    const { bytes, back } = await roundTrip(doc)
+    expect(slideXml(bytes)).toContain(
+      '<a:prstTxWarp prst="textArchUp"><a:avLst><a:gd name="adj" fmla="val 10800000"/></a:avLst></a:prstTxWarp>',
+    )
+    expect(back[0]).toMatchObject({
+      warp: { preset: 'textArchUp', adj: { adj: 10800000 } },
+      autoHeight: false,
+    })
+    expect(back[1]!.warp).toEqual({ preset: 'textInflate' })
+  })
 })

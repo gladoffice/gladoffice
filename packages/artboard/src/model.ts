@@ -46,3 +46,4 @@ export {
   type CellBox,
 } from './utils/table'
 export { TEXTURES, textureFill, type TextureId } from './utils/textures'
+export { warpDrawn } from './text/warp'

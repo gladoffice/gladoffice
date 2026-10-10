@@ -396,6 +396,20 @@ function sanitizeExtras(doc: ArtboardDocument) {
           !(isFiniteNumber(el.lnSpcReduction) && el.lnSpcReduction >= 0 && el.lnSpcReduction < 1)
         )
           delete el.lnSpcReduction
+        const warp = el.warp as unknown as Record<string, unknown> | undefined
+        if (
+          warp !== undefined &&
+          !(
+            warp &&
+            typeof warp.preset === 'string' &&
+            /^text[A-Za-z0-9]{1,40}$/.test(warp.preset) &&
+            (warp.adj === undefined ||
+              (typeof warp.adj === 'object' &&
+                warp.adj !== null &&
+                Object.values(warp.adj).every(isFiniteNumber)))
+          )
+        )
+          delete el.warp
         // internal margins and Wrap text in shape
         const ins = el.insets as unknown as Record<string, unknown> | undefined
         if (

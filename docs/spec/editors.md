@@ -752,8 +752,17 @@ small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
   toolbar) restyles the selected boxes: the colour replaces the runs' own.
 - **PowerPoint:** the box's outline is every run's `<a:ln>` and its shadow the box's
   `outerShdw`, both ways (an outline all runs share imports as the box's).
+- **Text warp:** `TextElement.warp` (`preset`, PowerPoint's `prstTxWarp` name, and its
+  `adj`; schema 3). Arch up, arch down, circle (and their pour forms), wave 1, wave 2,
+  wave 4 and double wave draw the text along their line, stretched over it (an SVG
+  `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
+  shows the text unwarped. The envelope presets (inflate, deflate, chevron, triangle,
+  slant, fade, cascade, can, button…) draw the text unwarped (approx) and keep their
+  preset. `<a:prstTxWarp>` imports and exports both ways; a warped box keeps its size.
 - **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
 colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
+round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
+  `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
 round-trip through PowerPoint`.
 
 ### Shape Styles (new Slides P3)

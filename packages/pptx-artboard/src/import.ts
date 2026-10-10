@@ -11,6 +11,7 @@ import {
   NUMBER_STYLES,
   safeLinkUrl,
   uid,
+  warpDrawn,
   type ArtboardDocument,
   type BackgroundImage,
   type Effects,
@@ -513,7 +514,10 @@ function textElement(
   name?: string,
 ): TextElement | null {
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
-  if (body.txWarp || body.extrusion3d) note(ctx, 'text.layout', 'approx', name)
+  if (body.extrusion3d) note(ctx, 'text.layout', 'approx', name)
+  // WordArt warp: arches, circles and waves draw along their path, the rest unwarped
+  const warp = body.txWarp && body.txWarp.prst !== 'textNoShape' ? body.txWarp : undefined
+  if (warp && !warpDrawn(warp.prst)) note(ctx, 'text.warp', 'approx', name)
   // text direction and columns (schema 3)
   const vertical: TextElement['vertical'] =
     body.vert === 'vert'
@@ -609,6 +613,13 @@ function textElement(
       : {}),
     ...(listStyle ? { listStyle, ...listLook } : {}),
     ...(caps ? { textTransform: 'uppercase' as const } : {}),
+    ...(warp
+      ? {
+          warp: { preset: warp.prst, ...(warp.adj ? { adj: { ...warp.adj } } : {}) },
+          // a warped box's text fills the box
+          autoHeight: false,
+        }
+      : {}),
     ...(name ? { name } : {}),
   })
   // a text outline (WordArt) all the text shares is the box's

@@ -248,6 +248,8 @@ export interface TextElement extends ElementBase {
   autofit?: 'shrink'
   fontScale?: number
   lnSpcReduction?: number
+  /** WordArt's text warp (PowerPoint's `prstTxWarp` preset and its adjustments; schema 3) */
+  warp?: { preset: string; adj?: Record<string, number> }
   /** internal margins between the box and its text, px (schema 3); none when absent */
   insets?: { l: number; t: number; r: number; b: number }
   /** false: paragraphs stay on one line (PowerPoint's Wrap text in shape off; schema 3) */

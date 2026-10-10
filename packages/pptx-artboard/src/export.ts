@@ -609,6 +609,20 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
     setElementTextBodyProps(slide, added.id, {
       vert: el.vertical === 'stacked' ? 'wordArtVert' : el.vertical,
     })
+  // WordArt warp: <a:prstTxWarp> is the body's first child (before the autofit)
+  if (el.warp) {
+    const live = slide.elements.find((e) => e.id === added.id)
+    const adj = Object.entries(el.warp.adj ?? {})
+      .map(([k, v]) => `<a:gd name="${k}" fmla="val ${Math.round(v)}"/>`)
+      .join('')
+    const warp = `<a:prstTxWarp prst="${el.warp.preset}">${adj ? `<a:avLst>${adj}</a:avLst>` : '<a:avLst/>'}</a:prstTxWarp>`
+    if (live)
+      live.anchor.originalXml = live.anchor.originalXml.replace(
+        /<a:bodyPr\b([^>]*?)(\/?)>/,
+        (_m, attrs: string, empty: string) =>
+          empty ? `<a:bodyPr${attrs}>${warp}</a:bodyPr>` : `<a:bodyPr${attrs}>${warp}`,
+      )
+  }
   if ((el.columns ?? 1) > 1) {
     const live = slide.elements.find((e) => e.id === added.id)
     if (live)

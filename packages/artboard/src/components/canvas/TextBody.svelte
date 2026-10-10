@@ -17,6 +17,7 @@
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
   import { listMarker, markerCss } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
+  import { warpDrawn, warpLength, warpPath } from '../../text/warp'
 
   let { el }: { el: TextElement } = $props()
 
@@ -25,6 +26,10 @@
   /** the box as it draws: a shrinking box at its scale (the editor shows nominal sizes) */
   const view = $derived(editing ? el : fitted(el))
   const list = $derived(el.listStyle && el.listStyle !== 'none' ? el.listStyle : null)
+  /** WordArt warp: the text along its path (docs/spec/editors.md, WordArt) */
+  const warp = $derived(!editing && warpDrawn(el.warp?.preset) ? warpPath(view) : null)
+  const uid = $props.id()
+  const warpId = `oabw-${uid}`
   /** styled paragraphs (null for plain text, which renders as one string) */
   const paragraphs = $derived(view.paragraphs ? textParagraphs(view) : null)
   /** list rows: blank lines separate items without consuming a number */
@@ -296,6 +301,42 @@
     onpointerdown={(e) => e.stopPropagation()}
     onkeydown={onKeyDown}
   ></div>
+{:else if warp}
+  <svg
+    data-warp={el.warp?.preset}
+    viewBox="0 0 {el.width} {el.height}"
+    style:width="100%"
+    style:height="100%"
+    style:display="block"
+    style:overflow="visible"
+    style:filter={view.shadow
+      ? `drop-shadow(${view.shadow.x}px ${view.shadow.y}px ${view.shadow.blur}px ${view.shadow.color})`
+      : undefined}
+  >
+    <defs><path id={warpId} d={warp} /></defs>
+    <text
+      font-family="'{view.fontFamily}', sans-serif"
+      font-size={view.fontSize}
+      font-weight={view.fontWeight}
+      font-style={view.italic ? 'italic' : 'normal'}
+      fill={view.color}
+      stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
+      stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
+      paint-order="stroke"
+      ><textPath
+        href="#{warpId}"
+        textLength={warpLength(view) * 0.98}
+        lengthAdjust="spacingAndGlyphs"
+        >{#each textParagraphs(view) as p, i (i)}{#each p.runs as run, j (j)}{#if run.text}<tspan
+                fill={run.color}
+                font-weight={run.fontWeight}
+                font-style={run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal'}
+                >{(i > 0 && j === 0 ? ' ' : '') +
+                  (view.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text)}</tspan
+              >{/if}{/each}{/each}</textPath
+      ></text
+    >
+  </svg>
 {:else if list}
   <div bind:this={node} style={textCss(view)}>
     {#each rows as row, i (i)}<div style={row.para} style:display="flex">

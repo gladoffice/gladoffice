@@ -6,6 +6,7 @@ import { shapeGeometry } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
 import { fitted } from '../text/autofit'
+import { warpDrawn, warpLength, warpPath } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
@@ -438,9 +439,32 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     .join('')
 }
 
+/** WordArt warp: the text along its path, stretched over it */
+function warpSvg(el: TextElement, defs: Defs, d: string): string {
+  const id = defs.id()
+  defs.add(`<path id="${id}" d="${d}"/>`)
+  const spans = textParagraphs(el)
+    .flatMap((p, i) =>
+      p.runs
+        .filter((r) => r.text)
+        .map(
+          (r, j) =>
+            `<tspan${runAttrs(el, r)}>${esc((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, el.textTransform))}</tspan>`,
+        ),
+    )
+    .join('')
+  const stroke =
+    el.strokeWidth && el.strokeColor
+      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      : ''
+  return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${el.fontWeight}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+}
+
 function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
   // a shrinking box draws at its scale
   const el = fitted(box)
+  const warp = warpDrawn(el.warp?.preset) ? warpPath(el) : null
+  if (warp) return warpSvg(el, defs, warp)
   const lines = measure ? measure(el) : simpleLines(el)
   const anchor = measure
     ? 'start'
