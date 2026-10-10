@@ -32,10 +32,13 @@ export function inView(
 /**
  * Attachment that reports whether the node is within `rootMargin` of the viewport,
  * each time that changes: long lists render what is near the screen and drop the rest.
+ * A list that scrolls inside its own panel passes the panel as `root`: the margin only
+ * widens the root, never the panel's clip. A plain function of the node, so React effects
+ * can call it too.
  */
 export function nearView(
   onChange: (near: boolean) => void,
-  { rootMargin = '0px' } = {},
+  { rootMargin = '0px', root = null as Element | null } = {},
 ): Attachment {
   return (node) => {
     if (typeof IntersectionObserver === 'undefined') {
@@ -44,7 +47,7 @@ export function nearView(
     }
     const io = new IntersectionObserver(
       (entries) => onChange(entries.some((e) => e.isIntersecting)),
-      { rootMargin },
+      { root, rootMargin },
     )
     io.observe(node)
     return () => io.disconnect()

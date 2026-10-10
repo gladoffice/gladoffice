@@ -14,8 +14,9 @@
 - [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
 - [x] 真实实现缺口第一轮（已合入 `claude/dot-integration`，2026-10-10）：共享 AI 停靠面板与附件入口（Office/PDF/OCR 提取）、Docs writer 注入与草稿 Keep/Discard、Sheets 混合源/输出原子撤销（带校验的补偿）、AI 输出强保留与撤销、Code/Design/新 Slides 的 AI 接口（artboard 按需加载）、Docs 分页 PDF（`@gladoffice/pdf-text`：真实文字层、hb-subset 嵌字、链接）与逐页 PNG 导出、跨格式另存（Save as type 对话框）并接入真实 `@gladoffice/office-convert`（`available()` 探测，转换器未部署时 doc/odt/rtf 不出现）、清理旧 Docs React 根/Genspark 残留/无用依赖（-11,001 行）。
   - 验证（合入 next 前）：`typecheck:all`、lint（0 错误/10 项已有警告）、英文与主题检查通过；`test:all` 除 3 个 artboard 测试在高负载下 5 s 超时外全部通过（单独重跑 432/432，`lazy.test.ts` 已改 30 s）；生产构建首屏 JS 64.9 KiB Brotli（多出约 5 KiB 是外壳侧 AI 通信模块，预算 150 KiB）；Chromium E2E 503 通过，3 个失败均已处理：页眉页脚单独重跑通过（负载），`docs-pdf-export` 关闭中导出被生产 service worker 预缓存绕过路由（测试修正后 4/4），`pdf-mobile` 手机可达性遍历 30–100 s（加 `test.slow()`，未改断言）。
-- [ ] 第二轮（进行中）：AI 停靠面板与旧 React AI 面板功能对齐（Docs/Sheets 一键预设、选区带指令发送、Svelte Ask AI 弹层、继续/复制/跳转链接、AI 修订开关），对齐后才切换按钮并删旧面板——绝不先删功能；转换进度保活（`claude/convert-keepalive`：转换在动时外壳 120 s 超时自动续期，已提交待合入）。
-- [ ] 长列表卡顿（用户反馈，经 a6 转达）：Docs 字体选择、样式与模板库，PDF 长文档页面缩略图与字体列表。先测（活跃渲染数、DOM 节点、滚动单步耗时），再按 a6 在 artboard 的做法处理：只渲染视口附近、字体预览滚动停下后再加载、`@font-face` 同帧批量写入。复用 a6 的 `nearView`（等它进 next）。
+- [x] 第二轮（2026-10-11 合入 next）：AI 停靠栏与旧 React AI 面板功能对齐后删除旧面板（Docs/Sheets 一键预设、选区带指令发送、Svelte Ask AI 弹层、继续/复制/引用跳转、AI 修订开关、AI 合并附件工作簿），旧面板专用词条/样式清理；Docs/PDF 窄屏；长列表（Docs 字体列表、PDF 缩略图）；转换进度保活；移植原 Codex Sheets 对齐修复与测试。验证：`typecheck:all`、lint（0 错误）、英文/主题检查、各包单测全绿（负载下超时的 Docs 3 项、pptx-engine 2 项单独重跑通过；Docs 4,595、Sheets 3,300）、构建首屏 65.8 KiB Brotli、Chromium E2E 537 通过，唯一失败为 `convert.spec` 在无转换器构建上探测 manifest 时把 SPA 回落的 HTML 当 JSON（测试已修，按预期跳过）。
+- [x] 原 Codex 分支逐行核对（2026-10-10，用户要求「改动都 merge 进来不要丢」）：52 个 `codex/*` 分支按内容逐提交比对 Dot 最终树与整合分支——Docs/PDF 全部已整合（未命中的少量行是 Dot 后续改写或重排）；未整合的只有两组：① Sheets 对齐测试与 3 个修复（数据工具原子撤销、样式/合并历史、字体/边框历史保留公式）——正在移植（`claude/sheets-parity`）；② Slides 兼容模式浏览器桥接（打印、剪贴板、演示者、本地操作）——按此前「Slides 兼容桥停做」的决定不合入，原样保留在 `codex/slides-compat-bridge`、`codex/slides-compat-print`、`backup/codex-slides-compat-bridge-wip`。五个工作区里未提交/未跟踪的改动先存为 `backup/codex-*-wip` 分支（内容均已在整合分支，Sheets 图表对齐规格随 ① 移植），然后移除了全部 Codex worktree；分支都保留。
+- [ ] 长列表卡顿（用户反馈，经 a6 转达；分支 `claude/long-lists`）：已实测并修复——Docs 功能区字体菜单首开 4.8 s→≈0.1 s、Font 对话框字体列表首开 18 s→≈0.1 s（只给屏上的行预览字形，滚动停 150 ms 后才加载，离开的行回到界面字体）；PDF 320 页缩略图离开视口即释放画布（2x 下 75 屏后 186 个/61 MB→6 个/2 MB）。实测不慢、未改：Docs 样式库与样式窗格（300 个样式展开 35 ms）、Docs 无模板库、PDF 字体下拉（无字形预览，564 项开发版首开约 1 s）。Docs/PDF 没有逐个写 `@font-face` 的加载器，无需批量。已合入 next 并改用 `@gladoffice/ui/in-view`（给 `nearView` 加了可选 `root`，自己滚动的面板需要），本地副本已删除。剩余：外壳首页模板库（172 个活跃渲染、32k 节点、滚动 120–820 ms）由 a6 在 artboard 的修复解决，需随 next 合入后复测。守护测试 `e2e/web/long-lists.spec.ts`。
 - [ ] 窄屏（a6 在 390×844 探测）：Docs 编辑框横向溢出（scrollWidth 669），功能区标签与 Home 分组在屏幕外；PDF 功能区标签与工具在屏幕外。修好后把 docs/pdf 加进 `e2e/web/narrow.spec.ts` 的 EDITORS。
 - [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
 
@@ -65,8 +66,8 @@
   - [x] 转换器接口 `@gladoffice/office-convert`（2026-10-10）：`convert(bytes, from, to)`、`canConvert`、`ConverterUnavailableError`，按格式族选 Writer/Impress/Calc；Docs 那边（gladoffice-e7）照此接口接入。实际运行（worker、字体挂载）待下面两项决定后接
   - [x] 用户已决定（2026-10-10）：LibreOffice 的 WASM 拆成分片放 Pages（每片 < 25 MiB，按内容哈希命名，浏览器里拼回再编译）；整站开启跨源隔离（COOP same-origin + COEP require-corp）。见 `docs/HANDOVER.md` §4.13
   - [x] 整站 COOP/COEP（2026-10-10）：`_headers` 已加；编辑器改为接收外壳算好的实际主题（Firefox 隔离 frame 读不到系统深色模式）；`e2e/web/isolation.spec.ts`
-  - [x] LibreOffice 转换器接入（2026-10-10）：`tools/lo-wasm/runtime`（隐藏 frame、wasm 分片拼回、每种格式一个转换脚本）、`package.mjs`（分片 < 24 MiB，目录带内容哈希，`convert/manifest.json`）、`patches/no-dynamic-execution.patch`（不用 eval，符合 CSP）、`@gladoffice/office-convert` 默认 frame 运行器；`GLADOFFICE_CONVERT_DIR` 时构建把它复制进 dist（不进离线预缓存）。Chromium、WebKit 通过（`e2e/web/convert.spec.ts`）
-  - [ ] 转换器在 Firefox 里连续转换会内存不足（2026-10-10 实测）：每次转换开一个新的 LibreOffice（共享内存固定 1 GiB），Firefox 在框架移除后不释放这块内存，同一页面第 4 个文件就报 out of memory。修法：每个模块只开一个 LibreOffice 并反复使用（BroadcastChannel 把后续任务交给它，文件按任务编号命名，存完关闭文档），出错或长时间空闲才换新的。在此之前 `convert.spec` 在 Firefox 跳过
+  - [x] LibreOffice 转换器接入（2026-10-10）：`tools/lo-wasm/runtime`（隐藏 frame、wasm 分片拼回、每种格式一个转换脚本）、`package.mjs`（分片 < 24 MiB，目录带内容哈希，`convert/manifest.json`）、`patches/no-dynamic-execution.patch`（不用 eval，符合 CSP）、`@gladoffice/office-convert` 默认 frame 运行器；`GLADOFFICE_CONVERT_DIR` 时构建把它复制进 dist（不进离线预缓存）。三浏览器通过（`e2e/web/convert.spec.ts`）
+  - [x] 转换器在 Firefox 里连续转换会内存不足（2026-10-10 修复）：原来每个文件开一个新的 LibreOffice（共享内存固定 1 GiB），Firefox 在框架移除后不释放，同一页面第 4 个文件就报 out of memory。现在每个模块每个页面只开一个 LibreOffice 反复使用（BroadcastChannel 传任务，文件按任务编号命名，存完关闭文档），出错、无响应、取消或空闲 10 分钟才换新的；同一 LibreOffice 第二个文件约 1 秒。三浏览器连续 10 次转换通过（`convert.spec.ts`）
   - [ ] 转换器余项：~~Impress、Calc 的 ICU 裁剪~~（`tools/lo-wasm/trim-icu.sh`）；~~部署流程~~（不在 CI 里编译：在构建机上编译、裁剪、打包，`convert/` 作为发布附件保存，部署构建时设 `GLADOFFICE_CONVERT_DIR`，见 HANDOVER §4.13）；~~MPL-2.0 源码说明~~（每个模块文件夹带 `SOURCE.txt` 和 `patches/`）。剩：发布时由用户确认关于页里 LibreOffice 源码链接的措辞
   - [x] .pptx 保存移到 Worker（`pptx/pptxSaver.ts`，没有 Worker 或 Worker 出错时在页面里保存）；后台自动保存在拖动或编辑文字时推迟（`capture-state.ts`）
   - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and the new Slides, see `docs/spec/agent-editors.md`
@@ -187,13 +188,13 @@
 
 ### 阶段 6b 收口（`codex/6b-docs-ui`）
 
-- [x] 原生 Svelte 根组件、完整功能区/上下文页签、面板、对话框、菜单、打印及文档生命周期已接入；`docs-core` 无 React。旧 AI 界面独立保留至 9b。
+- [x] 原生 Svelte 根组件、完整功能区/上下文页签、面板、对话框、菜单、打印及文档生命周期已接入；`docs-core` 无 React。旧 AI 界面已由外壳 AI 停靠栏取代并删除（`claude/dock-parity`）。
 - [x] 比较、打印/HTML 导出/偏好设置/快捷键入口、编辑器缩放、Mac Editing、焦点/选区、粘贴/格式刷、保存取消及派生文档等回归已修复；现有断言保留。
 - [x] 最近完整基线 `8e4e4e75`：Docs 4438/4438、构建和产物检查通过（45.2 KiB Brotli）；表格/视图、图片导出及形状文字浏览器用例通过。`3518014f` 手机段落对话框 fr/de/ru/ar 4/4 通过。
 - [x] `a7a1d087` 修复左右环绕形状重开后被正文透明区域挡住点击：正式 Chromium 3/3，包含正常点击、左右保存重开、正文光标；相关 Docs 单测 113/113、文件路由 22/22，lint 和静态检查通过。
 - [ ] 最终里程碑：`a7a1d087` 运行时代码的构建/产物检查（45.2 KiB Brotli）、全仓类型/lint/静态检查及 Chromium 362/362 已通过，含 Docs 语言/布局 87/87；Firefox/WebKit 在同一产物验收中。先前暂停中断的检查不计通过。
 - [x] 旧 React 根组件清理（2026-10-10，`claude/cleanup`）：删除 `App.tsx`、备用 renderer 入口、55 个 React 适配组件和孤立 helper、`web/text-bridge.ts`，以及 `@tiptap/react` 等 5 个无人引用的依赖；不再为原 74 个 Test=none 项逐项补专门测试。
-- [ ] Docs/Sheets 旧 React AI 面板暂不能删：AI 停靠栏还缺一键预设（总结、润色、F7 改写、翻译、同义词、Sheets 检查/分析）、选区提问"立即发送"、回复内链接/继续/复制，且 Docs 队列仍由 React 选区提问弹窗产生。对照表和删除条件见 `docs/spec/docs-legacy-ai-boundary.md`。
+- [x] Docs/Sheets 旧 React AI 面板已删除（2026-10-10，`claude/dock-parity`）：一键预设（总结、润色、整理、F7 校对、批注/修订审阅、翻译、同义词、Sheets 检查/分析/翻译）、选区提问"立即发送"、原生 Svelte 选区提问弹窗、回复复制/继续/引用链接、"AI 编辑记为修订"开关都已在 AI 停靠栏实现；Docs 和 Sheets 的 AI 按钮都打开停靠栏。对照表见 `docs/spec/docs-legacy-ai-boundary.md`。新英文界面字符串（copyReply、copied、continue、incomplete、trackRevisions）需要 20 种语言翻译。
 - [ ] 6b 后接 Docs 格式入口：docm/dotx/dotm、txt/md/html；转换器就绪后接 doc/odt/rtf。已有 Markdown 会话、转换和工具复用，不重写。
 - [ ] 停止开发的成果保留：Slides 兼容桥分支 `codex/slides-compat-bridge`；Sheets 分支 `codex/sheets-parity-tests` 的 Goal Seek/Subtotal/分组及格式撤销修复可复用（截至 `8c782d80`，67 个工作簿用例通过），不继续覆盖率补齐。均未混入 Docs 产物。
 - [ ] 最新 `next@ea3b7d20` 已带入 Claude 的六处 lint 修复、Sheets 格式支持及新功能标准；合并版验收待完成。
@@ -220,12 +221,12 @@
 
 - [x] Sheets 的功能区（含图表设计上下文选项卡）、菜单、19 个对话框、状态栏、快速访问栏、Toast 改用 Svelte 5（`apps/sheets/src/chrome`）；Univer 和 iframe island 不变
 - [x] 一个命令注册表 `src/chrome/commands.ts` 驱动功能区、菜单和快捷键；对话框命令由 chrome 处理，其余交给原有的 `ribbon-actions.ts`
-- [x] `App.tsx` 保留为 React 控制器：每次渲染把快照发布到 Svelte store，AI 面板通过 portal 渲染进框架
+- [x] `App.tsx` 保留为 React 控制器：每次渲染把快照发布到 Svelte store；旧 AI 面板已删除，AI 在外壳停靠栏
 - [x] 删除 React 版 ExcelShell、ribbon-icons、对应对话框、开发用 renderer 入口；浏览器版里只会提示“不可用”的“屏幕截图”入口一并删除
 - [x] 新增 2 个界面字符串（数字格式、颜色选项），20 种语言由 Sonnet 子代理翻译，有键和占位符测试
-- [ ] 仍为 React：AI 面板和选区提问（阶段 9b）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
+- [ ] 仍为 React：选区提问弹窗（经停靠栏发送）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
 - [ ] Svelte 版 `ColorPicker`/`Dropdown`/`MenuSelect` 暂放在 `apps/sheets/src/chrome/controls`；阶段 6（Docs）需要时再移到 `packages/ui`
-- [x] `AiChatPanel` 不再跨应用引用 `apps/docs` 的 `GladOfficeMark`，改用 Sheets 自带的同一图标（2026-10-10）；面板本身因停靠栏缺口暂留，见 `docs/spec/docs-legacy-ai-boundary.md`
+- [x] `AiChatPanel` 及其图标副本已随旧面板删除（2026-10-10，`claude/dock-parity`）
 
 ## 阶段 6a 明细（分支 `phase-6a-docs-core`）
 

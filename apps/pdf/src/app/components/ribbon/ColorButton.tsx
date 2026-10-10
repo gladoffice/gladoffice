@@ -1,3 +1,4 @@
+// Modified by GladOffice: the hidden colour input stays inside the scrolling ribbon band.
 import { useId } from 'react';
 import clsx from 'clsx';
 
@@ -17,8 +18,10 @@ export function ColorButton({ label, value, onChange, disabled, testId }: ColorB
     <label
       htmlFor={id}
       title={label}
+      // `relative` keeps the visually hidden input inside the label, so the scrolling
+      // ribbon band contains it instead of widening the page (docs/spec/pdf-reading-ui.md).
       className={clsx(
-        'flex h-6 cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-1.5 text-[12px] text-slate-700',
+        'relative flex h-6 cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-1.5 text-[12px] text-slate-700',
         disabled && 'pointer-events-none opacity-50',
       )}
     >

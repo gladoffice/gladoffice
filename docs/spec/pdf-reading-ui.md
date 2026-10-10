@@ -33,6 +33,14 @@ collapse toggle remain outside that strip, so tab overflow cannot clip their
 menus or remove the exit controls. The command band's existing horizontal scroll
 and document canvas panning remain independent.
 
+No tab adds page-level horizontal scroll. Off-screen helpers inside the command
+band, such as the visually hidden native colour input of a colour button, are
+positioned inside their own control, so the band's scroller contains them instead
+of widening the frame. At 390x844 and 320x640, in light and dark and in LTR and
+RTL, every tab and top-level command is visible or inside a horizontal scroller
+that keyboard focus and `scrollIntoView` bring on screen; the desktop layout is
+unchanged.
+
 - `PDF sidebar resize is keyboard accessible, clamped and restored after reopen`
 - `PDF sidebar pointer cancellation restores width and releases its capture`
 - `PDF narrow bookmark toolbar retains every action without changing the outline`
@@ -40,6 +48,8 @@ and document canvas panning remain independent.
 - `PDF active-tab click collapses and restores the ribbon without losing its command state`
 - `PDF ribbon isolates scrolling tabs from File and collapse controls`
 - `PDF phone tabs and command groups remain reachable before and after resize`
+- `PDF phone ribbon keeps every tab and top-level control reachable without page scroll`
+- `pdf fits a phone and its File menu opens inside the window`
 
 ## Narrow properties layout
 
@@ -117,6 +127,19 @@ replace the last captured visible position.
 - `PDF keyboard navigation respects form, editor, dialog and button ownership`
 - `PDF reading position survives save and clamps page changes with bounded storage`
 - `PDF Save As reading restore preserves custom zoom and fractional scroll from fresh frame defaults`
+
+## Long documents: page thumbnails
+
+A page thumbnail holds a live render only while it is within 300 CSS pixels of
+the visible part of the Pages panel. When it scrolls farther away its pending
+render is cancelled and its canvas is released back to an empty, correctly sized
+placeholder; scrolling back renders it again through the shared render queue.
+The panel's height, order, selection, drag and context-menu behaviour do not
+change. Before this, every thumbnail passed kept its bitmap: 186 live canvases
+(61 MB) after 75 screens of a 320-page document at 2x; now 6 (2 MB).
+
+- `PDF thumbnail releases its render when it leaves the viewport and renders again on return`
+- `PDF page thumbnails keep live renders near the viewport on a 320-page document`
 
 ## Canceled stage pointer gestures
 

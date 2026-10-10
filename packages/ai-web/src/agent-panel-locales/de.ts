@@ -52,4 +52,9 @@ export default {
   toolFailed: 'Werkzeug fehlgeschlagen',
   keyboardHint: 'Enter zum Senden · Shift+Enter für eine neue Zeile · Esc zum Stoppen',
   noSaveNote: 'KI-Änderungen werden nicht automatisch gespeichert.',
+  copyReply: 'Antwort kopieren',
+  copied: 'Kopiert',
+  continue: 'Fortsetzen',
+  incomplete: 'Die Antwort wurde vor ihrem Abschluss abgebrochen.',
+  trackRevisions: 'KI-Bearbeitungen als Änderungen nachverfolgen',
 } satisfies AgentPanelStrings

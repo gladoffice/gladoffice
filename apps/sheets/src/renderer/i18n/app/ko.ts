@@ -1245,7 +1245,6 @@ export const ko = {
   appTranslate: '번역',
   appGroupLanguage: '언어',
   appTranslateTitle: 'AI로 선택 영역 번역',
-  appTranslatePrompt: '선택한 범위의 텍스트를 {language}로 번역하여 원래 셀에 다시 써 주세요.',
   appNewCommentDetail: '추가 또는 편집',
   appDeleteLabel: '삭제',
   appNoteAtSelection: '선택 위치의 노트',

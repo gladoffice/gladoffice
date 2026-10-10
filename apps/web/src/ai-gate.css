@@ -29,8 +29,3 @@
   ) {
   display: none !important;
 }
-
-/* Sheets reserves the first grid column for its AI pane. */
-:root[data-gladoffice-ai='off'] .sheet-body {
-  grid-template-columns: minmax(0, 1fr) !important;
-}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { AgentTrackPort, AgentTrackState } from '@gladoffice/platform'
 import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
 import type { AgentPanelStrings } from './agent-panel-strings'
 import {
@@ -13,6 +14,10 @@ import type {
   AgentPanelEditQueueSnapshot,
   AgentPanelPreparedBatch,
 } from './agent-panel-queue'
+
+/** Model-facing instruction behind the dock's Continue; the transcript shows its label. */
+export const AGENT_CONTINUE_INSTRUCTION =
+  'Continue the current task using the existing conversation and document state. Finish only the outstanding work. Do not repeat edits or steps that are already complete.'
 
 export interface AgentPanelQueueItem {
   id: string
@@ -42,6 +47,8 @@ export interface AgentPanelModelOptions {
   releaseSelection?: (selectionId: string) => void
   /** The session's opt-in to on-device text recognition for attachments; off at first. */
   ocr?: { set(enabled: boolean): void }
+  /** The editor's "Track AI edits as revisions" state (Docs). */
+  track?: AgentTrackPort
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -67,6 +74,8 @@ export interface AgentPanelSnapshot {
   ocrEnabled: boolean
   /** Why the last attachment failed, when it was a registry refusal. */
   attachmentError: AgentAttachmentErrorCode | null
+  /** The editor's track state; null when the editor offers no toggle. */
+  track: AgentTrackState | null
 }
 export interface AgentPanelProps {
   model: AgentPanelModel
@@ -81,6 +90,8 @@ export interface AgentPanelProps {
   focusRequest?: number
   spellcheck?: boolean
   onClose?: () => void
+  /** Follow a trusted citation link (docnav:// or sheetnav://) in the tab's editor. */
+  onNavigate?: (href: string) => void
 }
 
 type SendInput = Parameters<AgentSession['send']>[0]
@@ -88,6 +99,24 @@ const cloneAttachment = (item: AgentSessionAttachment): AgentSessionAttachment =
   ...item,
   ...(item.image ? { image: { ...item.image } } : {}),
 })
+export type AgentReplySegment = { text: string } | { label: string; href: string }
+/**
+ * Split an answer into plain text and trusted citation links, `[label](docnav://block/N)`
+ * (Docs) or `[label](sheetnav://Sheet!A1)` (Sheets). Everything else stays text.
+ */
+export function agentReplySegments(text: string): AgentReplySegment[] {
+  const segments: AgentReplySegment[] = []
+  const link =
+    /\[([^\]\n]{1,200})\]\(((?:docnav:\/\/block\/\d{1,6})|(?:sheetnav:\/\/[^)\s]{1,200}))\)/g
+  let last = 0
+  for (const match of text.matchAll(link)) {
+    if (match.index > last) segments.push({ text: text.slice(last, match.index) })
+    segments.push({ label: match[1]!, href: match[2]! })
+    last = match.index + match[0].length
+  }
+  if (last < text.length) segments.push({ text: text.slice(last) })
+  return segments
+}
 export function agentPanelBusy(status: AgentSessionSnapshot['status']): boolean {
   return ['preparing', 'running', 'stopping', 'indeterminate'].includes(status)
 }
@@ -116,6 +145,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     canOcr: !!options.ocr,
     ocrEnabled: false,
     attachmentError: null,
+    track: options.track?.snapshot ?? null,
   }
   const listeners = new Set<(snapshot: AgentPanelSnapshot) => void>()
   let actionGeneration = 0
@@ -191,6 +221,9 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   })
   const unsubscribeQueue = options.editQueue?.port.subscribe((snapshot) => {
     emit({ editQueue: snapshot })
+  })
+  const unsubscribeTrack = options.track?.subscribe((track) => {
+    emit({ track: { ...track } })
   })
   const release = (items: readonly AgentPanelQueueItem[]) => {
     for (const item of items) {
@@ -278,6 +311,11 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       options.ocr.set(enabled)
       emit({ ocrEnabled: enabled, attachmentError: null })
     },
+    /** The user's per-tab choice; a forcing document keeps tracking on. */
+    setTrack(track: boolean) {
+      if (state.disposed || !options.track || (state.track?.forced && !track)) return
+      options.track.set(track)
+    },
     removeAttachment(id: string) {
       attachmentVersion++
       emit({ attachments: state.attachments.filter((item) => item.id !== id) })
@@ -310,12 +348,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       }
     },
     /** One atomic composer update after the trusted launcher validates its capture. */
-    composeLaunch(input: { selection?: AgentPanelQueueItem; preset?: AgentPanelPreset }): boolean {
+    composeLaunch(input: { selection?: AgentPanelQueueItem; draft?: string }): boolean {
       if (queueBlocked() || state.preparingAttachments || !state.session.access.available)
         return false
       const selection = input.selection
       if (selection && (!selection.id || !selection.selectionId)) return false
-      if (input.preset) draftVersion++
+      if (input.draft !== undefined) draftVersion++
       emit({
         ...(selection
           ? {
@@ -323,7 +361,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
               activeId: selection.id,
             }
           : { activeId: null }),
-        ...(input.preset ? { draft: input.preset.prompt } : {}),
+        ...(input.draft !== undefined ? { draft: input.draft } : {}),
         notice: null,
       })
       return true
@@ -501,6 +539,29 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         })
       }
     },
+    /** Finish an answer that stopped at its turn or output limit; the user chose it. */
+    async continueRun(displayText: string) {
+      if (
+        state.disposed ||
+        state.submitting ||
+        state.queuePending ||
+        state.undoPending ||
+        !state.session.incomplete ||
+        !state.session.access.available ||
+        agentPanelBusy(state.session.status) ||
+        state.session.status === 'disposed'
+      )
+        return
+      emit({ submitting: true, notice: null })
+      try {
+        const result = await session.send({ text: AGENT_CONTINUE_INSTRUCTION, displayText })
+        if (!result.accepted) emit({ notice: 'requestFailed' })
+      } catch {
+        emit({ notice: 'requestFailed' })
+      } finally {
+        emit({ submitting: false })
+      }
+    },
     restoreLastRequest() {
       if (!lastRequest || agentPanelBusy(state.session.status) || state.submitting) return
       draftVersion++
@@ -603,6 +664,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       actionGeneration++
       unsubscribe()
       unsubscribeQueue?.()
+      unsubscribeTrack?.()
       attachmentTask++
       pending = null
       lastRequest = null

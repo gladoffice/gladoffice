@@ -213,7 +213,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         send({
           type: 'serialized',
           requestId: data.requestId,
-          file: await captureEditor(handle, data),
+          file: await captureEditor(handle, data, () =>
+            send({ type: 'capture-progress', requestId: data.requestId }),
+          ),
         })
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))

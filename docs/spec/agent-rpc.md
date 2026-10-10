@@ -139,4 +139,3 @@ write ends. Acceptance: `agent RPC extends only matching pending
 acknowledgements and still times out after liveness stops`, `writer host keeps
 the pending write call alive only while a write is active`, `writer liveness
 extends only the pending write_document acknowledgement`.
-

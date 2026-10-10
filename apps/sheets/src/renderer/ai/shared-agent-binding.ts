@@ -20,8 +20,18 @@ export interface SheetsAgentBinding {
   reserveOutput(): Reply<EditorOutputReservation>
   /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
   releaseSelection(selectionId: string): void
-  /** Trusted controller hook. Launching alone never begins an AI run. */
-  launch(options?: { selection?: FrozenSelection | null; presetId?: string }): boolean
+  /** EditorHandle.navigateAgentLink: follow a citation through the registered App handler. */
+  navigate(href: string): void
+  setNavigator(navigate: ((href: string) => void) | null): void
+  /**
+   * Trusted controller hook for an explicit user action: compose, a trusted preset
+   * (`send-preset`) or a typed instruction (`send`, Ask AI). Never both.
+   */
+  launch(options?: {
+    selection?: FrozenSelection | null
+    presetId?: string
+    instruction?: string
+  }): boolean
   dispose(): void
 }
 /** Stable mount handle while React starts/stops the real workbook controller. */
@@ -30,6 +40,7 @@ export function createSheetsAgentBinding(
   host?: AgentHostPort,
 ): SheetsAgentBinding {
   let controller: SheetsAgentSurface | null = null
+  let navigator: ((href: string) => void) | null = null
   let disposed = false
   let access: AgentAccess = { generation: 0, available: false }
   const outputLocks = new Set<EditorOutputReservation>()
@@ -97,6 +108,17 @@ export function createSheetsAgentBinding(
     releaseSelection(selectionId) {
       if (!disposed) controller?.releaseSelection(selectionId)
     },
+    navigate(href) {
+      if (disposed || typeof href !== 'string') return
+      try {
+        navigator?.(href)
+      } catch {
+        /* The App reports its own Go To errors. */
+      }
+    },
+    setNavigator(next) {
+      navigator = disposed ? null : next
+    },
     reserveOutput() {
       if (disposed || !controller) return unavailable()
       const reserved = controller.reserveOutput?.() ?? {
@@ -116,19 +138,24 @@ export function createSheetsAgentBinding(
     },
     launch(options = {}) {
       if (!host || !controller || disposed) return false
+      const instruction = options.instruction?.trim()
+      if (instruction !== undefined && (!instruction || options.presetId)) return false
+      // 'invalid' means nothing is selected: the action applies to the sheet.
       const selection = controller.captureSelection(options.selection)
-      if (!selection.ok) return false
+      if (!selection.ok && selection.code !== 'invalid') return false
       host.requestAgent({
         sessionId,
         requestId: crypto.randomUUID(),
-        selectionId: selection.value.selectionId,
+        ...(selection.ok ? { selectionId: selection.value.selectionId } : {}),
         ...(options.presetId ? { presetId: options.presetId } : {}),
-        intent: options.presetId ? 'send-preset' : 'compose',
+        ...(instruction ? { instruction } : {}),
+        intent: options.presetId ? 'send-preset' : instruction ? 'send' : 'compose',
       })
       return true
     },
     dispose() {
       disposed = true
+      navigator = null
       releaseOutputs()
       controller?.dispose()
       controller = null

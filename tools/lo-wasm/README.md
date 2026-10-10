@@ -37,8 +37,9 @@ GLADOFFICE_CONVERT_DIR=$PWD/out/convert npm run build:web
 
 Each module goes into `convert/<module>.<hash>/`: the wasm in parts under 24 MiB (Cloudflare
 Pages serves files up to 25 MiB), the trimmed data file, `runner.html`/`runner.js` (the
-hidden converter frame `packages/office-convert` opens) and one `convert-<format>.js` per
-target format. It also carries LibreOffice's licence files and `SOURCE.txt` with
+hidden converter frame `packages/office-convert` opens, one per module and page) and
+`convert.js`, which runs on LibreOffice's main thread and converts each job the frame
+passes it over a BroadcastChannel (the export filter comes with the job). It also carries LibreOffice's licence files and `SOURCE.txt` with
 `patches/`: MPL-2.0 asks that whoever receives the program can get its source, so the
 folder names the LibreOffice commit built and holds our changes to it.
 `convert/manifest.json` lists the modules.

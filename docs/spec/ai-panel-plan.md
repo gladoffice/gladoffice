@@ -103,15 +103,15 @@ translations require the mandated translation agent, not the coordinator.
 
 ## React deletion boundaries
 
-- **Docs:** after replacement, delete `renderer/ai/AiPanel.tsx`,
-  `renderer/ai/EditQueueCard.tsx`, `renderer/components/AiAskPopover.tsx`,
-  `renderer/components/legacy-ai-surfaces.tsx` and
-  `web-svelte/LegacyAiSurfaces.svelte`; remove the corresponding snippets from
-  `BrowserDocs.svelte`. Delete React locale/icon/brand helpers only after their
-  final imports vanish. Retain `docs-core/ai` operations and native queue state.
-- **Sheets:** remove `renderer/ai/AiChatPanel.tsx`, `AiSelectionAsk.tsx` and their
-  AI-only state/effects in `renderer/App.tsx` after the shared session takes over.
-  Its React controller/Univer integration and unrelated floating panels remain.
+- **Docs (done, 2026-10-10):** `AiPanel.tsx`, `EditQueueCard.tsx`, the React
+  `AiAskPopover.tsx`, `legacy-ai-surfaces.tsx` and `LegacyAiSurfaces.svelte` are
+  deleted; the Ask AI popover is native Svelte (`web-svelte/AiAskPopover.svelte`)
+  and every AI button opens the shell dock. `docs-core/ai` operations and native
+  queue state remain. Parity record: docs/spec/docs-legacy-ai-boundary.md.
+- **Sheets (done, 2026-10-10):** `AiChatPanel.tsx` and its private loop are
+  deleted; the ribbon opens the dock and AI workbook merging is the dock tool
+  `merge_attached_workbooks`. `AiSelectionAsk.tsx` stays React inside the React
+  controller and sends through the dock.
 - **Compatibility Slides:** remove `renderer/ai/AiPanel.tsx`, `EditQueueCard.tsx`
   and `renderer/components/AiAskPopover.tsx` after extracting their non-UI writer,
   queue, generation and QC responsibilities. Keep the compatibility React editor

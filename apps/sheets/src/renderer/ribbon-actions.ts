@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and atomic style/merge undo.
 /**
  * The ribbon command dispatcher. Extracted from App.tsx; the App component
  * passes a RibbonCommandContext built fresh per call so refs and state never
@@ -21,7 +21,7 @@ import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.type
 import { SET_ROW_IS_AUTO_HEIGHT_COMMAND } from './autofit-multi-row'
 import { fullColumnSpans, fullRowSpans } from './autofit-selection'
 import { applyFormatPainterClick } from './format-painter'
-import { nextSheetName } from './op-executor'
+import { beginUndoBatch, nextSheetName } from './op-executor'
 import {
   transposeChartSeries,
   type ChartSeriesVisualState,
@@ -1077,7 +1077,12 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       ctx.setMessage(t('appSelectCellsFirst'))
       return
     }
-    for (const patch of presets) applyFormatPatchToRange(range, patch)
+    const undoBatch = beginUndoBatch(runtime, { userAction: true })
+    try {
+      for (const patch of presets) applyFormatPatchToRange(range, patch)
+    } finally {
+      undoBatch.settle()
+    }
     ctx.setMessage(t('appCellStyleApplied'))
     return
   }
@@ -1430,13 +1435,18 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
           void ctx.runOps(ops, t('appAppliedToSelection'))
           return
         }
-        if (argument === 'unmerge') {
-          range.breakApart()
-        } else if (argument === 'across') {
-          range.mergeAcross()
-        } else {
-          range.merge()
-          if (argument === 'center') range.setHorizontalAlignment('center')
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          if (argument === 'unmerge') {
+            range.breakApart()
+          } else if (argument === 'across') {
+            range.mergeAcross()
+          } else {
+            range.merge()
+            if (argument === 'center') range.setHorizontalAlignment('center')
+          }
+        } finally {
+          undoBatch.settle()
         }
         break
       }
@@ -1458,9 +1468,14 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
             ? stepFontSize(range.getFontSize() ?? 11, argument === '-1' ? -1 : 1)
             : Number(argument)
         const undoTopBefore = topUndoElement(runtime)
-        range.setFontSize(sizePt)
-        if (Number.isFinite(sizePt) && sizePt > 0 && sizePt <= 409) {
-          recordFullHeightColumnStyle({ fontSize: sizePt }, undoTopBefore)
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          range.setFontSize(sizePt)
+          if (Number.isFinite(sizePt) && sizePt > 0 && sizePt <= 409) {
+            recordFullHeightColumnStyle({ fontSize: sizePt }, undoTopBefore)
+          }
+        } finally {
+          undoBatch.settle()
         }
         break
       }
@@ -1489,11 +1504,17 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         }
         break
       }
-      case 'font-color':
+      case 'font-color': {
         // 'auto' clears the explicit color back to the default (Excel's
         // Automatic); null is the documented reset, same as setBackground
-        range.setFontColor((argument === 'auto' ? null : argument) as unknown as string)
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          range.setFontColor((argument === 'auto' ? null : argument) as unknown as string)
+        } finally {
+          undoBatch.settle()
+        }
         break
+      }
       case 'sort': {
         if (range.getHeight() < 2) {
           ctx.setMessage(t('appSortSelectRows'))
@@ -1854,11 +1875,16 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         const borderStyle =
           BORDER_LINE_STYLE_TYPES[stylePart] ??
           (argument === 'thick-outer' ? BorderStyleTypes.MEDIUM : BorderStyleTypes.THIN)
-        range.setBorder(
-          type,
-          borderStyle,
-          /^#[0-9a-fA-F]{6}$/.test(colorPart) ? colorPart : '#000000',
-        )
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          range.setBorder(
+            type,
+            borderStyle,
+            /^#[0-9a-fA-F]{6}$/.test(colorPart) ? colorPart : '#000000',
+          )
+        } finally {
+          undoBatch.settle()
+        }
         break
       }
       default:

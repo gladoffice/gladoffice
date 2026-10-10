@@ -48,4 +48,9 @@ export default {
   toolFailed: 'टूल विफल हुआ',
   keyboardHint: 'भेजने के लिए Enter · नई पंक्ति के लिए Shift+Enter · रोकने के लिए Esc',
   noSaveNote: 'AI के बदलाव अपने-आप सहेजे नहीं जाते।',
+  copyReply: 'उत्तर कॉपी करें',
+  copied: 'कॉपी किया गया',
+  continue: 'जारी रखें',
+  incomplete: 'उत्तर पूरा होने से पहले ही रुक गया।',
+  trackRevisions: 'AI के संपादनों को परिवर्तन के रूप में ट्रैक करें',
 } satisfies AgentPanelStrings

@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice: compose the migrated Docs Svelte interface around the native document controller. -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte'
+  import { untrack } from 'svelte'
+  import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
+  import AiAskPopover from './AiAskPopover.svelte'
   import type { Lang } from '@gladoffice/i18n'
   import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
   import type { DocsWebHost } from '../web/host'
@@ -64,8 +66,6 @@
     active = true,
     markdown = false,
     legacyWindowBridge = false,
-    aiPanel,
-    aiAsk,
   }: {
     host: DesktopApi
     webHost?: DocsWebHost
@@ -75,8 +75,6 @@
     active?: boolean
     markdown?: boolean
     legacyWindowBridge?: boolean
-    aiPanel?: Snippet<[DocumentController]>
-    aiAsk?: Snippet<[DocumentController]>
   } = $props()
   let root: HTMLDivElement
   const vm = createDocumentController({
@@ -239,7 +237,6 @@
     docDefaults={vm.doc?.parsed.docDefaults}
     documentListPresets={vm.documentLists}
     recentListPresets={vm.recentLists}
-    showAi={vm.showAi}
     section={vm.sections[vm.activeSection]?.settings ?? vm.section}
     tableGridlines={vm.tableGridlines}
     activeSection={vm.sections.length > 1 ? vm.activeSection : null}
@@ -321,9 +318,6 @@
       onInsertImage={markdownImage}
     />{/if}
   <div class="app-main">
-    {#if vm.doc && aiAvailable && aiPanel}<div class={`ai-dock${vm.showAi ? '' : ' collapsed'}`}>
-        {#key vm.aiPanelKey}{@render aiPanel(vm)}{/key}
-      </div>{/if}
     <div class="app-content">
       <div class={vm.workspaceClass}>
         {#if vm.doc && vm.showFind}<Find
@@ -347,9 +341,16 @@
             pageInfo={vm.pageInfo}
             onClose={vm.closeNav}
             {lang}
-          />{/if}{#if vm.doc && aiAvailable && aiAsk}{@render aiAsk(
-            vm,
-          )}{/if}{#if vm.doc}<PasteOptions editor={editorIdentity} {lang} />{/if}
+          />{/if}{#if vm.doc && aiAvailable}{#key vm.aiPanelKey}<AiAskPopover
+              editor={editorIdentity}
+              {lang}
+              queueFull={vm.editQueue.length >= EDIT_QUEUE_MAX}
+              getItem={vm.getQueueItem}
+              onSendNow={vm.askSendNow}
+              onQueueAdd={vm.queueAdd}
+              onQueueUpdate={vm.queueUpdate}
+              onQueueRemove={vm.queueRemove}
+            />{/key}{/if}{#if vm.doc}<PasteOptions editor={editorIdentity} {lang} />{/if}
         <div class="editor-area">
           <main
             class={`editor-scroll${vm.imageDragOver ? ' image-drop-target' : ''}${vm.doc ? '' : ' start-screen-host'}`}

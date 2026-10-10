@@ -2,6 +2,7 @@
 import type {
   AgentEditQueuePort,
   AgentHostPort,
+  AgentTrackPort,
   AgentSurface,
   AgentWriterPort,
   Reply,
@@ -80,6 +81,11 @@ export interface EditorSaveOptions {
   background?: boolean
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
+  /**
+   * A slow step (a format conversion downloading, starting or running) is still moving;
+   * each call restarts the shell's capture timeout, so only a stalled save times out.
+   */
+  onProgress?(): void
 }
 
 /** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */
@@ -110,6 +116,10 @@ export interface EditorHandle {
   readonly agentQueue?: AgentEditQueuePort
   /** Drop one captured agent selection the shell no longer holds; unknown IDs are ignored. */
   releaseAgentSelection?(selectionId: string): void
+  /** Follow a citation link from an agent answer (docnav:// or sheetnav://); others are ignored. */
+  navigateAgentLink?(href: string): void
+  /** Whether AI edits become tracked revisions (Docs). */
+  readonly agentTrack?: AgentTrackPort
   save(options?: EditorSaveOptions): Promise<OfficeFile>
   /** The formats Save As offers, the current one included; omitted = only the current one. */
   saveFormats?(): SaveFormat[]

@@ -145,7 +145,10 @@ export interface AgentSurface {
 export interface AgentLaunchRequest extends Request {
   selectionId?: string
   presetId?: string
-  intent: 'compose' | 'send-preset'
+  /** Text the user typed in an editor popover (1 to 4,096 characters); never with a preset. */
+  instruction?: string
+  /** `compose` fills the composer; `send-preset` and `send` send at once. */
+  intent: 'compose' | 'send-preset' | 'send'
 }
 export interface AgentOutputRequest extends RunRequest {
   operationId: string
@@ -171,8 +174,22 @@ export interface AgentOutputUndoResult {
   undoneReceiptIds: string[]
 }
 /** Optional shell-injected port; never expose the full file platform to a tool. */
+/** One file the user attached to this run, read by an executing editor tool. */
+export interface AgentAttachmentRequest extends RunRequest {
+  operationId: string
+  /** An ID from the run's `BeginRequest.attachmentIds`. */
+  attachmentId: string
+  /** Lower-case extensions the tool accepts; any other file is refused unread. */
+  accept: string[]
+}
+export interface AgentAttachmentFile {
+  name: string
+  bytes: Uint8Array
+}
 export interface AgentHostPort {
   requestAgent(request: AgentLaunchRequest): void
+  /** Bytes of a run attachment, only while one of that run's operations executes. */
+  readAttachment?(request: AgentAttachmentRequest): Promise<Reply<AgentAttachmentFile>>
   publishOutput(request: AgentOutputRequest): Promise<Reply<AgentOutputReceipt>>
   /** Optimistic preflight; commit must recheck every target before removing any. */
   prepareOutputUndo(request: AgentOutputUndoRequest): Promise<Reply<AgentOutputUndoReservation>>
@@ -219,6 +236,21 @@ export interface AgentEditQueuePort {
   consume(batchId: string): void | Promise<void>
   /** Release the temporary capture after rejection or run settlement, never while it is active. */
   releaseBatch(batchId: string): void | Promise<void>
+}
+
+/** Whether AI edits become tracked revisions: the document's mode unless the user overrides it. */
+export interface AgentTrackState {
+  /** Effective: AI edits are recorded as revisions. */
+  track: boolean
+  /** The document forces tracking (protection); an override cannot turn it off. */
+  forced: boolean
+}
+/** An editor's "Track AI edits as revisions" choice, driven by the shared agent panel. */
+export interface AgentTrackPort {
+  readonly snapshot: AgentTrackState
+  subscribe(listener: (snapshot: AgentTrackState) => void): () => void
+  /** A user override for this mount; `null` follows the document's Track Changes mode again. */
+  set(track: boolean | null): void
 }
 
 /** Bounded long-form writer plan; the shell adds the language, provider and model. */

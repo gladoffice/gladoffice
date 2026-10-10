@@ -49,4 +49,9 @@ export default {
   toolFailed: 'La herramienta falló',
   keyboardHint: 'Enter para enviar · Shift+Enter para una nueva línea · Esc para detener',
   noSaveNote: 'Los cambios de la IA no se guardan automáticamente.',
+  copyReply: 'Copiar respuesta',
+  copied: 'Copiado',
+  continue: 'Continuar',
+  incomplete: 'La respuesta se detuvo antes de terminar.',
+  trackRevisions: 'Registrar las ediciones de la IA con control de cambios',
 } satisfies AgentPanelStrings

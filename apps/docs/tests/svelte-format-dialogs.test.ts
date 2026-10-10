@@ -489,6 +489,59 @@ it('Svelte format dropdowns retain keyboard navigation and local Escape dismissa
   expect(document.activeElement).toBe(launcher)
 })
 
+it('Svelte dropdown previews option faces only for rows on screen after the list rests', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const observers: { node: Element; callback: IntersectionObserverCallback }[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe(node: Element) {
+        observers.push({ node, callback: this.callback })
+      }
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const report = (node: Element, isIntersecting: boolean) => {
+    for (const o of observers.filter((o) => o.node === node))
+      o.callback([{ isIntersecting, target: node } as IntersectionObserverEntry], {} as never)
+  }
+  const previewFamily = vi.fn((name: string) => `'${name}'`)
+  try {
+    const view = render(Dropdown, {
+      value: 'Arial',
+      options: ['Arial', 'Georgia', 'Verdana'].map((name) => ({ value: name, label: name })),
+      ariaLabel: 'Font',
+      onPick: vi.fn(),
+      previewFamily,
+    })
+    click(view.target.querySelector('button')!)
+    const row = (name: string) =>
+      view.target.querySelector<HTMLElement>(`.gs-dd-item[data-value="${name}"]`)!
+    report(row('Georgia'), true)
+    flushSync(() => vi.advanceTimersByTime(149))
+    expect(row('Georgia').style.fontFamily).toBe('')
+    flushSync(() => vi.advanceTimersByTime(1))
+    expect(row('Georgia').style.fontFamily).toContain('Georgia')
+    expect(row('Verdana').style.fontFamily).toBe('')
+    // only the selected value and the row on screen were resolved
+    expect(new Set(previewFamily.mock.calls.map(([name]) => name))).toEqual(
+      new Set(['Arial', 'Georgia']),
+    )
+    report(row('Georgia'), false)
+    flushSync(() => vi.advanceTimersByTime(150))
+    expect(row('Georgia').style.fontFamily).toBe('')
+    // the closed field still shows the chosen face
+    expect(view.target.querySelector<HTMLElement>('.gs-dd-value')!.style.fontFamily).toContain(
+      'Arial',
+    )
+  } finally {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
+})
+
 it('Svelte dropdown reconciles changed options and skips disabled choices', () => {
   const pick = vi.fn()
   const view = render(Dropdown, {

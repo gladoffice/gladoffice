@@ -18,7 +18,8 @@
     "./agent-panel-queue": "./src/agent-panel-queue.ts",
     "./AgentPanel.svelte": "./src/AgentPanel.svelte",
     "./agent-panel-launch": "./src/agent-panel-launch.ts",
-    "./agent-panel-pdf-presets": "./src/agent-panel-pdf-presets.ts"
+    "./agent-panel-pdf-presets": "./src/agent-panel-pdf-presets.ts",
+    "./agent-panel-sheets-presets": "./src/agent-panel-sheets-presets.ts"
   },
   "scripts": {
     "test": "vitest run",

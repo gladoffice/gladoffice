@@ -48,4 +48,9 @@ export default {
   toolFailed: 'הכלי נכשל',
   keyboardHint: 'Enter לשליחה · Shift+Enter לשורה חדשה · Esc לעצירה',
   noSaveNote: 'שינויי AI אינם נשמרים אוטומטית.',
+  copyReply: 'העתקת התשובה',
+  copied: 'הועתק',
+  continue: 'המשך',
+  incomplete: 'התשובה נעצרה לפני שהסתיימה.',
+  trackRevisions: 'מעקב אחר עריכות AI כשינויים',
 } satisfies AgentPanelStrings

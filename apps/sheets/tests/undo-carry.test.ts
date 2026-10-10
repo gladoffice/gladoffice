@@ -12,6 +12,7 @@ import {
   type CarriedUndoItem,
 } from '../src/renderer/undo-carry'
 import type { UniverRuntime } from '../src/renderer/univer-state'
+import { STYLE_REPLAY_MUTATION } from '../src/renderer/style-replay-undo'
 
 const OLD_UNIT = 'file-oldsha'
 const NEW_UNIT = 'file-newsha'
@@ -205,6 +206,35 @@ describe('captureUndoCarry / consumePendingUndoCarry', () => {
     expect((first.undoMutations[0] as { params?: { unitId?: string } }).params?.unitId).toBe(
       NEW_UNIT,
     )
+  })
+
+  it('registers formula-safe style replay before installing carried style history', () => {
+    const style = { s: { bl: 1 } }
+    const item: CarriedUndoItem = {
+      unitID: OLD_UNIT,
+      undoMutations: [{ id: STYLE_REPLAY_MUTATION, params: { cellValue: { 0: { 0: style } } } }],
+      redoMutations: [{ id: STYLE_REPLAY_MUTATION, params: { cellValue: { 0: { 0: style } } } }],
+    }
+    const service = fakeService([item])
+    const registered: string[] = []
+    const runtime = {
+      ...fakeRuntime(service),
+      univer: {
+        __getInjector: () => ({
+          get: () => ({
+            ...service,
+            registerCommand: (command: { id: string }) => {
+              registered.push(command.id)
+              expect(service.pushed).toHaveLength(0)
+            },
+          }),
+        }),
+      },
+    } as unknown as UniverRuntime
+    stashUndoCarry(captureUndoCarry(runtime, 'newsha'))
+    consumePendingUndoCarry(runtime, NEW_UNIT)
+    expect(registered).toEqual([STYLE_REPLAY_MUTATION])
+    expect(service.pushed).toHaveLength(1)
   })
 
   it('returns null when both stacks are empty or visual-only', () => {

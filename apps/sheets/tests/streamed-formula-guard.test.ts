@@ -256,7 +256,6 @@ describe('proposeOperations: streaming-mode budget rejection (lazy workbook)', (
       univerRef: { current: { univerAPI: { getActiveWorkbook: () => workbook } } },
       lazyWorkbookRef: { current: state },
       lazyPreviewRef: { current: null },
-      setPreview: vi.fn(),
       autoApplySafePlan: vi.fn().mockResolvedValue({ ok: true }),
     } as unknown as PlanContext
   }

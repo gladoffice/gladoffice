@@ -20,7 +20,10 @@ import {
   recordSetNumfmt,
 } from '../src/renderer/edit-journal'
 import { sheetsJournalPermit } from '../src/renderer/ai/shared-agent-mutation-authority'
-import { createSheetsAgentHost } from '../src/renderer/ai/shared-agent-host'
+import {
+  createSheetsAgentHost,
+  type SheetsAgentHostOptions,
+} from '../src/renderer/ai/shared-agent-host'
 import { createSheetsAgentSurface } from '../src/renderer/ai/shared-agent'
 import {
   getActiveSheetInfo,
@@ -47,6 +50,7 @@ export function workbookFixture(
   configure?: (univer: Univer) => void,
   outputs?: AgentHostPort,
   canStart?: () => boolean,
+  hostOptions: Partial<SheetsAgentHostOptions> = {},
 ) {
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverFormulaEnginePlugin)
@@ -211,7 +215,6 @@ export function workbookFixture(
     planContext: () => ({
       ...refs,
       lazyPreviewRef: { current: null },
-      setPreview() {},
       autoApplySafePlan: async () => ({ ok: false }),
     }),
     executorContext: () =>
@@ -237,7 +240,6 @@ export function workbookFixture(
             shapeEditRef: { current() {} },
             setMessage() {},
             setRevision() {},
-            setPreview() {},
             setPendingEdits() {},
             refreshLazyVisuals() {},
           }) as never,
@@ -270,6 +272,7 @@ export function workbookFixture(
       traceDependents: () => ({ dependents: [], truncated: false, incompleteSheets: [] }),
       proposeOperations: () => ({ ok: false, error: 'Use the guarded controller' }),
     }),
+    ...hostOptions,
   })
   const surface = createSheetsAgentSurface({
     sessionId: 'tab',

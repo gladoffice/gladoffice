@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
+  AgentAttachmentFile,
+  AgentAttachmentRequest,
   AgentHostPort,
   AgentLaunchRequest,
   AgentOutputReceipt,
@@ -17,6 +19,7 @@ type Methods = {
   undoOutputs: { request: AgentOutputUndoCommit; value: AgentOutputUndoResult }
   reserveOutputUndo: { request: AgentOutputUndoRequest; value: AgentOutputUndoReservation }
   releaseOutputUndo: { request: AgentOutputUndoCommit; value: boolean }
+  readAttachment: { request: AgentAttachmentRequest; value: AgentAttachmentFile }
 }
 type Method = keyof Methods
 export type AgentHostRequest = {
@@ -65,16 +68,22 @@ const methods = [
   'undoOutputs',
   'reserveOutputUndo',
   'releaseOutputUndo',
+  'readAttachment',
 ]
+/** A typed editor instruction: trimmed text of 1 to 4,096 characters (agent-panel-launch). */
+export function validLaunchInstruction(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 4096
+}
 function launch(value: unknown): value is AgentLaunchRequest {
   return (
     record(value) &&
-    keys(value, ['sessionId', 'requestId', 'selectionId', 'presetId', 'intent']) &&
+    keys(value, ['sessionId', 'requestId', 'selectionId', 'presetId', 'instruction', 'intent']) &&
     id(value.sessionId) &&
     id(value.requestId) &&
-    ['compose', 'send-preset'].includes(value.intent as string) &&
+    ['compose', 'send-preset', 'send'].includes(value.intent as string) &&
     (value.selectionId === undefined || id(value.selectionId)) &&
-    (value.presetId === undefined || id(value.presetId))
+    (value.presetId === undefined || id(value.presetId)) &&
+    (value.instruction === undefined || validLaunchInstruction(value.instruction))
   )
 }
 function request(value: unknown): value is AgentHostRequest {
@@ -100,6 +109,17 @@ function request(value: unknown): value is AgentHostRequest {
       args.receiptIds.length > 0 &&
       args.receiptIds.length <= 128 &&
       args.receiptIds.every(id)
+    )
+  if (value.method === 'readAttachment')
+    return (
+      keys(args, [...base, 'runId', 'operationId', 'attachmentId', 'accept']) &&
+      id(args.runId) &&
+      id(args.operationId) &&
+      id(args.attachmentId) &&
+      Array.isArray(args.accept) &&
+      args.accept.length > 0 &&
+      args.accept.length <= 16 &&
+      args.accept.every((entry) => typeof entry === 'string' && /^[a-z0-9]{1,8}$/.test(entry))
     )
   const file = args.file
   return (
@@ -157,6 +177,16 @@ function replyValid(message: AgentHostRequest, reply: unknown): boolean {
       id(value.reservationId) &&
       JSON.stringify(value.receiptIds) === JSON.stringify(message.args.receiptIds)
     )
+  if (message.method === 'readAttachment')
+    return (
+      keys(value, ['name', 'bytes']) &&
+      typeof value.name === 'string' &&
+      value.name.length > 0 &&
+      value.name.length <= 1024 &&
+      ArrayBuffer.isView(value.bytes) &&
+      Object.prototype.toString.call(value.bytes) === '[object Uint8Array]' &&
+      value.bytes.byteLength <= 64 * 1024 * 1024
+    )
   if (message.method === 'undoOutputs')
     return (
       keys(value, ['status', 'undoneReceiptIds']) &&
@@ -190,6 +220,8 @@ function sameRequest(a: AgentHostRequest, b: AgentHostRequest): boolean {
     return JSON.stringify(a.args.receiptIds) === JSON.stringify(b.args.receiptIds)
   if ((a.method === 'undoOutputs' || a.method === 'releaseOutputUndo') && b.method === a.method)
     return a.args.reservationId === b.args.reservationId
+  if (a.method === 'readAttachment' && b.method === 'readAttachment')
+    return JSON.stringify(a.args) === JSON.stringify(b.args)
   if (a.method !== 'publishOutput' || b.method !== 'publishOutput') return false
   const metadata = ({ args }: Extract<AgentHostRequest, { method: 'publishOutput' }>) => [
     args.runId,
@@ -277,6 +309,7 @@ export function createAgentHostClient(options: {
     undoOutputs: (args) => call('undoOutputs', args),
     reserveOutputUndo: (args) => call('reserveOutputUndo', args),
     releaseOutputUndo: (args) => call('releaseOutputUndo', args),
+    readAttachment: (args) => call('readAttachment', args),
   }
   return {
     host,

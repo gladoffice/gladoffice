@@ -48,4 +48,9 @@ export default {
   toolFailed: '工具執行失敗',
   keyboardHint: 'Enter傳送 · Shift+Enter換行 · Esc停止',
   noSaveNote: 'AI變更不會自動儲存。',
+  copyReply: '複製回覆',
+  copied: '已複製',
+  continue: '繼續',
+  incomplete: '回覆在完成前已中斷。',
+  trackRevisions: '將AI編輯記錄為修訂',
 } satisfies AgentPanelStrings

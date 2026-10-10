@@ -4,15 +4,6 @@
 import type { zh } from './zh'
 
 export const de = {
-  aiEmptyDraftTitle: 'Lass die KI dieses Dokument für dich entwerfen',
-  aiEmptyDraftBody1: 'Beschreibe Thema und Kernpunkte oder füge Referenzmaterial ein;',
-  aiEmptyDraftBody2: 'die KI schreibt den ersten Entwurf direkt auf die Seite.',
-  aiStarterSummarize: 'Fasse die Kernpunkte dieses Dokuments zusammen',
-  aiStarterPolishAll: 'Das ganze Dokument für einen professionelleren Ton überarbeiten',
-  aiStarterContinue: 'Dort weiterschreiben, wo das Dokument aufhört',
-  aiStarterFillTemplate: 'Platzhalter im Dokument finden und ausfüllen',
-  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
-  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: 'KI-Assistenten öffnen',
   aiSummarizeBtn: 'KI-Zusammenfassung',
   aiSummarizePrompt: 'Fasse den Hauptinhalt und die Kernpunkte dieses Dokuments zusammen',
@@ -20,10 +11,6 @@ export const de = {
   aiPolishPrompt: 'Überarbeite das gesamte Dokument, damit der Text klarer und flüssiger wird',
   aiPolishSelectionPrompt:
     'Überarbeite den ausgewählten Inhalt, damit der Text klarer und flüssiger wird',
-  aiScopeSelection: 'Ausgewählt: {words} Wörter',
-  aiScopeSelectionTip:
-    'Umschreib-Anweisungen wirken standardmäßig nur auf die Auswahl; zum Vorschauen klicken',
-  aiScopeClearTitle: 'Auswahlbereich aufheben',
   aiAskBtn: 'KI fragen',
   aiAskTitle: 'Änderung an der Auswahl anfragen',
   aiAskEditTitle: 'Diese Anweisung bearbeiten',
@@ -41,14 +28,6 @@ export const de = {
   aiChipChartData: 'Diagrammdaten aktualisieren',
   aiChipChartTitle: 'Diagrammtitel ändern',
   aiChipTableEdit: 'Zeilen/Spalten anpassen',
-  aiQueueTitle: 'Wartende Änderungen',
-  aiQueueHint:
-    'Klicke auf eine Zeile, um die Stelle zu finden; beim Senden werden alle Änderungen in einer Anfrage angewendet',
-  aiQueueSend: '{count} Änderungen senden',
-  aiQueueDiscard: 'Verwerfen',
-  aiQueueDiscardConfirm: 'Alle {count} wartenden Änderungen verwerfen?',
-  aiQueueRowEdit: 'Bearbeiten',
-  aiQueueOrphan: 'Der Zieltext wurde gelöscht',
   aiQueueFullNotice: 'Warteschlange voll (max. {max})',
   aiQueueSubmitted: 'Stapel von {count} Änderungen:',
   aiSumReadComments: 'Kommentare gelesen',
@@ -67,54 +46,7 @@ export const de = {
   aiTidyBtn: 'KI-Formatierung',
   aiTidyPrompt:
     'Bringe die Formatierung des gesamten Dokuments in Ordnung – zum Beispiel Überschriftenebenen korrigieren, Listen vereinheitlichen, überflüssige Fett- und Kursivauszeichnungen entfernen, Absatzeinzüge angleichen. Passe nur die Formatierung an, ohne den Text zu verändern',
-  aiSwitchModelTitle: 'KI-Modell wechseln',
-  aiNewChatTitle: 'Neuer Chat',
-  aiCollapseTitle: 'Bereich einklappen',
-  aiHistorySep: '—— Bisherige Unterhaltung ——',
-  aiEmptyTitle: 'Lassen Sie sich von der KI beim Schreiben und Bearbeiten helfen',
-  aiEmptyBody1: 'Geben Sie eine Anweisung oder stellen Sie einfach eine Frage;',
-  aiEmptyBody2: 'bei markiertem Text wirken Umschreibbefehle auf die Auswahl.',
-  aiStarterWeeklyReport: 'Schreibe einen wöchentlichen Projektbericht',
-  aiStarterLaunchPost: 'Entwirf eine Produktankündigung',
-  aiStarterEventOutline: 'Erstelle eine Gliederung für eine Veranstaltungsplanung',
-  aiThinking: 'Denkt nach',
-  aiWorkedSteps: 'Erledigt · {n} Schritte',
-  aiGroupWorking: 'In Arbeit…',
-  aiWorking: 'Wird verarbeitet',
-  aiErrorPrefix: 'Fehler: {error}',
-  aiCopyReplyTitle: 'Antwort kopieren',
-  aiCopied: 'Kopiert',
-  aiRegenerateTitle: 'Neu generieren',
-  aiSnapshotsTitle: 'Versionsschnappschüsse',
-  aiRollback: 'Zurücksetzen',
-  aiScopeSelected: '{count} Absatz/Absätze ausgewählt',
-  aiScopeEmptyDoc: 'Leeres Dokument',
-  aiScopeCursor: 'An der Cursorposition',
-  aiInputPlaceholder:
-    'Beschreiben Sie eine Änderung oder Schreibaufgabe, oder stellen Sie eine Frage',
-  aiHintIdle: 'Eingabetaste zum Senden',
-  aiHintBusy: 'Esc zum Stoppen',
-  aiHintIdleTitle: 'Eingabetaste zum Senden · Umschalt+Eingabetaste für neue Zeile',
-  aiSend: 'Senden',
   aiStop: 'Stopp',
-  aiContinue: 'Fortfahren',
-  aiAttachTitle: 'Lokale Dateien anhängen (oder auf den Bereich ziehen)',
-  aiRemoveAttachmentTitle: 'Anlage entfernen',
-  aiTrackChanges: 'Änderungen nachverfolgen',
-  aiTrackOnTitle:
-    'Änderungsnachverfolgung ein: KI-Inhaltsänderungen werden als Überarbeitungen markiert (Einfügungen unterstrichen, Löschungen durchgestrichen); unter „Überprüfen“ annehmen oder ablehnen',
-  aiTrackOffTitle:
-    'Änderungsnachverfolgung aus: KI-Änderungen werden sofort übernommen (Zurücksetzen über Versionsschnappschüsse weiterhin möglich)',
-  aiTurnLimit:
-    '(Limit für Toolaufrufe in dieser Anfrage erreicht; die obige Antwort basiert auf den bisher abgeschlossenen Schritten und ist möglicherweise unvollständig.)',
-  aiStopped: '(Gestoppt)',
-  aiNoReply: 'Die KI hat keinen Inhalt zurückgegeben.',
-  aiTruncatedNote:
-    '(Die Antwort wurde durch das Längenlimit abgeschnitten und ist möglicherweise unvollständig.)',
-  aiImagesSendFailed:
-    'Bildanhänge konnten nicht gelesen werden; diese Nachricht wurde ohne Bilder gesendet',
-  aiImageReadFail: '{name}: Lesen fehlgeschlagen',
-  aiTooManyImages: 'Höchstens {max} Bilder pro Nachricht; überzählige wurden ignoriert',
   aiUnknownError: 'Unbekannter Fehler',
   aiTimeoutError:
     'Zeitüberschreitung der KI-Anfrage: keine Antwort vom Netzwerk, der Vorgang wurde abgebrochen. Prüfe deine Verbindung und versuche es erneut',
@@ -122,7 +54,7 @@ export const de = {
   aiNetworkError:
     'Netzwerkproblem: Der KI-Dienst ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut',
   aiCreditsExhausted:
-    "Your selected provider rejected the request. Check its API key and billing settings.",
+    'Your selected provider rejected the request. Check its API key and billing settings.',
   aiSumReadAttachment: 'Anlage lesen',
   aiSumImageAttachment: 'Bildanlage {name}',
   aiSumRead: '{name} lesen',

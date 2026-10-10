@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi, beforeAll } from 'vitest'
 import { flushSync, tick } from 'svelte'
 import { closeHistory } from '@tiptap/pm/history'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { beginForeignPaste, takePastePayload } from '@gladoffice/docs-core/editor/paste-options'
 import { mockClipboard } from './helpers/clipboard'
-import { act, nativeRoot, nativeRootEnvironment } from './helpers/native-test-ui'
+import {
+  act,
+  nativeRoot,
+  nativeRootEnvironment,
+  preloadNativeRoot,
+  NATIVE_ROOT_PRELOAD_MS,
+} from './helpers/native-test-ui'
+beforeAll(preloadNativeRoot, NATIVE_ROOT_PRELOAD_MS)
 
 vi.mock('react', () => {
   throw new Error('Native clipboard acceptance must not load React')

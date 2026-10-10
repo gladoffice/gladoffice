@@ -45,7 +45,12 @@ async function fixture() {
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const release = runtimeRoot(() => {
-    controller = createDocumentController({ host: api, lang: () => 'en', root: () => target })
+    controller = createDocumentController({
+      host: api,
+      lang: () => 'en',
+      root: () => target,
+      aiAvailable: () => true,
+    })
     controller.editor.unmount()
     controller.editor.mount(target)
   })
@@ -136,7 +141,7 @@ it('explicit mount launch captures selection once without sending or launching o
   f.controller.editor.commands.setTextSelection(1)
   const captured = value(await f.binding.surface.inspect({ ...f.request(), selectionId: id }))
   expect(captured.selection?.summary).toBe('Original')
-  f.binding.releaseSelection(id)
+  f.binding.releaseSelection(id!)
   expect(await f.binding.surface.inspect({ ...f.request(), selectionId: id })).toMatchObject({
     ok: false,
     code: 'expired',
@@ -145,6 +150,38 @@ it('explicit mount launch captures selection once without sending or launching o
   f.context.agentHost = undefined
   expect(f.binding.launch()).toMatchObject({ ok: false, code: 'unsupported' })
   expect(f.requestAgent).toHaveBeenCalledTimes(1)
+})
+
+it('Docs launches omit the selection when nothing is selected', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setTextSelection(3)
+  expect(f.binding.launch('send-preset', { presetId: 'docs.summarize' })).toEqual({
+    ok: true,
+    value: undefined,
+  })
+  expect(f.requestAgent).toHaveBeenLastCalledWith({
+    requestId: expect.any(String),
+    sessionId: 'mount-session',
+    intent: 'send-preset',
+    presetId: 'docs.summarize',
+  })
+  f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
+  const id = value(f.binding.launch('send', { instruction: 'Make it formal' }))
+  expect(f.requestAgent).toHaveBeenLastCalledWith({
+    requestId: expect.any(String),
+    sessionId: 'mount-session',
+    intent: 'send',
+    selectionId: id,
+    instruction: 'Make it formal',
+  })
+  expect(f.binding.launch('send')).toMatchObject({ ok: false, code: 'invalid' })
+  // The controller's AI actions reach the same launcher.
+  f.controller.editor.commands.setTextSelection(3)
+  expect(f.controller.launchAgent('compose')).toBe(true)
+  expect(f.requestAgent).toHaveBeenLastCalledWith(expect.objectContaining({ intent: 'compose' }))
+  expect(f.requestAgent.mock.lastCall?.[0]).not.toHaveProperty('selectionId')
+  f.binding.dispose()
+  expect(f.controller.launchAgent('compose')).toBe(false)
 })
 
 it('mount queue stays connected to controller changes and source replacement expires captures', async () => {
@@ -211,4 +248,74 @@ it('mount uses current tracked-change policy and live queue language', async () 
   } finally {
     setModuleLang(previous)
   }
+})
+
+it('the dock track toggle follows the document and overrides it per tab', async () => {
+  const f = await fixture()
+  const states: unknown[] = []
+  const track = f.binding.track
+  track.subscribe((state) => states.push(state))
+  expect(track.snapshot).toEqual({ track: false, forced: false })
+  // Default: the document's Track Changes mode.
+  f.controller.setTrackChanges(true)
+  flushSync()
+  expect(track.snapshot).toEqual({ track: true, forced: false })
+  const edit = async (operationId: string, text: string) => {
+    const run = await f.begin()
+    value(
+      await f.binding.surface.execute({
+        ...f.request(),
+        runId: run.runId,
+        operationId,
+        expected: run.stamp,
+        call: {
+          id: operationId,
+          name: 'replace_blocks',
+          input: { startBlockIndex: 0, endBlockIndex: 0, html: `<p>${text}</p>` },
+        },
+      }),
+    )
+    await f.binding.surface.endRun({ ...f.request(), runId: run.runId, outcome: 'finished' })
+    return JSON.stringify(f.controller.editor.getJSON())
+  }
+  // A per-tab override off: AI edits apply directly although the document tracks.
+  track.set(false)
+  flushSync()
+  expect(track.snapshot).toEqual({ track: false, forced: false })
+  expect(await edit('untracked', 'Direct replacement.')).not.toContain('AI Assistant')
+  // Override on while the document does not track.
+  f.controller.setTrackChanges(false)
+  track.set(true)
+  flushSync()
+  expect(await edit('tracked', 'Tracked replacement.')).toContain('AI Assistant')
+  // A document that forces tracking cannot be switched off.
+  track.set(false)
+  f.controller.setProtection({ enforced: true, edit: 'trackedChanges' })
+  flushSync()
+  expect(track.snapshot).toEqual({ track: true, forced: true })
+  // Following the document again.
+  track.set(null)
+  flushSync()
+  expect(states.at(-1)).toEqual({ track: true, forced: true })
+})
+
+it('citation links navigate the editor and never render other markup: Docs selects the cited block', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setContent({
+    type: 'doc',
+    content: ['First.', 'Second block.', 'Third.'].map((text) => ({
+      type: 'docParagraph',
+      content: [{ type: 'text', text }],
+    })),
+  })
+  flushSync()
+  f.binding.navigate('docnav://block/1')
+  const { from, to } = f.controller.editor.state.selection
+  expect(f.controller.editor.state.doc.textBetween(from, to)).toBe('Second block.')
+  for (const href of ['sheetnav://A1', 'docnav://block/x', 'javascript:alert(1)'])
+    f.binding.navigate(href)
+  expect(f.controller.editor.state.selection.from).toBe(from)
+  f.binding.dispose()
+  f.binding.navigate('docnav://block/0')
+  expect(f.controller.editor.state.selection.from).toBe(from)
 })

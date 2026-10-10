@@ -35,7 +35,8 @@ export interface EditorContextMenuProps {
   onNewComment: () => void
   onViewImage: (src: string) => void
   onSaveImageAs: (src: string) => void
-  onAiPreset: (instruction: string) => void
+  /** A trusted dock preset ID (docs-core/ai/agent-presets). */
+  onAiPreset: (presetId: string) => void
   /** List items: restart numbering / continue numbering (shown when the cursor is on a docListItem) */
   onRestartNumbering?: () => void
   onContinueNumbering?: () => void

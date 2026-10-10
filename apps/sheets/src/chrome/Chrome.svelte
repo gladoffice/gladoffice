@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice: the Sheets editor frame (formerly ExcelShell.tsx) in Svelte. -->
 <!-- Header (File menu, quick access, ribbon tabs), the ribbon band, the sheet body
-     with Univer's container and the status bar, and the open dialog. React renders
-     the AI panel into `.sheet-body`; Univer renders into #univer-container. -->
+     with Univer's container and the status bar, and the open dialog. Univer renders
+     into #univer-container; the AI assistant is the shell's agent dock. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
@@ -146,12 +146,7 @@
   })
 </script>
 
-<main
-  class="app-shell"
-  class:copilot-collapsed={!s.aiOpen}
-  inert={s.openingWorkbook}
-  aria-busy={s.openingWorkbook}
->
+<main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
   <header class="excel-header {collapse.rootClass}">
     <nav
       class="ribbon-tabs {IN_TAB ? '' : IS_MAC ? 'ribbon-tabs-mac' : 'ribbon-tabs-win'}"

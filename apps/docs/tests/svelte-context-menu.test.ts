@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
@@ -507,7 +508,8 @@ it('Svelte context menu retains the complete text and AI command catalogue', asy
   await settle()
   expect(view.target.querySelectorAll('.ctx-submenu [data-menu-id]')).toHaveLength(21)
   click(view.target, 'translate-fr')
-  expect(view.ai).toHaveBeenCalledExactlyOnceWith(
+  expect(view.ai).toHaveBeenCalledExactlyOnceWith('docs.translate-replace:fr')
+  expect(await presetPrompt(view.ai.mock.calls[0][0], 'EVs')).toBe(
     translate('en', 'appTranslateSelectionPrompt', {
       lang: translate('en', 'appLangFrench'),
       text: 'EVs',
@@ -536,7 +538,8 @@ it('Svelte context menu hides unavailable AI commands and their separator', asyn
   expect(view.target.querySelectorAll('[role="separator"]')).toHaveLength(separators + 1)
   expect(editor.state.selection.eq(selection)).toBe(true)
   click(view.target, 'synonyms')
-  expect(view.ai).toHaveBeenCalledExactlyOnceWith(
+  expect(view.ai).toHaveBeenCalledExactlyOnceWith('docs.synonyms')
+  expect(await presetPrompt(view.ai.mock.calls[0][0], 'EVs')).toBe(
     translate('en', 'appSynonymsPrompt', { text: 'EVs' }),
   )
   await settle()

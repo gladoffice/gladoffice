@@ -4,7 +4,7 @@ import {
   appLangKey,
   ribbonLangKey,
   type TranslateLang,
-} from '../src/renderer/components/translate-langs'
+} from '@gladoffice/docs-core/ai/translate-langs'
 
 /** The seven languages the app shipped with, in their original order. */
 const SHIPPED: Array<[TranslateLang, string]> = [

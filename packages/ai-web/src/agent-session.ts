@@ -72,6 +72,8 @@ export interface AgentSessionSnapshot {
   error: string | null
   tools: readonly { call: AgentToolCall; execution?: ToolExecution }[]
   undoneReceiptIds: readonly string[]
+  /** The last run ended at its turn limit or the provider's output limit; Continue may finish it. */
+  incomplete?: boolean
 }
 export interface AgentSession {
   readonly snapshot: AgentSessionSnapshot
@@ -88,6 +90,15 @@ export interface AgentSession {
    * Refused (false) while a run, undo or reconciliation is pending or uncertain.
    */
   clear(): Promise<boolean>
+  /**
+   * The bytes of a file the user attached to the active run, for an editor tool the
+   * shell host has authorized (docs/spec/workspace-agent-host.md, Run attachments).
+   */
+  readAttachmentFile(
+    runId: string,
+    attachmentId: string,
+    accept: readonly string[],
+  ): Promise<Reply<{ name: string; bytes: Uint8Array }>>
 }
 export interface AgentSessionOptions {
   surface: AgentSurface
@@ -155,6 +166,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     error: null,
     tools: [],
     undoneReceiptIds: [],
+    incomplete: false,
   }
   const notify = () => {
     for (const listener of [...listeners]) {
@@ -322,6 +334,13 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     }
     if (!uncertainRunId) state.status = disposed ? 'disposed' : 'idle'
     state.error = error
+    state.incomplete =
+      !error &&
+      !uncertainRunId &&
+      !run.canceled &&
+      !!loopResult &&
+      !loopResult.cancelled &&
+      (loopResult.turnLimit || !!loopResult.truncated)
     state.text = loopResult?.text ?? state.text
     const result: AgentSessionRunResult = {
       runId: run.id,
@@ -412,7 +431,15 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     }
     active = run
     inspectSequence++
-    state = { ...state, status: 'preparing', runId: run.id, text: '', error: null, tools: [] }
+    state = {
+      ...state,
+      status: 'preparing',
+      runId: run.id,
+      text: '',
+      error: null,
+      tools: [],
+      incomplete: false,
+    }
     notify()
     void (async () => {
       let result: AgentRunResult | null = null
@@ -704,6 +731,16 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     deactivate: stop,
     reconcile,
     undo,
+    async readAttachmentFile(runId, attachmentId, accept) {
+      const run = active
+      if (disposed || !run || run.id !== runId || !current(run) || !run.attachmentCapture)
+        return failure('stale', 'The attachment is not part of an active run.')
+      const result = await run.attachmentCapture.file(attachmentId, accept)
+      if (!result.ok) return failure(result.code, result.error)
+      if (active !== run || !current(run))
+        return failure('stale', 'The attachment is not part of an active run.')
+      return { ok: true, value: { name: result.name, bytes: result.bytes } }
+    },
     async clear() {
       if (disposed || active || undoing || reconciliation || uncertainRunId || uncertainUndo)
         return false
@@ -722,6 +759,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         text: '',
         error: null,
         tools: [],
+        incomplete: false,
       }
       notify()
       return true

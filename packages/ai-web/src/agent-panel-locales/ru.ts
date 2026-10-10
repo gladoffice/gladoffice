@@ -48,4 +48,9 @@ export default {
   toolFailed: 'Ошибка инструмента',
   keyboardHint: 'Enter — отправить · Shift+Enter — новая строка · Esc — остановить',
   noSaveNote: 'Изменения ИИ не сохраняются автоматически.',
+  copyReply: 'Копировать ответ',
+  copied: 'Скопировано',
+  continue: 'Продолжить',
+  incomplete: 'Ответ оборвался до завершения.',
+  trackRevisions: 'Записывать правки ИИ как исправления',
 } satisfies AgentPanelStrings

@@ -78,6 +78,16 @@ export function nativeRootEnvironment() {
   )
 }
 
+/**
+ * Transform and load the whole Docs root once, outside any test's own timeout:
+ * a cold import of its module graph alone can take most of 20 s on a busy machine.
+ */
+export async function preloadNativeRoot(): Promise<void> {
+  await import('../../src/web-svelte/Docs.svelte')
+}
+/** Use with `beforeAll(preloadNativeRoot, NATIVE_ROOT_PRELOAD_MS)`. */
+export const NATIVE_ROOT_PRELOAD_MS = 180_000
+
 export async function nativeRoot() {
   const { default: Docs } = await import('../../src/web-svelte/Docs.svelte')
   const host = new Proxy(

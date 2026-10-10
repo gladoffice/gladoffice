@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and one-step undo for multi-command user actions.
 /**
  * Applies a planned batch of workbook operations to the live Univer workbook:
  * prechecks, one undo item per batch, per-op facade calls and journal
@@ -61,6 +61,7 @@ import {
   type StreamedRefSheet,
 } from './plan-operations'
 import { aiBulkUndoGate, journalSuppression } from './univer-state'
+import { preserveStyleReplay } from './style-replay-undo'
 import type {
   ActiveWorkbook,
   LazyWorkbookState,
@@ -283,28 +284,80 @@ export async function precheckStructuralDeletes(
 
 /**
  * All commands of one batch merge into a single undo item (⌘Z / [Undo] rolls
- * back the whole batch in one step). Disposing pushes the batched item
- * through the undo gate, so the success path must settle before reading
- * `aiBulkUndoGate.dropped`.
+ * back the whole batch in one step). Settle before reading
+ * `aiBulkUndoGate.dropped` or offering Undo/Redo to the caller.
+ *
+ * `userAction` is for ribbon and dialog actions that issue several native
+ * commands (Subtotal, Cell Styles, Merge, font size and colour, borders). It makes Undo
+ * run newer commands first, keeps formulas under style-only history intact on
+ * Undo/Redo (`style-replay-undo.ts`), and leaves the AI undo cell budget out
+ * of it, so the user's own action stays undoable as its separate commands were.
+ * The AI paths keep the default: the shared agent orders its own native
+ * inverse groups inside the batch (`recordNativeHistoryGroup`), so a second
+ * reordering here would scramble them.
  */
-export function beginUndoBatch(runtime: UniverRuntime): { settle(): void } {
+export function beginUndoBatch(
+  runtime: UniverRuntime,
+  options: { userAction?: boolean } = {},
+): { settle(): void } {
   const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  const undoBatching = batchUnitId
-    ? runtime.univer.__getInjector().get(IUndoRedoService).__tempBatchingUndoRedo(batchUnitId)
-    : null
-  aiBulkUndoGate.active = true
-  aiBulkUndoGate.dropped = false
-  aiBulkUndoGate.cells = 0
-  aiBulkUndoGate.pushed = 0
+  const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
+  const previous = service?.pitchTopUndoElement()
+  let undoBatching: { dispose(): void } | null | undefined
+  try {
+    undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
+  } catch (error: unknown) {
+    // Univer allows one batch per unit. A user action that starts while an
+    // AI apply holds the batch runs its commands unbatched, as it did before
+    // user-action batches existed; the AI paths keep failing loudly.
+    if (!options.userAction) throw error
+    return { settle() {} }
+  }
+  let entry: ReturnType<IUndoRedoService['pitchTopUndoElement']> = null
+  let undoCount = 0
+  // Univer appends each command's undo group while batching. Undo must run
+  // newer commands first (inserting rows or overwriting a cell depends on
+  // this), preserving the mutation order inside each command's own group.
+  const subscription = options.userAction
+    ? service?.undoRedoStatus$.subscribe(() => {
+        const top = service.pitchTopUndoElement()
+        if (!top || top === previous || top.unitID !== batchUnitId) return
+        if (top !== entry) {
+          entry = top
+          undoCount = top.undoMutations.length
+          return
+        }
+        const appended = top.undoMutations.splice(undoCount)
+        top.undoMutations.unshift(...appended)
+        undoCount = top.undoMutations.length
+      })
+    : undefined
+  if (!options.userAction) {
+    aiBulkUndoGate.active = true
+    aiBulkUndoGate.dropped = false
+    aiBulkUndoGate.cells = 0
+    aiBulkUndoGate.pushed = 0
+  }
   let settled = false
   return {
     settle() {
       if (settled) return
       settled = true
       try {
-        undoBatching?.dispose()
+        subscription?.unsubscribe()
+        // `entry` is only tracked for user actions: their style-only history
+        // replays without clearing the formulas underneath.
+        const top = service?.pitchTopUndoElement()
+        if (top && top === entry) {
+          preserveStyleReplay(runtime, top.undoMutations)
+          preserveStyleReplay(runtime, top.redoMutations)
+        }
       } finally {
-        aiBulkUndoGate.active = false
+        try {
+          undoBatching?.dispose()
+        } finally {
+          if (!options.userAction) aiBulkUndoGate.active = false
+        }
       }
     },
   }

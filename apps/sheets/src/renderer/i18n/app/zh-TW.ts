@@ -1137,7 +1137,6 @@ export const zhTW = {
   appTranslate: '翻譯',
   appGroupLanguage: '語言',
   appTranslateTitle: '用 AI 翻譯選取範圍文字',
-  appTranslatePrompt: '把目前選取範圍的文字翻譯成{language},並把譯文寫回原儲存格。',
   appNewCommentDetail: '新增或編輯',
   appDeleteLabel: '刪除',
   appNoteAtSelection: '所選位置的附註',

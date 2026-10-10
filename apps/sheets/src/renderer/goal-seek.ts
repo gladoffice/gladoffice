@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and one-step Goal Seek undo.
 /**
  * What-If Analysis › Goal Seek: solve one input cell so a formula cell hits a
  * target, Excel-style (secant method, Excel's default limits: 100 iterations,
  * |f - target| ≤ 0.001). Each guess is a journaled setValue followed by a
- * recalc wait, so the whole run undoes like typing and works in manual mode.
+ * recalc wait. All guesses collapse into one undo step afterwards and work in
+ * manual mode.
  */
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { calculateNow, isManualCalculation } from './calc-options'
 import { t } from './i18n/locale'
+import { IUndoRedoService, type IUndoRedoItem } from '@univerjs/core'
 import type { UniverRuntime } from './univer-state'
 
 export interface GoalSeekResult {
@@ -44,6 +46,43 @@ function mutateAndAwaitRecalc(runtime: UniverRuntime, mutate: () => void): Promi
   })
 }
 
+/// Collapses the history items the solver's own writes pushed into one undo
+/// step. Univer's undo batch cannot stay open across the recalc awaits (an AI
+/// apply in the dock could not open its own batch meanwhile), so the merge
+/// happens after the run, and only when the solver's items are still the
+/// uninterrupted top of the stack; otherwise they stay separate steps.
+function solverHistory(runtime: UniverRuntime) {
+  const service = runtime.univer.__getInjector().get(IUndoRedoService) as IUndoRedoService & {
+    _undoStacks?: Map<string, IUndoRedoItem[]>
+    _batchingStatus?: Map<string, number>
+    _updateStatus?: () => void
+  }
+  const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
+  const before = service.pitchTopUndoElement()
+  const ours: IUndoRedoItem[] = []
+  let shared = false
+  return {
+    /** Call right after each solver write. */
+    track(): void {
+      if (unitId && service._batchingStatus?.has(unitId)) shared = true
+      const top = service.pitchTopUndoElement()
+      if (top && top !== before && !ours.includes(top)) ours.push(top)
+    },
+    collapse(): void {
+      const stack = unitId ? service._undoStacks?.get(unitId) : undefined
+      if (shared || !stack || ours.length < 2) return
+      const tail = stack.slice(-ours.length)
+      if (!tail.every((item, index) => item === ours[index])) return
+      stack.splice(-ours.length, ours.length, {
+        ...ours[0]!,
+        undoMutations: [...ours].reverse().flatMap((item) => item.undoMutations),
+        redoMutations: ours.flatMap((item) => item.redoMutations),
+      })
+      service._updateStatus?.()
+    },
+  }
+}
+
 export async function solveGoalSeek(
   runtime: UniverRuntime,
   input: { readonly setCell: string; readonly toValue: number; readonly byCell: string },
@@ -62,15 +101,21 @@ export async function solveGoalSeek(
     throw new Error(t('appGoalSeekByCellNotNumber'))
   }
   const original = typeof originalRaw === 'number' ? originalRaw : 0
+  const history = solverHistory(runtime)
   const restore = (): Promise<void> =>
-    mutateAndAwaitRecalc(runtime, () =>
-      originalRaw == null ? changingRange.setValue({ v: null }) : changingRange.setValue(original),
-    )
+    mutateAndAwaitRecalc(runtime, () => {
+      if (originalRaw == null) changingRange.setValue({ v: null })
+      else changingRange.setValue(original)
+      history.track()
+    })
 
   /// NaN when the formula errors for this guess (#DIV/0! mid-solve is
   /// normal); the secant guards treat it as a dead end, not a crash.
   const evaluate = async (x: number): Promise<number> => {
-    await mutateAndAwaitRecalc(runtime, () => changingRange.setValue(x))
+    await mutateAndAwaitRecalc(runtime, () => {
+      changingRange.setValue(x)
+      history.track()
+    })
     const value = targetRange.getValue()
     return typeof value === 'number' ? value : Number.NaN
   }
@@ -110,5 +155,7 @@ export async function solveGoalSeek(
     // Any abort after the first write must not leave a guess in the grid.
     await restore()
     throw error
+  } finally {
+    history.collapse()
   }
 }

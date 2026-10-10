@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: test production Svelte components directly without React adapters.
+import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render } from './helpers/native-test-ui'
 import { Editor } from '@tiptap/core'
@@ -131,7 +132,7 @@ describe('EditorContextMenu', () => {
     editor.destroy()
   })
 
-  it('sends the selected text to the AI panel for Synonyms', () => {
+  it('sends the selected text to the AI panel for Synonyms', async () => {
     const editor = createEditor()
     select(editor, 1, 4)
     const onAiPreset = vi.fn()
@@ -145,7 +146,12 @@ describe('EditorContextMenu', () => {
     expect(synonym.disabled).toBe(false)
     act(() => synonym.click())
     expect(onAiPreset).toHaveBeenCalledOnce()
-    expect(String(onAiPreset.mock.calls[0][0])).toContain('EVs')
+    expect(onAiPreset).toHaveBeenCalledWith('docs.synonyms')
+    // The dock fills the trusted prompt with the selection the launch captured.
+    expect(
+      editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to),
+    ).toBe('EVs')
+    expect(await presetPrompt(onAiPreset.mock.calls[0][0], 'EVs')).toContain('EVs')
     unmount()
     editor.destroy()
   })
