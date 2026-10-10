@@ -3,7 +3,7 @@
 // design starts from Home, and both save as .oab files.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { fallbackFileApis } from './helpers'
+import { fallbackFileApis, keepColorScheme } from './helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -65,6 +65,7 @@ test('fonts load only from our origin', async ({ page }) => {
 
 test.describe('with a dark system theme', () => {
   test.use({ colorScheme: 'dark' })
+  test.beforeEach(({ page, colorScheme }) => keepColorScheme(page, colorScheme))
 
   test('the design editor follows the dark theme', async ({ page }) => {
     await page.getByRole('button', { name: 'New Design', exact: true }).click()

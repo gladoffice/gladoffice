@@ -144,3 +144,16 @@ export async function insertSlideShape(
   const box = (await slide.boundingBox())!
   await slide.click({ position: { x: box.width * at.x, y: box.height * at.y }, force: true })
 }
+
+/**
+ * Sets the test's colour scheme on the page itself, after a first load. Playwright's
+ * Firefox drops a context's emulated colour scheme when the site's COOP header moves
+ * that load into a new browsing context group; a page-level one survives navigation.
+ */
+export async function keepColorScheme(
+  page: Page,
+  colorScheme: 'light' | 'dark' | 'no-preference' | null,
+): Promise<void> {
+  if (page.url() === 'about:blank') await page.goto('/')
+  await page.emulateMedia({ colorScheme })
+}
