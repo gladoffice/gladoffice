@@ -82,6 +82,25 @@ test('edits a header, inserts page fields and switches to the footer', async ({
   expect(xml).toMatch(/<w:instrText[^>]*>\s*NUMPAGES\s*<\/w:instrText>/)
 })
 
+test('keeps the header editor open while recovery waits for the edit to end', async ({
+  page,
+}, testInfo) => {
+  const { frame, header, tools } = await openDocument(page)
+  await header.dblclick()
+  const stripEditor = header.locator('.page-hf-editor')
+  await expect(stripEditor).toBeFocused()
+  await stripEditor.press('End')
+  await page.keyboard.type(' paused')
+  // The shell captures a recovery copy 1.2 s after the last change.
+  await page.waitForTimeout(2500)
+  await expect(stripEditor).toBeFocused()
+  await page.keyboard.type(' resumed')
+  await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
+  await expect(frame.locator('.page-hf-editor')).toHaveCount(0)
+  const saved = await saveDownload(page, testInfo, 'header-recovery.docx')
+  expect((await parseDocx(saved.bytes)).headerText).toContain('Original header paused resumed')
+})
+
 test('retains header variants, distances and first-section link restrictions', async ({
   page,
 }, testInfo) => {

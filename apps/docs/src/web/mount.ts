@@ -35,6 +35,7 @@ import {
 import type { DocsSerialization, DocsWebHost } from './host'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
+import { installEditState } from './edit-state'
 import { createPdfExportHost } from './pdf-export/host'
 import {
   docsFormatForName,
@@ -474,6 +475,7 @@ export async function mountEditor(
     setLang(currentLanguage)
     applyAiPanelPrefs(await common.getAiPanelPrefs())
     cleanups.push(installScreenTips())
+    cleanups.push(installEditState())
     const props = createComponentProps<BrowserDocsProps>({
       host: desktop,
       webHost,
