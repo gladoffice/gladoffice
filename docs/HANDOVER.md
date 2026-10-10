@@ -638,10 +638,11 @@ sessions rather than rebuilding converters. See
 - Preserve Docs' explicit visual-editor choice for text-derived copies; do not
   silently route those copies to Code or displace Code's normal text-file route.
 - doc/odt/rtf route to Docs and go through `apps/docs/src/web/docs-converter.ts`,
-  which adapts the `@gladoffice/office-convert` API. Until that package lands,
-  `apps/docs/src/web/office-convert.ts` is a stand-in with the same API that
-  reports the converter unavailable (a localized message, never a crash); swap
-  the one import in `docs-converter.ts` when the package exists.
+  which uses the real `@gladoffice/office-convert` package (the stand-in is gone).
+  Save as type lists doc/odt/rtf only when `available('docx', format)` is true;
+  a build without the converter modules reports it unavailable (a localized
+  message, never a crash). Conversion progress restarts the shell's capture
+  timeout, so a slow first download never fails a moving save.
 - The LibreOffice WebAssembly measurements are in 4.11 above; do not duplicate
   that build.
 - Sheets formats/printing and PPTX/ODF conversion remain their assigned owners'

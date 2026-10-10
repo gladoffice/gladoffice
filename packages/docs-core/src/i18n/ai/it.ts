@@ -4,16 +4,6 @@
 import type { zh } from './zh'
 
 export const it = {
-  aiEmptyDraftTitle: "Lascia che l'IA scriva la bozza di questo documento",
-  aiEmptyDraftBody1:
-    "Descrivi l'argomento e i punti chiave, o incolla il materiale di riferimento;",
-  aiEmptyDraftBody2: "l'IA scrive la prima bozza direttamente sulla pagina.",
-  aiStarterSummarize: 'Riassumi i punti chiave di questo documento',
-  aiStarterPolishAll: "Rifinisci l'intero documento con un tono più professionale",
-  aiStarterContinue: 'Continua a scrivere da dove il documento si interrompe',
-  aiStarterFillTemplate: 'Trova e compila i segnaposto nel documento',
-  aiGskLoginBtn: "Configure your own AI provider and API key in Settings.",
-  aiPanelTitle: "Use your own AI provider and API key in Settings.",
   aiOpenAssistant: "Apri l'assistente IA",
   aiSummarizeBtn: 'Riassunto IA',
   aiSummarizePrompt: 'Riassumi il contenuto principale e i punti chiave di questo documento',
@@ -21,10 +11,6 @@ export const it = {
   aiPolishPrompt: 'Rifinisci tutto il documento per rendere il testo più chiaro e scorrevole',
   aiPolishSelectionPrompt:
     'Rifinisci il contenuto selezionato per rendere il testo più chiaro e scorrevole',
-  aiScopeSelection: 'Selezionato: {words} parole',
-  aiScopeSelectionTip:
-    "Le istruzioni di riscrittura si applicano per impostazione predefinita alla selezione; fai clic per l'anteprima",
-  aiScopeClearTitle: "Rimuovi l'ambito della selezione",
   aiAskBtn: "Chiedi all'IA",
   aiAskTitle: 'Richiedi una modifica alla selezione',
   aiAskEditTitle: 'Modifica questa istruzione in coda',
@@ -42,14 +28,6 @@ export const it = {
   aiChipChartData: 'Aggiorna i dati del grafico',
   aiChipChartTitle: 'Modifica il titolo del grafico',
   aiChipTableEdit: 'Regola righe/colonne',
-  aiQueueTitle: 'Modifiche in coda',
-  aiQueueHint:
-    "Fai clic su una riga per individuare il passaggio; con l'invio tutte le modifiche vengono applicate in un'unica richiesta",
-  aiQueueSend: 'Invia {count} modifiche',
-  aiQueueDiscard: 'Svuota',
-  aiQueueDiscardConfirm: 'Svuotare le {count} modifiche in coda?',
-  aiQueueRowEdit: 'Modifica',
-  aiQueueOrphan: 'Il testo di destinazione è stato eliminato',
   aiQueueFullNotice: 'Coda piena (max {max})',
   aiQueueSubmitted: 'Lotto di {count} modifiche:',
   aiSumReadComments: 'Lettura commenti',
@@ -68,53 +46,7 @@ export const it = {
   aiTidyBtn: 'Formattazione IA',
   aiTidyPrompt:
     'Sistema la formattazione di tutto il documento — ad esempio correggi i livelli dei titoli, uniforma gli elenchi, rimuovi grassetti e corsivi superflui e uniforma i rientri dei paragrafi. Modifica solo la formattazione, senza cambiare il testo',
-  aiSwitchModelTitle: 'Cambia modello IA',
-  aiNewChatTitle: 'Nuova conversazione',
-  aiCollapseTitle: 'Comprimi pannello',
-  aiHistorySep: '—— Conversazione precedente ——',
-  aiEmptyTitle: "Lascia che l'IA ti aiuti a scrivere e modificare",
-  aiEmptyBody1: "Dai un'istruzione o fai semplicemente una domanda;",
-  aiEmptyBody2: 'con del testo selezionato, i comandi di riscrittura si applicano alla selezione.',
-  aiStarterWeeklyReport: 'Scrivi un report settimanale del progetto',
-  aiStarterLaunchPost: 'Scrivi un annuncio di lancio di un prodotto',
-  aiStarterEventOutline: 'Prepara la scaletta di un evento',
-  aiThinking: 'Riflessione in corso',
-  aiWorkedSteps: 'Completato · {n} passaggi',
-  aiGroupWorking: 'In corso…',
-  aiWorking: 'Elaborazione in corso',
-  aiErrorPrefix: 'Errore: {error}',
-  aiCopyReplyTitle: 'Copia risposta',
-  aiCopied: 'Copiato',
-  aiRegenerateTitle: 'Rigenera',
-  aiSnapshotsTitle: 'Snapshot delle versioni',
-  aiRollback: 'Ripristina',
-  aiScopeSelected: '{count} paragrafo/i selezionato/i',
-  aiScopeEmptyDoc: 'Documento vuoto',
-  aiScopeCursor: 'Al cursore',
-  aiInputPlaceholder: "Descrivi una modifica o un'attività di scrittura, oppure fai una domanda",
-  aiHintIdle: 'Invio per inviare',
-  aiHintBusy: 'Esc per interrompere',
-  aiHintIdleTitle: 'Invio per inviare · Maiusc+Invio per andare a capo',
-  aiSend: 'Invia',
   aiStop: 'Interrompi',
-  aiContinue: 'Continua',
-  aiAttachTitle: 'Allega file locali (o trascinali sul pannello)',
-  aiRemoveAttachmentTitle: 'Rimuovi allegato',
-  aiTrackChanges: 'Revisioni',
-  aiTrackOnTitle:
-    "Revisioni attivate: le modifiche ai contenuti dell'IA sono contrassegnate come revisioni (inserimenti sottolineati, eliminazioni barrate); accettale o rifiutale in Revisione",
-  aiTrackOffTitle:
-    "Revisioni disattivate: le modifiche dell'IA vengono applicate subito (puoi comunque ripristinare tramite gli snapshot delle versioni)",
-  aiTurnLimit:
-    '(Raggiunto il limite di chiamate agli strumenti per questa richiesta; la risposta sopra riflette i passaggi completati finora e potrebbe essere incompleta.)',
-  aiStopped: '(Interrotto)',
-  aiNoReply: "L'IA non ha restituito alcun contenuto.",
-  aiTruncatedNote:
-    '(La risposta è stata troncata dal limite di lunghezza e potrebbe essere incompleta.)',
-  aiImagesSendFailed:
-    'Impossibile leggere le immagini allegate; questo messaggio è stato inviato senza immagini',
-  aiImageReadFail: '{name}: lettura non riuscita',
-  aiTooManyImages: 'Al massimo {max} immagini per messaggio; quelle in eccesso sono state ignorate',
   aiUnknownError: 'Errore sconosciuto',
   aiTimeoutError:
     'Richiesta IA scaduta: nessuna risposta dalla rete, esecuzione interrotta. Controlla la connessione e riprova',
@@ -122,7 +54,7 @@ export const it = {
   aiNetworkError:
     'Problema di rete: impossibile raggiungere il servizio IA. Controlla la connessione e riprova',
   aiCreditsExhausted:
-    "Your selected provider rejected the request. Check its API key and billing settings.",
+    'Your selected provider rejected the request. Check its API key and billing settings.',
   aiSumReadAttachment: 'Lettura allegato',
   aiSumImageAttachment: 'Immagine allegata {name}',
   aiSumRead: 'Lettura di {name}',
