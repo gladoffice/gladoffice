@@ -346,7 +346,7 @@ describe('By Paragraph builds', () => {
     const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
     expect(xml).toContain('build="p"')
     // one effect per non-empty paragraph (each of its behaviours targets the paragraph)
-    expect([...new Set([...xml.matchAll(/<p:pgRg st="(\d+)"/g)].map((m) => m[1]))]).toEqual([
+    expect([...new Set([...xml.matchAll(/<p:pRg st="(\d+)"/g)].map((m) => m[1]))]).toEqual([
       '0',
       '1',
       '3',
