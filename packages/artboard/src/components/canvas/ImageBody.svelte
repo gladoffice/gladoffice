@@ -4,6 +4,7 @@
   import { cropGeometry } from '../../utils/crop'
   import { getRenderBridge, hasRenderBridge, shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
+  import { recolorFilter } from '../../utils/recolor-filter'
 
   let { el }: { el: ImageElement } = $props()
 
@@ -12,6 +13,13 @@
   /** inner and perspective shadows are layers; a plain outer one is a drop shadow */
   const special = $derived(el.shadow && !isPlainShadow(el.shadow) ? el.shadow : null)
   const radius = $derived(el.radius === 'circle' ? '50%' : `${el.radius}px`)
+  /** a recolour effect (PowerPoint's grayscale, duotone, black and white, set transparent
+   * colour): an SVG filter of this picture's own, applied before the adjustments */
+  const uid = $props.id()
+  const recolorId = `recolor-${uid}`
+  const recolor = $derived(
+    recolorFilter(el.recolor).replace('<filter ', `<filter id="${recolorId}" `),
+  )
 
   const filter = $derived.by(() => {
     const f = el.filters
@@ -23,6 +31,7 @@
     if (f.grayscale > 0) parts.push(`grayscale(${f.grayscale}%)`)
     if (f.sepia > 0) parts.push(`sepia(${f.sepia}%)`)
     if (f.hueRotate !== 0) parts.push(`hue-rotate(${f.hueRotate}deg)`)
+    if (recolor) parts.unshift(`url(#${recolorId})`)
     return parts.length ? parts.join(' ') : undefined
   })
 </script>
@@ -63,6 +72,11 @@
       ? undefined
       : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px'}
   >
+    {#if el.src && recolor}
+      <svg aria-hidden="true" width="0" height="0" style:position="absolute">
+        <defs>{@html recolor}</defs>
+      </svg>
+    {/if}
     {#if el.src}
       <img
         src={el.src}

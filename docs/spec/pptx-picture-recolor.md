@@ -16,8 +16,13 @@ when absent in the source, as specified by `CT_ColorChangeEffect` in the reposit
 DrawingML schema. True compares and replaces alpha; false compares RGB only and
 preserves each source pixel's alpha. See [Microsoft's Office implementation note](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oe376/bda9479c-a102-4807-9008-14549fb40e2d).
 
-The pure `recolorFilter(recolor): string` export returns a complete SVG `filter`
-without an id. The renderer assigns a unique id and applies it to the picture.
+The pure `recolorFilter(recolor): string` (in `packages/artboard/src/utils/recolor-filter.ts`,
+re-exported by `packages/pptx-artboard`) returns a complete SVG `filter` without an id.
+The renderer assigns a unique id and applies it to the picture: on the page, an inline
+SVG holds the filter beside the picture and the picture's CSS `filter` points at it
+(before its brightness and other adjustments), so the PDF and image exports, which
+picture the page, keep it; the SVG export puts the filter in its `defs` and the
+`image` refers to it.
 An absent or invalid effect returns an empty string. All filters use sRGB and stay
 within the picture bounds. Grayscale and duotone use the existing renderer's
 0.299/0.587/0.114 luminance weights and preserve image alpha. Duotone interpolates
@@ -39,9 +44,8 @@ their bytes. The optional field needs no document schema migration.
 
 Scope is one recolour effect per image. A source with multiple recolour effects
 retains one supported effect; its complete original XML remains intact during an
-untouched save. The import approximation notice remains while renderer integration
-is pending. Rendering and UI wiring are a separate task; parity row 209 stays
-partial. No engine or Svelte changes belong in this slice.
+untouched save. The import notes `picture.recolor` as approximate only for an effect it
+could not map.
 
 ## Acceptance criteria
 
@@ -58,6 +62,8 @@ partial. No engine or Svelte changes belong in this slice.
 - `recolorFilter gives a biLevel threshold with an inclusive white boundary`
 - `recolorFilter gives a clrChange mask that compares complete pixels`
 - `recolorFilter honours useA when matching and replacing alpha`
+- `a recoloured picture draws through a filter of its own on the page`
+- `the svg export recolours a picture through a filter in its defs`
 - `recolorFilter rejects invalid parameters without emitting unsafe XML`
 
 Minimal PPTX fixtures are assembled in Vitest, with no new binary fixture.

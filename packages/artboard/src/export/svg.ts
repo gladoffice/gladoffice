@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
+import { recolorFilter } from '../utils/recolor-filter'
 import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
@@ -338,7 +339,15 @@ function imageSvg(el: ImageElement, defs: Defs): string {
   let body: string
   if (el.src) {
     const { imgW, imgH, left, top } = cropGeometry(el)
-    body = `<g${flip(el)}><image href="${esc(el.src)}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${filterCss(el)}/></g>`
+    // a recolour effect: a filter of its own, before the CSS adjustments
+    const effect = recolorFilter(el.recolor)
+    let recolor = ''
+    if (effect) {
+      const id = defs.id()
+      defs.add(effect.replace('<filter ', `<filter id="${id}" `))
+      recolor = ` filter="url(#${id})"`
+    }
+    body = `<g${flip(el)}><image href="${esc(el.src)}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
   let border = ''
   if (el.borderWidth && el.borderColor) {

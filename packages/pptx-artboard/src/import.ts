@@ -926,7 +926,8 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   }
   if (node.media) note(ctx, 'picture.media', 'lost', name)
   const recolor = pictureRecolor(src)
-  if (recolor || node.duotone || node.clrChange || node.biLevel != null)
+  // the effects it maps draw on the page; one it cannot map is drawn without
+  if (!recolor && (node.duotone || node.clrChange || node.biLevel != null))
     note(ctx, 'picture.recolor', 'approx', name)
   const { x, y, w, h } = node.box
   const bytes = src?.mediaRef ? ctx.media.get(src.mediaRef) : undefined
