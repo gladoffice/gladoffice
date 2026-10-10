@@ -473,6 +473,31 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
           delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
+        // the outline's gradient, cap, join and compound type
+        const g = el.strokeGradient as unknown as Record<string, unknown> | undefined
+        if (
+          g !== undefined &&
+          !(
+            g &&
+            (g.type === 'linear' || g.type === 'radial') &&
+            isFiniteNumber(g.angle) &&
+            Array.isArray(g.stops) &&
+            g.stops.length >= 2 &&
+            (g.stops as Record<string, unknown>[]).every(
+              (st) => st && typeof st.color === 'string' && isFiniteNumber(st.offset),
+            )
+          )
+        )
+          delete el.strokeGradient
+        if (el.strokeCap !== undefined && !['flat', 'round', 'square'].includes(el.strokeCap))
+          delete el.strokeCap
+        if (el.strokeJoin !== undefined && !['round', 'bevel', 'miter'].includes(el.strokeJoin))
+          delete el.strokeJoin
+        if (
+          el.strokeCompound !== undefined &&
+          !['dbl', 'thickThin', 'thinThick', 'tri'].includes(el.strokeCompound)
+        )
+          delete el.strokeCompound
       }
       if (el.type === 'group') visit(el.children)
     }

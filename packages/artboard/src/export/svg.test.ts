@@ -70,6 +70,33 @@ describe('pageToSvg', () => {
     expect(svg.querySelectorAll('feDropShadow').length).toBe(0)
   })
 
+  it('gradient and compound outlines draw in the SVG export', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({
+        stroke: '#ff0000',
+        strokeWidth: 9,
+        strokeCap: 'round',
+        strokeJoin: 'miter',
+        strokeCompound: 'tri',
+        strokeGradient: {
+          type: 'linear',
+          angle: 90,
+          stops: [
+            { color: '#ff0000', offset: 0 },
+            { color: '#0000ff', offset: 1 },
+          ],
+        },
+      }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    const outline = svg.querySelector('path[mask]')!
+    expect(outline.getAttribute('stroke')).toMatch(/^url\(#/)
+    expect(outline.getAttribute('stroke-linejoin')).toBe('miter')
+    expect(outline.getAttribute('stroke-linecap')).toBe('round')
+    expect(svg.querySelectorAll('mask path').length).toBe(3)
+  })
+
   it('text box margins pad the SVG text', () => {
     const first = (insets?: { l: number; t: number; r: number; b: number }) => {
       const d = doc()

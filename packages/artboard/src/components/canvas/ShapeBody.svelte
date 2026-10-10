@@ -5,6 +5,7 @@
   import { gradientSvgCoords, gradientSvgStops, isGradient } from '../../utils/fills'
   import { shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
+  import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
 
   let { el }: { el: ShapeElement } = $props()
 
@@ -25,15 +26,18 @@
   )
   const geometry = $derived(shapeGeometry(el))
   const gradient = $derived(isGradient(el.fill) ? el.fill : null)
-  const dash = $derived(
-    el.strokeStyle === 'dashed'
-      ? '8 6'
-      : el.strokeStyle === 'dotted'
-        ? '2 4'
-        : el.strokeStyle === 'dash-dot'
-          ? '8 4 2 4'
-          : undefined,
+  const dash = $derived(strokeDash(el))
+  /** the outline's paint: its gradient, or its colour */
+  const lineGradient = $derived(el.strokeWidth > 0 ? (el.strokeGradient ?? null) : null)
+  const strokePaint = $derived(
+    el.strokeWidth > 0
+      ? lineGradient
+        ? `url(#${gradientId}-line)`
+        : (el.stroke ?? '#000')
+      : 'none',
   )
+  /** a compound line: the stroke cut into bands by a mask */
+  const bands = $derived(el.strokeWidth > 0 ? compoundBands(el.strokeCompound) : [])
 </script>
 
 {#if special && !special.inner}
@@ -79,6 +83,47 @@
   style:filter={special ? undefined : shadowFilter(el.shadow)}
   style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
 >
+  {#if lineGradient}
+    <defs>
+      {#if lineGradient.type === 'radial'}
+        <radialGradient id="{gradientId}-line">
+          {#each gradientSvgStops(lineGradient) as s, i (i)}
+            <stop offset={s.offset} stop-color={s.color} />
+          {/each}
+        </radialGradient>
+      {:else}
+        <linearGradient id="{gradientId}-line" {...gradientSvgCoords(lineGradient.angle)}>
+          {#each gradientSvgStops(lineGradient) as s, i (i)}
+            <stop offset={s.offset} stop-color={s.color} />
+          {/each}
+        </linearGradient>
+      {/if}
+    </defs>
+  {/if}
+  {#if bands.length}
+    <defs>
+      <mask
+        id="{gradientId}-bands"
+        maskUnits="userSpaceOnUse"
+        x="-50"
+        y="-50"
+        width="200"
+        height="200"
+      >
+        {#each bands as band, i (i)}
+          <path
+            d={geometry.d}
+            fill="none"
+            stroke={band.keep ? '#fff' : '#000'}
+            stroke-width={el.strokeWidth * band.width}
+            stroke-linecap={strokeLinecap(el)}
+            stroke-linejoin={strokeLinejoin(el)}
+            vector-effect="non-scaling-stroke"
+          />
+        {/each}
+      </mask>
+    </defs>
+  {/if}
   {#if gradient}
     <defs>
       {#if gradient.type === 'radial'}
@@ -100,12 +145,27 @@
     d={geometry.d}
     fill={gradient ? `url(#${gradientId})` : (el.fill as string)}
     fill-rule={geometry.fillRule}
-    stroke={el.strokeWidth > 0 ? (el.stroke ?? '#000') : 'none'}
+    stroke={bands.length ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
-    stroke-linejoin="round"
+    stroke-linecap={strokeLinecap(el)}
+    stroke-linejoin={strokeLinejoin(el)}
   />
+  {#if bands.length}
+    <path
+      d={geometry.d}
+      fill="none"
+      stroke={strokePaint}
+      stroke-width={el.strokeWidth}
+      stroke-dasharray={dash}
+      vector-effect="non-scaling-stroke"
+      stroke-linecap={strokeLinecap(el)}
+      stroke-linejoin={strokeLinejoin(el)}
+      mask="url(#{gradientId}-bands)"
+      data-compound={el.strokeCompound}
+    />
+  {/if}
 </svg>
 {#if special?.inner}
   <!-- an inner shadow: what the offset silhouette leaves of the shape, blurred and clipped -->

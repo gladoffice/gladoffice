@@ -266,11 +266,23 @@ function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
   if (!preset) {
     setShapeCustomGeometry(slide, added.id, pathToCustGeom(shapeGeometry(el).d, box.cx, box.cy))
   }
-  if (stroke && el.strokeStyle && DASH[el.strokeStyle]) {
+  // dashes, a gradient line, caps, joins and compound lines go through the engine's stroke
+  const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient) : null
+  const dash = el.strokeStyle ? DASH[el.strokeStyle] : undefined
+  if (stroke && (dash || lineGradient || el.strokeCap || el.strokeJoin || el.strokeCompound)) {
     added.stroke = {
-      fill: { type: 'solid', color: stroke.slice(0, 7) },
+      fill: lineGradient
+        ? {
+            type: 'gradient',
+            stops: lineGradient.stops,
+            angle: lineGradient.angle ?? 0,
+          }
+        : { type: 'solid', color: stroke.slice(0, 7) },
       width: emu(el.strokeWidth),
-      dash: DASH[el.strokeStyle],
+      ...(dash ? { dash } : {}),
+      ...(el.strokeCap ? { cap: el.strokeCap } : {}),
+      ...(el.strokeJoin ? { join: el.strokeJoin } : {}),
+      ...(el.strokeCompound ? { compound: el.strokeCompound } : {}),
     }
     added.dirtyStroke = true
   }

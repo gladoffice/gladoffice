@@ -723,6 +723,22 @@ the slides` (E2E).
   paste key.
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
 
+### Shape outline (new Slides P3)
+
+- **Model (schema 3, shapes):** `strokeGradient` (a `GradientFill`; `stroke` keeps its
+  first stop for what draws one colour), `strokeCap` (`flat`, `round`, `square`),
+  `strokeJoin` (`round`, `bevel`, `miter`; round when absent) and `strokeCompound`
+  (`dbl`, `thickThin`, `thinThick`, `tri`; single when absent).
+- **The Border popover** (shape toolbar): colour or gradient, width, dash, and
+  PowerPoint's Compound type, Cap type and Join type.
+- **Drawing:** a gradient outline paints the stroke with the gradient; caps and joins are
+  SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
+  thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).
+- **PowerPoint:** `<a:ln>` with `<a:gradFill>`, `cap`, `<a:round>`/`<a:bevel>`/`<a:miter>`
+  and `cmpd` import and export as these.
+- **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
+join round-trip through PowerPoint`.
+
 ### Shape and picture effects (new Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`

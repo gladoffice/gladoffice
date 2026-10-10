@@ -47,7 +47,17 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
     'strokeColor',
     'strokeWidth',
   ],
-  shape: ['fill', 'stroke', 'strokeWidth', 'strokeStyle', 'shadow'],
+  shape: [
+    'fill',
+    'stroke',
+    'strokeWidth',
+    'strokeStyle',
+    'strokeGradient',
+    'strokeCap',
+    'strokeJoin',
+    'strokeCompound',
+    'shadow',
+  ],
   image: ['filters', 'radius', 'shadow', 'borderColor', 'borderWidth'],
   line: ['stroke', 'strokeWidth', 'strokeStyle', 'startCap', 'endCap'],
 }

@@ -7,6 +7,7 @@ import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '.
 import { listMarker } from '../text/list'
 import { fitted } from '../text/autofit'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
+import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
   ArtboardDocument,
   BackgroundImage,
@@ -216,19 +217,34 @@ function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: num
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
-  const dash =
-    el.strokeStyle === 'dashed'
-      ? '8 6'
-      : el.strokeStyle === 'dotted'
-        ? '2 4'
-        : el.strokeStyle === 'dash-dot'
-          ? '8 4 2 4'
-          : null
-  const stroke =
+  const dash = strokeDash(el)
+  // the outline: its gradient or colour, cap, join and dashes
+  const line = (paint: string, width: number) =>
+    ` stroke="${paint}" stroke-width="${n(width)}" stroke-linecap="${strokeLinecap(el)}" stroke-linejoin="${strokeLinejoin(el)}"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+  const strokePaint =
     el.strokeWidth > 0
-      ? ` stroke="${esc(el.stroke ?? '#000')}" stroke-width="${n(el.strokeWidth)}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+      ? el.strokeGradient
+        ? gradientDef(defs, el.strokeGradient)
+        : esc(el.stroke ?? '#000')
       : ''
+  const bands = el.strokeWidth > 0 ? compoundBands(el.strokeCompound) : []
+  const stroke = strokePaint && !bands.length ? line(strokePaint, el.strokeWidth) : ''
   const rule = geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''
+  // a compound line: the outline cut into bands by a mask
+  let compound = ''
+  if (bands.length) {
+    const mask = defs.id()
+    const pad = el.strokeWidth * 2
+    defs.add(
+      `<mask id="${mask}" maskUnits="userSpaceOnUse" x="${n(-pad)}" y="${n(-pad)}" width="${n(el.width + 2 * pad)}" height="${n(el.height + 2 * pad)}">${bands
+        .map(
+          (b) =>
+            `<path d="${d}"${rule} fill="none"${line(b.keep ? '#fff' : '#000', el.strokeWidth * b.width)}/>`,
+        )
+        .join('')}</mask>`,
+    )
+    compound = `<path d="${d}" fill="none"${line(strokePaint, el.strokeWidth)} mask="url(#${mask})"/>`
+  }
   const shadow = shadowLayers(
     defs,
     el.shadow,
@@ -236,7 +252,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.width,
     el.height,
   )
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${rule}${stroke}/></g>${shadow.over}`
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${rule}${stroke}/>${compound}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {

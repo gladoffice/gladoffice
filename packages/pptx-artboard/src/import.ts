@@ -29,6 +29,7 @@ import {
   type PlaceholderRole,
   type SlideLayout,
   type Shadow,
+  type ShapeElement,
   type TextElement,
   type TextRun,
 } from '@gladoffice/artboard/model'
@@ -333,6 +334,25 @@ const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' | 'dash-dot
       : /DashDot$|^dashDot$/i.test(s.dashPreset)
         ? 'dash-dot'
         : 'dashed'
+
+/** a shape outline's gradient, cap, join and compound type (docs/spec/editors.md) */
+function strokeLook(s: RenderStroke): Partial<ShapeElement> {
+  const g = s.gradient
+  return {
+    ...(g && g.stops.length >= 2
+      ? {
+          strokeGradient: {
+            type: 'linear' as const,
+            angle: round((g.angleDeg + 90) % 360),
+            stops: g.stops.map((st) => ({ color: css(st.color), offset: st.pos })),
+          },
+        }
+      : {}),
+    ...(s.cap === 'round' || s.cap === 'square' ? { strokeCap: s.cap } : {}),
+    ...(s.join === 'bevel' || s.join === 'miter' ? { strokeJoin: s.join } : {}),
+    ...(s.compound && s.compound !== 'sng' ? { strokeCompound: s.compound } : {}),
+  }
+}
 
 /** glow, soft edges and reflection a box without a shape or picture cannot keep */
 function effects(node: ShapeRenderNode | PictureRenderNode, ctx: SlideContext, name?: string) {
@@ -664,7 +684,6 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (node.fillPathData || node.strokePathData) note(ctx, 'shape.open-path', 'approx', name)
   if (node.fill.kind === 'image' && node.fill.dataUrl) note(ctx, 'fill.picture', 'approx', name)
   const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
-  if (stroke?.gradient) note(ctx, 'stroke.gradient', 'approx', name)
   const shape = createShape({
     shapeId,
     ...(path ? { path } : {}),
@@ -674,7 +693,9 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     height: round(h),
     fill: fill(node.fill, ctx, name),
     strokeWidth: stroke ? round(stroke.widthPx) : 0,
-    ...(stroke ? { stroke: css(stroke.color), strokeStyle: strokeStyle(stroke) } : {}),
+    ...(stroke
+      ? { stroke: css(stroke.color), strokeStyle: strokeStyle(stroke), ...strokeLook(stroke) }
+      : {}),
     ...(node.box.flipH ? { flipH: true } : {}),
     ...(node.box.flipV ? { flipV: true } : {}),
     ...(name ? { name } : {}),

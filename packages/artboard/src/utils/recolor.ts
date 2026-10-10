@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { ArtboardDocument, CanvasElement, Fill, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, Fill, GradientFill, Page } from '../types'
 import { isGradient } from './fills'
 import {
   chroma,
@@ -41,6 +41,7 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
     case 'shape':
       el.fill = mapFill(el.fill, fn)
       if (el.stroke) el.stroke = fn(el.stroke)
+      if (el.strokeGradient) el.strokeGradient = mapFill(el.strokeGradient, fn) as GradientFill
       break
     case 'line':
       el.stroke = fn(el.stroke)
@@ -102,6 +103,7 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
       case 'shape':
         fill(el.fill)
         if (el.stroke) cb(el.stroke)
+        if (el.strokeGradient) fill(el.strokeGradient)
         break
       case 'line':
         cb(el.stroke)

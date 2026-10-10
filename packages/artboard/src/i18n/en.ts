@@ -948,6 +948,19 @@ export const en = {
   Outer: 'Outer',
   Inner: 'Inner',
   Perspective: 'Perspective',
+  // ── shape outline
+  'Compound type': 'Compound type',
+  'Cap type': 'Cap type',
+  'Join type': 'Join type',
+  Single: 'Single',
+  Double: 'Double',
+  'Thick thin': 'Thick thin',
+  'Thin thick': 'Thin thick',
+  Triple: 'Triple',
+  Flat: 'Flat',
+  Round: 'Round',
+  Bevel: 'Bevel',
+  Miter: 'Miter',
 }
 
 export type MessageKey = keyof typeof en

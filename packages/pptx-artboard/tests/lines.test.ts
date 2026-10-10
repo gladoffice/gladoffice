@@ -95,3 +95,62 @@ describe('shadows', () => {
     expect(back[3]!.shadow).toEqual({ x: 4, y: 4, blur: 6, color: '#ff0000' })
   })
 })
+
+describe('shape outlines', () => {
+  const gradient = {
+    type: 'linear' as const,
+    angle: 90,
+    stops: [
+      { color: '#ff0000', offset: 0 },
+      { color: '#0000ff', offset: 1 },
+    ],
+  }
+
+  it('gradient outlines round-trip through PowerPoint', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Outlines' })
+    doc.pages[0]!.elements.push(
+      createShape({ stroke: '#ff0000', strokeWidth: 8, strokeGradient: gradient }),
+    )
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as ShapeElement
+    expect(back.strokeGradient).toEqual(gradient)
+    expect(back.stroke).toBe('#ff0000')
+  })
+
+  it('compound, cap and join round-trip through PowerPoint', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Outlines' })
+    doc.pages[0]!.elements.push(
+      createShape({
+        stroke: '#000000',
+        strokeWidth: 12,
+        strokeStyle: 'dashed',
+        strokeCap: 'round',
+        strokeJoin: 'miter',
+        strokeCompound: 'thickThin',
+      }),
+      createShape({
+        x: 400,
+        stroke: '#000000',
+        strokeWidth: 12,
+        strokeJoin: 'bevel',
+        strokeCap: 'square',
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements as ShapeElement[]
+    expect(back[0]).toMatchObject({
+      strokeStyle: 'dashed',
+      strokeCap: 'round',
+      strokeJoin: 'miter',
+      strokeCompound: 'thickThin',
+    })
+    expect(back[1]).toMatchObject({ strokeCap: 'square', strokeJoin: 'bevel' })
+    expect(back[1]!.strokeCompound).toBeUndefined()
+  })
+})

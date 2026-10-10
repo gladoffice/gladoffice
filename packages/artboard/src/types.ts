@@ -408,6 +408,12 @@ export interface ShapeElement extends ElementBase, Effects {
   strokeWidth: number
   /** dash pattern preset */
   strokeStyle?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  /** a gradient outline (schema 3); `stroke` keeps its first stop */
+  strokeGradient?: GradientFill
+  /** PowerPoint's cap, join and compound types (schema 3); flat, round and single when absent */
+  strokeCap?: 'flat' | 'round' | 'square'
+  strokeJoin?: 'round' | 'bevel' | 'miter'
+  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean

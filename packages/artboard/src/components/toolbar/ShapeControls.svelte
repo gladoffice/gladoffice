@@ -20,6 +20,45 @@
   const s = $derived(els[0])
   const set = (patch: Partial<ShapeElement>, transient = false) =>
     editor.updateElements(ids, patch as Partial<CanvasElement>, { transient })
+  /** PowerPoint's Compound type, Cap type and Join type (single, flat, round when absent) */
+  const OUTLINE = [
+    {
+      key: 'strokeCompound',
+      label: 'Compound type',
+      options: [
+        { value: '', label: 'Single' },
+        { value: 'dbl', label: 'Double' },
+        { value: 'thickThin', label: 'Thick thin' },
+        { value: 'thinThick', label: 'Thin thick' },
+        { value: 'tri', label: 'Triple' },
+      ],
+    },
+    {
+      key: 'strokeCap',
+      label: 'Cap type',
+      options: [
+        { value: '', label: 'Flat' },
+        { value: 'round', label: 'Round' },
+        { value: 'square', label: 'Square' },
+      ],
+    },
+    {
+      key: 'strokeJoin',
+      label: 'Join type',
+      options: [
+        { value: '', label: 'Round' },
+        { value: 'bevel', label: 'Bevel' },
+        { value: 'miter', label: 'Miter' },
+      ],
+    },
+  ] as const
+  function setOutline(key: (typeof OUTLINE)[number]['key'], value: string) {
+    editor.updateElements(ids, (el) => {
+      if (el.type !== 'shape') return
+      if (value) (el as unknown as Record<string, string>)[key] = value
+      else delete el[key]
+    })
+  }
 </script>
 
 <Popover width={240}>
@@ -67,10 +106,24 @@
         <span class="text-xs font-medium text-ink-500">{t('Color')}</span>
         <ColorPickerPopover
           label="Border color"
-          value={s.stroke ?? '#1f232d'}
-          onChange={(fill) => {
-            if (typeof fill === 'string') set({ stroke: fill }, true)
-          }}
+          allowGradient
+          value={s.strokeGradient ?? s.stroke ?? '#1f232d'}
+          onChange={(fill) =>
+            editor.updateElements(
+              ids,
+              (el) => {
+                if (el.type !== 'shape') return
+                // a gradient line keeps its first stop as the colour
+                if (typeof fill === 'string') {
+                  el.stroke = fill
+                  delete el.strokeGradient
+                } else {
+                  el.strokeGradient = fill
+                  el.stroke = fill.stops[0]?.color ?? el.stroke
+                }
+              },
+              { transient: true },
+            )}
         />
       </div>
       <div class="flex items-center justify-between">
@@ -92,6 +145,20 @@
           onChange={(v) => set({ strokeStyle: v })}
         />
       </div>
+      {#each OUTLINE as row (row.key)}
+        <label class="flex items-center justify-between gap-2" data-outline={row.key}>
+          <span class="text-xs font-medium text-ink-500">{t(row.label)}</span>
+          <select
+            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
+            value={s[row.key] ?? ''}
+            onchange={(e) => setOutline(row.key, e.currentTarget.value)}
+          >
+            {#each row.options as o (o.value)}
+              <option value={o.value}>{t(o.label)}</option>
+            {/each}
+          </select>
+        </label>
+      {/each}
     </div>
   {/snippet}
 </Popover>
