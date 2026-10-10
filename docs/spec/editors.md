@@ -866,6 +866,23 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **Acceptance:** `zooms round-trip through PowerPoint as linked pictures`, `a PowerPoint
 slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E).
 
+### Morph (new Slides P3)
+
+- **Model:** `TransitionEffect` `morph`, on the slide Morph moves to (Animate panel, Page
+  transition).
+- **Matching:** an element of the old slide and one of the new are the same object when
+  they have the same name, else the same content (text, picture, shape outline), each at
+  most once, as PowerPoint's Morph by object.
+- **Playing (the show):** matched elements tween their position, size, rotation,
+  opacity and colour (a shape's fill, a text's colour) from the old slide's to the new;
+  the new slide's other elements fade in, the old slide's others fade out under it. Coming
+  back, and outside the show (exported HTML, thumbnails), Morph is a fade.
+- **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
+  exports; it no longer sends a deck to compatibility mode.
+- **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
+tweens what the slides share and fades the rest of the old one`, `morph round-trips
+through PowerPoint`.
+
 ### Custom slide shows (new Slides P3)
 
 - **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play

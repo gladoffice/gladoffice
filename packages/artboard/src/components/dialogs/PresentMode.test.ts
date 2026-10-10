@@ -145,3 +145,37 @@ describe('zoom', () => {
     expect(count()).toBe('1')
   })
 })
+
+describe('Morph', () => {
+  it('a morph slide tweens what the slides share and fades the rest of the old one', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const second = createPage()
+    second.transition = { effect: 'morph', duration: 800 }
+    doc.pages[0].elements = [
+      createText({ id: 'title', text: 'Same', x: 10 }),
+      createText({ id: 'gone', text: 'Only here' }),
+    ]
+    second.elements = [createText({ id: 'title-2', text: 'Same', x: 300 })]
+    doc.pages.push(second)
+    const animate = vi.fn(() => ({}) as Animation)
+    Element.prototype.animate = animate as never
+    try {
+      editor.loadDoc(doc)
+      editor.setPageIndex(0)
+      flushSync()
+      key('End')
+      key('Home')
+      key('ArrowRight')
+      // the title travels from x 10 to x 300
+      const frames = animate.mock.calls.find(
+        (c) => (c as unknown[])[0] && JSON.stringify((c as unknown[])[0]).includes('"left":"10px"'),
+      )
+      expect(frames).toBeTruthy()
+      const ghost = document.querySelector('[data-morph-from]')!
+      expect(ghost.querySelector('[data-el-id="gone"]')).not.toBeNull()
+      expect(ghost.querySelector('[data-el-id="title"]')).toBeNull()
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate
+    }
+  })
+})

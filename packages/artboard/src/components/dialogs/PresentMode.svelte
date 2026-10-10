@@ -10,6 +10,8 @@
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline } from '../../animation/timeline'
+  import { morphPairs, playMorph } from '../../animation/morph'
+  import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
@@ -106,10 +108,16 @@
   const returns: { to: number; after: number }[] = []
   /** this turn zooms into its slide */
   let zooming = $state(false)
+  /** the slide a Morph comes from, while it plays */
+  let morphFrom = $state.raw<Page | null>(null)
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
     record()
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
+    morphFrom =
+      how === 'forward' && next !== index && doc.pages[next]?.transition?.effect === 'morph'
+        ? page
+        : null
     if (next !== index) lastViewed = index
     nav = how
     zooming = false
@@ -222,6 +230,10 @@
       root.scrollTop = 0
       const p = oabPlayer(node, buildTimeline(page))
       player = p
+      // Morph: the elements both slides have travel from the old slide's places
+      const from = morphFrom
+      if (from && nav === 'forward' && page.transition?.effect === 'morph')
+        playMorph(node, morphPairs(from, page), page, page.transition.duration)
       // Advance Slide › After: once its own animations have played, the slide moves on by
       // itself (to its next click build, then the next slide); not while rehearsing
       let timer: ReturnType<typeof setTimeout> | undefined
@@ -315,11 +327,42 @@
       style:height="{ph * scale}px"
       style:animation={zooming
         ? transitionAnimation('zoom', 700)
-        : page.transition && nav === 'forward'
+        : page.transition && nav === 'forward' && !(page.transition.effect === 'morph' && morphFrom)
           ? transitionAnimation(page.transition.effect, page.transition.duration)
           : undefined}
     >
-      <div bind:this={pageNode} style:transform="scale({scale})" style:transform-origin="0 0">
+      {#if morphFrom && page.transition?.effect === 'morph' && nav === 'forward'}
+        {@const from = morphFrom}
+        {@const kept = new Set(morphPairs(from, page).map((m) => m.from.id))}
+        <!-- Morph: the old slide's other elements fade out under the new one -->
+        <div
+          data-morph-from
+          aria-hidden="true"
+          style:position="absolute"
+          style:inset="0"
+          style:transform="scale({scale})"
+          style:transform-origin="0 0"
+          style:animation="oab-tr-dissolve {page.transition.duration}ms ease-in reverse both"
+        >
+          <PageRenderer
+            page={{
+              ...from,
+              background: 'transparent',
+              backgroundImage: undefined,
+              elements: from.elements.filter((e) => !kept.has(e.id)),
+            }}
+            width={doc.width}
+            height={ph}
+          />
+        </div>
+      {/if}
+      <!-- positioned, so it paints over a Morph's fading layer -->
+      <div
+        bind:this={pageNode}
+        style:position="relative"
+        style:transform="scale({scale})"
+        style:transform-origin="0 0"
+      >
         <PageRenderer
           {page}
           width={doc.width}

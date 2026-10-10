@@ -393,6 +393,7 @@ export const en = {
   Line: 'Line',
   Shape: 'Shape',
   Starts: 'Starts',
+  Morph: 'Morph',
   'Screen recording': 'Screen recording',
   Recording: 'Recording',
   'Stop recording': 'Stop recording',

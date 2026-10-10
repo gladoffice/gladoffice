@@ -14,7 +14,6 @@ import {
   openPptx,
   savePptx,
   setSlideAnimations,
-  setSlideTransition,
   type OpenedPptx,
   type TableElement,
 } from '@gladoffice/pptx-engine'
@@ -119,7 +118,6 @@ describe('compatibility mode', () => {
           ])
         },
       ],
-      ['morph', (o) => setSlideTransition(o.deck.slides[0]!, 'morph')],
     ]
     // merged cells and right-to-left tables import as tables; a bevelled cell does not
     const tables = await deck((o) => {

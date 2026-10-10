@@ -113,6 +113,8 @@ export type TransitionEffect =
   | 'uncover'
   | 'dissolve'
   | 'random'
+  /** PowerPoint's Morph: what the slides share moves between them (a fade elsewhere) */
+  | 'morph'
 
 interface PageTransition {
   effect: TransitionEffect

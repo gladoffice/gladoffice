@@ -275,6 +275,7 @@
     { value: 'uncover', label: 'Uncover' },
     { value: 'dissolve', label: 'Dissolve' },
     { value: 'random', label: 'Random' },
+    { value: 'morph', label: 'Morph' },
   ]
   const setTransition = (effect: 'none' | TransitionEffect) =>
     editPage((p) => {

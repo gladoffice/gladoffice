@@ -1302,12 +1302,11 @@ function markPlaceholders(
 
 const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 
-function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undefined {
+function transition(slide: Slide): Page['transition'] | undefined {
   const kind = getSlideTransition(slide)
   if (kind === 'none') return undefined
-  // PowerPoint's Uncover is its pull transition; Morph plays as a fade
-  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind === 'morph' ? 'fade' : kind
-  if (kind === 'morph') note(ctx, 'transition.kind', 'approx')
+  // PowerPoint's Uncover is its pull transition
+  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
   const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
   return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }
@@ -1400,7 +1399,7 @@ export async function importPptx(
     if (slide.layoutPath && layouts.some((l) => l.id === slide.layoutPath))
       page.layout = slide.layoutPath
     if (getSlideHidden(slide)) page.hidden = true
-    const t = transition(slide, ctx)
+    const t = transition(slide)
     if (t) page.transition = t
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)

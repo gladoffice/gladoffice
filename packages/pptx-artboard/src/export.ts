@@ -724,6 +724,14 @@ export function writeTransition(
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
   setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
+  if (effect === 'morph' && transition)
+    // PowerPoint's p159 namespace (2015/09), and the morph's own duration
+    live.bodySuffix = live.bodySuffix
+      .replace(
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
+      )
+      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${transition.duration}"`)
   if (transition)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b(?![^>]*\bspd=)/,

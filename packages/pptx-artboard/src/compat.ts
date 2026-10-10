@@ -4,7 +4,6 @@
 import {
   animClassOf,
   getSlideAnimations,
-  getSlideTransition,
   elementSpid,
   isMediaEffect,
   type OpenedPptx,
@@ -108,7 +107,6 @@ export function compatReasons(opened: OpenedPptx): CompatReason[] {
       )
     )
       add('animation', index)
-    if (getSlideTransition(slide) === 'morph') add('morph', index)
   })
   return out
 }
