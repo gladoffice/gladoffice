@@ -169,6 +169,7 @@ lasts as long as its editor mount, and editors bound their own capture maps.
 - `the initial JavaScript stays under the budget`
 - `no agent dock or toggle exists until a provider is configured`
 - `the agent dock runs a mocked Docs edit and undoes the whole run`
+- `per-change Undo in the dock reverts that change`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
 - `a PDF AI action opens the dock and its trusted preset sends`
@@ -176,12 +177,23 @@ lasts as long as its editor mount, and editors bound their own capture maps.
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`
 
-Unit tests (`apps/web/tests/agent-dock.test.ts`, component tests in
-`apps/web/tests/components/`):
+Unit tests (`apps/web/tests/agent-dock.test.ts`):
 
 - `dock creates one model per session and disposes it when the session ends`
 - `switching tabs deactivates the previous model and keeps each history`
 - `launch binds the inspected source generation and replaces a stale launcher`
 - `launch failures leave the composer untouched and are reported once`
+- `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`
+- `dispose releases every model`
+
+Component tests (`apps/web/tests/components/agent-dock.test.ts`, client-compiled
+Svelte in jsdom):
+
 - `the dock never sends on mount, tab switch, language or theme change`
+- `an explicit open focuses the composer; Escape closes and returns focus`
+- `an editor launch opens the dock with the captured selection`
+- `a failed editor launch leaves the dock closed and reports it`
+- `the attach button registers picked files with the tab session registry`
+- `without a provider the dock closes unless the tab has a conversation`
+- `a tab whose editor has no agent session shows a note, and closing a tab removes its panel`

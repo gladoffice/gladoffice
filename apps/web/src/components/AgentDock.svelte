@@ -150,13 +150,8 @@
   )
 </script>
 
-<div
-  class="agent-dock"
-  id="agent-dock"
-  role="complementary"
-  aria-label={t('agentDock')}
-  hidden={!shown}
->
+<!-- The panel inside is the labelled landmark; the dock is only its frame. -->
+<div class="agent-dock" id="agent-dock" hidden={!shown}>
   {#if model}
     <div class="agent-dock-panel">
       <AgentPanel

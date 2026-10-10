@@ -10,7 +10,7 @@ const cors = {
   'access-control-allow-headers': '*',
   'access-control-allow-methods': 'POST',
 }
-type Reply = { content: unknown[]; stop_reason: string }
+type Reply = { content: unknown[]; stop_reason: string } | { sse: string }
 const text = (value: string): Reply => ({
   content: [{ type: 'text', text: value }],
   stop_reason: 'end_turn',
@@ -27,7 +27,38 @@ const insert = (html: string): Reply => ({
   stop_reason: 'tool_use',
 })
 
-/** Answer each provider request with the next scripted reply; `hold` delays one. */
+const event = (data: { type: string } & Record<string, unknown>) =>
+  `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`
+/** The same tool call as Anthropic's server-sent events, the transport's normal path. */
+const streamedInsert = (html: string): Reply => {
+  const json = JSON.stringify({ html, afterBlockIndex: -1 })
+  const half = Math.floor(json.length / 2)
+  return {
+    sse:
+      event({ type: 'message_start', message: { id: 'msg', role: 'assistant', content: [] } }) +
+      event({ type: 'ping' }) +
+      event({
+        type: 'content_block_start',
+        index: 0,
+        content_block: { type: 'tool_use', id: 'toolu_dock_1', name: 'insert_content', input: {} },
+      }) +
+      event({
+        type: 'content_block_delta',
+        index: 0,
+        delta: { type: 'input_json_delta', partial_json: json.slice(0, half) },
+      }) +
+      event({
+        type: 'content_block_delta',
+        index: 0,
+        delta: { type: 'input_json_delta', partial_json: json.slice(half) },
+      }) +
+      event({ type: 'content_block_stop', index: 0 }) +
+      event({ type: 'message_delta', delta: { stop_reason: 'tool_use' } }) +
+      event({ type: 'message_stop' }),
+  }
+}
+
+/** Answer each provider request with the next scripted reply; a pending promise holds one. */
 async function mockProvider(page: Page, replies: (Reply | Promise<Reply>)[]) {
   const requests: string[] = []
   await page.route('https://api.anthropic.com/v1/messages', async (route: Route) => {
@@ -35,11 +66,19 @@ async function mockProvider(page: Page, replies: (Reply | Promise<Reply>)[]) {
     requests.push(route.request().postData() ?? '')
     const reply = await (replies.shift() ?? text('Done.'))
     await route
-      .fulfill({
-        status: 200,
-        headers: { ...cors, 'content-type': 'application/json' },
-        body: JSON.stringify({ id: 'msg', type: 'message', role: 'assistant', ...reply }),
-      })
+      .fulfill(
+        'sse' in reply
+          ? {
+              status: 200,
+              headers: { ...cors, 'content-type': 'text/event-stream' },
+              body: reply.sse,
+            }
+          : {
+              status: 200,
+              headers: { ...cors, 'content-type': 'application/json' },
+              body: JSON.stringify({ id: 'msg', type: 'message', role: 'assistant', ...reply }),
+            },
+      )
       .catch(() => {
         /* The page aborted the request (Stop). */
       })
@@ -98,8 +137,9 @@ test('no agent dock or toggle exists until a provider is configured', async ({ p
 })
 
 test('the agent dock runs a mocked Docs edit and undoes the whole run', async ({ page }) => {
+  // The tool call streams; the final answer is a buffered JSON reply.
   const requests = await mockProvider(page, [
-    insert('<p>Inserted by the dock agent</p>'),
+    streamedInsert('<p>Inserted by the dock agent</p>'),
     text('I added the sentence.'),
   ])
   await configureProvider(page)
@@ -112,11 +152,28 @@ test('the agent dock runs a mocked Docs edit and undoes the whole run', async ({
   await expect(transcript(page)).toContainText('Add a sentence at the start.')
   expect(requests).toHaveLength(2)
   expect(requests[0]).toContain('insert_content')
+  expect(JSON.parse(requests[0]).stream).toBe(true)
+  const changes = dock(page).getByLabel('Changes', { exact: true })
+  await expect(changes.getByRole('button', { name: 'Undo change' })).toBeVisible()
   await dock(page).getByRole('button', { name: 'Undo run' }).click()
   await expect(frame.locator('.tiptap').first()).not.toContainText('Inserted by the dock agent')
   await expect(
     dock(page).getByLabel('Changes', { exact: true }).getByText('Undone', { exact: true }),
   ).toBeVisible()
+})
+
+test('per-change Undo in the dock reverts that change', async ({ page }) => {
+  await mockProvider(page, [streamedInsert('<p>One undoable change</p>'), text('Added.')])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  await openDock(page)
+  await composer(page).fill('Add one sentence.')
+  await composer(page).press('Enter')
+  await expect(frame.locator('.tiptap').first()).toContainText('One undoable change')
+  const changes = dock(page).getByLabel('Changes', { exact: true })
+  await changes.getByRole('button', { name: 'Undo change' }).click()
+  await expect(frame.locator('.tiptap').first()).not.toContainText('One undoable change')
+  await expect(changes.getByText('Undone', { exact: true })).toBeVisible()
 })
 
 test('Stop cancels a slow agent stream', async ({ page }) => {
