@@ -7,7 +7,7 @@ import {
   extractFragment,
   type AiDocWriter,
   type DocWriteResult,
-} from './doc-writer'
+} from './doc-writer-request'
 
 type PartialReason = Extract<StreamTextOutcome, { status: 'partial' }>['reason']
 type Progress = { readonly writeId: number; readonly html: string; readonly blocks: number }
