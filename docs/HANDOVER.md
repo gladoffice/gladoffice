@@ -371,7 +371,7 @@ per-editor AI UI only once its replacement is actually connected.
 Docs format entry points and export lifecycle repairs are already implemented,
 not a new task to recreate; remaining contracts are in sections 4.10 and 4.11.
 
-### 4.7 Sheets: source-only AI reviewed, strong mixed undo missing
+### 4.7 Sheets: shared agent with source and mixed source/output undo
 
 Sheets Svelte chrome remains around the React/Univer controller. Find & Replace,
 watch/slicer/timeline panels, chart panes and grid overlays still include React;
@@ -388,21 +388,15 @@ use exact native/journal acknowledgement guards; larger ranges remain tail-only.
 Other structural, layout, border and rich-fill families have controller/format-
 owner dependencies rather than an implied complete selective-undo guarantee.
 
-**Strong mixed source/output whole-run undo is not implemented.** The existing
-held sequential source inverse cannot promise all-or-nothing native adoption
-when interceptors, journals/history or observers throw. It must not be connected
-to strong output removal and advertised as atomic. Required engineering is:
-
-- A native model/history/publication transaction covering the real supported
-  command participants, stable formula units, journals and lazy mappings.
-- A complete retained source decision before publication, exact acknowledgement
-  replay and retryable settlement without reapplying mutations.
-- Integration with the existing strong host reservation/commit/release protocol,
-  preserving unrelated manual history and refusing unsupported participants.
-
-The source/engine/plugin owners must allocate these changes; see the explicit
-requirements in [`docs/spec/sheets-agent.md`](spec/sheets-agent.md). This is
-unfinished implementation, not an environment-blocked test or optional cleanup.
+**Mixed source/output whole-run undo is implemented** (2026-10-10, `claude/sheets-mixed-undo`)
+as a saga with verified compensation on the live workbook, using the canonical
+strong host reservation; see [`docs/spec/sheets-agent.md`](spec/sheets-agent.md).
+Each undo ends as `undone`, a verified clean failure, or `indeterminate` with all
+locks retained for reconciliation. The shared Sheets agent gained a
+`create_document` tool (an unsaved CSV copy of one worksheet). Limits: Sheets has no
+`reserveAgentOutput`, so once the CSV output tab has been opened mixed undo refuses
+(`unsupported`); tail-only families (rows/columns, sheet add/delete, borders, rich
+fills, bulk ranges) are refused for mixed undo; it is not an engine rollback.
 
 ### 4.8b+ New Slides (Claude; replaces GenOffice Slides)
 

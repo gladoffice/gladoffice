@@ -29,9 +29,10 @@ reservation is a checked plan, not a lock. Commit rechecks every target before
 synchronously removing any: all must remain open, unsaved, unmodified, and in the
 same mount. A saved, saving, edited, remounted or independently closed target is a
 conflict, with every other tab preserved. Undo requires no provider. Replayed
-commit requests return the established result. Mixed source/output undo remains
-unsupported until a cross-editor reservation protocol can guarantee all effects;
-an adapter must refuse it before any mutation.
+commit requests return the established result. Mixed source/output undo is
+available only to an adapter that implements a source transaction on top of the
+strong reservation below (Sheets does, see `sheets-agent.md`); every other adapter
+must refuse it before any mutation.
 
 Host messages use the already-owned MessagePort, never global message handlers.
 They are scoped by session and request identity, validate data shapes, copy bytes
@@ -73,8 +74,8 @@ and discarded in one shell turn. A multi-output transaction containing an
 iframe requires each remote editor to expose the real mutation reservation below.
 The host acquires every lock, checks all targets again and removes all shell tabs
 synchronously; unsupported editors fail before any target is removed. Concrete
-editor adoption remains separately verified. Mixed source/output coordination is
-still required unfinished work until it gains equivalent source reservations.
+editor adoption remains separately verified. Mixed source/output coordination uses
+the strong reservation below together with the source editor's own transaction.
 
 ## Reserved output removal
 
