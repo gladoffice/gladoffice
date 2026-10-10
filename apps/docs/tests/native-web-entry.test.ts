@@ -437,10 +437,25 @@ it('Docs browser entry changes language and AI availability without replacing th
   expect(view.target.querySelector('.rb-font-family')?.getAttribute('aria-label')).toBe(
     translate('fr', 'ribbonFontFamilyTip'),
   )
+  // The AI assistant is the shell's dock; Docs renders only the entries that open it.
+  const aiEntries = () =>
+    [...view.target.querySelectorAll<HTMLButtonElement>('.ai-entry')].map((button) =>
+      button.textContent?.trim(),
+    )
+  expect(aiEntries()).toEqual([])
   flushSync(() => view.handle.setAi!(true))
-  await vi.waitFor(() => expect(view.target.querySelector('.ai-dock')).not.toBeNull())
+  await vi.waitFor(() =>
+    expect(aiEntries()).toEqual(
+      expect.arrayContaining([
+        translate('fr', 'ribbonAiPanel'),
+        translate('fr', 'aiSummarizeBtn'),
+        translate('fr', 'aiPolishBtn'),
+        translate('fr', 'aiTidyBtn'),
+      ]),
+    ),
+  )
   flushSync(() => view.handle.setAi!(false))
-  expect(view.target.querySelector('.ai-dock')).toBeNull()
+  expect(aiEntries()).toEqual([])
   expect(bridge()!.editor).toBe(editor)
   expect(editor.state.doc.textContent).toBe('Original document.')
   expect(await view.handle.save()).toEqual(original)
