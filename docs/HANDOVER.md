@@ -236,20 +236,22 @@ then code. Commit at each green step.
 
 ### 4.8b+ New Slides (Claude; replaces GenOffice Slides)
 
-- **Done:** slide rail, notes, presenter view; PPTX import and export (text with runs
-  and paragraph properties, pictures with stretch crops, shapes and freeforms as paths,
-  lines, groups, tables as groups, backgrounds, entrance animations, transitions incl.
-  wipe and split, links, hidden slides, vertical alignment); opening a `.pptx` routes
-  to the new Slides or compatibility mode with a shell strip to switch; saving a pptx
-  asks where first. Charts show as pictures when a deck is opened in the new Slides
-  anyway. A local corpus sweep (`CORPUS_DIRS`, 23 decks, 776 slides) imports with no
-  error; 10 decks still need compatibility mode (charts, media, animations, SmartArt).
-- **To do:** `docs/spec/parity/slides-replacement.md` (139 rows: 14 done, 30 partial,
-  95 todo; nothing dropped). P1 first: save onto the original pptx (masters, layouts,
-  theme and embedded objects survive), editable tables, editable charts, video and
-  audio. Then P2 (layouts and masters, slide sorter, emphasis and exit animations,
-  paragraph controls, print and vector PDF…) and P3. When the corpus sweep sends no deck
-  to compatibility mode and the owner agrees, delete `apps/slides`.
+- **Done:** every P1 row of `docs/spec/parity/slides-replacement.md` and most P2 rows
+  (2026-10-10): saving onto the original pptx (untouched parts byte-identical), editable
+  tables and charts, video and audio, layouts and placeholders, the Slide Sorter, slide
+  copy and paste across windows, print and Ctrl/⌘+P, Format Background, paragraph
+  controls, emphasis and exit effects with Add Animation, slide show tools (pen, laser,
+  black screen) and presenter view, PowerPoint-order context menus, SmartArt and OLE
+  through their stored drawings, and chartex charts drawn as pictures. Specs:
+  `docs/spec/editors.md` (one section each), `docs/spec/pptx-mapping.md`. The corpus
+  sweep (`CORPUS_DIRS`, 23 decks, 776 slides) imports and saves with no error; 7 decks
+  still need compatibility mode (charts the model cannot edit 5, text layout 2, motion
+  paths or paragraph builds 2).
+- **To do:** the parity file (139 rows: 64 done, 21 partial, 54 todo; P1 0, P2 4, P3
+  71; nothing dropped). P2 left: Slide Master view (150), master inheritance (243), the
+  last context-menu items (229); Export as PDF stays pictures until a text-capable PDF
+  writer shared with Sheets lands (36, reason in the spec). Then P3. When the corpus
+  sweep sends no deck to compatibility mode and the owner agrees, delete `apps/slides`.
 
 ### 4.9b In-app AI agent panels (not started)
 
