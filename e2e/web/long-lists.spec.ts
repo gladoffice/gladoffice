@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: Apache-2.0
+// Long lists stay fast: live renders stay near the viewport (docs/spec/docs-font-group-ui.md,
+// docs/spec/pdf-reading-ui.md).
+import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+import { openPdf } from './pdf-helpers'
+
+test.use({ deviceScaleFactor: Number(process.env.GLADOFFICE_LONG_LIST_DPR ?? 1) })
+test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium performance guard')
+
+/** Scroll `screens` screens with time to render between, then time single scroll steps. */
+async function scrollAndTime(scroller: Locator, screens: number) {
+  return scroller.evaluate(async (el, screens) => {
+    let blocked = 0
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) blocked += entry.duration
+    })
+    observer.observe({ type: 'longtask' })
+    const frames = () =>
+      new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
+    const rest = (ms: number) => new Promise((r) => setTimeout(r, ms))
+    for (let i = 0; i < screens; i++) {
+      el.scrollTop += el.clientHeight
+      await frames()
+      await rest(250)
+    }
+    const steps: number[] = []
+    for (let i = 0; i < 5; i++) {
+      const start = performance.now()
+      el.scrollTop += el.clientHeight
+      await frames()
+      steps.push(performance.now() - start)
+      await rest(250)
+    }
+    observer.disconnect()
+    return {
+      scrollBlocked: Math.round(blocked),
+      steps: steps.map((s) => Math.round(s)),
+      nodes: el.ownerDocument.getElementsByTagName('*').length,
+      scrollTop: el.scrollTop,
+    }
+  }, screens)
+}
+
+async function longPdf(pages: number): Promise<string> {
+  const pdf = await PDFDocument.create()
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  for (let i = 0; i < pages; i++) {
+    const page = pdf.addPage([595, 842])
+    for (let line = 0; line < 40; line++)
+      page.drawText(`Page ${i + 1}, line ${line + 1}: the quick brown fox jumps over the dog.`, {
+        x: 50,
+        y: 790 - line * 18,
+        size: 11,
+        font,
+      })
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-long-pdf-'))
+  const path = join(dir, `long-${pages}.pdf`)
+  writeFileSync(path, await pdf.save())
+  return path
+}
+
+test('PDF page thumbnails keep live renders near the viewport on a 320-page document', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const frame = await openPdf(page, await longPdf(320))
+  const panel = frame.getByTestId('pages-panel')
+  const first = frame.getByTestId('thumb-0').locator('canvas')
+  // A painted thumbnail has its bitmap's size; an unpainted or released one has none.
+  const painted = (canvas: Locator) =>
+    canvas.evaluate((c: HTMLCanvasElement) => c.width > 0 && c.width !== 300)
+  await expect.poll(() => painted(first)).toBe(true)
+  const height = await panel.evaluate((el) => el.scrollHeight)
+  const result = await scrollAndTime(panel, Number(process.env.GLADOFFICE_LONG_LIST_SCREENS ?? 20))
+  const thumbs = await panel.evaluate((el) => {
+    const live = [...el.querySelectorAll('canvas')].filter((c) => c.width > 0 && c.width !== 300)
+    return {
+      live: live.length,
+      bytes: live.reduce((sum, c) => sum + c.width * c.height * 4, 0),
+      height: el.scrollHeight,
+    }
+  })
+  console.log('PDF thumbnails', JSON.stringify({ ...result, ...thumbs }))
+  expect(result.scrollTop).toBeGreaterThan(height / 10)
+  expect(thumbs.live).toBeGreaterThan(0)
+  expect(thumbs.live).toBeLessThanOrEqual(24)
+  // Released thumbnails keep their boxes: the list does not jump.
+  expect(thumbs.height).toBe(height)
+  await panel.evaluate((el) => (el.scrollTop = 0))
+  await expect.poll(() => painted(first)).toBe(true)
+})
+
+/** A long document open in Docs, with the machine's families plus 300 more as local fonts. */
+async function openLongDocument(page: Page, context: BrowserContext) {
+  await context.grantPermissions(['local-fonts'])
+  await page.addInitScript(() => {
+    const local = (window as { queryLocalFonts?: () => Promise<{ family: string }[]> })
+      .queryLocalFonts
+    Object.defineProperty(window, 'queryLocalFonts', {
+      configurable: true,
+      value: async () => [
+        ...(local ? await local.call(window).catch(() => []) : []),
+        ...Array.from({ length: 300 }, (_, i) => ({ family: `GladOffice Test Family ${i + 1}` })),
+      ],
+    })
+  })
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const body = Array.from(
+    { length: 400 },
+    (_, i) =>
+      `<w:p><w:r><w:t>Paragraph ${i + 1}: a long document keeps pagination busy while fonts load.</w:t></w:r></w:p>`,
+  ).join('')
+  await dropFile(
+    page,
+    'Long.docx',
+    Buffer.from(await buildDocx({ bodyXml: body })),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const docs = await editor(page, 'docs')
+  const content = docs.locator('.editor-scroll .tiptap').first()
+  await content.click()
+  return { docs, content }
+}
+
+/** Click `opener` and report the first frame and the main-thread time blocked in 3 s. */
+function timeOpen(opener: Locator) {
+  return opener.evaluate(async (el: HTMLElement) => {
+    let blocked = 0
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) blocked += entry.duration
+    })
+    observer.observe({ type: 'longtask' })
+    const start = performance.now()
+    el.click()
+    await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
+    const firstFrame = performance.now() - start
+    await new Promise((r) => setTimeout(r, 3000))
+    observer.disconnect()
+    return { firstFrame: Math.round(firstFrame), blocked: Math.round(blocked) }
+  })
+}
+
+/** Scroll a font list 20 screens and check only the rows on screen show their faces. */
+async function expectPreviewsNearView(list: Locator, rowSelector: string, label: string) {
+  const rows = list.locator(rowSelector)
+  await expect(rows).not.toHaveCount(0)
+  const total = await rows.count()
+  const previewed = () =>
+    list.evaluate(
+      (el, selector) =>
+        [...el.querySelectorAll<HTMLElement>(selector)].filter((b) => b.style.fontFamily).length,
+      rowSelector,
+    )
+  const result = await scrollAndTime(list, 20)
+  const live = await previewed()
+  console.log(label, JSON.stringify({ rows: total, ...result, live }))
+  expect(total).toBeGreaterThanOrEqual(300)
+  expect(result.scrollTop).toBeGreaterThan(0)
+  // The rows on screen show their faces once scrolling rests; the rest stay plain.
+  await expect.poll(previewed).toBeGreaterThan(0)
+  expect(live).toBeLessThanOrEqual(60)
+}
+
+test('Docs font list previews only the rows near the viewport', async ({ page, context }) => {
+  test.setTimeout(240_000)
+  const { docs } = await openLongDocument(page, context)
+  const open = await timeOpen(docs.locator('[data-font-group] .rb-combo-caret').first())
+  console.log('Docs font menu open', JSON.stringify(open))
+  await expectPreviewsNearView(
+    docs.locator('.rb-font-family-menu'),
+    'button[data-font-key]',
+    'Docs font menu',
+  )
+})
+
+test('Docs Font dialog font list previews only the rows near the viewport', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000)
+  const { docs, content } = await openLongDocument(page, context)
+  await content.press('ControlOrMeta+d')
+  const dialog = docs.getByRole('dialog', { name: 'Font', exact: true })
+  const latin = dialog.getByRole('combobox', { name: 'Latin font', exact: true })
+  const open = await timeOpen(latin)
+  console.log('Docs Font dialog open', JSON.stringify(open))
+  await expectPreviewsNearView(dialog.locator('.gs-dd-pop'), '.gs-dd-item', 'Docs Font dialog list')
+})
