@@ -10,7 +10,15 @@
     height,
     targetWidth,
     class: className,
-  }: { page: Page; width: number; height: number; targetWidth: number; class?: string } = $props()
+    number,
+  }: {
+    page: Page
+    width: number
+    height: number
+    targetWidth: number
+    class?: string
+    number?: number
+  } = $props()
 
   const scale = $derived(targetWidth / width)
 </script>
@@ -28,6 +36,6 @@
   aria-hidden="true"
 >
   <div style:transform="scale({scale})" style:transform-origin="0 0">
-    <PageRenderer {page} {width} {height} />
+    <PageRenderer {page} {width} {height} {number} />
   </div>
 </div>

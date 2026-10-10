@@ -3,6 +3,7 @@
   import type { Page } from '../../types'
   import { fillToCss } from '../../utils/fills'
   import ElementNode from './ElementNode.svelte'
+  import { providePageNumber } from './pageNumber'
 
   /**
    * Pure document renderer. Used identically by the live canvas, page thumbnails, the
@@ -13,7 +14,16 @@
     width,
     height,
     class: className,
-  }: { page: Page; width: number; height: number; class?: string } = $props()
+    number,
+  }: {
+    page: Page
+    width: number
+    height: number
+    class?: string
+    /** the page's number, for slide number fields */
+    number?: number
+  } = $props()
+  providePageNumber(() => number)
 </script>
 
 <!-- document content: always left-to-right, whatever the UI language -->

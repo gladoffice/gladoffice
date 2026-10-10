@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Copy, FilePlus2, Palette, Table2, Trash2 } from 'lucide'
+  import { Copy, FilePlus2, LayoutTemplate, Palette, Table2, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { deletePageWithUndo } from '../actions'
@@ -11,6 +11,9 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import { ui } from '../uiState.svelte'
   import RecolorPanel from './RecolorPanel.svelte'
+  import LayoutGrid from '../pickers/LayoutGrid.svelte'
+  import { layoutsOf } from '../../layouts/layouts'
+  import { resolveKind } from '../../export/html/kind'
 
   /** Toolbar with nothing selected: page background, whole-design colors, pages, bulk create. */
   const pageCount = $derived(editor.doc.pages.length)
@@ -41,6 +44,37 @@
     <RecolorPanel />
   {/snippet}
 </Popover>
+
+{#if resolveKind(editor.doc) === 'deck'}
+  <!-- Change Layout: placeholders move by role, everything else stays -->
+  <Popover width={300}>
+    {#snippet trigger(open)}
+      <button
+        type="button"
+        data-change-layout
+        title={t('Layout')}
+        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 {open
+          ? 'ring-2 ring-brand-300'
+          : ''}"
+      >
+        <Icon icon={LayoutTemplate} size={14} />
+        {t('Layout')}
+      </button>
+    {/snippet}
+    {#snippet children(close)}
+      <LayoutGrid
+        layouts={layoutsOf(editor.doc)}
+        width={editor.doc.width}
+        height={editor.doc.height}
+        current={editor.page.layout}
+        onPick={(layout) => {
+          editor.applyPageLayout(layout)
+          close()
+        }}
+      />
+    {/snippet}
+  </Popover>
+{/if}
 
 <ToolbarDivider />
 <span class="shrink-0 text-xs font-medium tabular-nums text-ink-400">

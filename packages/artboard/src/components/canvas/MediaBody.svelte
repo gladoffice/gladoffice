@@ -1,0 +1,107 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { Play, Volume2 } from 'lucide'
+  import type { MediaElement } from '../../types'
+  import { t } from '../../i18n'
+  import Icon from '../ui/Icon.svelte'
+  import { ui } from '../uiState.svelte'
+  import { mediaUi, players } from '../../media/playing.svelte'
+  import { editor } from '../../store/editorStore.svelte'
+
+  /**
+   * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play
+   * button while editing, the browser's player while it plays and in a show.
+   */
+  let { el }: { el: MediaElement } = $props()
+
+  const playing = $derived(mediaUi.playing === el.id)
+  const live = $derived(playing || ui.presenting)
+  let player = $state<HTMLMediaElement>()
+
+  $effect(() => {
+    if (player) player.volume = el.volume ?? 1
+  })
+  // the toolbar reads the player (its current frame); one per element
+  $effect(() => {
+    const p = player
+    if (!p) return
+    players.set(el.id, p)
+    return () => {
+      if (players.get(el.id) === p) players.delete(el.id)
+    }
+  })
+  // a clip stops playing when it is no longer selected
+  $effect(() => {
+    if (playing && !editor.selection.includes(el.id)) stop()
+  })
+  const stop = () => {
+    if (mediaUi.playing === el.id) mediaUi.playing = null
+  }
+  // the player owns its clicks: they neither move the element nor advance a show
+  const keep = (e: Event) => e.stopPropagation()
+</script>
+
+<div class="oab-media" style:width="100%" style:height="100%" data-media={el.kind}>
+  {#if live}
+    {#if el.kind === 'video'}
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video
+        bind:this={player}
+        src={el.src}
+        poster={el.poster}
+        controls
+        autoplay={playing}
+        loop={!!el.loop}
+        playsinline
+        style:width="100%"
+        style:height="100%"
+        style:object-fit="contain"
+        onpointerdown={keep}
+        onclick={keep}
+        onended={stop}
+      ></video>
+    {:else}
+      <audio
+        bind:this={player}
+        src={el.src}
+        controls
+        autoplay={playing}
+        loop={!!el.loop}
+        style:width="100%"
+        style:height="100%"
+        onpointerdown={keep}
+        onclick={keep}
+        onended={stop}
+      ></audio>
+    {/if}
+  {:else}
+    {#if el.poster}
+      <img
+        src={el.poster}
+        alt=""
+        draggable="false"
+        style:width="100%"
+        style:height="100%"
+        style:object-fit="cover"
+      />
+    {:else}
+      <div class="oab-media-icon">
+        <Icon icon={el.kind === 'audio' ? Volume2 : Play} size={48} />
+      </div>
+    {/if}
+    <button
+      type="button"
+      class="oab-media-play"
+      data-media-play
+      aria-label={t('Play')}
+      title={t('Play')}
+      onpointerdown={keep}
+      onclick={(e) => {
+        keep(e)
+        mediaUi.playing = el.id
+      }}
+    >
+      <Icon icon={Play} size={28} />
+    </button>
+  {/if}
+</div>

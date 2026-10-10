@@ -5,6 +5,7 @@ import {
   ChartBarBig,
   ChartColumnBig,
   ChartLine,
+  ChartNoAxesCombined,
   ChartPie,
   ChartScatter,
   Donut,
@@ -21,4 +22,5 @@ export const CHART_TYPE_UI: Record<ChartType, { icon: typeof ChartPie; name: str
   doughnut: { icon: Donut, name: 'Doughnut chart' },
   scatter: { icon: ChartScatter, name: 'Scatter chart' },
   radar: { icon: Radar, name: 'Radar chart' },
+  combo: { icon: ChartNoAxesCombined, name: 'Combo chart' },
 }

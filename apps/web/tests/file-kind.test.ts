@@ -105,7 +105,7 @@ describe('route safety', () => {
 
 describe('Markdown opens in the chosen editor', () => {
   it('Code & Text by default; a remembered editor only while it opens Markdown', async () => {
-    const { markdownEditors, markdownEditor, rememberMarkdownEditor, isMarkdown } =
+    const { markdownEditors, rememberEditor, editorChoiceFor, isMarkdown } =
       await import('../src/file-kind')
     const md = { name: 'Notes.md', mimeType: 'text/markdown', bytes: new Uint8Array([35]) }
     expect(isMarkdown('a.MARKDOWN')).toBe(true)
@@ -120,14 +120,32 @@ describe('Markdown opens in the chosen editor', () => {
       expect(kindForFile(md)).toBe('code')
       // Docs offers WYSIWYG Markdown from phase 6b
       markdownEditors.splice(0, markdownEditors.length, 'code', 'docs')
-      rememberMarkdownEditor('docs')
-      expect(markdownEditor()).toBe('docs')
+      rememberEditor(editorChoiceFor(md.name)!, 'docs')
       expect(kindForFile(md)).toBe('docs')
       // a choice no longer offered falls back to the default
       markdownEditors.splice(1)
       expect(kindForFile(md)).toBe('code')
     } finally {
       markdownEditors.splice(0, markdownEditors.length, ...before)
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('CSV and TSV open in Sheets, or as text once chosen', async () => {
+    const { rememberEditor, editorChoiceFor } = await import('../src/file-kind')
+    const csv = { name: 'data.csv', mimeType: 'text/csv', bytes: new Uint8Array([97]) }
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+    })
+    try {
+      expect(kindForFile(csv)).toBe('sheets')
+      rememberEditor(editorChoiceFor('x.TSV')!, 'code')
+      expect(kindForFile(csv)).toBe('code')
+      // Markdown keeps its own choice
+      expect(kindForFile({ ...csv, name: 'a.md' })).toBe('code')
+    } finally {
       vi.unstubAllGlobals()
     }
   })

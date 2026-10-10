@@ -47,7 +47,7 @@
 >
   <div style:width="{show.doc.width * scale}px" style:height="{height * scale}px">
     <div style:transform="scale({scale})" style:transform-origin="top left">
-      <PageRenderer {page} width={show.doc.width} {height} />
+      <PageRenderer {page} width={show.doc.width} {height} number={show.index + 1} />
     </div>
   </div>
 </div>

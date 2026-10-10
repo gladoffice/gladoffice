@@ -4,6 +4,7 @@ import type {
   ArtboardDocument,
   CanvasElement,
   ChartElement,
+  MediaElement,
   TableCell,
   TableElement,
   TextElement,
@@ -28,7 +29,16 @@ export function serializeDoc(doc: ArtboardDocument): string {
   return JSON.stringify({ ...doc, schema: 3, updatedAt: Date.now() }, null, 0)
 }
 
-const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group', 'table', 'chart'])
+const ELEMENT_TYPES = new Set([
+  'text',
+  'image',
+  'shape',
+  'line',
+  'group',
+  'table',
+  'chart',
+  'media',
+])
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -59,6 +69,13 @@ function isValidElement(el: unknown): boolean {
       e.rows.every((r) => isFiniteNumber((r as { height?: unknown })?.height))
     )
   }
+  if (e.type === 'media')
+    return (
+      (e.kind === 'video' || e.kind === 'audio') &&
+      typeof e.src === 'string' &&
+      MEDIA_SRC.test(e.src) &&
+      typeof e.mimeType === 'string'
+    )
   if (e.type === 'chart') {
     const c = e.chart as Record<string, unknown> | undefined
     return (
@@ -71,6 +88,21 @@ function isValidElement(el: unknown): boolean {
     )
   }
   return true
+}
+
+/** media plays from the document itself: a data URL of audio or video, or a blob URL */
+const MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
+
+/** Keep a media element's options in shape; a poster must be a picture data URL. */
+function sanitizeMedia(el: MediaElement) {
+  if (
+    el.poster !== undefined &&
+    !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp|gif);/i.test(el.poster))
+  )
+    delete el.poster
+  if (el.loop !== undefined && el.loop !== true) delete el.loop
+  if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
+    delete el.volume
 }
 
 const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
@@ -110,6 +142,7 @@ function sanitizeChart(el: ChartElement) {
     legend: LEGENDS.has(c.legend as string)
       ? (c.legend as ChartElement['chart']['legend'])
       : 'bottom',
+    ...(c.threeD === true ? { threeD: true } : {}),
     ...(c.dataLabels === true ? { dataLabels: true } : {}),
     ...(c.gridlines === true ? { gridlines: true } : {}),
     ...(axis && typeof axis === 'object' && (axis.category || axis.value)
@@ -124,10 +157,15 @@ function sanitizeChart(el: ChartElement) {
       ? { palette: c.palette as ChartElement['chart']['palette'] }
       : {}),
     ...(c.fontFamily ? { fontFamily: str(c.fontFamily, 100) } : {}),
+    ...(color(c.background) ? { background: color(c.background) } : {}),
+    ...(Number.isInteger(c.style) && (c.style as number) >= 1 && (c.style as number) <= 9
+      ? { style: c.style as number }
+      : {}),
     ...(color(c.color) ? { color: color(c.color) } : {}),
   }
 }
 
+const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 'heading2'])
 const KINDS = new Set(['deck', 'site', 'app', 'design'])
 const EFFECTS = new Set([
   'fade',
@@ -138,6 +176,9 @@ const EFFECTS = new Set([
   'zoom',
   'wipe',
   'typewriter',
+  'play',
+  'pause',
+  'stop',
 ])
 const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
@@ -203,6 +244,28 @@ function sanitizeTable(t: TableElement) {
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
+  if (raw.layouts !== undefined) {
+    const layouts = Array.isArray(raw.layouts) ? (raw.layouts as unknown[]) : []
+    const clean = layouts.flatMap((l) => {
+      const r = l as Record<string, unknown> | null
+      if (
+        !r ||
+        typeof r.id !== 'string' ||
+        typeof r.name !== 'string' ||
+        !Array.isArray(r.placeholders)
+      )
+        return []
+      const placeholders = (r.placeholders as Record<string, unknown>[]).filter(
+        (ph) =>
+          ph &&
+          ROLES.has(ph.role as string) &&
+          ['x', 'y', 'width', 'height', 'fontSize'].every((k) => isFiniteNumber(ph[k])),
+      )
+      return [{ ...r, placeholders }]
+    })
+    if (clean.length) raw.layouts = clean
+    else delete raw.layouts
+  }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       const link = el.link as Record<string, unknown> | undefined
@@ -229,9 +292,14 @@ function sanitizeExtras(doc: ArtboardDocument) {
         sanitizeParagraphs(el)
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
+        if (el.field !== undefined && el.field !== 'slide-number') delete el.field
+        if (el.placeholder !== undefined && !ROLES.has(el.placeholder)) delete el.placeholder
+        if (el.baseline !== undefined && !['none', 'super', 'sub'].includes(el.baseline))
+          delete el.baseline
       }
       if (el.type === 'table') sanitizeTable(el)
       if (el.type === 'chart') sanitizeChart(el)
+      if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
@@ -252,6 +320,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.name !== undefined && typeof p.name !== 'string') delete p.name
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
+    if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     const tr = p.transition as Record<string, unknown> | undefined
     if (
       tr !== undefined &&

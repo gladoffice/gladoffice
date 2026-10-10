@@ -19,6 +19,8 @@ import type {
 } from '../types'
 import { cellBoxes, cellText } from '../utils/table'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
+import { SCRIPT_SIZE } from '../text/dom'
+import { withPageNumber } from '../text/field'
 import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
@@ -49,6 +51,8 @@ export interface SvgOptions {
   measure?: MeasureText
   /** font files to embed as data URLs, so the SVG renders the same anywhere */
   fonts?: EmbeddedFont[]
+  /** the page's number, for slide number fields */
+  pageNumber?: number
 }
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
@@ -301,6 +305,13 @@ function simpleLines(el: TextElement): TextLine[] {
   })
 }
 
+/** how far a superscript rises (negative) or a subscript drops below the line, px */
+function scriptShift(el: TextElement, style: TextRunStyle | undefined): number {
+  if (!el.paragraphs || !style) return 0
+  const s = resolveStyle(el, style)
+  return s.baseline === 'super' ? -s.fontSize * 0.35 : s.baseline === 'sub' ? s.fontSize * 0.14 : 0
+}
+
 /** the attributes a run's tspan needs on top of the <text> element's base attributes */
 function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
   // with runs, decoration is drawn per run (a parent's decoration cannot be switched off)
@@ -311,9 +322,11 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
   const spacing =
     (style.letterSpacing !== undefined || style.fontSize !== undefined) &&
     (s.letterSpacing !== 0 || el.letterSpacing !== 0)
+  const script = s.baseline !== 'none'
   return [
     style.fontFamily !== undefined && `font-family="'${esc(s.fontFamily)}', sans-serif"`,
-    style.fontSize !== undefined && `font-size="${n(s.fontSize)}"`,
+    (style.fontSize !== undefined || script) &&
+      `font-size="${n(script ? s.fontSize * SCRIPT_SIZE : s.fontSize)}"`,
     style.fontWeight !== undefined && `font-weight="${s.fontWeight}"`,
     style.italic !== undefined && `font-style="${s.italic ? 'italic' : 'normal'}"`,
     style.color !== undefined && `fill="${esc(s.color)}"`,
@@ -358,7 +371,7 @@ function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
         .filter((s) => s.text.length > 0)
         .map(
           (s) =>
-            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y)}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${esc(transformText(s.text, el.textTransform))}</tspan>`,
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${esc(transformText(s.text, el.textTransform))}</tspan>`,
         ),
     )
     .join('')
@@ -407,7 +420,8 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   if (el.type === 'shape') body = shapeSvg(el, defs)
   else if (el.type === 'image') body = imageSvg(el, defs)
   else if (el.type === 'line') body = lineSvg(el)
-  else if (el.type === 'text') body = textSvg(el, defs, opts.measure)
+  else if (el.type === 'text')
+    body = textSvg(withPageNumber(el, opts.pageNumber), defs, opts.measure)
   else if (el.type === 'group') body = el.children.map((c) => elementSvg(c, defs, opts)).join('')
   else if (el.type === 'table') body = tableSvg(el, defs, opts)
   else if (el.type === 'chart') body = chartSvgNow(el) ?? ''
@@ -422,7 +436,8 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
   const h = pageHeight(doc, page)
   const defs = new Defs(`p${pageIndex + 1}-`)
   const background = `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>`
-  const body = page.elements.map((el) => elementSvg(el, defs, opts)).join('\n')
+  const numbered = { ...opts, pageNumber: pageIndex + 1 }
+  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n')
   const style = opts.fonts?.length
     ? `<style>\n${embeddedFontCss(opts.fonts, (f) => fontDataUrl(f.bytes))}\n</style>\n`
     : ''

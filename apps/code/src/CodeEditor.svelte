@@ -204,6 +204,16 @@
     }
   })
 
+  // Ctrl/⌘+P from the shell or outside the text: the same print as File › Print
+  $effect(() => {
+    const request = (event: Event) => {
+      event.preventDefault()
+      void print()
+    }
+    window.addEventListener('gladoffice-print-request', request)
+    return () => window.removeEventListener('gladoffice-print-request', request)
+  })
+
   // Each language pack loads on demand; a later choice wins over a slow load.
   $effect(() => {
     const chosen = syntax
@@ -392,7 +402,10 @@
           <iframe
             title={t('previewOf', { name })}
             sandbox="allow-same-origin"
-            srcdoc={previewDocument(previewKind, previewText, extras)}
+            srcdoc={previewDocument(previewKind, previewText, {
+              ...extras,
+              tsv: /\.tsv$/i.test(name),
+            })}
           ></iframe>
         {/if}
       </div>

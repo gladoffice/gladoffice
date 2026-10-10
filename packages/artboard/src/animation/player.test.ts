@@ -66,6 +66,25 @@ function run(make: typeof oabPlayer) {
     expect(el('c').classList.contains('oab-anim-hidden')).toBe(false)
   })
 
+  it('a Play step starts its clip on its click and never hides it', () => {
+    vi.useFakeTimers()
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="m"><video></video></div>'
+    const video = root.querySelector('video')!
+    const play = vi.fn(() => Promise.resolve())
+    Object.assign(video, { play, pause: vi.fn() })
+    const player = make(root, {
+      auto: [],
+      clicks: [[{ id: 'm', effect: 'play', duration: 0, delay: 0 }]],
+    })
+    player.reset()
+    expect(root.firstElementChild!.classList.contains('oab-anim-hidden')).toBe(false)
+    player.next()
+    vi.runAllTimers()
+    expect(play).toHaveBeenCalledOnce()
+    vi.useRealTimers()
+  })
+
   it('finish shows the end state immediately', () => {
     const { root, timeline, el } = setup()
     const p = make(root, timeline)

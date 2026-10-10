@@ -21,7 +21,9 @@ const hex = (c: string | null | undefined) =>
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
 export function chartModel(data: ChartData): ChartModel {
   const pie = data.type === 'pie' || data.type === 'doughnut'
-  const kind = data.type === 'column' ? 'bar' : data.type === 'doughnut' ? 'pie' : data.type
+  const combo = data.type === 'combo'
+  const kind =
+    data.type === 'column' || combo ? 'bar' : data.type === 'doughnut' ? 'pie' : data.type
   const scatter = data.type === 'scatter'
   const series = (pie ? data.series.slice(0, 1) : data.series).map((s) => ({
     name: s.name,
@@ -31,13 +33,32 @@ export function chartModel(data: ChartData): ChartModel {
     ...(scatter ? { xValues: data.categories.map((c) => (Number.isFinite(+c) ? +c : null)) } : {}),
     ...(data.type === 'line' || scatter || data.type === 'radar' ? { marker: true } : {}),
   }))
+  // a combo's last series is a line on the secondary axis
+  const line = combo && series.length > 1 ? series.at(-1) : undefined
+  if (line) Object.assign(line, { plotKind: 'line', secondaryAxis: true, marker: true })
+  const threeD = !!data.threeD && (pie ? data.type === 'pie' : kind === 'bar' && !combo)
   const axis = (title: string | undefined, grid: boolean) => ({
     ...(title ? { title } : {}),
     ...(grid ? { gridColor: GRID } : {}),
   })
   return {
     kind,
-    ...(data.type === 'column' ? { barDir: 'col' as const } : {}),
+    ...(data.type === 'column' || combo ? { barDir: 'col' as const } : {}),
+    ...(line ? { valAxis2: {} } : {}),
+    ...(threeD && pie ? { pseudo3D: true, rotXDeg: 30 } : {}),
+    ...(threeD && !pie
+      ? {
+          pseudo3D: true,
+          bar3D: {
+            rotX: 15,
+            rotY: 20,
+            depthPct: 100,
+            rAngAx: true,
+            gapDepthPct: 150,
+            serAxLabels: false,
+          },
+        }
+      : {}),
     ...(data.type === 'bar' ? { barDir: 'bar' as const } : {}),
     grouping:
       data.grouping === 'stacked'
@@ -66,6 +87,7 @@ export function chartModel(data: ChartData): ChartModel {
     hasStylePart: true,
     ...(data.fontFamily ? { fontFamily: data.fontFamily } : {}),
     ...(hex(data.color) ? { defaultTextColor: hex(data.color) } : {}),
+    ...(hex(data.background) ? { bgFill: { type: 'solid', color: hex(data.background)! } } : {}),
   } as ChartModel
 }
 
@@ -111,9 +133,14 @@ export function chartToSvg(
     centerX: width / 2,
     centerY: height / 2,
   }
-  const vp = { widthPx: width, heightPx: height, scale: 1 / EMU_PER_PX }
-  const node = buildChartNode('chart', 'chart', chartModel(data), box, vp, metrics)
-  return node ? chartSvg(node) : ''
+  // the renderer scales from its 96 dpi baseline (9525 EMU a px); ours is 6350 EMU a px
+  const vp = { widthPx: width, heightPx: height, scale: 9525 / EMU_PER_PX }
+  const model = chartModel(data)
+  const node = buildChartNode('chart', 'chart', model, box, vp, metrics)
+  if (!node) return ''
+  // the chart area's fill, as the slide builder sets it
+  if (model.bgFill?.type === 'solid') node.bgFill = { kind: 'solid', color: model.bgFill.color }
+  return chartSvg(node)
 }
 
 /**
@@ -122,17 +149,31 @@ export function chartToSvg(
  */
 export function chartRepresentable(m: ChartModel): boolean {
   if (!['bar', 'line', 'area', 'pie', 'scatter', 'radar'].includes(m.kind)) return false
-  if (m.ofPie || m.pseudo3D || m.bar3D || m.area3D || m.stock || m.sunburst) return false
-  if (m.categoryGroups?.length || m.valAxis2) return false
+  if (m.ofPie || m.area3D || m.stock || m.sunburst || m.categoryGroups?.length) return false
+  // 3-D: clustered columns or bars, or a pie
+  const bars3D = !!m.bar3D && m.kind === 'bar' && (m.grouping ?? 'clustered') === 'clustered'
+  const pie3D = m.kind === 'pie' && !!m.pseudo3D && !m.holePct && !m.bar3D
+  if ((m.pseudo3D || m.bar3D) && !bars3D && !pie3D) return false
   if ((m.kind === 'line' || m.kind === 'area') && m.grouping && m.grouping !== 'standard')
     return false
-  if (!m.series.length) return false
-  return m.series.every(
-    (s) =>
-      (!s.plotKind || s.plotKind === m.kind) &&
-      !s.secondaryAxis &&
-      !s.bubbleSizes?.length &&
-      !s.fromStock,
+  if (!m.series.length || m.series.some((s) => s.bubbleSizes?.length || s.fromStock)) return false
+  if (isCombo(m)) return true
+  if (m.valAxis2) return false
+  return m.series.every((s) => (!s.plotKind || s.plotKind === m.kind) && !s.secondaryAxis)
+}
+
+/** clustered columns with only the last series a line on the secondary axis */
+function isCombo(m: ChartModel): boolean {
+  const last = m.series.at(-1)
+  return (
+    m.kind === 'bar' &&
+    m.barDir !== 'bar' &&
+    (m.grouping ?? 'clustered') === 'clustered' &&
+    !m.bar3D &&
+    m.series.length > 1 &&
+    last?.plotKind === 'line' &&
+    !!last.secondaryAxis &&
+    m.series.slice(0, -1).every((s) => (!s.plotKind || s.plotKind === 'bar') && !s.secondaryAxis)
   )
 }
 
@@ -140,8 +181,9 @@ const POSITIONS = { t: 'top', b: 'bottom', l: 'left', r: 'right', tr: 'right' } 
 
 /** The artboard chart for an imported one (check chartRepresentable first). */
 export function chartData(m: ChartModel): ChartData {
-  const type: ChartData['type'] =
-    m.kind === 'bar'
+  const type: ChartData['type'] = isCombo(m)
+    ? 'combo'
+    : m.kind === 'bar'
       ? m.barDir === 'bar'
         ? 'bar'
         : 'column'
@@ -170,6 +212,7 @@ export function chartData(m: ChartModel): ChartData {
   return {
     type,
     ...(type === 'column' || type === 'bar' ? { grouping } : {}),
+    ...(m.bar3D || (m.pseudo3D && type === 'pie') ? { threeD: true } : {}),
     categories,
     series,
     ...(m.title ? { title: m.title } : {}),
@@ -186,6 +229,9 @@ export function chartData(m: ChartModel): ChartData {
       : {}),
     ...(m.fontFamily ? { fontFamily: m.fontFamily } : {}),
     ...(m.defaultTextColor ? { color: m.defaultTextColor.toLowerCase() } : {}),
+    ...(m.bgFill?.type === 'solid' && /^#[0-9a-f]{6}$/i.test(m.bgFill.color)
+      ? { background: m.bgFill.color.toLowerCase() }
+      : {}),
   }
 }
 
@@ -193,13 +239,20 @@ export function chartData(m: ChartModel): ChartData {
 export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions {
   const pie = data.type === 'pie' || data.type === 'doughnut'
   const bars = data.type === 'column' || data.type === 'bar'
-  const kind: NewChartKind = bars
-    ? data.grouping === 'stacked'
-      ? 'barStacked'
-      : data.grouping === 'percent'
-        ? 'barPercentStacked'
-        : 'bar'
-    : (data.type as Exclude<ChartData['type'], 'column' | 'bar'>)
+  const kind: NewChartKind =
+    data.type === 'combo'
+      ? 'comboBarLine'
+      : data.threeD && data.type === 'pie'
+        ? 'pie3D'
+        : bars
+          ? data.grouping === 'stacked'
+            ? 'barStacked'
+            : data.grouping === 'percent'
+              ? 'barPercentStacked'
+              : data.threeD
+                ? 'bar3D'
+                : 'bar'
+          : (data.type as Exclude<ChartData['type'], 'column' | 'bar' | 'combo'>)
   const palette = CHART_PALETTES[data.palette ?? 'office']
   const series = pie ? data.series.slice(0, 1) : data.series
   const up = (c: string | null | undefined) => hex(c)
@@ -232,4 +285,20 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
       : {}),
     ...(data.type === 'doughnut' ? { holeSizePct: 50 } : {}),
   }
+}
+
+/**
+ * The chart area's fill and text colour, which `addChart` does not write: `c:spPr` and
+ * `c:txPr` after `c:chart` in the chart part (their schema place).
+ */
+export function chartAreaXml(xml: string, data: ChartData): string {
+  const bg = hex(data.background)
+  const text = hex(data.color)
+  if (!bg && !text) return xml
+  const fill = (c: string) => `<a:solidFill><a:srgbClr val="${c.slice(1)}"/></a:solidFill>`
+  const spPr = bg ? `<c:spPr>${fill(bg)}</c:spPr>` : ''
+  const txPr = text
+    ? `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr>${fill(text)}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`
+    : ''
+  return xml.replace('</c:chart>', `</c:chart>${spPr}${txPr}`)
 }

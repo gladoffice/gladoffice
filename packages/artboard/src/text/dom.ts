@@ -18,6 +18,10 @@ import {
  * `<b>`/`<i>`/`<u>`/`<s>` if a browser inserted them).
  */
 
+/** superscript and subscript size (PowerPoint draws them at about two thirds) */
+export const SCRIPT_SIZE = 0.66
+const round2 = (v: number) => Math.round(v * 100) / 100
+
 /** the CSS of a run span: its overrides, and the resolved decoration when the box has runs */
 export function runCss(el: TextElement, run: TextRunStyle): string {
   const r = run
@@ -33,6 +37,9 @@ export function runCss(el: TextElement, run: TextRunStyle): string {
     r.letterSpacing !== undefined && `letter-spacing:${r.letterSpacing}em`,
     r.color !== undefined && `color:${r.color}`,
     decoration && `text-decoration:${decoration}`,
+    // superscript and subscript: raised or lowered at PowerPoint's 2/3 size
+    resolved.baseline !== 'none' &&
+      `vertical-align:${resolved.baseline};font-size:${round2(resolved.fontSize * SCRIPT_SIZE)}px;line-height:0`,
   ]
     .filter(Boolean)
     .join(';')
@@ -141,6 +148,8 @@ const TAG_STYLE: Record<string, TextRunStyle> = {
   S: { strike: true },
   STRIKE: { strike: true },
   DEL: { strike: true },
+  SUP: { baseline: 'super' },
+  SUB: { baseline: 'sub' },
 }
 
 function styleOf(node: Node, host: Node): TextRunStyle {

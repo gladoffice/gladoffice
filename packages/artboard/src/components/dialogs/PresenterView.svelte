@@ -139,7 +139,7 @@
           style:height="{height * scale}px"
         >
           <div style:transform="scale({scale})" style:transform-origin="top left">
-            <PageRenderer {page} width={show.doc.width} {height} />
+            <PageRenderer {page} width={show.doc.width} {height} number={show.index + 1} />
           </div>
         </div>
       {/if}
@@ -157,7 +157,7 @@
             style:height="{height * scale}px"
           >
             <div style:transform="scale({scale})" style:transform-origin="top left">
-              <PageRenderer page={next} width={show.doc.width} {height} />
+              <PageRenderer page={next} width={show.doc.width} {height} number={nextIndex + 1} />
             </div>
           </div>
         {:else}

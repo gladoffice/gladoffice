@@ -21,7 +21,13 @@ export const CHART_TYPES: ChartType[] = [
   'doughnut',
   'scatter',
   'radar',
+  'combo',
 ]
+
+/** the types that come in 3-D */
+export const has3D = (c: ChartData) =>
+  c.type === 'pie' ||
+  ((c.type === 'column' || c.type === 'bar') && (c.grouping ?? 'clustered') === 'clustered')
 
 /** pies and doughnuts draw the first series only, one wedge per category */
 export const isPie = (type: ChartType) => type === 'pie' || type === 'doughnut'
@@ -39,7 +45,10 @@ export function sampleChart(type: ChartType = 'column'): ChartData {
   return {
     type,
     ...(type === 'column' || type === 'bar' ? { grouping: 'clustered' as const } : {}),
-    categories: type === 'scatter' ? ['0.7', '1.8', '2.6'] : ['Category 1', 'Category 2', 'Category 3', 'Category 4'],
+    categories:
+      type === 'scatter'
+        ? ['0.7', '1.8', '2.6']
+        : ['Category 1', 'Category 2', 'Category 3', 'Category 4'],
     series:
       type === 'scatter'
         ? [{ name: 'Y-Values', values: [2.7, 3.2, 0.8] }]
@@ -78,6 +87,7 @@ export function changeChartType(chart: ChartData, type: ChartType): void {
   if (type === 'column' || type === 'bar') chart.grouping ??= 'clustered'
   else delete chart.grouping
   if (type === 'radar' || isPie(type)) delete chart.gridlines
+  if (!has3D(chart)) delete chart.threeD
 }
 
 /** Resize the data grid to `rows` categories by `cols` series, keeping what fits. */
@@ -92,4 +102,51 @@ export function resizeChartData(chart: ChartData, rows: number, cols: number): v
     const s = chart.series[j] ?? { name: `Series ${j + 1}`, values: [] }
     return { ...s, values: Array.from({ length: rows }, (_, i) => s.values[i] ?? null) }
   })
+}
+
+/** Switch Row/Column: categories become series and series become categories. */
+export function switchRowColumn(chart: ChartData): void {
+  if (isPie(chart.type) || chart.type === 'scatter') return
+  const categories = chart.series.map((s) => s.name)
+  chart.series = chart.categories.map((name, i) => ({
+    name,
+    values: chart.series.map((s) => s.values[i] ?? null),
+  }))
+  chart.categories = categories
+}
+
+/**
+ * Chart Styles (PowerPoint's gallery of nine): each sets the chart's look in one go —
+ * background, text colour, gridlines, data labels and legend; the data and the colour
+ * palette stay.
+ */
+export const CHART_STYLES: Partial<ChartData>[] = [
+  { background: undefined, color: undefined, gridlines: true, dataLabels: false, legend: 'bottom' },
+  { background: undefined, color: undefined, gridlines: false, dataLabels: true, legend: 'bottom' },
+  { background: undefined, color: undefined, gridlines: false, dataLabels: false, legend: 'none' },
+  { background: '#f2f2f2', color: undefined, gridlines: true, dataLabels: false, legend: 'bottom' },
+  {
+    background: '#404040',
+    color: '#ffffff',
+    gridlines: false,
+    dataLabels: false,
+    legend: 'bottom',
+  },
+  { background: undefined, color: undefined, gridlines: true, dataLabels: true, legend: 'right' },
+  { background: '#1f3864', color: '#ffffff', gridlines: true, dataLabels: false, legend: 'top' },
+  { background: '#e7e6e6', color: '#262626', gridlines: false, dataLabels: true, legend: 'bottom' },
+  { background: '#000000', color: '#ffffff', gridlines: false, dataLabels: true, legend: 'none' },
+]
+
+export function applyChartStyle(chart: ChartData, n: number): void {
+  const preset = CHART_STYLES[n - 1]
+  if (!preset) return
+  for (const [k, v] of Object.entries(preset)) {
+    const key = k as keyof ChartData
+    if (v === undefined || v === false) delete chart[key]
+    else (chart as unknown as Record<string, unknown>)[key] = v
+  }
+  // pies and radars have no gridlines
+  if (isPie(chart.type) || chart.type === 'radar') delete chart.gridlines
+  chart.style = n
 }

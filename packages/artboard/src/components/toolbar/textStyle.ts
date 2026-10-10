@@ -50,7 +50,10 @@ export function styleText(
 export function toggleText(ids: string[], el: TextElement, style: TextToggle): void {
   const shown = shownStyle(el)
   if (style === 'bold') styleText(ids, { fontWeight: (shown.fontWeight ?? 0) >= 600 ? 400 : 700 })
-  else styleText(ids, { [style]: shown[style] !== true })
+  else if (style === 'superscript' || style === 'subscript') {
+    const baseline = style === 'superscript' ? 'super' : 'sub'
+    styleText(ids, { baseline: shown.baseline === baseline ? 'none' : baseline })
+  } else styleText(ids, { [style]: shown[style] !== true })
 }
 
 /** remove the runs' own styles: in the selection, else in every selected box */

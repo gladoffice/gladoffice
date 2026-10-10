@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: Apache-2.0
+// Superscript and subscript (docs/spec/editors.md, Rich text).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  createDocument,
+  createText,
+  withPageNumber,
+  type TextElement,
+} from '@gladoffice/artboard/model'
+import { openPptx, type TextElement as PptxText } from '@gladoffice/pptx-engine'
+import { exportPptx, importPptx } from '../src/index'
+
+const repo = resolve(import.meta.dirname, '../../..')
+
+describe('superscript and subscript', () => {
+  it('runs keep their raised and lowered text through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Script' })
+    const text = createText({ text: 'E = mc2 and H2O', x: 100, y: 100, width: 800, height: 100 })
+    text.paragraphs = [
+      {
+        runs: [
+          { text: 'E = mc' },
+          { text: '2', baseline: 'super' },
+          { text: ' and H' },
+          { text: '2', baseline: 'sub' },
+          { text: 'O' },
+        ],
+      },
+    ]
+    doc.pages[0]!.elements.push(text)
+    const { bytes } = await exportPptx(doc)
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.items.some((i) => i.code === 'text.baseline')).toBe(false)
+    const runs = (back.pages[0]!.elements[0] as TextElement).paragraphs![0]!.runs
+    expect(runs.map((r) => [r.text, r.baseline])).toEqual([
+      ['E = mc', undefined],
+      ['2', 'super'],
+      [' and H', undefined],
+      ['2', 'sub'],
+      ['O', undefined],
+    ])
+  })
+})
+
+describe('slide number field', () => {
+  it("a slide number box is PowerPoint's slidenum field, numbered per slide", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Numbers' })
+    doc.pages.push({ ...doc.pages[0]!, id: 'p2', elements: [] })
+    for (const page of doc.pages) {
+      const box = createText({ text: '#', x: 1700, y: 1000, width: 120, height: 50 })
+      box.field = 'slide-number'
+      page.elements.push(box)
+    }
+    const { bytes } = await exportPptx(doc)
+    const opened = await openPptx(bytes)
+    const fields = opened.deck.slides.map((s) =>
+      (s.elements[0] as PptxText).text!.paragraphs[0]!.runs.filter((r) => r.field),
+    )
+    expect(fields.map((f) => f.map((r) => [r.field, r.text]))).toEqual([
+      [['slidenum', '1']],
+      [['slidenum', '2']],
+    ])
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.items.some((i) => i.code === 'text.field')).toBe(false)
+    expect(back.pages.map((p) => (p.elements[0] as TextElement).field)).toEqual([
+      'slide-number',
+      'slide-number',
+    ])
+    expect(withPageNumber(back.pages[1]!.elements[0] as TextElement, 2).text).toBe('2')
+  })
+})
+
+describe('links on text runs', () => {
+  it('a run links to a web page or a slide, through PowerPoint and back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    doc.pages.push({ ...doc.pages[0]!, id: 'second', elements: [] })
+    const text = createText({
+      text: 'Read the docs or go on',
+      x: 100,
+      y: 100,
+      width: 900,
+      height: 80,
+    })
+    text.paragraphs = [
+      {
+        runs: [
+          { text: 'Read ' },
+          { text: 'the docs', href: 'https://example.com/docs', underline: true },
+          { text: ' or ' },
+          { text: 'go on', href: 'page:second' },
+        ],
+      },
+    ]
+    doc.pages[0]!.elements.push(text)
+    const { bytes } = await exportPptx(doc)
+    const opened = await openPptx(bytes)
+    expect(opened.deck.slides[0]!.originalXml.match(/<a:hlinkClick/g)).toHaveLength(2)
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.items.some((i) => i.code === 'text.run-link')).toBe(false)
+    const runs = (back.pages[0]!.elements[0] as TextElement).paragraphs![0]!.runs
+    expect(runs.map((r) => [r.text, r.href])).toEqual([
+      ['Read ', undefined],
+      ['the docs', 'https://example.com/docs'],
+      [' or ', undefined],
+      ['go on', `page:${back.pages[1]!.id}`],
+    ])
+  })
+})
+
+describe('pptx layouts and placeholder roles import', () => {
+  it('the deck keeps its layouts, each slide its layout, placeholders their roles', async () => {
+    const bytes = new Uint8Array(
+      readFileSync(resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')),
+    )
+    const { doc } = await importPptx(bytes)
+    expect(doc.layouts!.length).toBeGreaterThan(3)
+    const names = doc.layouts!.map((l) => l.name)
+    expect(names).toContain('Title Slide')
+    const titleSlide = doc.layouts!.find((l) => l.name === 'Title Slide')!
+    expect(titleSlide.placeholders.map((p) => p.role)).toEqual(['title', 'subtitle'])
+    expect(doc.pages[0]!.layout).toBe(titleSlide.id)
+    const roles = doc.pages[0]!.elements.flatMap((e) =>
+      e.type === 'text' && e.placeholder ? [e.placeholder] : [],
+    )
+    expect(roles).toContain('title')
+  })
+})

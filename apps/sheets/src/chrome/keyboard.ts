@@ -40,10 +40,17 @@ export function installKeyboard(chrome: SheetsChrome): () => void {
     event.stopImmediatePropagation()
     chrome.run('clear-contents')
   }
+  // Ctrl/⌘+P pressed in the shell: the workbook's own print
+  const onPrintRequest = (event: Event): void => {
+    event.preventDefault()
+    chrome.run('print')
+  }
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keydown', onKeyDownCapture, true)
+  window.addEventListener('gladoffice-print-request', onPrintRequest)
   return () => {
     window.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('keydown', onKeyDownCapture, true)
+    window.removeEventListener('gladoffice-print-request', onPrintRequest)
   }
 }

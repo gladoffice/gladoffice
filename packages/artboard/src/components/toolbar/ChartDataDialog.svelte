@@ -8,6 +8,7 @@
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
+  import Switch from '../ui/Switch.svelte'
 
   /**
    * Edit data (docs/spec/editors.md, Charts): categories down, series across. The grid
@@ -20,6 +21,11 @@
     if (open) draft = structuredClone($state.snapshot(el.chart))
   })
   const pie = $derived(isPie(draft.type))
+  // a colour per value (PowerPoint's Format Data Point › Fill), shown on request
+  let pointColors = $state(false)
+  $effect(() => {
+    if (open) pointColors = draft.series.some((s) => s.pointColors?.some(Boolean)) && !pie
+  })
 
   const parse = (text: string): number | null => {
     const v = text.trim().replace(/\s/g, '')
@@ -120,14 +126,27 @@
             </td>
             {#each draft.series as s, j (j)}
               <td class="p-1">
-                <input
-                  class="w-full min-w-14 rounded border border-ink-200 px-1.5 py-1 text-right tabular-nums"
-                  inputmode="decimal"
-                  aria-label="{s.name} · {draft.categories[i]}"
-                  data-value="{i}:{j}"
-                  value={s.values[i] ?? ''}
-                  onchange={(e) => (s.values[i] = parse(e.currentTarget.value))}
-                />
+                <div class="flex items-center gap-1">
+                  <input
+                    class="w-full min-w-14 rounded border border-ink-200 px-1.5 py-1 text-right tabular-nums"
+                    inputmode="decimal"
+                    aria-label="{s.name} · {draft.categories[i]}"
+                    data-value="{i}:{j}"
+                    value={s.values[i] ?? ''}
+                    onchange={(e) => (s.values[i] = parse(e.currentTarget.value))}
+                  />
+                  {#if pointColors && !pie}
+                    <ColorPickerPopover
+                      label={t('Color')}
+                      value={s.pointColors?.[i] ?? s.color ?? 'transparent'}
+                      onChange={(c) => {
+                        if (typeof c !== 'string') return
+                        s.pointColors ??= draft.categories.map(() => null)
+                        s.pointColors[i] = c
+                      }}
+                    />
+                  {/if}
+                </div>
               </td>
             {/each}
             <td class="p-1">
@@ -153,6 +172,16 @@
       ><Icon icon={Plus} size={12} />{t('Add category')}</button
     >
   </div>
+  {#if !pie}
+    <label class="mt-3 flex items-center gap-2 text-xs text-ink-700">
+      <Switch
+        on={pointColors}
+        label={t('Color single values')}
+        onChange={(on) => (pointColors = on)}
+      />
+      {t('Color single values')}
+    </label>
+  {/if}
   <div class="mt-4 flex justify-end gap-2">
     <button
       type="button"

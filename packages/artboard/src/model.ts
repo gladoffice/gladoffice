@@ -16,6 +16,8 @@ export {
 } from './utils/factory'
 export {
   CHART_PALETTES,
+  CHART_STYLES,
+  applyChartStyle,
   CHART_TYPES,
   changeChartType,
   createChart,
@@ -23,6 +25,8 @@ export {
   resizeChartData,
   sampleChart,
 } from './chart/data'
+export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
+export { withPageNumber } from './text/field'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'

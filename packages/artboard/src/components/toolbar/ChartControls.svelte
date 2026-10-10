@@ -1,10 +1,20 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { LayoutList, Palette, Sheet } from 'lucide'
+  import { ArrowLeftRight, LayoutList, Paintbrush, Palette, Sheet } from 'lucide'
+  import { chartSvgNow } from '../../chart/render'
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement, ChartPalette } from '../../types'
   import { t } from '../../i18n'
-  import { CHART_PALETTES, CHART_TYPES, changeChartType, isPie } from '../../chart/data'
+  import {
+    CHART_PALETTES,
+    CHART_STYLES,
+    applyChartStyle,
+    CHART_TYPES,
+    changeChartType,
+    has3D,
+    isPie,
+    switchRowColumn,
+  } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -23,6 +33,12 @@
   const chart = $derived(el.chart)
   const pie = $derived(isPie(chart.type))
   let editing = $state(false)
+  /** this chart with style `n` applied, for its preview */
+  const styledChart = (n: number) => {
+    const copy = structuredClone($state.snapshot(chart))
+    applyChartStyle(copy, n)
+    return copy
+  }
 
   const change = (fn: (c: ChartData) => void) =>
     editor.updateElements([el.id], (e) => {
@@ -74,6 +90,20 @@
         </button>
       {/each}
     </div>
+    {#if has3D(chart)}
+      <div class="flex items-center justify-between border-t border-ink-100 px-3 py-2 text-xs">
+        <span class="text-ink-700">{t('3-D')}</span>
+        <Switch
+          on={!!chart.threeD}
+          label={t('3-D')}
+          onChange={(on) =>
+            change((c) => {
+              if (on) c.threeD = true
+              else delete c.threeD
+            })}
+        />
+      </div>
+    {/if}
   {/snippet}
 </Popover>
 {#if chart.type === 'column' || chart.type === 'bar'}
@@ -84,7 +114,11 @@
       { value: 'percent', label: t('100% stacked') },
     ]}
     value={chart.grouping ?? 'clustered'}
-    onChange={(g) => change((c) => (c.grouping = g))}
+    onChange={(g) =>
+      change((c) => {
+        c.grouping = g
+        if (!has3D(c)) delete c.threeD
+      })}
   />
 {/if}
 <ToolbarDivider />
@@ -92,6 +126,11 @@
   <Icon icon={Sheet} size={15} />
 </IconBtn>
 <ChartDataDialog open={editing} onClose={() => (editing = false)} {el} />
+{#if !pie && chart.type !== 'scatter'}
+  <IconBtn label={t('Switch Row/Column')} onclick={() => change(switchRowColumn)}>
+    <Icon icon={ArrowLeftRight} size={15} />
+  </IconBtn>
+{/if}
 <Popover width={280}>
   {#snippet trigger(open)}
     <IconBtn label={t('Chart elements')} active={open}>
@@ -170,6 +209,38 @@
           />
         </div>
       {/if}
+    </div>
+  {/snippet}
+</Popover>
+<Popover width={340}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Chart styles')} active={open}>
+      <Icon icon={Paintbrush} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="grid grid-cols-3 gap-2 p-2" data-chart-styles>
+      {#each CHART_STYLES as _, i (i)}
+        {@const styled = { ...el, chart: styledChart(i + 1) }}
+        <button
+          type="button"
+          data-chart-style={i + 1}
+          aria-label="{t('Chart styles')} {i + 1}"
+          aria-pressed={chart.style === i + 1}
+          onclick={() => {
+            change((c) => applyChartStyle(c, i + 1))
+            close()
+          }}
+          class="overflow-hidden rounded-md border transition-colors {chart.style === i + 1
+            ? 'border-brand-500 ring-2 ring-brand-200'
+            : 'border-ink-200 hover:border-brand-300'}"
+        >
+          <!-- each style drawn with this chart's own data, scaled down -->
+          <div class="oab-chart-preview" style:aspect-ratio="{el.width} / {el.height}">
+            {@html chartSvgNow(styled) ?? ''}
+          </div>
+        </button>
+      {/each}
     </div>
   {/snippet}
 </Popover>

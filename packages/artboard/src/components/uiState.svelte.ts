@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
-type EditorDialog = 'export' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | null
+type EditorDialog = 'export' | 'print' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | null
 
 const PAGES_KEY = 'oab:pages-collapsed'
 
@@ -22,6 +22,8 @@ class UiState {
   presenting = $state(false)
   /** presenter view: notes and the next slide here, the slides in an audience window */
   presenter = $state(false)
+  /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */
+  sorter = $state(false)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 

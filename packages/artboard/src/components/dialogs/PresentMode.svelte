@@ -161,7 +161,12 @@
         : undefined}
     >
       <div bind:this={pageNode} style:transform="scale({scale})" style:transform-origin="0 0">
-        <PageRenderer {page} width={doc.width} height={ph} />
+        <PageRenderer
+          {page}
+          width={doc.width}
+          height={ph}
+          number={Math.min(index, count - 1) + 1}
+        />
       </div>
     </div>
   {/key}

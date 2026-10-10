@@ -91,3 +91,17 @@ test('the grid picker inserts a table of the picked size', async ({ page }) => {
   await expect(table.locator('[data-cell]')).toHaveCount(8)
   await expect(table.locator('[data-cell="1:3"]')).toHaveCount(1)
 })
+
+test('the Insert Table dialog takes any size', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-open-table-dialog]').click()
+  const dialog = frame.locator('[data-insert-table-dialog]')
+  await dialog.locator('[data-table-cols]').fill('2')
+  await dialog.locator('[data-table-rows]').fill('10')
+  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
+  const table = frame.locator('[data-el-type="table"]:not([data-page-thumb] *)')
+  await expect(table.locator('[data-cell]')).toHaveCount(20)
+  await expect(table.locator('[data-cell="9:1"]')).toHaveCount(1)
+})

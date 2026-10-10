@@ -22,10 +22,12 @@ import {
   editorKinds,
   fileKind,
   kindForFile,
-  rememberMarkdownEditor,
+  editorChoiceFor,
+  rememberEditor,
   messageForError,
   supportedExtensions,
 } from '../file-kind'
+import { fromTemplate, isTemplate } from '../templates'
 import { prefetchEditor } from '../prefetch'
 import type { EditorToShell, ShellToEditor } from '../protocol'
 import {
@@ -83,6 +85,8 @@ export class Tab {
   blank?: DesignBlank
   /** name, time and size of the file as opened: a second pick of it is this tab */
   openedAs?: { name: string; lastModified: number; size: number }
+  /** the file as opened, before an editor converted it (a CSV Sheets keeps as a workbook) */
+  source?: OfficeFile
   /** Slides: how a .pptx opens (the new Slides or compatibility mode) */
   slidesMode: SlidesMode = 'auto'
   /** Slides: what opening a .pptx found, shown above the editor */
@@ -361,13 +365,18 @@ export async function closeTab(tab: Tab): Promise<void> {
  * tab bar. Closing asks about unsaved changes first.
  */
 /** Close a tab (asking about unsaved changes) and open its file again in its place. */
-async function reopenTab(tab: Tab, kind: EditorKind, setup?: (next: Tab) => void): Promise<void> {
-  const { file } = tab
+async function reopenTab(
+  tab: Tab,
+  kind: EditorKind,
+  setup?: (next: Tab) => void,
+  from?: OfficeFile,
+): Promise<void> {
+  const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   await closeTab(tab)
   if (findTab(tab.id)) return
-  const next = createTab(kind, tab.file ?? file)
+  const next = createTab(kind, from ?? tab.file ?? file)
   setup?.(next)
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
@@ -376,11 +385,17 @@ async function reopenTab(tab: Tab, kind: EditorKind, setup?: (next: Tab) => void
 export const reopenSlides = (tab: Tab, mode: 'new' | 'compat') =>
   reopenTab(tab, 'slides', (next) => (next.slidesMode = mode))
 
-/** Open a Markdown file in the other editor, and open Markdown there from now on. */
-export async function reopenMarkdown(tab: Tab, kind: EditorKind): Promise<void> {
-  await reopenTab(tab, kind)
-  if (workspace.tabs.some((other) => other.kind === kind && other.file?.id === tab.file?.id))
-    rememberMarkdownEditor(kind)
+/** Open a file in its format's other editor, and open that format there from now on. */
+export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
+  // the format is the file's as opened: an editor may keep it as something else (Sheets
+  // keeps a CSV as a workbook), and the other editor gets the file as it was opened
+  const opened = tab.source ?? tab.file
+  const choice = opened && editorChoiceFor(opened.name)
+  const keptAs = tab.file && choice && !choice.test(tab.file.name)
+  const file = keptAs ? opened : tab.file
+  await reopenTab(tab, kind, undefined, keptAs ? opened : undefined)
+  if (choice && workspace.tabs.some((other) => other.kind === kind && other.file?.id === file?.id))
+    rememberEditor(choice, kind)
 }
 
 /** Close a tab that failed to start and open the same file again. */
@@ -422,6 +437,8 @@ export function createTab(
   tab.named = (!!file || !!template) && !saved
   if (file && !saved)
     tab.openedAs = { name: file.name, lastModified: file.lastModified, size: file.bytes.byteLength }
+  // only formats two editors open need the original (a copy of each would double memory)
+  if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)
   tab.loadingTimer = window.setTimeout(() => {
     if (!tab.closed && !tab.channel) tab.failure = t('editorLoadFailed')
@@ -580,7 +597,10 @@ export async function mountInPage(
   }
 }
 
-export async function openFile(file: OfficeFile): Promise<void> {
+export async function openFile(opened: OfficeFile): Promise<void> {
+  // a template opens as a new, unnamed document
+  const template = isTemplate(opened.name)
+  const file = template ? await fromTemplate(opened) : opened
   const existing = workspace.tabs.find(
     (tab) =>
       tab.file?.id === file.id ||
@@ -613,7 +633,11 @@ export async function openFile(file: OfficeFile): Promise<void> {
         return
       }
     }
-    createTab(kind, file)
+    const tab = createTab(kind, file)
+    if (template) {
+      tab.named = false
+      tab.saveAsFirst = true
+    }
   } catch (error) {
     notify(t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
   }

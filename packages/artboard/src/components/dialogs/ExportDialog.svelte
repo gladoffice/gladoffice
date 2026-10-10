@@ -120,7 +120,7 @@
       clear ? { ...page, background: 'transparent' } : page,
       doc.width,
       pageHeight(doc, page),
-      { scale: parseInt(scale, 10), format: type },
+      { scale: parseInt(scale, 10), format: type, number: doc.pages.indexOf(page) + 1 },
     )
 
   const pickFormat = (f: Format) => {
@@ -308,6 +308,17 @@
         onChange={(s) => (scale = s)}
       />
     </div>
+  {/if}
+
+  {#if format === 'pdf'}
+    <p class="mt-3 text-[11px] leading-relaxed text-ink-400" data-pdf-print-hint>
+      {t('Pages are pictures. For a PDF with real text, use File › Print.')}
+      <button
+        type="button"
+        class="font-semibold text-brand-700 hover:underline"
+        onclick={() => (ui.dialog = 'print')}>{t('Print…')}</button
+      >
+    </p>
   {/if}
 
   {#if format === 'png'}

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { previewDocument, previewKindFor, printDocument, svgImageUrl } from '../src/preview'
+import {
+  parseDelimited,
+  previewDocument,
+  previewKindFor,
+  printDocument,
+  svgImageUrl,
+} from '../src/preview'
 import { syntaxFor } from '../src/languages'
 
 describe('syntax and preview choice', () => {
@@ -76,5 +82,30 @@ describe('printing', () => {
       expect(page).toContain("script-src 'none'")
       expect(page).not.toContain('<script>')
     }
+  })
+})
+
+describe('CSV and TSV previews', () => {
+  it('a CSV preview is a table, quoted fields kept whole', () => {
+    expect(previewKindFor('data.csv')).toBe('table')
+    expect(previewKindFor('data.TSV')).toBe('table')
+    expect(parseDelimited('a,b\n"x, y","say ""hi"""\n1,"two\nlines"')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'say "hi"'],
+      ['1', 'two\nlines'],
+    ])
+    // semicolons when the first line has more of them; tabs for TSV
+    expect(parseDelimited('a;b\r\n1,5;2\r\n')).toEqual([
+      ['a', 'b'],
+      ['1,5', '2'],
+    ])
+    expect(parseDelimited('a\tb\n1\t2', true)).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ])
+    const html = previewDocument('table', 'Name,Note\nAda,<b>hi</b>')
+    expect(html).toContain('<th>Name</th>')
+    expect(html).toContain('<td>&lt;b&gt;hi&lt;/b&gt;</td>')
+    expect(html).toContain("script-src 'none'")
   })
 })

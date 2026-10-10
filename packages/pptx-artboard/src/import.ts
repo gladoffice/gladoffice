@@ -20,6 +20,8 @@ import {
   type ImageElement,
   type LineCap,
   type Page,
+  type PlaceholderRole,
+  type SlideLayout,
   type Shadow,
   type TextElement,
   type TextRun,
@@ -28,6 +30,9 @@ import {
   elementSpid,
   getElementLink,
   getSlideAnimations,
+  listSlideLayouts,
+  type SlideLayoutInfo,
+  isMediaEffect,
   getSlideHidden,
   getSlideNotes,
   getSlideTransition,
@@ -61,6 +66,7 @@ import {
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
+import { mediaFromPart } from './media'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
@@ -277,6 +283,8 @@ interface RunStyle {
   strike: boolean
   color: string
   letterSpacing: number
+  baseline: 'none' | 'super' | 'sub'
+  href: string
 }
 const STYLE_KEYS = [
   'fontFamily',
@@ -287,9 +295,16 @@ const STYLE_KEYS = [
   'strike',
   'color',
   'letterSpacing',
+  'baseline',
+  'href',
 ] as const
 
-function runStyle(run: PptxRun, fontScale: number, fallbackFamily: string): RunStyle {
+function runStyle(
+  run: PptxRun,
+  fontScale: number,
+  fallbackFamily: string,
+  pageIds: string[] = [],
+): RunStyle {
   const pt = (run.fontSize ?? 18) * fontScale
   return {
     fontFamily: run.fontFamily ?? fallbackFamily,
@@ -300,11 +315,24 @@ function runStyle(run: PptxRun, fontScale: number, fallbackFamily: string): RunS
     strike: !!run.strike,
     color: css(run.color),
     letterSpacing: run.letterSpacing ? round((run.letterSpacing / pt) * 1000) / 1000 : 0,
+    baseline: run.baseline ? (run.baseline > 0 ? 'super' : 'sub') : 'none',
+    href: runHref(run.hyperlink, pageIds),
   }
 }
 
+/** a run's link as the artboard keeps it: `page:<id>` or a safe web address */
+function runHref(target: string | undefined, pageIds: string[]): string {
+  if (!target) return ''
+  const slide = /^slide:(\d+)$/.exec(target)
+  if (slide) {
+    const page = pageIds[Number(slide[1])]
+    return page ? `page:${page}` : ''
+  }
+  return safeLinkUrl(target) ?? ''
+}
+
 /** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
-function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
+function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds: string[] = []) {
   const scale = body.fontScale ?? 1
   const fallback =
     layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
@@ -318,7 +346,7 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
     const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
     for (const run of p.runs) {
       if (run.paraMark) continue
-      const style = runStyle(run, scale, fallback)
+      const style = runStyle(run, scale, fallback, pageIds)
       const parts = run.text.split('\n')
       parts.forEach((part, i) => {
         if (i > 0) {
@@ -331,7 +359,8 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined) {
         if (part) line.push({ text: part, ...style })
       })
     }
-    if (!line.length) line.push({ text: '', ...runStyle(mark ?? { text: '' }, scale, fallback) })
+    if (!line.length)
+      line.push({ text: '', ...runStyle(mark ?? { text: '' }, scale, fallback, pageIds) })
     paragraphs.push(line)
     source.push(p)
     edges.push({ first, last: true })
@@ -355,10 +384,8 @@ function textLink(body: TextBody, ctx: SlideContext): ElementLink | undefined {
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => r.text.trim())
   const target = runs[0]?.hyperlink
   if (!target) return undefined
-  if (!runs.every((r) => r.hyperlink === target)) {
-    note(ctx, 'text.run-link', 'approx')
-    return undefined
-  }
+  // links on part of the text stay on their runs
+  if (!runs.every((r) => r.hyperlink === target)) return undefined
   const slide = /^slide:(\d+)$/.exec(target)
   if (slide) {
     const page = ctx.pageIds[Number(slide[1])]
@@ -382,14 +409,16 @@ function textElement(
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
   if (body.vert || (body.numCol ?? 1) > 1 || body.txWarp || body.extrusion3d)
     note(ctx, 'text.layout', 'approx', name)
-  const { paragraphs, source, edges } = textRuns(body, layout)
+  const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
   const all = paragraphs.flat()
-  const base = commonStyle(all)
+  // links belong to runs (or the whole element), never to the box's base style
+  const { href: _href, ...base } = commonStyle(all)
   const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
   if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info', name)
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)
-  if (runs.some((r) => r.baseline)) note(ctx, 'text.baseline', 'approx', name)
-  if (runs.some((r) => r.field)) note(ctx, 'text.field', 'info', name)
+  // a box that holds only the slide number is a slide number field
+  const slideNumber = runs.length > 0 && runs.every((r) => r.field === 'slidenum' || !r.text.trim())
+  if (runs.some((r) => r.field) && !slideNumber) note(ctx, 'text.field', 'info', name)
   if (runs.some((r) => r.rawXml)) note(ctx, 'text.math', 'approx', name)
   if (runs.some((r) => r.latinFont && r.eaFont && r.latinFont !== r.eaFont))
     note(ctx, 'text.second-font', 'info', name)
@@ -440,6 +469,7 @@ function textElement(
   })
   const link = textLink(body, ctx)
   if (link) el.link = link
+  if (slideNumber) el.field = 'slide-number'
   // each paragraph's own alignment, spacing and level (schema 3); a soft break keeps
   // the spacing on the outer ends of its pptx paragraph
   const scale = body.fontScale ?? 1
@@ -458,7 +488,8 @@ function textElement(
       ...(before ? { spaceBefore: before } : {}),
       ...(after ? { spaceAfter: after } : {}),
       ...(p.level ? { level: Math.min(8, p.level) } : {}),
-      runs: line.map((r) => ({ ...r })),
+      // a box that links as a whole carries the link itself, not on each run
+      runs: line.map(({ href, ...r }) => (href && !link ? { ...r, href } : r)),
     }
   })
   el.text = paragraphs.map((line) => line.map((r) => r.text).join('')).join('\n')
@@ -605,6 +636,25 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   const src = ctx.byId.get(node.sourceId) as PptxPicture | undefined
   const name = src?.name
   effects(node, ctx, name)
+  // an embedded clip the browser plays becomes a media element over its poster
+  const clip = src?.media
+  if (clip && !clip.external && clip.target) {
+    const bytes = ctx.media.get(clip.target)
+    const { x, y, w, h } = node.box
+    const el = bytes
+      ? mediaFromPart(
+          clip.target,
+          bytes,
+          clip.kind,
+          { x: round(x), y: round(y), width: round(w), height: round(h) },
+          node.dataUrl && /^data:image\/(png|jpeg|gif|webp);/.test(node.dataUrl)
+            ? node.dataUrl
+            : undefined,
+          name,
+        )
+      : null
+    if (el) return el
+  }
   if (node.media) note(ctx, 'picture.media', 'lost', name)
   if (node.duotone || node.clrChange || node.biLevel != null)
     note(ctx, 'picture.recolor', 'approx', name)
@@ -827,6 +877,14 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
       return 'zoom'
     case 'wipe':
       return 'wipe'
+    case 'mediaPlay':
+    case 'mediaPause':
+    case 'mediaStop':
+      // a command to a clip that imported as media; anything else has nothing to play
+      if (ctx.bySpid.get(a.spid)?.type === 'media' && !a.presetXml)
+        return a.effect === 'mediaPlay' ? 'play' : a.effect === 'mediaPause' ? 'pause' : 'stop'
+      note(ctx, 'animation.effect', 'lost')
+      return null
     case 'wipeDown':
     case 'splitIn':
     case 'bounce':
@@ -854,7 +912,7 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
       order += 1
       prev = null
     }
-    const duration = a.effect === 'appear' ? 1 : a.durationMs
+    const duration = a.effect === 'appear' ? 1 : isMediaEffect(a.effect) ? 0 : a.durationMs
     let start: number
     if (!prev) start = a.delayMs
     else if (a.trigger === 'afterPrev') start = prev.end + a.delayMs
@@ -874,6 +932,98 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
     }
     prev = { start, end: start + duration }
   }
+}
+
+// ── layouts and placeholders ────────────────────────────────────────────
+
+const TITLES = new Set(['title', 'ctrTitle'])
+const BODIES = new Set(['body', 'obj', ''])
+
+/**
+ * The roles of a layout's text placeholders, in reading order: title, subtitle, then the
+ * bodies (Comparison's two short ones on top are headings).
+ */
+function roles(types: { type: string; x: number; y: number; cy: number }[], slideH: number) {
+  const out = new Map<number, PlaceholderRole>()
+  types.forEach((p, i) => {
+    if (TITLES.has(p.type)) out.set(i, 'title')
+    else if (p.type === 'subTitle') out.set(i, 'subtitle')
+  })
+  const bodies = types
+    .map((p, i) => ({ ...p, i }))
+    .filter((p) => BODIES.has(p.type))
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+  const short = bodies.length >= 4 ? bodies.filter((p) => p.cy < slideH * 0.15).slice(0, 2) : []
+  short.sort((a, b) => a.x - b.x).forEach((p, k) => out.set(p.i, k ? 'heading2' : 'heading'))
+  bodies
+    .filter((p) => !short.includes(p))
+    .sort((a, b) => a.x - b.x || a.y - b.y)
+    .slice(0, 2)
+    .forEach((p, k) => out.set(p.i, k ? 'body2' : 'body'))
+  return out
+}
+
+/** the deck's own layouts as artboard layouts (placeholder boxes in px) */
+function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): SlideLayout[] {
+  const k = width / 1920
+  const size: Record<PlaceholderRole, number> = {
+    title: 88,
+    subtitle: 48,
+    body: 56,
+    body2: 56,
+    heading: 48,
+    heading2: 48,
+  }
+  return infos.map((info) => {
+    const byRole = roles(info.placeholders, height * EMU_PER_PX)
+    return {
+      id: info.path,
+      name: info.name,
+      placeholders: info.placeholders.flatMap((p, i) => {
+        const role = byRole.get(i)
+        if (!role) return []
+        return [
+          {
+            role,
+            x: round(p.x / EMU_PER_PX),
+            y: round(p.y / EMU_PER_PX),
+            width: round(p.cx / EMU_PER_PX),
+            height: round(p.cy / EMU_PER_PX),
+            fontSize: Math.round(size[role] * k),
+          },
+        ]
+      }),
+    }
+  })
+}
+
+/** imported placeholder text boxes keep their role (title, subtitle, bodies) */
+function markPlaceholders(
+  nodes: RenderNode[],
+  elements: CanvasElement[],
+  ctx: SlideContext,
+  slideH: number,
+) {
+  const top = nodes
+    .filter((n) => !n.decoration)
+    .map((n) => ctx.byId.get(n.sourceId))
+    .filter((e): e is SlideElement => !!e)
+  const placed = top
+    .map((e) => ({
+      e,
+      type: (e as { placeholder?: string }).placeholder,
+      x: e.transform?.offset.x ?? 0,
+      y: e.transform?.offset.y ?? 0,
+      cy: e.transform?.offset.cy ?? 0,
+    }))
+    .filter((p): p is typeof p & { type: string } => p.type !== undefined)
+  const byRole = roles(placed, slideH)
+  placed.forEach((p, i) => {
+    const role = byRole.get(i)
+    const spid = elementSpid(p.e)
+    const el = spid != null ? ctx.bySpid.get(spid) : undefined
+    if (role && el?.type === 'text' && elements.includes(el)) el.placeholder = role
+  })
 }
 
 // ── deck ────────────────────────────────────────────────────────────────
@@ -904,6 +1054,8 @@ export async function importPptx(
   const height = Math.round(deck.size.cy / EMU_PER_PX)
   const doc = createDocument({ width, height, name: opts.name ?? 'Presentation' })
   doc.kind = 'deck'
+  const layouts = deckLayouts(listSlideLayouts(archive), width, height)
+  if (layouts.length) doc.layouts = layouts
   const pageIds = deck.slides.map(() => uid())
   const report = new Map<string, ImportReportItem>()
   const pictures: SlideContext['pictures'] = []
@@ -975,7 +1127,10 @@ export async function importPptx(
       elements.push(el)
     }
     importAnimations(slide, ctx)
+    markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: pageIds[index]!, background, elements }
+    if (slide.layoutPath && layouts.some((l) => l.id === slide.layoutPath))
+      page.layout = slide.layoutPath
     if (getSlideHidden(slide)) page.hidden = true
     const t = transition(slide, ctx)
     if (t) page.transition = t

@@ -12,6 +12,8 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("script-src 'self' 'wasm-unsafe-eval'")
       expect(headers['Content-Security-Policy']).not.toContain("'unsafe-eval'")
       expect(headers['Content-Security-Policy']).toContain("img-src 'self' data: blob:;")
+      // video and audio embedded in documents play from data and blob URLs
+      expect(headers['Content-Security-Policy']).toContain("media-src 'self' data: blob:;")
     }
   })
   it('serves nested WASM with the right MIME and immutable asset caching', () => {

@@ -172,6 +172,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // GenOffice renderers listen through their desktop-API language hooks.
       window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }))
     } else if (data.type === 'ai') setAiAvailable(data.available)
+    else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
       focusGuard.handOver(() => handle?.focus?.())
     } else if (data.type === 'dispose') {
@@ -270,6 +271,19 @@ window.addEventListener(
       )
       return
     }
+    if (key === 'p' && !event.shiftKey) {
+      // An editor's own print wins; otherwise this frame prints, never the shell.
+      window.addEventListener(
+        'keydown',
+        (late) => {
+          if (late !== event || event.defaultPrevented) return
+          event.preventDefault()
+          requestPrint()
+        },
+        { once: true },
+      )
+      return
+    }
     if (!command) return
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -277,6 +291,12 @@ window.addEventListener(
   },
   { capture: true },
 )
+
+/** Ask the editor to print (its own dialog, when it listens); else print this frame. */
+function requestPrint(): void {
+  const request = new CustomEvent('gladoffice-print-request', { cancelable: true })
+  if (window.dispatchEvent(request)) window.print()
+}
 
 window.parent.postMessage({ type: 'ready' } satisfies EditorToShell, location.origin)
 

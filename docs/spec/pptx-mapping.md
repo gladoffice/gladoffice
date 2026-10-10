@@ -235,8 +235,13 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   - `lum` → `filters.brightness`/`contrast` (approx);
   - `duotone`, `clrChange`, `biLevel`, `softEdge`, glow and reflection → approx;
   - flips (a).
-- **Video and audio:** `media` (E/types.ts:578): only the poster frame is shown. Hard
-  trigger.
+- **Video and audio:** `media` (E/types.ts:578). An embedded clip of a type the browser
+  plays (`MEDIA_TYPES`: mp4, m4v, webm, mov, mp3, m4a, wav, ogg) becomes a `media`
+  element: the part's bytes as a data URL, the picture as its poster (src/media.ts).
+  Export writes it back with `addMedia` (media part, poster, `a:videoFile`/`a:audioFile`
+  and `p14:media`). Loop, start automatically and volume live in the slide's timing in
+  PowerPoint and are not written yet. A linked clip, or one the browser cannot play,
+  shows its poster and is a hard trigger.
 
 ### Groups
 
@@ -530,7 +535,7 @@ non-empty result means **hard**: the file opens in GenOffice Slides, and a banne
 | `smartart`       | passthrough with `kind === 'smartart'`                                                                                                                                                                                 |
 | `ole`            | passthrough with `kind === 'ole'`                                                                                                                                                                                      |
 | `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                                                         |
-| `media`          | `el.type === 'picture' && el.media`                                                                                                                                                                                    |
+| `media`          | `el.type === 'picture' && el.media` and the clip is linked or not one the browser plays                                                                                                                                |
 | `complex-table`  | `el.type === 'table'` and any of: a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as tables                                                                                 |
 | `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                                                               |
 | `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                                                  |

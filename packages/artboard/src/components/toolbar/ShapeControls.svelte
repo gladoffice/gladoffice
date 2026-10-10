@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Brush } from 'lucide'
+  import { Brush, Shapes } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement, ShapeElement } from '../../types'
   import { t } from '../../i18n'
@@ -12,6 +12,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import FlipButtons from './FlipButtons.svelte'
+  import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { STROKE_STYLES } from './shared'
 
   let { els, ids }: { els: ShapeElement[]; ids: string[] } = $props()
@@ -21,6 +22,30 @@
     editor.updateElements(ids, patch as Partial<CanvasElement>, { transient })
 </script>
 
+<Popover width={240}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Change shape')} active={open}>
+      <Icon icon={Shapes} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="max-h-80 overflow-y-auto pb-3" data-change-shape>
+      <ShapeGrid
+        current={s.shapeId}
+        onPick={(shapeId) => {
+          editor.updateElements(ids, (el) => {
+            if (el.type !== 'shape') return
+            el.shapeId = shapeId
+            // an imported outline gives way to the chosen shape
+            delete el.path
+            delete el.fillRule
+          })
+          close()
+        }}
+      />
+    </div>
+  {/snippet}
+</Popover>
 <ColorPickerPopover
   label="Fill color"
   allowGradient

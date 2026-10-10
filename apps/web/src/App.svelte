@@ -51,6 +51,10 @@
     } else if (key === 's' && tab) {
       event.preventDefault()
       void saveTab(tab, event.shiftKey)
+    } else if (key === 'p' && !event.shiftKey && tab) {
+      // the active editor prints, not the shell
+      event.preventDefault()
+      tab.send({ type: 'print' })
     } else if (key === 'k') {
       event.preventDefault()
       ui.paletteOpen = true

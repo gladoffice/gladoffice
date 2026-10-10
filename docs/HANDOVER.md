@@ -336,13 +336,44 @@ formats):
    paragraph count, table count and picture came back, and the text matched exactly in
    30 files and at 97.6–99.97 % in the other three. sample.doc, .odt and .rtf → docx
    kept all 17 paragraphs and the table; doc → odt works too. With the trimmed data the
-   output was identical. Next: Impress and Calc builds (running), then the converter
-   in the app (a lazy worker, our fonts mounted into its file system).
+   output was identical.
+   **Shrinking the wasm (2026-10-10):** of its 127 MB, 72.5 MB is code and 54 MB data,
+   31.6 MB of that ICU's data (9.4 MB brotli). Removing ICU's display names (zone,
+   unit, language, currency, region) and most collations with `icupkg` (the trimmed
+   `.dat` rebuilt into `libicudata.a`, then a relink) takes the wasm to 24.3 MB brotli,
+   about **25.4 MB** with the trimmed data file; the 33 documents convert exactly as
+   before. Next: ICU's character-set tables (4.9 MB raw, LibreOffice has its own),
+   dropping the JS↔UNO bindings (`unoembind`) for the LibreOfficeKit C API, and lazy
+   loading with `wasm-split` (limited with threads, to try). Dropping ICU's
+   character-set tables too (LibreOffice converts encodings itself) gives 23.3 MB brotli,
+   **about 24.4 MB** with the data file, and the 35 conversions stay identical.
+   **Impress and Calc (2026-10-10):** built the same way (67 min each), both about the
+   Writer size before trimming (shared core). Impress: four decks (5–33 slides, up to 65
+   pictures) went pptx → ppt → pptx and pptx → odp → pptx: slide, picture and table counts
+   all kept, text 95.6–100 % alike (runs re-split). Calc: xls and ods → xlsx, xlsx → xls
+   and ods → xlsx: every cell value identical, formulas kept (LibreOffice writes shared
+   formulas out in full), about 1.6 s from cold. Still to do: the same ICU trim for both,
+   and the converter in the app (a lazy worker per module, our fonts mounted into its file
+   system; COOP/COEP for the page that runs it).
 4. **Exports:** PDF for every editor (text stays text), print for Sheets, images for
    Slides. **Later:** bento (`.bento.html`).
 
 GenOffice itself only opened xls/csv/tsv (desktop Sheets, through calamine); it never
 opened doc, ppt, ODF or rtf.
+
+### 4.12 Native speed on the desktop (to decide)
+
+The desktop app (Tauri) runs the same `dist` in the system webview: its Rust is 185 lines
+(window, dialogs, single instance, file associations), and every engine is the same
+WebAssembly as on the web. Measured 2026-10-10 (machine under load, best of several
+runs): IronCalc built natively finished a 1,500-row workbook (values, arithmetic,
+IF/MOD, running SUM, VLOOKUP; three recalculations) in 3.8 s, the same code as
+WebAssembly in V8 in 5.6 s, so WebAssembly is about 1.3–1.5× slower on pure
+computation. Editing feels the same (small recalculations take milliseconds); full
+recalculations of very large sheets and the 4 GB wasm32 memory limit are where native
+code would show. Linux's WebKitGTK webview is slower than Chrome for JS and drawing.
+Candidates, for the owner to decide: convert through a locally installed LibreOffice
+on the desktop; native IronCalc for large recalculations; native PDFium.
 
 ### 4.x Cross-cutting clean-up
 

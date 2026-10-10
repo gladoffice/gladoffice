@@ -39,6 +39,25 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
     let end = 0
     for (const s of steps) {
       start += s.delay
+      // a clip's play, pause or stop: it stays where it is and its player obeys
+      if (s.effect === 'play' || s.effect === 'pause' || s.effect === 'stop') {
+        const command = s.effect
+        for (const el of nodes(s.id)) {
+          const media = el.querySelector('video, audio') as HTMLMediaElement | null
+          if (!media) continue
+          timers.push(
+            setTimeout(() => {
+              if (command === 'play') void Promise.resolve(media.play()).catch(() => undefined)
+              else {
+                media.pause()
+                if (command === 'stop') media.currentTime = 0
+              }
+            }, start),
+          )
+        }
+        end = Math.max(end, start)
+        continue
+      }
       for (const el of nodes(s.id)) {
         let easing = s.effect === 'fade' ? 'ease-out' : 'cubic-bezier(.2,.7,.2,1)'
         if (s.effect === 'typewriter') {
@@ -73,6 +92,14 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       clickIndex = 0
       for (const s of all) {
         for (const el of nodes(s.id)) {
+          if (s.effect === 'play' || s.effect === 'pause' || s.effect === 'stop') {
+            const media = el.querySelector('video, audio') as HTMLMediaElement | null
+            if (media) {
+              media.pause()
+              media.currentTime = 0
+            }
+            continue
+          }
           el.style.animation = ''
           el.classList.add('oab-anim-hidden')
         }
@@ -94,6 +121,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       clearTimers()
       clickIndex = timeline.clicks.length
       for (const s of all) {
+        if (s.effect === 'play' || s.effect === 'pause' || s.effect === 'stop') continue
         for (const el of nodes(s.id)) {
           el.style.animation = ''
           el.classList.remove('oab-anim-hidden')

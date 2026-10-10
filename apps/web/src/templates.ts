@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// Office templates open as new documents, as Office does (docs/spec/architecture.md,
+// File formats): the package's main part becomes a document, under a new id and name.
+import type { OfficeFile } from '@gladoffice/platform'
+
+const OOXML = 'application/vnd.openxmlformats-officedocument'
+const TEMPLATES: Record<string, { ext: string; from: string; to: string; mimeType: string }> = {
+  potx: {
+    ext: 'pptx',
+    from: `${OOXML}.presentationml.template.main+xml`,
+    to: `${OOXML}.presentationml.presentation.main+xml`,
+    mimeType: `${OOXML}.presentationml.presentation`,
+  },
+  xltx: {
+    ext: 'xlsx',
+    from: `${OOXML}.spreadsheetml.template.main+xml`,
+    to: `${OOXML}.spreadsheetml.sheet.main+xml`,
+    mimeType: `${OOXML}.spreadsheetml.sheet`,
+  },
+  xltm: {
+    ext: 'xlsm',
+    from: 'application/vnd.ms-excel.template.macroEnabled.main+xml',
+    to: 'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
+    mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+  },
+}
+
+const extension = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
+export const isTemplate = (name: string) => extension(name) in TEMPLATES
+
+/** A new document from a template: same content, a document's content type and name. */
+export async function fromTemplate(file: OfficeFile): Promise<OfficeFile> {
+  const template = TEMPLATES[extension(file.name)]
+  if (!template) return file
+  const { unzipSync, zipSync, strFromU8, strToU8 } = await import('fflate')
+  const parts = unzipSync(file.bytes)
+  const types = parts['[Content_Types].xml']
+  if (types)
+    parts['[Content_Types].xml'] = strToU8(strFromU8(types).split(template.from).join(template.to))
+  return {
+    id: crypto.randomUUID(),
+    name: `${file.name.replace(/\.[^.]+$/, '')}.${template.ext}`,
+    bytes: zipSync(parts),
+    mimeType: template.mimeType,
+    lastModified: Date.now(),
+  }
+}

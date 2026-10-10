@@ -5,7 +5,7 @@ import type { TextElement, TextParagraph } from '../../types'
 import { verticalShift } from '../../text/runs'
 
 /** keyboard text styles the in-place editor handles itself (Ctrl/Cmd+B/I/U) */
-export type TextToggle = 'bold' | 'italic' | 'underline' | 'strike'
+export type TextToggle = 'bold' | 'italic' | 'underline' | 'strike' | 'superscript' | 'subscript'
 
 /**
  * How the live canvas talks to the pure renderers: measured text heights, image aspects and
@@ -23,6 +23,8 @@ export interface RenderBridge {
   onTextInput(id: string, paragraphs: TextParagraph[]): void
   /** Tab in the text editor: true when the host moved on (table cells) */
   onTextTab?(id: string, back: boolean): boolean
+  /** Ctrl/⌘+Enter: the next placeholder (or a new slide); true when it moved on */
+  onTextNext?(id: string): boolean
   onTextSelection(id: string, range: { start: number; end: number }): void
   onTextToggle(id: string, style: TextToggle): void
 }

@@ -3,16 +3,20 @@
   import { createTable } from '../../utils/table'
   import { createChart, CHART_TYPES } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
-  import type { ChartType } from '../../types'
+  import type { ChartType, MediaElement } from '../../types'
+  import { mediaAccept } from '../../media/media'
+  import { mediaFromFile } from '../../media/import'
+  import { toast } from '../overlays.svelte'
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { SHAPES, SHAPE_GROUPS } from '../../data/shapes'
   import { createLine, createShape } from '../../utils/factory'
   import { designScale, insertElements } from '../actions'
   import IconsSection from './IconsSection.svelte'
+  import ShapeGrid from '../pickers/ShapeGrid.svelte'
+  import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { Table } from 'lucide'
+  import { Film, Music, Table } from 'lucide'
   import Icon from '../ui/Icon.svelte'
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
@@ -32,8 +36,6 @@
     },
     { id: 'dotted', name: 'Dotted line', partial: { strokeStyle: 'dotted' } },
   ]
-
-  const groups = SHAPE_GROUPS.map((g) => ({ ...g, shapes: SHAPES.filter((s) => s.group === g.id) }))
 
   const addLine = (preset: LinePreset) => {
     const k = designScale()
@@ -57,9 +59,23 @@
     insertElements([createChart({ type, width, height: Math.round((width * 9) / 16) })])
   }
 
+  let mediaInput = $state<HTMLInputElement>()
+  let mediaKind = $state<MediaElement['kind']>('video')
+  const pickMedia = (kind: MediaElement['kind']) => {
+    mediaKind = kind
+    // the input's accept list follows the kind; open it once that has rendered
+    queueMicrotask(() => mediaInput?.click())
+  }
+  const addMedia = async (file: File) => {
+    const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
+    if (el) insertElements([el])
+    else toast(t('Could not import {name}', { name: file.name }))
+  }
+
   /** the grid picker, as PowerPoint's: hover to size the table, click to insert it */
   const GRID = { rows: 6, cols: 8 }
   let hovered = $state<{ rows: number; cols: number } | null>(null)
+  let tableDialog = $state(false)
 
   const addShape = (shapeId: string) => {
     const { doc } = editor
@@ -76,6 +92,32 @@
 
 <div class="pb-4">
   <IconsSection />
+  {@render sectionLabel(t('Video and audio'))}
+  <div class="grid grid-cols-2 gap-2 px-3">
+    {#each [['video', Film, 'Insert video'], ['audio', Music, 'Insert audio']] as const as [kind, icon, label] (kind)}
+      <button
+        type="button"
+        data-insert-media={kind}
+        onclick={() => pickMedia(kind)}
+        class="flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+      >
+        <Icon {icon} size={16} />
+        {t(label)}
+      </button>
+    {/each}
+    <input
+      bind:this={mediaInput}
+      type="file"
+      accept={mediaAccept(mediaKind)}
+      class="hidden"
+      data-media-input
+      onchange={(e) => {
+        const file = e.currentTarget.files?.[0]
+        if (file) void addMedia(file)
+        e.currentTarget.value = ''
+      }}
+    />
+  </div>
   {@render sectionLabel(t('Chart'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each CHART_TYPES as type (type)}
@@ -130,6 +172,17 @@
     <div class="mt-1 h-4 text-center text-[11px] tabular-nums text-ink-500">
       {hovered ? `${hovered.rows} × ${hovered.cols}` : ''}
     </div>
+    <button
+      type="button"
+      data-open-table-dialog
+      class="w-full rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
+      onclick={() => (tableDialog = true)}>{t('More rows and columns…')}</button
+    >
+    <InsertTableDialog
+      open={tableDialog}
+      onClose={() => (tableDialog = false)}
+      onInsert={(rows, cols) => addTable(rows, cols)}
+    />
   </div>
   {@render sectionLabel(t('Lines'))}
   <div class="grid grid-cols-4 gap-1 px-3">
@@ -179,42 +232,5 @@
     {/each}
   </div>
 
-  {#each groups as group (group.id)}
-    {#if group.shapes.length}
-      {@render sectionLabel(t(group.label))}
-      <div class="grid grid-cols-4 gap-1 px-3">
-        {#each group.shapes as def (def.id)}
-          <button
-            type="button"
-            title={t(def.name)}
-            draggable="true"
-            ondragstart={dragPayload({ kind: 'shape', shapeId: def.id })}
-            onclick={() => addShape(def.id)}
-            class="group aspect-square rounded-lg p-1.5 transition-colors hover:bg-brand-50"
-          >
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="xMidYMid meet"
-              class="h-full w-full text-ink-400 transition-colors group-hover:text-brand-600"
-            >
-              {#if def.pathFor}
-                <!-- aspect-aware shapes preview in a wide box, where their curves differ -->
-                <svg
-                  y="22"
-                  width="100"
-                  height="56"
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                >
-                  <path d={def.pathFor(100, 56)} fill="currentColor" fill-rule={def.fillRule} />
-                </svg>
-              {:else}
-                <path d={def.path} fill="currentColor" fill-rule={def.fillRule} />
-              {/if}
-            </svg>
-          </button>
-        {/each}
-      </div>
-    {/if}
-  {/each}
+  <ShapeGrid onPick={addShape} draggable />
 </div>

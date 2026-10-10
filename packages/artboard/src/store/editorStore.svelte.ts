@@ -3,6 +3,7 @@
 import { cellBoxes, cellText, editCellText, parseCellId } from '../utils/table'
 import { produce } from 'immer'
 import type {
+  SlideLayout,
   ArtboardDocument,
   CanvasElement,
   Fill,
@@ -13,10 +14,12 @@ import type {
 } from '../types'
 import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement } from '../utils/factory'
+import { applyLayout, layoutElements, layoutsOf } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
-import { resizePageContent } from '../utils/resize'
+import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
+import { copiedSlides, copySlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
 
@@ -558,17 +561,54 @@ class EditorStore {
     this.select([])
   }
 
-  addPage(afterIndex = this.pageIndex) {
+  /** add a page after `afterIndex`; a deck's new slide takes a layout's placeholders */
+  addPage(afterIndex = this.pageIndex, layout?: SlideLayout) {
     const at = afterIndex + 1
     const { background, height } = this.page
     this.#mutate((d) => {
       const page = createPage(typeof background === 'string' ? background : '#ffffff')
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
+      if (layout) {
+        page.elements = layoutElements(layout)
+        page.layout = layout.id
+      }
       d.pages.splice(at, 0, page)
     })
     this.pageIndex = at
     this.selection = []
+  }
+
+  /** Change Layout on the current page: placeholders move by role, the rest stays */
+  applyPageLayout(layout: SlideLayout) {
+    const at = this.pageIndex
+    this.#mutate((d) => applyLayout(d.pages[at]!, layout))
+  }
+
+  /** Copy slide `i` (PowerPoint's slide-rail Copy) */
+  copyPage(i = this.pageIndex) {
+    const page = this.doc.pages[i]
+    if (page) copySlides({ pages: [page], width: this.doc.width, height: this.doc.height })
+  }
+
+  /** Paste copied slides after `i`, scaled from their deck's size (Keep Source Formatting) */
+  pastePages(i = this.pageIndex): boolean {
+    const slides = copiedSlides()
+    if (!slides?.pages.length) return false
+    const to = { width: this.doc.width, height: this.doc.height }
+    this.#mutate((d) => {
+      const pages = slides.pages.map((p) => {
+        const copy = clonePageWithNewIds(p)
+        resizePageContent(copy, slides, to)
+        // a layout of the other deck means nothing here
+        if (!layoutsOf(d).some((l) => l.id === copy.layout)) delete copy.layout
+        return copy
+      })
+      d.pages.splice(i + 1, 0, ...pages)
+    })
+    this.pageIndex = i + 1
+    this.selection = []
+    return true
   }
 
   duplicatePage(i: number) {

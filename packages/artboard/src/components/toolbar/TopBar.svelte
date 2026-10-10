@@ -44,6 +44,7 @@
           separatorBefore: true,
           onSelect: () => (ui.dialog = 'export'),
         },
+        { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
       ]}
     />
   {/if}

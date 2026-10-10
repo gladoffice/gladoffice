@@ -34,7 +34,18 @@ export interface Shadow {
 export type ElementLink = { page: string } | { url: string }
 
 export type AnimationEffect =
-  'fade' | 'fly-left' | 'fly-right' | 'fly-up' | 'fly-down' | 'zoom' | 'wipe' | 'typewriter'
+  | 'fade'
+  | 'fly-left'
+  | 'fly-right'
+  | 'fly-up'
+  | 'fly-down'
+  | 'zoom'
+  | 'wipe'
+  | 'typewriter'
+  /** media only: PowerPoint's Play, Pause and Stop media animations */
+  | 'play'
+  | 'pause'
+  | 'stop'
 
 /** entrance animation, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -91,8 +102,12 @@ export type TextRunStyle = Partial<
     | 'strike'
     | 'color'
     | 'letterSpacing'
+    | 'baseline'
   >
->
+> & {
+  /** a link on the run (schema 3): `page:<page id>` or a web address */
+  href?: string
+}
 
 /** a stretch of text with optional overrides of the element's base style */
 export interface TextRun extends TextRunStyle {
@@ -130,6 +145,8 @@ export interface TextElement extends ElementBase {
   italic: boolean
   underline: boolean
   strike: boolean
+  /** superscript or subscript (a run's own, usually; schema 3) */
+  baseline?: 'none' | 'super' | 'sub'
   align: TextAlign
   /** multiplier, e.g. 1.2 */
   lineHeight: number
@@ -148,6 +165,30 @@ export interface TextElement extends ElementBase {
   autoHeight?: boolean
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
+  /** the box shows a field instead of its text: the page's number (schema 3) */
+  field?: 'slide-number'
+  /** a layout placeholder: its prompt shows on the canvas while it is empty (schema 3) */
+  placeholder?: PlaceholderRole
+}
+
+export type PlaceholderRole = 'title' | 'subtitle' | 'body' | 'body2' | 'heading' | 'heading2'
+
+/** a slide layout: where its placeholders sit (docs/spec/editors.md, Layouts) */
+export interface SlideLayout {
+  id: string
+  name: string
+  placeholders: {
+    role: PlaceholderRole
+    x: number
+    y: number
+    width: number
+    height: number
+    /** px */
+    fontSize: number
+    fontWeight?: number
+    align?: TextAlign
+    verticalAlign?: 'top' | 'middle' | 'bottom'
+  }[]
 }
 
 export interface ImageFilters {
@@ -322,8 +363,9 @@ export interface TableElement extends ElementBase, TableTextStyle {
   rtl?: boolean
 }
 
+/** `combo`: clustered columns with the last series as a line on a secondary axis */
 export type ChartType =
-  'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar'
+  'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar' | 'combo'
 
 export type ChartPalette = 'office' | 'blue' | 'warm' | 'cool' | 'mono'
 
@@ -341,6 +383,8 @@ export interface ChartData {
   type: ChartType
   /** column and bar only */
   grouping?: 'clustered' | 'stacked' | 'percent'
+  /** 3-D clustered columns or bars, or a 3-D pie */
+  threeD?: boolean
   /** the category labels (scatter: the x values) */
   categories: string[]
   series: ChartSeriesData[]
@@ -352,6 +396,10 @@ export interface ChartData {
   palette?: ChartPalette
   fontFamily?: string
   color?: string
+  /** the chart area's fill (chart styles) */
+  background?: string
+  /** the chart style last applied, 1–9 (Chart Design › Chart Styles) */
+  style?: number
 }
 
 export interface ChartElement extends ElementBase {
@@ -359,7 +407,22 @@ export interface ChartElement extends ElementBase {
   chart: ChartData
 }
 
+/** a video or audio clip embedded in the document (docs/spec/editors.md, Video and audio) */
+export interface MediaElement extends ElementBase {
+  type: 'media'
+  kind: 'video' | 'audio'
+  /** the media bytes, as a data or blob URL */
+  src: string
+  mimeType: string
+  /** shown while it is not playing */
+  poster?: string
+  loop?: boolean
+  /** 0 to 1 */
+  volume?: number
+}
+
 export type CanvasElement =
+  | MediaElement
   | TextElement
   | ImageElement
   | ShapeElement
@@ -383,6 +446,8 @@ export interface Page {
   notes?: string
   /** a slide skipped when presenting (schema 3) */
   hidden?: boolean
+  /** the layout it was made from (`ArtboardDocument.layouts`, or a built-in one) */
+  layout?: string
 }
 
 export interface ArtboardDocument {
@@ -395,6 +460,8 @@ export interface ArtboardDocument {
   /** default page height; a page may override it (`Page.height`) */
   height: number
   pages: Page[]
+  /** the deck's slide layouts; absent = the built-in set (schema 3) */
+  layouts?: SlideLayout[]
   kind?: DocKind
   createdAt: number
   updatedAt: number

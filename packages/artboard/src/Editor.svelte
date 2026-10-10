@@ -14,12 +14,14 @@
   import BulkCreateDialog from './components/dialogs/BulkCreateDialog.svelte'
   import CommandPalette from './components/dialogs/CommandPalette.svelte'
   import ExportDialog from './components/dialogs/ExportDialog.svelte'
+  import PrintDialog from './components/print/PrintDialog.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
   import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
+  import SlideSorter from './components/canvas/SlideSorter.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
@@ -57,6 +59,16 @@
     if (root) return bindShortcuts(config, root)
   })
 
+  // Ctrl/⌘+P from the host (the shell, or a key outside the editor): our Print dialog
+  $effect(() => {
+    const print = (e: Event) => {
+      e.preventDefault()
+      ui.dialog = 'print'
+    }
+    window.addEventListener('gladoffice-print-request', print)
+    return () => window.removeEventListener('gladoffice-print-request', print)
+  })
+
   // report the title and the unsaved state to the host as they change
   $effect(() => {
     config.onTitle?.(editor.doc.name)
@@ -76,7 +88,7 @@
       {#if deck && !narrow.current}<PagesBar vertical />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         <div class="min-h-0 flex-1">
-          <CanvasViewport />
+          {#if deck && ui.sorter}<SlideSorter />{:else}<CanvasViewport />{/if}
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
@@ -89,6 +101,7 @@
     {#if narrow.current}<PanelTabs />{/if}
 
     <ExportDialog />
+    <PrintDialog />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}
