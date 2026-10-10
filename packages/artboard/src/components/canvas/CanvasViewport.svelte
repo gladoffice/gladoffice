@@ -88,6 +88,18 @@
       return s && s.id === editor.editingTextId ? s : null
     },
     onTextHeight: (id, height) => editor.updateElements([id], { height }, { noHistory: true }),
+    onTextFit: (id, fit) =>
+      editor.updateElements(
+        [id],
+        (el) => {
+          if (el.type !== 'text') return
+          if (fit.fontScale < 1) el.fontScale = fit.fontScale
+          else delete el.fontScale
+          if (fit.lnSpcReduction) el.lnSpcReduction = fit.lnSpcReduction
+          else delete el.lnSpcReduction
+        },
+        { noHistory: true },
+      ),
     onImageAspect: (id, aspect) =>
       editor.updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
         noHistory: true,

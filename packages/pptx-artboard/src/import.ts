@@ -382,13 +382,9 @@ const STYLE_KEYS = [
   'highlight',
 ] as const
 
-function runStyle(
-  run: PptxRun,
-  fontScale: number,
-  fallbackFamily: string,
-  pageIds: string[] = [],
-): RunStyle {
-  const pt = (run.fontSize ?? 18) * fontScale
+function runStyle(run: PptxRun, fallbackFamily: string, pageIds: string[] = []): RunStyle {
+  // nominal sizes: a shrinking box keeps PowerPoint's scale apart (`fontScale`)
+  const pt = run.fontSize ?? 18
   return {
     fontFamily: run.fontFamily ?? fallbackFamily,
     fontSize: round(pt * 2),
@@ -417,7 +413,6 @@ function runHref(target: string | undefined, pageIds: string[]): string {
 
 /** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
 function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds: string[] = []) {
-  const scale = body.fontScale ?? 1
   const fallback =
     layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
   const paragraphs: Array<Array<TextRun & RunStyle>> = []
@@ -430,7 +425,7 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds:
     const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
     for (const run of p.runs) {
       if (run.paraMark) continue
-      const style = runStyle(run, scale, fallback, pageIds)
+      const style = runStyle(run, fallback, pageIds)
       const parts = run.text.split('\n')
       parts.forEach((part, i) => {
         if (i > 0) {
@@ -443,8 +438,7 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds:
         if (part) line.push({ text: part, ...style })
       })
     }
-    if (!line.length)
-      line.push({ text: '', ...runStyle(mark ?? { text: '' }, scale, fallback, pageIds) })
+    if (!line.length) line.push({ text: '', ...runStyle(mark ?? { text: '' }, fallback, pageIds) })
     paragraphs.push(line)
     source.push(p)
     edges.push({ first, last: true })
@@ -552,8 +546,11 @@ function textElement(
   const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
   if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx', name)
   if (body.wrap === false) note(ctx, 'text.no-wrap', 'approx', name)
-  if (body.autofit === 'shrink' && (body.fontScale ?? 1) < 1)
-    note(ctx, 'text.shrink-autofit', 'approx', name)
+  // Shrink text on overflow keeps PowerPoint's cached scale (docs/spec/editors.md)
+  const shrink = body.autofit === 'shrink'
+  const exact = (n: number) => Math.round(n * 1e5) / 1e5
+  const fontScale = shrink && body.fontScale && body.fontScale < 1 ? exact(body.fontScale) : 0
+  const lnSpcReduction = shrink && body.lnSpcReduction ? exact(body.lnSpcReduction) : 0
 
   const insets = layout?.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const x = box.x + insets.l
@@ -571,8 +568,11 @@ function textElement(
     height: round(height),
     ...base,
     align: boxAlign,
-    lineHeight: round(lineHeight * (1 - (body.lnSpcReduction ?? 0))),
+    lineHeight,
     autoHeight,
+    ...(shrink ? { autofit: 'shrink' as const } : {}),
+    ...(fontScale ? { fontScale } : {}),
+    ...(lnSpcReduction ? { lnSpcReduction } : {}),
     ...(!autoHeight && anchor !== 'top' ? { verticalAlign: anchor } : {}),
     // vertical text and columns fill their box: it keeps its size
     ...(vertical ? { vertical, autoHeight: false } : {}),
@@ -589,10 +589,9 @@ function textElement(
   if (date) el.field = 'date'
   // each paragraph's own alignment, spacing and level (schema 3); a soft break keeps
   // the spacing on the outer ends of its pptx paragraph
-  const scale = body.fontScale ?? 1
   const spacing = (pts: number | undefined, pct: number | undefined, line: RunStyle[]) => {
     const size = line[0]?.fontSize ?? base.fontSize
-    const px = pts ? pts * 2 * scale : pct ? (pct / 100) * 1.2 * size : 0
+    const px = pts ? pts * 2 : pct ? (pct / 100) * 1.2 * size : 0
     return px > 0 ? round(px) : undefined
   }
   el.paragraphs = paragraphs.map((line, i) => {

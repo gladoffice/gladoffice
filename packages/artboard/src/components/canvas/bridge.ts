@@ -19,6 +19,8 @@ export interface RenderBridge {
   /** the last selection inside the editing box, as plain-text offsets */
   readonly textSelection: { start: number; end: number } | null
   onTextHeight(id: string, height: number): void
+  /** a shrinking text box's new scale (Shrink text on overflow); not an undo step */
+  onTextFit?(id: string, fit: { fontScale: number; lnSpcReduction: number }): void
   onImageAspect(id: string, aspect: number): void
   onTextInput(id: string, paragraphs: TextParagraph[]): void
   /** Tab in the text editor: true when the host moved on (table cells) */

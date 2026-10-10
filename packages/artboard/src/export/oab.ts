@@ -382,6 +382,18 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.columnGap
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
+        // shrink text on overflow and its cached scale
+        if (el.autofit !== undefined && el.autofit !== 'shrink') delete el.autofit
+        if (
+          el.fontScale !== undefined &&
+          !(isFiniteNumber(el.fontScale) && el.fontScale > 0 && el.fontScale <= 1)
+        )
+          delete el.fontScale
+        if (
+          el.lnSpcReduction !== undefined &&
+          !(isFiniteNumber(el.lnSpcReduction) && el.lnSpcReduction >= 0 && el.lnSpcReduction < 1)
+        )
+          delete el.lnSpcReduction
         if (el.field !== undefined && el.field !== 'slide-number' && el.field !== 'date')
           delete el.field
         if (el.footer !== undefined && !['date', 'text', 'number'].includes(el.footer))

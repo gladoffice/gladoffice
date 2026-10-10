@@ -39,6 +39,7 @@
   import Popover from '../ui/Popover.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
+  import TextBoxOptions from './TextBoxOptions.svelte'
   import SliderRow from './SliderRow.svelte'
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
   import {
@@ -344,6 +345,8 @@
     </div>
   {/snippet}
 </Popover>
+
+<TextBoxOptions {els} {ids} />
 
 <Popover width={236}>
   {#snippet trigger(open)}

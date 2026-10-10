@@ -5,6 +5,7 @@ import { cropGeometry } from '../utils/crop'
 import { shapeGeometry } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
+import { fitted } from '../text/autofit'
 import type {
   ArtboardDocument,
   BackgroundImage,
@@ -349,7 +350,9 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     .join('')
 }
 
-function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
+function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
+  // a shrinking box draws at its scale
+  const el = fitted(box)
   const lines = measure ? measure(el) : simpleLines(el)
   const anchor = measure
     ? 'start'

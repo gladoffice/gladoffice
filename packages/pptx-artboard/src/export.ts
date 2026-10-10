@@ -504,8 +504,24 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
         : {}),
     },
   })
-  // a fixed-height box stays fixed; the engine makes new text boxes grow
-  if (el.autoHeight === false) setElementTextBodyProps(slide, added.id, { autofit: 'none' })
+  // a fixed-height box stays fixed or shrinks its text; the engine makes new text boxes grow
+  const shrink = el.autofit === 'shrink'
+  if (el.autoHeight === false || shrink)
+    setElementTextBodyProps(slide, added.id, { autofit: shrink ? 'shrink' : 'none' })
+  // PowerPoint's cached scale of a shrinking box (its sizes stay nominal)
+  const scale = shrink && el.fontScale && el.fontScale < 1 ? el.fontScale : 0
+  const reduction = shrink && el.lnSpcReduction ? el.lnSpcReduction : 0
+  if (scale || reduction) {
+    const live = slide.elements.find((e) => e.id === added.id)
+    const attrs =
+      (scale ? ` fontScale="${Math.round(scale * 100000)}"` : '') +
+      (reduction ? ` lnSpcReduction="${Math.round(reduction * 100000)}"` : '')
+    if (live)
+      live.anchor.originalXml = live.anchor.originalXml.replace(
+        '<a:normAutofit/>',
+        `<a:normAutofit${attrs}/>`,
+      )
+  }
   // text direction and columns
   if (el.vertical)
     setElementTextBodyProps(slide, added.id, {

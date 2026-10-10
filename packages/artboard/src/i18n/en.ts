@@ -934,6 +934,12 @@ export const en = {
   'Your name': 'Your name',
   'Start a conversation': 'Start a conversation',
   Post: 'Post',
+  // ── text box options
+  'Text box options': 'Text box options',
+  Autofit: 'Autofit',
+  'Do not Autofit': 'Do not Autofit',
+  'Shrink text on overflow': 'Shrink text on overflow',
+  'Resize shape to fit text': 'Resize shape to fit text',
 }
 
 export type MessageKey = keyof typeof en

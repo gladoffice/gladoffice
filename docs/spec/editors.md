@@ -641,6 +641,26 @@ numbering round-trip through PowerPoint`.
   compatibility mode.
 - **Acceptance:** `vertical text and columns round-trip through PowerPoint`.
 
+### Text box options (new Slides P3)
+
+PowerPoint's Format Shape › Text Options › Text Box, in the text toolbar's Text Box
+Options menu.
+
+- **Autofit:** Do not Autofit (`autoHeight: false`), Shrink text on overflow
+  (`autofit: 'shrink'`, a fixed-height box) and Resize shape to fit text (`autoHeight`).
+  A shrinking box keeps its nominal sizes and caches PowerPoint's scale: `fontScale`
+  (0–1, multiplies every font size and point spacing) and `lnSpcReduction` (0–0.2, taken
+  off the line height). `text/autofit.ts` (`fitted`) draws the box at that scale on the
+  canvas, thumbnails, print, HTML and SVG; the in-place editor shows nominal sizes.
+- **Fitting:** the canvas refits a shrinking box after its text, size or style changed
+  (never on opening, so PowerPoint's cached scale stays until the box is edited): it
+  steps through PowerPoint's shrink steps (92.5 % with no line reduction, then 85 % with
+  10 %, … down to 25 % with 20 %) until the text fits. Refitting is not an undo step.
+- **PowerPoint:** `<a:normAutofit fontScale lnSpcReduction>` imports as these (nominal run
+  sizes) and exports as the same element.
+- **Acceptance:** `shrink autofit round-trips through PowerPoint with nominal sizes`,
+  `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E).
+
 ### Text highlight (new Slides P3)
 
 - A run's `highlight` (schema 3, run only like `href`) paints a colour behind its text:

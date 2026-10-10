@@ -232,6 +232,13 @@ export interface TextElement extends ElementBase {
   strokeWidth?: number
   /** when true, height follows content (the default for new text) */
   autoHeight?: boolean
+  /**
+   * PowerPoint's Shrink text on overflow (a fixed-height box, schema 3): sizes stay nominal
+   * and the box draws at `fontScale` (0–1) with `lnSpcReduction` (0–0.2) off the line height
+   */
+  autofit?: 'shrink'
+  fontScale?: number
+  lnSpcReduction?: number
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
   /** a bulleted list's symbol, colour and size (% of the text) (schema 3) */
