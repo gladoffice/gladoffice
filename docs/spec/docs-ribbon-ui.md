@@ -83,6 +83,7 @@ Acceptance criteria:
 
 Phone browser acceptance (`e2e/web/narrow.spec.ts`):
 
+- `docs fits a phone and its File menu opens inside the window`
 - `Docs phone ribbon keeps every tab and top-level control reachable without page scroll`
 
 Browser acceptance in `e2e/web/docs-ribbon.spec.ts` verifies that font shortcuts
