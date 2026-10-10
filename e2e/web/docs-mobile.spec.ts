@@ -182,6 +182,10 @@ for (const profile of mobileProfiles) {
     test('Docs phone list and formatting dialogs keep every field and action reachable', async ({
       page,
     }, info) => {
+      // About 670 reachability checks (three list dialogs, nine levels, two
+      // languages, four more dialogs): 1-3 minutes on a loaded machine with no
+      // single slow step, so it needs more than the 60 s CLI budget.
+      test.slow()
       await startMobile(page, profile.lang, { 'aidocs.ribbonCollapsed': 'full' })
       const { frame, content, bytes } = await fixture(page)
       let lang: Lang = profile.lang

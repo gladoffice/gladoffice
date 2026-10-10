@@ -1,5 +1,6 @@
 // Modified by GladOffice: provider-gated shared agent launch controls.
 // Modified by GladOffice: scroll narrow tab labels independently of File and exit controls.
+// Modified by GladOffice: the tab strip row itself carries the themed chrome background.
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { useViewStore, type RibbonTab } from '@/app/stores/viewStore';
@@ -41,8 +42,8 @@ export function Ribbon() {
   const Content = CONTENT[tab] ?? HomeTab;
 
   return (
-    <div className="flex shrink-0 flex-col border-b border-slate-300 bg-slate-100">
-      <div className="flex h-8 min-w-0 items-end gap-0.5 px-1">
+    <div className="flex shrink-0 flex-col border-b border-slate-300">
+      <div className="flex h-8 min-w-0 items-end gap-0.5 bg-slate-100 px-1">
         <div className="h-full shrink-0">
           <FileMenu />
         </div>
