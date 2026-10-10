@@ -5,6 +5,7 @@
   import ImageBody from './ImageBody.svelte'
   import LineBody from './LineBody.svelte'
   import ShapeBody from './ShapeBody.svelte'
+  import TableBody from './TableBody.svelte'
   import TextBody from './TextBody.svelte'
 
   let { el }: { el: CanvasElement } = $props()
@@ -33,6 +34,8 @@
       <ShapeBody {el} />
     {:else if el.type === 'line'}
       <LineBody {el} />
+    {:else if el.type === 'table'}
+      <TableBody {el} />
     {:else}
       <div style:position="relative" style:width="100%" style:height="100%">
         {#each el.children as child (child.id)}

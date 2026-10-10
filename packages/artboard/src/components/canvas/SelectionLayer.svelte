@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
-  import type { CanvasElement } from '../../types'
+  import type { CanvasElement, TableElement } from '../../types'
+  import { resizeColumn, resizeRow, scaleTable, scaleTableFrom } from '../../utils/table'
   import { scaleRunSizes, scaleTextFrom } from '../../text/runs'
   import {
     angleFrom,
@@ -125,6 +126,7 @@
     const start = { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation }
     const startChildren: CanvasElement[] | null =
       el.type === 'group' ? JSON.parse(JSON.stringify(el.children)) : null
+    const startTable = el.type === 'table' ? (JSON.parse(JSON.stringify(el)) as TableElement) : null
 
     startDrag(e, {
       onStart: () => editor.beginGesture(),
@@ -151,6 +153,9 @@
             } else {
               draft.height = next.height
             }
+            // a table's columns and rows stretch with its box
+            if (draft.type === 'table' && startTable)
+              scaleTableFrom(draft, startTable, next.width, next.height)
             if (draft.type === 'group' && startChildren) {
               const fy = next.height / start.height
               draft.children = JSON.parse(JSON.stringify(startChildren))
@@ -164,6 +169,7 @@
                   scaleRunSizes(c, sx, 2)
                 }
                 if (c.type === 'group') for (const g of c.children) scaleEl(g, sx, sy)
+                if (c.type === 'table') scaleTable(c, c.width, c.height)
               }
               for (const c of draft.children) scaleEl(c, f, fy)
             }
@@ -175,6 +181,36 @@
         liveSize = null
         editor.endGesture()
       },
+    })
+  }
+
+  /** drag an inner column or row border of a table (in the table's own, unrotated axes) */
+  const beginTrack = (t: TableElement, kind: 'column' | 'row', i: number, e: PointerEvent) => {
+    e.stopPropagation()
+    const start = JSON.parse(JSON.stringify(t)) as TableElement
+    const from = toPagePoint(e.clientX, e.clientY)
+    const rad = (-t.rotation * Math.PI) / 180
+    startDrag(e, {
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        const p = toPagePoint(ev.clientX, ev.clientY)
+        const dx = p.x - from.x
+        const dy = p.y - from.y
+        const along =
+          kind === 'column'
+            ? dx * Math.cos(rad) - dy * Math.sin(rad)
+            : dx * Math.sin(rad) + dy * Math.cos(rad)
+        editor.updateElements(
+          [t.id],
+          (draft) => {
+            if (draft.type !== 'table') return
+            if (kind === 'column') resizeColumn(draft, start, i, along)
+            else resizeRow(draft, start, i, along)
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => editor.endGesture(),
     })
   }
 
@@ -208,6 +244,10 @@
               d.height = src.height * f
               if (d.type === 'text' && src.type === 'text') {
                 scaleTextFrom(d, src, f, 2)
+              }
+              if (d.type === 'table' && src.type === 'table') {
+                scaleTableFrom(d, src, d.width, d.height)
+                d.fontSize = Math.max(2, src.fontSize * f)
               }
               if (d.type === 'group' && src.type === 'group') {
                 d.children.forEach((c, i) => {
@@ -264,6 +304,30 @@
   }
 </script>
 
+{#snippet tableBorders(t: TableElement)}
+  <!-- the inner grid lines: drag one to resize its column or row -->
+  {#each t.columns.slice(0, -1) as _, i (i)}
+    <div
+      role="presentation"
+      data-column-border={i}
+      class="oab-track-border"
+      style="left:{t.columns.slice(0, i + 1).reduce((a, b) => a + b, 0) * editor.zoom -
+        3}px;top:0;width:6px;height:100%;cursor:col-resize"
+      onpointerdown={(e) => beginTrack(t, 'column', i, e)}
+    ></div>
+  {/each}
+  {#each t.rows.slice(0, -1) as _, i (i)}
+    <div
+      role="presentation"
+      data-row-border={i}
+      class="oab-track-border"
+      style="top:{t.rows.slice(0, i + 1).reduce((a, r) => a + r.height, 0) * editor.zoom -
+        3}px;left:0;height:6px;width:100%;cursor:row-resize"
+      onpointerdown={(e) => beginTrack(t, 'row', i, e)}
+    ></div>
+  {/each}
+{/snippet}
+
 {#snippet handles(list: HandleId[], onDown: (h: HandleId, e: PointerEvent) => void)}
   {#each list as h (h)}
     <div
@@ -283,6 +347,7 @@
     {@const locked = singleEl.locked}
     <div class="oab-selection-frame" style={frame(single.p, single.p.rotation)}>
       {#if !locked}
+        {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
         {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
         {#if singleEl.type === 'line'}
           <div

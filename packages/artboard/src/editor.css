@@ -103,6 +103,16 @@
   background: var(--ab-accent-tint);
 }
 
+.oab-track-border {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.oab-track-border:hover {
+  background: color-mix(in srgb, var(--ab-accent) 35%, transparent);
+}
+
 .oab-rotate-handle {
   position: absolute;
   width: 18px;

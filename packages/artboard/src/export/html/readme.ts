@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { tableTexts } from '../../utils/table'
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { pageHeight } from '../../utils/pages'
 
@@ -24,6 +25,7 @@ function texts(els: CanvasElement[], out: string[] = []): string[] {
   for (const el of els) {
     if (el.type === 'text' && el.text.trim()) out.push(el.text.replace(/\s+/g, ' ').trim())
     if (el.type === 'group') texts(el.children, out)
+    if (el.type === 'table') texts(tableTexts(el), out)
   }
   return out
 }

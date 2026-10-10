@@ -21,6 +21,8 @@ export interface RenderBridge {
   onTextHeight(id: string, height: number): void
   onImageAspect(id: string, aspect: number): void
   onTextInput(id: string, paragraphs: TextParagraph[]): void
+  /** Tab in the text editor: true when the host moved on (table cells) */
+  onTextTab?(id: string, back: boolean): boolean
   onTextSelection(id: string, range: { start: number; end: number }): void
   onTextToggle(id: string, style: TextToggle): void
 }

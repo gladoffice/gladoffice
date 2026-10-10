@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { tableTexts } from '../utils/table'
 import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace } from './hosted'
 import { familyFaces, fontFaceRule } from './loader'
@@ -45,6 +46,7 @@ export function usage(pages: Page[]): Map<string, { weights: Set<number>; chars:
         }
       }
       if (el.type === 'group') visit(el.children)
+      if (el.type === 'table') visit(tableTexts(el))
     }
   }
   for (const p of pages) visit(p.elements)

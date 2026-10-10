@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { createTable } from '../../utils/table'
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -8,6 +9,8 @@
   import { designScale, insertElements } from '../actions'
   import IconsSection from './IconsSection.svelte'
   import { dragPayload } from './dragData'
+  import { Table } from 'lucide'
+  import Icon from '../ui/Icon.svelte'
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
   interface LinePreset {
@@ -37,6 +40,20 @@
     ])
   }
 
+  const addTable = () => {
+    const { doc } = editor
+    const width = Math.round(Math.min(720 * designScale(), doc.width * 0.7))
+    insertElements([
+      createTable({
+        rows: 3,
+        cols: 3,
+        width,
+        height: Math.round(width / 4),
+        fontSize: Math.round(24 * designScale()),
+      }),
+    ])
+  }
+
   const addShape = (shapeId: string) => {
     const { doc } = editor
     const size = Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
@@ -52,6 +69,18 @@
 
 <div class="pb-4">
   <IconsSection />
+  {@render sectionLabel(t('Table'))}
+  <div class="px-3">
+    <button
+      type="button"
+      data-insert-table
+      onclick={addTable}
+      class="flex w-full items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+    >
+      <Icon icon={Table} size={16} />
+      {t('Insert table')}
+    </button>
+  </div>
   {@render sectionLabel(t('Lines'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each LINE_PRESETS as preset (preset.id)}

@@ -253,12 +253,19 @@ Target: `GroupElement` (A/types.ts:229).
 
 Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:411).
 
-- A simple table imports as a **group**. Per rendered cell (`TableCellRender`,
-  R/render-tree.ts:392) the group gets:
-  - a `rect` shape (resolved `fill`, no stroke);
-  - a text element (the cell paragraphs, insets applied);
-  - one `LineElement` per visible border.
-- That is (a) visually and approx for editing: it is no longer a table.
+- A table imports as a **table** (`TableElement`, docs/spec/editors.md, Tables):
+  - column widths and row heights are the steps of `gridX` and `gridY`;
+  - each rendered cell (`TableCellRender`, R/render-tree.ts:392) gives its text (the
+    cell paragraphs, as a text box would, re-expressed against the table style), its
+    resolved fill (table style applied; a gradient keeps its first stop,
+    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` and its
+    vertical anchor; cells a merge covers are `merged`;
+  - the most common text look becomes the table's text style, the most common line its
+    border, and the median inset its padding; cells keep what differs.
+- Export writes a `p:graphicFrame` with an `a:tbl` built in `src/table.ts` (the engine's
+  table edits set borders only all-or-none): "No Style, No Grid", each cell's `a:tcPr`
+  with its insets, anchor, four `a:ln*` and fill, `gridSpan`/`rowSpan`/`hMerge`/`vMerge`,
+  and paragraphs from the same writer as text boxes.
 - A complex table (see the rules) is a hard trigger.
 
 ### Charts, SmartArt, OLE, media, unknown objects
@@ -331,7 +338,7 @@ everything the new Slides does not change keeps its bytes.
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
   engine element, or `decoration` for master and layout shapes, or `background` for a
   background picture. One engine element is one top-level artboard element (a shape with
-  text is one group; a table is one group; a chart is one picture).
+  text is one group; a table is one table; a chart is one picture).
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -516,17 +523,17 @@ walks `slide.elements` and group children recursively, and `slide.decorations`. 
 non-empty result means **hard**: the file opens in GenOffice Slides, and a banner offers
 "Open in the new Slides anyway". Every rule is a predicate, so it can be tested.
 
-| Code             | Predicate                                                                                                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chart`          | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                                           |
-| `smartart`       | passthrough with `kind === 'smartart'`                                                                                                                                                 |
-| `ole`            | passthrough with `kind === 'ole'`                                                                                                                                                      |
-| `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                         |
-| `media`          | `el.type === 'picture' && el.media`                                                                                                                                                    |
-| `complex-table`  | `el.type === 'table'` and any of: `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as positioned groups (`table.as-group`, approx) |
-| `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                               |
-| `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'`                  |
-| `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                                                |
+| Code             | Predicate                                                                                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chart`          | `el.type === 'chart'`, or `el.type === 'passthrough' && el.kind === 'chart'`                                                                                          |
+| `smartart`       | passthrough with `kind === 'smartart'`                                                                                                                                |
+| `ole`            | passthrough with `kind === 'ole'`                                                                                                                                     |
+| `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                        |
+| `media`          | `el.type === 'picture' && el.media`                                                                                                                                   |
+| `complex-table`  | `el.type === 'table'` and any of: `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as tables                      |
+| `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                              |
+| `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'` |
+| `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                               |
 
 **Corpus sweep (2026-10-09).** 23 local decks (776 slides) all imported without an
 error. 13 needed compatibility mode: charts (5 decks), media (3), animations, and in 3
@@ -546,7 +553,7 @@ sending the whole deck away. Charts are the largest remaining gap.
 - run links, fields, bullets other than "•" or "1.", paragraph spacing,
   super- and subscript, tabs, `wrap === false` and shrink autofit;
 - glow, reflection, soft edge, inner shadow, pattern fills, recoloured pictures,
-  stretched crops, metafiles without a raster callback and table-as-group.
+  stretched crops, metafiles without a raster callback and gradient cell fills.
 
 The report has this shape:
 

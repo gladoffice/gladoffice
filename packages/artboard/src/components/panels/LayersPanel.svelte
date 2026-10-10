@@ -9,6 +9,7 @@
     LockOpen,
     Minus,
     Shapes,
+    Table,
     Type,
   } from 'lucide'
   import type { CanvasElement } from '../../types'
@@ -18,7 +19,14 @@
   import Icon from '../ui/Icon.svelte'
 
   /** Layer list for the current page, topmost first. Drag to reorder. */
-  const LAYER_ICONS = { text: Type, image: ImageIcon, shape: Shapes, line: Minus, group: Group }
+  const LAYER_ICONS = {
+    text: Type,
+    image: ImageIcon,
+    shape: Shapes,
+    line: Minus,
+    group: Group,
+    table: Table,
+  }
 
   function layerLabel(el: CanvasElement): string {
     if (el.name) return el.name
@@ -30,6 +38,7 @@
     if (el.type === 'shape') return t(shapeById(el.shapeId).name)
     if (el.type === 'image') return t('Image')
     if (el.type === 'line') return t('Line')
+    if (el.type === 'table') return t('Table')
     return t('Group')
   }
 

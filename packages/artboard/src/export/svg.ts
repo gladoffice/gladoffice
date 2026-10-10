@@ -13,9 +13,11 @@ import type {
   LineElement,
   Shadow,
   ShapeElement,
+  TableElement,
   TextElement,
   TextRunStyle,
 } from '../types'
+import { cellBoxes, cellText } from '../utils/table'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { pageHeight } from '../utils/pages'
@@ -365,6 +367,39 @@ function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
   return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>`
 }
 
+/** a table: cell fills, each cell's text as a text box, then the borders on the grid */
+function tableSvg(el: TableElement, defs: Defs, opts: SvgOptions): string {
+  const boxes = cellBoxes(el)
+  const fills = boxes
+    .filter((b) => b.cell.fill)
+    .map(
+      (b) =>
+        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="${esc(b.cell.fill!)}"/>`,
+    )
+  const texts = boxes.map((b) => {
+    const text = cellText(el, b)
+    return `<g transform="translate(${n(text.x)} ${n(text.y)})">${textSvg(text, defs, opts.measure)}</g>`
+  })
+  const lines = boxes.flatMap((b) => {
+    const side = (s: 'top' | 'right' | 'bottom' | 'left') =>
+      b.cell.borders?.[s] ?? { color: el.borderColor, width: el.borderWidth }
+    return (
+      [
+        [side('top'), b.x, b.y, b.x + b.w, b.y],
+        [side('bottom'), b.x, b.y + b.h, b.x + b.w, b.y + b.h],
+        [side('left'), b.x, b.y, b.x, b.y + b.h],
+        [side('right'), b.x + b.w, b.y, b.x + b.w, b.y + b.h],
+      ] as const
+    )
+      .filter(([s]) => s.width > 0)
+      .map(
+        ([s, x1, y1, x2, y2]) =>
+          `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${esc(s.color)}" stroke-width="${n(s.width)}"/>`,
+      )
+  })
+  return [...fills, ...texts, ...lines].join('')
+}
+
 function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   if (el.hidden) return ''
   let body = ''
@@ -373,6 +408,7 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'line') body = lineSvg(el)
   else if (el.type === 'text') body = textSvg(el, defs, opts.measure)
   else if (el.type === 'group') body = el.children.map((c) => elementSvg(c, defs, opts)).join('')
+  else if (el.type === 'table') body = tableSvg(el, defs, opts)
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
   const opacity = el.opacity !== undefined && el.opacity < 1 ? ` opacity="${n(el.opacity)}"` : ''
   return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`

@@ -317,8 +317,17 @@ formats):
    55 MB brotli in total. A single filter cannot be split out (filters write into the
    whole application core), but a build per application (`--with-wasm-module=writer`,
    and Impress, Calc) with a trimmed `soffice.data` (fonts, templates, gallery,
-   dictionaries) should be far smaller. Spike in progress: `~/build/lo-wasm/build.sh`
-   (Writer-only, headless, Emscripten 3.1.30; progress in `~/build/lo-wasm/progress.log`).
+   dictionaries) should be far smaller.
+   **Writer-only spike (2026-10-10, `~/build/lo-wasm/build.sh`, Emscripten 4.0.10,
+   `--disable-gui --with-wasm-module=writer`, core 6dd1d8df2):** builds in 76 minutes on
+   this box. `soffice.wasm` 122.2 MB raw / 27.2 MB brotli, `soffice.data` 77.2 MB /
+   14.8 MB, about 42 MB brotli in total: only 23 % below the full build, because the
+   core (UNO, VCL, sfx, svx, i18n, the filter framework) is shared by every module. Of
+   the raw data, 50 MB is fonts (we serve our own) and 18 MB is `share/config` (UI
+   descriptions and the icon theme, which a headless converter does not show), so a
+   trimmed data file should be a few MB. The build uses pthreads, so the page that runs
+   it needs cross-origin isolation (COOP/COEP headers on our origin). Still to measure:
+   startup time and doc/odt fidelity in a browser harness; then Impress and Calc builds.
 4. **Exports:** PDF for every editor (text stays text), print for Sheets, images for
    Slides. **Later:** bento (`.bento.html`).
 

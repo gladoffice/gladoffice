@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { scaleTable } from './table'
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
@@ -52,6 +53,11 @@ function scaleInternals(el: CanvasElement, s: number) {
     case 'image':
       if (typeof el.radius === 'number') el.radius *= s
       if (el.borderWidth) el.borderWidth *= s
+      break
+    case 'table':
+      el.fontSize = Math.max(4, round2(el.fontSize * s))
+      el.padding *= s
+      el.borderWidth *= s
       break
     case 'group':
       for (const child of el.children) {
@@ -108,6 +114,7 @@ function resizeElement(
   scaleInternals(el, s)
   el.width = newW
   el.height = newH
+  if (el.type === 'table') scaleTable(el, newW, newH)
   el.x = boxX + boxW / 2 - newW / 2
   el.y = boxY + boxH / 2 - newH / 2
 }

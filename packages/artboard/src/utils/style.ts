@@ -10,6 +10,21 @@ import { clearRunStyles, RUN_STYLE_KEYS, type RunStyleKey } from '../text/runs'
  */
 
 const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
+  table: [
+    'fontFamily',
+    'fontSize',
+    'fontWeight',
+    'italic',
+    'underline',
+    'strike',
+    'align',
+    'lineHeight',
+    'letterSpacing',
+    'color',
+    'padding',
+    'borderColor',
+    'borderWidth',
+  ],
   text: [
     'fontFamily',
     'fontSize',

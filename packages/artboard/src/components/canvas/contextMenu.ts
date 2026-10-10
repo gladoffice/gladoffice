@@ -6,6 +6,7 @@ import { showContextMenu, type MenuItem } from '../overlays.svelte'
 import { copyStyleAction, deletePageWithUndo, deleteWithUndo, pasteStyleAction } from '../actions'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
+import { tableMenuItems } from './tableCommands'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -26,6 +27,7 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
   const single = els.length === 1 ? els[0] : null
   const locked = els.some((e) => e.locked)
   const items: MenuItem[] = []
+  if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single))
   if (single?.type === 'text' && !locked)
     items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
   if (single?.type === 'image' && !locked) {

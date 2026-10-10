@@ -251,7 +251,63 @@ export interface GroupElement extends ElementBase {
   children: CanvasElement[]
 }
 
-export type CanvasElement = TextElement | ImageElement | ShapeElement | LineElement | GroupElement
+export interface CellBorder {
+  color: string
+  /** px; 0 draws no line */
+  width: number
+}
+
+/** one cell of a table: rich text like a text box, and its own look */
+export interface TableCell {
+  /** plain text, \n between paragraphs; always the paragraphs' text */
+  text: string
+  paragraphs?: TextParagraph[]
+  fill?: string
+  verticalAlign?: 'top' | 'middle' | 'bottom'
+  /** on the top-left cell of a merge */
+  colSpan?: number
+  rowSpan?: number
+  /** a cell covered by a merge (drawn by the cell that spans it) */
+  merged?: boolean
+  borders?: { top?: CellBorder; right?: CellBorder; bottom?: CellBorder; left?: CellBorder }
+}
+
+export interface TableRow {
+  /** px */
+  height: number
+  cells: TableCell[]
+}
+
+/** the text style every cell starts from (as a text box's base style) */
+export type TableTextStyle = Pick<
+  TextElement,
+  | 'fontFamily'
+  | 'fontSize'
+  | 'fontWeight'
+  | 'italic'
+  | 'underline'
+  | 'strike'
+  | 'color'
+  | 'align'
+  | 'lineHeight'
+  | 'letterSpacing'
+>
+
+/** a grid of cells (schema 3); the box is the sum of its columns and rows */
+export interface TableElement extends ElementBase, TableTextStyle {
+  type: 'table'
+  /** column widths, px */
+  columns: number[]
+  rows: TableRow[]
+  /** space between a cell's edge and its text, px */
+  padding: number
+  /** the default cell border */
+  borderColor: string
+  borderWidth: number
+}
+
+export type CanvasElement =
+  TextElement | ImageElement | ShapeElement | LineElement | GroupElement | TableElement
 
 export type ElementType = CanvasElement['type']
 

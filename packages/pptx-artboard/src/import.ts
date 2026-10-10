@@ -61,6 +61,7 @@ import {
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
 import { compatReasons, type CompatReason } from './compat'
+import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
 
@@ -691,67 +692,47 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
 
 function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | null {
   const src = ctx.byId.get(node.sourceId) as PptxTable | undefined
-  note(ctx, 'table.as-group', 'approx', src?.name)
-  const children: CanvasElement[] = []
-  for (const cell of node.cells) {
-    const f = fill(cell.fill, ctx)
-    if (f !== 'transparent')
-      children.push(
-        createShape({
-          shapeId: 'rect',
-          x: round(cell.x),
-          y: round(cell.y),
-          width: round(cell.w),
-          height: round(cell.h),
-          fill: f,
-          strokeWidth: 0,
-        }),
-      )
-    const body = src?.rows[cell.row]?.[cell.col]?.text
-    const text = body ? textElement(body, cell.text, cell, ctx) : null
-    if (text) children.push(text)
-  }
-  for (const cell of node.cells) {
+  if (!src) return null
+  const cells: ImportedCell[] = node.cells.map((cell) => {
+    const model = src.rows[cell.row]?.[cell.col]
+    const body = model?.text
+    const text = body
+      ? textElement(body, cell.text, { x: 0, y: 0, w: cell.w, h: cell.h }, ctx)
+      : null
+    const f = fill(cell.fill, ctx, src.name)
+    const solid = typeof f === 'string' ? f : f.stops[0]?.color
+    if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx', src.name)
+    const side = (s: RenderStroke | undefined) =>
+      s ? { color: css(s.color), width: round(s.widthPx) } : undefined
     const b = cell.borders ?? {}
-    const sides: Array<[RenderStroke | undefined, number, number, number, number]> = [
-      [b.t, cell.x, cell.y, cell.x + cell.w, cell.y],
-      [b.b, cell.x, cell.y + cell.h, cell.x + cell.w, cell.y + cell.h],
-      [b.l, cell.x, cell.y, cell.x, cell.y + cell.h],
-      [b.r, cell.x + cell.w, cell.y, cell.x + cell.w, cell.y + cell.h],
-    ]
-    for (const [s, x1, y1, x2, y2] of sides) {
-      if (!s || s.widthPx <= 0) continue
-      const length = Math.hypot(x2 - x1, y2 - y1)
-      const height = Math.max(2, s.widthPx)
-      children.push(
-        createLine({
-          x: round((x1 + x2) / 2 - length / 2),
-          y: round((y1 + y2) / 2 - height / 2),
-          width: round(length),
-          height,
-          rotation: x1 === x2 ? 90 : 0,
-          stroke: css(s.color),
-          strokeWidth: round(s.widthPx),
-          strokeStyle: strokeStyle(s),
-          startCap: 'none',
-          endCap: 'none',
-        }),
-      )
+    const insets = cell.text?.insets
+    return {
+      // the model's column index counts tc elements, which is the grid column
+      row: cell.row,
+      col: cell.col,
+      colSpan: cell.gridSpan ?? 1,
+      rowSpan: cell.rowSpan ?? 1,
+      text,
+      verticalAlign: cell.text?.anchor ?? 'top',
+      ...(solid && solid !== 'transparent' ? { fill: solid } : {}),
+      borders: Object.fromEntries(
+        (
+          [
+            ['top', side(b.t)],
+            ['right', side(b.r)],
+            ['bottom', side(b.b)],
+            ['left', side(b.l)],
+          ] as const
+        ).filter(([, v]) => v),
+      ),
+      padding: insets ? round((insets.l + insets.r + insets.t + insets.b) / 4) : 10,
     }
-  }
-  if (!children.length) return null
-  return {
-    id: uid(),
-    type: 'group',
-    x: round(node.box.x),
-    y: round(node.box.y),
-    width: round(node.box.w),
-    height: round(node.box.h),
-    rotation: round(node.box.rotationDeg),
-    opacity: 1,
-    children,
-    ...(src?.name ? { name: src.name } : {}),
-  }
+  })
+  const steps = (grid: number[]) => grid.slice(1).map((g, i) => round(g - grid[i]!))
+  const table = tableFrom(node.box, steps(node.gridX), steps(node.gridY), cells)
+  table.rotation = round(node.box.rotationDeg)
+  if (src.name) table.name = src.name
+  return table
 }
 
 function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null {

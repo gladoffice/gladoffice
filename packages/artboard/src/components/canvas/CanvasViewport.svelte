@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { editor, findElement, FIT_MARGIN } from '../../store/editorStore.svelte'
@@ -65,8 +66,21 @@
         editor.textSelection = { id, ...range }
     },
     onTextToggle: (id, style) => {
-      const el = findElement(editor.page, id)
+      const el = findElement(editor.page, id) ?? editor.cellTextOf(id)
       if (el?.type === 'text') toggleText([id], el, style)
+    },
+    onTextTab: (id, back) => {
+      // Tab and Shift+Tab move between the cells of a table
+      const cell = parseCellId(id)
+      const table = cell && findElement(editor.page, cell.tableId)
+      if (!cell || table?.type !== 'table') return false
+      const boxes = cellBoxes(table)
+      const at = boxes.findIndex((b) => b.row === cell.row && b.col === cell.col)
+      const next = boxes[(at + (back ? boxes.length - 1 : 1)) % boxes.length]
+      if (!next) return false
+      editor.stopTextEdit()
+      editor.startTextEdit(cellId(table.id, next.row, next.col))
+      return true
     },
   })
 
@@ -326,11 +340,25 @@
     return touches.size > 2
   }
 
+  /** a click in a table picks the cell its commands act on */
+  const pickCell = (e: MouseEvent, id: string | null) => {
+    const el = id ? findElement(editor.page, id) : null
+    if (el?.type !== 'table') return
+    const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
+    if (!at) return
+    const [row, col] = at.split(':').map(Number)
+    editor.tableCell = { tableId: el.id, row: row!, col: col! }
+  }
+
   const onContextMenu = (e: MouseEvent) => {
     e.preventDefault()
     if (editor.editingTextId) return
     const raw = targetOf(e)
-    openCanvasMenu(e.clientX, e.clientY, raw ? resolveTarget(raw) : null)
+    const id = raw ? resolveTarget(raw) : null
+    // select first: selecting forgets the picked cell
+    if (id && !editor.selection.includes(id)) editor.select([id])
+    pickCell(e, id)
+    openCanvasMenu(e.clientX, e.clientY, id)
   }
 
   const onPointerDown = (e: PointerEvent) => {
@@ -372,6 +400,7 @@
       editor.select([id])
       if (topLevelAncestorId(editor.page, id) === id) enteredGroup = null
     }
+    pickCell(e, id)
     if (!el.locked && editor.editingTextId !== id) beginMove(e, id)
   }
 
@@ -382,7 +411,12 @@
     if (!el || el.locked) return
 
     if (el.type === 'text') editor.startTextEdit(el.id)
-    else if (el.type === 'image' && el.src) editor.startCrop(el.id)
+    else if (el.type === 'table') {
+      // edit the cell under the pointer
+      const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
+      const [row, col] = (at ?? '0:0').split(':').map(Number)
+      editor.startTextEdit(cellId(el.id, row!, col!))
+    } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
     else if (el.type === 'group' && topLevelAncestorId(editor.page, raw) === el.id) {
       // drill into the group and select the child under the cursor
