@@ -733,5 +733,7 @@ new Slides' owner.
   malformed/unsupported inputs fail closed. Font-face registration remains pending
   (parity row 48).
 - [Built-in table styles](pptx-built-in-table-styles.md): all 74 built-in definitions
-  have a reproducible generator and schema tests. Table-model round-trip integration
-  is being independently reviewed and is not yet accepted at this checkpoint.
+  have a reproducible generator and schema tests. [Table round-trip](pptx-table-style-roundtrip.md) now retains styleId, six region
+  flags and reversible table-level provenance. Independent review probes pass. The
+  known pre-existing OAB text sanitizer defect and structural-edit provenance boundary
+  remain explicit in the specification and TODO.md.
