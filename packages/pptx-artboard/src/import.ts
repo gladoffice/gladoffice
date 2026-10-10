@@ -81,6 +81,7 @@ import { mediaFromPart } from './media'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
+import { readDefaultShape } from './defaults'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
 
@@ -1445,6 +1446,8 @@ export async function importPptx(
     return page ? [{ id: uid(), name: s.name, start: page.id }] : []
   })
   if (sections.length) doc.sections = sections
+  const defaultShape = readDefaultShape(opened)
+  if (defaultShape) doc.defaultShape = defaultShape
 
   for (const { el, mediaRef, slide } of pictures) {
     const data = archive.entries.get(mediaRef)

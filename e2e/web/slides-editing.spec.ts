@@ -87,7 +87,10 @@ test("context menus follow PowerPoint's order, and text has its own", async ({ p
   const at = (name: string) => labels.findIndex((l) => l.startsWith(name))
   expect(at('Cut')).toBe(0)
   expect(at('Copy')).toBeLessThan(at('Paste'))
-  expect(at('Change shape')).toBeLessThan(at('Bring to front'))
+  expect(at('Change shape')).toBeLessThan(at('Edit points'))
+  expect(at('Edit points')).toBeLessThan(at('Bring to front'))
+  expect(at('Save as picture…')).toBeLessThan(at('Size and position…'))
+  expect(at('Format…')).toBeLessThan(at('New comment'))
   expect(at('Bring to front')).toBeLessThan(at('Save as picture…'))
   expect(at('Delete')).toBe(labels.length - 1)
   await frame.getByRole('menuitem', { name: 'Flip horizontally' }).click()
@@ -197,4 +200,25 @@ test('header and footer on every slide', async ({ page }) => {
       frame.locator(`${canvas} [data-el-type="text"]`, { hasText: String(i + 1) }),
     ).not.toHaveCount(0)
   }
+})
+
+test('edit points drags a vertex of a shape', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-shape="rect"]').first().click()
+  const shape = frame.locator(`${canvas} [data-el-type="shape"]`)
+  await shape.click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Edit points' }).click()
+  const points = frame.locator('[data-edit-points] [data-point]')
+  await expect(points).toHaveCount(4)
+  const path = () => shape.locator('path').first().getAttribute('d')
+  const before = await path()
+  const box = (await points.first().boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 40, box.y + 30, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(path).not.toBe(before)
+  await page.keyboard.press('Escape')
+  await expect(points).toHaveCount(0)
 })

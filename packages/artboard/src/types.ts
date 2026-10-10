@@ -395,6 +395,11 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
 }
 
+/** the look of a default shape (PowerPoint's theme `objectDefaults/spDef`) */
+export type ShapeDefaults = Partial<
+  Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle' | 'shadow'>
+>
+
 export type LineCap = 'none' | 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
 
 export interface LineElement extends ElementBase {
@@ -596,6 +601,8 @@ export interface ArtboardDocument {
   masters?: MasterPage[]
   /** sections of the deck, in order; each starts at a slide and runs to the next one */
   sections?: Section[]
+  /** Set as Default Shape: the look shapes inserted from now on take */
+  defaultShape?: ShapeDefaults
   kind?: DocKind
   createdAt: number
   updatedAt: number

@@ -59,9 +59,15 @@ function placeNew<T extends CanvasElement>(els: T[]): T[] {
   return els
 }
 
+/** a new shape in the document's default look (Set as Default Shape) */
+export function withDefaultShape<T extends CanvasElement>(el: T): T {
+  const look = editor.doc.defaultShape
+  return el.type === 'shape' && look ? { ...el, ...structuredClone(look) } : el
+}
+
 /** Add elements at a sensible spot; text can open straight into editing. */
 export function insertElements(els: CanvasElement[], opts: { edit?: boolean } = {}) {
-  editor.addElements(placeNew(els))
+  editor.addElements(placeNew(els.map(withDefaultShape)))
   if (opts.edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 

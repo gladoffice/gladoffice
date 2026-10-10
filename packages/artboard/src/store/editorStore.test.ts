@@ -282,3 +282,22 @@ describe('rich text editing', () => {
     expect(styled.paragraphs).toBeUndefined()
   })
 })
+
+describe('Edit Points', () => {
+  it('turns the outline into a path and edits it as one undo step', () => {
+    const el = createShape({ shapeId: 'circle' })
+    store().addElements([el])
+    const before = store().doc
+    store().startEditPoints(el.id)
+    expect(store().pointsId).toBe(el.id)
+    const path = (findElement(store().doc.pages[0], el.id) as ShapeElement).path!
+    // absolute commands only: the circle's arcs became curves
+    expect(path).toMatch(/^M[-\d. ]+(C[-\d. ]+)+Z$/)
+    store().moveShapeVertex(el.id, 0, 50, 10)
+    store().stopEditPoints()
+    expect(store().pointsId).toBeNull()
+    expect((findElement(store().doc.pages[0], el.id) as ShapeElement).path).not.toBe(path)
+    store().undo()
+    expect(store().doc).toBe(before)
+  })
+})

@@ -271,6 +271,26 @@
   z-index: 10;
 }
 
+/* ───────── edit points */
+
+.oab-points-frame path {
+  stroke: var(--ab-accent);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+
+.oab-point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1.5px solid var(--ab-accent);
+  background: var(--color-surface);
+  border-radius: 2px;
+  cursor: move;
+  touch-action: none;
+}
+
 /* ───────── crop */
 
 .oab-crop-frame {

@@ -40,6 +40,7 @@ import {
 } from './export'
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
+import { writeDefaultShape } from './defaults'
 import { emu } from './units'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -252,6 +253,8 @@ export async function savePptxOnto(
   const shape = (d: ArtboardDocument) =>
     JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
+  if (!same(doc.defaultShape, base.snapshot.defaultShape))
+    writeDefaultShape(opened, doc.defaultShape)
   return { bytes: await savePptx(opened), notice, source }
 }
 

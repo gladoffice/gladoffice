@@ -683,15 +683,28 @@ the slides` (E2E).
 ### Context menus (new Slides P2)
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
-  Text, Change Shape, Crop and Replace Picture, table commands); Group or Ungroup; the
-  four order commands; Link; Save as Picture (the selection alone, cropped, as a PNG
-  through the host's save); Flip; Center; then Copy and Paste Style, Duplicate, Lock and
-  Delete.
+  Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
+  commands; Save as Picture (the selection alone, cropped, as a PNG through the host's
+  save); Link; Replace and Crop Picture; Set as Default Shape; Size and Position (the
+  toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
+  Comment; then Copy and Paste Style, Duplicate, Lock and Delete.
+- **Edit Points (shapes):** the shape's outline becomes its own path
+  (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
+  curves) with a handle on every vertex. Dragging a vertex moves it with the curve
+  handles that touch it (a closed outline's start and end move together); Esc, Enter or
+  a click elsewhere ends, one undo step. PowerPoint: the path saves as custom geometry.
+- **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
+  outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
+  `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;
+  a deck whose default did not change keeps its theme part as it was.
 - **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
   Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
   selection. Paste reads the clipboard; where the browser refuses, a toast names the
   paste key.
-- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
+- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E),
+  `edit points moves a vertex with its curve handles`, `edit points saves as custom
+geometry`, `set as default shape styles the shapes inserted after it`, `the default
+shape round-trips through PowerPoint`.
 
 ### Shape and picture effects (new Slides P3)
 

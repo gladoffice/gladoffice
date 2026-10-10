@@ -18,9 +18,11 @@
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { alignText, indentText, toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu, openTextMenu } from './contextMenu'
+  import { withDefaultShape } from '../actions'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import CropOverlay from './CropOverlay.svelte'
+  import PointsOverlay from './PointsOverlay.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
@@ -420,6 +422,10 @@
       editor.stopCrop()
       return
     }
+    if (editor.pointsId) {
+      editor.stopEditPoints()
+      if (raw === null) return
+    }
 
     if (!raw) {
       // on touch screens one finger on empty space pans, like every mobile canvas
@@ -506,7 +512,9 @@
         const data = JSON.parse(payload)
         if (data.kind === 'shape') {
           editor.addElements([
-            createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+            withDefaultShape(
+              createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+            ),
           ])
         } else if (data.kind === 'text') {
           editor.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
@@ -715,6 +723,7 @@
 
   <SelectionLayer {toPagePoint} />
   <CropOverlay />
+  <PointsOverlay />
   <PlaceholderUpload />
 
   {#if marquee}

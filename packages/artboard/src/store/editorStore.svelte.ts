@@ -24,6 +24,8 @@ import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
+import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
+import { shapeGeometry } from '../data/shapes'
 import { mastersOf, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
@@ -124,6 +126,8 @@ class EditorStore {
    * command), so the box re-renders its runs; typing never bumps it */
   textRevision = $state(0)
   croppingId = $state<string | null>(null)
+  /** the shape whose outline Edit Points is editing */
+  pointsId = $state<string | null>(null)
   zoom = $state(1)
   pan = $state.raw({ x: 0, y: 0 })
   /** on-screen canvas viewport size (px), kept current by the viewport */
@@ -180,6 +184,7 @@ class EditorStore {
     this.editingTextId = null
     this.textSelection = null
     this.croppingId = null
+    this.pointsId = null
   }
 
   // ───────────────────────── document lifecycle
@@ -1052,6 +1057,38 @@ class EditorStore {
   stopCrop() {
     if (!this.croppingId) return
     this.croppingId = null
+    this.endGesture()
+  }
+
+  /** Edit Points: the shape's outline becomes its own path of absolute commands */
+  startEditPoints(id: string) {
+    const el = findElement(this.page, id)
+    if (el?.type !== 'shape') return
+    this.beginGesture()
+    this.selection = [id]
+    this.editingTextId = null
+    this.croppingId = null
+    this.pointsId = id
+    this.updateElements([id], (e) => {
+      if (e.type === 'shape') e.path = commandsPath(absoluteCommands(shapeGeometry(e).d))
+    })
+  }
+
+  /** move one vertex of the shape's path (page px are the caller's business: viewBox units) */
+  moveShapeVertex(id: string, index: number, x: number, y: number) {
+    this.updateElements(
+      [id],
+      (e) => {
+        if (e.type === 'shape' && e.path)
+          e.path = commandsPath(moveVertex(absoluteCommands(e.path), index, x, y))
+      },
+      { transient: true },
+    )
+  }
+
+  stopEditPoints() {
+    if (!this.pointsId) return
+    this.pointsId = null
     this.endGesture()
   }
 }

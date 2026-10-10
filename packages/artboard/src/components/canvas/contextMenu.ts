@@ -10,7 +10,7 @@ import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
 import { downloadBlob, safeFileName } from '../../export/oab'
 import { elementAabb, unionRects } from '../../utils/geometry'
-import type { CanvasElement, Page } from '../../types'
+import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -52,16 +52,11 @@ export function openCanvasMenu(
   if (single?.type === 'text' && !locked)
     items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
   if (single?.type === 'shape' && !locked)
-    items.push({ label: t('Change shape'), onClick: () => clickToolbar('change-shape') })
-  if (single?.type === 'image' && !locked) {
-    if (single.src && !single.generated)
-      items.push({ label: t('Crop image'), onClick: () => editor.startCrop(single.id) })
-    if (!single.generated)
-      items.push({
-        label: single.src ? t('Replace image') : t('Upload image'),
-        onClick: () => void pickAndFillImage(single.id),
-      })
-  }
+    items.push(
+      { label: t('Change shape'), onClick: () => clickToolbar('change-shape') },
+      { label: t('Edit points'), onClick: () => editor.startEditPoints(single.id) },
+    )
+  items.push('divider')
   if (els.length > 1)
     items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
   if (single?.type === 'group')
@@ -92,10 +87,24 @@ export function openCanvasMenu(
       onClick: () => editor.reorderElements(ids, 'back'),
     },
     'divider',
+    { label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) },
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
-  items.push({ label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) })
-  items.push({ label: t('New comment'), onClick: newComment })
+  if (single?.type === 'image' && !locked && !single.generated) {
+    items.push({
+      label: single.src ? t('Replace image') : t('Upload image'),
+      onClick: () => void pickAndFillImage(single.id),
+    })
+    if (single.src)
+      items.push({ label: t('Crop image'), onClick: () => editor.startCrop(single.id) })
+  }
+  if (single?.type === 'shape')
+    items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
+  if (single && !locked)
+    items.push({ label: t('Size and position…'), onClick: () => clickToolbar('position') })
+  if (!locked && els.every((e) => e.type === 'shape' || e.type === 'image' || e.type === 'text'))
+    items.push({ label: t('Format…'), onClick: () => clickToolbar('effects') })
+  items.push('divider')
   if (!locked && els.every((e) => e.type === 'shape' || e.type === 'image'))
     items.push(
       { label: t('Flip horizontally'), onClick: () => flip(ids, 'flipH') },
@@ -110,6 +119,7 @@ export function openCanvasMenu(
       },
     })
   }
+  items.push({ label: t('New comment'), onClick: newComment })
   items.push(
     'divider',
     { label: t('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
@@ -177,10 +187,25 @@ function pageItems(): MenuItem[] {
   ]
 }
 
-/** open one of the toolbar's own popovers (Change Shape, Link) for the selection */
-function clickToolbar(name: 'change-shape' | 'link') {
+/** open one of the toolbar's own popovers (Change Shape, Link, Position, Effects) */
+function clickToolbar(name: 'change-shape' | 'link' | 'position' | 'effects') {
   // after the menu has closed, so its outside click does not close the popover again
-  setTimeout(() => document.querySelector<HTMLElement>(`[data-toolbar-${name}] button`)?.click())
+  setTimeout(() => {
+    const node = document.querySelector<HTMLElement>(`[data-toolbar-${name}]`)
+    ;(node?.matches('button') ? node : node?.querySelector<HTMLElement>('button'))?.click()
+  })
+}
+
+/** Set as Default Shape: shapes inserted from now on take this one's look */
+function setDefaultShape(el: ShapeElement) {
+  const look: ShapeDefaults = { fill: el.fill, strokeWidth: el.strokeWidth }
+  if (el.stroke) look.stroke = el.stroke
+  if (el.strokeStyle) look.strokeStyle = el.strokeStyle
+  if (el.shadow) look.shadow = el.shadow
+  editor.mapDocument((d) => {
+    d.defaultShape = structuredClone(look)
+  })
+  toast(t('New shapes will look like this one'))
 }
 
 function flip(ids: string[], axis: 'flipH' | 'flipV') {

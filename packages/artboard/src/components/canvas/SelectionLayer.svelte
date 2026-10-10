@@ -92,7 +92,7 @@
   let liveSize = $state<{ width: number; height: number } | null>(null)
 
   const placements = $derived(
-    editor.croppingId
+    editor.croppingId || editor.pointsId
       ? []
       : editor.selection
           .map((id) => ({ id, p: pagePlacement(editor.page, id) }))

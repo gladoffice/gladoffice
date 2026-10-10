@@ -200,6 +200,7 @@
   {#snippet trigger(open)}
     <button
       type="button"
+      data-toolbar-effects
       title={t('Effects: shadow, outline, highlight')}
       class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:bg-ink-50 {active
         ? 'border-brand-300 text-brand-700'
