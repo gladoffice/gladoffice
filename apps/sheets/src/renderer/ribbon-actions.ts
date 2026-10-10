@@ -1468,9 +1468,14 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
             ? stepFontSize(range.getFontSize() ?? 11, argument === '-1' ? -1 : 1)
             : Number(argument)
         const undoTopBefore = topUndoElement(runtime)
-        range.setFontSize(sizePt)
-        if (Number.isFinite(sizePt) && sizePt > 0 && sizePt <= 409) {
-          recordFullHeightColumnStyle({ fontSize: sizePt }, undoTopBefore)
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          range.setFontSize(sizePt)
+          if (Number.isFinite(sizePt) && sizePt > 0 && sizePt <= 409) {
+            recordFullHeightColumnStyle({ fontSize: sizePt }, undoTopBefore)
+          }
+        } finally {
+          undoBatch.settle()
         }
         break
       }
@@ -1499,11 +1504,17 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         }
         break
       }
-      case 'font-color':
+      case 'font-color': {
         // 'auto' clears the explicit color back to the default (Excel's
         // Automatic); null is the documented reset, same as setBackground
-        range.setFontColor((argument === 'auto' ? null : argument) as unknown as string)
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          range.setFontColor((argument === 'auto' ? null : argument) as unknown as string)
+        } finally {
+          undoBatch.settle()
+        }
         break
+      }
       case 'sort': {
         if (range.getHeight() < 2) {
           ctx.setMessage(t('appSortSelectRows'))
@@ -1864,11 +1875,16 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         const borderStyle =
           BORDER_LINE_STYLE_TYPES[stylePart] ??
           (argument === 'thick-outer' ? BorderStyleTypes.MEDIUM : BorderStyleTypes.THIN)
-        range.setBorder(
-          type,
-          borderStyle,
-          /^#[0-9a-fA-F]{6}$/.test(colorPart) ? colorPart : '#000000',
-        )
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          range.setBorder(
+            type,
+            borderStyle,
+            /^#[0-9a-fA-F]{6}$/.test(colorPart) ? colorPart : '#000000',
+          )
+        } finally {
+          undoBatch.settle()
+        }
         break
       }
       default:

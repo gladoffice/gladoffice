@@ -18,46 +18,46 @@ reopens actual XLSX bytes through the existing gateway. It does not exercise
 the full App journal listener, Save lifecycle, or imported-file DSL merge route.
 Menus, input focus, live language, and browser-only state remain separate gates.
 
-| Audit line | Area                   | Original feature                                                                      | Evidence or next boundary                                          |
-| ---------- | ---------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 46         | Header                 | Ribbon collapse (double-click the tab row or click the active tab; remembered)        | Not added by this branch                                           |
-| 48         | Header                 | Status message live region in the tab row                                             | Not added by this branch                                           |
-| 51         | Frame                  | "Opening workbook" overlay; the frame is inert while the workbook streams in          | Not added by this branch                                           |
-| 52         | Frame                  | Empty-CSV notice with Open and Close                                                  | Not added by this branch                                           |
-| 53         | Frame                  | Toasts                                                                                | Not added by this branch                                           |
-| 65         | Home › AI              | Check (one-click AI check prompt; disabled on an empty sheet)                         | Reserved for phase 9b                                              |
-| 66         | Home › AI              | Analyze (one-click AI analysis prompt; disabled on an empty sheet)                    | Reserved for phase 9b                                              |
-| 72         | Home › Font            | Font size box (preset list plus the current size; editable, 1–409)                    | Not added by this branch                                           |
-| 75         | Home › Font            | Font colour (split button, Automatic, palette, More colours)                          | Not added by this branch                                           |
-| 78         | Home › Font            | Border colour                                                                         | Not added by this branch                                           |
-| 83         | Home › Alignment       | Merge menu: Merge & Center, Merge Across, Merge Cells, Unmerge                        | Merge actions: four modes plus formula history                     |
-| 86         | Home › Number          | Increase / Decrease decimal                                                           | Not added by this branch                                           |
-| 89         | Home › Styles          | Cell Styles: 14 presets                                                               | Cell Styles: fourteen presets plus formula history (one audit row) |
-| 111        | Insert › Illustrations | Icons dialog (search, colour, rasterised to PNG)                                      | Not added by this branch                                           |
-| 113        | Insert › Checkbox      | Checkbox at the selection                                                             | Not added by this branch                                           |
-| 124        | Insert › Symbols       | Equation (LaTeX-style input rendered to an image)                                     | Not added by this branch                                           |
-| 155        | Formulas › Auditing    | Show Formulas (Ctrl+`)                                                                | Not added by this branch                                           |
-| 157        | Formulas › Auditing    | Watch Window panel                                                                    | Not added by this branch                                           |
-| 166        | Data › PivotTable      | Refresh pivot (shows an error when the selection is not in a pivot)                   | Not added by this branch                                           |
-| 169        | Data › Get Data        | Refresh All                                                                           | Not added by this branch                                           |
-| 174        | Data › Sort & Filter   | Load the full workbook before filtering a streamed workbook (or a "too large" notice) | Not added by this branch                                           |
-| 175        | Data › Data Tools      | Text to Columns: comma, semicolon, space, tab                                         | Text to Columns: four delimiters and invalid selection             |
-| 180        | Data › Forecast        | What-If Analysis › Goal Seek dialog                                                   | Goal Seek: seven solver/workbook cases                             |
-| 182        | Data › Outline         | Ungroup menu: ungroup rows or columns, show detail                                    | Ungroup/show detail: shared Outline cases for both axes            |
-| 183        | Data › Outline         | Subtotal dialog (group by, function, add to)                                          | Subtotal: three functions and rejected selections                  |
-| 189        | Review › Proofing      | Workbook Statistics                                                                   | Not added by this branch                                           |
-| 190        | Review › Language      | Translate with AI (11 target languages)                                               | Reserved for phase 9b                                              |
-| 202        | View › Show            | Gridlines                                                                             | Not added by this branch                                           |
-| 203        | View › Show            | Formula Bar                                                                           | Not added by this branch                                           |
-| 214        | Chart Design › Layouts | Quick Layout 1–4                                                                      | Not added by this branch                                           |
-| 216        | Chart Design › Layouts | Disabled state with "select an editable chart"                                        | Not added by this branch                                           |
-| 241        | Panels                 | Watch Window                                                                          | Not added by this branch                                           |
-| 247        | Context menus          | Chart menu: Format Selection, Select Data, Add/Delete Data Labels, Delete Chart       | Not added by this branch                                           |
-| 260        | Formula bar            | Go To ▾ button next to the Name Box (re-inserted when Univer remounts)                | Not added by this branch                                           |
-| 262        | Status bar             | Status message                                                                        | Not added by this branch                                           |
-| 264        | Status bar             | Normal / Page Break Preview view switch (radiogroup)                                  | Not added by this branch                                           |
-| 288        | Files                  | Auto-rename an untitled workbook after the AI creates content                         | Reserved for phase 9b                                              |
-| 291        | Files                  | Close guard (save before closing a dirty workbook)                                    | Not added by this branch                                           |
+| Audit line | Area                   | Original feature                                                                      | Evidence or next boundary                                                            |
+| ---------- | ---------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 46         | Header                 | Ribbon collapse (double-click the tab row or click the active tab; remembered)        | Not added by this branch                                                             |
+| 48         | Header                 | Status message live region in the tab row                                             | Not added by this branch                                                             |
+| 51         | Frame                  | "Opening workbook" overlay; the frame is inert while the workbook streams in          | Not added by this branch                                                             |
+| 52         | Frame                  | Empty-CSV notice with Open and Close                                                  | Not added by this branch                                                             |
+| 53         | Frame                  | Toasts                                                                                | Not added by this branch                                                             |
+| 65         | Home › AI              | Check (one-click AI check prompt; disabled on an empty sheet)                         | Reserved for phase 9b                                                                |
+| 66         | Home › AI              | Analyze (one-click AI analysis prompt; disabled on an empty sheet)                    | Reserved for phase 9b                                                                |
+| 72         | Home › Font            | Font size box (preset list plus the current size; editable, 1–409)                    | Font size: three real size/history/file cases; input UI remains separate             |
+| 75         | Home › Font            | Font colour (split button, Automatic, palette, More colours)                          | Font color: explicit/custom/Automatic action and history; picker UI remains separate |
+| 78         | Home › Font            | Border colour                                                                         | Border color: selected colors/edge styles and history; picker state remains separate |
+| 83         | Home › Alignment       | Merge menu: Merge & Center, Merge Across, Merge Cells, Unmerge                        | Merge actions: four modes plus formula history                                       |
+| 86         | Home › Number          | Increase / Decrease decimal                                                           | Not added by this branch                                                             |
+| 89         | Home › Styles          | Cell Styles: 14 presets                                                               | Cell Styles: fourteen presets plus formula history (one audit row)                   |
+| 111        | Insert › Illustrations | Icons dialog (search, colour, rasterised to PNG)                                      | Not added by this branch                                                             |
+| 113        | Insert › Checkbox      | Checkbox at the selection                                                             | Not added by this branch                                                             |
+| 124        | Insert › Symbols       | Equation (LaTeX-style input rendered to an image)                                     | Not added by this branch                                                             |
+| 155        | Formulas › Auditing    | Show Formulas (Ctrl+`)                                                                | Not added by this branch                                                             |
+| 157        | Formulas › Auditing    | Watch Window panel                                                                    | Not added by this branch                                                             |
+| 166        | Data › PivotTable      | Refresh pivot (shows an error when the selection is not in a pivot)                   | Not added by this branch                                                             |
+| 169        | Data › Get Data        | Refresh All                                                                           | Not added by this branch                                                             |
+| 174        | Data › Sort & Filter   | Load the full workbook before filtering a streamed workbook (or a "too large" notice) | Not added by this branch                                                             |
+| 175        | Data › Data Tools      | Text to Columns: comma, semicolon, space, tab                                         | Text to Columns: four delimiters and invalid selection                               |
+| 180        | Data › Forecast        | What-If Analysis › Goal Seek dialog                                                   | Goal Seek: seven solver/workbook cases                                               |
+| 182        | Data › Outline         | Ungroup menu: ungroup rows or columns, show detail                                    | Ungroup/show detail: shared Outline cases for both axes                              |
+| 183        | Data › Outline         | Subtotal dialog (group by, function, add to)                                          | Subtotal: three functions and rejected selections                                    |
+| 189        | Review › Proofing      | Workbook Statistics                                                                   | Not added by this branch                                                             |
+| 190        | Review › Language      | Translate with AI (11 target languages)                                               | Reserved for phase 9b                                                                |
+| 202        | View › Show            | Gridlines                                                                             | Not added by this branch                                                             |
+| 203        | View › Show            | Formula Bar                                                                           | Not added by this branch                                                             |
+| 214        | Chart Design › Layouts | Quick Layout 1–4                                                                      | Not added by this branch                                                             |
+| 216        | Chart Design › Layouts | Disabled state with "select an editable chart"                                        | Not added by this branch                                                             |
+| 241        | Panels                 | Watch Window                                                                          | Not added by this branch                                                             |
+| 247        | Context menus          | Chart menu: Format Selection, Select Data, Add/Delete Data Labels, Delete Chart       | Not added by this branch                                                             |
+| 260        | Formula bar            | Go To ▾ button next to the Name Box (re-inserted when Univer remounts)                | Not added by this branch                                                             |
+| 262        | Status bar             | Status message                                                                        | Not added by this branch                                                             |
+| 264        | Status bar             | Normal / Page Break Preview view switch (radiogroup)                                  | Not added by this branch                                                             |
+| 288        | Files                  | Auto-rename an untitled workbook after the AI creates content                         | Reserved for phase 9b                                                                |
+| 291        | Files                  | Close guard (save before closing a dirty workbook)                                    | Not added by this branch                                                             |
 
 ## Next workbook formatting block
 
@@ -80,3 +80,10 @@ Acceptance criteria:
 These cases add action evidence to audit lines 72, 75, and 78. They do not
 test the editable box, palette/More Colors UI, or remembered picker state.
 No production extraction is needed for this block.
+
+Formatting evidence: nine additional workbook cases pass after eight failed on
+formula loss during Redo (one passed initially). The three actions now use the
+existing safe history helper. Across both batches, 51 new cases add action
+evidence to nine of the original 38 rows; 29 rows remain, including four AI rows
+reserved for phase 9b. The focused formatting regression run passes 38 cases
+across three files. UI completion is not inferred from these counts.
