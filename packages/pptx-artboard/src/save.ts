@@ -2,7 +2,12 @@
 // Saving a deck onto the .pptx it was opened from (docs/spec/pptx-mapping.md, Saving onto
 // the original): untouched slides and elements keep their bytes; only what changed is
 // rewritten, through the same writers as the export.
-import type { ArtboardDocument, CanvasElement, Page } from '@gladoffice/artboard/model'
+import {
+  sectionRanges,
+  type ArtboardDocument,
+  type CanvasElement,
+  type Page,
+} from '@gladoffice/artboard/model'
 import {
   deleteElement,
   deleteSlide,
@@ -14,6 +19,7 @@ import {
   patchSlideXml,
   reorderElement,
   savePptx,
+  setSlideAdvanceTime,
   setSlideHidden,
   setSlideNotes,
   type OpenedPptx,
@@ -26,12 +32,14 @@ import {
   writeLinks,
   writeTiming,
   animatedOf,
+  writeSections,
   writeTransition,
   type ExportNotice,
   type LoadImage,
   type Written,
 } from './export'
 import type { PptxSource } from './import'
+import { writeComments } from './comments'
 import { emu } from './units'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -107,6 +115,8 @@ async function writeNewPage(
   const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
   if (animated.length) writeTiming(opened, index, animated, notice)
   if (page.transition) writeTransition(opened, index, page.transition)
+  if (page.advanceAfter !== undefined)
+    setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
   if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
   if (page.notes) setSlideNotes(opened, index, page.notes)
   return written
@@ -128,15 +138,25 @@ export async function savePptxOnto(
     const from = base.source.pages[page.id]
     const old = before.get(page.id)
     const map: PptxSource['pages'][string]['elements'] = {}
-    source.pages[page.id] = { slide: opened.deck.slides[index]!.path, elements: map }
+    const entry: PptxSource['pages'][string] = {
+      slide: opened.deck.slides[index]!.path,
+      elements: map,
+    }
+    source.pages[page.id] = entry
+    const comments = (before?: PptxSource['pages'][string]['comments']) => {
+      const refs = writeComments(opened, index, page.comments, before)
+      if (Object.keys(refs).length) entry.comments = refs
+    }
 
     if (!from || !old) {
       for (const w of await writeNewPage(opened, index, doc, page, load, notice))
         ((map[w.top] ??= []) as number[]).push(w.spid)
+      comments()
       continue
     }
     if (same(page, old)) {
       Object.assign(map, from.elements)
+      if (from.comments) entry.comments = from.comments
       continue
     }
 
@@ -220,10 +240,18 @@ export async function savePptxOnto(
       writeTiming(opened, index, animated, notice)
     }
     if (!same(page.transition, old.transition)) writeTransition(opened, index, page.transition)
+    if (page.advanceAfter !== old.advanceAfter)
+      setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
     if ((page.notes ?? '') !== (old.notes ?? '')) setSlideNotes(opened, index, page.notes ?? '')
+    if (!same(page.comments, old.comments)) comments(from.comments)
+    else if (from.comments) entry.comments = from.comments
   }
   await writeMasters(opened, doc, base, load, source)
+  // sections only when they changed: untouched decks keep presentation.xml as it was
+  const shape = (d: ArtboardDocument) =>
+    JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))
+  if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   return { bytes: await savePptx(opened), notice, source }
 }
 

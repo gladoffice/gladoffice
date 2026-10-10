@@ -877,4 +877,61 @@ export default {
   'Line down': 'Garis ke Bawah',
   'Diagonal down right': 'Diagonal Kanan Bawah',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Maju setelah (detik)',
+  'Rehearse timings': 'Latih pengaturan waktu',
+  'Keep the new slide timings?': 'Pertahankan pengaturan waktu slide yang baru?',
+  Keep: 'Pertahankan',
+  "Don't keep": 'Jangan pertahankan',
+  // ── header and footer
+  'Header & Footer': 'Header dan Footer',
+  'Header & Footer…': 'Header dan Footer…',
+  'Date and time': 'Tanggal dan waktu',
+  'Update automatically': 'Perbarui otomatis',
+  Fixed: 'Tetap',
+  Footer: 'Footer',
+  "Don't show on title slide": 'Jangan tampilkan pada slide judul',
+  'Apply to All': 'Terapkan ke Semua',
+  // ── views
+  'Outline view': 'Tampilan Kerangka',
+  'Reading View': 'Tampilan Membaca',
+  'Untitled slide': 'Slide tanpa judul',
+  // ── ruler and gridlines
+  'Show ruler': 'Tampilkan penggaris',
+  'Hide ruler': 'Sembunyikan penggaris',
+  'Show gridlines': 'Tampilkan garis kisi',
+  'Hide gridlines': 'Sembunyikan garis kisi',
+  // ── effects
+  Distance: 'Jarak',
+  Glow: 'Cahaya',
+  'Soft edges': 'Tepi halus',
+  Reflection: 'Refleksi',
+
+  // ── slide selection
+  'Slides deleted': 'Slide dihapus',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Poin dan Penomoran',
+  'Start at': 'Mulai dari',
+  // ── sections
+  'Add section': 'Tambahkan bagian',
+  'Untitled section': 'Bagian tanpa judul',
+  'Section name': 'Nama bagian',
+  'Rename section': 'Ganti nama bagian',
+  'Remove section': 'Hapus bagian',
+  'Remove section and slides': 'Hapus bagian dan slide',
+  'Remove all sections': 'Hapus semua bagian',
+  'Move section up': 'Naikkan bagian',
+  'Move section down': 'Turunkan bagian',
+  'Collapse all': 'Ciutkan semua',
+  'Expand all': 'Perluas semua',
+  'Collapse section': 'Ciutkan bagian',
+  'Expand section': 'Perluas bagian',
+  // Comments
+  Comments: 'Komentar',
+  'New comment': 'Komentar baru',
+  'No comments on this slide.': 'Tidak ada komentar pada slide ini.',
+  'Delete comment': 'Hapus komentar',
+  'Your name': 'Nama Anda',
+  'Start a conversation': 'Mulai percakapan',
+  Post: 'Kirim',
 } satisfies Record<MessageKey, string>

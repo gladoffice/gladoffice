@@ -875,4 +875,61 @@ export default {
   'Line down': 'Đường thẳng xuống',
   'Diagonal down right': 'Chéo xuống bên phải',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Chuyển sau (giây)',
+  'Rehearse timings': 'Tập dượt thời gian',
+  'Keep the new slide timings?': 'Giữ lại thời gian chuyển slide mới?',
+  Keep: 'Giữ lại',
+  "Don't keep": 'Không giữ lại',
+  // ── header and footer
+  'Header & Footer': 'Đầu trang và chân trang',
+  'Header & Footer…': 'Đầu trang và chân trang…',
+  'Date and time': 'Ngày và giờ',
+  'Update automatically': 'Cập nhật tự động',
+  Fixed: 'Cố định',
+  Footer: 'Chân trang',
+  "Don't show on title slide": 'Không hiển thị trên trang chiếu tiêu đề',
+  'Apply to All': 'Áp dụng cho tất cả',
+  // ── views
+  'Outline view': 'Dạng xem Dàn bài',
+  'Reading View': 'Dạng xem Đọc',
+  'Untitled slide': 'Trang chiếu không có tiêu đề',
+  // ── ruler and gridlines
+  'Show ruler': 'Hiện thước',
+  'Hide ruler': 'Ẩn thước',
+  'Show gridlines': 'Hiện đường lưới',
+  'Hide gridlines': 'Ẩn đường lưới',
+  // ── effects
+  Distance: 'Khoảng cách',
+  Glow: 'Phát sáng',
+  'Soft edges': 'Viền mờ',
+  Reflection: 'Phản chiếu',
+
+  // ── slide selection
+  'Slides deleted': 'Đã xóa các trang chiếu',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Dấu đầu dòng và Đánh số',
+  'Start at': 'Bắt đầu từ',
+  // ── sections
+  'Add section': 'Thêm phần',
+  'Untitled section': 'Phần không có tiêu đề',
+  'Section name': 'Tên phần',
+  'Rename section': 'Đổi tên phần',
+  'Remove section': 'Xóa phần',
+  'Remove section and slides': 'Xóa phần và trang chiếu',
+  'Remove all sections': 'Xóa tất cả các phần',
+  'Move section up': 'Di chuyển phần lên',
+  'Move section down': 'Di chuyển phần xuống',
+  'Collapse all': 'Thu gọn tất cả',
+  'Expand all': 'Mở rộng tất cả',
+  'Collapse section': 'Thu gọn phần',
+  'Expand section': 'Mở rộng phần',
+  // Comments
+  Comments: 'Nhận xét',
+  'New comment': 'Nhận xét mới',
+  'No comments on this slide.': 'Không có nhận xét nào trên trang chiếu này.',
+  'Delete comment': 'Xóa nhận xét',
+  'Your name': 'Tên của bạn',
+  'Start a conversation': 'Bắt đầu cuộc hội thoại',
+  Post: 'Đăng',
 } satisfies Record<MessageKey, string>

@@ -880,4 +880,61 @@ export default {
   'Line down': 'Lijn omlaag',
   'Diagonal down right': 'Diagonaal naar rechtsonder',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Doorgaan na (seconden)',
+  'Rehearse timings': 'Timing testen',
+  'Keep the new slide timings?': 'De nieuwe diatiming behouden?',
+  Keep: 'Behouden',
+  "Don't keep": 'Niet behouden',
+  // ── header and footer
+  'Header & Footer': 'Koptekst en voettekst',
+  'Header & Footer…': 'Koptekst en voettekst…',
+  'Date and time': 'Datum en tijd',
+  'Update automatically': 'Automatisch bijwerken',
+  Fixed: 'Vast',
+  Footer: 'Voettekst',
+  "Don't show on title slide": 'Niet weergeven op titeldia',
+  'Apply to All': 'Op alles toepassen',
+  // ── views
+  'Outline view': 'Overzichtsweergave',
+  'Reading View': 'Leesweergave',
+  'Untitled slide': 'Dia zonder titel',
+  // ── ruler and gridlines
+  'Show ruler': 'Liniaal tonen',
+  'Hide ruler': 'Liniaal verbergen',
+  'Show gridlines': 'Rasterlijnen tonen',
+  'Hide gridlines': 'Rasterlijnen verbergen',
+  // ── effects
+  Distance: 'Afstand',
+  Glow: 'Gloed',
+  'Soft edges': 'Zachte randen',
+  Reflection: 'Weerspiegeling',
+
+  // ── slide selection
+  'Slides deleted': "Dia's verwijderd",
+  // ── bullets and numbering
+  'Bullets and numbering': 'Opsommingstekens en nummering',
+  'Start at': 'Beginnen bij',
+  // ── sections
+  'Add section': 'Sectie toevoegen',
+  'Untitled section': 'Naamloze sectie',
+  'Section name': 'Sectienaam',
+  'Rename section': 'Sectie hernoemen',
+  'Remove section': 'Sectie verwijderen',
+  'Remove section and slides': 'Sectie en dia’s verwijderen',
+  'Remove all sections': 'Alle secties verwijderen',
+  'Move section up': 'Sectie omhoog verplaatsen',
+  'Move section down': 'Sectie omlaag verplaatsen',
+  'Collapse all': 'Alles samenvouwen',
+  'Expand all': 'Alles uitvouwen',
+  'Collapse section': 'Sectie samenvouwen',
+  'Expand section': 'Sectie uitvouwen',
+  // Comments
+  Comments: 'Opmerkingen',
+  'New comment': 'Nieuwe opmerking',
+  'No comments on this slide.': 'Geen opmerkingen op deze dia.',
+  'Delete comment': 'Opmerking verwijderen',
+  'Your name': 'Uw naam',
+  'Start a conversation': 'Een gesprek starten',
+  Post: 'Plaatsen',
 } satisfies Record<MessageKey, string>

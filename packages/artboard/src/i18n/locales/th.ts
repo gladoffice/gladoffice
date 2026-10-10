@@ -873,4 +873,61 @@ export default {
   'Line down': 'เส้นตรงลง',
   'Diagonal down right': 'แนวทแยงลงขวา',
   Zigzag: 'ซิกแซก',
+  // ── slide timings
+  'Advance after (seconds)': 'เลื่อนไปหลังจาก (วินาที)',
+  'Rehearse timings': 'ซ้อมจับเวลา',
+  'Keep the new slide timings?': 'ต้องการเก็บเวลาของสไลด์ใหม่หรือไม่',
+  Keep: 'เก็บไว้',
+  "Don't keep": 'ไม่เก็บ',
+  // ── header and footer
+  'Header & Footer': 'ส่วนหัวและส่วนท้าย',
+  'Header & Footer…': 'ส่วนหัวและส่วนท้าย…',
+  'Date and time': 'วันที่และเวลา',
+  'Update automatically': 'อัปเดตโดยอัตโนมัติ',
+  Fixed: 'คงที่',
+  Footer: 'ส่วนท้าย',
+  "Don't show on title slide": 'ไม่แสดงบนสไลด์ชื่อเรื่อง',
+  'Apply to All': 'นำไปใช้กับทั้งหมด',
+  // ── views
+  'Outline view': 'มุมมองเค้าร่าง',
+  'Reading View': 'มุมมองการอ่าน',
+  'Untitled slide': 'สไลด์ไม่มีชื่อเรื่อง',
+  // ── ruler and gridlines
+  'Show ruler': 'แสดงไม้บรรทัด',
+  'Hide ruler': 'ซ่อนไม้บรรทัด',
+  'Show gridlines': 'แสดงเส้นตาราง',
+  'Hide gridlines': 'ซ่อนเส้นตาราง',
+  // ── effects
+  Distance: 'ระยะห่าง',
+  Glow: 'เรืองแสง',
+  'Soft edges': 'ขอบนุ่ม',
+  Reflection: 'การสะท้อน',
+
+  // ── slide selection
+  'Slides deleted': 'ลบสไลด์แล้ว',
+  // ── bullets and numbering
+  'Bullets and numbering': 'สัญลักษณ์แสดงหัวข้อย่อยและลำดับเลข',
+  'Start at': 'เริ่มต้นที่',
+  // ── sections
+  'Add section': 'เพิ่มส่วน',
+  'Untitled section': 'ส่วนที่ไม่มีชื่อ',
+  'Section name': 'ชื่อส่วน',
+  'Rename section': 'เปลี่ยนชื่อส่วน',
+  'Remove section': 'ลบส่วน',
+  'Remove section and slides': 'ลบส่วนและสไลด์',
+  'Remove all sections': 'ลบส่วนทั้งหมด',
+  'Move section up': 'เลื่อนส่วนขึ้น',
+  'Move section down': 'เลื่อนส่วนลง',
+  'Collapse all': 'ยุบทั้งหมด',
+  'Expand all': 'ขยายทั้งหมด',
+  'Collapse section': 'ยุบส่วน',
+  'Expand section': 'ขยายส่วน',
+  // Comments
+  Comments: 'ความคิดเห็น',
+  'New comment': 'ความคิดเห็นใหม่',
+  'No comments on this slide.': 'ไม่มีความคิดเห็นบนสไลด์นี้',
+  'Delete comment': 'ลบความคิดเห็น',
+  'Your name': 'ชื่อของคุณ',
+  'Start a conversation': 'เริ่มการสนทนา',
+  Post: 'โพสต์',
 } satisfies Record<MessageKey, string>

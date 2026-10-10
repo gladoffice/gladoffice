@@ -879,4 +879,61 @@ export default {
   'Line down': 'Linea in basso',
   'Diagonal down right': 'Diagonale in basso a destra',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Avanza dopo (secondi)',
+  'Rehearse timings': 'Prova intervalli',
+  'Keep the new slide timings?': 'Mantenere i nuovi intervalli delle diapositive?',
+  Keep: 'Mantieni',
+  "Don't keep": 'Non mantenere',
+  // ── header and footer
+  'Header & Footer': 'Intestazione e piè di pagina',
+  'Header & Footer…': 'Intestazione e piè di pagina…',
+  'Date and time': 'Data e ora',
+  'Update automatically': 'Aggiorna automaticamente',
+  Fixed: 'Fissa',
+  Footer: 'Piè di pagina',
+  "Don't show on title slide": 'Non visualizzare nella diapositiva titolo',
+  'Apply to All': 'Applica a tutte',
+  // ── views
+  'Outline view': 'Visualizzazione struttura',
+  'Reading View': 'Visualizzazione lettura',
+  'Untitled slide': 'Diapositiva senza titolo',
+  // ── ruler and gridlines
+  'Show ruler': 'Mostra righello',
+  'Hide ruler': 'Nascondi righello',
+  'Show gridlines': 'Mostra linee della griglia',
+  'Hide gridlines': 'Nascondi linee della griglia',
+  // ── effects
+  Distance: 'Distanza',
+  Glow: 'Alone',
+  'Soft edges': 'Bordi sfumati',
+  Reflection: 'Riflesso',
+
+  // ── slide selection
+  'Slides deleted': 'Diapositive eliminate',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Elenchi puntati e numerati',
+  'Start at': 'Inizia da',
+  // ── sections
+  'Add section': 'Aggiungi sezione',
+  'Untitled section': 'Sezione senza titolo',
+  'Section name': 'Nome sezione',
+  'Rename section': 'Rinomina sezione',
+  'Remove section': 'Rimuovi sezione',
+  'Remove section and slides': 'Rimuovi sezione e diapositive',
+  'Remove all sections': 'Rimuovi tutte le sezioni',
+  'Move section up': 'Sposta sezione su',
+  'Move section down': 'Sposta sezione giù',
+  'Collapse all': 'Comprimi tutto',
+  'Expand all': 'Espandi tutto',
+  'Collapse section': 'Comprimi sezione',
+  'Expand section': 'Espandi sezione',
+  // Comments
+  Comments: 'Commenti',
+  'New comment': 'Nuovo commento',
+  'No comments on this slide.': 'Nessun commento in questa diapositiva.',
+  'Delete comment': 'Elimina commento',
+  'Your name': 'Il tuo nome',
+  'Start a conversation': 'Avvia una conversazione',
+  Post: 'Pubblica',
 } satisfies Record<MessageKey, string>

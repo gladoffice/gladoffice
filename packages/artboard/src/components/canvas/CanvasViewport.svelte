@@ -21,6 +21,8 @@
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import CropOverlay from './CropOverlay.svelte'
+  import GridAndRuler from './GridAndRuler.svelte'
+  import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
   import SelectionLayer from './SelectionLayer.svelte'
@@ -650,6 +652,8 @@
         number={editor.pageIndex + 1}
       />
     </div>
+    <GridAndRuler height={currentHeight} />
+    <CommentBadges />
     {#if page.elements.length === 0}
       <div
         class="oab-empty-hint"

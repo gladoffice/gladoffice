@@ -880,4 +880,61 @@ export default {
   'Line down': 'Линия вниз',
   'Diagonal down right': 'По диагонали вправо вниз',
   Zigzag: 'Зигзаг',
+  // ── slide timings
+  'Advance after (seconds)': 'Переход через (секунд)',
+  'Rehearse timings': 'Настройка времени',
+  'Keep the new slide timings?': 'Сохранить новое время показа слайдов?',
+  Keep: 'Сохранить',
+  "Don't keep": 'Не сохранять',
+  // ── header and footer
+  'Header & Footer': 'Колонтитулы',
+  'Header & Footer…': 'Колонтитулы…',
+  'Date and time': 'Дата и время',
+  'Update automatically': 'Обновлять автоматически',
+  Fixed: 'Фиксированная',
+  Footer: 'Нижний колонтитул',
+  "Don't show on title slide": 'Не показывать на титульном слайде',
+  'Apply to All': 'Применить ко всем',
+  // ── views
+  'Outline view': 'Режим структуры',
+  'Reading View': 'Режим чтения',
+  'Untitled slide': 'Слайд без заголовка',
+  // ── ruler and gridlines
+  'Show ruler': 'Показать линейку',
+  'Hide ruler': 'Скрыть линейку',
+  'Show gridlines': 'Показать линии сетки',
+  'Hide gridlines': 'Скрыть линии сетки',
+  // ── effects
+  Distance: 'Расстояние',
+  Glow: 'Свечение',
+  'Soft edges': 'Сглаживание',
+  Reflection: 'Отражение',
+
+  // ── slide selection
+  'Slides deleted': 'Слайды удалены',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Маркеры и нумерация',
+  'Start at': 'Начать с',
+  // ── sections
+  'Add section': 'Добавить раздел',
+  'Untitled section': 'Раздел без названия',
+  'Section name': 'Название раздела',
+  'Rename section': 'Переименовать раздел',
+  'Remove section': 'Удалить раздел',
+  'Remove section and slides': 'Удалить раздел и слайды',
+  'Remove all sections': 'Удалить все разделы',
+  'Move section up': 'Переместить раздел вверх',
+  'Move section down': 'Переместить раздел вниз',
+  'Collapse all': 'Свернуть все',
+  'Expand all': 'Развернуть все',
+  'Collapse section': 'Свернуть раздел',
+  'Expand section': 'Развернуть раздел',
+  // Comments
+  Comments: 'Комментарии',
+  'New comment': 'Новый комментарий',
+  'No comments on this slide.': 'На этом слайде нет комментариев.',
+  'Delete comment': 'Удалить комментарий',
+  'Your name': 'Ваше имя',
+  'Start a conversation': 'Начать беседу',
+  Post: 'Опубликовать',
 } satisfies Record<MessageKey, string>

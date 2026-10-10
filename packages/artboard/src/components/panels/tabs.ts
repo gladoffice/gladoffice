@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import { ImageUp, Layers, LayoutTemplate, Shapes, Sparkles, Type } from 'lucide'
+import { ImageUp, Layers, LayoutTemplate, MessageSquare, Shapes, Sparkles, Type } from 'lucide'
 import type { PanelId } from '../../store/editorStore.svelte'
 
 /** The left rail's panels (phones: bottom tabs) */
@@ -11,4 +11,5 @@ export const TABS: { id: PanelId; label: string; icon: typeof Shapes }[] = [
   { id: 'uploads', label: 'Uploads', icon: ImageUp },
   { id: 'animate', label: 'Animate', icon: Sparkles },
   { id: 'layers', label: 'Layers', icon: Layers },
+  { id: 'comments', label: 'Comments', icon: MessageSquare },
 ]

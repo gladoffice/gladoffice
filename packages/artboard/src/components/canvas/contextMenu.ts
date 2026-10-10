@@ -95,6 +95,7 @@ export function openCanvasMenu(
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
   items.push({ label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) })
+  items.push({ label: t('New comment'), onClick: newComment })
   if (!locked && els.every((e) => e.type === 'shape' || e.type === 'image'))
     items.push(
       { label: t('Flip horizontally'), onClick: () => flip(ids, 'flipH') },
@@ -138,10 +139,24 @@ export function openCanvasMenu(
   showContextMenu(x, y, items)
 }
 
+/** New Comment: the comments pane, its box focused */
+function newComment() {
+  editor.activePanel = 'comments'
+  ui.commentFocus = true
+}
+
 function pageItems(): MenuItem[] {
   return [
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
+    {
+      label: ui.ruler ? t('Hide ruler') : t('Show ruler'),
+      onClick: () => (ui.ruler = !ui.ruler),
+    },
+    {
+      label: ui.gridlines ? t('Hide gridlines') : t('Show gridlines'),
+      onClick: () => (ui.gridlines = !ui.gridlines),
+    },
     'divider',
     { label: t('Add page'), onClick: () => editor.addPage() },
     ...(editor.page.layout
@@ -155,6 +170,7 @@ function pageItems(): MenuItem[] {
       onClick: () => deletePageWithUndo(editor.pageIndex),
     },
     'divider',
+    { label: t('New comment'), onClick: newComment },
     { label: t('Resize design'), onClick: () => (ui.dialog = 'resize') },
     { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },

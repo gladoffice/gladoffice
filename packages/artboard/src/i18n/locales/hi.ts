@@ -878,4 +878,61 @@ export default {
   'Line down': 'नीचे रेखा',
   'Diagonal down right': 'दाएँ नीचे विकर्ण',
   Zigzag: 'ज़िगज़ैग',
+  // ── slide timings
+  'Advance after (seconds)': 'इसके बाद आगे बढ़ें (सेकंड)',
+  'Rehearse timings': 'समय का रिहर्सल करें',
+  'Keep the new slide timings?': 'नई स्लाइड समयावधि रखें?',
+  Keep: 'रखें',
+  "Don't keep": 'न रखें',
+  // ── header and footer
+  'Header & Footer': 'हेडर और फ़ुटर',
+  'Header & Footer…': 'हेडर और फ़ुटर…',
+  'Date and time': 'दिनांक और समय',
+  'Update automatically': 'स्वचालित रूप से अपडेट करें',
+  Fixed: 'निश्चित',
+  Footer: 'फ़ुटर',
+  "Don't show on title slide": 'शीर्षक स्लाइड पर न दिखाएँ',
+  'Apply to All': 'सभी पर लागू करें',
+  // ── views
+  'Outline view': 'आउटलाइन व्यू',
+  'Reading View': 'रीडिंग व्यू',
+  'Untitled slide': 'शीर्षक रहित स्लाइड',
+  // ── ruler and gridlines
+  'Show ruler': 'रूलर दिखाएँ',
+  'Hide ruler': 'रूलर छिपाएँ',
+  'Show gridlines': 'ग्रिडलाइन दिखाएँ',
+  'Hide gridlines': 'ग्रिडलाइन छिपाएँ',
+  // ── effects
+  Distance: 'दूरी',
+  Glow: 'ग्लो',
+  'Soft edges': 'सॉफ़्ट एज',
+  Reflection: 'प्रतिबिंब',
+
+  // ── slide selection
+  'Slides deleted': 'स्लाइड हटाई गईं',
+  // ── bullets and numbering
+  'Bullets and numbering': 'बुलेट और क्रमांकन',
+  'Start at': 'इससे शुरू करें',
+  // ── sections
+  'Add section': 'अनुभाग जोड़ें',
+  'Untitled section': 'शीर्षकहीन अनुभाग',
+  'Section name': 'अनुभाग का नाम',
+  'Rename section': 'अनुभाग का नाम बदलें',
+  'Remove section': 'अनुभाग निकालें',
+  'Remove section and slides': 'अनुभाग और स्लाइड निकालें',
+  'Remove all sections': 'सभी अनुभाग निकालें',
+  'Move section up': 'अनुभाग ऊपर ले जाएँ',
+  'Move section down': 'अनुभाग नीचे ले जाएँ',
+  'Collapse all': 'सभी संक्षिप्त करें',
+  'Expand all': 'सभी विस्तृत करें',
+  'Collapse section': 'अनुभाग संक्षिप्त करें',
+  'Expand section': 'अनुभाग विस्तृत करें',
+  // Comments
+  Comments: 'टिप्पणियाँ',
+  'New comment': 'नई टिप्पणी',
+  'No comments on this slide.': 'इस स्लाइड पर कोई टिप्पणी नहीं है।',
+  'Delete comment': 'टिप्पणी हटाएँ',
+  'Your name': 'आपका नाम',
+  'Start a conversation': 'बातचीत शुरू करें',
+  Post: 'पोस्ट करें',
 } satisfies Record<MessageKey, string>

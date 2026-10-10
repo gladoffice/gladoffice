@@ -15,6 +15,7 @@
   import CommandPalette from './components/dialogs/CommandPalette.svelte'
   import ExportDialog from './components/dialogs/ExportDialog.svelte'
   import PrintDialog from './components/print/PrintDialog.svelte'
+  import HeaderFooterDialog from './components/dialogs/HeaderFooterDialog.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
@@ -22,6 +23,7 @@
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
+  import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
   import FindBar from './components/find/FindBar.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
@@ -97,7 +99,8 @@
       <div class="flex min-w-0 flex-1 flex-col">
         {#if editor.masterView}<MasterViewBar />{/if}
         <div class="relative min-h-0 flex-1">
-          {#if deck && ui.sorter}<SlideSorter />{:else}<CanvasViewport />{/if}
+          {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
+            />{:else}<CanvasViewport />{/if}
           {#if ui.find}<FindBar />{/if}
         </div>
         {#if deck}
@@ -112,6 +115,7 @@
 
     <ExportDialog />
     <PrintDialog />
+    <HeaderFooterDialog />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}

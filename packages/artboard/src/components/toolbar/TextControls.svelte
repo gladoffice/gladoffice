@@ -3,6 +3,7 @@
   import {
     Bold,
     CaseUpper,
+    ChevronDown,
     Columns2,
     Highlighter,
     MoveVertical,
@@ -39,6 +40,7 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import SliderRow from './SliderRow.svelte'
+  import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
   import {
     alignText,
     clearFormatting,
@@ -412,6 +414,92 @@
 >
   <Icon icon={ListOrdered} size={15} />
 </IconBtn>
+<!-- PowerPoint's Bullets and Numbering gallery -->
+<Popover width={248}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Bullets and numbering')} active={open}>
+      <Icon icon={ChevronDown} size={13} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children()}
+    <div class="flex flex-col gap-2 p-3 text-xs" data-list-gallery>
+      <span class="font-semibold text-ink-500">{t('Bulleted list')}</span>
+      <div class="grid grid-cols-8 gap-1">
+        {#each BULLETS as b (b)}
+          <button
+            type="button"
+            data-bullet={b}
+            aria-pressed={tx.listStyle === 'bullet' && (tx.bulletChar ?? '•') === b}
+            class="h-7 rounded border text-base {tx.listStyle === 'bullet' &&
+            (tx.bulletChar ?? '•') === b
+              ? 'border-brand-400 bg-brand-50'
+              : 'border-ink-200 hover:bg-ink-50'}"
+            onclick={() => set({ listStyle: 'bullet', bulletChar: b })}>{b}</button
+          >
+        {/each}
+      </div>
+      <span class="font-semibold text-ink-500">{t('Numbered list')}</span>
+      <div class="grid grid-cols-4 gap-1">
+        {#each NUMBER_STYLES as style (style)}
+          <button
+            type="button"
+            data-number-style={style}
+            aria-pressed={tx.listStyle === 'number' && (tx.numberStyle ?? 'arabicPeriod') === style}
+            class="h-7 rounded border {tx.listStyle === 'number' &&
+            (tx.numberStyle ?? 'arabicPeriod') === style
+              ? 'border-brand-400 bg-brand-50'
+              : 'border-ink-200 hover:bg-ink-50'}"
+            onclick={() => set({ listStyle: 'number', numberStyle: style })}
+            >{formatNumber(1, style)} {formatNumber(2, style)}</button
+          >
+        {/each}
+      </div>
+      {#if tx.listStyle === 'number'}
+        <label class="flex items-center justify-between gap-2"
+          >{t('Start at')}
+          <input
+            type="number"
+            min="1"
+            class="h-7 w-16 rounded border border-ink-200 bg-surface px-1 text-right"
+            value={tx.numberStart ?? 1}
+            onchange={(e) =>
+              set({ numberStart: Math.max(1, Math.round(Number(e.currentTarget.value) || 1)) })}
+          /></label
+        >
+      {/if}
+      {#if tx.listStyle === 'bullet' || tx.listStyle === 'number'}
+        <div class="flex items-center justify-between gap-2">
+          <span>{t('Color')}</span>
+          <ColorPickerPopover
+            label="Color"
+            value={tx.bulletColor ?? tx.color}
+            onChange={(fill) => {
+              if (typeof fill === 'string') set({ bulletColor: fill })
+            }}
+          />
+        </div>
+        <label class="flex items-center justify-between gap-2"
+          >{t('Size')} (%)
+          <input
+            type="number"
+            min="25"
+            max="400"
+            step="5"
+            class="h-7 w-16 rounded border border-ink-200 bg-surface px-1 text-right"
+            value={tx.bulletSize ?? 100}
+            onchange={(e) =>
+              set({
+                bulletSize: Math.min(
+                  400,
+                  Math.max(25, Math.round(Number(e.currentTarget.value) || 100)),
+                ),
+              })}
+          /></label
+        >
+      {/if}
+    </div>
+  {/snippet}
+</Popover>
 
 <ToolbarDivider />
 <EffectsPopover {els} />

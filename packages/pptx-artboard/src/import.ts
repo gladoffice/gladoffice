@@ -8,11 +8,14 @@ import {
   createShape,
   createText,
   normalizeText,
+  NUMBER_STYLES,
   safeLinkUrl,
   uid,
   type ArtboardDocument,
   type BackgroundImage,
+  type Effects,
   type MasterPage,
+  type NumberStyle,
   type TransitionEffect,
   type CanvasElement,
   type AnimationEffect,
@@ -38,6 +41,8 @@ import {
   parseMasterPart,
   type SlideLayoutInfo,
   isMediaEffect,
+  getSections,
+  getSlideAdvanceTime,
   getSlideHidden,
   getSlideNotes,
   getSlideTransition,
@@ -77,6 +82,7 @@ import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
+import { readComments, type CommentRef } from './comments'
 
 export interface ImportReportItem {
   /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
@@ -102,7 +108,15 @@ export interface ImportReport {
  * the master or layout).
  */
 export interface PptxSource {
-  pages: Record<string, { slide: string; elements: Record<string, number[] | 'decoration'> }>
+  pages: Record<
+    string,
+    {
+      slide: string
+      elements: Record<string, number[] | 'decoration'>
+      /** each comment's place in the slide's comments part */
+      comments?: Record<string, CommentRef>
+    }
+  >
   /** master pages by id: the master or layout part, and each element's shape ids there */
   masters?: Record<string, { part: string; elements: Record<string, number[]> }>
 }
@@ -314,10 +328,29 @@ const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' | 'dash-dot
         ? 'dash-dot'
         : 'dashed'
 
+/** glow, soft edges and reflection a box without a shape or picture cannot keep */
 function effects(node: ShapeRenderNode | PictureRenderNode, ctx: SlideContext, name?: string) {
   if (node.glow) note(ctx, 'effect.glow', 'approx', name)
   if (node.reflection) note(ctx, 'effect.reflection', 'approx', name)
   if (node.softEdgePx) note(ctx, 'effect.soft-edge', 'approx', name)
+}
+
+/** PowerPoint's glow, soft edges and reflection as a shape's or picture's (schema 3) */
+function fxOf(node: ShapeRenderNode | PictureRenderNode): Effects {
+  const r = node.reflection
+  return {
+    ...(node.glow ? { glow: { color: css(node.glow.color), size: round(node.glow.blurPx) } } : {}),
+    ...(node.softEdgePx ? { softEdge: round(node.softEdgePx) } : {}),
+    ...(r
+      ? {
+          reflection: {
+            size: round(Math.min(1, Math.max(0, r.endPos))),
+            distance: round(r.distPx),
+            transparency: round(Math.min(1, Math.max(0, 1 - r.startAlpha))),
+          },
+        }
+      : {}),
+  }
 }
 
 // ── text ────────────────────────────────────────────────────────────────
@@ -476,9 +509,12 @@ function textElement(
   const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
   if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info', name)
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)
-  // a box that holds only the slide number is a slide number field
-  const slideNumber = runs.length > 0 && runs.every((r) => r.field === 'slidenum' || !r.text.trim())
-  if (runs.some((r) => r.field) && !slideNumber) note(ctx, 'text.field', 'info', name)
+  // a box that holds only the slide number (or a date) is that field
+  const only = (test: (f: string) => boolean) =>
+    runs.length > 0 && runs.every((r) => (r.field && test(r.field)) || !r.text.trim())
+  const slideNumber = only((f) => f === 'slidenum')
+  const date = !slideNumber && only((f) => f.startsWith('datetime'))
+  if (runs.some((r) => r.field) && !slideNumber && !date) note(ctx, 'text.field', 'info', name)
   if (runs.some((r) => r.rawXml)) note(ctx, 'text.math', 'approx', name)
   if (runs.some((r) => r.latinFont && r.eaFont && r.latinFont !== r.eaFont))
     note(ctx, 'text.second-font', 'info', name)
@@ -494,10 +530,25 @@ function textElement(
   const bullet = p0.bullet?.type
   const listStyle =
     bullet === 'char' || bullet === 'blip' ? 'bullet' : bullet === 'number' ? 'number' : undefined
-  if ((bullet === 'char' && p0.bullet?.char !== '•') || bullet === 'blip')
-    note(ctx, 'text.bullet', 'approx', name)
-  if (bullet === 'number' && (p0.bullet?.numType ?? 'arabicPeriod') !== 'arabicPeriod')
-    note(ctx, 'text.numbering', 'approx', name)
+  if (bullet === 'blip') note(ctx, 'text.bullet', 'approx', name)
+  // the symbol (a single character), its colour and size; the numbering style and start
+  const b = p0.bullet
+  const char = bullet === 'char' && b?.char && [...b.char].length === 1 ? b.char : undefined
+  const numberStyle = NUMBER_STYLES.includes(b?.numType as NumberStyle)
+    ? (b!.numType as NumberStyle)
+    : undefined
+  if (bullet === 'number' && b?.numType && !numberStyle) note(ctx, 'text.numbering', 'approx', name)
+  const listLook = {
+    ...(char && char !== '•' ? { bulletChar: char } : {}),
+    ...(b?.color && listStyle ? { bulletColor: css(b.color) } : {}),
+    ...(b?.sizePct && b.sizePct !== 100 && listStyle
+      ? { bulletSize: Math.min(400, Math.max(25, Math.round(b.sizePct))) }
+      : {}),
+    ...(bullet === 'number' && numberStyle && numberStyle !== 'arabicPeriod'
+      ? { numberStyle }
+      : {}),
+    ...(bullet === 'number' && b?.startAt && b.startAt > 1 ? { numberStart: b.startAt } : {}),
+  }
   const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
   if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx', name)
   if (body.wrap === false) note(ctx, 'text.no-wrap', 'approx', name)
@@ -528,13 +579,14 @@ function textElement(
     ...(columns > 1
       ? { columns, columnGap: round((body.spcCol ?? 0) / EMU_PER_PX), autoHeight: false }
       : {}),
-    ...(listStyle ? { listStyle } : {}),
+    ...(listStyle ? { listStyle, ...listLook } : {}),
     ...(caps ? { textTransform: 'uppercase' as const } : {}),
     ...(name ? { name } : {}),
   })
   const link = textLink(body, ctx)
   if (link) el.link = link
   if (slideNumber) el.field = 'slide-number'
+  if (date) el.field = 'date'
   // each paragraph's own alignment, spacing and level (schema 3); a soft break keeps
   // the spacing on the outer ends of its pptx paragraph
   const scale = body.fontScale ?? 1
@@ -573,8 +625,10 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const src = ctx.byId.get(node.sourceId) as PptxText | undefined
   const name = src?.name
   const { x, y, w, h } = node.box
-  if (node.line) return lineNode(node, ctx)
-  effects(node, ctx, name)
+  if (node.line) {
+    effects(node, ctx, name)
+    return lineNode(node, ctx)
+  }
   if (node.extrusion) note(ctx, 'shape.3d', 'approx', name)
   if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx', name)
   const body = src?.text
@@ -582,6 +636,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
     // text only; a no-fill box's shadow falls on the glyphs
     if (!body) return null
+    effects(node, ctx, name)
     const text = textElement(body, node.text, { x, y, w, h }, ctx, name)
     if (!text) return null
     const sh = shadow(node.shadow, ctx, name)
@@ -621,6 +676,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   })
   const sh = shadow(node.shadow, ctx, name)
   if (sh) shape.shadow = sh
+  Object.assign(shape, fxOf(node))
   const text = body ? textElement(body, node.text, local, ctx, name) : null
   if (node.placeholder && text) note(ctx, 'placeholder.flattened', 'info')
   if (!text) return placed(shape, node)
@@ -704,7 +760,6 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   const src = (ole ? ole.previewPicture : found) as PptxPicture | undefined
   const name = found?.name
   if (ole) note(ctx, 'object.ole', 'approx', name)
-  effects(node, ctx, name)
   // an embedded clip the browser plays becomes a media element over its poster
   const clip = src?.media
   if (clip && !clip.external && clip.target) {
@@ -776,6 +831,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   }
   const sh = shadow(node.shadow, ctx, name)
   if (sh) el.shadow = sh
+  Object.assign(el, fxOf(node))
   return placed(el, node)
 }
 
@@ -1202,8 +1258,6 @@ function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undef
   // PowerPoint's Uncover is its pull transition; Morph plays as a fade
   const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind === 'morph' ? 'fade' : kind
   if (kind === 'morph') note(ctx, 'transition.kind', 'approx')
-  if (/<p:transition\b[^>]*\badvTm=/.test(slide.bodySuffix))
-    note(ctx, 'transition.auto-advance', 'info')
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
   const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
   return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }
@@ -1298,8 +1352,16 @@ export async function importPptx(
     if (getSlideHidden(slide)) page.hidden = true
     const t = transition(slide, ctx)
     if (t) page.transition = t
+    // Advance Slide › After
+    const after = getSlideAdvanceTime(slide)
+    if (after != null) page.advanceAfter = after
     const notes = getSlideNotes(archive, slide.path)
     if (notes) page.notes = notes
+    const { comments, refs } = readComments(archive, slide.path, uid)
+    if (comments.length) {
+      page.comments = comments
+      from.comments = refs
+    }
     return page
   })
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
@@ -1363,6 +1425,14 @@ export async function importPptx(
     return [mp]
   })
   if (masters.some((m) => m.kind === 'master')) doc.masters = masters
+
+  // sections (p14:sectionLst): each starts at its first slide
+  const sections = getSections(opened).flatMap((s) => {
+    const first = Math.min(...s.slideIndices)
+    const page = Number.isFinite(first) ? doc.pages[first] : undefined
+    return page ? [{ id: uid(), name: s.name, start: page.id }] : []
+  })
+  if (sections.length) doc.sections = sections
 
   for (const { el, mediaRef, slide } of pictures) {
     const data = archive.entries.get(mediaRef)

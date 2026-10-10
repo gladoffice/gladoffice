@@ -882,4 +882,61 @@ export default {
   'Line down': 'Línea hacia abajo',
   'Diagonal down right': 'Diagonal hacia abajo a la derecha',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Avanzar después de (segundos)',
+  'Rehearse timings': 'Ensayar intervalos',
+  'Keep the new slide timings?': '¿Desea conservar los nuevos intervalos de las diapositivas?',
+  Keep: 'Conservar',
+  "Don't keep": 'No conservar',
+  // ── header and footer
+  'Header & Footer': 'Encabezado y pie de página',
+  'Header & Footer…': 'Encabezado y pie de página…',
+  'Date and time': 'Fecha y hora',
+  'Update automatically': 'Actualizar automáticamente',
+  Fixed: 'Fija',
+  Footer: 'Pie de página',
+  "Don't show on title slide": 'No mostrar en diapositiva de título',
+  'Apply to All': 'Aplicar a todas',
+  // ── views
+  'Outline view': 'Vista de esquema',
+  'Reading View': 'Vista de lectura',
+  'Untitled slide': 'Diapositiva sin título',
+  // ── ruler and gridlines
+  'Show ruler': 'Mostrar regla',
+  'Hide ruler': 'Ocultar regla',
+  'Show gridlines': 'Mostrar líneas de cuadrícula',
+  'Hide gridlines': 'Ocultar líneas de cuadrícula',
+  // ── effects
+  Distance: 'Distancia',
+  Glow: 'Resplandor',
+  'Soft edges': 'Bordes suaves',
+  Reflection: 'Reflexión',
+
+  // ── slide selection
+  'Slides deleted': 'Diapositivas eliminadas',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Viñetas y numeración',
+  'Start at': 'Iniciar en',
+  // ── sections
+  'Add section': 'Agregar sección',
+  'Untitled section': 'Sección sin título',
+  'Section name': 'Nombre de la sección',
+  'Rename section': 'Cambiar nombre de sección',
+  'Remove section': 'Quitar sección',
+  'Remove section and slides': 'Quitar sección y diapositivas',
+  'Remove all sections': 'Quitar todas las secciones',
+  'Move section up': 'Subir sección',
+  'Move section down': 'Bajar sección',
+  'Collapse all': 'Contraer todo',
+  'Expand all': 'Expandir todo',
+  'Collapse section': 'Contraer sección',
+  'Expand section': 'Expandir sección',
+  // Comments
+  Comments: 'Comentarios',
+  'New comment': 'Nuevo comentario',
+  'No comments on this slide.': 'No hay comentarios en esta diapositiva.',
+  'Delete comment': 'Eliminar comentario',
+  'Your name': 'Tu nombre',
+  'Start a conversation': 'Iniciar una conversación',
+  Post: 'Publicar',
 } satisfies Record<MessageKey, string>

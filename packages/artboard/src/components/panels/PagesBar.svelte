@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide'
+  import { ChevronDown, ChevronRight, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import { deletePageWithUndo, insertElements } from '../actions'
-  import { showContextMenu } from '../overlays.svelte'
+  import { showContextMenu, toast } from '../overlays.svelte'
+  import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
@@ -24,6 +25,46 @@
   let dragOver = $state<number | null>(null)
 
   const doc = $derived(editor.doc)
+
+  // sections: where each starts, how many slides it holds, which slides are folded away
+  const ranges = $derived(sectionRanges(doc))
+  const sectionAt = $derived(new Map(ranges.map((r) => [r.pages[0] ?? -1, r.section])))
+  const sectionSize = $derived(new Map(ranges.map((r) => [r.section.id, r.pages.length])))
+  const folded = $derived(
+    new Set(ranges.filter((r) => r.section.collapsed).flatMap((r) => r.pages)),
+  )
+  let renaming = $state<string | null>(null)
+
+  /** a section's menu, PowerPoint's */
+  function sectionMenu(x: number, y: number, id: string) {
+    const k = ranges.findIndex((r) => r.section.id === id)
+    showContextMenu(x, y, [
+      { label: t('Rename section'), onClick: () => (renaming = id) },
+      { label: t('Remove section'), onClick: () => editor.removeSection(id) },
+      {
+        label: t('Remove section and slides'),
+        danger: true,
+        disabled: (sectionSize.get(id) ?? 0) >= doc.pages.length,
+        onClick: () => editor.removeSection(id, true),
+      },
+      { label: t('Remove all sections'), onClick: () => editor.removeAllSections() },
+      'divider',
+      { label: t('Move section up'), disabled: k <= 0, onClick: () => editor.moveSection(id, -1) },
+      {
+        label: t('Move section down'),
+        disabled: k >= ranges.length - 1,
+        onClick: () => editor.moveSection(id, 1),
+      },
+      'divider',
+      { label: t('Collapse all'), onClick: () => editor.collapseSections(true) },
+      { label: t('Expand all'), onClick: () => editor.collapseSections(false) },
+    ])
+  }
+
+  /** Add Section before the current slide, and name it there */
+  function newSection() {
+    renaming = editor.addSection(t('Untitled section'))
+  }
   const targetWidth = $derived(
     vertical ? 148 : doc.width >= doc.height ? 96 : Math.round((96 * doc.width * 1.2) / doc.height),
   )
@@ -63,17 +104,19 @@
   /** the slide rail's menu, PowerPoint's: cut, copy, paste, duplicate, hide, delete */
   function slideMenu(x: number, y: number, i: number) {
     const page = editor.doc.pages[i]
-    const single = editor.doc.pages.length <= 1
+    // the menu acts on every chosen slide when the one clicked is among them
+    const chosen = editor.chosenPages.includes(i) ? editor.chosenPages : [i]
+    const all = chosen.length >= editor.doc.pages.length
     showContextMenu(x, y, [
       {
         label: t('Cut'),
-        disabled: single,
+        disabled: all,
         onClick: () => {
-          editor.copyPage(i)
-          deletePageWithUndo(i)
+          editor.copyPage()
+          removePages(chosen)
         },
       },
-      { label: t('Copy'), onClick: () => editor.copyPage(i) },
+      { label: t('Copy'), onClick: () => editor.copyPage() },
       { label: t('Paste'), disabled: !copiedSlides(), onClick: () => editor.pastePages(i) },
       {
         label: t('Paste as picture'),
@@ -81,22 +124,36 @@
         onClick: () => void pasteAsPicture(),
       },
       'divider',
-      { label: label('duplicate'), onClick: () => editor.duplicatePage(i) },
+      { label: label('duplicate'), onClick: () => editor.duplicatePages(chosen) },
+      {
+        label: t('Add section'),
+        onClick: () => {
+          editor.setPageIndex(i)
+          newSection()
+        },
+      },
       ...(doc.pages[i]?.layout
         ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide(i) }]
         : []),
       {
         label: page?.hidden ? t('Show slide') : t('Hide slide'),
-        onClick: () => editor.setPageHidden(i, !page?.hidden),
+        onClick: () => editor.setPagesHidden(!page?.hidden, chosen),
       },
       'divider',
       {
         label: label('delete'),
         danger: true,
-        disabled: single,
-        onClick: () => deletePageWithUndo(i),
+        disabled: all,
+        onClick: () => removePages(chosen),
       },
     ])
+  }
+
+  /** delete chosen slides, with Undo on the toast */
+  function removePages(indexes: number[]) {
+    if (indexes.length === 1) return deletePageWithUndo(indexes[0]!)
+    editor.deletePages(indexes)
+    toast(t('Slides deleted'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
   }
 
   // the rail moves with ↑/↓ and keeps the current slide in view; Ctrl+C, X and V copy,
@@ -114,8 +171,24 @@
       if (key === 'v') editor.pastePages()
       else {
         editor.copyPage()
-        if (key === 'x') deletePageWithUndo(editor.pageIndex)
+        if (key === 'x') removePages(editor.chosenPages)
       }
+      return
+    }
+    if (editor.masterView) {
+      // the master and its layouts: arrows only
+    } else if ((e.ctrlKey || e.metaKey) && key === 'a') {
+      e.preventDefault()
+      e.stopPropagation()
+      editor.chooseAllPages()
+      return
+    } else if (
+      (e.key === 'Delete' || e.key === 'Backspace') &&
+      !(e.target as HTMLElement).closest('input, textarea')
+    ) {
+      e.preventDefault()
+      e.stopPropagation()
+      if (editor.chosenPages.length < editor.doc.pages.length) removePages(editor.chosenPages)
       return
     }
     // PowerPoint's rail keys: up and down, Page Up and Page Down, Home and End
@@ -130,7 +203,10 @@
     if (!vertical || !(e.key in to)) return
     if ((e.target as HTMLElement).closest('button')) return
     e.preventDefault()
-    editor.setPageIndex(Math.max(0, Math.min(doc.pages.length - 1, to[e.key]!)))
+    // Shift extends the chosen slides, as PowerPoint
+    const next = Math.max(0, Math.min(doc.pages.length - 1, to[e.key]!))
+    if (e.shiftKey && !editor.masterView) editor.choosePage(next, 'extend')
+    else editor.setPageIndex(next)
   }
   $effect(() => {
     if (!vertical || !rail) return
@@ -162,134 +238,200 @@
 >
   {#each doc.pages as page, i (page.id)}
     {@const active = i === editor.pageIndex}
-    <div class="flex shrink-0 {vertical ? 'flex-row items-start gap-1.5' : 'flex-col'}">
-      {#if vertical}
-        <div
-          class="w-4 pt-0.5 text-end text-[11px] tabular-nums {active
-            ? 'font-semibold text-brand-600'
-            : 'text-ink-400'} {page.hidden ? 'line-through' : ''}"
-        >
-          {i + 1}
-        </div>
-      {/if}
+    {@const chosen = !active && editor.pageRange.includes(page.id)}
+    {@const section = vertical && !editor.masterView ? sectionAt.get(i) : undefined}
+    {#if section}
+      <!-- a section header: click folds it, double-click renames it, right-click for its menu -->
       <div
-        role="button"
-        tabindex="0"
-        data-page-thumb
-        data-hidden-slide={page.hidden || undefined}
-        title={editor.masterView
-          ? page.name
-          : page.hidden
-            ? `${label('item', i + 1)} · ${t('Hidden slide')}`
-            : label('item', i + 1)}
-        draggable={!editor.masterView}
-        ondragstart={(e) => {
-          dragFrom = i
-          e.dataTransfer?.setData('text/plain', String(i))
-          if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-        }}
-        ondragend={endDrag}
-        ondragover={(e) => {
-          if (dragFrom === null) return
-          e.preventDefault()
-          dragOver = i
-        }}
-        ondragleave={() => {
-          if (dragOver === i) dragOver = null
-        }}
-        ondrop={(e) => {
-          e.preventDefault()
-          if (dragFrom !== null && dragFrom !== i) editor.movePage(dragFrom, i)
-          endDrag()
-        }}
-        onclick={() => editor.setPageIndex(i)}
-        oncontextmenu={(e) => {
-          e.preventDefault()
-          editor.setPageIndex(i)
-          if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
-        }}
-        onkeydown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
-        }}
-        class="group relative cursor-pointer rounded-md bg-surface transition-shadow {active
-          ? 'ring-2 ring-brand-500'
-          : 'ring-1 ring-ink-200 hover:ring-ink-300'} {dragOver === i && dragFrom !== i
-          ? 'ring-2 ring-brand-300'
-          : ''}"
+        class="flex shrink-0 items-center gap-1 text-xs font-semibold text-ink-600"
+        data-section={section.name}
       >
-        <div
-          class="flex {vertical ? '' : 'h-16'} items-center overflow-hidden rounded-md {page.hidden
-            ? 'opacity-40'
-            : ''}"
+        <button
+          type="button"
+          class="rounded p-0.5 hover:bg-ink-100"
+          aria-label={section.collapsed ? t('Expand section') : t('Collapse section')}
+          aria-expanded={!section.collapsed}
+          onclick={() => editor.collapseSections(!section.collapsed, section.id)}
         >
-          <!-- a long web page shows its first screen -->
-          <PageThumbnail
-            {page}
-            width={doc.width}
-            height={Math.min(pageHeight(doc, page), doc.height)}
-            {targetWidth}
-            number={i + 1}
+          <Icon icon={section.collapsed ? ChevronRight : ChevronDown} size={12} />
+        </button>
+        {#if renaming === section.id}
+          <!-- svelte-ignore a11y_autofocus -->
+          <input
+            autofocus
+            class="min-w-0 flex-1 rounded border border-brand-400 bg-surface px-1 py-0.5"
+            value={section.name}
+            aria-label={t('Section name')}
+            onkeydown={(e) => {
+              e.stopPropagation()
+              if (e.key === 'Enter') e.currentTarget.blur()
+              if (e.key === 'Escape') renaming = null
+            }}
+            onblur={(e) => {
+              if (renaming === section.id) editor.renameSection(section.id, e.currentTarget.value)
+              renaming = null
+            }}
           />
-        </div>
-        <div
-          class="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 {editor.masterView
-            ? 'hidden'
-            : ''}"
-        >
+        {:else}
           <button
             type="button"
-            title={label('duplicate')}
-            aria-label={label('duplicate')}
-            onclick={(e) => {
-              e.stopPropagation()
-              editor.duplicatePage(i)
+            class="min-w-0 flex-1 truncate text-left"
+            ondblclick={() => (renaming = section.id)}
+            oncontextmenu={(e) => {
+              e.preventDefault()
+              sectionMenu(e.clientX, e.clientY, section.id)
             }}
-            class="{PAGE_BTN} hover:text-brand-600"
+            onclick={() => editor.collapseSections(!section.collapsed, section.id)}
+            >{section.name}
+            <span class="font-normal text-ink-400">({sectionSize.get(section.id) ?? 0})</span
+            ></button
           >
-            <Icon icon={Copy} size={11} />
-          </button>
-          {#if vertical}
+        {/if}
+      </div>
+    {/if}
+    {#if !(vertical && folded.has(i) && !active)}
+      <div class="flex shrink-0 {vertical ? 'flex-row items-start gap-1.5' : 'flex-col'}">
+        {#if vertical}
+          <div
+            class="w-4 pt-0.5 text-end text-[11px] tabular-nums {active
+              ? 'font-semibold text-brand-600'
+              : 'text-ink-400'} {page.hidden ? 'line-through' : ''}"
+          >
+            {i + 1}
+          </div>
+        {/if}
+        <div
+          role="button"
+          tabindex="0"
+          data-page-thumb
+          data-chosen={chosen || active || undefined}
+          data-hidden-slide={page.hidden || undefined}
+          title={editor.masterView
+            ? page.name
+            : page.hidden
+              ? `${label('item', i + 1)} · ${t('Hidden slide')}`
+              : label('item', i + 1)}
+          draggable={!editor.masterView}
+          ondragstart={(e) => {
+            dragFrom = i
+            e.dataTransfer?.setData('text/plain', String(i))
+            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+          }}
+          ondragend={endDrag}
+          ondragover={(e) => {
+            if (dragFrom === null) return
+            e.preventDefault()
+            dragOver = i
+          }}
+          ondragleave={() => {
+            if (dragOver === i) dragOver = null
+          }}
+          ondrop={(e) => {
+            e.preventDefault()
+            if (dragFrom !== null && dragFrom !== i) editor.movePage(dragFrom, i)
+            endDrag()
+          }}
+          onclick={(e) =>
+            editor.choosePage(
+              i,
+              editor.masterView
+                ? 'only'
+                : e.shiftKey
+                  ? 'extend'
+                  : e.ctrlKey || e.metaKey
+                    ? 'toggle'
+                    : 'only',
+            )}
+          oncontextmenu={(e) => {
+            e.preventDefault()
+            if (!editor.chosenPages.includes(i)) editor.setPageIndex(i)
+            if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
+          }}
+          onkeydown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
+          }}
+          class="group relative cursor-pointer rounded-md bg-surface transition-shadow {active
+            ? 'ring-2 ring-brand-500'
+            : chosen
+              ? 'ring-2 ring-brand-300'
+              : 'ring-1 ring-ink-200 hover:ring-ink-300'} {dragOver === i && dragFrom !== i
+            ? 'ring-2 ring-brand-300'
+            : ''}"
+        >
+          <div
+            class="flex {vertical
+              ? ''
+              : 'h-16'} items-center overflow-hidden rounded-md {page.hidden ? 'opacity-40' : ''}"
+          >
+            <!-- a long web page shows its first screen -->
+            <PageThumbnail
+              {page}
+              width={doc.width}
+              height={Math.min(pageHeight(doc, page), doc.height)}
+              {targetWidth}
+              number={i + 1}
+            />
+          </div>
+          <div
+            class="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 {editor.masterView
+              ? 'hidden'
+              : ''}"
+          >
             <button
               type="button"
-              data-hide-slide
-              title={page.hidden ? t('Show slide') : t('Hide slide')}
-              aria-label={page.hidden ? t('Show slide') : t('Hide slide')}
-              aria-pressed={!!page.hidden}
+              title={label('duplicate')}
+              aria-label={label('duplicate')}
               onclick={(e) => {
                 e.stopPropagation()
-                editor.setPageHidden(i, !page.hidden)
+                editor.duplicatePage(i)
               }}
               class="{PAGE_BTN} hover:text-brand-600"
             >
-              <Icon icon={page.hidden ? Eye : EyeOff} size={11} />
+              <Icon icon={Copy} size={11} />
             </button>
-          {/if}
-          {#if doc.pages.length > 1}
-            <button
-              type="button"
-              title={label('delete')}
-              aria-label={label('delete')}
-              onclick={(e) => {
-                e.stopPropagation()
-                deletePageWithUndo(i)
-              }}
-              class="{PAGE_BTN} hover:text-red-600"
-            >
-              <Icon icon={Trash2} size={11} />
-            </button>
-          {/if}
+            {#if vertical}
+              <button
+                type="button"
+                data-hide-slide
+                title={page.hidden ? t('Show slide') : t('Hide slide')}
+                aria-label={page.hidden ? t('Show slide') : t('Hide slide')}
+                aria-pressed={!!page.hidden}
+                onclick={(e) => {
+                  e.stopPropagation()
+                  editor.setPageHidden(i, !page.hidden)
+                }}
+                class="{PAGE_BTN} hover:text-brand-600"
+              >
+                <Icon icon={page.hidden ? Eye : EyeOff} size={11} />
+              </button>
+            {/if}
+            {#if doc.pages.length > 1}
+              <button
+                type="button"
+                title={label('delete')}
+                aria-label={label('delete')}
+                onclick={(e) => {
+                  e.stopPropagation()
+                  deletePageWithUndo(i)
+                }}
+                class="{PAGE_BTN} hover:text-red-600"
+              >
+                <Icon icon={Trash2} size={11} />
+              </button>
+            {/if}
+          </div>
         </div>
+        {#if !vertical}
+          <div
+            class="mt-1 text-center text-[10px] {active
+              ? 'font-semibold text-brand-600'
+              : 'text-ink-400'}"
+          >
+            {i + 1}
+          </div>
+        {/if}
       </div>
-      {#if !vertical}
-        <div
-          class="mt-1 text-center text-[10px] {active
-            ? 'font-semibold text-brand-600'
-            : 'text-ink-400'}"
-        >
-          {i + 1}
-        </div>
-      {/if}
-    </div>
+    {/if}
   {/each}
 
   {#if editor.masterView}

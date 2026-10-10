@@ -879,4 +879,61 @@ export default {
   'Line down': 'Linie nach unten',
   'Diagonal down right': 'Diagonal nach rechts unten',
   Zigzag: 'Zickzack',
+  // ── slide timings
+  'Advance after (seconds)': 'Weiter nach (Sekunden)',
+  'Rehearse timings': 'Vorführzeiten testen',
+  'Keep the new slide timings?': 'Neue Folienzeiten beibehalten?',
+  Keep: 'Beibehalten',
+  "Don't keep": 'Nicht beibehalten',
+  // ── header and footer
+  'Header & Footer': 'Kopf- und Fußzeile',
+  'Header & Footer…': 'Kopf- und Fußzeile…',
+  'Date and time': 'Datum und Uhrzeit',
+  'Update automatically': 'Automatisch aktualisieren',
+  Fixed: 'Fest',
+  Footer: 'Fußzeile',
+  "Don't show on title slide": 'Nicht auf Titelfolie anzeigen',
+  'Apply to All': 'Auf alle anwenden',
+  // ── views
+  'Outline view': 'Gliederungsansicht',
+  'Reading View': 'Leseansicht',
+  'Untitled slide': 'Folie ohne Titel',
+  // ── ruler and gridlines
+  'Show ruler': 'Lineal einblenden',
+  'Hide ruler': 'Lineal ausblenden',
+  'Show gridlines': 'Gitternetzlinien einblenden',
+  'Hide gridlines': 'Gitternetzlinien ausblenden',
+  // ── effects
+  Distance: 'Abstand',
+  Glow: 'Leuchten',
+  'Soft edges': 'Weiche Kanten',
+  Reflection: 'Spiegelung',
+
+  // ── slide selection
+  'Slides deleted': 'Folien gelöscht',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Aufzählungszeichen und Nummerierung',
+  'Start at': 'Beginnen bei',
+  // ── sections
+  'Add section': 'Abschnitt hinzufügen',
+  'Untitled section': 'Unbenannter Abschnitt',
+  'Section name': 'Abschnittsname',
+  'Rename section': 'Abschnitt umbenennen',
+  'Remove section': 'Abschnitt entfernen',
+  'Remove section and slides': 'Abschnitt und Folien entfernen',
+  'Remove all sections': 'Alle Abschnitte entfernen',
+  'Move section up': 'Abschnitt nach oben verschieben',
+  'Move section down': 'Abschnitt nach unten verschieben',
+  'Collapse all': 'Alle reduzieren',
+  'Expand all': 'Alle erweitern',
+  'Collapse section': 'Abschnitt reduzieren',
+  'Expand section': 'Abschnitt erweitern',
+  // Comments
+  Comments: 'Kommentare',
+  'New comment': 'Neuer Kommentar',
+  'No comments on this slide.': 'Keine Kommentare auf dieser Folie.',
+  'Delete comment': 'Kommentar löschen',
+  'Your name': 'Ihr Name',
+  'Start a conversation': 'Unterhaltung beginnen',
+  Post: 'Posten',
 } satisfies Record<MessageKey, string>

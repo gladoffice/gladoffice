@@ -170,3 +170,50 @@ describe('text direction and columns', () => {
     expect(b).toMatchObject({ columns: 2, columnGap: 40, autoHeight: false })
   })
 })
+
+describe('date fields', () => {
+  it('a date field round-trips through PowerPoint', async () => {
+    const { createDocument, createText } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Dates' })
+    doc.pages[0]!.elements.push({ ...createText({ text: '' }), field: 'date' })
+    const { bytes } = await exportPptx(doc)
+    const xml = (await openPptx(bytes)).deck.slides[0]!.elements.map(
+      (e) => e.anchor.originalXml,
+    ).join('')
+    expect(xml).toContain('type="datetime1"')
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TextElement
+    expect(back.field).toBe('date')
+  })
+})
+
+describe('bullets and numbering', () => {
+  it('bullets and numbering round-trip through PowerPoint', async () => {
+    const { createDocument, createText } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Lists' })
+    doc.pages[0]!.elements.push(
+      createText({
+        text: 'One\nTwo',
+        listStyle: 'bullet',
+        bulletChar: '➢',
+        bulletColor: '#c00000',
+        bulletSize: 120,
+      }),
+      createText({
+        text: 'Alpha\nBeta',
+        y: 400,
+        listStyle: 'number',
+        numberStyle: 'romanUcPeriod',
+        numberStart: 4,
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    const [a, b] = (await importPptx(bytes)).doc.pages[0]!.elements as TextElement[]
+    expect(a).toMatchObject({
+      listStyle: 'bullet',
+      bulletChar: '➢',
+      bulletColor: '#c00000',
+      bulletSize: 120,
+    })
+    expect(b).toMatchObject({ listStyle: 'number', numberStyle: 'romanUcPeriod', numberStart: 4 })
+  })
+})

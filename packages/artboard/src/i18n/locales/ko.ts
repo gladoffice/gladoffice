@@ -876,4 +876,61 @@ export default {
   'Line down': '아래쪽 선',
   'Diagonal down right': '오른쪽 아래 대각선',
   Zigzag: '지그재그',
+  // ── slide timings
+  'Advance after (seconds)': '다음 시간 후 (초)',
+  'Rehearse timings': '예행 연습',
+  'Keep the new slide timings?': '새 슬라이드 시간을 유지하시겠습니까?',
+  Keep: '유지',
+  "Don't keep": '유지 안 함',
+  // ── header and footer
+  'Header & Footer': '머리글 및 바닥글',
+  'Header & Footer…': '머리글 및 바닥글…',
+  'Date and time': '날짜 및 시간',
+  'Update automatically': '자동 업데이트',
+  Fixed: '고정',
+  Footer: '바닥글',
+  "Don't show on title slide": '제목 슬라이드에는 표시 안 함',
+  'Apply to All': '모두 적용',
+  // ── views
+  'Outline view': '개요 보기',
+  'Reading View': '읽기용 보기',
+  'Untitled slide': '제목 없는 슬라이드',
+  // ── ruler and gridlines
+  'Show ruler': '눈금자 표시',
+  'Hide ruler': '눈금자 숨기기',
+  'Show gridlines': '눈금선 표시',
+  'Hide gridlines': '눈금선 숨기기',
+  // ── effects
+  Distance: '거리',
+  Glow: '네온',
+  'Soft edges': '부드러운 가장자리',
+  Reflection: '반사',
+
+  // ── slide selection
+  'Slides deleted': '슬라이드를 삭제했습니다',
+  // ── bullets and numbering
+  'Bullets and numbering': '글머리 기호 및 번호 매기기',
+  'Start at': '시작 번호',
+  // ── sections
+  'Add section': '구역 추가',
+  'Untitled section': '제목 없는 구역',
+  'Section name': '구역 이름',
+  'Rename section': '구역 이름 바꾸기',
+  'Remove section': '구역 제거',
+  'Remove section and slides': '구역 및 슬라이드 제거',
+  'Remove all sections': '모든 구역 제거',
+  'Move section up': '구역 위로 이동',
+  'Move section down': '구역 아래로 이동',
+  'Collapse all': '모두 축소',
+  'Expand all': '모두 확장',
+  'Collapse section': '구역 축소',
+  'Expand section': '구역 확장',
+  // Comments
+  Comments: '메모',
+  'New comment': '새 메모',
+  'No comments on this slide.': '이 슬라이드에는 메모가 없습니다.',
+  'Delete comment': '메모 삭제',
+  'Your name': '이름',
+  'Start a conversation': '대화 시작',
+  Post: '게시',
 } satisfies Record<MessageKey, string>

@@ -15,6 +15,7 @@
   import { ShowTools } from '../show/tools.svelte'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
+  import { choiceDialog } from '../overlays.svelte'
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
@@ -46,7 +47,23 @@
 
   const exit = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    if (rehearsing) {
+      record()
+      ui.rehearse = false
+      const pages = doc.pages.map((p) => p.id)
+      const times = new Map([...timings].map(([i, ms]) => [pages[i]!, Math.round(ms / 100) * 100]))
+      void choiceDialog({
+        title: t('Keep the new slide timings?'),
+        choices: [
+          { id: 'keep', label: t('Keep'), primary: true },
+          { id: 'discard', label: t("Don't keep") },
+        ],
+      }).then((answer) => {
+        if (answer === 'keep') editor.setPageTimings(times)
+      })
+    }
     ui.presenting = false
+    ui.reading = false
     // leave the editor on the page the talk ended on
     editor.setPageIndex(index)
   }
@@ -61,7 +78,24 @@
   let menu = $state<{ x: number; y: number } | null>(null)
   let grid = $state(false)
 
+  /** Rehearse Timings: how long each slide stayed (ms, by page index) */
+  const rehearsing = untrack(() => ui.rehearse)
+  const timings = new Map<number, number>()
+  let shownAt = Date.now()
+  let rehearsed = $state(0)
+  const record = () => {
+    if (!rehearsing) return
+    timings.set(index, (timings.get(index) ?? 0) + (Date.now() - shownAt))
+    shownAt = Date.now()
+  }
+  $effect(() => {
+    if (!rehearsing) return
+    const t = setInterval(() => (rehearsed = Date.now() - shownAt), 250)
+    return () => clearInterval(t)
+  })
+
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
+    record()
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
     if (next !== index) lastViewed = index
@@ -90,7 +124,8 @@
   }
 
   $effect(() => {
-    root.requestFullscreen?.().catch(() => undefined)
+    // Reading View plays in the window; the show takes the screen
+    if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
     // leaving fullscreen with the browser's own Esc ends the presentation
@@ -158,12 +193,35 @@
       root.scrollTop = 0
       const p = oabPlayer(node, buildTimeline(page))
       player = p
-      if (nav === 'back') p.finish()
-      else {
-        p.reset()
-        void p.playAuto()
+      // Advance Slide › After: once its own animations have played, the slide moves on by
+      // itself (to its next click build, then the next slide); not while rehearsing
+      let timer: ReturnType<typeof setTimeout> | undefined
+      let stopped = false
+      const wait = page.advanceAfter
+      const shown = index
+      const tick = () => {
+        if (wait === undefined || rehearsing || stopped) return
+        timer = setTimeout(() => {
+          // this slide's timer only: once the show has moved on it stops
+          if (stopped || index !== shown) return
+          if (tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) return tick()
+          forward()
+          // still on this slide (a build played): wait again
+          if (index === shown && !ended) tick()
+        }, wait)
       }
-      return () => p.finish()
+      if (nav === 'back') {
+        p.finish()
+        tick()
+      } else {
+        p.reset()
+        void p.playAuto().then(tick)
+      }
+      return () => {
+        stopped = true
+        clearTimeout(timer)
+        p.finish()
+      }
     })
   })
 
@@ -240,6 +298,16 @@
       <InkLayer {tools} page={page.id} width={doc.width} height={ph} interactive />
     </div>
   {/key}
+
+  {#if rehearsing}
+    <!-- Rehearse Timings: this slide's time so far -->
+    <div
+      data-rehearse-timer
+      class="absolute left-4 top-4 rounded-lg bg-ink-900/90 px-3 py-1.5 text-sm tabular-nums text-white"
+    >
+      {Math.floor(rehearsed / 60000)}:{String(Math.floor((rehearsed / 1000) % 60)).padStart(2, '0')}
+    </div>
+  {/if}
 
   {#if ended}
     <!-- PowerPoint's end of the show: black, one more click or key to leave -->

@@ -17,6 +17,22 @@
   let { el }: { el: CanvasElement } = $props()
   const number = pageNumber()
   const prompts = promptsShown()
+
+  // PowerPoint's glow and soft edges on shapes and pictures (docs/spec/editors.md, effects)
+  const fx = $derived(el.type === 'shape' || el.type === 'image' ? el : null)
+  const glow = $derived(
+    fx?.glow
+      ? `drop-shadow(0 0 ${fx.glow.size / 2}px ${fx.glow.color}) drop-shadow(0 0 ${fx.glow.size / 2}px ${fx.glow.color})`
+      : undefined,
+  )
+  const feather = (n: number, dir: string) =>
+    `linear-gradient(${dir}, transparent, #000 ${n}px, #000 calc(100% - ${n}px), transparent)`
+  const soft = $derived(
+    fx?.softEdge
+      ? `${feather(fx.softEdge, 'to right')}, ${feather(fx.softEdge, 'to bottom')}`
+      : undefined,
+  )
+  const reflection = $derived(fx?.reflection)
 </script>
 
 {#if !el.hidden}
@@ -33,7 +49,26 @@
     style:height="{el.height}px"
     style:transform={el.rotation ? `rotate(${el.rotation}deg)` : undefined}
     style:opacity={el.opacity}
+    style:filter={glow}
   >
+    {#if reflection && fx}
+      <!-- the reflection: the element mirrored below itself, fading out -->
+      <div
+        aria-hidden="true"
+        data-reflection
+        style:position="absolute"
+        style:left="0"
+        style:top="{el.height + reflection.distance}px"
+        style:width="100%"
+        style:height="100%"
+        style:pointer-events="none"
+        style:transform="scaleY(-1)"
+        style:mask-image="linear-gradient(to top, rgba(0,0,0,{1 - reflection.transparency}),
+        transparent {reflection.size * 100}%)"
+      >
+        {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
+      </div>
+    {/if}
     {#if el.type === 'text' && el.placeholder && !el.text && prompts?.(el.id)}
       <!-- an empty placeholder's prompt, on the canvas only -->
       <div style:opacity="0.45" style:width="100%" style:height="100%" data-prompt>
@@ -41,10 +76,16 @@
       </div>
     {:else if el.type === 'text'}
       <TextBody el={el.field ? withPageNumber(el, number?.()) : el} />
-    {:else if el.type === 'image'}
-      <ImageBody {el} />
-    {:else if el.type === 'shape'}
-      <ShapeBody {el} />
+    {:else if el.type === 'image' || el.type === 'shape'}
+      <div
+        style:width="100%"
+        style:height="100%"
+        style:mask-image={soft}
+        style:mask-composite={soft ? 'intersect' : undefined}
+        style:-webkit-mask-composite={soft ? 'source-in' : undefined}
+      >
+        {#if el.type === 'image'}<ImageBody {el} />{:else}<ShapeBody {el} />{/if}
+      </div>
     {:else if el.type === 'line'}
       <LineBody {el} />
     {:else if el.type === 'table'}

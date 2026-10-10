@@ -881,4 +881,61 @@ export default {
   'Line down': 'Linha para baixo',
   'Diagonal down right': 'Diagonal para baixo e para a direita',
   Zigzag: 'Ziguezague',
+  // ── slide timings
+  'Advance after (seconds)': 'Avançar após (segundos)',
+  'Rehearse timings': 'Ensaiar intervalos',
+  'Keep the new slide timings?': 'Manter os novos intervalos dos slides?',
+  Keep: 'Manter',
+  "Don't keep": 'Não manter',
+  // ── header and footer
+  'Header & Footer': 'Cabeçalho e rodapé',
+  'Header & Footer…': 'Cabeçalho e rodapé…',
+  'Date and time': 'Data e hora',
+  'Update automatically': 'Atualizar automaticamente',
+  Fixed: 'Fixa',
+  Footer: 'Rodapé',
+  "Don't show on title slide": 'Não mostrar no slide de título',
+  'Apply to All': 'Aplicar a todos',
+  // ── views
+  'Outline view': 'Modo de estrutura de tópicos',
+  'Reading View': 'Modo de leitura',
+  'Untitled slide': 'Slide sem título',
+  // ── ruler and gridlines
+  'Show ruler': 'Mostrar régua',
+  'Hide ruler': 'Ocultar régua',
+  'Show gridlines': 'Mostrar linhas de grade',
+  'Hide gridlines': 'Ocultar linhas de grade',
+  // ── effects
+  Distance: 'Distância',
+  Glow: 'Brilho',
+  'Soft edges': 'Bordas suaves',
+  Reflection: 'Reflexo',
+
+  // ── slide selection
+  'Slides deleted': 'Slides excluídos',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Marcadores e numeração',
+  'Start at': 'Iniciar em',
+  // ── sections
+  'Add section': 'Adicionar seção',
+  'Untitled section': 'Seção sem título',
+  'Section name': 'Nome da seção',
+  'Rename section': 'Renomear seção',
+  'Remove section': 'Remover seção',
+  'Remove section and slides': 'Remover seção e slides',
+  'Remove all sections': 'Remover todas as seções',
+  'Move section up': 'Mover seção para cima',
+  'Move section down': 'Mover seção para baixo',
+  'Collapse all': 'Recolher tudo',
+  'Expand all': 'Expandir tudo',
+  'Collapse section': 'Recolher seção',
+  'Expand section': 'Expandir seção',
+  // Comments
+  Comments: 'Comentários',
+  'New comment': 'Novo comentário',
+  'No comments on this slide.': 'Não há comentários neste slide.',
+  'Delete comment': 'Excluir comentário',
+  'Your name': 'Seu nome',
+  'Start a conversation': 'Iniciar uma conversa',
+  Post: 'Postar',
 } satisfies Record<MessageKey, string>
