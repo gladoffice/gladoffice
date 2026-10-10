@@ -217,6 +217,14 @@
     event.preventDefault()
     buttons[next].focus()
   }
+  // Browsers leave a partly visible focused tab where it is; on a phone the strip
+  // must bring the whole tab into its scroller, in LTR and RTL. Only keyboard focus:
+  // scrolling under a pressed mouse button would move the tab away from the click.
+  function revealTab(event: FocusEvent) {
+    const button = (event.target as Element).closest<HTMLElement>('[data-ribbon-tab]')
+    if (button?.matches(':focus-visible'))
+      button.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
   const homeCommands = $derived(
     createCommandRegistry(
       homeCommandDefinitions({
@@ -529,6 +537,7 @@
       aria-label={t(labels[tab])}
       ondblclick={doubleTab}
       onkeydown={tabKey}
+      onfocusin={revealTab}
     >
       {#each tabs as name (name)}
         <button

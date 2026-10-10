@@ -33,6 +33,14 @@ collapse toggle remain outside that strip, so tab overflow cannot clip their
 menus or remove the exit controls. The command band's existing horizontal scroll
 and document canvas panning remain independent.
 
+No tab adds page-level horizontal scroll. Off-screen helpers inside the command
+band, such as the visually hidden native colour input of a colour button, are
+positioned inside their own control, so the band's scroller contains them instead
+of widening the frame. At 390x844 and 320x640, in light and dark and in LTR and
+RTL, every tab and top-level command is visible or inside a horizontal scroller
+that keyboard focus and `scrollIntoView` bring on screen; the desktop layout is
+unchanged.
+
 - `PDF sidebar resize is keyboard accessible, clamped and restored after reopen`
 - `PDF sidebar pointer cancellation restores width and releases its capture`
 - `PDF narrow bookmark toolbar retains every action without changing the outline`
@@ -40,6 +48,7 @@ and document canvas panning remain independent.
 - `PDF active-tab click collapses and restores the ribbon without losing its command state`
 - `PDF ribbon isolates scrolling tabs from File and collapse controls`
 - `PDF phone tabs and command groups remain reachable before and after resize`
+- `PDF phone ribbon keeps every tab and top-level control reachable without page scroll`
 
 ## Narrow properties layout
 

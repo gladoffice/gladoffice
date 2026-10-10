@@ -49,6 +49,14 @@ group opens when fitting folds it, keeping the same field, draft and caret.
 Very narrow bands keep folded group buttons reachable. Resize, font loading, tab
 and language changes refit; asynchronous stale measurements are discarded.
 
+At phone sizes (390x844 and 320x640, light and dark, LTR and RTL) the Docs frame
+never scrolls sideways. The tab strip scrolls inside its own bounded row, and
+keyboard focus (Home, End and the arrow keys) scrolls the focused tab into view.
+Every top-level command and folded-group button in the band is either on screen
+or inside the band's own horizontal scroller, so focus or `scrollIntoView` brings
+it on screen. Nothing is clipped by a hidden overflow and no command is removed to
+make the band fit; the desktop layout is unchanged.
+
 AI controls are absent until `aiAvailable` is true. The same capability guards
 callbacks and closes AI menus if a provider is removed. Tests use injected
 callbacks only; no real provider/network request is made. Existing translation
@@ -72,6 +80,10 @@ Acceptance criteria:
 - preserves folded group focus and bounds nested menus to the owning ribbon
 - hides AI without a provider and refuses stale actions after provider removal
 - uses injected image and window capabilities without desktop globals
+
+Phone browser acceptance (`e2e/web/narrow-docs-pdf.spec.ts`):
+
+- `Docs phone ribbon keeps every tab and top-level control reachable without page scroll`
 
 Browser acceptance in `e2e/web/docs-ribbon.spec.ts` verifies that font shortcuts
 still update and save text while Home is unmounted, and that density preferences

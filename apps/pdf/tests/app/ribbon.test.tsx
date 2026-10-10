@@ -1,7 +1,8 @@
-import { describe, expect, it, beforeAll, afterEach } from 'vitest';
+import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { Tooltip } from 'radix-ui';
 import { Ribbon } from '@/app/components/ribbon/Ribbon';
+import { ColorButton } from '@/app/components/ribbon/ColorButton';
 import { initI18n } from '@/app/i18n';
 import { useViewStore } from '@/app/stores/viewStore';
 
@@ -46,6 +47,60 @@ describe('Ribbon', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Page Layout' }));
     expect(useViewStore.getState().tab).toBe('layout');
     expect(useViewStore.getState().ribbonCollapsed).toBe(false);
+  });
+
+  it('PDF ribbon scrolls a keyboard-focused tab or command fully into view', () => {
+    const scrolled: [string | null, unknown][] = [];
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value(this: HTMLElement, options: unknown) {
+        scrolled.push([this.textContent, options]);
+      },
+    });
+    // jsdom has no input modality, so it stands in for :focus-visible here.
+    let keyboard = false;
+    const original = Element.prototype.matches;
+    const matches = vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+      this: Element,
+      selector: string,
+    ) {
+      if (selector !== ':focus-visible') return original.call(this, selector);
+      return keyboard && document.activeElement === this;
+    });
+    try {
+      useViewStore.setState({ tab: 'home', ribbonCollapsed: false });
+      render(
+        <Tooltip.Provider>
+          <Ribbon />
+        </Tooltip.Provider>,
+      );
+      const protect = screen.getByRole('tab', { name: 'Protect' });
+      const hand = screen.getByRole('button', { name: 'Hand' });
+      // Mouse focus must not scroll the target away from the pointer.
+      protect.focus();
+      expect(document.activeElement).toBe(protect);
+      expect(scrolled).toEqual([]);
+      // Browsers leave a partly visible focused element in place; Tab must reveal all of it.
+      keyboard = true;
+      hand.focus();
+      protect.focus();
+      const nearest = { block: 'nearest', inline: 'nearest' };
+      expect(scrolled).toEqual([
+        ['Hand', nearest],
+        ['Protect', nearest],
+      ]);
+    } finally {
+      matches.mockRestore();
+      delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
+  });
+
+  it('PDF colour button keeps its hidden input inside the scrolling band', () => {
+    render(<ColorButton label="Colour" value="#ff0000" onChange={() => {}} testId="colour" />);
+    // An absolute input with no positioned ancestor would widen the page on phones.
+    const input = screen.getByTestId('colour');
+    expect(input).toHaveClass('sr-only');
+    expect(input.closest('label')).toHaveClass('relative');
   });
 
   it('PDF ribbon tab strip row paints the themed chrome background', () => {

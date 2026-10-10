@@ -230,6 +230,34 @@ it('preserves collapse and compact preferences and keyboard shortcuts', async ()
   press('F1', { ctrlKey: true, isComposing: true })
   expect(root.dataset.density).toBe('compact')
 })
+it('scrolls a keyboard-focused tab into the narrow tab strip in both directions', async () => {
+  const scrolled: [string | null, unknown][] = []
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+    configurable: true,
+    value(this: HTMLElement, options: unknown) {
+      scrolled.push([this.dataset.ribbonTab ?? null, options])
+    },
+  })
+  cleanups.push(() => {
+    delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView
+  })
+  for (const lang of ['en', 'ar'] as const) {
+    const view = ui({ lang })
+    scrolled.length = 0
+    const tabs = [...view.target.querySelectorAll<HTMLElement>('[data-ribbon-tab]')]
+    const last = tabs.at(-1)!.dataset.ribbonTab!
+    press('End', {}, view.tab('home'))
+    expect(document.activeElement).toBe(view.tab(last))
+    press('Home', {}, view.tab(last))
+    expect(document.activeElement).toBe(view.tab('home'))
+    const nearest = { block: 'nearest', inline: 'nearest' }
+    expect(scrolled).toEqual([
+      [last, nearest],
+      ['home', nearest],
+    ])
+    await view.dispose()
+  }
+})
 it('keeps persistent font actions alive across tabs and clears them on disposal', async () => {
   const view = ui()
   const actions = view.actions()!
