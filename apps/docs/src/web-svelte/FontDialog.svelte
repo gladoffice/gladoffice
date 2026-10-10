@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Font and Advanced with captured-selection apply and narrow effect rows. -->
+<!-- Modified by GladOffice: render Font and Advanced with captured-selection apply and narrow effect rows; resolve font previews only for rows on screen. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
@@ -155,9 +155,10 @@
     return [...families, ...(value && !families.includes(value) ? [value] : [])].map((font) => ({
       value: font,
       label: font,
-      fontFamily: isSymbolFontFamily(font) ? undefined : cssFontFamily(font),
     }))
   }
+  // Resolving a family probes the machine's fonts: done only for the rows on screen.
+  const fontPreview = (font: string) => (isSymbolFontFamily(font) ? undefined : cssFontFamily(font))
   let mounted = true
   onDestroy(() => {
     mounted = false
@@ -259,6 +260,7 @@
           >{t('ribbonFontLatin')}<Dropdown
             value={fontLatin}
             options={fontOptions(fontLatin)}
+            previewFamily={fontPreview}
             onOpen={loadFonts}
             ariaLabel={t('ribbonFontLatin')}
             {disabled}
@@ -272,6 +274,7 @@
           >{t('ribbonFontEastAsia')}<Dropdown
             value={fontEastAsia}
             options={fontOptions(fontEastAsia)}
+            previewFamily={fontPreview}
             onOpen={loadFonts}
             ariaLabel={t('ribbonFontEastAsia')}
             {disabled}

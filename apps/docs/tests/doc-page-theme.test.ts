@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: exercise document theme precedence through the live native Docs root.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nativeRoot, nativeRootEnvironment } from './helpers/native-test-ui'
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
+import {
+  nativeRoot,
+  nativeRootEnvironment,
+  preloadNativeRoot,
+  NATIVE_ROOT_PRELOAD_MS,
+} from './helpers/native-test-ui'
+beforeAll(preloadNativeRoot, NATIVE_ROOT_PRELOAD_MS)
 
 vi.mock('react', () => {
   throw new Error('Document page theme must not load React hooks')
