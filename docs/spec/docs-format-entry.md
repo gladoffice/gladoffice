@@ -86,6 +86,8 @@ Acceptance criteria:
 - `Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement`
 - `Docs office converter adapter maps directions, warnings, progress and cancellation`
 - `Docs office converter adapter reports an unavailable converter in the user's language`
+- `Docs browser entry shows converter progress and cancels an opening conversion`
+- `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 
 ## Shell format routing
 
@@ -110,11 +112,14 @@ installing associations on each operating system remains platform QA.
 Acceptance (shell and platform):
 
 - `Save As with a chosen format restricts the picker and rejects another extension before writing`
-- `the save format chooser preselects the current format and shows its notice`
+- `the save format chooser preselects the current format by extension`
+- `asks for a type only on Save As with more than one format`
 - `a cross-format Save As reopens the tab on the saved file`
 - `doc, odt and rtf open in Docs`
 
 Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
 
-- `docx saves as md, html, txt and dotx with the right content and reopens`
+- `docx saves as md, txt and html with the right content and reopens`
+- `docx saves as dotx with the template content type and reopens`
+- `the Save as type chooser cancels cleanly and names what a format loses`
 - `rtf and odt show the unavailable converter message cleanly`
