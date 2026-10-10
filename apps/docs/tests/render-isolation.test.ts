@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: verify stable native controls, live callbacks and document-derived state without React hooks.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -14,7 +14,15 @@ import Ribbon from '../src/web-svelte/Ribbon.svelte'
 import CommentsPanel from '../src/web-svelte/CommentsPanel.svelte'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { ribbonProps } from './helpers/ribbon-props'
-import { act, render, nativeRoot, nativeRootEnvironment } from './helpers/native-test-ui'
+import {
+  act,
+  render,
+  nativeRoot,
+  nativeRootEnvironment,
+  preloadNativeRoot,
+  NATIVE_ROOT_PRELOAD_MS,
+} from './helpers/native-test-ui'
+beforeAll(preloadNativeRoot, NATIVE_ROOT_PRELOAD_MS)
 
 vi.mock('react', () => {
   throw new Error('Render isolation must exercise native Svelte components')
