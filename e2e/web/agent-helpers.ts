@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// Mocked AI providers for the shell agent dock: nothing leaves the machine.
+import type { Page } from '@playwright/test'
+
+export const ANTHROPIC = 'https://api.anthropic.com/v1/messages'
+
+/** One Anthropic server-sent event. */
+export const sseEvent = (data: { type: string } & Record<string, unknown>) =>
+  `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`
+
+export const sseStart = () =>
+  sseEvent({ type: 'message_start', message: { id: 'msg', role: 'assistant', content: [] } })
+
+/** A complete streamed tool call. */
+export function sseToolCall(id: string, name: string, input: Record<string, unknown>): string {
+  return (
+    sseStart() +
+    sseEvent({
+      type: 'content_block_start',
+      index: 0,
+      content_block: { type: 'tool_use', id, name, input: {} },
+    }) +
+    sseEvent({
+      type: 'content_block_delta',
+      index: 0,
+      delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) },
+    }) +
+    sseEvent({ type: 'content_block_stop', index: 0 }) +
+    sseEvent({ type: 'message_delta', delta: { stop_reason: 'tool_use' } }) +
+    sseEvent({ type: 'message_stop' })
+  )
+}
+
+/** The opening of a streamed text reply; follow with sseText deltas and sseTextEnd. */
+export const sseTextStart = () =>
+  sseStart() +
+  sseEvent({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })
+export const sseText = (text: string) =>
+  sseEvent({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })
+export const sseTextEnd = () =>
+  sseEvent({ type: 'content_block_stop', index: 0 }) +
+  sseEvent({ type: 'message_delta', delta: { stop_reason: 'end_turn' } }) +
+  sseEvent({ type: 'message_stop' })
+/** A complete streamed text reply. */
+export const sseReply = (text: string) => sseTextStart() + sseText(text) + sseTextEnd()
+
+export async function configureProvider(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  const panel = page.locator('#ai-panel')
+  await panel.locator('#provider').selectOption('anthropic')
+  await panel.locator('#model').fill('test-model')
+  // Memory only; every provider request is answered by a mock.
+  await panel.locator('#key').fill('fake-gladoffice-test-key')
+  await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+}
+
+type Stream = {
+  body: string
+  aborted: boolean
+  controller: ReadableStreamDefaultController<Uint8Array>
+}
+type Provider = {
+  streams: Stream[]
+  push(index: number, text: string): void
+  close(index: number): void
+}
+type ProviderWindow = Window & { __gladofficeProvider?: Provider }
+
+/**
+ * Answer provider requests in the shell page with streams the test feeds and holds
+ * open, so a draft can be watched mid-stream. Install before `page.goto`.
+ */
+export async function streamingProvider(page: Page) {
+  await page.addInitScript((url) => {
+    if (window.top !== window) return
+    const encoder = new TextEncoder()
+    const provider: Provider = {
+      streams: [],
+      push(index, text) {
+        provider.streams[index]!.controller.enqueue(encoder.encode(text))
+      },
+      close(index) {
+        // The client may already have released the body after the terminal event.
+        try {
+          provider.streams[index]!.controller.close()
+        } catch {
+          /* Already closed or aborted. */
+        }
+      },
+    }
+    ;(window as ProviderWindow).__gladofficeProvider = provider
+    const original = window.fetch.bind(window)
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      const target = typeof input === 'string' ? input : 'url' in input ? input.url : input.href
+      if (!target.startsWith(url)) return original(input, init)
+      let controller!: ReadableStreamDefaultController<Uint8Array>
+      const body = new ReadableStream<Uint8Array>({
+        start(value) {
+          controller = value
+        },
+      })
+      const stream: Stream = {
+        body: typeof init?.body === 'string' ? init.body : '',
+        aborted: false,
+        controller,
+      }
+      provider.streams.push(stream)
+      init?.signal?.addEventListener('abort', () => {
+        stream.aborted = true
+        try {
+          controller.error(new DOMException('The request was aborted.', 'AbortError'))
+        } catch {
+          /* Already closed. */
+        }
+      })
+      return Promise.resolve(
+        new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }),
+      )
+    }
+  }, ANTHROPIC)
+  return {
+    /** Request bodies so far, in order. */
+    requests: () =>
+      page.evaluate(() =>
+        (window as ProviderWindow).__gladofficeProvider!.streams.map((stream) => stream.body),
+      ),
+    aborted: (index: number) =>
+      page.evaluate(
+        (at) => (window as ProviderWindow).__gladofficeProvider!.streams[at]?.aborted ?? false,
+        index,
+      ),
+    push: (index: number, text: string) =>
+      page.evaluate(
+        ([at, chunk]) => (window as ProviderWindow).__gladofficeProvider!.push(at, chunk),
+        [index, text] as const,
+      ),
+    close: (index: number) =>
+      page.evaluate((at) => (window as ProviderWindow).__gladofficeProvider!.close(at), index),
+    /** Feed a whole reply and end the stream. */
+    reply: (index: number, sse: string) =>
+      page.evaluate(
+        ([at, chunk]) => {
+          ;(window as ProviderWindow).__gladofficeProvider!.push(at, chunk)
+          ;(window as ProviderWindow).__gladofficeProvider!.close(at)
+        },
+        [index, sse] as const,
+      ),
+  }
+}
