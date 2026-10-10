@@ -170,7 +170,7 @@ paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) 
 | Line spacing           | `lineHeight`, `lineExact`                                           | `lineHeight` (see [Units](#units))                                                           | (a) when uniform, else (b) `TextParagraph.lineHeight`.                                                        |
 | Space before and after | `spaceBefore`/`After` (pt), `*Pct` (E/types.ts:318-321)             | `TextParagraph.spaceBefore`/`spaceAfter` (px)                                                | (b). Without it: approx.                                                                                      |
 | Tabs                   | `tabStops`, `defTabSz`                                              | none                                                                                         | (c) approx.                                                                                                   |
-| RTL                    | `rtl` (E/types.ts:305)                                              | browser bidi (`dir="auto"`)                                                                  | (a) for the text. Explicit `rtl` alignment is approx.                                                         |
+| RTL                    | `rtl` (E/types.ts:305)                                              | `TextParagraph.rtl`                                                                          | (a) both ways; `rtl="0"` (explicit left to right) imports as absent.                                          |
 
 ### Shapes
 

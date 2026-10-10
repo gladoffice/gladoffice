@@ -29,3 +29,18 @@ describe('paragraph commands touch the selected paragraphs only', () => {
     expect(el.paragraphs).toBeUndefined()
   })
 })
+
+describe("a paragraph's direction keeps in the model and the editor", () => {
+  it('sets right to left on the chosen paragraphs and draws it as CSS direction', async () => {
+    const { paragraphCss, paragraphData } = await import('./dom')
+    const el = createText({ text: 'One\nשלום' })
+    formatParagraphs(el, { start: 5, end: 5 }, (p) => ({ ...p, rtl: true }))
+    const [one, two] = textParagraphs(el)
+    expect(one!.rtl).toBeUndefined()
+    expect(two!.rtl).toBe(true)
+    expect(paragraphCss(two!)).toContain('direction:rtl')
+    expect(JSON.parse(paragraphData(two!)!)).toEqual({ rtl: true })
+    formatParagraphs(el, null, (p) => ({ ...p, rtl: undefined }))
+    expect(el.paragraphs).toBeUndefined()
+  })
+})

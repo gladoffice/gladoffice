@@ -201,6 +201,8 @@ export interface ParagraphProps {
   spaceAfter?: number
   /** list indent level, 0–8 (1.4 em per level) */
   level?: number
+  /** right to left (PowerPoint's paragraph direction); left to right when absent */
+  rtl?: boolean
 }
 
 /** one line of the element's text (lists number paragraphs) */

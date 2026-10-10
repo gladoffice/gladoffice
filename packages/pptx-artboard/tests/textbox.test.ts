@@ -137,4 +137,20 @@ describe('text box options', () => {
     })
     expect(back[1]!.warp).toEqual({ preset: 'textInflate' })
   })
+
+  it('right-to-left paragraphs round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'RTL' })
+    doc.pages[0]!.elements.push(
+      createText({
+        text: 'Hello\nمرحبا',
+        paragraphs: [
+          { runs: [{ text: 'Hello' }] },
+          { runs: [{ text: 'مرحبا' }], rtl: true, align: 'right' },
+        ],
+      }),
+    )
+    const { bytes, back } = await roundTrip(doc)
+    expect(slideXml(bytes)).toMatch(/<a:pPr[^>]* rtl="1"/)
+    expect(back[0]!.paragraphs!.map((p) => !!p.rtl)).toEqual([false, true])
+  })
 })

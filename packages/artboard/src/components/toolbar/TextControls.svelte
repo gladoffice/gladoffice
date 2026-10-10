@@ -305,6 +305,28 @@
           }}>{t(d.label)}</button
         >
       {/each}
+      <!-- PowerPoint's paragraph direction: the selected paragraphs, else the whole box -->
+      <div class="my-1 border-t border-ink-100"></div>
+      {#each [{ rtl: false, label: t('Left-to-right') }, { rtl: true, label: t('Right-to-left') }] as d (d.rtl)}
+        <button
+          type="button"
+          data-paragraph-direction={d.rtl ? 'rtl' : 'ltr'}
+          aria-pressed={!!para.rtl === d.rtl}
+          class="block w-full rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-ink-50 {!!para.rtl ===
+          d.rtl
+            ? 'font-semibold text-brand-700'
+            : 'text-ink-700'}"
+          onclick={() => {
+            formatText(ids, (p) => {
+              const next = { ...p }
+              if (d.rtl) next.rtl = true
+              else delete next.rtl
+              return next
+            })
+            close()
+          }}>{d.label}</button
+        >
+      {/each}
     </div>
   {/snippet}
 </Popover>

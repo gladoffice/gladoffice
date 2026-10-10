@@ -499,6 +499,8 @@ export function paragraphs(
           marL: Math.round(paragraph.level * 1.4 * ptFromPx(el.fontSize) * 12700),
         }
       : {}),
+    // a right-to-left paragraph (PowerPoint's paragraph direction)
+    ...(paragraph.rtl ? { rtl: true } : {}),
     lineHeight: Math.round((el.lineHeight / 1.2) * 100),
     ...(el.listStyle === 'bullet'
       ? { bullet: { type: 'char' as const, char: el.bulletChar ?? '•', ...markerLook(el) } }

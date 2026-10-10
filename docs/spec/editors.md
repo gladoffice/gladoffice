@@ -923,8 +923,14 @@ several effects on one element` (E2E).
   in the editor (PowerPoint's keys; Tab still moves between table cells).
 - **Spacing:** the line height popover adds Space before and Space after, in points
   (`spaceBefore` and `spaceAfter`, px).
+- **Direction:** the Text direction menu's Left-to-right and Right-to-left set the
+  paragraphs' own `rtl` (schema 3; CSS `direction`, so their start edge and punctuation
+  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. Without it the browser's bidi
+  orders the text. The SVG export lays such paragraphs out left to right (approx).
 - **Acceptance:** `paragraph commands touch the selected paragraphs only`,
-  `align and indent paragraphs from the toolbar and the keyboard` (E2E).
+  `align and indent paragraphs from the toolbar and the keyboard` (E2E), `right-to-left
+paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
+model and the editor`.
 
 ### Format Background (new Slides P2)
 

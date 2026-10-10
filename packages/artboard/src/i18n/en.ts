@@ -990,6 +990,9 @@ export const en = {
   WordArt: 'WordArt',
   'WordArt styles': 'WordArt styles',
   'Your text here': 'Your text here',
+  // ── paragraph direction
+  'Left-to-right': 'Left-to-right',
+  'Right-to-left': 'Right-to-left',
 }
 
 export type MessageKey = keyof typeof en

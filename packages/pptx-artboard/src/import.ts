@@ -652,6 +652,7 @@ function textElement(
       ...(before ? { spaceBefore: before } : {}),
       ...(after ? { spaceAfter: after } : {}),
       ...(p.level ? { level: Math.min(8, p.level) } : {}),
+      ...(p.rtl ? { rtl: true } : {}),
       // a box that links as a whole carries the link itself, not on each run
       runs: line.map(({ href, ...r }) => (href && !link ? { ...r, href } : r)),
     }
