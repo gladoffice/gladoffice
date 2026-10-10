@@ -13,6 +13,7 @@ import { sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
+import { SHADOW_ALIGNS } from '../utils/shadow'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
@@ -420,6 +421,21 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
+      // a shadow's inner and perspective parts: well-formed or gone
+      const sh = e.shadow as Record<string, unknown> | undefined
+      if (sh && typeof sh === 'object') {
+        if (sh.inner !== undefined && typeof sh.inner !== 'boolean') delete sh.inner
+        for (const [k, max] of [
+          ['sx', 10],
+          ['sy', 10],
+          ['kx', 89],
+          ['ky', 89],
+        ] as const)
+          if (sh[k] !== undefined && !(isFiniteNumber(sh[k]) && Math.abs(sh[k]) <= max))
+            delete sh[k]
+        if (sh.align !== undefined && !(SHADOW_ALIGNS as readonly unknown[]).includes(sh.align))
+          delete sh.align
+      }
       // glow, soft edges and reflection: well-formed or gone
       const g = e.glow as Record<string, unknown> | undefined
       if (

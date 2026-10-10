@@ -58,6 +58,18 @@ describe('pageToSvg', () => {
     expect(baseline('bottom', true)).toBe(top)
   })
 
+  it('inner and perspective shadows draw as layers in the SVG export', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({ fill: '#4472c4', shadow: { x: 0, y: 10, blur: 8, color: '#000', sy: -0.5 } }),
+      createShape({ fill: '#4472c4', shadow: { x: 4, y: 4, blur: 8, color: '#000', inner: true } }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    expect(svg.querySelector('g[transform^="matrix("] > path')).not.toBeNull()
+    expect(svg.querySelector('mask rect')).not.toBeNull()
+    expect(svg.querySelectorAll('feDropShadow').length).toBe(0)
+  })
+
   it('text box margins pad the SVG text', () => {
     const first = (insets?: { l: number; t: number; r: number; b: number }) => {
       const d = doc()

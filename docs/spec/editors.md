@@ -735,7 +735,21 @@ the slides` (E2E).
   show, thumbnails, print and HTML draw them; the SVG export leaves them out (approx).
 - **PowerPoint:** `<a:glow>`, `<a:softEdge>` and `<a:reflection>` in the shape's
   `effectLst` import and export as these.
-- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`.
+- **Shadow** (`Shadow`, shapes, pictures and text): the offset `x`, `y` and `blur` (px)
+  and `color`, plus PowerPoint's `inner` (cast inside the edges) and a perspective
+  silhouette: `sx`, `sy` (scale, 1 = 100 %; `sy` below 0 lays it on the ground) and `kx`,
+  `ky` (skew, degrees) around `align` (`t`, `b`, `l`, `r`, `tl`, `tr`, `bl`, `br`, `ctr`;
+  default `b`). The Effects popover's Shadow section has PowerPoint's presets (Outer 9,
+  Inner 9, Perspective 5) and Color, Size (%), Blur, Distance and Angle.
+- **Drawing shadows:** an outer shadow at full size is a CSS drop shadow (an SVG
+  `feDropShadow` in the SVG export). A scaled or skewed one is the element's silhouette
+  in the shadow colour, transformed around its anchor and blurred, under the element;
+  an inner one is the inverse of the offset silhouette, blurred and clipped to the shape
+  (a picture takes an inset box shadow). Text draws every shadow as a text shadow
+  (approx for inner and perspective, which are kept for PowerPoint).
+- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`,
+  `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
+and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
 ### Header and Footer (new Slides P3)
 

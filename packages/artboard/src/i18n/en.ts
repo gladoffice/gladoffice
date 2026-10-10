@@ -538,8 +538,6 @@ export const en = {
   'Duplicate (Ctrl+D)': 'Duplicate (Ctrl+D)',
   Color: 'Color',
   Blur: 'Blur',
-  'Offset X': 'Offset X',
-  'Offset Y': 'Offset Y',
   Thickness: 'Thickness',
   'Effects: shadow, outline, highlight': 'Effects: shadow, outline, highlight',
   Effects: 'Effects',
@@ -946,6 +944,10 @@ export const en = {
   'Top margin': 'Top margin',
   'Bottom margin': 'Bottom margin',
   'Wrap text in shape': 'Wrap text in shape',
+  // ── shadows
+  Outer: 'Outer',
+  Inner: 'Inner',
+  Perspective: 'Perspective',
 }
 
 export type MessageKey = keyof typeof en

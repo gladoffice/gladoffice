@@ -6,6 +6,7 @@ import { shapeGeometry } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
 import { fitted } from '../text/autofit'
+import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import type {
   ArtboardDocument,
   BackgroundImage,
@@ -166,6 +167,47 @@ function shadowFilter(defs: Defs, shadow?: Shadow): string {
   return ` filter="url(#${id})"`
 }
 
+/**
+ * A shadow around a silhouette (`shape(attrs)`: the outline as one SVG shape element): a
+ * plain outer shadow is a filter on the element; a scaled or skewed one a blurred
+ * silhouette under it; an inner one the blurred inverse of the offset silhouette, clipped
+ * to the shape, over it.
+ */
+function shadowLayers(
+  defs: Defs,
+  shadow: Shadow | undefined,
+  shape: (attrs: string) => string,
+  w: number,
+  h: number,
+): { filter: string; under: string; over: string } {
+  if (!shadow) return { filter: '', under: '', over: '' }
+  if (isPlainShadow(shadow)) return { filter: shadowFilter(defs, shadow), under: '', over: '' }
+  const blur = defs.id()
+  defs.add(
+    `<filter id="${blur}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${n(shadow.blur / 2)}"/></filter>`,
+  )
+  const color = esc(shadow.color)
+  if (!shadow.inner)
+    return {
+      filter: '',
+      under: `<g filter="url(#${blur})" transform="${shadowMatrix(shadow, w, h)}">${shape(`fill="${color}"`)}</g>`,
+      over: '',
+    }
+  const clip = defs.id()
+  const mask = defs.id()
+  const pad = shadow.blur * 2 + Math.abs(shadow.x) + Math.abs(shadow.y) + 4
+  const area = `x="${n(-pad)}" y="${n(-pad)}" width="${n(w + 2 * pad)}" height="${n(h + 2 * pad)}"`
+  defs.add(`<clipPath id="${clip}">${shape('')}</clipPath>`)
+  defs.add(
+    `<mask id="${mask}" maskUnits="userSpaceOnUse" ${area}><rect ${area} fill="#fff"/><g transform="translate(${n(shadow.x)} ${n(shadow.y)})">${shape('fill="#000"')}</g></mask>`,
+  )
+  return {
+    filter: '',
+    under: '',
+    over: `<g clip-path="url(#${clip})"><g filter="url(#${blur})"><rect ${area} fill="${color}" mask="url(#${mask})"/></g></g>`,
+  }
+}
+
 function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: number }): string {
   if (!el.flipH && !el.flipV) return ''
   return ` transform="translate(${el.flipH ? n(el.width) : 0} ${el.flipV ? n(el.height) : 0}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1})"`
@@ -186,7 +228,15 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.strokeWidth > 0
       ? ` stroke="${esc(el.stroke ?? '#000')}" stroke-width="${n(el.strokeWidth)}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
       : ''
-  return `<g${shadowFilter(defs, el.shadow)}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''}${stroke}/></g>`
+  const rule = geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''
+  const shadow = shadowLayers(
+    defs,
+    el.shadow,
+    (attrs) => `<path d="${d}"${flip(el)}${rule}${attrs ? ` ${attrs}` : ''}/>`,
+    el.width,
+    el.height,
+  )
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${rule}${stroke}/></g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {
@@ -210,6 +260,13 @@ function imageSvg(el: ImageElement, defs: Defs): string {
       ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n(el.width / 2)}" ry="${n(el.height / 2)}"/>`
       : `<rect width="${n(el.width)}" height="${n(el.height)}"${el.radius ? ` rx="${n(el.radius)}"` : ''}/>`
   defs.add(`<clipPath id="${clip}">${shape}</clipPath>`)
+  const shadow = shadowLayers(
+    defs,
+    el.shadow,
+    (attrs) => (attrs ? shape.replace('/>', ` ${attrs}/>`) : shape),
+    el.width,
+    el.height,
+  )
   let body: string
   if (el.src) {
     const { imgW, imgH, left, top } = cropGeometry(el)
@@ -223,7 +280,7 @@ function imageSvg(el: ImageElement, defs: Defs): string {
         ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n((el.width - b) / 2)}" ry="${n((el.height - b) / 2)}" fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
         : `<rect x="${n(b / 2)}" y="${n(b / 2)}" width="${n(el.width - b)}" height="${n(el.height - b)}"${el.radius ? ` rx="${n(Math.max(0, el.radius - b / 2))}"` : ''} fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
   }
-  return `<g${shadowFilter(defs, el.shadow)}><g clip-path="url(#${clip})">${body}</g>${border}</g>`
+  return `${shadow.under}<g${shadow.filter}><g clip-path="url(#${clip})">${body}</g>${border}</g>${shadow.over}`
 }
 
 function lineSvg(el: LineElement): string {

@@ -22,6 +22,7 @@ import {
   type ImageElement,
   type LineCap,
   type LineElement,
+  type Shadow,
   type ShapeElement,
   type TextElement,
   shapeGeometry,
@@ -192,18 +193,42 @@ const PRESETS: Record<
   pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
 }
 
-/** PowerPoint's glow, reflection and soft edges for a written shape or picture */
-function addEffects(slide: Slide, id: string, el: Effects): void {
+/** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
+function colorXml(css: string): string | null {
+  const c = hexColor(css)
+  if (!c) return null
+  const alpha = c.length === 9 ? Math.round((parseInt(c.slice(7), 16) / 255) * 100000) : 100000
+  return `<a:srgbClr val="${c.slice(1, 7)}">${alpha < 100000 ? `<a:alpha val="${alpha}"/>` : ''}</a:srgbClr>`
+}
+
+/** PowerPoint's outer, inner or perspective shadow (CT_OuterShadowEffect attribute order) */
+function shadowXml(s: Shadow): string | null {
+  const color = colorXml(s.color)
+  if (!color) return null
+  const dist = emu(Math.hypot(s.x, s.y))
+  const deg = dist ? ((((Math.atan2(s.y, s.x) * 180) / Math.PI) % 360) + 360) % 360 : 0
+  const base = `blurRad="${emu(s.blur)}" dist="${dist}" dir="${Math.round(deg * 60000) % 21600000}"`
+  if (s.inner) return `<a:innerShdw ${base}>${color}</a:innerShdw>`
+  const k = (deg: number | undefined) => Math.round((deg ?? 0) * 60000)
+  const persp = [
+    s.sx !== undefined && s.sx !== 1 ? ` sx="${Math.round(s.sx * 100000)}"` : '',
+    s.sy !== undefined && s.sy !== 1 ? ` sy="${Math.round(s.sy * 100000)}"` : '',
+    s.kx ? ` kx="${k(s.kx)}"` : '',
+    s.ky ? ` ky="${k(s.ky)}"` : '',
+    s.align && s.align !== 'b' ? ` algn="${s.align}"` : '',
+  ].join('')
+  return `<a:outerShdw ${base}${persp} rotWithShape="0">${color}</a:outerShdw>`
+}
+
+/** PowerPoint's glow, shadow, reflection and soft edges for a written element, in schema order */
+function addEffects(slide: Slide, id: string, el: Effects & { shadow?: Shadow }): void {
   const parts: string[] = []
   if (el.glow) {
-    const c = hexColor(el.glow.color)
-    if (c) {
-      const alpha = c.length === 9 ? Math.round((parseInt(c.slice(7), 16) / 255) * 100000) : 100000
-      parts.push(
-        `<a:glow rad="${emu(el.glow.size)}"><a:srgbClr val="${c.slice(1, 7)}">${alpha < 100000 ? `<a:alpha val="${alpha}"/>` : ''}</a:srgbClr></a:glow>`,
-      )
-    }
+    const color = colorXml(el.glow.color)
+    if (color) parts.push(`<a:glow rad="${emu(el.glow.size)}">${color}</a:glow>`)
   }
+  const shadow = el.shadow && shadowXml(el.shadow)
+  if (shadow) parts.push(shadow)
   if (el.reflection) {
     const r = el.reflection
     parts.push(
@@ -542,6 +567,8 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
       )
   }
   rotate(added, el.rotation)
+  // a no-fill box's shadow falls on its glyphs
+  if (el.shadow) addEffects(slide, added.id, { shadow: el.shadow })
 }
 
 async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load: LoadImage) {

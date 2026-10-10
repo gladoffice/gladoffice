@@ -48,6 +48,15 @@ export interface Shadow {
   y: number
   blur: number
   color: string
+  /** PowerPoint's inner shadow: cast inside the edges (schema 3) */
+  inner?: boolean
+  /** a perspective silhouette (schema 3): scale (1 = 100 %; `sy` < 0 lays it on the
+   * ground) and skew (degrees) around `align` (t, b, l, r, tl, tr, bl, br, ctr; b) */
+  sx?: number
+  sy?: number
+  kx?: number
+  ky?: number
+  align?: string
 }
 
 /** where clicking an element goes: another page of this document, or a URL */

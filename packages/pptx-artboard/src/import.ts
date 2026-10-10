@@ -305,18 +305,24 @@ const fill = (f: RenderFill, ctx: SlideContext, name?: string): Fill => {
   }
 }
 
-const shadow = (s: RenderShadow | undefined, ctx: SlideContext, name?: string) => {
+/** PowerPoint's outer, inner and perspective shadows (docs/spec/editors.md, effects) */
+const shadow = (s: RenderShadow | undefined): Shadow | undefined => {
   if (!s) return undefined
-  if (s.inner || s.scaleX != null || s.skewXDeg != null) {
-    note(ctx, 'effect.shadow', 'approx', name)
-    if (s.inner) return undefined
-  }
-  return {
-    x: round(s.offsetX),
-    y: round(s.offsetY),
+  const fine = (n: number) => Math.round(n * 1e4) / 1e4 || 0
+  const out: Shadow = {
+    x: round(s.offsetX) || 0,
+    y: round(s.offsetY) || 0,
     blur: round(s.blurPx),
     color: css(s.color),
-  } satisfies Shadow
+  }
+  if (s.inner) out.inner = true
+  if (s.scaleX != null && s.scaleX !== 1) out.sx = fine(s.scaleX)
+  if (s.scaleY != null && s.scaleY !== 1) out.sy = fine(s.scaleY)
+  if (s.skewXDeg) out.kx = fine(s.skewXDeg)
+  if (s.skewYDeg) out.ky = fine(s.skewYDeg)
+  if ((out.sx !== undefined || out.sy !== undefined || out.kx || out.ky) && s.algn)
+    out.align = s.algn
+  return out
 }
 
 const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' | 'dash-dot' =>
@@ -638,7 +644,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     effects(node, ctx, name)
     const text = textElement(body, node.text, { x, y, w, h }, ctx, name)
     if (!text) return null
-    const sh = shadow(node.shadow, ctx, name)
+    const sh = shadow(node.shadow)
     if (sh) text.shadow = sh
     if (node.placeholder) note(ctx, 'placeholder.flattened', 'info')
     return placed(text, node)
@@ -673,7 +679,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     ...(node.box.flipV ? { flipV: true } : {}),
     ...(name ? { name } : {}),
   })
-  const sh = shadow(node.shadow, ctx, name)
+  const sh = shadow(node.shadow)
   if (sh) shape.shadow = sh
   Object.assign(shape, fxOf(node))
   const text = body ? textElement(body, node.text, local, ctx, name) : null
@@ -828,7 +834,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     el.borderColor = css(node.stroke.color)
     el.borderWidth = round(node.stroke.widthPx)
   }
-  const sh = shadow(node.shadow, ctx, name)
+  const sh = shadow(node.shadow)
   if (sh) el.shadow = sh
   Object.assign(el, fxOf(node))
   return placed(el, node)
