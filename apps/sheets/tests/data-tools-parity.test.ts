@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { solveGoalSeek } from '../src/renderer/goal-seek'
+import { beginUndoBatch } from '../src/renderer/op-executor'
 import { setManualCalculation } from '../src/renderer/calc-options'
 import { handleCreateSubtotal, handleOutline } from '../src/renderer/data-tools-actions'
 import { sheetOutline } from '../src/renderer/univer-sync'
@@ -41,6 +42,17 @@ describe('Goal Seek workbook parity', () => {
     },
     15_000,
   )
+
+  it('leaves the undo batch free while it awaits recalculation', async () => {
+    const b = boot({ 0: { 0: { v: 2 }, 1: { f: '=A1*3+2' } } }, true)
+    await vi.waitFor(() => expect(b.sheet.getRange('B1').getValue()).toBe(8))
+    const solving = solveGoalSeek(b.runtime, { setCell: 'B1', byCell: 'A1', toValue: 32 })
+    // An AI apply may start in the dock while the solver waits for a recalc.
+    expect(() => beginUndoBatch(b.runtime).settle()).not.toThrow()
+    expect((await solving).found).toBe(true)
+    await b.univerAPI.undo()
+    expect(b.sheet.getRange('A1').getValue()).toBe(2)
+  }, 15_000)
 
   it('restores the original number when the target cannot converge', async () => {
     const b = boot({ 0: { 0: { v: 4 }, 1: { f: '=A1*0+7' } } }, true)

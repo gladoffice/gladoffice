@@ -53,15 +53,15 @@ current tree. Two additional formula-preservation cases failed on Redo. The
 completed suite has 42 passing real-workbook cases.
 
 The fixes run through `beginUndoBatch(runtime, { userAction: true })`
-(`op-executor.ts`). A user-action batch keeps command groups in reverse order for
-Undo, preserves each group's internal mutation order, and retains forward order
-for Redo. Subtotal writes its formula and bold style together. Style-only history
-payloads of a user-action batch replay through the existing cell mutation with
-formula interpretation suppressed (`style-replay-undo.ts`); the mutation still
-reaches the journal listener, and undo carried across Save registers the replay
-mutation before installing that history. Outline records the metadata and
-structural journal changes in the same history entry as its native visibility
-change.
+(`op-executor.ts`), except Goal Seek (see below). A user-action batch keeps
+command groups in reverse order for Undo, preserves each group's internal
+mutation order, and retains forward order for Redo. Subtotal writes its formula
+and bold style together. Style-only history payloads of a user-action batch
+replay through the existing cell mutation with formula interpretation suppressed
+(`style-replay-undo.ts`); the mutation still reaches the journal listener, and
+undo carried across Save registers the replay mutation before installing that
+history. Outline records the metadata and structural journal changes in the same
+history entry as its native visibility change.
 
 User-action batches are opt-in and stay outside the AI undo cell budget, so a
 large user action keeps its Undo as its separate commands did. AI plans and the
@@ -70,3 +70,12 @@ groups (`recordNativeHistoryGroup` in `ai/shared-agent-host.ts`), and a second
 reordering would scramble them. The four merge cases here exercise the native
 facade branch; the imported-file DSL route and complete App journal/save
 lifecycle require their own integration validation.
+
+Univer allows one undo batch per workbook. A user action that starts while an
+AI apply holds the batch runs unbatched, exactly as before user-action batches
+existed (`User-action batches inside an open undo batch` tests Cell Styles,
+Merge and font size). Goal Seek awaits a recalculation after every guess, so it
+does not hold a batch at all: it collapses the history items its own writes
+pushed into one step after the run, and only when they are still the
+uninterrupted top of the stack (`leaves the undo batch free while it awaits
+recalculation`). An AI apply can therefore start in the dock during Goal Seek.

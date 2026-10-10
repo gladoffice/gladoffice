@@ -288,7 +288,7 @@ export async function precheckStructuralDeletes(
  * `aiBulkUndoGate.dropped` or offering Undo/Redo to the caller.
  *
  * `userAction` is for ribbon and dialog actions that issue several native
- * commands (Goal Seek, Subtotal, Outline, Cell Styles, Merge). It makes Undo
+ * commands (Subtotal, Cell Styles, Merge, font size and colour, borders). It makes Undo
  * run newer commands first, keeps formulas under style-only history intact on
  * Undo/Redo (`style-replay-undo.ts`), and leaves the AI undo cell budget out
  * of it, so the user's own action stays undoable as its separate commands were.
@@ -303,7 +303,16 @@ export function beginUndoBatch(
   const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
   const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
   const previous = service?.pitchTopUndoElement()
-  const undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
+  let undoBatching: { dispose(): void } | null | undefined
+  try {
+    undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
+  } catch (error: unknown) {
+    // Univer allows one batch per unit. A user action that starts while an
+    // AI apply holds the batch runs its commands unbatched, as it did before
+    // user-action batches existed; the AI paths keep failing loudly.
+    if (!options.userAction) throw error
+    return { settle() {} }
+  }
   let entry: ReturnType<IUndoRedoService['pitchTopUndoElement']> = null
   let undoCount = 0
   // Univer appends each command's undo group while batching. Undo must run

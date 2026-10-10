@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beginUndoBatch } from '../src/renderer/op-executor'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { parityWorkbook } from './parity-workbook'
 
@@ -216,6 +217,26 @@ describe('Formatting history preserves formulas', () => {
       expect(b.sheet.getRange('A1').getFormula()).toBe('=1+2')
       await vi.waitFor(() => expect(b.sheet.getRange('A1').getValue()).toBe(3))
       expect((await b.save()).cells.A1?.formula).toBe('=1+2')
+    },
+  )
+})
+
+describe('User-action batches inside an open undo batch', () => {
+  it.each(['cell-style:good', 'merge:center', 'font-size:14'])(
+    '%s applies without throwing while an AI batch is open',
+    (command) => {
+      const b = boot({ 0: { 0: { v: 1 } } })
+      b.select('A1:B1')
+      const outer = beginUndoBatch(b.runtime)
+      try {
+        expect(() => handleRibbonCommand(b.ribbon, command)).not.toThrow()
+      } finally {
+        outer.settle()
+      }
+      const style = b.sheet.getRange('A1').getCellStyleData()
+      if (command === 'cell-style:good') expect(style?.bg).toEqual({ rgb: '#C6EFCE' })
+      if (command === 'merge:center') expect(style?.ht).toBe(2)
+      if (command === 'font-size:14') expect(style?.fs).toBe(14)
     },
   )
 })
