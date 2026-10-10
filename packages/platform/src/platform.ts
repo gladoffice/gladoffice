@@ -294,7 +294,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           targetExtension !== sourceExtension)
     )
       throw new PlatformError(
-        'Choose a filename with the same document extension. Changing the extension does not convert this file.',
+        saveOptions.extensions
+          ? `Choose a filename ending in .${saveOptions.extensions[0]} for this file type. Changing the extension does not convert this file.`
+          : 'Choose a filename with the same document extension. Changing the extension does not convert this file.',
         'unsupported',
         'Save file',
       )

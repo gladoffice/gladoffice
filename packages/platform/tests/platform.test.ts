@@ -144,7 +144,7 @@ describe('browser platform', () => {
     }
     await expect(
       platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] }),
-    ).rejects.toMatchObject({ code: 'unsupported' })
+    ).rejects.toMatchObject({ code: 'unsupported', message: expect.stringContaining('.md') })
     expect(picker).toHaveBeenLastCalledWith({
       suggestedName: 'notes.md',
       types: [{ description: 'Files', accept: { 'text/markdown': ['.md', '.markdown'] } }],

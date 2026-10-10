@@ -24,6 +24,7 @@ import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { mountEditor } from '../src/web/mount'
 import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { validateDocsFamily } from '../src/web/docs-formats'
 
 // These tests mount the production entry and its real document/editor tree.
 // Only unavailable browser layout/font APIs and local source URLs are shimmed.
@@ -1109,5 +1110,33 @@ it.each(['odt', 'rtf', 'doc'])(
       translate('fr', 'appDocsConverterUnavailable'),
     )
     expect(target.querySelector('.docs-conversion')).toBeNull()
+  },
+)
+
+it.each(['md', 'txt'] as const)(
+  'Docs browser entry saves a %s session as a Word document',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `native-${extension}-to-docx`,
+      name: `source.${extension}`,
+      bytes: new TextEncoder().encode('Plain source text\n'),
+      mimeType: extension === 'md' ? 'text/markdown' : 'text/plain',
+      lastModified: 1,
+    }
+    const view = await open(file)
+    const editor = await editorReady('Plain source text')
+    const own = view.handle.saveFormats!().find((format) => format.id === extension)
+    expect(own).toBeDefined()
+    expect(own!.notice).toBeUndefined()
+    append(editor, ' Typed in Docs.')
+    const docx = await view.handle.save({ format: 'docx' })
+    expect(docx.name).toBe('source.docx')
+    expect(docx.mimeType).toBe(DOCX_MIME)
+    await expect(validateDocsFamily(docx.bytes, 'docx')).resolves.toBeUndefined()
+    expect(await xml(docx)).toContain('Typed in Docs.')
+    // the session still saves its own format
+    const source = await view.handle.save()
+    expect(source.name).toBe(file.name)
+    expect(new TextDecoder().decode(source.bytes)).toContain('Typed in Docs.')
   },
 )
