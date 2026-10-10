@@ -52,8 +52,16 @@ They are recorded in full in `docs/spec/README.md` → "Decided by the user". In
 - **Editors.** The shell and every editor UI are Svelte 5 (runes). React remains only
   inside island editors until they are rewritten.
 - **PDF** is gladoffice-pdf. **Design** and **Web & App** are artboard. **Slides** is a
-  new editor on the artboard canvas, and GenOffice Slides stays as the "compatibility
-  mode" for complex PPTX. **Code & Text** is CodeMirror 6. svg-editor is not merged.
+  new editor on the artboard canvas; it replaces GenOffice Slides entirely (2026-10-10),
+  which stays only as a temporary "compatibility mode" and is deleted once the new
+  Slides covers it. **Code & Text** is CodeMirror 6. svg-editor is not merged.
+- **Feature parity with Microsoft Office** (2026-10-10): keep every feature, list what
+  is not built yet as to-do, and drop only what is impossible or truly pointless, with
+  the reason. What may be trimmed is verification overhead (no per-feature behaviour
+  test requirement, full three-engine and 21-language runs only at milestones), never
+  features. See the feature-standard section of `TODO.md`.
+- **File formats at Office and LibreOffice parity** (2026-10-10): see
+  `docs/spec/architecture.md` → File formats and §4.11 below.
 - **Theme:** two states; the first visit follows the system.
 - **Language:** 21 UI languages, live switch with no reload, and the menu opens on
   hover or tap. Template text stays in English, French and Chinese.
@@ -175,21 +183,10 @@ then code. Commit at each green step.
       README and bundled agent skill describe the same behavior. Six regression tests
       cover reading, both replacement paths, field filling and atomic validation.
 
-### 4.5 Web & App design (not started)
+### 4.5 Web & App design (done, Claude)
 
-- Spec: `docs/spec/editors.md` → "Web & App design".
-- [ ] Home card "Web & App" (new kind `web` routed to the same artboard island with
-      `blank: { kind: 'web' | 'app', width, height }` presets). Strings in 21 languages.
-  - The artboard already has website (16) and mobile-app (16) templates, and
-    `DocKind`/`resolveKind`.
-- [ ] Export: the pixel-accurate HTML zip already exists in
-      `packages/artboard/src/export/html/` (`bundle.ts`). Expose it in the File menu.
-- [ ] With an AI key: "Generate semantic code" sends the structured page description
-      (`export/html/readme.ts`) plus a PNG render. It returns responsive HTML/CSS, which opens
-      in a new Code & Text tab. Test it with a mocked provider.
-- [ ] Acceptance:
-  - `web design exports a zip with index.html and assets`
-  - `semantic export opens the generated code in Code & Text (mocked provider)`
+- Home card, website and app canvases, HTML zip export, "Generate semantic code" with a
+  mocked provider in E2E. See `docs/spec/editors.md` → "Web & App design".
 
 ### 4.6b Docs UI in Svelte (not started; the biggest phase)
 
@@ -237,38 +234,22 @@ then code. Commit at each green step.
 - The Traditional Chinese for "Number format" (key in `apps/sheets/src/chrome`) was flagged by its translator as
   unchecked.
 
-### 4.8b+ New Slides (not started; has research risk)
+### 4.8b+ New Slides (Claude; replaces GenOffice Slides)
 
-- **Spec:** `docs/spec/editors.md` → "Presentation". The rich-text model (8a) is in
-  `packages/artboard/src/types.ts` (`TextElement.paragraphs[].runs[]`) and its rules are
-  in `src/text/runs.ts`.
-- **Plan:**
-  1. **Deck kind in the artboard.** Multi-page landscape documents already resolve to
-     `deck`. Add presenter view with speaker notes (a new `notes` field per page,
-     schema-versioned), transitions (the artboard already has `animation/`), and a slide
-     sorter.
-  2. **PPTX import** (`pptx-engine` → artboard model). Map the following and write an
-     import report listing everything unrepresentable:
-     - slides, shapes, pictures, text boxes, tables (as groups), backgrounds;
-     - per-run text (`a:rPr` b/i/u/strike/sz/solidFill/latin/ea), with the box style from
-       `a:defRPr`;
-     - `spc` (1/100 pt) ↔ `letterSpacing` (em), converted with each run's size;
-     - per-paragraph align, bullets and indent: split boxes where they differ, or add
-       per-paragraph fields to `TextParagraph`, which is an object for this reason.
-  3. **PPTX export** (artboard → `pptx-engine`): the inverse, preserving runs. `.oab` stays
-     the lossless format.
-  4. **Compatibility mode.** When the import report says the file uses masters with
-     placeholders, charts, SmartArt or complex tables, open it in GenOffice Slides
-     (`apps/slides`, the island). The user can also choose that mode explicitly.
-  5. **Routing:** `.pptx` opens in the new Slides unless the report sends it to
-     compatibility mode. New presentations start from the 270 presentation templates.
-- **Acceptance:**
-  - `a template becomes a deck and exports a valid pptx`
-  - `pptx corpus imports with a report and no crash` (the corpus is in `fixtures/` and
-    the pptx-engine tests)
-  - `complex pptx offers compatibility mode`
-  - `per-run text styles survive save and export`
-  - Validate exported PPTX with `tools/ooxml-validate`.
+- **Done:** slide rail, notes, presenter view; PPTX import and export (text with runs
+  and paragraph properties, pictures with stretch crops, shapes and freeforms as paths,
+  lines, groups, tables as groups, backgrounds, entrance animations, transitions incl.
+  wipe and split, links, hidden slides, vertical alignment); opening a `.pptx` routes
+  to the new Slides or compatibility mode with a shell strip to switch; saving a pptx
+  asks where first. Charts show as pictures when a deck is opened in the new Slides
+  anyway. A local corpus sweep (`CORPUS_DIRS`, 23 decks, 776 slides) imports with no
+  error; 10 decks still need compatibility mode (charts, media, animations, SmartArt).
+- **To do:** `docs/spec/parity/slides-replacement.md` (139 rows: 14 done, 30 partial,
+  95 todo; nothing dropped). P1 first: save onto the original pptx (masters, layouts,
+  theme and embedded objects survive), editable tables, editable charts, video and
+  audio. Then P2 (layouts and masters, slide sorter, emphasis and exit animations,
+  paragraph controls, print and vector PDF…) and P3. When the corpus sweep sends no deck
+  to compatibility mode and the owner agrees, delete `apps/slides`.
 
 ### 4.9b In-app AI agent panels (not started)
 
@@ -317,6 +298,32 @@ then code. Commit at each green step.
         decides.
   - [ ] Lighthouse desktop on `/` should still score 95 or more for performance (last
         measured before the Svelte shell).
+
+### 4.11 File formats (Claude; Docs entry points with Codex after 6b)
+
+Tiered plan (owner decision 2026-10-10; spec: `docs/spec/architecture.md` → File
+formats):
+
+1. **Same engine, same family** (cheap): docm/dotx/dotm, pptm/ppsx/potx, xlsm/xltx,
+   plus txt/md/html for Docs and csv/tsv for Sheets.
+2. **Light per-format converters** where they are good enough: xls, xlsb and ods
+   through the calamine converter already in the Sheets WASM engine (values, formulas,
+   date formats; done 2026-10-10 together with xlsm, csv and tsv); rtf through rtf.js
+   into `html2docx`.
+3. **LibreOffice built for WebAssembly** for doc, ppt and high-fidelity odt, odp, ods
+   (and xls, ods with styles), served from our origin and downloaded only when such a
+   file is opened. Measured (npm `@matbee/libreoffice-converter` 2.7.2, all modules):
+   `soffice.wasm` 140.6 MB raw / 37.4 MB brotli, `soffice.data` 95.1 MB / 17.4 MB, about
+   55 MB brotli in total. A single filter cannot be split out (filters write into the
+   whole application core), but a build per application (`--with-wasm-module=writer`,
+   and Impress, Calc) with a trimmed `soffice.data` (fonts, templates, gallery,
+   dictionaries) should be far smaller. Spike in progress: `~/build/lo-wasm/build.sh`
+   (Writer-only, headless, Emscripten 3.1.30; progress in `~/build/lo-wasm/progress.log`).
+4. **Exports:** PDF for every editor (text stays text), print for Sheets, images for
+   Slides. **Later:** bento (`.bento.html`).
+
+GenOffice itself only opened xls/csv/tsv (desktop Sheets, through calamine); it never
+opened doc, ppt, ODF or rtf.
 
 ### 4.x Cross-cutting clean-up
 
