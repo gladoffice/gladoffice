@@ -57,4 +57,16 @@ describe('shrink autofit', () => {
     expect(back[1]).not.toHaveProperty('fontScale')
     expect(back[1]).not.toHaveProperty('lnSpcReduction')
   })
+
+  it('internal margins and wrap keep in oab, and bad ones go', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    doc.pages[0]!.elements.push(
+      createText({ insets: { l: 1, t: 2, r: 3, b: 4 }, wrap: false }),
+      createText({ insets: { l: -1, t: 2, r: 3 } as never, wrap: 'no' as never }),
+    )
+    const back = parseOab(serializeDoc(doc)).pages[0]!.elements
+    expect(back[0]).toMatchObject({ insets: { l: 1, t: 2, r: 3, b: 4 }, wrap: false })
+    expect(back[1]).not.toHaveProperty('insets')
+    expect(back[1]).not.toHaveProperty('wrap')
+  })
 })

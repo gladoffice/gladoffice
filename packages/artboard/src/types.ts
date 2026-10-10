@@ -239,6 +239,10 @@ export interface TextElement extends ElementBase {
   autofit?: 'shrink'
   fontScale?: number
   lnSpcReduction?: number
+  /** internal margins between the box and its text, px (schema 3); none when absent */
+  insets?: { l: number; t: number; r: number; b: number }
+  /** false: paragraphs stay on one line (PowerPoint's Wrap text in shape off; schema 3) */
+  wrap?: boolean
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
   /** a bulleted list's symbol, colour and size (% of the text) (schema 3) */

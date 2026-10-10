@@ -658,8 +658,18 @@ Options menu.
   10 %, … down to 25 % with 20 %) until the text fits. Refitting is not an undo step.
 - **PowerPoint:** `<a:normAutofit fontScale lnSpcReduction>` imports as these (nominal run
   sizes) and exports as the same element.
+- **Internal margins:** `TextElement.insets` (`l`, `t`, `r`, `b`, px; absent = none) pad
+  the text inside its box (CSS padding with `box-sizing: border-box`, so a growing box
+  measures them too). The menu sets them in points (2 px a point). PowerPoint's
+  `lIns`/`tIns`/`rIns`/`bIns` import as these, the box keeping PowerPoint's own size
+  (its default 0.1"/0.05" margins included), and export as these (new artboard text
+  writes 0).
+- **Wrap text in shape:** `TextElement.wrap: false` keeps each paragraph on one line
+  (`white-space: pre`; the text runs past the box). `<a:bodyPr wrap="none">` both ways.
 - **Acceptance:** `shrink autofit round-trips through PowerPoint with nominal sizes`,
-  `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E).
+  `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E),
+  `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
+its box and default margins`, `text box margins pad the SVG text`.
 
 ### Text highlight (new Slides P3)
 

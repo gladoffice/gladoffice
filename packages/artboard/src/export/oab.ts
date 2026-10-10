@@ -394,6 +394,19 @@ function sanitizeExtras(doc: ArtboardDocument) {
           !(isFiniteNumber(el.lnSpcReduction) && el.lnSpcReduction >= 0 && el.lnSpcReduction < 1)
         )
           delete el.lnSpcReduction
+        // internal margins and Wrap text in shape
+        const ins = el.insets as unknown as Record<string, unknown> | undefined
+        if (
+          ins !== undefined &&
+          !(
+            ins &&
+            ['l', 't', 'r', 'b'].every(
+              (k) => isFiniteNumber(ins[k]) && ins[k] >= 0 && ins[k] <= 2000,
+            )
+          )
+        )
+          delete el.insets
+        if (el.wrap !== undefined && typeof el.wrap !== 'boolean') delete el.wrap
         if (el.field !== undefined && el.field !== 'slide-number' && el.field !== 'date')
           delete el.field
         if (el.footer !== undefined && !['date', 'text', 'number'].includes(el.footer))

@@ -85,7 +85,7 @@ Classes used in the tables:
 | Picture crop          | `srcRect` l, t, r, b fractions (E/types.ts:567)                                                                      | `cropX`, `cropY`, `cropScale` cover-fit (A/utils/crop.ts:6) | see [Pictures](#pictures)                                                 | see [Pictures](#pictures)                                       |
 
 Text box insets default to 91440 / 45720 EMU, which is 14.4 / 7.2 px
-(`DEFAULT_BODY_INSETS`, E/parse.ts:105). Artboard text has no padding.
+(`DEFAULT_BODY_INSETS`, E/parse.ts:105). Artboard text keeps them as `insets` (px).
 
 ## Import (pptx → artboard)
 
@@ -123,16 +123,16 @@ The source is a `TextElement` (E/types.ts:534) with `type 'text'`, or `type 'sha
 `noGeometry`. The render node is a `ShapeRenderNode` with `text: RenderTextLayout`
 (R/render-tree.ts:258, :296). The target is an artboard `TextElement` (A/types.ts:107).
 
-| pptx                                          | Engine field                                                        | Artboard field                                                  | Class / notes                                                                                                                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Box                                           | `node.box` and `node.text.insets`                                   | `x + l`, `y + t`, `width - l - r`, `height - t - b`, `rotation` | (a) The insets are baked into the box.                                                                                                                                                |
-| Vertical anchor                               | `TextBody.anchor` (E/types.ts:387)                                  | `verticalAlign`                                                 | (b). Without it, import measures the text (A/export/measureText.ts) and moves `y`, which is approx. Titles are `anchor=middle`, so this is the most visible text gap.                 |
-| Autofit                                       | `TextBody.autofit` (E/types.ts:393)                                 | `autoHeight`                                                    | (a) `resize` gives `autoHeight: true`. `none` gives `false`. `shrink` gives `false` and `autofit: 'shrink'` with the cached `fontScale` and `lnSpcReduction`; run sizes stay nominal. |
-| Wrap                                          | `TextBody.wrap`                                                     | none (artboard always wraps)                                    | (c) approx when `wrap === false`. Import widens the box to the measured line.                                                                                                         |
-| Vertical text, columns, WordArt warp, 3D text | `vert`, `numCol`, `txWarp`, `extrusion3d` (E/types.ts:400-408)      | none                                                            | (c) hard trigger.                                                                                                                                                                     |
-| Placeholder                                   | `ElementBase.placeholder` (E/types.ts:469)                          | ordinary text element                                           | (a) Decision 3. Empty placeholders are dropped.                                                                                                                                       |
-| Hidden shape                                  | passthrough with `noChip` (`isHiddenElement`, E/parse.ts:303, :377) | dropped                                                         | (c) info. Only its `xfrm` is parsed.                                                                                                                                                  |
-| Name                                          | `ElementBase.name`                                                  | `name`                                                          | (a)                                                                                                                                                                                   |
+| pptx                                          | Engine field                                                        | Artboard field                                    | Class / notes                                                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Box                                           | `node.box` and `node.text.insets`                                   | `x`, `y`, `width`, `height`, `rotation`; `insets` | (a) The box is PowerPoint's; its insets pad the text.                                                                                                                                 |
+| Vertical anchor                               | `TextBody.anchor` (E/types.ts:387)                                  | `verticalAlign`                                   | (b). Without it, import measures the text (A/export/measureText.ts) and moves `y`, which is approx. Titles are `anchor=middle`, so this is the most visible text gap.                 |
+| Autofit                                       | `TextBody.autofit` (E/types.ts:393)                                 | `autoHeight`                                      | (a) `resize` gives `autoHeight: true`. `none` gives `false`. `shrink` gives `false` and `autofit: 'shrink'` with the cached `fontScale` and `lnSpcReduction`; run sizes stay nominal. |
+| Wrap                                          | `TextBody.wrap`                                                     | `wrap: false`                                     | (a)                                                                                                                                                                                   |
+| Vertical text, columns, WordArt warp, 3D text | `vert`, `numCol`, `txWarp`, `extrusion3d` (E/types.ts:400-408)      | none                                              | (c) hard trigger.                                                                                                                                                                     |
+| Placeholder                                   | `ElementBase.placeholder` (E/types.ts:469)                          | ordinary text element                             | (a) Decision 3. Empty placeholders are dropped.                                                                                                                                       |
+| Hidden shape                                  | passthrough with `noChip` (`isHiddenElement`, E/parse.ts:303, :377) | dropped                                           | (c) info. Only its `xfrm` is parsed.                                                                                                                                                  |
+| Name                                          | `ElementBase.name`                                                  | `name`                                            | (a)                                                                                                                                                                                   |
 
 **Runs** (`Paragraph.runs[]: TextRun`, E/types.ts:164 → `TextParagraph.runs[]: TextRun`,
 A/types.ts:98, rules in A/text/runs.ts). Build every run fully resolved, then set the
@@ -466,9 +466,9 @@ Pitfalls the probe hit:
 
 ### What each artboard element becomes
 
-| Artboard      | Engine call                                                                                                                                                  | Notes |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| `TextElement` | `addElement(slide, { kind:'textbox', offset, paragraphs, bodyPr:{ insetsEmu:{l:0,t:0,r:0,b:0}, wrap:'square', anchor } })` (E/insert.ts:207, options at :46) |       |
+| Artboard      | Engine call                                                                                                                                                        | Notes |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| `TextElement` | `addElement(slide, { kind:'textbox', offset, paragraphs, bodyPr:{ insetsEmu: insets or 0, wrap: 'none' or 'square', anchor } })` (E/insert.ts:207, options at :46) |       |
 
 Details for text elements:
 

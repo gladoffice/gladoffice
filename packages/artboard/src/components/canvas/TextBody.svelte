@@ -283,7 +283,7 @@
     style:outline="none"
     style:cursor="text"
     style:min-height="1em"
-    style:padding-left={list ? LIST_INDENT : undefined}
+    style:padding-left={list ? `calc(${LIST_INDENT} + ${el.insets?.l ?? 0}px)` : undefined}
     oninput={(e) => {
       if (!composing && !(e as unknown as InputEvent).isComposing) push(e.currentTarget)
     }}

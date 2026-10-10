@@ -496,8 +496,14 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
     offset: offset(el),
     paragraphs: written,
     bodyPr: {
-      insetsEmu: { l: 0, t: 0, r: 0, b: 0 },
-      wrap: 'square',
+      // the box's internal margins (new artboard text has none)
+      insetsEmu: {
+        l: emu(el.insets?.l ?? 0),
+        t: emu(el.insets?.t ?? 0),
+        r: emu(el.insets?.r ?? 0),
+        b: emu(el.insets?.b ?? 0),
+      },
+      wrap: el.wrap === false ? 'none' : 'square',
       // a fixed-height box keeps its text top, middle or bottom (schema 3)
       ...(el.autoHeight === false && el.verticalAlign && el.verticalAlign !== 'top'
         ? { anchor: el.verticalAlign === 'middle' ? ('ctr' as const) : ('b' as const) }

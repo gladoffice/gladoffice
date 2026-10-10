@@ -940,6 +940,12 @@ export const en = {
   'Do not Autofit': 'Do not Autofit',
   'Shrink text on overflow': 'Shrink text on overflow',
   'Resize shape to fit text': 'Resize shape to fit text',
+  Margins: 'Margins',
+  'Left margin': 'Left margin',
+  'Right margin': 'Right margin',
+  'Top margin': 'Top margin',
+  'Bottom margin': 'Bottom margin',
+  'Wrap text in shape': 'Wrap text in shape',
 }
 
 export type MessageKey = keyof typeof en

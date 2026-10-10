@@ -58,6 +58,19 @@ describe('pageToSvg', () => {
     expect(baseline('bottom', true)).toBe(top)
   })
 
+  it('text box margins pad the SVG text', () => {
+    const first = (insets?: { l: number; t: number; r: number; b: number }) => {
+      const d = doc()
+      d.pages[0].elements.push(
+        createText({ text: 'One line', fontSize: 20, lineHeight: 1, height: 200, insets }),
+      )
+      const span = parse(pageToSvg(d, 0)).querySelector('tspan')!
+      return [Number(span.getAttribute('x')), Number(span.getAttribute('y'))]
+    }
+    const [x, y] = first()
+    expect(first({ l: 12, t: 30, r: 0, b: 0 })).toEqual([x! + 12, y! + 30])
+  })
+
   it('a page is an svg with its size, background and fonts', () => {
     const d = doc()
     d.pages[0].background = {

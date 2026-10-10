@@ -283,13 +283,16 @@ function simpleLines(el: TextElement): TextLine[] {
     (h, p) => h + lh + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0),
     0,
   )
+  // the text sits inside the box's internal margins
+  const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
+  const width = el.width - ins.l - ins.r
   // a fixed-height box places its text as the canvas does (vertical alignment)
-  let top = (el.height - content) * verticalShift(el)
+  let top = ins.t + (el.height - ins.t - ins.b - content) * verticalShift(el)
   return paragraphs.map((p) => {
     // a paragraph's own alignment, spacing and list level (schema 3)
     const align = p.align ?? el.align
     const indent = (p.level ?? 0) * 1.4 * el.fontSize
-    const x = align === 'center' ? el.width / 2 : align === 'right' ? el.width : indent
+    const x = ins.l + (align === 'center' ? width / 2 : align === 'right' ? width : indent)
     const anchor =
       align === el.align
         ? undefined

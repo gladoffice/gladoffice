@@ -8,6 +8,7 @@ import {
   type ArtboardDocument,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { addElement, createBlankPptx, openPptx, savePptx } from '@gladoffice/pptx-engine'
 import { exportPptx, importPptx } from '../src/index'
 
 const slideXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
@@ -52,5 +53,45 @@ describe('text box options', () => {
     expect(slideXml(plain.bytes)).toContain('<a:normAutofit/>')
     expect(plain.back[0]).toMatchObject({ autofit: 'shrink', fontSize: 80 })
     expect(plain.back[0]!.fontScale).toBeUndefined()
+  })
+
+  it('internal margins and wrap round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Margins' })
+    doc.pages[0]!.elements.push(
+      createText({
+        text: 'One long line that stays on one line',
+        x: 200,
+        y: 100,
+        width: 400,
+        insets: { l: 20, t: 10, r: 30, b: 40 },
+        wrap: false,
+      }),
+    )
+    const { bytes, back } = await roundTrip(doc)
+    expect(slideXml(bytes)).toMatch(
+      /<a:bodyPr wrap="none" rtlCol="0" lIns="127000" tIns="63500" rIns="190500" bIns="254000"/,
+    )
+    expect(back[0]).toMatchObject({
+      x: 200,
+      y: 100,
+      width: 400,
+      insets: { l: 20, t: 10, r: 30, b: 40 },
+      wrap: false,
+    })
+  })
+
+  it('a PowerPoint text box keeps its box and default margins', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    addElement(opened.deck.slides[0]!, {
+      kind: 'textbox',
+      offset: { x: 635000, y: 635000, cx: 3810000, cy: 635000 },
+      paragraphs: [{ runs: [{ text: 'Hello', fontSize: 18 }] }],
+    })
+    const doc = (await importPptx(await savePptx(opened))).doc
+    const el = doc.pages[0]!.elements.find((e) => e.type === 'text') as TextElement
+    // 0.1" and 0.05" at 6350 EMU a px
+    expect(el).toMatchObject({ x: 100, y: 100, width: 600 })
+    expect(el.insets).toEqual({ l: 14.4, t: 7.2, r: 14.4, b: 7.2 })
+    expect(el.wrap).toBeUndefined()
   })
 })

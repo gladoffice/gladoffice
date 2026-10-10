@@ -545,27 +545,27 @@ function textElement(
   }
   const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
   if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx', name)
-  if (body.wrap === false) note(ctx, 'text.no-wrap', 'approx', name)
   // Shrink text on overflow keeps PowerPoint's cached scale (docs/spec/editors.md)
   const shrink = body.autofit === 'shrink'
   const exact = (n: number) => Math.round(n * 1e5) / 1e5
   const fontScale = shrink && body.fontScale && body.fontScale < 1 ? exact(body.fontScale) : 0
   const lnSpcReduction = shrink && body.lnSpcReduction ? exact(body.lnSpcReduction) : 0
 
-  const insets = layout?.insets ?? { l: 0, t: 0, r: 0, b: 0 }
-  const x = box.x + insets.l
-  const y = box.y + insets.t
-  const width = Math.max(1, box.w - insets.l - insets.r)
-  const height = Math.max(1, box.h - insets.t - insets.b)
+  // the box is PowerPoint's; its internal margins pad the text
+  const ins = layout?.insets ?? { l: 0, t: 0, r: 0, b: 0 }
+  const insets = { l: round(ins.l), t: round(ins.t), r: round(ins.r), b: round(ins.b) }
+  const padded = insets.l || insets.t || insets.r || insets.b
   // a box that grows with its text has nothing to align; a fixed one keeps its anchor
   const autoHeight = body.autofit === 'resize'
   const anchor = layout?.anchor ?? body.anchor ?? 'top'
 
   const el = createText({
-    x: round(x),
-    y: round(y),
-    width: round(width),
-    height: round(height),
+    x: round(box.x),
+    y: round(box.y),
+    width: round(Math.max(1, box.w)),
+    height: round(Math.max(1, box.h)),
+    ...(padded ? { insets } : {}),
+    ...(body.wrap === false ? { wrap: false } : {}),
     ...base,
     align: boxAlign,
     lineHeight,
