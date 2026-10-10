@@ -203,6 +203,32 @@ describe('media timing when saving onto the original package', () => {
 })
 
 describe('media timing byte patches', () => {
+  it('media timing accepts schema-normalized token and integer attributes', async () => {
+    const { patchMediaTimingXml, readMediaTiming } = await import('../src/media-timing')
+    const video = clip()
+    video.loop = true
+    const opened = await openPptx((await exportPptx(deck(video))).bytes)
+    const slide = opened.deck.slides[0]!
+    const spid = elementSpid(slide.elements[0]!)!
+    slide.bodySuffix = slide.bodySuffix
+      .replace('repeatCount="indefinite"', 'repeatCount=" \tindefinite\n "')
+      .replace('nodeType="tmRoot"', 'nodeType="  tmRoot  "')
+
+    slide.structureDirty = true
+    const bytes = await savePptx(opened)
+    await schema(bytes)
+    expect(readMediaTiming(slide.bodySuffix)).toEqual([{ spid, kind: 'video', loop: true }])
+    expect((await importPptx(bytes)).doc.pages[0]!.elements[0]).toMatchObject({ loop: true })
+    const patched = patchMediaTimingXml(slide.bodySuffix, [{ spid: 90, kind: 'audio', loop: true }])
+    expect(patched.match(/nodeType="[ ]*tmRoot[ ]*"/g)).toHaveLength(1)
+    expect(readMediaTiming(patched)).toHaveLength(2)
+    const spacedId = slide.bodySuffix.replace(`spid="${spid}"`, `spid="  ${spid}  "`)
+    expect(readMediaTiming(spacedId)).toEqual([{ spid, kind: 'video', loop: true }])
+    expect(
+      readMediaTiming(patchMediaTimingXml(spacedId, [{ spid, kind: 'video', loop: false }])),
+    ).toEqual([{ spid, kind: 'video', loop: false }])
+  })
+
   it('media-looking extension data is not a slide timing node', async () => {
     const { patchMediaTimingXml, readMediaTiming } = await import('../src/media-timing')
     const extension =

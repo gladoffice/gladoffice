@@ -10,7 +10,7 @@ export interface MediaTiming {
 
 const MEDIA = /<p:(video|audio)\b[^>]*>[\s\S]*?<\/p:\1>/g
 const attribute = (tag: string, name: string) =>
-  new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`).exec(tag)?.[2]
+  new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, 's').exec(tag)?.[2]?.trim()
 
 interface Span {
   start: number
@@ -100,7 +100,7 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
     seen.add(desired.spid)
     if (desired.loop === current!.loop) return node
     return node.replace(/<p:cTn\b[^>]*>/, (tag) => {
-      const without = tag.replace(/\srepeatCount\s*=\s*(["']).*?\1/, '')
+      const without = tag.replace(/\srepeatCount\s*=\s*(["']).*?\1/s, '')
       return desired.loop ? without.replace(/(\/?>)$/, ' repeatCount="indefinite"$1') : without
     })
   })

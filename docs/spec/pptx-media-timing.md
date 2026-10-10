@@ -25,6 +25,8 @@ Task 4 extends `packages/pptx-artboard`; the upstream engines stay unchanged.
   animation XML. When the engine rewrites the main sequence, it must retain
   media nodes, including loops on clips without any animation.
 - Import reads only `repeatCount="indefinite"` as the boolean loop option.
+  Token and integer attribute values accept XML Schema whitespace normalization
+  for surrounding whitespace on tokens and shape IDs.
   Finite repeat counts, repeat duration, volume, trimming, and bookmarks are not
   added to the model by this task. Untouched imported parts remain unchanged.
 - Saving an unchanged page must bypass timing writes. Edited and newly inserted
@@ -51,6 +53,7 @@ and [CommonTimeNode.RepeatCount reference](https://learn.microsoft.com/en-us/dot
 - `editing loop and autoplay saves the new settings and keeps other animations`
 - `loop timing survives an unrelated edit when the clip has no animation`
 - `loop timing patches preserve unrelated timing bytes and use unique IDs`
+- `media timing accepts schema-normalized token and integer attributes`
 
 The focused tests build their decks in memory. Schema validation runs when the
 repository validator's `xmllint` dependency is available; desktop PowerPoint
