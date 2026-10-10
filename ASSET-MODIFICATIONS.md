@@ -66,3 +66,12 @@ the comment text of five code-art sources in `assets/src`.
 `e2e/web/fixtures/pdf/sample.pdf` and `form-scripts.pdf` are unchanged MIT test fixtures
 from the imported gladoffice-pdf tree at `cb677b18:apps/pdf/tests/e2e/fixtures/`. Restored
 for the shell browser parity tests; the font fixtures are reused at their existing paths.
+
+## PowerPoint built-in table styles
+
+`packages/pptx-artboard/data/table-styles/base-styles.xml` reproduces MS-OE376
+section 2.1.1343 XML under Microsoft's Open Specifications implementation-distribution
+permission. Changes comprise a whitespace/namespace wrapper; the generator derives
+74 style identifiers and preserves wholeTbl/tcTxStyle colors based on independent
+PowerPoint 16 hash evidence. See that directory's README.md and
+MICROSOFT-LICENSE.txt for provenance and permissions.

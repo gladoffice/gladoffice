@@ -716,3 +716,22 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
   when this spec is accepted.
 - **No theme round trip** (decision 5). Restyling an exported deck in PowerPoint with
   Design → Themes will not recolour it.
+
+## PowerPoint adapter additions (2026-10-10)
+
+The task-specific specifications below supersede earlier unsupported classifications
+only for the implemented adapter behavior. Rendering and UI integration remain with
+new Slides' owner.
+
+- [Picture recoloring](pptx-picture-recolor.md): optional `ImageElement.recolor`
+  represents grayscale, two-color duotone, bi-level threshold, or color change with
+  alpha semantics. The adapter imports and exports these effects and exports a pure
+  `recolorFilter` SVG helper. Renderer application remains pending (parity row 209).
+- [Embedded fonts](pptx-embedded-fonts.md) and [MTX](pptx-mtx.md): `importPptx`
+  returns decoded `fonts` entries containing family, bold, italic and independent
+  font bytes. EOT versions, XOR and bounded MTX v3 decompression are supported;
+  malformed/unsupported inputs fail closed. Font-face registration remains pending
+  (parity row 48).
+- [Built-in table styles](pptx-built-in-table-styles.md): all 74 built-in definitions
+  have a reproducible generator and schema tests. Table-model round-trip integration
+  is being independently reviewed and is not yet accepted at this checkpoint.
