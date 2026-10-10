@@ -211,3 +211,53 @@ it('workspace mount exposes a remote edit queue only when the editor announces o
   expect(sent).toHaveLength(count)
   await plain.dispose()
 })
+
+it('the dock track toggle follows the document and overrides it per tab; citations reach the editor', async () => {
+  const sent: ShellToEditor[] = []
+  const mount = createWorkspaceAgentMount({
+    sessionId: 'docs',
+    send: (message: ShellToEditor) => sent.push(structuredClone(message)),
+    alive: () => true,
+    sourceEpoch: () => 1,
+    adopt: () => {
+      throw new Error('unused')
+    },
+    changed: () => {},
+    launch: () => {},
+  })
+  mount.receive({ type: 'agent-ready', sessionId: 'docs', available: true })
+  expect(mount.track).toBeUndefined()
+  // The editor reports its document mode; the port exists before the session.
+  mount.receive({ type: 'agent-track', sessionId: 'docs', track: true, forced: false })
+  const states: unknown[] = []
+  mount.track!.subscribe((state) => states.push(state))
+  mount.receive({ type: 'agent-track', sessionId: 'other', track: false, forced: false })
+  mount.receive({
+    type: 'agent-track',
+    sessionId: 'docs',
+    track: false,
+    forced: true,
+    x: 1,
+  } as never)
+  expect(states).toEqual([{ track: true, forced: false }])
+  mount.track!.set(false)
+  mount.track!.set(null)
+  mount.navigate('docnav://block/2')
+  expect(
+    sent.filter(
+      (message) => message.type.startsWith('agent-track') || message.type === 'agent-navigate',
+    ),
+  ).toEqual([
+    { type: 'agent-track-set', sessionId: 'docs', track: false },
+    { type: 'agent-track-set', sessionId: 'docs', track: null },
+    { type: 'agent-navigate', sessionId: 'docs', href: 'docnav://block/2' },
+  ])
+  await mount.dispose()
+  mount.navigate('docnav://block/3')
+  mount.track!.set(true)
+  expect(sent.at(-1)).toEqual({
+    type: 'agent-navigate',
+    sessionId: 'docs',
+    href: 'docnav://block/2',
+  })
+})

@@ -2,6 +2,7 @@
 import type {
   AgentEditQueuePort,
   AgentHostPort,
+  AgentTrackPort,
   AgentSurface,
   AgentWriterPort,
   Reply,
@@ -110,6 +111,10 @@ export interface EditorHandle {
   readonly agentQueue?: AgentEditQueuePort
   /** Drop one captured agent selection the shell no longer holds; unknown IDs are ignored. */
   releaseAgentSelection?(selectionId: string): void
+  /** Follow a citation link from an agent answer (docnav:// or sheetnav://); others are ignored. */
+  navigateAgentLink?(href: string): void
+  /** Whether AI edits become tracked revisions (Docs). */
+  readonly agentTrack?: AgentTrackPort
   save(options?: EditorSaveOptions): Promise<OfficeFile>
   /** The formats Save As offers, the current one included; omitted = only the current one. */
   saveFormats?(): SaveFormat[]

@@ -249,3 +249,73 @@ it('mount uses current tracked-change policy and live queue language', async () 
     setModuleLang(previous)
   }
 })
+
+it('the dock track toggle follows the document and overrides it per tab', async () => {
+  const f = await fixture()
+  const states: unknown[] = []
+  const track = f.binding.track
+  track.subscribe((state) => states.push(state))
+  expect(track.snapshot).toEqual({ track: false, forced: false })
+  // Default: the document's Track Changes mode.
+  f.controller.setTrackChanges(true)
+  flushSync()
+  expect(track.snapshot).toEqual({ track: true, forced: false })
+  const edit = async (operationId: string, text: string) => {
+    const run = await f.begin()
+    value(
+      await f.binding.surface.execute({
+        ...f.request(),
+        runId: run.runId,
+        operationId,
+        expected: run.stamp,
+        call: {
+          id: operationId,
+          name: 'replace_blocks',
+          input: { startBlockIndex: 0, endBlockIndex: 0, html: `<p>${text}</p>` },
+        },
+      }),
+    )
+    await f.binding.surface.endRun({ ...f.request(), runId: run.runId, outcome: 'finished' })
+    return JSON.stringify(f.controller.editor.getJSON())
+  }
+  // A per-tab override off: AI edits apply directly although the document tracks.
+  track.set(false)
+  flushSync()
+  expect(track.snapshot).toEqual({ track: false, forced: false })
+  expect(await edit('untracked', 'Direct replacement.')).not.toContain('AI Assistant')
+  // Override on while the document does not track.
+  f.controller.setTrackChanges(false)
+  track.set(true)
+  flushSync()
+  expect(await edit('tracked', 'Tracked replacement.')).toContain('AI Assistant')
+  // A document that forces tracking cannot be switched off.
+  track.set(false)
+  f.controller.setProtection({ enforced: true, edit: 'trackedChanges' })
+  flushSync()
+  expect(track.snapshot).toEqual({ track: true, forced: true })
+  // Following the document again.
+  track.set(null)
+  flushSync()
+  expect(states.at(-1)).toEqual({ track: true, forced: true })
+})
+
+it('citation links navigate the editor and never render other markup: Docs selects the cited block', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setContent({
+    type: 'doc',
+    content: ['First.', 'Second block.', 'Third.'].map((text) => ({
+      type: 'docParagraph',
+      content: [{ type: 'text', text }],
+    })),
+  })
+  flushSync()
+  f.binding.navigate('docnav://block/1')
+  const { from, to } = f.controller.editor.state.selection
+  expect(f.controller.editor.state.doc.textBetween(from, to)).toBe('Second block.')
+  for (const href of ['sheetnav://A1', 'docnav://block/x', 'javascript:alert(1)'])
+    f.binding.navigate(href)
+  expect(f.controller.editor.state.selection.from).toBe(from)
+  f.binding.dispose()
+  f.binding.navigate('docnav://block/0')
+  expect(f.controller.editor.state.selection.from).toBe(from)
+})

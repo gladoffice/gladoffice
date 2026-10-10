@@ -85,9 +85,25 @@ describe('Sheets mount binding', () => {
       instruction: 'Sum each row',
       intent: 'send',
     })
+    // Nothing selected: a whole-sheet action carries no selection.
+    expect(binding.launch({ selection: null, presetId: 'sheets.check' })).toBe(true)
+    expect(requestAgent.mock.lastCall![0]).toEqual({
+      sessionId: 'tab',
+      requestId: expect.any(String),
+      presetId: 'sheets.check',
+      intent: 'send-preset',
+    })
+    // Citation links select the cited range through the registered App handler.
+    const navigate = vi.fn()
+    binding.setNavigator(navigate)
+    binding.navigate('sheetnav://Data!B2:C3')
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('sheetnav://Data!B2:C3')
+    binding.setNavigator(null)
+    binding.navigate('sheetnav://Data!B2')
+    expect(navigate).toHaveBeenCalledOnce()
     expect(binding.launch({ selection, instruction: '   ' })).toBe(false)
     expect(binding.launch({ selection, instruction: 'x', presetId: 'sheets.check' })).toBe(false)
-    expect(requestAgent).toHaveBeenCalledTimes(2)
+    expect(requestAgent).toHaveBeenCalledTimes(3)
   })
   it('releases a captured selection the shell dropped and ignores unknown or late releases', async () => {
     const f = workbookFixture()

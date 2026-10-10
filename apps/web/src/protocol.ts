@@ -14,6 +14,7 @@ import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './age
 import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentOutputDiscardRequest, AgentOutputDiscardResponse } from './agent-output-discard'
+import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view-rpc'
 import type {
   AgentOutputReservationRequest,
   AgentOutputReservationResponse,
@@ -27,6 +28,8 @@ export type ShellToEditor =
   | AgentWriterEvent
   | AgentQueueRequest
   | AgentSelectionRelease
+  | AgentNavigate
+  | AgentTrackSet
   | AgentOutputDiscardRequest
   | AgentOutputReservationRequest
   | {
@@ -67,6 +70,7 @@ export type EditorToShell =
   | AgentHostLaunch
   | AgentWriterRequest
   | AgentQueueEvent
+  | AgentTrackEvent
   | AgentOutputDiscardResponse
   | AgentOutputReservationResponse
   /** `queue`: the editor exposes a batch edit queue (docs/spec/workspace-agent-host.md). */

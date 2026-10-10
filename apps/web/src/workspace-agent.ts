@@ -9,7 +9,8 @@ import type { AgentWriterHost } from './agent-writer-host'
 import { isWriterRequest, unavailableWriterEvent } from './agent-writer-rpc'
 import { createAgentOutputHost, type AgentOutputHostOptions } from './agent-output-host'
 import { createRemoteEditQueue, type RemoteEditQueue } from './agent-queue-rpc'
-import type { AgentEditQueuePort } from '@gladoffice/platform'
+import type { AgentEditQueuePort, AgentTrackPort } from '@gladoffice/platform'
+import { createRemoteTrack, isAgentTrackEvent } from './agent-view-rpc'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
 
@@ -54,6 +55,10 @@ export interface WorkspaceAgentMount {
   readonly attachments: AgentAttachmentRegistry | undefined
   /** The editor's batch edit queue, when it announced one (Docs). */
   readonly editQueue: AgentEditQueuePort | undefined
+  /** The editor's "Track AI edits as revisions" state, when it reports one (Docs). */
+  readonly track: AgentTrackPort | undefined
+  /** Follow a citation link from an answer in the editor (fire-and-forget). */
+  navigate(href: string): void
   receive(message: EditorToShell): boolean
   /** Tell the editor to drop a captured selection the shell no longer holds. */
   releaseSelection(selectionId: string): void
@@ -79,6 +84,7 @@ export function createWorkspaceAgentMount(
   let attachments: AgentAttachmentRegistry | undefined
   let writer: AgentWriterHost | undefined
   let queue: RemoteEditQueue | undefined
+  let track: ReturnType<typeof createRemoteTrack> | undefined
   let ocr = false
   const getLang =
     options.getLang ??
@@ -172,10 +178,29 @@ export function createWorkspaceAgentMount(
     get editQueue() {
       return queue?.port
     },
+    get track() {
+      return track?.port
+    },
+    navigate(href) {
+      if (disposed || typeof href !== 'string' || !href || href.length > 512) return
+      try {
+        options.send({ type: 'agent-navigate', sessionId: options.sessionId, href })
+      } catch {
+        /* Navigation is best effort. */
+      }
+    },
     receive(message) {
       if (client.receive(message) || server.receive(message)) return true
       if (message.type === 'agent-queue-event') {
         queue?.receive(message)
+        return true
+      }
+      if (message.type === 'agent-track') {
+        // Reported right after agent-ready, so the dock's model is created with it.
+        if (!disposed && isAgentTrackEvent(message) && message.sessionId === options.sessionId) {
+          track ??= createRemoteTrack({ sessionId: options.sessionId, send: options.send })
+          track.receive(message)
+        }
         return true
       }
       if (message.type === 'agent-writer-request') {
@@ -224,6 +249,7 @@ export function createWorkspaceAgentMount(
       // Hard-cancel the writer before the session, RPC server and client retire.
       writer?.dispose()
       queue?.dispose()
+      track?.dispose()
       output.dispose()
       unsubscribe()
       closing = (async () => {

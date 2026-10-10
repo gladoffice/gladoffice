@@ -1579,6 +1579,9 @@ export function App({
     if (error !== null) setMessage(error)
   }
 
+  const handleAiCitationRef = useRef(handleAiCitation)
+  handleAiCitationRef.current = handleAiCitation
+
   function handleNewChat(): void {
     agentLoopRef.current?.reset()
     setAiRunScope(undefined)
@@ -1665,7 +1668,10 @@ export function App({
       ...(agentBinding.outputHost ? { outputs: agentBinding.outputHost } : {}),
     })
     agentBinding.register(surface)
+    // Citation links in dock answers select the cited range like the Name Box.
+    agentBinding.setNavigator((href) => handleAiCitationRef.current(href))
     return () => {
+      agentBinding.setNavigator(null)
       agentBinding.register(null)
       surface.dispose()
       host.dispose()

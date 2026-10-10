@@ -234,3 +234,59 @@ it('endpoint routes queue requests and selection release to the editor handle', 
   endpoint.receive({ type: 'agent-selection-release', sessionId: 'mount-a', selectionId: 'sel-2' })
   expect(releaseAgentSelection).toHaveBeenCalledTimes(1)
 })
+
+it('endpoint routes citation navigation and the track toggle to the editor handle', () => {
+  const navigateAgentLink = vi.fn()
+  let state = { track: false, forced: false }
+  const listeners = new Set<(value: typeof state) => void>()
+  const agentTrack = {
+    get snapshot() {
+      return state
+    },
+    subscribe: vi.fn((listener: (value: typeof state) => void) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    }),
+    set: vi.fn(),
+  }
+  const current = { ...handle(), navigateAgentLink, agentTrack } as EditorHandle
+  const send = vi.fn()
+  const endpoint = createEditorAgentEndpoint({
+    sessionId: 'mount-a',
+    handle: () => current,
+    send,
+    setAvailability: vi.fn(),
+  })
+  endpoint.ready()
+  expect(send).toHaveBeenCalledWith({
+    type: 'agent-track',
+    sessionId: 'mount-a',
+    track: false,
+    forced: false,
+  })
+  state = { track: true, forced: true }
+  for (const listener of listeners) listener(state)
+  for (const listener of listeners) listener(state)
+  expect(send.mock.calls.filter(([message]) => message.type === 'agent-track')).toHaveLength(2)
+  expect(
+    endpoint.receive({ type: 'agent-navigate', sessionId: 'mount-a', href: 'docnav://block/3' }),
+  ).toBe(true)
+  expect(navigateAgentLink).toHaveBeenCalledExactlyOnceWith('docnav://block/3')
+  for (const bad of [
+    { type: 'agent-navigate', sessionId: 'other', href: 'docnav://block/3' },
+    { type: 'agent-navigate', sessionId: 'mount-a', href: 'x'.repeat(600) },
+    { type: 'agent-navigate', sessionId: 'mount-a', href: 'docnav://block/3', extra: 1 },
+    { type: 'agent-track-set', sessionId: 'mount-a', track: 'yes' },
+    { type: 'agent-track-set', sessionId: 'other', track: true },
+  ])
+    expect(endpoint.receive(bad)).toBe(true)
+  expect(navigateAgentLink).toHaveBeenCalledOnce()
+  expect(agentTrack.set).not.toHaveBeenCalled()
+  endpoint.receive({ type: 'agent-track-set', sessionId: 'mount-a', track: false })
+  endpoint.receive({ type: 'agent-track-set', sessionId: 'mount-a', track: null })
+  expect(agentTrack.set.mock.calls).toEqual([[false], [null]])
+  endpoint.dispose()
+  expect(listeners.size).toBe(0)
+  endpoint.receive({ type: 'agent-navigate', sessionId: 'mount-a', href: 'docnav://block/4' })
+  expect(navigateAgentLink).toHaveBeenCalledOnce()
+})

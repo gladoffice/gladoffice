@@ -51,4 +51,9 @@ export default {
   toolFailed: 'Échec de l’outil',
   keyboardHint: 'Enter pour envoyer · Shift+Enter pour un saut de ligne · Esc pour arrêter',
   noSaveNote: 'Les modifications de l’IA ne sont pas enregistrées automatiquement.',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

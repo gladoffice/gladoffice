@@ -72,6 +72,8 @@ export interface AgentSessionSnapshot {
   error: string | null
   tools: readonly { call: AgentToolCall; execution?: ToolExecution }[]
   undoneReceiptIds: readonly string[]
+  /** The last run ended at its turn limit or the provider's output limit; Continue may finish it. */
+  incomplete?: boolean
 }
 export interface AgentSession {
   readonly snapshot: AgentSessionSnapshot
@@ -155,6 +157,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     error: null,
     tools: [],
     undoneReceiptIds: [],
+    incomplete: false,
   }
   const notify = () => {
     for (const listener of [...listeners]) {
@@ -322,6 +325,13 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     }
     if (!uncertainRunId) state.status = disposed ? 'disposed' : 'idle'
     state.error = error
+    state.incomplete =
+      !error &&
+      !uncertainRunId &&
+      !run.canceled &&
+      !!loopResult &&
+      !loopResult.cancelled &&
+      (loopResult.turnLimit || !!loopResult.truncated)
     state.text = loopResult?.text ?? state.text
     const result: AgentSessionRunResult = {
       runId: run.id,
@@ -412,7 +422,15 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     }
     active = run
     inspectSequence++
-    state = { ...state, status: 'preparing', runId: run.id, text: '', error: null, tools: [] }
+    state = {
+      ...state,
+      status: 'preparing',
+      runId: run.id,
+      text: '',
+      error: null,
+      tools: [],
+      incomplete: false,
+    }
     notify()
     void (async () => {
       let result: AgentRunResult | null = null
@@ -722,6 +740,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         text: '',
         error: null,
         tools: [],
+        incomplete: false,
       }
       notify()
       return true

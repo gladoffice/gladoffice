@@ -85,9 +85,11 @@
         session: tab.agentSession,
         attachments: mount?.attachments,
         editQueue: mount?.editQueue,
+        track: mount?.track,
         ...(mount
           ? {
               releaseSelection: (id: string) => mount.releaseSelection(id),
+              navigate: (href: string) => mount.navigate(href),
               abandonWriter: () => mount.abandonWriter(),
               setOcr: (enabled: boolean) => mount.setOcr(enabled),
             }
@@ -258,6 +260,9 @@
         {presets}
         focusRequest={panelFocus}
         onClose={closeAgentDock}
+        onNavigate={(href) => {
+          if (tab) controller.navigate(tab.id, href)
+        }}
       />
     </div>
   {:else if tab}

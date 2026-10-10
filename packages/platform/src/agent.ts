@@ -224,6 +224,21 @@ export interface AgentEditQueuePort {
   releaseBatch(batchId: string): void | Promise<void>
 }
 
+/** Whether AI edits become tracked revisions: the document's mode unless the user overrides it. */
+export interface AgentTrackState {
+  /** Effective: AI edits are recorded as revisions. */
+  track: boolean
+  /** The document forces tracking (protection); an override cannot turn it off. */
+  forced: boolean
+}
+/** An editor's "Track AI edits as revisions" choice, driven by the shared agent panel. */
+export interface AgentTrackPort {
+  readonly snapshot: AgentTrackState
+  subscribe(listener: (snapshot: AgentTrackState) => void): () => void
+  /** A user override for this mount; `null` follows the document's Track Changes mode again. */
+  set(track: boolean | null): void
+}
+
 /** Bounded long-form writer plan; the shell adds the language, provider and model. */
 export interface AgentWriterSpec {
   plan: string

@@ -718,6 +718,12 @@ export async function mountEditor(
       releaseAgentSelection(selectionId) {
         if (!disposed) agent?.releaseSelection(selectionId)
       },
+      navigateAgentLink(href) {
+        if (!disposed) agent?.navigate(href)
+      },
+      get agentTrack() {
+        return agent?.track
+      },
       save(options?: { background?: boolean; format?: string }) {
         try {
           outputReservation.assertWritable()

@@ -48,4 +48,9 @@ export default {
   toolFailed: 'فشلت الأداة',
   keyboardHint: 'Enter للإرسال · Shift+Enter لسطر جديد · Esc للإيقاف',
   noSaveNote: 'لا تُحفظ تغييرات الذكاء الاصطناعي تلقائيًا.',
+  copyReply: 'Copy reply', // i18n: untranslated
+  copied: 'Copied', // i18n: untranslated
+  continue: 'Continue', // i18n: untranslated
+  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
+  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
 } satisfies AgentPanelStrings

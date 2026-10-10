@@ -250,6 +250,27 @@ carries only the editor's opaque selection handle and its model instruction.
 A request without a reply within 30 seconds fails, and disposal fails every
 pending request, so the panel's pending state cannot stick.
 
+## Citation links and the track toggle
+
+Two more message families share the tab's owned channel, scoped by the mount
+session ID, validated for exact shapes and ignored after disposal:
+
+- shell to editor `agent-navigate` (`sessionId`, `href` up to 512 characters):
+  fire-and-forget; the endpoint calls `EditorHandle.navigateAgentLink`, and the
+  editor follows only its own scheme (Docs `docnav://block/N` selects the block,
+  Sheets `sheetnav://Sheet!A1` selects the range through Go To).
+- editor to shell `agent-track` (`sessionId`, `track`, `forced`): pushed after
+  `agent-ready` and whenever the effective state changes, from
+  `EditorHandle.agentTrack`; identical snapshots are not resent. The workspace
+  mount creates its remote port before the session, so the dock's model has it.
+- shell to editor `agent-track-set` (`sessionId`, `track`: `true`, `false` or
+  `null` to follow the document again): the user's per-tab override. A document
+  that forces tracking keeps it on.
+
+Acceptance: `endpoint routes citation navigation and the track toggle to the
+editor handle`, `the dock track toggle follows the document and overrides it per
+tab; citations reach the editor`.
+
 ## Selection release
 
 `agent-selection-release` (`sessionId`, `selectionId`) asks the editor to drop one

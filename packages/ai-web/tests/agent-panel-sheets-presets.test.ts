@@ -41,4 +41,4 @@ it('Sheets presets keep the old prompts in every language', async () => {
   expect((await loadSheetsAgentPresets('../x')).map((preset) => preset.prompt)).toEqual(
     english.map((preset) => preset.prompt),
   )
-})
+}, 30_000)

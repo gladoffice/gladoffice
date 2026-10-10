@@ -723,6 +723,8 @@ export function createSheetsAgentSurface(options: {
     captureSelection(value = host.selection()) {
       try {
         if (disposed) throw new SheetsAgentError('disposed', 'The workbook editor is closed')
+        // Nothing selected: the caller launches without a selection.
+        if (!value) throw new SheetsAgentError('invalid', 'Nothing is selected')
         const selectionId = id('selection')
         selections.set(selectionId, { stamp: current(), value: structuredClone(value) })
         if (selections.size > 32) selections.delete(selections.keys().next().value!)

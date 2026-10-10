@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { untrack } from 'svelte'
-import type { AgentSurface, EditorContext, Reply } from '@gladoffice/platform'
+import type {
+  AgentSurface,
+  AgentTrackPort,
+  AgentTrackState,
+  EditorContext,
+  Reply,
+} from '@gladoffice/platform'
+import { navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
 import { BLANK_BULLET_NUM_ID, BLANK_ORDERED_NUM_ID } from '@gladoffice/docx-engine'
 import { findNumId } from '@gladoffice/docs-core/ai/protocol'
 import { resolveQueue } from '@gladoffice/docs-core/ai/edit-queue'
@@ -46,6 +53,33 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       findNumId(controller.doc?.parsed.blocks ?? [], 'ordered') ??
       (controller.doc?.isBlank ? BLANK_ORDERED_NUM_ID : null),
   })
+  // "Track AI edits as revisions": the document's mode unless the dock overrides it for
+  // this mount; a document that forces tracking keeps it on.
+  let trackOverride = $state<boolean | null>(null)
+  const trackState = (): AgentTrackState => {
+    const forced = controller.trackChangesForced
+    return {
+      track: forced || (trackOverride ?? controller.trackChanges),
+      forced,
+    }
+  }
+  const trackListeners = new Set<(state: AgentTrackState) => void>()
+  let trackShown = ''
+  const track: AgentTrackPort = {
+    get snapshot() {
+      return trackState()
+    },
+    subscribe(listener) {
+      trackListeners.add(listener)
+      listener(trackState())
+      return () => {
+        trackListeners.delete(listener)
+      }
+    },
+    set(value) {
+      if (!disposed && (value === null || typeof value === 'boolean')) trackOverride = value
+    },
+  }
   // Only a shell-supplied, credential-free port enables write_document.
   const writer = context.agentWriter
     ? createDocsAgentWriter({
@@ -67,10 +101,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
           getWriter: (run: { runId: string; input: Record<string, unknown> }) => writer.forRun(run),
         }
       : {}),
-    getTrack: () =>
-      controller.trackChanges || controller.trackChangesForced
-        ? { author: 'AI Assistant' }
-        : undefined,
+    getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
   })
   const queue = createDocsAgentQueue({
     editor: controller.editor,
@@ -100,6 +131,15 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       untrack(() => {
         adapter.refresh()
         queue.refresh()
+      })
+    })
+    $effect.pre(() => {
+      const state = trackState()
+      const key = JSON.stringify(state)
+      if (key === trackShown) return
+      trackShown = key
+      untrack(() => {
+        for (const listener of [...trackListeners]) listener(state)
       })
     })
   })
@@ -169,6 +209,13 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       }
     },
     releaseSelection: adapter.releaseSelection,
+    track,
+    /** Follow a `docnav://block/N` citation from an answer; anything else is ignored. */
+    navigate(href: string) {
+      if (disposed || controller.editor.isDestroyed || typeof href !== 'string') return
+      const index = parseDocNavHref(href)
+      if (index !== null) navigateToBlock(controller.editor, index)
+    },
     dispose() {
       if (disposed) return
       disposed = true
@@ -177,6 +224,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       adapter.dispose()
       releaseEffects()
       queue.dispose()
+      trackListeners.clear()
       controller.setAgentLauncher(null)
     },
   }

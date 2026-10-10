@@ -155,8 +155,8 @@ dock path, or **gap**:
 | Review: Editor rewrite (F7 proofread), AI comment review, AI revision review             | `docs.proofread(-selection)`, `docs.comments`, `docs.revisions`               |
 | Review and context menu Translate; context menu Synonyms                                 | `docs.translate*:<code>`, `docs.synonyms` (selection filled by launcher)      |
 | Ask AI popover: Send now                                                                 | `send` launch carries the typed instruction and the selection                 |
-| Track AI edits as revisions toggle in the panel                                          | Partial: the dock follows the document's Track Changes mode                   |
-| Continue after a truncated answer; copy reply; links in replies that jump to a paragraph | **gap**                                                                       |
+| Track AI edits as revisions toggle in the panel                                          | Dock toggle: follows Track Changes by default, per-tab override               |
+| Continue after a truncated answer; copy reply; links in replies that jump to a paragraph | Continue, Copy reply and `docnav://` citation buttons in the dock             |
 
 | Old entry point (Sheets)                                         | Dock path                                                       |
 | ---------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -164,7 +164,7 @@ dock path, or **gap**:
 | Chat, Stop, New chat, attachments, undo                          | Dock composer, Stop, New chat, Attach, receipt Undo             |
 | Ribbon Check and Analyze; Review Translate (`ai-run:<language>`) | `sheets.check`, `sheets.analyze`, `sheets.translate:<language>` |
 | Selection Ask popover (`AiSelectionAsk`)                         | `send` launch with the typed instruction and selected range     |
-| Citation links that select the cited range                       | **gap**                                                         |
+| Citation links that select the cited range                       | `sheetnav://` citation buttons in the dock select the range     |
 
 Retiring the React panels needs, at minimum: trusted Docs and Sheets preset
 registries resolved by the dock (including selection-derived Translate and
