@@ -5,6 +5,9 @@ import {
   createDocument,
   createImage,
   createLine,
+  connectionSites,
+  connectorBox,
+  connectorEnds,
   createShape,
   createText,
   normalizeText,
@@ -25,6 +28,7 @@ import {
   type GroupElement,
   type ImageElement,
   type LineCap,
+  type LineElement,
   type Page,
   type PlaceholderRole,
   type SlideLayout,
@@ -220,6 +224,8 @@ interface SlideContext {
   palette?: string[]
   /** the page size in px */
   size: { width: number; height: number }
+  /** connectors glued to shapes, resolved once the slide's elements exist */
+  glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
 }
 
 function note(
@@ -677,6 +683,21 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const sh = shadow(node.shadow, ctx, name)
   if (sh) shape.shadow = sh
   Object.assign(shape, fxOf(node))
+  // ink drawn here (or PowerPoint's ink converted to shapes): a freeform with no fill named
+  // as ink is ink again, which the eraser removes
+  if (
+    path &&
+    /^(none|transparent)$/.test(shape.fill as string) &&
+    /^(Ink|Highlighter)\b/.test(name ?? '')
+  ) {
+    shape.ink = true
+    // a highlighter's translucency came as its stroke's alpha
+    const stroke = shape.stroke ?? ''
+    if (/^#[0-9a-f]{8}$/.test(stroke)) {
+      shape.opacity = round(parseInt(stroke.slice(7), 16) / 255)
+      shape.stroke = stroke.slice(0, 7)
+    }
+  }
   const text = body ? textElement(body, node.text, local, ctx, name) : null
   if (node.placeholder && text) note(ctx, 'placeholder.flattened', 'info')
   if (!text) return placed(shape, node)
@@ -712,8 +733,6 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
   const src = ctx.byId.get(node.sourceId) as PptxText | undefined
   const pts = node.line!.points
   if (pts.length < 4 || !node.stroke) return null
-  if (pts.length > 4 || node.line!.bezier) note(ctx, 'line.connector-shape', 'approx', src?.name)
-  if (src?.connection) note(ctx, 'line.connection', 'info', src.name)
   const { x, y, w, h, rotationDeg } = node.box
   const cx = x + w / 2
   const cy = y + h / 2
@@ -735,6 +754,43 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
   const tail = node.line!.tailEnd
   if ((head && head.type === 'diamond') || (tail && tail.type === 'diamond'))
     note(ctx, 'line.cap', 'approx', src?.name)
+  // PowerPoint's connectors: elbows and curves keep their kind, a glued line its glue
+  const preset = src?.presetGeometry ?? ''
+  const kind = /^bentConnector/.test(preset)
+    ? 'elbow'
+    : /^curvedConnector/.test(preset)
+      ? 'curved'
+      : src?.connection
+        ? 'straight'
+        : null
+  if (kind) {
+    // three-segment elbows and curves are drawn exactly; the others approximately
+    if (kind !== 'straight' && !preset.endsWith('3'))
+      note(ctx, 'line.connector-shape', 'approx', src?.name)
+    const box = connectorBox({ x: x1!, y: y1! }, { x: x2!, y: y2! })
+    const quarter = Math.round((((rotationDeg % 360) + 360) % 360) / 90) % 2 === 1
+    const line = createLine({
+      x: round(box.x),
+      y: round(box.y),
+      width: round(box.width),
+      height: round(box.height),
+      stroke: css(node.stroke.color),
+      strokeWidth: width,
+      strokeStyle: strokeStyle(node.stroke),
+      startCap: head ? ARROW_CAPS[head.type] : 'none',
+      endCap: tail ? ARROW_CAPS[tail.type] : 'none',
+      connector: {
+        kind,
+        ...(quarter && kind !== 'straight' ? { vertical: true } : {}),
+        ...(box.flipH ? { flipH: true } : {}),
+        ...(box.flipV ? { flipV: true } : {}),
+      },
+      ...(src?.name ? { name: src.name } : {}),
+    })
+    if (src?.connection) (ctx.glue ??= []).push({ line, connection: src.connection })
+    return line
+  }
+  if (pts.length > 4 || node.line!.bezier) note(ctx, 'line.connector-shape', 'approx', src?.name)
   let rotation = (Math.atan2(y2! - y1!, x2! - x1!) * 180) / Math.PI
   rotation = round(((rotation % 360) + 360) % 360)
   const line = createLine({
@@ -751,6 +807,29 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
     ...(src?.name ? { name: src.name } : {}),
   })
   return line
+}
+
+/**
+ * Glues imported connectors to the slide's top-level elements they name. An end is glued
+ * only where our connection site is where PowerPoint drew it, so a later edit never jumps
+ * the line (PowerPoint's sites differ from ours on some shapes).
+ */
+function glueConnectors(ctx: SlideContext, elements: CanvasElement[]): void {
+  for (const { line, connection } of ctx.glue ?? []) {
+    const ends = connectorEnds(line)
+    for (const which of ['start', 'end'] as const) {
+      const ref = connection[which]
+      const target = ref ? ctx.bySpid.get(ref.id) : undefined
+      if (!ref || !target || !elements.includes(target)) continue
+      const sites = connectionSites(target)
+      const site = ref.idx % sites.length
+      const at = sites[site]!
+      if (Math.hypot(at.x - ends[which].x, at.y - ends[which].y) <= 2)
+        line.connector![which] = { id: target.id, site }
+      else note(ctx, 'line.connection', 'info', line.name)
+    }
+  }
+  ctx.glue = []
 }
 
 function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement | null {
@@ -1343,6 +1422,7 @@ export async function importPptx(
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
       elements.push(el)
     }
+    glueConnectors(ctx, elements)
     importAnimations(slide, ctx)
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: pageIds[index]!, background, elements }

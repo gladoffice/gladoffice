@@ -28,6 +28,7 @@ import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
+import { connectorSvg } from '../utils/connectors'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -240,6 +241,7 @@ function lineSvg(el: LineElement): string {
         : el.strokeStyle === 'dash-dot'
           ? `${n(sw * 3)} ${n(sw * 1.5)} ${n(sw)} ${n(sw * 1.5)}`
           : null
+  if (el.connector) return connectorSvg(el, dash ?? undefined)
   const cap = (kind: string, atStart: boolean): string => {
     const dir = atStart ? -1 : 1
     const cx = atStart ? s / 2 : w - s / 2

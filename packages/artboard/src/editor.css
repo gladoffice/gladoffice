@@ -103,6 +103,34 @@
   background: var(--ab-accent-tint);
 }
 
+.oab-ink-preview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.oab-connector-end {
+  position: absolute;
+  cursor: move;
+}
+
+/* a glued end: filled, as PowerPoint marks it */
+.oab-connector-end.glued {
+  background: var(--ab-accent);
+}
+
+/* the connection site a dragged connector end will glue to */
+.oab-glue-site {
+  position: absolute;
+  border: 2px solid var(--ab-accent);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 3;
+}
+
 .oab-media-icon {
   display: flex;
   width: 100%;

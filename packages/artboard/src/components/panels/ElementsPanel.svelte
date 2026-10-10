@@ -11,7 +11,10 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { createLine, createShape } from '../../utils/factory'
-  import { designScale, insertElements } from '../actions'
+  import { designScale, insertElements, shapeSize } from '../actions'
+  import { armsShapes } from '../canvas/drawShape'
+  import { resolveKind } from '../../export/html/kind'
+  import { ui } from '../uiState.svelte'
   import IconsSection from './IconsSection.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
@@ -35,13 +38,30 @@
       partial: { startCap: 'arrow', endCap: 'arrow' },
     },
     { id: 'dotted', name: 'Dotted line', partial: { strokeStyle: 'dotted' } },
+    {
+      id: 'elbow',
+      name: 'Elbow connector',
+      partial: { connector: { kind: 'elbow' }, endCap: 'arrow' },
+    },
+    {
+      id: 'curved',
+      name: 'Curved connector',
+      partial: { connector: { kind: 'curved' }, endCap: 'arrow' },
+    },
   ]
 
   const addLine = (preset: LinePreset) => {
     const k = designScale()
     const width = Math.round(Math.min(400 * k, editor.doc.width * 0.6))
+    // a connector's box spans both ends: it runs corner to corner
+    const height = preset.partial.connector ? Math.round(width / 2) : undefined
     insertElements([
-      createLine({ ...preset.partial, width, strokeWidth: Math.max(2, Math.round(3 * k)) }),
+      createLine({
+        ...preset.partial,
+        width,
+        ...(height ? { height } : {}),
+        strokeWidth: Math.max(2, Math.round(3 * k)),
+      }),
     ])
   }
 
@@ -78,8 +98,12 @@
   let tableDialog = $state(false)
 
   const addShape = (shapeId: string) => {
-    const { doc } = editor
-    const size = Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
+    // a presentation arms the shape: it is drawn on the slide next (PowerPoint)
+    if (armsShapes(resolveKind(editor.doc) === 'deck')) {
+      ui.drawShape = ui.drawShape === shapeId ? null : shapeId
+      return
+    }
+    const size = shapeSize()
     insertElements([createShape({ shapeId, width: size, height: size })])
   }
 </script>
@@ -187,9 +211,10 @@
   {@render sectionLabel(t('Lines'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each LINE_PRESETS as preset (preset.id)}
-      {@const { startCap, endCap, strokeStyle } = preset.partial}
+      {@const { startCap, endCap, strokeStyle, connector } = preset.partial}
       <button
         type="button"
+        data-line-preset={preset.id}
         title={t(preset.name)}
         draggable="true"
         ondragstart={dragPayload({ kind: 'line', props: preset.partial })}
@@ -197,40 +222,59 @@
         class="group aspect-square rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
       >
         <svg viewBox="0 0 32 32" class="h-full w-full" preserveAspectRatio="xMidYMid meet">
-          <line
-            x1={startCap === 'arrow' ? 8 : 4}
-            y1="16"
-            x2={endCap === 'arrow' ? 24 : 28}
-            y2="16"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-dasharray={strokeStyle === 'dotted' ? '0.1 5' : undefined}
-          />
-          {#if startCap === 'arrow'}
+          {#if connector}
             <path
-              d="M9,11 L4,16 L9,21"
+              d={connector.kind === 'elbow' ? 'M4,8 H16 V24 H26' : 'M4,8 C16,8 16,24 26,24'}
               fill="none"
               stroke="currentColor"
               stroke-width="2.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
-          {/if}
-          {#if endCap === 'arrow'}
             <path
-              d="M23,11 L28,16 L23,21"
+              d="M22,20 L27,24 L22,28"
               fill="none"
               stroke="currentColor"
               stroke-width="2.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
+          {:else}
+            <line
+              x1={startCap === 'arrow' ? 8 : 4}
+              y1="16"
+              x2={endCap === 'arrow' ? 24 : 28}
+              y2="16"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-dasharray={strokeStyle === 'dotted' ? '0.1 5' : undefined}
+            />
+            {#if startCap === 'arrow'}
+              <path
+                d="M9,11 L4,16 L9,21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            {/if}
+            {#if endCap === 'arrow'}
+              <path
+                d="M23,11 L28,16 L23,21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            {/if}
           {/if}
         </svg>
       </button>
     {/each}
   </div>
 
-  <ShapeGrid onPick={addShape} draggable />
+  <ShapeGrid onPick={addShape} draggable current={ui.drawShape ?? undefined} />
 </div>

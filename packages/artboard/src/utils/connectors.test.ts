@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import type { Page } from '../types'
+import {
+  connectionSites,
+  connectorBox,
+  connectorEnds,
+  connectorPath,
+  nearestSite,
+  routeConnectors,
+} from './connectors'
+import { createLine, createShape } from './factory'
+
+const page = (...elements: Page['elements']): Page => ({ id: 'p', elements }) as Page
+
+describe('connectors', () => {
+  it('run between their box corners; flips swap the corners', () => {
+    const box = connectorBox({ x: 300, y: 50 }, { x: 100, y: 150 })
+    expect(box).toEqual({ x: 100, y: 50, width: 200, height: 100, flipH: true, flipV: false })
+    const el = createLine({
+      ...box,
+      connector: { kind: 'straight', flipH: true },
+    })
+    expect(connectorEnds(el)).toEqual({ start: { x: 300, y: 50 }, end: { x: 100, y: 150 } })
+  })
+
+  it('elbow connectors bend halfway; curved ones leave and arrive level', () => {
+    const base = { x: 0, y: 0, width: 200, height: 100 }
+    expect(connectorPath(createLine({ ...base, connector: { kind: 'elbow' } }))).toBe(
+      'M0 0H100V100H200',
+    )
+    expect(connectorPath(createLine({ ...base, connector: { kind: 'curved' } }))).toBe(
+      'M0 0C100 0 100 100 200 100',
+    )
+    expect(
+      connectorPath(createLine({ ...base, connector: { kind: 'elbow', vertical: true } })),
+    ).toBe('M0 0V50H200V100')
+  })
+
+  it("a rectangle's sites are the middles of its top, left, bottom and right sides", () => {
+    const sites = connectionSites(createShape({ x: 0, y: 0, width: 100, height: 50 }))
+    expect(sites).toEqual([
+      { x: 50, y: 0 },
+      { x: 0, y: 25 },
+      { x: 50, y: 50 },
+      { x: 100, y: 25 },
+    ])
+  })
+
+  it('glued ends follow their shapes; a deleted shape lets go', () => {
+    const a = createShape({ id: 'a', x: 0, y: 0, width: 100, height: 100 })
+    const b = createShape({ id: 'b', x: 300, y: 200, width: 100, height: 100 })
+    const line = createLine({
+      id: 'c',
+      connector: { kind: 'elbow', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+    })
+    const p = page(a, b, line)
+    routeConnectors(p)
+    expect(connectorEnds(line)).toEqual({ start: { x: 100, y: 50 }, end: { x: 300, y: 250 } })
+    // b moves up and left of a: the connector flips
+    b.x = -400
+    b.y = -300
+    routeConnectors(p)
+    expect(connectorEnds(line)).toEqual({ start: { x: 100, y: 50 }, end: { x: -400, y: -250 } })
+    expect(line.connector).toMatchObject({ flipH: true, flipV: true })
+    p.elements = [a, line]
+    routeConnectors(p)
+    expect(line.connector!.end).toBeUndefined()
+    expect(connectorEnds(line).end).toEqual({ x: -400, y: -250 })
+  })
+
+  it('an end snaps to the nearest site within reach, never to itself', () => {
+    const a = createShape({ id: 'a', x: 0, y: 0, width: 100, height: 100 })
+    const line = createLine({ id: 'c', connector: { kind: 'straight' } })
+    const p = page(a, line)
+    expect(nearestSite(p, { x: 104, y: 52 }, 12, 'c')).toMatchObject({ id: 'a', site: 3 })
+    expect(nearestSite(p, { x: 140, y: 52 }, 12, 'c')).toBeNull()
+  })
+})

@@ -30,6 +30,7 @@ import {
   moveSection as moveSectionIn,
   removeSection as removeSectionFrom,
 } from '../sections/sections'
+import { routeConnectors } from '../utils/connectors'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
@@ -38,7 +39,7 @@ export const FIT_MARGIN = 56
 export type AlignOp = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
 export type ReorderOp = 'front' | 'back' | 'forward' | 'backward'
 export type PanelId =
-  'templates' | 'elements' | 'text' | 'uploads' | 'animate' | 'layers' | 'comments'
+  'templates' | 'elements' | 'text' | 'uploads' | 'draw' | 'animate' | 'layers' | 'comments'
 
 interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
@@ -170,6 +171,9 @@ class EditorStore {
     if (!opts.noHistory && !opts.transient) this.#checkpoint()
     this.doc = produce(this.doc, (draft) => {
       fn(draft)
+      // glued connector ends follow the elements they join
+      const page = draft.pages[this.pageIndex]
+      if (page) routeConnectors(page)
       if (!opts.noHistory) draft.updatedAt = Date.now()
     })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator

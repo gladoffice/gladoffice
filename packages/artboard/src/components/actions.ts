@@ -20,6 +20,12 @@ export function designScale(): number {
   return clamp(Math.min(doc.width, doc.height) / 1080, 0.35, 3)
 }
 
+/** A new shape's side: a third of a 1080 px page's height, never past the page. */
+export function shapeSize(): number {
+  const { doc } = editor
+  return Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
+}
+
 /** Center of the part of the page currently visible on screen (page coords). */
 export function visibleCenter(): { x: number; y: number } {
   const { doc, page, zoom, pan, viewportSize } = editor

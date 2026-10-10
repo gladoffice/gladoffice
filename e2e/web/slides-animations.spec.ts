@@ -2,7 +2,15 @@
 // Emphasis and exit animations, several on one element (docs/spec/editors.md).
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
-import { closeActive, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  closeActive,
+  editor,
+  fallbackFileApis,
+  insertSlideShape,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 
 const blank = resolve(repoRoot, 'fixtures/blank/blank.pptx')
 const canvas = '[data-oab-page]:not([data-page-thumb] *)'
@@ -16,7 +24,7 @@ test('add animation lists several effects on one element', async ({ page }, test
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.locator('[data-shape="rect"]').first().click()
+  await insertSlideShape(frame, 'rect')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const panel = frame.locator('[data-animate-selection]')
   await panel.locator('[data-pick-effect="fade"]').click()
@@ -53,7 +61,7 @@ test('a motion path from the gallery saves as a PowerPoint path', async ({ page 
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.locator('[data-shape="rect"]').first().click()
+  await insertSlideShape(frame, 'rect')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const panel = frame.locator('[data-animate-selection]')
   await panel.getByRole('button', { name: 'Motion paths', exact: true }).click()

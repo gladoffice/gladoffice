@@ -4,6 +4,7 @@
 // lines, groups (flattened), links, entrance animations, transitions and speaker
 // notes. Anything it cannot write is named in the notice.
 import {
+  connectorEnds,
   cropGeometry,
   effectsOf,
   sectionRanges,
@@ -28,6 +29,7 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   addElement,
+  setElementConnection,
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
@@ -227,16 +229,26 @@ function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
   const preset = el.path ? undefined : PRESETS[el.shapeId]
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
+  // ink: a highlighter's translucency is its stroke's alpha
+  const inkStroke = el.ink && stroke ? withOpacity(stroke.slice(0, 7), el.opacity) : null
   const box = offset(el)
   const added = addElement(slide, {
     kind: preset?.kind ?? 'rect',
     offset: box,
     ...(preset?.adjustments ? { adjustments: preset.adjustments } : {}),
     ...(solid ? { fillColor: solid } : {}),
-    ...(stroke ? { stroke: { color: stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } } : {}),
+    ...(stroke
+      ? { stroke: { color: inkStroke ?? stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } }
+      : {}),
     ...(el.flipH ? { flipH: true } : {}),
     ...(el.flipV ? { flipV: true } : {}),
   })
+  // ink keeps its name, which marks it as ink when the deck comes back (import.ts)
+  if (el.ink)
+    added.anchor.originalXml = added.anchor.originalXml.replace(
+      /(<p:cNvPr id="\d+" name=")Shape /,
+      `$1${el.name === 'Highlighter' ? 'Highlighter' : 'Ink'} `,
+    )
   // freeforms first: replacing the geometry resets pending patches
   if (!preset) {
     setShapeCustomGeometry(slide, added.id, pathToCustGeom(shapeGeometry(el).d, box.cx, box.cy))
@@ -268,6 +280,7 @@ function line(slide: Slide, el: LineElement): void {
   const head = ENDS[el.startCap]
   const tail = ENDS[el.endCap]
   const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
+  if (el.connector) return connector(slide, el, color, head, tail)
   const added = addElement(slide, {
     kind: head && tail ? 'lineArrowDouble' : head || tail ? 'lineArrow' : 'line',
     // the segment runs through the middle of the element's box
@@ -287,6 +300,45 @@ function line(slide: Slide, el: LineElement): void {
     added.dirtyStroke = true
   }
   rotate(added, el.rotation)
+}
+
+/**
+ * A connector as PowerPoint's `p:cxnSp`: its box and flips, `bentConnector3` or
+ * `curvedConnector3`. A vertical one is PowerPoint's connector turned 90°, its box the
+ * page box turned back about the center.
+ */
+function connector(
+  slide: Slide,
+  el: LineElement,
+  color: string,
+  head: (typeof ENDS)[LineCap],
+  tail: (typeof ENDS)[LineCap],
+): void {
+  const c = el.connector!
+  const vertical = !!c.vertical && c.kind !== 'straight'
+  const { start, end } = connectorEnds(el)
+  const cx = el.x + el.width / 2
+  const cy = el.y + el.height / 2
+  const w = vertical ? el.height : el.width
+  const h = vertical ? el.width : el.height
+  const flipH = vertical ? start.y > end.y : !!c.flipH
+  const flipV = vertical ? start.x < end.x : !!c.flipV
+  const added = addElement(slide, {
+    kind: c.kind === 'elbow' ? 'lineBent' : c.kind === 'curved' ? 'lineCurved' : 'line',
+    offset: { x: emu(cx - w / 2), y: emu(cy - h / 2), cx: Math.max(1, emu(w)), cy: emu(h) },
+    stroke: { color, widthEmu: emu(el.strokeWidth) },
+    ...(flipH ? { flipH: true } : {}),
+    ...(flipV ? { flipV: true } : {}),
+  })
+  const ends =
+    (head ? `<a:headEnd type="${head}" w="med" len="med"/>` : '') +
+    (tail ? `<a:tailEnd type="${tail}" w="med" len="med"/>` : '')
+  if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
+  if (DASH[el.strokeStyle]) {
+    added.stroke = { ...added.stroke!, dash: DASH[el.strokeStyle] }
+    added.dirtyStroke = true
+  }
+  if (vertical) rotate(added, 90)
 }
 
 /** A group's children in page coordinates: its offset and rotation folded in. */
@@ -633,7 +685,23 @@ export async function writeElements(
       if (spid != null) written.push({ spid, el, top: top.id })
     }
   }
+  glue(opened.deck.slides[index]!, written)
   return written
+}
+
+/** Connector glue written as PowerPoint's stCxn/endCxn, to elements written alongside. */
+function glue(slide: Slide, written: Written): void {
+  const spids = new Map(written.map((w) => [w.el.id, w.spid]))
+  const ref = (end?: { id: string; site: number }) => {
+    const spid = end ? spids.get(end.id) : undefined
+    return spid != null ? { id: spid, idx: end!.site } : undefined
+  }
+  for (const w of written) {
+    const c = w.el.type === 'line' ? w.el.connector : undefined
+    if (!c?.start && !c?.end) continue
+    const engine = slide.elements.find((e) => elementSpid(e) === w.spid)
+    if (engine) setElementConnection(slide, engine.id, { start: ref(c.start), end: ref(c.end) })
+  }
 }
 
 /** Element links of written elements (the engine links top-level shapes only). */

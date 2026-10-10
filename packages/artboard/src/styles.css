@@ -49,6 +49,7 @@
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
+    --drop-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-spin: ab-spin 1s linear infinite;
@@ -1685,6 +1686,11 @@
     --tw-blur: blur(8px);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
+.gladoffice-artboard .drop-shadow-sm {
+    --tw-drop-shadow-size: drop-shadow(0 1px 2px var(--tw-drop-shadow-color, rgb(0 0 0 / 0.15)));
+    --tw-drop-shadow: drop-shadow(var(--drop-shadow-sm));
+    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+  }
 .gladoffice-artboard .grayscale {
     --tw-grayscale: grayscale(100%);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
@@ -2276,6 +2282,34 @@
 .gladoffice-artboard .oab-handle:hover {
   transform: scale(1.18);
   background: var(--ab-accent-tint);
+}
+
+.gladoffice-artboard .oab-ink-preview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.gladoffice-artboard .oab-connector-end {
+  position: absolute;
+  cursor: move;
+}
+
+/* a glued end: filled, as PowerPoint marks it */
+.gladoffice-artboard .oab-connector-end.glued {
+  background: var(--ab-accent);
+}
+
+/* the connection site a dragged connector end will glue to */
+.gladoffice-artboard .oab-glue-site {
+  position: absolute;
+  border: 2px solid var(--ab-accent);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .gladoffice-artboard .oab-media-icon {

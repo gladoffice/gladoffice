@@ -57,6 +57,7 @@
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
+    stroke-linecap={el.ink ? 'round' : undefined}
     stroke-linejoin="round"
   />
 </svg>

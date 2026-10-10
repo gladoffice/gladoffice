@@ -235,6 +235,32 @@ const BORDER_SIDES = ['top', 'right', 'bottom', 'left'] as const
 /** A table's cells, repaired rather than rejected: bad values go, a short row is filled. */
 const TABLE_STYLE_IDS = new Set(Object.keys(TABLE_STYLES))
 
+/** a connector from a file: its kind, flags and glued ends, nothing else */
+function validConnector(c: unknown): boolean {
+  if (!c || typeof c !== 'object') return false
+  const o = c as Record<string, unknown>
+  const end = (e: unknown) => {
+    if (e === undefined) return true
+    const v = e as { id?: unknown; site?: unknown } | null
+    return (
+      !!v &&
+      typeof v.id === 'string' &&
+      Number.isInteger(v.site) &&
+      (v.site as number) >= 0 &&
+      (v.site as number) < 64
+    )
+  }
+  const flag = (v: unknown) => v === undefined || typeof v === 'boolean'
+  return (
+    ['straight', 'elbow', 'curved'].includes(o.kind as string) &&
+    flag(o.vertical) &&
+    flag(o.flipH) &&
+    flag(o.flipV) &&
+    end(o.start) &&
+    end(o.end)
+  )
+}
+
 function sanitizeTable(t: TableElement) {
   if (!isFiniteNumber(t.padding) || t.padding < 0) t.padding = 10
   if (typeof t.borderColor !== 'string' || !COLOR.test(t.borderColor)) t.borderColor = '#9aa1ad'
@@ -432,7 +458,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
           delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
+        if (el.ink !== undefined && el.ink !== true) delete el.ink
       }
+      if (el.type === 'line' && el.connector !== undefined && !validConnector(el.connector))
+        delete el.connector
       if (el.type === 'group') visit(el.children)
     }
   }

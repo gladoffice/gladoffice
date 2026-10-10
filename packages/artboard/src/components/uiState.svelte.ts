@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import type { Pen } from '../utils/ink'
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
 type EditorDialog =
@@ -40,6 +41,10 @@ class UiState {
   find = $state<'find' | 'replace' | null>(null)
   /** Format Painter: the next click (`once`) or every click (`sticky`) takes the copied style */
   painter = $state<'once' | 'sticky' | null>(null)
+  /** Insert › Shapes in a presentation: the shape the next drag on the slide draws */
+  drawShape = $state<string | null>(null)
+  /** Draw tab: the pen or highlighter drawing on the canvas, or the eraser */
+  pen = $state<Pen | 'eraser' | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 

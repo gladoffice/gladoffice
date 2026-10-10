@@ -383,6 +383,8 @@ export interface ShapeElement extends ElementBase, Effects {
    * stretches with the box and overrides `shapeId` (PowerPoint presets, freeforms) */
   path?: string
   fillRule?: 'evenodd'
+  /** a pen or highlighter stroke from the Draw tab: the eraser removes it (utils/ink.ts) */
+  ink?: boolean
   fill: Fill
   stroke?: string
   strokeWidth: number
@@ -395,8 +397,31 @@ export interface ShapeElement extends ElementBase, Effects {
 
 export type LineCap = 'none' | 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
 
+/** A connector end glued to an element: its id and connection site (`connectionSites`). */
+export interface ConnectorEnd {
+  id: string
+  site: number
+}
+
+/**
+ * PowerPoint's connector: the line runs from the box's top left to its bottom right
+ * (flipped: from the other corners), straight, elbow or curved; glued ends follow their
+ * elements (utils/connectors.ts).
+ */
+export interface Connector {
+  kind: 'straight' | 'elbow' | 'curved'
+  /** an elbow or curve that leaves and arrives vertically (PowerPoint: turned 90°) */
+  vertical?: boolean
+  flipH?: boolean
+  flipV?: boolean
+  start?: ConnectorEnd
+  end?: ConnectorEnd
+}
+
 export interface LineElement extends ElementBase {
   type: 'line'
+  /** a connector, drawn between its box's corners; otherwise (below) a plain line */
+  connector?: Connector
   /** the segment runs horizontally through the box center; rotate to angle it */
   stroke: string
   strokeWidth: number
