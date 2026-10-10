@@ -128,8 +128,14 @@ function decodeGlyphs(
       requireMtx(contours === -1)
       bbox = Array.from({ length: 4 }, () => input.i16())
     }
-    // A zero-contour CTF record consists only of its contour count (and optional box).
-    if (contours === 0) continue
+    // Bare empty records have no glyph bytes; an explicit box still carries metrics.
+    if (contours === 0) {
+      if (bbox) {
+        glyf.i16(0)
+        for (const value of bbox) glyf.i16(value)
+      }
+      continue
+    }
     if (contours < 0) {
       glyf.i16(-1)
       for (const value of bbox!) glyf.i16(value)

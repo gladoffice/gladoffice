@@ -25,7 +25,9 @@ specifications define the reconstructed output.
   and distance is measured from the end of the source phrase.
 - Rebuild the CTF `glyf` and `loca` tables, including empty, simple, explicit-box
   and composite glyphs, all 128 coordinate triplets, initial PUSH values, Hop3/Hop4
-  values and the separate instruction stream.
+  values and the separate instruction stream. A zero-contour record with an
+  explicit bounding box retains its ten-byte TrueType glyph header; only a bare
+  zero-contour record becomes an empty `loca` interval.
 - Decode the transformed `cvt `, `hdmx` and `VDMX` tables rather than passing their
   compressed representation into the output font.
 - Preserve other table contents, rebuild aligned sfnt directory offsets, table
@@ -62,7 +64,7 @@ Fixtures are built in tests from byte arrays and a test-only LZCOMP encoder.
 
 ## Verification status
 
-The version-3 decoder is implemented. Nineteen generated-fixture tests cover the
+The version-3 decoder is implemented. Twenty generated-fixture tests cover the
 acceptance cases, all 128 triplet flags, signed push values, composite transforms,
 malformed hop references, all truncated MTX prefixes, invalid block offsets,
 auxiliary-table fallbacks, overlapping compact CVT encodings, cyclic composites

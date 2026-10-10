@@ -380,3 +380,13 @@ it('MTX accepts full-byte cvt deltas across overlapping compact ranges', () => {
   expect(output).not.toBeNull()
   expect(table(output, 'cvt ')).toEqual(new FontBytes().word(493, 238, 2397).finish())
 })
+
+it('MTX preserves explicit bounding boxes on zero-contour glyphs', () => {
+  const empty = new FontBytes().word(0).finish()
+  const explicit = new FontBytes().word(0x7fff, 0, -10, -20, 30, 40).finish()
+  const output = decodeMtx(mtx(ctf([empty, explicit, empty])))!
+  expect(output).not.toBeNull()
+  expect(table(output, 'glyf')).toEqual(new FontBytes().word(0, -10, -20, 30, 40).finish())
+  expect(table(output, 'loca')).toEqual(new FontBytes().long(0).long(0).long(10).long(10).finish())
+  expect(sum32(output)).toBe(0xb1b0afba)
+})
