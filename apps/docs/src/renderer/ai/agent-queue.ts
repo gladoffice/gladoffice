@@ -7,10 +7,10 @@ import {
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type {
-  AgentPanelEditQueuePort,
-  AgentPanelEditQueueSnapshot,
-  AgentPanelPreparedBatch,
-} from '../../../../../packages/ai-web/src/agent-panel-queue'
+  AgentEditQueuePort as AgentPanelEditQueuePort,
+  AgentEditQueueSnapshot as AgentPanelEditQueueSnapshot,
+  AgentEditQueueBatch as AgentPanelPreparedBatch,
+} from '@gladoffice/platform'
 import type { createDocsAgentSurface } from './agent-surface'
 
 export interface DocsAgentQueueOptions {

@@ -593,6 +593,13 @@ export async function mountEditor(
       get agent() {
         return agent?.surface
       },
+      // The shell dock drives this editor-owned queue across the tab channel.
+      get agentQueue() {
+        return agent?.queue
+      },
+      releaseAgentSelection(selectionId) {
+        if (!disposed) agent?.releaseSelection(selectionId)
+      },
       save(options?: { background?: boolean }) {
         return enqueue(() => captureCurrent(options?.background))
       },

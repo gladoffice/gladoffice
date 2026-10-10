@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
 import type { AgentPanelStrings } from './agent-panel-strings'
+import {
+  agentAttachmentEnglish,
+  attachmentErrorMessage,
+  type AgentAttachmentStrings,
+} from './agent-attachments-strings'
+import type { AgentAttachmentErrorCode } from './agent-attachments'
 import type { AgentPanelQueueStrings } from './agent-panel-queue-strings'
 import type {
   AgentPanelEditQueuePort,
@@ -32,6 +38,10 @@ export interface AgentPanelModelOptions {
   editQueue?: { port: AgentPanelEditQueuePort; confirmClear?: (count: number) => Promise<boolean> }
   /** Registers explicit local files with the host's trusted attachment resolver. */
   prepareAttachments?: (files: readonly File[]) => Promise<readonly AgentSessionAttachment[]>
+  /** Tell the editor to drop a captured selection the composer no longer holds. */
+  releaseSelection?: (selectionId: string) => void
+  /** The session's opt-in to on-device text recognition for attachments; off at first. */
+  ocr?: { set(enabled: boolean): void }
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -52,11 +62,18 @@ export interface AgentPanelSnapshot {
   queueCanceled: boolean
   queueError: boolean
   canClearQueue: boolean
+  /** The host offers on-device OCR for attachments. */
+  canOcr: boolean
+  ocrEnabled: boolean
+  /** Why the last attachment failed, when it was a registry refusal. */
+  attachmentError: AgentAttachmentErrorCode | null
 }
 export interface AgentPanelProps {
   model: AgentPanelModel
   strings: AgentPanelStrings
   queueStrings: AgentPanelQueueStrings
+  /** Localized attachment reasons and the OCR toggle label; English when absent. */
+  attachmentStrings?: AgentAttachmentStrings
   lang: string
   theme: 'light' | 'dark'
   presets?: readonly AgentPanelPreset[]
@@ -96,6 +113,9 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     queueCanceled: false,
     queueError: false,
     canClearQueue: !!options.editQueue?.confirmClear,
+    canOcr: !!options.ocr,
+    ocrEnabled: false,
+    attachmentError: null,
   }
   const listeners = new Set<(snapshot: AgentPanelSnapshot) => void>()
   let actionGeneration = 0
@@ -172,6 +192,15 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   const unsubscribeQueue = options.editQueue?.port.subscribe((snapshot) => {
     emit({ editQueue: snapshot })
   })
+  const release = (items: readonly AgentPanelQueueItem[]) => {
+    for (const item of items) {
+      try {
+        options.releaseSelection?.(item.selectionId)
+      } catch {
+        /* The editor bounds its own capture map. */
+      }
+    }
+  }
   const queueBlocked = () =>
     state.disposed ||
     state.submitting ||
@@ -223,6 +252,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     },
     removeQueued(id: string) {
       if (state.submitting || agentPanelBusy(state.session.status)) return
+      release(state.queue.filter((item) => item.id === id))
       emit({
         queue: state.queue.filter((item) => item.id !== id),
         activeId: state.activeId === id ? null : state.activeId,
@@ -242,6 +272,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         .map(cloneAttachment)
       emit({ attachments: [...state.attachments, ...added], notice: null })
     },
+    /** Explicit user choice; sampled by the host's registry at registration and Send. */
+    setOcr(enabled: boolean) {
+      if (state.disposed || !options.ocr) return
+      options.ocr.set(enabled)
+      emit({ ocrEnabled: enabled, attachmentError: null })
+    },
     removeAttachment(id: string) {
       attachmentVersion++
       emit({ attachments: state.attachments.filter((item) => item.id !== id) })
@@ -256,12 +292,19 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       )
         return
       const task = ++attachmentTask
-      emit({ preparingAttachments: true, notice: null })
+      emit({ preparingAttachments: true, notice: null, attachmentError: null })
       try {
         const attachments = await options.prepareAttachments(files)
         if (!state.disposed && task === attachmentTask) model.addAttachments(attachments)
-      } catch {
-        if (!state.disposed && task === attachmentTask) emit({ notice: 'attachmentFailed' })
+      } catch (error) {
+        if (!state.disposed && task === attachmentTask)
+          emit({
+            notice: 'attachmentFailed',
+            attachmentError:
+              attachmentErrorMessage(error, agentAttachmentEnglish) !== null
+                ? ((error as { code: AgentAttachmentErrorCode }).code ?? null)
+                : null,
+          })
       } finally {
         if (!state.disposed && task === attachmentTask) emit({ preparingAttachments: false })
       }
@@ -470,6 +513,30 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         activeId: lastSelection?.id ?? null,
         notice: null,
       })
+    },
+    /**
+     * Start a new conversation: stop an active run, clear the session, then release the
+     * composer's captured selections. The unsent draft and attachments are kept.
+     */
+    async newChat(): Promise<boolean> {
+      if (state.disposed) return false
+      actionGeneration++
+      if (state.queuePreparing) emit({ queueCanceled: true })
+      try {
+        if (['preparing', 'running', 'stopping'].includes(state.session.status))
+          await session.stop()
+        if (state.disposed || !(await session.clear())) return false
+      } catch {
+        emit({ notice: 'actionFailed' })
+        return false
+      }
+      if (state.disposed) return true
+      const queued = state.queue
+      lastRequest = null
+      lastSelection = null
+      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null })
+      release(queued)
+      return true
     },
     async deactivate() {
       actionGeneration++

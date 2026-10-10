@@ -107,6 +107,24 @@ browser narrow/RTL geometry, focus with an editor iframe, active-tab shell
 integration, production build and full language matrices are separate required
 checks. No unrun browser gate or production mount is implied by isolated tests.
 
+### New chat and released selections
+
+`createAgentPanelModel` accepts an optional trusted `releaseSelection(selectionId)`
+port. The model calls it when the user removes a captured selection chip, and on
+`newChat()` for every chip still queued. A selection consumed by an accepted Send is
+not released, since "Use last prompt" can restore it.
+
+`model.newChat()` invalidates pending batch preparation, stops an active run and
+waits for its settlement, then calls `session.clear()`; once that succeeds it
+forgets the last request and drops and releases the selection chips. The unsent draft and its attachments are kept,
+and the editor-owned batch queue is untouched. It returns `false` and keeps the
+conversation when the session refuses to clear (an indeterminate outcome). The host
+abandons any editor-side long write before calling it. The New chat control is the
+host's (the shell dock footer); the panel adds no label for it.
+
+- `newChat stops the run, releases queued selections and clears the session`
+- `removing a selection chip releases its capture`
+
 ### Lazy locale port
 
 `createAgentPanelLocale()` starts with English and exposes `snapshot`, `subscribe`

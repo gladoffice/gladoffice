@@ -141,3 +141,73 @@ it('writer liveness extends only the pending write_document acknowledgement', as
     await mount.dispose()
   }
 })
+
+it('workspace mount exposes a remote edit queue only when the editor announces one', async () => {
+  const sent: ShellToEditor[] = []
+  const queues: unknown[] = []
+  const options = (sessionId: string) => ({
+    sessionId,
+    send: (message: ShellToEditor) => sent.push(structuredClone(message)),
+    alive: () => true,
+    sourceEpoch: () => 1,
+    adopt: () => {
+      throw new Error('unused')
+    },
+    changed: () => {},
+    launch: () => {},
+  })
+  const plain = createWorkspaceAgentMount(options('plain'))
+  plain.receive({ type: 'agent-ready', sessionId: 'plain', available: true })
+  expect(plain.editQueue).toBeUndefined()
+  const mount = createWorkspaceAgentMount({
+    ...options('docs'),
+    changed: () => queues.push(mount.editQueue),
+  })
+  mount.receive({ type: 'agent-ready', sessionId: 'docs', available: true, queue: true })
+  // The port exists before the session so the dock's model is created with it.
+  expect(mount.editQueue).toBeDefined()
+  await vi.waitFor(() => expect(queues).toHaveLength(1))
+  expect(queues[0]).toBe(mount.editQueue)
+  expect(
+    mount.receive({
+      type: 'agent-queue-event',
+      sessionId: 'docs',
+      kind: 'snapshot',
+      snapshot: {
+        items: [{ id: 'q1', summary: 'Intro', instruction: 'Shorten', live: true }],
+        maxItems: 10,
+        maxInstructionLength: 500,
+      },
+    }),
+  ).toBe(true)
+  expect(mount.editQueue!.snapshot.items).toHaveLength(1)
+  const locating = mount.editQueue!.locate('q1')
+  const request = sent.at(-1) as Extract<ShellToEditor, { type: 'agent-queue-request' }>
+  expect(request).toMatchObject({
+    type: 'agent-queue-request',
+    sessionId: 'docs',
+    action: 'locate',
+  })
+  mount.receive({
+    type: 'agent-queue-event',
+    sessionId: 'docs',
+    kind: 'reply',
+    requestId: request.requestId,
+    ok: true,
+  })
+  await locating
+  mount.releaseSelection('sel-1')
+  expect(sent.at(-1)).toEqual({
+    type: 'agent-selection-release',
+    sessionId: 'docs',
+    selectionId: 'sel-1',
+  })
+  // Disposal fails pending queue work instead of leaving it open.
+  const clearing = mount.editQueue!.clear()
+  await mount.dispose()
+  await expect(clearing).rejects.toThrow()
+  const count = sent.length
+  mount.releaseSelection('sel-2')
+  expect(sent).toHaveLength(count)
+  await plain.dispose()
+})

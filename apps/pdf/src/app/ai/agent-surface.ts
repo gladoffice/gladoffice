@@ -67,6 +67,8 @@ export interface PdfAgentSelection {
 }
 export interface PdfAgentSurface extends AgentSurface {
   captureSelection(selection: PdfAgentSelection): Reply<{ selectionId: string }>;
+  /** Drop a capture the shell no longer holds; unknown IDs are ignored. */
+  releaseSelection(selectionId: string): void;
   reconcileUndo(request: UndoRequest): Promise<Reply<UndoResult>>;
   dispose(): void;
 }
@@ -851,6 +853,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions): PdfAgent
   }
 
   const surface: PdfAgentSurface = {
+    releaseSelection(selectionId) {
+      selections.delete(selectionId);
+    },
     captureSelection(selection) {
       try {
         checkDocument();

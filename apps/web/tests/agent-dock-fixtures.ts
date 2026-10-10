@@ -69,6 +69,11 @@ export function fakeSession(sessionId: string) {
     reconcile: vi.fn(async () => {}),
     deactivate: vi.fn(async () => {}),
     dispose: vi.fn(async () => {}),
+    clear: vi.fn<AgentSession['clear']>(async () => {
+      if (snapshot.status !== 'idle') return false
+      emit({ messages: [], displayMessages: [], text: '', tools: [], error: null, context: null })
+      return true
+    }),
   }
   return {
     session: session as unknown as AgentSession & typeof session,

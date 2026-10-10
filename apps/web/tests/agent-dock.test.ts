@@ -6,12 +6,44 @@ import { createAgentPanelModel } from '@gladoffice/ai-web/agent-panel'
 import { createAgentPanelLauncher } from '@gladoffice/ai-web/agent-panel-launch'
 import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { createAgentDockController, type AgentDockSource } from '../src/agent-dock'
+import type { AgentEditQueuePort, AgentEditQueueSnapshot } from '@gladoffice/platform'
 import { fakeSession } from './agent-dock-fixtures'
 
-function setup() {
+function fakeQueue() {
+  let snapshot: AgentEditQueueSnapshot = {
+    items: [{ id: 'q1', summary: 'Intro', instruction: 'Shorten', live: true }],
+    maxItems: 10,
+    maxInstructionLength: 500,
+  }
+  const listeners = new Set<(value: AgentEditQueueSnapshot) => void>()
+  const port = {
+    get snapshot() {
+      return snapshot
+    },
+    subscribe(listener: (value: AgentEditQueueSnapshot) => void) {
+      listeners.add(listener)
+      listener(snapshot)
+      return () => listeners.delete(listener)
+    },
+    locate: vi.fn(),
+    editInstruction: vi.fn(),
+    remove: vi.fn(),
+    clear: vi.fn(() => {
+      snapshot = { ...snapshot, items: [] }
+      for (const listener of listeners) listener(snapshot)
+    }),
+    prepareBatch: vi.fn(async () => null),
+    consume: vi.fn(),
+    releaseBatch: vi.fn(),
+  } satisfies AgentEditQueuePort
+  return port
+}
+
+function setup(confirmClear?: (count: number) => Promise<boolean>) {
   const open = vi.fn<(tabId: string) => void>()
   const createLauncher = vi.fn(createAgentPanelLauncher)
   const controller = createAgentDockController({
+    ...(confirmClear ? { confirmClear } : {}),
     createModel: createAgentPanelModel,
     createLauncher,
     resolvePreset: (kind, id) =>
@@ -103,6 +135,22 @@ describe('agent dock controller', () => {
     expect(a.session.send).not.toHaveBeenCalled()
   })
 
+  it('a launch on an unchanged source inspects the editor once', async () => {
+    const { controller, createLauncher } = setup()
+    const a = fakeSession('s-a')
+    controller.sync([source('a', a.session)], 'a')
+    await controller.launch('a', compose('s-a', 'r1', 'sel-1'))
+    a.session.inspect.mockClear()
+    controller.model('a')!.removeQueued('r1')
+    expect(await controller.launch('a', compose('s-a', 'r2', 'sel-2'))).toEqual({
+      ok: true,
+      value: { kind: 'composed' },
+    })
+    expect(a.session.inspect).toHaveBeenCalledTimes(1)
+    expect(a.session.inspect).toHaveBeenCalledWith({ selectionId: 'sel-2' })
+    expect(createLauncher).toHaveBeenCalledTimes(1)
+  })
+
   it('launch failures leave the composer untouched and are reported once', async () => {
     const { controller, open } = setup()
     const a = fakeSession('s-a')
@@ -180,6 +228,98 @@ describe('agent dock controller', () => {
     )
     expect(controller.model('b')!.snapshot.canAttach).toBe(false)
     expect(a.session.send).not.toHaveBeenCalled()
+  })
+
+  it('a failed launch releases its captured selection', async () => {
+    const { controller } = setup()
+    const a = fakeSession('s-a')
+    const releaseSelection = vi.fn()
+    controller.sync([source('a', a.session, { releaseSelection })], 'a')
+    a.failInspect(true)
+    expect((await controller.launch('a', compose('s-a', 'r1', 'sel-1'))).ok).toBe(false)
+    expect(releaseSelection).toHaveBeenCalledExactlyOnceWith('sel-1')
+    // A composed launch keeps its capture in the composer, unreleased.
+    a.failInspect(false)
+    expect((await controller.launch('a', compose('s-a', 'r2', 'sel-2'))).ok).toBe(true)
+    expect(releaseSelection).toHaveBeenCalledTimes(1)
+    // Removing the chip releases it.
+    controller.model('a')!.removeQueued('r2')
+    expect(releaseSelection).toHaveBeenLastCalledWith('sel-2')
+  })
+
+  it('New chat abandons the writer, releases queued selections and clears the session', async () => {
+    const { controller } = setup()
+    const a = fakeSession('s-a')
+    const order: string[] = []
+    const releaseSelection = vi.fn((id: string) => order.push(`release:${id}`))
+    const abandonWriter = vi.fn(() => order.push('abandon'))
+    a.session.clear.mockImplementation(async () => {
+      order.push('clear')
+      a.emit({ messages: [] })
+      return true
+    })
+    controller.sync([source('a', a.session, { releaseSelection, abandonWriter })], 'a')
+    await controller.launch('a', compose('s-a', 'r1', 'sel-1'))
+    a.emit({ messages: [{ role: 'user', text: 'Earlier' }] })
+    const model = controller.model('a')!
+    model.setDraft('Keep this draft')
+    expect(await controller.newChat('a')).toBe(true)
+    expect(order).toEqual(['abandon', 'clear', 'release:sel-1'])
+    expect(model.snapshot.session.messages).toEqual([])
+    expect(model.snapshot.queue).toEqual([])
+    expect(model.snapshot.draft).toBe('Keep this draft')
+    expect(a.session.send).not.toHaveBeenCalled()
+    expect(await controller.newChat('missing')).toBe(false)
+  })
+
+  it("a Docs tab's model drives the remote edit queue and confirms Clear", async () => {
+    const answers = [false, true]
+    const confirmClear = vi.fn(async () => answers.shift()!)
+    const { controller } = setup(confirmClear)
+    const a = fakeSession('s-a')
+    const editQueue = fakeQueue()
+    controller.sync([source('a', a.session, { editQueue })], 'a')
+    const model = controller.model('a')!
+    expect(model.snapshot.editQueue?.items.map((item) => item.id)).toEqual(['q1'])
+    expect(model.snapshot.canClearQueue).toBe(true)
+    await model.locateEditQueue('q1')
+    expect(editQueue.locate).toHaveBeenCalledWith('q1')
+    await model.clearEditQueue()
+    expect(confirmClear).toHaveBeenCalledWith(1)
+    expect(editQueue.clear).not.toHaveBeenCalled()
+    await model.clearEditQueue()
+    expect(editQueue.clear).toHaveBeenCalledOnce()
+    expect(model.snapshot.editQueue?.items).toEqual([])
+    // Tabs without an editor queue get none.
+    const b = fakeSession('s-b')
+    controller.sync([source('a', a.session, { editQueue }), source('b', b.session)], 'b')
+    expect(controller.model('b')!.snapshot.editQueue).toBeNull()
+  })
+
+  it('the OCR toggle reaches only its own tab session', () => {
+    const { controller } = setup()
+    const a = fakeSession('s-a')
+    const b = fakeSession('s-b')
+    const setA = vi.fn()
+    const setB = vi.fn()
+    const registry = (id: string) => createAgentAttachmentRegistry(id)
+    controller.sync(
+      [
+        source('a', a.session, { attachments: registry('s-a'), setOcr: setA }),
+        source('b', b.session, { attachments: registry('s-b'), setOcr: setB }),
+        source('c', fakeSession('s-c').session),
+      ],
+      'a',
+    )
+    const model = controller.model('a')!
+    expect(model.snapshot.canOcr).toBe(true)
+    expect(model.snapshot.ocrEnabled).toBe(false)
+    model.setOcr(true)
+    expect(setA).toHaveBeenCalledExactlyOnceWith(true)
+    expect(setB).not.toHaveBeenCalled()
+    expect(controller.model('b')!.snapshot.ocrEnabled).toBe(false)
+    // Without an attachment registry there is nothing to recognize.
+    expect(controller.model('c')!.snapshot.canOcr).toBe(false)
   })
 
   it('dispose releases every model', () => {
