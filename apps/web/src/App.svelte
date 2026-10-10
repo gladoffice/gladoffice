@@ -12,7 +12,7 @@
     saveTab,
     activate,
   } from './lib/workspace.svelte'
-  import { readHashRoute } from './file-kind'
+  import { messageForError, readHashRoute } from './file-kind'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
   import EditorPanel from './components/EditorPanel.svelte'
@@ -22,6 +22,20 @@
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
   import { ui } from './lib/ui.svelte'
+  import { notify } from './lib/notices.svelte'
+  import type { Component } from 'svelte'
+
+  // The dock and the AI client load only once a provider is configured, and stay.
+  let AgentDock = $state<Component<{ onAiSettings(): void }>>()
+  let dockLoading = false
+  $effect(() => {
+    if (!ai.available || AgentDock || dockLoading) return
+    dockLoading = true
+    import('./components/AgentDock.svelte')
+      .then((module) => (AgentDock = module.default))
+      .catch((error) => notify(t('agentDockLoadFailed', { error: messageForError(error) }), true))
+      .finally(() => (dockLoading = false))
+  })
 
   $effect(() => {
     const tab = activeTab()
@@ -68,14 +82,28 @@
 />
 
 <Header onAiSettings={() => (ui.aiOpen = true)} />
-<main id="panels">
-  <Home />
-  {#each workspace.tabs as tab (tab.id)}
-    <EditorPanel {tab} />
-  {/each}
-</main>
+<div class="workspace-body">
+  <main id="panels">
+    <Home />
+    {#each workspace.tabs as tab (tab.id)}
+      <EditorPanel {tab} />
+    {/each}
+  </main>
+  {#if AgentDock}<AgentDock onAiSettings={() => (ui.aiOpen = true)} />{/if}
+</div>
 <Notices />
 <DropOverlay />
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
+
+<style>
+  .workspace-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .workspace-body > :global(#panels) {
+    min-width: 0;
+  }
+</style>

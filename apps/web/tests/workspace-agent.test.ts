@@ -161,6 +161,24 @@ it('workspace mounts mint identities and expose real isolated sessions without p
   expect(fetch).not.toHaveBeenCalled()
 })
 
+it('workspace sessions get their own trusted attachment registry', async () => {
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  await workspace.mountInPage(a, document.createElement('div'), loader())
+  await workspace.mountInPage(b, document.createElement('div'), loader())
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  const registry = a.agentMount!.attachments!
+  expect(registry.sessionId).toBe(a.agentSessionId)
+  expect(b.agentMount!.attachments).not.toBe(registry)
+  const [file] = registry.register([new File(['notes'], 'notes.txt', { type: 'text/plain' })])
+  expect(file.name).toBe('notes.txt')
+  // The session owns the registry: disposing the tab closes it.
+  await workspace.closeTab(a)
+  expect(() => registry.register([new File(['x'], 'x.txt', { type: 'text/plain' })])).toThrow()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
 it('workspace forwards authoritative epochs independently from UI availability', async () => {
   const tab = workspace.createTab('code')
   await workspace.mountInPage(tab, document.createElement('div'), loader())

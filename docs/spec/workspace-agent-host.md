@@ -51,6 +51,7 @@ Acceptance names:
 - `host output undo preflights all targets before removing any and replays one commit`
 - `workspace output adoption never saves exports recents or recovery`
 - `iframe host transport validates identity and retains indeterminate lost acknowledgements`
+- `workspace sessions get their own trusted attachment registry`
 
 Focused mock-provider and actual workspace lifecycle tests establish these shell
 boundaries. They do not establish actual PDF/Docs operations, production visual

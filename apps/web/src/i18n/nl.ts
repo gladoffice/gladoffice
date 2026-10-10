@@ -186,4 +186,10 @@ export default {
   compat_text: 'verticale tekst of tekstkolommen',
   compat_animation: 'animaties voor nadruk, uitgang en bewegingspad',
   compat_morph: 'de Morph-overgang',
+  agentDock: 'AI assistant', // i18n: untranslated
+  agentDockOpen: 'Open AI assistant', // i18n: untranslated
+  agentDockClose: 'Close AI assistant', // i18n: untranslated
+  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
+  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
+  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
 } satisfies ShellStrings

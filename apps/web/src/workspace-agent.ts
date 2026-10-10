@@ -3,6 +3,7 @@ import { createAgentRpcClient } from '@gladoffice/platform'
 import type { AgentHostPort, AgentLaunchRequest, AgentSurface } from '@gladoffice/platform'
 import { getAgentAccess, onAgentAccessChange } from '@gladoffice/ai-web/settings'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { createAgentOutputHost, type AgentOutputHostOptions } from './agent-output-host'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
@@ -12,6 +13,8 @@ export interface WorkspaceAgentMount {
   readonly host: AgentHostPort
   readonly surface: AgentSurface
   readonly session: AgentSession | undefined
+  /** The session's trusted registry for user-picked local files; closed with the session. */
+  readonly attachments: AgentAttachmentRegistry | undefined
   receive(message: EditorToShell): boolean
   deactivate(): Promise<void>
   dispose(): Promise<void>
@@ -26,6 +29,7 @@ export function createWorkspaceAgentMount(
   let disposed = false,
     ready = false
   let session: AgentSession | undefined
+  let attachments: AgentAttachmentRegistry | undefined
   let loading: Promise<void> | undefined
   let closing: Promise<void> | undefined
   const client = createAgentRpcClient({ sessionId: options.sessionId, send: options.send })
@@ -46,10 +50,18 @@ export function createWorkspaceAgentMount(
   const unsubscribe = onAgentAccessChange(syncAccess)
   function createSession() {
     if (loading || session || disposed || !ready) return
-    loading = import('@gladoffice/ai-web/agent-session')
-      .then(({ createAgentSession }) => {
+    loading = Promise.all([
+      import('@gladoffice/ai-web/agent-session'),
+      import('@gladoffice/ai-web/agent-attachments'),
+    ])
+      .then(([{ createAgentSession }, { createAgentAttachmentRegistry }]) => {
         if (disposed || !options.alive() || !ready) return
-        session = createAgentSession({ sessionId: options.sessionId, surface: output.surface })
+        attachments = createAgentAttachmentRegistry(options.sessionId)
+        session = createAgentSession({
+          sessionId: options.sessionId,
+          surface: output.surface,
+          attachments,
+        })
         options.changed(session)
       })
       .catch(() => {
@@ -65,6 +77,9 @@ export function createWorkspaceAgentMount(
     surface: output.surface,
     get session() {
       return session
+    },
+    get attachments() {
+      return attachments
     },
     receive(message) {
       if (client.receive(message) || server.receive(message)) return true

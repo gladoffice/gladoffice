@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reactive stand-ins for the shell modules the dock reads.
+import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { AgentLaunchRequest } from '@gladoffice/platform'
+
+export class FakeTab {
+  agentSession = $state<AgentSession | undefined>()
+  agentLaunch = $state<AgentLaunchRequest | undefined>()
+  mounted = $state(true)
+  agentMount: { attachments?: unknown } | undefined = undefined
+  constructor(
+    readonly id: string,
+    readonly kind: string,
+    readonly agentSessionId: string,
+  ) {}
+}
+export const workspace = $state<{ tabs: FakeTab[]; active: string }>({ tabs: [], active: 'home' })
+export const ai = $state({ available: true })
+export const activeTab = () => workspace.tabs.find((tab) => tab.id === workspace.active)
+export const lang = $state({ current: 'en' })
+export const theme = $state({ effective: 'light' as 'light' | 'dark' })

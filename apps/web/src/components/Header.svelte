@@ -6,7 +6,8 @@
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import { notify } from '../lib/notices.svelte'
   import { messageForError } from '../file-kind'
-  import { workspace, activate, closeTab, type Tab } from '../lib/workspace.svelte'
+  import { workspace, ai, activate, activeTab, closeTab, type Tab } from '../lib/workspace.svelte'
+  import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import LanguageMenu from './LanguageMenu.svelte'
 
   let { onAiSettings }: { onAiSettings(): void } = $props()
@@ -100,6 +101,28 @@
       title={t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark')}
       onclick={toggle}>{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
     >
+    {#if activeTab() && (ai.available || agentDock.open)}
+      <button
+        class="icon-button"
+        id="agent-dock-button"
+        aria-label={t('agentDock')}
+        aria-pressed={agentDock.open}
+        aria-controls="agent-dock"
+        title={t(agentDock.open ? 'agentDockClose' : 'agentDockOpen')}
+        onclick={toggleAgentDock}
+        ><svg
+          class="icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          ><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg
+        ></button
+      >
+    {/if}
     <button
       class="icon-button"
       id="ai-button"

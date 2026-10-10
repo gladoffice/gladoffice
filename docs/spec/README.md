@@ -13,7 +13,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | Spec                               | Covers                                                            |
 | ---------------------------------- | ----------------------------------------------------------------- |
 | [architecture.md](architecture.md) | Repository layout, editor contract, build, hosting, packaging     |
-| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, settings     |
+| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, agent dock   |
 | [editors.md](editors.md)           | Each editor category: scope, sources, acceptance                  |
 | [i18n.md](i18n.md)                 | Languages, live switching, glossary, translation process          |
 | [ai.md](ai.md)                     | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
