@@ -151,6 +151,24 @@ describe('independent loop and playback options', () => {
 })
 
 describe('media timing when saving onto the original package', () => {
+  it('a timing rebuild keeps loops from a whitespace-normalized root', async () => {
+    const media = clip()
+    media.loop = true
+    const shape = entrance()
+    delete shape.animation
+    const opened = await openPptx((await exportPptx(deck(media, shape))).bytes)
+    const slide = opened.deck.slides[0]!
+    slide.bodySuffix = slide.bodySuffix.replace('nodeType="tmRoot"', 'nodeType=" tmRoot "')
+    slide.structureDirty = true
+    const { doc, base } = await load(await savePptx(opened))
+    doc.pages[0]!.elements[1]!.animation = entrance().animation
+    const { bytes } = await savePptxOnto(doc, base)
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages[0]!.elements[0]).toMatchObject({ loop: true })
+    expect(back.pages[0]!.elements[1]!.animation).toEqual(entrance().animation)
+    await schema(bytes)
+  })
+
   it('an untouched media slide saves every original part byte-identically', async () => {
     const media = clip()
     media.loop = true

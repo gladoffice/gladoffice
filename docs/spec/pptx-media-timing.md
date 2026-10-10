@@ -22,8 +22,9 @@ Task 4 extends `packages/pptx-artboard`; the upstream engines stay unchanged.
 - A new media node lives beside the main sequence inside the timing root's
   `p:childTnLst`. Allocate its `p:cTn` ID above all existing time-node IDs.
 - Timing patches target only the matching media node and preserve unrelated
-  animation XML. When the engine rewrites the main sequence, it must retain
-  media nodes, including loops on clips without any animation.
+  animation XML. Preserve loop metadata around main-sequence rewrites, including
+  when the engine rebuilds an unfamiliar timing root from scratch. This also
+  covers looping clips without any animation.
 - Import reads only `repeatCount="indefinite"` as the boolean loop option.
   Token and integer attribute values accept XML Schema whitespace normalization
   for surrounding whitespace on tokens and shape IDs.
@@ -54,6 +55,7 @@ and [CommonTimeNode.RepeatCount reference](https://learn.microsoft.com/en-us/dot
 - `loop timing survives an unrelated edit when the clip has no animation`
 - `loop timing patches preserve unrelated timing bytes and use unique IDs`
 - `media timing accepts schema-normalized token and integer attributes`
+- `a timing rebuild keeps loops from a whitespace-normalized root`
 
 The focused tests build their decks in memory. Schema validation runs when the
 repository validator's `xmllint` dependency is available; desktop PowerPoint

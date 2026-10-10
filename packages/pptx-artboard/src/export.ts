@@ -66,7 +66,7 @@ import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
-import { patchMediaTimingXml } from './media-timing'
+import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import { recolorXml } from './recolor'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
@@ -689,8 +689,10 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
 ): void {
+  const slide = opened.deck.slides[index]!
+  const media = readMediaTiming(slide.bodySuffix).filter((m) => m.loop)
   setSlideAnimations(
-    opened.deck.slides[index]!,
+    slide,
     timing(
       animated,
       () => notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
@@ -700,6 +702,9 @@ export function writeTiming(
       },
     ),
   )
+  // The engine can rebuild unfamiliar timing roots; clip loops still belong to
+  // their surviving shapes even when that rebuild replaces the original tree.
+  slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
 /** The page transition with its speed, or none. */
