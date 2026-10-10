@@ -19,7 +19,9 @@ A mouse press that also focuses the editor (the first click after the shell or
 another frame had focus) places the caret where it was pressed, in every browser
 and however long the button is held. Firefox reports that selection only when the
 button is released, while the editor restores its previous selection shortly after
-gaining focus; the editor reads the pressed selection before that restore.
+gaining focus; the editor reads the pressed selection before that restore. A
+press inside the selected range, a modified press and a double click keep the
+browser's own handling.
 
 Recovery captures never close an in-place edit. While a header, footer or text box
 is being edited in a focused editor, the entry reports `gladofficeWeb.isEditing()` and
@@ -70,6 +72,10 @@ Acceptance criteria:
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
 - `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
 - `Docs first press into an unfocused editor keeps the caret at the press`
+- `Docs press after a pending focus restore moves the selection to the press`
+- `Docs press inside the selected range keeps the range for dragging`
+- `Docs press keeps modified, repeated and secondary presses with the browser`
+- `Docs press announces the selection the browser placed before a focus restore runs`
 - `Docs recovery waits while a header, footer or text box is edited in place`
 - `keeps the header editor open while recovery waits for the edit to end`
 - `Docs browser entry mounts the native Svelte root and preserves untouched bytes`

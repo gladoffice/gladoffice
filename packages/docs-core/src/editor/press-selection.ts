@@ -26,7 +26,9 @@ export const PressSelectionSync = Extension.create({
       const { doc } = view.state
       const inside = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null
       if (inside?.isAtom || !doc.resolve(hit.pos).parent.inlineContent) return
-      if (view.state.selection.empty && view.state.selection.head === hit.pos) return
+      // A press inside the current range may start dragging it; leave that to the browser.
+      const { empty, from, to, head } = view.state.selection
+      if (empty ? head === hit.pos : hit.pos >= from && hit.pos <= to) return
       view.dispatch(
         view.state.tr.setSelection(TextSelection.create(doc, hit.pos)).setMeta('pointer', true),
       )

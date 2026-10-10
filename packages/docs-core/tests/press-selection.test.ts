@@ -68,6 +68,16 @@ it('Docs press after a pending focus restore moves the selection to the press', 
   expect(editor.state.selection.head).toBe(end)
 })
 
+it('Docs press inside the selected range keeps the range for dragging', () => {
+  vi.useFakeTimers()
+  const { editor, press } = setup()
+  editor.commands.setTextSelection({ from: 1, to: 6 })
+  editor.view.dom.dispatchEvent(new FocusEvent('focus'))
+  press()
+  expect(editor.state.selection.from).toBe(1)
+  expect(editor.state.selection.to).toBe(6)
+})
+
 it('Docs press keeps modified, repeated and secondary presses with the browser', () => {
   vi.useFakeTimers()
   const { editor, end, press } = setup()
