@@ -684,6 +684,13 @@ WebAssembly converter. Native IronCalc and native PDFium only if users hit the l
   `664b68e2d8a45d961ddee7ee8a9960ca1f3a0777ee694e5ac4dcbaaf6d357570`.
   This is not 21-language runtime or native-speaker acceptance. See
   [localization evidence](../handoff/dot/readme-localization-status.md).
+- Cleanup on `claude/cleanup` (2026-10-10): the old React Docs root, its 55
+  adapters and helpers, `web/text-bridge.ts`, five unused Docs manifest
+  dependencies (including `@tiptap/react`) and the desktop-only provider modules
+  `search-settings.ts` and `media-protocols.ts` are deleted. The per-editor React
+  AI panels of Docs and Sheets stay: the dock has no Docs/Sheets presets, a compose
+  launch carries no instruction, and the Docs queue is still filled by the React
+  Ask AI popover. The gap table is in `docs/spec/docs-legacy-ai-boundary.md`.
 - Knip already ran as an audit. Its findings include dynamic/public/owned entry
   points; it is not a license to delete everything flagged. See
   [the classified audit](../handoff/dot/cleanup-audit.md). No clean final Knip
