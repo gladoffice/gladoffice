@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { clickRibbonButton, revealRibbonControl } from './docs-ribbon-helpers'
+
+async function openTable(page: Page) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>' +
+      ['A', 'B']
+        .map(
+          (row) =>
+            '<w:tr>' +
+            [1, 2]
+              .map((col) => `<w:tc><w:p><w:r><w:t>${row}${col}</w:t></w:r></w:p></w:tc>`)
+              .join('') +
+            '</w:tr>',
+        )
+        .join('') +
+      '</w:tbl><w:p/>',
+  })
+  await dropFile(
+    page,
+    'Table tabs.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs'),
+    table = frame.locator('.editor-scroll .tiptap table').first()
+  await expect(table).toBeVisible()
+  await table.getByText('A1', { exact: true }).click()
+  return { frame, table }
+}
+test('Docs Table Design saves selected-cell shading and borders', async ({ page }, testInfo) => {
+  const { frame } = await openTable(page)
+  await frame
+    .locator('.ribbon-tabs')
+    .getByRole('tab', { name: 'Table Design', exact: true })
+    .click()
+  await frame.locator('[data-table-menu="tableShading"]').click()
+  await frame.locator('.gcp-standard-row [data-pos="6-0"]').click()
+  await frame.getByRole('combobox', { name: 'Border Styles', exact: true }).click()
+  await frame.locator('[role="option"][data-value="double"]').click()
+  await frame.getByRole('combobox', { name: 'Line Weight', exact: true }).click()
+  await frame.locator('[role="option"][data-value="12"]').click()
+  await frame.locator('[data-table-menu="tableBorderColor"]').click()
+  await frame.locator('.gcp-standard-row [data-pos="6-1"]').click()
+  await frame.locator('[data-table-menu="tableBorders"]').click()
+  await frame.getByRole('button', { name: 'All Borders', exact: true }).click()
+  const saved = await saveDownload(page, testInfo, 'table-design.docx'),
+    parsed = await parseDocx(saved.bytes)
+  const model = parsed.blocks.find((block) => block.table)!.table!
+  expect(model.rows[0][0].fill).toBe('C00000')
+  expect(model.rows[0][0].borders?.top).toMatchObject({
+    style: 'double',
+    szEighths: 12,
+    color: 'FF0000',
+  })
+  expect(model.rows[0][1].fill).toBeUndefined()
+  expect(model.rows[1][0].fill).toBeUndefined()
+})
+test('Docs Table Layout saves structure and restores dimensions with undo', async ({
+  page,
+}, testInfo) => {
+  const { frame, table } = await openTable(page)
+  await frame
+    .locator('.ribbon-tabs')
+    .getByRole('tab', { name: 'Table Layout', exact: true })
+    .click()
+  await clickRibbonButton(frame, 'Insert Below')
+  await expect(table.locator('tr')).toHaveCount(3)
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(table.locator('tr')).toHaveCount(2)
+  await table.getByText('A1', { exact: true }).click()
+  const height = frame.getByRole('textbox', {
+    name: 'Row Height',
+    exact: true,
+    includeHidden: true,
+  })
+  await revealRibbonControl(frame, height)
+  await height.fill('0.5 in')
+  await height.press('Enter')
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  const undone = await saveDownload(page, testInfo, 'table-layout-undo.docx')
+  const restored = await parseDocx(undone.bytes)
+  expect(
+    restored.blocks.find((block) => block.table)!.table!.rowHeightsTwips?.[0] ?? null,
+  ).toBeNull()
+  await frame.getByRole('button', { name: 'Redo', exact: true }).click()
+  await clickRibbonButton(frame, 'Repeat Header Rows')
+  await clickRibbonButton(frame, 'Insert Below')
+  await expect(table.locator('tr')).toHaveCount(3)
+  const saved = await saveDownload(page, testInfo, 'table-layout.docx'),
+    parsed = await parseDocx(saved.bytes)
+  const model = parsed.blocks.find((block) => block.table)!.table!
+  expect(model.rows).toHaveLength(3)
+  expect(model.rowHeightsTwips?.[0]).toBe(720)
+  expect(model.repeatHeaderRows?.[0]).toBe(true)
+})

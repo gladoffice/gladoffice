@@ -1,0 +1,1214 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { webcrypto } from 'node:crypto'
+import { runInNewContext } from 'node:vm'
+import { flushSync } from 'svelte'
+import type { Editor } from '@tiptap/core'
+import { closeHistory, undoDepth } from '@tiptap/pm/history'
+import JSZip from 'jszip'
+import { buildBlankDocx } from '@gladoffice/docx-engine'
+import { htmlDir, htmlLang } from '@gladoffice/i18n'
+import type {
+  AgentWriterPort,
+  AgentWriterUpdate,
+  BrowserFileHandle,
+  EditorContext,
+  EditorHandle,
+  OfficeFile,
+  PlatformEvent,
+  PlatformStorage,
+  StoreName,
+} from '@gladoffice/platform'
+import { createPlatform } from '@gladoffice/platform'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { mountEditor } from '../src/web/mount'
+import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
+import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { validateDocsFamily } from '../src/web/docs-formats'
+
+// These tests mount the production entry and its real document/editor tree.
+// Only unavailable browser layout/font APIs and local source URLs are shimmed.
+const cleanups: (() => void | Promise<void>)[] = []
+const sourceUrls = new Map<string, Blob>()
+const observers: { disconnect: ReturnType<typeof vi.fn> }[] = []
+let urlId = 0
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const bridge = () =>
+  (
+    window as unknown as {
+      __aidocs?: {
+        editor: Editor
+        getStatus(): string
+        exportHtmlTo(path: string): Promise<boolean>
+      }
+    }
+  ).__aidocs
+
+beforeEach(() => {
+  if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
+  localStorage.clear()
+  sourceUrls.clear()
+  observers.length = 0
+  document.title = ''
+  vi.stubGlobal('CSS', { escape: (value: string) => value })
+  vi.stubGlobal('matchMedia', (media: string) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+    }),
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      disconnect = vi.fn()
+      constructor() {
+        observers.push(this)
+      }
+      observe() {}
+      unobserve() {}
+    },
+  )
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new EventTarget(), {
+      status: 'loaded',
+      ready: Promise.resolve(),
+      check: () => true,
+      load: async () => [],
+    }),
+  })
+  Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] })
+  Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => new DOMRect(),
+  })
+  Element.prototype.scrollTo ??= () => {}
+  Element.prototype.scrollIntoView ??= () => {}
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      const blob = sourceUrls.get(url)
+      if (!blob) throw new Error(`Unexpected request from the Docs entry: ${url}`)
+      const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result as ArrayBuffer)
+        reader.onerror = () => reject(reader.error)
+        reader.readAsArrayBuffer(blob)
+      })
+      return new Response(bytes, { headers: { 'Content-Type': blob.type } })
+    }),
+  )
+  vi.stubGlobal('desktop', undefined)
+  vi.stubGlobal('projectApi', undefined)
+  // Explicitly unconfigured; the actual AI bridge need not read unavailable IndexedDB.
+  vi.stubGlobal('__gladofficeAiSessionVault', null)
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL(blob: Blob) {
+        const url = `blob:docs-entry-${++urlId}`
+        sourceUrls.set(url, blob)
+        return url
+      }
+      static revokeObjectURL(url: string) {
+        sourceUrls.delete(url)
+      }
+    },
+  )
+})
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
+  flushSync()
+  const requestedUrls = vi
+    .mocked(fetch)
+    .mock.calls.map(([input]) =>
+      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+    )
+  // only local blobs, and the converter's same-origin deployment manifest
+  const manifest = new URL('convert/manifest.json', document.baseURI).href
+  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-') || url === manifest)).toBe(
+    true,
+  )
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+  delete (window as unknown as Record<string, unknown>).__aidocs
+  delete (window as unknown as Record<string, unknown>).__gladofficeControl
+})
+
+function context(file: OfficeFile): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(async () => false),
+    platform: {
+      files: {
+        open: vi.fn(async () => []),
+        openHandles: vi.fn(async () => []),
+        save: vi.fn(async (saved) => saved),
+        export: vi.fn(async () => 'download' as const),
+        fromFile: vi.fn(),
+        get: vi.fn(),
+        recent: vi.fn(async () => []),
+        remove: vi.fn(),
+        lastSaveResult: vi.fn(),
+      },
+      settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
+      autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
+      clipboard: { readText: vi.fn(async () => ''), writeText: vi.fn() },
+      dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
+      subscribe: () => () => {},
+    },
+  }
+}
+async function docx(): Promise<OfficeFile> {
+  const zip = await JSZip.loadAsync(await buildBlankDocx())
+  const xml = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    xml.replace('<w:p/>', '<w:p><w:r><w:t>Original document.</w:t></w:r></w:p>'),
+  )
+  zip.file(
+    'customXml/untouched.xml',
+    '<extension vendor="test">Keep this exact archive.</extension>',
+  )
+  return {
+    id: 'entry-source',
+    name: 'Source.docx',
+    mimeType: DOCX_MIME,
+    lastModified: 1234,
+    bytes: await zip.generateAsync({ type: 'uint8array' }),
+  }
+}
+async function open(file?: OfficeFile, sessionId?: string) {
+  const ctx = context(file ?? (await docx()))
+  if (sessionId) ctx.agentSessionId = sessionId
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  let disposed = false
+  const dispose = async () => {
+    if (disposed) return
+    disposed = true
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  }
+  cleanups.push(dispose)
+  return { ctx, target, handle, dispose }
+}
+async function editorReady(text = 'Original document.') {
+  await vi.waitFor(() => {
+    flushSync()
+    expect(bridge()?.editor?.isDestroyed, bridge()?.getStatus()).toBe(false)
+    expect(bridge()?.editor.state.doc.textContent, bridge()?.getStatus()).toContain(text)
+  })
+  return bridge()!.editor
+}
+function append(editor: Editor, text: string) {
+  flushSync(() => {
+    editor.view.dispatch(
+      closeHistory(editor.state.tr).insertText(text, editor.state.doc.content.size - 1),
+    )
+  })
+}
+async function xml(file: OfficeFile) {
+  return (await JSZip.loadAsync(file.bytes)).file('word/document.xml')!.async('string')
+}
+function acknowledge(handle: EditorHandle, file: OfficeFile) {
+  expect(handle.saved, 'The native entry must accept the shell persistence receipt').toBeTypeOf(
+    'function',
+  )
+  flushSync(() => handle.saved!(file))
+}
+
+function liveListeners(
+  added: Parameters<Window['addEventListener']>[],
+  removed: Parameters<Window['removeEventListener']>[],
+) {
+  const capture = (options?: boolean | EventListenerOptions) =>
+    typeof options === 'boolean' ? options : (options?.capture ?? false)
+  return added
+    .filter(([type, listener, options]) => {
+      if (typeof options === 'object' && options.signal?.aborted) return false
+      return !removed.some(
+        ([removedType, removedListener, removedOptions]) =>
+          removedType === type &&
+          removedListener === listener &&
+          capture(removedOptions) === capture(options),
+      )
+    })
+    .map(([type]) => type)
+}
+
+it.each(['theme', 'aiPanelPrefs'] as const)(
+  'Docs browser entry cleans up when %s settings initialization fails',
+  async (key) => {
+    const ctx = context(await docx())
+    const failure = new Error(`${key} settings unavailable`)
+    ctx.platform.settings.get = async <T>(requested: string, fallback: T): Promise<T> => {
+      if (requested === key) throw failure
+      return fallback
+    }
+    const previousDesktop = { owner: 'previous-entry' } as unknown as typeof window.desktop
+    vi.stubGlobal('desktop', previousDesktop)
+    const previousWebHost = getDocsWebHost()
+    const target = document.body.appendChild(document.createElement('div'))
+    const addWindow = vi.spyOn(window, 'addEventListener')
+    const removeWindow = vi.spyOn(window, 'removeEventListener')
+    const addDocument = vi.spyOn(document, 'addEventListener')
+    const removeDocument = vi.spyOn(document, 'removeEventListener')
+    // Restore any leaked resources only after assertions, so the red legacy
+    // implementation cannot contaminate the next independently mounted case.
+    cleanups.push(() => {
+      for (const args of addWindow.mock.calls) window.removeEventListener(...args)
+      for (const args of addDocument.mock.calls) document.removeEventListener(...args)
+      for (const url of sourceUrls.keys()) URL.revokeObjectURL(url)
+      setDocsWebHost(previousWebHost)
+      delete document.documentElement.dataset.gladofficeWeb
+    })
+    await expect(
+      mountEditor(target, ctx).then((handle) => {
+        cleanups.push(() => handle.dispose())
+        return handle
+      }),
+    ).rejects.toBe(failure)
+    expect.soft(sourceUrls.size, 'Failed initialization must revoke acquired source URLs').toBe(0)
+    expect
+      .soft(
+        window.desktop === previousDesktop,
+        'Failed initialization must restore the previous host',
+      )
+      .toBe(true)
+    expect
+      .soft(
+        getDocsWebHost() === previousWebHost,
+        'Failed initialization must release the serialization host',
+      )
+      .toBe(true)
+    expect.soft(liveListeners(addWindow.mock.calls, removeWindow.mock.calls)).toEqual([])
+    expect.soft(liveListeners(addDocument.mock.calls, removeDocument.mock.calls)).toEqual([])
+    expect.soft(document.documentElement.dataset.gladofficeWeb).toBeUndefined()
+    expect.soft(target.children).toHaveLength(0)
+  },
+)
+
+it('Docs browser entry retains language changes received while preferences are loading', async () => {
+  const ctx = context(await docx())
+  let releaseTheme!: () => void
+  const theme = new Promise<void>((resolve) => {
+    releaseTheme = resolve
+  })
+  let themeRequested!: () => void
+  const requested = new Promise<void>((resolve) => {
+    themeRequested = resolve
+  })
+  ctx.platform.settings.get = async <T>(key: string, fallback: T): Promise<T> => {
+    if (key === 'theme') {
+      themeRequested()
+      await theme
+    }
+    return fallback
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  let firstFontLabel: string | null = null
+  const observer = new MutationObserver(() => {
+    firstFontLabel ??= target.querySelector('.rb-font-family')?.getAttribute('aria-label') ?? null
+  })
+  observer.observe(target, { childList: true, subtree: true, attributes: true })
+  cleanups.push(() => observer.disconnect())
+  const pending = mountEditor(target, ctx)
+  await requested
+  window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: 'fr' } }))
+  releaseTheme()
+  const handle = await pending
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  await editorReady()
+  expect(document.documentElement.lang).toBe(htmlLang('fr'))
+  expect(document.documentElement.dir).toBe(htmlDir('fr'))
+  expect(firstFontLabel).toBe(translate('fr', 'ribbonFontFamilyTip'))
+  expect(target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
+})
+
+it('Docs browser entry mounts the native Svelte root and preserves untouched bytes', async () => {
+  const file = await docx()
+  const view = await open(file)
+  await editorReady()
+  const saved = await view.handle.save()
+  expect(saved).toEqual(file)
+  expect(saved.bytes).not.toBe(file.bytes)
+  saved.bytes[0] ^= 0xff
+  expect(await view.handle.save()).toEqual(file)
+  expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
+  expect(view.target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
+})
+
+it('Docs browser entry adopts saved identity without resetting undo or cleaning later edits', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  await view.handle.save()
+  append(editor, ' First edit.')
+  const captured = await view.handle.save()
+  expect(await xml(captured)).toContain('First edit.')
+  append(editor, ' Later edit.')
+  const receipt = { ...captured, name: 'Renamed.docx', lastModified: 6789 }
+  acknowledge(view.handle, receipt)
+  expect(bridge()!.editor).toBe(editor)
+  expect(editor.state.doc.textContent).toContain('Later edit.')
+  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Renamed.docx'))
+  const pending = await view.handle.save()
+  expect(pending.name).toBe('Renamed.docx')
+  expect(await xml(pending)).toContain('Later edit.')
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  flushSync(() => expect(editor.commands.undo()).toBe(true))
+  expect(editor.state.doc.textContent).toBe('Original document. First edit.')
+  flushSync(() => expect(editor.commands.redo()).toBe(true))
+  expect(editor.state.doc.textContent).toContain('Later edit.')
+  const final = { ...(await view.handle.save()), lastModified: 8901 }
+  acknowledge(view.handle, final)
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+  expect(await view.handle.save()).toEqual(final)
+})
+
+it('Docs browser entry handles iframe saved events and rejects foreign acknowledgements', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  await view.handle.save()
+  append(editor, ' Persisted edit.')
+  const captured = await view.handle.save()
+  flushSync(() =>
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', {
+        detail: { file: { ...captured, id: 'another-document', name: 'Foreign.docx' } },
+      }),
+    ),
+  )
+  // Let real digest validation and its queued continuations settle before checking
+  // this negative result; an immediate capture can miss a late foreign rename.
+  await crypto.subtle.digest('SHA-256', captured.bytes.slice().buffer)
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 50))
+  expect((await view.handle.save()).name).toBe('Source.docx')
+  expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Foreign.docx')
+  const receipt = { ...captured, name: 'Event rename.docx', lastModified: 5678 }
+  flushSync(() =>
+    window.dispatchEvent(new CustomEvent('gladoffice-save-complete', { detail: { file: receipt } })),
+  )
+  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith(receipt.name))
+  expect(await view.handle.save()).toEqual(receipt)
+  expect(bridge()!.editor).toBe(editor)
+  flushSync(() => expect(editor.commands.undo()).toBe(true))
+  expect(editor.state.doc.textContent).toBe('Original document.')
+})
+
+it('Docs browser entry exports through the shell and preserves cancellation', async () => {
+  const view = await open()
+  await editorReady()
+  const original = await view.handle.save()
+  const result = await window.desktop.exportHtml('Source.docx', '<p>Exported document</p>')
+  expect(result).toMatchObject({ ok: false })
+  expect(result.error).toBeUndefined()
+  expect(result.path).toBeUndefined()
+  expect(view.ctx.exportFile).toHaveBeenCalledOnce()
+  const exported = vi.mocked(view.ctx.exportFile!).mock.calls[0][0]
+  expect(exported).toMatchObject({ name: 'Source.html', mimeType: 'text/html' })
+  expect(new TextDecoder().decode(exported.bytes)).toBe('<p>Exported document</p>')
+  expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
+  expect(await view.handle.save()).toEqual(original)
+})
+
+it('Docs browser entry changes language and AI availability without replacing the document', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  const original = await view.handle.save()
+  expect(view.handle.setLang).toBeTypeOf('function')
+  expect(view.handle.setAi).toBeTypeOf('function')
+  flushSync(() => view.handle.setLang!('fr'))
+  await vi.waitFor(() => expect(document.documentElement.lang).toBe(htmlLang('fr')))
+  expect(view.target.querySelector('.rb-font-family')?.getAttribute('aria-label')).toBe(
+    translate('fr', 'ribbonFontFamilyTip'),
+  )
+  flushSync(() => view.handle.setAi!(true))
+  await vi.waitFor(() => expect(view.target.querySelector('.ai-dock')).not.toBeNull())
+  flushSync(() => view.handle.setAi!(false))
+  expect(view.target.querySelector('.ai-dock')).toBeNull()
+  expect(bridge()!.editor).toBe(editor)
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  expect(await view.handle.save()).toEqual(original)
+})
+
+it('Docs browser entry releases its editor and legacy bridge on disposal', async () => {
+  const addWindow = vi.spyOn(window, 'addEventListener')
+  const removeWindow = vi.spyOn(window, 'removeEventListener')
+  const view = await open()
+  const editor = await editorReady()
+  const captured = await view.handle.save()
+  const hooks = addWindow.mock.calls.filter(([type]) =>
+    ['gladoffice-save-complete', 'gladoffice-lang-changed', 'gladoffice-theme-changed'].includes(type),
+  )
+  expect(hooks.length).toBeGreaterThan(0)
+  await view.dispose()
+  expect(view.target.children).toHaveLength(0)
+  await vi.waitFor(() => expect(editor.isDestroyed).toBe(true))
+  expect(bridge() === undefined, 'The disposed entry must release its __aidocs hook').toBe(true)
+  expect((window as unknown as Record<string, unknown>).__gladofficeControl).toBeUndefined()
+  expect(getDocsWebHost()).toBeUndefined()
+  expect(window.desktop).toBeUndefined()
+  expect(sourceUrls.size).toBe(0)
+  expect(observers.every((observer) => observer.disconnect.mock.calls.length > 0)).toBe(true)
+  for (const [type, callback] of hooks) {
+    expect(
+      removeWindow.mock.calls.some(
+        ([removedType, removedCallback]) => removedType === type && removedCallback === callback,
+      ),
+    ).toBe(true)
+  }
+  const titleCalls = vi.mocked(view.ctx.onTitle).mock.calls.length
+  window.dispatchEvent(
+    new CustomEvent('gladoffice-save-complete', {
+      detail: { file: { ...captured, name: 'Too late.docx' } },
+    }),
+  )
+  view.handle.saved?.(captured)
+  expect(vi.mocked(view.ctx.onTitle).mock.calls.length).toBe(titleCalls)
+  await expect(view.handle.save()).rejects.toThrow(/closed/i)
+})
+
+it('Docs browser entry preserves Markdown source and saves semantic edits as Markdown', async () => {
+  const source = '\uFEFF# Source heading\r\n\r\nOriginal Markdown.\r\n'
+  const file = {
+    id: 'markdown-source',
+    name: 'Notes.md',
+    mimeType: 'text/markdown',
+    lastModified: 1234,
+    bytes: new TextEncoder().encode(source),
+  }
+  const view = await open(file)
+  expect(view.target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
+  const editor = await editorReady('Original Markdown.')
+  expect(await view.handle.save()).toEqual(file)
+  append(editor, ' Edited semantically.')
+  const saved = await view.handle.save()
+  expect(saved).toMatchObject({ id: file.id, name: 'Notes.md', mimeType: 'text/markdown' })
+  expect(new TextDecoder().decode(saved.bytes)).toContain('# Source heading')
+  expect(new TextDecoder().decode(saved.bytes)).toContain('Original Markdown. Edited semantically.')
+  expect(saved.bytes[0]).not.toBe(0x50)
+  acknowledge(view.handle, { ...saved, name: 'Renamed.md', lastModified: 9876 })
+  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Renamed.md'))
+  expect(await view.handle.save()).toEqual({ ...saved, name: 'Renamed.md', lastModified: 9876 })
+  expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
+})
+
+it.each(['docx', 'markdown'] as const)(
+  'Docs background captures preserve pending user save receipts for %s',
+  async (kind) => {
+    const file: OfficeFile =
+      kind === 'docx'
+        ? await docx()
+        : {
+            id: 'markdown-recovery-source',
+            name: 'Recovery.md',
+            bytes: new TextEncoder().encode('Original Markdown.\n'),
+            mimeType: 'text/markdown',
+            lastModified: 123,
+          }
+    const view = await open(file)
+    const editor = await editorReady(kind === 'docx' ? 'Original document.' : 'Original Markdown.')
+    append(editor, ' User save.')
+    const userCapture = await view.handle.save()
+    append(editor, ' Later recovery.')
+    const recovery = await view.handle.save({ background: true })
+    const persisted = { ...userCapture, name: kind === 'docx' ? 'Saved.docx' : 'Saved.md' }
+    acknowledge(view.handle, persisted)
+    // A new capture must wait for the queued asynchronous acknowledgment.
+    const current = await view.handle.save({ background: true })
+    expect(current.name).toBe(persisted.name)
+    expect(editor.getText()).toContain('Later recovery.')
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    acknowledge(view.handle, { ...recovery, name: 'Unacknowledged recovery' })
+    expect((await view.handle.save({ background: true })).name).toBe(persisted.name)
+    expect(view.ctx.onTitle).toHaveBeenLastCalledWith(persisted.name)
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true)
+  },
+)
+
+it('Docs browser entry accepts byte buffers from another realm and rejects invalid payloads', async () => {
+  const view = await open()
+  await editorReady()
+  const captured = await view.handle.save()
+  const foreignBytes = runInNewContext('new Uint8Array(bytes)', {
+    bytes: [...captured.bytes],
+  }) as Uint8Array
+  expect(foreignBytes instanceof Uint8Array).toBe(false)
+  const persisted = { ...captured, bytes: foreignBytes, name: 'Across frames.docx' }
+  acknowledge(view.handle, {
+    ...persisted,
+    bytes: [...foreignBytes] as unknown as Uint8Array,
+    name: 'Invalid.docx',
+  })
+  expect((await view.handle.save({ background: true })).name).toBe(captured.name)
+  acknowledge(view.handle, persisted)
+  expect((await view.handle.save({ background: true })).name).toBe(persisted.name)
+  expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false)
+})
+
+it('Docs browser entry wires Markdown tools to source-format saves', async () => {
+  const file: OfficeFile = {
+    id: 'markdown-tools-source',
+    name: 'Tools.md',
+    bytes: new TextEncoder().encode('Semantic heading.\n'),
+    mimeType: 'text/markdown',
+    lastModified: 123,
+  }
+  const view = await open(file)
+  const editor = await editorReady('Semantic heading.')
+  const style = view.target.querySelector<HTMLSelectElement>('[data-md-style]')
+  expect(style).not.toBeNull()
+  flushSync(() => {
+    editor.commands.setTextSelection(1)
+    style!.focus()
+    style!.value = 'heading-2'
+    style!.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const captured = await view.handle.save()
+  expect(captured.name).toBe('Tools.md')
+  expect(new TextDecoder().decode(captured.bytes)).toBe('## Semantic heading.\n')
+  flushSync(() => expect(editor.commands.undo()).toBe(true))
+  expect(await view.handle.save()).toEqual(file)
+  await view.dispose()
+  const word = await open()
+  await editorReady()
+  expect(word.target.querySelector('[data-md-style]')).toBeNull()
+})
+
+it('Docs browser entry leaves shared AI unavailable without a shell session ID', async () => {
+  const { handle } = await open()
+  await editorReady()
+  expect(handle.agent).toBeUndefined()
+  handle.setAi?.(true)
+  expect(handle.agent).toBeUndefined()
+})
+
+it('Docs browser entry exposes guarded real tools and revokes before controller teardown', async () => {
+  const { handle, ctx, dispose } = await open(undefined, 'docs-native-agent')
+  const editor = await editorReady()
+  const surface = handle.agent!
+  expect(surface).toBeDefined()
+  const request = { sessionId: 'docs-native-agent', requestId: 'native-request' }
+  const context = await surface.inspect(request)
+  expect(context.ok).toBe(true)
+  if (!context.ok) throw new Error(context.message)
+  expect(context.value.document).toContain('Original document.')
+  const names = context.value.manifest.tools.map(({ tool }) => tool.name)
+  expect(names).toContain('set_header_footer')
+  expect(names).not.toContain('insert_picture')
+  expect(names).not.toContain('write_document')
+  const begin = {
+    ...request,
+    runId: 'native-run',
+    contextId: context.value.contextId,
+    expected: context.value.stamp,
+    policyRevision: context.value.manifest.policyRevision,
+    accessGeneration: 1,
+    attachmentIds: [],
+  }
+  handle.setAi?.(true)
+  expect(await surface.beginRun(begin)).toMatchObject({ ok: false, code: 'forbidden' })
+  await surface.setAccess({ generation: 1, available: true })
+  expect(await surface.beginRun(begin)).toMatchObject({ ok: true })
+  const call = {
+    ...request,
+    runId: 'native-run',
+    operationId: 'native-edit',
+    expected: context.value.stamp,
+    call: {
+      id: 'native-call',
+      name: 'replace_blocks',
+      input: { startBlockIndex: 0, endBlockIndex: 0, html: '<p>Shared AI edit.</p>' },
+    },
+  }
+  const changed = await surface.execute(call)
+  expect(changed).toMatchObject({ ok: true, value: { execution: { mutated: true } } })
+  expect(editor.state.doc.textContent).toBe('Shared AI edit.')
+  expect(ctx.platform.files.save).not.toHaveBeenCalled()
+  expect(ctx.platform.files.export).not.toHaveBeenCalled()
+  const pending = surface.execute({
+    ...call,
+    operationId: 'late-edit',
+    expected: changed.ok ? changed.value.current : call.expected,
+  })
+  const closing = dispose()
+  expect(await pending).toMatchObject({ ok: false, code: 'disposed' })
+  expect(await surface.inspect(request)).toMatchObject({ ok: false, code: 'disposed' })
+  await closing
+})
+
+it('Docs browser entry advertises write_document and shows the live draft card with a shell writer port', async () => {
+  let onUpdate: ((update: AgentWriterUpdate) => void) | undefined
+  let writeSignal: AbortSignal | undefined
+  const agentWriter: AgentWriterPort = {
+    write(_request, listener, signal) {
+      onUpdate = listener
+      writeSignal = signal
+      return { result: new Promise(() => {}), stop: vi.fn(), decide: vi.fn(async () => false) }
+    },
+  }
+  const previous = document.documentElement.dataset.gladofficeAi
+  document.documentElement.dataset.gladofficeAi = 'on'
+  cleanups.push(() => {
+    if (previous === undefined) delete document.documentElement.dataset.gladofficeAi
+    else document.documentElement.dataset.gladofficeAi = previous
+  })
+  const file = await docx()
+  const ctx = context(file)
+  ctx.agentSessionId = 'docs-native-writer'
+  ctx.agentWriter = agentWriter
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const editor = await editorReady()
+  const surface = handle.agent!
+  const request = { sessionId: 'docs-native-writer', requestId: 'writer-request' }
+  const inspected = await surface.inspect(request)
+  if (!inspected.ok) throw new Error(inspected.message)
+  expect(inspected.value.manifest.tools.map(({ tool }) => tool.name)).toContain('write_document')
+  await surface.setAccess({ generation: 1, available: true })
+  await surface.beginRun({
+    ...request,
+    runId: 'writer-run',
+    contextId: inspected.value.contextId,
+    expected: inspected.value.stamp,
+    policyRevision: inspected.value.manifest.policyRevision,
+    accessGeneration: 1,
+    attachmentIds: [],
+  })
+  const pending = surface.execute({
+    ...request,
+    runId: 'writer-run',
+    operationId: 'writer-op',
+    expected: inspected.value.stamp,
+    call: {
+      id: 'writer-call',
+      name: 'write_document',
+      input: { plan: 'A paragraph', afterBlockIndex: 0 },
+    },
+  })
+  await vi.waitFor(() => expect(onUpdate).toBeDefined())
+  onUpdate!({ status: 'writing', writeId: 1, html: '<p>Streaming draft</p>', blocks: 1 })
+  flushSync()
+  await vi.waitFor(() => expect(editor.state.doc.textContent).toContain('Streaming draft'))
+  expect(target.querySelector('.ai-writer-card')?.textContent).toContain(
+    translate('en', 'aiWritingDocument', { blocks: 1 }),
+  )
+  await surface.endRun({ ...request, runId: 'writer-run', outcome: 'canceled' })
+  expect((await pending).ok).toBe(false)
+  expect(writeSignal?.aborted).toBe(true)
+  flushSync()
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  expect(target.querySelector('.ai-writer-card')).toBeNull()
+})
+
+it('Docs browser entry exposes its batch edit queue and releases captured selections', async () => {
+  const requestAgent = vi.fn()
+  const file = await docx()
+  const ctx = context(file)
+  ctx.agentSessionId = 'docs-native-queue'
+  ctx.agentHost = { requestAgent } as unknown as NonNullable<typeof ctx.agentHost>
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const editor = await editorReady()
+  expect(handle.agentQueue).toBeDefined()
+  const rows = vi.fn()
+  const unsubscribe = handle.agentQueue!.subscribe(rows)
+  expect(rows).toHaveBeenLastCalledWith(expect.objectContaining({ items: [] }))
+  const surface = handle.agent!
+  const request = { sessionId: 'docs-native-queue', requestId: 'queue-request' }
+  editor.commands.setTextSelection({ from: 1, to: 9 })
+  const captured = await surface.inspect(request)
+  if (!captured.ok) throw new Error(captured.message)
+  const selectionId = captured.value.selection!.id
+  expect(await surface.inspect({ ...request, requestId: 'again', selectionId })).toMatchObject({
+    ok: true,
+  })
+  handle.releaseAgentSelection!(selectionId)
+  expect(await surface.inspect({ ...request, requestId: 'released', selectionId })).toMatchObject({
+    ok: false,
+    code: 'expired',
+  })
+  // Unknown IDs are ignored.
+  handle.releaseAgentSelection!('unknown')
+  unsubscribe()
+})
+
+it.each(['docm', 'dotx', 'dotm'] as const)(
+  'Docs browser entry preserves source-format identity through save and copies: %s',
+  async (extension) => {
+    const file = await docx()
+    const zip = await JSZip.loadAsync(file.bytes)
+    const mainTypes = {
+      docm: 'application/vnd.ms-word.document.macroEnabled.main+xml',
+      dotx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml',
+      dotm: 'application/vnd.ms-word.template.macroEnabledTemplate.main+xml',
+    }
+    const xml = await zip.file('[Content_Types].xml')!.async('string')
+    zip.file('[Content_Types].xml', xml.replace(`${DOCX_MIME}.main+xml`, mainTypes[extension]))
+    zip.file('word/vbaProject.bin', new Uint8Array([9, 8, 7, 0, 255]))
+    file.bytes = await zip.generateAsync({ type: 'uint8array' })
+    file.name = `Source.${extension}`
+    file.mimeType = 'application/octet-stream'
+    const view = await open(file)
+    const editor = await editorReady()
+    const clean = await view.handle.save()
+    expect(clean.bytes).toEqual(file.bytes)
+    expect(clean.name).toBe(file.name)
+    expect(clean.mimeType).not.toBe('application/octet-stream')
+    append(editor, ' Edited format.')
+    const capture = await view.handle.save()
+    const saved = await JSZip.loadAsync(capture.bytes)
+    expect(await saved.file('word/vbaProject.bin')!.async('uint8array')).toEqual(
+      new Uint8Array([9, 8, 7, 0, 255]),
+    )
+    expect(await saved.file('[Content_Types].xml')!.async('string')).toContain(mainTypes[extension])
+    acknowledge(view.handle, { ...capture, name: `Renamed.${extension}` })
+    await vi.waitFor(() =>
+      expect(view.ctx.onTitle).toHaveBeenLastCalledWith(`Renamed.${extension}`),
+    )
+    const openNew = vi.fn()
+    view.ctx.openNew = openNew
+    await window.desktop.openNewTab('copy')
+    expect(openNew).toHaveBeenCalledWith(
+      expect.objectContaining({ name: `Renamed.${extension}`, bytes: capture.bytes }),
+    )
+    expect(openNew.mock.calls[0][0].id).not.toBe(file.id)
+    expect((await view.handle.save()).bytes).toEqual(capture.bytes)
+    await view.dispose()
+    const reopened = await open(capture)
+    expect((await editorReady('Edited format.')).getText()).toContain('Original document.')
+    await reopened.dispose()
+  },
+)
+
+it.each(['txt', 'html'] as const)(
+  'Docs browser entry opens and saves %s through native source sessions',
+  async (extension) => {
+    const text =
+      extension === 'txt'
+        ? '# Literal title\n\n**literal**'
+        : '<h1>Literal title</h1><p><strong>Body</strong></p>'
+    const file: OfficeFile = {
+      id: `native-${extension}`,
+      name: `source.${extension}`,
+      bytes: new TextEncoder().encode(text),
+      mimeType: `text/${extension === 'txt' ? 'plain' : 'html'}`,
+      lastModified: 1,
+    }
+    const view = await open(file)
+    const editor = await editorReady('Literal title')
+    if (extension === 'html') {
+      const details = 'html-semantic-normalization (doc)'
+      expect(bridge()!.getStatus()).toBe(translate('en', 'appDocsFormatWarning', { details }))
+      view.handle.setLang!('fr')
+      expect(bridge()!.getStatus()).toBe(translate('fr', 'appDocsFormatWarning', { details }))
+      view.handle.setLang!('en')
+    }
+    expect((await view.handle.save()).bytes).toEqual(file.bytes)
+    append(editor, ' Edited source.')
+    const capture = await view.handle.save()
+    expect(capture.name).toBe(file.name)
+    const saved = new TextDecoder().decode(capture.bytes)
+    expect(saved).toContain('Edited source.')
+    if (extension === 'txt') expect(saved).toContain('**literal**')
+    else expect(saved).toContain('<strong>Body Edited source.</strong>')
+    await view.dispose()
+    const reopened = await open(capture)
+    await editorReady('Edited source.')
+    await reopened.dispose()
+  },
+)
+
+it('Docs browser entry routes injected legacy conversion through save and recovery', async () => {
+  const editing = await docx()
+  const file: OfficeFile = {
+    id: 'legacy-rtf',
+    name: 'source.rtf',
+    mimeType: 'application/rtf',
+    bytes: new TextEncoder().encode('{\\rtf1 Original document.}'),
+    lastModified: 1,
+  }
+  const ctx = context(file)
+  const convert = vi.fn(async (request: { direction: 'import' | 'export'; bytes: Uint8Array }) => {
+    if (request.direction === 'import') return { bytes: editing.bytes, diagnostics: [] }
+    const zip = await JSZip.loadAsync(request.bytes)
+    expect(await zip.file('word/document.xml')!.async('string')).toContain('Legacy edit.')
+    return {
+      bytes: new TextEncoder().encode('{\\rtf1 Original document. Legacy edit.}'),
+      diagnostics: [],
+    }
+  })
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx, { converter: { convert } })
+  cleanups.push(() => handle.dispose())
+  const editor = await editorReady()
+  expect((await handle.save()).bytes).toEqual(file.bytes)
+  expect(convert).toHaveBeenCalledTimes(1)
+  append(editor, ' Legacy edit.')
+  const capture = await handle.save()
+  expect(new TextDecoder().decode(capture.bytes)).toBe('{\\rtf1 Original document. Legacy edit.}')
+  expect(capture.name).toBe('source.rtf')
+  const request = convert.mock.calls.at(-1)![0]
+  await window.desktop.writeRecoveryCopy('ignored', request.bytes.slice().buffer)
+  expect(ctx.platform.autosave.put).toHaveBeenCalledWith(
+    expect.objectContaining({ name: 'source.rtf', bytes: capture.bytes }),
+  )
+  acknowledge(handle, { ...capture, name: 'renamed.rtf' })
+  await vi.waitFor(() => expect(ctx.onTitle).toHaveBeenLastCalledWith('renamed.rtf'))
+  expect((await handle.save()).bytes).toEqual(capture.bytes)
+})
+
+it('Docs browser entry rejects retained HTML export callbacks after disposal', async () => {
+  const view = await open()
+  await editorReady()
+  const retained = window.desktop.exportHtml
+  await view.dispose()
+  expect(await retained('Closed.docx', '<p>Closed content</p>')).toEqual({ ok: false })
+  expect(view.ctx.exportFile).not.toHaveBeenCalled()
+  expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
+})
+
+it.each([
+  'shell picker',
+  'platform picker',
+  'platform download',
+  'shell cancel',
+  'platform cancel',
+])(
+  'Docs derived exports use the real platform without save receipts or storage mutations: %s',
+  async (route) => {
+    // jsdom supplies Node's TextEncoder, whose arrays otherwise belong to a
+    // different realm than the browser platform's strict byte-buffer contract.
+    const NativeTextEncoder = TextEncoder
+    vi.stubGlobal(
+      'TextEncoder',
+      class extends NativeTextEncoder {
+        encode(input?: string) {
+          return new Uint8Array(super.encode(input))
+        }
+      },
+    )
+    const source = await docx()
+    const ctx = context(source)
+    const records = new Map<StoreName, Map<string, unknown>>([
+      ['files', new Map([[source.id, { id: source.id, file: source, accessedAt: 1 }]])],
+      ['autosaves', new Map([[source.id, source]])],
+    ])
+    const storage: PlatformStorage = {
+      get: async <T>(store: StoreName, key: string) =>
+        records.get(store)?.get(key) as T | undefined,
+      all: async <T>(store: StoreName) => [...(records.get(store)?.values() ?? [])] as T[],
+      write: vi.fn(async () => {}),
+    }
+    const writer = { write: vi.fn(async (_bytes: Uint8Array) => {}), close: vi.fn(async () => {}) }
+    const picker = vi.fn(async (): Promise<BrowserFileHandle> => {
+      if (route.endsWith('cancel')) throw new DOMException('Picker closed', 'AbortError')
+      return {
+        name: 'Chosen output',
+        getFile: vi.fn(),
+        createWritable: async () => writer,
+      }
+    })
+    const download = vi.fn(async (_file: OfficeFile) => {})
+    const platform = createPlatform({
+      storage,
+      download,
+      pickers: () => (route.endsWith('download') ? {} : { showSaveFilePicker: picker }),
+    })
+    const output = vi.spyOn(platform.files, 'export')
+    const save = vi.spyOn(platform.files, 'save')
+    const recovery = vi.spyOn(platform.autosave, 'put')
+    const events: PlatformEvent[] = []
+    cleanups.push(platform.subscribe((event) => events.push(event)))
+    ctx.platform = platform
+    if (route.startsWith('shell'))
+      ctx.exportFile = vi.fn(async (file) => {
+        await platform.files.export(file)
+        return true
+      })
+    else delete ctx.exportFile
+    const target = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(target, ctx)
+    cleanups.push(() => handle.dispose())
+    const editor = await editorReady()
+    await handle.save({ background: true })
+    append(editor, ' Export without saving.')
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    const documentBefore = editor.state.doc
+    const historyBefore = undoDepth(editor.state)
+    const captured = await handle.save({ background: true })
+    const successful = !route.endsWith('cancel')
+    const htmlResult = await bridge()!.exportHtmlTo('')
+    flushSync()
+    expect(htmlResult, bridge()!.getStatus()).toBe(successful)
+    const imageBytes = new Uint8Array([0, 1, 255, 127, 128])
+    expect(await window.desktop.saveImageAs('data:image/png;base64,AAH/f4A=')).toEqual(
+      successful ? { ok: true, path: 'Image.png' } : { ok: false },
+    )
+    expect(output).toHaveBeenCalledTimes(2)
+    const html = output.mock.calls[0][0]
+    expect(html.id).not.toBe(source.id)
+    expect(html).toMatchObject({ name: 'Source.html', mimeType: 'text/html' })
+    expect(new TextDecoder().decode(html.bytes)).toContain('Export without saving.')
+    const image = output.mock.calls[1][0]
+    expect(image).toMatchObject({ name: 'Image.png', mimeType: 'image/png', bytes: imageBytes })
+    if (route.endsWith('download')) {
+      expect(picker).not.toHaveBeenCalled()
+      expect(download).toHaveBeenCalledTimes(2)
+      expect(download.mock.calls[0][0].bytes).toEqual(html.bytes)
+      expect(download.mock.calls[1][0].bytes).toEqual(imageBytes)
+    } else {
+      expect(picker).toHaveBeenCalledTimes(2)
+      expect(download).not.toHaveBeenCalled()
+      expect(writer.write).toHaveBeenCalledTimes(successful ? 2 : 0)
+      expect(writer.close).toHaveBeenCalledTimes(successful ? 2 : 0)
+      if (successful) {
+        expect(writer.write.mock.calls[0][0]).toEqual(html.bytes)
+        expect(writer.write.mock.calls[1][0]).toEqual(imageBytes)
+      }
+    }
+    expect(save).not.toHaveBeenCalled()
+    expect(recovery).not.toHaveBeenCalled()
+    expect(storage.write).not.toHaveBeenCalled()
+    expect(events.some((event) => event.type === 'saved')).toBe(false)
+    expect(platform.files.lastSaveResult(source.id)).toBeUndefined()
+    expect(platform.files.lastSaveResult(html.id)).toBeUndefined()
+    expect(platform.files.lastSaveResult(image.id)).toBeUndefined()
+    expect(await platform.files.recent()).toEqual([source])
+    expect(await platform.autosave.get(source.id)).toEqual(source)
+    // A background capture and derived exports cannot mint a user-save receipt.
+    await handle.saved!({ ...captured, name: 'Forged persistence.docx' })
+    expect(ctx.onTitle).not.toHaveBeenCalledWith('Forged persistence.docx')
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(editor.state.doc).toBe(documentBefore)
+    expect(undoDepth(editor.state)).toBe(historyBefore)
+    const after = await handle.save({ background: true })
+    expect(after.name).toBe('Source.docx')
+    expect(await xml(after)).toContain('Export without saving.')
+    expect((await JSZip.loadAsync(after.bytes)).file('customXml/untouched.xml')).not.toBeNull()
+    flushSync(() => expect(editor.commands.undo()).toBe(true))
+    expect(editor.state.doc.textContent).toBe('Original document.')
+  },
+)
+
+it.each(['success', 'failure'])(
+  'Docs browser entry cancels HTML export completion after disposal: %s',
+  async (outcome) => {
+    const view = await open()
+    await editorReady()
+    let resolve!: (value: boolean) => void
+    let reject!: (error: unknown) => void
+    vi.mocked(view.ctx.exportFile!).mockImplementationOnce(
+      () =>
+        new Promise<boolean>((accept, fail) => {
+          resolve = accept
+          reject = fail
+        }),
+    )
+    const pending = window.desktop.exportHtml('Source.docx', '<p>Captured output</p>')
+    expect(view.ctx.exportFile).toHaveBeenCalledOnce()
+    await view.dispose()
+    if (outcome === 'success') resolve(true)
+    else reject(new Error('Old output failed'))
+    expect(await pending).toEqual({ ok: false })
+  },
+)
+
+it('Docs browser entry binds image exports to the owning source generation', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  const exporting = window.desktop.saveImageAs('data:image/png;base64,AAH/f4A=')
+  noteDocumentSwapped(editor)
+  expect(await exporting).toEqual({ ok: false })
+  expect(view.ctx.exportFile).not.toHaveBeenCalled()
+  expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
+})
+
+it('Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  expect(view.handle.saveFormats!().map((format) => format.id)).toEqual([
+    'docx',
+    'docm',
+    'dotx',
+    'dotm',
+    'txt',
+    'md',
+    'html',
+  ])
+  append(editor, ' Chosen format.')
+  const markdown = await view.handle.save({ format: 'md' })
+  expect(markdown).toMatchObject({
+    id: 'entry-source',
+    name: 'Source.md',
+    mimeType: 'text/markdown',
+  })
+  expect(new TextDecoder().decode(markdown.bytes)).toContain('Original document. Chosen format.')
+  const template = await view.handle.save({ format: 'dotx' })
+  expect(template.name).toBe('Source.dotx')
+  expect(
+    await (await JSZip.loadAsync(template.bytes)).file('[Content_Types].xml')!.async('string'),
+  ).toContain('wordprocessingml.template.main+xml')
+  expect(await xml(template)).toContain('Chosen format.')
+  // the Markdown bytes are never adopted as this Word session's file
+  acknowledge(view.handle, markdown)
+  await Promise.resolve()
+  expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Source.md')
+  const docx = await view.handle.save()
+  expect(docx.name).toBe('Source.docx')
+  expect(await xml(docx)).toContain('Chosen format.')
+  await expect(view.handle.save({ format: 'exe' })).rejects.toThrow('exe')
+})
+
+it('Docs browser entry shows converter progress and cancels an opening conversion', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-odt',
+    name: 'source.odt',
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    bytes: new Uint8Array([80, 75, 3, 4]),
+    lastModified: 1,
+  }
+  let report!: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+  let signal: AbortSignal | undefined
+  const late = await docx()
+  let finish!: () => void
+  const converter = {
+    convert: vi.fn(
+      (request: {
+        signal?: AbortSignal
+        onProgress?: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+      }) =>
+        new Promise<{ bytes: Uint8Array; diagnostics: [] }>((resolve) => {
+          signal = request.signal
+          report = request.onProgress!
+          finish = () => resolve({ bytes: late.bytes, diagnostics: [] })
+        }),
+    ),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const mounting = mountEditor(target, context(file), { converter })
+  await vi.waitFor(() => expect(report).toBeTypeOf('function'))
+  const status = () => target.querySelector('.docs-conversion[role="status"]')
+  expect(status()?.textContent).toContain(translate('en', 'appDocsConverterStart'))
+  report('download', 0.42)
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('en', 'appDocsConverterDownload', { percent: '42%' }),
+  )
+  report('convert')
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('en', 'appDocsConverterConvert', { percent: '' }).trim(),
+  )
+  status()!.querySelector('button')!.click()
+  expect(signal?.aborted).toBe(true)
+  finish()
+  await expect(mounting).rejects.toMatchObject({
+    name: 'AbortError',
+    message: translate('en', 'appDocsConverterCancelled'),
+  })
+  expect(status()).toBeNull()
+  expect(target.querySelector('.tiptap')).toBeNull()
+})
+
+it.each(['odt', 'rtf', 'doc'])(
+  'Docs browser entry reports an unavailable converter when opening %s',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `legacy-${extension}`,
+      name: `source.${extension}`,
+      mimeType: 'application/octet-stream',
+      bytes: new Uint8Array([1, 2, 3]),
+      lastModified: 1,
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const ctx = context(file)
+    ctx.lang = 'fr'
+    await expect(mountEditor(target, ctx)).rejects.toThrow(
+      translate('fr', 'appDocsConverterUnavailable'),
+    )
+    expect(target.querySelector('.docs-conversion')).toBeNull()
+  },
+)
+
+it.each(['md', 'txt'] as const)(
+  'Docs browser entry saves a %s session as a Word document',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `native-${extension}-to-docx`,
+      name: `source.${extension}`,
+      bytes: new TextEncoder().encode('Plain source text\n'),
+      mimeType: extension === 'md' ? 'text/markdown' : 'text/plain',
+      lastModified: 1,
+    }
+    const view = await open(file)
+    const editor = await editorReady('Plain source text')
+    const own = view.handle.saveFormats!().find((format) => format.id === extension)
+    expect(own).toBeDefined()
+    expect(own!.notice).toBeUndefined()
+    append(editor, ' Typed in Docs.')
+    const docx = await view.handle.save({ format: 'docx' })
+    expect(docx.name).toBe('source.docx')
+    expect(docx.mimeType).toBe(DOCX_MIME)
+    await expect(validateDocsFamily(docx.bytes, 'docx')).resolves.toBeUndefined()
+    expect(await xml(docx)).toContain('Typed in Docs.')
+    // the session still saves its own format
+    const source = await view.handle.save()
+    expect(source.name).toBe(file.name)
+    expect(new TextDecoder().decode(source.bytes)).toContain('Typed in Docs.')
+  },
+)
+it('Docs browser entry output reservation blocks edits, saves and recovery until release', async () => {
+  const { handle, target } = await open(undefined, 'output-session')
+  const editor = await editorReady()
+  const reserved = await handle.reserveAgentOutput!()
+  if (!reserved.ok) throw new Error(reserved.message)
+  expect(target.inert).toBe(true)
+  append(editor, ' Blocked.')
+  expect(editor.state.doc.textContent).not.toContain('Blocked')
+  await expect(handle.save()).rejects.toThrow(/reserved/)
+  await expect(handle.save({ background: true })).rejects.toThrow(/reserved/)
+  expect(await window.desktop.writeRecoveryCopy('', new ArrayBuffer(0))).toEqual({ ok: false })
+  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
+  reserved.value.release()
+  reserved.value.release()
+  expect(target.inert).toBe(false)
+  append(editor, ' Allowed.')
+  expect(editor.state.doc.textContent).toContain('Allowed.')
+  // The editor's own dirty state refuses before any dirty message reaches the shell.
+  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
+  expect((await handle.save()).mimeType).toBe(DOCX_MIME)
+})
+
+it('Docs browser entry releases an output reservation on dispose', async () => {
+  const { handle, target, dispose } = await open(undefined, 'output-session')
+  await editorReady()
+  const reserved = await handle.reserveAgentOutput!()
+  expect(reserved.ok).toBe(true)
+  await dispose()
+  expect(target.inert).toBe(false)
+  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'disposed' })
+})

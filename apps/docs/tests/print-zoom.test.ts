@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: cover print scale isolation for multiple previews.
 import { afterEach, describe, expect, it } from 'vitest'
 import { clearPrintZoom, printZoom, setPrintZoom } from '../src/renderer/print-zoom'
 
@@ -43,5 +45,19 @@ describe('setPrintZoom', () => {
         .querySelector<HTMLElement>('.pagination-preview')!
         .style.getPropertyValue('--pv-print-zoom'),
     ).toBe('')
+  })
+
+  it('applies and clears zoom only on the supplied preview root', () => {
+    document.body.innerHTML =
+      '<div class="pagination-preview"></div><div class="pagination-preview"></div>'
+    const [first, second] = [...document.querySelectorAll<HTMLElement>('.pagination-preview')]
+    first.style.setProperty('--pv-print-zoom', '3')
+    setDpr(2)
+    expect(setPrintZoom(second)).toBe(0.5)
+    expect(first.style.getPropertyValue('--pv-print-zoom')).toBe('3')
+    expect(second.style.getPropertyValue('--pv-print-zoom')).toBe('2')
+    clearPrintZoom(second)
+    expect(first.style.getPropertyValue('--pv-print-zoom')).toBe('3')
+    expect(second.style.getPropertyValue('--pv-print-zoom')).toBe('')
   })
 })

@@ -14,7 +14,6 @@ import {
   openPptx,
   savePptx,
   setSlideAnimations,
-  setSlideTransition,
   type OpenedPptx,
   type TableElement,
 } from '@gladoffice/pptx-engine'
@@ -23,7 +22,10 @@ import {
   createDocument,
   createImage,
   createShape,
+  createText,
+  type CanvasElement,
   type ImageElement,
+  type TextElement,
 } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { compatReasons, exportPptx, importPptx } from '../src/index'
@@ -111,19 +113,11 @@ describe('compatibility mode', () => {
           const slide = o.deck.slides[0]!
           const spid = elementSpid(slide.elements[slide.elements.length - 1]!)!
           setSlideAnimations(slide, [
-            // a paragraph build: entrance, emphasis, exit and motion paths import
-            {
-              spid,
-              effect: 'fade',
-              paragraph: 0,
-              trigger: 'onClick',
-              durationMs: 500,
-              delayMs: 0,
-            },
+            // a Play command on a shape that is no clip: nothing could play it
+            { spid, effect: 'mediaPlay', trigger: 'onClick', durationMs: 0, delayMs: 0 },
           ])
         },
       ],
-      ['morph', (o) => setSlideTransition(o.deck.slides[0]!, 'morph')],
     ]
     // merged cells and right-to-left tables import as tables; a bevelled cell does not
     const tables = await deck((o) => {
@@ -181,7 +175,25 @@ describe('compatibility mode', () => {
     expect(report.compat).toEqual([])
   })
 
-  it('entrance animations import; paragraph builds are a reason', async () => {
+  it('WordArt warps import, the buttons too', async () => {
+    const deck = async (preset: string) => {
+      const doc = createDocument({ width: 1920, height: 1080 })
+      doc.pages[0]!.elements.push(createText({ text: 'Art', warp: { preset } }))
+      return compatReasons(await openPptx((await exportPptx(doc)).bytes))
+    }
+    expect(await deck('textArchUp')).toEqual([])
+    for (const preset of [
+      'textInflate',
+      'textChevron',
+      'textSlantUp',
+      'textCascadeDown',
+      'textButton',
+      'textButtonPour',
+    ])
+      expect(await deck(preset), preset).toEqual([])
+  })
+
+  it('entrance animations import', async () => {
     const opened = await deck((o) => {
       addElement(o.deck.slides[0]!, { kind: 'rect', offset: box, fillColor: '#FF0000' })
       addElement(o.deck.slides[0]!, {
@@ -319,5 +331,42 @@ describe('motion paths', () => {
     const a = back.pages[0]!.elements.at(-1)!.animation!
     expect(a.effect).toBe('path')
     expect(a.path).toBe('M0 0 L480 270')
+  })
+})
+
+describe('By Paragraph builds', () => {
+  it('paragraph builds round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Builds' })
+    const box = createText({ text: 'One\nTwo\n\nThree', x: 100, y: 100, width: 800 })
+    box.animation = {
+      effect: 'fly-up',
+      duration: 600,
+      delay: 0,
+      trigger: 'click',
+      order: 1,
+      byParagraph: true,
+    }
+    const after = createShape({ x: 1000, y: 100, width: 200, height: 200 })
+    after.animation = { effect: 'fade', duration: 500, delay: 0, trigger: 'click', order: 2 }
+    doc.pages[0]!.elements.push(box, after)
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    expect(xml).toContain('build="p"')
+    // one effect per non-empty paragraph (each of its behaviours targets the paragraph)
+    expect([...new Set([...xml.matchAll(/<p:pRg st="(\d+)"/g)].map((m) => m[1]))]).toEqual([
+      '0',
+      '1',
+      '3',
+    ])
+    const opened = await openPptx(bytes)
+    expect(compatReasons(opened)).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    const [text, shape] = back.pages[0]!.elements.slice(-2) as [TextElement, CanvasElement]
+    expect(text.type).toBe('text')
+    expect(text.animation).toMatchObject({ effect: 'fly-up', trigger: 'click', byParagraph: true })
+    expect(text.animations).toBeUndefined()
+    // the next effect still comes after the build's clicks
+    expect(shape.animation!.order).toBeGreaterThan(text.animation!.order)
   })
 })

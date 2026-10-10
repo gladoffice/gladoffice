@@ -11,7 +11,7 @@
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
-  import { inView } from '../components/inView'
+  import { nearView } from '../components/inView'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale, localized, t } from '../i18n'
   import type { TemplateMeta } from '../types'
@@ -55,6 +55,8 @@
   let busy = $state(false)
   let previewing = $state(false)
   let width = $state(0)
+  /** near the screen: a live render; far away, the placeholder (the template stays cached) */
+  let near = $state(false)
 
   const ensureLoaded = async () => {
     const loaded = cache.get(meta.id) ?? (await library.load(meta.id))
@@ -93,7 +95,13 @@
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
   <div
-    {@attach inView(loadOnSight, { rootMargin: '300px' })}
+    {@attach nearView(
+      (n) => {
+        near = n
+        if (n) loadOnSight()
+      },
+      { rootMargin: '300px' },
+    )}
     role="button"
     tabindex="0"
     onclick={() => void use()}
@@ -118,7 +126,7 @@
       style:height={height ? `${height}px` : undefined}
       style:max-height={height ? undefined : '340px'}
     >
-      {#if template}
+      {#if template && near}
         <!-- fill the card box with a scaled live render of page 1 -->
         <div bind:clientWidth={width} class="h-full w-full">
           {#if width > 0}

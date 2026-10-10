@@ -1,0 +1,364 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { AiConfiguration, Completion, Provider, ToolCall } from './types'
+
+type Json = Record<string, unknown>
+const object = (value: unknown): Json =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {}
+const array = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+const string = (value: unknown): string => (typeof value === 'string' ? value : '')
+const invalid = () => new Error('The provider returned an invalid or incomplete stream.')
+const checkAbort = (signal?: AbortSignal) => {
+  if (signal?.aborted) throw new Error('Request canceled.')
+}
+const MAX_STREAM_BYTES = 16 * 1024 * 1024
+
+/** Inspect decoded values, not their escaped JSON representation. */
+export function assertNoKey(value: unknown, key: string): void {
+  if (typeof value === 'string') {
+    if (value.includes(key)) throw new Error('The provider returned an unsafe response.')
+  } else if (value && typeof value === 'object') {
+    for (const [name, child] of Object.entries(value)) {
+      assertNoKey(name, key)
+      assertNoKey(child, key)
+    }
+  }
+}
+
+/** Delay only the suffix that could become a key when the next delta arrives. */
+export function guardedText(key: string, emit: (text: string) => void) {
+  let pending = ''
+  return {
+    append(text: string) {
+      pending += text
+      assertNoKey(pending, key)
+      let held = Math.min(pending.length, key.length - 1)
+      while (held && !pending.endsWith(key.slice(0, held))) held--
+      const safe = pending.slice(0, pending.length - held)
+      pending = pending.slice(pending.length - held)
+      if (safe) emit(safe)
+    },
+    finish() {
+      if (pending) emit(pending)
+      pending = ''
+    },
+  }
+}
+
+/** The reader owns its lock, including mocked bodies that ignore fetch abort. */
+async function readBody(
+  response: Response,
+  consume: (chunk: string) => boolean,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (!response.body) throw invalid()
+  const reader = response.body.getReader()
+  const cancel = () => {
+    void reader.cancel().catch(() => undefined)
+  }
+  signal?.addEventListener('abort', cancel, { once: true })
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  let total = 0
+  try {
+    checkAbort(signal)
+    while (true) {
+      const next = await reader.read()
+      checkAbort(signal)
+      if (next.done) {
+        consume(decoder.decode())
+        return
+      }
+      total += next.value.byteLength
+      if (total > MAX_STREAM_BYTES) throw invalid()
+      if (consume(decoder.decode(next.value, { stream: true }))) return
+    }
+  } catch {
+    checkAbort(signal)
+    // Reader failures and callback exceptions may contain provider data.
+    throw invalid()
+  } finally {
+    signal?.removeEventListener('abort', cancel)
+    cancel()
+    reader.releaseLock()
+  }
+}
+
+export async function readProviderJson(response: Response, signal?: AbortSignal): Promise<unknown> {
+  let text = ''
+  await readBody(
+    response,
+    (chunk) => {
+      text += chunk
+      return false
+    },
+    signal,
+  )
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw invalid()
+  }
+}
+
+async function readEvents(
+  response: Response,
+  onData: (data: string) => boolean,
+  signal?: AbortSignal,
+): Promise<void> {
+  let line = ''
+  let data: string[] = []
+  let eventName = ''
+  let carriageReturn = false
+  const consumeLine = () => {
+    const current = line
+    line = ''
+    if (!current) {
+      const payload = data.join('\n')
+      const name = eventName
+      const hasData = data.length > 0
+      data = []
+      eventName = ''
+      if (hasData && name === 'error') throw invalid()
+      return payload ? onData(payload) : false
+    }
+    if (current.startsWith('data:')) data.push(current.slice(5).replace(/^ /, ''))
+    else if (current === 'data') data.push('')
+    else if (current.startsWith('event:')) eventName = current.slice(6).replace(/^ /, '')
+    return false
+  }
+  await readBody(
+    response,
+    (chunk) => {
+      for (const character of chunk) {
+        checkAbort(signal)
+        if (carriageReturn) {
+          carriageReturn = false
+          if (character === '\n') continue
+        }
+        if (character === '\r' || character === '\n') {
+          carriageReturn = character === '\r'
+          if (consumeLine()) return true
+        } else line += character
+      }
+      return false
+    },
+    signal,
+  )
+  // A terminated data line without the event's blank line is truncated SSE.
+  if (line || data.length) throw invalid()
+}
+
+function inputObject(value: unknown): Json {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid()
+  return value as Json
+}
+/** Never reinterpret malformed or incomplete tool arguments as a zero-argument call. */
+export function toolInput(value: unknown): Json {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('The provider returned invalid tool arguments. No document action was applied.')
+  return value as Json
+}
+export function geminiToolInput(call: Json): Json {
+  if (call.partialArgs !== undefined || call.willContinue === true)
+    throw new Error('The provider returned invalid tool arguments. No document action was applied.')
+  return toolInput(call.args === undefined ? {} : call.args)
+}
+export function assertCompletedTools(provider: Provider, completion: Completion): void {
+  const calls = completion.toolCalls
+  if (
+    calls.some((call) => !call.id || !call.name) ||
+    new Set(calls.map((call) => call.id)).size !== calls.length
+  )
+    throw invalid()
+  const successfulReasons =
+    provider === 'gemini'
+      ? ['stop']
+      : provider === 'anthropic'
+        ? ['tool_use', 'end_turn', 'stop_sequence']
+        : ['stop', 'tool_calls']
+  if (calls.length && !successfulReasons.includes(completion.stopReason)) throw invalid()
+}
+function parseInput(value: string): Json {
+  try {
+    return inputObject(JSON.parse(value))
+  } catch {
+    throw invalid()
+  }
+}
+function optionalFragment(value: unknown): string {
+  if (value === undefined) return ''
+  if (typeof value !== 'string') throw invalid()
+  return value
+}
+function index(value: unknown): number {
+  if (!Number.isSafeInteger(value) || (value as number) < 0) throw invalid()
+  return value as number
+}
+interface PendingCall {
+  id: string
+  name: string
+  arguments: string
+}
+interface AnthropicBlock {
+  type: string
+  closed: boolean
+  call?: PendingCall
+  input?: Json
+}
+
+/** Parse native provider SSE; tool calls are returned only after full validation. */
+export async function readProviderStream(
+  config: AiConfiguration,
+  response: Response,
+  onText: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<Completion> {
+  let text = ''
+  let stopReason = ''
+  let terminal = false
+  let anthropicStarted = false
+  const calls = new Map<number, PendingCall>()
+  const blocks = new Map<number, AnthropicBlock>()
+  const geminiCalls: ToolCall[] = []
+  const append = (delta: unknown) => {
+    const value = string(delta)
+    text += value
+    if (value) onText(value)
+  }
+  await readEvents(
+    response,
+    (data) => {
+      checkAbort(signal)
+      if (data === '[DONE]') {
+        if (config.provider !== 'openai' && config.provider !== 'custom') throw invalid()
+        if (!stopReason) throw invalid()
+        terminal = true
+        return true
+      }
+      let json: Json
+      try {
+        json = inputObject(JSON.parse(data))
+      } catch {
+        throw invalid()
+      }
+      assertNoKey(json, config.apiKey)
+      if (json.error || json.type === 'error') throw invalid()
+      if (config.provider === 'anthropic') {
+        const type = string(json.type)
+        if (type === 'message_start') {
+          if (anthropicStarted) throw invalid()
+          anthropicStarted = true
+        } else if (type === 'content_block_start') {
+          if (!anthropicStarted || stopReason) throw invalid()
+          const i = index(json.index)
+          if (blocks.has(i)) throw invalid()
+          const block = object(json.content_block)
+          const entry: AnthropicBlock = { type: string(block.type), closed: false }
+          if (block.type === 'tool_use') {
+            entry.call = { id: string(block.id), name: string(block.name), arguments: '' }
+            entry.input = inputObject(block.input)
+          }
+          blocks.set(i, entry)
+          if (block.type === 'text') append(block.text)
+        } else if (type === 'content_block_delta') {
+          const block = blocks.get(index(json.index))
+          if (!block || block.closed || stopReason) throw invalid()
+          const delta = object(json.delta)
+          if (delta.type === 'text_delta') {
+            if (block.type !== 'text') throw invalid()
+            append(delta.text)
+          } else if (delta.type === 'input_json_delta') {
+            if (!block.call) throw invalid()
+            if (typeof delta.partial_json !== 'string') throw invalid()
+            block.call.arguments += delta.partial_json
+          }
+        } else if (type === 'content_block_stop') {
+          const block = blocks.get(index(json.index))
+          if (!block || block.closed) throw invalid()
+          block.closed = true
+        } else if (type === 'message_delta') {
+          stopReason = string(object(json.delta).stop_reason) || stopReason
+        } else if (type === 'message_stop') {
+          if (!anthropicStarted || !stopReason || [...blocks.values()].some((b) => !b.closed))
+            throw invalid()
+          terminal = true
+          return true
+        }
+      } else if (config.provider === 'gemini') {
+        const candidate = array(json.candidates)
+          .map(object)
+          .find((c) => c.index === 0 || c.index === undefined)
+        if (!candidate) return false
+        const parts = array(object(candidate.content).parts).map(object)
+        if (stopReason && parts.length) throw invalid()
+        for (const part of parts) {
+          if (!part.thought) append(part.text)
+          if (part.functionCall) {
+            const call = object(part.functionCall)
+            geminiCalls.push({
+              id: string(call.id) || `call-${geminiCalls.length}`,
+              name: string(call.name),
+              input: geminiToolInput(call),
+              ...(part.thoughtSignature ? { signature: string(part.thoughtSignature) } : {}),
+            })
+          }
+        }
+        const reason = string(candidate.finishReason)
+        if (reason) stopReason = reason === 'MAX_TOKENS' ? 'max_tokens' : reason.toLowerCase()
+        // Gemini has no [DONE] sentinel; require its finish reason and clean EOF.
+        terminal = !!stopReason
+      } else {
+        const choice = array(json.choices)
+          .map(object)
+          .find((c) => c.index === 0 || c.index === undefined)
+        if (!choice) return false // Optional usage-only event.
+        const delta = object(choice.delta)
+        if (stopReason && (delta.content || array(delta.tool_calls).length)) throw invalid()
+        append(delta.content)
+        for (const raw of array(delta.tool_calls)) {
+          const call = inputObject(raw)
+          const i = index(call.index)
+          const pending = calls.get(i) ?? { id: '', name: '', arguments: '' }
+          const fn = call.function === undefined ? {} : inputObject(call.function)
+          pending.id += optionalFragment(call.id)
+          pending.name += optionalFragment(fn.name)
+          pending.arguments += optionalFragment(fn.arguments)
+          calls.set(i, pending)
+        }
+        const reason = string(choice.finish_reason)
+        if (reason) stopReason = reason === 'length' ? 'max_tokens' : reason
+      }
+      return false
+    },
+    signal,
+  )
+  checkAbort(signal)
+  if (!terminal) throw invalid()
+  const toolCalls =
+    config.provider === 'gemini'
+      ? geminiCalls
+      : config.provider === 'anthropic'
+        ? [...blocks.entries()]
+            .sort(([a], [b]) => a - b)
+            .flatMap(([, block]): ToolCall[] =>
+              block.call
+                ? [
+                    {
+                      id: block.call.id,
+                      name: block.call.name,
+                      input: block.call.arguments ? parseInput(block.call.arguments) : block.input!,
+                    },
+                  ]
+                : [],
+            )
+        : [...calls.entries()]
+            .sort(([a], [b]) => a - b)
+            .map(([, call]) => ({
+              id: call.id,
+              name: call.name,
+              input: parseInput(call.arguments),
+            }))
+  const completion = { text, toolCalls, stopReason }
+  assertCompletedTools(config.provider, completion)
+  assertNoKey(completion, config.apiKey)
+  return completion
+}

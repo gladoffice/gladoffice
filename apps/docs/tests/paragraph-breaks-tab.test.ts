@@ -16,7 +16,7 @@ import {
   signatureOfBlock,
   signatureOfGenerated,
 } from '@gladoffice/docs-core/editor/convert'
-import { clearParagraphFormatting, setParaAttrs } from '../src/renderer/components/ribbon-tabs'
+import { clearParagraphFormatting, setParaAttrs } from '../src/renderer/paragraph-actions'
 import { runUiOps } from '@gladoffice/docs-core/ai/ops'
 import {
   directParaFlags,

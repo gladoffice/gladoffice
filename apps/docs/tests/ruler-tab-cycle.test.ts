@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: mount the native Svelte ruler while retaining all geometry and interaction assertions.
+import { flushSync } from 'svelte'
+import { mountSvelte } from './helpers/mount-svelte'
+import { setMeasurementUnit } from '../src/renderer/units'
 import type { Editor } from '@tiptap/core'
 import type { TabStop } from '@gladoffice/docx-engine'
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeEach, beforeAll, describe, expect, it, afterEach, vi } from 'vitest'
 
-import { directTabStops, isRenderableTabStop, Ruler } from '../src/renderer/components/Ruler'
+import { directTabStops, isRenderableTabStop } from '../src/renderer/ruler-model'
+import Ruler from '../src/web-svelte/Ruler.svelte'
 
+beforeEach(() => setMeasurementUnit('in'))
+afterEach(() => setMeasurementUnit(null))
 beforeAll(() => {
   Element.prototype.scrollTo ??= () => {}
+})
+
+vi.mock('react', () => {
+  throw new Error('Ruler tests must mount native Svelte without React')
 })
 
 const section = {
@@ -30,19 +38,7 @@ function mountRuler(editor: Editor | null = null): {
   container: HTMLElement
   cleanup: () => void
 } {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => {
-    root.render(createElement(Ruler, { section, editor, onTabStopsChange: () => {} }))
-  })
-  return {
-    container,
-    cleanup: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
+  return mountSvelte(Ruler, { lang: 'en', section, editor, onTabStopsChange: () => {} })
 }
 
 describe('ruler tab type cycle', () => {
@@ -54,11 +50,11 @@ describe('ruler tab type cycle', () => {
       // Glyph legend: L left, ⊥ center, ⌐ right, . decimal, | bar.
       const seen = [button!.textContent]
       for (let i = 0; i < 4; i++) {
-        act(() => button!.click())
+        flushSync(() => button!.click())
         seen.push(button!.textContent)
       }
       expect(seen).toEqual(['L', '⊥', '⌐', '.', '|'])
-      act(() => button!.click())
+      flushSync(() => button!.click())
       expect(button!.textContent).toBe('L')
     } finally {
       cleanup()

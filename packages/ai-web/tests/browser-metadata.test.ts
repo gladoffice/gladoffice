@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import {
   AI_PROVIDERS,
   AI_MEDIA_PROVIDERS,
-  AI_SEARCH_PROVIDERS,
   activeProvider,
   cloudToolsEnabled,
   defaultAiSettings,
@@ -26,7 +25,6 @@ describe('browser-only shared provider compatibility', () => {
     expect(imageGenerationAvailable({}, true)).toBe(false)
     expect(mediaAnalysisAvailable({}, true)).toBe(false)
     expect(AI_MEDIA_PROVIDERS).toEqual([])
-    expect(AI_SEARCH_PROVIDERS).toEqual([])
   })
   it('resolves built-in origins independently of arbitrary config URLs', () => {
     expect(

@@ -9,9 +9,6 @@ export type {
   AiMediaSettings,
   AiAnalysisProtocol,
   AiImageProtocol,
-  AiSearchProviderId,
-  AiSearchProviderMeta,
-  AiSearchSettings,
   CodexModelCatalog,
   AiProviderConfig,
   AiProviderId,
@@ -25,7 +22,6 @@ export type {
 export {
   AI_PROVIDERS,
   DEFAULT_MAX_OUTPUT_TOKENS,
-  LEGACY_CLOUD_LLM_BASE_URLS,
   MAX_MAX_OUTPUT_TOKENS,
   MIN_MAX_OUTPUT_TOKENS,
   activeProvider,
@@ -51,24 +47,6 @@ export {
   videoAnalysisAvailable,
 } from './media'
 export type { MediaCapability } from './media'
-export {
-  AI_SEARCH_PROVIDERS,
-  activeSearchProvider,
-  defaultAiSearchSettings,
-  resolveAiSearchSettings,
-} from './search-settings'
-export {
-  analyzeMediaWithProvider,
-  generateImageWithProvider,
-  sniffImageMime,
-  testMediaProvider,
-} from './media-protocols'
-export type {
-  AnalyzeMediaInput,
-  ByokMediaProviderId,
-  GenerateImageInput,
-  MediaBlob,
-} from './media-protocols'
 export {
   AI_PROVIDER_ADAPTERS,
   getProviderAdapter,

@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Drucken…",
-    "properties": "Eigenschaften…"
+    "properties": "Eigenschaften…",
+    "cjkRegion": "CJK-Glyphenformen",
+    "cjkAuto": "Automatisch",
+    "cjkSC": "Chinesisch (vereinfacht)",
+    "cjkTC": "Chinesisch (traditionell)",
+    "cjkJP": "Japanisch"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Lesezeichen",
       "links": "Links",
       "attachments": "Anlagen",
-      "compress": "Komprimieren"
+      "compress": "Komprimieren",
+      "reverse": "Seitenreihenfolge umkehren",
+      "pageSize": "Auf Papierformat skalieren",
+      "nup": "Mehrere Seiten pro Blatt",
+      "splitGrid": "In Raster aufteilen"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normal (150 dpi)",
       "high": "Hoch (300 dpi)",
       "hint": "Die Seiten werden als Bilder gerendert und an den Druckdialog des Systems übergeben.",
-      "submit": "Drucken…"
+      "submit": "Drucken…",
+      "permissionDenied": "Dieses Dokument erlaubt kein Drucken.",
+      "highQualityDenied": "Dieses Dokument erlaubt Drucken nur mit einer Auflösung von 150 DPI oder weniger."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Antwort schreiben…",
     "delete": "Löschen",
     "author": "Autor",
-    "contents": "Kommentar"
+    "contents": "Kommentar",
+    "marginLabel": "Kommentare zur Seite",
+    "edit": "Kommentar bearbeiten",
+    "saveFailed": "Der Kommentar konnte nicht gespeichert werden. Ihr Entwurf ist noch hier.",
+    "unnamedThread": "Dieser importierte Kommentar hat keine dauerhafte ID. Sie können ihn hier lesen."
   },
   "find": {
     "placeholder": "Im Dokument suchen…",
@@ -619,7 +634,10 @@
     "clear": "Löschen",
     "saved": "Gespeicherte Signaturen",
     "use": "Diese Signatur verwenden",
-    "place": "Signatur platzieren"
+    "place": "Signatur platzieren",
+    "blackAndWhite": "Schwarzweiß",
+    "fillField": "Grafische Unterschrift hinzufügen",
+    "visualHint": "Dies fügt eine sichtbare Markierung in das Feld ein. Das PDF wird dadurch nicht digital signiert."
   },
   "forms": {
     "signatureHint": "Ziehen, um ein leeres Signaturfeld zu platzieren; signieren Sie es mit Schützen ▸ Signieren.",
@@ -641,6 +659,24 @@
     "none": "keine",
     "delete": "Feld löschen",
     "imported": "{{count}} Feld(er) ausgefüllt",
+    "fill": {
+      "group": "Formular ausfüllen",
+      "previous": "Vorheriges Feld",
+      "next": "Nächstes Feld",
+      "finish": "Ausfüllen abschließen",
+      "progress": "{{current}} / {{total}}",
+      "check": "Häkchen",
+      "cross": "Kreuz",
+      "complete": "Alle Pflichtfelder sind ausgefüllt.",
+      "missing_one": "Füllen Sie {{count}} Pflichtfeld aus.",
+      "missing_other": "Füllen Sie {{count}} Pflichtfelder aus.",
+      "missing_zero": "Füllen Sie {{count}} Pflichtfelder aus.",
+      "missing_two": "Füllen Sie {{count}} Pflichtfelder aus.",
+      "missing_few": "Füllen Sie {{count}} Pflichtfelder aus.",
+      "missing_many": "Füllen Sie {{count}} Pflichtfelder aus.",
+      "rejected": "Der Feldwert wurde nicht akzeptiert. Korrigieren Sie ihn vor dem Abschluss.",
+      "unavailable": "Dieses Formular kann derzeit nicht ausgefüllt werden."
+    },
     "scripts": {
       "hint": "Berechnungs- und Validierungsskripte dieses Formulars ausführen. Sie laufen in einer isolierten Sandbox mit Zeit- und Speicherlimits und nur, solange diese Option aktiviert ist.",
       "none": "Dieses Dokument enthält keine Berechnungs- oder Validierungsskripte.",
@@ -651,6 +687,13 @@
       "rangeMin": "Der Wert muss größer oder gleich {{min}} sein.",
       "rangeMax": "Der Wert muss kleiner oder gleich {{max}} sein.",
       "error": "Formularskriptfehler im Feld „{{field}}“: {{message}}"
+    },
+    "xfa": {
+      "title": "XFA-Formular",
+      "openMessage": "Dieses PDF enthält ein XFA-Formular. GladOffice unterstützt nur AcroForm-Felder; XFA-Felder werden möglicherweise nicht korrekt angezeigt oder funktionieren nicht richtig.",
+      "saveTitle": "Dieses XFA-Formular speichern?",
+      "saveMessage": "Beim Speichern dieses PDFs können XFA-Formulardaten verloren gehen. Bewahren Sie vor dem Fortfahren eine Kopie der Originaldatei auf.",
+      "continueSave": "Trotzdem speichern"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Seite {{page}} von {{total}}",
     "scannedNotice": "Die meisten Seiten sind gescannte Bilder und bleiben in der neuen Datei Bilder. Führen Sie zuerst OCR aus, um bearbeitbaren Text zu erhalten.",
     "noImages": "Keine Bilder gefunden"
+  },
+  "imageTools": {
+    "crop": "Bild zuschneiden",
+    "cutout": "Hintergrund entfernen",
+    "opacity": "Bilddeckkraft",
+    "cropHint": "Ziehen Sie die Zuschnittgriffe oder verwenden Sie die Pfeiltasten. Enter wendet an; Escape bricht ab.",
+    "preview": "Bildvorschau",
+    "cropSelection": "Zuschnittbereich",
+    "topLeft": "Zuschnittgriff oben links",
+    "topRight": "Zuschnittgriff oben rechts",
+    "bottomLeft": "Zuschnittgriff unten links",
+    "bottomRight": "Zuschnittgriff unten rechts",
+    "tolerance": "Toleranz",
+    "opacityValue": "Deckkraft",
+    "unavailable": "Das Bild kann nicht mehr bearbeitet werden. Wählen Sie es erneut aus und versuchen Sie es noch einmal."
+  },
+  "pageTools": {
+    "paperHint": "Alle {{count}} Seiten auf das gewählte Papierformat skalieren.",
+    "nupHint": "Alle {{count}} Seiten auf neuen Blättern anordnen.",
+    "perSheet": "Seiten pro Blatt",
+    "direction": "Seitenreihenfolge",
+    "horizontal": "Horizontal",
+    "vertical": "Vertikal",
+    "separator": "Trennlinien anzeigen",
+    "countError": "Geben Sie eine ganze Zahl von 2 bis 16 ein.",
+    "gridHint": "Jede der {{count}} Seiten in ein Raster aufteilen.",
+    "perPage": "Seiten pro Quellseite",
+    "splitCount": "1 in {{count}}",
+    "openResult": "Ergebnis öffnen",
+    "preview": "Layoutvorschau",
+    "orientation": "Ausrichtung",
+    "portrait": "Hochformat",
+    "landscape": "Querformat",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Im Ergebnis werden Formularfelder zu Seiteninhalt. Die Quelle behält ihre bearbeitbaren Felder."
+  },
+  "view": {
+    "resizeSidebar": "Größe der Seitenleiste ändern",
+    "night": "Nachtanzeige",
+    "collapseRibbon": "Menüband reduzieren",
+    "expandRibbon": "Menüband erweitern",
+    "facingPages": "Gegenüberliegende Seiten",
+    "headingOutline": "Überschriften"
   }
 }

@@ -1,7 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: native image cleanup and captured visual field placement.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import type { ImageSource } from '@/engine/pdfium/objects';
+import { normalizeLang } from '@gladoffice/i18n';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
+import ImageToolsSignature from '@/web-svelte/ImageToolsSignature.svelte';
+import { signatureInkPixels } from '@/app/editor/image-tools-pixels';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { readPermissions, isOwnerUnlocked } from '@/engine/pdfium/security';
+import {
+  placeCapturedVisualSignature,
+  type VisualSignatureTarget,
+} from '@/app/forms/signature-placement';
+import type { ImagePixels } from '@/engine/text/util/imagePixels';
 import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -36,7 +48,7 @@ function persist(list: SavedSignature[]): void {
   }
 }
 
-async function dataUrlToImage(dataUrl: string): Promise<ImageSource> {
+async function dataUrlToImage(dataUrl: string): Promise<ImagePixels> {
   const img = new Image();
   img.src = dataUrl;
   await img.decode();
@@ -78,13 +90,69 @@ function trimCanvas(src: HTMLCanvasElement): string {
   return out.toDataURL('image/png');
 }
 
-export function QuickSignDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation();
+function imageDataUrl(image: ImagePixels): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas
+    .getContext('2d')!
+    .putImageData(
+      new ImageData(new Uint8ClampedArray(image.rgba), image.width, image.height),
+      0,
+      0,
+    );
+  return canvas.toDataURL('image/png');
+}
+
+export function QuickSignDialog({
+  onClose,
+  target,
+}: {
+  onClose: () => void;
+  target?: VisualSignatureTarget;
+}) {
+  const { t, i18n } = useTranslation();
+  const [owner] = useState(() => useDocumentStore.getState().doc);
+  const lifetime = useRef(0);
+  const working = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const version = ++lifetime.current;
+    working.current = false;
+    setBusy(false);
+    setFailed(false);
+    return () => {
+      lifetime.current = version + 1;
+    };
+  }, [target]);
+  const close = () => {
+    lifetime.current++;
+    onClose();
+  };
+  const isCurrent = (version: number) => {
+    if (
+      version !== lifetime.current ||
+      !owner ||
+      owner.isDisposed ||
+      useDocumentStore.getState().doc !== owner ||
+      (target && target.document !== owner)
+    )
+      return false;
+    const permissions = readPermissions(owner);
+    return isOwnerUnlocked(owner) || (permissions.annotate && (!target || permissions.fillForms));
+  };
   const [tab, setTab] = useState<'draw' | 'type' | 'image'>('draw');
   const [saved, setSaved] = useState<SavedSignature[]>(loadSaved);
   const [typed, setTyped] = useState('');
   const [color, setColor] = useState('#1a237e');
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageSource, setImageSource] = useState<ImagePixels | null>(null);
+  const [cleaned, setCleaned] = useState(false);
+  const imageUrl = useMemo(
+    () =>
+      imageSource ? imageDataUrl(cleaned ? signatureInkPixels(imageSource) : imageSource) : null,
+    [imageSource, cleaned],
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
   const [hasInk, setHasInk] = useState(false);
@@ -124,31 +192,69 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
   };
 
   const place = async (dataUrl: string, remember: boolean) => {
-    const image = await dataUrlToImage(dataUrl);
-    if (remember) {
-      const next = [
-        { id: makeId(), dataUrl, width: image.width, height: image.height },
-        ...saved.filter((s) => s.dataUrl !== dataUrl),
-      ];
-      persist(next);
-      setSaved(next);
+    const version = lifetime.current;
+    if (working.current || !isCurrent(version)) return;
+    working.current = true;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const image = await dataUrlToImage(dataUrl);
+      if (!isCurrent(version)) return;
+      if (target) {
+        if (!(await placeCapturedVisualSignature(target, image, () => isCurrent(version)))) {
+          if (isCurrent(version)) setFailed(true);
+          return;
+        }
+        // The document pipeline replaces the source on success; lifetime still
+        // protects persistence and callbacks if the dialog was dismissed meanwhile.
+        if (lifetime.current !== version) return;
+      } else {
+        useAnnotationStore
+          .getState()
+          .setStamp({ kind: 'image', image, label: t('quickSign.title') });
+        useViewStore.getState().setTool('stamp');
+      }
+      if (remember) {
+        const next = [
+          { id: makeId(), dataUrl, width: image.width, height: image.height },
+          ...saved.filter((s) => s.dataUrl !== dataUrl),
+        ];
+        persist(next);
+        setSaved(next);
+      }
+      close();
+    } catch {
+      if (isCurrent(version)) setFailed(true);
+    } finally {
+      if (lifetime.current === version) {
+        working.current = false;
+        setBusy(false);
+      }
     }
-    useAnnotationStore.getState().setStamp({ kind: 'image', image, label: t('quickSign.title') });
-    useViewStore.getState().setTool('stamp');
-    onClose();
   };
 
   const pickImage = async () => {
-    const file = await pickImageFile();
-    if (!file) return;
-    const { decoded } = await decodeImageForEmbed(file);
-    const c = document.createElement('canvas');
-    c.width = decoded.width;
-    c.height = decoded.height;
-    const data = new Uint8ClampedArray(new ArrayBuffer(decoded.rgba.length));
-    data.set(decoded.rgba);
-    c.getContext('2d')!.putImageData(new ImageData(data, decoded.width, decoded.height), 0, 0);
-    setImageUrl(c.toDataURL('image/png'));
+    const version = lifetime.current;
+    if (working.current || !isCurrent(version)) return;
+    working.current = true;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const file = await pickImageFile();
+      if (!file || !isCurrent(version)) return;
+      const { decoded } = await decodeImageForEmbed(file);
+      if (isCurrent(version)) {
+        setImageSource(decoded);
+        setCleaned(false);
+      }
+    } catch {
+      if (isCurrent(version)) setFailed(true);
+    } finally {
+      if (lifetime.current === version) {
+        working.current = false;
+        setBusy(false);
+      }
+    }
   };
 
   const tabBtn = (id: typeof tab, label: string) => (
@@ -170,9 +276,9 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       open
-      onOpenChange={(o) => !o && onClose()}
+      onOpenChange={(o) => !o && close()}
       title={t('quickSign.title')}
-      description={t('quickSign.hint')}
+      description={t(target ? 'quickSign.visualHint' : 'quickSign.hint')}
       width="md"
       testId="quicksign-dialog"
     >
@@ -271,12 +377,22 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
         )}
         {tab === 'image' && (
           <div className="flex flex-col items-start gap-2">
-            <Button onClick={() => void pickImage()}>{t('common.browse')}</Button>
-            {imageUrl && (
-              <img
-                src={imageUrl}
-                alt=""
-                className="pdf-paper max-h-[120px] rounded border border-slate-300 bg-white"
+            <Button disabled={busy} onClick={() => void pickImage()}>
+              {t('common.browse')}
+            </Button>
+            {imageSource && (
+              <SvelteFeature
+                component={ImageToolsSignature}
+                props={{
+                  source: imageSource,
+                  cleaned,
+                  onCleanedChange: setCleaned,
+                  lang: normalizeLang(i18n.language),
+                  labels: {
+                    blackAndWhite: t('quickSign.blackAndWhite'),
+                    preview: t('quickSign.preview'),
+                  },
+                }}
               />
             )}
           </div>
@@ -294,11 +410,14 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
                     className="pdf-paper h-12 rounded border border-slate-300 bg-white px-2 hover:border-blue-500"
                     onClick={() => void place(s.dataUrl, false)}
                     title={t('quickSign.use')}
+                    disabled={busy}
                   >
                     <img src={s.dataUrl} alt="" className="h-full" />
                   </button>
                   <button
                     type="button"
+                    aria-label={t('common.remove')}
+                    disabled={busy}
                     className="absolute -right-1 -top-1 hidden h-4 w-4 rounded-full bg-slate-700 text-[10px] leading-4 text-white group-hover:block"
                     onClick={() => {
                       const next = saved.filter((x) => x.id !== s.id);
@@ -314,12 +433,13 @@ export function QuickSignDialog({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </div>
+      {failed && <p role="alert">{t('imageTools.unavailable')}</p>}
       <ModalButtons>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
+        <Button onClick={close}>{t('common.cancel')}</Button>
         <Button
           variant="primary"
           testId="quicksign-place"
-          disabled={tab === 'draw' ? !hasInk : tab === 'type' ? !typed.trim() : !imageUrl}
+          disabled={busy || (tab === 'draw' ? !hasInk : tab === 'type' ? !typed.trim() : !imageUrl)}
           onClick={() => {
             const url = current();
             if (url) void place(url, true);

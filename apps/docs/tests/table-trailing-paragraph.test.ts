@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
-import { insertTableAt } from '../src/renderer/components/ribbon-tabs'
+import { insertTableAt } from '../src/renderer/insert-actions'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions, TABLE_TRAILING_SKIP } from '@gladoffice/docs-core/editor/extensions'
 

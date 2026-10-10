@@ -17,12 +17,33 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { t } from 'i18next';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
+import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
 function baseName(): string {
   return (useDocumentStore.getState().file?.name ?? 'document').replace(/\.pdf$/i, '');
+}
+
+/** Bind derived output to its source and recheck live copy permission before delivery. */
+function captureCopySource() {
+  const state = useDocumentStore.getState();
+  const doc = state.doc;
+  if (!doc || doc.isDisposed || state.loading) return null;
+  const isCurrent = () => {
+    const current = useDocumentStore.getState();
+    return (
+      current.doc === doc &&
+      current.sourceGeneration === state.sourceGeneration &&
+      !current.loading &&
+      !doc.isDisposed &&
+      current.revision === state.revision &&
+      current.pageRevisions === state.pageRevisions &&
+      (isOwnerUnlocked(doc) || readPermissions(doc).copy)
+    );
+  };
+  return isCurrent() ? { name: baseName(), isCurrent } : null;
 }
 
 function mimeFor(name: string): string {
@@ -106,19 +127,22 @@ export const convertActions = {
 
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(target: OfficeTarget): Promise<boolean> {
+    const source = captureCopySource();
+    if (!source) return false;
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
-    if (!bytes) return false;
+    if (!bytes || !source.isCurrent()) return false;
     // Loaded on first use: the converter and its worker stay out of the editor's first download.
     const { pdfToOffice } = await import('@/engine/convert/office');
+    if (!source.isCurrent()) return false;
     const out = await withCancellableBusy('toOffice', (options) =>
       pdfToOffice(bytes, target, options),
     );
-    if (!out) return false;
+    if (!out || !source.isCurrent()) return false;
     if (out.scanned) useUiStore.getState().toast('info', t('convert.scannedNotice'));
     const label = target === 'docx' ? 'Word' : target === 'xlsx' ? 'Excel' : 'PowerPoint';
     return (
-      await getPlatform().saveAs(`${baseName()}.${target}`, out.bytes, [
+      await getPlatform().saveAs(`${source.name}.${target}`, out.bytes, [
         { name: label, extensions: [target] },
       ])
     ).ok;
@@ -130,6 +154,8 @@ export const convertActions = {
     pages: number[];
     quality?: number;
   }): Promise<boolean> {
+    const source = captureCopySource();
+    if (!source) return false;
     const files = await readDocument('toImages', async (doc) => {
       const out: Record<string, Uint8Array> = {};
       const ui = useUiStore.getState();
@@ -144,13 +170,13 @@ export const convertActions = {
             bytes = await encodeJpegInBrowser(rgba, p.width, p.height, opts.quality ?? 90);
           const ext = bytes ? 'jpg' : 'png';
           if (!bytes) bytes = await encodeRgbaAsPng({ rgba, width: p.width, height: p.height });
-          out[`${baseName()}-${p.pageIndex + 1}.${ext}`] = bytes;
+          out[`${source.name}-${p.pageIndex + 1}.${ext}`] = bytes;
         },
         (done, total) => ui.setBusyDetail(`${done} / ${total}`),
       );
       return out;
     });
-    if (!files) return false;
+    if (!files || !source.isCurrent()) return false;
     const names = Object.keys(files);
     if (names.length === 1) {
       const name = names[0]!;
@@ -162,28 +188,37 @@ export const convertActions = {
       ).ok;
     }
     const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${baseName()}-images.zip`, zip, [ZIP_FILTER])).ok;
+    return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
   },
 
   async text(pages?: number[]): Promise<string | null> {
-    return readDocument('text', (doc) => documentText(doc, pages));
+    const source = captureCopySource();
+    if (!source) return null;
+    const text = await readDocument('text', (doc) => documentText(doc, pages));
+    return source.isCurrent() ? text : null;
   },
 
   async toText(pages?: number[]): Promise<boolean> {
+    const source = captureCopySource();
+    if (!source) return false;
     const text = await convertActions.text(pages);
-    if (text === null) return false;
+    if (text === null || !source.isCurrent()) return false;
     return (
-      await getPlatform().saveAs(`${baseName()}.txt`, new TextEncoder().encode(text), [TEXT_FILTER])
+      await getPlatform().saveAs(`${source.name}.txt`, new TextEncoder().encode(text), [
+        TEXT_FILTER,
+      ])
     ).ok;
   },
 
   async extractImages(pages?: number[]): Promise<boolean> {
+    const source = captureCopySource();
+    if (!source) return false;
     const images = await readDocument('extractImages', (doc) =>
       extractImages(doc, pages, (done, total) =>
         useUiStore.getState().setBusyDetail(`${done} / ${total}`),
       ),
     );
-    if (!images) return false;
+    if (!images || !source.isCurrent()) return false;
     if (!images.length) {
       useUiStore.getState().toast('info', t('convert.noImages'));
       return false;
@@ -200,7 +235,7 @@ export const convertActions = {
     const files: Record<string, Uint8Array> = {};
     for (const img of images) files[img.name] = img.bytes;
     const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${baseName()}-images.zip`, zip, [ZIP_FILTER])).ok;
+    return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
   },
 
   async ocr(opts: {

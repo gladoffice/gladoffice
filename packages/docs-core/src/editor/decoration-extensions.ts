@@ -505,7 +505,7 @@ class TabLayoutView {
     }
     const { view } = this
     // a streamed tail is still landing: measured once, when it has (settled event)
-    if (isPhasedContentPending()) return
+    if (isPhasedContentPending(view)) return
     if (!view.dom.isConnected) {
       this.scheduleRetry()
       return

@@ -119,10 +119,22 @@ export default tseslint.config(
   // Svelte components (the artboard editor and its gallery), parsed with TypeScript
   ...svelte.configs['flat/recommended'].map((config) => ({
     ...config,
-    files: ['packages/artboard/**/*.svelte', 'apps/sheets/**/*.svelte'],
+    files: [
+      'packages/artboard/**/*.svelte',
+      'apps/sheets/**/*.svelte',
+      'apps/docs/**/*.svelte',
+      'apps/pdf/**/*.svelte',
+      'packages/ai-web/**/*.svelte',
+    ],
   })),
   {
-    files: ['packages/artboard/**/*.svelte', 'apps/sheets/**/*.svelte'],
+    files: [
+      'packages/artboard/**/*.svelte',
+      'apps/sheets/**/*.svelte',
+      'apps/docs/**/*.svelte',
+      'apps/pdf/**/*.svelte',
+      'packages/ai-web/**/*.svelte',
+    ],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.svelte'] },
@@ -164,5 +176,10 @@ export default tseslint.config(
     // template tools drive a browser page: callbacks run there
     files: ['packages/templates/tools/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    // the office-format converter's frame and LibreOffice worker scripts run in a browser
+    files: ['tools/lo-wasm/runtime/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.worker } },
   },
 )

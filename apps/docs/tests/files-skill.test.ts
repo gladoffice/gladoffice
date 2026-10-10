@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AttachmentMeta, AttachmentReadResult } from '@gladoffice/docs-core/shared/ipc'
 import { createFilesSkill } from '@gladoffice/docs-core/ai/files-skill'
 
@@ -11,32 +11,29 @@ const ATT: AttachmentMeta = {
   sizeBytes: 2048,
 }
 
-function mockDesktop(result: AttachmentReadResult) {
-  const readAttachment = vi.fn(async () => result)
-  vi.stubGlobal('window', { desktop: { readAttachment } })
-  return readAttachment
+function mockReader(result: AttachmentReadResult) {
+  return vi.fn(async () => result)
 }
-
-afterEach(() => vi.unstubAllGlobals())
 
 describe('files skill', () => {
   it('lists attachments in the per-turn context and stays silent without any', () => {
-    const skill = createFilesSkill(() => [ATT])
+    const host = { readAttachment: mockReader({ ok: true }) }
+    const skill = createFilesSkill(() => [ATT], host)
     expect(skill.buildContext?.()).toContain('notes.md')
     expect(skill.buildContext?.()).toContain('2KB')
-    const empty = createFilesSkill(() => [])
+    const empty = createFilesSkill(() => [], host)
     expect(empty.buildContext?.()).toBe('')
   })
 
   it('reads a slice and reports paging info', async () => {
-    const readAttachment = mockDesktop({
+    const readAttachment = mockReader({
       ok: true,
       name: 'notes.md',
       totalChars: 50_000,
       offset: 0,
       text: 'hello'.repeat(10),
     })
-    const skill = createFilesSkill(() => [ATT])
+    const skill = createFilesSkill(() => [ATT], { readAttachment })
     const result = await skill.executeTool({
       id: 't1',
       name: 'read_attachment',
@@ -50,8 +47,8 @@ describe('files skill', () => {
   })
 
   it('rejects an invalid attachment index without calling IPC', async () => {
-    const readAttachment = mockDesktop({ ok: true })
-    const skill = createFilesSkill(() => [ATT])
+    const readAttachment = mockReader({ ok: true })
+    const skill = createFilesSkill(() => [ATT], { readAttachment })
     const result = await skill.executeTool({
       id: 't2',
       name: 'read_attachment',
@@ -62,10 +59,11 @@ describe('files skill', () => {
   })
 
   it('answers image attachments locally without reading text', async () => {
-    const readAttachment = mockDesktop({ ok: true })
-    const skill = createFilesSkill(() => [
-      { path: '/tmp/photo.png', name: 'photo.png', ext: 'png', sizeBytes: 1024 },
-    ])
+    const readAttachment = mockReader({ ok: true })
+    const skill = createFilesSkill(
+      () => [{ path: '/tmp/photo.png', name: 'photo.png', ext: 'png', sizeBytes: 1024 }],
+      { readAttachment },
+    )
     const result = await skill.executeTool({
       id: 't-img',
       name: 'read_attachment',
@@ -77,8 +75,8 @@ describe('files skill', () => {
   })
 
   it('surfaces main-process parse errors as tool errors', async () => {
-    mockDesktop({ ok: false, error: 'File exceeds the size limit' })
-    const skill = createFilesSkill(() => [ATT])
+    const readAttachment = mockReader({ ok: false, error: 'File exceeds the size limit' })
+    const skill = createFilesSkill(() => [ATT], { readAttachment })
     const result = await skill.executeTool({
       id: 't3',
       name: 'read_attachment',

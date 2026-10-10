@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding.
+import { beginSheetsSourceActivity, sheetsSourceReserved } from './ai/shared-agent-source-activity'
+import { assertSheetsJournalWritable } from './ai/shared-agent-mutation-authority'
 import { keepActiveSheet } from './sheet-focus'
 /**
  * Univer runtime synchronization helpers for the sheets renderer.
@@ -2221,6 +2223,7 @@ export function restoreVisualJournal(
   chartPath: string | undefined,
   snapshot: VisualJournalSnapshot,
 ): void {
+  assertSheetsJournalWritable(state.editJournal)
   const adds = state.editJournal.visualAdds
   const index = adds.findIndex((candidate) => candidate.id === visualId)
   if (snapshot.add === undefined) {
@@ -2909,6 +2912,40 @@ export function nextIndexWaitStall(
 }
 
 async function loadRange(
+  runtime: UniverRuntime,
+  lazyWorkbookRef: { current: LazyWorkbookState | null },
+  worksheet: UniverWorksheet,
+  range: IRange,
+  setMessage: (message: string) => void,
+  isRetry = false,
+  waitForRequestedRange = false,
+  waitStalls = 0,
+  lastIndexedRow: number | null = null,
+  bulk = false,
+): Promise<void> {
+  const state = lazyWorkbookRef.current
+  if (!state) return
+  const release = beginSheetsSourceActivity(state.editJournal)
+  if (!release) return
+  try {
+    await loadRangeUnreserved(
+      runtime,
+      lazyWorkbookRef,
+      worksheet,
+      range,
+      setMessage,
+      isRetry,
+      waitForRequestedRange,
+      waitStalls,
+      lastIndexedRow,
+      bulk,
+    )
+  } finally {
+    release()
+  }
+}
+
+async function loadRangeUnreserved(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
   worksheet: UniverWorksheet,
@@ -5430,11 +5467,14 @@ export async function preloadEntireWorkbook(
   const state = lazyWorkbookRef.current
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!state || !workbook) return
+  const release = beginSheetsSourceActivity(state.editJournal)
+  if (!release) return
   state.flags.preloadRunning = true
   try {
     await preloadEntireWorkbookInner(runtime, state, workbook, lazyWorkbookRef, setMessage)
   } finally {
     state.flags.preloadRunning = false
+    release()
   }
 }
 
@@ -7489,6 +7529,7 @@ export function queueSparklineInstall(
 
 export function clearLazyState(state: LazyWorkbookState | null): void {
   if (!state) return
+  if (sheetsSourceReserved(state.editJournal)) throw new Error('Workbook source is reserved')
   for (const timer of state.retryTimers.values()) clearTimeout(timer)
   state.retryTimers.clear()
   state.loadingKeys.clear()

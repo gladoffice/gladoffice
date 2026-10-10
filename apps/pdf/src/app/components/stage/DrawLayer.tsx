@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
+import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { imageStampSize } from '@/app/annotations/stamp-size';
 import { ANNOT, LINE_ENDING, type AnnotationSpec, type Point } from '@/engine/pdfium/annots';
 import { deviceToPage } from '@/engine/pdfium/coords';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -85,13 +88,32 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
       return;
     }
     if (tool === 'stamp') {
-      const info = useDocumentStore.getState().pages[pageIndex]!;
+      const captured = useDocumentStore.getState();
+      const document = captured.doc!;
+      const canPlace = () => {
+        const current = useDocumentStore.getState();
+        return (
+          current.doc === document &&
+          current.sourceGeneration === captured.sourceGeneration &&
+          !current.loading &&
+          !document.isDisposed &&
+          (isOwnerUnlocked(document) || readPermissions(document).annotate)
+        );
+      };
+      if (!canPlace()) return;
+      const guard = {
+        assertCurrent: () => {
+          if (!canPlace()) throw new DocumentOpCancelled();
+        },
+      };
+      const info = captured.pages[pageIndex]!;
       const pp = toPage(p);
       let w = Math.min(180, info.width * 0.45);
       let h = w * 0.3;
       if (stamp.kind === 'image' && stamp.image) {
-        w = Math.min(150, info.width * 0.4);
-        h = (w * stamp.image.height) / Math.max(1, stamp.image.width);
+        const size = imageStampSize(stamp.image, info, stamp.width);
+        w = size.width;
+        h = size.height;
       }
       const rect = {
         left: pp.x - w / 2,
@@ -99,7 +121,8 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
         right: pp.x + w / 2,
         top: pp.y + h / 2,
       };
-      create(
+      void annotationActions.create(
+        pageIndex,
         stamp.kind === 'image' && stamp.image
           ? { subtype: ANNOT.STAMP, rect, image: stamp.image }
           : {
@@ -108,6 +131,8 @@ export function DrawLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
               text: stamp.text,
               stampColor: hexToRgb(stamp.color ?? '#c41e1e'),
             },
+        true,
+        guard,
       );
       return;
     }

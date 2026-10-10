@@ -38,7 +38,7 @@ function captureOptions(opts: RasterizeOptions): Options {
 }
 
 /** Mount the page offscreen, wait until it is fully painted, capture, clean up. */
-async function withRenderedPage<T>(
+export async function withRenderedPage<T>(
   page: Page,
   width: number,
   height: number,

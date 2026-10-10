@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Tisk…",
-    "properties": "Vlastnosti…"
+    "properties": "Vlastnosti…",
+    "cjkRegion": "Tvary glyfů CJK",
+    "cjkAuto": "Automaticky",
+    "cjkSC": "Zjednodušená čínština",
+    "cjkTC": "Tradiční čínština",
+    "cjkJP": "Japonština"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Záložky",
       "links": "Odkazy",
       "attachments": "Přílohy",
-      "compress": "Komprimovat"
+      "compress": "Komprimovat",
+      "reverse": "Obrátit pořadí stránek",
+      "pageSize": "Přizpůsobit papíru",
+      "nup": "Více stránek na list",
+      "splitGrid": "Rozdělit do mřížky"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normální (150 dpi)",
       "high": "Vysoká (300 dpi)",
       "hint": "Stránky se vykreslí jako obrázky a předají systémovému dialogu tisku.",
-      "submit": "Tisk…"
+      "submit": "Tisk…",
+      "permissionDenied": "Tento dokument neumožňuje tisk.",
+      "highQualityDenied": "Tento dokument umožňuje tisk pouze v rozlišení 150 DPI nebo nižším."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Napište odpověď…",
     "delete": "Odstranit",
     "author": "Autor",
-    "contents": "Komentář"
+    "contents": "Komentář",
+    "marginLabel": "Komentáře ke stránce",
+    "edit": "Upravit komentář",
+    "saveFailed": "Komentář se nepodařilo uložit. Váš koncept je stále zde.",
+    "unnamedThread": "Tento importovaný komentář nemá trvalé ID. Můžete si ho přečíst zde."
   },
   "find": {
     "placeholder": "Hledat v dokumentu…",
@@ -619,7 +634,10 @@
     "clear": "Vymazat",
     "saved": "Uložené podpisy",
     "use": "Použít tento podpis",
-    "place": "Umístit podpis"
+    "place": "Umístit podpis",
+    "blackAndWhite": "Černobílé",
+    "fillField": "Přidat vizuální podpis",
+    "visualHint": "Do pole vloží vizuální značku. PDF tím není digitálně podepsáno."
   },
   "forms": {
     "signatureHint": "Přetažením umístíte prázdné pole podpisu; podepište jej přes Ochrana ▸ Podepsat.",
@@ -641,6 +659,24 @@
     "none": "žádné",
     "delete": "Odstranit pole",
     "imported": "Vyplněná pole: {{count}}",
+    "fill": {
+      "group": "Vyplnit formulář",
+      "previous": "Předchozí pole",
+      "next": "Další pole",
+      "finish": "Dokončit vyplňování",
+      "progress": "{{current}} / {{total}}",
+      "check": "Zatržítko",
+      "cross": "Křížek",
+      "complete": "Všechna povinná pole jsou vyplněna.",
+      "missing_one": "Vyplňte {{count}} povinné pole.",
+      "missing_other": "Vyplňte {{count}} povinných polí.",
+      "missing_zero": "Vyplňte {{count}} povinných polí.",
+      "missing_two": "Vyplňte {{count}} povinných polí.",
+      "missing_few": "Vyplňte {{count}} povinná pole.",
+      "missing_many": "Vyplňte {{count}} povinného pole.",
+      "rejected": "Hodnota pole nebyla přijata. Před dokončením ji opravte.",
+      "unavailable": "Tento formulář nyní nelze vyplnit."
+    },
     "scripts": {
       "hint": "Spouštět skripty pro výpočty a ověřování tohoto formuláře. Běží v izolovaném prostředí s časovými a paměťovými limity, a to jen při zapnutí této možnosti.",
       "none": "Tento dokument neobsahuje žádné skripty pro výpočty ani ověřování.",
@@ -651,6 +687,13 @@
       "rangeMin": "Hodnota musí být větší nebo rovna {{min}}.",
       "rangeMax": "Hodnota musí být menší nebo rovna {{max}}.",
       "error": "Chyba skriptu formuláře v poli „{{field}}“: {{message}}"
+    },
+    "xfa": {
+      "title": "Formulář XFA",
+      "openMessage": "Tento PDF obsahuje formulář XFA. GladOffice podporuje pouze pole AcroForm; pole XFA se nemusí správně zobrazovat nebo nemusí správně fungovat.",
+      "saveTitle": "Uložit tento formulář XFA?",
+      "saveMessage": "Uložením tohoto PDF může dojít ke ztrátě dat formuláře XFA. Před pokračováním si ponechte kopii původního souboru.",
+      "continueSave": "Přesto uložit"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Strana {{page}} z {{total}}",
     "scannedNotice": "Většina stránek jsou naskenované obrázky, takže v novém souboru zůstanou obrázky. Nejprve spusťte OCR, abyste získali upravitelný text.",
     "noImages": "Nenalezeny žádné obrázky"
+  },
+  "imageTools": {
+    "crop": "Oříznout obrázek",
+    "cutout": "Odstranit pozadí",
+    "opacity": "Krytí obrázku",
+    "cropHint": "Přetáhněte úchyty ořezu nebo použijte klávesy se šipkami. Enter použije změny; Escape zruší.",
+    "preview": "Náhled obrázku",
+    "cropSelection": "Oblast ořezu",
+    "topLeft": "Levý horní úchyt ořezu",
+    "topRight": "Pravý horní úchyt ořezu",
+    "bottomLeft": "Levý dolní úchyt ořezu",
+    "bottomRight": "Pravý dolní úchyt ořezu",
+    "tolerance": "Tolerance",
+    "opacityValue": "Krytí",
+    "unavailable": "Obrázek již nelze upravovat. Vyberte jej znovu a opakujte akci."
+  },
+  "pageTools": {
+    "paperHint": "Přizpůsobí všechny stránky ({{count}}) zvolené velikosti papíru.",
+    "nupHint": "Umístí všechny stránky ({{count}}) na nové listy.",
+    "perSheet": "Stránek na list",
+    "direction": "Pořadí stránek",
+    "horizontal": "Vodorovně",
+    "vertical": "Svisle",
+    "separator": "Zobrazit oddělovací čáry",
+    "countError": "Zadejte celé číslo od 2 do 16.",
+    "gridHint": "Rozdělí každou stránku (celkem {{count}}) do mřížky.",
+    "perPage": "Stránek na zdrojovou stránku",
+    "splitCount": "1 na {{count}}",
+    "openResult": "Otevřít výsledek",
+    "preview": "Náhled rozložení",
+    "orientation": "Orientace",
+    "portrait": "Na výšku",
+    "landscape": "Na šířku",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Ve výsledku se formulářová pole stanou obsahem stránky. Zdrojový dokument si zachová upravitelná pole."
+  },
+  "view": {
+    "resizeSidebar": "Změnit velikost postranního panelu",
+    "night": "Noční zobrazení",
+    "collapseRibbon": "Sbalit pás karet",
+    "expandRibbon": "Rozbalit pás karet",
+    "facingPages": "Protilehlé stránky",
+    "headingOutline": "Nadpisy"
   }
 }

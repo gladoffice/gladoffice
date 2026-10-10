@@ -84,13 +84,36 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - run: npm ci --ignore-scripts
+      - name: Desktop verification script tests
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs
+      # Native prerequisite probes currently cover Linux only. macOS/Windows
+      # readiness is established by their own Cargo tests and bundle build below.
+      - name: Linux desktop preflight
+        if: runner.os == 'Linux'
+        run: node apps/desktop/scripts/preflight.mjs
       - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - run: npm run build -w @gladoffice/xlsx-wasm
-      - name: Desktop unit tests
-        run: npm test -w @gladoffice/desktop
+      - name: Native desktop tests
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Desktop bundle
         working-directory: apps/desktop
         run: npx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.args }}
+      # Test fixtures do not certify the product: inspect the actual build output
+      # and fail before upload if no package exists or any inspection fails.
+      - name: Verify generated Linux packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(apps/desktop/src-tauri/target/release/bundle/deb/*.deb)
+          if [ "${#packages[@]}" -eq 0 ]; then
+            echo "::error::No generated deb packages found"
+            exit 1
+          fi
+          for package in "${packages[@]}"; do
+            node apps/desktop/scripts/verify-deb.mjs "$package"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: gladoffice-${{ matrix.bundles }}-${{ strategy.job-index }}

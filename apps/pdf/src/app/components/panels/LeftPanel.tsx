@@ -9,6 +9,8 @@ import { AttachmentsPanel } from './AttachmentsPanel';
 import { CommentsPanel } from './CommentsPanel';
 import { SignaturesPanel } from './SignaturesPanel';
 import type { IconComponent } from '../ribbon/RibbonButton';
+import { SvelteFeature } from '../SvelteFeature';
+import SidebarResize from '@/web-svelte/SidebarResize.svelte';
 
 const PANELS: { id: LeftPanelId; icon: IconComponent; key: string }[] = [
   { id: 'pages', icon: FileStack, key: 'panels.pages' },
@@ -19,9 +21,11 @@ const PANELS: { id: LeftPanelId; icon: IconComponent; key: string }[] = [
 ];
 
 export function LeftPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const panel = useViewStore((s) => s.leftPanel);
   const toggle = useViewStore((s) => s.toggleLeftPanel);
+  const width = useViewStore((s) => s.sidebarWidth);
+  const resize = useViewStore((s) => s.setSidebarWidth);
 
   return (
     <div className="flex h-full shrink-0 border-r border-slate-300 bg-slate-100">
@@ -58,12 +62,7 @@ export function LeftPanel() {
         ))}
       </div>
       {panel && (
-        <div
-          className={clsx(
-            'flex flex-col',
-            panel === 'pages' ? 'w-[168px]' : panel === 'comments' ? 'w-[300px]' : 'w-[240px]',
-          )}
-        >
+        <div className="flex min-w-0 flex-col" style={{ width }} data-testid="pdf-sidebar-content">
           <div className="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
             {t(PANELS.find((p) => p.id === panel)?.key ?? 'panels.pages')}
           </div>
@@ -83,6 +82,12 @@ export function LeftPanel() {
             )}
           </div>
         </div>
+      )}
+      {panel && (
+        <SvelteFeature
+          component={SidebarResize}
+          props={{ lang: i18n.language, width, onResize: resize }}
+        />
       )}
     </div>
   );

@@ -3,9 +3,11 @@
 // a .pptx, compatibility mode (GenOffice Slides) takes the ones it cannot edit yet,
 // and the shell's strip switches between them.
 import { expect, test, type Page } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import JSZip from 'jszip'
 import { resolve } from 'node:path'
 import { fallbackFileApis, openFile, repoRoot } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 const simple = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
 const chart = resolve(repoRoot, 'fixtures/generated/chart-deck.pptx')
@@ -38,16 +40,71 @@ test('placeholder-only deck opens in the new Slides', async ({ page }) => {
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(5)
   await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
-  // the titles' vertical centring is approximated: the strip says so, with details
+  // its text boxes keep their margins and shrink autofit now: nothing is approximated, so
+  // the strip has no details to show
   const strip = page.locator('[data-import-strip="imported"]')
   await expect(strip).toBeVisible()
-  await strip.getByRole('button', { name: 'Details' }).click()
-  await expect(strip.getByText('Text layout and formatting')).toBeVisible()
+  await expect(strip.getByRole('button', { name: 'Details' })).toHaveCount(0)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
     '01_standard_business.pptx',
   )
-  // slide numbers are listed with separators in every language
-  await expect(strip.getByText('Slides 3').first()).toBeVisible()
+})
+
+test('Export as PDF keeps a deck’s text as real text', async ({ page }, testInfo) => {
+  await openFile(page, simple)
+  const frame = await slidesReady(page)
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  await frame.getByRole('button', { name: 'Export', exact: true }).first().click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as PDF').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/)
+  const path = testInfo.outputPath('deck.pdf')
+  await download.saveAs(path)
+  // Calibri text is drawn as PDF text in its metric-compatible face, not as a picture
+  expect(await independentlyReadPdfText(await readFile(path))).toContain('Q3 Business Review')
+})
+
+test('Office fonts draw in metric-compatible faces; fonts the app lacks are named', async ({
+  page,
+}, testInfo) => {
+  await openFile(page, simple)
+  const frame = await slidesReady(page)
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  // Calibri is drawn with Carlito's files, under its own name
+  await expect
+    .poll(() =>
+      frame
+        .locator('body')
+        .evaluate(() =>
+          [...document.fonts].some(
+            (f) => f.family.replace(/"/g, '') === 'Calibri' && f.status === 'loaded',
+          ),
+        ),
+    )
+    .toBe(true)
+
+  // the same deck in Aptos, a font the app has no face for: the strip names it
+  const zip = await JSZip.loadAsync(await readFile(simple))
+  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)))
+    zip.file(
+      name,
+      (await zip.file(name)!.async('string')).replaceAll('typeface="Calibri"', 'typeface="Aptos"'),
+    )
+  const theme = Object.keys(zip.files).find((n) => /^ppt\/theme\/theme\d+\.xml$/.test(n))!
+  zip.file(
+    theme,
+    (await zip.file(theme)!.async('string')).replaceAll('typeface="Calibri"', 'typeface="Aptos"'),
+  )
+  const aptos = testInfo.outputPath('aptos.pptx')
+  await writeFile(aptos, await zip.generateAsync({ type: 'uint8array' }))
+  await openFile(page, aptos)
+  await slidesReady(page)
+  const strip = page.locator('[data-import-strip="imported"]').last()
+  await strip.getByRole('button', { name: 'Details' }).click()
+  await expect(strip.locator('[data-import-fonts]')).toContainText('Aptos')
 })
 
 test('a complex pptx opens in compatibility mode with a way back', async ({ page }) => {

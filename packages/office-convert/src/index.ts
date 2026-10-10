@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Office format conversion in the browser (docs/spec/architecture.md, File formats, tier
+ * 3): doc, rtf and odt through LibreOffice's Writer, ppt and odp through Impress, xls and
+ * ods (with their styles) through Calc, each built for WebAssembly and served from our
+ * own origin. A module downloads only when a file needs it (about 25 MB brotli each).
+ *
+ * Until the modules are deployed (`convert/manifest.json`) or where the page is not
+ * cross-origin isolated (the build uses threads), `convert` rejects with
+ * `ConverterUnavailableError`, which callers show as a message, not a failure.
+ */
+
+import { frameRunner } from './frame'
+
+export type ConvertFormat =
+  'doc' | 'docx' | 'odt' | 'rtf' | 'ppt' | 'pptx' | 'odp' | 'xls' | 'xlsx' | 'ods'
+
+export interface ConvertResult {
+  bytes: Uint8Array
+  format: ConvertFormat
+  /** what the conversion could not keep, for the caller's report */
+  warnings: string[]
+}
+
+export interface ConvertOptions {
+  signal?: AbortSignal
+  /** download of the module (first use), its start, then the conversion */
+  onProgress?(phase: 'download' | 'start' | 'convert', fraction?: number): void
+}
+
+/** The converter is not available: modules not deployed, or no cross-origin isolation. */
+export class ConverterUnavailableError extends Error {
+  constructor(readonly reason: 'not-deployed' | 'not-isolated') {
+    super(
+      reason === 'not-deployed'
+        ? 'The office format converter is not available in this build.'
+        : 'The office format converter needs a cross-origin isolated page.',
+    )
+    this.name = 'ConverterUnavailableError'
+  }
+}
+
+/** LibreOffice modules, and the formats each one reads and writes. */
+export type ConvertModule = 'writer' | 'impress' | 'calc'
+
+const FAMILIES: Record<ConvertModule, ConvertFormat[]> = {
+  writer: ['doc', 'docx', 'odt', 'rtf'],
+  impress: ['ppt', 'pptx', 'odp'],
+  calc: ['xls', 'xlsx', 'ods'],
+}
+
+/** The module that converts between two formats (one family), or null. */
+export function moduleFor(from: ConvertFormat, to: ConvertFormat): ConvertModule | null {
+  if (from === to) return null
+  for (const [module, formats] of Object.entries(FAMILIES) as [ConvertModule, ConvertFormat[]][])
+    if (formats.includes(from) && formats.includes(to)) return module
+  return null
+}
+
+export function canConvert(from: ConvertFormat, to: ConvertFormat): boolean {
+  return moduleFor(from, to) !== null
+}
+
+/** LibreOffice's export filter for each target format. */
+export const FILTERS: Record<ConvertFormat, string> = {
+  docx: 'MS Word 2007 XML',
+  doc: 'MS Word 97',
+  odt: 'writer8',
+  rtf: 'Rich Text Format',
+  pptx: 'Impress MS PowerPoint 2007 XML',
+  ppt: 'MS PowerPoint 97',
+  odp: 'impress8',
+  xlsx: 'Calc MS Excel 2007 XML',
+  xls: 'MS Excel 97',
+  ods: 'calc8',
+}
+
+/** Where the deployed modules are listed: `{ "modules": { "writer": "convert/writer/" } }`. */
+export const MANIFEST_URL = 'convert/manifest.json'
+
+export interface Manifest {
+  modules: Partial<Record<ConvertModule, string>>
+}
+
+/** How a module runs (a worker on an isolated page); replaceable in tests. */
+export interface Runner {
+  run(
+    module: ConvertModule,
+    base: string,
+    job: { bytes: Uint8Array; from: ConvertFormat; to: ConvertFormat; filter: string },
+    options: ConvertOptions,
+  ): Promise<ConvertResult>
+}
+
+let manifest: Promise<Manifest | null> | null = null
+
+/** The runner the app uses: a hidden converter frame in a browser (frame.ts). */
+let defaultRunner: Runner | undefined = typeof document === 'undefined' ? undefined : frameRunner()
+
+export function setRunner(runner: Runner | undefined): void {
+  defaultRunner = runner
+}
+
+async function readManifest(base: string): Promise<Manifest | null> {
+  try {
+    const response = await fetch(new URL(MANIFEST_URL, base))
+    return response.ok ? ((await response.json()) as Manifest) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Whether `convert(from → to)` would run here: the module is deployed, the page is
+ * cross-origin isolated and a runner exists. For lists such as Save as type; opening a
+ * file still calls `convert` and shows its message.
+ */
+export async function available(
+  from: ConvertFormat,
+  to: ConvertFormat,
+  env: { base?: string; isolated?: boolean; runner?: Runner } = {},
+): Promise<boolean> {
+  const module = moduleFor(from, to)
+  if (!module || !(env.runner ?? defaultRunner)) return false
+  if (!(env.isolated ?? globalThis.crossOriginIsolated === true)) return false
+  const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
+  manifest ??= readManifest(base)
+  return !!(await manifest)?.modules[module]
+}
+
+/**
+ * `bytes` in format `from` as format `to`. Rejects with `ConverterUnavailableError` when
+ * the module for the pair is not deployed or the page cannot run it.
+ */
+export async function convert(
+  bytes: Uint8Array,
+  from: ConvertFormat,
+  to: ConvertFormat,
+  options: ConvertOptions = {},
+  env: { base?: string; isolated?: boolean; runner?: Runner } = {},
+): Promise<ConvertResult> {
+  const module = moduleFor(from, to)
+  if (!module) throw new Error(`No conversion from ${from} to ${to}.`)
+  const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
+  manifest ??= readManifest(base)
+  const listed = (await manifest)?.modules[module]
+  if (!listed) throw new ConverterUnavailableError('not-deployed')
+  const isolated = env.isolated ?? globalThis.crossOriginIsolated === true
+  if (!isolated) throw new ConverterUnavailableError('not-isolated')
+  const runner = env.runner ?? defaultRunner
+  if (!runner) throw new ConverterUnavailableError('not-deployed')
+  return runner.run(
+    module,
+    new URL(listed, base).href,
+    { bytes, from, to, filter: FILTERS[to] },
+    options,
+  )
+}
+
+/** Forget the manifest (tests; a deployment changing under a long-lived page). */
+export function resetConverter(): void {
+  manifest = null
+}

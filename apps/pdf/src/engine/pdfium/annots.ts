@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: persistent imported thread identity and native-link descendant deletion.
 /** Annotations: read, create (with appearance streams), update, delete, reply. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
@@ -782,17 +784,80 @@ export function updateAnnotation(
   });
 }
 
+/** Snapshot real /IRT relationships before any index-changing deletion. */
+function annotationParents(doc: PdfDocument, pageIndex: number): number[] {
+  const page = doc.page(pageIndex);
+  const count = doc.m.FPDFPage_GetAnnotCount(page);
+  return Array.from({ length: count }, (_, index) =>
+    withAnnot(doc, pageIndex, index, (annot) => {
+      const parent = doc.m.FPDFAnnot_GetLinkedAnnot(annot, 'IRT');
+      if (!parent) return -1;
+      try {
+        return doc.m.FPDFPage_GetAnnotIndex(page, parent);
+      } finally {
+        doc.m.FPDFPage_CloseAnnot(parent);
+      }
+    }),
+  );
+}
+
+/** Name an imported thread inside its current undoable operation, never while reading. */
+export function ensureAnnotationThreadNames(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+): string {
+  const parents = annotationParents(doc, pageIndex);
+  if (!Number.isInteger(index) || index < 0 || index >= parents.length)
+    throw new PdfError('NOT_FOUND', `No annotation ${index}`);
+  const connected = new Set([index]);
+  const queue = [index];
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const current = queue[cursor]!;
+    const neighbors = [
+      parents[current]!,
+      ...parents.flatMap((parent, child) => (parent === current ? [child] : [])),
+    ];
+    for (const neighbor of neighbors) {
+      if (neighbor < 0 || connected.has(neighbor)) continue;
+      connected.add(neighbor);
+      queue.push(neighbor);
+    }
+  }
+  const names = parents.map((_, item) =>
+    withAnnot(doc, pageIndex, item, (annot) => str(doc, annot, 'NM')),
+  );
+  const used = new Set(names.filter(Boolean));
+  for (const item of connected) {
+    if (names[item]) continue;
+    let name = newAnnotName();
+    while (used.has(name)) name = newAnnotName();
+    withAnnot(doc, pageIndex, item, (annot) => setStr(doc, annot, 'NM', name));
+    names[item] = name;
+    used.add(name);
+  }
+  return names[index]!;
+}
+
 export function deleteAnnotation(doc: PdfDocument, pageIndex: number, index: number): void {
   const page = doc.page(pageIndex);
-  // Take replies with it.
-  const name = withAnnot(doc, pageIndex, index, (a) => str(doc, a, 'NM'));
-  if (!doc.m.FPDFPage_RemoveAnnot(page, index))
+  const parents = annotationParents(doc, pageIndex);
+  if (!Number.isInteger(index) || index < 0 || index >= parents.length)
     throw new PdfError('NOT_FOUND', `No annotation ${index}`);
-  if (name) {
-    for (let i = doc.m.FPDFPage_GetAnnotCount(page) - 1; i >= 0; i--) {
-      const info = readAnnotation(doc, pageIndex, i);
-      if (info.inReplyTo === name) doc.m.FPDFPage_RemoveAnnot(page, i);
-    }
+  const descendants = new Set([index]);
+  const queue = [index];
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const parent = queue[cursor]!;
+    parents.forEach((linkedParent, child) => {
+      if (linkedParent !== parent || descendants.has(child)) return;
+      descendants.add(child);
+      queue.push(child);
+    });
+  }
+  // Descending indices preserve every target while the array shrinks.
+  for (const item of [...descendants].sort((a, b) => b - a)) {
+    if (!doc.m.FPDFPage_RemoveAnnot(page, item))
+      throw new PdfError('NOT_FOUND', `No annotation ${item}`);
   }
 }
 
@@ -804,6 +869,7 @@ export function addReply(
   contents: string,
   author = '',
 ): number {
+  ensureAnnotationThreadNames(doc, pageIndex, parentIndex);
   const m = doc.m;
   const page = doc.page(pageIndex);
   const parentRect = withAnnot(doc, pageIndex, parentIndex, (a) => readAnnotRect(doc, a));

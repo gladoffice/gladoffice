@@ -189,7 +189,8 @@ describe('PowerPoint table style round trips', () => {
   })
   it(
     'all 74 built-in definitions resolve and round-trip without cell fill overrides',
-    { timeout: 30000 },
+    // 74 decks imported and saved: about 10 s, and over 30 s on a loaded machine
+    { timeout: 60_000 },
     async () => {
       for (const style of BUILTIN_TABLE_STYLES) {
         const { first, back, xml } = await roundtrip(

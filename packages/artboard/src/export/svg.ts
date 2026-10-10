@@ -2,10 +2,15 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
-import { shapeGeometry } from '../data/shapes'
+import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
+import { fitted } from '../text/autofit'
+import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
+import { isPlainShadow, shadowMatrix } from '../utils/shadow'
+import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
+  PatternFill,
   ArtboardDocument,
   BackgroundImage,
   CanvasElement,
@@ -23,11 +28,13 @@ import { cellBoxes, cellText } from '../utils/table'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import { SCRIPT_SIZE } from '../text/dom'
 import { withPageNumber } from '../text/field'
-import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
+import { PATTERN_CELL, patternPath } from '../utils/patterns'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
+import { connectorSvg } from '../utils/connectors'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -165,27 +172,139 @@ function shadowFilter(defs: Defs, shadow?: Shadow): string {
   return ` filter="url(#${id})"`
 }
 
+/**
+ * A shadow around a silhouette (`shape(attrs)`: the outline as one SVG shape element): a
+ * plain outer shadow is a filter on the element; a scaled or skewed one a blurred
+ * silhouette under it; an inner one the blurred inverse of the offset silhouette, clipped
+ * to the shape, over it.
+ */
+function shadowLayers(
+  defs: Defs,
+  shadow: Shadow | undefined,
+  shape: (attrs: string) => string,
+  w: number,
+  h: number,
+): { filter: string; under: string; over: string } {
+  if (!shadow) return { filter: '', under: '', over: '' }
+  if (isPlainShadow(shadow)) return { filter: shadowFilter(defs, shadow), under: '', over: '' }
+  const blur = defs.id()
+  defs.add(
+    `<filter id="${blur}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${n(shadow.blur / 2)}"/></filter>`,
+  )
+  const color = esc(shadow.color)
+  if (!shadow.inner)
+    return {
+      filter: '',
+      under: `<g filter="url(#${blur})" transform="${shadowMatrix(shadow, w, h)}">${shape(`fill="${color}"`)}</g>`,
+      over: '',
+    }
+  const clip = defs.id()
+  const mask = defs.id()
+  const pad = shadow.blur * 2 + Math.abs(shadow.x) + Math.abs(shadow.y) + 4
+  const area = `x="${n(-pad)}" y="${n(-pad)}" width="${n(w + 2 * pad)}" height="${n(h + 2 * pad)}"`
+  defs.add(`<clipPath id="${clip}">${shape('')}</clipPath>`)
+  defs.add(
+    `<mask id="${mask}" maskUnits="userSpaceOnUse" ${area}><rect ${area} fill="#fff"/><g transform="translate(${n(shadow.x)} ${n(shadow.y)})">${shape('fill="#000"')}</g></mask>`,
+  )
+  return {
+    filter: '',
+    under: '',
+    over: `<g clip-path="url(#${clip})"><g filter="url(#${blur})"><rect ${area} fill="${color}" mask="url(#${mask})"/></g></g>`,
+  }
+}
+
 function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: number }): string {
   if (!el.flipH && !el.flipV) return ''
   return ` transform="translate(${el.flipH ? n(el.width) : 0} ${el.flipV ? n(el.height) : 0}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1})"`
 }
 
+/** a picture or texture fill as a pattern: stretched over the box, or tiled at its size */
+function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): string {
+  const id = defs.id()
+  const tile = image.mode === 'tile' && image.tile ? image.tile : { width: w, height: h }
+  const size = `width="${n(tile.width)}" height="${n(tile.height)}"`
+  const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
+  defs.add(
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${esc(image.src)}" ${size} preserveAspectRatio="none"${opacity}/></pattern>`,
+  )
+  return `url(#${id})`
+}
+
+/** a pattern fill: PowerPoint's 8 × 8 cell in its two colours, at its size in px */
+function patternFill(defs: Defs, pattern: PatternFill): string {
+  const id = defs.id()
+  defs.add(
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PATTERN_CELL}" height="${PATTERN_CELL}" viewBox="0 0 8 8"><rect width="8" height="8" fill="${esc(pattern.bg)}"/><path d="${patternPath(pattern.preset)}" fill="${esc(pattern.fg)}" shape-rendering="crispEdges"/></pattern>`,
+  )
+  return `url(#${id})`
+}
+
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
-  const dash =
-    el.strokeStyle === 'dashed'
-      ? '8 6'
-      : el.strokeStyle === 'dotted'
-        ? '2 4'
-        : el.strokeStyle === 'dash-dot'
-          ? '8 4 2 4'
-          : null
-  const stroke =
+  // a preset's own line (brackets, a cube's edges) is stroked apart from its fill
+  const outline =
+    geometry.line !== undefined ? scalePath(geometry.line, el.width / 100, el.height / 100) : d
+  const dash = strokeDash(el)
+  // the outline: its gradient or colour, cap, join and dashes
+  const line = (paint: string, width: number) =>
+    ` stroke="${paint}" stroke-width="${n(width)}" stroke-linecap="${strokeLinecap(el)}" stroke-linejoin="${strokeLinejoin(el)}"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+  const strokePaint =
     el.strokeWidth > 0
-      ? ` stroke="${esc(el.stroke ?? '#000')}" stroke-width="${n(el.strokeWidth)}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+      ? el.strokeGradient
+        ? gradientDef(defs, el.strokeGradient)
+        : esc(el.stroke ?? '#000')
       : ''
-  return `<g${shadowFilter(defs, el.shadow)}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''}${stroke}/></g>`
+  const bands = el.strokeWidth > 0 ? compoundBands(el.strokeCompound) : []
+  const stroke = strokePaint && !bands.length ? line(strokePaint, el.strokeWidth) : ''
+  const rule = geometry.fillRule ? ` fill-rule="${geometry.fillRule}"` : ''
+  // a compound line: the outline cut into bands by a mask
+  let compound = ''
+  if (bands.length) {
+    const mask = defs.id()
+    const pad = el.strokeWidth * 2
+    defs.add(
+      `<mask id="${mask}" maskUnits="userSpaceOnUse" x="${n(-pad)}" y="${n(-pad)}" width="${n(el.width + 2 * pad)}" height="${n(el.height + 2 * pad)}">${bands
+        .map(
+          (b) =>
+            `<path d="${outline}"${rule} fill="none"${line(b.keep ? '#fff' : '#000', el.strokeWidth * b.width)}/>`,
+        )
+        .join('')}</mask>`,
+    )
+    compound = `<path d="${outline}" fill="none"${line(strokePaint, el.strokeWidth)} mask="url(#${mask})"/>`
+  }
+  const shadow = shadowLayers(
+    defs,
+    el.shadow,
+    (attrs) => `<path d="${d}"${flip(el)}${rule}${attrs ? ` ${attrs}` : ''}/>`,
+    el.width,
+    el.height,
+  )
+  const fillPaint = el.fillImage
+    ? pictureFill(defs, el.fillImage, el.width, el.height)
+    : el.fillPattern
+      ? patternFill(defs, el.fillPattern)
+      : paint(defs, el.fill)
+  const shades = /^(transparent|none)$/i.test(fillPaint)
+    ? ''
+    : (geometry.shades ?? [])
+        .map(
+          (s) =>
+            `<path d="${scalePath(s.d, el.width / 100, el.height / 100)}" fill="${SHADES[s.shade].color}" fill-opacity="${SHADES[s.shade].opacity}"/>`,
+        )
+        .join('')
+  const own = outline !== d && stroke ? `<path d="${outline}" fill="none"${stroke}/>` : ''
+  // PowerPoint's top bevel, approximated: a lit band inside the edge
+  let bevel = ''
+  if (el.bevel && !/^(transparent|none)$/i.test(fillPaint)) {
+    const clip = defs.id()
+    const light = defs.id()
+    defs.add(
+      `<clipPath id="${clip}"><path d="${d}"${rule}/></clipPath><linearGradient id="${light}" x1="0" y1="0" x2="1" y2="1">${BEVEL_LIGHT.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}" stop-opacity="${s.opacity}"/>`).join('')}</linearGradient>`,
+    )
+    bevel = `<path d="${d}" fill="none" stroke="url(#${light})" stroke-width="${n(el.bevel.width * 2)}" stroke-linejoin="round" clip-path="url(#${clip})"/>`
+  }
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${bevel}${own}${compound}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {
@@ -209,6 +328,13 @@ function imageSvg(el: ImageElement, defs: Defs): string {
       ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n(el.width / 2)}" ry="${n(el.height / 2)}"/>`
       : `<rect width="${n(el.width)}" height="${n(el.height)}"${el.radius ? ` rx="${n(el.radius)}"` : ''}/>`
   defs.add(`<clipPath id="${clip}">${shape}</clipPath>`)
+  const shadow = shadowLayers(
+    defs,
+    el.shadow,
+    (attrs) => (attrs ? shape.replace('/>', ` ${attrs}/>`) : shape),
+    el.width,
+    el.height,
+  )
   let body: string
   if (el.src) {
     const { imgW, imgH, left, top } = cropGeometry(el)
@@ -222,7 +348,7 @@ function imageSvg(el: ImageElement, defs: Defs): string {
         ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n((el.width - b) / 2)}" ry="${n((el.height - b) / 2)}" fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
         : `<rect x="${n(b / 2)}" y="${n(b / 2)}" width="${n(el.width - b)}" height="${n(el.height - b)}"${el.radius ? ` rx="${n(Math.max(0, el.radius - b / 2))}"` : ''} fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
   }
-  return `<g${shadowFilter(defs, el.shadow)}><g clip-path="url(#${clip})">${body}</g>${border}</g>`
+  return `${shadow.under}<g${shadow.filter}><g clip-path="url(#${clip})">${body}</g>${border}</g>${shadow.over}`
 }
 
 function lineSvg(el: LineElement): string {
@@ -240,6 +366,7 @@ function lineSvg(el: LineElement): string {
         : el.strokeStyle === 'dash-dot'
           ? `${n(sw * 3)} ${n(sw * 1.5)} ${n(sw)} ${n(sw * 1.5)}`
           : null
+  if (el.connector) return connectorSvg(el, dash ?? undefined)
   const cap = (kind: string, atStart: boolean): string => {
     const dir = atStart ? -1 : 1
     const cx = atStart ? s / 2 : w - s / 2
@@ -282,13 +409,16 @@ function simpleLines(el: TextElement): TextLine[] {
     (h, p) => h + lh + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0),
     0,
   )
+  // the text sits inside the box's internal margins
+  const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
+  const width = el.width - ins.l - ins.r
   // a fixed-height box places its text as the canvas does (vertical alignment)
-  let top = (el.height - content) * verticalShift(el)
+  let top = ins.t + (el.height - ins.t - ins.b - content) * verticalShift(el)
   return paragraphs.map((p) => {
     // a paragraph's own alignment, spacing and list level (schema 3)
     const align = p.align ?? el.align
     const indent = (p.level ?? 0) * 1.4 * el.fontSize
-    const x = align === 'center' ? el.width / 2 : align === 'right' ? el.width : indent
+    const x = ins.l + (align === 'center' ? width / 2 : align === 'right' ? width : indent)
     const anchor =
       align === el.align
         ? undefined
@@ -349,7 +479,48 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     .join('')
 }
 
-function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
+/** WordArt warp: the text along its path, stretched over it */
+function warpSvg(el: TextElement, defs: Defs, d: string): string {
+  const id = defs.id()
+  defs.add(`<path id="${id}" d="${d}"/>`)
+  const spans = textParagraphs(el)
+    .flatMap((p, i) =>
+      p.runs
+        .filter((r) => r.text)
+        .map(
+          (r, j) =>
+            `<tspan${runAttrs(el, r)}>${esc((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, el.textTransform))}</tspan>`,
+        ),
+    )
+    .join('')
+  const stroke =
+    el.strokeWidth && el.strokeColor
+      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      : ''
+  return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${el.fontWeight}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+}
+
+/** WordArt envelope warp: each glyph stretched between the preset's lines */
+function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
+  const stroke =
+    el.strokeWidth && el.strokeColor
+      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      : ''
+  return `<g${shadowFilter(defs, el.shadow)}>${glyphs
+    .map(
+      (g) =>
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="'${esc(g.style.fontFamily)}', sans-serif" font-size="${n(g.style.fontSize)}" font-weight="${g.style.fontWeight}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+    )
+    .join('')}</g>`
+}
+
+function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
+  // a shrinking box draws at its scale
+  const el = fitted(box)
+  const warp = el.warp ? warpPath(el) : null
+  if (warp) return warpSvg(el, defs, warp)
+  const glyphs = el.warp ? warpGlyphs(el) : null
+  if (glyphs) return envelopeSvg(el, defs, glyphs)
   const lines = measure ? measure(el) : simpleLines(el)
   const anchor = measure
     ? 'start'

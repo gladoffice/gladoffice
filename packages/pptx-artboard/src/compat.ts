@@ -4,7 +4,6 @@
 import {
   animClassOf,
   getSlideAnimations,
-  getSlideTransition,
   elementSpid,
   isMediaEffect,
   type OpenedPptx,
@@ -14,7 +13,7 @@ import {
   type TableElement,
   type TextBody,
 } from '@gladoffice/pptx-engine'
-import { MEDIA_TYPES } from '@gladoffice/artboard/model'
+import { MEDIA_TYPES, warpDrawn } from '@gladoffice/artboard/model'
 import { chartRepresentable } from './chart'
 
 /** a play, pause or stop command on a clip that imports as a media element */
@@ -46,9 +45,12 @@ export interface CompatReason {
   element?: string
 }
 
-/** WordArt warps and equations; vertical text, columns and 3-D text import (approx) */
+/** envelope warps and equations; warps along a path, vertical text, columns and 3-D text
+ * import (3-D text approx) */
 const textLayout = (body: TextBody | undefined) =>
-  !!body && (!!body.txWarp || body.paragraphs.some((p) => p.runs.some((r) => r.rawXml)))
+  !!body &&
+  ((!!body.txWarp && body.txWarp.prst !== 'textNoShape' && !warpDrawn(body.txWarp.prst)) ||
+    body.paragraphs.some((p) => p.runs.some((r) => r.rawXml)))
 
 /** tables import as tables (merges and right to left too); bevels and vertical text cannot */
 const complexTable = (t: TableElement) =>
@@ -102,13 +104,12 @@ export function compatReasons(opened: OpenedPptx): CompatReason[] {
     if (
       getSlideAnimations(slide).some(
         (a) =>
-          // entrance, emphasis and exit effects are the new Slides' own; playing an
-          // embedded clip the browser plays is a Play animation
-          (animClassOf(a.effect) === 'media' && !playsClip(slide, a)) || a.paragraph != null,
+          // entrance, emphasis and exit effects (paragraph builds too) are the new
+          // Slides' own; playing an embedded clip the browser plays is a Play animation
+          animClassOf(a.effect) === 'media' && !playsClip(slide, a),
       )
     )
       add('animation', index)
-    if (getSlideTransition(slide) === 'morph') add('morph', index)
   })
   return out
 }

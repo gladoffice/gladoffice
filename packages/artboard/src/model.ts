@@ -28,14 +28,19 @@ export {
 } from './chart/data'
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
+export { connectionSites, connectorBox, connectorEnds } from './utils/connectors'
+export { ADJUSTABLE, adjustableFor } from './data/adjust'
 export { layoutOfPage, mastersOf, propagateMasters } from './masters/masters'
 export { sectionRanges } from './sections/sections'
 export { BULLETS, NUMBER_STYLES, formatNumber, listMarker } from './text/list'
 export { animationKind, effectsOf, setEffects } from './animation/effects'
+export { paragraphBuild } from './animation/timeline'
+export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
+export { absoluteCommands, type PathCommand } from './utils/pathCommands'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
-export { SHAPES, shapeById, shapeGeometry } from './data/shapes'
+export { SHAPES, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
 export {
   applyTableStyle,
   cellBoxes,
@@ -45,3 +50,6 @@ export {
   setCellText,
   type CellBox,
 } from './utils/table'
+export { TEXTURES, textureFill, type TextureId } from './utils/textures'
+export { warpDrawn, warpGlyphwise } from './text/warp'
+export { applyTheme, OFFICE_THEME, THEMES, themeOf } from './utils/theme'

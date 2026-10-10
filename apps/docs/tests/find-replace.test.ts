@@ -24,7 +24,7 @@ import {
   type PageLayout,
 } from '@gladoffice/docs-core/editor/goto'
 import type { EditorView } from '@tiptap/pm/view'
-import { findMatches } from '../src/renderer/components/FindPanel'
+import { findMatches } from '../src/renderer/find-panel-actions'
 
 // non-ASCII fixtures are built from code points (public-hygiene: no CJK literals in tests)
 const cp = (...codes: number[]) => String.fromCodePoint(...codes)

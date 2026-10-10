@@ -9,13 +9,23 @@ The homepage is the working office suite. It opens directly into file creation, 
 From the repository root, after installing the pinned dependencies and building the spreadsheet WASM package:
 
 - `npm run dev -w @gladoffice/web` starts the browser development server.
-- `npm run build -w @gladoffice/web` writes the root static `dist/`. Its portable Node wrapper allocates a 4 GiB heap for the full office-engine bundle; set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
+- `npm run build -w @gladoffice/web` writes the root static `dist/`. Its portable Node wrapper allocates an 8 GiB heap for the full office-engine bundle; set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
 - `npm run preview -w @gladoffice/web` serves the built distribution locally.
 - `npm run test -w @gladoffice/web` checks file routing and recovery ordering.
 - `npm run typecheck -w @gladoffice/web` checks the shell and its typed platform/editor boundary.
 - `node tools/check-web-build.mjs` verifies the actual production module graph, six lazy editor chunks, service-worker guards, and the 150 KiB initial JavaScript Brotli budget.
 - `npx playwright install --with-deps chromium firefox webkit` installs browser test prerequisites on a supported Ubuntu host.
 - `npx playwright test -c e2e/web/playwright.config.ts` runs the real suite in all three engines against production output.
+
+For constrained builders, `GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 npm run build:web`
+uses the explicit low-memory profile. Stop competing tests, typechecks, browsers and
+builds first; 4,608 MiB is the JavaScript heap limit, not total RAM needed. The profile
+preserves all content, minification and security/artifact/budget checks. It rejects
+unsupported source-map and watch settings rather than weakening them. Final sequential
+Brotli/gzip reporting can take several minutes after Vite prints its build timing;
+wait for process exit and then run `node tools/check-web-build.mjs` before previewing.
+Use the native environment-variable syntax on Windows. See the
+[build profile contract](../../docs/spec/build-memory-profile.md) for details.
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` only to use an already-installed Chrome/Chromium executable. `PLAYWRIGHT_BROWSERS_PATH` can select a separately provisioned browser cache. For local shell-only development, `GLADOFFICE_TEST_DEV=1` makes the Playwright server run Vite instead of preview. Offline/service-worker tests require production output; do not count a development run as production verification.
 

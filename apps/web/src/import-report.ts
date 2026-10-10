@@ -41,6 +41,8 @@ export interface ImportStrip {
   features: ShellKey[]
   /** what looks different, with 1-based slide numbers */
   details: Array<{ key: ShellKey; slides: number[] }>
+  /** fonts the app cannot draw, shown in a similar font (PowerPoint's missing-font notice) */
+  fonts: string[]
 }
 
 /**
@@ -50,7 +52,7 @@ export interface ImportStrip {
 export function importStrip(summary: ImportSummary | undefined): ImportStrip | null {
   if (!summary) return null
   const features = [...new Set(summary.compat.map((r) => COMPAT_KEYS[r.code] ?? 'compat_object'))]
-  if (summary.mode === 'compat') return { kind: 'compat', features, details: [] }
+  if (summary.mode === 'compat') return { kind: 'compat', features, details: [], fonts: [] }
   const groups = new Map<ShellKey, Set<number>>()
   for (const item of summary.items) {
     if (item.severity === 'info') continue
@@ -69,7 +71,7 @@ export function importStrip(summary: ImportSummary | undefined): ImportStrip | n
     key,
     slides: [...slides].sort((a, b) => a - b),
   }))
-  return { kind: 'imported', features, details }
+  return { kind: 'imported', features, details, fonts: summary.fonts ?? [] }
 }
 
 /**

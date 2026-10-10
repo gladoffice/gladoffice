@@ -226,31 +226,42 @@ test('docs: unsaved edits survive a reload and still ask to save on close', asyn
   )
   const frame = await editor(page, 'docs')
   await expectRendered(frame, 'docs')
+  const recoveryText = async () => {
+    const bytes = await page.evaluate(
+      () =>
+        new Promise<number[] | null>((resolve) => {
+          const open = indexedDB.open('gladoffice-browser-v1')
+          open.onerror = () => resolve(null)
+          open.onsuccess = () => {
+            const db = open.result
+            if (!db.objectStoreNames.contains('autosaves')) {
+              db.close()
+              return resolve(null)
+            }
+            const read = db.transaction('autosaves').objectStore('autosaves').getAll()
+            read.onsuccess = () => {
+              const file = read.result.find((entry) => entry.name === 'kitchen-sink.docx')
+              db.close()
+              resolve(file ? Array.from(file.bytes) : null)
+            }
+            read.onerror = () => {
+              db.close()
+              resolve(null)
+            }
+          }
+        }),
+    )
+    if (!bytes) return ''
+    const zip = await JSZip.loadAsync(Uint8Array.from(bytes))
+    const xml = await zip.file('word/document.xml')!.async('string')
+    return xml.replace(/<[^>]+>/g, '')
+  }
   await frame.locator('.tiptap p').first().click()
   await page.keyboard.press('End')
   await page.keyboard.type(' recovered edit')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
-  // The shell writes a local recovery copy shortly after an edit; wait for it.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            new Promise<number>((resolve) => {
-              const open = indexedDB.open('gladoffice-browser-v1')
-              open.onerror = () => resolve(0)
-              open.onsuccess = () => {
-                const db = open.result
-                if (!db.objectStoreNames.contains('autosaves')) return resolve(0)
-                const count = db.transaction('autosaves').objectStore('autosaves').count()
-                count.onsuccess = () => resolve(count.result)
-                count.onerror = () => resolve(0)
-              }
-            }),
-        ),
-      { timeout: 15_000 },
-    )
-    .toBeGreaterThan(0)
+  // A record count can see the old snapshot. Wait for the edited bytes to commit.
+  await expect.poll(recoveryText, { timeout: 15_000 }).toContain('recovered edit')
   await page.reload()
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   await page.locator('.tab.is-dirty').click()

@@ -120,13 +120,10 @@ export function sanitizeAiSettings(input: unknown): AiSettings | null {
   ) {
     settings.maxOutputTokens = Math.floor(raw.maxOutputTokens)
   }
-  // media/search carry only enums and api keys today; keep them when they are
-  // plain objects, drop anything else
+  // media carries only enums and api keys today; keep it when it is a plain
+  // object, drop anything else
   if (typeof raw.media === 'object' && raw.media !== null && !Array.isArray(raw.media)) {
     settings.media = raw.media as AiSettings['media']
-  }
-  if (typeof raw.search === 'object' && raw.search !== null && !Array.isArray(raw.search)) {
-    settings.search = raw.search as AiSettings['search']
   }
   return settings
 }

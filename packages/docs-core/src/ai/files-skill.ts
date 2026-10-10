@@ -2,7 +2,7 @@
 // Modified by GladOffice: moved from apps/docs/src/renderer/ai/files-skill.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { AgentSkill } from '@gladoffice/agent-core'
-import type { AttachmentMeta } from '../shared/ipc'
+import type { AttachmentMeta, DesktopApi } from '../shared/ipc'
 import { ATTACHMENT_IMAGE_EXTS } from '../shared/ipc'
 import { t } from '../i18n/locale'
 
@@ -27,7 +27,10 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)}MB`
 }
 
-export function createFilesSkill(getAttachments: () => AttachmentMeta[]): AgentSkill {
+export function createFilesSkill(
+  getAttachments: () => AttachmentMeta[],
+  host: Pick<DesktopApi, 'readAttachment'>,
+): AgentSkill {
   return {
     id: 'files',
     systemPrompt: FILES_SYSTEM_PROMPT,
@@ -78,7 +81,7 @@ export function createFilesSkill(getAttachments: () => AttachmentMeta[]): AgentS
         }
       }
       const offset = Math.max(0, Number(call.input.offset) || 0)
-      const result = await window.desktop.readAttachment(att.path, offset, READ_CHUNK_CHARS)
+      const result = await host.readAttachment(att.path, offset, READ_CHUNK_CHARS)
       if (!result.ok) {
         return {
           output: result.error ?? 'read failed',

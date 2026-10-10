@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice: test production Svelte components directly without React adapters.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createElement } from 'react'
-import { createRoot } from 'react-dom/client'
-import { act } from 'react'
+import { act, render } from './helpers/native-test-ui'
+
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { FindPanel, findMatches, foldCase } from '../src/renderer/components/FindPanel'
+import FindPanel from '../src/web-svelte/Find.svelte'
+import { findMatches } from '../src/renderer/find-panel-actions'
+import { foldCase } from '@gladoffice/docs-core/editor/find'
 import { SCAN_THRESHOLD } from '@gladoffice/docs-core/editor/find'
 import {
   clampPictureTwips,
   PICTURE_TWIPS_MAX,
   PICTURE_TWIPS_MIN,
-} from '../src/renderer/components/Ribbon'
+} from '../src/renderer/picture-tab-actions'
 
 function createEditor(text: string): Editor {
   return new Editor({
@@ -29,25 +30,6 @@ function createEditor(text: string): Editor {
       ],
     },
   })
-}
-
-function render(element: React.ReactElement): {
-  container: HTMLElement
-  rerender: (next: React.ReactElement) => void
-  unmount: () => void
-} {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(element))
-  return {
-    container,
-    rerender: (next) => act(() => root.render(next)),
-    unmount: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
 }
 
 beforeEach(() => {
@@ -98,7 +80,7 @@ describe('FindPanel', () => {
   it('hides the Replace tab when the editor is read-only', () => {
     const editor = createEditor('hello world')
     editor.setEditable(false)
-    const { container, unmount } = render(createElement(FindPanel, { editor, onClose: () => {} }))
+    const { container, unmount } = render(FindPanel, { editor, onClose: () => {}, lang: 'en' })
     expect(container.querySelectorAll('.find-tab')).toHaveLength(2)
     expect(container.querySelector('.find-action')).toBeNull()
     unmount()
@@ -107,7 +89,7 @@ describe('FindPanel', () => {
 
   it('shows the replace row on the Replace tab of an editable document', () => {
     const editor = createEditor('hello world')
-    const { container, unmount } = render(createElement(FindPanel, { editor, onClose: () => {} }))
+    const { container, unmount } = render(FindPanel, { editor, onClose: () => {}, lang: 'en' })
     expect(container.querySelectorAll('.find-tab')).toHaveLength(3)
     expect(container.querySelectorAll('.find-row')).toHaveLength(2)
     act(() => {
@@ -122,7 +104,7 @@ describe('FindPanel', () => {
   it('debounces the scan while typing', () => {
     vi.useFakeTimers()
     const editor = createEditor('hello world')
-    const { container, unmount } = render(createElement(FindPanel, { editor, onClose: () => {} }))
+    const { container, unmount } = render(FindPanel, { editor, onClose: () => {}, lang: 'en' })
     const input = container.querySelector<HTMLInputElement>('.find-input')!
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
@@ -144,7 +126,7 @@ describe('FindPanel', () => {
     const saved = SCAN_THRESHOLD.nodeSize
     SCAN_THRESHOLD.nodeSize = 0
     const editor = createEditor('hello world')
-    const { container, unmount } = render(createElement(FindPanel, { editor, onClose: () => {} }))
+    const { container, unmount } = render(FindPanel, { editor, onClose: () => {}, lang: 'en' })
     try {
       act(() => {
         container.querySelectorAll<HTMLButtonElement>('.find-tab')[1].click()
@@ -181,9 +163,12 @@ describe('FindPanel', () => {
 
   it('focuses the find input on mount and again when focusFindNonce bumps', () => {
     const editor = createEditor('hello world')
-    const { container, rerender, unmount } = render(
-      createElement(FindPanel, { editor, onClose: () => {}, focusFindNonce: 0 }),
-    )
+    const { container, rerender, unmount } = render(FindPanel, {
+      editor,
+      onClose: () => {},
+      focusFindNonce: 0,
+      lang: 'en',
+    })
     const input = container.querySelector<HTMLInputElement>('.find-input')!
     expect(document.activeElement).toBe(input)
     // user clicks back into the document, then hits Ctrl+F with the panel open
@@ -191,7 +176,7 @@ describe('FindPanel', () => {
       input.blur()
     })
     expect(document.activeElement).not.toBe(input)
-    rerender(createElement(FindPanel, { editor, onClose: () => {}, focusFindNonce: 1 }))
+    rerender({ editor, onClose: () => {}, focusFindNonce: 1, lang: 'en' })
     expect(document.activeElement).toBe(input)
     unmount()
     editor.destroy()
@@ -199,7 +184,7 @@ describe('FindPanel', () => {
 
   it('labels both inputs and announces the match count', () => {
     const editor = createEditor('hello world')
-    const { container, unmount } = render(createElement(FindPanel, { editor, onClose: () => {} }))
+    const { container, unmount } = render(FindPanel, { editor, onClose: () => {}, lang: 'en' })
     act(() => {
       container.querySelectorAll<HTMLButtonElement>('.find-tab')[1].click()
     })

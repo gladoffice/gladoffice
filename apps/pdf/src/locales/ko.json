@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "인쇄…",
-    "properties": "속성…"
+    "properties": "속성…",
+    "cjkRegion": "CJK 글리프 형태",
+    "cjkAuto": "자동",
+    "cjkSC": "중국어(간체)",
+    "cjkTC": "중국어(번체)",
+    "cjkJP": "일본어"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "책갈피",
       "links": "링크",
       "attachments": "첨부 파일",
-      "compress": "압축"
+      "compress": "압축",
+      "reverse": "페이지 순서 뒤집기",
+      "pageSize": "용지에 맞게 크기 조정",
+      "nup": "모아찍기",
+      "splitGrid": "격자로 분할"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "보통(150 dpi)",
       "high": "높음(300 dpi)",
       "hint": "페이지는 이미지로 렌더링되어 시스템 인쇄 대화 상자로 전달됩니다.",
-      "submit": "인쇄…"
+      "submit": "인쇄…",
+      "permissionDenied": "이 문서는 인쇄를 허용하지 않습니다.",
+      "highQualityDenied": "이 문서는 150 DPI 이하의 해상도로만 인쇄를 허용합니다."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "답글 쓰기…",
     "delete": "삭제",
     "author": "작성자",
-    "contents": "주석"
+    "contents": "주석",
+    "marginLabel": "페이지 주석",
+    "edit": "주석 편집",
+    "saveFailed": "주석을 저장할 수 없습니다. 초안은 여기에 그대로 남아 있습니다.",
+    "unnamedThread": "가져온 이 주석에는 영구 ID가 없습니다. 여기에서 읽을 수 있습니다."
   },
   "find": {
     "placeholder": "문서에서 찾기…",
@@ -619,7 +634,10 @@
     "clear": "지우기",
     "saved": "저장된 서명",
     "use": "이 서명 사용",
-    "place": "서명 배치"
+    "place": "서명 배치",
+    "blackAndWhite": "흑백",
+    "fillField": "시각적 서명 추가",
+    "visualHint": "필드에 시각적 표시를 배치합니다. PDF에 디지털 서명을 적용하지는 않습니다."
   },
   "forms": {
     "signatureHint": "끌어서 빈 서명 필드를 배치합니다. 서명하려면 보호 ▸ 서명을 사용하세요.",
@@ -641,6 +659,24 @@
     "none": "없음",
     "delete": "필드 삭제",
     "imported": "필드 {{count}}개 채움",
+    "fill": {
+      "group": "양식 작성",
+      "previous": "이전 필드",
+      "next": "다음 필드",
+      "finish": "작성 완료",
+      "progress": "{{current}} / {{total}}",
+      "check": "체크 표시",
+      "cross": "엑스 표시",
+      "complete": "모든 필수 필드가 작성되었습니다.",
+      "missing_one": "필수 필드 {{count}}개를 작성하세요.",
+      "missing_other": "필수 필드 {{count}}개를 작성하세요.",
+      "missing_zero": "필수 필드 {{count}}개를 작성하세요.",
+      "missing_two": "필수 필드 {{count}}개를 작성하세요.",
+      "missing_few": "필수 필드 {{count}}개를 작성하세요.",
+      "missing_many": "필수 필드 {{count}}개를 작성하세요.",
+      "rejected": "필드 값이 허용되지 않았습니다. 작성을 완료하기 전에 수정하세요.",
+      "unavailable": "지금은 이 양식을 작성할 수 없습니다."
+    },
     "scripts": {
       "hint": "이 양식의 계산 및 유효성 검사 스크립트를 실행합니다. 시간 및 메모리 제한이 있는 격리된 샌드박스에서, 켜져 있는 동안에만 실행됩니다.",
       "none": "이 문서에는 계산 또는 유효성 검사 스크립트가 없습니다.",
@@ -651,6 +687,13 @@
       "rangeMin": "값은 {{min}} 이상이어야 합니다.",
       "rangeMax": "값은 {{max}} 이하여야 합니다.",
       "error": "\"{{field}}\" 필드의 양식 스크립트 오류: {{message}}"
+    },
+    "xfa": {
+      "title": "XFA 양식",
+      "openMessage": "이 PDF에는 XFA 양식이 포함되어 있습니다. GladOffice는 AcroForm 필드만 지원하므로 XFA 필드가 올바르게 표시되거나 작동하지 않을 수 있습니다.",
+      "saveTitle": "이 XFA 양식을 저장할까요?",
+      "saveMessage": "이 PDF를 저장하면 XFA 양식 데이터가 손실될 수 있습니다. 계속하기 전에 원본 파일의 복사본을 보관하세요.",
+      "continueSave": "그래도 저장"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "{{page}} / {{total}}페이지",
     "scannedNotice": "대부분의 페이지가 스캔한 이미지이므로 새 파일에서도 이미지로 유지됩니다. 편집 가능한 텍스트를 얻으려면 먼저 OCR을 실행하세요.",
     "noImages": "이미지를 찾을 수 없습니다"
+  },
+  "imageTools": {
+    "crop": "이미지 자르기",
+    "cutout": "배경 제거",
+    "opacity": "이미지 불투명도",
+    "cropHint": "자르기 핸들을 드래그하거나 방향키를 사용하세요. Enter로 적용하고 Escape로 취소합니다.",
+    "preview": "이미지 미리보기",
+    "cropSelection": "자르기 영역",
+    "topLeft": "왼쪽 위 자르기 핸들",
+    "topRight": "오른쪽 위 자르기 핸들",
+    "bottomLeft": "왼쪽 아래 자르기 핸들",
+    "bottomRight": "오른쪽 아래 자르기 핸들",
+    "tolerance": "허용 오차",
+    "opacityValue": "불투명도",
+    "unavailable": "이 이미지는 더 이상 편집할 수 없습니다. 다시 선택한 후 재시도하세요."
+  },
+  "pageTools": {
+    "paperHint": "전체 {{count}}페이지를 선택한 용지 크기에 맞춥니다.",
+    "nupHint": "전체 {{count}}페이지를 새 용지에 배치합니다.",
+    "perSheet": "용지당 페이지 수",
+    "direction": "페이지 배치 순서",
+    "horizontal": "가로",
+    "vertical": "세로",
+    "separator": "구분선 표시",
+    "countError": "2에서 16 사이의 정수를 입력하세요.",
+    "gridHint": "{{count}}페이지 각각을 격자로 분할합니다.",
+    "perPage": "원본 페이지당 분할 수",
+    "splitCount": "1페이지를 {{count}}페이지로",
+    "openResult": "결과 열기",
+    "preview": "레이아웃 미리보기",
+    "orientation": "방향",
+    "portrait": "세로",
+    "landscape": "가로",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "결과에서는 양식 필드가 페이지 콘텐츠로 바뀝니다. 원본에는 편집 가능한 필드가 유지됩니다."
+  },
+  "view": {
+    "resizeSidebar": "사이드바 크기 조정",
+    "night": "야간 표시",
+    "collapseRibbon": "리본 메뉴 접기",
+    "expandRibbon": "리본 메뉴 펼치기",
+    "facingPages": "마주 보는 페이지",
+    "headingOutline": "제목"
   }
 }

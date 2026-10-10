@@ -4,6 +4,7 @@ import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { textFamilies } from '../text/runs'
 import { tableTexts } from '../utils/table'
+import { hasOfficeFace, officeFaceRules } from './office'
 
 /**
  * Lazy font loading from our own origin. The first use of a family fetches its face list
@@ -46,26 +47,60 @@ export function fontFaceRule(
 }
 
 async function load(family: string): Promise<void> {
-  const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
-  if (!faces || typeof document === 'undefined') return
-  const slug = HOSTED[family].slug
-  const rules = faces.faces
-    .map((face) => {
-      const url = fontFileUrl(slug, face.file)
-      return url ? fontFaceRule(family, face, faces.ranges, url) : ''
-    })
-    .join('\n')
-  if (!sheet?.isConnected) {
-    sheet = document.createElement('style')
-    sheet.dataset.gladofficeArtboardFonts = ''
-    document.head.appendChild(sheet)
-  }
-  sheet.append(`${rules}\n`)
+  if (typeof document === 'undefined') return
+  let rules: string
+  if (HOSTED[family]) {
+    const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
+    if (!faces) return
+    const slug = HOSTED[family].slug
+    rules = faces.faces
+      .map((face) => {
+        const url = fontFileUrl(slug, face.file)
+        return url ? fontFaceRule(family, face, faces.ranges, url) : ''
+      })
+      .join('\n')
+  } else rules = await officeFaceRules(family)
+  if (rules) await addRules(rules)
 }
 
-/** Ensure a self-hosted family is available (other names are left to the system). */
+/**
+ * Rules that arrive together go into the stylesheet in one change per frame: every change
+ * makes the page recompute its styles, and a scrolled font list loads many families.
+ */
+let pending: { rules: string[]; done: Promise<void> } | null = null
+function addRules(rules: string): Promise<void> {
+  if (pending) {
+    pending.rules.push(rules)
+    return pending.done
+  }
+  const batch: { rules: string[]; done: Promise<void> } = {
+    rules: [rules],
+    done: Promise.resolve(),
+  }
+  batch.done = new Promise((resolve) => {
+    const flush = () => {
+      pending = null
+      if (!sheet?.isConnected) {
+        sheet = document.createElement('style')
+        sheet.dataset.gladofficeArtboardFonts = ''
+        document.head.appendChild(sheet)
+      }
+      sheet.append(`${batch.rules.join('\n')}\n`)
+      resolve()
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush)
+    else queueMicrotask(flush)
+  })
+  pending = batch
+  return batch.done
+}
+
+/**
+ * Ensure a self-hosted family, or an Office family's metric-compatible face, is available
+ * (other names are left to the system).
+ */
 export function ensureFont(family: string): Promise<void> {
-  if (!family || !HOSTED[family]) return Promise.resolve()
+  if (!family || (!HOSTED[family] && !hasOfficeFace(family))) return Promise.resolve()
   let pending = requested.get(family)
   if (!pending) {
     pending = load(family).catch(() => {
@@ -91,8 +126,8 @@ export function previewable(family: string): boolean {
   return !!HOSTED[family] && !HOSTED[family].whole
 }
 
-/** Walk pages and request every font they use. */
-export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
+/** Every font family the pages' text uses. */
+export function documentFamilies(doc: { pages: Page[] }): Set<string> {
   const families = new Set<string>()
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
@@ -103,7 +138,24 @@ export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
     }
   }
   doc.pages.forEach((p) => visit(p.elements))
-  return Promise.all([...families].map(ensureFont)).then(() => undefined)
+  return families
+}
+
+const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'])
+
+/**
+ * The families the app draws with neither its own files nor a metric-compatible face:
+ * the browser shows them in a similar font (the import report names them).
+ */
+export function unavailableFamilies(doc: { pages: Page[] }): string[] {
+  return [...documentFamilies(doc)]
+    .filter((f) => f && !HOSTED[f] && !hasOfficeFace(f) && !GENERIC.has(f.toLowerCase()))
+    .sort((a, b) => a.localeCompare(b))
+}
+
+/** Walk pages and request every font they use. */
+export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
+  return Promise.all([...documentFamilies(doc)].map(ensureFont)).then(() => undefined)
 }
 
 /** Resolve when the browser has loaded (or failed) currently-pending fonts. */

@@ -171,3 +171,108 @@ describe('presenter view', () => {
     windowOpen.mockRestore()
   })
 })
+
+describe('the thumbnail menu', () => {
+  it("follows PowerPoint's: paste options, new slide, background, hide, new comment", async () => {
+    const { host } = await open(deck)
+    const thumb = () => host.querySelector<HTMLElement>('[data-slide-rail] [data-page-thumb]')!
+    const menu = () => {
+      thumb().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      flushSync()
+      return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    }
+    const labels = menu().map((el) => el.textContent?.trim() ?? '')
+    const at = (name: string) => labels.indexOf(name)
+    expect(labels.slice(0, 5)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste',
+      'Paste: keep source formatting',
+      'Paste as picture',
+    ])
+    expect(at('New slide')).toBeLessThan(at('Duplicate slide'))
+    expect(at('Delete slide')).toBeLessThan(at('Add section'))
+    expect(at('Format background…')).toBeLessThan(at('Hide slide'))
+    expect(at('New comment')).toBe(labels.length - 1)
+    menu()
+      .find((el) => el.textContent?.trim() === 'New slide')!
+      .click()
+    flushSync()
+    expect(editor.doc.pages).toHaveLength(2)
+    menu()
+      .find((el) => el.textContent?.trim() === 'New comment')!
+      .click()
+    flushSync()
+    expect(editor.activePanel).toBe('comments')
+    expect(editor.pageIndex).toBe(0)
+  })
+})
+
+describe('the slide background menu', () => {
+  it("the slide background menu follows PowerPoint's, and shows guides", async () => {
+    const { openCanvasMenu } = await import('../canvas/contextMenu')
+    const { ui } = await import('../uiState.svelte')
+    await open(deck)
+    const items = () => {
+      openCanvasMenu(10, 10, null)
+      flushSync()
+      return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    }
+    const labels = items().map((el) => el.textContent?.trim().replace(/\s+/g, ' ') ?? '')
+    const at = (name: string) => labels.findIndex((l) => l.startsWith(name))
+    expect(at('Paste')).toBe(0)
+    expect(at('Show ruler')).toBeLessThan(at('Show guides'))
+    expect(at('Show guides')).toBeLessThan(at('New slide'))
+    expect(at('New slide')).toBeLessThan(at('Layout…'))
+    expect(at('Layout…')).toBeLessThan(at('Format background…'))
+    expect(at('Format background…')).toBeLessThan(at('New comment'))
+    items()
+      .find((el) => el.textContent?.trim() === 'Show guides')!
+      .click()
+    flushSync()
+    expect(ui.guides).toBe(true)
+    expect(editor.doc.guides).toEqual([
+      { orient: 'v', pos: 960 },
+      { orient: 'h', pos: 540 },
+    ])
+    expect(document.body.querySelectorAll('[data-guide]')).toHaveLength(2)
+    items()
+      .find((el) => el.textContent?.trim() === 'Add vertical guide')!
+      .click()
+    flushSync()
+    expect(document.body.querySelectorAll('[data-guide="v"]')).toHaveLength(2)
+    ui.guides = false
+  })
+})
+
+describe('custom slide shows', () => {
+  it('the Custom Shows dialog defines a show from picked slides', async () => {
+    const { ui } = await import('../uiState.svelte')
+    await open(deck)
+    editor.addPage()
+    editor.addPage()
+    flushSync()
+    ui.dialog = 'custom-shows'
+    flushSync()
+    const q = <T extends Element = HTMLElement>(sel: string) => document.body.querySelector<T>(sel)!
+    q<HTMLButtonElement>('[data-show-new]').click()
+    flushSync()
+    const boxes = document.body.querySelectorAll<HTMLInputElement>('[data-show-source] input')
+    boxes[2]!.click()
+    boxes[0]!.click()
+    flushSync()
+    // picked slides go in the deck's order
+    q<HTMLButtonElement>('[data-show-add]').click()
+    flushSync()
+    q<HTMLButtonElement>('[data-show-ok]').click()
+    flushSync()
+    const ids = editor.doc.pages.map((p) => p.id)
+    expect(editor.doc.customShows).toEqual([
+      { id: expect.any(String), name: 'Custom Show 1', pages: [ids[0], ids[2]] },
+    ])
+    // a deleted slide drops out of the show
+    editor.deletePage(2)
+    expect(editor.doc.customShows![0]!.pages).toEqual([ids[0]])
+    ui.dialog = null
+  })
+})

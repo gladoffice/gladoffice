@@ -1,28 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
 /**
  * The Shape Format tab's Arrange group: wrap text plus the stacking commands,
  * where Word puts them. The commands themselves are unit-tested in
  * floating-z-order.test.ts; this mounts the real ribbon and checks the group
  * is wired to the selected shape.
  */
-import { describe, expect, it } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { Ribbon } from '../src/renderer/components/Ribbon'
-import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
-import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
+import { insertShapeAt } from '../src/renderer/insert-actions'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { t } from '../src/renderer/i18n/locale'
-import { ribbonProps } from './helpers/ribbon-props'
+import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+import {
+  mountNativeRibbon,
+  stubRibbonResizeObserver,
+  type NativeRibbon,
+} from './helpers/native-ribbon'
 
-// React's act() needs the test environment flag or it warns on every commit
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+const ribbons: NativeRibbon[] = []
+const editors: Editor[] = []
+beforeEach(stubRibbonResizeObserver)
+afterEach(() => {
+  for (const ribbon of ribbons.splice(0)) ribbon.dispose()
+  for (const editor of editors.splice(0)) if (!editor.isDestroyed) editor.destroy()
+  vi.unstubAllGlobals()
+})
 
 async function openBlankDoc() {
   const source = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Body text</w:t></w:r></w:p>' })
@@ -32,6 +39,7 @@ async function openBlankDoc() {
     extensions: editorExtensions,
     content: blocksToPmDoc(parsed.blocks) as never,
   })
+  editors.push(editor)
   return { editor }
 }
 
@@ -48,24 +56,22 @@ function selectShape(editor: Editor): number {
 }
 
 function mountRibbon(editor: Editor) {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  const render = () =>
-    act(() => root.render(createElement(Ribbon, ribbonProps(editor, computeFormatState(editor)))))
-  render()
-  return { container, root, render }
+  const ribbon = mountNativeRibbon(editor, 'en')
+  ribbons.push(ribbon)
+  return ribbon
 }
 
 /** controls are addressed by their tooltip so the test does not pin a locale */
-const tipped = (container: HTMLElement, key: Parameters<typeof t>[0]): HTMLButtonElement =>
-  container.querySelector(`.ribbon-body [data-tip="${t(key)}"]`) as HTMLButtonElement
+const tipped = (container: HTMLElement, key: StringKey): HTMLButtonElement =>
+  container.querySelector(
+    `.ribbon-body [data-tip="${translate('en', key)}"], .ribbon-body [aria-label="${translate('en', key)}"]`,
+  ) as HTMLButtonElement
 
 /** Drive a shared Dropdown (gs-dd): open the trigger, click the option by value. */
 function pickDropdown(container: HTMLElement, dd: HTMLButtonElement, value: string): void {
-  act(() => dd.click())
+  flushSync(() => dd.click())
   const item = container.querySelector<HTMLButtonElement>(`.gs-dd-item[data-value="${value}"]`)!
-  act(() => item.click())
+  flushSync(() => item.click())
 }
 
 const attrsOf = (editor: Editor, pos: number) => editor.state.doc.nodeAt(pos)!.attrs
@@ -76,7 +82,7 @@ const wrapperClass = (editor: Editor, pos: number): string =>
 describe('the Shape Format Arrange group', () => {
   it('is only on screen while a shape is selected', async () => {
     const { editor } = await openBlankDoc()
-    const { container, root, render } = mountRibbon(editor)
+    const { container, dispose, render } = mountRibbon(editor)
     expect(tipped(container, 'appBringToFront')).toBeNull()
 
     selectShape(editor)
@@ -84,15 +90,14 @@ describe('the Shape Format Arrange group', () => {
     render()
     expect(tipped(container, 'appBringToFront')).not.toBeNull()
 
-    act(() => root.unmount())
-    container.remove()
+    dispose()
     editor.destroy()
   })
 
   it('applies wrap text to the selected shape', async () => {
     const { editor } = await openBlankDoc()
     const pos = selectShape(editor)
-    const { container, root } = mountRibbon(editor)
+    const { container, dispose } = mountRibbon(editor)
 
     pickDropdown(container, tipped(container, 'ribbonWrapText'), 'behind')
     expect(attrsOf(editor, pos).imageWrap).toBe('behind')
@@ -106,33 +111,31 @@ describe('the Shape Format Arrange group', () => {
     pickDropdown(container, tipped(container, 'ribbonWrapText'), '')
     expect(attrsOf(editor, pos).imageWrap).toBeNull()
 
-    act(() => root.unmount())
-    container.remove()
+    dispose()
     editor.destroy()
   })
 
   it('runs the stacking commands on the selected shape', async () => {
     const { editor } = await openBlankDoc()
     const pos = selectShape(editor)
-    const { container, root } = mountRibbon(editor)
+    const { container, dispose } = mountRibbon(editor)
 
-    act(() => tipped(container, 'appBringToFront').click())
+    flushSync(() => tipped(container, 'appBringToFront').click())
     // a fresh shape is inline; the first reorder floats it in front
     expect(attrsOf(editor, pos).imageWrap).toBe('front')
     expect(attrsOf(editor, pos).imageZOrder).toBe(1)
     expect(wrapperClass(editor, pos)).toContain('doc-protected-floating')
 
-    act(() => tipped(container, 'appBringForward').click())
+    flushSync(() => tipped(container, 'appBringForward').click())
     expect(attrsOf(editor, pos).imageZOrder).toBe(2)
 
-    act(() => tipped(container, 'appSendBackward').click())
+    flushSync(() => tipped(container, 'appSendBackward').click())
     expect(attrsOf(editor, pos).imageZOrder).toBe(1)
 
-    act(() => tipped(container, 'appSendToBack').click())
+    flushSync(() => tipped(container, 'appSendToBack').click())
     expect(attrsOf(editor, pos).imageZOrder).toBe(0)
 
-    act(() => root.unmount())
-    container.remove()
+    dispose()
     editor.destroy()
   })
 })

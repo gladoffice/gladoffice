@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Imprimir…",
-    "properties": "Propiedades…"
+    "properties": "Propiedades…",
+    "cjkRegion": "Formas de glifos CJK",
+    "cjkAuto": "Automático",
+    "cjkSC": "Chino simplificado",
+    "cjkTC": "Chino tradicional",
+    "cjkJP": "Japonés"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Marcadores",
       "links": "Vínculos",
       "attachments": "Adjuntos",
-      "compress": "Comprimir"
+      "compress": "Comprimir",
+      "reverse": "Invertir páginas",
+      "pageSize": "Ajustar al papel",
+      "nup": "Varias páginas por hoja",
+      "splitGrid": "Dividir en cuadrícula"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normal (150 ppp)",
       "high": "Alta (300 ppp)",
       "hint": "Las páginas se procesan como imágenes y se envían al cuadro de diálogo de impresión del sistema.",
-      "submit": "Imprimir…"
+      "submit": "Imprimir…",
+      "permissionDenied": "Este documento no permite imprimir.",
+      "highQualityDenied": "Este documento solo permite imprimir a 150 DPI o menos."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Escriba una respuesta…",
     "delete": "Eliminar",
     "author": "Autor",
-    "contents": "Comentario"
+    "contents": "Comentario",
+    "marginLabel": "Comentarios de la página",
+    "edit": "Editar comentario",
+    "saveFailed": "No se pudo guardar el comentario. Su borrador sigue aquí.",
+    "unnamedThread": "Este comentario importado no tiene un ID persistente. Puede leerlo aquí."
   },
   "find": {
     "placeholder": "Buscar en el documento…",
@@ -619,7 +634,10 @@
     "clear": "Borrar",
     "saved": "Firmas guardadas",
     "use": "Usar esta firma",
-    "place": "Colocar firma"
+    "place": "Colocar firma",
+    "blackAndWhite": "Blanco y negro",
+    "fillField": "Añadir firma visual",
+    "visualHint": "Esto coloca una marca visual en el campo. No firma digitalmente el PDF."
   },
   "forms": {
     "signatureHint": "Arrastre para colocar un campo de firma vacío; fírmelo con Proteger ▸ Firmar.",
@@ -641,6 +659,24 @@
     "none": "ninguno",
     "delete": "Eliminar campo",
     "imported": "{{count}} campo(s) rellenado(s)",
+    "fill": {
+      "group": "Rellenar formulario",
+      "previous": "Campo anterior",
+      "next": "Campo siguiente",
+      "finish": "Terminar de rellenar",
+      "progress": "{{current}} / {{total}}",
+      "check": "Marca de verificación",
+      "cross": "Marca de cruz",
+      "complete": "Todos los campos obligatorios están completos.",
+      "missing_one": "Complete {{count}} campo obligatorio.",
+      "missing_other": "Complete {{count}} campos obligatorios.",
+      "missing_zero": "Complete {{count}} campos obligatorios.",
+      "missing_two": "Complete {{count}} campos obligatorios.",
+      "missing_few": "Complete {{count}} campos obligatorios.",
+      "missing_many": "Complete {{count}} campos obligatorios.",
+      "rejected": "No se aceptó el valor del campo. Corríjalo antes de terminar.",
+      "unavailable": "No se puede rellenar este formulario en este momento."
+    },
     "scripts": {
       "hint": "Ejecute los scripts de cálculo y validación de este formulario. Se ejecutan en un entorno aislado con límites de tiempo y memoria, y solo mientras esta opción esté activada.",
       "none": "Este documento no tiene scripts de cálculo ni de validación.",
@@ -651,6 +687,13 @@
       "rangeMin": "El valor debe ser mayor o igual que {{min}}.",
       "rangeMax": "El valor debe ser menor o igual que {{max}}.",
       "error": "Error de script de formulario en el campo \"{{field}}\": {{message}}"
+    },
+    "xfa": {
+      "title": "Formulario XFA",
+      "openMessage": "Este PDF contiene un formulario XFA. GladOffice solo admite campos AcroForm; es posible que los campos XFA no se muestren o funcionen correctamente.",
+      "saveTitle": "¿Guardar este formulario XFA?",
+      "saveMessage": "Guardar este PDF puede causar la pérdida de datos del formulario XFA. Conserve una copia del archivo original antes de continuar.",
+      "continueSave": "Guardar de todos modos"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Página {{page}} de {{total}}",
     "scannedNotice": "La mayoría de las páginas son imágenes escaneadas, por lo que seguirán siendo imágenes en el nuevo archivo. Ejecute OCR primero para obtener texto editable.",
     "noImages": "No se encontraron imágenes"
+  },
+  "imageTools": {
+    "crop": "Recortar imagen",
+    "cutout": "Quitar fondo",
+    "opacity": "Opacidad de la imagen",
+    "cropHint": "Arrastre los tiradores de recorte o use las teclas de flecha. Enter aplica; Escape cancela.",
+    "preview": "Vista previa de la imagen",
+    "cropSelection": "Área de recorte",
+    "topLeft": "Tirador de recorte superior izquierdo",
+    "topRight": "Tirador de recorte superior derecho",
+    "bottomLeft": "Tirador de recorte inferior izquierdo",
+    "bottomRight": "Tirador de recorte inferior derecho",
+    "tolerance": "Tolerancia",
+    "opacityValue": "Opacidad",
+    "unavailable": "La imagen ya no se puede editar. Selecciónela de nuevo y vuelva a intentarlo."
+  },
+  "pageTools": {
+    "paperHint": "Ajusta las {{count}} páginas al tamaño de papel elegido.",
+    "nupHint": "Coloca las {{count}} páginas en hojas nuevas.",
+    "perSheet": "Páginas por hoja",
+    "direction": "Orden de las páginas",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "separator": "Mostrar líneas de separación",
+    "countError": "Introduzca un número entero de 2 a 16.",
+    "gridHint": "Divide cada una de las {{count}} páginas en una cuadrícula.",
+    "perPage": "Páginas por página de origen",
+    "splitCount": "1 en {{count}}",
+    "openResult": "Abrir resultado",
+    "preview": "Vista previa del diseño",
+    "orientation": "Orientación",
+    "portrait": "Vertical",
+    "landscape": "Horizontal",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "En el resultado, los campos de formulario pasan a ser contenido de la página. El documento de origen conserva sus campos editables."
+  },
+  "view": {
+    "resizeSidebar": "Cambiar tamaño de la barra lateral",
+    "night": "Vista nocturna",
+    "collapseRibbon": "Contraer la cinta",
+    "expandRibbon": "Expandir la cinta",
+    "facingPages": "Páginas enfrentadas",
+    "headingOutline": "Encabezados"
   }
 }

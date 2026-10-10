@@ -8,7 +8,8 @@ provider is configured.
 
 ## Document (Docs, `.docx`)
 
-- **Now:** GenOffice Docs, a React island running on Tiptap with `docx-engine`.
+- **Now:** native Svelte Docs around Tiptap and `docx-engine`, with a temporary
+  provider-gated legacy React AI boundary until phase 9b.
 - **Phase 6a (done):** the framework-free core (Tiptap schema and extensions, DOCX
   import/export glue, comments, revisions, header/footer text, fields, page setup,
   pagination, the AI op catalog and the docs string tables) lives in `packages/docs-core`.
@@ -17,12 +18,352 @@ provider is configured.
   - The UI (ribbon, panels, dialogs and context menus) is rewritten in Svelte 5 and
     driven by one command registry.
   - The Tiptap editing core, the DOCX import/export and the fidelity tests stay.
-  - The rewrite is done when every existing Docs test and E2E case passes on the Svelte
-    UI. The React UI is then deleted.
+  - Preserve the existing Docs features and pass the milestone regression checks on
+    the Svelte UI. Dedicated tests for every feature are not required; deletion of
+    unused React UI may follow as cleanup (owner decision, 2026-10-10).
+  - The optional legacy AI panel and selection popover retain a separate temporary
+    adapter until their phase 9b replacement. They are excluded from the native
+    document controller and keep existing configured-provider behavior; this does
+    not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
 - **Acceptance:**
   - `docx opens, edits and saves; untouched parts stay byte-identical`
   - `docx corpus round-trips`
   - `Docs UI follows language and theme live`
+
+### Docs UI (phase 6b)
+
+- **Host and lifecycle.** The Svelte entry receives an injected host built from
+  `EditorContext`. Core code never reads `window.desktop` or another global host.
+  Clipboard, attachment and provider capabilities are explicit dependencies;
+  independent editors cannot borrow each other's host. An unavailable capability
+  keeps the existing local fallback or reports an unsupported operation.
+  File lifecycle actions also receive their host explicitly. HTML export builds
+  the same standalone document in both UIs and reports cancellation or failure
+  without sending content to another editor's host.
+  Opening may temporarily change the editor while it hydrates. Those intermediate
+  dirty reports do not reach the shell, even when the user opens preferences or
+  shortcut help before parsing finishes. Once serialization is ready, the latest
+  settled state is published; real edits made during a progressive open remain dirty.
+  The shell owns file pickers, dirty state, recovery, tabs and saving to disk.
+  `EditorHandle.save()` only serializes: untouched imports return their original
+  bytes, edits use the existing save plan, and disposal releases editor listeners,
+  timers and object URLs. `EditorHandle.saved(file)` adopts the name and identity
+  returned by the shell after a successful save. Derived documents use
+  `EditorContext.openNew(file)`; exports use `EditorContext.exportFile(file)` and
+  treat `false` as cancellation. Exports do not enter recent files. The iframe
+  follows the shell focus guard: focus is restored only while it already owns
+  focus, during a user key or pointer gesture, or through `EditorHandle.focus()`.
+  Markdown import uses `@gladoffice/markdown-docx` rather than the CLI's Node adapter.
+- **Migrated UI contracts.** Navigation, search and Go To follow
+  [docs-navigation-ui.md](docs-navigation-ui.md); ruler and page setup follow
+  [docs-page-setup-ui.md](docs-page-setup-ui.md); comments, revisions and comparison
+  follow [docs-review-ui.md](docs-review-ui.md). Preferences and shortcuts follow
+  [docs-preferences-ui.md](docs-preferences-ui.md); protection and passwords follow
+  [docs-protection-ui.md](docs-protection-ui.md); font and paragraph dialogs follow
+  [docs-format-dialogs-ui.md](docs-format-dialogs-ui.md); table dialogs follow
+  [docs-table-dialogs-ui.md](docs-table-dialogs-ui.md); printing and pagination
+  preview follow [docs-print-ui.md](docs-print-ui.md); list dialogs follow
+  [docs-list-dialogs-ui.md](docs-list-dialogs-ui.md). Design and Layout follow
+  [docs-design-layout-ui.md](docs-design-layout-ui.md); References follows
+  [docs-references-ui.md](docs-references-ui.md); Insert follows
+  [docs-insert-ui.md](docs-insert-ui.md); picture tools and dialogs follow
+  [docs-picture-tab-ui.md](docs-picture-tab-ui.md) and
+  [docs-picture-dialogs-ui.md](docs-picture-dialogs-ui.md); field and prompt dialogs
+  follow [docs-field-prompt-ui.md](docs-field-prompt-ui.md); headers, footers and notes
+  follow [docs-header-footer-ui.md](docs-header-footer-ui.md). Home Font follows
+  [docs-font-group-ui.md](docs-font-group-ui.md); table tabs follow
+  [docs-table-tabs-ui.md](docs-table-tabs-ui.md). Home Paragraph, Shape Format,
+  the context menu and image viewer follow
+  [docs-paragraph-group-ui.md](docs-paragraph-group-ui.md),
+  [docs-shape-tab-ui.md](docs-shape-tab-ui.md),
+  [docs-context-menu-ui.md](docs-context-menu-ui.md) and
+  [docs-image-viewer-ui.md](docs-image-viewer-ui.md). Responsive acceptance follows
+  [docs-layout-ui.md](docs-layout-ui.md); the retirement evidence map is
+  [docs-svelte-acceptance.md](docs-svelte-acceptance.md). Initial focus follows
+  [docs-initial-focus.md](docs-initial-focus.md), and Markdown conversion follows
+  [docs-markdown-ui.md](docs-markdown-ui.md). The complete ribbon follows
+  [docs-ribbon-ui.md](docs-ribbon-ui.md). These contracts and their tests
+  remain acceptance gates for the final Svelte production entry.
+  Temporary adapters publish shallow reactive props: assigning updated props must
+  preserve opaque document and request identities, while changed values and newly
+  supplied optional props remain reactive. Nested data is owned by the caller;
+  the bridge does not wrap document objects in new deep proxies on every render.
+- **Commands.** One typed registry describes command ids, translated labels,
+  groups, shortcuts, enabled state and checked state. The ribbon, context menus,
+  keyboard and shell command palette dispatch through it. Disabled commands cannot
+  mutate a document, and a missing id is rejected rather than silently ignored.
+  Commands preserve the selection when opening a control and participate in the
+  existing document undo history.
+  Browser launchers include Print, Export PDF, Export Pages as Images, Export HTML,
+  Preferences and Keyboard Shortcuts.
+  Their File menu entries use the same command definitions as keyboard dispatch in
+  both the transitional React UI and Svelte. Print/export require a loaded document;
+  preferences and shortcut help remain available without one. Zoom keys preserve
+  the document's content, selection and undo history and clamp to 10–500 percent.
+  Print and Shortcuts handle Mod+P and Mod+/. Mod+=, Mod+-, and Mod+0 zoom the
+  document, and Mod+K opens Insert Link and calls `preventDefault()` so the shell
+  palette remains closed. Hanging indent uses Mod+Alt+Shift+] to increase and
+  Mod+Alt+Shift+[ to decrease. Mod+T and Mod+Shift+T remain browser tab commands.
+  Home Editing is available on Mac as well as other platforms. Compare chooses its
+  input with `platform.files.open` and keeps the current document tab active.
+  Browser Zotero commands stay hidden until a host supports them. Preview Export PDF
+  opens Print, where the browser can save a PDF. File › Export PDF and Export Pages as
+  Images write real, paginated PDF and PNG bytes from the preview's pages (mixed paper
+  sizes kept, text real and selectable) and follow
+  [docs-pdf-export.md](docs-pdf-export.md).
+- **Editing and layout.** Tiptap core owns the ProseMirror editor directly, with no
+  React bindings. Reuse `docs-core` import/save, schema, comments, revisions, fields,
+  tables, numbering, sections and pagination. Preserve page gaps, headers/footers,
+  notes, floating objects, rulers, zoom and print preview. Document content and
+  exports stay independent of the chrome theme.
+  A framework-free pagination controller shares the current canvas measurement,
+  slicing and decoration pipeline between both UIs. It measures only its own
+  editor surface. Disposal removes listeners and cancels pending measurement,
+  font reflow and diagnostic animation callbacks; a late font-ready promise cannot
+  update a closed editor or restart its timers.
+- **Ribbon.** Preserve Home, Insert, Draw, Design, Layout, References, Review and
+  View, plus contextual table, picture, shape and header/footer tools. Use the
+  shared File menu and existing translated labels. Controls operate on the active
+  body, table cell, text box or header/footer editor as appropriate.
+  At narrow widths, groups shrink in stages before compact controls and overflow
+  menus, following the Sheets ribbon's fitting model. Editor chrome must fit both
+  desktop and phone viewports in all 21 languages without clipping commands.
+  Home's basic character formatting, alignment, direction, indentation and Editing
+  controls share command definitions between the transitional ribbon and Svelte.
+  Formatting preserves unrelated run attributes and participates in undo/redo;
+  Clear All Formatting removes character marks without removing paragraph layout.
+  The Svelte controls follow selection, read-only state and active sub-editor changes.
+  Clicking a ribbon button from the shell returns focus synchronously during the
+  pointer press, before the shell's focus guard releases that user gesture. This
+  preserves the document selection for the command. Already-focused editors are
+  not refocused, and text inputs retain their own focus and selection.
+  Unsupported text-box paragraph operations remain disabled. Find, Replace, Select
+  All, Styles Pane and formatting marks remain reachable with translated labels;
+  view-only commands work in read-only documents, while editing commands do not.
+  Font-size step buttons apply the first change immediately and coalesce rapid
+  repeats into one trailing change. Deferred changes never steal focus or overwrite
+  a new selection, explicit formatting choice, undo, active editor or read-only
+  state. Disposing the control cancels its pending work. React and Svelte use the
+  same framework-free step controller and existing language-specific size scales.
+  Format Painter shares its pickup and application operations between both UIs.
+  A range picks up its first text run; a caret uses the run at the caret. Partial
+  paragraph selections copy character formatting, resolving inherited character
+  and paragraph styles and document defaults. A whole paragraph, cross-paragraph
+  selection or caret also carries paragraph formatting and block identity.
+  Target bookmarks, comments, links and revision identity survive; raw source run
+  XML does not travel with the brush. Empty East Asian theme-slot fallback fonts
+  are not copied as explicit font choices. Each brush stroke has its own undo step.
+  A click paints a word and its trailing spaces; a drag paints the selected range.
+  Single-click arms one stroke; double-click keeps painting until Escape or another
+  button press. Escape, disposal, editor destruction and read-only mode cancel
+  pending mouse or keyboard strokes. Unrelated document edits, Undo and Redo
+  invalidate pending gestures; an armed brush continues from the new selection.
+  Copy/paste-formatting shortcuts share the same operations, ignore input fields,
+  claimed keys and composition events, and keep the body-only restriction while
+  a header/footer or text box is active. An armed brush handles Escape in the
+  document before ProseMirror suppresses its native browser action; focused dialogs
+  and input controls retain their own Escape behavior.
+  The Home Clipboard group renders in Svelte: Paste and its three format choices,
+  Paste Special, default-paste preferences, Cut, Copy and Format Painter. It keeps
+  the existing ribbon group layout, clipboard pipeline and active-editor target.
+  Copy remains available in a read-only document; Cut, Paste and Format Painter
+  cannot edit it. The paste menu shares the ribbon's dismissal state. Its dialog
+  closes when the editor changes or the group is disposed. Live language changes
+  retain the current menu, dialog choice and focused control.
+- **Drawing.** The Svelte Draw tab preserves Select, Pen, Highlighter, Eraser,
+  the ten document-ink colors, separate pen/highlighter widths and Clear All.
+  Switching tools retains each pen's settings; returning to another ribbon tab
+  selects text editing. Tool settings relabel in place in all 21 languages.
+  The Svelte ink layer uses the existing vector model, hit testing and DOCX save
+  pipeline. Pointer coordinates are normalized by zoom and anchored to the nearest
+  body paragraph. Completed strokes follow paragraph reflow and resize; imported
+  raster ink remains visible and erasable. Highlighter opacity and document colors
+  are independent of the chrome theme. Only the captured pointer can finish a
+  gesture. Pointer cancellation, tool/zoom changes and disposal cancel unfinished
+  drawing. Read-only or destroyed editors cannot add, erase or clear ink, including
+  an event queued before the state changed. Saving and reopening preserves editable
+  vector payloads and their raster fallback without changing document text.
+- **Panels.** Preserve navigation (headings, pages and search), find/replace/go-to,
+  styles, comments and revision review. Selection-only updates refresh the relevant
+  controls without rebuilding document content or dropping panel drafts.
+  The Svelte Styles group and pane share the existing style ordering, localized
+  labels, previews and application operations. Recommended styles hide unused
+  semi-hidden entries; All styles includes every usable paragraph and character
+  style. Search matches the localized label, original name or style id. The gallery
+  exposes every clipped card through its overflow grid and remeasures on resize.
+  Applying a paragraph style preserves numbering and unrelated semantic data;
+  applying a character style targets the active editor and remains undoable.
+  The pane retains Modify, Update to Match Selection and New Style. New style ids
+  avoid both loaded and pending definitions; duplicate names block submission.
+  Modify writes only touched fields. New paragraph styles inherit heading level
+  from their base, including pending definitions. Read-only state, a changed editor
+  or disposal prevents stale menus and dialogs from applying edits. Switching
+  languages preserves the search query, form draft, selection and focused control.
+- **Dialogs and menus.** Preserve existing formatting, page setup, table, picture,
+  list, field, equation, protection, preferences, statistics and print actions.
+  Modal dialogs expose their title, keep Tab inside, close with Escape and restore
+  focus. Paste Special offers only the clipboard's available HTML, unformatted
+  Unicode text and picture flavors, in that order, with the first selected.
+  HTML also permits a text-only paste. Confirm and double-click anywhere on a
+  format's visible row use the existing paste pipeline and undo history;
+  Cancel, Escape and backdrop dismissal leave
+  the document unchanged. Empty or denied clipboard reads disable confirmation.
+  Closing during a read ignores its late result. A read-only or destroyed editor
+  cannot accept a paste. Live language changes retain the chosen flavor and focus.
+  All clipboard entry points recheck editor liveness and editability after an
+  asynchronous clipboard read or image decode. Late completion leaves a read-only
+  or destroyed editor unchanged. Starting an action in that state does not read
+  the clipboard or begin decoding an image.
+  UI-started paste events preserve their supplied clipboard data on every browser,
+  including browsers that discard it in the native ClipboardEvent constructor.
+  The post-paste options use the captured payload when changing format, preserve
+  the original insertion point and undo, and never reread a changed clipboard.
+  A format change is one undo step back to the original paste, even when chosen
+  immediately; the next undo restores the document before that paste.
+  The Svelte post-paste options follow scrolling and viewport changes, hide on
+  unrelated document edits and reset when their editor changes. Read-only mode
+  disables format changes. The remembered paste mode persists locally; Escape
+  closes the menu before dismissing the chip and returning focus to the document.
+  Live language changes preserve the selected mode and focused control. Disposal
+  removes editor and window listeners.
+  Right-click uses the document menu; Shift+right-click keeps the browser
+  spelling menu. AI controls remain hidden without a configured provider; the shared
+  agent panel is phase 9b.
+- **Status and preferences.** Keep page/word statistics, view and zoom controls,
+  selection feedback and remembered preferences. Language and theme changes update
+  the open editor without reload, selection loss or content changes. Reuse all 21
+  `docs-core` dictionaries; new strings follow the delegated translation workflow.
+  Relabel controls in place on language changes so the focused control stays mounted.
+  The Svelte View tab and status bar retain print, web, outline and reading modes,
+  page preview, ruler, gridlines, navigation, split panes and dark-page toggles.
+  Reading mode hides the ribbon and Escape returns to editing. Split panes scroll
+  independently. View-only changes do not dirty or rewrite document bytes.
+  Zoom controls share the existing 10–500 percent limits and ten-point steps.
+  The Zoom dialog preserves presets, a custom percent and width/text/page fit modes;
+  Cancel does not apply a draft. Language changes keep that draft and input focus.
+  Track Changes cannot be toggled while protected or forced by protection. Page and
+  word counts keep their Go To and statistics launchers. The Word Count dialog
+  retains all eight document statistics and follows live language changes without
+  replacing its focused Close button. Window commands are injected
+  by the host; closing or disposing their menu ignores a pending tab-list response.
+- **Migration.** Work in independently checked commits, starting with host injection
+  and extracting reusable logic from React components. Port the editing surface and
+  ribbon before the remaining panels/dialogs. Retain existing behavior assertions
+  when adapting UI tests to Svelte. Delete replaced React code and dependencies after
+  parity passes; no React compatibility layer is part of the final Docs UI.
+  The one-time audit in `parity/docs.md` is the feature checklist: every present row
+  must retain its functionality. Dedicated tests for every row and deleting unused
+  React source are not completion gates. Actual missing features remain in `TODO.md`;
+  the historical Test=none inventory is optional test work. A proposed removal needs
+  a reason in the audit row and the owner's decision.
+  Individual dialogs may switch to Svelte before the editor root does. A temporary
+  React mount adapter forwards props and disposal, while the Svelte component owns
+  the dialog and its behavior. Delete that adapter when the Svelte root takes over.
+- **Markdown.** Docs also opens and saves `.md` for WYSIWYG editing, as assigned in
+  `parity/markdown-html.md`: block styles, inline marks and links, bullet/ordered/task
+  lists, tables and dividers, slash commands, block grips, image insert/paste/drop,
+  math editing and math clipboard. Preserve frontmatter and untouched Markdown bytes;
+  edits preserve semantic structure, loose lists, images and formulas on round trip.
+  Code & Text keeps source editing and preview; the shell offers the editor choice.
+- **Acceptance:**
+  - `Docs core uses injected hosts without a desktop global`
+  - `Docs hosts remain isolated across editor instances`
+  - `Docs command registry drives ribbon, context menu, shortcuts and palette`
+  - `Docs disabled commands leave content and undo history unchanged`
+  - `Docs command state reflects editor selection and editability`
+  - `Docs command registry rejects unknown IDs and duplicate definitions`
+  - `Docs shortcuts claim handled keys synchronously and respect input composition`
+  - `Docs document shortcuts remain available outside the editing surface`
+  - `Docs Svelte command bar shares editing and shortcut dispatch`
+  - `Docs Svelte command bar releases shortcuts on disposal`
+  - `Docs Svelte entry mounts and disposes Tiptap without React`
+  - `Docs Svelte surface edits and undoes with the existing Tiptap schema`
+  - `Docs Svelte surface destroys its editor and releases the injected host`
+  - `Docs pagination measures the owning editor and preserves page slices after edits`
+  - `Docs pagination disposes listeners, timers and late font callbacks`
+  - `Docs Svelte pagination shares canvas layout and releases it on disposal`
+  - `Docs canvas pagination follows page breaks, edits and undo`
+  - `Docs HTML export uses the injected host and preserves document content`
+  - `Docs HTML export reports cancellation and host failures`
+  - `Docs HTML export handles thrown picker cancellation and IO failure`
+  - `Docs commands used while opening do not dirty the document`
+  - `Docs dirty reporting preserves edits made before the serializer is ready`
+  - `Docs dialogs trap focus, close on Escape and restore the opener`
+  - `Docs Paste Special offers available formats and selects the first`
+  - `Docs Paste Special preserves formatting choices and undo`
+  - `Docs Paste Special ignores clipboard completion after disposal`
+  - `Docs Paste Special cancels read-only and destroyed editor pastes`
+  - `Docs clipboard actions ignore late reads and image decoding after editing stops`
+  - `Docs Paste Special inserts a picture and undoes`
+  - `Docs paste options reapply the original clipboard and preserve undo`
+  - `Docs paste options remember the default and dismiss with Escape`
+  - `Docs Svelte paste options preserve captured content, defaults and undo`
+  - `Docs Svelte paste options follow position, language and editor lifecycle`
+  - `Docs Svelte Paste Special keeps its selection and focus across languages`
+  - `Docs Format Painter preserves target identity and independent undo steps`
+  - `Docs Format Painter resolves inherited character formatting without copying fallback fonts`
+  - `Docs Format Painter cancels pending strokes after editing stops`
+  - `Docs Format Painter paints a word and paragraph once and restores both with Undo`
+  - `Docs Format Painter locks on double-click and keeps Undo steps separate`
+  - `Docs Format Painter uses a keyboard selection and cancels an armed brush with Escape`
+  - `Docs copy and paste formatting shortcuts work while another ribbon tab is open`
+  - `Docs Svelte Clipboard preserves paste modes, defaults and Undo`
+  - `Docs Svelte Clipboard routes commands to the active editor and respects read-only state`
+  - `Docs Svelte Clipboard retains menu and dialog focus across all languages`
+  - `Docs Svelte Styles applies paragraph and character styles with Undo`
+  - `Docs Svelte Styles keeps every style reachable when the gallery shrinks`
+  - `Docs Svelte Styles pane searches recommended and all styles`
+  - `Docs Svelte Styles creates and modifies definitions without losing untouched fields`
+  - `Docs Svelte Styles blocks stale edits and retains drafts across languages`
+  - `Docs Styles searches all styles, applies to the selection, and saves character formatting`
+  - `Docs Styles creates an inherited heading and preserves formatting when its name changes`
+  - `Docs Svelte Draw retains independent pen settings and live language focus`
+  - `Docs Svelte ink normalizes zoom and follows paragraph anchors`
+  - `Docs Svelte ink erases vectors and imported images once per gesture`
+  - `Docs Svelte ink cancels unfinished gestures and releases observers`
+  - `Docs ink actions preserve read-only and destroyed documents`
+  - `Docs Draw saves pen and highlighter strokes and restores editable ink`
+  - `Docs Draw returns to text selection, erases and clears saved ink`
+  - `Docs Svelte View preserves view, display and zoom commands across languages`
+  - `Docs Svelte View ignores stale window lists and dismisses its menu`
+  - `Docs Svelte status bar preserves navigation, statistics and protected tracking`
+  - `Docs Svelte Zoom preserves drafts, fit modes, limits and modal focus`
+  - `Docs Svelte Word Count retains every statistic and modal focus across languages`
+  - `Docs View switches layouts and exits reading mode without changing the document`
+  - `Docs View toggles ruler, gridlines, navigation and independent split scrolling`
+  - `Docs View and status bar share zoom presets, custom percent and fit modes`
+  - `Docs status bar opens statistics and Go To and records tracked edits`
+  - `Docs Clipboard buttons and shortcuts copy and cut the selection with Undo`
+  - `Docs review commands share the same undoable operations as their panels`
+  - `Docs UI follows language and theme live`
+  - `Docs Compare picks another file without opening a new tab`
+  - `Docs Compare cancellation and picker failures preserve the document`
+  - `Docs File commands and browser shortcuts reach print, export and preferences`
+  - `Docs document command launchers share enabled state and dispatch`
+  - `Docs Svelte File menu dispatches the shared document commands`
+  - `Docs zoom and link shortcuts leave the browser and shell unchanged`
+  - `Docs hanging indent uses browser-safe keys and remains undoable`
+  - `Docs Home Editing is available on Mac`
+  - `Docs Home character commands preserve selection, run attributes and undo`
+  - `Docs Home clear formatting preserves paragraph layout and undoes exactly`
+  - `Docs Home paragraph commands preserve direction, indentation and undo`
+  - `Docs Home commands target the active sub-editor and fence read-only edits`
+  - `Docs Home Editing and view commands share enabled state and dispatch`
+  - `Docs Svelte Home follows selection, language and active editor changes`
+  - `Docs Svelte Home keeps focused controls mounted during language changes`
+  - `Docs font steps coalesce rapid changes and remain undoable`
+  - `Docs font steps cancel stale selection, marks, document and target changes`
+  - `Docs font steps respect read-only state and dispose pending work`
+  - `Docs explicit font size survives a pending step and subsequent typing`
+  - `Docs Svelte Home preserves selection on pointer actions and releases listeners`
+  - `Docs ribbon re-entry preserves selection under the shell focus guard`
+  - `Docs Home clears character formatting and restores it with Undo and Redo`
+  - `Docs Home opens Styles, finds and replaces text, and selects the document`
+  - `Docs Markdown opens, edits and saves with frontmatter, lists, tables, images and math`
+  - `Docs Markdown keeps untouched bytes and supports slash commands and block grips`
+  - Every existing Docs unit behavior and browser case: corpus round trips,
+    untouched ZIP members, editing, recovery, File/context menus, phone width,
+    offline opening and AI visibility.
 
 ## Spreadsheet (Sheets, `.xlsx`)
 
@@ -68,14 +409,16 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
       shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
       picture of everything but the text (`modern-screenshot`'s foreignObject SVG,
-      drawn at twice the CSS pixel density into a JPEG in the app's own document:
-      fills, borders, gridlines, charts and pictures stay exact), with the text drawn
+      drawn at twice the CSS pixel density into a JPEG in the app's own document by
+      `pagePicture`, shared with Docs: fills, borders, gridlines, charts and pictures
+      stay exact), with the text drawn
       over it as PDF text in the fonts the sheet uses: selectable, searchable and sharp
       at any zoom. Each face is embedded once, cut by HarfBuzz's hb-subset (a 0.6 MB
       wasm, loaded on export) to the characters the document draws; pdf-lib's own
       subsetting is not used, as it leaves some faces' glyphs empty. Each word
       sits where the browser laid it out (its width matched with the text's horizontal
-      scale), clipped to its cell. The fonts come from the app's own `@font-face` TTF
+      scale), clipped to its cell; text cut away by a clip or outside the page is not
+      read as text. The fonts come from the app's own `@font-face` TTF
       files; a family without one uses the metric-compatible Liberation or Carlito face,
       and characters a face lacks fall back to the next family, then to Noto Sans SC.
       Text no embedded face can draw, rotated or vertical text, and text in charts
@@ -92,7 +435,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     `File › Export PDF saves one PDF page per print page` (and its text is real:
     pdf.js finds the first and last rows' text in the PDF); unit
     (`packages/pdf-text/tests`): `draws words as real, embedded text` (every drawn
-    character has an outline in its embedded face).
+    character has an outline in its embedded face),
+    `reads only the words visible on the page and hides only those`,
+    `draws the page picture in this document until two drawings match`.
     `Insert › Screenshot inserts the captured screen as a picture`,
     `Insert › Screenshot does nothing when the picker is closed`.
   - Acceptance (unit, `apps/sheets/tests/print-pages.test.ts`):
@@ -136,6 +481,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
+  Background workbook initialization and selection updates must not take focus from
+  shell controls or another tab. Explicitly returning to the grid still permits
+  normal cell editing.
   AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
   provider is configured.
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
@@ -143,6 +491,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   command out of reach. A new workbook (and a new Slides deck) starts clean.
 - **Acceptance:**
   - `Sheets chrome follows language and theme live`
+  - `Sheets background selection keeps the shell language menu open`
+  - `Sheets cell focus stays inside the active editor window`
   - `a narrow window folds ribbon groups instead of scrolling them away`
   - `a new sheets document is not marked unsaved before any edit`
   - `the ribbon renders every tab from the command registry`
@@ -201,7 +551,12 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       Slides anyway**;
     - the new Slides with approximated or lost items: "Imported from PowerPoint: N
       things look different." with **Details** (the report grouped by kind, with slide
-      numbers), **Open in compatibility mode** and a close button.
+      numbers), **Open in compatibility mode** and a close button. Details also name the
+      fonts the deck uses that the app has no face for ("Fonts shown in a similar font":
+      PowerPoint's missing-font notice); Office fonts with a metric-compatible face
+      (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
+      not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
+lacks are named` (e2e/web/slides-import.spec.ts).
     - Switching reopens the file from its bytes in the same place in the tab bar;
       unsaved changes are confirmed first.
   - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx` **onto the original
@@ -269,6 +624,13 @@ original deck`, `a changed element keeps its place in the stacking order`.
   signatures, CJK font loading, page layout and the remaining imported browser flows
   are exercised through the shell's file lifecycle. Scripted forms run only after the
   user enables scripts. A failed CJK font fetch preserves the original text.
+  Downloaded font programs are hash-validated and persist across editor disposal and
+  page reload through injected durable storage. Storage refusal may fall back to a
+  network load; corrupted cached programs are discarded before retrying.
+  HTML-to-PDF conversion completes in Chromium, Firefox and WebKit. Sanitization and
+  a content security policy prohibit input scripts and external requests; the trusted
+  renderer can finish loading its temporary frames. Temporary frames are removed on
+  completion or failure.
   Filled auto-size form fields keep a valid default font and their text appearance
   when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
   memory order while the document model exposes named coordinates.
@@ -290,6 +652,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf page layout operations survive save and reopen`
   - `pdf CJK edits load self-hosted fonts and reuse their cache`
   - `pdf failed CJK font download keeps the original text`
+  - `PDF font storage reuses validated programs across editor instances`
+  - `PDF font storage rejects corrupt bytes and tolerates storage failures`
   - `pdf opens, paints pages, navigates and zooms`
   - `pdf Bates numbering and comparison expose saved and original differences`
   - `pdf calibrated measurements save annotations and labels`
@@ -486,6 +850,13 @@ pptx`.
 
 A `media` element plays a video or an audio clip embedded in the document.
 
+- **Screen Recording** (Insert › Video and audio, where the browser can record the
+  screen): the browser asks what to share (a screen, a window or a tab, with its sound);
+  a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop
+  sharing, inserts the recording as a video (WebM; MP4 in Safari), saved into PowerPoint
+  as that clip. Acceptance: `records what is shared until it stops, as a webm file`,
+  `a screen recording saves as its webm clip and comes back`.
+
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
   speaker icon when there is none), `loop`, `volume` (0 to 1). When it plays in a show
@@ -528,7 +899,17 @@ saved as pptx`.
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
   with a text box selected replaces its text, as in PowerPoint.
 - **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
-  box, fill, line and text.
+  box, fill, line and text; the new shape's yellow handles start from their defaults.
+- **Shape gallery:** Insert › Shapes and Change Shape offer PowerPoint's gallery, in its
+  groups and with its names (Rectangles, Basic Shapes, Block Arrows, Equation Shapes,
+  Flowchart, Stars and Banners, Callouts, Action Buttons), then the library's own shapes.
+  Each preset is `prst:<preset>` drawn from ECMA-376's presetShapeDefinitions at the
+  element's size (`data/ooxml-geometry.ts`, generated `data/ooxml-shapes.ts`): outline-only
+  paths are stroked apart from the fill, shaded paths draw the fill darker or lighter, and
+  every adjustment's yellow handle works. Brackets, braces and arcs come with an outline
+  and no fill. Acceptance: `has a library shape for every OOXML preset shape`, `every
+library preset round-trips as itself, not as a freeform`, `the shape gallery offers
+PowerPoint's groups and inserts a cube`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes
@@ -595,11 +976,16 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 
 ### Slides rail and views (new Slides P2)
 
-- **Cut, copy and paste slides:** the rail's right-click menu (Cut, Copy, Paste, Paste as
-  picture, Duplicate, Hide or Show, Delete) and Ctrl/⌘+C, X, V with the rail focused. A
+- **Cut, copy and paste slides:** the rail's right-click menu, PowerPoint's: Cut, Copy,
+  the three paste options (Paste, Paste: keep source formatting, Paste as picture); New
+  Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
+  Background (the page toolbar's popover), Change Background Picture (a picture file,
+  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
-  pastes into another deck, scaled to that deck's size with new ids (Keep Source
-  Formatting); Paste as picture puts the slide's image on the current slide.
+  pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
+  uses the destination theme: the pasted slide takes the background, background picture
+  and master graphics of the slide it lands after; Keep Source Formatting keeps its own;
+  Paste as picture puts the slide's image on the current slide.
 - **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
   extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
   chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
@@ -619,8 +1005,18 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 - **Ruler and Gridlines:** from the slide background's menu: rulers in inches (zero at
   the slide's centre) along the top and the left, and a half-inch grid over the slide;
   neither prints nor exports.
+- **Guides:** `ArtboardDocument.guides` (`orient` `v` or `h`, `pos` in page px), shown
+  from the slide background's menu; showing them in a deck without guides adds
+  PowerPoint's two centre guides (one undo step). Drag a guide to move it (its distance
+  from the centre in inches shows meanwhile), drag it off the slide to remove it; Add
+  Vertical Guide and Add Horizontal Guide put one more at the centre. Moving elements
+  snap to shown guides. Guides never print or export. PowerPoint: `viewProps.xml`
+  `p:guideLst` (`pos` in 1/8 pt: 4 per page px); a deck whose view has none takes
+  presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
+  changed.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
-slides`.
+slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
+was`, `the thumbnail menu follows PowerPoint's`.
 
 ### Bullets and numbering (new Slides P3)
 
@@ -652,6 +1048,36 @@ numbering round-trip through PowerPoint`.
   `eaVert` and `wordArtVert` read as `stacked`. Such boxes no longer send a deck to
   compatibility mode.
 - **Acceptance:** `vertical text and columns round-trip through PowerPoint`.
+
+### Text box options (new Slides P3)
+
+PowerPoint's Format Shape › Text Options › Text Box, in the text toolbar's Text Box
+Options menu.
+
+- **Autofit:** Do not Autofit (`autoHeight: false`), Shrink text on overflow
+  (`autofit: 'shrink'`, a fixed-height box) and Resize shape to fit text (`autoHeight`).
+  A shrinking box keeps its nominal sizes and caches PowerPoint's scale: `fontScale`
+  (0–1, multiplies every font size and point spacing) and `lnSpcReduction` (0–0.2, taken
+  off the line height). `text/autofit.ts` (`fitted`) draws the box at that scale on the
+  canvas, thumbnails, print, HTML and SVG; the in-place editor shows nominal sizes.
+- **Fitting:** the canvas refits a shrinking box after its text, size or style changed
+  (never on opening, so PowerPoint's cached scale stays until the box is edited): it
+  steps through PowerPoint's shrink steps (92.5 % with no line reduction, then 85 % with
+  10 %, … down to 25 % with 20 %) until the text fits. Refitting is not an undo step.
+- **PowerPoint:** `<a:normAutofit fontScale lnSpcReduction>` imports as these (nominal run
+  sizes) and exports as the same element.
+- **Internal margins:** `TextElement.insets` (`l`, `t`, `r`, `b`, px; absent = none) pad
+  the text inside its box (CSS padding with `box-sizing: border-box`, so a growing box
+  measures them too). The menu sets them in points (2 px a point). PowerPoint's
+  `lIns`/`tIns`/`rIns`/`bIns` import as these, the box keeping PowerPoint's own size
+  (its default 0.1"/0.05" margins included), and export as these (new artboard text
+  writes 0).
+- **Wrap text in shape:** `TextElement.wrap: false` keeps each paragraph on one line
+  (`white-space: pre`; the text runs past the box). `<a:bodyPr wrap="none">` both ways.
+- **Acceptance:** `shrink autofit round-trips through PowerPoint with nominal sizes`,
+  `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E),
+  `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
+its box and default margins`, `text box margins pad the SVG text`.
 
 ### Text highlight (new Slides P3)
 
@@ -695,15 +1121,170 @@ the slides` (E2E).
 ### Context menus (new Slides P2)
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
-  Text, Change Shape, Crop and Replace Picture, table commands); Group or Ungroup; the
-  four order commands; Link; Save as Picture (the selection alone, cropped, as a PNG
-  through the host's save); Flip; Center; then Copy and Paste Style, Duplicate, Lock and
-  Delete.
+  Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
+  commands; Save as Picture (the selection alone, cropped, as a PNG through the host's
+  save); Link; Replace and Crop Picture; Set as Default Shape; Size and Position (the
+  toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
+  Comment; then Copy and Paste Style, Duplicate, Lock and Delete.
+- **Edit Points (shapes):** the shape's outline becomes its own path
+  (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
+  curves) with a handle on every vertex. Dragging a vertex moves it with the curve
+  handles that touch it (a closed outline's start and end move together); Esc, Enter or
+  a click elsewhere ends, one undo step. PowerPoint: the path saves as custom geometry.
+- **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
+  outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
+  `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;
+  a deck whose default did not change keeps its theme part as it was.
+- **Slide background:** Paste, Select All; Ruler, Gridlines and Guides (Add Vertical and
+  Add Horizontal Guide while guides show); New Slide, Layout, Reset Slide, Duplicate and
+  Delete; Format Background; New Comment; then Resize, Present and All Commands.
 - **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
   Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
   selection. Paste reads the clipboard; where the browser refuses, a toast names the
   paste key.
-- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
+- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E),
+  `edit points moves a vertex with its curve handles`, `edit points saves as custom
+geometry`, `set as default shape styles the shapes inserted after it`, `the default
+shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,
+  `guides round-trip through PowerPoint`, `guides drag, snap and drag off` (E2E).
+
+### Picture and texture fill (new Slides P3)
+
+- **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
+  (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
+  inside the shape's outline instead of `fill`.
+- **The Picture or texture menu** (shape toolbar): Insert picture (a file, stretched),
+  eight built-in textures (canvas, denim, paper, sand, marble, granite, cork, wood),
+  Stretch or Tile, Transparency, Remove. The textures are small PNGs drawn by
+  `utils/textures.ts` (seeded noise, encoded locally; no third-party assets or requests).
+- **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
+  tiled from its top left at the tile size; the SVG export the same.
+- **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
+  its scale; offsets and alignment are approx) and exports through
+  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+- **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
+small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
+
+### Pattern fill, group fill and bevel (new Slides P3)
+
+- **Pattern fill (schema 3):** `ShapeElement.fillPattern` (`preset`, PowerPoint's
+  `ST_PresetPatternVal`, `fg`, `bg`), drawn instead of `fill`, which keeps the foreground.
+  An SVG pattern of the preset's 8 × 8 cell (`utils/patterns.ts`, the masks the slide
+  renderer uses) at 12 px, PowerPoint's 8 device pixels at 96 dpi; the SVG export the same.
+- **The Fill color popover** (shape toolbar) has Solid, Gradient and Pattern: PowerPoint's
+  48 patterns in its order, then Foreground or Background and the colour picker for it. A
+  pattern replaces a picture fill; a solid or gradient colour replaces the pattern.
+- **Group fill:** a shape with `<a:grpFill/>` takes its group's fill on import (the engine
+  resolves it); groups are written flattened, so the child keeps that fill.
+- **Bevel (schema 3, approx):** `ShapeElement.bevel` (`width`, `height` in px, `preset`,
+  PowerPoint's `ST_BevelPresetType`), drawn as a band of the bevel's width inside the
+  outline, lit from the top left and shaded to the bottom right; the import report says
+  `shape.bevel`. Every preset draws the same band.
+- **PowerPoint:** `<a:pattFill prst>` with `fgClr` and `bgClr` both ways; `<a:sp3d><a:bevelT
+w h prst>` both ways (written with a straight-on `scene3d`).
+- **Acceptance:** `pattern fills round-trip through PowerPoint in their two colours`, `a
+shape with <a:grpFill/> takes its group's fill`, `a top bevel draws as a lighting
+gradient and round-trips`, `a pattern fill draws PowerPoint's 8 × 8 cell in its two
+colours`, `the fill popover sets a pattern fill` (E2E).
+
+### Themes (new Slides P3)
+
+- **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
+  Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
+  font pair (Office keeps PowerPoint's Calibri Light and Calibri; the others use
+  self-hosted families). The current one is marked.
+- **Applying a theme** (one undo step, `applyTheme` in `utils/theme.ts`) sets
+  `doc.theme` and, on every slide and master page: each colour equal to one of the old
+  theme's slots becomes the new theme's colour for that slot; text in the old heading
+  font, and title placeholders, take the new heading font; text in the old body font,
+  and the other placeholders, the new body font. Tables follow too. Other colours and
+  fonts stay.
+- **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
+  fonts) imports as `doc.theme`. Export writes `doc.theme` into the new deck's theme;
+  saving onto the original rewrites the masters' theme parts only when the theme
+  changed (`patchThemeXml`).
+- **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
+slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
+unless the theme changed`.
+
+### WordArt (new Slides P3)
+
+- **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in
+  the deck's theme colours (Dark 1, Light 1, Dark 2 and the accents, with tints and
+  shades), PowerPoint's gallery as far as text boxes draw it; the outline and shadow
+  follow the text size. Gradient text fills, bevels, glow and reflection on text are
+  not part of them.
+- **Insert › WordArt** (the Text panel) adds "Your text here" in the heading font at
+  80 px, centred, in the chosen style, ready to type over. **WordArt Styles** (the text
+  toolbar) restyles the selected boxes: the colour replaces the runs' own.
+- **PowerPoint:** the box's outline is every run's `<a:ln>` and its shadow the box's
+  `outerShdw`, both ways (an outline all runs share imports as the box's).
+- **Text warp:** `TextElement.warp` (`preset`, PowerPoint's `prstTxWarp` name, and its
+  `adj`; schema 3). Arch up, arch down, circle (and their pour forms), wave 1, wave 2,
+  wave 4 and double wave draw the text along their line, stretched over it (an SVG
+  `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
+  shows the text unwarped. The 28 envelope presets (plain, stop, triangles, chevrons,
+  rings, curves, cans, inflates, deflates, fades, slants, cascades) stretch each
+  paragraph over the box's width between the preset's top and bottom lines
+  (ECMA-376's presetTextWarpDefinitions, `data/ooxml-warps.ts`), glyph by glyph: each
+  glyph is scaled to the band's height at its middle and slanted with it (approx: its
+  sides stay straight). Paragraphs share a band from top to bottom; a preset with
+  several bands (deflate-inflate, deflate-inflate-deflate, Button: Pour) gives the
+  paragraphs to them in turn, so fewer paragraphs than bands leave the last bands empty;
+  a band's text spans the band's own width (Button: Pour's middle band is narrower).
+  Button sets its paragraphs on its three lines in turn (top arc, middle, bottom arc;
+  further paragraphs join the last), glyph by glyph: each glyph turns with its line and
+  keeps its size, the text stretched over the line; the top arc's glyphs hang from it,
+  the bottom arc's stand on it (approx). Text Effects ›
+  Transform (text toolbar) offers PowerPoint's warp gallery, each warp previewed by its
+  lines, and No Transform. `<a:prstTxWarp>` imports and exports both ways; a warped box
+  keeps its size.
+- **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
+colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
+round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
+  `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
+round-trip through PowerPoint`, `envelope warps stretch each glyph between the preset's
+lines`, `the button sets its paragraphs on its three lines`, `the poured button keeps
+each band's text inside the band`, `an envelope warp exports its glyphs, each with its
+own transform`, `the
+Transform gallery warps WordArt` (E2E).
+
+### Shape Styles (new Slides P3)
+
+- **Model:** `ArtboardDocument.theme` (schema 3): the deck's colour scheme (`dk1`, `lt1`,
+  `dk2`, `lt2`, `accent1`–`accent6`, `hlink`, `folHlink`) and fonts (`major` for headings,
+  `minor` for body text); absent = Office's (`utils/theme.ts`).
+- **The Shape Styles gallery** (shape toolbar): seven styles (colored outline, colored
+  fill, colored fill with a light outline, subtle, moderate (a gradient), intense (a thick
+  light outline and a shadow), dashed outline) in Dark 1 and the six accents of the
+  deck's theme. A style replaces the shape's fill, outline and shadow
+  (`utils/shapeStyles.ts`).
+- **Acceptance:** `shape styles combine theme fills and outlines, dashed included`, `a
+style replaces the fill, outline and shadow`.
+
+### Gradient variations (new Slides P3)
+
+- **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's
+  Light and Dark Variations of the colour it opened with, each in four directions (down,
+  right, up, left): a light variation runs from a 60 % tint to the colour, a dark one
+  from the colour to a 50 % shade (`gradientVariation` in `utils/fills.ts`).
+- **Acceptance:** `gradient variations run light and dark in four directions`.
+
+### Shape outline (new Slides P3)
+
+- **Model (schema 3, shapes):** `strokeGradient` (a `GradientFill`; `stroke` keeps its
+  first stop for what draws one colour), `strokeCap` (`flat`, `round`, `square`),
+  `strokeJoin` (`round`, `bevel`, `miter`; round when absent) and `strokeCompound`
+  (`dbl`, `thickThin`, `thinThick`, `tri`; single when absent).
+- **The Border popover** (shape toolbar): colour or gradient, width, dash, and
+  PowerPoint's Compound type, Cap type and Join type.
+- **Drawing:** a gradient outline paints the stroke with the gradient; caps and joins are
+  SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
+  thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).
+- **PowerPoint:** `<a:ln>` with `<a:gradFill>`, `cap`, `<a:round>`/`<a:bevel>`/`<a:miter>`
+  and `cmpd` import and export as these.
+- **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
+join round-trip through PowerPoint`.
 
 ### Shape and picture effects (new Slides P3)
 
@@ -717,7 +1298,21 @@ the slides` (E2E).
   show, thumbnails, print and HTML draw them; the SVG export leaves them out (approx).
 - **PowerPoint:** `<a:glow>`, `<a:softEdge>` and `<a:reflection>` in the shape's
   `effectLst` import and export as these.
-- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`.
+- **Shadow** (`Shadow`, shapes, pictures and text): the offset `x`, `y` and `blur` (px)
+  and `color`, plus PowerPoint's `inner` (cast inside the edges) and a perspective
+  silhouette: `sx`, `sy` (scale, 1 = 100 %; `sy` below 0 lays it on the ground) and `kx`,
+  `ky` (skew, degrees) around `align` (`t`, `b`, `l`, `r`, `tl`, `tr`, `bl`, `br`, `ctr`;
+  default `b`). The Effects popover's Shadow section has PowerPoint's presets (Outer 9,
+  Inner 9, Perspective 5) and Color, Size (%), Blur, Distance and Angle.
+- **Drawing shadows:** an outer shadow at full size is a CSS drop shadow (an SVG
+  `feDropShadow` in the SVG export). A scaled or skewed one is the element's silhouette
+  in the shadow colour, transformed around its anchor and blurred, under the element;
+  an inner one is the inverse of the offset silhouette, blurred and clipped to the shape
+  (a picture takes an inset box shadow). Text draws every shadow as a text shadow
+  (approx for inner and perspective, which are kept for PowerPoint).
+- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`,
+  `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
+and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
 ### Header and Footer (new Slides P3)
 
@@ -759,6 +1354,119 @@ on its own`.
   import and export as paths, so they no longer send a deck to compatibility mode.
 - **Acceptance:** `a motion path plays along its path and stays at its end`,
   `motion paths round-trip through PowerPoint`.
+
+### By Paragraph builds (new Slides P3)
+
+- **Model:** `ElementAnimation.byParagraph` on a text box's effect: PowerPoint's Effect
+  Options › Sequence › By Paragraph (first-level paragraphs; levels are not grouped).
+- **Animate panel:** Sequence (As one object, By paragraph) for an effect of a text box
+  with more than one paragraph (not media commands or motion paths).
+- **Playing:** each non-empty paragraph plays the effect in turn. On click: the first
+  paragraph with the effect's click, every other one on a click of its own after that
+  click's group. With the page: one after the other, after the page's other effects.
+  The text renders one block per paragraph (`data-para-index`) so the show and the
+  exported HTML can play each.
+- **PowerPoint:** written as one effect per paragraph (`pgRg`, `bldP build="p"`);
+  paragraph builds import as one `byParagraph` effect and no longer send a deck to
+  compatibility mode.
+- **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
+round-trip through PowerPoint`.
+
+### Remove Background (new Slides P3)
+
+- **Picture Tools › Remove Background** (the picture toolbar and its menu): a dialog with
+  the picture on a checkerboard, the colour to remove (its corners' to start with; a click
+  on the picture picks another), a tolerance, and Only Where It Touches The Edges (on: a
+  subject in the background colour keeps its inside). Pixels just past the tolerance
+  beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
+  transparent PNG (one undo step); pictures from other sites that the browser will not
+  let us read say so.
+- **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
+  removal is not written).
+- **Acceptance:** `clears the background from the edges, keeping the subject and its
+inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
+transparent picture` (E2E).
+
+### SmartArt (new Slides P3)
+
+- **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,
+  Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
+  with their own text boxes in PowerPoint's default look (Office accents, white text and
+  outlines; Venn circles half transparent with dark text), every text "Text" to type over.
+- **PowerPoint:** saved as its shapes and text boxes (groups flatten, as every group
+  does), not as a diagram part. Diagrams in opened files import from their stored
+  drawing as shapes (see PPTX fidelity).
+- **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
+SmartArt round-trips through PowerPoint as its shapes and text`.
+
+### Equations (new Slides P3)
+
+- **Model:** an equation is a picture with `ImageElement.equation`, its LaTeX. The
+  picture is the formula drawn by the browser's MathML (the same LaTeX → OMML → MathML
+  path as Docs and Sheets), black on transparent, at twice its size.
+- **Insert › Equation** (the Elements panel): the Equation dialog with PowerPoint's
+  common formulas, a LaTeX box and a live preview; Insert puts the formula on the slide.
+  Edit Equation (the picture toolbar, or a double-click) opens it again; Update redraws
+  the picture where it is.
+- **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
+  picture's alternative text, so it comes back as an equation; OMML is not written
+  (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
+  still open in compatibility mode.
+- **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
+  `the equation dialog inserts and updates a formula`.
+
+### Zoom (new Slides P3)
+
+- **Model:** a zoom is a picture of its target with a page link and `ImageElement.zoom`
+  (`kind` `slide` or `section`, `section` the section's id, `return` to come back). Its
+  picture is the target slide, drawn when it is inserted.
+- **Insert › Zoom** (the Elements panel, decks): Slide Zoom picks slides and puts a
+  linked picture of each on the current slide; Section Zoom does the same for sections
+  (their first slide, Return to Zoom on); Summary Zoom adds a slide before the first
+  section with a zoom to every section.
+- **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
+  goes on from that slide; with Return to Zoom (and always for a section) the show comes
+  back to the zoom's slide after the target slide or the section's last slide.
+- **PowerPoint:** a zoom saves as its picture linked to the slide, named Slide Zoom or
+  Section Zoom (Section Zoom returns). PowerPoint's own slide, section and summary zooms
+  (`pslz:sldZm`, `psez:sectionZm`, `psuz:summaryZm`) import from their fallback
+  pictures as zooms, with their Return to Zoom; untouched, they save as they were.
+- **Acceptance:** `zooms round-trip through PowerPoint as linked pictures`, `a PowerPoint
+slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E).
+
+### Morph (new Slides P3)
+
+- **Model:** `TransitionEffect` `morph`, on the slide Morph moves to (Animate panel, Page
+  transition).
+- **Matching:** an element of the old slide and one of the new are the same object when
+  they have the same name, else the same content (text, picture, shape outline), each at
+  most once, as PowerPoint's Morph by object.
+- **Playing (the show):** matched elements tween their position, size, rotation,
+  opacity and colour (a shape's fill, a text's colour) from the old slide's to the new;
+  the new slide's other elements fade in, the old slide's others fade out under it. Coming
+  back, and outside the show (exported HTML, thumbnails), Morph is a fade.
+- **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
+  exports; it no longer sends a deck to compatibility mode.
+- **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
+tweens what the slides share and fades the rest of the old one`, `morph round-trips
+through PowerPoint`.
+
+### Custom slide shows (new Slides P3)
+
+- **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
+  order). A slide that is deleted drops out of every show.
+- **Slide show menu** (beside Present, decks only): From Beginning, From Current Slide,
+  each custom show by name, and Custom Slide Show…, PowerPoint's Custom Shows dialog: New,
+  Edit, Copy, Remove and Show. Editing a show names it and picks its slides from the deck
+  (Add, Remove, Up and Down for the order).
+- **Playing one:** the show starts on its first slide and moves only through its slides,
+  in its order (a slide listed twice plays at its first place; hidden slides stay
+  hidden); Home and End go to its first and last slide. Ending the show forgets it.
+- **PowerPoint:** `p:custShowLst` in presentation.xml (`p:custShow name id` with
+  `p:sldLst` of slide relationships) imports and exports; a deck whose shows did not
+  change keeps presentation.xml as it was.
+- **Acceptance:** `custom shows round-trip through PowerPoint`, `a custom show plays its
+slides in its order` (E2E).
 
 ### Slide show tools (new Slides P2)
 
@@ -812,8 +1520,14 @@ several effects on one element` (E2E).
   in the editor (PowerPoint's keys; Tab still moves between table cells).
 - **Spacing:** the line height popover adds Space before and Space after, in points
   (`spaceBefore` and `spaceAfter`, px).
+- **Direction:** the Text direction menu's Left-to-right and Right-to-left set the
+  paragraphs' own `rtl` (schema 3; CSS `direction`, so their start edge and punctuation
+  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. Without it the browser's bidi
+  orders the text. The SVG export lays such paragraphs out left to right (approx).
 - **Acceptance:** `paragraph commands touch the selected paragraphs only`,
-  `align and indent paragraphs from the toolbar and the keyboard` (E2E).
+  `align and indent paragraphs from the toolbar and the keyboard` (E2E), `right-to-left
+paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
+model and the editor`.
 
 ### Format Background (new Slides P2)
 
@@ -937,8 +1651,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
 
 - **Editor choice (shell):** a format two editors open goes to the first editor of its
   list in `apps/web/src/file-kind.ts` (`editorChoices`):
-  - `.md`, `.markdown` (`markdownEditors`): Code & Text, which edits the source; Docs joins
-    the list with phase 6b for WYSIWYG editing.
+  - `.md`, `.markdown` (`markdownEditors`): Code & Text, which edits the source, then
+    Docs for WYSIWYG editing (native Markdown sessions, `docs-format-entry.md`).
   - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
     preview).
 
@@ -986,4 +1700,5 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
   - `a Markdown file exports as a Word document`
+  - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.

@@ -39,6 +39,11 @@
   import Popover from '../ui/Popover.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
+  import TextBoxOptions from './TextBoxOptions.svelte'
+  import WordArtGallery from '../pickers/WordArtGallery.svelte'
+  import WarpGallery from '../pickers/WarpGallery.svelte'
+  import { applyWordArt, wordArtLook } from '../../text/wordArt'
+  import { themeOf } from '../../utils/theme'
   import SliderRow from './SliderRow.svelte'
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
   import {
@@ -301,6 +306,28 @@
           }}>{t(d.label)}</button
         >
       {/each}
+      <!-- PowerPoint's paragraph direction: the selected paragraphs, else the whole box -->
+      <div class="my-1 border-t border-ink-100"></div>
+      {#each [{ rtl: false, label: t('Left-to-right') }, { rtl: true, label: t('Right-to-left') }] as d (d.rtl)}
+        <button
+          type="button"
+          data-paragraph-direction={d.rtl ? 'rtl' : 'ltr'}
+          aria-pressed={!!para.rtl === d.rtl}
+          class="block w-full rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-ink-50 {!!para.rtl ===
+          d.rtl
+            ? 'font-semibold text-brand-700'
+            : 'text-ink-700'}"
+          onclick={() => {
+            formatText(ids, (p) => {
+              const next = { ...p }
+              if (d.rtl) next.rtl = true
+              else delete next.rtl
+              return next
+            })
+            close()
+          }}>{d.label}</button
+        >
+      {/each}
     </div>
   {/snippet}
 </Popover>
@@ -344,6 +371,8 @@
     </div>
   {/snippet}
 </Popover>
+
+<TextBoxOptions {els} {ids} />
 
 <Popover width={236}>
   {#snippet trigger(open)}
@@ -502,4 +531,55 @@
 </Popover>
 
 <ToolbarDivider />
+<!-- PowerPoint's WordArt Styles: fill, outline and shadow together -->
+<Popover width={232}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('WordArt styles')} active={open}>
+      <span class="text-[15px] font-bold italic leading-none">A</span>
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="p-3">
+      <WordArtGallery
+        onPick={(i) => {
+          update((el) => applyWordArt(el, wordArtLook(i, themeOf(editor.doc), el.fontSize)))
+          close()
+        }}
+      />
+    </div>
+  {/snippet}
+</Popover>
+<!-- PowerPoint's Text Effects › Transform: the WordArt warps -->
+<Popover width={232}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Transform')} active={open}>
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <path
+          d="M2 5Q8 1 14 5M2 11Q8 15 14 11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      </svg>
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="max-h-96 overflow-y-auto p-3">
+      <WarpGallery
+        current={tx.warp?.preset}
+        onPick={(preset) => {
+          update((el) => {
+            if (preset) {
+              el.warp = { preset }
+              // a warped box's text fills the box
+              el.autoHeight = false
+            } else delete el.warp
+          })
+          close()
+        }}
+      />
+    </div>
+  {/snippet}
+</Popover>
 <EffectsPopover {els} />

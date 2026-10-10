@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-import { clampZoom, notchStep, type ZoomWheelIntent } from '@gladoffice/ui'
+// Modified by GladOffice: reuse framework-free zoom helpers without the React barrel.
+import { clampZoom, notchStep, type ZoomWheelIntent } from '../../../../packages/ui/src/wheel-zoom'
 
 export const DOCS_ZOOM_MIN = 10
 export const DOCS_ZOOM_MAX = 500

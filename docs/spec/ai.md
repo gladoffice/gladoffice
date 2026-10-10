@@ -18,8 +18,8 @@ Both use the same operation catalogs, so anything one can do the other can do.
 | DOCX                          | Block and inline edit ops, comments, revisions, page setup, header/footer, tables, fields       | `packages/docs-core` (`ai/`, `editor/`), shared by the Docs UI and the CLI without React (phase 6a). |
 | XLSX                          | Workbook DSL: cells, formats, charts, tables, filters, validation, …                            | `packages/xlsx-gateway`                                                                              |
 | PPTX                          | Slide ops and page specs                                                                        | `packages/pptx-ops`, `packages/pipelines`                                                            |
-| Design, Web & App, new Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard` (new, phase 4)                                                                   |
-| Text                          | Replace a range, insert, apply a unified diff                                                   | `apps/code` (new, phase 2)                                                                           |
+| Design, Web & App, new Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
+| Text                          | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
 
 Every op has a JSON schema and a short description. `guide <domain>` prints them for
 outside agents. The in-app agent gets the same descriptions as tool definitions.

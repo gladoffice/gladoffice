@@ -61,4 +61,12 @@ describe('shortcut registry', () => {
     expect(win('endnote')).toBe('Ctrl+Alt+D')
     expect(shortcutKeys(byId.get('endnote')!, true)).toBe('⌥⌘E')
   })
+
+  it('documents browser-safe hanging-indent keys on both platforms', () => {
+    const byId = new Map(SHORTCUTS.map((def) => [def.id, def]))
+    expect(shortcutKeys(byId.get('hanging-indent')!, true)).toBe('⌥⇧⌘]')
+    expect(shortcutKeys(byId.get('hanging-indent-off')!, true)).toBe('⌥⇧⌘[')
+    expect(shortcutKeys(byId.get('hanging-indent')!, false)).toBe('Ctrl+Alt+Shift+]')
+    expect(shortcutKeys(byId.get('hanging-indent-off')!, false)).toBe('Ctrl+Alt+Shift+[')
+  })
 })

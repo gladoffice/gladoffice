@@ -1,0 +1,219 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs Markdown file foundation
+
+Docs imports Markdown through `@gladoffice/markdown-docx`, using the shared parser,
+DOCX conversion and Markdown serializer. The Docs adapter has no Node, CLI, React,
+file picker or network dependency. It supplies editing DOCX bytes and an enriched
+Docs document; the host owns file routing, loading, dirty state, saving and recovery.
+
+The host registers the small `MarkdownMetadata` extension with `editorExtensions`.
+Metadata on existing nodes preserves Markdown containers and code language through
+ordinary text edits, moves and undo. Inline code has an explicit mark. The importer
+uses existing Docs headings, marks, list numbering, native tables, images and
+equations. No second Markdown parser or second DOCX converter is introduced.
+
+Supported edited round trips retain heading levels, bold/italic/strike/inline code,
+links, bullet and ordered lists, nested list items and continuation paragraphs, ordered starts,
+blockquote content, fenced code and its language, dividers, GFM tables, image
+references, embedded raster images and supported LaTeX formulas. Fenced and
+inline code keep the shared converter's monospace run formatting in the canvas.
+External and
+relative image references remain inert and are never fetched. The editor shows
+their existing alt-text fallback; saving retains the authored reference. Embedded
+PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
+
+YAML frontmatter stays outside the editing canvas and is retained verbatim.
+Edited files retain source text encoding, BOM and line-ending convention. Markdown
+syntax is canonicalized only on edited saves. The host returns the original file's
+exact bytes when untouched; calling the serializer is not an identity operation.
+
+Import and export return explicit diagnostics. Unsupported content, a missing
+metadata extension or an unrepresentable edit cannot silently disappear: failed
+serialization returns no replacement bytes. Warnings distinguish an image that
+cannot be displayed from loss of its source reference. The host must check the
+result before replacing a file. This foundation does not add the Markdown routing,
+task-list launcher, slash menu, block grips or source/visual editor choice.
+
+Acceptance criteria (test names):
+
+- `exposes the shared Markdown document without changing conversions`
+- `serializes shared Markdown documents without mounting authored images`
+- `Markdown files import editable headings and inline formatting and save edits`
+- `Markdown files preserve nested loose lists, ordered starts and task state`
+- `Markdown files preserve quotes, code languages, dividers and formulas`
+- `Markdown files preserve table cells and inline formatting after edits`
+- `Markdown files preserve inert image references without network requests`
+- `Markdown files embed data images and export replacement image bytes`
+- `Markdown files retain frontmatter, encoding, BOM and line endings`
+- `Markdown metadata survives edits, moves and undo`
+- `Markdown files refuse unsupported content and missing metadata instead of dropping it`
+- `Markdown files report invalid text input without creating editing bytes`
+- `Markdown ordered starts are visible in the editing numbering definitions`
+- `Markdown lists preserve native item splitting and newly inserted nested lists`
+- `Markdown files refuse merged tables, edited image placeholders and foreign source metadata`
+- `Markdown raw HTML is diagnosed while code containing HTML stays editable`
+- `Markdown files disclose loose item spacing normalization and reject unsafe links`
+- `Markdown files preserve list toggles and diagnose unsupported structure edits`
+
+## Host integration
+
+`renderer/markdown-files.ts` exports:
+
+```ts
+importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImportResult>
+exportMarkdownFile(document: JSONContent, source: MarkdownSource): Promise<MarkdownExportResult>
+```
+
+Import succeeds with `{ ok: true, docxBytes, parsed, document, source, diagnostics }`.
+Export succeeds with `{ ok: true, bytes, markdown, diagnostics }`. Either can return
+`{ ok: false, diagnostics }`, which has no replacement bytes. Diagnostics contain
+`code`, `severity` and a document `path`. `source` contains a document identity,
+verbatim frontmatter, encoding, BOM, newline convention and persistent warnings.
+It is serializable and belongs to one document. Add `@gladoffice/markdown-docx` to the
+Docs workspace dependencies when integrating this adapter.
+
+Register `MarkdownMetadata` from `renderer/markdown-metadata.ts` as an additional
+extension for the existing Docs schema. The host must set the enriched document after initializing the
+existing DOCX numbering, styles, page and source state. It must serialize the
+current editor document directly, retaining metadata, rather than reparsing a
+saved DOCX before Markdown export. Source metadata must remain associated with
+that document and must not be borrowed from another open file.
+Conversion and metadata initialization are part of loading: establish the clean
+editor snapshot after setting the enriched document, and ignore completion from
+an obsolete open request. Opening Markdown alone must not dirty the source file.
+
+The host preserves the original `.md` bytes and file identity separately from the
+temporary editing DOCX. Successful Markdown save adopts the shell's returned file
+identity. Exporting DOCX remains a separate derived-file action. Diagnostics use
+stable codes; any later user-facing strings follow the delegated translation rule.
+
+## Limits and diagnostics
+
+- The shared parser does not retain the tight/loose flag for single-paragraph
+  list items. Blank item spacing may normalize; `list-spacing-normalized` is a
+  persistent warning. Multiple paragraphs within one item remain separate.
+- Task items use editable checkbox glyphs and retained task metadata. This block
+  adds no new task toolbar or task-specific Enter behavior. Removing the marker
+  returns `edited-task-marker`; it never silently turns the task into prose.
+- Existing nested list depth is retained. Changing an imported item's depth
+  without updating the flattened container metadata returns `changed-list-depth`.
+  Native item splitting, newly inserted nested lists and bullet/ordered/plain
+  toggles are supported. Changing a code block into another node kind returns
+  `changed-block-kind` until an explicit Markdown block-style command updates its
+  metadata as well.
+- Raw HTML outside literal code returns `unsupported-html`. This conservative
+  gate also covers HTML-only table features and comments. It avoids the shared
+  parser silently dropping unsupported HTML elements. Source editing remains
+  the host's fallback; no HTML renderer is added here.
+- Merged cells and multi-paragraph table cells return `unsupported-table`.
+  Unsupported document/inline node kinds, marks or formulas also return errors.
+  Markdown has no representation for Word page geometry or arbitrary font and
+  paragraph styling; the adapter preserves the supported semantic content.
+- Remote, relative and unsupported image formats retain their source reference
+  with an `image-not-embedded` display warning. Inline images inside lists or
+  cells use a marked alt-text placeholder; editing that placeholder returns
+  `edited-image-placeholder`. The image reference can never silently disappear.
+  Raster decoding requires browser `createImageBitmap`; failure uses the same
+  inert reference fallback. Top-level replacement images export their new bytes.
+- The temporary DOCX is an editing substrate, not the Markdown source. Serializing
+  and reparsing it loses Markdown metadata. Recovery must retain the enriched
+  document and its `source` together, or serialize Markdown and reopen it.
+
+## Markdown session lifecycle
+
+`web/markdown-session.ts` owns the Markdown source file and its clean document
+snapshot independently of the temporary DOCX used for layout. Its port initializes
+prepared DOCX bytes, parsed state and the enriched document atomically. The native
+controller keeps initialization under its loading guard and establishes its clean
+snapshot after schema normalization. It checks the supplied `isCurrent` guard at
+async boundaries, before replacing content and before completing streaming.
+`MarkdownMetadata` must be registered before constructing that controller.
+
+The session reads the live enriched JSON for each capture; it never reparses DOCX.
+A document equal to the last persisted snapshot returns the exact original or last
+saved Markdown bytes, including encoding, BOM, line endings and syntax. Undo back
+to that snapshot is clean. Edited captures call the existing Markdown adapter.
+They leave the baseline unchanged until the host confirms successful persistence.
+
+Each successful capture returns an opaque receipt. The host retains that receipt
+alongside the exported file while the platform saves it, and passes both the
+platform's returned file and the receipt to `adoptSaved`. Adoption verifies exact
+bytes, session ownership and receipt order. Save As adopts the returned source ID,
+name and metadata while retaining the editing DOCX identity. Edits made after the
+captured snapshot remain dirty. A background capture cannot replace or invalidate
+an earlier save receipt. Failed or cancelled persistence never calls adoption.
+
+Recovery uses the same Markdown capture and reopens the resulting `.md` through
+the importer. Source metadata and enriched JSON remain available together through
+a copied session snapshot for callers that need to inspect the current state.
+The existing recovery pipeline only stores routed `OfficeFile` bytes, so this block
+does not invent an internal JSON envelope disguised as Markdown. Unsupported edits
+return diagnostics without bytes; the host must not acknowledge a recovery copy
+for that result. Durable recovery of such unsupported edits remains a host storage
+extension, separate from ordinary Markdown saving.
+
+Opening a newer source or disposing invalidates pending conversion, initialization
+and serialization. Captures that overlap adoption also become stale, so background
+recovery cannot publish the previous file identity after Save As. The port must
+honor its initialization guard; the helper cannot undo side effects in an external
+controller that ignores it. Rejected conversion/serialization promises propagate
+for current requests, while obsolete failures return a stale result.
+
+Lifecycle acceptance criteria (test names):
+
+- `Markdown sessions keep source identity and exact bytes separate from editing DOCX`
+- `Markdown sessions serialize live metadata and reopen recovery as Markdown`
+- `Markdown sessions restore original bytes after undo to the clean snapshot`
+- `Markdown sessions adopt saved identity without cleaning later edits`
+- `Markdown background captures preserve an earlier save receipt`
+- `Markdown sessions reject mismatched, foreign and out-of-order save receipts`
+- `Markdown sessions expose copied source and enriched document snapshots`
+- `Markdown sessions refuse unsupported saves and recovery without changing the baseline`
+- `Markdown sessions ignore imports superseded before initialization`
+- `Markdown sessions guard initialization superseded by a newer open`
+- `Markdown sessions ignore serialization superseded by opening or Save As`
+- `Markdown sessions invalidate pending work on disposal`
+- `Markdown sessions require metadata and a settled current editor before capture`
+- `Markdown sessions propagate current failures and suppress obsolete rejections`
+
+### Session API and host wiring
+
+```ts
+const markdown = createMarkdownSession({
+  initializeDocx: (input) => controller.initializeDocument(input),
+  readDocument: () => (controller.editor.isDestroyed ? null : controller.editor.getJSON()),
+})
+await markdown.open(sourceFile)
+// After a user transaction, publish markdown.dirty instead of the DOCX baseline.
+const capture = await markdown.serialize()
+if (capture.ok) {
+  // Keep this receipt paired with this exported file across the platform save.
+  const saved = await platform.files.save(capture.file, { saveAs })
+  markdown.adoptSaved(saved, capture.receipt)
+  context.onDirty(markdown.dirty)
+}
+```
+
+`open` returns `{ ok: true, diagnostics }` or a failure. `serialize` returns
+`{ ok: true, file, receipt, diagnostics }` or a failure. Failures have
+`{ ok: false, reason, diagnostics }`, where `reason` is `diagnostics`, `stale`,
+`disposed` or `not-ready`. No failure contains a file or a save receipt. Current
+unexpected errors reject the promise. The host handles diagnostic presentation and
+must not send success to the shell for a failed result.
+
+`adoptSaved(file, receipt)` returns whether adoption succeeded; it does not write a
+file or update the canvas. Receipts are opaque in-memory objects owned by this
+session, not serialized tokens. The split `EditorHandle.save` / `saved` host keeps
+captures paired by their exported bytes and source file identity; it must not use a
+single last-receipt variable that background recovery can replace. Only acknowledge
+the matching save capture. Captures outstanding across adoption are obsolete and
+must be captured again before a further save.
+
+`snapshot()` returns a defensive copy of `{ file, source, document, dirty }` after
+initialization, or `null` while opening, after disposal, or for a foreign editor.
+`file` is the last persisted Markdown baseline, while `document` is current enriched
+JSON. `dirty` compares the current document to the persisted snapshot. `dispose()`
+invalidates work; it does not destroy the controller, which remains host-owned.
+The optional second factory argument injects the existing import/export adapter
+for controlled lifecycle tests; production uses the shared adapter by default.

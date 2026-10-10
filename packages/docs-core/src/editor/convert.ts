@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: moved from apps/docs/src/renderer/editor/convert.ts.
 // Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: persist explicit side-wrap choices on alignment-based shape anchors.
 import {
   mergePPrFormat,
   parseLazyMediaUrl,
@@ -10,7 +11,6 @@ import {
   patchFieldParagraphXml,
   applyImageWrap,
   applyImageZOrder,
-  applyShapeWrapAt,
   applyShapeZOrderAt,
   patchImageParagraphXml,
   patchMathTokens,
@@ -67,6 +67,7 @@ import { parseRunBorderAttr } from './run-border'
 import { parseTextOutlineAttr } from './text-outline'
 import { charScaleXAttr, parseGlowAttr, parseTextEffectAttr } from './text-effects'
 import { shapeWrapOf } from './floating-z-order'
+import { applyShapeWrapForSaveAt } from './shape-wrap-save'
 
 /** minimal ProseMirror JSON shapes */
 export interface PmMark {
@@ -2171,7 +2172,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           for (const change of [...shapeWrapChanges].sort((a, b) => b.index - a.index)) {
             const location = { shapeId: change.shapeId, boxIndex: change.index }
             if (change.wrapChanged) {
-              xml = applyShapeWrapAt(
+              xml = applyShapeWrapForSaveAt(
                 xml,
                 location,
                 change.wrap,
@@ -2307,11 +2308,11 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
             genOffsetX !== undefined && genOffsetY !== undefined
               ? { x: genOffsetX, y: genOffsetY }
               : undefined
-          // a moved shape rebuilds its position from the drag offsets; a pure
-          // wrap change keeps the anchor's own position bytes
+          // A moved shape retains its explicit drag offsets; other wrap changes
+          // preserve vertical position and apply the requested horizontal side.
           xml = posOffset
             ? applyImageWrap(xml, genWrap, posOffset)
-            : applyShapeWrapAt(xml, { boxIndex: 0 }, genWrap)
+            : applyShapeWrapForSaveAt(xml, { boxIndex: 0 }, genWrap)
         }
         const genZ = node.attrs?.imageZOrder != null ? Number(node.attrs.imageZOrder) : undefined
         if (genZ !== undefined) xml = applyShapeZOrderAt(xml, { boxIndex: 0 }, genZ)

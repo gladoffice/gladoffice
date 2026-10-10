@@ -4,8 +4,11 @@
 // lines, groups (flattened), links, entrance animations, transitions and speaker
 // notes. Anything it cannot write is named in the notice.
 import {
+  ADJUSTABLE,
+  connectorEnds,
   cropGeometry,
   effectsOf,
+  paragraphBuild,
   sectionRanges,
   mediaExtension,
   withPageNumber,
@@ -22,12 +25,16 @@ import {
   type ImageElement,
   type LineCap,
   type LineElement,
+  type PatternFill,
+  type Shadow,
   type ShapeElement,
   type TextElement,
+  shapeById,
   shapeGeometry,
 } from '@gladoffice/artboard/model'
 import {
   addElement,
+  setElementConnection,
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
@@ -40,6 +47,7 @@ import {
   openPptx,
   savePptx,
   setElementFill,
+  setElementImageFill,
   setElementLink,
   setElementTextBodyProps,
   setShapeCustomGeometry,
@@ -70,6 +78,10 @@ import { urlBytes } from './media'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import { recolorXml } from './recolor'
+import { writeTheme } from './theme'
+import { writeDefaultShape } from './defaults'
+import { writeGuides } from './guides'
+import { writeCustomShows } from './custom-shows'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -143,28 +155,49 @@ export async function backgroundImage(
 ): Promise<boolean> {
   const picture = await load(image.src).catch(() => null)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
-  const tile = image.mode === 'tile'
-  if (!setSlideBackgroundImage(opened, slide, picture, tile)) return false
-  let bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
+  if (!setSlideBackgroundImage(opened, slide, picture, image.mode === 'tile')) return false
+  const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
   if (!bg) return true
-  const before = bg
+  const after = blipLook(bg, image, picture.bytes)
+  if (after !== bg) slide.bodyPrefix = slide.bodyPrefix.replace(bg, after)
+  return true
+}
+
+/** a written `<a:blipFill>`'s transparency (`alphaModFix`) and tile size (`a:tile sx sy`) */
+function blipLook(xml: string, image: BackgroundImage, bytes: Uint8Array): string {
   if (image.transparency)
-    bg = bg.replace(
+    xml = xml.replace(
       /<a:blip ([^>]*?)\/>/,
       `<a:blip $1><a:alphaModFix amt="${Math.round((1 - image.transparency) * 100000)}"/></a:blip>`,
     )
-  const size = tile && image.tile ? imageSizeFromBytes(picture.bytes) : undefined
+  const size = image.mode === 'tile' && image.tile ? imageSizeFromBytes(bytes) : undefined
   if (size && image.tile) {
     // one picture px is 144/dpi page px (PowerPoint lays dpi-less bitmaps out at 144 dpi)
-    const dpi = imageDpiFromBytes(picture.bytes)
+    const dpi = imageDpiFromBytes(bytes)
     const sx = image.tile.width / (size.w * (144 / (dpi?.x ?? 144)))
     const sy = image.tile.height / (size.h * (144 / (dpi?.y ?? 144)))
-    bg = bg.replace(
+    xml = xml.replace(
       'sx="100000" sy="100000"',
       `sx="${Math.round(sx * 100000)}" sy="${Math.round(sy * 100000)}"`,
     )
   }
-  if (bg !== before) slide.bodyPrefix = slide.bodyPrefix.replace(before, bg)
+  return xml
+}
+
+/** a shape's picture or texture fill as its `<a:blipFill>`; false when the picture is missing */
+async function shapePicture(
+  opened: OpenedPptx,
+  slide: Slide,
+  id: string,
+  image: BackgroundImage,
+  load: LoadImage,
+): Promise<boolean> {
+  const picture = await load(image.src).catch(() => null)
+  if (!picture || !EXTENSIONS.has(picture.ext)) return false
+  if (!setElementImageFill(opened, slide, id, picture, { tile: image.mode === 'tile' }))
+    return false
+  const live = slide.elements.find((e) => e.id === id)
+  if (live) live.anchor.originalXml = blipLook(live.anchor.originalXml, image, picture.bytes)
   return true
 }
 
@@ -184,7 +217,7 @@ const DASH = { solid: undefined, dashed: 'dash', dotted: 'sysDot', 'dash-dot': '
 const PRESETS: Record<
   string,
   {
-    kind: 'rect' | 'ellipse' | 'triangle' | 'rtTriangle' | 'diamond' | 'roundRect'
+    kind: string
     adjustments?: Record<string, number>
   }
 > = {
@@ -196,18 +229,48 @@ const PRESETS: Record<
   pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
 }
 
-/** PowerPoint's glow, reflection and soft edges for a written shape or picture */
-function addEffects(slide: Slide, id: string, el: Effects): void {
+/** a PowerPoint preset the library draws from its definition saves as that preset */
+const presetOf = (shapeId: string) => {
+  const kind = shapeById(shapeId).preset
+  return kind ? { kind } : undefined
+}
+
+/** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
+function colorXml(css: string): string | null {
+  const c = hexColor(css)
+  if (!c) return null
+  const alpha = c.length === 9 ? Math.round((parseInt(c.slice(7), 16) / 255) * 100000) : 100000
+  return `<a:srgbClr val="${c.slice(1, 7)}">${alpha < 100000 ? `<a:alpha val="${alpha}"/>` : ''}</a:srgbClr>`
+}
+
+/** PowerPoint's outer, inner or perspective shadow (CT_OuterShadowEffect attribute order) */
+function shadowXml(s: Shadow): string | null {
+  const color = colorXml(s.color)
+  if (!color) return null
+  const dist = emu(Math.hypot(s.x, s.y))
+  const deg = dist ? ((((Math.atan2(s.y, s.x) * 180) / Math.PI) % 360) + 360) % 360 : 0
+  const base = `blurRad="${emu(s.blur)}" dist="${dist}" dir="${Math.round(deg * 60000) % 21600000}"`
+  if (s.inner) return `<a:innerShdw ${base}>${color}</a:innerShdw>`
+  const k = (deg: number | undefined) => Math.round((deg ?? 0) * 60000)
+  const persp = [
+    s.sx !== undefined && s.sx !== 1 ? ` sx="${Math.round(s.sx * 100000)}"` : '',
+    s.sy !== undefined && s.sy !== 1 ? ` sy="${Math.round(s.sy * 100000)}"` : '',
+    s.kx ? ` kx="${k(s.kx)}"` : '',
+    s.ky ? ` ky="${k(s.ky)}"` : '',
+    s.align && s.align !== 'b' ? ` algn="${s.align}"` : '',
+  ].join('')
+  return `<a:outerShdw ${base}${persp} rotWithShape="0">${color}</a:outerShdw>`
+}
+
+/** PowerPoint's glow, shadow, reflection and soft edges for a written element, in schema order */
+function addEffects(slide: Slide, id: string, el: Effects & { shadow?: Shadow }): void {
   const parts: string[] = []
   if (el.glow) {
-    const c = hexColor(el.glow.color)
-    if (c) {
-      const alpha = c.length === 9 ? Math.round((parseInt(c.slice(7), 16) / 255) * 100000) : 100000
-      parts.push(
-        `<a:glow rad="${emu(el.glow.size)}"><a:srgbClr val="${c.slice(1, 7)}">${alpha < 100000 ? `<a:alpha val="${alpha}"/>` : ''}</a:srgbClr></a:glow>`,
-      )
-    }
+    const color = colorXml(el.glow.color)
+    if (color) parts.push(`<a:glow rad="${emu(el.glow.size)}">${color}</a:glow>`)
   }
+  const shadow = el.shadow && shadowXml(el.shadow)
+  if (shadow) parts.push(shadow)
   if (el.reflection) {
     const r = el.reflection
     parts.push(
@@ -226,39 +289,100 @@ function addEffects(slide: Slide, id: string, el: Effects): void {
       : xml.replace('</p:spPr>', `<a:effectLst>${parts.join('')}</a:effectLst></p:spPr>`)
 }
 
-function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
-  // a shape with its own path is always a freeform
-  const preset = el.path ? undefined : PRESETS[el.shapeId]
+async function shape(
+  opened: OpenedPptx,
+  slide: Slide,
+  el: ShapeElement,
+  load: LoadImage,
+): Promise<boolean> {
+  // a shape with its own path is always a freeform; one with yellow-handle values is
+  // PowerPoint's preset with them
+  const adjustable = !el.path && el.adjust ? ADJUSTABLE[el.shapeId] : undefined
+  const preset = el.path
+    ? undefined
+    : adjustable
+      ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...el.adjust } }
+      : (PRESETS[el.shapeId] ?? presetOf(el.shapeId))
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
+  // ink: a highlighter's translucency is its stroke's alpha
+  const inkStroke = el.ink && stroke ? withOpacity(stroke.slice(0, 7), el.opacity) : null
   const box = offset(el)
   const added = addElement(slide, {
     kind: preset?.kind ?? 'rect',
     offset: box,
     ...(preset?.adjustments ? { adjustments: preset.adjustments } : {}),
     ...(solid ? { fillColor: solid } : {}),
-    ...(stroke ? { stroke: { color: stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } } : {}),
+    ...(stroke
+      ? { stroke: { color: inkStroke ?? stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } }
+      : {}),
     ...(el.flipH ? { flipH: true } : {}),
     ...(el.flipV ? { flipV: true } : {}),
   })
+  // ink keeps its name, which marks it as ink when the deck comes back (import.ts)
+  if (el.ink)
+    added.anchor.originalXml = added.anchor.originalXml.replace(
+      /(<p:cNvPr id="\d+" name=")Shape /,
+      `$1${el.name === 'Highlighter' ? 'Highlighter' : 'Ink'} `,
+    )
   // freeforms first: replacing the geometry resets pending patches
   if (!preset) {
     setShapeCustomGeometry(slide, added.id, pathToCustGeom(shapeGeometry(el).d, box.cx, box.cy))
   }
-  if (stroke && el.strokeStyle && DASH[el.strokeStyle]) {
+  // dashes, a gradient line, caps, joins and compound lines go through the engine's stroke
+  const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient) : null
+  const dash = el.strokeStyle ? DASH[el.strokeStyle] : undefined
+  if (stroke && (dash || lineGradient || el.strokeCap || el.strokeJoin || el.strokeCompound)) {
     added.stroke = {
-      fill: { type: 'solid', color: stroke.slice(0, 7) },
+      fill: lineGradient
+        ? {
+            type: 'gradient',
+            stops: lineGradient.stops,
+            angle: lineGradient.angle ?? 0,
+          }
+        : { type: 'solid', color: stroke.slice(0, 7) },
       width: emu(el.strokeWidth),
-      dash: DASH[el.strokeStyle],
+      ...(dash ? { dash } : {}),
+      ...(el.strokeCap ? { cap: el.strokeCap } : {}),
+      ...(el.strokeJoin ? { join: el.strokeJoin } : {}),
+      ...(el.strokeCompound ? { compound: el.strokeCompound } : {}),
     }
     added.dirtyStroke = true
   }
   rotate(added, el.rotation)
   addEffects(slide, added.id, el)
+  if (el.fillPattern) patternFill(slide, added.id, el.fillPattern, el.opacity)
+  if (el.bevel) addBevel(slide, added.id, el.bevel)
   if (typeof el.fill !== 'string') {
     const patch = gradient(el.fill)
     if (patch) setElementFill(opened, slide, added.id, patch)
   }
+  // a picture or texture fill replaces the colour (the notice names a missing picture)
+  if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load)
+  return true
+}
+
+/** a pattern fill as `<a:pattFill>` in place of the shape's solid fill */
+function patternFill(slide: Slide, id: string, pattern: PatternFill, opacity: number): void {
+  const live = slide.elements.find((e) => e.id === id)
+  const fg = colorXml(withOpacity(pattern.fg, opacity) ?? '#000000')
+  const bg = colorXml(withOpacity(pattern.bg, opacity) ?? '#ffffff')
+  if (!live || !fg || !bg) return
+  const xml = `<a:pattFill prst="${pattern.preset}"><a:fgClr>${fg}</a:fgClr><a:bgClr>${bg}</a:bgClr></a:pattFill>`
+  live.anchor.originalXml = live.anchor.originalXml.replace(
+    /(<\/a:prstGeom>|<\/a:custGeom>)(<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<\/a:solidFill>|<a:noFill\/>)?/,
+    `$1${xml}`,
+  )
+}
+
+/** PowerPoint's top bevel: a straight-on scene and the shape's `<a:sp3d><a:bevelT>` */
+function addBevel(slide: Slide, id: string, bevel: NonNullable<ShapeElement['bevel']>): void {
+  const live = slide.elements.find((e) => e.id === id)
+  if (!live) return
+  const xml =
+    '<a:scene3d><a:camera prst="orthographicFront"/><a:lightRig rig="threePt" dir="t"/></a:scene3d>' +
+    `<a:sp3d><a:bevelT w="${emu(bevel.width)}" h="${emu(bevel.height)}" prst="${bevel.preset}"/></a:sp3d>`
+  live.anchor.originalXml = live.anchor.originalXml.replace('</p:spPr>', `${xml}</p:spPr>`)
 }
 
 /** Arrowheads PowerPoint can draw; square and bar caps have no equivalent. */
@@ -272,6 +396,7 @@ function line(slide: Slide, el: LineElement): void {
   const head = ENDS[el.startCap]
   const tail = ENDS[el.endCap]
   const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
+  if (el.connector) return connector(slide, el, color, head, tail)
   const added = addElement(slide, {
     kind: head && tail ? 'lineArrowDouble' : head || tail ? 'lineArrow' : 'line',
     // the segment runs through the middle of the element's box
@@ -291,6 +416,45 @@ function line(slide: Slide, el: LineElement): void {
     added.dirtyStroke = true
   }
   rotate(added, el.rotation)
+}
+
+/**
+ * A connector as PowerPoint's `p:cxnSp`: its box and flips, `bentConnector3` or
+ * `curvedConnector3`. A vertical one is PowerPoint's connector turned 90°, its box the
+ * page box turned back about the center.
+ */
+function connector(
+  slide: Slide,
+  el: LineElement,
+  color: string,
+  head: (typeof ENDS)[LineCap],
+  tail: (typeof ENDS)[LineCap],
+): void {
+  const c = el.connector!
+  const vertical = !!c.vertical && c.kind !== 'straight'
+  const { start, end } = connectorEnds(el)
+  const cx = el.x + el.width / 2
+  const cy = el.y + el.height / 2
+  const w = vertical ? el.height : el.width
+  const h = vertical ? el.width : el.height
+  const flipH = vertical ? start.y > end.y : !!c.flipH
+  const flipV = vertical ? start.x < end.x : !!c.flipV
+  const added = addElement(slide, {
+    kind: c.kind === 'elbow' ? 'lineBent' : c.kind === 'curved' ? 'lineCurved' : 'line',
+    offset: { x: emu(cx - w / 2), y: emu(cy - h / 2), cx: Math.max(1, emu(w)), cy: emu(h) },
+    stroke: { color, widthEmu: emu(el.strokeWidth) },
+    ...(flipH ? { flipH: true } : {}),
+    ...(flipV ? { flipV: true } : {}),
+  })
+  const ends =
+    (head ? `<a:headEnd type="${head}" w="med" len="med"/>` : '') +
+    (tail ? `<a:tailEnd type="${tail}" w="med" len="med"/>` : '')
+  if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
+  if (DASH[el.strokeStyle]) {
+    added.stroke = { ...added.stroke!, dash: DASH[el.strokeStyle] }
+    added.dirtyStroke = true
+  }
+  if (vertical) rotate(added, 90)
 }
 
 /** A group's children in page coordinates: its offset and rotation folded in. */
@@ -317,6 +481,14 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
     return placed.type === 'group' ? flatten(placed) : [placed]
   })
 }
+
+/** a zoom's picture is named as PowerPoint names its zooms, which is how it comes back */
+const zoomName = (el: CanvasElement, n: number) =>
+  el.type === 'image' && el.zoom
+    ? `${el.zoom.kind === 'section' ? 'Section' : 'Slide'} Zoom ${n + 1}`
+    : el.type === 'image' && el.equation !== undefined
+      ? `Equation ${n + 1}`
+      : undefined
 
 /** artboard effects as PowerPoint presets */
 const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
@@ -350,13 +522,23 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
 /** an animated element as the timing writer takes it (a clip says what it is) */
-export type Animated = { spid: number; animation: ElementAnimation; media?: 'video' | 'audio' }
+export type Animated = {
+  spid: number
+  animation: ElementAnimation
+  media?: 'video' | 'audio'
+  /** a By Paragraph build: the paragraphs it plays, in order */
+  paragraphs?: number[]
+}
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
-  effectsOf(el).map((animation) => ({
-    spid,
-    animation,
-    ...(el.type === 'media' ? { media: el.kind } : {}),
-  }))
+  effectsOf(el).map((animation) => {
+    const paragraphs = paragraphBuild(el, animation)
+    return {
+      spid,
+      animation,
+      ...(el.type === 'media' ? { media: el.kind } : {}),
+      ...(paragraphs.length ? { paragraphs } : {}),
+    }
+  })
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
@@ -386,15 +568,18 @@ function timing(
         a.index - b.index,
     )
   const out: SlideAnimation[] = []
+  /** the later paragraphs of By Paragraph builds, written after their group */
+  const pending: SlideAnimation[] = []
   let group: string | null = null
   let start = 0
-  for (const { spid, animation, media } of sorted) {
+  for (const { spid, animation, media, paragraphs } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
+    if (first) out.push(...pending.splice(0))
     group = key
     start = first ? animation.delay : start + animation.delay
     if (animation.effect === 'typewriter') note()
-    out.push({
+    const effect: SlideAnimation = {
       spid,
       ...EFFECTS[animation.effect],
       ...(animation.effect === 'path' && animation.path
@@ -404,8 +589,18 @@ function timing(
       durationMs: animation.duration,
       delayMs: start,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
-    })
+    }
+    const [head, ...rest] = paragraphs ?? []
+    out.push(head === undefined ? effect : { ...effect, paragraph: head })
+    for (const paragraph of rest)
+      pending.push({
+        ...effect,
+        paragraph,
+        trigger: key === 'auto' ? 'afterPrev' : 'onClick',
+        delayMs: 0,
+      })
   }
+  out.push(...pending)
   return out
 }
 
@@ -436,6 +631,8 @@ export function paragraphs(
           marL: Math.round(paragraph.level * 1.4 * ptFromPx(el.fontSize) * 12700),
         }
       : {}),
+    // a right-to-left paragraph (PowerPoint's paragraph direction)
+    ...(paragraph.rtl ? { rtl: true } : {}),
     lineHeight: Math.round((el.lineHeight / 1.2) * 100),
     ...(el.listStyle === 'bullet'
       ? { bullet: { type: 'char' as const, char: el.bulletChar ?? '•', ...markerLook(el) } }
@@ -469,6 +666,15 @@ export function paragraphs(
         ...(style.highlight && hexColor(style.highlight)
           ? { highlight: hexColor(style.highlight)!.slice(0, 7) }
           : {}),
+        // the box's text outline (WordArt) on every run
+        ...(el.strokeWidth && el.strokeColor && hexColor(el.strokeColor)
+          ? {
+              outline: {
+                color: hexColor(el.strokeColor)!.slice(0, 7),
+                widthEmu: emu(el.strokeWidth),
+              },
+            }
+          : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
     }),
@@ -500,21 +706,57 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
     offset: offset(el),
     paragraphs: written,
     bodyPr: {
-      insetsEmu: { l: 0, t: 0, r: 0, b: 0 },
-      wrap: 'square',
+      // the box's internal margins (new artboard text has none)
+      insetsEmu: {
+        l: emu(el.insets?.l ?? 0),
+        t: emu(el.insets?.t ?? 0),
+        r: emu(el.insets?.r ?? 0),
+        b: emu(el.insets?.b ?? 0),
+      },
+      wrap: el.wrap === false ? 'none' : 'square',
       // a fixed-height box keeps its text top, middle or bottom (schema 3)
       ...(el.autoHeight === false && el.verticalAlign && el.verticalAlign !== 'top'
         ? { anchor: el.verticalAlign === 'middle' ? ('ctr' as const) : ('b' as const) }
         : {}),
     },
   })
-  // a fixed-height box stays fixed; the engine makes new text boxes grow
-  if (el.autoHeight === false) setElementTextBodyProps(slide, added.id, { autofit: 'none' })
+  // a fixed-height box stays fixed or shrinks its text; the engine makes new text boxes grow
+  const shrink = el.autofit === 'shrink'
+  if (el.autoHeight === false || shrink)
+    setElementTextBodyProps(slide, added.id, { autofit: shrink ? 'shrink' : 'none' })
+  // PowerPoint's cached scale of a shrinking box (its sizes stay nominal)
+  const scale = shrink && el.fontScale && el.fontScale < 1 ? el.fontScale : 0
+  const reduction = shrink && el.lnSpcReduction ? el.lnSpcReduction : 0
+  if (scale || reduction) {
+    const live = slide.elements.find((e) => e.id === added.id)
+    const attrs =
+      (scale ? ` fontScale="${Math.round(scale * 100000)}"` : '') +
+      (reduction ? ` lnSpcReduction="${Math.round(reduction * 100000)}"` : '')
+    if (live)
+      live.anchor.originalXml = live.anchor.originalXml.replace(
+        '<a:normAutofit/>',
+        `<a:normAutofit${attrs}/>`,
+      )
+  }
   // text direction and columns
   if (el.vertical)
     setElementTextBodyProps(slide, added.id, {
       vert: el.vertical === 'stacked' ? 'wordArtVert' : el.vertical,
     })
+  // WordArt warp: <a:prstTxWarp> is the body's first child (before the autofit)
+  if (el.warp) {
+    const live = slide.elements.find((e) => e.id === added.id)
+    const adj = Object.entries(el.warp.adj ?? {})
+      .map(([k, v]) => `<a:gd name="${k}" fmla="val ${Math.round(v)}"/>`)
+      .join('')
+    const warp = `<a:prstTxWarp prst="${el.warp.preset}">${adj ? `<a:avLst>${adj}</a:avLst>` : '<a:avLst/>'}</a:prstTxWarp>`
+    if (live)
+      live.anchor.originalXml = live.anchor.originalXml.replace(
+        /<a:bodyPr\b([^>]*?)(\/?)>/,
+        (_m, attrs: string, empty: string) =>
+          empty ? `<a:bodyPr${attrs}>${warp}</a:bodyPr>` : `<a:bodyPr${attrs}>${warp}`,
+      )
+  }
   if ((el.columns ?? 1) > 1) {
     const live = slide.elements.find((e) => e.id === added.id)
     if (live)
@@ -524,15 +766,26 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
       )
   }
   rotate(added, el.rotation)
+  // a no-fill box's shadow falls on its glyphs
+  if (el.shadow) addEffects(slide, added.id, { shadow: el.shadow })
 }
 
-async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load: LoadImage) {
+async function picture(
+  opened: OpenedPptx,
+  slide: Slide,
+  el: ImageElement,
+  load: LoadImage,
+  name?: string,
+) {
   const image = await load(el.src).catch(() => null)
   if (!image || !EXTENSIONS.has(image.ext)) return false
   const added = addPicture(opened, slide, {
     bytes: image.bytes,
     ext: image.ext,
     offset: offset(el),
+    ...(name ? { name } : {}),
+    // an equation's LaTeX is its alternative text, and how it comes back
+    ...(el.equation ? { descr: el.equation } : {}),
   })
   if (!added) return false
   // the artboard's cover-fit crop as the fraction cut from each edge
@@ -588,11 +841,14 @@ export async function writeElements(
       if (el.hidden || (el.type === 'image' && !el.src)) continue
       if (el.type === 'text' && el.placeholder && !el.text) continue
       const slide = opened.deck.slides[index]!
-      const name = el.name ?? el.id
+      const zoomed = zoomName(el, written.length)
+      const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length
       if (el.type === 'text') text(opened, index, el, pages)
-      else if (el.type === 'shape') shape(opened, slide, el)
-      else if (el.type === 'line') line(slide, el)
+      else if (el.type === 'shape') {
+        if (!(await shape(opened, slide, el, load)))
+          notice.push({ page: index, kind: 'image-source', element: name })
+      } else if (el.type === 'line') line(slide, el)
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)
@@ -660,7 +916,7 @@ export async function writeElements(
         ])
         if (missingImage) notice.push({ page: index, kind: 'image-source', element: name })
       } else if (el.type === 'image') {
-        if (!(await picture(opened, slide, el, load)))
+        if (!(await picture(opened, slide, el, load, zoomed)))
           notice.push({ page: index, kind: 'image-source', element: name })
       } else notice.push({ page: index, kind: el.type, element: name })
       const live = opened.deck.slides[index]!
@@ -677,7 +933,23 @@ export async function writeElements(
       }
     }
   }
+  glue(opened.deck.slides[index]!, written)
   return written
+}
+
+/** Connector glue written as PowerPoint's stCxn/endCxn, to elements written alongside. */
+function glue(slide: Slide, written: Written): void {
+  const spids = new Map(written.map((w) => [w.el.id, w.spid]))
+  const ref = (end?: { id: string; site: number }) => {
+    const spid = end ? spids.get(end.id) : undefined
+    return spid != null ? { id: spid, idx: end!.site } : undefined
+  }
+  for (const w of written) {
+    const c = w.el.type === 'line' ? w.el.connector : undefined
+    if (!c?.start && !c?.end) continue
+    const engine = slide.elements.find((e) => elementSpid(e) === w.spid)
+    if (engine) setElementConnection(slide, engine.id, { start: ref(c.start), end: ref(c.end) })
+  }
 }
 
 /** Element links of written elements (the engine links top-level shapes only). */
@@ -739,6 +1011,14 @@ export function writeTransition(
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
   setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
+  if (effect === 'morph' && transition)
+    // PowerPoint's p159 namespace (2015/09), and the morph's own duration
+    live.bodySuffix = live.bodySuffix
+      .replace(
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
+      )
+      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${transition.duration}"`)
   if (transition)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b(?![^>]*\bspd=)/,
@@ -780,6 +1060,10 @@ export async function exportPptx(
     if (page.comments) writeComments(opened, index, page.comments)
   }
   writeSections(opened, doc)
+  if (doc.theme) writeTheme(opened, doc.theme)
+  if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
+  if (doc.guides?.length) writeGuides(opened, doc.guides)
+  if (doc.customShows?.length) writeCustomShows(opened, doc)
   return { bytes: await savePptx(opened), notice }
 }
 

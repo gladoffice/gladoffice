@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-import type { Editor } from '@tiptap/react'
+// Modified by GladOffice: inject automation capabilities and discard queued work after disposal.
+import type { Editor } from '@tiptap/core'
 import { BLANK_BULLET_NUM_ID, BLANK_ORDERED_NUM_ID } from '@gladoffice/docx-engine'
-import type { McpCommandMessage, McpEditorCommand } from '@gladoffice/docs-core/shared/ipc'
+import type { DesktopApi, McpCommandMessage, McpEditorCommand } from '@gladoffice/docs-core/shared/ipc'
 import { executeTool, markDocSeen } from '@gladoffice/docs-core/ai/tools'
 import { findNumId, type NumIds } from '@gladoffice/docs-core/ai/protocol'
 import { save, type FileActionContext } from './file-actions'
@@ -21,6 +21,7 @@ import { save, type FileActionContext } from './file-actions'
  */
 
 export interface McpBridgeDeps {
+  host?: Pick<DesktopApi, 'onMcpCommand' | 'reportMcpResult' | 'signalMcpReady'>
   /** live file-action context (refreshed every render by App) */
   getCtx: () => FileActionContext
 }
@@ -214,13 +215,14 @@ async function announceWhenLoaded(
 
 /** Subscribe the live editor to MCP commands. Returns the unsubscribe function. */
 export function installMcpBridge(deps: McpBridgeDeps): () => void {
-  const desktop = window.desktop
+  const desktop = deps.host ?? window.desktop
   if (!desktop?.onMcpCommand || !desktop.reportMcpResult) return () => {}
   let cancelled = false
   let queue: Promise<void> = Promise.resolve()
   const unsubscribe = desktop.onMcpCommand((message: McpCommandMessage) => {
     if (!message || typeof message.requestId !== 'string') return
     queue = queue.then(async () => {
+      if (cancelled) return
       try {
         const result = await runCommand(deps, message.command, message.payload)
         desktop.reportMcpResult({ requestId: message.requestId, ok: true, result })

@@ -4,7 +4,13 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
-  import { deletePageWithUndo, insertElements } from '../actions'
+  import {
+    clickFormatBackground,
+    deletePageWithUndo,
+    insertElements,
+    pickBackgroundPicture,
+  } from '../actions'
+  import { newComment } from '../canvas/contextMenu'
   import { showContextMenu, toast } from '../overlays.svelte'
   import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
@@ -101,12 +107,21 @@
     ])
   }
 
-  /** the slide rail's menu, PowerPoint's: cut, copy, paste, duplicate, hide, delete */
+  /**
+   * the slide rail's menu, PowerPoint's: cut, copy, the three paste options; new,
+   * duplicate, delete; add section; reset; background; hide; new comment
+   */
   function slideMenu(x: number, y: number, i: number) {
     const page = editor.doc.pages[i]
     // the menu acts on every chosen slide when the one clicked is among them
     const chosen = editor.chosenPages.includes(i) ? editor.chosenPages : [i]
     const all = chosen.length >= editor.doc.pages.length
+    /** a command of the slide clicked, shown on the canvas first */
+    const onSlide = (fn: () => void) => () => {
+      editor.setPageIndex(i)
+      editor.clearSelection()
+      fn()
+    }
     showContextMenu(x, y, [
       {
         label: t('Cut'),
@@ -119,12 +134,29 @@
       { label: t('Copy'), onClick: () => editor.copyPage() },
       { label: t('Paste'), disabled: !copiedSlides(), onClick: () => editor.pastePages(i) },
       {
+        label: t('Paste: keep source formatting'),
+        disabled: !copiedSlides(),
+        onClick: () => editor.pastePages(i, 'source'),
+      },
+      {
         label: t('Paste as picture'),
         disabled: !copiedSlides(),
         onClick: () => void pasteAsPicture(),
       },
       'divider',
+      {
+        label: label('add'),
+        onClick: () =>
+          editor.addPage(i, vertical ? nextLayout(layoutsOf(editor.doc), page?.layout) : undefined),
+      },
       { label: label('duplicate'), onClick: () => editor.duplicatePages(chosen) },
+      {
+        label: label('delete'),
+        danger: true,
+        disabled: all,
+        onClick: () => removePages(chosen),
+      },
+      'divider',
       {
         label: t('Add section'),
         onClick: () => {
@@ -132,20 +164,21 @@
           newSection()
         },
       },
+      'divider',
       ...(doc.pages[i]?.layout
         ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide(i) }]
         : []),
+      {
+        label: t('Format background…'),
+        onClick: onSlide(() => setTimeout(() => clickFormatBackground())),
+      },
+      { label: t('Change background picture…'), onClick: onSlide(pickBackgroundPicture) },
       {
         label: page?.hidden ? t('Show slide') : t('Hide slide'),
         onClick: () => editor.setPagesHidden(!page?.hidden, chosen),
       },
       'divider',
-      {
-        label: label('delete'),
-        danger: true,
-        disabled: all,
-        onClick: () => removePages(chosen),
-      },
+      { label: t('New comment'), onClick: onSlide(newComment) },
     ])
   }
 

@@ -86,6 +86,29 @@ describe('Export PDF text', () => {
       }
     }
   })
+
+  it('draws each character of ligature-forming words, so the text extracts whole', async () => {
+    const pdf = await PDFDocument.create()
+    pdf.registerFontkit(await loadFontkit())
+    const page = pdf.addPage([595, 842])
+    // Carlito forms "ti", "fi" and "ffi" ligatures; the browser draws them apart
+    const words: Word[] = ['section', 'office', 'final'].map((text, i) => ({
+      text,
+      x: 40 + i * 120,
+      top: 100,
+      height: 18,
+      width: 60,
+      size: 15,
+      color: [0, 0, 0, 1],
+      face: { url: '/Carlito-Regular.ttf', bold: false, italic: false },
+      fakeBold: false,
+      clip: null,
+    }))
+    const faces = await embedFaces(pdf, words, localLoader, subset)
+    await drawWords(page, words, 0.75, faces)
+    const text = await pdfText(await pdf.save())
+    for (const word of words) expect(text).toContain(word.text)
+  })
 })
 
 /** The embedded font program (a FontDescriptor's FontFile2) whose cmap covers `text`. */

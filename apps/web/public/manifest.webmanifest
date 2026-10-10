@@ -9,9 +9,22 @@
   "background_color": "#f7f8fa",
   "theme_color": "#2563eb",
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ],
   "file_handlers": [
     {
@@ -34,7 +47,13 @@
         "application/pdf": [".pdf"],
         "application/vnd.gladoffice.oab+json": [".oab"],
         "text/markdown": [".md", ".markdown"],
-        "text/plain": [".txt"]
+        "text/plain": [".txt"],
+        "application/vnd.ms-word.document.macroEnabled.12": [".docm"],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.template": [".dotx"],
+        "application/vnd.ms-word.template.macroEnabled.12": [".dotm"],
+        "application/msword": [".doc"],
+        "application/vnd.oasis.opendocument.text": [".odt"],
+        "application/rtf": [".rtf"]
       },
       "launch_type": "multiple-clients"
     }

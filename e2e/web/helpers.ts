@@ -76,13 +76,30 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   return frame
 }
 
+/**
+ * Save As by download. An editor that writes several formats first asks for the type
+ * (docs/spec/shell.md, Save as type): `format` picks one, else the current one is kept.
+ */
 export async function saveDownload(
   page: Page,
   testInfo: TestInfo,
   filename: string,
+  format?: string,
 ): Promise<{ path: string; bytes: Buffer; download: Download }> {
   const next = page.waitForEvent('download')
   await fileMenuItem(page, /^Save As…/)
+  const chooser = page.locator('#save-format-dialog')
+  const first = await Promise.race([
+    next.then(() => 'download' as const),
+    chooser.waitFor({ state: 'visible' }).then(
+      () => 'chooser' as const,
+      () => 'download' as const,
+    ),
+  ])
+  if (first === 'chooser') {
+    if (format) await chooser.locator('select').selectOption(format)
+    await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  } else if (format) throw new Error(`Save As offered no type to choose ${format}`)
   const download = await next
   const path = testInfo.outputPath(filename)
   await download.saveAs(path)
@@ -111,4 +128,32 @@ export async function dropFile(
   )
   await page.dispatchEvent('body', 'drop', { dataTransfer: data })
   await data.dispose()
+}
+
+/**
+ * Insert › Shapes in a presentation: pick the shape (it is armed, as in PowerPoint), then
+ * click the slide at `at` (fractions of the slide) to place it at the default size.
+ */
+export async function insertSlideShape(
+  frame: FrameLocator,
+  shapeId: string,
+  at: { x: number; y: number } = { x: 0.3, y: 0.3 },
+): Promise<void> {
+  await frame.locator(`[data-shape="${shapeId}"]`).first().click()
+  const slide = frame.locator('[data-oab-page]:not([data-page-thumb] *)').first()
+  const box = (await slide.boundingBox())!
+  await slide.click({ position: { x: box.width * at.x, y: box.height * at.y }, force: true })
+}
+
+/**
+ * Sets the test's colour scheme on the page itself, after a first load. Playwright's
+ * Firefox drops a context's emulated colour scheme when the site's COOP header moves
+ * that load into a new browsing context group; a page-level one survives navigation.
+ */
+export async function keepColorScheme(
+  page: Page,
+  colorScheme: 'light' | 'dark' | 'no-preference' | null,
+): Promise<void> {
+  if (page.url() === 'about:blank') await page.goto('/')
+  await page.emulateMedia({ colorScheme })
 }

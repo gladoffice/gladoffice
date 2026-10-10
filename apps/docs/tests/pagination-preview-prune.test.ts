@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: test the framework-free preview model directly.
 import { describe, expect, it } from 'vitest'
 import {
   prunedCloneHtml,
   shouldPruneClones,
   type CloneChild,
-} from '../src/renderer/components/PaginationPreview'
+} from '../src/renderer/pagination-preview-model'
 
 const kid = (partial: Partial<CloneChild> & Pick<CloneChild, 'html' | 'vTop' | 'vBottom'>) => ({
   mt: 0,

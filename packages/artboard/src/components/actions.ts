@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement } from '../types'
+import { shapeById } from '../data/shapes'
 import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
 import { toast } from './overlays.svelte'
@@ -18,6 +19,12 @@ const CASCADE = 24
 export function designScale(): number {
   const { doc } = editor
   return clamp(Math.min(doc.width, doc.height) / 1080, 0.35, 3)
+}
+
+/** A new shape's side: a third of a 1080 px page's height, never past the page. */
+export function shapeSize(): number {
+  const { doc } = editor
+  return Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
 }
 
 /** Center of the part of the page currently visible on screen (page coords). */
@@ -59,9 +66,18 @@ function placeNew<T extends CanvasElement>(els: T[]): T[] {
   return els
 }
 
+/** a new shape in the document's default look (Set as Default Shape) */
+export function withDefaultShape<T extends CanvasElement>(el: T): T {
+  const look = editor.doc.defaultShape
+  if (el.type !== 'shape' || !look) return el
+  // a line-like preset (brackets, arcs) keeps its outline look: no fill
+  const line = shapeById(el.shapeId).outline
+  return { ...el, ...structuredClone(look), ...(line ? { fill: el.fill } : {}) }
+}
+
 /** Add elements at a sensible spot; text can open straight into editing. */
 export function insertElements(els: CanvasElement[], opts: { edit?: boolean } = {}) {
-  editor.addElements(placeNew(els))
+  editor.addElements(placeNew(els.map(withDefaultShape)))
   if (opts.edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
@@ -93,4 +109,31 @@ export function deletePageWithUndo(index: number) {
   toast(t('Page deleted'), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
   })
+}
+
+/** Format Background from a menu: the page toolbar's own popover (nothing selected) */
+export function clickFormatBackground() {
+  document.querySelector<HTMLElement>('[data-format-background]')?.click()
+}
+
+/** Change Background Picture: a picture file, stretched over the current page */
+export function pickBackgroundPicture() {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml'
+  input.onchange = () => {
+    const file = input.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const image = editor.page.backgroundImage
+      editor.setPageBackgroundImage({
+        src: reader.result as string,
+        mode: 'stretch',
+        ...(image?.transparency ? { transparency: image.transparency } : {}),
+      })
+    }
+    reader.readAsDataURL(file)
+  }
+  input.click()
 }

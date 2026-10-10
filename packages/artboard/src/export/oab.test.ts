@@ -2,9 +2,9 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { parseOab, safeFileName, serializeDoc } from './oab'
-import { createDocument, createShape, createText } from '../utils/factory'
+import { createDocument, createLine, createShape, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
-import type { ShapeElement, TextElement } from '../types'
+import type { LineElement, ShapeElement, TextElement } from '../types'
 
 describe('.oab round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -98,6 +98,18 @@ describe('page comments in .oab', () => {
     raw.pages[0].comments = 'nope'
     expect(parseOab(JSON.stringify(raw)).pages[0].comments).toBeUndefined()
   })
+
+  it('keeps a well-formed connector and drops a malformed one', () => {
+    const doc = createDocument({ name: 'c', width: 100, height: 100 })
+    const connector = { kind: 'elbow', flipH: true, start: { id: 'a', site: 3 } } as const
+    doc.pages[0].elements.push(createLine({ id: 'l', connector }))
+    const back = parseOab(serializeDoc(doc)).pages[0].elements[0] as LineElement
+    expect(back.connector).toEqual(connector)
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].elements[0].connector = { kind: '<script>', start: { id: 1, site: 'x' } }
+    const bad = parseOab(JSON.stringify(raw)).pages[0].elements[0] as LineElement
+    expect(bad.connector).toBeUndefined()
+  })
 })
 
 describe('.oab schema 2 (text runs)', () => {
@@ -135,6 +147,22 @@ describe('.oab schema 2 (text runs)', () => {
     expect(a).toMatchObject({ path: arrow.path, fillRule: 'evenodd' })
     expect(j.path).toBeUndefined()
     expect(h.path).toBeUndefined()
+  })
+
+  it('a pattern fill and a bevel survive save; malformed ones are dropped', () => {
+    const doc = createDocument({ name: 'fills', width: 100, height: 100 })
+    const good = createShape({
+      fillPattern: { preset: 'pct50', fg: '#000000', bg: '#ffffff' },
+      bevel: { width: 6, height: 6, preset: 'circle' },
+    })
+    const bad = createShape({
+      fillPattern: { preset: '<x>', fg: 'url(evil)', bg: '#fff' },
+      bevel: { width: -1, height: 6, preset: 'circle' },
+    })
+    doc.pages[0].elements.push(good, bad)
+    const [g, b] = parseOab(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    expect(g).toMatchObject({ fillPattern: good.fillPattern, bevel: good.bevel })
+    expect([b.fillPattern, b.bevel]).toEqual([undefined, undefined])
   })
 
   it('oab schema 3 migrates 1 and 2', () => {

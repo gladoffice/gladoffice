@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/zh.ts.
 // Modified by GladOffice: browser adaptation and branding.
 /** app strings, zh: defines the key set every other locale shard must match. */
@@ -88,6 +91,7 @@ export const zh = {
   appExportingPdf: '正在导出 PDF…',
   appExportingHtml: '正在导出 HTML…',
   appExportPdf: '导出 PDF',
+  appExportHtml: '导出 HTML…',
   appExportPdfFailed: '导出 PDF 失败: {error}',
   appExportHtmlFailed: '导出 HTML 失败: {error}',
   appPrintGroupFailed: '打印分组失败',
@@ -113,6 +117,8 @@ export const zh = {
   appExportImagesProgress: '正在导出 {count} 张图片…',
   appExportImagesDone: '已导出 {count} 张图片到 {dir}',
   appExportImagesFailed: '导出图片失败：{error}',
+  appExportImagesCanceled: '已取消导出图片',
+  appExportImages: '将页面导出为图片…',
   appMixedExportOpening: '混合纸张文档:正在打开分页预览并按页合并导出…',
   // Comments
   appSelectTextToComment: '先选中要批注的文字',
@@ -166,6 +172,9 @@ export const zh = {
   appProtectPwdOptional: '保护密码',
   appWrongPassword: '密码不正确',
   // Compare
+  appProtectFailed: '无法更新保护设置：{error}',
+  appPasswordFailed: '无法验证密码：{error}',
+  appProtectPasswordUnavailable: '此文档无法使用密码加密。',
   appCompareFailed: '比较失败: {error}',
   appCompareResult: '比较结果',
   appCompareWithPrefix: '与 ',
@@ -310,13 +319,13 @@ export const zh = {
   appTabClear: '清除',
   // AI settings
   appAiSettings: 'AI 设置',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: '检测中…',
   appLoggedIn: '已登录',
   appLoggedInEmail: '已登录：{email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: '等待浏览器登录…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: '模型',
   // Context menu
   appCut: '剪切',
@@ -531,4 +540,31 @@ export const zh = {
   appUpdateStyleTip: '用当前选区的格式更新此样式(写回 styles.xml)',
   appNewStyleFromSelection: '从当前选区新建样式',
   appStyleNamePlaceholder: '样式名称',
+  // Markdown block controls
+  appMdBlockStyle: '块样式',
+  appMdText: '文本',
+  appMdCodeBlock: '代码块',
+  appMdInlineCode: '行内代码',
+  appMdTaskList: '任务列表',
+  appMdTaskToggle: '切换任务状态',
+  appMdDivider: '分隔线',
+  appMdSlashMenu: '插入块',
+  appMdNoResults: '没有匹配的命令',
+  appMdBlockActions: '拖动以移动，或打开块操作',
+  appMdAddBelow: '在下方添加',
+  appMdDuplicate: '创建块副本',
+  appMdMoveUp: '上移块',
+  appMdMoveDown: '下移块',
+  appMdDelete: '删除块',
+  appMdOpenUnsupported: '此 Markdown 文档包含 Docs 无法保留的内容。请在 Code & Text 中打开。',
+  appMdSaveUnsupported: '此修改无法保存为 Markdown。请撤销修改或导出 Word 副本。',
+  appMdImportWarning: '部分 Markdown 内容显示为占位符，保存时会保留其源代码。',
+  appDocsFormatOpenUnsupported: '无法打开此格式的文档。详细信息：{details}',
+  appDocsFormatSaveUnsupported: '无法将此文档保存为其原始格式。详细信息：{details}',
+  appDocsFormatWarning: '格式转换说明：{details}',
+  appDocsConverterUnavailable: '此格式需要文档转换器，但当前版本不提供。',
+  appDocsConverterDownload: '正在下载文档转换器… {percent}',
+  appDocsConverterStart: '正在启动文档转换器…',
+  appDocsConverterConvert: '正在转换文档… {percent}',
+  appDocsConverterCancelled: '文档转换已取消。',
 }

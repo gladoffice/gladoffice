@@ -1,11 +1,48 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unzipSync, strFromU8 } from 'fflate'
-import { describe, expect, it } from 'vitest'
-import { htmlToMarkdown, markdownToDocx, markdownToHtml } from '../src/index'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  htmlToMarkdown,
+  markdownToDocx,
+  markdownToHtml,
+  parseMarkdown,
+  serializeMarkdown,
+} from '../src/index'
 
 const documentXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['word/document.xml']!)
 
 describe('markdown pipeline', () => {
+  it('exposes the shared Markdown document without changing conversions', async () => {
+    const document = await parseMarkdown('## Shared\n\n**bold** and `code`\n\n7. seventh\n')
+    expect(document.type).toBe('doc')
+    expect(document.content?.[0]).toMatchObject({ type: 'heading', attrs: { level: 2 } })
+    expect(document.content?.[1]?.content).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'bold', marks: [{ type: 'bold' }] }),
+        expect.objectContaining({ text: 'code', marks: [{ type: 'code' }] }),
+      ]),
+    )
+    expect(document.content?.[2]).toMatchObject({ type: 'orderedList', attrs: { start: 7 } })
+  })
+
+  it('serializes shared Markdown documents without mounting authored images', async () => {
+    const create = document.createElement.bind(document)
+    const images: HTMLImageElement[] = []
+    const spy = vi.spyOn(document, 'createElement').mockImplementation((tag, options) => {
+      const element = create(tag, options)
+      if (tag.toLowerCase() === 'img') images.push(element as HTMLImageElement)
+      return element
+    })
+    try {
+      const parsed = await parseMarkdown('![external](https://example.com/image.png "Title")')
+      expect(await serializeMarkdown(parsed)).toContain(
+        '![external](https://example.com/image.png "Title")',
+      )
+      expect(images).toHaveLength(0)
+    } finally {
+      spy.mockRestore()
+    }
+  })
   it('turns headings, lists, tables and formulas into a Word document', async () => {
     const bytes = await markdownToDocx(
       '# Report\n\n- one\n- two\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\nEuler: $e^{i\\pi}+1=0$\n\n$$\nx^2+y^2\n$$\n',
@@ -21,7 +58,7 @@ describe('markdown pipeline', () => {
   })
 
   it('keeps an image it can load and falls back to alt text otherwise', async () => {
-    const png = { base64: 'iVBORw0KGgo=', mime: 'image/png', widthPx: 10, heightPx: 10 }
+    const png = { base64: 'iVBORw0KGgo=', mime: 'image/png', widthPx: 10, heightPx: 10 } as const
     const kept = documentXml(
       await markdownToDocx('![logo](local.png)', async (src) => (src === 'local.png' ? png : null)),
     )

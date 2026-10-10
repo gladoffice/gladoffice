@@ -40,7 +40,6 @@ const Thumb = memo(function Thumb({
 }: ThumbProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(false);
-  const height = Math.round((THUMB_WIDTH * info.height) / info.width);
 
   useEffect(() => {
     const el = canvasRef.current;
@@ -105,6 +104,7 @@ const Thumb = memo(function Thumb({
         onClick={onClick}
         data-testid={`thumb-${info.index}`}
         data-selected={selected || undefined}
+        aria-current={current ? 'page' : undefined}
         className={clsx(
           'flex w-full flex-col items-center gap-1 rounded p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
           selected ? 'bg-blue-100' : current ? 'bg-slate-200' : 'hover:bg-slate-200',
@@ -117,7 +117,12 @@ const Thumb = memo(function Thumb({
             (selected || current) && 'ring-2',
             selected ? 'ring-blue-500' : current ? 'ring-slate-400' : '',
           )}
-          style={{ width: THUMB_WIDTH, height }}
+          style={{
+            width: THUMB_WIDTH,
+            maxWidth: '100%',
+            height: 'auto',
+            aspectRatio: `${info.width} / ${info.height}`,
+          }}
         />
         <span className="text-[11px] text-slate-600">{info.label ?? info.index + 1}</span>
       </button>
@@ -160,7 +165,7 @@ export function PagesPanel() {
 
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>(`[data-testid="thumb-${currentPage}"]`);
-    el?.scrollIntoView({ block: 'nearest' });
+    el?.scrollIntoView?.({ block: 'nearest' });
   }, [currentPage]);
 
   const draggedPages = (index: number) => (selectedPages.includes(index) ? selectedPages : [index]);

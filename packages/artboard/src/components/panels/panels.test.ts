@@ -7,7 +7,8 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import { createImage, createText } from '../../utils/factory'
+import { createImage, createShape, createText } from '../../utils/factory'
+import { insertElements } from '../actions'
 import { ui } from '../uiState.svelte'
 import { openCanvasMenu } from '../canvas/contextMenu'
 
@@ -297,6 +298,49 @@ describe('design panels', () => {
     item('Crop image').click()
     flushSync()
     expect(editor.croppingId).toBe('front')
+  })
+
+  it('the shape menu follows PowerPoint, and set as default shape styles the shapes inserted after it', async () => {
+    await open()
+    editor.addElements([
+      createShape({ id: 'red', fill: '#ff0000', stroke: '#00ff00', strokeWidth: 4 }),
+    ])
+    openCanvasMenu(10, 10, 'red')
+    flushSync()
+    const labels = () =>
+      [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')].map(
+        (el) => el.textContent?.trim() ?? '',
+      )
+    const at = (name: string) => labels().findIndex((l) => l.startsWith(name))
+    expect(at('Change shape')).toBeLessThan(at('Edit points'))
+    expect(at('Edit points')).toBeLessThan(at('Bring to front'))
+    expect(at('Bring to front')).toBeLessThan(at('Save as picture…'))
+    expect(at('Save as picture…')).toBeLessThan(at('Set as default shape'))
+    expect(at('Set as default shape')).toBeLessThan(at('Size and position…'))
+    expect(at('Size and position…')).toBeLessThan(at('Format…'))
+    expect(at('Format…')).toBeLessThan(at('Flip horizontally'))
+    expect(at('Flip horizontally')).toBeLessThan(at('New comment'))
+    expect(at('Delete')).toBe(labels().length - 1)
+    ;[...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((el) => el.textContent?.trim().startsWith('Set as default shape'))!
+      .click()
+    flushSync()
+    insertElements([createShape({ id: 'next' })])
+    expect(elements().find((e) => e.id === 'next')).toMatchObject({
+      fill: '#ff0000',
+      stroke: '#00ff00',
+      strokeWidth: 4,
+    })
+    // Edit Points from the menu
+    openCanvasMenu(10, 10, 'red')
+    flushSync()
+    ;[...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((el) => el.textContent?.trim().startsWith('Edit points'))!
+      .click()
+    flushSync()
+    expect(editor.pointsId).toBe('red')
+    expect(document.body.querySelectorAll('[data-edit-points] [data-point]').length).toBe(4)
+    editor.stopEditPoints()
   })
 
   it('exports go to the host to save, and a closed save dialog keeps the export open', async () => {

@@ -1,0 +1,85 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs contextual Table Design and Table Layout
+
+The two existing contextual table tabs render in Svelte through temporary thin
+React adapters. Ribbon owns tab visibility, document identity, editing permission,
+dropdown dismissal and table-dialog hosting. The new tabs use existing core table
+commands and existing token classes; their dependency graph contains no React.
+
+Table Design retains No Style, five portable presets and imported table styles
+(except TableNormal), original preview fills/borders, six table-look toggles,
+cell shading, all twelve border modes, all eight line styles, five line weights,
+pen color, and the remembered border split-button action. Border pen preferences
+survive switching contextual tabs. Content colors stay independent of chrome.
+
+Table Layout retains Select Cell/Column/Row/Table, screen-only gridlines, Properties,
+Delete Cells/Columns/Rows/Table, four insertion directions and Insert Cells,
+Merge Cells, Split Cells and Split Table, row height and column width with exact
+twips/unit parsing, all three AutoFit modes, row/column distribution, all nine
+alignments, three text directions, cell margins and repeating header rows.
+Whole-table node selections act on all cells. Dialogs keep the exact selection
+and return focus to a stable launcher. Gridlines and selection are navigation;
+all document changes require current editing permission.
+
+Menus and focused size fields capture one main editor, document key, document
+and exact table/cell selection. A changed target, active textbox, destroyed editor,
+read-only state or replaced document rejects a late command. The same document
+node under a different document key is still a replaced document. Each write is
+an isolated undo step; navigation and opening a dialog create no history entry.
+Row height permits Auto, column width ignores nonpositive values, and both respect
+the current section bounds. Unit/language changes preserve focused drafts and all
+21 languages update labels without remounting controls. Keyboard menus keep local
+Escape restoration and arrow/Home/End movement.
+
+Browser acceptance opens a retained control's closed responsive group through
+its visible, `aria-controls`-linked launcher before interacting with that control.
+At desktop widths this includes Row Height in Cell Size and Repeat Header Rows
+in Data. The shared ribbon helper also serves table-dialog acceptance, checks
+expanded/visible state, and uses ordinary clicks and field input. It does not
+bypass clipped controls. Structure counts, independent Undo/Redo and exact
+saved-DOCX dimensions, header flags, shading and borders remain required.
+
+Acceptance criteria (test names):
+
+- `Table ribbon commands normalize a selected table and isolate undo`
+- `Table ribbon commands reject changed documents, selections, permission and lifecycle`
+- `Table ribbon dimensions clamp selected rows and columns without changing other cells`
+- `Svelte Table Design retains styles, look toggles and previews`
+- `Svelte Table Design retains shading and every border pen option`
+- `Svelte Table Layout retains structure, selection and dialog commands`
+- `Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting`
+- `Svelte table tabs reject stale menus and focused dimension drafts`
+- `Svelte table tabs preserve focus, drafts and labels in all 21 languages`
+- `Svelte table navigation remains available read-only and restores menu focus`
+- `Svelte table border preferences survive remount and dialogs preserve whole-table selection`
+- `Svelte table dimension resets preserve the next input focus`
+- `Svelte table menus retain their target when the same raw document key is reassigned`
+- `Svelte table palette inputs retain native keyboard handling`
+- `Docs Table Design saves selected-cell shading and borders`
+- `Docs Table Layout saves structure and restores dimensions with undo`
+
+Glyphs retain the geometry from the existing Apache-2.0 Docs `icons.tsx` and
+`table-icons.tsx`. No additional icons, translations or engine changes are needed.
+
+## Transitional integration
+
+`TableDesignTab` and `TableLayoutTab` in `renderer/components/TableTabs.tsx` take
+the main `editor`, `canEdit`, stable `documentKey` and existing controlled
+`dropdown`/`setDropdown`. Design also takes `styles`. Layout takes
+`sectionContentWidthPx`, `maxRowHeightTwips`, `tableGridlines`,
+`onToggleTableGridlines` and `onTableDialog(kind, tab?, returnFocus?)`. No React
+format snapshot is required. The dialog callback receives an already-normalized
+cell selection and a stable launcher element. Dialog hosting supplies current
+editing permission and document identity through the dialog's own guard props.
+
+Ribbon's old table tab JSX, `BORDER_STYLE_OPTIONS`, `TABLE_BORDER_ITEMS`,
+`TABLE_SELECT_ITEMS`, `CELL_ALIGN_GRID`, `CELL_TEXT_DIRECTIONS`, `TABLE_PRESETS`,
+`runTableCommand`, border pen state, `applyCellBorders`, `applyRowHeight`,
+`applyColumnWidth`, `activeCellInfo`, `tableAttrs`, `tableHeader`, `tableLook` and
+AutoFit derived state can be deleted by the integrating owner. Core table operation
+imports and the `table-icons` import then belong to the new modules. Keep
+`sectionContentWidthPx`, `pxToTwips`, `twipsToPx`, `IconShading` and `IconBorderAll`
+while Picture/Shape/Home still use them. `TablePropertiesTab` remains part of the
+callback type and can come from the pure `table-dialog-values` module. Shared
+React icon exports stay until their other consumers migrate.

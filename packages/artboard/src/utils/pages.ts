@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { CanvasElement, DocKind, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 
 /** a page's height: its own override, else the document's */
 export function pageHeight(doc: { height: number }, page: Page | undefined): number {
@@ -40,9 +40,29 @@ export function forEachElement(page: Page, fn: (el: CanvasElement) => void): voi
 
 /**
  * The page a presentation turns to from `from` in direction `dir`: hidden slides are
- * skipped. `from` itself when no shown page lies that way.
+ * skipped. `from` itself when no shown page lies that way. With a custom show's `order`
+ * (page indices), only its slides, in its order; from a page outside it, its first or
+ * last slide.
  */
-export function stepShown(pages: Page[], from: number, dir: 1 | -1): number {
+export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: number[]): number {
+  if (order) {
+    const at = order.indexOf(from)
+    const start = at >= 0 ? at + dir : dir > 0 ? 0 : order.length - 1
+    for (let k = start; k >= 0 && k < order.length; k += dir)
+      if (!pages[order[k]!]?.hidden) return order[k]!
+    return from
+  }
   for (let i = from + dir; i >= 0 && i < pages.length; i += dir) if (!pages[i]!.hidden) return i
   return from
+}
+
+/** A custom show's slides as page indices, each once, in its order (undefined: no such show). */
+export function showOrder(
+  doc: Pick<ArtboardDocument, 'pages' | 'customShows'>,
+  id: string | null,
+): number[] | undefined {
+  const show = id ? doc.customShows?.find((s) => s.id === id) : undefined
+  if (!show) return undefined
+  const index = new Map(doc.pages.map((p, i) => [p.id, i]))
+  return [...new Set(show.pages.flatMap((p) => (index.has(p) ? [index.get(p)!] : [])))]
 }

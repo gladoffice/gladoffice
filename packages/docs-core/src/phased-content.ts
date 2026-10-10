@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: moved from apps/docs/src/renderer/phased-content.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: scope progressive content and cancellation to the owning editor view.
 import type { PmNode } from './editor/convert'
 
 /**
@@ -23,6 +23,8 @@ import type { PmNode } from './editor/convert'
  *   meanwhile (their undo stack must survive).
  */
 export interface PhasedContentHost {
+  /** Stable editor view; omitted only by legacy standalone callers. */
+  owner?: object
   /** full replace (Tiptap setContent) */
   setContent(doc: PmNode): void
   /** append top-level nodes at the document end, outside undo history */
@@ -46,27 +48,41 @@ export const PHASE_CHUNK_BLOCKS = 128
 /** documents at or below this many top-level blocks mount in one pass as before */
 export const PHASED_MIN_BLOCKS = 192
 
-/** bumping the token cancels the pending tail (its chunks become no-ops) */
-let token = 0
-let settled: Promise<void> = Promise.resolve()
-/** clears the loading flag / resolves settled when a load is cancelled mid-stream */
-let cancelPending: (() => void) | null = null
-
-/** Resolves when the streaming tail has fully landed (immediately when none is pending). */
-export function waitForFullContent(): Promise<void> {
-  return settled
+interface StreamState {
+  token: number
+  settled: Promise<void>
+  cancelPending: (() => void) | null
 }
-
-/** true while a phased open still has tail chunks to append */
-export function isPhasedContentPending(): boolean {
-  return cancelPending !== null
+const legacyOwner = {}
+const streams = new WeakMap<object, StreamState>()
+const pendingStreams = new Set<StreamState>()
+function streamFor(owner: object = legacyOwner): StreamState {
+  let state = streams.get(owner)
+  if (!state) {
+    state = { token: 0, settled: Promise.resolve(), cancelPending: null }
+    streams.set(owner, state)
+  }
+  return state
 }
-
-/** Any full content replacement outside the phased path must drop a pending tail. */
-export function cancelPhasedContent(): void {
-  token++
-  cancelPending?.()
-  cancelPending = null
+/** Resolves the owning stream, or every active stream for legacy callers. */
+export function waitForFullContent(owner?: object): Promise<void> {
+  if (owner) return streamFor(owner).settled
+  return Promise.all([...pendingStreams].map((stream) => stream.settled)).then(() => {})
+}
+/** A legacy unscoped stream retains the original guard behavior. */
+export function isPhasedContentPending(owner?: object): boolean {
+  if (owner) return streamFor(owner).cancelPending !== null || streamFor().cancelPending !== null
+  return pendingStreams.size > 0
+}
+/** Any full replacement cancels only its owning stream. No owner cancels all. */
+export function cancelPhasedContent(owner?: object): void {
+  const targets = owner ? [streamFor(owner)] : [...pendingStreams, streamFor()]
+  for (const state of targets) {
+    state.token++
+    state.cancelPending?.()
+    state.cancelPending = null
+    pendingStreams.delete(state)
+  }
 }
 
 /**
@@ -98,18 +114,21 @@ export function setContentPhased(
   pmDoc: PmNode,
   schedule: (cb: () => void) => void = nextPaintedFrame,
 ): void {
-  cancelPhasedContent()
+  const owner = host.owner ?? legacyOwner
+  const stream = streamFor(owner)
+  cancelPhasedContent(owner)
   const content = pmDoc.content ?? []
-  const my = ++token
+  const my = ++stream.token
   if (content.length <= PHASED_MIN_BLOCKS) {
     host.setContent(pmDoc)
     return
   }
   host.setContent({ ...pmDoc, content: content.slice(0, PHASE1_BLOCKS) })
   let settle!: () => void
-  settled = new Promise<void>((resolve) => (settle = resolve))
+  stream.settled = new Promise<void>((resolve) => (settle = resolve))
   host.setLoading(true)
-  cancelPending = () => {
+  pendingStreams.add(stream)
+  stream.cancelPending = () => {
     host.setLoading(false)
     settle()
   }
@@ -119,19 +138,20 @@ export function setContentPhased(
   // pre-remount document back
   let remounted = false
   const finish = () => {
-    if (my !== token) return
+    if (my !== stream.token) return
     // still "pending" through the history reset: it re-creates the plugin
     // views, whose constructors would otherwise measure the whole document
     // once before the settled event asks for the same pass again
     if (!host.isDestroyed() && (remounted || !host.getDirty())) host.resetHistory()
-    cancelPending = null
+    stream.cancelPending = null
+    pendingStreams.delete(stream)
     host.setLoading(false)
     settle()
     if (typeof document !== 'undefined')
       document.dispatchEvent(new Event(PHASED_CONTENT_SETTLED_EVENT))
   }
   const appendChunk = () => {
-    if (my !== token) return
+    if (my !== stream.token) return
     if (host.isDestroyed()) return finish()
     const chunk = content.slice(index, index + PHASE_CHUNK_BLOCKS)
     index += chunk.length

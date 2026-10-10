@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/ja.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -92,6 +95,7 @@ export const ja = {
   appExportingPdf: 'PDF をエクスポートしています…',
   appExportingHtml: 'HTML をエクスポートしています…',
   appExportPdf: 'PDF のエクスポート',
+  appExportHtml: 'HTML のエクスポート…',
   appExportPdfFailed: 'PDF のエクスポートに失敗しました: {error}',
   appExportHtmlFailed: 'HTML のエクスポートに失敗しました: {error}',
   appPrintGroupFailed: 'ページ グループの印刷に失敗しました',
@@ -118,6 +122,8 @@ export const ja = {
   appExportImagesProgress: '{count} 枚の画像をエクスポート中…',
   appExportImagesDone: '{count} 枚の画像を {dir} にエクスポートしました',
   appExportImagesFailed: '画像のエクスポートに失敗しました：{error}',
+  appExportImagesCanceled: '画像のエクスポートをキャンセルしました',
+  appExportImages: 'ページを画像としてエクスポート…',
   appMixedExportOpening:
     '用紙サイズが混在する文書:ページ プレビューを開き、ページごとに結合してエクスポートしています…',
   // Comments
@@ -175,6 +181,9 @@ export const ja = {
   appProtectPwdOptional: '保護パスワード',
   appWrongPassword: 'パスワードが正しくありません',
   // Compare
+  appProtectFailed: '保護設定を更新できませんでした: {error}',
+  appPasswordFailed: 'パスワードを確認できませんでした: {error}',
+  appProtectPasswordUnavailable: 'この文書ではパスワードによる暗号化を利用できません。',
   appCompareFailed: '比較に失敗しました: {error}',
   appCompareResult: '比較結果',
   appCompareWithPrefix: '',
@@ -322,13 +331,13 @@ export const ja = {
   appTabClear: 'クリア',
   // AI settings
   appAiSettings: 'AI 設定',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: '確認中…',
   appLoggedIn: 'サインイン済み',
   appLoggedInEmail: 'サインイン済み:{email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'ブラウザーでのサインインを待っています…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'モデル',
   // Context menu
   appCut: '切り取り',
@@ -544,4 +553,35 @@ export const ja = {
   appUpdateStyleTip: '現在の選択範囲の書式でこのスタイルを更新します(styles.xml に書き戻し)',
   appNewStyleFromSelection: '選択範囲から新しいスタイルを作成',
   appStyleNamePlaceholder: 'スタイル名',
+  // Markdown block controls
+  appMdBlockStyle: 'ブロックスタイル',
+  appMdText: 'テキスト',
+  appMdCodeBlock: 'コードブロック',
+  appMdInlineCode: 'インラインコード',
+  appMdTaskList: 'タスクリスト',
+  appMdTaskToggle: 'タスクの状態を切り替え',
+  appMdDivider: '区切り線',
+  appMdSlashMenu: 'ブロックを挿入',
+  appMdNoResults: '一致するコマンドがありません',
+  appMdBlockActions: 'ドラッグして移動、またはブロック操作を開く',
+  appMdAddBelow: '下に追加',
+  appMdDuplicate: 'ブロックを複製',
+  appMdMoveUp: 'ブロックを上に移動',
+  appMdMoveDown: 'ブロックを下に移動',
+  appMdDelete: 'ブロックを削除',
+  appMdOpenUnsupported:
+    'この Markdown 文書には Docs で保持できない内容が含まれています。Code & Text で開いてください。',
+  appMdSaveUnsupported:
+    'この編集は Markdown として保存できません。編集を元に戻すか、Word 形式のコピーをエクスポートしてください。',
+  appMdImportWarning:
+    '一部の Markdown 内容はプレースホルダーとして表示されます。保存時には元のソースが保持されます。',
+  appDocsFormatOpenUnsupported: 'この文書形式を開けませんでした。詳細：{details}',
+  appDocsFormatSaveUnsupported: 'この文書は元の形式では保存できません。詳細：{details}',
+  appDocsFormatWarning: '形式変換に関する注記：{details}',
+  appDocsConverterUnavailable:
+    'この形式にはドキュメントコンバーターが必要ですが、このビルドでは利用できません。',
+  appDocsConverterDownload: 'ドキュメントコンバーターをダウンロードしています… {percent}',
+  appDocsConverterStart: 'ドキュメントコンバーターを起動しています…',
+  appDocsConverterConvert: 'ドキュメントを変換しています… {percent}',
+  appDocsConverterCancelled: 'ドキュメントの変換がキャンセルされました。',
 } satisfies Record<keyof typeof zh, string>

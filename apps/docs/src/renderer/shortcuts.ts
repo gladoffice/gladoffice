@@ -131,8 +131,8 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     keys: '⌃⇧M',
     win: 'Ctrl+Shift+M',
   },
-  { id: 'hanging-indent', group: 'para', labelKey: 'appScHangingIndent', keys: '⌘T' },
-  { id: 'hanging-indent-off', group: 'para', labelKey: 'appScHangingIndentOff', keys: '⇧⌘T' },
+  { id: 'hanging-indent', group: 'para', labelKey: 'appScHangingIndent', keys: '⌥⇧⌘]' },
+  { id: 'hanging-indent-off', group: 'para', labelKey: 'appScHangingIndentOff', keys: '⌥⇧⌘[' },
   // ⌘Q quits on macOS
   { id: 'clear-para', group: 'para', labelKey: 'appScClearPara', keys: '⌃Q', win: 'Ctrl+Q' },
   { id: 'style-normal', group: 'para', labelKey: 'ribbonStyleNormal', keys: '⌥⌘0' },

@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import type {
+  AgentEditQueuePort,
+  AgentHostPort,
+  AgentSurface,
+  AgentWriterPort,
+  Reply,
+} from './agent'
 export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
@@ -11,6 +18,12 @@ export interface OfficeFile {
 }
 
 export interface EditorContext {
+  /** Shell-minted mount identity; absence leaves the editor agent disabled. */
+  agentSessionId?: string
+  /** Optional explicit-action agent host; no saving or arbitrary platform access. */
+  agentHost?: AgentHostPort
+  /** Optional credential-free Docs writer channel to the trusted shell. */
+  agentWriter?: AgentWriterPort
   file?: OfficeFile
   platform: Platform
   /** The shell's UI language, one of the @gladoffice/i18n language codes. */
@@ -50,6 +63,8 @@ export interface ImportSummary {
   compat: Array<{ code: string; slide: number }>
   /** what the new Slides shows differently */
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
+  /** fonts the app cannot draw, shown in a similar font */
+  fonts?: string[]
 }
 
 /** Size, name and kind of a new blank design. */
@@ -60,8 +75,44 @@ export interface DesignBlank {
   kind?: 'deck' | 'site' | 'app' | 'design'
 }
 
+export interface EditorSaveOptions {
+  /** Recovery capture only; false or omission identifies a user save. */
+  background?: boolean
+  /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
+  format?: string
+}
+
+/** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */
+export interface SaveFormat {
+  /** e.g. 'docx' or 'md'; the shell's label is `saveFormat_<id>` */
+  id: string
+  /** extensions without the dot; the first names the saved file */
+  extensions: string[]
+  mimeType: string
+  /** what the chooser says before saving: macros removed, formatting lost, converted */
+  notice?: 'macros' | 'lossy' | 'converter'
+}
+
+/** A real editor mutation lock, never merely a revision snapshot or disabled UI. */
+export interface EditorOutputReservation {
+  /** Idempotently restore ordinary editing after an aborted output removal. */
+  release(): void
+  /** Host transport leases can acknowledge exact release; local editor locks need not. */
+  releaseConfirmed?(): Promise<boolean>
+}
+
 export interface EditorHandle {
-  save(): Promise<OfficeFile>
+  /** Quiesce and block every mutation/replacement/save authority until release/disposal. */
+  reserveAgentOutput?(): Promise<Reply<EditorOutputReservation>>
+  /** Optional, guarded editor operations for the shared explicit-action agent. */
+  agent?: AgentSurface
+  /** The editor's batch edit queue for the shared agent panel (Docs). */
+  readonly agentQueue?: AgentEditQueuePort
+  /** Drop one captured agent selection the shell no longer holds; unknown IDs are ignored. */
+  releaseAgentSelection?(selectionId: string): void
+  save(options?: EditorSaveOptions): Promise<OfficeFile>
+  /** The formats Save As offers, the current one included; omitted = only the current one. */
+  saveFormats?(): SaveFormat[]
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
   dispose(): void
@@ -78,6 +129,11 @@ export interface OpenOptions {
 }
 export interface SaveOptions {
   saveAs?: boolean
+  /**
+   * The chosen format's extensions: the picker offers only these, and a picked name
+   * with another extension is rejected before anything is written.
+   */
+  extensions?: string[]
 }
 export interface SaveResult {
   file: OfficeFile

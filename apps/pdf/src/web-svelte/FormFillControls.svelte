@@ -1,0 +1,121 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import type { StaticFormMark } from '@/app/forms/static-form-marks';
+  let {
+    labels,
+    current,
+    total,
+    canNavigate,
+    canFinish,
+    canMark,
+    busy = false,
+    onPrevious,
+    onNext,
+    onFinish,
+    onMark,
+  }: {
+    labels: {
+      group: string;
+      previous: string;
+      next: string;
+      finish: string;
+      progress: string;
+      check: string;
+      cross: string;
+    };
+    current: number;
+    total: number;
+    canNavigate: boolean;
+    canFinish: boolean;
+    canMark: boolean;
+    busy?: boolean;
+    onPrevious(): void;
+    onNext(): void;
+    onFinish(): void;
+    onMark(kind: StaticFormMark): void;
+  } = $props();
+</script>
+
+<div class="form-controls" role="group" aria-label={labels.group} data-testid="form-fill-controls">
+  <button
+    type="button"
+    onpointerdown={(event) => {
+      if (event.button === 0) event.preventDefault();
+    }}
+    data-testid="forms-previous"
+    disabled={busy || !canNavigate || total === 0}
+    onclick={onPrevious}>{labels.previous}</button
+  >
+  <span role="status" aria-live="polite" data-current={current} data-total={total}
+    >{labels.progress}</span
+  >
+  <button
+    type="button"
+    onpointerdown={(event) => {
+      if (event.button === 0) event.preventDefault();
+    }}
+    data-testid="forms-next"
+    disabled={busy || !canNavigate || total === 0}
+    onclick={onNext}>{labels.next}</button
+  >
+  <button type="button" data-testid="forms-finish" disabled={busy || !canFinish} onclick={onFinish}
+    >{labels.finish}</button
+  >
+  <button
+    type="button"
+    onpointerdown={(event) => {
+      if (event.button === 0) event.preventDefault();
+    }}
+    data-testid="forms-check"
+    disabled={busy || !canMark}
+    onclick={() => onMark('check')}><span aria-hidden="true">✓</span> {labels.check}</button
+  >
+  <button
+    type="button"
+    onpointerdown={(event) => {
+      if (event.button === 0) event.preventDefault();
+    }}
+    data-testid="forms-cross"
+    disabled={busy || !canMark}
+    onclick={() => onMark('cross')}><span aria-hidden="true">✗</span> {labels.cross}</button
+  >
+</div>
+
+<style>
+  .form-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    padding: var(--space-2);
+    color: var(--text);
+    background: var(--surface);
+    font: var(--text-sm) var(--font-ui);
+  }
+  button {
+    min-height: var(--control-height);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-2);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    background: var(--hover);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--color-border-brand);
+    outline-offset: 2px;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  [role='status'] {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

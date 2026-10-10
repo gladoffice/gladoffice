@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { Fill, GradientFill } from '../types'
+import { mixColors } from './color'
 
 export function isGradient(fill: Fill): fill is GradientFill {
   return typeof fill === 'object' && fill !== null && 'stops' in fill
@@ -38,3 +39,38 @@ export function gradientSvgCoords(angleDeg: number) {
     y2: `${(0.5 + y / 2) * 100}%`,
   }
 }
+
+/** PowerPoint's gradient variations: the four directions as CSS angles */
+export const VARIATION_DIRECTIONS = { down: 180, right: 90, up: 0, left: 270 } as const
+
+/**
+ * A Light or Dark Variation of `color` (PowerPoint's fill menu): light runs from a 60 %
+ * tint to the colour, dark from the colour to a 50 % shade, in one of four directions.
+ */
+export function gradientVariation(
+  color: string,
+  tone: 'light' | 'dark',
+  direction: keyof typeof VARIATION_DIRECTIONS,
+): GradientFill {
+  const base = mixColors(color, color, 0)
+  const stops =
+    tone === 'light'
+      ? [mixColors(base, '#ffffff', 0.6), base]
+      : [base, mixColors(base, '#000000', 0.5)]
+  return {
+    type: 'linear',
+    angle: VARIATION_DIRECTIONS[direction],
+    stops: stops.map((c, i) => ({ color: c, offset: i })),
+  }
+}
+
+/**
+ * A top bevel as a lighting gradient (approx): a band round the edge, its width the
+ * bevel's, lit from the top left and shaded to the bottom right.
+ */
+export const BEVEL_LIGHT = [
+  { offset: 0, color: '#ffffff', opacity: 0.65 },
+  { offset: 0.45, color: '#ffffff', opacity: 0 },
+  { offset: 0.55, color: '#000000', opacity: 0 },
+  { offset: 1, color: '#000000', opacity: 0.4 },
+]

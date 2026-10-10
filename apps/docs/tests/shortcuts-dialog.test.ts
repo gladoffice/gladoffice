@@ -1,35 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: test shortcuts directly in the Svelte dialog.
 /**
  * The Keyboard Shortcuts sheet: renders the registry grouped,
  * filters as you type, and closes on Escape / backdrop like the other modals.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { createElement, act } from 'react'
-import { createRoot } from 'react-dom/client'
-import { ShortcutsDialog } from '../src/renderer/components/ShortcutsDialog'
+import ShortcutsDialog from '../src/web-svelte/Shortcuts.svelte'
+import { act, render as mountSvelte } from './helpers/native-test-ui'
 import { SHORTCUTS } from '../src/renderer/shortcuts'
-import { t } from '../src/renderer/i18n/locale'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+const t = (key: Parameters<typeof translate>[1]) => translate('en', key)
 
 function render(onClose = () => {}) {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(createElement(ShortcutsDialog, { onClose })))
+  const { container, unmount } = mountSvelte(ShortcutsDialog, { onClose, lang: 'en' })
   return {
     container,
     rows: () => [...container.querySelectorAll('.sc-row')],
     type: (value: string) => {
       const input = container.querySelector<HTMLInputElement>('.sc-filter')!
-      // React tracks the value node, so assigning .value directly is invisible to onChange
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
       act(() => {
         setter.call(input, value)
         input.dispatchEvent(new Event('input', { bubbles: true }))
       })
     },
-    unmount: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
+    unmount,
   }
 }
 
@@ -61,9 +56,11 @@ describe('ShortcutsDialog', () => {
     const view = render(onClose)
     const backdrop = view.container.querySelector<HTMLElement>('.modal-backdrop')!
     act(() => {
-      backdrop.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-      )
+      view.container
+        .querySelector<HTMLElement>('[role=dialog]')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        )
     })
     expect(onClose).toHaveBeenCalledTimes(1)
     act(() => {

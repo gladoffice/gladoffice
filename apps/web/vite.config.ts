@@ -14,7 +14,8 @@ import {
 import { resolve, dirname, relative, isAbsolute } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
-import { defineConfig, type Plugin, type Alias } from 'vite'
+import { defineConfig, mergeConfig, type Plugin, type Alias } from 'vite'
+import { lowMemoryBuildProfile } from './config/low-memory-profile'
 import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
@@ -453,6 +454,18 @@ function staticOutput(): Plugin {
       console.log(
         `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
       )
+      // The office-format converter (tools/lo-wasm/package.mjs output), when given: copied
+      // last, so it is not precached for offline use, not hashed into the build version
+      // and not measured (hundreds of MB, loaded only when a legacy file is opened).
+      const convert = process.env.GLADOFFICE_CONVERT_DIR
+      if (convert) {
+        if (!existsSync(resolve(convert, 'manifest.json')))
+          throw new Error(`GLADOFFICE_CONVERT_DIR has no manifest.json: ${convert}`)
+        cpSync(convert, resolve(outDir, 'convert'), {
+          recursive: true,
+          filter: (path) => !/[/\\]\.[^/\\]+$/.test(path),
+        })
+      }
     },
   }
 }
@@ -531,36 +544,41 @@ self.addEventListener('fetch', event => {
 `
 }
 
-export default defineConfig({
-  root: appRoot,
-  base: './',
-  publicDir: resolve(appRoot, 'public'),
-  plugins: [
-    svelte(),
-    ...gladofficePdf(),
-    webBoundary(),
-    staticOutput(),
-    productionPreviewHeaders(),
-    retireServiceWorkerInDev(),
-  ],
-  resolve: {
-    alias: workspaceAliases(),
-    conditions: ['browser', 'module', 'import', 'default', 'development|production'],
-  },
-  esbuild: { jsx: 'automatic' },
-  optimizeDeps: { include: ['buffer'] },
-  worker: { format: 'es', plugins: () => [pdfResolve(), webBoundary(), captureWorkerGraph()] },
-  build: {
-    outDir,
-    emptyOutDir: true,
-    target: ['es2022', 'chrome120', 'firefox120', 'safari17'],
-    assetsInlineLimit: 0,
-    sourcemap: false,
-    manifest: true,
-    rollupOptions: {
-      input: { home: resolve(appRoot, 'index.html'), editor: resolve(appRoot, 'editor.html') },
+export default defineConfig(({ command }) =>
+  mergeConfig(
+    {
+      root: appRoot,
+      base: './',
+      publicDir: resolve(appRoot, 'public'),
+      plugins: [
+        svelte(),
+        ...gladofficePdf(),
+        webBoundary(),
+        staticOutput(),
+        productionPreviewHeaders(),
+        retireServiceWorkerInDev(),
+      ],
+      resolve: {
+        alias: workspaceAliases(),
+        conditions: ['browser', 'module', 'import', 'default', 'development|production'],
+      },
+      esbuild: { jsx: 'automatic' },
+      optimizeDeps: { include: ['buffer'] },
+      worker: { format: 'es', plugins: () => [pdfResolve(), webBoundary(), captureWorkerGraph()] },
+      build: {
+        outDir,
+        emptyOutDir: true,
+        target: ['es2022', 'chrome120', 'firefox120', 'safari17'],
+        assetsInlineLimit: 0,
+        sourcemap: false,
+        manifest: true,
+        rollupOptions: {
+          input: { home: resolve(appRoot, 'index.html'), editor: resolve(appRoot, 'editor.html') },
+        },
+      },
+      server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },
+      preview: { host: '127.0.0.1', port: 4173, strictPort: true },
     },
-  },
-  server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },
-  preview: { host: '127.0.0.1', port: 4173, strictPort: true },
-})
+    lowMemoryBuildProfile(repoRoot, command),
+  ),
+)

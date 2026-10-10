@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Afdrukken…",
-    "properties": "Eigenschappen…"
+    "properties": "Eigenschappen…",
+    "cjkRegion": "CJK-tekenvormen",
+    "cjkAuto": "Automatisch",
+    "cjkSC": "Vereenvoudigd Chinees",
+    "cjkTC": "Traditioneel Chinees",
+    "cjkJP": "Japans"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Bladwijzers",
       "links": "Koppelingen",
       "attachments": "Bijlagen",
-      "compress": "Comprimeren"
+      "compress": "Comprimeren",
+      "reverse": "Paginavolgorde omkeren",
+      "pageSize": "Aan papierformaat aanpassen",
+      "nup": "Meerdere pagina’s per vel",
+      "splitGrid": "In raster splitsen"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normaal (150 dpi)",
       "high": "Hoog (300 dpi)",
       "hint": "De pagina’s worden als afbeeldingen weergegeven en doorgegeven aan het afdrukvenster van het systeem.",
-      "submit": "Afdrukken…"
+      "submit": "Afdrukken…",
+      "permissionDenied": "Dit document staat afdrukken niet toe.",
+      "highQualityDenied": "Dit document staat alleen afdrukken met een resolutie van 150 DPI of lager toe."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Antwoord schrijven…",
     "delete": "Verwijderen",
     "author": "Auteur",
-    "contents": "Opmerking"
+    "contents": "Opmerking",
+    "marginLabel": "Opmerkingen bij de pagina",
+    "edit": "Opmerking bewerken",
+    "saveFailed": "De opmerking kan niet worden opgeslagen. Uw concept staat nog hier.",
+    "unnamedThread": "Deze geïmporteerde opmerking heeft geen blijvende ID. U kunt deze hier lezen."
   },
   "find": {
     "placeholder": "Zoeken in document…",
@@ -619,7 +634,10 @@
     "clear": "Wissen",
     "saved": "Opgeslagen handtekeningen",
     "use": "Deze handtekening gebruiken",
-    "place": "Handtekening plaatsen"
+    "place": "Handtekening plaatsen",
+    "blackAndWhite": "Zwart-wit",
+    "fillField": "Visuele handtekening toevoegen",
+    "visualHint": "Dit plaatst een zichtbare markering in het veld. Het PDF-bestand wordt niet digitaal ondertekend."
   },
   "forms": {
     "signatureHint": "Sleep om een leeg handtekeningveld te plaatsen; onderteken het met Beveiligen ▸ Ondertekenen.",
@@ -641,6 +659,24 @@
     "none": "geen",
     "delete": "Veld verwijderen",
     "imported": "{{count}} veld(en) ingevuld",
+    "fill": {
+      "group": "Formulier invullen",
+      "previous": "Vorig veld",
+      "next": "Volgend veld",
+      "finish": "Invullen voltooien",
+      "progress": "{{current}} / {{total}}",
+      "check": "Vinkje",
+      "cross": "Kruisje",
+      "complete": "Alle verplichte velden zijn ingevuld.",
+      "missing_one": "Vul {{count}} verplicht veld in.",
+      "missing_other": "Vul {{count}} verplichte velden in.",
+      "missing_zero": "Vul {{count}} verplichte velden in.",
+      "missing_two": "Vul {{count}} verplichte velden in.",
+      "missing_few": "Vul {{count}} verplichte velden in.",
+      "missing_many": "Vul {{count}} verplichte velden in.",
+      "rejected": "De veldwaarde is niet geaccepteerd. Corrigeer deze voordat u het invullen voltooit.",
+      "unavailable": "Dit formulier kan momenteel niet worden ingevuld."
+    },
     "scripts": {
       "hint": "De berekenings- en validatiescripts van dit formulier uitvoeren. Ze draaien in een geïsoleerde sandbox met tijd- en geheugenlimieten, en alleen zolang dit is ingeschakeld.",
       "none": "Dit document bevat geen berekenings- of validatiescripts.",
@@ -651,6 +687,13 @@
       "rangeMin": "De waarde moet groter dan of gelijk aan {{min}} zijn.",
       "rangeMax": "De waarde moet kleiner dan of gelijk aan {{max}} zijn.",
       "error": "Formulierscriptfout in veld “{{field}}”: {{message}}"
+    },
+    "xfa": {
+      "title": "XFA-formulier",
+      "openMessage": "Dit PDF-bestand bevat een XFA-formulier. GladOffice ondersteunt alleen AcroForm-velden; XFA-velden worden mogelijk niet correct weergegeven of werken mogelijk niet goed.",
+      "saveTitle": "Dit XFA-formulier opslaan?",
+      "saveMessage": "Bij het opslaan van dit PDF-bestand kunnen XFA-formuliergegevens verloren gaan. Bewaar een kopie van het oorspronkelijke bestand voordat u doorgaat.",
+      "continueSave": "Toch opslaan"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Pagina {{page}} van {{total}}",
     "scannedNotice": "De meeste pagina’s zijn gescande afbeeldingen en blijven afbeeldingen in het nieuwe bestand. Voer eerst OCR uit om bewerkbare tekst te krijgen.",
     "noImages": "Geen afbeeldingen gevonden"
+  },
+  "imageTools": {
+    "crop": "Afbeelding bijsnijden",
+    "cutout": "Achtergrond verwijderen",
+    "opacity": "Dekking van afbeelding",
+    "cropHint": "Sleep de bijsnijdgrepen of gebruik de pijltoetsen. Enter past toe; Escape annuleert.",
+    "preview": "Afbeeldingsvoorbeeld",
+    "cropSelection": "Bijsnijdgebied",
+    "topLeft": "Bijsnijdgreep linksboven",
+    "topRight": "Bijsnijdgreep rechtsboven",
+    "bottomLeft": "Bijsnijdgreep linksonder",
+    "bottomRight": "Bijsnijdgreep rechtsonder",
+    "tolerance": "Tolerantie",
+    "opacityValue": "Dekking",
+    "unavailable": "De afbeelding kan niet meer worden bewerkt. Selecteer deze opnieuw en probeer het nogmaals."
+  },
+  "pageTools": {
+    "paperHint": "Pas alle {{count}} pagina’s aan het gekozen papierformaat aan.",
+    "nupHint": "Plaats alle {{count}} pagina’s op nieuwe vellen.",
+    "perSheet": "Pagina’s per vel",
+    "direction": "Paginavolgorde",
+    "horizontal": "Horizontaal",
+    "vertical": "Verticaal",
+    "separator": "Scheidingslijnen tonen",
+    "countError": "Voer een geheel getal van 2 tot 16 in.",
+    "gridHint": "Verdeel elk van de {{count}} pagina’s in een raster.",
+    "perPage": "Pagina’s per bronpagina",
+    "splitCount": "1 naar {{count}}",
+    "openResult": "Resultaat openen",
+    "preview": "Voorbeeld van indeling",
+    "orientation": "Afdrukstand",
+    "portrait": "Staand",
+    "landscape": "Liggend",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "In het resultaat worden formuliervelden pagina-inhoud. Het bronbestand behoudt de bewerkbare velden."
+  },
+  "view": {
+    "resizeSidebar": "Formaat van zijbalk wijzigen",
+    "night": "Nachtweergave",
+    "collapseRibbon": "Lint samenvouwen",
+    "expandRibbon": "Lint uitvouwen",
+    "facingPages": "Pagina’s naast elkaar",
+    "headingOutline": "Koppen"
   }
 }

@@ -18,10 +18,16 @@
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { alignText, indentText, toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu, openTextMenu } from './contextMenu'
+  import { withDefaultShape } from '../actions'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
+  import { shapeSize } from '../actions'
+  import { clickedBox, drawnBox } from './drawShape'
+  import { inkShape, touchesInk, type Pen } from '../../utils/ink'
   import CropOverlay from './CropOverlay.svelte'
+  import PointsOverlay from './PointsOverlay.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
+  import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
@@ -40,6 +46,10 @@
 
   let node = $state<HTMLDivElement>()
   let marquee = $state<Rect | null>(null)
+  /** the marquee is the outline of a shape being drawn */
+  let drawing = $state(false)
+  /** the stroke being drawn with a pen, in screen px */
+  let inking = $state<{ points: string; pen: Pen } | null>(null)
   let hoverId = $state<string | null>(null)
   /** placeholder image under an in-progress image drag — the drop fills it */
   let dropTargetId = $state<string | null>(null)
@@ -88,6 +98,18 @@
       return s && s.id === editor.editingTextId ? s : null
     },
     onTextHeight: (id, height) => editor.updateElements([id], { height }, { noHistory: true }),
+    onTextFit: (id, fit) =>
+      editor.updateElements(
+        [id],
+        (el) => {
+          if (el.type !== 'text') return
+          if (fit.fontScale < 1) el.fontScale = fit.fontScale
+          else delete el.fontScale
+          if (fit.lnSpcReduction) el.lnSpcReduction = fit.lnSpcReduction
+          else delete el.lnSpcReduction
+        },
+        { noHistory: true },
+      ),
     onImageAspect: (id, aspect) =>
       editor.updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
         noHistory: true,
@@ -240,11 +262,29 @@
           }
         }
         if (rects.length) startBox = unionRects(rects)
+        // a connector moved without the elements it joins lets go of them (PowerPoint)
+        const moving = new Set(ids)
+        const lets = (end?: { id: string }) => !!end && !moving.has(end.id)
+        const loose = ids.filter((id) => {
+          const el = findElement(pg, id)
+          return el?.type === 'line' && (lets(el.connector?.start) || lets(el.connector?.end))
+        })
+        if (loose.length)
+          editor.updateElements(
+            loose,
+            (d) => {
+              if (d.type !== 'line' || !d.connector) return
+              if (lets(d.connector.start)) delete d.connector.start
+              if (lets(d.connector.end)) delete d.connector.end
+            },
+            { transient: true },
+          )
         snapCandidates = collectSnapCandidates(
           pg,
           editor.doc.width,
           pageHeight(editor.doc, pg),
           new Set(ids),
+          ui.guides ? editor.doc.guides : [],
         )
       },
       onMove: (dx, dy, ev) => {
@@ -304,6 +344,65 @@
         editor.select([...new Set([...baseSelection, ...hit])])
       },
       onEnd: () => (marquee = null),
+    })
+  }
+
+  /** Insert › Shapes, armed: the drag draws the shape (a click places the default size) */
+  const beginDraw = (e: PointerEvent, shapeId: string) => {
+    const start = toPagePoint(e.clientX, e.clientY)
+    const from = { x: e.clientX, y: e.clientY }
+    startDrag(e, {
+      onMove: (_dx, _dy, ev) => {
+        const box = drawnBox(from, { x: ev.clientX, y: ev.clientY }, ev.shiftKey)
+        marquee = box
+        drawing = true
+      },
+      onEnd: (moved, ev) => {
+        marquee = null
+        drawing = false
+        ui.drawShape = null
+        const box = moved
+          ? drawnBox(start, toPagePoint(ev.clientX, ev.clientY), ev.shiftKey)
+          : clickedBox(start, shapeSize())
+        editor.addElements([withDefaultShape(createShape({ shapeId, ...box }))])
+      },
+    })
+  }
+
+  /** Draw tab: the pen's stroke becomes an ink shape when it lifts */
+  const beginInk = (e: PointerEvent, pen: Pen) => {
+    const points = [toPagePoint(e.clientX, e.clientY)]
+    const screen = [`${e.clientX},${e.clientY}`]
+    inking = { points: screen.join(' '), pen }
+    startDrag(e, {
+      threshold: 0,
+      onMove: (_dx, _dy, ev) => {
+        points.push(toPagePoint(ev.clientX, ev.clientY))
+        screen.push(`${ev.clientX},${ev.clientY}`)
+        inking = { points: screen.join(' '), pen }
+      },
+      onEnd: () => {
+        inking = null
+        editor.addElements([createShape(inkShape(points, pen))], { select: false })
+      },
+    })
+  }
+
+  /** Draw tab: the eraser removes the ink strokes it passes over (one undo step) */
+  const beginErase = (e: PointerEvent) => {
+    editor.beginGesture()
+    const erase = (clientX: number, clientY: number) => {
+      const at = toPagePoint(clientX, clientY)
+      const hit = editor.page.elements
+        .filter((el) => el.type === 'shape' && touchesInk(el, at, 8 / editor.zoom))
+        .map((el) => el.id)
+      if (hit.length) editor.deleteElements(hit)
+    }
+    erase(e.clientX, e.clientY)
+    startDrag(e, {
+      threshold: 0,
+      onMove: (_dx, _dy, ev) => erase(ev.clientX, ev.clientY),
+      onEnd: () => editor.endGesture(),
     })
   }
 
@@ -404,6 +503,15 @@
   }
 
   const onPointerDown = (e: PointerEvent) => {
+    // a pen draws with any pointer, a finger included
+    if (ui.pen && e.button === 0 && e.isPrimary) {
+      e.preventDefault()
+      if (editor.editingTextId) editor.stopTextEdit()
+      editor.clearSelection()
+      if (ui.pen === 'eraser') beginErase(e)
+      else beginInk(e, ui.pen)
+      return
+    }
     if (trackTouch(e)) return
     if (e.button === 2) return // context menu handles right clicks
     if (e.button === 1 || (e.button === 0 && spaceDown)) {
@@ -412,6 +520,12 @@
       return
     }
     if (e.button !== 0) return
+    if (ui.drawShape) {
+      e.preventDefault()
+      if (editor.editingTextId) editor.stopTextEdit()
+      beginDraw(e, ui.drawShape)
+      return
+    }
 
     const raw = targetOf(e)
     // commit any text edit session when clicking elsewhere
@@ -419,6 +533,10 @@
     if (editor.croppingId && raw !== editor.croppingId) {
       editor.stopCrop()
       return
+    }
+    if (editor.pointsId) {
+      editor.stopEditPoints()
+      if (raw === null) return
     }
 
     if (!raw) {
@@ -466,6 +584,10 @@
       const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
       const [row, col] = (at ?? '0:0').split(':').map(Number)
       editor.startTextEdit(cellId(el.id, row!, col!))
+    } else if (el.type === 'image' && el.equation !== undefined) {
+      // an equation edits its formula
+      editor.select([el.id])
+      ui.dialog = 'equation'
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
     else if (el.type === 'group' && topLevelAncestorId(editor.page, raw) === el.id) {
@@ -506,7 +628,9 @@
         const data = JSON.parse(payload)
         if (data.kind === 'shape') {
           editor.addElements([
-            createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+            withDefaultShape(
+              createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+            ),
           ])
         } else if (data.kind === 'text') {
           editor.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
@@ -621,7 +745,15 @@
   role="application"
   tabindex="-1"
   class="oab-viewport"
-  style:cursor={panning ? 'grabbing' : spaceDown ? 'grab' : ui.painter ? 'copy' : undefined}
+  style:cursor={panning
+    ? 'grabbing'
+    : spaceDown
+      ? 'grab'
+      : ui.painter
+        ? 'copy'
+        : ui.drawShape || ui.pen
+          ? 'crosshair'
+          : undefined}
   onpointerdown={onPointerDown}
   oncontextmenu={onContextMenu}
   ondblclick={onDoubleClick}
@@ -653,6 +785,7 @@
       />
     </div>
     <GridAndRuler height={currentHeight} />
+    <GuidesLayer height={currentHeight} />
     <CommentBadges />
     {#if page.elements.length === 0}
       <div
@@ -715,11 +848,26 @@
 
   <SelectionLayer {toPagePoint} />
   <CropOverlay />
+  <PointsOverlay />
   <PlaceholderUpload />
 
+  {#if inking}
+    <svg class="oab-ink-preview" data-ink-preview aria-hidden="true">
+      <polyline
+        points={inking.points}
+        fill="none"
+        stroke={inking.pen.color}
+        stroke-width={inking.pen.width * editor.zoom}
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity={inking.pen.kind === 'highlighter' ? 0.45 : 1}
+      />
+    </svg>
+  {/if}
   {#if marquee}
     <div
       class="oab-marquee"
+      data-drawing={drawing || undefined}
       style:position="fixed"
       style:left="{marquee.x}px"
       style:top="{marquee.y}px"

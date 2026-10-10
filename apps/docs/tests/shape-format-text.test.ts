@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
 /**
  * The Shape Format tab's Text group.
  *
@@ -9,21 +9,32 @@
  * click into the text — without both, changing the weight or color of text in a
  * shape means a trip back to the Home tab.
  */
-import { describe, expect, it } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { parseDocx, saveDocx, type TextboxDisplay } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { Ribbon } from '../src/renderer/components/Ribbon'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
-import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
+import { insertShapeAt } from '../src/renderer/insert-actions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { t } from '../src/renderer/i18n/locale'
-import { ribbonProps } from './helpers/ribbon-props'
+import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+import {
+  mountNativeRibbon,
+  stubRibbonResizeObserver,
+  type NativeRibbon,
+} from './helpers/native-ribbon'
+
+const ribbons: NativeRibbon[] = []
+const editors: Editor[] = []
+beforeEach(stubRibbonResizeObserver)
+afterEach(() => {
+  for (const ribbon of ribbons.splice(0)) ribbon.dispose()
+  for (const editor of editors.splice(0)) if (!editor.isDestroyed) editor.destroy()
+  vi.unstubAllGlobals()
+})
 
 async function openBlankDoc() {
   const source = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Body text</w:t></w:r></w:p>' })
@@ -33,6 +44,7 @@ async function openBlankDoc() {
     extensions: editorExtensions,
     content: blocksToPmDoc(parsed.blocks) as never,
   })
+  editors.push(editor)
   return { editor, parsed, source }
 }
 
@@ -66,18 +78,14 @@ const boxOf = (editor: Editor, pos: number): TextboxDisplay =>
 const runsOf = (editor: Editor, pos: number) => boxOf(editor, pos).paras.flatMap((p) => p.runs)
 
 function mountRibbon(editor: Editor) {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  const render = () =>
-    act(() => root.render(createElement(Ribbon, ribbonProps(editor, computeFormatState(editor)))))
-  render()
-  return { container, root, render }
+  const ribbon = mountNativeRibbon(editor, 'en')
+  ribbons.push(ribbon)
+  return ribbon
 }
 
 /** buttons are addressed by their tooltip so the test does not pin a locale */
-const tipped = (container: HTMLElement, key: Parameters<typeof t>[0]): HTMLButtonElement =>
-  container.querySelector(`.ribbon-body [data-tip="${t(key)}"]`) as HTMLButtonElement
+const tipped = (container: HTMLElement, key: StringKey): HTMLButtonElement =>
+  container.querySelector(`.ribbon-body [data-tip="${translate('en', key)}"]`) as HTMLButtonElement
 
 describe('what the ribbon reads off a selected shape', () => {
   it('reports the formatting only while every run agrees', async () => {
@@ -126,9 +134,9 @@ describe('the Text group', () => {
       { runs: [{ text: 'first ' }, { text: 'second', italic: true }] },
       { runs: [{ text: 'third' }] },
     ])
-    const { container, root, render } = mountRibbon(editor)
+    const { container, dispose, render } = mountRibbon(editor)
 
-    act(() => tipped(container, 'ribbonBoldTip').click())
+    flushSync(() => tipped(container, 'ribbonBoldTip').click())
 
     expect(runsOf(editor, pos)).toHaveLength(3)
     expect(runsOf(editor, pos).every((r) => r.bold === true)).toBe(true)
@@ -138,10 +146,10 @@ describe('the Text group', () => {
     expect(tipped(container, 'ribbonBoldTip').className).toContain('active')
 
     // pressing again clears the flag rather than storing an explicit "off"
-    act(() => tipped(container, 'ribbonBoldTip').click())
+    flushSync(() => tipped(container, 'ribbonBoldTip').click())
     expect(runsOf(editor, pos).some((r) => 'bold' in r)).toBe(false)
 
-    act(() => root.unmount())
+    dispose()
     editor.destroy()
   })
 
@@ -159,15 +167,15 @@ describe('the Text group', () => {
         textboxes: [first, { ...first, paras: [{ runs: [{ text: 'sibling' }] }] }],
       }),
     )
-    const { container, root } = mountRibbon(editor)
+    const { container, dispose } = mountRibbon(editor)
 
-    act(() => tipped(container, 'ribbonBoldTip').click())
+    flushSync(() => tipped(container, 'ribbonBoldTip').click())
 
     const boxes = editor.state.doc.nodeAt(pos)!.attrs.textboxes as TextboxDisplay[]
     expect(boxes[0].paras[0].runs[0].bold).toBe(true)
     expect(boxes[1].paras[0].runs[0].bold).toBeUndefined()
 
-    act(() => root.unmount())
+    dispose()
     editor.destroy()
   })
 
@@ -177,19 +185,19 @@ describe('the Text group', () => {
       { runs: [{ text: 'one' }] },
       { runs: [{ text: 'two' }], align: 'left' },
     ])
-    const { container, root } = mountRibbon(editor)
+    const { container, dispose } = mountRibbon(editor)
 
-    act(() => tipped(container, 'ribbonAlignRightTip').click())
+    flushSync(() => tipped(container, 'ribbonAlignRightTip').click())
     expect(boxOf(editor, pos).paras.map((p) => p.align)).toEqual(['right', 'right'])
 
-    act(() => root.unmount())
+    dispose()
     editor.destroy()
   })
 
   it('stays on screen while the text inside the shape is being edited', async () => {
     const { editor } = await openBlankDoc()
     selectShapeWithText(editor, [{ runs: [{ text: 'typing here' }] }])
-    const { container, root, render } = mountRibbon(editor)
+    const { container, dispose, render } = mountRibbon(editor)
     expect(tipped(container, 'ribbonBoldTip')).not.toBeNull()
 
     // double-clicking in focuses a sub-editor while the shape stays selected in
@@ -209,7 +217,7 @@ describe('the Text group', () => {
       sub.destroy()
     }
 
-    act(() => root.unmount())
+    dispose()
     editor.destroy()
   })
 })
@@ -218,9 +226,9 @@ describe('a shape formatted this way', () => {
   it('carries the bold into the saved file', async () => {
     const { editor, parsed } = await openBlankDoc()
     selectShapeWithText(editor, [{ runs: [{ text: 'Heading in a box' }] }])
-    const { container, root } = mountRibbon(editor)
-    act(() => tipped(container, 'ribbonBoldTip').click())
-    act(() => root.unmount())
+    const { container, dispose } = mountRibbon(editor)
+    flushSync(() => tipped(container, 'ribbonBoldTip').click())
+    dispose()
 
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     const saved = await saveDocx(parsed, plan.saveBlocks)

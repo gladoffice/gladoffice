@@ -3,11 +3,17 @@
  * itself: the fallback font programs and the CJK region.
  */
 
+export interface FontProgramCache {
+  get(url: string): Promise<Uint8Array | undefined>;
+  put(url: string, bytes: Uint8Array): Promise<void>;
+  delete(url: string): Promise<void>;
+}
+
 export interface FallbackFontSource {
   bytes?: Uint8Array;
   url?: string;
   /** Persist downloaded font programs for subsequent offline sessions. */
-  cache?: boolean;
+  cache?: FontProgramCache;
   sha256?: string;
 }
 

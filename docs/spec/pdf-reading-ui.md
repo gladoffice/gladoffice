@@ -1,0 +1,174 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PDF reading controls and generated outline
+
+Reading controls use the PDF-local Svelte bridge and explicit current props.
+They affect viewing preferences only; document bytes, print rendering and undo
+history retain their existing authorities.
+
+## Sidebar and display
+
+The sidebar keeps the existing panel contents and gains a focusable vertical
+separator. Pointer drag and arrow keys resize it; Home and End choose its bounds.
+Escape or pointer cancellation restores the drag's starting width. Bounds are
+120–320 CSS pixels, with a maximum of 40% of the viewport; on a very narrow
+viewport the maximum also lowers the minimum. Persisted values and storage errors
+are handled defensively. Closing the panel removes its pointer listeners.
+
+Below 640px, the Bookmarks toolbar wraps its existing six actions inside the
+resized sidebar instead of clipping the rightmost controls at 128px width.
+Disabled/enabled states, native button focus, authored bookmarks and generated
+outline behavior remain unchanged. Desktop keeps the existing single-row toolbar.
+
+Night display inverts and hue-rotates the page canvas independently of the shell
+theme. It does not modify PDF objects, export pixels, print pixels or form data.
+The ribbon has a separate collapse control, and clicking the active tab toggles
+its body. The body stays mounted while collapsed so command state survives;
+choosing another tab expands it, including contextual Edit commands.
+
+The tab strip scrolls horizontally inside its own bounded viewport on narrow
+screens. Every regular/contextual tab retains its complete label and is reachable
+by scrolling and keyboard focus. File, provider-gated agent controls and the
+collapse toggle remain outside that strip, so tab overflow cannot clip their
+menus or remove the exit controls. The command band's existing horizontal scroll
+and document canvas panning remain independent.
+
+- `PDF sidebar resize is keyboard accessible, clamped and restored after reopen`
+- `PDF sidebar pointer cancellation restores width and releases its capture`
+- `PDF narrow bookmark toolbar retains every action without changing the outline`
+- `PDF night display leaves saved bytes and printed page pixels unchanged`
+- `PDF active-tab click collapses and restores the ribbon without losing its command state`
+- `PDF ribbon isolates scrolling tabs from File and collapse controls`
+- `PDF phone tabs and command groups remain reachable before and after resize`
+
+## Narrow properties layout
+
+Below 640px, Properties sits below the sidebar/document row instead of taking
+240px from its width. It occupies at most 40% of the workspace height; its header
+stays visible and its body scrolls vertically. A native button using the existing
+Close/Properties labels collapses it to its header and reopens it. The same button
+retains focus; Escape within the narrow panel also collapses it and returns focus
+to that button, after nested controls have had their own chance to handle Escape.
+No document selection, object geometry or persisted sidebar preference changes.
+
+The body remains mounted while collapsed, preserving field state. At desktop
+width the existing 240px right-hand layout and visible body return regardless of
+the temporary phone collapse state. The left sidebar's existing resize/close
+controls remain available. At 320x568 and the 390x400 keyboard-height proxy, the
+stage must retain nonzero width and height, and every panel field and dismissal
+control must remain reachable. Browser touchscreen taps count as emulated touch,
+not physical-device or browser-generated gesture-cancellation acceptance.
+
+- `PDF narrow properties collapse preserves focus and viewing preferences`
+- `PDF phone Properties touch dismissal preserves the document viewport`
+
+## Narrow Find controls
+
+Below 640px, Find wraps inside the remaining document-column width, including
+when the resized sidebar and Properties are open. Its input occupies a complete
+row; result count, Previous/Next, both options and Close remain reachable without
+horizontal clipping. Long option labels wrap inside their row. The bar is capped
+at half the document-column height and scrolls vertically when needed, leaving
+a nonzero document stage even on short viewports. At desktop widths
+the existing single-row layout and input width return. Search, debounce, option
+state, Enter/Shift+Enter navigation, initial focus and Escape dismissal retain
+their existing behavior. This changes neither document geometry nor saved data.
+
+- `PDF Find wraps narrow controls and preserves keyboard search navigation`
+- `PDF phone Find and status controls remain usable with long labels`
+
+## Facing pages and navigation
+
+Facing mode pairs pages from the first page: 1+2, 3+4, with an unpaired last page.
+One shared row layout supplies fit calculations, virtualization, page positions,
+scroll requests, zoom anchors and reading persistence. Displayed PDFium page
+dimensions already include rotation. Each page retains its own coordinate space
+for links, forms, text, image and rectangle tools.
+
+Left and Right step whole rows. Up and Down step rows in the thumbnails and
+scroll otherwise. Space, Page Up/Down and Home/End scroll the viewport or edges.
+The router yields to editable fields, composition, dialogs, menus and edit-mode
+keys; Space on a focused button retains its activation behavior. Leaving an
+unchanged page-number input does not navigate or reset fractional scroll. A changed
+valid page number and explicit Enter still navigate to the requested page.
+
+Current-page tracking measures the displayed page papers within each row, not the
+extra height reserved for a comment margin. A short page with a taller comment
+thread must not steal the current-page indicator after navigation to a later page
+when the browser clamps the requested scroll to the end. Manual scrolling still
+selects the nearest paper row, including first/last pages and zoom/viewport changes.
+Facing rows continue to preserve the explicitly selected partner. Full row heights
+remain authoritative for layout, fitting and saved reading offsets.
+
+Reading state is keyed by shell OfficeFile identity, never filename or a
+transient PDFium handle. It stores row-first page, fractional row offset, zoom
+and fit mode in bounded, sanitized local storage. Restore waits for real viewport
+geometry. A saved custom zoom must win over the new frame's default fit-width
+mode: layout effects from the initial render cannot overwrite restored preferences
+or leave the fractional scroll restore pending. Save and byte replacement retain
+the current position; deleted pages
+clamp it. Save As copies the position to the adopted identity. Disposal flushes
+the last position before releasing subscriptions. If the shell has already hidden
+or detached the iframe, zero-size geometry and its reset scrollTop must not
+replace the last captured visible position.
+
+- `PDF current-page tracking ignores tall comment margins after clamped navigation`
+- `PDF facing view shares mixed-size row geometry with fit and page coordinates`
+- `PDF keyboard navigation respects form, editor, dialog and button ownership`
+- `PDF reading position survives save and clamps page changes with bounded storage`
+- `PDF Save As reading restore preserves custom zoom and fractional scroll from fresh frame defaults`
+
+## Canceled stage pointer gestures
+
+A `pointercancel` abandons the stage's active rectangle or hand-pan gesture. It
+clears the rectangle preview and panning state without treating cancellation as
+release: canceled Link/Sign gestures must not open dialogs, and canceled area
+redaction gestures must not mark content. Later move/up events from the canceled
+gesture do nothing. A fresh gesture still works, and ordinary `pointerup` retains
+its existing rectangle conversion, visible/invisible signature and pan behavior.
+This does not change document mutation authorities or global touch-scroll policy.
+
+- `PDF stage pointer cancellation abandons rectangle tools without committing`
+- `PDF stage pointer cancellation does not open an invisible signature dialog`
+- `PDF stage pointer cancellation ends hand panning and permits a fresh gesture`
+
+`apps/pdf/tests/app/pdf-stage-pointer-cancel.test.tsx` uses real DOM PointerEvent
+instances against the mounted production stage, real PDFium page geometry and
+the existing stores. Canvas worker painting is stubbed; the test is not a browser
+or actual-device touch acceptance result.
+
+## Heading navigation
+
+Embedded bookmarks retain their existing editing controls and take precedence.
+When absent, a bounded PDFium text/geometry scan generates a read-only heading
+tree. The adapted legacy algorithm weights body size by text length, groups
+wrapped headings, rejects repeated headers and ambiguous size distributions,
+and uses size tiers for nesting. It navigates to the heading baseline without
+writing bookmarks or dirtying the file. Page/text revisions invalidate the
+result; canceled, disposed or replaced document scans cannot publish later.
+
+- `PDF generated outline groups headings and ignores repeated or ambiguous titles`
+- `PDF bookmark fallback navigates to heading geometry without changing document bytes`
+- `PDF embedded bookmarks win and stale heading scans cannot replace a new outline`
+
+## Geometry and persistence contract (P03/P04)
+
+Rows reserve 24 CSS pixels around the stage and 16 between pages/rows. A margin
+slot, when supplied, belongs to its page and participates in row fitting and total
+width. Absolute page wrappers remain exactly the rendered page width; overlays
+never receive spread-space coordinates. Navigation fractions refer to displayed
+page height; saved fractions refer to the row height. A selected second page stays
+selected while its row is visible.
+
+Reading records use a versioned LRU list (100 file IDs, 64 KiB maximum), ignore
+malformed values, and never store filenames or document content. Captures update
+an in-memory record immediately and debounce storage by 250 ms. Explicit flush
+and stage disposal persist the latest record, including before a Save As copy.
+The host must provide a stable readingKey from OfficeFile.id; no key means no
+persistence. Before adopting Save As, copyReadingPosition(oldId, newId) copies
+the latest captured state. The host flushes before document teardown.
+
+Heading scans process at most 200 pages, 1,000,000 characters in total, 20,000
+characters per page and 10,000 lines, yielding between pages. Generated nodes are
+limited to 500. Cancellation is checked before reading and after every yield;
+partial scans are bounded suggestions and do not alter embedded bookmarks.

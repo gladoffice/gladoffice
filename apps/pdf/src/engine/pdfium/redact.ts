@@ -1,7 +1,7 @@
 /** Redaction: mark text/areas with /Redact annotations and apply (true content removal). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { readF32, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
+import { readF32, readF64, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './annots';
 import { withTextPage } from './text';
@@ -113,6 +113,8 @@ export function listRedactions(doc: PdfDocument): { pageIndex: number; mark: Red
 export interface ApplyOptions {
   /** Replace each affected page's content with a flattened image (safest). */
   rasterizePages?: boolean;
+  /** Exact source-validated selected phrases, avoiding character-quad term expansion. */
+  sensitiveTerms?: readonly string[];
   /** Resolution for rasterised pages. */
   dpi?: number;
 }
@@ -166,23 +168,88 @@ function redactionRegions(doc: PdfDocument, pageIndex: number): Rect[] {
   return regions;
 }
 
+/** Derive terms from source character order, never one term per tiny quad. */
+function selectedSensitiveTerms(doc: PdfDocument, regions: Map<number, Rect[]>): Set<string> {
+  const terms = new Set<string>();
+  const m = doc.m;
+  let checks = 0,
+    totalLength = 0;
+  for (const [pageIndex, rects] of regions) {
+    withTextPage(doc, pageIndex, (tp) =>
+      withAlloc(m, 32, (ptr) => {
+        const count = m.FPDFText_CountChars(tp);
+        if (count < 0 || count > 1_000_000 || rects.length > 10_000)
+          throw new PdfError('UNSUPPORTED', 'Redaction text scope exceeds its bounded work');
+        let span = '';
+        const flush = () => {
+          const term = span.trim();
+          if (term) {
+            totalLength += term.length;
+            if (term.length > 65_536 || totalLength > 4 * 1024 * 1024 || terms.size >= 10_000)
+              throw new PdfError('UNSUPPORTED', 'Redaction text terms exceed their budget');
+            terms.add(term);
+          }
+          span = '';
+        };
+        for (let index = 0; index < count; index++) {
+          const unicode = m.FPDFText_GetUnicode(tp, index);
+          if (!unicode || unicode > 0x10ffff) {
+            flush();
+            continue;
+          }
+          const text = String.fromCodePoint(unicode),
+            whitespace = /^\s$/u.test(text);
+          let box: Rect | undefined;
+          if (whitespace) {
+            // Whitespace has no ink. Its advance box must itself be covered;
+            // nearby selected glyphs alone do not authorize bridging the gap.
+            if (m.FPDFText_GetLooseCharBox(tp, index, ptr))
+              box = {
+                left: readF32(m, ptr),
+                top: readF32(m, ptr + 4),
+                right: readF32(m, ptr + 8),
+                bottom: readF32(m, ptr + 12),
+              };
+          } else if (m.FPDFText_GetCharBox(tp, index, ptr, ptr + 8, ptr + 16, ptr + 24))
+            box = {
+              left: readF64(m, ptr),
+              right: readF64(m, ptr + 8),
+              bottom: readF64(m, ptr + 16),
+              top: readF64(m, ptr + 24),
+            };
+          const selected =
+            !!box &&
+            Object.values(box).every(Number.isFinite) &&
+            box.right > box.left &&
+            box.top > box.bottom &&
+            rects.some((rect) => {
+              if (++checks > 8_000_000)
+                throw new PdfError('UNSUPPORTED', 'Redaction geometry exceeds its bounded work');
+              if (!whitespace) return intersects(rect, box!);
+              const x = (box!.left + box!.right) / 2,
+                y = (box!.bottom + box!.top) / 2;
+              return x > rect.left && x < rect.right && y > rect.bottom && y < rect.top;
+            });
+          if (selected) span += text;
+          else flush();
+        }
+        flush();
+      }),
+    );
+  }
+  return terms;
+}
+
 /** Remove the entire affected annotation/field, including linked popups and replies. */
-function removeSensitiveAnnotations(doc: PdfDocument, regions: Map<number, Rect[]>): void {
+function removeSensitiveAnnotations(
+  doc: PdfDocument,
+  regions: Map<number, Rect[]>,
+  exactTerms?: readonly string[],
+): void {
   const m = doc.m;
   const strings = (a: number, keys: string[]) =>
     keys.map((key) => readUtf16(m, (b, l) => m.FPDFAnnot_GetStringValue(a, key, b, l))).join('\n');
-  const terms = new Set<string>();
-  for (const [pageIndex, rects] of regions) {
-    withTextPage(doc, pageIndex, (tp) => {
-      for (const r of rects) {
-        const value = readUtf16(
-          m,
-          (b, l) => m.FPDFText_GetBoundedText(tp, r.left, r.top, r.right, r.bottom, b, l / 2) * 2,
-        ).trim();
-        if (value) terms.add(value);
-      }
-    });
-  }
+  const terms = exactTerms ? new Set(exactTerms) : selectedSensitiveTerms(doc, regions);
   const records: {
     page: number;
     index: number;
@@ -272,6 +339,16 @@ function removeSensitiveAnnotations(doc: PdfDocument, regions: Map<number, Rect[
 
 /** Apply every pending redaction. Returns the number of pages touched. */
 export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): number {
+  if (
+    opts.sensitiveTerms !== undefined &&
+    (!Array.isArray(opts.sensitiveTerms) ||
+      !opts.sensitiveTerms.length ||
+      opts.sensitiveTerms.length > 100 ||
+      opts.sensitiveTerms.some(
+        (term) => typeof term !== 'string' || !term.trim() || term.length > 4096,
+      ))
+  )
+    throw new PdfError('INVALID_ARGUMENT', 'Redaction requires exact bounded sensitive text');
   const m = doc.m;
   const touched: number[] = [];
   const regions = new Map<number, Rect[]>();
@@ -280,7 +357,7 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     if (rects.length) regions.set(p, rects);
   }
   if (!regions.size) return 0;
-  removeSensitiveAnnotations(doc, regions);
+  removeSensitiveAnnotations(doc, regions, opts.sensitiveTerms);
   for (let p = 0; p < doc.pageCount; p++) {
     const page = doc.page(p);
     const n = m.FPDFPage_GetAnnotCount(page);

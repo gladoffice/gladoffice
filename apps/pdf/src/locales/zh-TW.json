@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "列印…",
-    "properties": "屬性…"
+    "properties": "屬性…",
+    "cjkRegion": "CJK 字形",
+    "cjkAuto": "自動",
+    "cjkSC": "簡體中文",
+    "cjkTC": "繁體中文",
+    "cjkJP": "日文"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "書籤",
       "links": "連結",
       "attachments": "附件",
-      "compress": "壓縮"
+      "compress": "壓縮",
+      "reverse": "反轉頁面順序",
+      "pageSize": "依紙張縮放",
+      "nup": "多頁合一",
+      "splitGrid": "網格分割"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "普通（150 dpi）",
       "high": "高（300 dpi）",
       "hint": "頁面將渲染為影像並交給系統列印對話方塊。",
-      "submit": "列印…"
+      "submit": "列印…",
+      "permissionDenied": "此文件不允許列印。",
+      "highQualityDenied": "此文件僅允許以 150 DPI 或更低的解析度列印。"
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "寫下回復…",
     "delete": "刪除",
     "author": "作者",
-    "contents": "註解內容"
+    "contents": "註解內容",
+    "marginLabel": "頁面註解",
+    "edit": "編輯註解",
+    "saveFailed": "無法儲存註解。您的草稿仍保留在這裡。",
+    "unnamedThread": "這則匯入的註解沒有持久識別碼。您可以在這裡閱讀。"
   },
   "find": {
     "placeholder": "在文件中搜尋…",
@@ -619,7 +634,10 @@
     "clear": "清除",
     "saved": "已儲存的簽名",
     "use": "使用此簽名",
-    "place": "放置簽名"
+    "place": "放置簽名",
+    "blackAndWhite": "黑白",
+    "fillField": "新增可視簽名",
+    "visualHint": "這會在欄位中放置一個可視標記，不會對 PDF 進行數位簽章。"
   },
   "forms": {
     "signatureHint": "拖曳以放置空白簽名欄位；請透過「保護 ▸ 簽名」為其簽名。",
@@ -641,6 +659,24 @@
     "none": "無",
     "delete": "刪除欄位",
     "imported": "已填寫 {{count}} 個欄位",
+    "fill": {
+      "group": "填寫表單",
+      "previous": "上一個欄位",
+      "next": "下一個欄位",
+      "finish": "完成填寫",
+      "progress": "{{current}} / {{total}}",
+      "check": "勾號",
+      "cross": "叉號",
+      "complete": "所有必填欄位均已填寫。",
+      "missing_one": "請填寫 {{count}} 個必填欄位。",
+      "missing_other": "請填寫 {{count}} 個必填欄位。",
+      "missing_zero": "請填寫 {{count}} 個必填欄位。",
+      "missing_two": "請填寫 {{count}} 個必填欄位。",
+      "missing_few": "請填寫 {{count}} 個必填欄位。",
+      "missing_many": "請填寫 {{count}} 個必填欄位。",
+      "rejected": "欄位值未被接受。請修正後再完成填寫。",
+      "unavailable": "目前無法填寫此表單。"
+    },
     "scripts": {
       "hint": "執行此表單的計算和驗證指令碼。指令碼在隔離的沙箱中執行，有時間和記憶體限制，且僅在開啟時執行。",
       "none": "此文件沒有計算或驗證指令碼。",
@@ -651,6 +687,13 @@
       "rangeMin": "值必須大於或等於 {{min}}。",
       "rangeMax": "值必須小於或等於 {{max}}。",
       "error": "欄位「{{field}}」的表單指令碼出錯：{{message}}"
+    },
+    "xfa": {
+      "title": "XFA 表單",
+      "openMessage": "此 PDF 包含 XFA 表單。GladOffice 僅支援 AcroForm 欄位；XFA 欄位可能無法正常顯示或運作。",
+      "saveTitle": "儲存此 XFA 表單？",
+      "saveMessage": "儲存此 PDF 可能導致 XFA 表單資料遺失。繼續前請保留原始檔案的副本。",
+      "continueSave": "仍要儲存"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "第 {{page}} 頁，共 {{total}} 頁",
     "scannedNotice": "大部分頁面是掃描影像，在新檔案中仍會保留為影像。請先執行 OCR 以取得可編輯的文字。",
     "noImages": "找不到影像"
+  },
+  "imageTools": {
+    "crop": "裁剪影像",
+    "cutout": "移除背景",
+    "opacity": "影像不透明度",
+    "cropHint": "拖曳裁剪控點或使用方向鍵。Enter 套用；Escape 取消。",
+    "preview": "影像預覽",
+    "cropSelection": "裁剪選取範圍",
+    "topLeft": "左上裁剪控點",
+    "topRight": "右上裁剪控點",
+    "bottomLeft": "左下裁剪控點",
+    "bottomRight": "右下裁剪控點",
+    "tolerance": "容差",
+    "opacityValue": "不透明度",
+    "unavailable": "此影像已無法編輯。請重新選取後再試。"
+  },
+  "pageTools": {
+    "paperHint": "將全部 {{count}} 頁縮放至所選紙張尺寸。",
+    "nupHint": "將全部 {{count}} 頁排入新的紙張。",
+    "perSheet": "每張紙的頁數",
+    "direction": "頁面排列順序",
+    "horizontal": "水平",
+    "vertical": "垂直",
+    "separator": "顯示分隔線",
+    "countError": "請輸入 2 到 16 之間的整數。",
+    "gridHint": "將 {{count}} 頁中的每一頁按網格分割。",
+    "perPage": "每個來源頁面分割頁數",
+    "splitCount": "1 頁分為 {{count}} 頁",
+    "openResult": "開啟結果",
+    "preview": "版面配置預覽",
+    "orientation": "方向",
+    "portrait": "直向",
+    "landscape": "橫向",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "結果中的表單欄位會變為頁面內容。來源文件保留可編輯的欄位。"
+  },
+  "view": {
+    "resizeSidebar": "調整側邊欄大小",
+    "night": "夜間顯示",
+    "collapseRibbon": "摺疊功能區",
+    "expandRibbon": "展開功能區",
+    "facingPages": "雙頁",
+    "headingOutline": "標題"
   }
 }

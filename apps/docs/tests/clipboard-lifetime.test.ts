@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
+import {
+  pasteFromClipboard,
+  pastePayload,
+  type ClipboardPayload,
+} from '@gladoffice/docs-core/editor/paste-actions'
+import { mockClipboard } from './helpers/clipboard'
+
+vi.mock('react', () => {
+  throw new Error('Clipboard lifecycle handling must not load React')
+})
+const editors: Editor[] = []
+const images: DeferredImage[] = []
+const readers: DeferredReader[] = []
+const dataUrl = 'data:image/png;base64,Yml0bWFw'
+class DeferredImage {
+  naturalWidth = 24
+  naturalHeight = 12
+  onload: (() => void) | null = null
+  onerror: (() => void) | null = null
+  src = ''
+  constructor() {
+    images.push(this)
+  }
+}
+class DeferredReader {
+  result = dataUrl
+  onload: (() => void) | null = null
+  constructor() {
+    readers.push(this)
+  }
+  readAsDataURL() {}
+}
+const payload: ClipboardPayload = { html: '', text: 'Clipboard replacement', image: null }
+const stops = ['read-only', 'destroyed'] as const
+function stop(editor: Editor, state: (typeof stops)[number]) {
+  if (state === 'destroyed') editor.destroy()
+  else editor.setEditable(false)
+}
+function setup() {
+  vi.stubGlobal('Image', DeferredImage)
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'Original' }] }],
+    },
+    // Browser E2E covers scrolling; JSDOM has no Range geometry.
+    editorProps: { handleScrollToSelection: () => true },
+  })
+  editor.commands.selectAll()
+  editors.push(editor)
+  return editor
+}
+afterEach(() => {
+  for (const editor of editors.splice(0)) editor.destroy()
+  images.length = readers.length = 0
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+it.each(stops)('Docs clipboard does not read for a %s editor', async (state) => {
+  const read = vi.fn(async () => payload)
+  mockClipboard(read)
+  const editor = setup()
+  stop(editor, state)
+  await expect(pasteFromClipboard(editor)).resolves.toBe(false)
+  expect(read).not.toHaveBeenCalled()
+})
+
+it.each(stops)(
+  'Docs clipboard ignores a pending read when the editor becomes %s',
+  async (state) => {
+    let finish!: (payload: ClipboardPayload) => void
+    mockClipboard(() => new Promise((resolve) => (finish = resolve)))
+    const editor = setup()
+    const before = editor.getJSON()
+    const paste = pasteFromClipboard(editor)
+    stop(editor, state)
+    finish(payload)
+    await expect(paste).resolves.toBe(false)
+    if (!editor.isDestroyed) expect(editor.getJSON()).toEqual(before)
+  },
+)
+
+it.each(stops)('Docs image insertion does not decode for a %s editor', async (state) => {
+  const editor = setup()
+  stop(editor, state)
+  const paste = insertImageFromDataUrl(editor, dataUrl)
+  expect(images).toHaveLength(0)
+  await expect(paste).resolves.toBe(false)
+})
+
+it.each(stops)(
+  'Docs image insertion ignores decoded pixels after the editor becomes %s',
+  async (state) => {
+    const editor = setup()
+    const before = editor.getJSON()
+    const paste = insertImageFromDataUrl(editor, dataUrl)
+    expect(images).toHaveLength(1)
+    stop(editor, state)
+    images[0]!.onload!()
+    await expect(paste).resolves.toBe(false)
+    if (!editor.isDestroyed) expect(editor.getJSON()).toEqual(before)
+  },
+)
+
+it.each(stops)(
+  'Docs picture paste ignores a Blob read after the editor becomes %s',
+  async (state) => {
+    vi.stubGlobal('FileReader', DeferredReader)
+    const editor = setup()
+    const before = editor.getJSON()
+    expect(pastePayload(editor, { ...payload, image: new Blob(['bitmap']) }, 'picture')).toBe(true)
+    expect(readers).toHaveLength(1)
+    stop(editor, state)
+    readers[0]!.onload!()
+    expect(images).toHaveLength(0)
+    if (!editor.isDestroyed) expect(editor.getJSON()).toEqual(before)
+  },
+)
+
+it('Docs image insertion still inserts decoded pixels and undoes while editing is active', async () => {
+  const editor = setup()
+  const before = editor.getJSON()
+  const paste = insertImageFromDataUrl(editor, dataUrl)
+  images[0]!.onload!()
+  await expect(paste).resolves.toBe(true)
+  const pictures: unknown[] = []
+  editor.state.doc.descendants((node) => {
+    if (node.attrs.blockType === 'image') pictures.push(node.attrs.genImage)
+  })
+  expect(pictures).toEqual([{ base64: 'Yml0bWFw', mime: 'image/png', widthPx: 24, heightPx: 12 }])
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.getJSON()).toEqual(before)
+})
