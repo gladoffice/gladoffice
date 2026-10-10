@@ -31,8 +31,8 @@
     loadSystemFontFamilies,
   } from '../../renderer/system-fonts'
   import { getChrome } from '../context'
-  import ColorDropdown from '../controls/ColorDropdown.svelte'
-  import Dropdown from '../controls/Dropdown.svelte'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
 
@@ -121,6 +121,13 @@
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
+  /** The colour palette's labels and anchoring class. */
+  const palette = $derived({
+    themeColors: t('appThemeColors'),
+    standardColors: t('appStandardColors'),
+    moreColors: t('appMoreColors'),
+    popClass: 'sheets-color-pop',
+  })
   let tab: Tab = $state('Number')
   // The format at open time is the change baseline; the live echo must not move it.
   const initial = draftFromSelection(chrome.snapshot.selectionFormat)
@@ -405,6 +412,7 @@
           {t('dlgFcColor')}
           <ColorDropdown
             label={t('dlgFcColor')}
+            {...palette}
             value={draft.fontColor || '#000000'}
             onPick={(hex) => {
               if (hex) draft.fontColor = hex
@@ -439,6 +447,7 @@
           {t('dlgFcColor')}
           <ColorDropdown
             label={t('dlgFcColor')}
+            {...palette}
             value={draft.borderColor}
             onPick={(hex) => {
               if (hex) draft.borderColor = hex
@@ -452,6 +461,7 @@
           {t('dlgFcBackground')}
           <ColorDropdown
             label={t('dlgFcBackground')}
+            {...palette}
             value={draft.fill || '#ffffff'}
             disabled={draft.noFill}
             onPick={(hex) => {

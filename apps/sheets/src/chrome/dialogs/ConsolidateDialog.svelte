@@ -6,7 +6,7 @@
 <script lang="ts">
   import { isValidConsolidateReference, type ConsolidateFn } from '../../renderer/consolidate'
   import { getChrome } from '../context'
-  import Dropdown from '../controls/Dropdown.svelte'
+  import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import Dialog from './Dialog.svelte'
 
   const chrome = getChrome()

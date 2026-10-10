@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the ribbon's MenuSelect (ExcelShell.tsx). -->
+<!-- Modified by GladOffice: Svelte port of the ribbon's MenuSelect (ExcelShell.tsx), moved
+     from the Sheets chrome (@gladoffice/ui/svelte/MenuSelect.svelte). -->
 <!-- Ribbon dropdown: a panel anchored below its trigger (the native select's
      OS-drawn popup would cover ribbon content). In `cover` mode the trigger is an
      invisible button stretched over the host tool. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import type { MenuOption } from '../commands'
-  import { ICONS } from '../icons'
-  import { dismissPopover } from '../popover'
+  import { dismissPopover } from '../popover-dismiss'
+  import { CARET_SVG, type MenuOption } from './menu'
 
   let {
     label,
@@ -64,7 +64,7 @@
   >
     {#if !cover}
       <span class="menu-select-value">{@render children?.()}</span>
-      {@html ICONS.caret}
+      {@html CARET_SVG}
     {/if}
   </button>
   {#if open}

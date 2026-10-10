@@ -15,7 +15,7 @@
     PivotValueSpec,
   } from '../../renderer/dialog-models'
   import { getChrome } from '../context'
-  import Dropdown from '../controls/Dropdown.svelte'
+  import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
 

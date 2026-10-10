@@ -2,7 +2,7 @@
 <!-- Modified by GladOffice: Svelte port of the Custom Sort dialog (ExcelShell.tsx). -->
 <script lang="ts">
   import { getChrome } from '../context'
-  import Dropdown from '../controls/Dropdown.svelte'
+  import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import Dialog from './Dialog.svelte'
 
   const NONE = -1

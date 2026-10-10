@@ -10,7 +10,7 @@
     type FunctionSpec,
   } from '../../renderer/function-catalog'
   import { getChrome } from '../context'
-  import Dropdown from '../controls/Dropdown.svelte'
+  import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import { CATEGORY_LABELS, FALLBACK_CATALOG } from '../function-fallback'
   import Dialog from './Dialog.svelte'
 

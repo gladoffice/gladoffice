@@ -34,11 +34,8 @@ export {
   type ColorSwatch,
 } from './color-picker'
 export { installScreenTips } from './screentip'
-export {
-  installPopoverDismiss,
-  useDismissablePopover,
-  type PopoverDismissOptions,
-} from './popover-dismiss'
+export { installPopoverDismiss, type PopoverDismissOptions } from './popover-dismiss'
+export { useDismissablePopover } from './use-dismissable-popover'
 export { Dropdown, type DropdownOption } from './dropdown'
 export {
   FindPanel,

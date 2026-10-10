@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { platformShortcuts, type Lang } from '@gladoffice/i18n'
-import { useDismissablePopover } from './popover-dismiss'
+import { useDismissablePopover } from './use-dismissable-popover'
 import { FILE_MENU_LABELS } from './strings-file-menu'
 import './file-menu.css'
 

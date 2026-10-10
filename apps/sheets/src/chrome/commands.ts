@@ -2,6 +2,7 @@
 // Modified by GladOffice: the Sheets ribbon (formerly ExcelShell.tsx) as one command registry
 // that drives the Svelte toolbar, its menus and the keyboard shortcuts.
 import { platformShortcuts } from '@gladoffice/i18n'
+import type { MenuOption } from '@gladoffice/ui/svelte/menu'
 import {
   accountingStyle,
   COMMA_STYLE,
@@ -27,12 +28,8 @@ export type Label = ChromeKey | ((c: RibbonContext) => string)
 /** The command a control runs; null runs nothing (e.g. Normal view while already normal). */
 export type Command = string | ((c: RibbonContext, event?: MouseEvent) => string | null)
 
-export interface MenuOption {
-  readonly value: string
-  readonly label: string
-  /// Static SVG markup shown before the label (border menu).
-  readonly icon?: string
-}
+/** A menu entry; the shared MenuSelect renders it. */
+export type { MenuOption }
 
 interface Common {
   /// Hidden from the registry's rendering when false (contextual controls).

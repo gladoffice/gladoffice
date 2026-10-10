@@ -2,6 +2,9 @@
 <!-- Modified by GladOffice: the ribbon controls of ExcelShell.tsx, rendered from the registry. -->
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
+  import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import { categoryOptionForPattern, numberFormatCategories } from '../renderer/number-format'
   import {
     cachedSystemFontFamilies,
@@ -11,10 +14,7 @@
   import type { Command, Label, MenuOption, RibbonItem } from './commands'
   import { USE_IN_FORMULA } from './commands'
   import { getChrome } from './context'
-  import ColorDropdown from './controls/ColorDropdown.svelte'
-  import EditableMenuSelect from './controls/EditableMenuSelect.svelte'
   import Glyph from './controls/Glyph.svelte'
-  import MenuSelect from './controls/MenuSelect.svelte'
   import ShapeGallery from './controls/ShapeGallery.svelte'
   import type { ChromeKey } from './i18n'
   import { ICONS } from './icons'
@@ -28,6 +28,13 @@
     label === undefined ? '' : typeof label === 'function' ? label(c) : c.t(label)
   const run = (command: Command, event?: MouseEvent): void =>
     chrome.run(typeof command === 'string' ? command : command(c, event))
+  /** The colour palette's labels and anchoring class, shared by the three colour tools. */
+  const palette = $derived({
+    themeColors: c.t('appThemeColors'),
+    standardColors: c.t('appStandardColors'),
+    moreColors: c.t('appMoreColors'),
+    popClass: 'sheets-color-pop',
+  })
   const pickWith =
     (pick: ((value: string, c: typeof chrome.context) => string | null) | undefined) =>
     (value: string): void =>
@@ -239,6 +246,8 @@
       label={c.t('appFontColor')}
       tip={c.t('appFontColor')}
       split
+      caretLabel={c.t('colorOptions', { label: c.t('appFontColor') })}
+      {...palette}
       value={chrome.colors.font}
       auto={c.t('appAutomaticColor')}
       onPick={(hex) => {
@@ -253,6 +262,8 @@
       label={c.t('appFillColor')}
       tip={c.t('appFillColor')}
       split
+      caretLabel={c.t('colorOptions', { label: c.t('appFillColor') })}
+      {...palette}
       value={chrome.colors.fill}
       auto={c.t('dlgFcNoFill')}
       onPick={(hex) => {
@@ -268,6 +279,7 @@
     <ColorDropdown
       label={c.t('appBorderColor')}
       tip={c.t('appBorderColor')}
+      {...palette}
       value={chrome.colors.border}
       onPick={(hex) => {
         if (hex) chrome.colors.border = hex

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; the React hook moved to
+// use-dismissable-popover.ts so this file stays React-free (@gladoffice/ui/popover-dismiss);
+// dismissPopover (from the Sheets chrome) added for the shared Svelte controls.
 /**
  * Unified dropdown/popover dismissal (the slides PR #505 model, generalized):
  *
@@ -16,7 +18,6 @@
  * `gladoffice-popover-open` class — suspend the drag region with
  * `html.gladoffice-popover-open .your-drag-row { -webkit-app-region: no-drag; }`.
  */
-import { useEffect, useRef } from 'react'
 
 type ChromePressedApi = { onChromePressed?: (handler: () => void) => () => void }
 
@@ -89,22 +90,36 @@ export function installPopoverDismiss(
   }
 }
 
-/** React binding: listeners live only while `open` is true. */
-export function useDismissablePopover(
-  open: boolean,
+/**
+ * Dismissal for a Svelte (or plain DOM) popover while it is open: a press
+ * outside the given roots, window blur, a shell chrome press, or Escape closes
+ * it. Returns the teardown, so it fits a `$effect`. With `blur: false` window
+ * blur keeps it open: a colour palette's "More Colors" opens the OS picker,
+ * which blurs the window, so only presses and Escape close it then.
+ */
+export function dismissPopover(
   close: () => void,
-  options?: PopoverDismissOptions,
-): void {
-  const closeRef = useRef(close)
-  closeRef.current = close
-  const insideRef = useRef(options?.inside)
-  insideRef.current = options?.inside
-  const guarded = options?.inside != null
-  useEffect(() => {
-    if (!open) return
-    return installPopoverDismiss(
-      () => closeRef.current(),
-      guarded ? { inside: () => insideRef.current?.() ?? [] } : undefined,
-    )
-  }, [open, guarded])
+  inside: () => ReadonlyArray<Element | null | undefined>,
+  options: { blur?: boolean } = {},
+): () => void {
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') close()
+  }
+  window.addEventListener('keydown', onKey)
+  if (options.blur === false) {
+    const onDown = (event: Event): void => {
+      const target = event.target as Node
+      if (!inside().some((root) => root?.contains(target))) close()
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown, true)
+    }
+  }
+  const teardown = installPopoverDismiss(close, { inside })
+  return () => {
+    window.removeEventListener('keydown', onKey)
+    teardown()
+  }
 }

@@ -1,9 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the shared Word-style palette (@gladoffice/ui color-picker.tsx). -->
+<!-- Modified by GladOffice: Svelte port of the shared Word-style palette (@gladoffice/ui color-picker.tsx),
+     moved from the Sheets chrome (@gladoffice/ui/svelte/ColorPicker.svelte); labels and
+     palette come in as props. -->
 <!-- Automatic/None, theme colours with their tint and shade grid, standard colours
      and a "More Colors…" native picker. The caller owns open state and anchoring. -->
 <script lang="ts">
-  import { STANDARD_COLORS, THEME_COLORS, THEME_COLOR_SHADES } from '@gladoffice/ui'
+  import {
+    STANDARD_COLORS,
+    THEME_COLORS,
+    THEME_COLOR_SHADES,
+    type ColorSwatch,
+  } from '../color-palette'
 
   let {
     value,
@@ -12,6 +19,9 @@
     themeColors,
     standardColors,
     moreColors,
+    themeSwatches = THEME_COLORS,
+    themeShades = THEME_COLOR_SHADES,
+    standardSwatches = STANDARD_COLORS,
     onPick,
     onMoreInput,
   }: {
@@ -20,9 +30,18 @@
     className?: string
     /** label of the full-width top entry; omitted hides it */
     auto?: string | undefined
+    /** section title and grid name of the theme colours */
     themeColors: string
+    /** section title and grid name of the standard colours */
     standardColors: string
+    /** label of the native-picker row; omitted hides it */
     moreColors?: string | undefined
+    /** top row (hex without #); defaults to the Office theme */
+    themeSwatches?: readonly ColorSwatch[] | undefined
+    /** tint and shade rows, one column per theme colour */
+    themeShades?: readonly (readonly string[])[] | undefined
+    /** bottom row; defaults to Word's standard colours */
+    standardSwatches?: readonly ColorSwatch[] | undefined
     /** a swatch emits "#RRGGBB" (upper case); the automatic entry emits null */
     onPick: (hex: string | null) => void
     /** live input from the native picker (it stays open, so the panel must too) */
@@ -35,11 +54,11 @@
   }
   const normalize = (hex: string): string => `#${hex.replace(/^#/, '').toUpperCase()}`
   const current = $derived(value ? normalize(value) : null)
-  const rows: Cell[][] = [
-    THEME_COLORS.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
-    ...THEME_COLOR_SHADES.map((shades) => shades.map((hex) => ({ hex, title: `#${hex}` }))),
-    STANDARD_COLORS.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
-  ]
+  const rows: Cell[][] = $derived([
+    themeSwatches.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
+    ...themeShades.map((shades) => shades.map((hex) => ({ hex, title: `#${hex}` }))),
+    standardSwatches.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
+  ])
   let root: HTMLDivElement | undefined = $state()
   let focusPos: string | null = $state(null)
   // One tab stop: the selected swatch, else the first; arrows rove from there.
@@ -129,11 +148,11 @@
   <div class="gcp-section-title">{themeColors}</div>
   <div class="gcp-theme-base" role="grid" aria-label={themeColors}>{@render gridRow(0)}</div>
   <div class="gcp-theme-shades" role="grid" aria-label={themeColors}>
-    {#each THEME_COLOR_SHADES as _shades, r (r)}{@render gridRow(r + 1)}{/each}
+    {#each themeShades as _shades, r (r)}{@render gridRow(r + 1)}{/each}
   </div>
   <div class="gcp-section-title">{standardColors}</div>
   <div class="gcp-standard-row" role="grid" aria-label={standardColors}>
-    {@render gridRow(THEME_COLOR_SHADES.length + 1)}
+    {@render gridRow(themeShades.length + 1)}
   </div>
   {#if moreColors}
     <label class="gcp-more">
