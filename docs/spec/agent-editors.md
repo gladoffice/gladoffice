@@ -98,7 +98,7 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
 - `design surface restyles and fills content`
 - `slides surface adds a slide from a layout and writes notes`
 - `design surface refuses edits in Slide Master view and stale stamps`
-- `agent surfaces isolate sessions and reject stale generations`
+- `agent surfaces keep sessions apart and reject stale generations`
 - Browser (`e2e/web/agent-editors.spec.ts`, mocked provider): Code edit and run
   undo; Design describe, restyle and fill with undo; new Slides text edit and undo;
   two tabs keep separate sessions.

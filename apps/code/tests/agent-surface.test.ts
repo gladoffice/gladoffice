@@ -201,7 +201,7 @@ describe('Code & Text agent surface', () => {
     expect(new TextDecoder('utf-16le').decode(saved.slice(2))).toBe('Hi\r\nYo\r\n')
   })
 
-  it('agent surfaces isolate sessions and reject stale generations', async () => {
+  it('agent surfaces keep sessions apart and reject stale generations', async () => {
     const a = await open(file('a.txt', utf8('a\n')), 'mount-a')
     const b = await open(file('b.txt', utf8('b\n')), 'mount-b')
     expect(await b.agent.inspect({ requestId: 'x', sessionId: 'mount-a' })).toMatchObject({
