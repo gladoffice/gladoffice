@@ -5,11 +5,12 @@
   import Icon from '../ui/Icon.svelte'
   import { TABS } from './tabs'
 
-  /** Phones: panel switcher along the bottom edge. */
+  /** Phones: panel switcher along the bottom edge; it scrolls when the tabs do not fit. */
 </script>
 
 <nav
-  class="flex shrink-0 items-stretch justify-around border-t border-ink-100 bg-surface pb-[env(safe-area-inset-bottom)]"
+  data-panel-tabs
+  class="oab-scroll flex shrink-0 items-stretch justify-around overflow-x-auto border-t border-ink-100 bg-surface pb-[env(safe-area-inset-bottom)]"
 >
   {#each TABS as tab (tab.id)}
     {@const active = editor.activePanel === tab.id}
@@ -17,7 +18,7 @@
       type="button"
       aria-pressed={active}
       onclick={() => (editor.activePanel = active ? null : tab.id)}
-      class="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold {active
+      class="flex min-w-16 flex-1 shrink-0 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-semibold whitespace-nowrap {active
         ? 'text-brand-600'
         : 'text-ink-500'}"
     >
