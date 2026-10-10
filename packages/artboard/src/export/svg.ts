@@ -371,10 +371,10 @@ function textSvg(el: TextElement, defs: Defs, measure?: MeasureText): string {
 function tableSvg(el: TableElement, defs: Defs, opts: SvgOptions): string {
   const boxes = cellBoxes(el)
   const fills = boxes
-    .filter((b) => b.cell.fill)
+    .filter((b) => b.fill)
     .map(
       (b) =>
-        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="${esc(b.cell.fill!)}"/>`,
+        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="${esc(b.fill!)}"/>`,
     )
   const texts = boxes.map((b) => {
     const text = cellText(el, b)

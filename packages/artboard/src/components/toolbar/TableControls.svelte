@@ -31,6 +31,7 @@
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
+  import TableStylePopover from './TableStylePopover.svelte'
 
   /**
    * Table commands (docs/spec/editors.md, Tables) on the cell picked by a click or being
@@ -59,6 +60,8 @@
     })
 </script>
 
+<TableStylePopover {table} {change} />
+<ToolbarDivider />
 <IconBtn label={t('Insert row above')} onclick={() => change((t) => insertRow(t, at.row, 'above'))}>
   <Icon icon={BetweenHorizontalStart} size={15} />
 </IconBtn>

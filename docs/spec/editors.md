@@ -407,17 +407,26 @@ new Slides, and a real PowerPoint table on import and export.
     split; cell fill; borders (all, none, colour, width); cell vertical alignment.
   - Resizing the table scales its columns and rows; dragging a column or row border
     resizes one.
+  - Table style (gallery): No style, Light grid, Banded blue, Banded gray, Dark blue
+    header, Orange header. A style sets the table border and a `look`
+    (`{ style, header, banded }`): the header row's fill, white bold text, and band fills
+    on alternate body rows, drawn under the cells' own fills. Switches: header row,
+    banded rows, right to left (`rtl`: the first column is the rightmost). All borders and
+    no borders stay in the toolbar.
   - Right-clicking a cell picks it and opens the same commands (rows, columns, merge,
     split, vertical alignment, clear cell fill) above the element menu.
 - **PPTX:** a table imports as a table (no longer a group): column widths and row
   heights from the grid, cell text with runs, the resolved fills and borders (table
   style applied), merges and vertical alignment. Export writes a real table with "No
-  Style, No Grid" and the cells' own fills and borders. Right-to-left tables, cell bevels
-  and vertical cell text still send a deck to compatibility mode.
+  Style, No Grid" and the cells' own fills and borders. A table style is saved as the cells'
+  fills and text colours; right to left as `rtl="1"`, both ways. Cell bevels and
+  vertical cell text still send a deck to compatibility mode.
 - **Acceptance:** `a table draws its cells with their text, fills and borders`,
   `table rows and columns insert, delete, merge and split`, `editing a cell keeps its
 runs`, `oab keeps tables and drops malformed cells`, `pptx tables import and export as
-tables`, `a table is inserted, edited, saved as pptx and reopened`.
+tables`, `a table is inserted, edited, saved as pptx and reopened`, `table styles colour the header
+and bands under the cells own fills`, `a styled right-to-left table saves its look as cell
+fills`.
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 

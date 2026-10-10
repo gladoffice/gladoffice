@@ -36,7 +36,7 @@
       style:top="{b.y}px"
       style:width="{b.w}px"
       style:height="{b.h}px"
-      style:background={b.cell.fill}
+      style:background={b.fill}
     >
       <div
         style:position="absolute"

@@ -184,6 +184,12 @@
     })
   }
 
+  /** where the border after column `i` lies (table-local px; right to left counts from the right) */
+  const columnEdge = (t: TableElement, i: number) => {
+    const at = t.columns.slice(0, i + 1).reduce((a, b) => a + b, 0)
+    return t.rtl ? t.width - at : at
+  }
+
   /** drag an inner column or row border of a table (in the table's own, unrotated axes) */
   const beginTrack = (t: TableElement, kind: 'column' | 'row', i: number, e: PointerEvent) => {
     e.stopPropagation()
@@ -198,7 +204,7 @@
         const dy = p.y - from.y
         const along =
           kind === 'column'
-            ? dx * Math.cos(rad) - dy * Math.sin(rad)
+            ? (dx * Math.cos(rad) - dy * Math.sin(rad)) * (t.rtl ? -1 : 1)
             : dx * Math.sin(rad) + dy * Math.cos(rad)
         editor.updateElements(
           [t.id],
@@ -311,7 +317,7 @@
       role="presentation"
       data-column-border={i}
       class="oab-track-border"
-      style="left:{t.columns.slice(0, i + 1).reduce((a, b) => a + b, 0) * editor.zoom -
+      style="left:{columnEdge(t, i) * editor.zoom -
         3}px;top:0;width:6px;height:100%;cursor:col-resize"
       onpointerdown={(e) => beginTrack(t, 'column', i, e)}
     ></div>

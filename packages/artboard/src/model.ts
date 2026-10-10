@@ -19,6 +19,7 @@ export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
 export { SHAPES, shapeById, shapeGeometry } from './data/shapes'
 export {
+  applyTableStyle,
   cellBoxes,
   cellText,
   createTable,

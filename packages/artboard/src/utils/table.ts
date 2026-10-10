@@ -2,7 +2,14 @@
 // Tables (docs/spec/editors.md, Tables): the grid, its cells as text boxes, and the
 // row, column and merge edits. Every edit mutates the table and keeps its box the sum of
 // its columns and rows.
-import type { TableCell, TableElement, TextElement, TextRun } from '../types'
+import type {
+  CellBorder,
+  TableCell,
+  TableElement,
+  TableStyleId,
+  TextElement,
+  TextRun,
+} from '../types'
 import {
   baseStyle,
   paragraphProps,
@@ -73,7 +80,69 @@ export interface CellBox {
   y: number
   w: number
   h: number
+  /** the fill drawn: the cell's own, else the table style's */
+  fill?: string
   cell: TableCell
+}
+
+/** The built-in table styles: header and band fills (document colours, not chrome). */
+export const TABLE_STYLES: Record<
+  TableStyleId,
+  { header?: { fill: string; color: string }; band?: string; border: CellBorder }
+> = {
+  // "No Style, Table Grid": thin black lines, no fills
+  none: { border: { color: '#000000', width: 1 } },
+  'light-grid': {
+    header: { fill: '#f2f2f2', color: '#000000' },
+    border: { color: '#9aa1ad', width: 1 },
+  },
+  'banded-blue': {
+    header: { fill: '#4472c4', color: '#ffffff' },
+    band: '#d9e2f3',
+    border: { color: '#ffffff', width: 2 },
+  },
+  'banded-gray': {
+    header: { fill: '#595959', color: '#ffffff' },
+    band: '#ededed',
+    border: { color: '#ffffff', width: 2 },
+  },
+  'dark-blue-header': {
+    header: { fill: '#1f3864', color: '#ffffff' },
+    border: { color: '#8eaadb', width: 1 },
+  },
+  'orange-header': {
+    header: { fill: '#c55a11', color: '#ffffff' },
+    border: { color: '#f4b183', width: 1 },
+  },
+}
+
+/** what the table style gives row `row`: a fill, and the header's text colour and weight */
+export function cellLook(
+  t: TableElement,
+  row: number,
+): { fill?: string; color?: string; fontWeight?: number } {
+  const look = t.look
+  const style = look && TABLE_STYLES[look.style]
+  if (!look || !style) return {}
+  if (look.header && row === 0 && style.header)
+    return { fill: style.header.fill, color: style.header.color, fontWeight: 700 }
+  const body = row - (look.header ? 1 : 0)
+  if (look.banded && style.band && body >= 0 && body % 2 === 0) return { fill: style.band }
+  return {}
+}
+
+const lookText = (t: TableElement, row: number) => {
+  const { color, fontWeight } = cellLook(t, row)
+  return { ...(color ? { color } : {}), ...(fontWeight ? { fontWeight } : {}) }
+}
+
+/** Apply a table style: its look (keeping the options) and its border. */
+export function applyTableStyle(t: TableElement, style: TableStyleId): void {
+  t.look = { style, header: t.look?.header ?? true, banded: t.look?.banded ?? true }
+  const { border } = TABLE_STYLES[style]
+  t.borderColor = border.color
+  t.borderWidth = border.width
+  for (const r of t.rows) for (const c of r.cells) delete c.borders
 }
 
 export function cellBoxes(t: TableElement): CellBox[] {
@@ -87,13 +156,17 @@ export function cellBoxes(t: TableElement): CellBox[] {
       if (cell.merged) return
       const right = Math.min(t.columns.length, col + (cell.colSpan ?? 1))
       const bottom = Math.min(t.rows.length, row + (cell.rowSpan ?? 1))
+      const w = xs[right]! - xs[col]!
+      const fill = cell.fill ?? cellLook(t, row).fill
       out.push({
         row,
         col,
-        x: xs[col]!,
+        // right to left: the first column is the rightmost
+        x: t.rtl ? xs.at(-1)! - xs[right]! : xs[col]!,
         y: ys[row]!,
-        w: xs[right]! - xs[col]!,
+        w,
         h: ys[bottom]! - ys[row]!,
+        ...(fill ? { fill } : {}),
         cell,
       })
     }),
@@ -119,6 +192,7 @@ export function cellText(t: TableElement, box: CellBox): TextElement {
     underline: t.underline,
     strike: t.strike,
     color: t.color,
+    ...lookText(t, box.row),
     align: t.align,
     lineHeight: t.lineHeight,
     letterSpacing: t.letterSpacing,
@@ -163,7 +237,7 @@ export function tableTexts(t: TableElement): TextElement[] {
 export function setCellText(t: TableElement, row: number, col: number, from: TextElement): void {
   const cell = t.rows[row]?.cells[col]
   if (!cell) return
-  const base = baseStyle(t as unknown as TextElement)
+  const base = baseStyle({ ...t, ...lookText(t, row) } as unknown as TextElement)
   const paragraphs = textParagraphs(from).map((p) => {
     const props = paragraphProps(
       { ...p, align: p.align ?? from.align } as unknown as Record<string, unknown>,

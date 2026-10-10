@@ -82,7 +82,7 @@ describe('compatibility mode', () => {
       ],
       ['morph', (o) => setSlideTransition(o.deck.slides[0]!, 'morph')],
     ]
-    // merged cells import as a positioned group; a right-to-left table does not
+    // merged cells and right-to-left tables import as tables; a bevelled cell does not
     const tables = await deck((o) => {
       const table = addTable(o, 0, { rows: 2, cols: 2, offset: box })!
       mergeTableCells(o, 0, table.elementId, { kind: 'merge-right', row: 0, col: 0 })
@@ -90,6 +90,8 @@ describe('compatibility mode', () => {
     expect(compatReasons(tables)).toEqual([])
     const table = tables.deck.slides[0]!.elements.find((e) => e.type === 'table') as TableElement
     table.rtl = true
+    expect(compatReasons(tables)).toEqual([])
+    table.rows[0]![0]!.bevel = { widthEmu: 76200 }
     expect(compatReasons(tables).map((r) => r.code)).toEqual(['complex-table'])
     for (const [code, build] of cases) {
       const opened = await deck(build)
