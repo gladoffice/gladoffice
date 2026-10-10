@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  available,
   canConvert,
   convert,
   ConverterUnavailableError,
@@ -93,5 +94,16 @@ describe('office format conversion', () => {
       }),
       {},
     )
+  })
+
+  it('says whether a pair can run here: deployed, isolated and with a runner', async () => {
+    manifest({ writer: 'convert/writer/' })
+    const runner: Runner = { run: vi.fn() }
+    const env = { base: 'https://gladoffice.org/', isolated: true, runner }
+    expect(await available('docx', 'doc', env)).toBe(true)
+    expect(await available('docx', 'doc', { ...env, isolated: false })).toBe(false)
+    expect(await available('docx', 'doc', { ...env, runner: undefined })).toBe(false)
+    expect(await available('pptx', 'ppt', env)).toBe(false)
+    expect(await available('docx', 'xls', env)).toBe(false)
   })
 })
