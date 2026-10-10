@@ -1,15 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { mount, unmount, untrack } from 'svelte'
-  import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, MonitorOff, Minus, PenLine, Plus, Pointer, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import AudienceSlide from './AudienceSlide.svelte'
+  import InkLayer from '../show/InkLayer.svelte'
+  import { ShowTools } from '../show/tools.svelte'
 
   /**
    * Presenter view: this window shows the current slide, the next one, the speaker
@@ -23,11 +26,30 @@
   const nextIndex = $derived(stepShown(show.doc.pages, show.index, 1))
   const prevIndex = $derived(stepShown(show.doc.pages, show.index, -1))
   const next = $derived(nextIndex === show.index ? undefined : show.doc.pages[nextIndex])
-  let started = Date.now()
+  /** the talk's time: what ran before a pause, plus the run since */
+  let banked = 0
+  let since: number | null = Date.now()
   let elapsed = $state(0)
+  let now = $state(Date.now())
+  let timerPaused = $state(false)
+  const toggleTimer = () => {
+    if (since === null) since = Date.now()
+    else {
+      banked += Date.now() - since
+      since = null
+    }
+    timerPaused = since === null
+  }
+  const restartTimer = () => {
+    banked = 0
+    since = timerPaused ? null : Date.now()
+    elapsed = 0
+  }
   let notesSize = $state(20)
   let box = $state({ w: 0, h: 0 })
   let root: HTMLElement
+  /** the pen, the laser and the blank screen: drawn here, shown to the audience */
+  const tools = new ShowTools()
 
   const go = (i: number) => (show.index = Math.max(0, Math.min(count - 1, i)))
   const end = () => {
@@ -37,6 +59,11 @@
   const onKey = (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter'))
       return
+    if (tools.key(e, page.id)) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(nextIndex)
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(prevIndex)
     else if (e.key === 'Home') go(stepShown(show.doc.pages, -1, 1))
@@ -74,7 +101,10 @@
     const watch = new MutationObserver(mirror)
     watch.observe(document.head, { childList: true, subtree: true, characterData: true })
     win.document.body.style.margin = '0'
-    const app = mount(AudienceSlide, { target: win.document.body, props: { show, win, onKey } })
+    const app = mount(AudienceSlide, {
+      target: win.document.body,
+      props: { show, win, onKey, tools },
+    })
     const closed = () => end()
     win.addEventListener('pagehide', closed)
     return () => {
@@ -86,8 +116,11 @@
   })
 
   $effect(() => {
-    started = Date.now()
-    const timer = setInterval(() => (elapsed = Date.now() - started), 1000)
+    since = Date.now()
+    const timer = setInterval(() => {
+      now = Date.now()
+      elapsed = banked + (since === null ? 0 : now - since)
+    }, 1000)
     window.addEventListener('keydown', onKey, true)
     root.focus()
     return () => {
@@ -111,13 +144,53 @@
     <span class="tabular-nums text-ink-300" aria-label={t('Elapsed time')}>{clock(elapsed)}</span>
     <button
       type="button"
-      onclick={() => (started = Date.now())}
-      class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800">{t('Restart timer')}</button
+      data-timer-pause
+      aria-pressed={timerPaused}
+      onclick={toggleTimer}
+      class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800"
+      >{timerPaused ? t('Resume timer') : t('Pause timer')}</button
     >
     <button
       type="button"
+      onclick={restartTimer}
+      class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800">{t('Restart timer')}</button
+    >
+    <span class="tabular-nums text-ink-400" aria-label={t('Time')} data-clock
+      >{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span
+    >
+    <div class="ms-auto flex items-center gap-1" role="toolbar" aria-label={t('Slide show tools')}>
+      <button
+        type="button"
+        aria-label={t('Pen')}
+        title={t('Pen (Ctrl+P)')}
+        aria-pressed={tools.tool === 'pen'}
+        onclick={() => tools.use('pen')}
+        class="rounded p-1.5 hover:bg-ink-800 {tools.tool === 'pen' ? 'bg-ink-700' : ''}"
+        ><Icon icon={PenLine} size={16} /></button
+      >
+      <button
+        type="button"
+        aria-label={t('Laser pointer')}
+        title={t('Laser pointer (Ctrl+L)')}
+        aria-pressed={tools.tool === 'laser'}
+        onclick={() => tools.use('laser')}
+        class="rounded p-1.5 hover:bg-ink-800 {tools.tool === 'laser' ? 'bg-ink-700' : ''}"
+        ><Icon icon={Pointer} size={16} /></button
+      >
+      <button
+        type="button"
+        aria-label={t('Black screen')}
+        title={t('Black screen (B)')}
+        aria-pressed={tools.screen === 'black'}
+        onclick={() => tools.toggleScreen('black')}
+        class="rounded p-1.5 hover:bg-ink-800 {tools.screen === 'black' ? 'bg-ink-700' : ''}"
+        ><Icon icon={MonitorOff} size={16} /></button
+      >
+    </div>
+    <button
+      type="button"
       onclick={end}
-      class="ms-auto flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+      class="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
     >
       <Icon icon={X} size={14} />
       {t('End show')}
@@ -134,13 +207,23 @@
         {@const height = pageHeight(show.doc, page)}
         {@const scale = fit(show.doc.width, height, box.w, box.h)}
         <div
-          class="overflow-hidden rounded shadow-2xl"
+          class="relative overflow-hidden rounded shadow-2xl"
+          data-presenter-slide
           style:width="{show.doc.width * scale}px"
           style:height="{height * scale}px"
         >
           <div style:transform="scale({scale})" style:transform-origin="top left">
             <PageRenderer {page} width={show.doc.width} {height} number={show.index + 1} />
           </div>
+          <InkLayer {tools} page={page.id} width={show.doc.width} {height} interactive />
+          {#if tools.screen !== 'none'}
+            <div
+              data-show-screen={tools.screen}
+              class="absolute inset-0 opacity-80 {tools.screen === 'black'
+                ? 'bg-black'
+                : 'bg-white'}"
+            ></div>
+          {/if}
         </div>
       {/if}
     </div>
@@ -206,5 +289,32 @@
         >
       </div>
     </div>
+  </div>
+  <!-- every slide: click one to show it -->
+  <div
+    class="oab-scroll flex shrink-0 gap-2 overflow-x-auto border-t border-ink-800 px-4 py-2"
+    data-filmstrip
+    role="toolbar"
+    aria-label={t('Slides')}
+  >
+    {#each show.doc.pages as p, i (p.id)}
+      <button
+        type="button"
+        aria-label={t('Slide {n} of {count}', { n: i + 1, count })}
+        aria-current={i === show.index}
+        onclick={() => go(i)}
+        class="shrink-0 rounded outline-offset-2 {i === show.index
+          ? 'outline outline-2 outline-brand-400'
+          : 'opacity-70 hover:opacity-100'} {p.hidden ? 'opacity-40' : ''}"
+      >
+        <PageThumbnail
+          page={p}
+          width={show.doc.width}
+          height={pageHeight(show.doc, p)}
+          targetWidth={96}
+          number={i + 1}
+        />
+      </button>
+    {/each}
   </div>
 </div>

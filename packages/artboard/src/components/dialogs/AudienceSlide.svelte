@@ -4,6 +4,8 @@
   import type { ArtboardDocument } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import InkLayer from '../show/InkLayer.svelte'
+  import type { ShowTools } from '../show/tools.svelte'
 
   /**
    * What the audience sees in its own window during presenter view: the current slide,
@@ -13,10 +15,13 @@
     show,
     win,
     onKey,
+    tools,
   }: {
     show: { doc: ArtboardDocument; index: number }
     win: Window
     onKey: (event: KeyboardEvent) => void
+    /** the presenter's ink, laser and blank screen, mirrored */
+    tools?: ShowTools
   } = $props()
 
   // the window is fixed for this component's life
@@ -45,9 +50,21 @@
   data-index={show.index}
   style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:black;overflow:hidden"
 >
-  <div style:width="{show.doc.width * scale}px" style:height="{height * scale}px">
+  <div
+    style:position="relative"
+    style:width="{show.doc.width * scale}px"
+    style:height="{height * scale}px"
+  >
     <div style:transform="scale({scale})" style:transform-origin="top left">
       <PageRenderer {page} width={show.doc.width} {height} number={show.index + 1} />
     </div>
+    {#if tools}<InkLayer {tools} page={page.id} width={show.doc.width} {height} />{/if}
   </div>
+  {#if tools && tools.screen !== 'none'}
+    <div
+      data-show-screen={tools.screen}
+      style="position:absolute;inset:0"
+      style:background={tools.screen === 'black' ? 'black' : 'white'}
+    ></div>
+  {/if}
 </div>

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { ChevronLeft, ChevronRight, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, MonitorOff, PenLine, Pointer, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight, stepShown } from '../../utils/pages'
@@ -10,6 +10,8 @@
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline } from '../../animation/timeline'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import InkLayer from '../show/InkLayer.svelte'
+  import { ShowTools } from '../show/tools.svelte'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
 
@@ -17,6 +19,7 @@
    * Full-screen presenter: one page at a time, scaled to fit.
    * → / Space / PageDown / click = next build or page · ← / PageUp = back (shown finished)
    * · Home/End · Esc = exit. Entrance animations, click builds, page transitions and links play.
+   * The pen, the laser pointer and a black or white screen work as in PowerPoint.
    */
   type Nav = 'forward' | 'back'
 
@@ -29,6 +32,7 @@
   let pageNode = $state<HTMLElement>()
   let player: ReturnType<typeof oabPlayer> | null = null
   let hideTimer: ReturnType<typeof setTimeout> | undefined
+  const tools = new ShowTools()
 
   const doc = $derived(editor.doc)
   const count = $derived(doc.pages.length)
@@ -76,6 +80,11 @@
       if (!document.fullscreenElement) ui.presenting = false
     }
     const onKey = (e: KeyboardEvent) => {
+      if (tools.key(e, page.id)) {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
@@ -117,6 +126,9 @@
   })
 
   const onClick = (e: MouseEvent) => {
+    // a blanked screen comes back on a click; the pen and the laser never turn pages
+    if (tools.screen !== 'none') return void (tools.screen = 'none')
+    if (tools.tool !== 'arrow') return
     const linked = (e.target as HTMLElement).closest?.('[data-link-page],[data-link-url]')
     const target = linked?.getAttribute('data-link-page')
     const url = linked?.getAttribute('data-link-url')
@@ -154,6 +166,7 @@
   {#key page.id}
     <div
       class="oab-tr"
+      style:position="relative"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
       style:animation={page.transition && nav === 'forward'
@@ -168,8 +181,17 @@
           number={Math.min(index, count - 1) + 1}
         />
       </div>
+      <InkLayer {tools} page={page.id} width={doc.width} height={ph} interactive />
     </div>
   {/key}
+
+  {#if tools.screen !== 'none'}
+    <!-- PowerPoint's black (B) or white (W) screen -->
+    <div
+      data-show-screen={tools.screen}
+      class="absolute inset-0 {tools.screen === 'black' ? 'bg-black' : 'bg-white'}"
+    ></div>
+  {/if}
 
   <div
     role="toolbar"
@@ -200,6 +222,37 @@
       class="{ROUND_BTN} disabled:opacity-30"
     >
       <Icon icon={ChevronRight} size={18} />
+    </button>
+    <span class="mx-1 h-4 w-px bg-white/25"></span>
+    <button
+      type="button"
+      aria-label={t('Pen')}
+      title={t('Pen (Ctrl+P)')}
+      aria-pressed={tools.tool === 'pen'}
+      onclick={() => tools.use('pen')}
+      class="{ROUND_BTN} {tools.tool === 'pen' ? 'bg-white/25' : ''}"
+    >
+      <Icon icon={PenLine} size={16} />
+    </button>
+    <button
+      type="button"
+      aria-label={t('Laser pointer')}
+      title={t('Laser pointer (Ctrl+L)')}
+      aria-pressed={tools.tool === 'laser'}
+      onclick={() => tools.use('laser')}
+      class="{ROUND_BTN} {tools.tool === 'laser' ? 'bg-white/25' : ''}"
+    >
+      <Icon icon={Pointer} size={16} />
+    </button>
+    <button
+      type="button"
+      aria-label={t('Black screen')}
+      title={t('Black screen (B)')}
+      aria-pressed={tools.screen === 'black'}
+      onclick={() => tools.toggleScreen('black')}
+      class={ROUND_BTN}
+    >
+      <Icon icon={MonitorOff} size={16} />
     </button>
     <span class="mx-1 h-4 w-px bg-white/25"></span>
     <button

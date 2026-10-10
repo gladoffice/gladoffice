@@ -179,6 +179,42 @@ export function setParagraphs(el: TextElement, paragraphs: TextParagraph[]): voi
   normalizeText(el)
 }
 
+/**
+ * The paragraphs a plain-text range touches: a collapsed range touches the caret's
+ * paragraph; a range ending right at a paragraph start does not touch that paragraph.
+ */
+export function paragraphsIn(el: TextElement, start: number, end: number): number[] {
+  const out: number[] = []
+  let pos = 0
+  textParagraphs(el).forEach((p, i) => {
+    const a = pos
+    const b = a + p.runs.reduce((n, r) => n + r.text.length, 0)
+    pos = b + 1
+    if (start === end ? start >= a && start <= b : start <= b && end > a) out.push(i)
+  })
+  return out
+}
+
+/**
+ * Change paragraph properties (alignment, spacing, level) of the paragraphs a range
+ * touches, or of every paragraph without a range (mutates `el`).
+ */
+export function formatParagraphs(
+  el: TextElement,
+  range: { start: number; end: number } | null,
+  fn: (p: ParagraphProps) => ParagraphProps,
+): void {
+  const touched = new Set(range ? paragraphsIn(el, range.start, range.end) : null)
+  setParagraphs(
+    el,
+    textParagraphs(el).map((p, i) => {
+      if (range && !touched.has(i)) return p
+      const { runs, ...props } = p
+      return { ...fn(props), runs }
+    }),
+  )
+}
+
 /** Align the whole box: paragraphs aligned on their own follow it (mutates `el`). */
 export function alignBox(el: TextElement, align: TextElement['align']): void {
   el.align = align

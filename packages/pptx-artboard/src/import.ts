@@ -11,6 +11,7 @@ import {
   safeLinkUrl,
   uid,
   type ArtboardDocument,
+  type BackgroundImage,
   type CanvasElement,
   type AnimationEffect,
   type ElementAnimation,
@@ -66,6 +67,7 @@ import {
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
+import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
@@ -93,13 +95,10 @@ export interface ImportReport {
  * Where each page and top-level element came from, for saving onto the original
  * (docs/spec/pptx-mapping.md, Saving onto the original): the slide part of a page, and
  * per element the shape ids (`p:cNvPr id`) it was written as, or `decoration` (drawn by
- * the master or layout) or `background` (the slide's background picture).
+ * the master or layout).
  */
 export interface PptxSource {
-  pages: Record<
-    string,
-    { slide: string; elements: Record<string, number[] | 'decoration' | 'background'> }
-  >
+  pages: Record<string, { slide: string; elements: Record<string, number[] | 'decoration'> }>
 }
 
 export interface ImportOptions {
@@ -195,6 +194,10 @@ interface SlideContext {
   /** element links of the slide's top-level elements, by engine element id */
   links: Map<string, LinkTarget>
   media: Map<string, Uint8Array>
+  /** the chartex part a chart frame points at, as text */
+  chartExXml?: (el: SlideElement) => string | null
+  /** the deck's theme accents, for charts drawn here */
+  palette?: string[]
 }
 
 function note(
@@ -221,6 +224,41 @@ function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideE
     into.set(el.id, el)
     if (el.type === 'group') indexElements(el.children, into)
   }
+}
+
+/** a picture background: stretched, or tiled at the size PowerPoint draws one tile */
+function pictureBackground(
+  bg: Extract<RenderFill, { kind: 'image' }>,
+  slide: Slide,
+  ctx: SlideContext,
+): BackgroundImage | undefined {
+  if (!bg.dataUrl || !/^data:image\/(png|jpeg|gif|webp|bmp|svg\+xml);/.test(bg.dataUrl)) {
+    note(ctx, 'background.picture', 'lost')
+    return undefined
+  }
+  const image: BackgroundImage = { src: bg.dataUrl, mode: bg.mode }
+  if (bg.mode === 'tile' && bg.tile) {
+    const size = imageSizeFromBytes(headBytes(bg.dataUrl))
+    if (size)
+      image.tile = {
+        width: Math.max(1, round(size.w * bg.tile.scaleX)),
+        height: Math.max(1, round(size.h * bg.tile.scaleY)),
+      }
+    // tiles start at the top left; PowerPoint may offset or align them elsewhere
+    if (!size || bg.tile.txPx || bg.tile.tyPx || (bg.tile.algn && bg.tile.algn !== 'tl'))
+      note(ctx, 'background.tile', 'approx')
+  }
+  if (bg.alpha != null && bg.alpha < 1) image.transparency = round(1 - bg.alpha)
+  if (bg.duotone || bg.lum || bg.clrChange || bg.biLevel != null || bg.fillRect)
+    note(ctx, 'background.recolor', 'approx', slide.path)
+  return image
+}
+
+/** the start of a base64 data URL's bytes: enough for a PNG or JPEG header */
+function headBytes(url: string): Uint8Array {
+  const b64 = url.slice(url.indexOf(',') + 1, url.indexOf(',') + 1 + 262144)
+  const bin = atob(b64.slice(0, b64.length - (b64.length % 4)))
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
 }
 
 const fill = (f: RenderFill, ctx: SlideContext, name?: string): Fill => {
@@ -633,8 +671,12 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
 }
 
 function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement | null {
-  const src = ctx.byId.get(node.sourceId) as PptxPicture | undefined
-  const name = src?.name
+  const found = ctx.byId.get(node.sourceId)
+  // an OLE object shows the preview picture PowerPoint stored with it
+  const ole = found?.type === 'passthrough' ? found : undefined
+  const src = (ole ? ole.previewPicture : found) as PptxPicture | undefined
+  const name = found?.name
+  if (ole) note(ctx, 'object.ole', 'approx', name)
   effects(node, ctx, name)
   // an embedded clip the browser plays becomes a media element over its poster
   const clip = src?.media
@@ -711,6 +753,10 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
 }
 
 function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | null {
+  // a SmartArt diagram is the drawing PowerPoint stored with it: its shapes, as a group
+  const source = ctx.byId.get(node.sourceId)
+  if (source?.type === 'passthrough' && source.kind === 'smartart')
+    note(ctx, 'object.smartart', 'approx', source.name)
   const children = node.children.map((c) => nodeElement(c, ctx)).filter((c) => c != null)
   if (!children.length) return null
   const { w, h } = node.box
@@ -788,8 +834,11 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
 }
 
 function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null {
-  const el = nodeElementInner(node, ctx)
   const src = ctx.byId.get(node.sourceId)
+  // a chartex frame (or the fallback shape PowerPoint stores beside it) drawn here
+  const el =
+    (src?.anchor?.originalXml.includes('<cx:chart') ? chartExElement(node, src, ctx) : null) ??
+    nodeElementInner(node, ctx)
   const spid = el && src ? elementSpid(src) : null
   if (spid != null) ctx.bySpid.set(spid, el!)
   const link = ctx.links.get(node.sourceId)
@@ -857,6 +906,50 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
   }
 }
 
+/** waterfall, histogram, Pareto, box and whisker and treemap charts, as a picture */
+function chartExElement(
+  node: RenderNode,
+  src: SlideElement,
+  ctx: SlideContext,
+): CanvasElement | null {
+  const xml = ctx.chartExXml?.(src)
+  const chart = xml ? parseChartEx(xml, ctx.palette) : null
+  if (!chart) return null
+  note(ctx, 'object.chart', 'approx', src.name)
+  const { x, y, w, h } = node.box
+  return createImage({
+    src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartExSvg(chart, w, h)))}`,
+    x: round(x),
+    y: round(y),
+    width: round(w),
+    height: round(h),
+    naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
+    ...(src.name ? { name: src.name } : {}),
+  })
+}
+
+/** a relationship target as a package path, from the part that points at it */
+function partPath(from: string, target: string): string {
+  if (target.startsWith('/')) return target.slice(1)
+  const parts = from.split('/').slice(0, -1)
+  for (const seg of target.split('/')) {
+    if (seg === '..') parts.pop()
+    else if (seg !== '.') parts.push(seg)
+  }
+  return parts.join('/')
+}
+
+/** the six theme accents of the deck's first theme, or Office's */
+function themePalette(entries: Map<string, Uint8Array>): string[] | undefined {
+  const bytes = entries.get('ppt/theme/theme1.xml')
+  if (!bytes) return undefined
+  const xml = new TextDecoder().decode(bytes)
+  const accents = [1, 2, 3, 4, 5, 6].map(
+    (i) => new RegExp(`<a:accent${i}>\\s*<a:srgbClr val="([0-9A-Fa-f]{6})"`).exec(xml)?.[1] ?? null,
+  )
+  return accents.every(Boolean) ? accents.map((c) => `#${c!.toUpperCase()}`) : undefined
+}
+
 // ── animations ──────────────────────────────────────────────────────────
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
@@ -864,6 +957,13 @@ const DIRECTIONS: Record<string, AnimationEffect> = {
   right: 'fly-right',
   top: 'fly-down',
   bottom: 'fly-up',
+}
+
+const FLY_OUT: Record<string, AnimationEffect> = {
+  left: 'fly-out-left',
+  right: 'fly-out-right',
+  top: 'fly-out-up',
+  bottom: 'fly-out-down',
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
@@ -891,8 +991,24 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'flipIn':
       note(ctx, 'animation.effect', 'approx')
       return a.effect === 'wipeDown' ? 'wipe' : 'fade'
+    case 'pulse':
+    case 'spin':
+    case 'grow':
+    case 'teeter':
+    case 'disappear':
+      return a.effect
+    case 'fadeOut':
+      return 'fade-out'
+    case 'flyOut':
+      return FLY_OUT[a.direction ?? 'bottom'] ?? 'fly-out-down'
+    case 'wipeOut':
+      return 'wipe-out'
+    case 'zoomOut':
+      return 'zoom-out'
+    case 'shrink':
+      return 'shrink-turn'
     default:
-      // emphasis, exit and motion paths send the deck to compatibility mode
+      // motion paths send the deck to compatibility mode
       note(ctx, 'animation.effect', 'lost')
       return null
   }
@@ -912,7 +1028,12 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
       order += 1
       prev = null
     }
-    const duration = a.effect === 'appear' ? 1 : isMediaEffect(a.effect) ? 0 : a.durationMs
+    const duration =
+      a.effect === 'appear' || a.effect === 'disappear'
+        ? 1
+        : isMediaEffect(a.effect)
+          ? 0
+          : a.durationMs
     let start: number
     if (!prev) start = a.delayMs
     else if (a.trigger === 'afterPrev') start = prev.end + a.delayMs
@@ -928,7 +1049,9 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
         trigger: order === 0 ? 'auto' : 'click',
         order,
       }
-      el.animation = animation
+      // a second effect on the same shape is one more of its effects (Add Animation)
+      if (el.animation) el.animations = [...(el.animations ?? []), animation]
+      else el.animation = animation
     }
     prev = { start, end: start + duration }
   }
@@ -1057,6 +1180,7 @@ export async function importPptx(
   const layouts = deckLayouts(listSlideLayouts(archive), width, height)
   if (layouts.length) doc.layouts = layouts
   const pageIds = deck.slides.map(() => uid())
+  const palette = themePalette(archive.entries)
   const report = new Map<string, ImportReportItem>()
   const pictures: SlideContext['pictures'] = []
   const dataUrls = new Map<string, string | undefined>()
@@ -1083,6 +1207,13 @@ export async function importPptx(
       media: archive.entries,
       bySpid: new Map(),
       links: new Map(),
+      chartExXml: (el) => {
+        const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]
+        const rel = rid ? archive.readRels(slide.path).get(rid) : undefined
+        const bytes = rel ? archive.entries.get(partPath(slide.path, rel.target)) : undefined
+        return bytes ? new TextDecoder().decode(bytes) : null
+      },
+      palette,
     }
     for (const el of slide.elements) {
       const link = getElementLink(opened, index, el.id)
@@ -1097,30 +1228,18 @@ export async function importPptx(
     let background: Fill = '#ffffff'
     const from: PptxSource['pages'][string] = { slide: slide.path, elements: {} }
     source.pages[pageIds[index]!] = from
+    let backgroundImage: BackgroundImage | undefined
     if (render.background.kind === 'image') {
-      if (render.background.mode === 'tile') note(ctx, 'background.tile', 'approx')
-      if (render.background.dataUrl)
-        elements.push(
-          createImage({
-            src: render.background.dataUrl,
-            x: 0,
-            y: 0,
-            width,
-            height,
-            locked: true,
-            name: 'Background',
-            id: `bg-${pageIds[index]}`,
-          }),
-        )
+      backgroundImage = pictureBackground(render.background, slide, ctx)
     } else if (render.background.kind !== 'none') {
       background = fill(render.background, ctx)
     }
     if (slide.decorations?.length) note(ctx, 'master.decorations', 'info')
-    if (elements[0]) from.elements[elements[0].id] = 'background'
     for (const node of render.nodes) {
       const el = nodeElement(node, ctx)
       if (!el) continue
-      if (node.decoration) el.locked = true
+      // PowerPoint's background graphics: Hide background graphics hides them
+      if (node.decoration) Object.assign(el, { locked: true, master: true })
       const engine = ctx.byId.get(node.sourceId)
       const spid = engine ? elementSpid(engine) : null
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
@@ -1129,6 +1248,7 @@ export async function importPptx(
     importAnimations(slide, ctx)
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: pageIds[index]!, background, elements }
+    if (backgroundImage) page.backgroundImage = backgroundImage
     if (slide.layoutPath && layouts.some((l) => l.id === slide.layoutPath))
       page.layout = slide.layoutPath
     if (getSlideHidden(slide)) page.hidden = true

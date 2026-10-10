@@ -157,6 +157,7 @@
           type="button"
           role="menuitem"
           disabled={item.disabled}
+          onmousedown={(e) => e.preventDefault()}
           onclick={() => {
             closeContextMenu()
             item.onClick()

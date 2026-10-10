@@ -13,7 +13,7 @@ export const ANIMATION_EFFECTS: AnimationEffect[] = [
   'typewriter',
 ]
 
-/** Keyframes for the entrance effects and page transitions. Only `from` frames: the
+/** Keyframes for the entrance, emphasis and exit effects and page transitions. Only `from` frames: the
  * element animates to its own styles, so its rotation and opacity are kept (the motion
  * uses the individual `translate` / `scale` properties, not `transform`). */
 export const ANIMATION_CSS = `
@@ -26,6 +26,19 @@ export const ANIMATION_CSS = `
 @keyframes oab-zoom{from{opacity:0;scale:.6}}
 @keyframes oab-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes oab-typewriter{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes oab-pulse{50%{scale:1.1}}
+@keyframes oab-spin{to{rotate:360deg}}
+@keyframes oab-grow{50%{scale:1.5}}
+@keyframes oab-teeter{20%{rotate:-6deg}40%{rotate:6deg}60%{rotate:-6deg}80%{rotate:6deg}}
+@keyframes oab-disappear{to{opacity:0}}
+@keyframes oab-fade-out{to{opacity:0}}
+@keyframes oab-fly-out-down{to{opacity:0;translate:0 120px}}
+@keyframes oab-fly-out-up{to{opacity:0;translate:0 -120px}}
+@keyframes oab-fly-out-left{to{opacity:0;translate:-160px 0}}
+@keyframes oab-fly-out-right{to{opacity:0;translate:160px 0}}
+@keyframes oab-wipe-out{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes oab-zoom-out{to{opacity:0;scale:.6}}
+@keyframes oab-shrink-turn{to{opacity:0;scale:.1;rotate:-90deg}}
 @keyframes oab-tr-fade{from{opacity:0}}
 @keyframes oab-tr-push{from{translate:100% 0}}
 @keyframes oab-tr-zoom{from{opacity:0;scale:.92}}

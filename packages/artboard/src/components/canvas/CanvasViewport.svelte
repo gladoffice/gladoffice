@@ -16,8 +16,9 @@
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
-  import { toggleText } from '../toolbar/textStyle'
-  import { openCanvasMenu } from './contextMenu'
+  import { alignText, indentText, toggleText } from '../toolbar/textStyle'
+  import { openCanvasMenu, openTextMenu } from './contextMenu'
+  import { getEditorConfig } from '../config'
   import CropOverlay from './CropOverlay.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
@@ -31,6 +32,8 @@
   } from './placeholders'
 
   const SNAP_THRESHOLD = 6 // screen px
+  /** the host saves what Save as Picture makes */
+  const config = getEditorConfig()
 
   let node = $state<HTMLDivElement>()
   let marquee = $state<Rect | null>(null)
@@ -95,6 +98,10 @@
     onTextToggle: (id, style) => {
       const el = findElement(editor.page, id) ?? editor.cellTextOf(id)
       if (el?.type === 'text') toggleText([id], el, style)
+    },
+    onTextParagraph: (id, command) => {
+      if ('align' in command) alignText([id], command.align)
+      else indentText([id], command.indent)
     },
     onTextTab: (id, back) => {
       // Tab and Shift+Tab move between the cells of a table
@@ -379,13 +386,18 @@
 
   const onContextMenu = (e: MouseEvent) => {
     e.preventDefault()
-    if (editor.editingTextId) return
+    if (editor.editingTextId) {
+      // inside the text: the text menu; anywhere else the edit ends first
+      if ((e.target as HTMLElement).closest?.('[contenteditable="true"]'))
+        openTextMenu(e.clientX, e.clientY, editor.editingTextId)
+      return
+    }
     const raw = targetOf(e)
     const id = raw ? resolveTarget(raw) : null
     // select first: selecting forgets the picked cell
     if (id && !editor.selection.includes(id)) editor.select([id])
     pickCell(e, id)
-    openCanvasMenu(e.clientX, e.clientY, id)
+    openCanvasMenu(e.clientX, e.clientY, id, { save: config.saveExport })
   }
 
   const onPointerDown = (e: PointerEvent) => {

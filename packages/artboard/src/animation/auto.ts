@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { CanvasElement, ElementAnimation, Page } from '../types'
+import { effectsOf, nextOrder } from './effects'
 
 /**
  * Gives a page a tasteful entrance: the biggest text flies up first, then everything
@@ -12,7 +13,9 @@ export function autoAnimate(page: Page, size: { width: number; height: number })
   const area = size.width * size.height
   const candidates = page.elements.filter(
     (el) =>
-      !el.animation && !el.hidden && !(el.type !== 'text' && el.width * el.height >= area * 0.9),
+      !effectsOf(el).length &&
+      !el.hidden &&
+      !(el.type !== 'text' && el.width * el.height >= area * 0.9),
   )
   if (candidates.length === 0) return page
 
@@ -27,7 +30,7 @@ export function autoAnimate(page: Page, size: { width: number; height: number })
   const rest = candidates.filter((el) => el !== title).sort((a, b) => a.y - b.y || a.x - b.x)
   const ordered = title ? [title, ...rest] : rest
 
-  const base = Math.max(-1, ...page.elements.map((el) => el.animation?.order ?? -1)) + 1
+  const base = nextOrder(page.elements)
   const planned = new Map<string, ElementAnimation>()
   ordered.forEach((el, i) => {
     const [effect, duration] =

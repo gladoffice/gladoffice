@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+// Format Background (docs/spec/editors.md, Format Background).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { createDocument, createPage } from '@gladoffice/artboard/model'
+import { openPptx } from '@gladoffice/pptx-engine'
+import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+
+const repo = resolve(import.meta.dirname, '../../..')
+// a 192 × 192 PNG
+const png = `data:image/png;base64,${readFileSync(resolve(repo, 'apps/web/public/icon-192.png')).toString('base64')}`
+
+describe('picture backgrounds', () => {
+  it('a picture background round-trips through PowerPoint, stretched and tiled', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Backgrounds' })
+    doc.pages.push(createPage())
+    doc.pages[0]!.backgroundImage = { src: png, mode: 'stretch', transparency: 0.25 }
+    doc.pages[1]!.backgroundImage = { src: png, mode: 'tile', tile: { width: 96, height: 96 } }
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const xml = (await openPptx(bytes)).deck.slides.map((s) => s.bodyPrefix)
+    expect(xml[0]).toMatch(
+      /<p:bg><p:bgPr><a:blipFill[^>]*><a:blip [^>]*><a:alphaModFix amt="75000"\/>/,
+    )
+    expect(xml[0]).toContain('<a:stretch>')
+    expect(xml[1]).toContain('<a:tile tx="0" ty="0" sx="50000" sy="50000"')
+
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.items.filter((i) => i.code.startsWith('background'))).toEqual([])
+    expect(back.pages[0]!.backgroundImage).toMatchObject({ mode: 'stretch', transparency: 0.25 })
+    expect(back.pages[1]!.backgroundImage).toMatchObject({
+      mode: 'tile',
+      tile: { width: 96, height: 96 },
+    })
+    // no picture element stands in for the background any more
+    expect(back.pages.every((p) => p.elements.length === 0)).toBe(true)
+  })
+})
+
+/** a deck whose slide master draws a rectangle on every slide */
+async function deckWithMasterShape(): Promise<Uint8Array> {
+  const doc = createDocument({ width: 1920, height: 1080, name: 'Master' })
+  doc.pages.push(createPage())
+  const zip = unzipSync((await exportPptx(doc)).bytes)
+  const name = 'ppt/slideMasters/slideMaster1.xml'
+  const shape =
+    '<p:sp><p:nvSpPr><p:cNvPr id="90" name="Band"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+    '<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="457200"/></a:xfrm>' +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="1F4E79"/></a:solidFill></p:spPr></p:sp>'
+  zip[name] = strToU8(strFromU8(zip[name]!).replace('</p:spTree>', `${shape}</p:spTree>`))
+  return zipSync(zip)
+}
+
+describe('background graphics', () => {
+  it('hide background graphics hides the master shapes and saves showMasterSp', async () => {
+    const original = await deckWithMasterShape()
+    const { doc, source } = await importPptx(original)
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
+    const masters = doc.pages.map((p) => p.elements.filter((e) => e.master))
+    expect(masters.map((m) => m.length)).toEqual([1, 1])
+    for (const el of masters[0]!) el.hidden = true
+
+    const { bytes } = await savePptxOnto(doc, base)
+    const slides = (await openPptx(bytes)).deck.slides
+    expect(slides[0]!.bodyPrefix).toMatch(/<p:sld\b[^>]*showMasterSp="0"/)
+    expect(slides[1]!.bodyPrefix).not.toContain('showMasterSp')
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages[0]!.elements.filter((e) => e.master)).toHaveLength(0)
+    expect(back.pages[1]!.elements.filter((e) => e.master)).toHaveLength(1)
+  })
+})

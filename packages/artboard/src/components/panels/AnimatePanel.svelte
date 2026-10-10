@@ -1,8 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Play, Sparkles, Trash2 } from 'lucide'
-  import { ANIMATION_CSS, ANIMATION_EFFECTS } from '../../animation/keyframes'
+  import { ArrowDown, ArrowUp, Play, Plus, Sparkles, Trash2 } from 'lucide'
+  import { ANIMATION_CSS } from '../../animation/keyframes'
   import { autoAnimate } from '../../animation/auto'
+  import {
+    EMPHASIS_EFFECTS,
+    ENTRANCE_EFFECTS,
+    EXIT_EFFECTS,
+    animationKind,
+    effectsOf,
+    nextOrder,
+    setEffects,
+    type AnimationKind,
+  } from '../../animation/effects'
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline, type Timeline } from '../../animation/timeline'
   import { editor, findElement } from '../../store/editorStore.svelte'
@@ -13,7 +23,10 @@
   import NumberField from '../ui/NumberField.svelte'
   import Segmented from '../ui/Segmented.svelte'
 
-  /** Entrance animations for the selection, or the page's animation list, transition and auto-animate. */
+  /**
+   * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
+   * or the page's animation list, transition and auto-animate.
+   */
   const EFFECT_LABEL: Record<AnimationEffect, string> = {
     fade: 'Fade',
     'fly-up': 'Fly up',
@@ -26,9 +39,28 @@
     play: 'Play',
     pause: 'Pause',
     stop: 'Stop',
+    pulse: 'Pulse',
+    spin: 'Spin',
+    grow: 'Grow/Shrink',
+    teeter: 'Teeter',
+    disappear: 'Disappear',
+    'fade-out': 'Fade',
+    'fly-out-down': 'Fly out down',
+    'fly-out-up': 'Fly out up',
+    'fly-out-left': 'Fly out to left',
+    'fly-out-right': 'Fly out to right',
+    'wipe-out': 'Wipe',
+    'zoom-out': 'Zoom',
+    'shrink-turn': 'Shrink & turn',
+  }
+  const KIND_LABEL: Record<AnimationKind, string> = {
+    entrance: 'Entrance',
+    emphasis: 'Emphasis',
+    exit: 'Exit',
+    media: 'Media',
   }
 
-  const DEFAULT_DURATION: Record<AnimationEffect, number> = {
+  const DEFAULT_DURATION: Partial<Record<AnimationEffect, number>> = {
     fade: 500,
     'fly-up': 600,
     'fly-down': 600,
@@ -40,7 +72,11 @@
     play: 0,
     pause: 0,
     stop: 0,
+    spin: 1000,
+    teeter: 1000,
+    disappear: 1,
   }
+  const durationOf = (effect: AnimationEffect) => DEFAULT_DURATION[effect] ?? 500
 
   /** play a timeline on the canvas (the editor's own page view), then settle */
   function previewOnCanvas(timeline: Timeline) {
@@ -73,37 +109,85 @@
     if (el.type === 'line') return t('Line')
     return t('Shape')
   }
+  /** an effect as the lists show it: its kind and its name */
+  const effectName = (effect: AnimationEffect) =>
+    `${t(KIND_LABEL[animationKind(effect)])}: ${t(EFFECT_LABEL[effect])}`
 
   const ids = $derived(editor.selection)
-  // a video or audio clip can also be played by the show
-  const effects = $derived<AnimationEffect[]>(
-    ids.length && ids.every((id) => findElement(editor.page, id)?.type === 'media')
-      ? [...ANIMATION_EFFECTS, 'play', 'pause', 'stop']
-      : ANIMATION_EFFECTS,
-  )
   const page = $derived(editor.page)
+  // a video or audio clip can also be played by the show
+  const media = $derived(
+    ids.length > 0 && ids.every((id) => findElement(editor.page, id)?.type === 'media'),
+  )
+  const KINDS = $derived<AnimationKind[]>(
+    media ? ['entrance', 'emphasis', 'exit', 'media'] : ['entrance', 'emphasis', 'exit'],
+  )
+  const GALLERY: Record<AnimationKind, AnimationEffect[]> = {
+    entrance: ENTRANCE_EFFECTS,
+    emphasis: EMPHASIS_EFFECTS,
+    exit: EXIT_EFFECTS,
+    media: ['play', 'pause', 'stop'],
+  }
 
-  // ── selection: its entrance
-  const anim = $derived(ids.length ? findElement(page, ids[0])?.animation : undefined)
+  // ── selection: its effects, the one being edited, and the gallery's kind
+  const list = $derived(ids.length ? effectsOf(findElement(page, ids[0]) ?? {}) : [])
+  let current = $state(0)
+  let adding = $state(false)
+  let kind = $state<AnimationKind>('entrance')
+  const at = $derived(Math.min(current, Math.max(0, list.length - 1)))
+  const anim = $derived(list[at] as ElementAnimation | undefined)
+  // a new selection starts on its first effect, the gallery on that effect's kind
+  const selected = $derived(ids.join(' '))
+  $effect(() => {
+    void selected
+    current = 0
+    adding = false
+  })
+  $effect(() => {
+    if (anim && !adding) kind = animationKind(anim.effect)
+  })
 
-  const setEffect = (effect: AnimationEffect) => {
-    const order =
-      anim?.order ?? Math.max(-1, ...page.elements.map((e) => e.animation?.order ?? -1)) + 1
+  /** change the effects of every selected element */
+  const editEffects = (fn: (effects: ElementAnimation[], el: CanvasElement) => void) =>
     editor.updateElements(ids, (el) => {
-      el.animation = {
-        effect,
-        duration: anim && anim.effect === effect ? anim.duration : DEFAULT_DURATION[effect],
-        delay: el.animation?.delay ?? 0,
-        trigger: el.animation?.trigger ?? 'auto',
-        order: el.animation?.order ?? order,
-      }
+      const effects = effectsOf(el).map((a) => ({ ...a }))
+      fn(effects, el)
+      setEffects(el, effects)
     })
-    preview(ids, effect, DEFAULT_DURATION[effect])
+
+  const pick = (effect: AnimationEffect) => {
+    const fresh = (order: number, trigger: ElementAnimation['trigger']): ElementAnimation => ({
+      effect,
+      duration: durationOf(effect),
+      delay: 0,
+      trigger,
+      order,
+    })
+    if (adding || !list.length) {
+      // Add Animation: one more effect, after everything on the page, on a click
+      const order = nextOrder(page.elements)
+      const trigger = list.length ? 'click' : 'auto'
+      editEffects((effects) => effects.push(fresh(order, trigger)))
+      current = list.length
+      adding = false
+    } else {
+      editEffects((effects) => {
+        const was = effects[at]
+        effects[at] = was
+          ? { ...was, effect, duration: was.effect === effect ? was.duration : durationOf(effect) }
+          : fresh(nextOrder(page.elements), 'auto')
+      })
+    }
+    preview(ids, effect, durationOf(effect))
   }
   const patch = (p: Partial<ElementAnimation>) =>
-    editor.updateElements(ids, (el) => {
-      if (el.animation) el.animation = { ...el.animation, ...p }
+    editEffects((effects) => {
+      if (effects[at]) effects[at] = { ...effects[at]!, ...p }
     })
+  const remove = (i: number) => {
+    editEffects((effects) => effects.splice(i, 1))
+    current = Math.max(0, i - 1)
+  }
 
   // ── page: its animation list and transition
   const timeline = $derived(buildTimeline(page))
@@ -117,14 +201,17 @@
 
   /** swap the play order of two steps (orders are renumbered so ties can't stick) */
   const move = (i: number, dir: -1 | 1) => {
-    const ordered = steps.map((s) => s.id)
+    const ordered = steps.map((s) => ({ id: s.id, index: s.index ?? 0 }))
     const j = i + dir
     if (j < 0 || j >= ordered.length) return
-    ;[ordered[i], ordered[j]] = [ordered[j], ordered[i]]
+    ;[ordered[i], ordered[j]] = [ordered[j]!, ordered[i]!]
     editPage((p) => {
-      ordered.forEach((id, order) => {
+      ordered.forEach(({ id, index }, order) => {
         const el = findElement(p, id)
-        if (el?.animation) el.animation.order = order
+        if (!el) return
+        const effects = effectsOf(el).map((a) => ({ ...a }))
+        if (effects[index]) effects[index].order = order
+        setEffects(el, effects)
       })
     })
   }
@@ -147,15 +234,67 @@
 </script>
 
 {#if ids.length}
-  <div class="space-y-4 px-3 pb-4 text-xs">
-    <div class="grid grid-cols-2 gap-1.5">
-      {#each effects as effect (effect)}
+  <div class="space-y-4 px-3 pb-4 text-xs" data-animate-selection>
+    {#if list.length}
+      <!-- the element's effects in play order on it; the highlighted one is edited below -->
+      <ol class="space-y-1" data-effects>
+        {#each list as a, i (i)}
+          <li
+            class="flex items-center gap-1 rounded-lg border px-2 py-1.5 {i === at && !adding
+              ? 'border-brand-400 bg-brand-50'
+              : 'border-ink-100'}"
+          >
+            <button
+              type="button"
+              data-effect={a.effect}
+              aria-pressed={i === at && !adding}
+              onclick={() => {
+                current = i
+                adding = false
+              }}
+              class="min-w-0 flex-1 truncate text-left text-ink-700"
+            >
+              <span class="mr-1 tabular-nums text-ink-400">{i + 1}.</span>{effectName(a.effect)}
+            </button>
+            <button
+              type="button"
+              aria-label={t('Remove animation')}
+              onclick={() => remove(i)}
+              class="rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-red-600"
+            >
+              <Icon icon={Trash2} size={12} />
+            </button>
+          </li>
+        {/each}
+      </ol>
+      <button
+        type="button"
+        data-add-animation
+        aria-pressed={adding}
+        onclick={() => (adding = !adding)}
+        class="flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold transition-colors {adding
+          ? 'border-brand-400 bg-brand-50 text-brand-700'
+          : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+      >
+        <Icon icon={Plus} size={13} />
+        {t('Add animation')}
+      </button>
+    {/if}
+
+    <Segmented
+      value={kind}
+      onChange={(k) => (kind = k)}
+      options={KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]) }))}
+    />
+    <div class="grid grid-cols-2 gap-1.5" data-effect-gallery={kind}>
+      {#each GALLERY[kind] as effect (effect)}
+        {@const on = !adding && anim?.effect === effect}
         <button
           type="button"
-          aria-pressed={anim?.effect === effect}
-          onclick={() => setEffect(effect)}
-          class="rounded-lg border px-2 py-2 text-left font-medium transition-colors {anim?.effect ===
-          effect
+          aria-pressed={on}
+          data-pick-effect={effect}
+          onclick={() => pick(effect)}
+          class="rounded-lg border px-2 py-2 text-left font-medium transition-colors {on
             ? 'border-brand-400 bg-brand-50 text-brand-700'
             : 'border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50'}"
         >
@@ -164,7 +303,7 @@
       {/each}
     </div>
 
-    {#if anim}
+    {#if anim && !adding}
       <div class="space-y-2">
         <span class="block font-semibold text-ink-500">{t('Starts')}</span>
         <Segmented
@@ -177,12 +316,12 @@
         />
       </div>
       <div class="flex flex-wrap gap-2">
-        {#if anim.effect !== 'play' && anim.effect !== 'pause' && anim.effect !== 'stop'}
+        {#if animationKind(anim.effect) !== 'media'}
           <NumberField
             width={40}
             label={t('Duration')}
             suffix="ms"
-            min={100}
+            min={1}
             max={5000}
             step={100}
             value={anim.duration}
@@ -200,27 +339,16 @@
           onCommit={(delay) => patch({ delay })}
         />
       </div>
-      <div class="flex gap-2">
-        <button
-          type="button"
-          onclick={() => preview(ids, anim.effect, anim.duration)}
-          class="flex items-center gap-1.5 rounded-lg bg-ink-100 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-200"
-        >
-          <Icon icon={Play} size={13} />
-          {t('Preview')}
-        </button>
-        <button
-          type="button"
-          onclick={() =>
-            editor.updateElements(ids, (el) => {
-              delete el.animation
-            })}
-          class="flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-ink-500 hover:bg-ink-50 hover:text-red-600"
-        >
-          <Icon icon={Trash2} size={13} />
-          {t('Remove animation')}
-        </button>
-      </div>
+      <button
+        type="button"
+        onclick={() => preview(ids, anim.effect, anim.duration)}
+        class="flex items-center gap-1.5 rounded-lg bg-ink-100 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-200"
+      >
+        <Icon icon={Play} size={13} />
+        {t('Preview')}
+      </button>
+    {:else if adding}
+      <p class="text-ink-400">{t('Pick the effect to add.')}</p>
     {:else}
       <p class="text-ink-400">{t('Pick an effect to animate the selection.')}</p>
     {/if}
@@ -265,7 +393,7 @@
         </p>
       {:else}
         <ol class="space-y-1">
-          {#each steps as s, i (s.id)}
+          {#each steps as s, i (`${s.id}:${s.index ?? 0}`)}
             {@const el = findElement(page, s.id)}
             <li class="flex items-center gap-1 rounded-lg border border-ink-100 px-2 py-1.5">
               <button
@@ -277,7 +405,7 @@
                 <span class="mr-1 tabular-nums text-ink-400">{i + 1}.</span>{el
                   ? label(el)
                   : s.id}<span class="ml-1 text-ink-400"
-                  >· {t(EFFECT_LABEL[s.effect])}{s.click ? ` · ${t('On click')}` : ''}</span
+                  >· {effectName(s.effect)}{s.click ? ` · ${t('On click')}` : ''}</span
                 >
               </button>
               <button

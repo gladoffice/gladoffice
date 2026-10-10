@@ -69,6 +69,21 @@ describe('parseOab drops unsafe or malformed new fields', () => {
     expect(out.kind).toBeUndefined()
     expect(out.pages[0].height).toBeUndefined()
   })
+
+  it('keeps an embedded background picture, drops a remote one', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    doc.pages.push({ ...doc.pages[0], id: 'second' })
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].backgroundImage = {
+      src: 'data:image/png;base64,AA==',
+      mode: 'tile',
+      tile: { width: 40, height: 30 },
+    }
+    raw.pages[1].backgroundImage = { src: 'https://example.com/a.png', mode: 'stretch' }
+    const out = parseOab(JSON.stringify(raw))
+    expect(out.pages[0].backgroundImage).toEqual(raw.pages[0].backgroundImage)
+    expect(out.pages[1].backgroundImage).toBeUndefined()
+  })
 })
 
 describe('.oab schema 2 (text runs)', () => {

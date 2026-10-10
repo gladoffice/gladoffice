@@ -266,3 +266,20 @@ describe('pageToSvg', () => {
     expect(parse(pageToSvg(d, 0)).documentElement.getAttribute('viewBox')).toBe('0 0 400 2000')
   })
 })
+
+describe('background pictures in SVG', () => {
+  it('a stretched picture fills the page; a tiled one repeats at its tile size', () => {
+    const doc = createDocument({ width: 200, height: 100 })
+    const src = 'data:image/png;base64,AA=='
+    doc.pages[0].backgroundImage = { src, mode: 'stretch', transparency: 0.25 }
+    expect(pageToSvg(doc, 0)).toContain(
+      `<image href="${src}" width="200" height="100" preserveAspectRatio="none" opacity="0.75"/>`,
+    )
+    doc.pages[0].backgroundImage = { src, mode: 'tile', tile: { width: 20, height: 10 } }
+    const svg = pageToSvg(doc, 0)
+    expect(svg).toMatch(
+      /<pattern id="p1-\d+" patternUnits="userSpaceOnUse" width="20" height="10">/,
+    )
+    expect(svg).toMatch(/fill="url\(#p1-\d+\)"/)
+  })
+})

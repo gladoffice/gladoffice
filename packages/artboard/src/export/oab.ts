@@ -179,8 +179,35 @@ const EFFECTS = new Set([
   'play',
   'pause',
   'stop',
+  'pulse',
+  'spin',
+  'grow',
+  'teeter',
+  'disappear',
+  'fade-out',
+  'fly-out-down',
+  'fly-out-up',
+  'fly-out-left',
+  'fly-out-right',
+  'wipe-out',
+  'zoom-out',
+  'shrink-turn',
 ])
 const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
+
+/** an animation effect with its timing (`animation`, or one of `animations`) */
+function validAnimation(v: unknown): boolean {
+  const a = v as Record<string, unknown> | null
+  return (
+    typeof a === 'object' &&
+    a !== null &&
+    EFFECTS.has(a.effect as string) &&
+    isFiniteNumber(a.duration) &&
+    isFiniteNumber(a.delay) &&
+    isFiniteNumber(a.order) &&
+    (a.trigger === 'auto' || a.trigger === 'click')
+  )
+}
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 /** a shape path: SVG path commands and numbers only, and not too long */
 const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
@@ -241,6 +268,25 @@ function sanitizeTable(t: TableElement) {
 
 /** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
+const validTile = (v: unknown): boolean => {
+  const t = v as Record<string, unknown> | null
+  return !!t && [t.width, t.height].every((n) => isFiniteNumber(n) && n >= 1 && n <= 50000)
+}
+
+/** a background picture: an embedded image, stretched or tiled */
+function validBackgroundImage(v: unknown): boolean {
+  const b = v as Record<string, unknown> | null
+  return (
+    !!b &&
+    typeof b.src === 'string' &&
+    /^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(b.src) &&
+    (b.mode === 'stretch' || b.mode === 'tile') &&
+    (b.tile === undefined || validTile(b.tile)) &&
+    (b.transparency === undefined ||
+      (isFiniteNumber(b.transparency) && b.transparency >= 0 && b.transparency <= 1))
+  )
+}
+
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
@@ -276,17 +322,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
           (typeof link.page === 'string' || safeLinkUrl(link.url) !== null)
         if (!ok) delete el.link
       }
-      const a = el.animation as unknown as Record<string, unknown> | undefined
-      if (a !== undefined) {
-        const ok =
-          typeof a === 'object' &&
-          a !== null &&
-          EFFECTS.has(a.effect as string) &&
-          isFiniteNumber(a.duration) &&
-          isFiniteNumber(a.delay) &&
-          isFiniteNumber(a.order) &&
-          (a.trigger === 'auto' || a.trigger === 'click')
-        if (!ok) delete el.animation
+      if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
+      if (el.animations !== undefined) {
+        const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
+        if (more.length) el.animations = more
+        else delete el.animations
       }
       if (el.type === 'text') {
         sanitizeParagraphs(el)
@@ -300,6 +340,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'table') sanitizeTable(el)
       if (el.type === 'chart') sanitizeChart(el)
       if (el.type === 'media') sanitizeMedia(el)
+      const e = el as unknown as Record<string, unknown>
+      if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
@@ -321,6 +363,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
+    if (p.backgroundImage !== undefined && !validBackgroundImage(p.backgroundImage))
+      delete p.backgroundImage
     const tr = p.transition as Record<string, unknown> | undefined
     if (
       tr !== undefined &&

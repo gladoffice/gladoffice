@@ -46,14 +46,16 @@
 - **Claude：** ① LibreOffice Writer 精简版已编成并在浏览器实测（`tools/lo-wasm/`）：裁掉字体等后下载约 28 MB（brotli），启动加转换 1.3–2.5 秒；33 份文件 docx→doc→docx 全部成功、段落/表格/图片全在、文字 30 份完全一致；doc/odt/rtf→docx 可用；需要跨源隔离。Impress、Calc 版编译中，之后接入应用（懒加载 worker），见 §4.11；② 新 Slides 的 P1：~~以原文件为底保存 pptx~~（已完成：未改动的幻灯片和元素逐字节保留，语料 23 份无改动保存零差异；大文件保存要几秒，之后移到 Web Worker，并用 Codex 的 `background` 保存选项推迟自动保存）→ ~~可编辑表格~~（已完成：插入、单元格富文本、行列增删、合并拆分、填充、边框、垂直对齐、拖动边线调列宽行高、右键菜单；表格样式（6 种）、标题行、镶边行、从右到左；导入导出为真正的 PowerPoint 表格；PowerPoint 其余样式和首列/末列/汇总行选项待做）→ ~~可编辑图表~~（已完成：8 种类型、堆积/百分比、编辑数据、图表元素、配色，导入导出为真正的 PowerPoint 图表；语料里 9 个图表可编辑，组合图、次坐标轴、三维图仍为图片，待做）→ ~~视频音频~~（已完成：插入、就地播放、循环、放映时自动播放、音量、用当前帧作海报；嵌入的 mp4/webm/mp3 等导入导出为真正的 PowerPoint 媒体；循环和自动播放尚未写进 PowerPoint 的计时，媒体动画待做）；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
 - **Claude 剩余清单（2026-10-10，用户要求全部做完；按顺序）：**
   - [x] 新 Slides P1：媒体播放/暂停/停止动画、三维柱形/三维饼图/组合图、单个数据点颜色（2026-10-10 完成）
-  - [ ] chartex 图表：漏斗图、旭日图已能显示（图片）；瀑布图、树状图、直方图、箱形图、帕累托图待做（渲染器还没有这些布局）
+  - [x] chartex 图表：漏斗图、旭日图、瀑布图、直方图、帕累托图、箱形图、树状图都能显示（图片，`packages/pptx-artboard/src/chartex.ts`）（2026-10-10）
   - [x] CSV/TSV 编辑器选择（Sheets ↔ Code & Text）和 Code & Text 的 CSV 表格预览
   - [x] 同类格式：pptm/ppsx（保存仍为原类型、保留宏）、potx/xltx/xltm（作为新文档打开）
   - [ ] Sheets 导出 PDF 改为真文字（现在是图片）
   - [ ] LibreOffice：Writer 版裁剪 ICU（含字符集表）后约 24.4 MB（brotli，35 份结果和裁剪前一致）；Impress、Calc 版已编译并实测（ppt/odp/xls/ods 往返都正确）；继续：Impress/Calc 同样裁剪、去掉 JS↔UNO 绑定、试按需加载；转换器接入应用（doc/ppt/xls/odt/odp/ods/rtf 打开时转换；二进制放哪里需要用户定）
   - [ ] .pptx 保存移到 Worker；大文件自动保存放后台
   - [ ] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）
-  - [ ] 新 Slides P2（30 项）、P3（71 项），见 `docs/spec/parity/slides-replacement.md`
+  - [x] 新 Slides P2 完成一批（2026-10-10）：打印和 ⌘P（经外壳转发）、设置背景格式（图片拉伸/平铺/透明度、隐藏背景图形、重置、全部应用）、段落（缩进、按段落对齐、段前段后）、强调和退出动画与“添加动画”、放映的笔/激光笔/黑白屏、演讲者视图计时暂停/时钟/缩略图条、右键菜单（PowerPoint 顺序、另存为图片、文字菜单）、SmartArt 和 OLE 按后备图形导入、chartex 图表
+  - [ ] 新 Slides 剩余 P2：幻灯片母版视图（150）、母版继承（243）、右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式、新建批注）（229）；“导出为 PDF”保持图片，带真文字的 PDF 走“打印 › 另存为 PDF”（36，原因见规范）
+  - [ ] 新 Slides P3（71 项），见 `docs/spec/parity/slides-replacement.md`
   - [ ] 待用户决定（2026-10-10 讨论）：桌面版目前与网页版是同一份 WASM 代码跑在系统 WebView 里（Rust 只有窗口和文件对话框）。候选的原生加速：本机装了 LibreOffice 时桌面版直接用它转换；Sheets 大表重算用原生 IronCalc；PDF 渲染用原生 PDFium。Linux 的 WebKitGTK 比 Chrome 慢，需要实测
   - [ ] 兼容模式退役：语料不再需要兼容模式后，经用户同意删除 `apps/slides`
   - [ ] 手机窄屏（用户要求 2026-10-10，后半段做）：所有界面在 390×844 下可用。现状：外壳首页有窄屏 E2E（`shell.spec.ts`、`layout.spec.ts`）；Design/新 Slides 有手机布局（底部标签加面板抽屉），但 2026-10 新加的表格、图表、媒体、版式、幻灯片浏览、打印等对话框和工具栏没有在窄屏下测过；Sheets、Code & Text 未系统检查；Docs 和 PDF 归 Codex（见下方 Codex ⑥）；兼容模式 Slides 要退役，不做窄屏。Claude 负责外壳、新 Slides、Design、Web & App、Sheets、Code & Text。做法：每个编辑器加一条 390×844 的 E2E（打开、主要工具栏可达、对话框不超出屏幕、无横向滚动），逐个修

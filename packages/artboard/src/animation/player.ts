@@ -25,6 +25,37 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
   let timers: ReturnType<typeof setTimeout>[] = []
   const all = timeline.auto.concat(...timeline.clicks)
   const ends = new Map<HTMLElement, (e: Event) => void>()
+  // what an effect does to its element (kept in here: the player is serialized on its own)
+  const EXIT = [
+    'disappear',
+    'fade-out',
+    'fly-out-down',
+    'fly-out-up',
+    'fly-out-left',
+    'fly-out-right',
+    'wipe-out',
+    'zoom-out',
+    'shrink-turn',
+  ]
+  const EMPHASIS = ['pulse', 'spin', 'grow', 'teeter']
+  const MEDIA = ['play', 'pause', 'stop']
+  function kindOf(effect: string): string {
+    if (EXIT.indexOf(effect) >= 0) return 'exit'
+    if (EMPHASIS.indexOf(effect) >= 0) return 'emphasis'
+    if (MEDIA.indexOf(effect) >= 0) return 'media'
+    return 'entrance'
+  }
+  /** an element's first or last effect that moves it (media commands do not) */
+  function edgeKind(id: string, last: boolean): string | null {
+    let found: string | null = null
+    for (const s of all) {
+      const kind = kindOf(s.effect)
+      if (s.id !== id || kind === 'media') continue
+      if (!last) return kind
+      found = kind
+    }
+    return found
+  }
 
   function nodes(id: string): HTMLElement[] {
     return Array.prototype.slice.call(root.querySelectorAll(`[data-el-id="${id}"]`))
@@ -40,7 +71,8 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
     for (const s of steps) {
       start += s.delay
       // a clip's play, pause or stop: it stays where it is and its player obeys
-      if (s.effect === 'play' || s.effect === 'pause' || s.effect === 'stop') {
+      const kind = kindOf(s.effect)
+      if (kind === 'media') {
         const command = s.effect
         for (const el of nodes(s.id)) {
           const media = el.querySelector('video, audio') as HTMLMediaElement | null
@@ -67,13 +99,16 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
         el.style.animation = 'none'
         void el.offsetWidth
         el.style.animation = `oab-${s.effect} ${s.duration}ms ${easing} ${start}ms both`
-        el.classList.remove('oab-anim-hidden')
+        // an entrance shows the element; an emphasis or an exit plays on what is there
+        if (kind === 'entrance') el.classList.remove('oab-anim-hidden')
         // once played, drop the animation: its end state is the element itself, and a
         // lingering wipe would keep clipping shadows and italic overhangs
         const previous = ends.get(el)
         if (previous) el.removeEventListener('animationend', previous)
         const done = (e: Event) => {
           if (e.target !== el) return
+          // an exit leaves the element hidden
+          if (kind === 'exit') el.classList.add('oab-anim-hidden')
           el.style.animation = ''
           el.removeEventListener('animationend', done)
           ends.delete(el)
@@ -92,7 +127,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       clickIndex = 0
       for (const s of all) {
         for (const el of nodes(s.id)) {
-          if (s.effect === 'play' || s.effect === 'pause' || s.effect === 'stop') {
+          if (kindOf(s.effect) === 'media') {
             const media = el.querySelector('video, audio') as HTMLMediaElement | null
             if (media) {
               media.pause()
@@ -101,7 +136,9 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
             continue
           }
           el.style.animation = ''
-          el.classList.add('oab-anim-hidden')
+          // hidden until its entrance; shown when it starts with an emphasis or an exit
+          if (edgeKind(s.id, false) === 'entrance') el.classList.add('oab-anim-hidden')
+          else el.classList.remove('oab-anim-hidden')
         }
       }
     },
@@ -121,10 +158,12 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       clearTimers()
       clickIndex = timeline.clicks.length
       for (const s of all) {
-        if (s.effect === 'play' || s.effect === 'pause' || s.effect === 'stop') continue
+        if (kindOf(s.effect) === 'media') continue
         for (const el of nodes(s.id)) {
           el.style.animation = ''
-          el.classList.remove('oab-anim-hidden')
+          // the end state: gone after an exit, there otherwise
+          if (edgeKind(s.id, true) === 'exit') el.classList.add('oab-anim-hidden')
+          else el.classList.remove('oab-anim-hidden')
         }
       }
     },

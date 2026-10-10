@@ -64,3 +64,21 @@ describe('buildTimeline', () => {
     expect(t.auto).toEqual([])
   })
 })
+
+describe('several effects on one element', () => {
+  it("an element's effects play in order: entrance, emphasis, exit", () => {
+    const a = createText({
+      animation: anim({ effect: 'fade', order: 0 }),
+      animations: [
+        anim({ effect: 'pulse', trigger: 'click', order: 1 }),
+        anim({ effect: 'fade-out', trigger: 'click', order: 2 }),
+      ],
+    })
+    const t = buildTimeline(page([a]))
+    expect(t.auto.map((s) => s.effect)).toEqual(['fade'])
+    expect(t.clicks.map((c) => c.map((s) => [s.id, s.effect]))).toEqual([
+      [[a.id, 'pulse']],
+      [[a.id, 'fade-out']],
+    ])
+  })
+})

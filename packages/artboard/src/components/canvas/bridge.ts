@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { createContext } from 'svelte'
-import type { TextElement, TextParagraph } from '../../types'
+import type { TextAlign, TextElement, TextParagraph } from '../../types'
 import { verticalShift } from '../../text/runs'
 
 /** keyboard text styles the in-place editor handles itself (Ctrl/Cmd+B/I/U) */
@@ -27,6 +27,8 @@ export interface RenderBridge {
   onTextNext?(id: string): boolean
   onTextSelection(id: string, range: { start: number; end: number }): void
   onTextToggle(id: string, style: TextToggle): void
+  /** Ctrl/⌘+L/E/R/J and Alt+Shift+Left/Right: the paragraphs at the selection */
+  onTextParagraph?(id: string, command: { align: TextAlign } | { indent: 1 | -1 }): void
 }
 
 export const [getRenderBridge, setRenderBridge, hasRenderBridge] = createContext<RenderBridge>()

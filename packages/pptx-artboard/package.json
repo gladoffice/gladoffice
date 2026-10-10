@@ -16,7 +16,8 @@
   "dependencies": {
     "@gladoffice/artboard": "*",
     "@gladoffice/pptx-engine": "*",
-    "@gladoffice/pptx-render": "*"
+    "@gladoffice/pptx-render": "*",
+    "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
