@@ -66,7 +66,8 @@ render cancels the export before any destination is requested; a result that arr
 after that is ignored and publishes no status. A cancelled destination reports "PDF
 export canceled" without a fallback. Exports never create save receipts, rename the
 source, touch recents or recovery, or change dirty state or undo history. A second
-export while one runs reports that an export is in progress.
+export while one runs, or while a Print job holds the preview's sheets, reports that
+an export is in progress.
 
 Export Pages as Images renders the same PDF in memory (it is never written), draws
 each page with PDF.js at 192 dpi into a PNG named `<stem>-NN.png`, and requests one
