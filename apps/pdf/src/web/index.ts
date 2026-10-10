@@ -89,6 +89,9 @@ export async function mountEditor(
   if (context.file) {
     context.onTitle(context.file.name);
     await openFile({ name: context.file.name, bytes: context.file.bytes.slice() });
+  } else {
+    // New PDF from the shell: a blank page to write on (PDF-030)
+    await openFile({ name: i18next.t('app.untitled'), bytes: await createBlankDocument() });
   }
 
   // Every change is reported, not only the first: the shell counts them to tell

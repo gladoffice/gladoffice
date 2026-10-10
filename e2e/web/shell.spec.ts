@@ -18,7 +18,7 @@ test('home is an immediately useful suite without accounts or external requests'
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'What will you make today?' })).toBeVisible()
-  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'Open PDF', 'New Text'])
+  for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open file', exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent files' })).toBeVisible()

@@ -33,8 +33,9 @@
       ...editorKinds.map((kind) => ({
         id: `new-${kind}`,
         label: t(`action_${kind}`),
-        run: () => (kind === 'pdf' ? void openFiles(['.pdf']) : void createTab(kind)),
+        run: () => void createTab(kind),
       })),
+      { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(tab
         ? [
