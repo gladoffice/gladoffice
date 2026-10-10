@@ -8,7 +8,7 @@ import {
   createText,
   type ArtboardDocument,
 } from '@gladoffice/artboard/model'
-import { exportPptx, savePptx } from '../src/index'
+import { exportPptx } from '../src/index'
 
 describe('schema validity', () => {
   it('a deck with connectors, ink, guides, custom shows, a default shape, Morph and paragraph builds validates', async () => {
