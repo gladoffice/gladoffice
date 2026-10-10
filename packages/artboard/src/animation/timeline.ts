@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../types'
-import { effectsOf } from './effects'
+import { textParagraphs } from '../text/runs'
+import { animationKind, effectsOf } from './effects'
 
 interface Step {
   id: string
@@ -13,6 +14,10 @@ interface Step {
   index?: number
   /** a motion path's path data */
   path?: string
+  /** a By Paragraph build: the paragraph this step plays (`data-para-index`) */
+  paragraph?: number
+  /** a By Paragraph build's second and later paragraphs */
+  more?: true
 }
 
 /** what plays when a page appears (`auto`) and on each click / next key (`clicks`) */
@@ -25,11 +30,12 @@ export interface Timeline {
  * an element) in play order: ascending `order`, ties kept in document order. Click elements that share an `order` are
  * revealed by the same click (a number and its label, a multi-selection). */
 export function buildTimeline(page: Page): Timeline {
-  const found: { id: string; a: ElementAnimation; n: number; index: number }[] = []
+  const found: { id: string; a: ElementAnimation; n: number; index: number; el: CanvasElement }[] =
+    []
   const walk = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.hidden) continue
-      effectsOf(el).forEach((a, n) => found.push({ id: el.id, a, n, index: found.length }))
+      effectsOf(el).forEach((a, n) => found.push({ id: el.id, a, n, index: found.length, el }))
       if (el.type === 'group') walk(el.children)
     }
   }
@@ -37,17 +43,70 @@ export function buildTimeline(page: Page): Timeline {
   found.sort((x, y) => x.a.order - y.a.order || x.index - y.index)
 
   const timeline: Timeline = { auto: [], clicks: [] }
+  /** By Paragraph builds wait for the end of the group their first paragraph plays in */
+  let pending: Step[] = []
+  const flushClicks = () => {
+    for (const step of pending) timeline.clicks.push([step])
+    pending = []
+  }
   let lastClickOrder: number | null = null
-  for (const { id, a, n } of found) {
+  for (const { id, a, n, el } of found) {
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: a.delay }
     if (n > 0) step.index = n
     if (a.effect === 'path' && a.path) step.path = a.path
-    if (a.trigger !== 'click') timeline.auto.push(step)
-    else if (a.order === lastClickOrder) timeline.clicks[timeline.clicks.length - 1].push(step)
-    else {
+    const rest = paragraphSteps(el, a, step)
+    if (a.trigger !== 'click') {
+      timeline.auto.push(step)
+      for (const more of rest) timeline.auto.push(more)
+      continue
+    }
+    if (a.order !== lastClickOrder) {
+      flushClicks()
       timeline.clicks.push([step])
       lastClickOrder = a.order
-    }
+    } else timeline.clicks[timeline.clicks.length - 1].push(step)
+    pending.push(...rest)
   }
+  flushClicks()
+  timeline.auto = autoInTurn(timeline.auto)
   return timeline
+}
+
+/**
+ * The paragraphs a By Paragraph build plays, in order: the non-empty ones of a text box
+ * with more than one (none when the effect plays as one object).
+ */
+export function paragraphBuild(el: CanvasElement, a: ElementAnimation): number[] {
+  if (!a.byParagraph || el.type !== 'text') return []
+  const kind = animationKind(a.effect)
+  if (kind === 'media' || kind === 'path') return []
+  const lines = textParagraphs(el).flatMap((p, i) => (p.runs.some((r) => r.text.trim()) ? [i] : []))
+  return lines.length > 1 ? lines : []
+}
+
+/** A By Paragraph build: `step` becomes its first paragraph and the others are returned. */
+function paragraphSteps(el: CanvasElement, a: ElementAnimation, step: Step): Step[] {
+  const [first, ...rest] = paragraphBuild(el, a)
+  if (first === undefined) return []
+  step.paragraph = first
+  return rest.map((i) => ({ ...step, delay: 0, paragraph: i, more: true }))
+}
+
+/** auto steps with each later paragraph after everything before it has finished */
+function autoInTurn(steps: Step[]): Step[] {
+  const firsts = steps.filter((s) => !s.more)
+  const mores = steps.filter((s) => s.more)
+  let start = 0
+  let end = 0
+  for (const s of firsts) {
+    start += s.delay
+    end = Math.max(end, start + s.duration)
+  }
+  const out = [...firsts]
+  for (const s of mores) {
+    out.push({ ...s, delay: Math.max(0, end - start) })
+    start = end
+    end = start + s.duration
+  }
+  return out
 }

@@ -1119,6 +1119,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
   let order = 0
   let prev: { start: number; end: number } | null = null
   let anchor = 0
+  /** each text box's open By Paragraph build: its paragraph effects so far */
+  const builds = new Map<CanvasElement, ElementAnimation>()
   for (const a of getSlideAnimations(slide)) {
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
@@ -1138,6 +1140,14 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
     if (!prev || a.trigger !== 'withPrev') anchor = !prev ? 0 : prev.end
     const effect = el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
+    // a later paragraph of a By Paragraph build is part of the effect its first one made
+    const build = el && a.paragraph != null ? builds.get(el) : undefined
+    if (el && effect && build && build.effect === effect && a.trigger !== 'withPrev') {
+      build.byParagraph = true
+      prev = { start, end: start + duration }
+      continue
+    }
+    if (el && a.paragraph != null && el.type !== 'text') note(ctx, 'animation.effect', 'approx')
     if (el && effect) {
       const animation: ElementAnimation = {
         effect,
@@ -1151,6 +1161,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
+      if (a.paragraph != null && el.type === 'text') builds.set(el, animation)
+      else builds.delete(el)
     }
     prev = { start, end: start + duration }
   }

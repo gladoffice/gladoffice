@@ -97,6 +97,8 @@ export interface ElementAnimation {
   order: number
   /** effect `path`: SVG path data (M, L, C, Z) in page px from the element's position */
   path?: string
+  /** a text box's effect plays paragraph by paragraph (PowerPoint's Sequence › By Paragraph) */
+  byParagraph?: boolean
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */

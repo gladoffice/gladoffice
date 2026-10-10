@@ -74,20 +74,29 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
     if (MEDIA.indexOf(effect) >= 0) return 'media'
     return 'entrance'
   }
-  /** an element's first or last effect that moves it (media commands do not) */
-  function edgeKind(id: string, last: boolean): string | null {
+  /** what a step plays on: its element, or one paragraph of it (By Paragraph builds) */
+  function target(s: { id: string; paragraph?: number }): string {
+    return s.paragraph == null ? s.id : s.id + '#' + s.paragraph
+  }
+  /** a target's first or last effect that moves it (media commands do not) */
+  function edgeKind(of: { id: string; paragraph?: number }, last: boolean): string | null {
     let found: string | null = null
     for (const s of all) {
       const kind = kindOf(s.effect)
-      if (s.id !== id || kind === 'media') continue
+      if (target(s) !== target(of) || kind === 'media') continue
       if (!last) return kind
       found = kind
     }
     return found
   }
 
-  function nodes(id: string): HTMLElement[] {
-    return Array.prototype.slice.call(root.querySelectorAll(`[data-el-id="${id}"]`))
+  function nodes(s: { id: string; paragraph?: number }): HTMLElement[] {
+    const sel = `[data-el-id="${s.id}"]`
+    return Array.prototype.slice.call(
+      root.querySelectorAll(
+        s.paragraph == null ? sel : `${sel} [data-para-index="${s.paragraph}"]`,
+      ),
+    )
   }
   function clearTimers() {
     for (const t of timers) clearTimeout(t)
@@ -104,7 +113,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       // a motion path: along the path from where earlier paths left it, and it stays there
       if (kind === 'path') {
         const points = samples(s.path || 'M0 0')
-        for (const el of nodes(s.id)) {
+        for (const el of nodes(s)) {
           const at = moved.get(el) || { x: 0, y: 0, runs: [] }
           const frames = points.map((p) => ({ translate: `${at.x + p.x}px ${at.y + p.y}px` }))
           if (typeof el.animate === 'function')
@@ -124,7 +133,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       }
       if (kind === 'media') {
         const command = s.effect
-        for (const el of nodes(s.id)) {
+        for (const el of nodes(s)) {
           const media = el.querySelector('video, audio') as HTMLMediaElement | null
           if (!media) continue
           timers.push(
@@ -140,7 +149,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
         end = Math.max(end, start)
         continue
       }
-      for (const el of nodes(s.id)) {
+      for (const el of nodes(s)) {
         let easing = s.effect === 'fade' ? 'ease-out' : 'cubic-bezier(.2,.7,.2,1)'
         if (s.effect === 'typewriter') {
           const chars = (el.textContent || '').length
@@ -181,7 +190,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       })
       moved.clear()
       for (const s of all) {
-        for (const el of nodes(s.id)) {
+        for (const el of nodes(s)) {
           if (kindOf(s.effect) === 'media') {
             const media = el.querySelector('video, audio') as HTMLMediaElement | null
             if (media) {
@@ -192,7 +201,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
           }
           el.style.animation = ''
           // hidden until its entrance; shown when it starts with an emphasis or an exit
-          if (edgeKind(s.id, false) === 'entrance') el.classList.add('oab-anim-hidden')
+          if (edgeKind(s, false) === 'entrance') el.classList.add('oab-anim-hidden')
           else el.classList.remove('oab-anim-hidden')
         }
       }
@@ -217,7 +226,7 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       moved.clear()
       for (const s of all)
         if (kindOf(s.effect) === 'path')
-          for (const el of nodes(s.id)) {
+          for (const el of nodes(s)) {
             const at = moved.get(el) || { x: 0, y: 0, runs: [] }
             const points = samples(s.path || 'M0 0')
             const last = points[points.length - 1] || { x: 0, y: 0 }
@@ -226,10 +235,10 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       moved.forEach((m, el) => (el.style.translate = `${m.x}px ${m.y}px`))
       for (const s of all) {
         if (kindOf(s.effect) === 'media') continue
-        for (const el of nodes(s.id)) {
+        for (const el of nodes(s)) {
           el.style.animation = ''
           // the end state: gone after an exit, there otherwise
-          if (edgeKind(s.id, true) === 'exit') el.classList.add('oab-anim-hidden')
+          if (edgeKind(s, true) === 'exit') el.classList.add('oab-anim-hidden')
           else el.classList.remove('oab-anim-hidden')
         }
       }

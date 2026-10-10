@@ -6,6 +6,7 @@
 import {
   cropGeometry,
   effectsOf,
+  paragraphBuild,
   sectionRanges,
   mediaExtension,
   withPageNumber,
@@ -346,13 +347,23 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
 /** an animated element as the timing writer takes it (a clip says what it is) */
-export type Animated = { spid: number; animation: ElementAnimation; media?: 'video' | 'audio' }
+export type Animated = {
+  spid: number
+  animation: ElementAnimation
+  media?: 'video' | 'audio'
+  /** a By Paragraph build: the paragraphs it plays, in order */
+  paragraphs?: number[]
+}
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
-  effectsOf(el).map((animation) => ({
-    spid,
-    animation,
-    ...(el.type === 'media' ? { media: el.kind } : {}),
-  }))
+  effectsOf(el).map((animation) => {
+    const paragraphs = paragraphBuild(el, animation)
+    return {
+      spid,
+      animation,
+      ...(el.type === 'media' ? { media: el.kind } : {}),
+      ...(paragraphs.length ? { paragraphs } : {}),
+    }
+  })
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
@@ -382,15 +393,18 @@ function timing(
         a.index - b.index,
     )
   const out: SlideAnimation[] = []
+  /** the later paragraphs of By Paragraph builds, written after their group */
+  const pending: SlideAnimation[] = []
   let group: string | null = null
   let start = 0
-  for (const { spid, animation, media } of sorted) {
+  for (const { spid, animation, media, paragraphs } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
+    if (first) out.push(...pending.splice(0))
     group = key
     start = first ? animation.delay : start + animation.delay
     if (animation.effect === 'typewriter') note()
-    out.push({
+    const effect: SlideAnimation = {
       spid,
       ...EFFECTS[animation.effect],
       ...(animation.effect === 'path' && animation.path
@@ -400,8 +414,18 @@ function timing(
       durationMs: animation.duration,
       delayMs: start,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
-    })
+    }
+    const [head, ...rest] = paragraphs ?? []
+    out.push(head === undefined ? effect : { ...effect, paragraph: head })
+    for (const paragraph of rest)
+      pending.push({
+        ...effect,
+        paragraph,
+        trigger: key === 'auto' ? 'afterPrev' : 'onClick',
+        delayMs: 0,
+      })
   }
+  out.push(...pending)
   return out
 }
 

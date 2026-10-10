@@ -129,6 +129,14 @@
   const media = $derived(
     ids.length > 0 && ids.every((id) => findElement(editor.page, id)?.type === 'media'),
   )
+  // text boxes with several paragraphs can build paragraph by paragraph
+  const paragraphed = $derived(
+    ids.length > 0 &&
+      ids.every((id) => {
+        const el = findElement(editor.page, id)
+        return el?.type === 'text' && el.text.includes('\n')
+      }),
+  )
   const KINDS = $derived<AnimationKind[]>(
     media
       ? ['entrance', 'emphasis', 'exit', 'path', 'media']
@@ -217,10 +225,13 @@
 
   // ── page: its animation list and transition
   const timeline = $derived(buildTimeline(page))
-  const steps = $derived([
-    ...timeline.auto.map((s) => ({ ...s, click: false })),
-    ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
-  ])
+  // a By Paragraph build is listed once, by its first paragraph
+  const steps = $derived(
+    [
+      ...timeline.auto.map((s) => ({ ...s, click: false })),
+      ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
+    ].filter((s) => !s.more),
+  )
 
   const editPage = (fn: (p: Page) => void) =>
     editor.mapDocument((d) => fn(d.pages[editor.pageIndex]))
@@ -368,6 +379,25 @@
           ]}
         />
       </div>
+      {#if paragraphed && animationKind(anim.effect) !== 'media' && anim.effect !== 'path'}
+        <!-- PowerPoint's Effect Options › Sequence -->
+        <div class="space-y-2" data-sequence>
+          <span class="block font-semibold text-ink-500">{t('Sequence')}</span>
+          <Segmented
+            value={anim.byParagraph ? 'paragraph' : 'one'}
+            onChange={(v) =>
+              editEffects((effects) => {
+                const e = effects[at]
+                if (e && v === 'paragraph') e.byParagraph = true
+                else if (e) delete e.byParagraph
+              })}
+            options={[
+              { value: 'one', label: t('As one object') },
+              { value: 'paragraph', label: t('By paragraph') },
+            ]}
+          />
+        </div>
+      {/if}
       <div class="flex flex-wrap gap-2">
         {#if animationKind(anim.effect) !== 'media'}
           <NumberField

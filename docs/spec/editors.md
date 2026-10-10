@@ -748,6 +748,23 @@ on its own`.
 - **Acceptance:** `a motion path plays along its path and stays at its end`,
   `motion paths round-trip through PowerPoint`.
 
+### By Paragraph builds (new Slides P3)
+
+- **Model:** `ElementAnimation.byParagraph` on a text box's effect: PowerPoint's Effect
+  Options › Sequence › By Paragraph (first-level paragraphs; levels are not grouped).
+- **Animate panel:** Sequence (As one object, By paragraph) for an effect of a text box
+  with more than one paragraph (not media commands or motion paths).
+- **Playing:** each non-empty paragraph plays the effect in turn. On click: the first
+  paragraph with the effect's click, every other one on a click of its own after that
+  click's group. With the page: one after the other, after the page's other effects.
+  The text renders one block per paragraph (`data-para-index`) so the show and the
+  exported HTML can play each.
+- **PowerPoint:** written as one effect per paragraph (`pgRg`, `bldP build="p"`);
+  paragraph builds import as one `byParagraph` effect and no longer send a deck to
+  compatibility mode.
+- **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
+round-trip through PowerPoint`.
+
 ### Slide show tools (new Slides P2)
 
 - **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's
