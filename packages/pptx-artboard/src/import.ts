@@ -204,6 +204,8 @@ interface SlideContext {
   chartExXml?: (el: SlideElement) => string | null
   /** the deck's theme accents, for charts drawn here */
   palette?: string[]
+  /** the page size in px */
+  size: { width: number; height: number }
 }
 
 function note(
@@ -984,6 +986,16 @@ const DIRECTIONS: Record<string, AnimationEffect> = {
   bottom: 'fly-up',
 }
 
+/** PowerPoint's motion path (fractions of the slide) in page px */
+function pagePath(path: string, ctx: SlideContext): string {
+  let i = 0
+  return path
+    .replace(/\s*E\s*$/i, '')
+    .replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (n) =>
+      String(round(Number(n) * (i++ % 2 === 0 ? ctx.size.width : ctx.size.height))),
+    )
+}
+
 const FLY_OUT: Record<string, AnimationEffect> = {
   left: 'fly-out-left',
   right: 'fly-out-right',
@@ -992,6 +1004,8 @@ const FLY_OUT: Record<string, AnimationEffect> = {
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
+  // a preset the engine keeps verbatim plays as the nearest effect of its class
+  if (a.presetXml && !isMediaEffect(a.effect)) note(ctx, 'animation.effect', 'approx')
   switch (a.effect) {
     case 'fade':
     case 'appear':
@@ -1032,6 +1046,8 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
       return 'zoom-out'
     case 'shrink':
       return 'shrink-turn'
+    case 'motionPath':
+      return 'path'
     default:
       // motion paths send the deck to compatibility mode
       note(ctx, 'animation.effect', 'lost')
@@ -1074,6 +1090,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
         trigger: order === 0 ? 'auto' : 'click',
         order,
       }
+      // a motion path in page px (PowerPoint's is in fractions of the slide)
+      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx)
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
@@ -1232,6 +1250,7 @@ export async function importPptx(
       media: archive.entries,
       bySpid: new Map(),
       links: new Map(),
+      size: { width, height },
       chartExXml: (el) => {
         const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]
         const rel = rid ? archive.readRels(slide.path).get(rid) : undefined
@@ -1310,6 +1329,7 @@ export async function importPptx(
       bySpid: new Map(),
       links: new Map(),
       palette,
+      size: { width, height },
     }
     const render = buildRenderSlide(partSlide, deck.size, {
       fitWidthPx: width,

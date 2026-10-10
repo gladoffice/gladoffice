@@ -71,6 +71,8 @@ export type AnimationEffect =
   | 'wipe-out'
   | 'zoom-out'
   | 'shrink-turn'
+  /** a motion path: the element travels along `ElementAnimation.path` */
+  | 'path'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -83,6 +85,8 @@ export interface ElementAnimation {
   trigger: 'auto' | 'click'
   /** play order on the page (ascending) */
   order: number
+  /** effect `path`: SVG path data (M, L, C, Z) in page px from the element's position */
+  path?: string
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */

@@ -9,6 +9,7 @@
     EXIT_EFFECTS,
     animationKind,
     effectsOf,
+    motionPaths,
     nextOrder,
     setEffects,
     type AnimationKind,
@@ -58,12 +59,14 @@
     'wipe-out': 'Wipe',
     'zoom-out': 'Zoom',
     'shrink-turn': 'Shrink & turn',
+    path: 'Motion path',
   }
   const KIND_LABEL: Record<AnimationKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',
     exit: 'Exit',
     media: 'Media',
+    path: 'Motion paths',
   }
 
   const DEFAULT_DURATION: Partial<Record<AnimationEffect, number>> = {
@@ -126,14 +129,18 @@
     ids.length > 0 && ids.every((id) => findElement(editor.page, id)?.type === 'media'),
   )
   const KINDS = $derived<AnimationKind[]>(
-    media ? ['entrance', 'emphasis', 'exit', 'media'] : ['entrance', 'emphasis', 'exit'],
+    media
+      ? ['entrance', 'emphasis', 'exit', 'path', 'media']
+      : ['entrance', 'emphasis', 'exit', 'path'],
   )
   const GALLERY: Record<AnimationKind, AnimationEffect[]> = {
     entrance: ENTRANCE_EFFECTS,
     emphasis: EMPHASIS_EFFECTS,
     exit: EXIT_EFFECTS,
     media: ['play', 'pause', 'stop'],
+    path: [],
   }
+  const PATHS = $derived(motionPaths(editor.doc.width))
 
   // ── selection: its effects, the one being edited, and the gallery's kind
   const list = $derived(ids.length ? effectsOf(findElement(page, ids[0]) ?? {}) : [])
@@ -161,13 +168,14 @@
       setEffects(el, effects)
     })
 
-  const pick = (effect: AnimationEffect) => {
+  const pick = (effect: AnimationEffect, path?: string) => {
     const fresh = (order: number, trigger: ElementAnimation['trigger']): ElementAnimation => ({
       effect,
-      duration: durationOf(effect),
+      duration: path ? 2000 : durationOf(effect),
       delay: 0,
       trigger,
       order,
+      ...(path ? { path } : {}),
     })
     if (adding || !list.length) {
       // Add Animation: one more effect, after everything on the page, on a click
@@ -179,12 +187,23 @@
     } else {
       editEffects((effects) => {
         const was = effects[at]
+        const { path: _old, ...kept } = was ?? fresh(nextOrder(page.elements), 'auto')
         effects[at] = was
-          ? { ...was, effect, duration: was.effect === effect ? was.duration : durationOf(effect) }
+          ? {
+              ...kept,
+              effect,
+              duration: was.effect === effect ? was.duration : path ? 2000 : durationOf(effect),
+              ...(path ? { path } : {}),
+            }
           : fresh(nextOrder(page.elements), 'auto')
       })
     }
-    preview(ids, effect, durationOf(effect))
+    if (path)
+      previewOnCanvas({
+        auto: ids.map((id) => ({ id, effect, duration: 2000, delay: 0, path })),
+        clicks: [],
+      })
+    else preview(ids, effect, durationOf(effect))
   }
   const patch = (p: Partial<ElementAnimation>) =>
     editEffects((effects) => {
@@ -306,6 +325,20 @@
       options={KINDS.map((k) => ({ value: k, label: t(KIND_LABEL[k]) }))}
     />
     <div class="grid grid-cols-2 gap-1.5" data-effect-gallery={kind}>
+      {#each kind === 'path' ? PATHS : [] as p (p.id)}
+        {@const on = !adding && anim?.effect === 'path' && anim.path === p.path}
+        <button
+          type="button"
+          aria-pressed={on}
+          data-pick-path={p.id}
+          onclick={() => pick('path', p.path)}
+          class="rounded-lg border px-2 py-2 text-left font-medium transition-colors {on
+            ? 'border-brand-400 bg-brand-50 text-brand-700'
+            : 'border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50'}"
+        >
+          {t(p.label)}
+        </button>
+      {/each}
       {#each GALLERY[kind] as effect (effect)}
         {@const on = !adding && anim?.effect === effect}
         <button

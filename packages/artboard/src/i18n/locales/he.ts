@@ -866,4 +866,11 @@ export default {
   'Stacked text': 'מוערם',
   Columns: 'עמודות',
   Spacing: 'מרווח',
+  // ── motion paths
+  'Motion path': 'נתיב תנועה',
+  'Motion paths': 'נתיבי תנועה',
+  'Line right': 'קו ימינה',
+  'Line down': 'קו למטה',
+  'Diagonal down right': 'אלכסון למטה ימינה',
+  Zigzag: 'זיגזג',
 } satisfies Record<MessageKey, string>

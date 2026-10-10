@@ -11,6 +11,8 @@ interface Step {
   delay: number
   /** which of the element's effects (`effectsOf`) this is */
   index?: number
+  /** a motion path's path data */
+  path?: string
 }
 
 /** what plays when a page appears (`auto`) and on each click / next key (`clicks`) */
@@ -39,6 +41,7 @@ export function buildTimeline(page: Page): Timeline {
   for (const { id, a, n } of found) {
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: a.delay }
     if (n > 0) step.index = n
+    if (a.effect === 'path' && a.path) step.path = a.path
     if (a.trigger !== 'click') timeline.auto.push(step)
     else if (a.order === lastClickOrder) timeline.clicks[timeline.clicks.length - 1].push(step)
     else {

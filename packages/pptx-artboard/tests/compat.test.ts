@@ -111,11 +111,11 @@ describe('compatibility mode', () => {
           const slide = o.deck.slides[0]!
           const spid = elementSpid(slide.elements[slide.elements.length - 1]!)!
           setSlideAnimations(slide, [
-            // a motion path: entrance, emphasis and exit effects import
+            // a paragraph build: entrance, emphasis, exit and motion paths import
             {
               spid,
-              effect: 'motionPath',
-              motionPath: 'M 0 0 L 0.25 0.1',
+              effect: 'fade',
+              paragraph: 0,
               trigger: 'onClick',
               durationMs: 500,
               delayMs: 0,
@@ -181,7 +181,7 @@ describe('compatibility mode', () => {
     expect(report.compat).toEqual([])
   })
 
-  it('entrance animations import; motion paths are a reason', async () => {
+  it('entrance animations import; paragraph builds are a reason', async () => {
     const opened = await deck((o) => {
       addElement(o.deck.slides[0]!, { kind: 'rect', offset: box, fillColor: '#FF0000' })
       addElement(o.deck.slides[0]!, {
@@ -295,5 +295,29 @@ describe('OLE objects', () => {
     const pic = back.pages[0]!.elements.find((e) => e.type === 'image') as ImageElement
     expect(pic.src).toBe(png)
     expect(report.items.map((i) => i.code)).toContain('object.ole')
+  })
+})
+
+describe('motion paths', () => {
+  it('motion paths round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Paths' })
+    const box = createShape({ x: 100, y: 100, width: 200, height: 200 })
+    box.animation = {
+      effect: 'path',
+      path: 'M0 0 L480 270',
+      duration: 1000,
+      delay: 0,
+      trigger: 'click',
+      order: 1,
+    }
+    doc.pages[0]!.elements.push(box)
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const opened = await openPptx(bytes)
+    expect(compatReasons(opened)).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    const a = back.pages[0]!.elements.at(-1)!.animation!
+    expect(a.effect).toBe('path')
+    expect(a.path).toBe('M0 0 L480 270')
   })
 })

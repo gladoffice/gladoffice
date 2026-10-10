@@ -133,3 +133,31 @@ describe('PLAYER_SOURCE (serialized, no closure)', () => {
   const revived = new Function(`return ${PLAYER_SOURCE}`)() as typeof oabPlayer
   run(revived)
 })
+
+describe('motion paths', () => {
+  it('a motion path plays along its path and stays at its end', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="m">m</div>'
+    document.body.appendChild(root)
+    const m = root.firstElementChild as HTMLElement
+    const animate = vi.fn(() => ({ cancel: vi.fn() }))
+    Object.assign(m, { animate })
+    const player = oabPlayer(root, {
+      auto: [],
+      clicks: [[{ id: 'm', effect: 'path', duration: 500, delay: 0, path: 'M0 0 L300 0' }]],
+    })
+    player.reset()
+    // a path does not hide the element before it plays
+    expect(m.classList.contains('oab-anim-hidden')).toBe(false)
+    player.next()
+    expect(animate).toHaveBeenCalledOnce()
+    const frames = (animate.mock.calls[0] as unknown as [{ translate: string }[]])[0]
+    expect(frames.at(-1)!.translate).toBe('300px 0px')
+    // shown finished (going back to the slide): where the path ends
+    player.finish()
+    expect(m.style.translate).toBe('300px 0px')
+    player.reset()
+    expect(m.style.translate).toBe('')
+    root.remove()
+  })
+})

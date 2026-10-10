@@ -61,7 +61,7 @@ import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
-import { emu, hexColor, ooxmlAngle, ptFromPx } from './units'
+import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
 export type LoadImage = (src: string) => Promise<{ bytes: Uint8Array; ext: string } | null>
@@ -304,6 +304,7 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
   'wipe-out': { effect: 'wipeOut', direction: 'left' },
   'zoom-out': { effect: 'zoomOut' },
   'shrink-turn': { effect: 'shrink' },
+  path: { effect: 'motionPath' },
 }
 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
@@ -322,7 +323,20 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
  * start of the step before in the same group; PowerPoint counts from the start of the
  * click (or of the slide, for what plays on its own).
  */
-function timing(animated: Animated[], note: () => void): SlideAnimation[] {
+/** a path in page px as PowerPoint's: fractions of the slide (x over its width, y its height) */
+export function slidePath(path: string, width: number, height: number): string {
+  let i = 0
+  return path.replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (n) => {
+    const v = Number(n) / (i++ % 2 === 0 ? width : height)
+    return String(Math.round(v * 1e5) / 1e5)
+  })
+}
+
+function timing(
+  animated: Animated[],
+  note: () => void,
+  size: { width: number; height: number },
+): SlideAnimation[] {
   const sorted = animated
     .map((item, index) => ({ ...item, index }))
     .sort(
@@ -343,6 +357,9 @@ function timing(animated: Animated[], note: () => void): SlideAnimation[] {
     out.push({
       spid,
       ...EFFECTS[animation.effect],
+      ...(animation.effect === 'path' && animation.path
+        ? { motionPath: slidePath(animation.path, size.width, size.height) }
+        : {}),
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
       delayMs: start,
@@ -582,8 +599,13 @@ export function writeTiming(
 ): void {
   setSlideAnimations(
     opened.deck.slides[index]!,
-    timing(animated, () =>
-      notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
+    timing(
+      animated,
+      () => notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
+      {
+        width: opened.deck.size.cx / EMU_PER_PX,
+        height: opened.deck.size.cy / EMU_PER_PX,
+      },
     ),
   )
 }

@@ -862,4 +862,11 @@ export default {
   'Stacked text': '堆疊',
   Columns: '欄',
   Spacing: '間距',
+  // ── motion paths
+  'Motion path': '移動路徑',
+  'Motion paths': '移動路徑',
+  'Line right': '向右直線',
+  'Line down': '向下直線',
+  'Diagonal down right': '右下對角線',
+  Zigzag: '鋸齒形',
 } satisfies Record<MessageKey, string>

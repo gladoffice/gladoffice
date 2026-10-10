@@ -39,9 +39,38 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
   ]
   const EMPHASIS = ['pulse', 'spin', 'grow', 'teeter']
   const MEDIA = ['play', 'pause', 'stop']
+  /** where each element's motion paths have taken it (PowerPoint keeps it there) */
+  const moved = new Map<HTMLElement, { x: number; y: number; runs: Animation[] }>()
+  /** points along a path: the browser's own path geometry (straight to the end without it) */
+  function samples(d: string): { x: number; y: number }[] {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', d)
+    svg.appendChild(path)
+    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden')
+    document.body.appendChild(svg)
+    try {
+      const total = path.getTotalLength()
+      const out: { x: number; y: number }[] = []
+      for (let i = 0; i <= 32; i++) {
+        const p = path.getPointAtLength((total * i) / 32)
+        out.push({ x: p.x, y: p.y })
+      }
+      return out
+    } catch {
+      const n = (d.match(/-?\d*\.?\d+/g) || []).map(Number)
+      return [
+        { x: 0, y: 0 },
+        { x: n[n.length - 2] || 0, y: n[n.length - 1] || 0 },
+      ]
+    } finally {
+      svg.remove()
+    }
+  }
   function kindOf(effect: string): string {
     if (EXIT.indexOf(effect) >= 0) return 'exit'
     if (EMPHASIS.indexOf(effect) >= 0) return 'emphasis'
+    if (effect === 'path') return 'path'
     if (MEDIA.indexOf(effect) >= 0) return 'media'
     return 'entrance'
   }
@@ -72,6 +101,27 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       start += s.delay
       // a clip's play, pause or stop: it stays where it is and its player obeys
       const kind = kindOf(s.effect)
+      // a motion path: along the path from where earlier paths left it, and it stays there
+      if (kind === 'path') {
+        const points = samples(s.path || 'M0 0')
+        for (const el of nodes(s.id)) {
+          const at = moved.get(el) || { x: 0, y: 0, runs: [] }
+          const frames = points.map((p) => ({ translate: `${at.x + p.x}px ${at.y + p.y}px` }))
+          if (typeof el.animate === 'function')
+            at.runs.push(
+              el.animate(frames, {
+                duration: s.duration,
+                delay: start,
+                fill: 'both',
+                easing: 'ease-in-out',
+              }),
+            )
+          const last = points[points.length - 1] || { x: 0, y: 0 }
+          moved.set(el, { x: at.x + last.x, y: at.y + last.y, runs: at.runs })
+        }
+        end = Math.max(end, start + s.duration)
+        continue
+      }
       if (kind === 'media') {
         const command = s.effect
         for (const el of nodes(s.id)) {
@@ -125,6 +175,11 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
     reset() {
       clearTimers()
       clickIndex = 0
+      moved.forEach((m, el) => {
+        for (const run of m.runs) run.cancel()
+        el.style.translate = ''
+      })
+      moved.clear()
       for (const s of all) {
         for (const el of nodes(s.id)) {
           if (kindOf(s.effect) === 'media') {
@@ -157,6 +212,18 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
     finish() {
       clearTimers()
       clickIndex = timeline.clicks.length
+      // every motion path played: each element where its paths end
+      moved.forEach((m) => m.runs.forEach((run) => run.cancel()))
+      moved.clear()
+      for (const s of all)
+        if (kindOf(s.effect) === 'path')
+          for (const el of nodes(s.id)) {
+            const at = moved.get(el) || { x: 0, y: 0, runs: [] }
+            const points = samples(s.path || 'M0 0')
+            const last = points[points.length - 1] || { x: 0, y: 0 }
+            moved.set(el, { x: at.x + last.x, y: at.y + last.y, runs: [] })
+          }
+      moved.forEach((m, el) => (el.style.translate = `${m.x}px ${m.y}px`))
       for (const s of all) {
         if (kindOf(s.effect) === 'media') continue
         for (const el of nodes(s.id)) {

@@ -104,10 +104,7 @@ export function compatReasons(opened: OpenedPptx): CompatReason[] {
         (a) =>
           // entrance, emphasis and exit effects are the new Slides' own; playing an
           // embedded clip the browser plays is a Play animation
-          (animClassOf(a.effect) === 'media' && !playsClip(slide, a)) ||
-          a.presetXml ||
-          a.paragraph != null ||
-          a.effect === 'motionPath',
+          (animClassOf(a.effect) === 'media' && !playsClip(slide, a)) || a.paragraph != null,
       )
     )
       add('animation', index)

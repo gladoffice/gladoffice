@@ -866,4 +866,11 @@ export default {
   'Stacked text': 'ซ้อนกัน',
   Columns: 'คอลัมน์',
   Spacing: 'ระยะห่าง',
+  // ── motion paths
+  'Motion path': 'เส้นทางการเคลื่อนที่',
+  'Motion paths': 'เส้นทางการเคลื่อนที่',
+  'Line right': 'เส้นตรงไปทางขวา',
+  'Line down': 'เส้นตรงลง',
+  'Diagonal down right': 'แนวทแยงลงขวา',
+  Zigzag: 'ซิกแซก',
 } satisfies Record<MessageKey, string>

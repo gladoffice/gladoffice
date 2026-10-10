@@ -870,4 +870,11 @@ export default {
   'Stacked text': 'Bertumpuk',
   Columns: 'Kolom',
   Spacing: 'Spasi',
+  // ── motion paths
+  'Motion path': 'Jalur Gerak',
+  'Motion paths': 'Jalur Gerak',
+  'Line right': 'Garis ke Kanan',
+  'Line down': 'Garis ke Bawah',
+  'Diagonal down right': 'Diagonal Kanan Bawah',
+  Zigzag: 'Zigzag',
 } satisfies Record<MessageKey, string>

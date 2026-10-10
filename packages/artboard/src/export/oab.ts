@@ -192,6 +192,7 @@ const EFFECTS = new Set([
   'wipe-out',
   'zoom-out',
   'shrink-turn',
+  'path',
 ])
 const TRANSITIONS = new Set([
   'fade',
@@ -216,7 +217,10 @@ function validAnimation(v: unknown): boolean {
     isFiniteNumber(a.duration) &&
     isFiniteNumber(a.delay) &&
     isFiniteNumber(a.order) &&
-    (a.trigger === 'auto' || a.trigger === 'click')
+    (a.trigger === 'auto' || a.trigger === 'click') &&
+    // a motion path: path commands and numbers only
+    (a.path === undefined ||
+      (typeof a.path === 'string' && a.path.length <= 4000 && /^[MLCZmlcz0-9.,\s-]*$/.test(a.path)))
   )
 }
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])

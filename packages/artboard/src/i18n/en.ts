@@ -871,6 +871,13 @@ export const en = {
   'Stacked text': 'Stacked text',
   Columns: 'Columns',
   Spacing: 'Spacing',
+  // ── motion paths
+  'Motion path': 'Motion path',
+  'Motion paths': 'Motion paths',
+  'Line right': 'Line right',
+  'Line down': 'Line down',
+  'Diagonal down right': 'Diagonal down right',
+  Zigzag: 'Zigzag',
 }
 
 export type MessageKey = keyof typeof en

@@ -276,11 +276,11 @@ cualquier cliente MCP.
 
 ### Instalar el skill
 
-| Cómo                                      | Qué ocurre                                                                                                                                                                                              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cómo                                      | Qué ocurre                                                                                                                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ajustes → Integraciones** en la app     | Muestra los agentes encontrados en este equipo; con un clic escribe el skill en cada uno de los que elijas. Aparece un botón **Actualizar** cuando una versión de GladOffice trae un skill más reciente. |
-| **Descargar como zip** en la misma página | El formato que claude.ai, las apps de escritorio de Claude y otros asistentes aceptan como skill subido.                                                                                                |
-| `npx skills add legacyCloud-ai/gladoffice`    | Lo instala desde este repositorio en cualquier agente compatible con skills.                                                                                                                            |
+| **Descargar como zip** en la misma página | El formato que claude.ai, las apps de escritorio de Claude y otros asistentes aceptan como skill subido.                                                                                              |
+| `npx skills add legacyCloud-ai/gladoffice`   | Lo instala desde este repositorio en cualquier agente compatible con skills.                                                                                                                          |
 
 Después abre un chat nuevo y pide un documento. El skill enseña al agente
 cuándo recurrir a `gladoffice`, cómo leer un archivo antes de editarlo y cómo
@@ -339,10 +339,10 @@ que no pueden ejecutar una terminal o a los que prefieras no dársela. Hay
 dos formas de conectarse, ambas con fragmentos listos para copiar en
 **Ajustes → Integraciones → MCP**:
 
-| Vía                                   | Qué es                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vía                                 | Qué es                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **A · `gladoffice mcp`** (recomendado) | Un servidor stdio que el propio asistente inicia; GladOffice no necesita estar abierto. Una herramienta por comando (`info`, `convert`, `create_docx`, `create_xlsx`, `create_pptx`, `create_pdf`, `docs_read` / `docs_apply` / `docs_check`, `sheet_*`, `slides_*`, `render`, `guide`, `search`, `image`, `media`, `open`) más el flujo de presentación por etapas `deck_start` → `deck_page` → `deck_build` → `deck_replace`. Las operaciones, especificaciones y el Markdown se pasan en línea, así que un cliente sin sistema de archivos también funciona. |
-| **B · Servidor HTTP local**           | Se ejecuta dentro de la app GladOffice en `http://127.0.0.1:3093/mcp` (Streamable HTTP, con SSE heredado). Sus herramientas manejan una pestaña de editor de Word visible: `create_session`, `insert_content`, `replace_blocks`, `apply_ops`, `read_document`, `save_session`, y ves cómo el documento va tomando forma. Desactivado por defecto; actívalo en el mismo panel de ajustes.                                                                                                                                                                        |
+| **B · Servidor HTTP local**         | Se ejecuta dentro de la app GladOffice en `http://127.0.0.1:3093/mcp` (Streamable HTTP, con SSE heredado). Sus herramientas manejan una pestaña de editor de Word visible: `create_session`, `insert_content`, `replace_blocks`, `apply_ops`, `read_document`, `save_session`, y ves cómo el documento va tomando forma. Desactivado por defecto; actívalo en el mismo panel de ajustes.                                                                                                                                                                        |
 
 ```bash
 # Claude Code
@@ -394,8 +394,8 @@ en GladOffice.
 
 ## Descargar
 
-| Plataforma                              | Requisitos                                            | Descarga                                                                                         |
-| --------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Plataforma                              | Requisitos                                            | Descarga                                                                 |
+| --------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
 | **macOS** — Apple Silicon (arm64)       | macOS 11+                                             | [Última versión `.dmg` (arm64)](about:blank#removed-cloud-service        |
 | **macOS** — Intel (x64)                 | macOS 11+                                             | [Última versión `.dmg` (x64)](about:blank#removed-cloud-service          |
 | **Windows** (x64, la mayoría de los PC) | Windows 10+, Intel/AMD                                | [Instalador `-x64.exe` más reciente](about:blank#removed-cloud-service   |

@@ -869,4 +869,11 @@ export default {
   'Stacked text': 'Bertindan',
   Columns: 'Lajur',
   Spacing: 'Jarak',
+  // ── motion paths
+  'Motion path': 'Laluan Gerak',
+  'Motion paths': 'Laluan Gerak',
+  'Line right': 'Garis ke Kanan',
+  'Line down': 'Garis ke Bawah',
+  'Diagonal down right': 'Pepenjuru Kanan Bawah',
+  Zigzag: 'Zigzag',
 } satisfies Record<MessageKey, string>

@@ -244,9 +244,9 @@ then code. Commit at each green step.
   black screen) and presenter view, PowerPoint-order context menus, SmartArt and OLE
   through their stored drawings, and chartex charts drawn as pictures. Specs:
   `docs/spec/editors.md` (one section each), `docs/spec/pptx-mapping.md`. The corpus
-  sweep (`CORPUS_DIRS`, 23 decks, 776 slides) imports and saves with no error; 7 decks
-  still need compatibility mode (charts the model cannot edit 5, text layout 2, motion
-  paths or paragraph builds 2).
+  sweep (`CORPUS_DIRS`, 23 decks, 776 slides) imports and saves with no error, and since
+  2026-10-10 no deck needs compatibility mode (general combo charts, vertical text,
+  columns, motion paths and unmodelled presets as their nearest effect).
 - **To do:** the parity file (139 rows: 64 done, 21 partial, 54 todo; P1 0, P2 4, P3
   71; nothing dropped). P2 left: Slide Master view (150), master inheritance (243), the
   last context-menu items (229); Export as PDF stays pictures until a text-capable PDF
