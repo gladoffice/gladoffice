@@ -250,13 +250,15 @@ function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideE
 }
 
 /** a picture background: stretched, or tiled at the size PowerPoint draws one tile */
-function pictureBackground(
+/** a picture fill of a slide (`background`) or a shape (`fill`), as the artboard keeps it */
+function pictureFill(
   bg: Extract<RenderFill, { kind: 'image' }>,
-  slide: Slide,
   ctx: SlideContext,
+  what: 'background' | 'fill',
+  name?: string,
 ): BackgroundImage | undefined {
   if (!bg.dataUrl || !/^data:image\/(png|jpeg|gif|webp|bmp|svg\+xml);/.test(bg.dataUrl)) {
-    note(ctx, 'background.picture', 'lost')
+    note(ctx, `${what}.picture`, 'lost', name)
     return undefined
   }
   const image: BackgroundImage = { src: bg.dataUrl, mode: bg.mode }
@@ -269,11 +271,11 @@ function pictureBackground(
       }
     // tiles start at the top left; PowerPoint may offset or align them elsewhere
     if (!size || bg.tile.txPx || bg.tile.tyPx || (bg.tile.algn && bg.tile.algn !== 'tl'))
-      note(ctx, 'background.tile', 'approx')
+      note(ctx, `${what}.tile`, 'approx', name)
   }
   if (bg.alpha != null && bg.alpha < 1) image.transparency = round(1 - bg.alpha)
   if (bg.duotone || bg.lum || bg.clrChange || bg.biLevel != null || bg.fillRect)
-    note(ctx, 'background.recolor', 'approx', slide.path)
+    note(ctx, `${what}.recolor`, 'approx', name)
   return image
 }
 
@@ -682,7 +684,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const path = exact ? undefined : outline(node, w, h)
   if (!exact && !path) note(ctx, 'shape.preset', 'approx', name)
   if (node.fillPathData || node.strokePathData) note(ctx, 'shape.open-path', 'approx', name)
-  if (node.fill.kind === 'image' && node.fill.dataUrl) note(ctx, 'fill.picture', 'approx', name)
+  // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
+  const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill', name) : undefined
   const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
   const shape = createShape({
     shapeId,
@@ -691,7 +694,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     y: round(y),
     width: round(w),
     height: round(h),
-    fill: fill(node.fill, ctx, name),
+    fill: picture ? 'transparent' : fill(node.fill, ctx, name),
+    ...(picture ? { fillImage: picture } : {}),
     strokeWidth: stroke ? round(stroke.widthPx) : 0,
     ...(stroke
       ? { stroke: css(stroke.color), strokeStyle: strokeStyle(stroke), ...strokeLook(stroke) }
@@ -1354,7 +1358,7 @@ export async function importPptx(
     source.pages[pageIds[index]!] = from
     let backgroundImage: BackgroundImage | undefined
     if (render.background.kind === 'image') {
-      backgroundImage = pictureBackground(render.background, slide, ctx)
+      backgroundImage = pictureFill(render.background, ctx, 'background', slide.path)
     } else if (render.background.kind !== 'none') {
       background = fill(render.background, ctx)
     }
@@ -1439,7 +1443,7 @@ export async function importPptx(
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: uid(), background: '#ffffff', elements }
     if (render.background.kind === 'image') {
-      const image = pictureBackground(render.background, partSlide, ctx)
+      const image = pictureFill(render.background, ctx, 'background', partSlide.path)
       if (image) page.backgroundImage = image
     } else if (render.background.kind !== 'none') page.background = fill(render.background, ctx)
     const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }

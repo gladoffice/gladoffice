@@ -723,6 +723,23 @@ the slides` (E2E).
   paste key.
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
 
+### Picture and texture fill (new Slides P3)
+
+- **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
+  (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
+  inside the shape's outline instead of `fill`.
+- **The Picture or texture menu** (shape toolbar): Insert picture (a file, stretched),
+  eight built-in textures (canvas, denim, paper, sand, marble, granite, cork, wood),
+  Stretch or Tile, Transparency, Remove. The textures are small PNGs drawn by
+  `utils/textures.ts` (seeded noise, encoded locally; no third-party assets or requests).
+- **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
+  tiled from its top left at the tile size; the SVG export the same.
+- **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
+  its scale; offsets and alignment are approx) and exports through
+  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+- **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
+small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
+
 ### Gradient variations (new Slides P3)
 
 - **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's

@@ -41,6 +41,7 @@ import {
   openPptx,
   savePptx,
   setElementFill,
+  setElementImageFill,
   setElementLink,
   setElementTextBodyProps,
   setShapeCustomGeometry,
@@ -140,28 +141,49 @@ export async function backgroundImage(
 ): Promise<boolean> {
   const picture = await load(image.src).catch(() => null)
   if (!picture || !EXTENSIONS.has(picture.ext)) return false
-  const tile = image.mode === 'tile'
-  if (!setSlideBackgroundImage(opened, slide, picture, tile)) return false
-  let bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
+  if (!setSlideBackgroundImage(opened, slide, picture, image.mode === 'tile')) return false
+  const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
   if (!bg) return true
-  const before = bg
+  const after = blipLook(bg, image, picture.bytes)
+  if (after !== bg) slide.bodyPrefix = slide.bodyPrefix.replace(bg, after)
+  return true
+}
+
+/** a written `<a:blipFill>`'s transparency (`alphaModFix`) and tile size (`a:tile sx sy`) */
+function blipLook(xml: string, image: BackgroundImage, bytes: Uint8Array): string {
   if (image.transparency)
-    bg = bg.replace(
+    xml = xml.replace(
       /<a:blip ([^>]*?)\/>/,
       `<a:blip $1><a:alphaModFix amt="${Math.round((1 - image.transparency) * 100000)}"/></a:blip>`,
     )
-  const size = tile && image.tile ? imageSizeFromBytes(picture.bytes) : undefined
+  const size = image.mode === 'tile' && image.tile ? imageSizeFromBytes(bytes) : undefined
   if (size && image.tile) {
     // one picture px is 144/dpi page px (PowerPoint lays dpi-less bitmaps out at 144 dpi)
-    const dpi = imageDpiFromBytes(picture.bytes)
+    const dpi = imageDpiFromBytes(bytes)
     const sx = image.tile.width / (size.w * (144 / (dpi?.x ?? 144)))
     const sy = image.tile.height / (size.h * (144 / (dpi?.y ?? 144)))
-    bg = bg.replace(
+    xml = xml.replace(
       'sx="100000" sy="100000"',
       `sx="${Math.round(sx * 100000)}" sy="${Math.round(sy * 100000)}"`,
     )
   }
-  if (bg !== before) slide.bodyPrefix = slide.bodyPrefix.replace(before, bg)
+  return xml
+}
+
+/** a shape's picture or texture fill as its `<a:blipFill>`; false when the picture is missing */
+async function shapePicture(
+  opened: OpenedPptx,
+  slide: Slide,
+  id: string,
+  image: BackgroundImage,
+  load: LoadImage,
+): Promise<boolean> {
+  const picture = await load(image.src).catch(() => null)
+  if (!picture || !EXTENSIONS.has(picture.ext)) return false
+  if (!setElementImageFill(opened, slide, id, picture, { tile: image.mode === 'tile' }))
+    return false
+  const live = slide.elements.find((e) => e.id === id)
+  if (live) live.anchor.originalXml = blipLook(live.anchor.originalXml, image, picture.bytes)
   return true
 }
 
@@ -247,7 +269,12 @@ function addEffects(slide: Slide, id: string, el: Effects & { shadow?: Shadow })
       : xml.replace('</p:spPr>', `<a:effectLst>${parts.join('')}</a:effectLst></p:spPr>`)
 }
 
-function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
+async function shape(
+  opened: OpenedPptx,
+  slide: Slide,
+  el: ShapeElement,
+  load: LoadImage,
+): Promise<boolean> {
   // a shape with its own path is always a freeform
   const preset = el.path ? undefined : PRESETS[el.shapeId]
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
@@ -292,6 +319,9 @@ function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
     const patch = gradient(el.fill)
     if (patch) setElementFill(opened, slide, added.id, patch)
   }
+  // a picture or texture fill replaces the colour (the notice names a missing picture)
+  if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load)
+  return true
 }
 
 /** Arrowheads PowerPoint can draw; square and bar caps have no equivalent. */
@@ -642,8 +672,10 @@ export async function writeElements(
       const name = el.name ?? el.id
       const count = slide.elements.length
       if (el.type === 'text') text(opened, index, el, pages)
-      else if (el.type === 'shape') shape(opened, slide, el)
-      else if (el.type === 'line') line(slide, el)
+      else if (el.type === 'shape') {
+        if (!(await shape(opened, slide, el, load)))
+          notice.push({ page: index, kind: 'image-source', element: name })
+      } else if (el.type === 'line') line(slide, el)
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)

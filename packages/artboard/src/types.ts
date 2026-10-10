@@ -404,6 +404,8 @@ export interface ShapeElement extends ElementBase, Effects {
   path?: string
   fillRule?: 'evenodd'
   fill: Fill
+  /** a picture or texture fill (schema 3), drawn inside the outline instead of `fill` */
+  fillImage?: BackgroundImage
   stroke?: string
   strokeWidth: number
   /** dash pattern preset */

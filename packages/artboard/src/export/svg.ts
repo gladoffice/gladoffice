@@ -214,6 +214,18 @@ function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: num
   return ` transform="translate(${el.flipH ? n(el.width) : 0} ${el.flipV ? n(el.height) : 0}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1})"`
 }
 
+/** a picture or texture fill as a pattern: stretched over the box, or tiled at its size */
+function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): string {
+  const id = defs.id()
+  const tile = image.mode === 'tile' && image.tile ? image.tile : { width: w, height: h }
+  const size = `width="${n(tile.width)}" height="${n(tile.height)}"`
+  const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
+  defs.add(
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${esc(image.src)}" ${size} preserveAspectRatio="none"${opacity}/></pattern>`,
+  )
+  return `url(#${id})`
+}
+
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
@@ -252,7 +264,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.width,
     el.height,
   )
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${paint(defs, el.fill)}"${rule}${stroke}/>${compound}</g>${shadow.over}`
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${el.fillImage ? pictureFill(defs, el.fillImage, el.width, el.height) : paint(defs, el.fill)}"${rule}${stroke}/>${compound}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {

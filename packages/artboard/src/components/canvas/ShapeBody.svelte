@@ -19,13 +19,24 @@
     `translate(${el.width / 2} ${el.height / 2}) scale(${el.flipH ? -1 : 1} ${el.flipV ? -1 : 1}) ` +
       `translate(${-el.width / 2} ${-el.height / 2}) scale(${el.width / 100} ${el.height / 100})`,
   )
-  const filled = $derived(typeof el.fill !== 'string' || !/^(transparent|none)$/i.test(el.fill))
+  const filled = $derived(
+    !!el.fillImage || typeof el.fill !== 'string' || !/^(transparent|none)$/i.test(el.fill),
+  )
   /** how far the inner shadow's surround reaches past the box */
   const pad = $derived(
     special ? special.blur * 2 + Math.abs(special.x) + Math.abs(special.y) + 4 : 0,
   )
   const geometry = $derived(shapeGeometry(el))
   const gradient = $derived(isGradient(el.fill) ? el.fill : null)
+  /** a picture or texture fill: stretched over the box, or tiles at their size */
+  const picture = $derived(el.fillImage ?? null)
+  const fillPaint = $derived(
+    picture
+      ? `url(#${gradientId}-picture)`
+      : gradient
+        ? `url(#${gradientId})`
+        : (el.fill as string),
+  )
   const dash = $derived(strokeDash(el))
   /** the outline's paint: its gradient, or its colour */
   const lineGradient = $derived(el.strokeWidth > 0 ? (el.strokeGradient ?? null) : null)
@@ -83,6 +94,37 @@
   style:filter={special ? undefined : shadowFilter(el.shadow)}
   style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
 >
+  {#if picture}
+    <defs>
+      {#if picture.mode === 'tile' && picture.tile}
+        <!-- the 0–100 box is the shape's px stretched: a tile's size in its units -->
+        <pattern
+          id="{gradientId}-picture"
+          patternUnits="userSpaceOnUse"
+          width={(picture.tile.width * 100) / Math.max(1, el.width)}
+          height={(picture.tile.height * 100) / Math.max(1, el.height)}
+        >
+          <image
+            href={picture.src}
+            width={(picture.tile.width * 100) / Math.max(1, el.width)}
+            height={(picture.tile.height * 100) / Math.max(1, el.height)}
+            preserveAspectRatio="none"
+            opacity={1 - (picture.transparency ?? 0)}
+          />
+        </pattern>
+      {:else}
+        <pattern id="{gradientId}-picture" patternUnits="userSpaceOnUse" width="100" height="100">
+          <image
+            href={picture.src}
+            width="100"
+            height="100"
+            preserveAspectRatio="none"
+            opacity={1 - (picture.transparency ?? 0)}
+          />
+        </pattern>
+      {/if}
+    </defs>
+  {/if}
   {#if lineGradient}
     <defs>
       {#if lineGradient.type === 'radial'}
@@ -143,7 +185,7 @@
   {/if}
   <path
     d={geometry.d}
-    fill={gradient ? `url(#${gradientId})` : (el.fill as string)}
+    fill={fillPaint}
     fill-rule={geometry.fillRule}
     stroke={bands.length ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}

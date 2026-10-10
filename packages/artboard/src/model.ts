@@ -45,3 +45,4 @@ export {
   setCellText,
   type CellBox,
 } from './utils/table'
+export { TEXTURES, textureFill, type TextureId } from './utils/textures'

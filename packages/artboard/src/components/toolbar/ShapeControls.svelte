@@ -12,6 +12,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import FlipButtons from './FlipButtons.svelte'
+  import PictureFillPopover from './PictureFillPopover.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { STROKE_STYLES } from './shared'
 
@@ -93,6 +94,7 @@
   value={s.fill}
   onChange={(fill) => set({ fill }, true)}
 />
+<PictureFillPopover {els} {ids} />
 
 <Popover width={248}>
   {#snippet trigger(open)}

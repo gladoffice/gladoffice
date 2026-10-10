@@ -49,6 +49,7 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
   ],
   shape: [
     'fill',
+    'fillImage',
     'stroke',
     'strokeWidth',
     'strokeStyle',

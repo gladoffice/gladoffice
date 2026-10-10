@@ -473,6 +473,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
           delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
+        if (el.fillImage !== undefined && !validBackgroundImage(el.fillImage)) delete el.fillImage
         // the outline's gradient, cap, join and compound type
         const g = el.strokeGradient as unknown as Record<string, unknown> | undefined
         if (

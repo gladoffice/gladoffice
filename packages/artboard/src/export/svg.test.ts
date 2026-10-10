@@ -97,6 +97,23 @@ describe('pageToSvg', () => {
     expect(svg.querySelectorAll('mask path').length).toBe(3)
   })
 
+  it('a picture fill draws as a pattern in the SVG export', () => {
+    const d = doc()
+    const src = 'data:image/png;base64,iVBORw0KGgo='
+    d.pages[0].elements.push(
+      createShape({
+        width: 200,
+        height: 100,
+        fillImage: { src, mode: 'tile', tile: { width: 32, height: 16 }, transparency: 0.25 },
+      }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    const pattern = svg.querySelector('pattern')!
+    expect(svg.querySelector('path')!.getAttribute('fill')).toBe(`url(#${pattern.id})`)
+    expect([pattern.getAttribute('width'), pattern.getAttribute('height')]).toEqual(['32', '16'])
+    expect(pattern.querySelector('image')!.getAttribute('opacity')).toBe('0.75')
+  })
+
   it('text box margins pad the SVG text', () => {
     const first = (insets?: { l: number; t: number; r: number; b: number }) => {
       const d = doc()

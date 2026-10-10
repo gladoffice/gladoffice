@@ -967,6 +967,16 @@ export const en = {
   'Dark variation': 'Dark variation',
   down: 'down',
   up: 'up',
+  // ── picture and texture fill
+  'Picture or texture fill': 'Picture or texture fill',
+  Texture: 'Texture',
+  Canvas: 'Canvas',
+  Denim: 'Denim',
+  Sand: 'Sand',
+  Marble: 'Marble',
+  Granite: 'Granite',
+  Cork: 'Cork',
+  Wood: 'Wood',
 }
 
 export type MessageKey = keyof typeof en
