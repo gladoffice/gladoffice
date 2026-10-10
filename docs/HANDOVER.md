@@ -3,8 +3,9 @@
 # GladOffice re-shell: handover (2026-10-10)
 
 Read this file, `AGENTS.md`, `docs/spec/README.md`, then the latest entries in
-`TODO.md`. The current cloud continuation contract is
-[`handoff/dot/PLAN-20261010.md`](../handoff/dot/PLAN-20261010.md); older status
+`TODO.md`. Claude took over the remaining Codex/Dot work on 2026-10-10; its brief is
+[`handoff/dot/CLAUDE-CONTINUE.zh.md`](../handoff/dot/CLAUDE-CONTINUE.zh.md). The cloud
+plan [`handoff/dot/PLAN-20261010.md`](../handoff/dot/PLAN-20261010.md) and older status
 sections are historical evidence, not instructions to restore retired work.
 
 ## 1. Where things stand
@@ -19,12 +20,13 @@ format/mount slice 21/21, PDF 1,580/1,580 and desktop Node checker tests 57/57.
 Whole-repository typechecking, English and theme-color checks also pass locally.
 Local lint exits 0 with zero errors and ten existing warnings.
 These are not browser or installed-package acceptance. Latest local `next`
-(`d036cf5d`) has not been merged: a content-aware three-way preview against the
-verified frozen input `next` (`20945267`) finds six code/ledger conflicts and
-19 translated README conflicts. Snapshot recovery does not retain all cloud
-merge ancestry; do not resolve spurious ordinary-merge conflicts by overwriting
-Claude's files. See the [local audit](../handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)
-for exact commands, evidence, remaining implementation and ownership.
+(`d036cf5d`) was then integrated by Claude on `claude/dot-integration` with a
+three-way patch from the verified frozen input `next` (`20945267`); snapshot
+recovery does not retain all cloud merge ancestry, so an ordinary merge was not
+used. The 25 conflicts (six code/ledger files, 19 translated READMEs whose `next`
+side only realigned tables) were resolved by hand. See the
+[local audit](../handoff/dot/LOCAL-IMPORT-AUDIT.zh.md) for the import evidence and
+`TODO.md` for the integrated checks.
 The following cloud records keep their original source scope.
 
 As of 11:56 UTC, this update records product source through **`242cfb3d`**,

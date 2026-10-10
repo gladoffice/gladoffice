@@ -8,12 +8,11 @@
 - 本文件记录每个阶段的状态和下一步。接手的 agent 先读这里，再读 `docs/spec/README.md`。
 - **禁止 push，禁止部署。**
 
-## Dot 返回包本机核查（2026-10-10）
+## Dot 成果整合与接管（2026-10-10，Claude）
 
-- 已恢复 51 分支和 5 工作区，导入 `codex/6b-dot-import`，未合回 `next`；原工作区和 Claude 工作保留。详情见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)。
-- 本机复跑：AI 495/495、Docs-core 464/464、Docs 格式/入口 21/21、PDF 1,580/1,580、桌面检查脚本 57/57；整仓类型检查、英文及主题颜色检查通过，lint 0 错误/10 项已有警告。这些不是浏览器或安装后的桌面验收。
-- [ ] 整合最新 `next`：冻结基线三方预演有 6 个代码/台账文件及 19 份翻译 README 冲突。翻译交 Sol 6.1 high，保留双方有效改动；恢复提交不含完整云端合并祖先，勿用普通 merge 的额外假冲突覆盖 Claude 文件。
-- [ ] 真实实现缺口：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、富附件读取。按现有分工完成，不能统称环境待验。
+- 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
+- [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
+- [ ] 真实实现缺口（进行中）：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、Office/PDF 附件提取、Code/Design/新 Slides 的 AI 接口。
 - [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
 
 ## 阶段台账
