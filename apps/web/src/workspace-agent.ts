@@ -185,6 +185,8 @@ export function createWorkspaceAgentMount(
       if (disposed || typeof href !== 'string' || !href || href.length > 512) return
       try {
         options.send({ type: 'agent-navigate', sessionId: options.sessionId, href })
+        // The user followed a link: hand focus to the editor so its selection shows.
+        options.send({ type: 'focus' })
       } catch {
         /* Navigation is best effort. */
       }

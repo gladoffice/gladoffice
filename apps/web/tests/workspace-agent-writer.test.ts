@@ -252,12 +252,10 @@ it('the dock track toggle follows the document and overrides it per tab; citatio
     { type: 'agent-track-set', sessionId: 'docs', track: null },
     { type: 'agent-navigate', sessionId: 'docs', href: 'docnav://block/2' },
   ])
+  expect(sent.at(-1)).toEqual({ type: 'focus' })
   await mount.dispose()
   mount.navigate('docnav://block/3')
   mount.track!.set(true)
-  expect(sent.at(-1)).toEqual({
-    type: 'agent-navigate',
-    sessionId: 'docs',
-    href: 'docnav://block/2',
-  })
+  expect(sent.at(-1)).toEqual({ type: 'focus' })
+  expect(sent.filter((message) => message.type === 'agent-navigate')).toHaveLength(1)
 })
