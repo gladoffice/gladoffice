@@ -642,6 +642,19 @@ the slides` (E2E).
   paste key.
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
 
+### Motion paths (new Slides P3)
+
+- **Effect `path`** with `ElementAnimation.path`: SVG path data (M, L, C, Z) in page px,
+  from the element's own position. The Animate panel's Motion Paths gallery has
+  PowerPoint's Lines (right, down, diagonal), Circle and Zigzag.
+- **Playing:** the element travels along the path (the browser's own path sampling)
+  and stays where the path ends, as in PowerPoint; going back to the slide shows it at
+  the end.
+- **PowerPoint:** `motionPath` effects (`<p:animMotion path>`, fractions of the slide)
+  import and export as paths, so they no longer send a deck to compatibility mode.
+- **Acceptance:** `a motion path plays along its path and stays at its end`,
+  `motion paths round-trip through PowerPoint`.
+
 ### Slide show tools (new Slides P2)
 
 - **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's

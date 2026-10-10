@@ -873,4 +873,11 @@ export default {
   'Stacked text': 'Сложенный',
   Columns: 'Столбцы',
   Spacing: 'Интервал',
+  // ── motion paths
+  'Motion path': 'Путь перемещения',
+  'Motion paths': 'Пути перемещения',
+  'Line right': 'Линия вправо',
+  'Line down': 'Линия вниз',
+  'Diagonal down right': 'По диагонали вправо вниз',
+  Zigzag: 'Зигзаг',
 } satisfies Record<MessageKey, string>

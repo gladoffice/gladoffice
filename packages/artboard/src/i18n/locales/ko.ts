@@ -869,4 +869,11 @@ export default {
   'Stacked text': '스택',
   Columns: '열',
   Spacing: '간격',
+  // ── motion paths
+  'Motion path': '이동 경로',
+  'Motion paths': '이동 경로',
+  'Line right': '오른쪽 선',
+  'Line down': '아래쪽 선',
+  'Diagonal down right': '오른쪽 아래 대각선',
+  Zigzag: '지그재그',
 } satisfies Record<MessageKey, string>

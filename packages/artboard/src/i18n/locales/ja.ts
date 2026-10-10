@@ -870,4 +870,11 @@ export default {
   'Stacked text': '縦書き',
   Columns: '段組み',
   Spacing: '間隔',
+  // ── motion paths
+  'Motion path': 'アニメーションの軌跡',
+  'Motion paths': 'アニメーションの軌跡',
+  'Line right': '直線 (右)',
+  'Line down': '直線 (下)',
+  'Diagonal down right': '斜め (右下)',
+  Zigzag: 'ジグザグ',
 } satisfies Record<MessageKey, string>

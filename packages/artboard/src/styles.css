@@ -47,6 +47,7 @@
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-spin: ab-spin 1s linear infinite;
     --blur-sm: 8px;
     --default-transition-duration: 150ms;
@@ -1690,6 +1691,10 @@
 .gladoffice-artboard .duration-200 {
     --tw-duration: 200ms;
     transition-duration: 200ms;
+  }
+.gladoffice-artboard .ease-in-out {
+    --tw-ease: var(--ease-in-out);
+    transition-timing-function: var(--ease-in-out);
   }
 .gladoffice-artboard .ease-out {
     --tw-ease: var(--ease-out);

@@ -869,4 +869,11 @@ export default {
   'Stacked text': 'Skládaný',
   Columns: 'Sloupce',
   Spacing: 'Mezera',
+  // ── motion paths
+  'Motion path': 'Dráha pohybu',
+  'Motion paths': 'Dráhy pohybu',
+  'Line right': 'Přímka doprava',
+  'Line down': 'Přímka dolů',
+  'Diagonal down right': 'Úhlopříčka vpravo dolů',
+  Zigzag: 'Cikcak',
 } satisfies Record<MessageKey, string>

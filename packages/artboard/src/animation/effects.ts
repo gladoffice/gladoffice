@@ -2,7 +2,7 @@
 // Animation effects by kind (docs/spec/editors.md, Emphasis and exit animations).
 import type { AnimationEffect, CanvasElement, ElementAnimation } from '../types'
 
-export type AnimationKind = 'entrance' | 'emphasis' | 'exit' | 'media'
+export type AnimationKind = 'entrance' | 'emphasis' | 'exit' | 'media' | 'path'
 
 export const ENTRANCE_EFFECTS: AnimationEffect[] = [
   'fade',
@@ -33,6 +33,7 @@ export function animationKind(effect: AnimationEffect): AnimationKind {
   if (EMPHASIS_EFFECTS.includes(effect)) return 'emphasis'
   if (EXIT_EFFECTS.includes(effect)) return 'exit'
   if (MEDIA_EFFECTS.includes(effect)) return 'media'
+  if (effect === 'path') return 'path'
   return 'entrance'
 }
 
@@ -54,4 +55,27 @@ export function setEffects(el: CanvasElement, effects: ElementAnimation[]): void
 export function nextOrder(els: readonly CanvasElement[]): number {
   const orders = els.flatMap((el) => effectsOf(el).map((a) => a.order))
   return Math.max(-1, ...orders) + 1
+}
+
+/** PowerPoint's Motion Paths gallery, sized to the page (a quarter of its width) */
+export function motionPaths(width: number): { id: string; label: string; path: string }[] {
+  const d = Math.round(width / 4)
+  const r = Math.round(d / 2)
+  // a circle as four cubic arcs (k = 0.5523), starting and ending where the element is
+  const k = Math.round(r * 0.5523)
+  return [
+    { id: 'right', label: 'Line right', path: `M0 0 L${d} 0` },
+    { id: 'down', label: 'Line down', path: `M0 0 L0 ${d}` },
+    { id: 'diagonal', label: 'Diagonal down right', path: `M0 0 L${d} ${d}` },
+    {
+      id: 'circle',
+      label: 'Circle',
+      path: `M0 0 C${k} 0 ${r} ${r - k} ${r} ${r} C${r} ${r + k} ${k} ${2 * r} 0 ${2 * r} C${-k} ${2 * r} ${-r} ${r + k} ${-r} ${r} C${-r} ${r - k} ${-k} 0 0 0 Z`,
+    },
+    {
+      id: 'zigzag',
+      label: 'Zigzag',
+      path: `M0 0 L${r / 2} ${r / 2} L${r} 0 L${(3 * r) / 2} ${r / 2} L${2 * r} 0`,
+    },
+  ]
 }

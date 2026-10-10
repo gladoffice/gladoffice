@@ -866,4 +866,11 @@ export default {
   'Stacked text': 'مكدّس',
   Columns: 'أعمدة',
   Spacing: 'التباعد',
+  // ── motion paths
+  'Motion path': 'مسار الحركة',
+  'Motion paths': 'مسارات الحركة',
+  'Line right': 'خط لليمين',
+  'Line down': 'خط للأسفل',
+  'Diagonal down right': 'قطري لأسفل اليمين',
+  Zigzag: 'متعرج',
 } satisfies Record<MessageKey, string>

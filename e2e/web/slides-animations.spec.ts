@@ -48,3 +48,22 @@ test('add animation lists several effects on one element', async ({ page }, test
   await expect(back).toHaveCount(3)
   await expect(back.nth(1)).toContainText('Emphasis: Pulse')
 })
+
+test('a motion path from the gallery saves as a PowerPoint path', async ({ page }, testInfo) => {
+  await openFile(page, blank)
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-shape="rect"]').first().click()
+  await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
+  const panel = frame.locator('[data-animate-selection]')
+  await panel.getByRole('button', { name: 'Motion paths', exact: true }).click()
+  await panel.locator('[data-pick-path="diagonal"]').click()
+  await expect(panel.locator('[data-effects] li')).toHaveCount(1)
+  await expect(panel.locator('[data-effects] li').first()).toContainText('Motion path')
+
+  const saved = await saveDownload(page, testInfo, 'path.pptx')
+  const { unzipSync, strFromU8 } = await import('fflate')
+  const xml = strFromU8(unzipSync(new Uint8Array(saved.bytes))['ppt/slides/slide1.xml']!)
+  expect(xml).toContain('presetClass="path"')
+  expect(xml).toMatch(/<p:animMotion[^>]*path="M\s?0 0 L\s?0\.25 0\.4/)
+})

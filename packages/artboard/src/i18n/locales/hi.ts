@@ -871,4 +871,11 @@ export default {
   'Stacked text': 'स्टैक किया गया',
   Columns: 'स्तंभ',
   Spacing: 'रिक्ति',
+  // ── motion paths
+  'Motion path': 'गति पथ',
+  'Motion paths': 'गति पथ',
+  'Line right': 'दाएँ रेखा',
+  'Line down': 'नीचे रेखा',
+  'Diagonal down right': 'दाएँ नीचे विकर्ण',
+  Zigzag: 'ज़िगज़ैग',
 } satisfies Record<MessageKey, string>

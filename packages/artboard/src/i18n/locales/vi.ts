@@ -868,4 +868,11 @@ export default {
   'Stacked text': 'Xếp chồng',
   Columns: 'Cột',
   Spacing: 'Khoảng cách',
+  // ── motion paths
+  'Motion path': 'Đường chuyển động',
+  'Motion paths': 'Đường chuyển động',
+  'Line right': 'Đường thẳng sang phải',
+  'Line down': 'Đường thẳng xuống',
+  'Diagonal down right': 'Chéo xuống bên phải',
+  Zigzag: 'Zigzag',
 } satisfies Record<MessageKey, string>

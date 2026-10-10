@@ -872,4 +872,11 @@ export default {
   'Stacked text': 'Impilato',
   Columns: 'Colonne',
   Spacing: 'Spaziatura',
+  // ── motion paths
+  'Motion path': 'Percorso animazione',
+  'Motion paths': 'Percorsi animazione',
+  'Line right': 'Linea a destra',
+  'Line down': 'Linea in basso',
+  'Diagonal down right': 'Diagonale in basso a destra',
+  Zigzag: 'Zigzag',
 } satisfies Record<MessageKey, string>

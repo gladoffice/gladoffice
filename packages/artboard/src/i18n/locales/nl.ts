@@ -873,4 +873,11 @@ export default {
   'Stacked text': 'Gestapeld',
   Columns: 'Kolommen',
   Spacing: 'Afstand',
+  // ── motion paths
+  'Motion path': 'Bewegingspad',
+  'Motion paths': 'Bewegingspaden',
+  'Line right': 'Lijn naar rechts',
+  'Line down': 'Lijn omlaag',
+  'Diagonal down right': 'Diagonaal naar rechtsonder',
+  Zigzag: 'Zigzag',
 } satisfies Record<MessageKey, string>
