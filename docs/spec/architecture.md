@@ -128,6 +128,17 @@ keeps its macros and its type when edited`, `a potx opens as a new presentation`
   in NOTICE. First step: a spike that measures download size, start time and fidelity
   on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
   xls and ods).
+  **One LibreOffice per module and page** (`packages/office-convert/src/frame.ts`,
+  `tools/lo-wasm/runtime`): the first file of a family starts that module in a hidden
+  frame; later files go to the same instance, one at a time, each with its own job id
+  (its input and output files are named by it, and its document is closed once
+  stored). An instance holds a fixed 1 GiB of shared memory, and Firefox keeps it after
+  its frame is removed, so a fresh instance per file ran out of memory on the fourth.
+  The frame is dropped after an error, a job that stops reporting, a cancellation, or
+  ten minutes without work; the next file starts a fresh one. Acceptance: `files of one
+family share one converter frame, one job at a time`, `a failed or cancelled job
+drops the frame and the next starts afresh`, `an idle converter frame is dropped
+after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
