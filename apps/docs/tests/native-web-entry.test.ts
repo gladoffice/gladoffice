@@ -129,7 +129,11 @@ afterEach(async () => {
     .mock.calls.map(([input]) =>
       typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
     )
-  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-'))).toBe(true)
+  // only local blobs, and the converter's same-origin deployment manifest
+  const manifest = new URL('convert/manifest.json', document.baseURI).href
+  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-') || url === manifest)).toBe(
+    true,
+  )
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.replaceChildren()

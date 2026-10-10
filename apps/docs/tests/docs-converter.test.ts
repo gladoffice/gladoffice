@@ -2,11 +2,11 @@
 // The Docs consumer of the office converter (docs/spec/docs-format-entry.md).
 import { expect, it, vi } from 'vitest'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
-import * as standIn from '../src/web/office-convert'
+import * as officeConvert from '@gladoffice/office-convert'
 import { createDocsConverter, type OfficeConvertApi } from '../src/web/docs-converter'
 import { convertLegacyDocs, DocsConverterUnavailableError } from '../src/web/docs-formats'
 
-class Unavailable extends Error {}
+class Unavailable extends officeConvert.ConverterUnavailableError {}
 function fakeApi(overrides: Partial<OfficeConvertApi> = {}): OfficeConvertApi {
   return {
     canConvert: vi.fn(() => true),
@@ -51,7 +51,7 @@ it('Docs office converter adapter maps directions, warnings, progress and cancel
   const slow = fakeApi({
     convert: vi.fn(
       (_bytes, _from, to, options) =>
-        new Promise<standIn.ConvertResult>((resolve) => {
+        new Promise<officeConvert.ConvertResult>((resolve) => {
           expect(options?.signal).toBe(abort.signal)
           finish = async () => resolve({ bytes: await buildBlankDocx(), format: to, warnings: [] })
         }),
@@ -86,7 +86,7 @@ it('Docs office converter adapter refuses output in another format', async () =>
 it("Docs office converter adapter reports an unavailable converter in the user's language", async () => {
   const thrown = fakeApi({
     convert: vi.fn(async () => {
-      throw new Unavailable('binaries are not hosted')
+      throw new Unavailable('not-deployed')
     }),
   })
   const request = {
@@ -103,13 +103,30 @@ it("Docs office converter adapter reports an unavailable converter in the user's
   )
   expect(unsupported.convert).not.toHaveBeenCalled()
   await expect(convertLegacyDocs(request)).rejects.toBeInstanceOf(DocsConverterUnavailableError)
-  // this build's stand-in for @gladoffice/office-convert has no converter yet
-  expect(standIn.canConvert('docx', 'odt')).toBe(false)
-  await expect(standIn.convert(new Uint8Array([1]), 'odt', 'docx')).rejects.toBeInstanceOf(
-    standIn.ConverterUnavailableError,
-  )
+  // the real package: Writer formats are supported pairs, but no module is deployed in
+  // this build, so Save as type does not offer them and a conversion reports the
+  // converter as unavailable
+  expect(createDocsConverter().canExport!('rtf')).toBe(false)
+  await expect(officeConvert.convert(new Uint8Array([1]), 'odt', 'docx')).rejects.toMatchObject({
+    reason: 'not-deployed',
+  })
   await expect(convertLegacyDocs(request, createDocsConverter())).rejects.toBeInstanceOf(
     DocsConverterUnavailableError,
   )
-  expect(createDocsConverter().canExport!('rtf')).toBe(false)
+  // a page without cross-origin isolation is unavailable too, with the same message
+  const runner = { run: vi.fn() }
+  const notIsolated = createDocsConverter({
+    canConvert: officeConvert.canConvert,
+    ConverterUnavailableError: officeConvert.ConverterUnavailableError,
+    convert: (bytes, from, to, options) =>
+      officeConvert.convert(bytes, from, to, options, {
+        base: 'https://gladoffice.test/',
+        isolated: false,
+        runner,
+      }),
+  })
+  await expect(convertLegacyDocs(request, notIsolated)).rejects.toBeInstanceOf(
+    DocsConverterUnavailableError,
+  )
+  expect(runner.run).not.toHaveBeenCalled()
 })

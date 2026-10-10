@@ -56,11 +56,12 @@ Code & Text remains available and is not silently displaced.
 The doc/odt/rtf consumer requires an injected converter, cancellation signal and
 explicit diagnostics. Without it these formats fail explicitly. Import validates
 DOCX; export validates the requested family. No second LibreOffice or RTF engine
-is created. The production converter is the `@gladoffice/office-convert` API
-(`canConvert`, `convert(bytes, from, to, { signal, onProgress })`,
-`ConverterUnavailableError`); until that package lands, `apps/docs/src/web/office-convert.ts`
-declares the same API and reports the converter unavailable, and swapping in the
-package is one import. While converting, the editor shows the phase (downloading the
+is created. The production converter is the `@gladoffice/office-convert` package
+(`canConvert`, `available`, `convert(bytes, from, to, { signal, onProgress })`,
+`ConverterUnavailableError` with reason `not-deployed` or `not-isolated`); both reasons
+show the same unavailable message. Save as type offers doc, odt and rtf only when
+`available('docx', format)` resolved true at mount (module deployed, page cross-origin
+isolated, runner set); until the modules are hosted it is false. While converting, the editor shows the phase (downloading the
 converter with its percentage, starting it, converting) with a Cancel button;
 cancelling, closing the tab or replacing the document discards a late result. The
 converter's warnings appear as format conversion notes. An unavailable converter

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Docs' side of the office converter: doc, odt and rtf open as DOCX and save back
-// through it (docs/spec/docs-format-entry.md). Swapping in the real package is this
-// one import: `import * as officeConvert from '@gladoffice/office-convert'`.
-import * as officeConvert from './office-convert'
+// through it (docs/spec/docs-format-entry.md).
+import * as officeConvert from '@gladoffice/office-convert'
 import {
   DocsConverterUnavailableError,
   type DocsLegacyConverter,
@@ -12,11 +11,26 @@ import {
 export type OfficeConvertApi = Pick<
   typeof officeConvert,
   'canConvert' | 'convert' | 'ConverterUnavailableError'
->
+> & {
+  /** Whether the pair can convert on this page now (module deployed, page isolated). */
+  available?(from: officeConvert.ConvertFormat, to: officeConvert.ConvertFormat): Promise<boolean>
+}
+
+const legacyFormats: DocsLegacyFormat[] = ['doc', 'odt', 'rtf']
 
 export function createDocsConverter(api: OfficeConvertApi = officeConvert): DocsLegacyConverter {
+  // Save as type lists a converter format only once the converter is known to write it
+  // here (module deployed, page cross-origin isolated); an injected converter without a
+  // probe counts as available for every supported pair.
+  const probe = api.available ?? (async (from, to) => api.canConvert(from, to))
+  const writable = new Set<DocsLegacyFormat>()
+  for (const format of legacyFormats)
+    void probe('docx', format).then(
+      (yes) => yes && writable.add(format),
+      () => {},
+    )
   return {
-    canExport: (format: DocsLegacyFormat) => api.canConvert('docx', format),
+    canExport: (format: DocsLegacyFormat) => api.canConvert('docx', format) && writable.has(format),
     async convert({ direction, format, bytes, signal, onProgress }) {
       const from = direction === 'import' ? format : 'docx'
       const to = direction === 'import' ? 'docx' : format
