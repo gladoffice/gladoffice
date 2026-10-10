@@ -478,6 +478,10 @@ export function createSheetsAgentSurface(options: {
     const value = disposed ? null : host.current()
     return value?.sessionId === sessionId ? value : null
   }
+  /** A stale transaction object never removes a newer one for the same receipts. */
+  const forget = (tx: OutputUndo) => {
+    if (outputUndos.get(tx.key) === tx) outputUndos.delete(tx.key)
+  }
   const releaseFailed = () =>
     new SheetsAgentError('indeterminate', 'The output reservation release was not acknowledged')
   /**
@@ -489,11 +493,11 @@ export function createSheetsAgentSurface(options: {
     const mixed = tx.sources.length > 0
     const terminal = (result: UndoResult) => {
       tx.done = result
-      outputUndos.delete(tx.key)
+      forget(tx)
       return structuredClone(result)
     }
     const clean = () => {
-      outputUndos.delete(tx.key)
+      forget(tx)
       if (tx.abort!.error) throw tx.abort!.error
       return structuredClone(tx.abort!.result!)
     }
@@ -534,7 +538,7 @@ export function createSheetsAgentSurface(options: {
             },
           )
         } catch (value) {
-          outputUndos.delete(tx.key)
+          forget(tx)
           if (value instanceof SheetsAgentError && value.code === 'conflict') return conflict()
           throw value
         }
@@ -550,7 +554,7 @@ export function createSheetsAgentSurface(options: {
       }
       if (!reply.ok) {
         if (reply.code === 'indeterminate') throw new SheetsAgentError(reply.code, reply.message)
-        outputUndos.delete(tx.key)
+        forget(tx)
         if (reply.code === 'conflict') return conflict()
         throw new SheetsAgentError(reply.code, reply.message)
       }
@@ -568,10 +572,9 @@ export function createSheetsAgentSurface(options: {
         reservationId: reply.value.reservationId,
       }
       if (mixed && reply.value.locked !== true) {
-        tx.abort = {
-          error: new SheetsAgentError('unsupported', 'The host cannot lock these outputs'),
-        }
-        return abort()
+        // An optimistic reservation holds no lock, so there is nothing to release.
+        forget(tx)
+        throw new SheetsAgentError('unsupported', 'The host cannot lock these outputs')
       }
     }
     if (mixed && !tx.decided) {
@@ -639,7 +642,7 @@ export function createSheetsAgentSurface(options: {
         throw new SheetsAgentError('indeterminate', 'The output removal was not acknowledged')
       }
       if (!mixed && result.ok && result.value.status === 'conflict') {
-        outputUndos.delete(tx.key)
+        forget(tx)
         return conflict()
       }
       if (
@@ -648,7 +651,7 @@ export function createSheetsAgentSurface(options: {
         sortedKey(result.value.undoneReceiptIds) !== sortedKey(tx.prepare.receiptIds)
       ) {
         if (!mixed && !result.ok && result.code !== 'indeterminate') {
-          outputUndos.delete(tx.key)
+          forget(tx)
           throw new SheetsAgentError(result.code, result.message)
         }
         // After the source decision nothing can become a clean abort.
@@ -983,7 +986,7 @@ export function createSheetsAgentSurface(options: {
       const tx = undoTransactions.get(request.requestId)
       if (tx?.done) return Promise.resolve(success(structuredClone(tx.done)))
       // Only an exact recorded output transaction resumes; nothing new starts here.
-      if (!tx || !outputUndos.has(tx.key)) return prior.promise
+      if (!tx || outputUndos.get(tx.key) !== tx) return prior.promise
       const promise = serialize<UndoResult>(() => safe(() => settleOutputUndo(tx)))
       undoResults.set(request.requestId, { fingerprint, promise })
       return promise

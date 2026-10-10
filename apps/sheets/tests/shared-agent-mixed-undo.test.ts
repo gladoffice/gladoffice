@@ -539,3 +539,53 @@ it.each([99, 100, 104])(
     expect(m.cell('data', 'A1').getValue()).toBe(2)
   },
 )
+
+it('output-only undo removes an unchanged output and leaves an edited one with the workbook untouched', async () => {
+  const m = mixedFixture()
+  await m.begin()
+  await m.output('data')
+  await m.finish()
+  m.targets[0]!.edited = true
+  expect(await m.undo()).toMatchObject({ ok: true, value: { status: 'conflict' } })
+  expect(m.targets[0]!.closed).toBe(false)
+  m.targets[0]!.edited = false
+  const request = m.undoRequest()
+  expect(await m.undo(request)).toMatchObject({ ok: true, value: { status: 'undone' } })
+  expect(m.targets[0]!.closed).toBe(true)
+  expect(m.calls.reserve).toHaveLength(0)
+  expect(m.calls.release).toHaveLength(0)
+  expect(await m.source.reconcileUndo!(request)).toMatchObject({
+    ok: true,
+    value: { status: 'undone' },
+  })
+})
+
+it('a stale clean-failure request cannot disturb a newer transaction for the same receipts', async () => {
+  const injected = armedThrow(cellAt('data', 0, 0))
+  const m = mixedFixture({ beforeJournal: injected.install })
+  await m.begin()
+  await m.edit([{ op: 'set_cell', sheetId: 'data', address: 'A1', value: 7 }])
+  await m.output('data')
+  await m.finish()
+  injected.state.armed = 1
+  const stale = m.undoRequest()
+  expect(await m.undo(stale)).toMatchObject({ ok: false, code: 'aborted' })
+  let lose = true
+  m.hooks.undoOutputs = async (request, next) => {
+    const result = await next(request)
+    if (lose) {
+      lose = false
+      throw new Error('Output commit reply was lost')
+    }
+    return result
+  }
+  const fresh = m.undoRequest()
+  expect(await m.undo(fresh)).toMatchObject({ ok: false, code: 'indeterminate' })
+  expect(await m.source.reconcileUndo!(stale)).toMatchObject({ ok: false, code: 'aborted' })
+  expect(await m.source.reconcileUndo!(fresh)).toMatchObject({
+    ok: true,
+    value: { status: 'undone' },
+  })
+  expect(m.cell('data', 'A1').getValue()).toBe(2)
+  expect(m.barrier()).toBe(0)
+})
