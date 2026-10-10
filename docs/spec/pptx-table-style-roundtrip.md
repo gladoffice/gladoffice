@@ -125,3 +125,20 @@ Acceptance:
 - `external table picture links are preserved without fetching their targets`
 
 These are package-level preservation checks, not new canvas image-fill rendering.
+
+### Image resource verification (2026-10-10)
+
+The recovered resource change is verified; the recovery WIP checkpoint is resolved.
+On the table worktree, the complete `pptx-artboard` suite passes 126 ordinary tests
+plus the one expected-failure reproduction of the pre-existing `.oab` text sanitizer
+issue above. This includes nine image resource tests and the enabled local fixture
+corpus. Real `xmllint` schema validation is available and used. Eight independent
+fresh/patch probes also verify image bytes, MIME types, separate slide/style scopes,
+coexisting ordinary pictures, relationships and schemas.
+
+PPTX and artboard typechecks, changed-file ESLint and Prettier, and the repository's
+English-comment check pass. The complete artboard suite passes all 355 tests with a temporary, untracked
+Vite filesystem allowlist for the dependency directory shared with the owning checkout.
+Without that environment adjustment, 13 UI files cannot load the shared test setup.
+No engine, UI, translation or tracked test-runner configuration changes are part of
+this resource fix.
