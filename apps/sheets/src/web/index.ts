@@ -76,7 +76,7 @@ export async function mountEditor(
   )
   // While an AI output reservation is held the editor is inert: input waits
   // visibly instead of being dropped by the command gate.
-  const initialInert = container.inert
+  const initialInert = container.inert === true
   const outputLocks = new Set<EditorOutputReservation>()
   const updateInert = () => {
     container.inert = initialInert || outputLocks.size > 0

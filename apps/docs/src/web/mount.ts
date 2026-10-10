@@ -11,6 +11,7 @@ import type { DesktopApi, OpenDocxResult } from '@gladoffice/docs-core/shared/ip
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
+import { createDocsOutputReservation } from '../renderer/ai/output-reservation'
 import { currentDocGeneration } from '../renderer/file-actions'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
@@ -252,6 +253,7 @@ export async function mountEditor(
       saveDocxNew: requestSave,
       saveDocxTo: async () => failure('Saving to an OS path'),
       writeRecoveryCopy: async (_path: string, data: ArrayBuffer) => {
+        if (outputReservation.held) return { ok: false }
         if (markdown) {
           const capture = await markdown.serialize()
           if (!capture.ok) return { ok: false }
@@ -472,11 +474,20 @@ export async function mountEditor(
     }
     type Capture = { receipt: DocumentSaveReceipt; markdownReceipt?: MarkdownSaveReceipt }
     let operation: Promise<unknown> = Promise.resolve()
+    let queued = 0
     const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
-      const result = operation.then(work)
+      queued++
+      const result = operation.then(work).finally(() => queued--)
       operation = result.catch(() => {})
       return result
     }
+    const outputReservation = createDocsOutputReservation({
+      editor: () => controller?.editor,
+      idle: () => !!serializer && !!controller && !controller.docLoading && !queued,
+      dirty: () => (markdown ? markdown.dirty : (controller?.hasUnsavedChanges ?? true)),
+      container,
+    })
+    cleanups.push(() => outputReservation.dispose())
     const captures = new Map<string, Capture>()
     cleanups.push(() => captures.clear())
     const digest = async (bytes: Uint8Array) => {
@@ -593,7 +604,15 @@ export async function mountEditor(
       get agent() {
         return agent?.surface
       },
+      async reserveAgentOutput() {
+        return outputReservation.reserve()
+      },
       save(options?: { background?: boolean }) {
+        try {
+          outputReservation.assertWritable()
+        } catch (error) {
+          return Promise.reject(error)
+        }
         return enqueue(() => captureCurrent(options?.background))
       },
       saved(file) {
