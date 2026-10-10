@@ -11,6 +11,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import CodeEditor from './CodeEditor.svelte'
+import { createCodeOutputReservation } from './output-reservation'
 import { loadStrings, translate } from './strings'
 import './code.css'
 
@@ -95,9 +96,12 @@ export async function mountEditor(
   })
   const app = mount(CodeEditor, { target: container, props })
   context.onTitle(name)
+  const reservation = createCodeOutputReservation({ view: () => view, edited: () => edited })
 
   return {
+    reserveAgentOutput: async () => reservation.reserve(),
     async save(): Promise<OfficeFile> {
+      reservation.assertWritable()
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && !edited) return original
       return {
@@ -121,6 +125,9 @@ export async function mountEditor(
         if (props.lang === lang) props.strings = next
       })
     },
-    dispose: () => void unmount(app),
+    dispose: () => {
+      reservation.dispose()
+      void unmount(app)
+    },
   }
 }
