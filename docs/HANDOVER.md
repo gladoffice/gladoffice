@@ -634,14 +634,17 @@ not arbitrary-page fidelity. Reuse `packages/markdown-docx` and native Markdown
 sessions rather than rebuilding converters. See
 [format evidence](../handoff/dot/docs-formats-status.md).
 
-- Cross-format Save As still needs the shell to choose/communicate a target
-  format before serialization. An extension change cannot merely relabel bytes.
-  The platform must reject a mismatched destination before writing.
+- Cross-format Save As is done (branch `claude/docs-save-as`): the shell asks
+  "Save as type" before serialization, the capture carries the format, Docs
+  encodes it, the platform rejects another picked extension before writing, and
+  the tab reopens on the saved file (docs/spec/docs-format-entry.md, shell.md).
 - Preserve Docs' explicit visual-editor choice for text-derived copies; do not
   silently route those copies to Code or displace Code's normal text-file route.
-- The injected doc/odt/rtf consumer is implemented with mocks. Production support
-  requires Claude's actual converter/runtime, licensing, fidelity corpus and
-  injection. Missing converter capability must remain an explicit error.
+- doc/odt/rtf route to Docs and go through `apps/docs/src/web/docs-converter.ts`,
+  which adapts the `@gladoffice/office-convert` API. Until that package lands,
+  `apps/docs/src/web/office-convert.ts` is a stand-in with the same API that
+  reports the converter unavailable (a localized message, never a crash); swap
+  the one import in `docs-converter.ts` when the package exists.
 - The LibreOffice WebAssembly measurements are in 4.11 above; do not duplicate
   that build.
 - Sheets formats/printing and PPTX/ODF conversion remain their assigned owners'
