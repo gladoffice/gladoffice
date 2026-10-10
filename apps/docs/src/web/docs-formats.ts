@@ -30,6 +30,7 @@ export function docsFormatForName(name: string): DocsFormat | null {
   return extension && Object.hasOwn(mimeTypes, extension) ? (extension as DocsFormat) : null
 }
 export const docsMimeType = (format: DocsFormat): string => mimeTypes[format]
+export const docsMainContentType = (format: DocsFamily): string => mainTypes[format]
 export const isDocsFamily = (format: DocsFormat): format is DocsFamily =>
   Object.hasOwn(mainTypes, format)
 export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>

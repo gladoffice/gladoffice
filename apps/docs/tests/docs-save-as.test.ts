@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: Apache-2.0
+// Save As › Save as type in Docs (docs/spec/docs-format-entry.md).
+import { expect, it, vi } from 'vitest'
+import JSZip from 'jszip'
+import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
+import type { JSONContent } from '@tiptap/core'
+import { buildKitchenSinkDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { validateDocsFamily } from '../src/web/docs-formats'
+import { docsSaveFormats, encodeDocsAs, savedName } from '../src/web/save-as'
+
+const mainType = {
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+  docm: 'application/vnd.ms-word.document.macroEnabled.main+xml',
+  dotx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml',
+  dotm: 'application/vnd.ms-word.template.macroEnabledTemplate.main+xml',
+} as const
+
+/** A macro-enabled package the way Word writes one: the VBA part, its rels and types. */
+async function withMacros(format: 'docm' | 'dotm') {
+  const zip = await JSZip.loadAsync(await buildBlankDocx())
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types
+      .replace(mainType.docx, mainType[format])
+      .replace(
+        '</Types>',
+        '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/>' +
+          '<Override PartName="/word/vbaData.xml" ContentType="application/vnd.ms-word.vbaData+xml"/></Types>',
+      ),
+  )
+  zip.file('word/vbaProject.bin', new Uint8Array([0, 128, 255, 13, 10]))
+  zip.file(
+    'word/vbaData.xml',
+    '<wne:vbaSuppData xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml"/>',
+  )
+  zip.file(
+    'word/_rels/vbaProject.bin.rels',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2006/relationships/wordVbaData" Target="vbaData.xml"/></Relationships>',
+  )
+  const relationships = await zip.file('word/_rels/document.xml.rels')!.async('string')
+  zip.file(
+    'word/_rels/document.xml.rels',
+    relationships.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdMacros" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>',
+    ),
+  )
+  zip.file('customXml/retained.xml', '<untouched/>')
+  return zip.generateAsync({ type: 'uint8array' })
+}
+
+async function kitchenSink() {
+  const bytes = await buildKitchenSinkDocx()
+  const parsed = await parseDocx(bytes)
+  const document = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed)) as JSONContent
+  const texts = parsed.blocks
+    .map((block) => block.runs?.map((run) => run.text ?? '').join('') ?? '')
+    .filter((text) => text.trim().length > 3)
+  return { bytes, document, texts }
+}
+
+const unused = {
+  docx: async () => {
+    throw new Error('not needed')
+  },
+  convert: async () => {
+    throw new Error('not needed')
+  },
+}
+
+it('Docs save formats list OOXML, text and converter formats with their notices', () => {
+  const plain = docsSaveFormats('docx', { macros: false })
+  expect(plain.map((format) => format.id)).toEqual([
+    'docx',
+    'docm',
+    'dotx',
+    'dotm',
+    'txt',
+    'md',
+    'html',
+  ])
+  expect(plain.find((format) => format.id === 'docx')?.notice).toBeUndefined()
+  expect(plain.find((format) => format.id === 'md')).toEqual({
+    id: 'md',
+    extensions: ['md', 'markdown'],
+    mimeType: 'text/markdown',
+    notice: 'lossy',
+  })
+  expect(plain.find((format) => format.id === 'html')?.extensions).toEqual(['html', 'htm'])
+  const macros = docsSaveFormats('docm', { macros: true })
+  expect(macros.find((format) => format.id === 'docx')?.notice).toBe('macros')
+  expect(macros.find((format) => format.id === 'dotx')?.notice).toBe('macros')
+  expect(macros.find((format) => format.id === 'dotm')?.notice).toBeUndefined()
+  // a Markdown session's own format is not lossy; the converter formats need a converter
+  const markdown = docsSaveFormats('md', { macros: false, canExport: (format) => format === 'odt' })
+  expect(markdown.find((format) => format.id === 'md')?.notice).toBeUndefined()
+  expect(markdown.find((format) => format.id === 'odt')).toEqual({
+    id: 'odt',
+    extensions: ['odt'],
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    notice: 'converter',
+  })
+  expect(markdown.some((format) => format.id === 'doc' || format.id === 'rtf')).toBe(false)
+  // an RTF session lists its own format even while the converter cannot write it
+  expect(docsSaveFormats('rtf', { macros: false }).map((format) => format.id)).toContain('rtf')
+})
+
+it('Docs names a saved file after its format', () => {
+  expect(savedName('Report.docx', 'md')).toBe('Report.md')
+  expect(savedName('notes.MARKDOWN', 'html')).toBe('notes.html')
+  expect(savedName('Plan.v2.dotm', 'docx')).toBe('Plan.v2.docx')
+  expect(savedName('Untitled', 'txt')).toBe('Untitled.txt')
+})
+
+it.each([
+  ['docm', 'docx', false],
+  ['docm', 'dotx', false],
+  ['docm', 'dotm', true],
+  ['dotm', 'docm', true],
+] as const)(
+  'Docs encodes OOXML targets by content type and drops macros only for docx and dotx: %s to %s',
+  async (from, to, keeps) => {
+    const source = await withMacros(from)
+    const result = await encodeDocsAs(to, {
+      ...unused,
+      docx: async () => source,
+      document: () => ({ type: 'doc' }),
+      title: 'T',
+    })
+    await expect(validateDocsFamily(result.bytes, to)).resolves.toBeUndefined()
+    const zip = await JSZip.loadAsync(result.bytes)
+    const types = await zip.file('[Content_Types].xml')!.async('string')
+    const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+    expect(types).toContain(mainType[to])
+    expect(await zip.file('customXml/retained.xml')!.async('string')).toBe('<untouched/>')
+    if (keeps) {
+      expect(await zip.file('word/vbaProject.bin')!.async('uint8array')).toEqual(
+        new Uint8Array([0, 128, 255, 13, 10]),
+      )
+      expect(rels).toContain('vbaProject')
+      expect(result.diagnostics).toEqual([])
+    } else {
+      for (const part of [
+        'word/vbaProject.bin',
+        'word/vbaData.xml',
+        'word/_rels/vbaProject.bin.rels',
+      ])
+        expect(zip.file(part), part).toBeNull()
+      expect(rels).not.toContain('vbaProject')
+      expect(types).not.toContain('vbaProject')
+      expect(types).not.toContain('vbaData')
+      expect(result.diagnostics).toEqual([
+        { code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' },
+      ])
+    }
+  },
+)
+
+it('Docs encodes a plain docx as a template without touching its parts', async () => {
+  const source = await buildBlankDocx()
+  const result = await encodeDocsAs('dotx', {
+    ...unused,
+    docx: async () => source,
+    document: () => ({ type: 'doc' }),
+    title: 'T',
+  })
+  await expect(validateDocsFamily(result.bytes, 'dotx')).resolves.toBeUndefined()
+  const before = await JSZip.loadAsync(source)
+  const after = await JSZip.loadAsync(result.bytes)
+  expect(Object.keys(after.files).sort()).toEqual(Object.keys(before.files).sort())
+  expect(await after.file('word/document.xml')!.async('string')).toBe(
+    await before.file('word/document.xml')!.async('string'),
+  )
+})
+
+it.each(['md', 'html', 'txt'] as const)(
+  'Docs encodes txt, md and html targets from a rich document without refusing: %s',
+  async (target) => {
+    const { document, texts } = await kitchenSink()
+    const result = await encodeDocsAs(target, {
+      ...unused,
+      document: () => document,
+      title: 'Kitchen <sink>',
+    })
+    const text = new TextDecoder().decode(result.bytes)
+    expect(result.bytes.length).toBeGreaterThan(0)
+    for (const expected of texts.slice(0, 3))
+      expect(text).toContain(expected.trim().slice(0, 4))
+    expect(result.diagnostics.every((item) => item.severity === 'warning')).toBe(true)
+    if (target === 'html') {
+      expect(text).toMatch(/^<!doctype html>/)
+      expect(text).toContain('<title>Kitchen &lt;sink&gt;</title>')
+    }
+    if (target === 'txt') expect(text).not.toMatch(/<\/?[a-z]+>/)
+  },
+)
+
+it('Docs plain text keeps block text, separates table cells by tabs and leaves out deletions', async () => {
+  const document: JSONContent = {
+    type: 'doc',
+    content: [
+      { type: 'docHeading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Title' }] },
+      {
+        type: 'docParagraph',
+        content: [
+          { type: 'text', text: 'Kept ' },
+          { type: 'text', text: 'gone ', marks: [{ type: 'del' }] },
+          { type: 'text', text: 'bold', marks: [{ type: 'bold' }] },
+        ],
+      },
+      { type: 'docParagraph' },
+      {
+        type: 'docTable',
+        content: [
+          {
+            type: 'docTableRow',
+            content: ['A', 'B'].map((text) => ({
+              type: 'docTableCell',
+              content: [{ type: 'docParagraph', content: [{ type: 'text', text }] }],
+            })),
+          },
+        ],
+      },
+    ],
+  }
+  const result = await encodeDocsAs('txt', { ...unused, document: () => document, title: 'T' })
+  expect(new TextDecoder().decode(result.bytes)).toBe('Title\nKept bold\n\nA\tB\n')
+  expect(result.diagnostics.map((item) => item.code)).toEqual(['plain-text-formatting'])
+})
+
+it('Docs Markdown output degrades unsupported content to its text with warnings', async () => {
+  const document: JSONContent = {
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        content: [
+          {
+            type: 'text',
+            text: 'unsafe',
+            marks: [{ type: 'link', attrs: { href: 'javascript:alert(1)' } }],
+          },
+          { type: 'text', text: ' and ' },
+          {
+            type: 'text',
+            text: 'tinted',
+            marks: [{ type: 'docTextStyle' }, { type: 'underline' }],
+          },
+        ],
+      },
+      { type: 'docTableOfContents', content: [{ type: 'text', text: 'Contents entry' }] },
+    ],
+  }
+  const result = await encodeDocsAs('md', { ...unused, document: () => document, title: 'T' })
+  const markdown = new TextDecoder().decode(result.bytes)
+  expect(markdown).toContain('unsafe and tinted')
+  expect(markdown).not.toContain('javascript:')
+  expect(markdown).toContain('Contents entry')
+  expect(result.diagnostics.map((item) => item.code).sort()).toEqual([
+    'unsafe-link',
+    'unsupported-mark',
+    'unsupported-node',
+  ])
+  expect(result.diagnostics.every((item) => item.severity === 'warning')).toBe(true)
+})
+
+it('Docs converter targets convert the current DOCX without macros', async () => {
+  const source = await withMacros('docm')
+  const convert = vi.fn(async (_format: string, bytes: Uint8Array) => ({
+    bytes: new Uint8Array([123, 92, 114, 116, 102]),
+    diagnostics: [{ code: 'font-substituted', path: 'doc', severity: 'warning' as const }],
+    input: bytes,
+  }))
+  const result = await encodeDocsAs('rtf', {
+    docx: async () => source,
+    document: () => ({ type: 'doc' }),
+    title: 'T',
+    convert,
+  })
+  expect(convert).toHaveBeenCalledOnce()
+  expect(convert.mock.calls[0][0]).toBe('rtf')
+  const input = await JSZip.loadAsync(convert.mock.calls[0][1])
+  expect(input.file('word/vbaProject.bin')).toBeNull()
+  expect(await input.file('[Content_Types].xml')!.async('string')).toContain(mainType.docx)
+  expect(result.bytes).toEqual(new Uint8Array([123, 92, 114, 116, 102]))
+  expect(result.diagnostics.map((item) => item.code)).toEqual([
+    'macros-removed',
+    'font-substituted',
+  ])
+})
