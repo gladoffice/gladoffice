@@ -6,6 +6,7 @@
   import { t } from '../../i18n'
   import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl } from '../../utils/links'
+  import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline } from '../../animation/timeline'
@@ -101,13 +102,28 @@
     return () => clearInterval(t)
   })
 
+  /** the zooms being followed: where to come back to, after which slide */
+  const returns: { to: number; after: number }[] = []
+  /** this turn zooms into its slide */
+  let zooming = $state(false)
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
     record()
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
     if (next !== index) lastViewed = index
     nav = how
+    zooming = false
     index = next
+  }
+  /** follow a zoom: into its slide (or its section's first), coming back when it returns */
+  const zoomInto = (i: number, zoom: HTMLElement) => {
+    const range = sectionRanges(doc).find(
+      (r) => r.section.id === zoom.getAttribute('data-zoom-section'),
+    )
+    const after = zoom.getAttribute('data-zoom') === 'section' ? (range?.pages.at(-1) ?? i) : i
+    if (zoom.hasAttribute('data-zoom-return')) returns.push({ to: index, after })
+    go(i, 'forward')
+    zooming = true
   }
   /** the next or previous page the talk shows (hidden slides are skipped) */
   const nextIndex = $derived(stepShown(doc.pages, index, 1, order))
@@ -116,6 +132,12 @@
   const forward = () => {
     if (ended) return exit()
     if (player?.next()) return
+    // the end of a zoom's slide or section: back to the zoom's slide, shown finished
+    const back = returns.at(-1)
+    if (back && back.after === index) {
+      returns.pop()
+      return go(back.to, 'back')
+    }
     if (nextIndex !== index) go(nextIndex, 'forward')
     else ended = true
   }
@@ -255,6 +277,7 @@
     if (target) {
       const i = doc.pages.findIndex((p) => p.id === target)
       // a link to a deleted page is ignored
+      if (i >= 0 && linked?.hasAttribute('data-zoom')) return zoomInto(i, linked as HTMLElement)
       if (i >= 0) return go(i, 'forward')
     } else if (url) {
       const safe = safeLinkUrl(url)
@@ -290,9 +313,11 @@
       style:position="relative"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
-      style:animation={page.transition && nav === 'forward'
-        ? transitionAnimation(page.transition.effect, page.transition.duration)
-        : undefined}
+      style:animation={zooming
+        ? transitionAnimation('zoom', 700)
+        : page.transition && nav === 'forward'
+          ? transitionAnimation(page.transition.effect, page.transition.duration)
+          : undefined}
     >
       <div bind:this={pageNode} style:transform="scale({scale})" style:transform-origin="0 0">
         <PageRenderer

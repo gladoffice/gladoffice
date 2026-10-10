@@ -17,6 +17,7 @@
   import PrintDialog from './components/print/PrintDialog.svelte'
   import HeaderFooterDialog from './components/dialogs/HeaderFooterDialog.svelte'
   import CustomShowsDialog from './components/dialogs/CustomShowsDialog.svelte'
+  import ZoomDialog from './components/dialogs/ZoomDialog.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
@@ -118,6 +119,7 @@
     <PrintDialog />
     <HeaderFooterDialog />
     <CustomShowsDialog />
+    <ZoomDialog />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}

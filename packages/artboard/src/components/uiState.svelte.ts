@@ -11,6 +11,8 @@ type EditorDialog =
   | 'bulk'
   | 'footer'
   | 'custom-shows'
+  | 'zoom-slide'
+  | 'zoom-section'
   | null
 
 const PAGES_KEY = 'oab:pages-collapsed'

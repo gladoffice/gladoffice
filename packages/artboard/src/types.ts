@@ -335,6 +335,8 @@ export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
+  /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
+  zoom?: ImageZoom
   /** natural aspect used by crop math (w/h), 0 when unknown */
   naturalAspect?: number
   /** crop pan offsets, 0..1 fraction of the overflow */
@@ -393,6 +395,14 @@ export interface ShapeElement extends ElementBase, Effects {
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
+}
+
+/** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
+export interface ImageZoom {
+  kind: 'slide' | 'section'
+  section?: string
+  /** Return to Zoom: back to the zoom's slide after the target */
+  return?: boolean
 }
 
 /** a custom slide show: its slides as page ids, in play order */

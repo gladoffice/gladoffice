@@ -318,6 +318,12 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
   })
 }
 
+/** a zoom's picture is named as PowerPoint names its zooms, which is how it comes back */
+const zoomName = (el: CanvasElement, n: number) =>
+  el.type === 'image' && el.zoom
+    ? `${el.zoom.kind === 'section' ? 'Section' : 'Slide'} Zoom ${n + 1}`
+    : undefined
+
 /** artboard effects as PowerPoint presets */
 const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
   fade: { effect: 'fade' },
@@ -549,13 +555,20 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
   rotate(added, el.rotation)
 }
 
-async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load: LoadImage) {
+async function picture(
+  opened: OpenedPptx,
+  slide: Slide,
+  el: ImageElement,
+  load: LoadImage,
+  name?: string,
+) {
   const image = await load(el.src).catch(() => null)
   if (!image || !EXTENSIONS.has(image.ext)) return false
   const added = addPicture(opened, slide, {
     bytes: image.bytes,
     ext: image.ext,
     offset: offset(el),
+    ...(name ? { name } : {}),
   })
   if (!added) return false
   // the artboard's cover-fit crop as the fraction cut from each edge
@@ -605,7 +618,8 @@ export async function writeElements(
       if (el.hidden || (el.type === 'image' && !el.src)) continue
       if (el.type === 'text' && el.placeholder && !el.text) continue
       const slide = opened.deck.slides[index]!
-      const name = el.name ?? el.id
+      const zoomed = zoomName(el, written.length)
+      const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length
       if (el.type === 'text') text(opened, index, el, pages)
       else if (el.type === 'shape') shape(opened, slide, el)
@@ -651,7 +665,7 @@ export async function writeElements(
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])
       } else if (el.type === 'image') {
-        if (!(await picture(opened, slide, el, load)))
+        if (!(await picture(opened, slide, el, load, zoomed)))
           notice.push({ page: index, kind: 'image-source', element: name })
       } else notice.push({ page: index, kind: el.type, element: name })
       const live = opened.deck.slides[index]!

@@ -17,6 +17,9 @@
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
   import { Film, Music, Table } from 'lucide'
+  import { resolveKind } from '../../export/html/kind'
+  import { insertSummaryZoom } from '../dialogs/zoom'
+  import { ui } from '../uiState.svelte'
   import Icon from '../ui/Icon.svelte'
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
@@ -82,6 +85,9 @@
     const size = Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
     insertElements([createShape({ shapeId, width: size, height: size })])
   }
+
+  const ZOOM_BTN =
+    'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40'
 </script>
 
 {#snippet sectionLabel(text: string)}
@@ -118,6 +124,27 @@
       }}
     />
   </div>
+  {#if resolveKind(editor.doc) === 'deck'}
+    <!-- Insert › Zoom: pictures of slides or sections the show zooms into -->
+    {@render sectionLabel(t('Zoom'))}
+    <div class="grid grid-cols-3 gap-2 px-3" data-insert-zoom>
+      <button type="button" class={ZOOM_BTN} onclick={() => (ui.dialog = 'zoom-slide')}
+        >{t('Slide Zoom')}</button
+      >
+      <button
+        type="button"
+        class={ZOOM_BTN}
+        disabled={!editor.doc.sections?.length}
+        onclick={() => (ui.dialog = 'zoom-section')}>{t('Section Zoom')}</button
+      >
+      <button
+        type="button"
+        class={ZOOM_BTN}
+        disabled={!editor.doc.sections?.length}
+        onclick={() => void insertSummaryZoom()}>{t('Summary Zoom')}</button
+      >
+    </div>
+  {/if}
   {@render sectionLabel(t('Chart'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each CHART_TYPES as type (type)}

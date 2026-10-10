@@ -5,7 +5,7 @@ import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage, createText } from '../../utils/factory'
+import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import PresentMode from './PresentMode.svelte'
 
@@ -101,5 +101,47 @@ describe('PresentMode', () => {
     } finally {
       if (desc) Object.defineProperty(Element.prototype, 'scrollTop', desc)
     }
+  })
+})
+
+describe('zoom', () => {
+  it('a slide zoom jumps to its slide and returns; a section zoom plays the section', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const pages = [createPage(), createPage(), createPage(), createPage()]
+    doc.pages = pages
+    doc.sections = [
+      { id: 'a', name: 'A', start: pages[0]!.id },
+      { id: 'b', name: 'B', start: pages[2]!.id },
+    ]
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    pages[0]!.elements = [
+      createImage({
+        id: 'slide-zoom',
+        src: png,
+        link: { page: pages[3]!.id },
+        zoom: { kind: 'slide', return: true },
+      }),
+      createImage({
+        id: 'section-zoom',
+        src: png,
+        link: { page: pages[2]!.id },
+        zoom: { kind: 'section', section: 'b', return: true },
+      }),
+    ]
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    flushSync()
+    const count = () => document.body.textContent?.match(/(\d+) \/ 4/)?.[1]
+    click('slide-zoom')
+    expect(count()).toBe('4')
+    // after its slide, back to the zoom's
+    key('ArrowRight')
+    expect(count()).toBe('1')
+    click('section-zoom')
+    expect(count()).toBe('3')
+    key('ArrowRight')
+    expect(count()).toBe('4')
+    key('ArrowRight')
+    expect(count()).toBe('1')
   })
 })

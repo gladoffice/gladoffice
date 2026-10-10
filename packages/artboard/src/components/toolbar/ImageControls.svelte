@@ -147,3 +147,20 @@
     }}
   />
 {/if}
+{#if single && img.zoom}
+  <!-- Zoom Tools › Return to Zoom -->
+  <button
+    type="button"
+    data-zoom-return-toggle
+    aria-pressed={!!img.zoom.return}
+    class="{GHOST_BTN} {img.zoom.return ? 'text-brand-700' : ''}"
+    onclick={() =>
+      editor.updateElements([img.id], (el) => {
+        if (el.type !== 'image' || !el.zoom) return
+        if (el.zoom.return) delete el.zoom.return
+        else el.zoom.return = true
+      })}
+  >
+    {t('Return to zoom')}
+  </button>
+{/if}

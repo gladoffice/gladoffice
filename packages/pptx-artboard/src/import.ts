@@ -24,6 +24,7 @@ import {
   type Fill,
   type GroupElement,
   type ImageElement,
+  type ImageZoom,
   type LineCap,
   type Page,
   type PlaceholderRole,
@@ -938,7 +939,33 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
       if (url) el.link = { url }
     }
   }
+  if (el?.type === 'image' && el.link && 'page' in el.link && src) {
+    const zoom = zoomOf(src)
+    if (zoom) el.zoom = zoom
+  }
   return el
+}
+
+/**
+ * A linked picture that is a zoom: PowerPoint's slide or section zoom (whose fallback
+ * picture this is), or a picture named as GladOffice names the zooms it saves.
+ */
+function zoomOf(src: SlideElement): ImageZoom | undefined {
+  const xml = src.anchor?.originalXml ?? ''
+  const back = /\breturnToParent="(\d)"/.exec(xml)?.[1]
+  if (/<pslz:sldZm\b/.test(xml)) return { kind: 'slide', ...(back === '1' ? { return: true } : {}) }
+  if (/<psez:sectionZm\b|<psuz:summaryZm\b/.test(xml))
+    return { kind: 'section', ...(back !== '0' ? { return: true } : {}) }
+  if (/^Slide Zoom\b/.test(src.name ?? '')) return { kind: 'slide' }
+  if (/^Section Zoom\b/.test(src.name ?? '')) return { kind: 'section', return: true }
+  return undefined
+}
+
+function forEachImage(els: CanvasElement[], fn: (el: ImageElement) => void) {
+  for (const el of els) {
+    if (el.type === 'image') fn(el)
+    if (el.type === 'group') forEachImage(el.children, fn)
+  }
 }
 
 function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | null {
@@ -1448,6 +1475,14 @@ export async function importPptx(
     return page ? [{ id: uid(), name: s.name, start: page.id }] : []
   })
   if (sections.length) doc.sections = sections
+  // a section zoom points at the section its link starts
+  for (const page of doc.pages)
+    forEachImage(page.elements, (el) => {
+      if (el.zoom?.kind !== 'section' || !el.link || !('page' in el.link)) return
+      const start = el.link.page
+      const section = sections.find((s) => s.start === start)
+      if (section) el.zoom = { ...el.zoom, section: section.id }
+    })
   const defaultShape = readDefaultShape(opened)
   if (defaultShape) doc.defaultShape = defaultShape
   const guides = readGuides(opened)

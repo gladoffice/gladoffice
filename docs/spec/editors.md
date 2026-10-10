@@ -797,6 +797,25 @@ on its own`.
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
+### Zoom (new Slides P3)
+
+- **Model:** a zoom is a picture of its target with a page link and `ImageElement.zoom`
+  (`kind` `slide` or `section`, `section` the section's id, `return` to come back). Its
+  picture is the target slide, drawn when it is inserted.
+- **Insert › Zoom** (the Elements panel, decks): Slide Zoom picks slides and puts a
+  linked picture of each on the current slide; Section Zoom does the same for sections
+  (their first slide, Return to Zoom on); Summary Zoom adds a slide before the first
+  section with a zoom to every section.
+- **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
+  goes on from that slide; with Return to Zoom (and always for a section) the show comes
+  back to the zoom's slide after the target slide or the section's last slide.
+- **PowerPoint:** a zoom saves as its picture linked to the slide, named Slide Zoom or
+  Section Zoom (Section Zoom returns). PowerPoint's own slide, section and summary zooms
+  (`pslz:sldZm`, `psez:sectionZm`, `psuz:summaryZm`) import from their fallback
+  pictures as zooms, with their Return to Zoom; untouched, they save as they were.
+- **Acceptance:** `zooms round-trip through PowerPoint as linked pictures`, `a PowerPoint
+slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E).
+
 ### Custom slide shows (new Slides P3)
 
 - **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play

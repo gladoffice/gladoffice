@@ -102,3 +102,28 @@ test('a custom show plays its slides in its order', async ({ page }) => {
   await expect(frame.locator('[data-show-ended]')).toBeVisible()
   await page.keyboard.press('Escape')
 })
+
+test('a slide zoom jumps and returns in the show', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  for (let i = 0; i < 2; i++) await frame.locator('[data-add-slide]').click()
+  await frame.locator('[data-slide-rail] [data-page-thumb]').first().click()
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.getByRole('button', { name: 'Slide Zoom', exact: true }).click()
+  await frame.locator('[data-zoom-pick]').nth(2).click()
+  await frame.locator('[data-zoom-insert]').click()
+  const zoom = frame.locator('[data-oab-page]:not([data-page-thumb] *) [data-zoom="slide"]')
+  await expect(zoom).toHaveCount(1)
+  await frame.locator('[data-zoom-return-toggle]').click()
+  await expect(frame.locator('[data-zoom-return-toggle]')).toHaveAttribute('aria-pressed', 'true')
+
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 3/)
+  await expect(counter).toHaveText('1 / 3')
+  await frame.locator('.oab-tr [data-zoom="slide"]').click()
+  await expect(counter).toHaveText('3 / 3')
+  // Return to Zoom: after its slide, back to the zoom's
+  await page.keyboard.press('ArrowRight')
+  await expect(counter).toHaveText('1 / 3')
+  await page.keyboard.press('Escape')
+})
