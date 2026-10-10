@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: Apache-2.0
+// The shared agent panel in the shell dock (docs/spec/shell.md, Agent dock),
+// against a mocked Anthropic endpoint: no request leaves the machine.
+import { expect, test, type Page, type Route } from '@playwright/test'
+import { editor, fallbackFileApis } from './helpers'
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': 'POST',
+}
+type Reply = { content: unknown[]; stop_reason: string }
+const text = (value: string): Reply => ({
+  content: [{ type: 'text', text: value }],
+  stop_reason: 'end_turn',
+})
+const insert = (html: string): Reply => ({
+  content: [
+    {
+      type: 'tool_use',
+      id: 'toolu_dock_1',
+      name: 'insert_content',
+      input: { html, afterBlockIndex: -1 },
+    },
+  ],
+  stop_reason: 'tool_use',
+})
+
+/** Answer each provider request with the next scripted reply; `hold` delays one. */
+async function mockProvider(page: Page, replies: (Reply | Promise<Reply>)[]) {
+  const requests: string[] = []
+  await page.route('https://api.anthropic.com/v1/messages', async (route: Route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    requests.push(route.request().postData() ?? '')
+    const reply = await (replies.shift() ?? text('Done.'))
+    await route
+      .fulfill({
+        status: 200,
+        headers: { ...cors, 'content-type': 'application/json' },
+        body: JSON.stringify({ id: 'msg', type: 'message', role: 'assistant', ...reply }),
+      })
+      .catch(() => {
+        /* The page aborted the request (Stop). */
+      })
+  })
+  return requests
+}
+
+async function configureProvider(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  const panel = page.locator('#ai-panel')
+  await panel.locator('#provider').selectOption('anthropic')
+  await panel.locator('#model').fill('test-model')
+  // Memory only; every provider request below is answered by the mock.
+  await panel.locator('#key').fill('fake-gladoffice-test-key')
+  await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+}
+
+const dock = (page: Page) => page.locator('#agent-dock')
+const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your message' })
+const transcript = (page: Page) => dock(page).getByRole('log', { name: 'Conversation' })
+
+async function newDoc(page: Page) {
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  return editor(page, 'docs')
+}
+async function openDock(page: Page) {
+  await page.locator('#agent-dock-button').click()
+  await expect(dock(page)).toBeVisible()
+  await expect(composer(page)).toBeFocused()
+}
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('no agent dock or toggle exists until a provider is configured', async ({ page }) => {
+  const requests = await mockProvider(page, [])
+  await newDoc(page)
+  await page.waitForTimeout(500)
+  await expect(page.locator('#agent-dock-button')).toHaveCount(0)
+  await expect(dock(page)).toHaveCount(0)
+  await configureProvider(page)
+  await expect(page.locator('#agent-dock-button')).toBeVisible()
+  await expect(page.locator('#agent-dock-button')).toHaveAttribute('aria-pressed', 'false')
+  await openDock(page)
+  await expect(page.locator('#agent-dock-button')).toHaveAttribute('aria-pressed', 'true')
+  // Escape while idle closes the dock.
+  await composer(page).press('Escape')
+  await expect(dock(page)).toBeHidden()
+  // Home has no dock and no toggle.
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await expect(page.locator('#agent-dock-button')).toHaveCount(0)
+  expect(requests).toHaveLength(0)
+})
+
+test('the agent dock runs a mocked Docs edit and undoes the whole run', async ({ page }) => {
+  const requests = await mockProvider(page, [
+    insert('<p>Inserted by the dock agent</p>'),
+    text('I added the sentence.'),
+  ])
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  await openDock(page)
+  await composer(page).fill('Add a sentence at the start.')
+  await composer(page).press('Enter')
+  await expect(frame.locator('.tiptap').first()).toContainText('Inserted by the dock agent')
+  await expect(transcript(page)).toContainText('I added the sentence.')
+  await expect(transcript(page)).toContainText('Add a sentence at the start.')
+  expect(requests).toHaveLength(2)
+  expect(requests[0]).toContain('insert_content')
+  await dock(page).getByRole('button', { name: 'Undo run' }).click()
+  await expect(frame.locator('.tiptap').first()).not.toContainText('Inserted by the dock agent')
+  await expect(
+    dock(page).getByLabel('Changes', { exact: true }).getByText('Undone', { exact: true }),
+  ).toBeVisible()
+})
+
+test('Stop cancels a slow agent stream', async ({ page }) => {
+  let release!: (reply: Reply) => void
+  const slow = new Promise<Reply>((resolve) => (release = resolve))
+  const requests = await mockProvider(page, [slow])
+  const aborted: string[] = []
+  page.on('requestfailed', (request) => {
+    if (request.url().startsWith('https://api.anthropic.com/')) aborted.push(request.url())
+  })
+  await configureProvider(page)
+  const frame = await newDoc(page)
+  await openDock(page)
+  await composer(page).fill('Write a long report.')
+  await composer(page).press('Enter')
+  const stop = dock(page).getByRole('button', { name: 'Stop', exact: true })
+  await expect(stop).toBeVisible()
+  await expect.poll(() => requests.length).toBe(1)
+  await stop.click()
+  await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeVisible()
+  await expect.poll(() => aborted.length).toBe(1)
+  // A late answer from the provider changes nothing.
+  release(insert('<p>Too late</p>'))
+  await page.waitForTimeout(1000)
+  await expect(frame.locator('.tiptap').first()).not.toContainText('Too late')
+  expect(requests).toHaveLength(1)
+})
+
+test('each tab keeps its own agent conversation and closing a tab disposes it', async ({
+  page,
+}) => {
+  const pending = new Promise<Reply>(() => {})
+  const requests = await mockProvider(page, [text('Reply for the first document.'), pending])
+  const aborted: string[] = []
+  page.on('requestfailed', (request) => {
+    if (request.url().startsWith('https://api.anthropic.com/')) aborted.push(request.url())
+  })
+  await configureProvider(page)
+  await newDoc(page)
+  await openDock(page)
+  await composer(page).fill('Question about the first document')
+  await composer(page).press('Enter')
+  await expect(transcript(page)).toContainText('Reply for the first document.')
+  const first = page.locator('.tab[aria-selected="true"]')
+  const firstId = await first.getAttribute('id')
+
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await newDoc(page)
+  await expect(dock(page)).toBeVisible()
+  // Switching tabs never moves focus into the dock.
+  await expect(composer(page)).not.toBeFocused()
+  await expect(transcript(page)).not.toContainText('Reply for the first document.')
+  await composer(page).fill('Draft for the second document')
+
+  await page.locator(`#${firstId}`).click()
+  await expect(transcript(page)).toContainText('Reply for the first document.')
+  await expect(composer(page)).toHaveValue('')
+
+  // Closing a tab ends its session: its open provider request is aborted.
+  await composer(page).fill('A second, slow question')
+  await composer(page).press('Enter')
+  await expect.poll(() => requests.length).toBe(2)
+  await page.locator(`#${firstId} .tab-close`).click()
+  await expect(page.locator(`#${firstId}`)).toHaveCount(0)
+  await expect.poll(() => aborted.length).toBe(1)
+  await expect(transcript(page)).not.toContainText('Reply for the first document.')
+  await expect(composer(page)).toHaveValue('Draft for the second document')
+})
+
+test('the command palette opens the agent dock', async ({ page }) => {
+  await mockProvider(page, [])
+  await configureProvider(page)
+  await newDoc(page)
+  // Ctrl+K belongs to Docs inside the editor; the shell palette opens from the shell.
+  await page.locator('#theme-button').focus()
+  await page.keyboard.press('Control+k')
+  const palette = page.locator('#command-palette')
+  await expect(palette).toBeVisible()
+  await palette.getByRole('searchbox').fill('Open AI assistant')
+  await page.keyboard.press('Enter')
+  await expect(dock(page)).toBeVisible()
+  await expect(composer(page)).toBeFocused()
+})
+
+test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await mockProvider(page, [])
+  await configureProvider(page)
+  await newDoc(page)
+  await openDock(page)
+  const box = (await dock(page).boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  expect(box.y + box.height).toBeLessThanOrEqual(844)
+  expect(box.height).toBeLessThanOrEqual(844 * 0.6 + 1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeInViewport()
+})
