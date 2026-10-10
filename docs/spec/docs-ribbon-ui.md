@@ -81,7 +81,7 @@ Acceptance criteria:
 - hides AI without a provider and refuses stale actions after provider removal
 - uses injected image and window capabilities without desktop globals
 
-Phone browser acceptance (`e2e/web/narrow-docs-pdf.spec.ts`):
+Phone browser acceptance (`e2e/web/narrow.spec.ts`):
 
 - `Docs phone ribbon keeps every tab and top-level control reachable without page scroll`
 
