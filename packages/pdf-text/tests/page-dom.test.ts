@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The DOM side of a page export (src/words.ts, src/picture.ts). jsdom has no layout and
+// no canvas, so element boxes come from `data-rect` and the canvas is a recording fake.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { pagePicture, readWords, type FaceSource, type LoadedFace } from '../src'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+/** `data-rect="x,y,w,h"` as the element's layout box. */
+function rectOf(element: Element | null): DOMRect {
+  const [x, y, width, height] = (element?.getAttribute('data-rect') ?? '0,0,0,0')
+    .split(',')
+    .map(Number) as [number, number, number, number]
+  return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height } as DOMRect
+}
+
+/** Every character 10 px wide, from its element's left edge. */
+function layOut(): void {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return rectOf(this)
+  })
+  Range.prototype.getClientRects = function (this: Range) {
+    const box = rectOf(this.startContainer.parentElement)
+    const left = box.left + this.startOffset * 10
+    const rect = { ...box, x: left, left, width: 10, right: left + 10 }
+    return [rect] as unknown as DOMRectList
+  }
+}
+
+const face: FaceSource = { url: '/fonts/Test.ttf', bold: false, italic: false }
+const loaded: LoadedFace = { bytes: new Uint8Array(), has: () => true, baseline: 0.8 }
+const text = 'color: rgb(0, 0, 0); font-size: 10px; overflow-x: visible; overflow-y: visible'
+
+describe('Export PDF page DOM', () => {
+  it('reads only the words visible on the page and hides only those', async () => {
+    layOut()
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span id="shown" data-rect="10,10,110,12" style="${text}">Shown words</span>` +
+      `<span id="edge" data-rect="180,80,40,12" style="${text}">Edge</span>` +
+      `<span id="below" data-rect="10,150,100,12" style="${text}">Below page</span>` +
+      `<div data-rect="0,40,50,20" style="${text}; overflow-x: hidden; overflow-y: hidden">` +
+      `<span id="clipped" data-rect="10,70,120,12" style="${text}">Clipped text</span></div>` +
+      `</div>`
+    const page = document.getElementById('page')!
+    const nodes = new Map(
+      ['shown', 'edge', 'below', 'clipped'].map((id) => [
+        id,
+        document.getElementById(id)!.firstChild!,
+      ]),
+    )
+    const words = await readWords(
+      page,
+      () => [face],
+      async () => loaded,
+    )
+    // a word cut by the page edge still shows, so it is still text
+    expect(words.map((word) => word.text)).toEqual(['Shown', 'words', 'Edge'])
+    const holder = (id: string) => nodes.get(id)!.parentElement!.id
+    // read text is hidden from the picture, text that never shows is left alone
+    expect(holder('shown')).toBe('')
+    expect(holder('edge')).toBe('')
+    expect(holder('below')).toBe('below')
+    expect(holder('clipped')).toBe('clipped')
+  })
+
+  it('draws the page picture in this document until two drawings match', async () => {
+    layOut()
+    // the page lives in another document, like Sheets' script-less print frame
+    const frameDocument = document.implementation.createHTMLDocument('print')
+    const page = frameDocument.createElement('div')
+    page.setAttribute('data-rect', '0,0,100,50')
+    frameDocument.body.append(page)
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.append(document.createTextNode('page\u0001'))
+
+    const decoded: HTMLImageElement[] = []
+    HTMLImageElement.prototype.decode = async function (this: HTMLImageElement) {
+      decoded.push(this)
+    }
+    const canvases: HTMLCanvasElement[] = []
+    const calls: string[] = []
+    let draws = 0
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      canvases.push(this)
+      const context = {
+        fillStyle: '',
+        fillRect: () => calls.push(`fill ${context.fillStyle}`),
+        drawImage: () => {
+          draws += 1
+          calls.push('draw')
+        },
+        // the first drawing still uses a fallback face; later ones agree
+        getImageData: () => ({ data: new Uint8ClampedArray(8).fill(Math.min(draws, 2)) }),
+      }
+      return context as unknown as CanvasRenderingContext2D
+    } as unknown as typeof HTMLCanvasElement.prototype.getContext)
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      calls.push(`blob ${type} ${quality}`)
+      callback(new Blob([jpeg]))
+    }
+
+    const bytes = await pagePicture(page, svg)
+    expect([...bytes]).toEqual([...jpeg])
+    // decoded by this document's image, never by the frame's
+    expect(decoded).toHaveLength(1)
+    expect(decoded[0]!.ownerDocument).toBe(document)
+    expect(decodeURIComponent(decoded[0]!.src)).toMatch(/^data:image\/svg\+xml;charset=utf-8,<svg/)
+    expect(decodeURIComponent(decoded[0]!.src)).not.toContain('\u0001')
+    // twice the CSS size, on white paper
+    expect([canvases[0]!.width, canvases[0]!.height]).toEqual([200, 100])
+    expect(calls).toEqual([
+      'fill #ffffff',
+      'draw',
+      'fill #ffffff',
+      'draw',
+      'fill #ffffff',
+      'draw',
+      'blob image/jpeg 0.92',
+    ])
+  })
+})

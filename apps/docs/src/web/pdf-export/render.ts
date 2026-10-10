@@ -13,6 +13,7 @@ import {
   faceLoader,
   fetchSubsetWasm,
   loadFontkit,
+  pagePicture,
   readWords,
   subsetter,
   type Word,
@@ -28,9 +29,6 @@ export class PdfExportCancelled extends Error {
     this.name = 'PdfExportCancelled'
   }
 }
-
-/** Picture density: twice the 96 dpi CSS pixel. */
-const PICTURE_SCALE = 2
 
 /**
  * Renders `sheets` (laid out in one pagination preview) into PDF bytes. `isCurrent` is
@@ -63,7 +61,7 @@ export async function renderSheets(
       check()
       const pxToPt = size.width / copy.getBoundingClientRect().width
       const links = sheetLinks(copy)
-      const words = onPage(await readWords(copy, chooseFaces, load), copy)
+      const words = await readWords(copy, chooseFaces, load)
       const svg = await domToForeignObjectSvg(copy, { fetchFn: ownOriginOnly, font })
       const jpeg = await pdf.embedJpg(await pagePicture(copy, svg))
       const page = pdf.addPage([size.width, size.height])
@@ -83,27 +81,6 @@ export async function renderSheets(
   return pdf.save()
 }
 
-/**
- * The words that show on the page: a sheet's clone runs past its window, and clipped
- * words would still be found by search and copy.
- */
-function onPage(words: Word[], page: HTMLElement): Word[] {
-  const { width, height } = page.getBoundingClientRect()
-  return words.filter((word) => {
-    const clip = word.clip
-    const left = Math.max(clip?.left ?? 0, 0)
-    const top = Math.max(clip?.top ?? 0, 0)
-    const right = Math.min(clip?.right ?? width, width)
-    const bottom = Math.min(clip?.bottom ?? height, height)
-    return (
-      word.x < right &&
-      word.x + word.width > left &&
-      word.top < bottom &&
-      word.top + word.height > top
-    )
-  })
-}
-
 /** modern-screenshot fetches only our own origin (fonts, blob: and data: pictures). */
 async function ownOriginOnly(url: string): Promise<string | false> {
   try {
@@ -115,58 +92,6 @@ async function ownOriginOnly(url: string): Promise<string | false> {
   }
   // anything else is left out of the picture: no third-party requests
   return 'data:,'
-}
-
-/**
- * A page (as modern-screenshot's foreignObject SVG) as a JPEG at twice its CSS size, on
- * white paper in either theme. The SVG is decoded in this document (the same helper as
- * Sheets' print-pages.ts).
- */
-async function pagePicture(page: HTMLElement, svg: SVGElement): Promise<Uint8Array> {
-  const { width, height } = page.getBoundingClientRect()
-  const markup = new XMLSerializer()
-    .serializeToString(svg)
-    // characters XML does not allow (modern-screenshot's own clean-up)
-    // eslint-disable-next-line no-control-regex -- matching control characters is the point
-    .replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu, '')
-  const image = new Image()
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
-  await image.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.ceil(width * PICTURE_SCALE)
-  canvas.height = Math.ceil(height * PICTURE_SCALE)
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('The page picture could not be drawn.')
-  // document paper, not chrome: the export is the same in both themes
-  const draw = () => {
-    context.fillStyle = '#ffffff'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return fingerprint(context.getImageData(0, 0, canvas.width, canvas.height).data)
-  }
-  // The picture's web fonts load only once it is first drawn, and until then its
-  // text lays out in a fallback face (underlines and highlights in the wrong
-  // place): draw again until two drawings agree.
-  let previous = draw()
-  for (const wait of [0, 16, 50, 100, 250, 500]) {
-    await new Promise((resolve) => setTimeout(resolve, wait))
-    const next = draw()
-    if (next === previous) break
-    previous = next
-  }
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', 0.92),
-  )
-  if (!blob) throw new Error('The page picture could not be encoded.')
-  return new Uint8Array(await blob.arrayBuffer())
-}
-
-/** A cheap hash of RGBA pixels. */
-function fingerprint(pixels: Uint8ClampedArray): number {
-  const words = new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.byteLength >> 2)
-  let hash = 0
-  for (let i = 0; i < words.length; i++) hash = (Math.imul(hash, 31) + words[i]!) | 0
-  return hash
 }
 
 /** Link annotations (URI actions) over the page's links. */
