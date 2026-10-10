@@ -65,12 +65,21 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
       sent.
-    - File › Export PDF renders the same pages to images (DOM capture with
-      `modern-screenshot`, twice the CSS pixel density, JPEG) and writes them, one per
-      PDF page at the paper size, with `jsPDF`. Both load only when the user exports.
-      Deliberate limit: the PDF text is an image, not selectable text; drawing the text
-      itself would need every font embedded, and the browser's own print dialog still
-      offers "Save as PDF" with real text.
+    - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
+      shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
+      picture of everything but the text (`modern-screenshot`'s foreignObject SVG,
+      drawn at twice the CSS pixel density into a JPEG in the app's own document:
+      fills, borders, gridlines, charts and pictures stay exact), with the text drawn
+      over it as PDF text in the fonts the sheet uses: selectable, searchable and sharp
+      at any zoom. Each face is embedded once, cut by HarfBuzz's hb-subset (a 0.6 MB
+      wasm, loaded on export) to the characters the document draws; pdf-lib's own
+      subsetting is not used, as it leaves some faces' glyphs empty. Each word
+      sits where the browser laid it out (its width matched with the text's horizontal
+      scale), clipped to its cell. The fonts come from the app's own `@font-face` TTF
+      files; a family without one uses the metric-compatible Liberation or Carlito face,
+      and characters a face lacks fall back to the next family, then to Noto Sans SC.
+      Text no embedded face can draw, rotated or vertical text, and text in charts
+      stays in the picture.
     - Limit kept from the desktop app: columns wider than the page are cut at the right
       margin (no across-then-down page order); fit-to-width scaling avoids it.
     - Insert › Screenshot asks the browser for a screen, window or tab
@@ -80,7 +89,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
     `File › Export CSV saves the active sheet as <stem>.csv`,
     `Ctrl+P and File › Print print the sheet's pages, not the app`,
-    `File › Export PDF saves one PDF page per print page`,
+    `File › Export PDF saves one PDF page per print page` (and its text is real:
+    pdf.js finds the first and last rows' text in the PDF); unit
+    (`packages/pdf-text/tests`): `draws words as real, embedded text` (every drawn
+    character has an outline in its embedded face).
     `Insert › Screenshot inserts the captured screen as a picture`,
     `Insert › Screenshot does nothing when the picker is closed`.
   - Acceptance (unit, `apps/sheets/tests/print-pages.test.ts`):

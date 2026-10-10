@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Font subsetting with HarfBuzz's hb-subset (harfbuzzjs' standalone harfbuzz-subset.wasm):
+ * a TrueType face cut down to the characters a PDF draws. pdf-lib's own subsetting
+ * (fontkit) drops glyph outlines of some faces (Carlito, Noto Sans SC: the text extracts
+ * but renders blank), so the PDF embeds this subset whole instead. The calls follow
+ * GenOffice's former PDF editor (apps/pdf/src/main/font-subset.ts).
+ */
+
+/** harfbuzz-subset.wasm exports we call (numbers are pointers into its linear memory) */
+interface HbSubset {
+  memory: WebAssembly.Memory
+  malloc(size: number): number
+  free(ptr: number): void
+  hb_blob_create(data: number, len: number, mode: number, userData: number, destroy: number): number
+  hb_blob_destroy(blob: number): void
+  hb_blob_get_data(blob: number, len: number): number
+  hb_blob_get_length(blob: number): number
+  hb_face_create(blob: number, index: number): number
+  hb_face_destroy(face: number): void
+  hb_face_reference_blob(face: number): number
+  hb_set_add(set: number, value: number): void
+  hb_subset_input_create_or_fail(): number
+  hb_subset_input_destroy(input: number): void
+  hb_subset_input_unicode_set(input: number): number
+  hb_subset_or_fail(face: number, input: number): number
+}
+
+const HB_MEMORY_MODE_WRITABLE = 2
+
+/** Loads the wasm bytes (a fetch in the browser, a file read in tests). */
+export type WasmSource = () => Promise<BufferSource>
+
+export interface Subsetter {
+  /** `font` cut down to the code points of `text` (and what layout needs for them) */
+  subset(font: Uint8Array, text: string): Promise<Uint8Array>
+}
+
+export function subsetter(wasm: WasmSource): Subsetter {
+  let hb: Promise<HbSubset> | null = null
+  // one linear memory: one subset at a time
+  let chain: Promise<unknown> = Promise.resolve()
+  return {
+    subset(font, text) {
+      hb ??= wasm()
+        .then((bytes) => WebAssembly.instantiate(bytes))
+        .then(({ instance }) => instance.exports as unknown as HbSubset)
+      const run = chain.then(async () => cut(await hb!, font, text))
+      chain = run.catch(() => undefined)
+      return run
+    },
+  }
+}
+
+function cut(hb: HbSubset, font: Uint8Array, text: string): Uint8Array {
+  const input = hb.hb_subset_input_create_or_fail()
+  if (!input) throw new Error('hb_subset_input_create_or_fail failed')
+  const fontPtr = hb.malloc(font.byteLength)
+  // views are taken after each allocation: malloc may grow (and detach) the memory
+  new Uint8Array(hb.memory.buffer).set(font, fontPtr)
+  const blob = hb.hb_blob_create(fontPtr, font.byteLength, HB_MEMORY_MODE_WRITABLE, 0, 0)
+  const face = hb.hb_face_create(blob, 0)
+  hb.hb_blob_destroy(blob)
+  let subset = 0
+  let result = 0
+  try {
+    const unicodes = hb.hb_subset_input_unicode_set(input)
+    for (const char of text) hb.hb_set_add(unicodes, char.codePointAt(0)!)
+    subset = hb.hb_subset_or_fail(face, input)
+    if (!subset) throw new Error('hb_subset_or_fail failed')
+    result = hb.hb_face_reference_blob(subset)
+    const length = hb.hb_blob_get_length(result)
+    if (!length) throw new Error('hb-subset produced an empty font')
+    const data = hb.hb_blob_get_data(result, 0)
+    return new Uint8Array(hb.memory.buffer).slice(data, data + length)
+  } finally {
+    if (result) hb.hb_blob_destroy(result)
+    if (subset) hb.hb_face_destroy(subset)
+    hb.hb_face_destroy(face)
+    hb.hb_subset_input_destroy(input)
+    hb.free(fontPtr)
+  }
+}
+
+/**
+ * harfbuzz-subset.wasm in the workspace's hoisted node_modules (harfbuzzjs exports no
+ * path to it); the bundler copies it into the build and loads it only when used.
+ */
+export const subsetWasmUrl = new URL(
+  '../../../node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm',
+  import.meta.url,
+).href
+
+/** Fetches harfbuzz-subset.wasm from our own origin. */
+export const fetchSubsetWasm: WasmSource = async () => {
+  const response = await fetch(subsetWasmUrl)
+  if (!response.ok) throw new Error('The font subsetter could not be loaded.')
+  return await response.arrayBuffer()
+}

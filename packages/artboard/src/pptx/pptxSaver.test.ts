@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+// Saving a .pptx off the main thread (docs/spec/pptx-mapping.md, Saving onto the original).
+import { describe, expect, it, vi } from 'vitest'
+import { exportPptx, importPptx } from '@gladoffice/pptx-artboard'
+import { createDocument, createImage, createPage, createShape } from '../utils/factory'
+import { saveHost } from './pptxSaveHost'
+import { pptxSaver, type Picture, type ToSaver } from './pptxSaver'
+
+const PNG = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  ),
+  (c) => c.charCodeAt(0),
+)
+const SVG = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E'
+
+/** a worker in this realm: messages are cloned and delivered later, as in a browser */
+class LocalWorker extends EventTarget {
+  posted: ToSaver[] = []
+  handle = saveHost((m) => queueMicrotask(() => this.emit(m)))
+  emit(data: unknown) {
+    this.dispatchEvent(new MessageEvent('message', { data: structuredClone(data) }))
+  }
+  postMessage(m: ToSaver) {
+    this.posted.push(m)
+    const copy = structuredClone(m)
+    queueMicrotask(() => this.handle(copy))
+  }
+  terminate() {}
+}
+
+async function deck() {
+  const doc = createDocument({ width: 1920, height: 1080, name: 'Saver' })
+  doc.pages = [createPage(), createPage()]
+  const { bytes } = await exportPptx(doc)
+  const { doc: opened, source } = await importPptx(bytes)
+  return { opened, base: { bytes, source, snapshot: structuredClone(opened) } }
+}
+
+describe('pptx saver', () => {
+  it('saves in the worker and falls back to the page when it fails', async () => {
+    // in the worker: pictures are asked of the page
+    const { opened, base } = await deck()
+    const worker = new LocalWorker()
+    const loadImage = vi.fn(async (): Promise<Picture> => ({ bytes: PNG, ext: 'png' }))
+    const saver = pptxSaver(base, loadImage, () => worker as unknown as Worker)
+    const edited = structuredClone(opened)
+    edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
+    edited.pages[1]!.elements.push(createImage({ src: SVG, width: 100, height: 100 }))
+    const bytes = await saver.save(edited)
+    expect(worker.posted.some((m) => m.kind === 'save')).toBe(true)
+    expect(loadImage).toHaveBeenCalledWith(SVG)
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages[0]!.elements.some((e) => e.type === 'shape')).toBe(true)
+    expect(back.pages[1]!.elements.some((e) => e.type === 'image')).toBe(true)
+
+    // a second save writes onto the first
+    const again = await saver.save(structuredClone(edited))
+    expect((await importPptx(again)).doc.pages[1]!.elements.length).toBe(
+      back.pages[1]!.elements.length,
+    )
+
+    // a worker that fails: the save is done on the page
+    const broken = new LocalWorker()
+    broken.postMessage = (m: ToSaver) => {
+      if (m.kind === 'save') queueMicrotask(() => broken.dispatchEvent(new Event('error')))
+    }
+    const fallback = pptxSaver(base, loadImage, () => broken as unknown as Worker)
+    const saved = await fallback.save(edited)
+    expect((await importPptx(saved)).doc.pages[0]!.elements.some((e) => e.type === 'shape')).toBe(
+      true,
+    )
+    // and without workers at all
+    const page = pptxSaver(base, loadImage, () => null)
+    expect((await page.save(edited)).length).toBeGreaterThan(0)
+  })
+})

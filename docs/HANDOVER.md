@@ -363,19 +363,27 @@ formats):
 GenOffice itself only opened xls/csv/tsv (desktop Sheets, through calamine); it never
 opened doc, ppt, ODF or rtf.
 
-### 4.12 Native speed on the desktop (to decide)
+### 4.12 Native speed on the desktop (decided 2026-10-10: WebAssembly; desktop on hold)
+
+The owner's first and full goal is the web app: a static, serverless, account-free,
+free office suite (documents, sheets, slides, PDF, text and code) that works straight
+from the browser. The desktop app is not planned for now.
 
 The desktop app (Tauri) runs the same `dist` in the system webview: its Rust is 185 lines
 (window, dialogs, single instance, file associations), and every engine is the same
 WebAssembly as on the web. Measured 2026-10-10 (machine under load, best of several
 runs): IronCalc built natively finished a 1,500-row workbook (values, arithmetic,
 IF/MOD, running SUM, VLOOKUP; three recalculations) in 3.8 s, the same code as
-WebAssembly in V8 in 5.6 s, so WebAssembly is about 1.3–1.5× slower on pure
-computation. Editing feels the same (small recalculations take milliseconds); full
-recalculations of very large sheets and the 4 GB wasm32 memory limit are where native
-code would show. Linux's WebKitGTK webview is slower than Chrome for JS and drawing.
-Candidates, for the owner to decide: convert through a locally installed LibreOffice
-on the desktop; native IronCalc for large recalculations; native PDFium.
+WebAssembly in V8 in 5.6 s, so WebAssembly takes about 1.3–1.5 times as long as native
+code on pure computation. Editing feels the same (small recalculations take
+milliseconds); full recalculations of very large sheets and the 4 GB wasm32 memory limit
+are where native code would show. Linux's WebKitGTK webview is slower than Chrome for JS
+and drawing (Windows uses WebView2, macOS WKWebView).
+
+Decision: when the desktop app resumes, it keeps the WebAssembly engines (one build, one
+behaviour, one test run). The one exception worth making then: convert legacy formats
+through a locally installed LibreOffice when there is one, falling back to the
+WebAssembly converter. Native IronCalc and native PDFium only if users hit the limits.
 
 ### 4.x Cross-cutting clean-up
 
