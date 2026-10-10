@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+/* global FS -- Emscripten's file system, defined by soffice.js */
 // One conversion in a hidden same-origin frame (packages/office-convert): the parent sends
 // the document and the target format; LibreOffice (this module's soffice.js) starts, the
 // format's convert script stores the document as the target, and the bytes go back. The

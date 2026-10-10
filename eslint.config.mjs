@@ -165,4 +165,9 @@ export default tseslint.config(
     files: ['packages/templates/tools/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
+  {
+    // the office-format converter's frame and LibreOffice worker scripts run in a browser
+    files: ['tools/lo-wasm/runtime/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.worker } },
+  },
 )
