@@ -31,7 +31,16 @@ provider is configured.
 - **Phase 7:**
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.
-  - xls, ods and csv stay rejected. csv opens in Code & Text.
+- **Formats and output (to do, Claude; parity with Excel, user decision 2026-10-10):**
+  - Open and Save As `.xlsm` (the same OOXML package; `vbaProject.bin` is kept as it is,
+    macros never run), `.xls`, `.ods`, `.csv` and `.tsv` (the active sheet; Save As
+    asks before writing a format that keeps only values). xls and ods go through a
+    format converter; what it cannot carry is listed, as with PowerPoint import.
+  - Export CSV and PDF; Print with the Page Layout settings (print area, titles,
+    scaling, headers and footers, gridlines, headings), built from the existing
+    `print-html.ts` page.
+  - Insert › Screenshot through the browser's screen capture.
+  - Until then a `.csv` keeps opening in Code & Text.
 - **Acceptance:**
   - `xlsx opens, edits and saves`
   - `formulas recalculate`
@@ -148,9 +157,10 @@ provider is configured.
     animations, masters and layouts, and saving onto the original file so the parts the
     editor does not change (masters, layouts, theme, embedded objects) survive.
   - Compatibility mode retires when the corpus sweep (`CORPUS_DIRS`) sends no deck to
-    it and the owner agrees. Until then it stays as it is: it gets no new features, and
-    `parity/slides.md` rows are kept, dropped with a reason, or left to it (user
-    decision, 2026-10-10).
+    it and the owner agrees. Until then it stays as it is and gets no new features; every
+    `parity/slides.md` row lands in the new Slides instead
+    (`parity/slides-replacement.md`; parity with PowerPoint, user decision,
+    2026-10-10).
   - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
     without importing). Editors send `{ type: 'import-report', mode, compat, items }`
     once after mounting a `.pptx`.
