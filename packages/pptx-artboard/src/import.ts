@@ -83,6 +83,7 @@ import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
+import { readCustomShows } from './custom-shows'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
 
@@ -1451,6 +1452,8 @@ export async function importPptx(
   if (defaultShape) doc.defaultShape = defaultShape
   const guides = readGuides(opened)
   if (guides) doc.guides = guides
+  const customShows = readCustomShows(opened, pageIds)
+  if (customShows) doc.customShows = customShows
 
   for (const { el, mediaRef, slide } of pictures) {
     const data = archive.entries.get(mediaRef)

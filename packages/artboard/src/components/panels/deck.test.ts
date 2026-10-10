@@ -244,3 +244,35 @@ describe('the slide background menu', () => {
     ui.guides = false
   })
 })
+
+describe('custom slide shows', () => {
+  it('the Custom Shows dialog defines a show from picked slides', async () => {
+    const { ui } = await import('../uiState.svelte')
+    await open(deck)
+    editor.addPage()
+    editor.addPage()
+    flushSync()
+    ui.dialog = 'custom-shows'
+    flushSync()
+    const q = <T extends Element = HTMLElement>(sel: string) => document.body.querySelector<T>(sel)!
+    q<HTMLButtonElement>('[data-show-new]').click()
+    flushSync()
+    const boxes = document.body.querySelectorAll<HTMLInputElement>('[data-show-source] input')
+    boxes[2]!.click()
+    boxes[0]!.click()
+    flushSync()
+    // picked slides go in the deck's order
+    q<HTMLButtonElement>('[data-show-add]').click()
+    flushSync()
+    q<HTMLButtonElement>('[data-show-ok]').click()
+    flushSync()
+    const ids = editor.doc.pages.map((p) => p.id)
+    expect(editor.doc.customShows).toEqual([
+      { id: expect.any(String), name: 'Custom Show 1', pages: [ids[0], ids[2]] },
+    ])
+    // a deleted slide drops out of the show
+    editor.deletePage(2)
+    expect(editor.doc.customShows![0]!.pages).toEqual([ids[0]])
+    ui.dialog = null
+  })
+})

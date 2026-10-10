@@ -3,7 +3,15 @@
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
 type EditorDialog =
-  'export' | 'print' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | 'footer' | null
+  | 'export'
+  | 'print'
+  | 'resize'
+  | 'commands'
+  | 'shortcuts'
+  | 'bulk'
+  | 'footer'
+  | 'custom-shows'
+  | null
 
 const PAGES_KEY = 'oab:pages-collapsed'
 
@@ -23,6 +31,8 @@ class UiState {
   presenting = $state(false)
   /** the show that is running records each slide's time (Rehearse Timings) */
   rehearse = $state(false)
+  /** the custom show the running show plays (null: every slide) */
+  customShow = $state<string | null>(null)
   /** presenter view: notes and the next slide here, the slides in an audience window */
   presenter = $state(false)
   /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */

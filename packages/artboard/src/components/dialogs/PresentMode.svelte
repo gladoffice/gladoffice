@@ -4,7 +4,7 @@
   import { ChevronLeft, ChevronRight, MonitorOff, PenLine, Pointer, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight, stepShown } from '../../utils/pages'
+  import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl } from '../../utils/links'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { oabPlayer } from '../../animation/player'
@@ -25,7 +25,13 @@
    */
   type Nav = 'forward' | 'back'
 
-  let index = $state(editor.pageIndex)
+  /** a custom show plays only its slides, in its order, from its first */
+  const order = untrack(() => showOrder(editor.doc, ui.customShow))
+  let index = $state(order?.[0] ?? untrack(() => editor.pageIndex))
+  // however the show ends, the next one plays every slide again
+  $effect(() => () => {
+    ui.customShow = null
+  })
   let nav = $state<Nav>('forward')
   let size = $state({ w: window.innerWidth, h: window.innerHeight })
   let chrome = $state(true)
@@ -64,6 +70,7 @@
     }
     ui.presenting = false
     ui.reading = false
+    ui.customShow = null
     // leave the editor on the page the talk ended on
     editor.setPageIndex(index)
   }
@@ -103,8 +110,8 @@
     index = next
   }
   /** the next or previous page the talk shows (hidden slides are skipped) */
-  const nextIndex = $derived(stepShown(doc.pages, index, 1))
-  const prevIndex = $derived(stepShown(doc.pages, index, -1))
+  const nextIndex = $derived(stepShown(doc.pages, index, 1, order))
+  const prevIndex = $derived(stepShown(doc.pages, index, -1, order))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
     if (ended) return exit()
@@ -166,8 +173,8 @@
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) back()
-      else if (e.key === 'Home') go(stepShown(doc.pages, -1, 1))
-      else if (e.key === 'End') go(stepShown(doc.pages, doc.pages.length, -1), 'back')
+      else if (e.key === 'Home') go(stepShown(doc.pages, -1, 1, order))
+      else if (e.key === 'End') go(stepShown(doc.pages, doc.pages.length, -1, order), 'back')
       else if (e.key === 'Escape') exit()
       else return
       e.preventDefault()

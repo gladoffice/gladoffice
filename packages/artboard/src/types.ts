@@ -395,6 +395,13 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
 }
 
+/** a custom slide show: its slides as page ids, in play order */
+export interface CustomShow {
+  id: string
+  name: string
+  pages: string[]
+}
+
 /** a ruler guide: a vertical line at x = `pos`, or a horizontal one at y = `pos` (page px) */
 export interface Guide {
   orient: 'v' | 'h'
@@ -611,6 +618,8 @@ export interface ArtboardDocument {
   defaultShape?: ShapeDefaults
   /** ruler guides over every slide (PowerPoint's Guides) */
   guides?: Guide[]
+  /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
+  customShows?: CustomShow[]
   kind?: DocKind
   createdAt: number
   updatedAt: number

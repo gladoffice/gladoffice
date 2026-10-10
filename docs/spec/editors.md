@@ -797,6 +797,23 @@ on its own`.
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
+### Custom slide shows (new Slides P3)
+
+- **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
+  order). A slide that is deleted drops out of every show.
+- **Slide show menu** (beside Present, decks only): From Beginning, From Current Slide,
+  each custom show by name, and Custom Slide Show…, PowerPoint's Custom Shows dialog: New,
+  Edit, Copy, Remove and Show. Editing a show names it and picks its slides from the deck
+  (Add, Remove, Up and Down for the order).
+- **Playing one:** the show starts on its first slide and moves only through its slides,
+  in its order (a slide listed twice plays at its first place; hidden slides stay
+  hidden); Home and End go to its first and last slide. Ending the show forgets it.
+- **PowerPoint:** `p:custShowLst` in presentation.xml (`p:custShow name id` with
+  `p:sldLst` of slide relationships) imports and exports; a deck whose shows did not
+  change keeps presentation.xml as it was.
+- **Acceptance:** `custom shows round-trip through PowerPoint`, `a custom show plays its
+slides in its order` (E2E).
+
 ### Slide show tools (new Slides P2)
 
 - **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's

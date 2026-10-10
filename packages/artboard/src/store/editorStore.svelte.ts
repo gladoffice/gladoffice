@@ -819,6 +819,7 @@ class EditorStore {
     if (gone.size >= this.doc.pages.length) return
     this.#mutate((d) => {
       d.pages = d.pages.filter((p) => !gone.has(p.id))
+      dropFromShows(d, gone)
     })
     this.pageIndex = clamp(Math.min(...indexes), 0, this.doc.pages.length - 1)
     this.pageRange = []
@@ -908,7 +909,8 @@ class EditorStore {
   deletePage(i: number) {
     if (this.doc.pages.length <= 1) return
     this.#mutate((d) => {
-      d.pages.splice(i, 1)
+      const [gone] = d.pages.splice(i, 1)
+      dropFromShows(d, new Set([gone!.id]))
     })
     this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
@@ -1152,6 +1154,11 @@ class EditorStore {
     this.pointsId = null
     this.endGesture()
   }
+}
+
+/** deleted slides drop out of every custom show */
+function dropFromShows(d: ArtboardDocument, gone: Set<string | undefined>) {
+  for (const show of d.customShows ?? []) show.pages = show.pages.filter((id) => !gone.has(id))
 }
 
 export const editor = new EditorStore()
