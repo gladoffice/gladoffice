@@ -460,7 +460,7 @@ export function App({
   agentBinding,
 }: {
   queuedWorkbookAtBoot?: boolean
-  /** Shared surface only; legacy controls remain until the dock is mounted. */
+  /** The shell agent dock's binding: the shared surface, launches and citations. */
   agentBinding?: SheetsAgentBinding
   /// The Svelte chrome: this controller publishes its snapshot and actions to it.
   chrome: SheetsChrome
@@ -2863,10 +2863,6 @@ export function App({
   function handleUndo(steps?: number): void {
     const count =
       typeof steps === 'number' && Number.isFinite(steps) ? Math.max(1, Math.floor(steps)) : 1
-    const fromAiBatch = typeof steps === 'number'
-    const clearInlineUndo = () => {
-      if (!fromAiBatch) return
-    }
     // Mirror ⌘Z: interactive grid edits live on Univer's undo stack even in a
     // blank in-memory workbook, so drain that stack first; the adapter's
     // revision history (AI plan applies) is the fallback once it is empty.
@@ -2875,7 +2871,6 @@ export function App({
       if (!api) return
       void (async () => {
         for (let step = 0; step < count; step += 1) await api.undo()
-        clearInlineUndo()
       })()
       return
     }
@@ -2893,7 +2888,6 @@ export function App({
       queueDemoVisualInstallForActiveSheet()
       setRevision(receipt.revision)
       setMessage(t('appUndoCommitted', { revision: receipt.revision }))
-      clearInlineUndo()
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appUndoFailed'))
     }
