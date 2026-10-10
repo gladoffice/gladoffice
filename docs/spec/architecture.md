@@ -105,6 +105,12 @@ LibreOffice do.
   in NOTICE. First step: a spike that measures download size, start time and fidelity
   on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
   xls and ods).
+- **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
+  in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
+  conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
+  and also reads ods and xlsb, so Sheets wires it first; the converter later keeps
+  styles. GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
+  attachments).
 - **Later:** bento (`.bento.html`, github.com/nyblnet/bento, MIT): an HTML file with
   the deck as a JSON block; import and export through the new Slides model.
 
