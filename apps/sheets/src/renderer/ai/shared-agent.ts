@@ -13,6 +13,7 @@ import type {
   CallRequest,
   CallResult,
   DocumentStamp,
+  EditorOutputReservation,
   Reply,
   Request,
   RunState,
@@ -91,6 +92,8 @@ export interface SheetsAgentHost {
     inverses: readonly SheetsAgentInverse[],
     guard: SheetsAgentGuard,
   ): Promise<SheetsMixedUndo>
+  /** Quiesce and block every workbook mutation/save authority until release. */
+  reserveOutput?(): Reply<EditorOutputReservation>
   /** Unsaved CSV copy of one worksheet; never touches the file system. */
   outputFile?(
     sheetId: string | undefined,
@@ -101,6 +104,10 @@ export interface SheetsAgentHost {
 }
 export interface SheetsAgentSurface extends AgentSurface {
   captureSelection(selection?: FrozenSelection | null): Reply<{ selectionId: string }>
+  /** Drop a captured selection the shell no longer holds; unknown IDs are ignored. */
+  releaseSelection(selectionId: string): void
+  /** The editor-level output reservation; see shared-agent-output-reservation.ts. */
+  reserveOutput?(): Reply<EditorOutputReservation>
   dispose(): void
 }
 interface Run {
@@ -710,6 +717,9 @@ export function createSheetsAgentSurface(options: {
     return settleOutputUndo(tx)
   }
   return {
+    releaseSelection(selectionId) {
+      selections.delete(selectionId)
+    },
     captureSelection(value = host.selection()) {
       try {
         if (disposed) throw new SheetsAgentError('disposed', 'The workbook editor is closed')
@@ -997,6 +1007,14 @@ export function createSheetsAgentSurface(options: {
         getRun(request.runId)
         return verifySheetsResponse(request.text, request.executed)
       }),
+    reserveOutput: () =>
+      disposed
+        ? { ok: false, code: 'disposed', message: 'The workbook editor is closed' }
+        : (host.reserveOutput?.() ?? {
+            ok: false,
+            code: 'unsupported',
+            message: 'Output reservations are unavailable',
+          }),
     dispose() {
       disposed = true
       for (const run of runs.values()) if (run.status === 'active') run.status = 'canceled'

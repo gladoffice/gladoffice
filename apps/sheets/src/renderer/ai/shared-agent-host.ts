@@ -7,7 +7,7 @@ import {
   IUniverInstanceService,
   type ICellData,
 } from '@univerjs/core'
-import type { DocumentStamp } from '@gladoffice/platform'
+import type { DocumentStamp, EditorOutputReservation } from '@gladoffice/platform'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { proposeOperations, type PlanContext } from '../plan-operations'
@@ -45,6 +45,7 @@ import {
   type SheetsSourceHold,
 } from './shared-agent-source-activity'
 import { reserveSheetsSourceSequence } from './shared-agent-cell-sequence'
+import { reserveSheetsOutput } from './shared-agent-output-reservation'
 import type { SheetsJournalPermit } from './shared-agent-mutation-authority'
 import { rebindFormula, type SheetNames } from './shared-agent-formulas'
 
@@ -241,6 +242,7 @@ export function createSheetsAgentHost(
   let journalVersion = ''
   let stop: { dispose(): void } | null = null
   const inverses = new Map<string, Inverse>()
+  const outputLocks = new Set<EditorOutputReservation>()
   const track = () => {
     const ctx = options.planContext(),
       next = ctx.univerRef.current
@@ -1760,7 +1762,23 @@ export function createSheetsAgentHost(
       planSelective(ctx, entries)
       return { commit: (commitGuard) => commitMixed(entries, commitGuard) }
     },
+    reserveOutput() {
+      const reserved = reserveSheetsOutput({
+        ctx: options.executorContext(),
+        canStart: () => options.canStart?.() ?? true,
+      })
+      if (!reserved.ok) return reserved
+      const lock: EditorOutputReservation = {
+        release() {
+          outputLocks.delete(lock)
+          reserved.value.release()
+        },
+      }
+      outputLocks.add(lock)
+      return { ok: true, value: lock }
+    },
     dispose() {
+      for (const lock of [...outputLocks]) lock.release()
       stop?.dispose()
       stop = null
       inverses.clear()

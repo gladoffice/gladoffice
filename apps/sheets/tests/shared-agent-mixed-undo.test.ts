@@ -2,7 +2,9 @@
 // Mixed source/output whole-run undo: real Univer commands and the real strong output host.
 import { afterEach, expect, it } from 'vitest'
 import { ICommandService } from '@univerjs/core'
-import { value } from './shared-agent-fixture'
+import { SetRangeValuesCommand } from '@univerjs/sheets'
+import { beginSheetsSourceActivity } from '../src/renderer/ai/shared-agent-source-activity'
+import { value, workbookFixture } from './shared-agent-fixture'
 import {
   addSheet,
   armedThrow,
@@ -663,5 +665,88 @@ it.each(['formula-rewrite', 'second-rename'] as const)(
       value: 2,
       output: true,
     })
+  },
+)
+
+/** A second real workbook editor standing in for the opened (mounted) CSV output. */
+function openedOutput() {
+  const editor = workbookFixture()
+  mixedFixtures.push(editor)
+  const shell = { reported: false }
+  const write = (text: string) =>
+    editor.runtime.univer
+      .__getInjector()
+      .get(ICommandService)
+      .syncExecuteCommand(SetRangeValuesCommand.id, {
+        unitId: 'wb',
+        subUnitId: 'data',
+        range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+        value: { 0: { 0: { v: text } } },
+      })
+  return {
+    editor,
+    shell,
+    write,
+    a1: () => editor.workbook.getSheetBySheetId('data')!.getRange('A1').getValue(),
+    saveAllowed: () => {
+      const release = beginSheetsSourceActivity(editor.state.editJournal)
+      release?.()
+      return !!release
+    },
+    open: () => ({
+      reported: () => shell.reported,
+      reserve: () => editor.surface.reserveOutput!(),
+    }),
+  }
+}
+
+it('mixed undo locks an opened output editor, restores the source and closes the output', async () => {
+  const output = openedOutput()
+  const m = mixedFixture({ openOutput: output.open })
+  await m.begin()
+  await m.edit([{ op: 'set_cell', sheetId: 'data', address: 'A1', value: 7 }])
+  await m.output('data')
+  await m.finish()
+  const during = { write: true, save: true }
+  m.hooks.undoOutputs = async (request, next) => {
+    // The source inverse is committed; the output editor is still locked.
+    during.write = output.write('Late edit')
+    during.save = output.saveAllowed()
+    return next(request)
+  }
+  expect(await m.undo()).toMatchObject({ ok: true, value: { status: 'undone' } })
+  expect(during).toEqual({ write: false, save: false })
+  expect(output.a1()).toBe(2)
+  expect(m.targets[0]!.closed).toBe(true)
+  expect(m.cell('data', 'A1').getValue()).toBe(2)
+  expect(m.calls.reserve).toHaveLength(1)
+  expect(m.barrier()).toBe(0)
+  // The lock was released with the transaction, not leaked.
+  expect(output.saveAllowed()).toBe(true)
+})
+
+it.each(['reported', 'unreported'] as const)(
+  'mixed undo refuses an opened output the user edited (%s) and changes nothing',
+  async (report) => {
+    const output = openedOutput()
+    const m = mixedFixture({ openOutput: output.open })
+    await m.begin()
+    await m.edit([{ op: 'set_cell', sheetId: 'data', address: 'A1', value: 7 }])
+    await m.output('data')
+    await m.finish()
+    expect(output.write('User edit')).toBe(true)
+    // Unreported: the editor's dirty report has not reached the shell yet, so only
+    // the editor's own reservation can see the edit.
+    output.shell.reported = report === 'reported'
+    const history = m.history().undo.length
+    expect(await m.undo()).toMatchObject({ ok: true, value: { status: 'conflict' } })
+    expect(m.cell('data', 'A1').getValue()).toBe(7)
+    expect(m.history().undo).toHaveLength(history)
+    expect(m.targets[0]!.closed).toBe(false)
+    expect(output.a1()).toBe('User edit')
+    expect(m.calls.undo).toHaveLength(0)
+    expect(m.barrier()).toBe(0)
+    expect(m.sourceSaveAllowed()).toBe(true)
+    expect(output.saveAllowed()).toBe(true)
   },
 )

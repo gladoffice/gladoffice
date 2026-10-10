@@ -393,9 +393,10 @@ as a saga with verified compensation on the live workbook, using the canonical
 strong host reservation; see [`docs/spec/sheets-agent.md`](spec/sheets-agent.md).
 Each undo ends as `undone`, a verified clean failure, or `indeterminate` with all
 locks retained for reconciliation. The shared Sheets agent gained a
-`create_document` tool (an unsaved CSV copy of one worksheet). Limits: Sheets has no
-`reserveAgentOutput`, so once the CSV output tab has been opened mixed undo refuses
-(`unsupported`); tail-only families (rows/columns, sheet add/delete, borders, rich
+`create_document` tool (an unsaved CSV copy of one worksheet). Since
+`claude/output-reservations` Sheets, Code & Text, Docs and PDF implement
+`reserveAgentOutput`, so mixed undo also succeeds after the CSV output tab was
+opened (and refuses with a conflict if the user edited it). Limits: tail-only families (rows/columns, sheet add/delete, borders, rich
 fills, bulk ranges) are refused for mixed undo; it is not an engine rollback.
 
 ### 4.8b+ New Slides (Claude; replaces GenOffice Slides)

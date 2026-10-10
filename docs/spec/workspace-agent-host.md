@@ -86,6 +86,34 @@ release or disposal. An inert UI or dirty counter does not satisfy this contract
 Editors without this capability retain single-frame guarded discard and refuse
 multi-frame removal before changing anything.
 
+The editors that can host AI outputs implement it, each with its own existing
+mutation authority and an `inert` editor root while held (input waits visibly):
+
+- **Sheets** (CSV/xlsx outputs open here by default): the private Univer command
+  and journal gate with an empty mutation list plus the source hold that refuses
+  save, recovery, close-save, loading and replacement (`sheets-agent.md`).
+- **Code & Text** (direct mount): a CodeMirror compartment with read-only,
+  non-editable state and a transaction filter dropping document changes; save
+  refuses (`apps/code/src/output-reservation.ts`).
+- **Docs**: a ProseMirror plugin filtering every transaction that carries a step;
+  save and recovery capture refuse (`apps/docs/src/renderer/ai/output-reservation.ts`).
+  Controller stores changed by dialog setters outside editor transactions are
+  covered by the inert root only.
+- **PDF**: the document mutation gate over document, history, editor-session and
+  save authorities (`pdf-agent-*.md`).
+
+Each acquires only when quiescent (no load, save, capture or other holder in
+flight) and unedited: the editor's own dirty state refuses even when its dirty
+message has not reached the shell. Release is idempotent; disposal releases.
+
+Acceptance (real editor locks): `strong multi-output undo locks real mounted
+editors and removes every output in one shell turn`; `strong multi-output undo
+refuses an edited mounted output and releases the other editor`; Code `Code output
+reservation blocks edits and saves until release`; Docs `Docs browser entry output
+reservation blocks edits, saves and recovery until release`. Chromium E2E
+(`e2e/web/agent-output-undo.spec.ts`): `Undo run restores the sheet and closes an
+opened CSV output`; `Undo run refuses after the user edited the opened output`.
+
 The shell acquires reservations in stable output order, rechecks every target,
 then removes all tabs synchronously in one shell turn. It never discards one
 remote editor before learning whether another participant can prepare. A failed
