@@ -1105,6 +1105,48 @@ class EditorStore {
     )
   }
 
+  // ───────────────────────── ruler guides (docs/spec/editors.md, Slides rail and views)
+
+  /** Guides shown in a deck without any: PowerPoint's vertical and horizontal centre */
+  showGuides() {
+    if (this.doc.guides?.length) return
+    this.#mutate((d) => {
+      d.guides = [
+        { orient: 'v', pos: d.width / 2 },
+        { orient: 'h', pos: d.height / 2 },
+      ]
+    })
+  }
+
+  /** Add Vertical or Horizontal Guide: one more, at the centre */
+  addGuide(orient: 'v' | 'h') {
+    this.#mutate((d) => {
+      ;(d.guides ??= []).push({ orient, pos: orient === 'v' ? d.width / 2 : d.height / 2 })
+    })
+  }
+
+  /** a guide on its way (inside a drag gesture) */
+  moveGuide(i: number, pos: number) {
+    this.#mutate(
+      (d) => {
+        const g = d.guides?.[i]
+        if (g) g.pos = Math.round(pos * 4) / 4
+      },
+      { transient: true },
+    )
+  }
+
+  /** a guide let go: where it is, or gone when it left the slide */
+  dropGuide(i: number, pos: number) {
+    this.#mutate((d) => {
+      const g = d.guides?.[i]
+      if (!g) return
+      const size = g.orient === 'v' ? d.width : pageHeight(d, d.pages[this.pageIndex]!)
+      if (pos < 0 || pos > size) d.guides!.splice(i, 1)
+      else g.pos = Math.round(pos * 4) / 4
+    })
+  }
+
   stopEditPoints() {
     if (!this.pointsId) return
     this.pointsId = null

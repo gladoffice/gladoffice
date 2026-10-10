@@ -36,6 +36,8 @@ class UiState {
   /** View › Ruler and Gridlines on the canvas */
   ruler = $state(false)
   gridlines = $state(false)
+  /** ruler guides on show (the document keeps where they are) */
+  guides = $state(false)
   /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
   find = $state<'find' | 'replace' | null>(null)
   /** Format Painter: the next click (`once`) or every click (`sticky`) takes the copied style */

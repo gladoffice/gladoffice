@@ -41,6 +41,7 @@ import {
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
 import { writeDefaultShape } from './defaults'
+import { writeGuides } from './guides'
 import { emu } from './units'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -255,6 +256,7 @@ export async function savePptxOnto(
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   if (!same(doc.defaultShape, base.snapshot.defaultShape))
     writeDefaultShape(opened, doc.defaultShape)
+  if (!same(doc.guides, base.snapshot.guides)) writeGuides(opened, doc.guides)
   return { bytes: await savePptx(opened), notice, source }
 }
 

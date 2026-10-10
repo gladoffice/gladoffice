@@ -395,6 +395,12 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
 }
 
+/** a ruler guide: a vertical line at x = `pos`, or a horizontal one at y = `pos` (page px) */
+export interface Guide {
+  orient: 'v' | 'h'
+  pos: number
+}
+
 /** the look of a default shape (PowerPoint's theme `objectDefaults/spDef`) */
 export type ShapeDefaults = Partial<
   Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle' | 'shadow'>
@@ -603,6 +609,8 @@ export interface ArtboardDocument {
   sections?: Section[]
   /** Set as Default Shape: the look shapes inserted from now on take */
   defaultShape?: ShapeDefaults
+  /** ruler guides over every slide (PowerPoint's Guides) */
+  guides?: Guide[]
   kind?: DocKind
   createdAt: number
   updatedAt: number

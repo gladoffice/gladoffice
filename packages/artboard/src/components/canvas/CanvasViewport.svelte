@@ -24,6 +24,7 @@
   import CropOverlay from './CropOverlay.svelte'
   import PointsOverlay from './PointsOverlay.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
+  import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
@@ -247,6 +248,7 @@
           editor.doc.width,
           pageHeight(editor.doc, pg),
           new Set(ids),
+          ui.guides ? editor.doc.guides : [],
         )
       },
       onMove: (dx, dy, ev) => {
@@ -661,6 +663,7 @@
       />
     </div>
     <GridAndRuler height={currentHeight} />
+    <GuidesLayer height={currentHeight} />
     <CommentBadges />
     {#if page.elements.length === 0}
       <div

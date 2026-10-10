@@ -2045,6 +2045,7 @@
   --ab-on-dark: #ffffff;
   --ab-badge: #1f232d;
   --ab-guide: #f0418c;
+  --ab-ruler-guide: #8a8f9c;
   --ab-crop-dim: rgb(20 22 30 / 45%);
   --ab-scrollbar: #c9cedd;
   --ab-checker-a: #e4e7ee;
@@ -2087,6 +2088,7 @@
   --ab-accent-soft: #6d7cf7;
   --ab-accent-strong: #6d7cf7;
   --ab-accent-stronger: #8d9bfa;
+  --ab-ruler-guide: #a3a8b5;
   --ab-accent-tint: #272b5e;
   --ab-scrollbar: #4a4f5a;
   --ab-checker-a: #2a2d34;
@@ -2444,6 +2446,31 @@
   border-radius: 2px;
   pointer-events: none;
   z-index: 10;
+}
+
+/* ───────── ruler guides */
+
+.gladoffice-artboard .oab-guide {
+  position: absolute;
+  z-index: 4;
+  touch-action: none;
+}
+
+.gladoffice-artboard .oab-guide-line {
+  position: absolute;
+  border: 0 dashed var(--ab-ruler-guide);
+}
+
+.gladoffice-artboard .oab-guide-label {
+  position: absolute;
+  transform-origin: 0 0;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ab-badge);
+  color: var(--ab-on-dark);
+  font: 600 11px/1.4 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* ───────── edit points */

@@ -4,7 +4,15 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
 import { showContextMenu, toast, type MenuItem } from '../overlays.svelte'
 import { toggleText } from '../toolbar/textStyle'
-import { copyStyleAction, deletePageWithUndo, deleteWithUndo, pasteStyleAction } from '../actions'
+import {
+  clickFormatBackground,
+  copyStyleAction,
+  deletePageWithUndo,
+  deleteWithUndo,
+  pasteStyleAction,
+} from '../actions'
+import { resolveKind } from '../../export/html/kind'
+import { layoutsOf, nextLayout } from '../../layouts/layouts'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
@@ -155,10 +163,14 @@ export function newComment() {
   ui.commentFocus = true
 }
 
+/** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the
+ * slide's own commands; its background; a comment */
 function pageItems(): MenuItem[] {
+  const deck = resolveKind(editor.doc) === 'deck'
   return [
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
+    'divider',
     {
       label: ui.ruler ? t('Hide ruler') : t('Show ruler'),
       onClick: () => (ui.ruler = !ui.ruler),
@@ -167,20 +179,64 @@ function pageItems(): MenuItem[] {
       label: ui.gridlines ? t('Hide gridlines') : t('Show gridlines'),
       onClick: () => (ui.gridlines = !ui.gridlines),
     },
+    {
+      label: ui.guides ? t('Hide guides') : t('Show guides'),
+      onClick: () => {
+        ui.guides = !ui.guides
+        if (ui.guides) editor.showGuides()
+      },
+    },
+    ...(ui.guides
+      ? [
+          { label: t('Add vertical guide'), onClick: () => editor.addGuide('v') },
+          { label: t('Add horizontal guide'), onClick: () => editor.addGuide('h') },
+        ]
+      : []),
     'divider',
-    { label: t('Add page'), onClick: () => editor.addPage() },
+    {
+      label: deck ? t('New slide') : t('Add page'),
+      onClick: () =>
+        editor.addPage(
+          editor.pageIndex,
+          deck ? nextLayout(layoutsOf(editor.doc), editor.page.layout) : undefined,
+        ),
+    },
+    ...(deck
+      ? [
+          {
+            label: t('Layout…'),
+            onClick: () => {
+              // the page toolbar shows with nothing selected
+              editor.clearSelection()
+              clickToolbar('layout')
+            },
+          },
+        ]
+      : []),
     ...(editor.page.layout
       ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide() }]
       : []),
-    { label: t('Duplicate page'), onClick: () => editor.duplicatePage(editor.pageIndex) },
     {
-      label: t('Delete page'),
+      label: deck ? t('Duplicate slide') : t('Duplicate page'),
+      onClick: () => editor.duplicatePage(editor.pageIndex),
+    },
+    {
+      label: deck ? t('Delete slide') : t('Delete page'),
       danger: true,
       disabled: editor.doc.pages.length <= 1,
       onClick: () => deletePageWithUndo(editor.pageIndex),
     },
     'divider',
+    {
+      label: t('Format background…'),
+      onClick: () => {
+        editor.clearSelection()
+        setTimeout(clickFormatBackground)
+      },
+    },
+    'divider',
     { label: t('New comment'), onClick: newComment },
+    'divider',
     { label: t('Resize design'), onClick: () => (ui.dialog = 'resize') },
     { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
@@ -188,10 +244,12 @@ function pageItems(): MenuItem[] {
 }
 
 /** open one of the toolbar's own popovers (Change Shape, Link, Position, Effects) */
-function clickToolbar(name: 'change-shape' | 'link' | 'position' | 'effects') {
+function clickToolbar(name: 'change-shape' | 'link' | 'position' | 'effects' | 'layout') {
   // after the menu has closed, so its outside click does not close the popover again
   setTimeout(() => {
-    const node = document.querySelector<HTMLElement>(`[data-toolbar-${name}]`)
+    const node = document.querySelector<HTMLElement>(
+      name === 'layout' ? '[data-change-layout]' : `[data-toolbar-${name}]`,
+    )
     ;(node?.matches('button') ? node : node?.querySelector<HTMLElement>('button'))?.click()
   })
 }

@@ -207,3 +207,40 @@ describe('the thumbnail menu', () => {
     expect(editor.pageIndex).toBe(0)
   })
 })
+
+describe('the slide background menu', () => {
+  it("the slide background menu follows PowerPoint's, and shows guides", async () => {
+    const { openCanvasMenu } = await import('../canvas/contextMenu')
+    const { ui } = await import('../uiState.svelte')
+    await open(deck)
+    const items = () => {
+      openCanvasMenu(10, 10, null)
+      flushSync()
+      return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    }
+    const labels = items().map((el) => el.textContent?.trim().replace(/\s+/g, ' ') ?? '')
+    const at = (name: string) => labels.findIndex((l) => l.startsWith(name))
+    expect(at('Paste')).toBe(0)
+    expect(at('Show ruler')).toBeLessThan(at('Show guides'))
+    expect(at('Show guides')).toBeLessThan(at('New slide'))
+    expect(at('New slide')).toBeLessThan(at('Layout…'))
+    expect(at('Layout…')).toBeLessThan(at('Format background…'))
+    expect(at('Format background…')).toBeLessThan(at('New comment'))
+    items()
+      .find((el) => el.textContent?.trim() === 'Show guides')!
+      .click()
+    flushSync()
+    expect(ui.guides).toBe(true)
+    expect(editor.doc.guides).toEqual([
+      { orient: 'v', pos: 960 },
+      { orient: 'h', pos: 540 },
+    ])
+    expect(document.body.querySelectorAll('[data-guide]')).toHaveLength(2)
+    items()
+      .find((el) => el.textContent?.trim() === 'Add vertical guide')!
+      .click()
+    flushSync()
+    expect(document.body.querySelectorAll('[data-guide="v"]')).toHaveLength(2)
+    ui.guides = false
+  })
+})

@@ -612,6 +612,15 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 - **Ruler and Gridlines:** from the slide background's menu: rulers in inches (zero at
   the slide's centre) along the top and the left, and a half-inch grid over the slide;
   neither prints nor exports.
+- **Guides:** `ArtboardDocument.guides` (`orient` `v` or `h`, `pos` in page px), shown
+  from the slide background's menu; showing them in a deck without guides adds
+  PowerPoint's two centre guides (one undo step). Drag a guide to move it (its distance
+  from the centre in inches shows meanwhile), drag it off the slide to remove it; Add
+  Vertical Guide and Add Horizontal Guide put one more at the centre. Moving elements
+  snap to shown guides. Guides never print or export. PowerPoint: `viewProps.xml`
+  `p:guideLst` (`pos` in 1/8 pt: 4 per page px); a deck whose view has none takes
+  presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
+  changed.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `the thumbnail menu follows PowerPoint's`.
@@ -703,6 +712,9 @@ the slides` (E2E).
   outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
   `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;
   a deck whose default did not change keeps its theme part as it was.
+- **Slide background:** Paste, Select All; Ruler, Gridlines and Guides (Add Vertical and
+  Add Horizontal Guide while guides show); New Slide, Layout, Reset Slide, Duplicate and
+  Delete; Format Background; New Comment; then Resize, Present and All Commands.
 - **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
   Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
   selection. Paste reads the clipboard; where the browser refuses, a toast names the
@@ -710,7 +722,8 @@ the slides` (E2E).
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E),
   `edit points moves a vertex with its curve handles`, `edit points saves as custom
 geometry`, `set as default shape styles the shapes inserted after it`, `the default
-shape round-trips through PowerPoint`.
+shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,
+  `guides round-trip through PowerPoint`, `guides drag, snap and drag off` (E2E).
 
 ### Shape and picture effects (new Slides P3)
 

@@ -271,6 +271,31 @@
   z-index: 10;
 }
 
+/* ───────── ruler guides */
+
+.oab-guide {
+  position: absolute;
+  z-index: 4;
+  touch-action: none;
+}
+
+.oab-guide-line {
+  position: absolute;
+  border: 0 dashed var(--ab-ruler-guide);
+}
+
+.oab-guide-label {
+  position: absolute;
+  transform-origin: 0 0;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ab-badge);
+  color: var(--ab-on-dark);
+  font: 600 11px/1.4 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* ───────── edit points */
 
 .oab-points-frame path {

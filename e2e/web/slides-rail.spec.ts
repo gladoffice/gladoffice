@@ -107,3 +107,27 @@ test('sections group slides in the rail and fold away', async ({ page }) => {
   await frame.locator('[data-section="Default Section"] button').first().click()
   await expect(thumbs).toHaveCount(2)
 })
+
+test('guides drag, snap and drag off', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  const shell = frame.locator('.oab-viewport')
+  await shell.click({ button: 'right', position: { x: 8, y: 8 } })
+  await frame.getByRole('menuitem', { name: 'Show guides' }).click()
+  const guides = frame.locator('[data-guide]')
+  await expect(guides).toHaveCount(2)
+  const vertical = frame.locator('[data-guide="v"]')
+  const box = (await vertical.boundingBox())!
+  const slide = (await frame.locator('[data-oab-page]:not([data-page-thumb] *)').boundingBox())!
+  // move it, then drag it off the slide: gone
+  await page.mouse.move(box.x + box.width / 2, slide.y + 40)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 - 60, slide.y + 40, { steps: 4 })
+  await page.mouse.up()
+  const moved = (await vertical.boundingBox())!
+  expect(moved.x).toBeLessThan(box.x - 30)
+  await page.mouse.move(moved.x + moved.width / 2, slide.y + 40)
+  await page.mouse.down()
+  await page.mouse.move(slide.x - 40, slide.y + 40, { steps: 6 })
+  await page.mouse.up()
+  await expect(guides).toHaveCount(1)
+})

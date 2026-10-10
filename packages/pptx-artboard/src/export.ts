@@ -68,6 +68,7 @@ import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { writeComments } from './comments'
 import { writeDefaultShape } from './defaults'
+import { writeGuides } from './guides'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -746,6 +747,7 @@ export async function exportPptx(
   }
   writeSections(opened, doc)
   if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
+  if (doc.guides?.length) writeGuides(opened, doc.guides)
   return { bytes: await savePptx(opened), notice }
 }
 

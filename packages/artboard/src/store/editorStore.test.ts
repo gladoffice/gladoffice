@@ -301,3 +301,22 @@ describe('Edit Points', () => {
     expect(store().doc).toBe(before)
   })
 })
+
+describe('guides', () => {
+  it("showing guides adds PowerPoint's centre guides; moving off the slide removes one", () => {
+    store().showGuides()
+    expect(store().doc.guides).toEqual([
+      { orient: 'v', pos: 500 },
+      { orient: 'h', pos: 400 },
+    ])
+    store().addGuide('v')
+    expect(store().doc.guides).toHaveLength(3)
+    store().moveGuide(2, 120)
+    expect(store().doc.guides![2]).toEqual({ orient: 'v', pos: 120 })
+    // dropped beyond the slide: gone
+    store().dropGuide(2, -10)
+    expect(store().doc.guides).toHaveLength(2)
+    store().dropGuide(1, 300)
+    expect(store().doc.guides![1]).toEqual({ orient: 'h', pos: 300 })
+  })
+})
