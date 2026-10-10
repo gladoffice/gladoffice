@@ -9,7 +9,7 @@ import { resolveStyle, textParagraphs, type ResolvedRunStyle } from './runs'
  * that follow a line (arches, circles, waves) draw the text along that line, stretched to
  * fill it. Envelope presets (inflate, chevron, slant…) stretch each line between the
  * preset's top and bottom lines (ECMA-376's presetTextWarpDefinitions), glyph by glyph.
- * The buttons draw unwarped (approx).
+ * The button sets its paragraphs on its three lines, glyph by glyph.
  */
 
 /** the presets drawn along a path; the pour variants draw as their single-line forms */
@@ -56,15 +56,19 @@ const ENVELOPES = new Set([
   'textSlantDown',
   'textCascadeUp',
   'textCascadeDown',
+  'textButtonPour',
 ])
+
+/** the presets whose paragraphs each follow one of the preset's lines, glyph by glyph */
+const LINES = new Set(['textButton'])
 
 /** whether a preset draws warped here: along a path, or in an envelope */
 export const warpDrawn = (preset: string | undefined): boolean =>
-  !!preset && (preset in PATHS || ENVELOPES.has(preset))
+  !!preset && (preset in PATHS || ENVELOPES.has(preset) || LINES.has(preset))
 
-/** whether a preset draws as an envelope */
-export const warpEnvelope = (preset: string | undefined): boolean =>
-  !!preset && ENVELOPES.has(preset)
+/** whether a preset draws glyph by glyph (approx): an envelope, or the button's lines */
+export const warpGlyphwise = (preset: string | undefined): boolean =>
+  !!preset && (ENVELOPES.has(preset) || LINES.has(preset))
 
 /** PowerPoint's warp gallery (Text Effects › Transform), in its order */
 export const WARP_GALLERY: Array<{ group: 'Follow path' | 'Warp'; presets: string[] }> = [
@@ -171,12 +175,11 @@ export function warpGlyphs(
   advance: (char: string, style: ResolvedRunStyle) => number = advanceOf,
 ): WarpGlyph[] | null {
   const preset = el.warp?.preset
-  const def = preset && ENVELOPES.has(preset) ? OOXML_WARPS[preset] : undefined
+  const def = preset && warpGlyphwise(preset) ? OOXML_WARPS[preset] : undefined
   if (!def) return null
   const w = Math.max(1, el.width)
   const h = Math.max(1, el.height)
   const paths = presetPolylines(def, w, h, el.warp!.adj)
-  const bands = Math.floor(paths.length / 2)
   const lines = textParagraphs(el)
     .map((p) =>
       p.runs.flatMap((run) => {
@@ -186,6 +189,8 @@ export function warpGlyphs(
       }),
     )
     .filter((line) => line.length)
+  if (LINES.has(preset!)) return alongLines(lines, paths)
+  const bands = Math.floor(paths.length / 2)
   const out: WarpGlyph[] = []
   lines.forEach((line, i) => {
     // the band this line falls in, and its share of the band
@@ -200,11 +205,14 @@ export function warpGlyphs(
     }
     const from = k / inBand.length
     const to = (k + 1) / inBand.length
+    // the band's own width: its lines' span (a narrower band keeps its text inside)
+    const xs = [...top, ...bottom].map(([px]) => px)
+    const left = Math.min(...xs)
     const natural = line.reduce((sum, g) => sum + g.width, 0) || 1
-    const sx = w / natural
+    const sx = (Math.max(...xs) - left || w) / natural
     let x = 0
     for (const g of line) {
-      const x0 = x * sx
+      const x0 = left + x * sx
       const gw = g.width * sx
       x += g.width
       if (!g.char.trim()) continue
@@ -232,6 +240,78 @@ export function warpGlyphs(
           r(sy),
           r(x0),
           r(t + size * ASCENT * sy + slope * (x0 - xc)),
+        ],
+      })
+    }
+  })
+  return out
+}
+
+const round = (v: number) => Math.round(v * 1000) / 1000 + 0
+
+/**
+ * The button's glyphs: paragraph i on line i (further paragraphs join the last), stretched
+ * over it, each glyph turned with the line at its middle and kept at its size. The first
+ * line's glyphs hang from it (an ascent below), the last's stand on it (a descent above),
+ * a middle line's sit centred on it.
+ */
+function alongLines(
+  lines: Array<Array<{ char: string; style: ResolvedRunStyle; width: number }>>,
+  paths: Array<Array<[number, number]>>,
+): WarpGlyph[] {
+  const space = lines[0]?.[0]
+  const joined = lines.slice(0, paths.length)
+  for (const extra of lines.slice(paths.length))
+    joined[paths.length - 1]!.push({ ...space!, char: ' ', width: 0 }, ...extra)
+  const out: WarpGlyph[] = []
+  joined.forEach((line, i) => {
+    const pts = paths[i]!
+    const at: number[] = [0]
+    for (let j = 1; j < pts.length; j++)
+      at.push(at[j - 1]! + Math.hypot(pts[j]![0] - pts[j - 1]![0], pts[j]![1] - pts[j - 1]![1]))
+    const length = at[at.length - 1]!
+    if (!length) return
+    /** the point at distance s along the line */
+    const pointAt = (s: number): [number, number] => {
+      let j = 1
+      while (j < pts.length - 1 && at[j]! < s) j++
+      const [x0, y0] = pts[j - 1]!
+      const [x1, y1] = pts[j]!
+      const f = at[j]! > at[j - 1]! ? (s - at[j - 1]!) / (at[j]! - at[j - 1]!) : 0
+      return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]
+    }
+    const natural = line.reduce((sum, g) => sum + g.width, 0) || 1
+    const sx = length / natural
+    let s = 0
+    for (const g of line) {
+      const gw = g.width * sx
+      // the glyph sits at its middle, turned to the chord under it
+      const [px, py] = pointAt(s + gw / 2)
+      const [ax, ay] = pointAt(s)
+      const [bx, by] = pointAt(s + gw)
+      const angle = Math.atan2(by - ay, bx - ax)
+      s += gw
+      if (!g.char.trim()) continue
+      const size = g.style.fontSize
+      // the baseline's offset from the line, towards the glyph's foot
+      const off =
+        i === 0
+          ? ASCENT * size
+          : i === paths.length - 1
+            ? -DESCENT * size
+            : ((ASCENT - DESCENT) * size) / 2
+      const cos = Math.cos(angle)
+      const sin = Math.sin(angle)
+      out.push({
+        char: g.char,
+        style: g.style,
+        matrix: [
+          round(sx * cos),
+          round(sx * sin),
+          round(-sin),
+          round(cos),
+          round(px - (gw / 2) * cos - off * sin),
+          round(py - (gw / 2) * sin + off * cos),
         ],
       })
     }

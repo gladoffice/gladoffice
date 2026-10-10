@@ -18,7 +18,8 @@ describe('WordArt warp', () => {
   it('arches, circles and waves draw along their path', () => {
     expect(warpDrawn('textArchUp')).toBe(true)
     expect(warpDrawn('textInflate')).toBe(true)
-    expect(warpDrawn('textButton')).toBe(false)
+    expect(warpDrawn('textButton')).toBe(true)
+    expect(warpDrawn('textButtonPour')).toBe(true)
     // an arch up: the upper half of an ellipse one ascent inside the box
     expect(warpPath(box('textArchUp'))).toBe('M 32 100 A 168 68 0 0 1 368 100')
     expect(warpPath(box('textArchDown'))).toMatch(/^M 8 100 A 192 92 0 0 0 392 100$/)
@@ -59,6 +60,61 @@ describe('WordArt warp', () => {
     expect(two[2]!.matrix[5]).toBeGreaterThan(two[0]!.matrix[5])
     // a path warp has no envelope
     expect(warpGlyphs({ ...el, warp: { preset: 'textArchUp' } })).toBeNull()
+  })
+
+  it('the button sets its paragraphs on its three lines', () => {
+    const el = createText({
+      text: 'AAA\nBBB\nCCC',
+      paragraphs: undefined,
+      width: 400,
+      height: 200,
+      fontSize: 20,
+      autoHeight: false,
+      warp: { preset: 'textButton' },
+    })
+    const glyphs = warpGlyphs(el, () => 20)!
+    expect(glyphs.map((g) => g.char).join('')).toBe('AAABBBCCC')
+    const [a, b, c] = [glyphs.slice(0, 3), glyphs.slice(3, 6), glyphs.slice(6)]
+    // the top arc: rising on the left, level at the top, falling on the right; one size
+    expect(a[0]!.matrix[1]).toBeLessThan(0)
+    expect(a[1]!.matrix[1]).toBeCloseTo(0)
+    expect(a[2]!.matrix[1]).toBeGreaterThan(0)
+    expect(Math.hypot(a[0]!.matrix[2], a[0]!.matrix[3])).toBeCloseTo(1)
+    // the middle glyph hangs from the top: its baseline one ascent below the box's top
+    expect(a[1]!.matrix[5]).toBeCloseTo(16, 0)
+    // the middle line: level, across the middle
+    expect(b.every((g) => g.matrix[1] === 0 && g.matrix[2] === 0)).toBe(true)
+    expect(b[0]!.matrix[5]).toBeGreaterThan(90)
+    expect(b[0]!.matrix[5]).toBeLessThan(110)
+    // the bottom arc: upright at the bottom, standing on it
+    expect(c[1]!.matrix[1]).toBeCloseTo(0)
+    expect(c[1]!.matrix[3]).toBeCloseTo(1)
+    expect(c[1]!.matrix[5]).toBeCloseTo(196, 0)
+    expect(c[0]!.matrix[1]).toBeGreaterThan(0)
+    // one paragraph takes the top arc only
+    const one = warpGlyphs({ ...el, text: 'AAA' }, () => 20)!
+    expect(one.every((g) => g.matrix[5] < 100)).toBe(true)
+  })
+
+  it('the poured button keeps each band\'s text inside the band', () => {
+    const el = createText({
+      text: 'AAA\nBBB\nCCC',
+      paragraphs: undefined,
+      width: 400,
+      height: 200,
+      fontSize: 20,
+      autoHeight: false,
+      warp: { preset: 'textButtonPour' },
+    })
+    const glyphs = warpGlyphs(el, () => 20)!
+    expect(glyphs.map((g) => g.char).join('')).toBe('AAABBBCCC')
+    // the middle band is narrower than the box: its text starts and ends inside
+    const b = glyphs.slice(3, 6)
+    expect(b[0]!.matrix[4]).toBeGreaterThan(10)
+    expect(b[2]!.matrix[4] + b[2]!.matrix[0] * 20).toBeLessThan(390)
+    // the bands go top to bottom
+    expect(glyphs[1]!.matrix[5]).toBeLessThan(b[1]!.matrix[5])
+    expect(b[1]!.matrix[5]).toBeLessThan(glyphs[7]!.matrix[5])
   })
 
   it('an envelope warp exports its glyphs, each with its own transform', () => {

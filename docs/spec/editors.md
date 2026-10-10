@@ -870,9 +870,13 @@ unless the theme changed`.
   (ECMA-376's presetTextWarpDefinitions, `data/ooxml-warps.ts`), glyph by glyph: each
   glyph is scaled to the band's height at its middle and slanted with it (approx: its
   sides stay straight). Paragraphs share a band from top to bottom; a preset with
-  several bands (deflate-inflate, deflate-inflate-deflate) gives the paragraphs to them
-  in turn, so fewer paragraphs than bands leave the last bands empty. The two buttons
-  draw unwarped (approx) and still send a deck to compatibility mode. Text Effects ›
+  several bands (deflate-inflate, deflate-inflate-deflate, Button: Pour) gives the
+  paragraphs to them in turn, so fewer paragraphs than bands leave the last bands empty;
+  a band's text spans the band's own width (Button: Pour's middle band is narrower).
+  Button sets its paragraphs on its three lines in turn (top arc, middle, bottom arc;
+  further paragraphs join the last), glyph by glyph: each glyph turns with its line and
+  keeps its size, the text stretched over the line; the top arc's glyphs hang from it,
+  the bottom arc's stand on it (approx). Text Effects ›
   Transform (text toolbar) offers PowerPoint's warp gallery, each warp previewed by its
   lines, and No Transform. `<a:prstTxWarp>` imports and exports both ways; a warped box
   keeps its size.
@@ -881,7 +885,9 @@ colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shado
 round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
   `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
 round-trip through PowerPoint`, `envelope warps stretch each glyph between the preset's
-lines`, `an envelope warp exports its glyphs, each with its own transform`, `the
+lines`, `the button sets its paragraphs on its three lines`, `the poured button keeps
+each band's text inside the band`, `an envelope warp exports its glyphs, each with its
+own transform`, `the
 Transform gallery warps WordArt` (E2E).
 
 ### Shape Styles (new Slides P3)
