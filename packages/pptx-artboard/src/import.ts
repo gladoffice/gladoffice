@@ -17,6 +17,7 @@ import {
   safeLinkUrl,
   uid,
   warpDrawn,
+  warpEnvelope,
   type ArtboardDocument,
   type BackgroundImage,
   type Effects,
@@ -487,9 +488,11 @@ function textElement(
 ): TextElement | null {
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
   if (body.extrusion3d) note(ctx, 'text.layout', 'approx', name)
-  // WordArt warp: arches, circles and waves draw along their path, the rest unwarped
+  // WordArt warp: arches, circles and waves draw along their path, envelopes glyph by
+  // glyph (approx), the buttons unwarped (approx)
   const warp = body.txWarp && body.txWarp.prst !== 'textNoShape' ? body.txWarp : undefined
-  if (warp && !warpDrawn(warp.prst)) note(ctx, 'text.warp', 'approx', name)
+  if (warp && (!warpDrawn(warp.prst) || warpEnvelope(warp.prst)))
+    note(ctx, 'text.warp', 'approx', name)
   // text direction and columns (schema 3)
   const vertical: TextElement['vertical'] =
     body.vert === 'vert'

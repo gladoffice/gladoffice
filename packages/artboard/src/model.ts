@@ -51,5 +51,5 @@ export {
   type CellBox,
 } from './utils/table'
 export { TEXTURES, textureFill, type TextureId } from './utils/textures'
-export { warpDrawn } from './text/warp'
+export { warpDrawn, warpEnvelope } from './text/warp'
 export { applyTheme, OFFICE_THEME, THEMES, themeOf } from './utils/theme'

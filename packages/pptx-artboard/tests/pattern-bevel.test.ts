@@ -103,6 +103,27 @@ describe('bevels', () => {
         shadow: { x: 4, y: 4, blur: 8, color: '#00000080' },
         bevel: { width: 6, height: 4, preset: 'angle' },
       }),
+      // with a pattern, a dashed gradient outline, a turn and a glow, it stays valid
+      createShape({
+        x: 900,
+        shapeId: 'prst:cube',
+        rotation: 30,
+        fill: '#70ad47',
+        fillPattern: { preset: 'smGrid', fg: '#70ad47', bg: '#ffffff' },
+        stroke: '#000000',
+        strokeWidth: 3,
+        strokeStyle: 'dashed',
+        strokeGradient: {
+          type: 'linear',
+          angle: 90,
+          stops: [
+            { color: '#000000', offset: 0 },
+            { color: '#ff0000', offset: 1 },
+          ],
+        },
+        glow: { size: 6, color: '#ffc000' },
+        bevel: { width: 8, height: 8, preset: 'circle' },
+      }),
     )
     const { bytes } = await exportPptx(doc)
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
@@ -114,7 +135,13 @@ describe('bevels', () => {
     expect(els.map((e) => e.bevel)).toEqual([
       { width: 12, height: 12, preset: 'circle' },
       { width: 6, height: 4, preset: 'angle' },
+      { width: 8, height: 8, preset: 'circle' },
     ])
+    expect(els[2]).toMatchObject({
+      shapeId: 'prst:cube',
+      strokeStyle: 'dashed',
+      fillPattern: { preset: 'smGrid' },
+    })
     expect(els[0]!.fill).toBe('#4472c4')
     // drawn approximately, and said so; not as flat 3-D
     expect(report.items.map((i) => i.code)).toContain('shape.bevel')
