@@ -231,7 +231,7 @@ export async function saveMobileBytes(
   await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
   const item = frame.getByRole('menuitem', { name: FILE_MENU_LABELS[lang].saveAs, exact: false })
   await expectReachable(item)
-  const next = page.waitForEvent('download')
+  let next = page.waitForEvent('download')
   await item.click()
   // Editors that write several formats first ask for the type (docs/spec/shell.md,
   // Save as type); keep the current one and require the chooser to be reachable too.
@@ -244,8 +244,12 @@ export async function saveMobileBytes(
     ),
   ])
   if (first === 'chooser') {
+    // The download starts at the chooser's Save, so wait for it from there: walking
+    // the chooser's controls can outlast the action timeout of the first wait.
+    next.catch(() => {})
     await expectChromeRegion(chooser)
     await inspectControls(chooser)
+    next = page.waitForEvent('download')
     await clickReachable(chooser.locator('button[value="save"]'))
   }
   const download = await next
