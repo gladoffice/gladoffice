@@ -20,6 +20,7 @@
   import ZoomDialog from './components/dialogs/ZoomDialog.svelte'
   import EquationDialog from './components/dialogs/EquationDialog.svelte'
   import RemoveBackgroundDialog from './components/dialogs/RemoveBackgroundDialog.svelte'
+  import RecordingBar from './components/dialogs/RecordingBar.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
@@ -124,6 +125,7 @@
     <ZoomDialog />
     <EquationDialog />
     <RemoveBackgroundDialog />
+    <RecordingBar />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}

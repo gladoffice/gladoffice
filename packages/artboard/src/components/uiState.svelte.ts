@@ -37,6 +37,8 @@ class UiState {
   rehearse = $state(false)
   /** the custom show the running show plays (null: every slide) */
   customShow = $state<string | null>(null)
+  /** Insert › Screen Recording under way: how to stop it */
+  recording = $state.raw<{ stop(): void } | null>(null)
   /** presenter view: notes and the next slide here, the slides in an audience window */
   presenter = $state(false)
   /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */

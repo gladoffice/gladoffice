@@ -474,6 +474,13 @@ pptx`.
 
 A `media` element plays a video or an audio clip embedded in the document.
 
+- **Screen Recording** (Insert › Video and audio, where the browser can record the
+  screen): the browser asks what to share (a screen, a window or a tab, with its sound);
+  a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop
+  sharing, inserts the recording as a video (WebM; MP4 in Safari), saved into PowerPoint
+  as that clip. Acceptance: `records what is shared until it stops, as a webm file`,
+  `a screen recording saves as its webm clip and comes back`.
+
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
   speaker icon when there is none), `loop`, `volume` (0 to 1). When it plays in a show

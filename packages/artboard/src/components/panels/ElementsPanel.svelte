@@ -16,7 +16,8 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { Film, Music, Table } from 'lucide'
+  import { Film, MonitorUp, Music, Table } from 'lucide'
+  import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { resolveKind } from '../../export/html/kind'
   import { insertSummaryZoom } from '../dialogs/zoom'
   import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
@@ -70,6 +71,15 @@
     // the input's accept list follows the kind; open it once that has rendered
     queueMicrotask(() => mediaInput?.click())
   }
+  /** Insert › Screen Recording: what the user shares, inserted as a video once stopped */
+  const recordScreen = async () => {
+    const recording = await startScreenRecording().catch(() => null)
+    if (!recording) return
+    ui.recording = recording
+    const file = await recording.done
+    ui.recording = null
+    if (file) await addMedia(file)
+  }
   const addMedia = async (file: File) => {
     const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
     if (el) insertElements([el])
@@ -117,6 +127,18 @@
         {t(label)}
       </button>
     {/each}
+    {#if canRecordScreen()}
+      <button
+        type="button"
+        data-screen-recording
+        disabled={!!ui.recording}
+        onclick={() => void recordScreen()}
+        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40"
+      >
+        <Icon icon={MonitorUp} size={16} />
+        {t('Screen recording')}
+      </button>
+    {/if}
     <input
       bind:this={mediaInput}
       type="file"
