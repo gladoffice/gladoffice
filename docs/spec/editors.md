@@ -94,7 +94,8 @@ provider is configured.
   mutate a document, and a missing id is rejected rather than silently ignored.
   Commands preserve the selection when opening a control and participate in the
   existing document undo history.
-  Browser launchers include Print, Export HTML, Preferences and Keyboard Shortcuts.
+  Browser launchers include Print, Export PDF, Export Pages as Images, Export HTML,
+  Preferences and Keyboard Shortcuts.
   Their File menu entries use the same command definitions as keyboard dispatch in
   both the transitional React UI and Svelte. Print/export require a loaded document;
   preferences and shortcut help remain available without one. Zoom keys preserve
@@ -106,7 +107,10 @@ provider is configured.
   Home Editing is available on Mac as well as other platforms. Compare chooses its
   input with `platform.files.open` and keeps the current document tab active.
   Browser Zotero commands stay hidden until a host supports them. Preview Export PDF
-  opens Print, where the browser can save a PDF.
+  opens Print, where the browser can save a PDF. File › Export PDF and Export Pages as
+  Images write real, paginated PDF and PNG bytes from the preview's pages (mixed paper
+  sizes kept, text real and selectable) and follow
+  [docs-pdf-export.md](docs-pdf-export.md).
 - **Editing and layout.** Tiptap core owns the ProseMirror editor directly, with no
   React bindings. Reuse `docs-core` import/save, schema, comments, revisions, fields,
   tables, numbering, sections and pagination. Preserve page gaps, headers/footers,
