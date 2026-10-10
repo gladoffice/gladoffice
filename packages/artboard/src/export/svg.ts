@@ -23,6 +23,7 @@ import { gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
+import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -409,6 +410,7 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'text') body = textSvg(el, defs, opts.measure)
   else if (el.type === 'group') body = el.children.map((c) => elementSvg(c, defs, opts)).join('')
   else if (el.type === 'table') body = tableSvg(el, defs, opts)
+  else if (el.type === 'chart') body = chartSvgNow(el) ?? ''
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
   const opacity = el.opacity !== undefined && el.opacity < 1 ? ` opacity="${n(el.opacity)}"` : ''
   return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`
@@ -441,6 +443,7 @@ export async function exportSvg(
   opts: SvgOptions = {},
 ): Promise<Blob> {
   const ready = await inlineBlobImages(doc)
+  if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
   // each SVG stands alone: it carries the font files its own text needs
   const page = async (i: number) =>
     pageToSvg(ready, i, { ...opts, fonts: (await collectFonts([ready.pages[i]])).fonts })

@@ -60,6 +60,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
+import { chartData, chartRepresentable } from './chart'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
@@ -767,8 +768,27 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
     case 'table':
       return tableNode(node as TableRenderNode, ctx)
     case 'chart': {
-      // drawn as a picture; compatibility mode keeps the chart's data editable
-      const name = ctx.byId.get(node.sourceId)?.name
+      const src = ctx.byId.get(node.sourceId)
+      const name = src?.name
+      if (src?.type === 'chart' && chartRepresentable(src.chart)) {
+        // an editable chart, redrawn from its data (number formats, axis scales and text
+        // sizes are PowerPoint's defaults until edited)
+        note(ctx, 'chart.redrawn', 'approx', name)
+        const { x, y, w, h } = node.box
+        return {
+          id: uid(),
+          type: 'chart',
+          x: round(x),
+          y: round(y),
+          width: round(w),
+          height: round(h),
+          rotation: round(node.box.rotationDeg),
+          opacity: 1,
+          chart: chartData(src.chart),
+          ...(name ? { name } : {}),
+        }
+      }
+      // otherwise drawn as a picture; compatibility mode keeps the chart's data editable
       note(ctx, 'object.chart', 'approx', name)
       const { x, y, w, h } = node.box
       return createImage({

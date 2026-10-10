@@ -1,0 +1,169 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { Plus, X } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import type { ChartData, ChartElement } from '../../types'
+  import { t } from '../../i18n'
+  import { isPie, resizeChartData } from '../../chart/data'
+  import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
+  import Icon from '../ui/Icon.svelte'
+  import Modal from '../ui/Modal.svelte'
+
+  /**
+   * Edit data (docs/spec/editors.md, Charts): categories down, series across. The grid
+   * edits a copy; Apply writes it back as one undo step.
+   */
+  let { open, onClose, el }: { open: boolean; onClose: () => void; el: ChartElement } = $props()
+
+  let draft = $state<ChartData>({ type: 'column', categories: [], series: [], legend: 'bottom' })
+  $effect(() => {
+    if (open) draft = structuredClone($state.snapshot(el.chart))
+  })
+  const pie = $derived(isPie(draft.type))
+
+  const parse = (text: string): number | null => {
+    const v = text.trim().replace(/\s/g, '')
+    if (!v) return null
+    const n = Number(v.includes('.') ? v.replace(/,/g, '') : v.replace(',', '.'))
+    return Number.isFinite(n) ? n : null
+  }
+  const resize = (rows: number, cols: number) => resizeChartData(draft, rows, cols)
+  const removeRow = (i: number) => {
+    draft.categories.splice(i, 1)
+    for (const s of draft.series) {
+      s.values.splice(i, 1)
+      s.pointColors?.splice(i, 1)
+    }
+  }
+  const apply = () => {
+    const next = $state.snapshot(draft)
+    editor.updateElements([el.id], (e) => {
+      if (e.type === 'chart') e.chart = next
+    })
+    onClose()
+  }
+</script>
+
+<Modal {open} {onClose} title={t('Edit data')} width={640}>
+  <div class="max-h-[60vh] overflow-auto" data-chart-data>
+    <table class="w-full border-collapse text-xs">
+      <thead>
+        <tr>
+          <th class="sticky top-0 bg-surface p-1 text-left font-semibold text-ink-500">
+            {t('Categories')}
+          </th>
+          {#each draft.series as s, j (j)}
+            <th class="sticky top-0 bg-surface p-1">
+              <div class="flex items-center gap-1">
+                <input
+                  class="w-full min-w-16 rounded border border-ink-200 px-1.5 py-1 font-semibold"
+                  aria-label={t('Series name')}
+                  bind:value={s.name}
+                />
+                {#if !pie}
+                  <ColorPickerPopover
+                    label={t('Color')}
+                    value={s.color ?? 'transparent'}
+                    onChange={(c) => {
+                      if (typeof c === 'string') s.color = c
+                    }}
+                  />
+                {/if}
+                {#if draft.series.length > 1}
+                  <button
+                    type="button"
+                    class="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+                    aria-label={t('Delete')}
+                    title={t('Delete')}
+                    onclick={() => draft.series.splice(j, 1)}><Icon icon={X} size={12} /></button
+                  >
+                {/if}
+              </div>
+            </th>
+          {/each}
+          {#if !pie}
+            <th class="sticky top-0 bg-surface p-1">
+              <button
+                type="button"
+                data-add-series
+                class="flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-1 text-brand-600 hover:bg-brand-50"
+                onclick={() => resize(draft.categories.length, draft.series.length + 1)}
+                ><Icon icon={Plus} size={12} />{t('Add series')}</button
+              >
+            </th>
+          {/if}
+        </tr>
+      </thead>
+      <tbody>
+        {#each draft.categories as _, i (i)}
+          <tr>
+            <td class="p-1">
+              <div class="flex items-center gap-1">
+                <input
+                  class="w-full min-w-20 rounded border border-ink-200 px-1.5 py-1"
+                  aria-label={t('Categories')}
+                  bind:value={draft.categories[i]}
+                />
+                {#if pie && draft.series[0]}
+                  {@const first = draft.series[0]}
+                  <ColorPickerPopover
+                    label={t('Color')}
+                    value={first.pointColors?.[i] ?? 'transparent'}
+                    onChange={(c) => {
+                      if (typeof c !== 'string') return
+                      first.pointColors ??= draft.categories.map(() => null)
+                      first.pointColors[i] = c
+                    }}
+                  />
+                {/if}
+              </div>
+            </td>
+            {#each draft.series as s, j (j)}
+              <td class="p-1">
+                <input
+                  class="w-full min-w-14 rounded border border-ink-200 px-1.5 py-1 text-right tabular-nums"
+                  inputmode="decimal"
+                  aria-label="{s.name} · {draft.categories[i]}"
+                  data-value="{i}:{j}"
+                  value={s.values[i] ?? ''}
+                  onchange={(e) => (s.values[i] = parse(e.currentTarget.value))}
+                />
+              </td>
+            {/each}
+            <td class="p-1">
+              {#if draft.categories.length > 1}
+                <button
+                  type="button"
+                  class="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+                  aria-label={t('Delete')}
+                  title={t('Delete')}
+                  onclick={() => removeRow(i)}><Icon icon={X} size={12} /></button
+                >
+              {/if}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    <button
+      type="button"
+      data-add-category
+      class="mt-1 flex items-center gap-1 rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
+      onclick={() => resize(draft.categories.length + 1, draft.series.length)}
+      ><Icon icon={Plus} size={12} />{t('Add category')}</button
+    >
+  </div>
+  <div class="mt-4 flex justify-end gap-2">
+    <button
+      type="button"
+      class="rounded-lg px-3 py-1.5 text-sm text-ink-600 hover:bg-ink-100"
+      onclick={onClose}>{t('Cancel')}</button
+    >
+    <button
+      type="button"
+      data-apply-chart-data
+      class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
+      onclick={apply}>{t('Apply')}</button
+    >
+  </div>
+</Modal>

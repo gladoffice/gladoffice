@@ -1,0 +1,25 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import type { ChartElement } from '../../types'
+  import { chartSvgNow, loadChartRenderer } from '../../chart/render'
+
+  /**
+   * A chart (docs/spec/editors.md, Charts), drawn by the PowerPoint chart layout once it
+   * has loaded; a light frame stands in until then.
+   */
+  let { el }: { el: ChartElement } = $props()
+
+  let ready = $state(false)
+  $effect(() => {
+    void loadChartRenderer().then(() => (ready = true))
+  })
+  // the SVG is sized to the box; the store hands a new chart object on every edit
+  const svg = $derived(ready ? chartSvgNow(el) : null)
+</script>
+
+<div class="oab-chart" style:width="100%" style:height="100%" data-chart>
+  {#if svg}
+    <!-- built from the chart's data by our own SVG writer, which escapes every text -->
+    {@html svg}
+  {/if}
+</div>

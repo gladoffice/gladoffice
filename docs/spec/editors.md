@@ -428,6 +428,64 @@ tables`, `a table is inserted, edited, saved as pptx and reopened`, `table style
 and bands under the cells own fills`, `a styled right-to-left table saves its look as cell
 fills`.
 
+### Charts (new Slides P1, schema 3)
+
+A `chart` element holds its data and options; it is drawn by the same chart layout as
+the PowerPoint renderer, so a chart looks the same in the editor, in exports and after a
+round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
+
+- **Model** (`ChartElement.chart`): `type` (column, bar, line, area, pie, doughnut,
+  scatter, radar), `grouping` for column and bar (clustered, stacked, percent),
+  `categories`, `series` (`{ name, values, color?, pointColors? }`, `null` for a blank
+  value), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
+  `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
+  text `fontFamily` and `color`. Scatter series take the categories as x values.
+- **Drawing:** `@gladoffice/pptx-artboard/chart` maps the data to the engine's `ChartModel`,
+  lays it out with `pptx-render`'s `buildChartNode` and writes SVG. The artboard loads it
+  on demand (the first chart on a page, or an export) and draws a placeholder until then.
+- **Editing:**
+  - Insert › Chart picks a type and adds a chart with sample data.
+  - The chart toolbar: Change chart type, Edit data, chart elements (title, axis titles,
+    legend position, data labels, gridlines), colours (palette; a series' or a point's
+    own colour in Edit data).
+  - Edit data: a grid of categories by series; add and remove rows and columns, rename
+    series and categories, type numbers (blank for none). Changes are one undo step.
+- **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so
+  PowerPoint draws and restyles it; its Edit Data needs an embedded workbook, a later
+  step). Import turns a chart into a chart element when the model covers it: one plot of
+  a supported type, one value axis, single-level categories, no 3-D, no pie-of-pie, no
+  chartex (funnel, sunburst, waterfall …). Anything else stays a picture and keeps the
+  `chart` compatibility-mode reason. An imported chart left unchanged is saved as it
+  was, byte for byte; an edited one is rewritten from the model.
+- **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
+  `chart data edits are one undo step`, `oab keeps charts and drops malformed data`,
+  `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
+pptx`.
+
+### Video and audio (new Slides P1, schema 3)
+
+A `media` element plays a video or an audio clip embedded in the document.
+
+- **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
+  blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
+  speaker icon when there is none), `loop`, `autoplay` (starts with its slide in a
+  show), `volume` (0 to 1).
+- **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
+  wav, ogg). The element shows its poster with a play button: clicking the button plays it
+  in place with the browser's controls; clicking elsewhere selects it. The media
+  toolbar: play, loop, start automatically, volume, and set the poster from the current
+  frame (video).
+- **Show and present:** media plays in the show with the browser's controls; `autoplay`
+  starts it when its slide appears, and it stops when the slide changes.
+- **PPTX:** export embeds the media and its poster (`addMedia`); import turns an embedded
+  `a:videoFile`/`a:audioFile` picture into a media element (bytes from the package,
+  poster from the picture). A linked (external) media file stays a picture and keeps the
+  `media` compatibility-mode reason. Media animations (Play, Pause, Stop) are a later
+  step.
+- **Acceptance:** `media elements keep their bytes and options in oab`,
+  `pptx video and audio import and export as media`, `a video is inserted, played and
+saved as pptx`.
+
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 
 Two fields PowerPoint decks need most, both optional and absent by default

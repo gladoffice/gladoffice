@@ -24,7 +24,10 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
     'padding',
     'borderColor',
     'borderWidth',
+    'look',
   ],
+  // a chart's look lives with its data; copy style carries its opacity only
+  chart: [],
   text: [
     'fontFamily',
     'fontSize',

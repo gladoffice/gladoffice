@@ -322,8 +322,51 @@ export interface TableElement extends ElementBase, TableTextStyle {
   rtl?: boolean
 }
 
+export type ChartType =
+  'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar'
+
+export type ChartPalette = 'office' | 'blue' | 'warm' | 'cool' | 'mono'
+
+export interface ChartSeriesData {
+  name: string
+  /** one per category; null for a blank */
+  values: (number | null)[]
+  color?: string
+  /** a point's own colour (pie wedges, single bars) */
+  pointColors?: (string | null)[]
+}
+
+/** a chart's data and options (docs/spec/editors.md, Charts) */
+export interface ChartData {
+  type: ChartType
+  /** column and bar only */
+  grouping?: 'clustered' | 'stacked' | 'percent'
+  /** the category labels (scatter: the x values) */
+  categories: string[]
+  series: ChartSeriesData[]
+  title?: string
+  legend: 'none' | 'bottom' | 'top' | 'right' | 'left'
+  dataLabels?: boolean
+  gridlines?: boolean
+  axisTitles?: { category?: string; value?: string }
+  palette?: ChartPalette
+  fontFamily?: string
+  color?: string
+}
+
+export interface ChartElement extends ElementBase {
+  type: 'chart'
+  chart: ChartData
+}
+
 export type CanvasElement =
-  TextElement | ImageElement | ShapeElement | LineElement | GroupElement | TableElement
+  | TextElement
+  | ImageElement
+  | ShapeElement
+  | LineElement
+  | GroupElement
+  | TableElement
+  | ChartElement
 
 export type ElementType = CanvasElement['type']
 

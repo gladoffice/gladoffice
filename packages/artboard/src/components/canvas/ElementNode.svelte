@@ -6,6 +6,7 @@
   import LineBody from './LineBody.svelte'
   import ShapeBody from './ShapeBody.svelte'
   import TableBody from './TableBody.svelte'
+  import ChartBody from './ChartBody.svelte'
   import TextBody from './TextBody.svelte'
 
   let { el }: { el: CanvasElement } = $props()
@@ -36,6 +37,8 @@
       <LineBody {el} />
     {:else if el.type === 'table'}
       <TableBody {el} />
+    {:else if el.type === 'chart'}
+      <ChartBody {el} />
     {:else}
       <div style:position="relative" style:width="100%" style:height="100%">
         {#each el.children as child (child.id)}

@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { createTable } from '../../utils/table'
+  import { createChart, CHART_TYPES } from '../../chart/data'
+  import { CHART_TYPE_UI } from '../../chart/types-ui'
+  import type { ChartType } from '../../types'
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -48,6 +51,12 @@
     insertElements([createTable({ rows, cols, width, height, fontSize: Math.round(24 * k) })])
   }
 
+  const addChart = (type: ChartType) => {
+    const { doc } = editor
+    const width = Math.round(Math.min(960 * designScale(), doc.width * 0.7))
+    insertElements([createChart({ type, width, height: Math.round((width * 9) / 16) })])
+  }
+
   /** the grid picker, as PowerPoint's: hover to size the table, click to insert it */
   const GRID = { rows: 6, cols: 8 }
   let hovered = $state<{ rows: number; cols: number } | null>(null)
@@ -67,6 +76,21 @@
 
 <div class="pb-4">
   <IconsSection />
+  {@render sectionLabel(t('Chart'))}
+  <div class="grid grid-cols-4 gap-1 px-3">
+    {#each CHART_TYPES as type (type)}
+      <button
+        type="button"
+        data-insert-chart={type}
+        title={t(CHART_TYPE_UI[type].name)}
+        aria-label={t(CHART_TYPE_UI[type].name)}
+        onclick={() => addChart(type)}
+        class="flex aspect-square items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-brand-50 hover:text-brand-600"
+      >
+        <Icon icon={CHART_TYPE_UI[type].icon} size={22} />
+      </button>
+    {/each}
+  </div>
   {@render sectionLabel(t('Table'))}
   <div class="px-3">
     <button

@@ -25,6 +25,7 @@ import {
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
+  addChart,
   appendRawElements,
   elementSpid,
   insertBlankSlide,
@@ -50,6 +51,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
+import { chartOptions } from './chart'
 import { emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -390,6 +392,17 @@ export async function writeElements(
       if (el.type === 'text') text(slide, el)
       else if (el.type === 'shape') shape(opened, slide, el)
       else if (el.type === 'line') line(slide, el)
+      else if (el.type === 'chart')
+        addChart(
+          opened,
+          index,
+          chartOptions(el.chart, {
+            x: emu(el.x),
+            y: emu(el.y),
+            cx: emu(el.width),
+            cy: emu(el.height),
+          }),
+        )
       else if (el.type === 'table') {
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])

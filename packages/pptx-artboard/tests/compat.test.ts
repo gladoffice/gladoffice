@@ -37,10 +37,14 @@ describe('compatibility mode', () => {
       [
         'chart',
         (o) =>
+          // a combo chart (columns and a line on a second axis) is beyond the chart model
           addChart(o, 0, {
-            kind: 'bar',
+            kind: 'comboBarLine',
             categories: ['A', 'B'],
-            series: [{ name: 'S', values: [1, 2] }],
+            series: [
+              { name: 'S', values: [1, 2] },
+              { name: 'T', values: [30, 40] },
+            ],
             offset: box,
           }),
       ],
@@ -103,7 +107,7 @@ describe('compatibility mode', () => {
   })
 
   it('the E2E chart deck needs compatibility mode', async () => {
-    // fixtures/generated/chart-deck.pptx: a title and a chart; UPDATE_FIXTURES=1 rebuilds it
+    // fixtures/generated/chart-deck.pptx: a title and a combo chart; UPDATE_FIXTURES=1 rebuilds it
     const path = resolve(repo, 'fixtures/generated/chart-deck.pptx')
     if (process.env.UPDATE_FIXTURES) {
       const opened = await openPptx(await createBlankPptx())
@@ -112,10 +116,14 @@ describe('compatibility mode', () => {
         offset: { x: 914400, y: 457200, cx: 9144000, cy: 914400 },
         paragraphs: [{ runs: [{ text: 'Quarterly numbers', fontSize: 40, fontFamily: 'Inter' }] }],
       })
+      // columns and a line on a second axis: beyond the chart model
       addChart(opened, 0, {
-        kind: 'bar',
+        kind: 'comboBarLine',
         categories: ['Q1', 'Q2', 'Q3'],
-        series: [{ name: 'Sales', values: [3, 5, 4] }],
+        series: [
+          { name: 'Sales', values: [3, 5, 4] },
+          { name: 'Margin', values: [12, 18, 15] },
+        ],
         offset: { ...box, y: 1828800 },
       })
       writeFileSync(path, await savePptx(opened))

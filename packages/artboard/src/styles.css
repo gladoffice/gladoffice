@@ -251,6 +251,9 @@
 .gladoffice-artboard .static {
     position: static;
   }
+.gladoffice-artboard .sticky {
+    position: sticky;
+  }
 .gladoffice-artboard .inset-0 {
     inset: 0px;
   }
@@ -265,6 +268,9 @@
   }
 .gladoffice-artboard .-top-1 {
     top: calc(var(--spacing) * -1);
+  }
+.gladoffice-artboard .top-0 {
+    top: 0px;
   }
 .gladoffice-artboard .top-0\.5 {
     top: calc(var(--spacing) * 0.5);
@@ -527,6 +533,9 @@
 .gladoffice-artboard .max-h-56 {
     max-height: calc(var(--spacing) * 56);
   }
+.gladoffice-artboard .max-h-\[60vh\] {
+    max-height: 60vh;
+  }
 .gladoffice-artboard .max-h-\[62\%\] {
     max-height: 62%;
   }
@@ -632,6 +641,12 @@
 .gladoffice-artboard .min-w-14 {
     min-width: calc(var(--spacing) * 14);
   }
+.gladoffice-artboard .min-w-16 {
+    min-width: calc(var(--spacing) * 16);
+  }
+.gladoffice-artboard .min-w-20 {
+    min-width: calc(var(--spacing) * 20);
+  }
 .gladoffice-artboard .min-w-60 {
     min-width: calc(var(--spacing) * 60);
   }
@@ -652,6 +667,9 @@
   }
 .gladoffice-artboard .grow {
     flex-grow: 1;
+  }
+.gladoffice-artboard .border-collapse {
+    border-collapse: collapse;
   }
 .gladoffice-artboard .-translate-x-1\/2 {
     --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
@@ -1129,6 +1147,9 @@
   }
 .gladoffice-artboard .p-1\.5 {
     padding: calc(var(--spacing) * 1.5);
+  }
+.gladoffice-artboard .p-2 {
+    padding: calc(var(--spacing) * 2);
   }
 .gladoffice-artboard .p-2\.5 {
     padding: calc(var(--spacing) * 2.5);
