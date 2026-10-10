@@ -352,7 +352,29 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'group') visit(el.children)
     }
   }
-  for (const page of doc.pages) {
+  if (raw.masters !== undefined) {
+    const masters = Array.isArray(raw.masters) ? (raw.masters as unknown[]) : []
+    const ok = masters.every((m) => {
+      const r = m as Record<string, unknown> | null
+      const page = r?.page as Record<string, unknown> | undefined
+      return (
+        !!r &&
+        typeof r.id === 'string' &&
+        typeof r.name === 'string' &&
+        (r.kind === 'master' || r.kind === 'layout') &&
+        (r.layout === undefined || typeof r.layout === 'string') &&
+        (r.ownBackground === undefined || typeof r.ownBackground === 'boolean') &&
+        !!page &&
+        typeof page.id === 'string' &&
+        (typeof page.background === 'string' ||
+          (typeof page.background === 'object' && page.background !== null)) &&
+        Array.isArray(page.elements) &&
+        (page.elements as unknown[]).every(isValidElement)
+      )
+    })
+    if (!ok || !masters.length) delete raw.masters
+  }
+  for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
     if (
       p.height !== undefined &&

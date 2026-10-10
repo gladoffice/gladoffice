@@ -826,4 +826,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Сохранить как рисунок…',
   'Press {key} to paste': 'Нажмите {key}, чтобы вставить',
+  // ── slide master
+  'Slide Master': 'Образец слайдов',
+  'Close Master View': 'Закрыть режим образца',
+  'Changes reach the slides when you close the view.':
+    'Изменения применятся к слайдам после закрытия режима.',
 } satisfies Record<MessageKey, string>

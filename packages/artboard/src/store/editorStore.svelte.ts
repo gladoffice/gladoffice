@@ -9,6 +9,7 @@ import type {
   CanvasElement,
   Fill,
   GroupElement,
+  MasterPage,
   Page,
   TextElement,
   TextParagraph,
@@ -23,6 +24,7 @@ import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
+import { mastersOf, propagateMasters } from '../masters/masters'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
@@ -128,6 +130,18 @@ class EditorStore {
   future = $state.raw<ArtboardDocument[]>([])
   /** unsaved changes flag for autosave */
   dirty = $state(false)
+  /**
+   * Slide Master view: the document's pages are the master and its layouts while it is
+   * open; this keeps the slides, the history and the masters as they were.
+   */
+  masterView = $state.raw<{
+    slides: Page[]
+    pageIndex: number
+    past: ArtboardDocument[]
+    before: ArtboardDocument
+    /** the master pages as the view opened (made then for a deck that had none) */
+    masters: MasterPage[]
+  } | null>(null)
 
   page = $derived(this.doc.pages[this.pageIndex])
   selectedElements = $derived(
@@ -166,6 +180,7 @@ class EditorStore {
 
   loadDoc(doc: ArtboardDocument) {
     this.#gestureStart = null
+    this.masterView = null
     this.doc = doc
     this.pageIndex = 0
     this.selection = []
@@ -195,6 +210,71 @@ class EditorStore {
 
   markSaved() {
     this.dirty = false
+  }
+
+  // ───────────────────────── Slide Master view
+
+  /** Open Slide Master view: the pages become the master and its layouts. */
+  enterMasterView() {
+    if (this.masterView) return
+    this.#clearModes()
+    const before = this.doc
+    const masters = mastersOf(before)
+    this.masterView = {
+      slides: before.pages,
+      pageIndex: this.pageIndex,
+      past: this.past,
+      before,
+      masters,
+    }
+    this.doc = {
+      ...before,
+      masters,
+      pages: masters.map((m) => ({ ...m.page, name: m.name })),
+    }
+    // the visit is one undo step: history inside it starts empty
+    this.past = []
+    this.future = []
+    this.pageIndex = Math.min(1, this.doc.pages.length - 1)
+    this.selection = []
+  }
+
+  /** the document as it is to be saved: with the slides, even in Slide Master view */
+  get documentNow(): ArtboardDocument {
+    return this.masterView ? this.#closedDoc() : this.doc
+  }
+
+  /** the slides back, the masters as edited, and what the slides inherit applied */
+  #closedDoc(): ArtboardDocument {
+    const view = this.masterView!
+    const merged = produce(this.doc, (d) => {
+      d.masters = (d.masters ?? []).map((m, i) => {
+        const { name: _name, ...page } = d.pages[i] ?? m.page
+        return { ...m, page }
+      })
+      d.pages = view.slides
+    })
+    // a second pass, so the slides are drafts that propagation may change
+    return produce(merged, (d) => propagateMasters(d, view.masters))
+  }
+
+  /** Close Master View: back to the slides, which follow the edited masters. */
+  closeMasterView() {
+    const view = this.masterView
+    if (!view) return
+    this.#clearModes()
+    const closed = this.#closedDoc()
+    // only an edit counts: opening and closing the view leaves the deck as it was
+    const changed =
+      JSON.stringify([closed.pages, closed.masters]) !==
+      JSON.stringify([view.before.pages, view.masters])
+    this.masterView = null
+    this.doc = changed ? closed : view.before
+    this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
+    this.future = []
+    if (changed) this.dirty = true
+    this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
+    this.selection = []
   }
 
   // ───────────────────────── history

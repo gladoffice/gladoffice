@@ -827,4 +827,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Guardar como imagen…',
   'Press {key} to paste': 'Presione {key} para pegar',
+  // ── slide master
+  'Slide Master': 'Patrón de diapositivas',
+  'Close Master View': 'Cerrar vista Patrón',
+  'Changes reach the slides when you close the view.':
+    'Los cambios se aplican a las diapositivas al cerrar la vista.',
 } satisfies Record<MessageKey, string>

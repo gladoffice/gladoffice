@@ -22,6 +22,7 @@
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
+  import MasterViewBar from './components/canvas/MasterViewBar.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
@@ -59,6 +60,12 @@
     if (root) return bindShortcuts(config, root)
   })
 
+  // the show, print and exports work on the slides: leave Slide Master view first
+  $effect(() => {
+    const leaving = ui.presenting || ui.presenter || ui.dialog === 'export' || ui.dialog === 'print'
+    if (leaving && editor.masterView) untrack(() => editor.closeMasterView())
+  })
+
   // Ctrl/⌘+P from the host (the shell, or a key outside the editor): our Print dialog
   $effect(() => {
     const print = (e: Event) => {
@@ -87,12 +94,13 @@
       {#if !narrow.current}<PanelRail />{/if}
       {#if deck && !narrow.current}<PagesBar vertical />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
+        {#if editor.masterView}<MasterViewBar />{/if}
         <div class="min-h-0 flex-1">
           {#if deck && ui.sorter}<SlideSorter />{:else}<CanvasViewport />{/if}
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
-          <NotesPane />
+          {#if !editor.masterView}<NotesPane />{/if}
         {:else if !ui.pagesCollapsed}<PagesBar />{/if}
         <StatusBar />
       </div>

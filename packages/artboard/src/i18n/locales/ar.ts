@@ -820,4 +820,8 @@ export default {
   // ── context menus
   'Save as picture…': 'حفظ كصورة…',
   'Press {key} to paste': 'اضغط {key} للصق',
+  // ── slide master
+  'Slide Master': 'الشريحة الرئيسية',
+  'Close Master View': 'إغلاق العرض الرئيسي',
+  'Changes reach the slides when you close the view.': 'تصل التغييرات إلى الشرائح عند إغلاق العرض.',
 } satisfies Record<MessageKey, string>

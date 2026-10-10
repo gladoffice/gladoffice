@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// Slide Master view (docs/spec/editors.md, Slide Master view).
+import { describe, expect, it } from 'vitest'
+import { layoutElements, layoutsOf } from '../layouts/layouts'
+import type { TextElement } from '../types'
+import { createDocument, createPage, createShape } from '../utils/factory'
+import { layoutOfPage, mastersOf, propagateMasters } from './masters'
+
+function deck() {
+  const doc = createDocument({ width: 1920, height: 1080, name: 'Deck' })
+  doc.kind = 'deck'
+  const layout = layoutsOf(doc).find((l) => l.id === 'title-content')!
+  doc.pages = [0, 1].map(() => {
+    const page = createPage()
+    page.layout = layout.id
+    page.elements = layoutElements(layout)
+    ;(page.elements[0] as TextElement).text = 'Kept title'
+    return page
+  })
+  doc.masters = mastersOf(doc)
+  return doc
+}
+
+describe('closing master view moves placeholders and replaces background graphics on the slides', () => {
+  it('a deck gets a master and a page per layout, with prompts', () => {
+    const doc = deck()
+    expect(doc.masters!.map((m) => m.kind)).toEqual([
+      'master',
+      ...layoutsOf(doc).map(() => 'layout'),
+    ])
+    const tc = doc.masters!.find((m) => m.layout === 'title-content')!
+    expect((tc.page.elements[0] as TextElement).text).toBe('Click to add title')
+    expect(layoutOfPage(tc)).toEqual(layoutsOf(doc).find((l) => l.id === 'title-content'))
+  })
+
+  it('a moved title, a logo on the master and a new background reach the slides', () => {
+    const doc = deck()
+    const before = structuredClone(doc.masters!)
+    const master = doc.masters!.find((m) => m.kind === 'master')!
+    master.page.elements.push(createShape({ id: 'logo', x: 1700, y: 20, width: 100, height: 100 }))
+    master.page.background = '#003366'
+    const tc = doc.masters!.find((m) => m.layout === 'title-content')!
+    const title = tc.page.elements.find((e) => (e as TextElement).placeholder === 'title')!
+    title.y = 500
+    // one slide hid its background graphics before
+    doc.pages[1]!.elements.unshift({ ...createShape({}), master: true, hidden: true, locked: true })
+
+    propagateMasters(doc, before)
+    for (const page of doc.pages) {
+      expect(page.background).toBe('#003366')
+      const logo = page.elements.filter((e) => e.master)
+      expect(logo).toHaveLength(1)
+      expect(logo[0]).toMatchObject({ x: 1700, locked: true, master: true })
+      expect(logo[0]!.id).not.toBe('logo')
+      const t = page.elements.find((e) => (e as TextElement).placeholder === 'title') as TextElement
+      expect(t).toMatchObject({ y: 500, text: 'Kept title' })
+    }
+    expect(doc.pages[0]!.elements[0]!.hidden).toBeUndefined()
+    expect(doc.pages[1]!.elements[0]!.hidden).toBe(true)
+    expect(doc.layouts!.find((l) => l.id === 'title-content')!.placeholders[0]!.y).toBe(500)
+  })
+
+  it('nothing changed: slides stay exactly as they were', () => {
+    const doc = deck()
+    doc.pages[0]!.elements.unshift({
+      ...createShape({ id: 'own-copy' }),
+      master: true,
+      locked: true,
+    })
+    doc.pages[0]!.background = '#123456'
+    const was = structuredClone(doc.pages)
+    propagateMasters(doc, structuredClone(doc.masters!))
+    expect(doc.pages).toEqual(was)
+  })
+})
+
+describe('the Slide Master view in the editor', () => {
+  it('opens on the masters, saves the slides, and closes as one undo step', async () => {
+    const { editor } = await import('../store/editorStore.svelte')
+    const { parseOab, serializeDoc } = await import('../export/oab')
+    const doc = deck()
+    delete doc.masters
+    editor.loadDoc(doc)
+    editor.enterMasterView()
+    expect(editor.doc.pages.map((p) => p.name)).toContain('Title and Content')
+    // saving in the view writes the slides
+    expect(editor.documentNow.pages).toHaveLength(2)
+
+    const index = editor.doc.pages.findIndex((p) => p.name === 'Title and Content')
+    editor.setPageIndex(index)
+    const title = editor.page.elements.find((e) => (e as TextElement).placeholder === 'title')!
+    editor.updateElements([title.id], { y: 640 })
+    editor.closeMasterView()
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[0]!.elements[0]).toMatchObject({ y: 640, text: 'Kept title' })
+    expect(editor.doc.masters).toHaveLength(8)
+    // the masters survive a save and a reload
+    expect(parseOab(serializeDoc(editor.doc)).masters).toHaveLength(8)
+    editor.undo()
+    expect(editor.doc.pages[0]!.elements[0]!.y).not.toBe(640)
+    expect(editor.doc.masters).toBeUndefined()
+  })
+})

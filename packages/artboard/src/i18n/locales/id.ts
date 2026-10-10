@@ -823,4 +823,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Simpan sebagai Gambar…',
   'Press {key} to paste': 'Tekan {key} untuk menempel',
+  // ── slide master
+  'Slide Master': 'Master Slide',
+  'Close Master View': 'Tutup Tampilan Master',
+  'Changes reach the slides when you close the view.':
+    'Perubahan diterapkan ke slide saat Anda menutup tampilan ini.',
 } satisfies Record<MessageKey, string>

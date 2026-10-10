@@ -825,4 +825,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Enregistrer en tant qu’image…',
   'Press {key} to paste': 'Appuyez sur {key} pour coller',
+  // ── slide master
+  'Slide Master': 'Masque des diapositives',
+  'Close Master View': 'Fermer le mode Masque',
+  'Changes reach the slides when you close the view.':
+    'Les modifications sont appliquées aux diapositives à la fermeture du mode.',
 } satisfies Record<MessageKey, string>

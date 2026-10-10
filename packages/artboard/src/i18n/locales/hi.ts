@@ -824,4 +824,9 @@ export default {
   // ── context menus
   'Save as picture…': 'चित्र के रूप में सहेजें…',
   'Press {key} to paste': 'पेस्ट करने के लिए {key} दबाएँ',
+  // ── slide master
+  'Slide Master': 'स्लाइड मास्टर',
+  'Close Master View': 'मास्टर दृश्य बंद करें',
+  'Changes reach the slides when you close the view.':
+    'दृश्य बंद करने पर परिवर्तन स्लाइड पर लागू हो जाते हैं।',
 } satisfies Record<MessageKey, string>

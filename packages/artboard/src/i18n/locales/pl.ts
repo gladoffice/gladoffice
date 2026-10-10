@@ -826,4 +826,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Zapisz jako obraz…',
   'Press {key} to paste': 'Naciśnij {key}, aby wkleić',
+  // ── slide master
+  'Slide Master': 'Wzorzec slajdów',
+  'Close Master View': 'Zamknij widok wzorca',
+  'Changes reach the slides when you close the view.':
+    'Zmiany zostaną zastosowane w slajdach po zamknięciu widoku.',
 } satisfies Record<MessageKey, string>
