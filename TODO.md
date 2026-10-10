@@ -260,3 +260,30 @@
 ## 历史
 
 `legacy-web-v0` 之前的工作（导入 Dot 的交接资料、Ubuntu 本机验证、React 版界面改进、21 种语言）见 `git log legacy-web-v0` 和 `handoff/evidence/ubuntu-local-20261008/README.md`。
+
+## Dot PowerPoint adapter handoff (2026-10-10)
+
+This standalone task uses `dot/base` at
+`b41722ef78a882bb0f9b3e95d14ce741773ac188`; integration is `dot/slides-pptx`.
+It does not apply earlier GladOffice deltas. See `STATUS.md` for exact validation and
+branch heads. Remaining integration owned by the new Slides UI maintainer:
+
+- Picture rendering: apply `recolorFilter(image.recolor)` with a unique SVG filter
+  identifier and attach it to the rendered image. The adapter's effects round-trip;
+  parity row 209 remains partial until renderer integration is verified.
+- Embedded fonts: register returned `importPptx(...).fonts` with the self-hosted
+  font-face lifecycle and correct family/bold/italic matching, then release resources
+  when documents close. Decoded EOT/XOR/MTX faces alone do not prove rendering parity;
+  row 48 remains partial. Unsupported font collections/EUDC merging and non-v3 MTX
+  remain outside the decoder's supported subset; decompression has a 32 MiB limit.
+- Existing product issue, not an environment failure: `.oab` `sanitizeTable` in
+  `packages/artboard/src/export/oab.ts` discards uniform cell run formatting promoted
+  to its temporary paragraph holder. Re-express sanitized runs against the table base
+  or retain cleaned explicit run overrides. This file is outside the authorized task
+  scope. The table-style suite records the exact expected failure separately from
+  normal adapter acceptance; remove the expected-failure marker when the owner fixes
+  the sanitizer and confirms the now-normal assertion passes.
+- On the user's machine after integration: open representative recolored images,
+  embedded-font decks, custom/built-in styled tables, and looping/autoplay audio/video
+  in desktop PowerPoint. Compare rendering and playback with the source. Cloud checks
+  exercise adapter behavior and actual OOXML schema validation, not desktop playback.
