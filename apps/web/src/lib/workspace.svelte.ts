@@ -521,7 +521,7 @@ function connect(tab: Tab): void {
       type: 'initialize',
       kind: tab.kind,
       file: tab.file,
-      theme: theme.choice,
+      theme: theme.effective,
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),

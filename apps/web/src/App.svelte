@@ -28,8 +28,10 @@
     document.title = tab ? `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice` : t('pageTitle')
   })
   // Editors follow the shell live; untrack keeps a new tab from re-sending to the others.
+  // They get the theme in effect, not 'system': a cross-origin isolated frame cannot be
+  // trusted to see the system setting (Firefox), and the shell already tracks it.
   $effect(() => {
-    const message = { type: 'theme', theme: theme.choice } as const
+    const message = { type: 'theme', theme: theme.effective } as const
     untrack(() => broadcast(message))
   })
   $effect(() => {

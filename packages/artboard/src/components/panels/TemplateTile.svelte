@@ -6,15 +6,20 @@
   import { inlineTemplateImages } from '../../utils/inlineImages'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { getEditorConfig } from '../config'
-  import { inView } from '../inView'
+  import { nearView } from '../inView'
   import { toast } from '../overlays.svelte'
   import { cachedTemplate, chooseAndApply, fetchTemplate } from './templates'
 
-  /** A template in the panel: palette placeholder until scrolled into view, then a live render. */
+  /**
+   * A template in the panel: its palette as a placeholder, a live render of its first page
+   * while it is near the screen. Scrolled far away it goes back to the placeholder (the
+   * template stays cached), so a long scroll does not pile up hundreds of live pages.
+   */
   let { meta }: { meta: TemplateMeta } = $props()
 
   const loadTemplate = getEditorConfig().templates?.load
   let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id)))
+  let near = $state(false)
   const loc = $derived(localized(meta, locale.current))
   const placeholder = $derived(
     meta.palette.length >= 2
@@ -43,7 +48,13 @@
 </script>
 
 <button
-  {@attach inView(load, { rootMargin: '160px' })}
+  {@attach nearView(
+    (n) => {
+      near = n
+      if (n) load()
+    },
+    { rootMargin: '400px' },
+  )}
   type="button"
   title={loc.description ?? loc.name}
   onclick={() => void use()}
@@ -54,7 +65,7 @@
     style:aspect-ratio="{meta.width} / {meta.height}"
     style:max-height="220px"
   >
-    {#if template}
+    {#if template && near}
       <PageThumbnail
         page={template.pages[0]}
         width={template.width}

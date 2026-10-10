@@ -61,6 +61,14 @@
     items.slice(start, Math.min(items.length, start + Math.ceil(LIST_HEIGHT / ROW_HEIGHT) + 8)),
   )
 
+  // the rows on screen preview their faces once scrolling rests, not every row passed on
+  // the way (each is a download and a stylesheet change)
+  $effect(() => {
+    const families = visible.map((f) => f.f)
+    const timer = setTimeout(() => families.forEach(ensurePreviewFont), 150)
+    return () => clearTimeout(timer)
+  })
+
   /** filters start the list over from the top */
   const filter = (apply: () => void) => {
     apply()
@@ -147,7 +155,6 @@
         {@const cjk = supportsCjk(f)}
         <button
           type="button"
-          {@attach () => ensurePreviewFont(f.f)}
           onclick={() => {
             void ensureFont(f.f)
             onPick(f.f)

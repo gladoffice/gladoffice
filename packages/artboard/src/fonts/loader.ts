@@ -60,13 +60,39 @@ async function load(family: string): Promise<void> {
       })
       .join('\n')
   } else rules = await officeFaceRules(family)
-  if (!rules) return
-  if (!sheet?.isConnected) {
-    sheet = document.createElement('style')
-    sheet.dataset.gladofficeArtboardFonts = ''
-    document.head.appendChild(sheet)
+  if (rules) await addRules(rules)
+}
+
+/**
+ * Rules that arrive together go into the stylesheet in one change per frame: every change
+ * makes the page recompute its styles, and a scrolled font list loads many families.
+ */
+let pending: { rules: string[]; done: Promise<void> } | null = null
+function addRules(rules: string): Promise<void> {
+  if (pending) {
+    pending.rules.push(rules)
+    return pending.done
   }
-  sheet.append(`${rules}\n`)
+  const batch: { rules: string[]; done: Promise<void> } = {
+    rules: [rules],
+    done: Promise.resolve(),
+  }
+  batch.done = new Promise((resolve) => {
+    const flush = () => {
+      pending = null
+      if (!sheet?.isConnected) {
+        sheet = document.createElement('style')
+        sheet.dataset.gladofficeArtboardFonts = ''
+        document.head.appendChild(sheet)
+      }
+      sheet.append(`${batch.rules.join('\n')}\n`)
+      resolve()
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush)
+    else queueMicrotask(flush)
+  })
+  pending = batch
+  return batch.done
 }
 
 /**
