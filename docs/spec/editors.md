@@ -551,7 +551,12 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       Slides anyway**;
     - the new Slides with approximated or lost items: "Imported from PowerPoint: N
       things look different." with **Details** (the report grouped by kind, with slide
-      numbers), **Open in compatibility mode** and a close button.
+      numbers), **Open in compatibility mode** and a close button. Details also name the
+      fonts the deck uses that the app has no face for ("Fonts shown in a similar font":
+      PowerPoint's missing-font notice); Office fonts with a metric-compatible face
+      (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
+      not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
+lacks are named` (e2e/web/slides-import.spec.ts).
     - Switching reopens the file from its bytes in the same place in the tab bar;
       unsaved changes are confirmed first.
   - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx` **onto the original

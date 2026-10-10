@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  canConvert,
+  convert,
+  ConverterUnavailableError,
+  moduleFor,
+  resetConverter,
+  type Runner,
+} from '../src'
+
+afterEach(() => {
+  resetConverter()
+  vi.unstubAllGlobals()
+})
+
+const manifest = (modules: Record<string, string>) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ modules }), { status: 200 })),
+  )
+
+describe('office format conversion', () => {
+  it('routes each pair to the LibreOffice module of its family', () => {
+    expect(moduleFor('doc', 'docx')).toBe('writer')
+    expect(moduleFor('rtf', 'docx')).toBe('writer')
+    expect(moduleFor('pptx', 'ppt')).toBe('impress')
+    expect(moduleFor('ods', 'xlsx')).toBe('calc')
+    expect(canConvert('doc', 'xlsx')).toBe(false)
+    expect(canConvert('docx', 'docx')).toBe(false)
+  })
+
+  it('is unavailable until the modules are deployed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 404 })),
+    )
+    const error = await convert(
+      new Uint8Array(),
+      'doc',
+      'docx',
+      {},
+      {
+        base: 'https://gladoffice.org/',
+        isolated: true,
+      },
+    ).catch((e) => e)
+    expect(error).toBeInstanceOf(ConverterUnavailableError)
+    expect(error.reason).toBe('not-deployed')
+  })
+
+  it('needs a cross-origin isolated page for the threaded build', async () => {
+    manifest({ writer: 'convert/writer/' })
+    const error = await convert(
+      new Uint8Array(),
+      'doc',
+      'docx',
+      {},
+      {
+        base: 'https://gladoffice.org/',
+        isolated: false,
+      },
+    ).catch((e) => e)
+    expect(error.reason).toBe('not-isolated')
+  })
+
+  it('runs the module with the target format filter', async () => {
+    manifest({ impress: 'convert/impress/' })
+    const run = vi.fn<Runner['run']>(async (_m, _b, job) => ({
+      bytes: job.bytes,
+      format: job.to,
+      warnings: [],
+    }))
+    const result = await convert(
+      new Uint8Array([1]),
+      'ppt',
+      'pptx',
+      {},
+      {
+        base: 'https://gladoffice.org/',
+        isolated: true,
+        runner: { run },
+      },
+    )
+    expect(result.format).toBe('pptx')
+    expect(run).toHaveBeenCalledWith(
+      'impress',
+      'https://gladoffice.org/convert/impress/',
+      expect.objectContaining({
+        from: 'ppt',
+        to: 'pptx',
+        filter: 'Impress MS PowerPoint 2007 XML',
+      }),
+      {},
+    )
+  })
+})

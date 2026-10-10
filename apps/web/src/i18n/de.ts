@@ -193,6 +193,7 @@ export default {
   importShapes: 'Formen, Füllungen und Effekte',
   importLines: 'Linien und Verbinder',
   importPictures: 'Bilder',
+  importFonts: 'Mit ähnlicher Schrift dargestellte Schriftarten',
   importTables: 'Tabellen (teils vereinfachte Zellformatierung)',
   importCharts: 'Diagramme (aus ihren Daten neu gezeichnet, mit Standardformatierung)',
   importAnimations: 'Animationen',

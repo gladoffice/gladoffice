@@ -188,6 +188,7 @@ export default {
   importShapes: '図形、塗りつぶし、効果',
   importLines: '線とコネクタ',
   importPictures: '画像',
+  importFonts: '似たフォントで表示されるフォント',
   importTables: '表（セルの書式の一部を簡略化）',
   importCharts: 'グラフ（データから再描画、既定のスタイル）',
   importAnimations: 'アニメーション',

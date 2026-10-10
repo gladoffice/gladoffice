@@ -187,6 +187,7 @@ export default {
   importShapes: '도형, 채우기 및 효과',
   importLines: '선 및 커넥터',
   importPictures: '그림',
+  importFonts: '유사한 글꼴로 표시된 글꼴',
   importTables: '표(일부 셀 서식 단순화)',
   importCharts: '차트(데이터로 다시 그림, 기본 스타일 적용)',
   importAnimations: '애니메이션',

@@ -175,6 +175,7 @@ export default {
   importShapes: '形状、填充和效果',
   importLines: '线条和连接线',
   importPictures: '图片',
+  importFonts: '字体以相近字体显示',
   importTables: '表格（部分单元格格式已简化）',
   importCharts: '图表（根据数据重新绘制，使用默认样式）',
   importAnimations: '动画',

@@ -181,6 +181,7 @@ export default {
   importShapes: 'الأشكال والتعبئة والتأثيرات',
   importLines: 'الخطوط والموصلات',
   importPictures: 'الصور',
+  importFonts: 'الخطوط المعروضة بخط مشابه',
   importTables: 'الجداول (تم تبسيط بعض تنسيقات الخلايا)',
   importCharts: 'المخططات (أُعيد رسمها من بياناتها، بالتنسيق الافتراضي)',
   importAnimations: 'الرسوم المتحركة',

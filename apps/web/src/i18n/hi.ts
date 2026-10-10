@@ -184,6 +184,7 @@ export default {
   importShapes: 'आकृतियाँ, भराव और प्रभाव',
   importLines: 'रेखाएँ और कनेक्टर',
   importPictures: 'चित्र',
+  importFonts: 'फ़ॉन्ट जो मिलते-जुलते फ़ॉन्ट में दिखाए गए',
   importTables: 'तालिकाएँ (कुछ सेल फ़ॉर्मैटिंग सरल की गई)',
   importCharts: 'चार्ट (अपने डेटा से दोबारा बनाए गए, डिफ़ॉल्ट शैली के साथ)',
   importAnimations: 'एनिमेशन',

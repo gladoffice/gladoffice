@@ -188,6 +188,7 @@ export default {
   importShapes: 'Forme, riempimenti ed effetti',
   importLines: 'Linee e connettori',
   importPictures: 'Immagini',
+  importFonts: 'Caratteri mostrati con un carattere simile',
   importTables: 'Tabelle (parte della formattazione delle celle semplificata)',
   importCharts: 'Grafici (ridisegnati dai loro dati, con stile predefinito)',
   importAnimations: 'Animazioni',

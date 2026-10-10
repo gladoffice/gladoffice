@@ -191,6 +191,7 @@ export const en = {
   importShapes: 'Shapes, fills and effects',
   importLines: 'Lines and connectors',
   importPictures: 'Pictures',
+  importFonts: 'Fonts shown in a similar font',
   importTables: 'Tables (some cell formatting simplified)',
   importCharts: 'Charts (redrawn from their data, with default styling)',
   importAnimations: 'Animations',

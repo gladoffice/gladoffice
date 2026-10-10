@@ -4,6 +4,7 @@
 // lines, groups (flattened), links, entrance animations, transitions and speaker
 // notes. Anything it cannot write is named in the notice.
 import {
+  ADJUSTABLE,
   connectorEnds,
   cropGeometry,
   effectsOf,
@@ -210,7 +211,7 @@ const DASH = { solid: undefined, dashed: 'dash', dotted: 'sysDot', 'dash-dot': '
 const PRESETS: Record<
   string,
   {
-    kind: 'rect' | 'ellipse' | 'triangle' | 'rtTriangle' | 'diamond' | 'roundRect'
+    kind: string
     adjustments?: Record<string, number>
   }
 > = {
@@ -282,8 +283,14 @@ async function shape(
   el: ShapeElement,
   load: LoadImage,
 ): Promise<boolean> {
-  // a shape with its own path is always a freeform
-  const preset = el.path ? undefined : PRESETS[el.shapeId]
+  // a shape with its own path is always a freeform; one with yellow-handle values is
+  // PowerPoint's preset with them
+  const adjustable = !el.path && el.adjust ? ADJUSTABLE[el.shapeId] : undefined
+  const preset = el.path
+    ? undefined
+    : adjustable
+      ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...el.adjust } }
+      : PRESETS[el.shapeId]
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha

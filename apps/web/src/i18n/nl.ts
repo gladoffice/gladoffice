@@ -189,6 +189,7 @@ export default {
   importShapes: 'Vormen, opvullingen en effecten',
   importLines: 'Lijnen en verbindingslijnen',
   importPictures: 'Afbeeldingen',
+  importFonts: 'Lettertypen weergegeven met een vergelijkbaar lettertype',
   importTables: 'Tabellen (deel van de celopmaak vereenvoudigd)',
   importCharts: 'Grafieken (opnieuw getekend op basis van hun gegevens, met standaardstijl)',
   importAnimations: 'Animaties',
