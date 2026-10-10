@@ -4,7 +4,6 @@
 import {
   animClassOf,
   getSlideAnimations,
-  getSlideTransition,
   elementSpid,
   isMediaEffect,
   type OpenedPptx,
@@ -105,13 +104,12 @@ export function compatReasons(opened: OpenedPptx): CompatReason[] {
     if (
       getSlideAnimations(slide).some(
         (a) =>
-          // entrance, emphasis and exit effects are the new Slides' own; playing an
-          // embedded clip the browser plays is a Play animation
-          (animClassOf(a.effect) === 'media' && !playsClip(slide, a)) || a.paragraph != null,
+          // entrance, emphasis and exit effects (paragraph builds too) are the new
+          // Slides' own; playing an embedded clip the browser plays is a Play animation
+          animClassOf(a.effect) === 'media' && !playsClip(slide, a),
       )
     )
       add('animation', index)
-    if (getSlideTransition(slide) === 'morph') add('morph', index)
   })
   return out
 }

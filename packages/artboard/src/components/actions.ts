@@ -65,9 +65,15 @@ function placeNew<T extends CanvasElement>(els: T[]): T[] {
   return els
 }
 
+/** a new shape in the document's default look (Set as Default Shape) */
+export function withDefaultShape<T extends CanvasElement>(el: T): T {
+  const look = editor.doc.defaultShape
+  return el.type === 'shape' && look ? { ...el, ...structuredClone(look) } : el
+}
+
 /** Add elements at a sensible spot; text can open straight into editing. */
 export function insertElements(els: CanvasElement[], opts: { edit?: boolean } = {}) {
-  editor.addElements(placeNew(els))
+  editor.addElements(placeNew(els.map(withDefaultShape)))
   if (opts.edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
@@ -99,4 +105,31 @@ export function deletePageWithUndo(index: number) {
   toast(t('Page deleted'), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
   })
+}
+
+/** Format Background from a menu: the page toolbar's own popover (nothing selected) */
+export function clickFormatBackground() {
+  document.querySelector<HTMLElement>('[data-format-background]')?.click()
+}
+
+/** Change Background Picture: a picture file, stretched over the current page */
+export function pickBackgroundPicture() {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml'
+  input.onchange = () => {
+    const file = input.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const image = editor.page.backgroundImage
+      editor.setPageBackgroundImage({
+        src: reader.result as string,
+        mode: 'stretch',
+        ...(image?.transparency ? { transparency: image.transparency } : {}),
+      })
+    }
+    reader.readAsDataURL(file)
+  }
+  input.click()
 }

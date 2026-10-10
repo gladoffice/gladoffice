@@ -59,11 +59,18 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
       else if (ui.pen) ui.pen = null
       else if (editor.editingTextId) editor.stopTextEdit()
       else if (editor.croppingId) editor.stopCrop()
+      else if (editor.pointsId) editor.stopEditPoints()
       else editor.clearSelection()
       return
     }
 
     if (isTypingTarget(e.target)) return
+
+    if (e.key === 'Enter' && editor.pointsId) {
+      e.preventDefault()
+      editor.stopEditPoints()
+      return
+    }
 
     // ── palettes & modes
     if (mod && e.key.toLowerCase() === 'k') {

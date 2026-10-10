@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createPage, type TransitionEffect } from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx } from '../src/index'
+import { compatReasons, exportPptx, importPptx } from '../src/index'
 
 describe('transitions round-trip through PowerPoint', () => {
   it('circle, cover, uncover, dissolve and random come back as themselves', async () => {
@@ -55,5 +55,25 @@ describe('sections', () => {
       ['Intro', 0],
       ['Results', 1],
     ])
+  })
+})
+
+describe('Morph', () => {
+  it('morph round-trips through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Morph' })
+    doc.pages = [createPage(), { ...createPage(), transition: { effect: 'morph', duration: 1500 } }]
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const opened = await openPptx(bytes)
+    const xml = opened.deck.slides[1]!.bodySuffix
+    // PowerPoint's own namespace for p159
+    expect(xml).toContain(
+      'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
+    )
+    expect(xml).toContain('<p159:morph option="byObject"/>')
+    expect(xml).toContain('p14:dur="1500"')
+    expect(compatReasons(opened)).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    expect(back.pages[1]!.transition).toEqual({ effect: 'morph', duration: 1500 })
   })
 })

@@ -18,13 +18,16 @@
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { alignText, indentText, toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu, openTextMenu } from './contextMenu'
+  import { withDefaultShape } from '../actions'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { shapeSize } from '../actions'
   import { clickedBox, drawnBox } from './drawShape'
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
   import CropOverlay from './CropOverlay.svelte'
+  import PointsOverlay from './PointsOverlay.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
+  import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
@@ -281,6 +284,7 @@
           editor.doc.width,
           pageHeight(editor.doc, pg),
           new Set(ids),
+          ui.guides ? editor.doc.guides : [],
         )
       },
       onMove: (dx, dy, ev) => {
@@ -360,7 +364,7 @@
         const box = moved
           ? drawnBox(start, toPagePoint(ev.clientX, ev.clientY), ev.shiftKey)
           : clickedBox(start, shapeSize())
-        editor.addElements([createShape({ shapeId, ...box })])
+        editor.addElements([withDefaultShape(createShape({ shapeId, ...box }))])
       },
     })
   }
@@ -530,6 +534,10 @@
       editor.stopCrop()
       return
     }
+    if (editor.pointsId) {
+      editor.stopEditPoints()
+      if (raw === null) return
+    }
 
     if (!raw) {
       // on touch screens one finger on empty space pans, like every mobile canvas
@@ -576,6 +584,10 @@
       const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
       const [row, col] = (at ?? '0:0').split(':').map(Number)
       editor.startTextEdit(cellId(el.id, row!, col!))
+    } else if (el.type === 'image' && el.equation !== undefined) {
+      // an equation edits its formula
+      editor.select([el.id])
+      ui.dialog = 'equation'
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
     else if (el.type === 'group' && topLevelAncestorId(editor.page, raw) === el.id) {
@@ -616,7 +628,9 @@
         const data = JSON.parse(payload)
         if (data.kind === 'shape') {
           editor.addElements([
-            createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+            withDefaultShape(
+              createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
+            ),
           ])
         } else if (data.kind === 'text') {
           editor.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
@@ -771,6 +785,7 @@
       />
     </div>
     <GridAndRuler height={currentHeight} />
+    <GuidesLayer height={currentHeight} />
     <CommentBadges />
     {#if page.elements.length === 0}
       <div
@@ -833,6 +848,7 @@
 
   <SelectionLayer {toPagePoint} />
   <CropOverlay />
+  <PointsOverlay />
   <PlaceholderUpload />
 
   {#if inking}

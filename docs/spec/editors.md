@@ -486,6 +486,13 @@ pptx`.
 
 A `media` element plays a video or an audio clip embedded in the document.
 
+- **Screen Recording** (Insert › Video and audio, where the browser can record the
+  screen): the browser asks what to share (a screen, a window or a tab, with its sound);
+  a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop
+  sharing, inserts the recording as a video (WebM; MP4 in Safari), saved into PowerPoint
+  as that clip. Acceptance: `records what is shared until it stops, as a webm file`,
+  `a screen recording saves as its webm clip and comes back`.
+
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
   speaker icon when there is none), `loop`, `volume` (0 to 1). When it plays in a show
@@ -595,11 +602,16 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 
 ### Slides rail and views (new Slides P2)
 
-- **Cut, copy and paste slides:** the rail's right-click menu (Cut, Copy, Paste, Paste as
-  picture, Duplicate, Hide or Show, Delete) and Ctrl/⌘+C, X, V with the rail focused. A
+- **Cut, copy and paste slides:** the rail's right-click menu, PowerPoint's: Cut, Copy,
+  the three paste options (Paste, Paste: keep source formatting, Paste as picture); New
+  Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
+  Background (the page toolbar's popover), Change Background Picture (a picture file,
+  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
-  pastes into another deck, scaled to that deck's size with new ids (Keep Source
-  Formatting); Paste as picture puts the slide's image on the current slide.
+  pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
+  uses the destination theme: the pasted slide takes the background, background picture
+  and master graphics of the slide it lands after; Keep Source Formatting keeps its own;
+  Paste as picture puts the slide's image on the current slide.
 - **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
   extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
   chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
@@ -619,8 +631,18 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 - **Ruler and Gridlines:** from the slide background's menu: rulers in inches (zero at
   the slide's centre) along the top and the left, and a half-inch grid over the slide;
   neither prints nor exports.
+- **Guides:** `ArtboardDocument.guides` (`orient` `v` or `h`, `pos` in page px), shown
+  from the slide background's menu; showing them in a deck without guides adds
+  PowerPoint's two centre guides (one undo step). Drag a guide to move it (its distance
+  from the centre in inches shows meanwhile), drag it off the slide to remove it; Add
+  Vertical Guide and Add Horizontal Guide put one more at the centre. Moving elements
+  snap to shown guides. Guides never print or export. PowerPoint: `viewProps.xml`
+  `p:guideLst` (`pos` in 1/8 pt: 4 per page px); a deck whose view has none takes
+  presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
+  changed.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
-slides`.
+slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
+was`, `the thumbnail menu follows PowerPoint's`.
 
 ### Bullets and numbering (new Slides P3)
 
@@ -725,15 +747,32 @@ the slides` (E2E).
 ### Context menus (new Slides P2)
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
-  Text, Change Shape, Crop and Replace Picture, table commands); Group or Ungroup; the
-  four order commands; Link; Save as Picture (the selection alone, cropped, as a PNG
-  through the host's save); Flip; Center; then Copy and Paste Style, Duplicate, Lock and
-  Delete.
+  Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
+  commands; Save as Picture (the selection alone, cropped, as a PNG through the host's
+  save); Link; Replace and Crop Picture; Set as Default Shape; Size and Position (the
+  toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
+  Comment; then Copy and Paste Style, Duplicate, Lock and Delete.
+- **Edit Points (shapes):** the shape's outline becomes its own path
+  (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
+  curves) with a handle on every vertex. Dragging a vertex moves it with the curve
+  handles that touch it (a closed outline's start and end move together); Esc, Enter or
+  a click elsewhere ends, one undo step. PowerPoint: the path saves as custom geometry.
+- **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
+  outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
+  `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;
+  a deck whose default did not change keeps its theme part as it was.
+- **Slide background:** Paste, Select All; Ruler, Gridlines and Guides (Add Vertical and
+  Add Horizontal Guide while guides show); New Slide, Layout, Reset Slide, Duplicate and
+  Delete; Format Background; New Comment; then Resize, Present and All Commands.
 - **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
   Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
   selection. Paste reads the clipboard; where the browser refuses, a toast names the
   paste key.
-- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
+- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E),
+  `edit points moves a vertex with its curve handles`, `edit points saves as custom
+geometry`, `set as default shape styles the shapes inserted after it`, `the default
+shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,
+  `guides round-trip through PowerPoint`, `guides drag, snap and drag off` (E2E).
 
 ### Picture and texture fill (new Slides P3)
 
@@ -903,6 +942,119 @@ on its own`.
   import and export as paths, so they no longer send a deck to compatibility mode.
 - **Acceptance:** `a motion path plays along its path and stays at its end`,
   `motion paths round-trip through PowerPoint`.
+
+### By Paragraph builds (new Slides P3)
+
+- **Model:** `ElementAnimation.byParagraph` on a text box's effect: PowerPoint's Effect
+  Options › Sequence › By Paragraph (first-level paragraphs; levels are not grouped).
+- **Animate panel:** Sequence (As one object, By paragraph) for an effect of a text box
+  with more than one paragraph (not media commands or motion paths).
+- **Playing:** each non-empty paragraph plays the effect in turn. On click: the first
+  paragraph with the effect's click, every other one on a click of its own after that
+  click's group. With the page: one after the other, after the page's other effects.
+  The text renders one block per paragraph (`data-para-index`) so the show and the
+  exported HTML can play each.
+- **PowerPoint:** written as one effect per paragraph (`pgRg`, `bldP build="p"`);
+  paragraph builds import as one `byParagraph` effect and no longer send a deck to
+  compatibility mode.
+- **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
+round-trip through PowerPoint`.
+
+### Remove Background (new Slides P3)
+
+- **Picture Tools › Remove Background** (the picture toolbar and its menu): a dialog with
+  the picture on a checkerboard, the colour to remove (its corners' to start with; a click
+  on the picture picks another), a tolerance, and Only Where It Touches The Edges (on: a
+  subject in the background colour keeps its inside). Pixels just past the tolerance
+  beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
+  transparent PNG (one undo step); pictures from other sites that the browser will not
+  let us read say so.
+- **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
+  removal is not written).
+- **Acceptance:** `clears the background from the edges, keeping the subject and its
+inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
+transparent picture` (E2E).
+
+### SmartArt (new Slides P3)
+
+- **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,
+  Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
+  with their own text boxes in PowerPoint's default look (Office accents, white text and
+  outlines; Venn circles half transparent with dark text), every text "Text" to type over.
+- **PowerPoint:** saved as its shapes and text boxes (groups flatten, as every group
+  does), not as a diagram part. Diagrams in opened files import from their stored
+  drawing as shapes (see PPTX fidelity).
+- **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
+SmartArt round-trips through PowerPoint as its shapes and text`.
+
+### Equations (new Slides P3)
+
+- **Model:** an equation is a picture with `ImageElement.equation`, its LaTeX. The
+  picture is the formula drawn by the browser's MathML (the same LaTeX → OMML → MathML
+  path as Docs and Sheets), black on transparent, at twice its size.
+- **Insert › Equation** (the Elements panel): the Equation dialog with PowerPoint's
+  common formulas, a LaTeX box and a live preview; Insert puts the formula on the slide.
+  Edit Equation (the picture toolbar, or a double-click) opens it again; Update redraws
+  the picture where it is.
+- **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
+  picture's alternative text, so it comes back as an equation; OMML is not written
+  (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
+  still open in compatibility mode.
+- **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
+  `the equation dialog inserts and updates a formula`.
+
+### Zoom (new Slides P3)
+
+- **Model:** a zoom is a picture of its target with a page link and `ImageElement.zoom`
+  (`kind` `slide` or `section`, `section` the section's id, `return` to come back). Its
+  picture is the target slide, drawn when it is inserted.
+- **Insert › Zoom** (the Elements panel, decks): Slide Zoom picks slides and puts a
+  linked picture of each on the current slide; Section Zoom does the same for sections
+  (their first slide, Return to Zoom on); Summary Zoom adds a slide before the first
+  section with a zoom to every section.
+- **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
+  goes on from that slide; with Return to Zoom (and always for a section) the show comes
+  back to the zoom's slide after the target slide or the section's last slide.
+- **PowerPoint:** a zoom saves as its picture linked to the slide, named Slide Zoom or
+  Section Zoom (Section Zoom returns). PowerPoint's own slide, section and summary zooms
+  (`pslz:sldZm`, `psez:sectionZm`, `psuz:summaryZm`) import from their fallback
+  pictures as zooms, with their Return to Zoom; untouched, they save as they were.
+- **Acceptance:** `zooms round-trip through PowerPoint as linked pictures`, `a PowerPoint
+slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E).
+
+### Morph (new Slides P3)
+
+- **Model:** `TransitionEffect` `morph`, on the slide Morph moves to (Animate panel, Page
+  transition).
+- **Matching:** an element of the old slide and one of the new are the same object when
+  they have the same name, else the same content (text, picture, shape outline), each at
+  most once, as PowerPoint's Morph by object.
+- **Playing (the show):** matched elements tween their position, size, rotation,
+  opacity and colour (a shape's fill, a text's colour) from the old slide's to the new;
+  the new slide's other elements fade in, the old slide's others fade out under it. Coming
+  back, and outside the show (exported HTML, thumbnails), Morph is a fade.
+- **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
+  exports; it no longer sends a deck to compatibility mode.
+- **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
+tweens what the slides share and fades the rest of the old one`, `morph round-trips
+through PowerPoint`.
+
+### Custom slide shows (new Slides P3)
+
+- **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
+  order). A slide that is deleted drops out of every show.
+- **Slide show menu** (beside Present, decks only): From Beginning, From Current Slide,
+  each custom show by name, and Custom Slide Show…, PowerPoint's Custom Shows dialog: New,
+  Edit, Copy, Remove and Show. Editing a show names it and picks its slides from the deck
+  (Add, Remove, Up and Down for the order).
+- **Playing one:** the show starts on its first slide and moves only through its slides,
+  in its order (a slide listed twice plays at its first place; hidden slides stay
+  hidden); Home and End go to its first and last slide. Ending the show forgets it.
+- **PowerPoint:** `p:custShowLst` in presentation.xml (`p:custShow name id` with
+  `p:sldLst` of slide relationships) imports and exports; a deck whose shows did not
+  change keeps presentation.xml as it was.
+- **Acceptance:** `custom shows round-trip through PowerPoint`, `a custom show plays its
+slides in its order` (E2E).
 
 ### Slide show tools (new Slides P2)
 

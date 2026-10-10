@@ -19,7 +19,10 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { Film, Music, Table } from 'lucide'
+  import { Film, MonitorUp, Music, Table } from 'lucide'
+  import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
+  import { insertSummaryZoom } from '../dialogs/zoom'
+  import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
   import Icon from '../ui/Icon.svelte'
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
@@ -86,6 +89,15 @@
     // the input's accept list follows the kind; open it once that has rendered
     queueMicrotask(() => mediaInput?.click())
   }
+  /** Insert › Screen Recording: what the user shares, inserted as a video once stopped */
+  const recordScreen = async () => {
+    const recording = await startScreenRecording().catch(() => null)
+    if (!recording) return
+    ui.recording = recording
+    const file = await recording.done
+    ui.recording = null
+    if (file) await addMedia(file)
+  }
   const addMedia = async (file: File) => {
     const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
     if (el) insertElements([el])
@@ -106,6 +118,14 @@
     const size = shapeSize()
     insertElements([createShape({ shapeId, width: size, height: size })])
   }
+
+  /** Insert › SmartArt: the layout as a group of shapes and text, centred */
+  const addSmartArt = (layout: SmartArtLayout) => {
+    const { width, height } = editor.doc
+    insertElements([smartArt(layout, width * 0.6, height * 0.55, t('Text'))])
+  }
+  const ZOOM_BTN =
+    'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40'
 </script>
 
 {#snippet sectionLabel(text: string)}
@@ -129,6 +149,18 @@
         {t(label)}
       </button>
     {/each}
+    {#if canRecordScreen()}
+      <button
+        type="button"
+        data-screen-recording
+        disabled={!!ui.recording}
+        onclick={() => void recordScreen()}
+        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40"
+      >
+        <Icon icon={MonitorUp} size={16} />
+        {t('Screen recording')}
+      </button>
+    {/if}
     <input
       bind:this={mediaInput}
       type="file"
@@ -142,6 +174,50 @@
       }}
     />
   </div>
+  {@render sectionLabel(t('SmartArt'))}
+  <div class="grid grid-cols-2 gap-2 px-3" data-insert-smartart>
+    {#each SMARTART_LAYOUTS as layout (layout.id)}
+      <button
+        type="button"
+        data-smartart={layout.id}
+        class={ZOOM_BTN}
+        onclick={() => addSmartArt(layout.id)}>{t(layout.label)}</button
+      >
+    {/each}
+  </div>
+  {@render sectionLabel(t('Symbols'))}
+  <div class="px-3">
+    <button
+      type="button"
+      data-insert-equation
+      class="{ZOOM_BTN} w-full"
+      onclick={() => {
+        editor.clearSelection()
+        ui.dialog = 'equation'
+      }}>{t('Equation')}</button
+    >
+  </div>
+  {#if resolveKind(editor.doc) === 'deck'}
+    <!-- Insert › Zoom: pictures of slides or sections the show zooms into -->
+    {@render sectionLabel(t('Zoom'))}
+    <div class="grid grid-cols-3 gap-2 px-3" data-insert-zoom>
+      <button type="button" class={ZOOM_BTN} onclick={() => (ui.dialog = 'zoom-slide')}
+        >{t('Slide Zoom')}</button
+      >
+      <button
+        type="button"
+        class={ZOOM_BTN}
+        disabled={!editor.doc.sections?.length}
+        onclick={() => (ui.dialog = 'zoom-section')}>{t('Section Zoom')}</button
+      >
+      <button
+        type="button"
+        class={ZOOM_BTN}
+        disabled={!editor.doc.sections?.length}
+        onclick={() => void insertSummaryZoom()}>{t('Summary Zoom')}</button
+      >
+    </div>
+  {/if}
   {@render sectionLabel(t('Chart'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each CHART_TYPES as type (type)}

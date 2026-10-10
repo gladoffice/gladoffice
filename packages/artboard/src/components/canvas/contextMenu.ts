@@ -4,13 +4,21 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
 import { showContextMenu, toast, type MenuItem } from '../overlays.svelte'
 import { toggleText } from '../toolbar/textStyle'
-import { copyStyleAction, deletePageWithUndo, deleteWithUndo, pasteStyleAction } from '../actions'
+import {
+  clickFormatBackground,
+  copyStyleAction,
+  deletePageWithUndo,
+  deleteWithUndo,
+  pasteStyleAction,
+} from '../actions'
+import { resolveKind } from '../../export/html/kind'
+import { layoutsOf, nextLayout } from '../../layouts/layouts'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
 import { downloadBlob, safeFileName } from '../../export/oab'
 import { elementAabb, unionRects } from '../../utils/geometry'
-import type { CanvasElement, Page } from '../../types'
+import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -52,16 +60,11 @@ export function openCanvasMenu(
   if (single?.type === 'text' && !locked)
     items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
   if (single?.type === 'shape' && !locked)
-    items.push({ label: t('Change shape'), onClick: () => clickToolbar('change-shape') })
-  if (single?.type === 'image' && !locked) {
-    if (single.src && !single.generated)
-      items.push({ label: t('Crop image'), onClick: () => editor.startCrop(single.id) })
-    if (!single.generated)
-      items.push({
-        label: single.src ? t('Replace image') : t('Upload image'),
-        onClick: () => void pickAndFillImage(single.id),
-      })
-  }
+    items.push(
+      { label: t('Change shape'), onClick: () => clickToolbar('change-shape') },
+      { label: t('Edit points'), onClick: () => editor.startEditPoints(single.id) },
+    )
+  items.push('divider')
   if (els.length > 1)
     items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
   if (single?.type === 'group')
@@ -92,10 +95,27 @@ export function openCanvasMenu(
       onClick: () => editor.reorderElements(ids, 'back'),
     },
     'divider',
+    { label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) },
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
-  items.push({ label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) })
-  items.push({ label: t('New comment'), onClick: newComment })
+  if (single?.type === 'image' && !locked && !single.generated) {
+    items.push({
+      label: single.src ? t('Replace image') : t('Upload image'),
+      onClick: () => void pickAndFillImage(single.id),
+    })
+    if (single.src)
+      items.push(
+        { label: t('Crop image'), onClick: () => editor.startCrop(single.id) },
+        { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
+      )
+  }
+  if (single?.type === 'shape')
+    items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
+  if (single && !locked)
+    items.push({ label: t('Size and position…'), onClick: () => clickToolbar('position') })
+  if (!locked && els.every((e) => e.type === 'shape' || e.type === 'image' || e.type === 'text'))
+    items.push({ label: t('Format…'), onClick: () => clickToolbar('effects') })
+  items.push('divider')
   if (!locked && els.every((e) => e.type === 'shape' || e.type === 'image'))
     items.push(
       { label: t('Flip horizontally'), onClick: () => flip(ids, 'flipH') },
@@ -110,6 +130,7 @@ export function openCanvasMenu(
       },
     })
   }
+  items.push({ label: t('New comment'), onClick: newComment })
   items.push(
     'divider',
     { label: t('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
@@ -140,15 +161,19 @@ export function openCanvasMenu(
 }
 
 /** New Comment: the comments pane, its box focused */
-function newComment() {
+export function newComment() {
   editor.activePanel = 'comments'
   ui.commentFocus = true
 }
 
+/** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the
+ * slide's own commands; its background; a comment */
 function pageItems(): MenuItem[] {
+  const deck = resolveKind(editor.doc) === 'deck'
   return [
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
+    'divider',
     {
       label: ui.ruler ? t('Hide ruler') : t('Show ruler'),
       onClick: () => (ui.ruler = !ui.ruler),
@@ -157,30 +182,91 @@ function pageItems(): MenuItem[] {
       label: ui.gridlines ? t('Hide gridlines') : t('Show gridlines'),
       onClick: () => (ui.gridlines = !ui.gridlines),
     },
+    {
+      label: ui.guides ? t('Hide guides') : t('Show guides'),
+      onClick: () => {
+        ui.guides = !ui.guides
+        if (ui.guides) editor.showGuides()
+      },
+    },
+    ...(ui.guides
+      ? [
+          { label: t('Add vertical guide'), onClick: () => editor.addGuide('v') },
+          { label: t('Add horizontal guide'), onClick: () => editor.addGuide('h') },
+        ]
+      : []),
     'divider',
-    { label: t('Add page'), onClick: () => editor.addPage() },
+    {
+      label: deck ? t('New slide') : t('Add page'),
+      onClick: () =>
+        editor.addPage(
+          editor.pageIndex,
+          deck ? nextLayout(layoutsOf(editor.doc), editor.page.layout) : undefined,
+        ),
+    },
+    ...(deck
+      ? [
+          {
+            label: t('Layout…'),
+            onClick: () => {
+              // the page toolbar shows with nothing selected
+              editor.clearSelection()
+              clickToolbar('layout')
+            },
+          },
+        ]
+      : []),
     ...(editor.page.layout
       ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide() }]
       : []),
-    { label: t('Duplicate page'), onClick: () => editor.duplicatePage(editor.pageIndex) },
     {
-      label: t('Delete page'),
+      label: deck ? t('Duplicate slide') : t('Duplicate page'),
+      onClick: () => editor.duplicatePage(editor.pageIndex),
+    },
+    {
+      label: deck ? t('Delete slide') : t('Delete page'),
       danger: true,
       disabled: editor.doc.pages.length <= 1,
       onClick: () => deletePageWithUndo(editor.pageIndex),
     },
     'divider',
+    {
+      label: t('Format background…'),
+      onClick: () => {
+        editor.clearSelection()
+        setTimeout(clickFormatBackground)
+      },
+    },
+    'divider',
     { label: t('New comment'), onClick: newComment },
+    'divider',
     { label: t('Resize design'), onClick: () => (ui.dialog = 'resize') },
     { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
   ]
 }
 
-/** open one of the toolbar's own popovers (Change Shape, Link) for the selection */
-function clickToolbar(name: 'change-shape' | 'link') {
+/** open one of the toolbar's own popovers (Change Shape, Link, Position, Effects) */
+function clickToolbar(name: 'change-shape' | 'link' | 'position' | 'effects' | 'layout') {
   // after the menu has closed, so its outside click does not close the popover again
-  setTimeout(() => document.querySelector<HTMLElement>(`[data-toolbar-${name}] button`)?.click())
+  setTimeout(() => {
+    const node = document.querySelector<HTMLElement>(
+      name === 'layout' ? '[data-change-layout]' : `[data-toolbar-${name}]`,
+    )
+    ;(node?.matches('button') ? node : node?.querySelector<HTMLElement>('button'))?.click()
+  })
+}
+
+/** Set as Default Shape: shapes inserted from now on take this one's look */
+function setDefaultShape(el: ShapeElement) {
+  const look: ShapeDefaults = { fill: el.fill, strokeWidth: el.strokeWidth }
+  if (el.stroke) look.stroke = el.stroke
+  if (el.strokeStyle) look.strokeStyle = el.strokeStyle
+  if (el.shadow) look.shadow = el.shadow
+  editor.mapDocument((d) => {
+    d.defaultShape = structuredClone(look)
+  })
+  toast(t('New shapes will look like this one'))
 }
 
 function flip(ids: string[], axis: 'flipH' | 'flipV') {

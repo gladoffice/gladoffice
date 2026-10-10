@@ -7,6 +7,7 @@ import {
   connectorEnds,
   cropGeometry,
   effectsOf,
+  paragraphBuild,
   sectionRanges,
   mediaExtension,
   withPageNumber,
@@ -71,6 +72,9 @@ import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
+import { writeDefaultShape } from './defaults'
+import { writeGuides } from './guides'
+import { writeCustomShows } from './custom-shows'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -434,6 +438,14 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
   })
 }
 
+/** a zoom's picture is named as PowerPoint names its zooms, which is how it comes back */
+const zoomName = (el: CanvasElement, n: number) =>
+  el.type === 'image' && el.zoom
+    ? `${el.zoom.kind === 'section' ? 'Section' : 'Slide'} Zoom ${n + 1}`
+    : el.type === 'image' && el.equation !== undefined
+      ? `Equation ${n + 1}`
+      : undefined
+
 /** artboard effects as PowerPoint presets */
 const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
   fade: { effect: 'fade' },
@@ -466,13 +478,23 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
 /** an animated element as the timing writer takes it (a clip says what it is) */
-export type Animated = { spid: number; animation: ElementAnimation; media?: 'video' | 'audio' }
+export type Animated = {
+  spid: number
+  animation: ElementAnimation
+  media?: 'video' | 'audio'
+  /** a By Paragraph build: the paragraphs it plays, in order */
+  paragraphs?: number[]
+}
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
-  effectsOf(el).map((animation) => ({
-    spid,
-    animation,
-    ...(el.type === 'media' ? { media: el.kind } : {}),
-  }))
+  effectsOf(el).map((animation) => {
+    const paragraphs = paragraphBuild(el, animation)
+    return {
+      spid,
+      animation,
+      ...(el.type === 'media' ? { media: el.kind } : {}),
+      ...(paragraphs.length ? { paragraphs } : {}),
+    }
+  })
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
@@ -502,15 +524,18 @@ function timing(
         a.index - b.index,
     )
   const out: SlideAnimation[] = []
+  /** the later paragraphs of By Paragraph builds, written after their group */
+  const pending: SlideAnimation[] = []
   let group: string | null = null
   let start = 0
-  for (const { spid, animation, media } of sorted) {
+  for (const { spid, animation, media, paragraphs } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
+    if (first) out.push(...pending.splice(0))
     group = key
     start = first ? animation.delay : start + animation.delay
     if (animation.effect === 'typewriter') note()
-    out.push({
+    const effect: SlideAnimation = {
       spid,
       ...EFFECTS[animation.effect],
       ...(animation.effect === 'path' && animation.path
@@ -520,8 +545,18 @@ function timing(
       durationMs: animation.duration,
       delayMs: start,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
-    })
+    }
+    const [head, ...rest] = paragraphs ?? []
+    out.push(head === undefined ? effect : { ...effect, paragraph: head })
+    for (const paragraph of rest)
+      pending.push({
+        ...effect,
+        paragraph,
+        trigger: key === 'auto' ? 'afterPrev' : 'onClick',
+        delayMs: 0,
+      })
   }
+  out.push(...pending)
   return out
 }
 
@@ -691,13 +726,22 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
   if (el.shadow) addEffects(slide, added.id, { shadow: el.shadow })
 }
 
-async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load: LoadImage) {
+async function picture(
+  opened: OpenedPptx,
+  slide: Slide,
+  el: ImageElement,
+  load: LoadImage,
+  name?: string,
+) {
   const image = await load(el.src).catch(() => null)
   if (!image || !EXTENSIONS.has(image.ext)) return false
   const added = addPicture(opened, slide, {
     bytes: image.bytes,
     ext: image.ext,
     offset: offset(el),
+    ...(name ? { name } : {}),
+    // an equation's LaTeX is its alternative text, and how it comes back
+    ...(el.equation ? { descr: el.equation } : {}),
   })
   if (!added) return false
   // the artboard's cover-fit crop as the fraction cut from each edge
@@ -747,7 +791,8 @@ export async function writeElements(
       if (el.hidden || (el.type === 'image' && !el.src)) continue
       if (el.type === 'text' && el.placeholder && !el.text) continue
       const slide = opened.deck.slides[index]!
-      const name = el.name ?? el.id
+      const zoomed = zoomName(el, written.length)
+      const name = el.name ?? zoomed ?? el.id
       const count = slide.elements.length
       if (el.type === 'text') text(opened, index, el, pages)
       else if (el.type === 'shape') {
@@ -795,7 +840,7 @@ export async function writeElements(
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])
       } else if (el.type === 'image') {
-        if (!(await picture(opened, slide, el, load)))
+        if (!(await picture(opened, slide, el, load, zoomed)))
           notice.push({ page: index, kind: 'image-source', element: name })
       } else notice.push({ page: index, kind: el.type, element: name })
       const live = opened.deck.slides[index]!
@@ -866,6 +911,14 @@ export function writeTransition(
   const live = opened.deck.slides[index]!
   const effect = transition?.effect
   setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
+  if (effect === 'morph' && transition)
+    // PowerPoint's p159 namespace (2015/09), and the morph's own duration
+    live.bodySuffix = live.bodySuffix
+      .replace(
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
+      )
+      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${transition.duration}"`)
   if (transition)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b(?![^>]*\bspd=)/,
@@ -908,6 +961,9 @@ export async function exportPptx(
   }
   writeSections(opened, doc)
   if (doc.theme) writeTheme(opened, doc.theme)
+  if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
+  if (doc.guides?.length) writeGuides(opened, doc.guides)
+  if (doc.customShows?.length) writeCustomShows(opened, doc)
   return { bytes: await savePptx(opened), notice }
 }
 

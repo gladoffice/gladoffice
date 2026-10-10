@@ -28,6 +28,7 @@ import {
   type Fill,
   type GroupElement,
   type ImageElement,
+  type ImageZoom,
   type LineCap,
   type LineElement,
   type Page,
@@ -87,6 +88,9 @@ import { mediaFromPart } from './media'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
+import { readDefaultShape } from './defaults'
+import { readGuides } from './guides'
+import { readCustomShows } from './custom-shows'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
 import { readTheme } from './theme'
@@ -1066,7 +1070,41 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
       if (url) el.link = { url }
     }
   }
+  if (el?.type === 'image' && el.link && 'page' in el.link && src) {
+    const zoom = zoomOf(src)
+    if (zoom) el.zoom = zoom
+  }
+  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text
+  if (
+    el?.type === 'image' &&
+    src?.type === 'picture' &&
+    /^Equation\b/.test(src.name ?? '') &&
+    src.descr
+  )
+    el.equation = src.descr
   return el
+}
+
+/**
+ * A linked picture that is a zoom: PowerPoint's slide or section zoom (whose fallback
+ * picture this is), or a picture named as GladOffice names the zooms it saves.
+ */
+function zoomOf(src: SlideElement): ImageZoom | undefined {
+  const xml = src.anchor?.originalXml ?? ''
+  const back = /\breturnToParent="(\d)"/.exec(xml)?.[1]
+  if (/<pslz:sldZm\b/.test(xml)) return { kind: 'slide', ...(back === '1' ? { return: true } : {}) }
+  if (/<psez:sectionZm\b|<psuz:summaryZm\b/.test(xml))
+    return { kind: 'section', ...(back !== '0' ? { return: true } : {}) }
+  if (/^Slide Zoom\b/.test(src.name ?? '')) return { kind: 'slide' }
+  if (/^Section Zoom\b/.test(src.name ?? '')) return { kind: 'section', return: true }
+  return undefined
+}
+
+function forEachImage(els: CanvasElement[], fn: (el: ImageElement) => void) {
+  for (const el of els) {
+    if (el.type === 'image') fn(el)
+    if (el.type === 'group') forEachImage(el.children, fn)
+  }
 }
 
 function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | null {
@@ -1250,6 +1288,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
   let order = 0
   let prev: { start: number; end: number } | null = null
   let anchor = 0
+  /** each text box's open By Paragraph build: its paragraph effects so far */
+  const builds = new Map<CanvasElement, ElementAnimation>()
   for (const a of getSlideAnimations(slide)) {
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
@@ -1269,6 +1309,14 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
     if (!prev || a.trigger !== 'withPrev') anchor = !prev ? 0 : prev.end
     const effect = el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
+    // a later paragraph of a By Paragraph build is part of the effect its first one made
+    const build = el && a.paragraph != null ? builds.get(el) : undefined
+    if (el && effect && build && build.effect === effect && a.trigger !== 'withPrev') {
+      build.byParagraph = true
+      prev = { start, end: start + duration }
+      continue
+    }
+    if (el && a.paragraph != null && el.type !== 'text') note(ctx, 'animation.effect', 'approx')
     if (el && effect) {
       const animation: ElementAnimation = {
         effect,
@@ -1282,6 +1330,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
+      if (a.paragraph != null && el.type === 'text') builds.set(el, animation)
+      else builds.delete(el)
     }
     prev = { start, end: start + duration }
   }
@@ -1383,12 +1433,11 @@ function markPlaceholders(
 
 const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 
-function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undefined {
+function transition(slide: Slide): Page['transition'] | undefined {
   const kind = getSlideTransition(slide)
   if (kind === 'none') return undefined
-  // PowerPoint's Uncover is its pull transition; Morph plays as a fade
-  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind === 'morph' ? 'fade' : kind
-  if (kind === 'morph') note(ctx, 'transition.kind', 'approx')
+  // PowerPoint's Uncover is its pull transition
+  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]
   const spd = /<p:transition\b[^>]*\bspd="(\w+)"/.exec(slide.bodySuffix)?.[1]
   return { effect, duration: dur ? Number(dur) : (SPEED[spd ?? ''] ?? 750) }
@@ -1482,7 +1531,7 @@ export async function importPptx(
     if (slide.layoutPath && layouts.some((l) => l.id === slide.layoutPath))
       page.layout = slide.layoutPath
     if (getSlideHidden(slide)) page.hidden = true
-    const t = transition(slide, ctx)
+    const t = transition(slide)
     if (t) page.transition = t
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
@@ -1568,6 +1617,20 @@ export async function importPptx(
   // the slide master's theme: colours and heading and body fonts
   const theme = readTheme(archive.entries)
   if (theme) doc.theme = theme
+  // a section zoom points at the section its link starts
+  for (const page of doc.pages)
+    forEachImage(page.elements, (el) => {
+      if (el.zoom?.kind !== 'section' || !el.link || !('page' in el.link)) return
+      const start = el.link.page
+      const section = sections.find((s) => s.start === start)
+      if (section) el.zoom = { ...el.zoom, section: section.id }
+    })
+  const defaultShape = readDefaultShape(opened)
+  if (defaultShape) doc.defaultShape = defaultShape
+  const guides = readGuides(opened)
+  if (guides) doc.guides = guides
+  const customShows = readCustomShows(opened, pageIds)
+  if (customShows) doc.customShows = customShows
 
   for (const { el, mediaRef, slide } of pictures) {
     const data = archive.entries.get(mediaRef)

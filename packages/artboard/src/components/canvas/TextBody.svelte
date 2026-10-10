@@ -18,6 +18,7 @@
   import { listMarker, markerCss } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
   import { warpDrawn, warpLength, warpPath } from '../../text/warp'
+  import { effectsOf } from '../../animation/effects'
 
   let { el }: { el: TextElement } = $props()
 
@@ -32,6 +33,9 @@
   const warpId = `oabw-${uid}`
   /** styled paragraphs (null for plain text, which renders as one string) */
   const paragraphs = $derived(view.paragraphs ? textParagraphs(view) : null)
+  /** a By Paragraph build: one block per paragraph, so the show can play each */
+  const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
+  const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
   /** list rows: blank lines separate items without consuming a number */
   const rows = $derived.by(() => {
     let n = 0
@@ -339,7 +343,7 @@
   </svg>
 {:else if list}
   <div bind:this={node} style={textCss(view)}>
-    {#each rows as row, i (i)}<div style={row.para} style:display="flex">
+    {#each rows as row, i (i)}<div data-para-index={i} style={row.para} style:display="flex">
         <span
           style:width={LIST_INDENT}
           style:flex-shrink="0"
@@ -355,11 +359,12 @@
         >
       </div>{/each}
   </div>
-{:else if paragraphs && paragraphs.some((p) => paragraphData(p))}
+{:else if blocks && (builds || blocks.some((p) => paragraphData(p)))}
   <!-- paragraphs with their own alignment, spacing or level are blocks -->
   <div bind:this={node} style={textCss(view)}>
-    {#each paragraphs as p, i (i)}<div
+    {#each blocks as p, i (i)}<div
         data-para={paragraphData(p)}
+        data-para-index={i}
         style={paragraphCss(p) || undefined}
       >
         {#each p.runs as run, j (j)}{#if run.text}<span

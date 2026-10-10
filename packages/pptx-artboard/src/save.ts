@@ -41,6 +41,9 @@ import {
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
 import { writeTheme } from './theme'
+import { writeDefaultShape } from './defaults'
+import { writeGuides } from './guides'
+import { writeCustomShows } from './custom-shows'
 import { emu } from './units'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -255,6 +258,16 @@ export async function savePptxOnto(
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   // the theme only when it changed: untouched decks keep their theme parts
   if (doc.theme && !same(doc.theme, base.snapshot.theme)) writeTheme(opened, doc.theme)
+  if (!same(doc.defaultShape, base.snapshot.defaultShape))
+    writeDefaultShape(opened, doc.defaultShape)
+  if (!same(doc.guides, base.snapshot.guides)) writeGuides(opened, doc.guides)
+  // custom shows point at slides: rewritten when they or the slides changed
+  const slideIds = (d: ArtboardDocument) => d.pages.map((p) => p.id).join(' ')
+  if (
+    (doc.customShows?.length || base.snapshot.customShows?.length) &&
+    (!same(doc.customShows, base.snapshot.customShows) || slideIds(doc) !== slideIds(base.snapshot))
+  )
+    writeCustomShows(opened, doc)
   return { bytes: await savePptx(opened), notice, source }
 }
 

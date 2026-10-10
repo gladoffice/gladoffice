@@ -24,6 +24,41 @@ describe('cut, copy and paste slides', () => {
   })
 })
 
+describe('paste options', () => {
+  it('Paste uses the destination theme; keep source formatting keeps the slide as it was', () => {
+    const source = createDocument({ width: 1920, height: 1080 })
+    source.pages[0]!.background = '#ff0000'
+    source.pages[0]!.elements.push(
+      createShape({ id: 'theirs', master: true }),
+      createShape({ id: 'content' }),
+    )
+    editor.loadDoc(source)
+    editor.copyPage(0)
+
+    const dest = createDocument({ width: 1920, height: 1080 })
+    dest.pages[0]!.background = '#0000ff'
+    dest.pages[0]!.elements.push(createShape({ id: 'ours', master: true, fill: '#00ff00' }))
+    editor.loadDoc(dest)
+    editor.pastePages(0)
+    const themed = editor.doc.pages[1]!
+    expect(themed.background).toBe('#0000ff')
+    // the destination's master graphics below the slide's own content
+    expect(themed.elements.map((e) => [!!e.master, e.type === 'shape' && e.fill])).toEqual([
+      [true, '#00ff00'],
+      [false, expect.anything()],
+    ])
+    expect(themed.elements[0]!.id).not.toBe('ours')
+    editor.pastePages(0, 'source')
+    const kept = editor.doc.pages[1]!
+    expect(kept.background).toBe('#ff0000')
+    // its own master graphics, not the destination's
+    expect(kept.elements.filter((e) => e.master).map((e) => e.id)).not.toContain(
+      themed.elements[0]!.id,
+    )
+    expect(kept.elements.filter((e) => e.master)).toHaveLength(1)
+  })
+})
+
 describe('choosing several slides', () => {
   it('Shift extends, Ctrl/⌘ toggles, and the slide commands act on all of them', async () => {
     const { createPage } = await import('../utils/factory')

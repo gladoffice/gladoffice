@@ -106,6 +106,8 @@ export interface ElementAnimation {
   order: number
   /** effect `path`: SVG path data (M, L, C, Z) in page px from the element's position */
   path?: string
+  /** a text box's effect plays paragraph by paragraph (PowerPoint's Sequence › By Paragraph) */
+  byParagraph?: boolean
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -120,6 +122,8 @@ export type TransitionEffect =
   | 'uncover'
   | 'dissolve'
   | 'random'
+  /** PowerPoint's Morph: what the slides share moves between them (a fade elsewhere) */
+  | 'morph'
 
 interface PageTransition {
   effect: TransitionEffect
@@ -357,6 +361,10 @@ export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
+  /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
+  zoom?: ImageZoom
+  /** an equation: its LaTeX (the picture is the formula drawn) */
+  equation?: string
   /** natural aspect used by crop math (w/h), 0 when unknown */
   naturalAspect?: number
   /** crop pan offsets, 0..1 fraction of the overflow */
@@ -426,6 +434,32 @@ export interface ShapeElement extends ElementBase, Effects {
   flipH?: boolean
   flipV?: boolean
 }
+
+/** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
+export interface ImageZoom {
+  kind: 'slide' | 'section'
+  section?: string
+  /** Return to Zoom: back to the zoom's slide after the target */
+  return?: boolean
+}
+
+/** a custom slide show: its slides as page ids, in play order */
+export interface CustomShow {
+  id: string
+  name: string
+  pages: string[]
+}
+
+/** a ruler guide: a vertical line at x = `pos`, or a horizontal one at y = `pos` (page px) */
+export interface Guide {
+  orient: 'v' | 'h'
+  pos: number
+}
+
+/** the look of a default shape (PowerPoint's theme `objectDefaults/spDef`) */
+export type ShapeDefaults = Partial<
+  Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle' | 'shadow'>
+>
 
 export type LineCap = 'none' | 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
 
@@ -675,6 +709,12 @@ export interface ArtboardDocument {
   sections?: Section[]
   /** the deck's theme (schema 3); absent = Office's */
   theme?: DocTheme
+  /** Set as Default Shape: the look shapes inserted from now on take */
+  defaultShape?: ShapeDefaults
+  /** ruler guides over every slide (PowerPoint's Guides) */
+  guides?: Guide[]
+  /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
+  customShows?: CustomShow[]
   kind?: DocKind
   createdAt: number
   updatedAt: number
