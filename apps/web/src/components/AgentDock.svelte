@@ -1,0 +1,253 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The shared agent panel beside the active editor (docs/spec/shell.md, Agent dock).
+     Loaded lazily once a provider is configured; stays mounted afterwards so every
+     tab keeps its conversation and receipt Undo after Forget. -->
+<script lang="ts">
+  import { onDestroy, untrack } from 'svelte'
+  import AgentPanel from '@gladoffice/ai-web/AgentPanel.svelte'
+  import { createAgentPanelModel, type AgentPanelSnapshot } from '@gladoffice/ai-web/agent-panel'
+  import {
+    createAgentPanelLauncher,
+    type AgentPanelLaunchPreset,
+  } from '@gladoffice/ai-web/agent-panel-launch'
+  import { createAgentPanelLocale } from '@gladoffice/ai-web/agent-panel-locale'
+  import { loadPdfAgentPresets } from '@gladoffice/ai-web/agent-panel-pdf-presets'
+  import { createAgentDockController } from '../agent-dock'
+  import { icon } from '../icons'
+  import { currentLang, t } from '../i18n/runtime.svelte'
+  import { theme } from '../lib/theme.svelte'
+  import { notify } from '../lib/notices.svelte'
+  import { workspace, ai, activeTab } from '../lib/workspace.svelte'
+  import { agentDock, closeAgentDock } from '../lib/agent-dock.svelte'
+
+  let { onAiSettings }: { onAiSettings(): void } = $props()
+
+  let pdfPresets = $state.raw<readonly AgentPanelLaunchPreset[]>([])
+  // Bumped after every sync so the active model is read again.
+  let version = $state(0)
+  const controller = createAgentDockController({
+    createModel: createAgentPanelModel,
+    createLauncher: createAgentPanelLauncher,
+    resolvePreset: (kind, id) =>
+      kind === 'pdf' ? pdfPresets.find((preset) => preset.id === id) : undefined,
+    open(tabId) {
+      if (workspace.active !== tabId) return
+      agentDock.open = true
+      agentDock.focusRequest += 1
+    },
+  })
+  const locale = createAgentPanelLocale()
+  let panelLocale = $state.raw(locale.snapshot)
+  const unsubscribeLocale = locale.subscribe((snapshot) => (panelLocale = snapshot))
+  onDestroy(() => {
+    unsubscribeLocale()
+    locale.dispose()
+    controller.dispose()
+  })
+
+  // One model per tab session; a session that ends disposes its model.
+  $effect(() => {
+    const sources = workspace.tabs.map((tab) => ({
+      id: tab.id,
+      kind: tab.kind,
+      sessionId: tab.agentSessionId,
+      session: tab.agentSession,
+      attachments: tab.agentMount?.attachments,
+    }))
+    const active = workspace.active
+    untrack(() => {
+      controller.sync(sources, active)
+      version += 1
+    })
+  })
+
+  const tab = $derived(activeTab())
+  const model = $derived.by(() => {
+    void version
+    return tab ? controller.model(tab.id) : undefined
+  })
+  let snapshot = $state.raw<AgentPanelSnapshot | undefined>()
+  $effect(() => {
+    const current = model
+    if (!current) {
+      snapshot = undefined
+      return
+    }
+    return current.subscribe((next) => (snapshot = next))
+  })
+  // After Forget, a tab's transcript and receipt Undo stay reachable while the dock is open.
+  const history = $derived(
+    !!snapshot &&
+      (snapshot.session.messages.length > 0 ||
+        snapshot.session.receipts.length > 0 ||
+        snapshot.session.status !== 'idle'),
+  )
+  const shown = $derived(agentDock.open && !!tab && (ai.available || history))
+  $effect(() => {
+    if (agentDock.open && !ai.available && !history) untrack(closeAgentDock)
+  })
+
+  // A freshly mounted panel must not treat an earlier request as its own. A
+  // request made before the panel exists (the dock or the session still loading)
+  // is kept only while focus stays where the user left it.
+  let panelFocus = $state(0)
+  let seenRequest = 0
+  let pending: Element | null | undefined
+  $effect(() => {
+    const request = agentDock.focusRequest
+    const ready = !!model && agentDock.open
+    if (request !== seenRequest) {
+      seenRequest = request
+      pending = document.activeElement
+    }
+    if (!agentDock.open) pending = undefined
+    if (!ready || pending === undefined) return
+    const owner = pending
+    pending = undefined
+    if (document.activeElement === owner) panelFocus += 1
+  })
+  $effect(() => {
+    if (!model) panelFocus = 0
+  })
+
+  // Editor AI actions arrive on the active tab; route each one exactly once.
+  $effect(() => {
+    void version
+    const current = tab
+    const request = current?.agentLaunch
+    if (!current || !request || !current.agentSession) return
+    untrack(() => {
+      if (!controller.model(current.id)) return
+      current.agentLaunch = undefined
+      void controller.launch(current.id, request).then((reply) => {
+        if (!reply.ok && workspace.active === current.id) notify(t('agentLaunchFailed'), true)
+      })
+    })
+  })
+
+  $effect(() => {
+    const lang = currentLang()
+    void locale.changeLanguage(lang).then((changed) => {
+      if (!changed && currentLang() === lang && locale.snapshot.lang !== lang)
+        notify(t('languageLoadFailed'), true)
+    })
+  })
+  $effect(() => {
+    const lang = currentLang()
+    let live = true
+    loadPdfAgentPresets(lang).then(
+      (presets) => {
+        if (live) pdfPresets = presets
+      },
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  })
+  const presets = $derived(
+    tab?.kind === 'pdf' ? pdfPresets.filter((preset) => !preset.requiresSelection) : [],
+  )
+</script>
+
+<div
+  class="agent-dock"
+  id="agent-dock"
+  role="complementary"
+  aria-label={t('agentDock')}
+  hidden={!shown}
+>
+  {#if model}
+    <div class="agent-dock-panel">
+      <AgentPanel
+        {model}
+        strings={panelLocale.strings}
+        queueStrings={panelLocale.queueStrings}
+        lang={panelLocale.lang}
+        theme={theme.effective}
+        {presets}
+        focusRequest={panelFocus}
+        onClose={closeAgentDock}
+      />
+    </div>
+  {:else if tab}
+    <div class="agent-dock-note">
+      <p role="status">{tab.mounted ? t('agentDockUnsupported') : t('openingWorkspace')}</p>
+      <button
+        class="icon-button"
+        aria-label={t('agentDockClose')}
+        title={t('agentDockClose')}
+        onclick={closeAgentDock}>{@html icon('close')}</button
+      >
+    </div>
+  {/if}
+  <div class="agent-dock-footer">
+    <button class="agent-dock-settings" onclick={onAiSettings}>{t('aiSettings')}</button>
+  </div>
+</div>
+
+<style>
+  .agent-dock {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    inline-size: clamp(300px, 28vw, 400px);
+    min-block-size: 0;
+    border-inline-start: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .agent-dock[hidden] {
+    display: none;
+  }
+  .agent-dock-panel {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  .agent-dock-note {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex: 1 1 auto;
+    padding: var(--space-4);
+    color: var(--text-secondary);
+  }
+  .agent-dock-note p {
+    margin: 0;
+  }
+  .agent-dock-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-1) var(--space-4) var(--space-2);
+    border-block-start: 1px solid var(--border);
+  }
+  .agent-dock-settings {
+    border: 0;
+    padding: var(--space-1) 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+  }
+  .agent-dock-settings:hover {
+    color: var(--text);
+  }
+  @media (max-width: 650px) {
+    .agent-dock {
+      position: fixed;
+      z-index: 30;
+      inset-inline: 0;
+      inset-block-end: 0;
+      inline-size: auto;
+      max-inline-size: 100vw;
+      block-size: 60dvh;
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--border);
+      border-start-start-radius: var(--radius-lg);
+      border-start-end-radius: var(--radius-lg);
+      box-shadow: var(--shadow-menu);
+    }
+  }
+</style>

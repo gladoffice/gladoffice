@@ -186,4 +186,10 @@ export default {
   compat_text: 'texto vertical ou colunas de texto',
   compat_animation: 'animações de ênfase, saída e trajetória de movimento',
   compat_morph: 'a transição Morph',
+  agentDock: 'AI assistant', // i18n: untranslated
+  agentDockOpen: 'Open AI assistant', // i18n: untranslated
+  agentDockClose: 'Close AI assistant', // i18n: untranslated
+  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
+  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
+  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
 } satisfies ShellStrings

@@ -182,4 +182,10 @@ export default {
   compat_text: 'वर्टिकल टेक्स्ट या टेक्स्ट कॉलम',
   compat_animation: 'ज़ोर, निकास और गति-पथ एनिमेशन',
   compat_morph: 'Morph ट्रांज़िशन',
+  agentDock: 'AI assistant', // i18n: untranslated
+  agentDockOpen: 'Open AI assistant', // i18n: untranslated
+  agentDockClose: 'Close AI assistant', // i18n: untranslated
+  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
+  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
+  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
 } satisfies ShellStrings

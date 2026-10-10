@@ -1,88 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import type { AgentContext, AgentLaunchRequest, Reply } from '@gladoffice/platform'
-import type { AgentSession, AgentSessionSnapshot } from '@gladoffice/ai-web/agent-session'
+import type { AgentLaunchRequest, Reply } from '@gladoffice/platform'
+import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import { createAgentPanelModel } from '@gladoffice/ai-web/agent-panel'
 import { createAgentPanelLauncher } from '@gladoffice/ai-web/agent-panel-launch'
 import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { createAgentDockController, type AgentDockSource } from '../src/agent-dock'
-
-function fakeSession(sessionId: string) {
-  let generation = 1
-  let inspectFails = false
-  let snapshot: AgentSessionSnapshot = {
-    status: 'idle',
-    access: { available: true, generation: 1 },
-    context: null,
-    messages: [],
-    receipts: [],
-    current: null,
-    runId: null,
-    text: '',
-    error: null,
-    tools: [],
-    undoneReceiptIds: [],
-  }
-  const listeners = new Set<(value: AgentSessionSnapshot) => void>()
-  const emit = (next: Partial<AgentSessionSnapshot>) => {
-    snapshot = { ...snapshot, ...next }
-    for (const listener of listeners) listener(snapshot)
-  }
-  let contexts = 0
-  const session = {
-    get snapshot() {
-      return snapshot
-    },
-    subscribe(listener: (value: AgentSessionSnapshot) => void) {
-      listeners.add(listener)
-      listener(snapshot)
-      return () => listeners.delete(listener)
-    },
-    inspect: vi.fn<AgentSession['inspect']>(async (options = {}) => {
-      if (inspectFails) return { ok: false, code: 'forbidden', message: 'Not ready' }
-      const context: AgentContext = {
-        contextId: `context-${++contexts}`,
-        stamp: { sessionId, sourceGeneration: generation, revision: 'r1' },
-        document: '',
-        selection: options.selectionId
-          ? { id: options.selectionId, summary: 'Captured words' }
-          : null,
-        manifest: {
-          version: 1,
-          domain: 'text',
-          catalogRevision: '1',
-          policyRevision: 1,
-          tools: [],
-          systemPrompt: '',
-        },
-      }
-      emit({ context })
-      return { ok: true, value: context }
-    }),
-    send: vi.fn<AgentSession['send']>(async () => ({
-      accepted: false,
-      runId: '',
-      outcome: 'error',
-      text: '',
-      receipts: [],
-      error: 'Rejected',
-    })),
-    stop: vi.fn(async () => {}),
-    undo: vi.fn(),
-    reconcile: vi.fn(async () => {}),
-    deactivate: vi.fn(async () => {}),
-    dispose: vi.fn(async () => {}),
-  }
-  return {
-    session: session as unknown as AgentSession & typeof session,
-    setGeneration(value: number) {
-      generation = value
-    },
-    failInspect(value: boolean) {
-      inspectFails = value
-    },
-  }
-}
+import { fakeSession } from './agent-dock-fixtures'
 
 function setup() {
   const open = vi.fn<(tabId: string) => void>()
