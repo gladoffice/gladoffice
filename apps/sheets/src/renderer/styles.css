@@ -310,7 +310,7 @@
 
 body {
   margin: 0;
-  min-width: 720px;
+  /* no minimum width: a phone shows the app at its own width (the ribbon slides) */
   min-height: 100vh;
   overflow: hidden;
   /* Grayscale antialiasing to match docs/slides: without it, same-weight text renders noticeably bolder on macOS */
@@ -453,6 +453,9 @@ textarea:disabled {
   /* the tab row doubles as the frameless-window drag region */
   -webkit-app-region: drag;
   user-select: none;
+  /* a phone's narrow window: the row slides instead of widening the whole app */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* While a popover is open the row must deliver presses (drag regions swallow
@@ -1614,6 +1617,8 @@ button.check-item:hover {
 /* formula-bar row + spreadsheet */
 .sheet-main {
   display: grid;
+  /* one column as wide as the window (not the status bar's content on a phone) */
+  grid-template-columns: minmax(0, 1fr);
   /* workbook / status bar */
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
@@ -1623,6 +1628,9 @@ button.check-item:hover {
 .workbook-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* never wider than the window: the grid's footer (sheet tabs, zoom) has a wide
+     minimum content width that would widen the app on a phone */
+  min-width: 0;
   min-height: 0;
   position: relative;
 }
@@ -1700,6 +1708,9 @@ button.check-item:hover {
 
 .status-msg {
   opacity: 0.85;
+  /* one line, cut with an ellipsis, so a long message never widens the window */
+  min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1847,6 +1858,7 @@ button.check-item:hover {
   direction: ltr;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   background: var(--surface);
 }
 

@@ -272,28 +272,34 @@ test.describe('with downloads', () => {
     await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   })
 
-  test('Docs closing the document during PDF export writes nothing', async ({ page }) => {
-    const frame = await openSections(page)
-    // hold the export at its last step (the font subsetter loads after every page is drawn)
-    let release!: () => void
-    const gate = new Promise<void>((resolve) => (release = resolve))
-    let held = false
-    await page.route('**/harfbuzz-subset*.wasm', async (route) => {
-      held = true
-      await gate
-      await route.continue().catch(() => undefined)
+  test.describe(() => {
+    // the production service worker precaches the subsetter, and page.route never sees
+    // a request the worker answers
+    test.use({ serviceWorkers: 'block' })
+
+    test('Docs closing the document during PDF export writes nothing', async ({ page }) => {
+      const frame = await openSections(page)
+      // hold the export at its last step (the font subsetter loads after every page is drawn)
+      let release!: () => void
+      const gate = new Promise<void>((resolve) => (release = resolve))
+      let held = false
+      await page.route('**/harfbuzz-subset*.wasm', async (route) => {
+        held = true
+        await gate
+        await route.continue().catch(() => undefined)
+      })
+      let downloads = 0
+      page.on('download', () => (downloads += 1))
+      await fileMenu(frame, 'Export PDF')
+      await expect.poll(() => held, { timeout: 150_000 }).toBe(true)
+      await closeActive(page)
+      await expect(page.locator('.tab')).toHaveCount(0)
+      release()
+      // give a late result every chance to arrive
+      await page.waitForTimeout(3000)
+      expect(downloads).toBe(0)
+      await expect(page.locator('#save-dialog')).not.toBeVisible()
     })
-    let downloads = 0
-    page.on('download', () => (downloads += 1))
-    await fileMenu(frame, 'Export PDF')
-    await expect.poll(() => held, { timeout: 150_000 }).toBe(true)
-    await closeActive(page)
-    await expect(page.locator('.tab')).toHaveCount(0)
-    release()
-    // give a late result every chance to arrive
-    await page.waitForTimeout(3000)
-    expect(downloads).toBe(0)
-    await expect(page.locator('#save-dialog')).not.toBeVisible()
   })
 })
 

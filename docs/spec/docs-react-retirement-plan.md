@@ -3,8 +3,19 @@
 # Docs React retirement
 
 Audit baseline: `b95f3bfb`, plus read-only inspection of the pending native
-`web/mount.ts` and `web-svelte/BrowserDocs.svelte`. This is a deletion plan, not a
-completed cleanup. Delete source only after the native browser parity gate passes.
+`web/mount.ts` and `web-svelte/BrowserDocs.svelte`.
+
+**Status (2026-10-10, `claude/cleanup`): batches 1–4 are done.** `App.tsx`, the
+alternate renderer entry (`main.tsx`, `index.html`, `vite.renderer.config.ts`,
+`dev:renderer`), the 55 component adapters plus `ListDialogs.tsx` and
+`modal-keys.ts`, the orphan helpers, `web/text-bridge.ts` and the Docs manifest
+entries `@tiptap/react`, `@tiptap/extensions`, `marked`, `@gladoffice/file-parse` and
+`@gladoffice/font-metrics` are deleted. An import walk from `web/index.ts`, every test,
+the scripts and the Vitest config reached none of them. The seven-file AI branch
+remains, because the shell dock does not yet cover its entry points; see
+[docs-legacy-ai-boundary.md](docs-legacy-ai-boundary.md). The `tests/web` harness
+still uses the React Vite plugin and was not migrated. The rest of this file is the
+original plan.
 Paths below are relative to `apps/docs/src` unless otherwise stated.
 
 ## Entry and retention boundary

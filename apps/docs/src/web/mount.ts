@@ -5,6 +5,7 @@ import {
   isPlatformCancellation,
   type EditorContext,
   type EditorHandle,
+  type EditorSaveOptions,
   type OfficeFile,
 } from '@gladoffice/platform'
 import type { DesktopApi, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
@@ -124,10 +125,12 @@ export async function mountEditor(
     /**
      * One conversion through the office converter. A visible one shows its phase with
      * Cancel; cancelling, closing or replacing the document discards a late result.
+     * `keepAlive` tells a saving shell that a slow conversion is still moving.
      */
     const convert = async (
       request: Omit<DocsConversionRequest, 'signal' | 'onProgress'>,
       visible: boolean,
+      keepAlive?: () => void,
     ): Promise<DocsConversionResult> => {
       const operation = new AbortController()
       const stop = () => operation.abort()
@@ -140,7 +143,14 @@ export async function mountEditor(
           {
             ...request,
             signal: operation.signal,
-            ...(progress ? { onProgress: progress.update } : {}),
+            ...(progress || keepAlive
+              ? {
+                  onProgress: (phase: 'download' | 'start' | 'convert', fraction?: number) => {
+                    progress?.update(phase, fraction)
+                    keepAlive?.()
+                  },
+                }
+              : {}),
           },
           converter,
         )
@@ -602,7 +612,10 @@ export async function mountEditor(
      * encoded as `target`. Nothing is remembered for adoption: the shell reopens the
      * saved file, and an acknowledgement in another format never relabels this session.
      */
-    async function captureAs(target: NonNullable<ReturnType<typeof docsFormatForName>>) {
+    async function captureAs(
+      target: NonNullable<ReturnType<typeof docsFormatForName>>,
+      keepAlive?: () => void,
+    ) {
       await waitUntilReady()
       if (disposed || !controller) throw new Error('This document is closed')
       flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
@@ -627,6 +640,7 @@ export async function mountEditor(
               isCurrent: () => !disposed && controller?.doc?.parsed === owner,
             },
             true,
+            keepAlive,
           ),
       })
       if (disposed) throw new Error('This document is closed')
@@ -643,11 +657,12 @@ export async function mountEditor(
       background = false,
       preserveName = false,
       format?: string,
+      keepAlive?: () => void,
     ): Promise<OfficeFile> {
       if (disposed) throw new Error('This document is closed')
       const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
       if (!target) throw new Error(`Docs cannot save as ${format}.`)
-      if (!background && target !== sourceFormat) return captureAs(target)
+      if (!background && target !== sourceFormat) return captureAs(target, keepAlive)
       await waitUntilReady()
       if (disposed || !controller) throw new Error('This document is closed')
       if (markdown) {
@@ -689,6 +704,7 @@ export async function mountEditor(
             isCurrent: () => !disposed && controller?.doc?.parsed === owner,
           },
           !background,
+          keepAlive,
         )
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
@@ -718,13 +734,15 @@ export async function mountEditor(
       releaseAgentSelection(selectionId) {
         if (!disposed) agent?.releaseSelection(selectionId)
       },
-      save(options?: { background?: boolean; format?: string }) {
+      save(options?: EditorSaveOptions) {
         try {
           outputReservation.assertWritable()
         } catch (error) {
           return Promise.reject(error)
         }
-        return enqueue(() => captureCurrent(options?.background, false, options?.format))
+        return enqueue(() =>
+          captureCurrent(options?.background, false, options?.format, options?.onProgress),
+        )
       },
       saveFormats() {
         return docsSaveFormats(sourceFormat, {

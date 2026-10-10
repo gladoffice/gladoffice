@@ -240,6 +240,17 @@ function scheduleSession(): void {
   sessionTimer = window.setTimeout(() => void saveSession(), 250)
 }
 
+/** A capture fails after 120 s without an answer or a progress report from the editor. */
+function armCaptureTimeout(requestId: string): void {
+  const request = requests.get(requestId)
+  if (!request) return
+  clearTimeout(request.timer)
+  request.timer = window.setTimeout(() => {
+    requests.delete(requestId)
+    request.reject(new Error(t('editorTimeout')))
+  }, 120_000)
+}
+
 function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
   // a capture in a chosen format is never shared with another request
   if (tab.serialization && !format) return tab.serialization
@@ -247,11 +258,8 @@ function serialize(tab: Tab, background = false, format?: string): Promise<Offic
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
   const promise = new Promise<OfficeFile>((resolve, reject) => {
-    const timer = window.setTimeout(() => {
-      requests.delete(requestId)
-      reject(new Error(t('editorTimeout')))
-    }, 120_000)
-    requests.set(requestId, { tabId: tab.id, resolve, reject, timer })
+    requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0 })
+    armCaptureTimeout(requestId)
     tab.send({ type: 'serialize', requestId, background, ...(format ? { format } : {}) })
   })
   tab.serialization = promise
@@ -597,6 +605,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.mounted = true
     tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
+  } else if (data.type === 'capture-progress') {
+    if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
   } else if (data.type === 'capture-deferred') {
     const request = requests.get(data.requestId)
     if (request?.tabId === tab.id) {
@@ -901,7 +911,9 @@ export async function mountInPage(
             receiveMounted({
               type: 'serialized',
               requestId: message.requestId,
-              file: await captureEditor(handle, message),
+              file: await captureEditor(handle, message, () =>
+                receiveMounted({ type: 'capture-progress', requestId: message.requestId }),
+              ),
             })
           } catch (error) {
             receiveMounted(captureFailure(error, message.requestId, messageForError(error)))

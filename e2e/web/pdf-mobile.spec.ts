@@ -173,6 +173,9 @@ for (const profile of mobileProfiles) {
     test('PDF phone tabs and command groups remain reachable before and after resize', async ({
       page,
     }, info) => {
+      // every tab's controls are walked twice (before and after the resize); on a loaded
+      // machine that alone takes 30 s to 100 s
+      test.slow()
       await startMobile(page, profile.lang)
       const { frame, bytes } = await openFixture(page)
       const walk = async () => {

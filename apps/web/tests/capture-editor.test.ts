@@ -64,3 +64,10 @@ it('editor capture forwards a chosen Save As format only when one was chosen', a
     [{ background: false }],
   ])
 })
+
+it('editor capture forwards a progress report only when the host listens', async () => {
+  const handle = { save: vi.fn(async () => file) }
+  const onProgress = vi.fn()
+  expect(await captureEditor(handle, { background: false }, onProgress)).toBe(file)
+  expect(handle.save).toHaveBeenCalledExactlyOnceWith({ background: false, onProgress })
+})

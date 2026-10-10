@@ -18,12 +18,6 @@ import {
   type LegacyAiSurfaceProps,
 } from '../src/renderer/components/legacy-ai-surfaces'
 
-vi.mock('../src/renderer/App', () => {
-  throw new Error('The AI boundary must not import App')
-})
-vi.mock('../src/renderer/components/Ribbon', () => {
-  throw new Error('The AI boundary must not import Ribbon')
-})
 const cleanups: (() => void | Promise<void>)[] = []
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)

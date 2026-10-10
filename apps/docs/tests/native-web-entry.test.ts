@@ -883,6 +883,37 @@ it('Docs browser entry routes injected legacy conversion through save and recove
   expect((await handle.save()).bytes).toEqual(capture.bytes)
 })
 
+it('Docs browser entry reports conversion progress to the saving shell', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-rtf-progress',
+    name: 'source.rtf',
+    mimeType: 'application/rtf',
+    bytes: new TextEncoder().encode('{\\rtf1 Original document.}'),
+    lastModified: 1,
+  }
+  const editing = await docx()
+  const convert = vi.fn(
+    async (request: {
+      direction: 'import' | 'export'
+      onProgress?: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+    }) => {
+      if (request.direction === 'import') return { bytes: editing.bytes, diagnostics: [] }
+      request.onProgress?.('download', 0.5)
+      request.onProgress?.('convert')
+      return { bytes: new TextEncoder().encode('{\\rtf1 Saved.}'), diagnostics: [] }
+    },
+  )
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, context(file), { converter: { convert } })
+  cleanups.push(() => handle.dispose())
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  const onProgress = vi.fn()
+  const capture = await handle.save({ onProgress })
+  expect(new TextDecoder().decode(capture.bytes)).toBe('{\\rtf1 Saved.}')
+  expect(onProgress).toHaveBeenCalledTimes(2)
+})
+
 it('Docs browser entry rejects retained HTML export callbacks after disposal', async () => {
   const view = await open()
   await editorReady()

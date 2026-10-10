@@ -12,7 +12,9 @@
 
 - 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
 - [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
-- [ ] 真实实现缺口（进行中）：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、Office/PDF 附件提取、Code/Design/新 Slides 的 AI 接口。
+- [x] 真实实现缺口第一轮（已合入 `claude/dot-integration`，2026-10-10）：共享 AI 停靠面板与附件入口（Office/PDF/OCR 提取）、Docs writer 注入与草稿 Keep/Discard、Sheets 混合源/输出原子撤销（带校验的补偿）、AI 输出强保留与撤销、Code/Design/新 Slides 的 AI 接口（artboard 按需加载）、Docs 分页 PDF（`@gladoffice/pdf-text`：真实文字层、hb-subset 嵌字、链接）与逐页 PNG 导出、跨格式另存（Save as type 对话框）并接入真实 `@gladoffice/office-convert`（`available()` 探测，转换器未部署时 doc/odt/rtf 不出现）、清理旧 Docs React 根/Genspark 残留/无用依赖（-11,001 行）。
+  - 验证（合入 next 前）：`typecheck:all`、lint（0 错误/10 项已有警告）、英文与主题检查通过；`test:all` 除 3 个 artboard 测试在高负载下 5 s 超时外全部通过（单独重跑 432/432，`lazy.test.ts` 已改 30 s）；生产构建首屏 JS 64.9 KiB Brotli（多出约 5 KiB 是外壳侧 AI 通信模块，预算 150 KiB）；Chromium E2E 503 通过，3 个失败均已处理：页眉页脚单独重跑通过（负载），`docs-pdf-export` 关闭中导出被生产 service worker 预缓存绕过路由（测试修正后 4/4），`pdf-mobile` 手机可达性遍历 30–100 s（加 `test.slow()`，未改断言）。
+- [ ] 第二轮（进行中）：AI 停靠面板与旧 React AI 面板功能对齐（Docs/Sheets 一键预设、选区带指令发送、Svelte Ask AI 弹层、继续/复制/跳转链接、AI 修订开关），对齐后才切换按钮并删旧面板——绝不先删功能；转换进度保活（`claude/convert-keepalive`：转换在动时外壳 120 s 超时自动续期，已提交待合入）。
 - [ ] 长列表卡顿（用户反馈，经 a6 转达）：Docs 字体选择、样式与模板库，PDF 长文档页面缩略图与字体列表。先测（活跃渲染数、DOM 节点、滚动单步耗时），再按 a6 在 artboard 的做法处理：只渲染视口附近、字体预览滚动停下后再加载、`@font-face` 同帧批量写入。复用 a6 的 `nearView`（等它进 next）。
 - [ ] 窄屏（a6 在 390×844 探测）：Docs 编辑框横向溢出（scrollWidth 669），功能区标签与 Home 分组在屏幕外；PDF 功能区标签与工具在屏幕外。修好后把 docs/pdf 加进 `e2e/web/narrow.spec.ts` 的 EDITORS。
 - [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
@@ -73,6 +75,7 @@
   - [ ] 兼容模式退役：用户决定（2026-10-10）等新 Slides 覆盖语料里仍需兼容模式的文稿后再删 `apps/slides`；剩余各项做完后重扫语料，再请用户确认
   - [ ] 新 Slides 剩余项并行（2026-10-10 起）：Opus 子代理 `slides-text`（文字和格式：200、201、192、189、190、188、187、210、92、185、104、70）和 `slides-show`（放映、动画、视图、右键菜单、插入：121、229、233、232、153、128、89、96、85、203、99、109）各用独立工作树；Claude 做画布交互（82、84、175、176、178、179、83、101–103）；pptx 读写的单元可测项（48、243、209、245）写成任务清单交给 Dot
   - [ ] 手机窄屏（用户要求 2026-10-10，后半段做）：所有界面在 390×844 下可用。现状：外壳首页有窄屏 E2E（`shell.spec.ts`、`layout.spec.ts`）；Design/新 Slides 有手机布局（底部标签加面板抽屉），但 2026-10 新加的表格、图表、媒体、版式、幻灯片浏览、打印等对话框和工具栏没有在窄屏下测过；Sheets、Code & Text 未系统检查；Docs 和 PDF 归 Codex（见下方 Codex ⑥）；兼容模式 Slides 要退役，不做窄屏。Claude 负责外壳、新 Slides、Design、Web & App、Sheets、Code & Text。做法：每个编辑器加一条 390×844 的 E2E（打开、主要工具栏可达、对话框不超出屏幕、无横向滚动），逐个修
+    - 进展（2026-10-10，Claude）：`e2e/web/narrow.spec.ts` 在 390×844 下检查 Sheets、Slides、Design、Web & App、Code & Text（页面不横向滚动；按钮在屏内或在可滑动的条里；文件菜单不出屏；手机底部面板标签不被截断）。已修：Sheets 的 body 去掉桌面时代的 720px 最小宽度、功能区标签行可滑动、表格区与状态栏可收窄；新 Slides/Design 的手机底部面板标签可滑动、不再重叠。Docs 和 PDF 的问题（功能区溢出）已告知 gladoffice-e7。待做：各编辑器的对话框（插入表格、图表、自定义放映、打印、导出等）在手机上的检查
   - [ ] 需要你在本机 Safari（macOS）手动验证：Sheets「插入 › 屏幕截图」。本机 Linux 的 Playwright WebKit 播放不了 MediaStream（`video.play()` 一直不返回），对应 E2E 在 WebKit 下跳过（`e2e/web/sheets-output.spec.ts`）。步骤：打开任意表格 → 插入 › 屏幕截图 → 选一个窗口 → 状态栏显示“Picture inserted”，图片出现在活动单元格
 - **原 Codex 任务（2026-10-10 起由 Claude 接管，见文件顶部「Dot 成果整合与接管」）：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项验收；③ 9b 应用内 AI 正式接入；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ Docs 的格式入口（docm/dotx/dotm、txt/md/html 已完成，转换器就绪后接 doc/odt/rtf，跨格式另存）；⑥ Docs 和 PDF 手机窄屏（云端 32 项有范围验收已过）。Slides 兼容模式的桥接停做。
 - **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径已完成（`@gladoffice/ui/svelte/{Dropdown,MenuSelect,EditableMenuSelect,ColorPicker,ColorDropdown}.svelte`、`svelte/menu`、`popover-dismiss`、`wheel-zoom`、`symbol-fonts`、`color-palette`、`shape-library`；见 `docs/spec/architecture.md`。Docs 字体框用 `EditableMenuSelect commitOn="enter"`：失焦丢弃草稿但不关列表，Enter/Escape 不阻止冒泡，用 `onDone` 把焦点还给编辑器；颜色控件需传 `themeColors`/`standardColors`；`menu-select*`、`color-tool*` 的样式目前只在 Sheets，Docs 需自带）；Docs 打开和另存 `.md` 的路由与编辑器选择入口外壳侧已完成：Codex 合并 6b 时在 `apps/web/src/file-kind.ts` 的 `markdownEditors` 里加上 `'docs'`，`e2e/web/shell-markdown.spec.ts` 的切换测试就会启用（现在跳过）。
@@ -185,7 +188,8 @@
 - [x] 最近完整基线 `8e4e4e75`：Docs 4438/4438、构建和产物检查通过（45.2 KiB Brotli）；表格/视图、图片导出及形状文字浏览器用例通过。`3518014f` 手机段落对话框 fr/de/ru/ar 4/4 通过。
 - [x] `a7a1d087` 修复左右环绕形状重开后被正文透明区域挡住点击：正式 Chromium 3/3，包含正常点击、左右保存重开、正文光标；相关 Docs 单测 113/113、文件路由 22/22，lint 和静态检查通过。
 - [ ] 最终里程碑：`a7a1d087` 运行时代码的构建/产物检查（45.2 KiB Brotli）、全仓类型/lint/静态检查及 Chromium 362/362 已通过，含 Docs 语言/布局 87/87；Firefox/WebKit 在同一产物验收中。先前暂停中断的检查不计通过。
-- [ ] 旧 React 源码清理可后移；不再为原 74 个 Test=none 项逐项补专门测试。
+- [x] 旧 React 根组件清理（2026-10-10，`claude/cleanup`）：删除 `App.tsx`、备用 renderer 入口、55 个 React 适配组件和孤立 helper、`web/text-bridge.ts`，以及 `@tiptap/react` 等 5 个无人引用的依赖；不再为原 74 个 Test=none 项逐项补专门测试。
+- [ ] Docs/Sheets 旧 React AI 面板暂不能删：AI 停靠栏还缺一键预设（总结、润色、F7 改写、翻译、同义词、Sheets 检查/分析）、选区提问"立即发送"、回复内链接/继续/复制，且 Docs 队列仍由 React 选区提问弹窗产生。对照表和删除条件见 `docs/spec/docs-legacy-ai-boundary.md`。
 - [ ] 6b 后接 Docs 格式入口：docm/dotx/dotm、txt/md/html；转换器就绪后接 doc/odt/rtf。已有 Markdown 会话、转换和工具复用，不重写。
 - [ ] 停止开发的成果保留：Slides 兼容桥分支 `codex/slides-compat-bridge`；Sheets 分支 `codex/sheets-parity-tests` 的 Goal Seek/Subtotal/分组及格式撤销修复可复用（截至 `8c782d80`，67 个工作簿用例通过），不继续覆盖率补齐。均未混入 Docs 产物。
 - [ ] 最新 `next@ea3b7d20` 已带入 Claude 的六处 lint 修复、Sheets 格式支持及新功能标准；合并版验收待完成。
@@ -217,7 +221,7 @@
 - [x] 新增 2 个界面字符串（数字格式、颜色选项），20 种语言由 Sonnet 子代理翻译，有键和占位符测试
 - [ ] 仍为 React：AI 面板和选区提问（阶段 9b）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
 - [ ] Svelte 版 `ColorPicker`/`Dropdown`/`MenuSelect` 暂放在 `apps/sheets/src/chrome/controls`；阶段 6（Docs）需要时再移到 `packages/ui`
-- [ ] `AiChatPanel` 仍从 `apps/docs` 引用 `GladOfficeMark`（原有的跨应用引用），阶段 9b 处理
+- [x] `AiChatPanel` 不再跨应用引用 `apps/docs` 的 `GladOfficeMark`，改用 Sheets 自带的同一图标（2026-10-10）；面板本身因停靠栏缺口暂留，见 `docs/spec/docs-legacy-ai-boundary.md`
 
 ## 阶段 6a 明细（分支 `phase-6a-docs-core`）
 
