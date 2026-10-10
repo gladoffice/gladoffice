@@ -1444,10 +1444,11 @@ export async function exportPdf(ctx: FileActionContext, outPath?: string): Promi
     // browser host: every sheet of the preview at its own paper size, in one pass
     // (no chunking, so each face is embedded once); a closed preview opens first
     if (ctx.host.pdfFromPreview) {
-      const sheets = [
-        ...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page'),
-      ].filter((page) => !page.classList.contains('pv-print-skip'))
-      if (sheets.length === 0) return deferExportToPreview(ctx, outPath)
+      const pages = [...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page')]
+      if (pages.length === 0) return deferExportToPreview(ctx, outPath)
+      const sheets = pages.filter((page) => !page.classList.contains('pv-print-skip'))
+      // every sheet marked for a print job still in flight: busy, not a fresh preview
+      if (sheets.length === 0) return false
       return await exportPreviewPdf(ctx, doc.fileName, sheets, outPath)
     }
     // with the pagination preview open: group by actual pv-page size. Mixed paper →

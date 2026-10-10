@@ -101,6 +101,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF export host writes rendered bytes through the platform export without save receipts`
 - `Docs PDF export host returns cancellation without fallback`
 - `Docs PDF export host drops renders whose document closed or changed`
+- `Docs PDF export host renders parts and merges them in page order`
 - `Docs page-image export stages the PDF in memory and writes one PNG or one ZIP`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`

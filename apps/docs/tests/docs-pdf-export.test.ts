@@ -354,5 +354,12 @@ describe('Docs browser PDF export actions', () => {
     expect(ctx.setStatus).toHaveBeenLastCalledWith(
       t('appExportedPdfMixed', { path: 'Mixed.pdf', n: 2 }),
     )
+
+    // a print job holds every sheet: busy, without reopening or re-deferring
+    for (const sheet of preview.children) sheet.classList.add('pv-print-skip')
+    expect(await exportPdf(ctx)).toBe(false)
+    expect(pending.current).toBe(false)
+    expect(host.exportPdf).toHaveBeenCalledOnce()
+    expect(ctx.setStatus).toHaveBeenLastCalledWith(t('appExportingPdf'))
   })
 })
