@@ -961,6 +961,12 @@ export const en = {
   Round: 'Round',
   Bevel: 'Bevel',
   Miter: 'Miter',
+  // ── gradient variations
+  Variations: 'Variations',
+  'Light variation': 'Light variation',
+  'Dark variation': 'Dark variation',
+  down: 'down',
+  up: 'up',
 }
 
 export type MessageKey = keyof typeof en

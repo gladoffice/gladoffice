@@ -723,6 +723,14 @@ the slides` (E2E).
   paste key.
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
 
+### Gradient variations (new Slides P3)
+
+- **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's
+  Light and Dark Variations of the colour it opened with, each in four directions (down,
+  right, up, left): a light variation runs from a 60 % tint to the colour, a dark one
+  from the colour to a 50 % shade (`gradientVariation` in `utils/fills.ts`).
+- **Acceptance:** `gradient variations run light and dark in four directions`.
+
 ### Shape outline (new Slides P3)
 
 - **Model (schema 3, shapes):** `strokeGradient` (a `GradientFill`; `stroke` keeps its
