@@ -20,7 +20,13 @@ describe('file routing', () => {
     ['Notes.MD', 'code'],
     ['page.htm', 'code'],
     ['logo.svg', 'code'],
-    ['data.csv', 'code'],
+    // spreadsheets Excel opens (docs/spec/architecture.md, File formats)
+    ['data.csv', 'sheets'],
+    ['data.TSV', 'sheets'],
+    ['Old.xls', 'sheets'],
+    ['Macros.xlsm', 'sheets'],
+    ['Binary.xlsb', 'sheets'],
+    ['Libre.ods', 'sheets'],
     ['Scan.PDF', 'pdf'],
     ['Poster.OAB', 'design'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
@@ -28,14 +34,14 @@ describe('file routing', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
     expect(fileKind('download', 'text/html')).toBe('code')
     expect(fileKind('notes', 'text/x-anything')).toBe('code')
+    expect(fileKind('export', 'text/csv')).toBe('sheets')
+    expect(fileKind('export', 'application/vnd.ms-excel')).toBe('sheets')
+    expect(fileKind('export', 'application/vnd.oasis.opendocument.spreadsheet')).toBe('sheets')
   })
   it('never guesses an unsupported file is a document', () => {
     expect(fileKind('archive.zip')).toBeUndefined()
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
-    for (const extension of ['xls', 'xlsm', 'xlsb', 'ods']) {
-      expect(fileKind(`unported.${extension}`, 'text/plain')).toBeUndefined()
-    }
   })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
@@ -43,7 +49,7 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'Makefile', mimeType: '', bytes: text })).toBe('code')
     const binary = new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0x00, 0x01])
     expect(kindForFile({ name: 'program', mimeType: '', bytes: binary })).toBeUndefined()
-    expect(kindForFile({ name: 'old.xls', mimeType: '', bytes: text })).toBeUndefined()
+    expect(kindForFile({ name: 'old.xls', mimeType: '', bytes: text })).toBe('sheets')
     // A short sample can look like text; the name or declared type settles it.
     const sample = new Uint8Array([0x50, 0x4b])
     expect(kindForFile({ name: 'archive.zip', mimeType: '', bytes: sample })).toBeUndefined()

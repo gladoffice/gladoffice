@@ -40,7 +40,13 @@ provider is configured.
     scaling, headers and footers, gridlines, headings), built from the existing
     `print-html.ts` page.
   - Insert › Screenshot through the browser's screen capture.
-  - Until then a `.csv` keeps opening in Code & Text.
+  - First step (done): xlsm opens and saves as xlsm; xls, xlsb, ods, csv and tsv open
+    as new xlsx copies (the engine's calamine converter: values, formulas and date
+    formats; csv and tsv through the text import), so the first save asks where and the
+    original stays as it is. `.csv` now opens in Sheets, not Code & Text.
+  - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
+    `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
+workbooks`, `xlsm opens and keeps its macros on save`.
 - **Acceptance:**
   - `xlsx opens, edits and saves`
   - `formulas recalculate`

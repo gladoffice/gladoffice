@@ -23,7 +23,8 @@ export const homeCategories: {
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
   docs: { extensions: ['docx'] },
-  sheets: { extensions: ['xlsx'] },
+  // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
+  sheets: { extensions: ['xlsx', 'xlsm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
   slides: { extensions: ['pptx'] },
   pdf: { extensions: ['pdf'] },
   design: { extensions: ['oab'] },
@@ -47,8 +48,6 @@ export const editors: Record<EditorKind, { extensions: string[] }> = {
       'xml',
       'yaml',
       'yml',
-      'csv',
-      'tsv',
       'py',
       'sh',
       'ini',
@@ -58,8 +57,6 @@ export const editors: Record<EditorKind, { extensions: string[] }> = {
   },
 }
 
-// Spreadsheet formats GladOffice cannot read must not fall back to the text editor.
-const rejectedExtensions = ['xls', 'xlsm', 'xlsb', 'ods']
 // Formats that are binary by definition, even when a short sample looks like text.
 const binaryExtensions = new Set(
   (
@@ -78,12 +75,16 @@ export const supportedExtensions = editorKinds.flatMap((kind) =>
 
 export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
-  if (rejectedExtensions.includes(extension)) return undefined
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
   const mimeKinds: Record<string, EditorKind> = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docs',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheets',
+    'application/vnd.ms-excel.sheet.macroenabled.12': 'sheets',
+    'application/vnd.ms-excel': 'sheets',
+    'application/vnd.oasis.opendocument.spreadsheet': 'sheets',
+    'text/csv': 'sheets',
+    'text/tab-separated-values': 'sheets',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'slides',
     'application/pdf': 'pdf',
     'application/vnd.gladoffice.oab+json': 'design',
@@ -99,7 +100,7 @@ export function kindForFile(
   const kind = fileKind(file.name, file.mimeType)
   if (kind) return kind
   const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
-  if (rejectedExtensions.includes(extension) || binaryExtensions.has(extension)) return undefined
+  if (binaryExtensions.has(extension)) return undefined
   if (!textualMime.test(file.mimeType.toLowerCase())) return undefined
   return isTextFile(file.bytes) ? 'code' : undefined
 }
