@@ -4,7 +4,7 @@
   import { ChevronLeft, ChevronRight, MonitorOff, Minus, PenLine, Plus, Pointer, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight, stepShown } from '../../utils/pages'
+  import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { toast } from '../overlays.svelte'
@@ -19,12 +19,20 @@
    * notes and the time; the audience sees the slides in a window of their own (drag it
    * to the projector, F for full screen). Pages turn whole; click builds play in Present.
    */
-  const show = $state({ doc: untrack(() => editor.doc), index: untrack(() => editor.pageIndex) })
+  /** a custom show plays only its slides, in its order */
+  const order = untrack(() => showOrder(editor.doc, ui.customShow))
+  const show = $state({
+    doc: untrack(() => editor.doc),
+    index: order?.[0] ?? untrack(() => editor.pageIndex),
+  })
+  $effect(() => () => {
+    ui.customShow = null
+  })
   const count = $derived(show.doc.pages.length)
   const page = $derived(show.doc.pages[show.index]!)
   /** the next and previous slides the talk shows (hidden ones are skipped) */
-  const nextIndex = $derived(stepShown(show.doc.pages, show.index, 1))
-  const prevIndex = $derived(stepShown(show.doc.pages, show.index, -1))
+  const nextIndex = $derived(stepShown(show.doc.pages, show.index, 1, order))
+  const prevIndex = $derived(stepShown(show.doc.pages, show.index, -1, order))
   const next = $derived(nextIndex === show.index ? undefined : show.doc.pages[nextIndex])
   /** the talk's time: what ran before a pause, plus the run since */
   let banked = 0
@@ -54,6 +62,7 @@
   const go = (i: number) => (show.index = Math.max(0, Math.min(count - 1, i)))
   const end = () => {
     ui.presenter = false
+    ui.customShow = null
     editor.setPageIndex(show.index)
   }
   const onKey = (e: KeyboardEvent) => {
@@ -66,8 +75,8 @@
     }
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(nextIndex)
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(prevIndex)
-    else if (e.key === 'Home') go(stepShown(show.doc.pages, -1, 1))
-    else if (e.key === 'End') go(stepShown(show.doc.pages, show.doc.pages.length, -1))
+    else if (e.key === 'Home') go(stepShown(show.doc.pages, -1, 1, order))
+    else if (e.key === 'End') go(stepShown(show.doc.pages, show.doc.pages.length, -1, order))
     else if (e.key === 'Escape') end()
     else return
     e.preventDefault()

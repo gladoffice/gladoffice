@@ -1,5 +1,6 @@
+// Modified by GladOffice: paragraph targets are <p:pRg> (ECMA-376), and the former <p:pRg> still reads.
 /**
- * Per-paragraph animation (pgRg + build="p"): write/read round-trip, mixing with whole-shape animations, incremental path.
+ * Per-paragraph animation (pRg + build="p"): write/read round-trip, mixing with whole-shape animations, incremental path.
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -30,18 +31,22 @@ const para = (spid: number, paragraph: number, o?: Partial<SlideAnimation>): Sli
   ...o,
 })
 
-describe('paragraph builds (pgRg + build="p")', () => {
-  it('two-paragraph fade: pgRg on every behavior target + a single build="p" bldP', () => {
+describe('paragraph builds (pRg + build="p")', () => {
+  it('two-paragraph fade: pRg on every behavior target + a single build="p" bldP', () => {
     const anims = [para(4, 0), para(4, 1)]
     const xml = buildTimingXml(anims)
-    // fade = set + animEffect; the two animations have 4 behavior targets total, all with txEl/pgRg
-    expect(xml.match(/<p:pgRg st="0" end="0"\/>/g)!.length).toBe(2)
-    expect(xml.match(/<p:pgRg st="1" end="1"\/>/g)!.length).toBe(2)
-    expect(xml.match(/<p:spTgt spid="4"><p:txEl><p:pgRg/g)!.length).toBe(4)
+    // fade = set + animEffect; the two animations have 4 behavior targets total, all with txEl/pRg
+    expect(xml.match(/<p:pRg st="0" end="0"\/>/g)!.length).toBe(2)
+    expect(xml.match(/<p:pRg st="1" end="1"\/>/g)!.length).toBe(2)
+    expect(xml.match(/<p:spTgt spid="4"><p:txEl><p:pRg/g)!.length).toBe(4)
     // bldP: one build="p" for the whole shape; no longer writes a plain bldP per grpId
     expect(xml.match(/<p:bldP\b/g)!.length).toBe(1)
     expect(xml).toContain('<p:bldP spid="4" grpId="0" uiExpand="1" build="p"/>')
     expect(readSlideTimingXml(`</p:cSld>${xml}</p:sld>`)).toEqual(anims)
+    // files written with the former <p:pgRg> spelling still read
+    expect(readSlideTimingXml(`</p:cSld>${xml.replaceAll('p:pRg', 'p:pgRg')}</p:sld>`)).toEqual(
+      anims,
+    )
   })
 
   it('round-trips through save/reopen, mixed with whole-shape animations', async () => {
@@ -95,7 +100,13 @@ describe('paragraph builds (pgRg + build="p")', () => {
   })
 
   it('falls back to full rebuild when paragraph shape changes bldP form', () => {
-    const whole: SlideAnimation = { spid: 4, effect: 'fade', trigger: 'onClick', durationMs: 500, delayMs: 0 }
+    const whole: SlideAnimation = {
+      spid: 4,
+      effect: 'fade',
+      trigger: 'onClick',
+      durationMs: 500,
+      delayMs: 0,
+    }
     const wholeBody = `</p:cSld>${buildTimingXml([whole])}</p:sld>`
     // Appending a paragraph animation to a whole-shape spid → needs a switch to build="p"; falls back
     expect(patchSlideTimingIncrementalXml(wholeBody, [whole, para(4, 0)])).toBeNull()

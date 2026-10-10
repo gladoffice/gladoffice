@@ -82,3 +82,48 @@ describe('several effects on one element', () => {
     ])
   })
 })
+
+describe('By Paragraph builds', () => {
+  it('a by-paragraph build plays paragraph by paragraph', () => {
+    const text = createText({
+      text: 'One\n\nTwo\nThree',
+      animation: anim({ trigger: 'click', order: 1, byParagraph: true }),
+    })
+    const other = createShape({ animation: anim({ trigger: 'click', order: 1 }) })
+    const last = createShape({ animation: anim({ trigger: 'click', order: 2 }) })
+    const t = buildTimeline(page([text, other, last]))
+    // the first paragraph with its click's group; every other non-empty one on its own click
+    expect(t.clicks.map((g) => g.map((s) => [s.id, s.paragraph]))).toEqual([
+      [
+        [text.id, 0],
+        [other.id, undefined],
+      ],
+      [[text.id, 2]],
+      [[text.id, 3]],
+      [[last.id, undefined]],
+    ])
+    expect(t.clicks[1]![0]!.more).toBe(true)
+  })
+
+  it('with the page, paragraphs play one after the other', () => {
+    const text = createText({
+      text: 'One\nTwo',
+      animation: anim({ duration: 400, byParagraph: true }),
+    })
+    const other = createShape({ animation: anim({ duration: 900, delay: 100 }) })
+    const t = buildTimeline(page([text, other]))
+    expect(t.auto.map((s) => [s.id, s.paragraph, s.delay])).toEqual([
+      [text.id, 0, 0],
+      [other.id, undefined, 100],
+      // after the group's last end (100 + 900), counted from the last start (100)
+      [text.id, 1, 900],
+    ])
+  })
+
+  it('a box with one paragraph plays as one object', () => {
+    const text = createText({ text: 'Only', animation: anim({ byParagraph: true }) })
+    expect(buildTimeline(page([text])).auto).toEqual([
+      { id: text.id, effect: 'fade', duration: 500, delay: 0 },
+    ])
+  })
+})

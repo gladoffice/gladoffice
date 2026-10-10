@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Command, Download, Play, Presentation, Redo2, Undo2 } from 'lucide'
+  import { ChevronDown, Command, Download, Play, Presentation, Redo2, Undo2 } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { editor } from '../../store/editorStore.svelte'
@@ -9,6 +9,7 @@
   import { getEditorConfig } from '../config'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
+  import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
 
   /**
@@ -131,6 +132,61 @@
       <span class="hidden lg:inline">{t('Present')}</span>
     </button>
     {#if resolveKind(editor.doc) === 'deck'}
+      <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
+      <Popover align="end" width={220}>
+        {#snippet trigger(open)}
+          <span class="contents" data-show-menu-button>
+            <IconBtn label={t('Slide show options')} active={open}>
+              <Icon icon={ChevronDown} size={14} />
+            </IconBtn>
+          </span>
+        {/snippet}
+        {#snippet children(close)}
+          {@const item = 'block w-full rounded-md px-3 py-1.5 text-left text-xs hover:bg-ink-50'}
+          <div class="flex flex-col p-1 text-ink-700" data-start-show>
+            <button
+              type="button"
+              class={item}
+              onclick={() => {
+                close()
+                editor.setPageIndex(0)
+                ui.presenting = true
+              }}>{t('From beginning')}</button
+            >
+            <button
+              type="button"
+              class={item}
+              onclick={() => {
+                close()
+                ui.presenting = true
+              }}>{t('From current slide')}</button
+            >
+            {#each editor.doc.customShows ?? [] as show (show.id)}
+              <button
+                type="button"
+                class={item}
+                data-play-show={show.name}
+                disabled={!show.pages.length}
+                onclick={() => {
+                  close()
+                  ui.customShow = show.id
+                  ui.presenting = true
+                }}>{show.name}</button
+              >
+            {/each}
+            <div class="my-1 border-t border-ink-100"></div>
+            <button
+              type="button"
+              class={item}
+              data-custom-shows-open
+              onclick={() => {
+                close()
+                ui.dialog = 'custom-shows'
+              }}>{t('Custom slide show…')}</button
+            >
+          </div>
+        {/snippet}
+      </Popover>
       <button
         type="button"
         title={t('Presenter view: notes and the next slide here, slides in a second window')}

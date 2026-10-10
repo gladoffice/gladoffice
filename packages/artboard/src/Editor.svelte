@@ -16,6 +16,11 @@
   import ExportDialog from './components/dialogs/ExportDialog.svelte'
   import PrintDialog from './components/print/PrintDialog.svelte'
   import HeaderFooterDialog from './components/dialogs/HeaderFooterDialog.svelte'
+  import CustomShowsDialog from './components/dialogs/CustomShowsDialog.svelte'
+  import ZoomDialog from './components/dialogs/ZoomDialog.svelte'
+  import EquationDialog from './components/dialogs/EquationDialog.svelte'
+  import RemoveBackgroundDialog from './components/dialogs/RemoveBackgroundDialog.svelte'
+  import RecordingBar from './components/dialogs/RecordingBar.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
@@ -116,6 +121,11 @@
     <ExportDialog />
     <PrintDialog />
     <HeaderFooterDialog />
+    <CustomShowsDialog />
+    <ZoomDialog />
+    <EquationDialog />
+    <RemoveBackgroundDialog />
+    <RecordingBar />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}

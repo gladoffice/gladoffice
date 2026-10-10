@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Connectors (docs/spec/parity/slides-replacement.md, rows 82 and 178): PowerPoint's
+ * straight, elbow and curved connectors. A connector runs between two corners of its box
+ * (the top left to the bottom right, unless flipped), so it maps onto PowerPoint's
+ * `p:cxnSp` (box, flipH/flipV, `bentConnector3` / `curvedConnector3`). An end glued to
+ * an element's connection site moves with it: `routeConnectors` re-derives the box after
+ * every change.
+ */
+import type { CanvasElement, Connector, LineCap, LineElement, Page } from '../types'
+
+export interface Point {
+  x: number
+  y: number
+}
+
+/** The connector's two ends, in page px. */
+export function connectorEnds(el: LineElement): { start: Point; end: Point } {
+  const c = el.connector!
+  const left = el.x
+  const right = el.x + el.width
+  const top = el.y
+  const bottom = el.y + el.height
+  return {
+    start: { x: c.flipH ? right : left, y: c.flipV ? bottom : top },
+    end: { x: c.flipH ? left : right, y: c.flipV ? top : bottom },
+  }
+}
+
+/** The box and flips of a connector from `start` to `end`. */
+export function connectorBox(start: Point, end: Point) {
+  return {
+    x: Math.min(start.x, end.x),
+    y: Math.min(start.y, end.y),
+    width: Math.abs(end.x - start.x),
+    height: Math.abs(end.y - start.y),
+    flipH: end.x < start.x,
+    flipV: end.y < start.y,
+  }
+}
+
+/**
+ * An element's connection sites, in PowerPoint's order for a rectangle: the middle of
+ * the top, left, bottom and right sides, turned with the element.
+ */
+export function connectionSites(el: CanvasElement): Point[] {
+  const cx = el.x + el.width / 2
+  const cy = el.y + el.height / 2
+  const a = ((el.rotation ?? 0) * Math.PI) / 180
+  const turn = (dx: number, dy: number): Point => ({
+    x: cx + dx * Math.cos(a) - dy * Math.sin(a),
+    y: cy + dx * Math.sin(a) + dy * Math.cos(a),
+  })
+  return [
+    turn(0, -el.height / 2),
+    turn(-el.width / 2, 0),
+    turn(0, el.height / 2),
+    turn(el.width / 2, 0),
+  ]
+}
+
+/** The site nearest `point` within `radius` (page px) on any element but `except`. */
+export function nearestSite(
+  page: Page,
+  point: Point,
+  radius: number,
+  except: string,
+): { id: string; site: number; at: Point } | null {
+  let best: { id: string; site: number; at: Point } | null = null
+  let bestDistance = radius
+  for (const el of page.elements) {
+    if (el.id === except || el.hidden || el.type === 'line') continue
+    connectionSites(el).forEach((at, site) => {
+      const d = Math.hypot(at.x - point.x, at.y - point.y)
+      if (d <= bestDistance) {
+        bestDistance = d
+        best = { id: el.id, site, at }
+      }
+    })
+  }
+  return best
+}
+
+/**
+ * Moves every glued connector end on `page` to its site (in place, on an immer draft or
+ * a plain page). An end whose element is gone comes unglued and stays where it was.
+ */
+export function routeConnectors(page: Page): void {
+  for (const el of page.elements) {
+    if (el.type !== 'line' || !el.connector) continue
+    const c = el.connector
+    if (!c.start && !c.end) continue
+    let { start, end } = connectorEnds(el)
+    const glued = (end_: Connector['start']): Point | null => {
+      // glued to top-level elements (a group's children move with the group)
+      const target = end_ ? page.elements.find((e) => e.id === end_.id) : undefined
+      if (!target) return null
+      const sites = connectionSites(target)
+      return sites[end_!.site % sites.length]!
+    }
+    if (c.start) {
+      const at = glued(c.start)
+      if (at) start = at
+      else delete c.start
+    }
+    if (c.end) {
+      const at = glued(c.end)
+      if (at) end = at
+      else delete c.end
+    }
+    const box = connectorBox(start, end)
+    // only real changes: on an immer draft every write is a new document
+    if (el.x !== box.x) el.x = box.x
+    if (el.y !== box.y) el.y = box.y
+    if (el.width !== box.width) el.width = box.width
+    if (el.height !== box.height) el.height = box.height
+    if (el.rotation) el.rotation = 0
+    if (!!c.flipH !== box.flipH) c.flipH = box.flipH || undefined
+    if (!!c.flipV !== box.flipV) c.flipV = box.flipV || undefined
+  }
+}
+
+/** The connector's path in its box's own coordinates (0,0 at the box's top left). */
+export function connectorPath(el: LineElement): string {
+  const { start, end } = connectorEnds(el)
+  const s = { x: start.x - el.x, y: start.y - el.y }
+  const e = { x: end.x - el.x, y: end.y - el.y }
+  const mid = (s.x + e.x) / 2
+  const midY = (s.y + e.y) / 2
+  const n = (v: number) => Math.round(v * 100) / 100
+  const { kind, vertical } = el.connector!
+  switch (kind) {
+    case 'elbow':
+      return vertical
+        ? `M${n(s.x)} ${n(s.y)}V${n(midY)}H${n(e.x)}V${n(e.y)}`
+        : `M${n(s.x)} ${n(s.y)}H${n(mid)}V${n(e.y)}H${n(e.x)}`
+    case 'curved':
+      return vertical
+        ? `M${n(s.x)} ${n(s.y)}C${n(s.x)} ${n(midY)} ${n(e.x)} ${n(midY)} ${n(e.x)} ${n(e.y)}`
+        : `M${n(s.x)} ${n(s.y)}C${n(mid)} ${n(s.y)} ${n(mid)} ${n(e.y)} ${n(e.x)} ${n(e.y)}`
+    default:
+      return `M${n(s.x)} ${n(s.y)}L${n(e.x)} ${n(e.y)}`
+  }
+}
+
+/** The direction (degrees) each end's cap points: away from the line. */
+export function capAngles(el: LineElement): { start: number; end: number } {
+  const { start, end } = connectorEnds(el)
+  if (el.connector!.kind === 'straight') {
+    const a = (Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI
+    return { start: a + 180, end: a }
+  }
+  // elbow and curved connectors leave and arrive level (or upright, when vertical)
+  if (el.connector!.vertical) {
+    const down = end.y >= start.y
+    return { start: down ? 270 : 90, end: down ? 90 : 270 }
+  }
+  const right = end.x >= start.x
+  return { start: right ? 180 : 0, end: right ? 0 : 180 }
+}
+
+/** SVG markup for a connector, in its box's coordinates: the path and its end caps. */
+export function connectorSvg(el: LineElement, dash?: string): string {
+  const sw = el.strokeWidth
+  const size = Math.max(sw * 3, 10)
+  const { start, end } = connectorEnds(el)
+  const angles = capAngles(el)
+  const stroke = el.stroke.replace(/["<>&]/g, '')
+  const cap = (kind: LineCap, at: Point, angle: number) => {
+    if (kind === 'none') return ''
+    const s = size
+    // drawn pointing along +x, its tip at the end point
+    const shape =
+      kind === 'arrow'
+        ? `<path d="M${-s} ${-s * 0.5}L0 0L${-s} ${s * 0.5}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
+        : kind === 'triangle'
+          ? `<path d="M${-s} ${-s * 0.45}L0 0L${-s} ${s * 0.45}Z" fill="${stroke}"/>`
+          : kind === 'circle'
+            ? `<circle cx="${-s * 0.4}" cy="0" r="${s * 0.4}" fill="${stroke}"/>`
+            : kind === 'square'
+              ? `<rect x="${-s * 0.8}" y="${-s * 0.4}" width="${s * 0.8}" height="${s * 0.8}" fill="${stroke}"/>`
+              : `<line x1="0" y1="${-s * 0.5}" x2="0" y2="${s * 0.5}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`
+    return `<g transform="translate(${at.x - el.x} ${at.y - el.y}) rotate(${angle})">${shape}</g>`
+  }
+  const path = `<path d="${connectorPath(el)}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round" stroke-linecap="${el.strokeStyle === 'dotted' ? 'round' : 'butt'}"/>`
+  return path + cap(el.startCap, start, angles.start) + cap(el.endCap, end, angles.end)
+}

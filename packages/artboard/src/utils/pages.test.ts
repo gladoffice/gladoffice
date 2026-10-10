@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { docKindFor, pageHeight, remapPageLinks } from './pages'
-import { createText, docFromTemplate } from './factory'
+import { docKindFor, pageHeight, remapPageLinks, showOrder, stepShown } from './pages'
+import { createDocument, createPage, createText, docFromTemplate } from './factory'
 import type { Page } from '../types'
 
 const linkOf = (el: unknown) => (el as { link?: { page?: string } }).link?.page
@@ -81,5 +81,25 @@ describe('pages', () => {
     expect(doc.pages[0].name).toBe('Home')
     expect(linkOf(doc.pages[0].elements[0])).toBe(doc.pages[1].id)
     expect((doc.pages[0].elements[1] as { link?: { url?: string } }).link?.url).toBe('https://x.y')
+  })
+})
+
+describe('custom slide shows', () => {
+  it('a custom show plays its slides in its order', () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    doc.pages = [createPage(), createPage(), { ...createPage(), hidden: true }, createPage()]
+    const ids = doc.pages.map((p) => p.id)
+    doc.customShows = [{ id: 's', name: 'S', pages: [ids[3]!, ids[2]!, ids[0]!, ids[3]!, 'gone'] }]
+    // a slide listed twice plays at its first place; a slide that is gone drops out
+    const order = showOrder(doc, 's')!
+    expect(order).toEqual([3, 2, 0])
+    expect(showOrder(doc, 'other')).toBeUndefined()
+    const { pages } = doc
+    // from outside the show: its first or last slide; hidden slides stay hidden
+    expect(stepShown(pages, -1, 1, order)).toBe(3)
+    expect(stepShown(pages, 3, 1, order)).toBe(0)
+    expect(stepShown(pages, 0, 1, order)).toBe(0)
+    expect(stepShown(pages, 0, -1, order)).toBe(3)
+    expect(stepShown(pages, pages.length, -1, order)).toBe(0)
   })
 })

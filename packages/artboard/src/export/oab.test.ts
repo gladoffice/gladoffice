@@ -2,9 +2,9 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { parseOab, safeFileName, serializeDoc } from './oab'
-import { createDocument, createShape, createText } from '../utils/factory'
+import { createDocument, createLine, createShape, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
-import type { ShapeElement, TextElement } from '../types'
+import type { LineElement, ShapeElement, TextElement } from '../types'
 
 describe('.oab round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -97,6 +97,18 @@ describe('page comments in .oab', () => {
     expect(parseOab(JSON.stringify(raw)).pages[0].comments).toEqual([ok])
     raw.pages[0].comments = 'nope'
     expect(parseOab(JSON.stringify(raw)).pages[0].comments).toBeUndefined()
+  })
+
+  it('keeps a well-formed connector and drops a malformed one', () => {
+    const doc = createDocument({ name: 'c', width: 100, height: 100 })
+    const connector = { kind: 'elbow', flipH: true, start: { id: 'a', site: 3 } } as const
+    doc.pages[0].elements.push(createLine({ id: 'l', connector }))
+    const back = parseOab(serializeDoc(doc)).pages[0].elements[0] as LineElement
+    expect(back.connector).toEqual(connector)
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].elements[0].connector = { kind: '<script>', start: { id: 1, site: 'x' } }
+    const bad = parseOab(JSON.stringify(raw)).pages[0].elements[0] as LineElement
+    expect(bad.connector).toBeUndefined()
   })
 })
 

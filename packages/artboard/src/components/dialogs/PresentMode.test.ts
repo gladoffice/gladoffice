@@ -5,7 +5,7 @@ import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createPage, createText } from '../../utils/factory'
+import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import PresentMode from './PresentMode.svelte'
 
@@ -100,6 +100,82 @@ describe('PresentMode', () => {
       expect(scrolled).toContain(0)
     } finally {
       if (desc) Object.defineProperty(Element.prototype, 'scrollTop', desc)
+    }
+  })
+})
+
+describe('zoom', () => {
+  it('a slide zoom jumps to its slide and returns; a section zoom plays the section', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const pages = [createPage(), createPage(), createPage(), createPage()]
+    doc.pages = pages
+    doc.sections = [
+      { id: 'a', name: 'A', start: pages[0]!.id },
+      { id: 'b', name: 'B', start: pages[2]!.id },
+    ]
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    pages[0]!.elements = [
+      createImage({
+        id: 'slide-zoom',
+        src: png,
+        link: { page: pages[3]!.id },
+        zoom: { kind: 'slide', return: true },
+      }),
+      createImage({
+        id: 'section-zoom',
+        src: png,
+        link: { page: pages[2]!.id },
+        zoom: { kind: 'section', section: 'b', return: true },
+      }),
+    ]
+    editor.loadDoc(doc)
+    editor.setPageIndex(0)
+    flushSync()
+    const count = () => document.body.textContent?.match(/(\d+) \/ 4/)?.[1]
+    click('slide-zoom')
+    expect(count()).toBe('4')
+    // after its slide, back to the zoom's
+    key('ArrowRight')
+    expect(count()).toBe('1')
+    click('section-zoom')
+    expect(count()).toBe('3')
+    key('ArrowRight')
+    expect(count()).toBe('4')
+    key('ArrowRight')
+    expect(count()).toBe('1')
+  })
+})
+
+describe('Morph', () => {
+  it('a morph slide tweens what the slides share and fades the rest of the old one', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const second = createPage()
+    second.transition = { effect: 'morph', duration: 800 }
+    doc.pages[0].elements = [
+      createText({ id: 'title', text: 'Same', x: 10 }),
+      createText({ id: 'gone', text: 'Only here' }),
+    ]
+    second.elements = [createText({ id: 'title-2', text: 'Same', x: 300 })]
+    doc.pages.push(second)
+    const animate = vi.fn(() => ({}) as Animation)
+    Element.prototype.animate = animate as never
+    try {
+      editor.loadDoc(doc)
+      editor.setPageIndex(0)
+      flushSync()
+      key('End')
+      key('Home')
+      key('ArrowRight')
+      // the title travels from x 10 to x 300
+      const frames = animate.mock.calls.find(
+        (c) => (c as unknown[])[0] && JSON.stringify((c as unknown[])[0]).includes('"left":"10px"'),
+      )
+      expect(frames).toBeTruthy()
+      const ghost = document.querySelector('[data-morph-from]')!
+      expect(ghost.querySelector('[data-el-id="gone"]')).not.toBeNull()
+      expect(ghost.querySelector('[data-el-id="title"]')).toBeNull()
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate
     }
   })
 })
