@@ -40,7 +40,7 @@ export { absoluteCommands, type PathCommand } from './utils/pathCommands'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
-export { SHAPES, shapeById, shapeGeometry } from './data/shapes'
+export { SHAPES, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
 export {
   applyTableStyle,
   cellBoxes,
@@ -51,5 +51,5 @@ export {
   type CellBox,
 } from './utils/table'
 export { TEXTURES, textureFill, type TextureId } from './utils/textures'
-export { warpDrawn } from './text/warp'
+export { warpDrawn, warpGlyphwise } from './text/warp'
 export { applyTheme, OFFICE_THEME, THEMES, themeOf } from './utils/theme'

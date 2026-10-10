@@ -41,6 +41,7 @@
   import EffectsPopover from './EffectsPopover.svelte'
   import TextBoxOptions from './TextBoxOptions.svelte'
   import WordArtGallery from '../pickers/WordArtGallery.svelte'
+  import WarpGallery from '../pickers/WarpGallery.svelte'
   import { applyWordArt, wordArtLook } from '../../text/wordArt'
   import { themeOf } from '../../utils/theme'
   import SliderRow from './SliderRow.svelte'
@@ -542,6 +543,39 @@
       <WordArtGallery
         onPick={(i) => {
           update((el) => applyWordArt(el, wordArtLook(i, themeOf(editor.doc), el.fontSize)))
+          close()
+        }}
+      />
+    </div>
+  {/snippet}
+</Popover>
+<!-- PowerPoint's Text Effects › Transform: the WordArt warps -->
+<Popover width={232}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Transform')} active={open}>
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <path
+          d="M2 5Q8 1 14 5M2 11Q8 15 14 11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      </svg>
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="max-h-96 overflow-y-auto p-3">
+      <WarpGallery
+        current={tx.warp?.preset}
+        onPick={(preset) => {
+          update((el) => {
+            if (preset) {
+              el.warp = { preset }
+              // a warped box's text fills the box
+              el.autoHeight = false
+            } else delete el.warp
+          })
           close()
         }}
       />

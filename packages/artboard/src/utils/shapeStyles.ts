@@ -90,6 +90,7 @@ export function applyShapeLook(el: ShapeElement, look: ShapeLook): void {
   if (!look.shadow) delete el.shadow
   for (const k of [
     'fillImage',
+    'fillPattern',
     'strokeGradient',
     'strokeCompound',
     'strokeCap',

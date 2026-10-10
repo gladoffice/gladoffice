@@ -23,7 +23,7 @@ darkScheme.addEventListener('change', () => (systemDark = darkScheme.matches))
 setTheme(choice)
 
 export const theme = {
-  /** 'system' until the reader picks one; editors receive this value. */
+  /** 'system' until the reader picks one (editors receive `effective`). */
   get choice(): ThemeChoice {
     return choice
   },

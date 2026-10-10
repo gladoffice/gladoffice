@@ -149,6 +149,22 @@ describe('.oab schema 2 (text runs)', () => {
     expect(h.path).toBeUndefined()
   })
 
+  it('a pattern fill and a bevel survive save; malformed ones are dropped', () => {
+    const doc = createDocument({ name: 'fills', width: 100, height: 100 })
+    const good = createShape({
+      fillPattern: { preset: 'pct50', fg: '#000000', bg: '#ffffff' },
+      bevel: { width: 6, height: 6, preset: 'circle' },
+    })
+    const bad = createShape({
+      fillPattern: { preset: '<x>', fg: 'url(evil)', bg: '#fff' },
+      bevel: { width: -1, height: 6, preset: 'circle' },
+    })
+    doc.pages[0].elements.push(good, bad)
+    const [g, b] = parseOab(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    expect(g).toMatchObject({ fillPattern: good.fillPattern, bevel: good.bevel })
+    expect([b.fillPattern, b.bevel]).toEqual([undefined, undefined])
+  })
+
   it('oab schema 3 migrates 1 and 2', () => {
     for (const schema of [1, 2]) {
       const doc = parseOab(v1('Title').replace('"schema":1', `"schema":${schema}`))

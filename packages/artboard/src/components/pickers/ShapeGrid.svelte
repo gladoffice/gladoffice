@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { SHAPES, SHAPE_GROUPS } from '../../data/shapes'
+  import { SHAPES, SHAPE_GROUPS, SHADES, shapeGeometry } from '../../data/shapes'
   import { t } from '../../i18n'
   import { dragPayload } from '../panels/dragData'
 
@@ -11,7 +11,12 @@
     current,
   }: { onPick: (shapeId: string) => void; draggable?: boolean; current?: string } = $props()
 
-  const groups = SHAPE_GROUPS.map((g) => ({ ...g, shapes: SHAPES.filter((s) => s.group === g.id) }))
+  const groups = SHAPE_GROUPS.map((g) => ({
+    ...g,
+    shapes: SHAPES.filter((s) => s.group === g.id && !s.hidden),
+  }))
+  /** a PowerPoint preset's preview: its square outline, shades and own lines */
+  const preview = (id: string) => shapeGeometry({ shapeId: id, width: 100, height: 100 })
 </script>
 
 {#each groups as group (group.id)}
@@ -40,7 +45,28 @@
             preserveAspectRatio="xMidYMid meet"
             class="h-full w-full text-ink-400 transition-colors group-hover:text-brand-600"
           >
-            {#if def.pathFor}
+            {#if def.preset}
+              {@const g = preview(def.id)}
+              {#if !def.outline}
+                <path d={g.d} fill="currentColor" />
+                {#each g.shades ?? [] as part, i (i)}
+                  <path
+                    d={part.d}
+                    fill={SHADES[part.shade].color}
+                    fill-opacity={SHADES[part.shade].opacity}
+                  />
+                {/each}
+              {/if}
+              {#if g.line !== undefined}
+                <path
+                  d={g.line}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="5"
+                  stroke-linejoin="round"
+                />
+              {/if}
+            {:else if def.pathFor}
               <!-- aspect-aware shapes preview in a wide box, where their curves differ -->
               <svg y="22" width="100" height="56" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <path d={def.pathFor(100, 56)} fill="currentColor" fill-rule={def.fillRule} />

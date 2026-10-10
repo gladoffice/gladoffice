@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement } from '../types'
+import { shapeById } from '../data/shapes'
 import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
 import { toast } from './overlays.svelte'
@@ -68,7 +69,10 @@ function placeNew<T extends CanvasElement>(els: T[]): T[] {
 /** a new shape in the document's default look (Set as Default Shape) */
 export function withDefaultShape<T extends CanvasElement>(el: T): T {
   const look = editor.doc.defaultShape
-  return el.type === 'shape' && look ? { ...el, ...structuredClone(look) } : el
+  if (el.type !== 'shape' || !look) return el
+  // a line-like preset (brackets, arcs) keeps its outline look: no fill
+  const line = shapeById(el.shapeId).outline
+  return { ...el, ...structuredClone(look), ...(line ? { fill: el.fill } : {}) }
 }
 
 /** Add elements at a sensible spot; text can open straight into editing. */

@@ -1,11 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import { ADJUSTABLE } from './adjust'
+import { ADJUSTABLE, adjustableFor } from './adjust'
+import { presetDrawing, type PresetDrawing, type PresetShade } from './ooxml-geometry'
+import { OOXML_SHAPES } from './ooxml-shapes'
 /**
  * Shape library. Every shape is one SVG path inside a 0 0 100 100 viewBox,
  * stretched to the element box (preserveAspectRatio="none"), so authors can
- * make wide ribbons or tall ovals from the same primitives.
+ * make wide ribbons or tall ovals from the same primitives. PowerPoint's preset shapes
+ * (docs/spec/parity/slides-replacement.md, row 83) draw from their ECMA-376 definitions
+ * at the element's size.
  */
+
+export type ShapeGroup =
+  // PowerPoint's Insert › Shapes
+  | 'rectangles'
+  | 'basic'
+  | 'block-arrows'
+  | 'equation'
+  | 'flowchart'
+  | 'stars-banners'
+  | 'callouts'
+  | 'action-buttons'
+  // the library's own
+  | 'shapes'
+  | 'arrows'
+  | 'stars'
+  | 'banners'
+  | 'organic'
+  | 'decor'
 
 export interface ShapeDef {
   id: string
@@ -21,7 +43,13 @@ export interface ShapeDef {
   /** evenodd needed for ring-like shapes */
   fillRule?: 'evenodd'
   /** group header in the elements panel */
-  group: 'basic' | 'arrows' | 'stars' | 'callouts' | 'organic' | 'decor'
+  group: ShapeGroup
+  /** the OOXML preset it draws from and saves as */
+  preset?: string
+  /** a line, not an area (brackets, braces, arcs): inserted with an outline and no fill */
+  outline?: true
+  /** not offered in the gallery (presets PowerPoint draws but does not offer) */
+  hidden?: true
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -104,26 +132,27 @@ function gear(teeth: number): string {
   return `${toPath(pts)} M50,34 A16,16 0 1,0 50,66 A16,16 0 1,0 50,34Z`
 }
 
-export const SHAPES: ShapeDef[] = [
+/** the library's own shapes (artboard) */
+const LIBRARY: ShapeDef[] = [
   // ───────────────────────────── basic
   {
     id: 'rect',
     name: 'Rectangle',
-    group: 'basic',
+    group: 'rectangles',
     tags: ['square', 'box'],
     path: 'M0,0H100V100H0Z',
   },
   {
     id: 'rounded-rect',
     name: 'Rounded rectangle',
-    group: 'basic',
+    group: 'rectangles',
     tags: ['box', 'card'],
     path: 'M12,0H88Q100,0 100,12V88Q100,100 88,100H12Q0,100 0,88V12Q0,0 12,0Z',
   },
   {
     id: 'pill',
     name: 'Pill',
-    group: 'basic',
+    group: 'shapes',
     tags: ['capsule', 'button', 'tag'],
     path: capsule(1, 1),
     pathFor: capsule,
@@ -144,18 +173,18 @@ export const SHAPES: ShapeDef[] = [
     path: 'M0,0L100,100H0Z',
   },
   { id: 'diamond', name: 'Diamond', group: 'basic', tags: ['rhombus'], path: polygon(4) },
-  { id: 'pentagon', name: 'Pentagon', group: 'basic', tags: ['polygon'], path: polygon(5) },
+  { id: 'pentagon', name: 'Pentagon', group: 'shapes', tags: ['polygon'], path: polygon(5) },
   {
     id: 'hexagon',
     name: 'Hexagon',
-    group: 'basic',
+    group: 'shapes',
     tags: ['polygon', 'honeycomb'],
     path: polygon(6, -60),
   },
   {
     id: 'octagon',
     name: 'Octagon',
-    group: 'basic',
+    group: 'shapes',
     tags: ['polygon', 'stop'],
     path: polygon(8, -67.5),
   },
@@ -170,14 +199,14 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'semicircle',
     name: 'Semicircle',
-    group: 'basic',
+    group: 'shapes',
     tags: ['half', 'dome'],
     path: 'M0,100 A50,100 0 0,1 100,100Z',
   },
   {
     id: 'quarter-circle',
     name: 'Quarter circle',
-    group: 'basic',
+    group: 'shapes',
     tags: ['corner', 'curve'],
     path: 'M0,100 V0 A100,100 0 0,1 100,100Z',
   },
@@ -192,35 +221,35 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'squircle',
     name: 'Squircle',
-    group: 'basic',
+    group: 'shapes',
     tags: ['app', 'icon'],
     path: 'M50,0C88,0 100,12 100,50C100,88 88,100 50,100C12,100 0,88 0,50C0,12 12,0 50,0Z',
   },
   {
     id: 'cross',
     name: 'Cross',
-    group: 'basic',
+    group: 'shapes',
     tags: ['plus', 'add', 'health'],
     path: 'M33,0H67V33H100V67H67V100H33V67H0V33H33Z',
   },
   {
     id: 'pie',
     name: 'Pie',
-    group: 'basic',
+    group: 'shapes',
     tags: ['chart', 'slice'],
     path: 'M50,50 L50,0 A50,50 0 1,1 14.6,14.6Z',
   },
   {
     id: 'crescent',
     name: 'Crescent',
-    group: 'basic',
+    group: 'shapes',
     tags: ['moon', 'night'],
     path: 'M75,6.7 A50,50 0 1,0 75,93.3 A46,46 0 0,1 75,6.7Z',
   },
   {
     id: 'frame-border',
     name: 'Frame',
-    group: 'basic',
+    group: 'shapes',
     tags: ['border', 'outline'],
     fillRule: 'evenodd',
     path: 'M0,0H100V100H0Z M10,10V90H90V10Z',
@@ -230,14 +259,14 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'arrow-right',
     name: 'Arrow right',
-    group: 'arrows',
+    group: 'block-arrows',
     tags: ['direction', 'next'],
     path: 'M0,30H60V8L100,50L60,92V70H0Z',
   },
   {
     id: 'arrow-left',
     name: 'Arrow left',
-    group: 'arrows',
+    group: 'block-arrows',
     tags: ['direction', 'back'],
     path: 'M100,30H40V8L0,50L40,92V70H100Z',
   },
@@ -265,7 +294,7 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'chevron-right',
     name: 'Chevron',
-    group: 'arrows',
+    group: 'block-arrows',
     tags: ['direction', 'step'],
     path: 'M0,0H70L100,50L70,100H0L30,50Z',
   },
@@ -354,42 +383,42 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'speech-bubble',
     name: 'Speech bubble',
-    group: 'callouts',
+    group: 'banners',
     tags: ['chat', 'talk', 'quote'],
     path: 'M14,0H86Q100,0 100,14V62Q100,76 86,76H42L18,100L22,76H14Q0,76 0,62V14Q0,0 14,0Z',
   },
   {
     id: 'speech-round',
     name: 'Round bubble',
-    group: 'callouts',
+    group: 'banners',
     tags: ['chat', 'message'],
     path: 'M50,0 A50,38 0 1,1 26,71 L8,92 L16,64 A50,38 0 0,1 50,0Z',
   },
   {
     id: 'thought-bubble',
     name: 'Thought bubble',
-    group: 'callouts',
+    group: 'banners',
     tags: ['think', 'cloud'],
     path: 'M50,4 C66,4 80,10 87,20 C96,24 100,32 100,40 C100,52 92,60 80,63 C74,72 62,77 50,77 C38,77 26,72 20,63 C8,60 0,52 0,40 C0,32 4,24 13,20 C20,10 34,4 50,4Z M22,84 A6,6 0 1,1 21.9,84Z M10,95 A4,4 0 1,1 9.9,95Z',
   },
   {
     id: 'ribbon',
     name: 'Ribbon banner',
-    group: 'callouts',
+    group: 'banners',
     tags: ['title', 'award', 'label'],
     path: 'M0,20 L18,50 L0,80 H100 L82,50 L100,20Z',
   },
   {
     id: 'banner-fold',
     name: 'Folded banner',
-    group: 'callouts',
+    group: 'banners',
     tags: ['title', 'header'],
     path: 'M10,0H90V78L50,62L10,78Z',
   },
   {
     id: 'ticket',
     name: 'Ticket',
-    group: 'callouts',
+    group: 'banners',
     tags: ['coupon', 'event'],
     fillRule: 'evenodd',
     path: 'M0,12Q0,4 8,4H92Q100,4 100,12V38A12,12 0 0,0 100,62V88Q100,96 92,96H8Q0,96 0,88V62A12,12 0 0,0 0,38Z',
@@ -397,7 +426,7 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'tag',
     name: 'Price tag',
-    group: 'callouts',
+    group: 'banners',
     tags: ['label', 'sale', 'price'],
     fillRule: 'evenodd',
     path: 'M0,35 L55,0 Q62,-4 69,2 L96,26 Q103,32 98,40 L60,98 Q55,104 47,100 L5,72 Q-2,68 0,60Z M62,22 A8,8 0 1,1 61.9,22Z',
@@ -405,7 +434,7 @@ export const SHAPES: ShapeDef[] = [
   {
     id: 'bookmark',
     name: 'Bookmark',
-    group: 'callouts',
+    group: 'banners',
     tags: ['save', 'marker'],
     path: 'M14,0H86Q92,0 92,6V100L50,76L8,100V6Q8,0 14,0Z',
   },
@@ -558,11 +587,293 @@ export const SHAPES: ShapeDef[] = [
   },
 ]
 
-export const SHAPE_GROUPS: { id: ShapeDef['group']; label: string }[] = [
+/**
+ * PowerPoint's Insert › Shapes gallery, group by group in its order: a library shape that
+ * draws the preset exactly, or an OOXML preset with PowerPoint's name for it.
+ */
+const POWERPOINT: Array<[ShapeGroup, Array<string | [string, string]>]> = [
+  [
+    'rectangles',
+    [
+      'rect',
+      'rounded-rect',
+      ['snip1Rect', 'Rectangle: Single Corner Snipped'],
+      ['snip2SameRect', 'Rectangle: Top Corners Snipped'],
+      ['snip2DiagRect', 'Rectangle: Diagonal Corners Snipped'],
+      ['snipRoundRect', 'Rectangle: Top Corners One Rounded and One Snipped'],
+      ['round1Rect', 'Rectangle: Single Corner Rounded'],
+      ['round2SameRect', 'Rectangle: Top Corners Rounded'],
+      ['round2DiagRect', 'Rectangle: Diagonal Corners Rounded'],
+    ],
+  ],
+  [
+    'basic',
+    [
+      'circle',
+      'triangle',
+      'right-triangle',
+      'parallelogram',
+      'trapezoid',
+      'diamond',
+      ['pentagon', 'Regular Pentagon'],
+      ['hexagon', 'Hexagon'],
+      ['heptagon', 'Heptagon'],
+      ['octagon', 'Octagon'],
+      ['decagon', 'Decagon'],
+      ['dodecagon', 'Dodecagon'],
+      ['pie', 'Partial Circle'],
+      ['chord', 'Chord'],
+      ['teardrop', 'Teardrop'],
+      ['frame', 'Frame'],
+      ['halfFrame', 'Half Frame'],
+      ['corner', 'L-Shape'],
+      ['diagStripe', 'Diagonal Stripe'],
+      ['plus', 'Cross'],
+      ['plaque', 'Plaque'],
+      ['can', 'Cylinder'],
+      ['cube', 'Cube'],
+      ['bevel', 'Bevel'],
+      'ring',
+      ['noSmoking', 'No Symbol'],
+      ['blockArc', 'Block Arc'],
+      ['foldedCorner', 'Folded Corner'],
+      ['smileyFace', 'Smiley Face'],
+      ['heart', 'Heart'],
+      ['lightningBolt', 'Lightning Bolt'],
+      ['sun', 'Sun'],
+      ['moon', 'Moon'],
+      ['cloud', 'Cloud'],
+      ['arc', 'Arc'],
+      ['bracketPair', 'Double Bracket'],
+      ['bracePair', 'Double Brace'],
+      ['leftBracket', 'Left Bracket'],
+      ['rightBracket', 'Right Bracket'],
+      ['leftBrace', 'Left Brace'],
+      ['rightBrace', 'Right Brace'],
+    ],
+  ],
+  [
+    'block-arrows',
+    [
+      'arrow-right',
+      'arrow-left',
+      ['upArrow', 'Arrow: Up'],
+      ['downArrow', 'Arrow: Down'],
+      ['leftRightArrow', 'Arrow: Left-Right'],
+      ['upDownArrow', 'Arrow: Up-Down'],
+      ['quadArrow', 'Arrow: Quad'],
+      ['leftRightUpArrow', 'Arrow: Left-Right-Up'],
+      ['bentArrow', 'Arrow: Bent'],
+      ['uturnArrow', 'Arrow: U-Turn'],
+      ['leftUpArrow', 'Arrow: Left-Up'],
+      ['bentUpArrow', 'Arrow: Bent-Up'],
+      ['curvedRightArrow', 'Arrow: Curved Right'],
+      ['curvedLeftArrow', 'Arrow: Curved Left'],
+      ['curvedUpArrow', 'Arrow: Curved Up'],
+      ['curvedDownArrow', 'Arrow: Curved Down'],
+      ['stripedRightArrow', 'Arrow: Striped Right'],
+      ['notchedRightArrow', 'Arrow: Notched Right'],
+      ['homePlate', 'Arrow: Pentagon'],
+      'chevron-right',
+      ['rightArrowCallout', 'Callout: Right Arrow'],
+      ['downArrowCallout', 'Callout: Down Arrow'],
+      ['leftArrowCallout', 'Callout: Left Arrow'],
+      ['upArrowCallout', 'Callout: Up Arrow'],
+      ['leftRightArrowCallout', 'Callout: Left-Right Arrow'],
+      ['upDownArrowCallout', 'Callout: Up-Down Arrow'],
+      ['quadArrowCallout', 'Callout: Quad Arrow'],
+      ['circularArrow', 'Arrow: Circular'],
+    ],
+  ],
+  [
+    'equation',
+    [
+      ['mathPlus', 'Plus Sign'],
+      ['mathMinus', 'Minus Sign'],
+      ['mathMultiply', 'Multiplication Sign'],
+      ['mathDivide', 'Division Sign'],
+      ['mathEqual', 'Equals'],
+      ['mathNotEqual', 'Not Equal'],
+    ],
+  ],
+  [
+    'flowchart',
+    [
+      ['flowChartProcess', 'Flowchart: Process'],
+      ['flowChartAlternateProcess', 'Flowchart: Alternate Process'],
+      ['flowChartDecision', 'Flowchart: Decision'],
+      ['flowChartInputOutput', 'Flowchart: Data'],
+      ['flowChartPredefinedProcess', 'Flowchart: Predefined Process'],
+      ['flowChartInternalStorage', 'Flowchart: Internal Storage'],
+      ['flowChartDocument', 'Flowchart: Document'],
+      ['flowChartMultidocument', 'Flowchart: Multidocument'],
+      ['flowChartTerminator', 'Flowchart: Terminator'],
+      ['flowChartPreparation', 'Flowchart: Preparation'],
+      ['flowChartManualInput', 'Flowchart: Manual Input'],
+      ['flowChartManualOperation', 'Flowchart: Manual Operation'],
+      ['flowChartConnector', 'Flowchart: Connector'],
+      ['flowChartOffpageConnector', 'Flowchart: Off-page Connector'],
+      ['flowChartPunchedCard', 'Flowchart: Card'],
+      ['flowChartPunchedTape', 'Flowchart: Punched Tape'],
+      ['flowChartSummingJunction', 'Flowchart: Summing Junction'],
+      ['flowChartOr', 'Flowchart: Or'],
+      ['flowChartCollate', 'Flowchart: Collate'],
+      ['flowChartSort', 'Flowchart: Sort'],
+      ['flowChartExtract', 'Flowchart: Extract'],
+      ['flowChartMerge', 'Flowchart: Merge'],
+      ['flowChartOnlineStorage', 'Flowchart: Stored Data'],
+      ['flowChartDelay', 'Flowchart: Delay'],
+      ['flowChartMagneticTape', 'Flowchart: Sequential Access Storage'],
+      ['flowChartMagneticDisk', 'Flowchart: Magnetic Disk'],
+      ['flowChartMagneticDrum', 'Flowchart: Direct Access Storage'],
+      ['flowChartDisplay', 'Flowchart: Display'],
+    ],
+  ],
+  [
+    'stars-banners',
+    [
+      ['irregularSeal1', 'Explosion: 8 Points'],
+      ['irregularSeal2', 'Explosion: 14 Points'],
+      ['star4', 'Star: 4 Points'],
+      ['star5', 'Star: 5 Points'],
+      ['star6', 'Star: 6 Points'],
+      ['star7', 'Star: 7 Points'],
+      ['star8', 'Star: 8 Points'],
+      ['star10', 'Star: 10 Points'],
+      ['star12', 'Star: 12 Points'],
+      ['star16', 'Star: 16 Points'],
+      ['star24', 'Star: 24 Points'],
+      ['star32', 'Star: 32 Points'],
+      ['ribbon2', 'Ribbon: Tilted Up'],
+      ['ribbon', 'Ribbon: Tilted Down'],
+      ['ellipseRibbon2', 'Ribbon: Curved and Tilted Up'],
+      ['ellipseRibbon', 'Ribbon: Curved and Tilted Down'],
+      ['verticalScroll', 'Scroll: Vertical'],
+      ['horizontalScroll', 'Scroll: Horizontal'],
+      ['wave', 'Wave'],
+      ['doubleWave', 'Double Wave'],
+    ],
+  ],
+  [
+    'callouts',
+    [
+      ['wedgeRectCallout', 'Speech Bubble: Rectangle'],
+      ['wedgeRoundRectCallout', 'Speech Bubble: Rectangle with Corners Rounded'],
+      ['wedgeEllipseCallout', 'Speech Bubble: Oval'],
+      ['cloudCallout', 'Thought Bubble: Cloud'],
+      ['borderCallout1', 'Callout: Line'],
+      ['borderCallout2', 'Callout: Bent Line'],
+      ['borderCallout3', 'Callout: Double Bent Line'],
+      ['accentCallout1', 'Callout: Line with Accent Bar'],
+      ['accentCallout2', 'Callout: Bent Line with Accent Bar'],
+      ['accentCallout3', 'Callout: Double Bent Line with Accent Bar'],
+      ['callout1', 'Callout: Line with No Border'],
+      ['callout2', 'Callout: Bent Line with No Border'],
+      ['callout3', 'Callout: Double Bent Line with No Border'],
+      ['accentBorderCallout1', 'Callout: Line with Border and Accent Bar'],
+      ['accentBorderCallout2', 'Callout: Bent Line with Border and Accent Bar'],
+      ['accentBorderCallout3', 'Callout: Double Bent Line with Border and Accent Bar'],
+    ],
+  ],
+  [
+    'action-buttons',
+    [
+      ['actionButtonBackPrevious', 'Action Button: Go Back or Previous'],
+      ['actionButtonForwardNext', 'Action Button: Go Forward or Next'],
+      ['actionButtonBeginning', 'Action Button: Go to Beginning'],
+      ['actionButtonEnd', 'Action Button: Go to End'],
+      ['actionButtonHome', 'Action Button: Go Home'],
+      ['actionButtonInformation', 'Action Button: Get Information'],
+      ['actionButtonReturn', 'Action Button: Return'],
+      ['actionButtonMovie', 'Action Button: Video'],
+      ['actionButtonDocument', 'Action Button: Document'],
+      ['actionButtonSound', 'Action Button: Sound'],
+      ['actionButtonHelp', 'Action Button: Help'],
+      ['actionButtonBlank', 'Action Button: Blank'],
+    ],
+  ],
+]
+
+/** presets PowerPoint draws but its gallery does not offer: they open and save as themselves */
+const UNOFFERED: Array<[string, string]> = [
+  ['flowChartOfflineStorage', 'Flowchart: Offline Storage'],
+  ['leftCircularArrow', 'Arrow: Circular Left'],
+  ['leftRightCircularArrow', 'Arrow: Circular Left-Right'],
+  ['leftRightRibbon', 'Ribbon: Left-Right'],
+  ['swooshArrow', 'Arrow: Swoosh'],
+  ['nonIsoscelesTrapezoid', 'Trapezoid: Non-Isosceles'],
+  ['pieWedge', 'Partial Circle: Wedge'],
+  ['funnel', 'Funnel'],
+  ['gear6', 'Gear: 6 Teeth'],
+  ['gear9', 'Gear: 9 Teeth'],
+  ['cornerTabs', 'Corner Tabs'],
+  ['plaqueTabs', 'Plaque Tabs'],
+  ['squareTabs', 'Square Tabs'],
+  ['chartPlus', 'Chart: Plus'],
+  ['chartStar', 'Chart: Star'],
+  ['chartX', 'Chart: X'],
+]
+
+/** presets drawn as a line: PowerPoint inserts them with an outline and no fill */
+const LINES = new Set([
+  'arc',
+  'bracketPair',
+  'bracePair',
+  'leftBracket',
+  'rightBracket',
+  'leftBrace',
+  'rightBrace',
+])
+
+/** a preset as a library shape, `prst:<preset>`, drawn from its ECMA-376 definition */
+function presetShape(preset: string, name: string, group: ShapeGroup, hidden = false): ShapeDef {
+  const def = OOXML_SHAPES[preset]!
+  let square: string | undefined
+  return {
+    id: `prst:${preset}`,
+    name,
+    group,
+    tags: [],
+    preset,
+    // the square-box outline, made on first use
+    get path() {
+      return (square ??= presetDrawing(def, 100, 100).d)
+    },
+    ...(LINES.has(preset) ? { outline: true as const } : {}),
+    ...(hidden ? { hidden: true as const } : {}),
+  }
+}
+
+const library = new Map(LIBRARY.map((s) => [s.id, s]))
+const placed = new Set<string>()
+const gallery = POWERPOINT.flatMap(([group, items]) =>
+  items.map((item) => {
+    if (typeof item !== 'string') return presetShape(item[0], item[1], group)
+    placed.add(item)
+    return library.get(item)!
+  }),
+)
+
+/** PowerPoint's gallery, then the library's own shapes, then the presets not offered */
+export const SHAPES: ShapeDef[] = [
+  ...gallery,
+  ...LIBRARY.filter((s) => !placed.has(s.id)),
+  ...UNOFFERED.map(([preset, name]) => presetShape(preset, name, 'shapes', true)),
+]
+
+export const SHAPE_GROUPS: { id: ShapeGroup; label: string }[] = [
+  { id: 'rectangles', label: 'Rectangles' },
   { id: 'basic', label: 'Basic shapes' },
+  { id: 'block-arrows', label: 'Block arrows' },
+  { id: 'equation', label: 'Equation shapes' },
+  { id: 'flowchart', label: 'Flowchart' },
+  { id: 'stars-banners', label: 'Stars and banners' },
+  { id: 'callouts', label: 'Callouts' },
+  { id: 'action-buttons', label: 'Action buttons' },
+  { id: 'shapes', label: 'More shapes' },
   { id: 'arrows', label: 'Arrows' },
   { id: 'stars', label: 'Stars & badges' },
-  { id: 'callouts', label: 'Callouts & banners' },
+  { id: 'banners', label: 'Callouts & banners' },
   { id: 'organic', label: 'Organic' },
   { id: 'decor', label: 'Icons & decor' },
 ]
@@ -570,7 +881,32 @@ export const SHAPE_GROUPS: { id: ShapeDef['group']; label: string }[] = [
 const byId = new Map(SHAPES.map((s) => [s.id, s]))
 
 export function shapeById(id: string): ShapeDef {
-  return byId.get(id) ?? SHAPES[0]
+  return byId.get(id) ?? SHAPES[0]!
+}
+
+/** library shapes that draw a preset exactly and have no adjustments (the rest are in adjust.ts) */
+const TWINS: Record<string, string> = {
+  rect: 'rect',
+  ellipse: 'circle',
+  rtTriangle: 'right-triangle',
+  diamond: 'diamond',
+}
+
+/** The library shape that draws an OOXML preset exactly, if there is one. */
+export function shapeForPreset(preset: string): string | undefined {
+  return (
+    adjustableFor(preset) ??
+    TWINS[preset] ??
+    (byId.has(`prst:${preset}`) ? `prst:${preset}` : undefined)
+  )
+}
+
+/** a preset's shaded parts over its fill: PowerPoint's darken and lighten, as black or white washes */
+export const SHADES: Record<PresetShade, { color: string; opacity: number }> = {
+  darken: { color: '#000000', opacity: 0.4 },
+  darkenLess: { color: '#000000', opacity: 0.2 },
+  lighten: { color: '#ffffff', opacity: 0.4 },
+  lightenLess: { color: '#ffffff', opacity: 0.2 },
 }
 
 /** What a shape element draws in the 0 0 100 100 viewBox: its own path, else its library shape's. */
@@ -581,9 +917,11 @@ export function shapeGeometry(el: {
   width: number
   height: number
   adjust?: Record<string, number>
-}): { d: string; fillRule?: 'evenodd' } {
+}): { d: string; fillRule?: 'evenodd' } & Pick<PresetDrawing, 'line' | 'shades'> {
   if (el.path) return { d: el.path, ...(el.fillRule ? { fillRule: el.fillRule } : {}) }
   const def = shapeById(el.shapeId)
+  // a PowerPoint preset draws from its definition at the element's size
+  if (def.preset) return presetDrawing(OOXML_SHAPES[def.preset]!, el.width, el.height, el.adjust)
   // a shape whose yellow handles moved draws from PowerPoint's formulas
   const adjustable = el.adjust ? ADJUSTABLE[el.shapeId] : undefined
   if (adjustable)

@@ -175,14 +175,22 @@ describe('compatibility mode', () => {
     expect(report.compat).toEqual([])
   })
 
-  it('WordArt drawn along a path imports; envelope warps are a reason', async () => {
+  it('WordArt warps import, the buttons too', async () => {
     const deck = async (preset: string) => {
       const doc = createDocument({ width: 1920, height: 1080 })
       doc.pages[0]!.elements.push(createText({ text: 'Art', warp: { preset } }))
       return compatReasons(await openPptx((await exportPptx(doc)).bytes))
     }
     expect(await deck('textArchUp')).toEqual([])
-    expect((await deck('textInflate')).map((r) => r.code)).toEqual(['text-layout'])
+    for (const preset of [
+      'textInflate',
+      'textChevron',
+      'textSlantUp',
+      'textCascadeDown',
+      'textButton',
+      'textButtonPour',
+    ])
+      expect(await deck(preset), preset).toEqual([])
   })
 
   it('entrance animations import', async () => {
