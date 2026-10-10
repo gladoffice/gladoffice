@@ -9,6 +9,7 @@ import type { DocumentController } from '../document-controller.svelte'
 import { currentDocGeneration } from '../file-actions'
 import { createDocsAgentSurface } from './agent-surface'
 import { createDocsAgentQueue } from './agent-queue'
+import { createDocsAgentWriter } from './agent-writer.svelte'
 
 /** Per-mount document authority. This does not mount or replace the AI panel. */
 export function createDocsAgentMount(controller: DocumentController, context: EditorContext) {
@@ -37,6 +38,22 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     }
     return { revision, editable }
   }
+  const getNumIds = () => ({
+    bullet:
+      findNumId(controller.doc?.parsed.blocks ?? [], 'bullet') ??
+      (controller.doc?.isBlank ? BLANK_BULLET_NUM_ID : null),
+    ordered:
+      findNumId(controller.doc?.parsed.blocks ?? [], 'ordered') ??
+      (controller.doc?.isBlank ? BLANK_ORDERED_NUM_ID : null),
+  })
+  // Only a shell-supplied, credential-free port enables write_document.
+  const writer = context.agentWriter
+    ? createDocsAgentWriter({
+        port: context.agentWriter,
+        getEditor: () => controller.editor,
+        getNumIds,
+      })
+    : undefined
   const adapter = createDocsAgentSurface({
     sessionId,
     getEditor: () => controller.editor,
@@ -44,14 +61,12 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     getPolicy: policy,
     stores: controller.agentStores,
     getExternalRevision: () => controller.agentStores.revision(),
-    getNumIds: () => ({
-      bullet:
-        findNumId(controller.doc?.parsed.blocks ?? [], 'bullet') ??
-        (controller.doc?.isBlank ? BLANK_BULLET_NUM_ID : null),
-      ordered:
-        findNumId(controller.doc?.parsed.blocks ?? [], 'ordered') ??
-        (controller.doc?.isBlank ? BLANK_ORDERED_NUM_ID : null),
-    }),
+    getNumIds,
+    ...(writer
+      ? {
+          getWriter: (run: { runId: string; input: Record<string, unknown> }) => writer.forRun(run),
+        }
+      : {}),
     getTrack: () =>
       controller.trackChanges || controller.trackChangesForced
         ? { author: 'AI Assistant' }
@@ -70,9 +85,14 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
           .length,
       }),
   })
+  let writerPolicy = revision
   const releaseEffects = $effect.root(() => {
     $effect.pre(() => {
-      policy()
+      // Permission or loading changes are terminal for an active write.
+      if (policy().revision !== writerPolicy) {
+        writerPolicy = revision
+        untrack(() => writer?.cancel())
+      }
       // Source replacement and queue edits can occur without an editor transaction.
       void controller.doc
       void controller.aiPanelKey
@@ -98,6 +118,8 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
   return {
     surface,
     queue,
+    /** Live draft progress and Stop/Keep/Discard controls; absent without a writer port. */
+    writer,
     captureSelection() {
       return unavailable() ?? adapter.captureSelection()
     },
@@ -131,6 +153,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       if (disposed) return
       disposed = true
       // Abort and close the mutation gate before any Svelte/controller teardown.
+      writer?.dispose()
       adapter.dispose()
       releaseEffects()
       queue.dispose()
