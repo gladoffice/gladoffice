@@ -200,6 +200,7 @@
         {#snippet trigger(open)}
           <button
             type="button"
+            data-toolbar-position
             title={t('Position, alignment & layer order')}
             class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
           >

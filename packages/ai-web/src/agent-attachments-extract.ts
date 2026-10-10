@@ -5,8 +5,11 @@
  * module checks signatures, bounds the output and owns cancellation.
  */
 import type { AgentAttachmentOcrSettings, AttachmentExtractionLimits } from './agent-attachments'
-import type { OfficeKind } from './agent-attachments-office'
-import type { OfficeWorkerRequest, OfficeWorkerResponse } from './agent-attachments-office.worker'
+import type {
+  OfficeKind,
+  OfficeWorkerRequest,
+  OfficeWorkerResponse,
+} from './agent-attachments-office-types'
 import { attachmentAssetUrls, type AttachmentOcrAssets } from './agent-attachments-assets'
 
 export type DocumentKind = OfficeKind | 'workbook' | 'pdf' | 'image'

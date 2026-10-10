@@ -151,6 +151,13 @@ export function buildCommands(): Command[] {
       run: () => (ui.presenting = true),
     },
     {
+      id: 'custom-shows',
+      label: 'Custom slide show…',
+      group: 'Design',
+      keywords: 'slideshow custom shows present',
+      run: () => (ui.dialog = 'custom-shows'),
+    },
+    {
       id: 'bulk',
       label: 'Bulk create from spreadsheet…',
       group: 'Design',

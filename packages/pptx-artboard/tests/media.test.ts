@@ -90,3 +90,23 @@ describe('pptx video and audio import and export as media', () => {
     expect(doc.pages[0]!.elements[0]!.type).toBe('image')
   })
 })
+
+describe('screen recording', () => {
+  it('a screen recording saves as its webm clip and comes back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Recording' })
+    const video = createMedia({
+      kind: 'video',
+      src: `data:video/webm;base64,${toBase64(clip)}`,
+      mimeType: 'video/webm',
+      poster,
+      name: 'Screen Recording',
+    })
+    doc.pages[0]!.elements.push(video)
+    const { bytes, notice } = await exportPptx(doc)
+    expect(notice).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    const v = back.pages[0]!.elements[0] as MediaElement
+    expect(v).toMatchObject({ type: 'media', kind: 'video', mimeType: 'video/webm' })
+    expect(v.src).toBe(video.src)
+  })
+})

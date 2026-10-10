@@ -1,9 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import type { Pen } from '../utils/ink'
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
 type EditorDialog =
-  'export' | 'print' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | 'footer' | null
+  | 'export'
+  | 'print'
+  | 'resize'
+  | 'commands'
+  | 'shortcuts'
+  | 'bulk'
+  | 'footer'
+  | 'custom-shows'
+  | 'zoom-slide'
+  | 'zoom-section'
+  | 'equation'
+  | 'remove-background'
+  | null
 
 const PAGES_KEY = 'oab:pages-collapsed'
 
@@ -23,6 +36,10 @@ class UiState {
   presenting = $state(false)
   /** the show that is running records each slide's time (Rehearse Timings) */
   rehearse = $state(false)
+  /** the custom show the running show plays (null: every slide) */
+  customShow = $state<string | null>(null)
+  /** Insert › Screen Recording under way: how to stop it */
+  recording = $state.raw<{ stop(): void } | null>(null)
   /** presenter view: notes and the next slide here, the slides in an audience window */
   presenter = $state(false)
   /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */
@@ -36,10 +53,16 @@ class UiState {
   /** View › Ruler and Gridlines on the canvas */
   ruler = $state(false)
   gridlines = $state(false)
+  /** ruler guides on show (the document keeps where they are) */
+  guides = $state(false)
   /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
   find = $state<'find' | 'replace' | null>(null)
   /** Format Painter: the next click (`once`) or every click (`sticky`) takes the copied style */
   painter = $state<'once' | 'sticky' | null>(null)
+  /** Insert › Shapes in a presentation: the shape the next drag on the slide draws */
+  drawShape = $state<string | null>(null)
+  /** Draw tab: the pen or highlighter drawing on the canvas, or the eraser */
+  pen = $state<Pen | 'eraser' | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 

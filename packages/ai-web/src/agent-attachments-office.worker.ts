@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** One Office extraction per worker; the caller terminates it on completion, Stop or timeout. */
-import { extractOfficeText, type OfficeKind } from './agent-attachments-office'
+import { extractOfficeText } from './agent-attachments-office'
+import type { OfficeWorkerRequest, OfficeWorkerResponse } from './agent-attachments-office-types'
 
-export interface OfficeWorkerRequest {
-  kind: OfficeKind
-  bytes: Uint8Array
-  maxChars: number
-}
-export type OfficeWorkerResponse = { ok: true; text: string } | { ok: false }
+export type { OfficeWorkerRequest, OfficeWorkerResponse } from './agent-attachments-office-types'
 
 const scope = globalThis as unknown as {
   onmessage: ((event: MessageEvent<OfficeWorkerRequest>) => void) | null

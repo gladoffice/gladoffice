@@ -42,6 +42,9 @@
     data-locked={el.locked || undefined}
     data-link-page={el.link && 'page' in el.link ? el.link.page : undefined}
     data-link-url={el.link && 'url' in el.link ? el.link.url : undefined}
+    data-zoom={el.type === 'image' ? el.zoom?.kind : undefined}
+    data-zoom-section={el.type === 'image' ? el.zoom?.section : undefined}
+    data-zoom-return={el.type === 'image' && el.zoom?.return ? '' : undefined}
     style:position="absolute"
     style:left="{el.x}px"
     style:top="{el.y}px"

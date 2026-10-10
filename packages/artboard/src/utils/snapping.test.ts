@@ -26,6 +26,16 @@ describe('snapping', () => {
     expect(snap.dx).toBe(-4)
   })
 
+  it('guides drag, snap and drag off: shown guides are snap lines', () => {
+    const page = createPage()
+    const c = collectSnapCandidates(page, 1000, 800, new Set(), [
+      { orient: 'v', pos: 250 },
+      { orient: 'h', pos: 610 },
+    ])
+    const snap = snapRect({ x: 253, y: 498, width: 100, height: 110 }, c, 6)
+    expect([snap.dx, snap.dy]).toEqual([-3, 2])
+  })
+
   it('does not snap outside the threshold', () => {
     const page = createPage()
     const candidates = collectSnapCandidates(page, 1000, 800, new Set())

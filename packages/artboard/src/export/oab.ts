@@ -13,6 +13,8 @@ import { sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
+import { SHADOW_ALIGNS } from '../utils/shadow'
+import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
@@ -235,6 +237,32 @@ const BORDER_SIDES = ['top', 'right', 'bottom', 'left'] as const
 /** A table's cells, repaired rather than rejected: bad values go, a short row is filled. */
 const TABLE_STYLE_IDS = new Set(Object.keys(TABLE_STYLES))
 
+/** a connector from a file: its kind, flags and glued ends, nothing else */
+function validConnector(c: unknown): boolean {
+  if (!c || typeof c !== 'object') return false
+  const o = c as Record<string, unknown>
+  const end = (e: unknown) => {
+    if (e === undefined) return true
+    const v = e as { id?: unknown; site?: unknown } | null
+    return (
+      !!v &&
+      typeof v.id === 'string' &&
+      Number.isInteger(v.site) &&
+      (v.site as number) >= 0 &&
+      (v.site as number) < 64
+    )
+  }
+  const flag = (v: unknown) => v === undefined || typeof v === 'boolean'
+  return (
+    ['straight', 'elbow', 'curved'].includes(o.kind as string) &&
+    flag(o.vertical) &&
+    flag(o.flipH) &&
+    flag(o.flipV) &&
+    end(o.start) &&
+    end(o.end)
+  )
+}
+
 function sanitizeTable(t: TableElement) {
   if (!isFiniteNumber(t.padding) || t.padding < 0) t.padding = 10
   if (typeof t.borderColor !== 'string' || !COLOR.test(t.borderColor)) t.borderColor = '#9aa1ad'
@@ -382,6 +410,45 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.columnGap
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
+        // shrink text on overflow and its cached scale
+        if (el.autofit !== undefined && el.autofit !== 'shrink') delete el.autofit
+        if (
+          el.fontScale !== undefined &&
+          !(isFiniteNumber(el.fontScale) && el.fontScale > 0 && el.fontScale <= 1)
+        )
+          delete el.fontScale
+        if (
+          el.lnSpcReduction !== undefined &&
+          !(isFiniteNumber(el.lnSpcReduction) && el.lnSpcReduction >= 0 && el.lnSpcReduction < 1)
+        )
+          delete el.lnSpcReduction
+        const warp = el.warp as unknown as Record<string, unknown> | undefined
+        if (
+          warp !== undefined &&
+          !(
+            warp &&
+            typeof warp.preset === 'string' &&
+            /^text[A-Za-z0-9]{1,40}$/.test(warp.preset) &&
+            (warp.adj === undefined ||
+              (typeof warp.adj === 'object' &&
+                warp.adj !== null &&
+                Object.values(warp.adj).every(isFiniteNumber)))
+          )
+        )
+          delete el.warp
+        // internal margins and Wrap text in shape
+        const ins = el.insets as unknown as Record<string, unknown> | undefined
+        if (
+          ins !== undefined &&
+          !(
+            ins &&
+            ['l', 't', 'r', 'b'].every(
+              (k) => isFiniteNumber(ins[k]) && ins[k] >= 0 && ins[k] <= 2000,
+            )
+          )
+        )
+          delete el.insets
+        if (el.wrap !== undefined && typeof el.wrap !== 'boolean') delete el.wrap
         if (el.field !== undefined && el.field !== 'slide-number' && el.field !== 'date')
           delete el.field
         if (el.footer !== undefined && !['date', 'text', 'number'].includes(el.footer))
@@ -395,6 +462,21 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
+      // a shadow's inner and perspective parts: well-formed or gone
+      const sh = e.shadow as Record<string, unknown> | undefined
+      if (sh && typeof sh === 'object') {
+        if (sh.inner !== undefined && typeof sh.inner !== 'boolean') delete sh.inner
+        for (const [k, max] of [
+          ['sx', 10],
+          ['sy', 10],
+          ['kx', 89],
+          ['ky', 89],
+        ] as const)
+          if (sh[k] !== undefined && !(isFiniteNumber(sh[k]) && Math.abs(sh[k]) <= max))
+            delete sh[k]
+        if (sh.align !== undefined && !(SHADOW_ALIGNS as readonly unknown[]).includes(sh.align))
+          delete sh.align
+      }
       // glow, soft edges and reflection: well-formed or gone
       const g = e.glow as Record<string, unknown> | undefined
       if (
@@ -432,9 +514,55 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
           delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
+        if (el.ink !== undefined && el.ink !== true) delete el.ink
+        if (el.fillImage !== undefined && !validBackgroundImage(el.fillImage)) delete el.fillImage
+        // the outline's gradient, cap, join and compound type
+        const g = el.strokeGradient as unknown as Record<string, unknown> | undefined
+        if (
+          g !== undefined &&
+          !(
+            g &&
+            (g.type === 'linear' || g.type === 'radial') &&
+            isFiniteNumber(g.angle) &&
+            Array.isArray(g.stops) &&
+            g.stops.length >= 2 &&
+            (g.stops as Record<string, unknown>[]).every(
+              (st) => st && typeof st.color === 'string' && isFiniteNumber(st.offset),
+            )
+          )
+        )
+          delete el.strokeGradient
+        if (el.strokeCap !== undefined && !['flat', 'round', 'square'].includes(el.strokeCap))
+          delete el.strokeCap
+        if (el.strokeJoin !== undefined && !['round', 'bevel', 'miter'].includes(el.strokeJoin))
+          delete el.strokeJoin
+        if (
+          el.strokeCompound !== undefined &&
+          !['dbl', 'thickThin', 'thinThick', 'tri'].includes(el.strokeCompound)
+        )
+          delete el.strokeCompound
       }
+      if (el.type === 'line' && el.connector !== undefined && !validConnector(el.connector))
+        delete el.connector
       if (el.type === 'group') visit(el.children)
     }
+  }
+  // the deck's theme: every colour slot and both fonts, or none
+  if (raw.theme !== undefined) {
+    const th = raw.theme as Record<string, unknown> | null
+    const colors = th?.colors as Record<string, unknown> | undefined
+    const fonts = th?.fonts as Record<string, unknown> | undefined
+    const ok =
+      !!th &&
+      (th.name === undefined || typeof th.name === 'string') &&
+      !!colors &&
+      THEME_SLOTS.every(
+        (k) => typeof colors[k] === 'string' && /^#[0-9a-f]{6}$/i.test(colors[k] as string),
+      ) &&
+      !!fonts &&
+      typeof fonts.major === 'string' &&
+      typeof fonts.minor === 'string'
+    if (!ok) delete raw.theme
   }
   if (raw.sections !== undefined) {
     const sections = Array.isArray(raw.sections) ? (raw.sections as unknown[]) : []

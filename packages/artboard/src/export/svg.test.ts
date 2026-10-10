@@ -58,6 +58,75 @@ describe('pageToSvg', () => {
     expect(baseline('bottom', true)).toBe(top)
   })
 
+  it('inner and perspective shadows draw as layers in the SVG export', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({ fill: '#4472c4', shadow: { x: 0, y: 10, blur: 8, color: '#000', sy: -0.5 } }),
+      createShape({ fill: '#4472c4', shadow: { x: 4, y: 4, blur: 8, color: '#000', inner: true } }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    expect(svg.querySelector('g[transform^="matrix("] > path')).not.toBeNull()
+    expect(svg.querySelector('mask rect')).not.toBeNull()
+    expect(svg.querySelectorAll('feDropShadow').length).toBe(0)
+  })
+
+  it('gradient and compound outlines draw in the SVG export', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({
+        stroke: '#ff0000',
+        strokeWidth: 9,
+        strokeCap: 'round',
+        strokeJoin: 'miter',
+        strokeCompound: 'tri',
+        strokeGradient: {
+          type: 'linear',
+          angle: 90,
+          stops: [
+            { color: '#ff0000', offset: 0 },
+            { color: '#0000ff', offset: 1 },
+          ],
+        },
+      }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    const outline = svg.querySelector('path[mask]')!
+    expect(outline.getAttribute('stroke')).toMatch(/^url\(#/)
+    expect(outline.getAttribute('stroke-linejoin')).toBe('miter')
+    expect(outline.getAttribute('stroke-linecap')).toBe('round')
+    expect(svg.querySelectorAll('mask path').length).toBe(3)
+  })
+
+  it('a picture fill draws as a pattern in the SVG export', () => {
+    const d = doc()
+    const src = 'data:image/png;base64,iVBORw0KGgo='
+    d.pages[0].elements.push(
+      createShape({
+        width: 200,
+        height: 100,
+        fillImage: { src, mode: 'tile', tile: { width: 32, height: 16 }, transparency: 0.25 },
+      }),
+    )
+    const svg = parse(pageToSvg(d, 0))
+    const pattern = svg.querySelector('pattern')!
+    expect(svg.querySelector('path')!.getAttribute('fill')).toBe(`url(#${pattern.id})`)
+    expect([pattern.getAttribute('width'), pattern.getAttribute('height')]).toEqual(['32', '16'])
+    expect(pattern.querySelector('image')!.getAttribute('opacity')).toBe('0.75')
+  })
+
+  it('text box margins pad the SVG text', () => {
+    const first = (insets?: { l: number; t: number; r: number; b: number }) => {
+      const d = doc()
+      d.pages[0].elements.push(
+        createText({ text: 'One line', fontSize: 20, lineHeight: 1, height: 200, insets }),
+      )
+      const span = parse(pageToSvg(d, 0)).querySelector('tspan')!
+      return [Number(span.getAttribute('x')), Number(span.getAttribute('y'))]
+    }
+    const [x, y] = first()
+    expect(first({ l: 12, t: 30, r: 0, b: 0 })).toEqual([x! + 12, y! + 30])
+  })
+
   it('a page is an svg with its size, background and fonts', () => {
     const d = doc()
     d.pages[0].background = {

@@ -161,3 +161,35 @@ describe('motion paths', () => {
     root.remove()
   })
 })
+
+describe('By Paragraph builds', () => {
+  it('a by-paragraph build plays paragraph by paragraph', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<div data-el-id="t"><div data-para-index="0">One</div><div data-para-index="1">Two</div></div>'
+    const para = (i: number) => root.querySelector(`[data-para-index="${i}"]`) as HTMLElement
+    const box = root.querySelector('[data-el-id="t"]') as HTMLElement
+    const p = oabPlayer(root, {
+      auto: [],
+      clicks: [
+        [{ id: 't', effect: 'fade', duration: 400, delay: 0, paragraph: 0 }],
+        [{ id: 't', effect: 'fade', duration: 400, delay: 0, paragraph: 1, more: true }],
+      ],
+    })
+    p.reset()
+    // the paragraphs hide, the box stays
+    expect(box.classList.contains('oab-anim-hidden')).toBe(false)
+    expect(para(0).classList.contains('oab-anim-hidden')).toBe(true)
+    expect(para(1).classList.contains('oab-anim-hidden')).toBe(true)
+    p.next()
+    expect(para(0).classList.contains('oab-anim-hidden')).toBe(false)
+    expect(para(0).style.animation).toContain('oab-fade')
+    expect(para(1).classList.contains('oab-anim-hidden')).toBe(true)
+    p.next()
+    expect(para(1).classList.contains('oab-anim-hidden')).toBe(false)
+    p.reset()
+    p.finish()
+    expect(para(0).classList.contains('oab-anim-hidden')).toBe(false)
+    expect(para(1).classList.contains('oab-anim-hidden')).toBe(false)
+  })
+})

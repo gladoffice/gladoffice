@@ -11,6 +11,7 @@
   import Icon from '../ui/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'
+  import { SHADOW_PRESETS, presetShadow, shadowOffset, shadowPolar } from '../../utils/shadow'
 
   /**
    * One home for the looks the document model supports beyond fill and font:
@@ -51,6 +52,46 @@
     const k = designScale()
     return { x: 0, y: Math.round(8 * k), blur: Math.round(24 * k), color: '#00000059' }
   }
+
+  /** PowerPoint's shadow gallery: outer and inner 3 × 3, then perspective */
+  const GALLERY = [
+    { label: 'Outer', keys: Object.keys(SHADOW_PRESETS).filter((k) => k.startsWith('outer')) },
+    { label: 'Inner', keys: Object.keys(SHADOW_PRESETS).filter((k) => k.startsWith('inner')) },
+    {
+      label: 'Perspective',
+      keys: Object.keys(SHADOW_PRESETS).filter((k) => k.startsWith('perspective')),
+    },
+  ] as const
+  /** a tile's look: a small square with the preset's shadow, in the ink colour */
+  function tileShadow(key: string): string {
+    const p = SHADOW_PRESETS[key]!
+    const tone = 'color-mix(in srgb, currentColor 55%, transparent)'
+    const { x, y } = shadowOffset(Math.min(3, p.distance / 2) || 0, p.angle)
+    if (p.inner) return `inset ${x}px ${y}px 4px ${tone}`
+    if (p.sy !== undefined)
+      return `${(p.kx ?? 0) > 0 ? -4 : (p.kx ?? 0) < 0 ? 4 : 0}px 6px 3px -2px ${tone}`
+    return p.distance ? `${x}px ${y}px 3px ${tone}` : `0 0 4px 1px ${tone}`
+  }
+  const polar = $derived(shadow ? shadowPolar(shadow) : { distance: 0, angle: 0 })
+  const setPolar = (p: Partial<{ distance: number; angle: number }>) =>
+    setShadow(shadowOffset(p.distance ?? polar.distance, p.angle ?? polar.angle))
+  /** PowerPoint's Size: the silhouette's scale (a ground shadow keeps its squash) */
+  const setSize = (pct: number) =>
+    patch<Styled>(
+      null,
+      (el) => {
+        if (!el.shadow) return
+        const sx = el.shadow.sx ?? 1
+        const sy = el.shadow.sy ?? 1
+        const size = pct / 100
+        el.shadow = { ...el.shadow, sx: size, sy: sx ? (sy / sx) * size : size }
+        if (el.shadow.sx === 1 && el.shadow.sy === 1) {
+          delete el.shadow.sx
+          delete el.shadow.sy
+        }
+      },
+      true,
+    )
 
   /** change every selected element that has the edited look */
   const patch = <T extends Styled>(
@@ -117,10 +158,33 @@
 
 {#snippet shadowBody()}
   {#if shadow}
+    <div class="flex flex-col gap-1.5" data-shadow-presets>
+      {#each GALLERY as group (group.label)}
+        <span class="text-[11px] text-ink-400">{t(group.label)}</span>
+        <div class="flex flex-wrap gap-1.5 text-ink-700">
+          {#each group.keys as key, i (key)}
+            <button
+              type="button"
+              data-shadow-preset={key}
+              title="{t(group.label)} {i + 1}"
+              aria-label="{t(group.label)} {i + 1}"
+              class="h-6 w-6 rounded-sm border border-ink-200 bg-surface hover:border-brand-400"
+              style:box-shadow={tileShadow(key)}
+              onclick={() =>
+                patch<Styled>(
+                  null,
+                  (el) => (el.shadow = presetShadow(key, designScale(), el.shadow?.color)),
+                )}
+            ></button>
+          {/each}
+        </div>
+      {/each}
+    </div>
     {@render colorRow(t('Color'), shadow.color, (color) => setShadow({ color }))}
+    {@render sliderRow(t('Size'), Math.round((shadow.sx ?? 1) * 100), 50, 200, setSize)}
     {@render sliderRow(t('Blur'), shadow.blur, 0, 120, (blur) => setShadow({ blur }))}
-    {@render sliderRow(t('Offset X'), shadow.x, -120, 120, (x) => setShadow({ x }))}
-    {@render sliderRow(t('Offset Y'), shadow.y, -120, 120, (y) => setShadow({ y }))}
+    {@render sliderRow(t('Distance'), polar.distance, 0, 200, (distance) => setPolar({ distance }))}
+    {@render sliderRow(t('Angle'), polar.angle, 0, 359, (angle) => setPolar({ angle }))}
   {/if}
 {/snippet}
 
@@ -200,6 +264,7 @@
   {#snippet trigger(open)}
     <button
       type="button"
+      data-toolbar-effects
       title={t('Effects: shadow, outline, highlight')}
       class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:bg-ink-50 {active
         ? 'border-brand-300 text-brand-700'

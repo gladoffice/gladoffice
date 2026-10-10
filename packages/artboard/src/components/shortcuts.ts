@@ -55,13 +55,22 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
 
     if (e.key === 'Escape') {
       if (ui.painter) ui.painter = null
+      else if (ui.drawShape) ui.drawShape = null
+      else if (ui.pen) ui.pen = null
       else if (editor.editingTextId) editor.stopTextEdit()
       else if (editor.croppingId) editor.stopCrop()
+      else if (editor.pointsId) editor.stopEditPoints()
       else editor.clearSelection()
       return
     }
 
     if (isTypingTarget(e.target)) return
+
+    if (e.key === 'Enter' && editor.pointsId) {
+      e.preventDefault()
+      editor.stopEditPoints()
+      return
+    }
 
     // ── palettes & modes
     if (mod && e.key.toLowerCase() === 'k') {

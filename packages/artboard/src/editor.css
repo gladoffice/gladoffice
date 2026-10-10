@@ -103,6 +103,34 @@
   background: var(--ab-accent-tint);
 }
 
+.oab-ink-preview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.oab-connector-end {
+  position: absolute;
+  cursor: move;
+}
+
+/* a glued end: filled, as PowerPoint marks it */
+.oab-connector-end.glued {
+  background: var(--ab-accent);
+}
+
+/* the connection site a dragged connector end will glue to */
+.oab-glue-site {
+  position: absolute;
+  border: 2px solid var(--ab-accent);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 3;
+}
+
 .oab-media-icon {
   display: flex;
   width: 100%;
@@ -269,6 +297,51 @@
   border-radius: 2px;
   pointer-events: none;
   z-index: 10;
+}
+
+/* ───────── ruler guides */
+
+.oab-guide {
+  position: absolute;
+  z-index: 4;
+  touch-action: none;
+}
+
+.oab-guide-line {
+  position: absolute;
+  border: 0 dashed var(--ab-ruler-guide);
+}
+
+.oab-guide-label {
+  position: absolute;
+  transform-origin: 0 0;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ab-badge);
+  color: var(--ab-on-dark);
+  font: 600 11px/1.4 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ───────── edit points */
+
+.oab-points-frame path {
+  stroke: var(--ab-accent);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+
+.oab-point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1.5px solid var(--ab-accent);
+  background: var(--color-surface);
+  border-radius: 2px;
+  cursor: move;
+  touch-action: none;
 }
 
 /* ───────── crop */

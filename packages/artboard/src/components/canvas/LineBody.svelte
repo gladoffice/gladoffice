@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { LineCap, LineElement } from '../../types'
+  import { connectorSvg } from '../../utils/connectors'
 
   let { el }: { el: LineElement } = $props()
 
@@ -58,24 +59,37 @@
   {/if}
 {/snippet}
 
-<svg
-  viewBox="0 0 {w} {h}"
-  preserveAspectRatio="none"
-  style:width="100%"
-  style:height="100%"
-  style:display="block"
-  style:overflow="visible"
->
-  <line
-    x1={inset(el.startCap)}
-    y1={y}
-    x2={w - inset(el.endCap)}
-    y2={y}
-    stroke={el.stroke}
-    stroke-width={sw}
-    stroke-dasharray={dash}
-    stroke-linecap={el.strokeStyle === 'dotted' ? 'round' : 'butt'}
-  />
-  {@render cap(el.startCap, true)}
-  {@render cap(el.endCap, false)}
-</svg>
+{#if el.connector}
+  <!-- a connector: page px, its ends at the box corners (the box can be 0 high) -->
+  <svg
+    width={el.width}
+    height={el.height}
+    style:display="block"
+    style:overflow="visible"
+    data-connector={el.connector.kind}
+  >
+    {@html connectorSvg(el, dash)}
+  </svg>
+{:else}
+  <svg
+    viewBox="0 0 {w} {h}"
+    preserveAspectRatio="none"
+    style:width="100%"
+    style:height="100%"
+    style:display="block"
+    style:overflow="visible"
+  >
+    <line
+      x1={inset(el.startCap)}
+      y1={y}
+      x2={w - inset(el.endCap)}
+      y2={y}
+      stroke={el.stroke}
+      stroke-width={sw}
+      stroke-dasharray={dash}
+      stroke-linecap={el.strokeStyle === 'dotted' ? 'round' : 'butt'}
+    />
+    {@render cap(el.startCap, true)}
+    {@render cap(el.endCap, false)}
+  </svg>
+{/if}
