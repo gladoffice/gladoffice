@@ -214,7 +214,7 @@
 - [x] 新增 2 个界面字符串（数字格式、颜色选项），20 种语言由 Sonnet 子代理翻译，有键和占位符测试
 - [ ] 仍为 React：AI 面板和选区提问（阶段 9b）、查找替换面板、监视窗口、切片器/日程表面板及其字段选择框、图表格式窗格和“选择数据”（它们仍用 React 版 `ColorDropdown` 和 `@gladoffice/ui` 的 `Dropdown`）
 - [ ] Svelte 版 `ColorPicker`/`Dropdown`/`MenuSelect` 暂放在 `apps/sheets/src/chrome/controls`；阶段 6（Docs）需要时再移到 `packages/ui`
-- [ ] `AiChatPanel` 仍从 `apps/docs` 引用 `GladOfficeMark`（原有的跨应用引用）；面板因停靠栏缺口暂留（见 `docs/spec/docs-legacy-ai-boundary.md`），随面板一起删除
+- [x] `AiChatPanel` 不再跨应用引用 `apps/docs` 的 `GladOfficeMark`，改用 Sheets 自带的同一图标（2026-10-10）；面板本身因停靠栏缺口暂留，见 `docs/spec/docs-legacy-ai-boundary.md`
 
 ## 阶段 6a 明细（分支 `phase-6a-docs-core`）
 

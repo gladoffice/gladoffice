@@ -92,5 +92,6 @@ Synonyms prompts), each editor button routed through its mount's `launch`, a
 native Svelte Ask AI popover that queues edits, and a decision on reply links and
 Continue. Until then `AiPanel.tsx`, `EditQueueCard.tsx`, `AiAskPopover.tsx`,
 `legacy-ai-surfaces.tsx`, `LegacyAiSurfaces.svelte`, the React locale provider and
-Sheets `AiChatPanel.tsx`/`AiSelectionAsk.tsx` stay; Sheets keeps its import of
-`apps/docs/src/web/GladOfficeMark.tsx`, which compatibility Slides also uses.
+Sheets `AiChatPanel.tsx`/`AiSelectionAsk.tsx` stay. Sheets now draws its own copy
+of the mark glyph instead of importing `apps/docs/src/web/GladOfficeMark.tsx`, which
+the Docs panel and compatibility Slides still use.
