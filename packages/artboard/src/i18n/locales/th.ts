@@ -517,7 +517,6 @@ export default {
   'Locked — unlock to edit': 'ล็อกอยู่ — ปลดล็อกเพื่อแก้ไข',
   'Ungroup elements': 'ยกเลิกการจัดกลุ่มองค์ประกอบ',
   'Group elements': 'จัดกลุ่มองค์ประกอบ',
-  'Copy style (Ctrl+Alt+C)': 'คัดลอกสไตล์ (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'วางสไตล์ (Ctrl+Alt+V)',
   Opacity: 'ความทึบแสง',
   'Position, alignment & layer order': 'ตำแหน่ง การจัดแนว และลำดับเลเยอร์',
@@ -824,4 +823,47 @@ export default {
   'Close Master View': 'ปิดมุมมองต้นแบบ',
   'Changes reach the slides when you close the view.':
     'การเปลี่ยนแปลงจะมีผลกับสไลด์เมื่อคุณปิดมุมมองนี้',
+  // ── slide show menu
+  Next: 'ถัดไป',
+  Previous: 'ก่อนหน้า',
+  'Last Viewed': 'ดูล่าสุด',
+  'See All Slides': 'ดูสไลด์ทั้งหมด',
+  'Unblack screen': 'ยกเลิกหน้าจอสีดำ',
+  'White screen': 'หน้าจอสีขาว',
+  'Unwhite screen': 'ยกเลิกหน้าจอสีขาว',
+  'End Show': 'สิ้นสุดการนำเสนอ',
+  'End of slide show, click to exit.': 'สิ้นสุดการนำเสนอสไลด์ คลิกเพื่อออก',
+  // ── transitions
+  Cover: 'ปกคลุม',
+  Uncover: 'เปิดออก',
+  Dissolve: 'ละลาย',
+  Random: 'สุ่ม',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'ตัวคัดลอกรูปแบบ (Ctrl+Shift+C)',
+  'Reset slide': 'รีเซ็ตสไลด์',
+  'Dash dot': 'เส้นประจุด',
+  // ── find and replace
+  Find: 'ค้นหา',
+  'Find previous': 'ค้นหาก่อนหน้า',
+  'Find next': 'ค้นหาถัดไป',
+  'Replace with': 'แทนที่ด้วย',
+  'Replace all': 'แทนที่ทั้งหมด',
+  'Match case': 'ตรงตามตัวพิมพ์',
+  'Whole words only': 'เฉพาะคำทั้งคำ',
+  'Replace…': 'แทนที่…',
+  'Replaced {count}': 'แทนที่แล้ว: {count}',
+  // ── highlight
+  'Text highlight color': 'สีเน้นข้อความ',
+  'No color': 'ไม่มีสี',
+  // ── combo charts
+  Column: 'คอลัมน์',
+  'Secondary axis': 'แกนรอง',
+  // ── text direction and columns
+  'Text direction': 'ทิศทางข้อความ',
+  Horizontal: 'แนวนอน',
+  'Rotate all text 90°': 'หมุนข้อความทั้งหมด 90°',
+  'Rotate all text 270°': 'หมุนข้อความทั้งหมด 270°',
+  'Stacked text': 'ซ้อนกัน',
+  Columns: 'คอลัมน์',
+  Spacing: 'ระยะห่าง',
 } satisfies Record<MessageKey, string>

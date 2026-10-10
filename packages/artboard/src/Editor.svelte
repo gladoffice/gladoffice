@@ -23,6 +23,7 @@
   import PagesBar from './components/panels/PagesBar.svelte'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
+  import FindBar from './components/find/FindBar.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
@@ -95,8 +96,9 @@
       {#if deck && !narrow.current}<PagesBar vertical />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         {#if editor.masterView}<MasterViewBar />{/if}
-        <div class="min-h-0 flex-1">
+        <div class="relative min-h-0 flex-1">
           {#if deck && ui.sorter}<SlideSorter />{:else}<CanvasViewport />{/if}
+          {#if ui.find}<FindBar />{/if}
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}

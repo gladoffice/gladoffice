@@ -10,6 +10,7 @@
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline } from '../../animation/timeline'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools } from '../show/tools.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -50,19 +51,36 @@
     editor.setPageIndex(index)
   }
 
+  /** the slide shown before this one (Last Viewed) */
+  let lastViewed = $state<number | null>(null)
+  /** PowerPoint's black screen after the last slide */
+  let ended = $state(false)
+  /** digits typed to jump to a slide (a number, then Enter) */
+  let typed = ''
+  /** the show's right-click menu and its slide grid (See All Slides) */
+  let menu = $state<{ x: number; y: number } | null>(null)
+  let grid = $state(false)
+
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
+    const next = Math.max(0, Math.min(count - 1, i))
+    ended = false
+    if (next !== index) lastViewed = index
     nav = how
-    index = Math.max(0, Math.min(count - 1, i))
+    index = next
   }
   /** the next or previous page the talk shows (hidden slides are skipped) */
   const nextIndex = $derived(stepShown(doc.pages, index, 1))
   const prevIndex = $derived(stepShown(doc.pages, index, -1))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
-    if (!player?.next() && nextIndex !== index) go(nextIndex, 'forward')
+    if (ended) return exit()
+    if (player?.next()) return
+    if (nextIndex !== index) go(nextIndex, 'forward')
+    else ended = true
   }
   const back = () => {
-    if (prevIndex !== index) go(prevIndex, 'back')
+    if (ended) ended = false
+    else if (prevIndex !== index) go(prevIndex, 'back')
   }
 
   const poke = () => {
@@ -80,11 +98,35 @@
       if (!document.fullscreenElement) ui.presenting = false
     }
     const onKey = (e: KeyboardEvent) => {
+      if (menu || grid) {
+        if (e.key === 'Escape') {
+          menu = null
+          grid = false
+          e.preventDefault()
+          e.stopPropagation()
+        }
+        return
+      }
       if (tools.key(e, page.id)) {
         e.preventDefault()
         e.stopPropagation()
         return
       }
+      // a slide number, then Enter, goes to that slide
+      if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        typed += e.key
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      if (e.key === 'Enter' && typed) {
+        go(Number(typed) - 1)
+        typed = ''
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      typed = ''
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
@@ -125,7 +167,20 @@
     })
   })
 
+  const onMenu = (e: MouseEvent) => {
+    e.preventDefault()
+    menu = {
+      x: Math.min(e.clientX, window.innerWidth - 220),
+      y: Math.min(e.clientY, window.innerHeight - 300),
+    }
+  }
+  const pick = (fn: () => void) => () => {
+    menu = null
+    fn()
+  }
+
   const onClick = (e: MouseEvent) => {
+    if (menu) return void (menu = null)
     // a blanked screen comes back on a click; the pen and the laser never turn pages
     if (tools.screen !== 'none') return void (tools.screen = 'none')
     if (tools.tool !== 'arrow') return
@@ -162,6 +217,7 @@
   style:cursor={chrome ? 'default' : 'none'}
   onpointermove={poke}
   onclick={onClick}
+  oncontextmenu={onMenu}
 >
   {#key page.id}
     <div
@@ -184,6 +240,16 @@
       <InkLayer {tools} page={page.id} width={doc.width} height={ph} interactive />
     </div>
   {/key}
+
+  {#if ended}
+    <!-- PowerPoint's end of the show: black, one more click or key to leave -->
+    <div
+      data-show-ended
+      class="absolute inset-0 flex items-start justify-center bg-black pt-8 text-sm text-white/70"
+    >
+      {t('End of slide show, click to exit.')}
+    </div>
+  {/if}
 
   {#if tools.screen !== 'none'}
     <!-- PowerPoint's black (B) or white (W) screen -->
@@ -265,4 +331,66 @@
       <Icon icon={X} size={16} />
     </button>
   </div>
+
+  {#if menu}
+    <div
+      role="menu"
+      tabindex="-1"
+      data-show-menu
+      class="absolute z-10 min-w-52 rounded-xl bg-ink-900/95 py-1 text-sm text-white shadow-2xl"
+      style:left="{menu.x}px"
+      style:top="{menu.y}px"
+      onclick={(e) => e.stopPropagation()}
+      oncontextmenu={(e) => e.preventDefault()}
+      onkeydown={(e) => e.stopPropagation()}
+    >
+      {#each [{ label: t('Next'), run: forward }, { label: t('Previous'), run: back }, { label: t('Last Viewed'), run: () => lastViewed !== null && go(lastViewed), disabled: lastViewed === null }, { label: t('See All Slides'), run: () => (grid = true) }, { label: tools.screen === 'black' ? t('Unblack screen') : t('Black screen'), run: () => tools.toggleScreen('black') }, { label: tools.screen === 'white' ? t('Unwhite screen') : t('White screen'), run: () => tools.toggleScreen('white') }, { label: t('End Show'), run: exit }] as item (item.label)}
+        <button
+          type="button"
+          role="menuitem"
+          disabled={item.disabled}
+          onclick={pick(item.run)}
+          class="block w-full px-4 py-1.5 text-left hover:bg-white/10 disabled:opacity-40"
+          >{item.label}</button
+        >
+      {/each}
+    </div>
+  {/if}
+
+  {#if grid}
+    <!-- See All Slides: pick one -->
+    <div
+      data-show-grid
+      role="dialog"
+      tabindex="-1"
+      aria-label={t('See All Slides')}
+      class="oab-scroll absolute inset-0 z-10 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 overflow-y-auto bg-ink-950/95 p-8"
+      onclick={(e) => e.stopPropagation()}
+      onkeydown={(e) => e.stopPropagation()}
+    >
+      {#each doc.pages as p, i (p.id)}
+        <button
+          type="button"
+          aria-label={t('Slide {n} of {count}', { n: i + 1, count })}
+          aria-current={i === index}
+          onclick={() => {
+            grid = false
+            go(i)
+          }}
+          class="rounded {i === index ? 'outline outline-2 outline-brand-400' : ''} {p.hidden
+            ? 'opacity-50'
+            : ''}"
+        >
+          <PageThumbnail
+            page={p}
+            width={doc.width}
+            height={pageHeight(doc, p)}
+            targetWidth={200}
+            number={i + 1}
+          />
+          <span class="mt-1 block text-xs text-white/70">{i + 1}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 </div>

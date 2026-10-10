@@ -193,7 +193,18 @@ const EFFECTS = new Set([
   'zoom-out',
   'shrink-turn',
 ])
-const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
+const TRANSITIONS = new Set([
+  'fade',
+  'push',
+  'zoom',
+  'wipe',
+  'split',
+  'circle',
+  'cover',
+  'uncover',
+  'dissolve',
+  'random',
+])
 
 /** an animation effect with its timing (`animation`, or one of `animations`) */
 function validAnimation(v: unknown): boolean {
@@ -330,6 +341,18 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.type === 'text') {
         sanitizeParagraphs(el)
+        if (el.vertical !== undefined && !['vert', 'vert270', 'stacked'].includes(el.vertical))
+          delete el.vertical
+        if (
+          el.columns !== undefined &&
+          !(Number.isInteger(el.columns) && el.columns >= 1 && el.columns <= 16)
+        )
+          delete el.columns
+        if (
+          el.columnGap !== undefined &&
+          !(isFiniteNumber(el.columnGap) && el.columnGap >= 0 && el.columnGap <= 2000)
+        )
+          delete el.columnGap
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
         if (el.field !== undefined && el.field !== 'slide-number') delete el.field

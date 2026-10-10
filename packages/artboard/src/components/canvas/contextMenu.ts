@@ -144,6 +144,9 @@ function pageItems(): MenuItem[] {
     { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
     'divider',
     { label: t('Add page'), onClick: () => editor.addPage() },
+    ...(editor.page.layout
+      ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide() }]
+      : []),
     { label: t('Duplicate page'), onClick: () => editor.duplicatePage(editor.pageIndex) },
     {
       label: t('Delete page'),

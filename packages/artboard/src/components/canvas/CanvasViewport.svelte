@@ -19,6 +19,7 @@
   import { alignText, indentText, toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu, openTextMenu } from './contextMenu'
   import { getEditorConfig } from '../config'
+  import { ui } from '../uiState.svelte'
   import CropOverlay from './CropOverlay.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
@@ -431,6 +432,13 @@
     const el = findElement(editor.page, id)
     if (!el) return
 
+    // Format Painter: the click gives this element the copied style
+    if (ui.painter && editor.copiedStyle && !el.locked) {
+      editor.select([id])
+      editor.pasteStyle()
+      if (ui.painter === 'once') ui.painter = null
+      return
+    }
     if (e.shiftKey) {
       editor.select([id], { additive: true })
       return
@@ -611,7 +619,7 @@
   role="application"
   tabindex="-1"
   class="oab-viewport"
-  style:cursor={panning ? 'grabbing' : spaceDown ? 'grab' : undefined}
+  style:cursor={panning ? 'grabbing' : spaceDown ? 'grab' : ui.painter ? 'copy' : undefined}
   onpointerdown={onPointerDown}
   oncontextmenu={onContextMenu}
   ondblclick={onDoubleClick}

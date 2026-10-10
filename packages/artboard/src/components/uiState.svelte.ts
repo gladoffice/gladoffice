@@ -24,6 +24,10 @@ class UiState {
   presenter = $state(false)
   /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */
   sorter = $state(false)
+  /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
+  find = $state<'find' | 'replace' | null>(null)
+  /** Format Painter: the next click (`once`) or every click (`sticky`) takes the copied style */
+  painter = $state<'once' | 'sticky' | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 

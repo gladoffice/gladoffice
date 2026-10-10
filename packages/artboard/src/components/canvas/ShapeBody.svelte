@@ -12,7 +12,13 @@
   const geometry = $derived(shapeGeometry(el))
   const gradient = $derived(isGradient(el.fill) ? el.fill : null)
   const dash = $derived(
-    el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : undefined,
+    el.strokeStyle === 'dashed'
+      ? '8 6'
+      : el.strokeStyle === 'dotted'
+        ? '2 4'
+        : el.strokeStyle === 'dash-dot'
+          ? '8 4 2 4'
+          : undefined,
   )
 </script>
 

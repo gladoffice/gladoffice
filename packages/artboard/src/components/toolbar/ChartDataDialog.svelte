@@ -4,7 +4,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement } from '../../types'
   import { t } from '../../i18n'
-  import { isPie, resizeChartData } from '../../chart/data'
+  import { comboLayout, isPie, resizeChartData } from '../../chart/data'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
@@ -85,6 +85,45 @@
                   >
                 {/if}
               </div>
+              {#if draft.type === 'combo'}
+                <!-- PowerPoint's Combo: each series columns or a line, on either axis -->
+                {@const layout = comboLayout(draft)[j]!}
+                <div class="mt-1 flex items-center gap-1.5 font-normal" data-combo-series={j}>
+                  <select
+                    aria-label={t('Chart type')}
+                    class="rounded border border-ink-200 bg-surface px-1 py-0.5"
+                    value={layout.line ? 'line' : 'column'}
+                    onchange={(e) => {
+                      const now = comboLayout(draft)
+                      draft.series.forEach((x, k) => {
+                        x.plot =
+                          k === j
+                            ? (e.currentTarget.value as 'column' | 'line')
+                            : now[k]!.line
+                              ? 'line'
+                              : 'column'
+                        x.secondary = now[k]!.secondary
+                      })
+                    }}
+                  >
+                    <option value="column">{t('Column')}</option>
+                    <option value="line">{t('Line')}</option>
+                  </select>
+                  <label class="flex items-center gap-1 text-[11px] text-ink-600"
+                    ><input
+                      type="checkbox"
+                      checked={layout.secondary}
+                      onchange={(e) => {
+                        const now = comboLayout(draft)
+                        draft.series.forEach((x, k) => {
+                          x.plot = now[k]!.line ? 'line' : 'column'
+                          x.secondary = k === j ? e.currentTarget.checked : now[k]!.secondary
+                        })
+                      }}
+                    />{t('Secondary axis')}</label
+                  >
+                </div>
+              {/if}
             </th>
           {/each}
           {#if !pie}

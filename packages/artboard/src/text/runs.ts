@@ -20,6 +20,7 @@ export const RUN_STYLE_KEYS = [
   'letterSpacing',
   'baseline',
   'href',
+  'highlight',
 ] as const satisfies readonly (keyof TextRunStyle)[]
 
 export type RunStyleKey = (typeof RUN_STYLE_KEYS)[number]
@@ -48,8 +49,9 @@ export function baseStyle(el: TextElement): ResolvedRunStyle {
     color: el.color,
     letterSpacing: el.letterSpacing,
     baseline: el.baseline ?? 'none',
-    // links belong to runs; a box's own link is its element link
+    // links and highlights belong to runs
     href: '',
+    highlight: '',
   }
 }
 
@@ -389,6 +391,36 @@ export function replaceText(el: TextElement, fn: (text: string) => string): void
   else setPlainText(el, whole)
 }
 
+/**
+ * Replace the plain-text range [start, end) with `text` (mutates `el`): inside one run it
+ * keeps that run's style; across runs the new text takes the first run's style.
+ */
+export function replaceRange(el: TextElement, start: number, end: number, text: string): void {
+  if (!el.paragraphs) {
+    el.text = el.text.slice(0, start) + text + el.text.slice(end)
+    return
+  }
+  let pos = 0
+  let placed = false
+  const paragraphs = el.paragraphs.map((p, pi) => {
+    if (pi > 0) pos += 1
+    const runs = p.runs.map((r) => {
+      const a = pos
+      const b = a + r.text.length
+      pos = b
+      if (placed || start < a || start > b) return r
+      // the run where the range starts takes the new text; later runs lose their part
+      placed = true
+      return { ...r, text: r.text.slice(0, start - a) + text + r.text.slice(Math.min(end, b) - a) }
+    })
+    return { ...p, runs }
+  })
+  // what the range covered beyond the first run goes too
+  const whole = el.text.slice(0, start) + text + el.text.slice(end)
+  if (paragraphsText(paragraphs) === whole) setParagraphs(el, paragraphs)
+  else setPlainText(el, whole)
+}
+
 // ───────────────────────── reading untrusted files
 
 /** a CSS-safe string value: no quotes, semicolons, braces or angle brackets */
@@ -398,6 +430,7 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
   switch (k) {
     case 'fontFamily':
     case 'color':
+    case 'highlight':
       return typeof v === 'string' && SAFE_VALUE.test(v) ? v : undefined
     case 'fontSize':
       return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 4000 ? v : undefined

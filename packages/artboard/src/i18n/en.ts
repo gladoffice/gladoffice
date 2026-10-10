@@ -523,7 +523,6 @@ export const en = {
   'Locked — unlock to edit': 'Locked — unlock to edit',
   'Ungroup elements': 'Ungroup elements',
   'Group elements': 'Group elements',
-  'Copy style (Ctrl+Alt+C)': 'Copy style (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Paste style (Ctrl+Alt+V)',
   Opacity: 'Opacity',
   'Position, alignment & layer order': 'Position, alignment & layer order',
@@ -829,6 +828,49 @@ export const en = {
   'Close Master View': 'Close Master View',
   'Changes reach the slides when you close the view.':
     'Changes reach the slides when you close the view.',
+  // ── slide show menu
+  Next: 'Next',
+  Previous: 'Previous',
+  'Last Viewed': 'Last Viewed',
+  'See All Slides': 'See All Slides',
+  'Unblack screen': 'Unblack screen',
+  'White screen': 'White screen',
+  'Unwhite screen': 'Unwhite screen',
+  'End Show': 'End Show',
+  'End of slide show, click to exit.': 'End of slide show, click to exit.',
+  // ── transitions
+  Cover: 'Cover',
+  Uncover: 'Uncover',
+  Dissolve: 'Dissolve',
+  Random: 'Random',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Format Painter (Ctrl+Shift+C)',
+  'Reset slide': 'Reset slide',
+  'Dash dot': 'Dash dot',
+  // ── find and replace
+  Find: 'Find',
+  'Find previous': 'Find previous',
+  'Find next': 'Find next',
+  'Replace with': 'Replace with',
+  'Replace all': 'Replace all',
+  'Match case': 'Match case',
+  'Whole words only': 'Whole words only',
+  'Replace…': 'Replace…',
+  'Replaced {count}': 'Replaced {count}',
+  // ── highlight
+  'Text highlight color': 'Text highlight color',
+  'No color': 'No color',
+  // ── combo charts
+  Column: 'Column',
+  'Secondary axis': 'Secondary axis',
+  // ── text direction and columns
+  'Text direction': 'Text direction',
+  Horizontal: 'Horizontal',
+  'Rotate all text 90°': 'Rotate all text 90°',
+  'Rotate all text 270°': 'Rotate all text 270°',
+  'Stacked text': 'Stacked text',
+  Columns: 'Columns',
+  Spacing: 'Spacing',
 }
 
 export type MessageKey = keyof typeof en

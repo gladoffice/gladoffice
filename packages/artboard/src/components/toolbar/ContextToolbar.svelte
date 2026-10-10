@@ -24,6 +24,7 @@
     Ungroup,
   } from 'lucide'
   import { editor, type AlignOp, type ReorderOp } from '../../store/editorStore.svelte'
+  import { ui } from '../uiState.svelte'
   import type {
     ImageElement,
     LineElement,
@@ -147,9 +148,28 @@
 
     <div class="ml-auto flex shrink-0 items-center gap-1.5">
       <LinkPopover {els} {ids} />
-      <IconBtn label={t('Copy style (Ctrl+Alt+C)')} onclick={copyStyleAction}>
-        <Icon icon={Paintbrush} size={15} />
-      </IconBtn>
+      <!-- Format Painter: click paints once, double-click keeps painting (Esc stops) -->
+      <span
+        class="contents"
+        data-format-painter
+        ondblclick={() => {
+          copyStyleAction()
+          ui.painter = 'sticky'
+        }}
+        role="presentation"
+      >
+        <IconBtn
+          label={t('Format Painter (Ctrl+Shift+C)')}
+          active={!!ui.painter}
+          onclick={() => {
+            if (ui.painter) return void (ui.painter = null)
+            copyStyleAction()
+            if (editor.copiedStyle) ui.painter = 'once'
+          }}
+        >
+          <Icon icon={Paintbrush} size={15} />
+        </IconBtn>
+      </span>
       {#if editor.copiedStyle}
         <IconBtn label={t('Paste style (Ctrl+Alt+V)')} onclick={pasteStyleAction}>
           <Icon icon={PaintBucket} size={15} />

@@ -523,7 +523,6 @@ export default {
   'Locked — unlock to edit': 'Zablokowane — odblokuj, aby edytować',
   'Ungroup elements': 'Rozgrupuj elementy',
   'Group elements': 'Grupuj elementy',
-  'Copy style (Ctrl+Alt+C)': 'Kopiuj styl (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Wklej styl (Ctrl+Alt+V)',
   Opacity: 'Krycie',
   'Position, alignment & layer order': 'Położenie, wyrównanie i kolejność warstw',
@@ -831,4 +830,47 @@ export default {
   'Close Master View': 'Zamknij widok wzorca',
   'Changes reach the slides when you close the view.':
     'Zmiany zostaną zastosowane w slajdach po zamknięciu widoku.',
+  // ── slide show menu
+  Next: 'Dalej',
+  Previous: 'Wstecz',
+  'Last Viewed': 'Ostatnio wyświetlany',
+  'See All Slides': 'Zobacz wszystkie slajdy',
+  'Unblack screen': 'Wyłącz czarny ekran',
+  'White screen': 'Biały ekran',
+  'Unwhite screen': 'Wyłącz biały ekran',
+  'End Show': 'Zakończ pokaz',
+  'End of slide show, click to exit.': 'Koniec pokazu slajdów, kliknij, aby zakończyć.',
+  // ── transitions
+  Cover: 'Zakrywanie',
+  Uncover: 'Odkrywanie',
+  Dissolve: 'Rozpuszczanie',
+  Random: 'Losowo',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Malarz formatów (Ctrl+Shift+C)',
+  'Reset slide': 'Resetuj slajd',
+  'Dash dot': 'Kreska-kropka',
+  // ── find and replace
+  Find: 'Znajdź',
+  'Find previous': 'Znajdź poprzedni',
+  'Find next': 'Znajdź następny',
+  'Replace with': 'Zamień na',
+  'Replace all': 'Zamień wszystko',
+  'Match case': 'Uwzględnij wielkość liter',
+  'Whole words only': 'Całe wyrazy',
+  'Replace…': 'Zamień…',
+  'Replaced {count}': 'Zamieniono: {count}',
+  // ── highlight
+  'Text highlight color': 'Kolor wyróżnienia tekstu',
+  'No color': 'Brak koloru',
+  // ── combo charts
+  Column: 'Kolumnowy',
+  'Secondary axis': 'Oś pomocnicza',
+  // ── text direction and columns
+  'Text direction': 'Kierunek tekstu',
+  Horizontal: 'Poziomo',
+  'Rotate all text 90°': 'Obróć cały tekst o 90°',
+  'Rotate all text 270°': 'Obróć cały tekst o 270°',
+  'Stacked text': 'Ułożony w stos',
+  Columns: 'Kolumny',
+  Spacing: 'Odstęp',
 } satisfies Record<MessageKey, string>

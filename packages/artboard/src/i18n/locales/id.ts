@@ -520,7 +520,6 @@ export default {
   'Locked — unlock to edit': 'Terkunci — buka kunci untuk mengedit',
   'Ungroup elements': 'Pisahkan grup elemen',
   'Group elements': 'Grupkan elemen',
-  'Copy style (Ctrl+Alt+C)': 'Salin gaya (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Tempel gaya (Ctrl+Alt+V)',
   Opacity: 'Opasitas',
   'Position, alignment & layer order': 'Posisi, perataan & urutan lapisan',
@@ -828,4 +827,47 @@ export default {
   'Close Master View': 'Tutup Tampilan Master',
   'Changes reach the slides when you close the view.':
     'Perubahan diterapkan ke slide saat Anda menutup tampilan ini.',
+  // ── slide show menu
+  Next: 'Berikutnya',
+  Previous: 'Sebelumnya',
+  'Last Viewed': 'Terakhir Dilihat',
+  'See All Slides': 'Lihat Semua Slide',
+  'Unblack screen': 'Hapus layar hitam',
+  'White screen': 'Layar putih',
+  'Unwhite screen': 'Hapus layar putih',
+  'End Show': 'Akhiri tayangan slide',
+  'End of slide show, click to exit.': 'Akhir tayangan slide, klik untuk keluar.',
+  // ── transitions
+  Cover: 'Tutupi',
+  Uncover: 'Singkap',
+  Dissolve: 'Larut',
+  Random: 'Acak',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Pelukis Format (Ctrl+Shift+C)',
+  'Reset slide': 'Setel ulang slide',
+  'Dash dot': 'Garis titik',
+  // ── find and replace
+  Find: 'Temukan',
+  'Find previous': 'Temukan sebelumnya',
+  'Find next': 'Temukan berikutnya',
+  'Replace with': 'Ganti dengan',
+  'Replace all': 'Ganti semua',
+  'Match case': 'Cocokkan huruf besar/kecil',
+  'Whole words only': 'Hanya seluruh kata',
+  'Replace…': 'Ganti…',
+  'Replaced {count}': 'Diganti: {count}',
+  // ── highlight
+  'Text highlight color': 'Warna sorotan teks',
+  'No color': 'Tanpa warna',
+  // ── combo charts
+  Column: 'Kolom',
+  'Secondary axis': 'Sumbu sekunder',
+  // ── text direction and columns
+  'Text direction': 'Arah Teks',
+  Horizontal: 'Horizontal',
+  'Rotate all text 90°': 'Putar semua teks 90°',
+  'Rotate all text 270°': 'Putar semua teks 270°',
+  'Stacked text': 'Bertumpuk',
+  Columns: 'Kolom',
+  Spacing: 'Spasi',
 } satisfies Record<MessageKey, string>

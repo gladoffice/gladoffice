@@ -3,6 +3,9 @@
   import {
     Bold,
     CaseUpper,
+    Columns2,
+    Highlighter,
+    MoveVertical,
     IndentDecrease,
     IndentIncrease,
     Italic,
@@ -50,6 +53,30 @@
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
 
   const ALIGN_ORDER: TextAlign[] = ['left', 'center', 'right', 'justify']
+  const DIRECTIONS = [
+    { value: 'horizontal', label: 'Horizontal' },
+    { value: 'vert', label: 'Rotate all text 90°' },
+    { value: 'vert270', label: 'Rotate all text 270°' },
+    { value: 'stacked', label: 'Stacked text' },
+  ] as const
+  /** PowerPoint's highlight colours (document colours: the same in both themes) */
+  const HIGHLIGHTS = [
+    '#ffff00',
+    '#00ff00',
+    '#00ffff',
+    '#ff00ff',
+    '#0000ff',
+    '#ff0000',
+    '#000080',
+    '#008080',
+    '#008000',
+    '#800080',
+    '#800000',
+    '#808000',
+    '#808080',
+    '#c0c0c0',
+    '#000000',
+  ]
   const ALIGN_ICONS = {
     left: TextAlignStart,
     center: TextAlignCenter,
@@ -125,6 +152,45 @@
     if (typeof fill === 'string') styleText(ids, { color: fill }, { transient: true })
   }}
 />
+<!-- PowerPoint's Text Highlight Color: its fifteen colours, or none -->
+<Popover width={196}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Text highlight color')} active={open || !!shown.highlight}>
+      <span class="relative flex flex-col items-center" data-highlight-button>
+        <Icon icon={Highlighter} size={14} />
+        <span
+          class="mt-0.5 h-1 w-4 rounded-sm border border-ink-200"
+          style:background={shown.highlight || 'transparent'}
+        ></span>
+      </span>
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="grid grid-cols-5 gap-1.5 p-3" data-highlight-colors>
+      {#each HIGHLIGHTS as color (color)}
+        <button
+          type="button"
+          aria-label={color}
+          data-highlight={color}
+          class="h-6 w-6 rounded border border-ink-200"
+          style:background={color}
+          onclick={() => {
+            styleText(ids, { highlight: color })
+            close()
+          }}
+        ></button>
+      {/each}
+    </div>
+    <button
+      type="button"
+      class="block w-full border-t border-ink-100 px-3 py-2 text-left text-xs font-medium text-ink-700 hover:bg-ink-50"
+      onclick={() => {
+        styleText(ids, { highlight: '' })
+        close()
+      }}>{t('No color')}</button
+    >
+  {/snippet}
+</Popover>
 
 <ToolbarDivider />
 
@@ -205,6 +271,77 @@
     <Icon icon={VALIGN_ICONS[valign]} size={15} />
   </IconBtn>
 {/if}
+
+<!-- PowerPoint's Text Direction and Columns -->
+<Popover width={208}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Text direction')} active={open || !!tx.vertical}>
+      <Icon icon={MoveVertical} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="p-1.5" data-text-direction>
+      {#each DIRECTIONS as d (d.value)}
+        <button
+          type="button"
+          data-direction={d.value}
+          aria-pressed={(tx.vertical ?? 'horizontal') === d.value}
+          class="block w-full rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-ink-50 {(tx.vertical ??
+            'horizontal') === d.value
+            ? 'font-semibold text-brand-700'
+            : 'text-ink-700'}"
+          onclick={() => {
+            update((el) => {
+              if (d.value === 'horizontal') delete el.vertical
+              else Object.assign(el, { vertical: d.value, autoHeight: false })
+            })
+            close()
+          }}>{t(d.label)}</button
+        >
+      {/each}
+    </div>
+  {/snippet}
+</Popover>
+<Popover width={208}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Columns')} active={open || (tx.columns ?? 1) > 1}>
+      <Icon icon={Columns2} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children()}
+    <div class="p-3" data-text-columns>
+      <div class="mb-2 flex gap-1">
+        {#each [1, 2, 3] as n (n)}
+          <button
+            type="button"
+            data-columns={n}
+            aria-pressed={(tx.columns ?? 1) === n}
+            class="flex-1 rounded-md border px-2 py-1 text-xs font-semibold {(tx.columns ?? 1) === n
+              ? 'border-brand-400 bg-brand-50 text-brand-700'
+              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+            onclick={() =>
+              update((el) => {
+                if (n === 1) {
+                  delete el.columns
+                  delete el.columnGap
+                } else Object.assign(el, { columns: n, autoHeight: false })
+              })}>{n}</button
+          >
+        {/each}
+      </div>
+      {#if (tx.columns ?? 1) > 1}
+        <SliderRow
+          label={t('Spacing')}
+          display="{Math.round((tx.columnGap ?? 0) / 2)} pt"
+          value={Math.round((tx.columnGap ?? 0) / 2)}
+          min={0}
+          max={72}
+          onChange={(v) => update((el) => (el.columnGap = v * 2), true)}
+        />
+      {/if}
+    </div>
+  {/snippet}
+</Popover>
 
 <Popover width={236}>
   {#snippet trigger(open)}

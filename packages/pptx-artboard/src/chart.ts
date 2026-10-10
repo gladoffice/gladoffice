@@ -2,7 +2,7 @@
 // Editable charts (docs/spec/editors.md, Charts): the artboard's chart data as the
 // engine's ChartModel, drawn by pptx-render's chart layout as SVG, so the editor, the
 // exports and PowerPoint agree.
-import { CHART_PALETTES, type ChartData } from '@gladoffice/artboard/model'
+import { CHART_PALETTES, comboLayout, type ChartData } from '@gladoffice/artboard/model'
 import type { ChartModel, EmuRect, NewChartKind, NewChartOptions } from '@gladoffice/pptx-engine'
 import {
   buildChartNode,
@@ -33,9 +33,13 @@ export function chartModel(data: ChartData): ChartModel {
     ...(scatter ? { xValues: data.categories.map((c) => (Number.isFinite(+c) ? +c : null)) } : {}),
     ...(data.type === 'line' || scatter || data.type === 'radar' ? { marker: true } : {}),
   }))
-  // a combo's last series is a line on the secondary axis
-  const line = combo && series.length > 1 ? series.at(-1) : undefined
-  if (line) Object.assign(line, { plotKind: 'line', secondaryAxis: true, marker: true })
+  // a combo: each series columns or a line, on the primary or the secondary axis
+  const layout = combo ? comboLayout(data) : []
+  layout.forEach((l, i) => {
+    if (l.line) Object.assign(series[i]!, { plotKind: 'line', marker: true })
+    if (l.secondary) Object.assign(series[i]!, { secondaryAxis: true })
+  })
+  const line = layout.some((l) => l.secondary) ? true : undefined
   const threeD = !!data.threeD && (pie ? data.type === 'pie' : kind === 'bar' && !combo)
   const axis = (title: string | undefined, grid: boolean) => ({
     ...(title ? { title } : {}),
@@ -164,16 +168,14 @@ export function chartRepresentable(m: ChartModel): boolean {
 
 /** clustered columns with only the last series a line on the secondary axis */
 function isCombo(m: ChartModel): boolean {
-  const last = m.series.at(-1)
   return (
     m.kind === 'bar' &&
     m.barDir !== 'bar' &&
     (m.grouping ?? 'clustered') === 'clustered' &&
     !m.bar3D &&
     m.series.length > 1 &&
-    last?.plotKind === 'line' &&
-    !!last.secondaryAxis &&
-    m.series.slice(0, -1).every((s) => (!s.plotKind || s.plotKind === 'bar') && !s.secondaryAxis)
+    m.series.every((s) => !s.plotKind || s.plotKind === 'bar' || s.plotKind === 'line') &&
+    m.series.some((s) => s.plotKind === 'line')
   )
 }
 
@@ -205,6 +207,13 @@ export function chartData(m: ChartModel): ChartData {
     color: lower(s.color) ?? lower(palette[(s.paletteIdx ?? i) % palette.length])!,
     ...(s.pointColors?.some(Boolean)
       ? { pointColors: categories.map((_, k) => lower(s.pointColors![k]) ?? null) }
+      : {}),
+    // a combo says how each series is drawn
+    ...(type === 'combo'
+      ? {
+          plot: s.plotKind === 'line' ? ('line' as const) : ('column' as const),
+          ...(s.secondaryAxis ? { secondary: true } : {}),
+        }
       : {}),
   }))
   const grouping: ChartData['grouping'] =
@@ -301,4 +310,68 @@ export function chartAreaXml(xml: string, data: ChartData): string {
     ? `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr>${fill(text)}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`
     : ''
   return xml.replace('</c:chart>', `</c:chart>${spPr}${txPr}`)
+}
+
+/**
+ * A combo chart as PowerPoint draws it: the engine writes the classic combo (the last
+ * series a line on the secondary axis); this regroups its series into columns and lines
+ * on the primary and the secondary axes as the chart says (`comboLayout`).
+ */
+export function comboXml(xml: string, data: ChartData): string {
+  if (data.type !== 'combo') return xml
+  const layout = comboLayout(data)
+  const sers = [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map((m) => m[0])
+  if (sers.length !== layout.length) return xml
+  const fixed = sers.map((ser, i) => {
+    const fill = /<a:solidFill>[\s\S]*?<\/a:solidFill>/.exec(ser)?.[0] ?? ''
+    const spPr = layout[i]!.line
+      ? `<c:spPr><a:ln w="28575">${fill}</a:ln></c:spPr>`
+      : `<c:spPr>${fill}</c:spPr>`
+    return ser.replace(/<c:spPr>[\s\S]*?<\/c:spPr>/, spPr)
+  })
+  const pick = (line: boolean, secondary: boolean) =>
+    fixed.filter((_, i) => layout[i]!.line === line && layout[i]!.secondary === secondary).join('')
+  const dLbls = /<c:dLbls>[\s\S]*?<\/c:dLbls>/.exec(xml)?.[0] ?? ''
+  const gap = /<c:gapWidth val="\d+"\/>/.exec(xml)?.[0] ?? ''
+  const catAx = /<c:catAx><c:axId val="111111111"\/>[\s\S]*?<\/c:catAx>/.exec(xml)?.[0]
+  const valAx = /<c:valAx><c:axId val="222222222"\/>[\s\S]*?<\/c:valAx>/.exec(xml)?.[0]
+  if (!catAx || !valAx) return xml
+  const axes = (secondary: boolean) =>
+    secondary
+      ? '<c:axId val="333333333"/><c:axId val="444444444"/>'
+      : '<c:axId val="111111111"/><c:axId val="222222222"/>'
+  const bars = (secondary: boolean) => {
+    const s = pick(false, secondary)
+    return s
+      ? `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${s}${dLbls}${gap}${axes(secondary)}</c:barChart>`
+      : ''
+  }
+  const lines = (secondary: boolean) => {
+    const s = pick(true, secondary)
+    return s
+      ? `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${s}${dLbls}<c:marker val="1"/>${axes(secondary)}</c:lineChart>`
+      : ''
+  }
+  const second = layout.some((l) => l.secondary)
+  const plot =
+    bars(false) +
+    bars(true) +
+    lines(false) +
+    lines(true) +
+    catAx +
+    valAx +
+    (second
+      ? '<c:valAx><c:axId val="444444444"/><c:scaling><c:orientation val="minMax"/></c:scaling>' +
+        '<c:delete val="0"/><c:axPos val="r"/><c:crossAx val="333333333"/><c:crosses val="max"/></c:valAx>' +
+        '<c:catAx><c:axId val="333333333"/><c:scaling><c:orientation val="minMax"/></c:scaling>' +
+        '<c:delete val="1"/><c:axPos val="b"/><c:crossAx val="444444444"/></c:catAx>'
+      : '')
+  // everything from the first chart to the plot area's end (the engine's layout stays)
+  const start = xml.indexOf('<c:barChart>')
+  const end = xml.indexOf('</c:plotArea>')
+  if (start < 0 || end < start) return xml
+  const tail = xml.slice(start, end)
+  // a plot area's own shape properties follow its axes: keep them
+  const spPr = /(<c:spPr>(?:(?!<c:ser>)[\s\S])*?<\/c:spPr>)\s*$/.exec(tail)?.[1] ?? ''
+  return xml.slice(0, start) + plot + spPr + xml.slice(end)
 }

@@ -16,7 +16,7 @@ import type {
 } from '../types'
 import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement } from '../utils/factory'
-import { applyLayout, layoutElements, layoutsOf } from '../layouts/layouts'
+import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { elementAabb, rectCenter, rotatePoint, unionRects, clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
@@ -664,6 +664,15 @@ class EditorStore {
   applyPageLayout(layout: SlideLayout) {
     const at = this.pageIndex
     this.#mutate((d) => applyLayout(d.pages[at]!, layout))
+  }
+
+  /** Reset Slide: the placeholders of slide `i` back to its layout's */
+  resetSlide(i = this.pageIndex) {
+    const page = this.doc.pages[i]
+    const layout = layoutsOf(this.doc).find((l) => l.id === page?.layout)
+    if (!page || !layout) return false
+    this.#mutate((d) => resetPage(d.pages[i]!, layout))
+    return true
   }
 
   /** Copy slide `i` (PowerPoint's slide-rail Copy) */

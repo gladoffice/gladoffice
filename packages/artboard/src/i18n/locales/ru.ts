@@ -523,7 +523,6 @@ export default {
   'Locked — unlock to edit': 'Заблокировано — разблокируйте для редактирования',
   'Ungroup elements': 'Разгруппировать элементы',
   'Group elements': 'Сгруппировать элементы',
-  'Copy style (Ctrl+Alt+C)': 'Копировать стиль (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Вставить стиль (Ctrl+Alt+V)',
   Opacity: 'Непрозрачность',
   'Position, alignment & layer order': 'Положение, выравнивание и порядок слоёв',
@@ -831,4 +830,47 @@ export default {
   'Close Master View': 'Закрыть режим образца',
   'Changes reach the slides when you close the view.':
     'Изменения применятся к слайдам после закрытия режима.',
+  // ── slide show menu
+  Next: 'Далее',
+  Previous: 'Назад',
+  'Last Viewed': 'Последний просмотренный',
+  'See All Slides': 'Показать все слайды',
+  'Unblack screen': 'Убрать чёрный экран',
+  'White screen': 'Белый экран',
+  'Unwhite screen': 'Убрать белый экран',
+  'End Show': 'Завершить показ',
+  'End of slide show, click to exit.': 'Конец слайд-шоу. Щёлкните, чтобы выйти.',
+  // ── transitions
+  Cover: 'Покрытие',
+  Uncover: 'Открытие',
+  Dissolve: 'Растворение',
+  Random: 'Случайно',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Формат по образцу (Ctrl+Shift+C)',
+  'Reset slide': 'Сбросить слайд',
+  'Dash dot': 'Штрихпунктирная',
+  // ── find and replace
+  Find: 'Найти',
+  'Find previous': 'Найти предыдущее',
+  'Find next': 'Найти далее',
+  'Replace with': 'Заменить на',
+  'Replace all': 'Заменить все',
+  'Match case': 'Учитывать регистр',
+  'Whole words only': 'Только слово целиком',
+  'Replace…': 'Заменить…',
+  'Replaced {count}': 'Заменено: {count}',
+  // ── highlight
+  'Text highlight color': 'Цвет выделения текста',
+  'No color': 'Нет цвета',
+  // ── combo charts
+  Column: 'Гистограмма',
+  'Secondary axis': 'Вспомогательная ось',
+  // ── text direction and columns
+  'Text direction': 'Направление текста',
+  Horizontal: 'Горизонтальное',
+  'Rotate all text 90°': 'Повернуть весь текст на 90°',
+  'Rotate all text 270°': 'Повернуть весь текст на 270°',
+  'Stacked text': 'Сложенный',
+  Columns: 'Столбцы',
+  Spacing: 'Интервал',
 } satisfies Record<MessageKey, string>

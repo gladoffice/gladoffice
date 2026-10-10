@@ -46,13 +46,9 @@ export interface CompatReason {
   element?: string
 }
 
+/** WordArt warps and equations; vertical text, columns and 3-D text import (approx) */
 const textLayout = (body: TextBody | undefined) =>
-  !!body &&
-  (!!body.vert ||
-    (body.numCol ?? 1) > 1 ||
-    !!body.txWarp ||
-    !!body.extrusion3d ||
-    body.paragraphs.some((p) => p.runs.some((r) => r.rawXml)))
+  !!body && (!!body.txWarp || body.paragraphs.some((p) => p.runs.some((r) => r.rawXml)))
 
 /** tables import as tables (merges and right to left too); bevels and vertical text cannot */
 const complexTable = (t: TableElement) =>

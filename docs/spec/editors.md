@@ -435,9 +435,11 @@ the PowerPoint renderer, so a chart looks the same in the editor, in exports and
 round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
 
 - **Model** (`ChartElement.chart`): `type` (column, bar, line, area, pie, doughnut,
-  scatter, radar, combo: clustered columns with the last series as a line on a secondary
-  axis), `grouping` for column and bar (clustered, stacked, percent), `threeD` for
-  clustered columns and bars and for pies,
+  scatter, radar, combo: clustered columns and lines, each series on the primary or the
+  secondary axis — a series' `plot` (column or line) and `secondary`, set in Edit Data;
+  without them the last series is a line on the secondary axis), `grouping` for column
+  and bar (clustered, stacked, percent), `threeD` for clustered columns and bars and for
+  pies,
   `categories`, `series` (`{ name, values, color?, pointColors? }`, `null` for a blank
   value), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
   `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
@@ -591,6 +593,42 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`.
 
+### Text direction and columns (new Slides P3)
+
+- **Model (schema 3):** `TextElement.vertical` — `vert` (rotated 90°, top to bottom),
+  `vert270` (rotated 270°, bottom to top) or `stacked` (letters upright, one under the
+  other; East Asian text stays upright too) — and `columns` (2 to 16) with `columnGap`
+  (px).
+- **Text toolbar:** a Text Direction menu (horizontal, rotate 90°, rotate 270°, stacked)
+  and a Columns menu (one to three, and the gap), as PowerPoint's Home › Paragraph.
+- **Drawing:** CSS `writing-mode`, `text-orientation` and `columns` on the canvas, the
+  show, thumbnails, print and HTML. The SVG export lays such boxes out horizontally in one
+  column (approx).
+- **PowerPoint:** `<a:bodyPr vert>`, `numCol` and `spcCol` import and export as these;
+  `eaVert` and `wordArtVert` read as `stacked`. Such boxes no longer send a deck to
+  compatibility mode.
+- **Acceptance:** `vertical text and columns round-trip through PowerPoint`.
+
+### Text highlight (new Slides P3)
+
+- A run's `highlight` (schema 3, run only like `href`) paints a colour behind its text:
+  the text toolbar's Text Highlight Color offers PowerPoint's fifteen colours and No
+  Color, on the selection while editing or on whole boxes. PowerPoint's
+  `<a:rPr><a:highlight>` imports and exports as it.
+- **Acceptance:** `a highlighted run round-trips as <a:highlight>`.
+
+### Find and Replace (new Slides P3)
+
+- **Ctrl/⌘+F** opens Find, **Ctrl/⌘+H** Find and Replace (PowerPoint's keys): a bar over
+  the canvas searches every text of the document, text boxes, grouped text and table
+  cells, page by page. Enter and Shift+Enter (or the arrows) go to the next and previous
+  match: its page opens and its element is selected. Match case and Whole words only.
+- **Replace** changes the match shown, keeping the style of the run it sits in, and
+  moves on; **Replace All** changes every match as one undo step and says how many.
+- **Acceptance:** `finds in text boxes and table cells, with match case and whole words`,
+  `replaces one match keeping its run style, or all of them`, `find and replace across
+the slides` (E2E).
+
 ### Context menus (new Slides P2)
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
@@ -612,6 +650,9 @@ slides`.
 - **Laser pointer:** Ctrl/⌘+L or the toolbar; a red dot follows the pointer.
 - **Black or white screen:** B or `.`, W or `,`; any key or a click brings the slide back.
 - With the pen or the laser a click does not turn the page.
+- **Moving around:** type a slide number and press Enter; right-click for the show menu
+  (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
+  the last slide a black screen says the show has ended, and one more click or key leaves.
 - **Presenter view:** the same tools on the presenter's slide; the audience window shows
   the ink, the laser and the blank screen. The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.

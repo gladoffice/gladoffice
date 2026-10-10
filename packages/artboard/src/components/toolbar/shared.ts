@@ -7,4 +7,5 @@ export const STROKE_STYLES = [
   { value: 'solid' as const, label: 'Solid' },
   { value: 'dashed' as const, label: 'Dashed' },
   { value: 'dotted' as const, label: 'Dotted' },
+  { value: 'dash-dot' as const, label: 'Dash dot' },
 ]

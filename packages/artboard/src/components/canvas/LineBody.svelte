@@ -14,7 +14,9 @@
       ? `${sw * 3} ${sw * 2.2}`
       : el.strokeStyle === 'dotted'
         ? `${sw * 0.1} ${sw * 2}`
-        : undefined,
+        : el.strokeStyle === 'dash-dot'
+          ? `${sw * 3} ${sw * 1.5} ${sw} ${sw * 1.5}`
+          : undefined,
   )
   const inset = (cap: LineCap) => (cap === 'none' ? 0 : capSize * 0.55)
 </script>

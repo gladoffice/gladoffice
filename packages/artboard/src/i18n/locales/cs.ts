@@ -521,7 +521,6 @@ export default {
   'Locked — unlock to edit': 'Zamčeno — pro úpravy odemkněte',
   'Ungroup elements': 'Zrušit seskupení prvků',
   'Group elements': 'Seskupit prvky',
-  'Copy style (Ctrl+Alt+C)': 'Kopírovat styl (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Vložit styl (Ctrl+Alt+V)',
   Opacity: 'Průhlednost',
   'Position, alignment & layer order': 'Pozice, zarovnání a pořadí vrstev',
@@ -827,4 +826,47 @@ export default {
   'Close Master View': 'Zavřít zobrazení předlohy',
   'Changes reach the slides when you close the view.':
     'Změny se do snímků promítnou po zavření zobrazení.',
+  // ── slide show menu
+  Next: 'Další',
+  Previous: 'Předchozí',
+  'Last Viewed': 'Naposledy zobrazený',
+  'See All Slides': 'Zobrazit všechny snímky',
+  'Unblack screen': 'Zrušit černou obrazovku',
+  'White screen': 'Bílá obrazovka',
+  'Unwhite screen': 'Zrušit bílou obrazovku',
+  'End Show': 'Ukončit prezentaci',
+  'End of slide show, click to exit.': 'Konec prezentace, kliknutím ukončíte.',
+  // ── transitions
+  Cover: 'Zakrytí',
+  Uncover: 'Odkrytí',
+  Dissolve: 'Rozpuštění',
+  Random: 'Náhodně',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Kopírovat formát (Ctrl+Shift+C)',
+  'Reset slide': 'Obnovit snímek',
+  'Dash dot': 'Čerchovaná',
+  // ── find and replace
+  Find: 'Najít',
+  'Find previous': 'Najít předchozí',
+  'Find next': 'Najít další',
+  'Replace with': 'Nahradit čím',
+  'Replace all': 'Nahradit vše',
+  'Match case': 'Rozlišovat malá a velká písmena',
+  'Whole words only': 'Pouze celá slova',
+  'Replace…': 'Nahradit…',
+  'Replaced {count}': 'Nahrazeno: {count}',
+  // ── highlight
+  'Text highlight color': 'Barva zvýraznění textu',
+  'No color': 'Žádná barva',
+  // ── combo charts
+  Column: 'Sloupcový',
+  'Secondary axis': 'Sekundární osa',
+  // ── text direction and columns
+  'Text direction': 'Směr textu',
+  Horizontal: 'Vodorovně',
+  'Rotate all text 90°': 'Otočit veškerý text o 90°',
+  'Rotate all text 270°': 'Otočit veškerý text o 270°',
+  'Stacked text': 'Skládaný',
+  Columns: 'Sloupce',
+  Spacing: 'Mezera',
 } satisfies Record<MessageKey, string>

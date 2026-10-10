@@ -520,7 +520,6 @@ export default {
   'Locked — unlock to edit': 'Đã khóa — mở khóa để chỉnh sửa',
   'Ungroup elements': 'Bỏ nhóm các phần tử',
   'Group elements': 'Nhóm các phần tử',
-  'Copy style (Ctrl+Alt+C)': 'Sao chép kiểu (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Dán kiểu (Ctrl+Alt+V)',
   Opacity: 'Độ trong suốt',
   'Position, alignment & layer order': 'Vị trí, căn chỉnh & thứ tự lớp',
@@ -826,4 +825,47 @@ export default {
   'Close Master View': 'Đóng chế độ xem trang cái',
   'Changes reach the slides when you close the view.':
     'Các thay đổi sẽ được áp dụng cho các trang chiếu khi bạn đóng chế độ xem.',
+  // ── slide show menu
+  Next: 'Tiếp theo',
+  Previous: 'Trước đó',
+  'Last Viewed': 'Đã xem gần nhất',
+  'See All Slides': 'Xem tất cả trang chiếu',
+  'Unblack screen': 'Bỏ màn hình đen',
+  'White screen': 'Màn hình trắng',
+  'Unwhite screen': 'Bỏ màn hình trắng',
+  'End Show': 'Kết thúc trình chiếu',
+  'End of slide show, click to exit.': 'Kết thúc trình chiếu, bấm để thoát.',
+  // ── transitions
+  Cover: 'Che phủ',
+  Uncover: 'Gỡ che phủ',
+  Dissolve: 'Hòa tan',
+  Random: 'Ngẫu nhiên',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Sao chép định dạng (Ctrl+Shift+C)',
+  'Reset slide': 'Đặt lại trang chiếu',
+  'Dash dot': 'Nét gạch chấm',
+  // ── find and replace
+  Find: 'Tìm',
+  'Find previous': 'Tìm trước',
+  'Find next': 'Tìm tiếp',
+  'Replace with': 'Thay thế bằng',
+  'Replace all': 'Thay thế tất cả',
+  'Match case': 'Phân biệt chữ hoa/thường',
+  'Whole words only': 'Chỉ tìm toàn bộ từ',
+  'Replace…': 'Thay thế…',
+  'Replaced {count}': 'Đã thay thế: {count}',
+  // ── highlight
+  'Text highlight color': 'Màu đánh dấu văn bản',
+  'No color': 'Không có màu',
+  // ── combo charts
+  Column: 'Cột',
+  'Secondary axis': 'Trục phụ',
+  // ── text direction and columns
+  'Text direction': 'Hướng văn bản',
+  Horizontal: 'Ngang',
+  'Rotate all text 90°': 'Xoay tất cả văn bản 90°',
+  'Rotate all text 270°': 'Xoay tất cả văn bản 270°',
+  'Stacked text': 'Xếp chồng',
+  Columns: 'Cột',
+  Spacing: 'Khoảng cách',
 } satisfies Record<MessageKey, string>

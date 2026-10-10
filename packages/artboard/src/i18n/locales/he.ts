@@ -518,7 +518,6 @@ export default {
   'Locked — unlock to edit': 'נעול — בטל נעילה כדי לערוך',
   'Ungroup elements': 'ביטול קיבוץ אלמנטים',
   'Group elements': 'קיבוץ אלמנטים',
-  'Copy style (Ctrl+Alt+C)': 'העתקת סגנון (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'הדבקת סגנון (Ctrl+Alt+V)',
   Opacity: 'אטימות',
   'Position, alignment & layer order': 'מיקום, יישור וסדר שכבות',
@@ -824,4 +823,47 @@ export default {
   'Close Master View': 'סגור את תצוגת תבנית הבסיס',
   'Changes reach the slides when you close the view.':
     'השינויים יחולו על השקופיות עם סגירת התצוגה.',
+  // ── slide show menu
+  Next: 'הבא',
+  Previous: 'הקודם',
+  'Last Viewed': 'האחרון שנצפה',
+  'See All Slides': 'הצג את כל השקופיות',
+  'Unblack screen': 'ביטול מסך שחור',
+  'White screen': 'מסך לבן',
+  'Unwhite screen': 'ביטול מסך לבן',
+  'End Show': 'סיום המצגת',
+  'End of slide show, click to exit.': 'סוף המצגת, לחץ כדי לצאת.',
+  // ── transitions
+  Cover: 'כיסוי',
+  Uncover: 'חשיפה',
+  Dissolve: 'התמוססות',
+  Random: 'אקראי',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'מברשת עיצוב (Ctrl+Shift+C)',
+  'Reset slide': 'איפוס שקופית',
+  'Dash dot': 'מקף ונקודה',
+  // ── find and replace
+  Find: 'חיפוש',
+  'Find previous': 'החיפוש הקודם',
+  'Find next': 'החיפוש הבא',
+  'Replace with': 'החלפה ב-',
+  'Replace all': 'החלפת הכול',
+  'Match case': 'התאמת רישיות',
+  'Whole words only': 'מילים שלמות בלבד',
+  'Replace…': 'החלפה…',
+  'Replaced {count}': 'הוחלפו: {count}',
+  // ── highlight
+  'Text highlight color': 'צבע הדגשת טקסט',
+  'No color': 'ללא צבע',
+  // ── combo charts
+  Column: 'עמודות',
+  'Secondary axis': 'ציר משני',
+  // ── text direction and columns
+  'Text direction': 'כיוון טקסט',
+  Horizontal: 'אופקי',
+  'Rotate all text 90°': 'סובב את כל הטקסט ב-90°',
+  'Rotate all text 270°': 'סובב את כל הטקסט ב-270°',
+  'Stacked text': 'מוערם',
+  Columns: 'עמודות',
+  Spacing: 'מרווח',
 } satisfies Record<MessageKey, string>
