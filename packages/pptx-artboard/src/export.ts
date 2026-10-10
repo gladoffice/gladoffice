@@ -68,6 +68,7 @@ import { tableXml } from './table'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { writeComments } from './comments'
+import { writeTheme } from './theme'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -838,6 +839,7 @@ export async function exportPptx(
     if (page.comments) writeComments(opened, index, page.comments)
   }
   writeSections(opened, doc)
+  if (doc.theme) writeTheme(opened, doc.theme)
   return { bytes: await savePptx(opened), notice }
 }
 

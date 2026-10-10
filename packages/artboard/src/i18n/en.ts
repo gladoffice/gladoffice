@@ -993,6 +993,8 @@ export const en = {
   // ── paragraph direction
   'Left-to-right': 'Left-to-right',
   'Right-to-left': 'Right-to-left',
+  // ── themes
+  Themes: 'Themes',
 }
 
 export type MessageKey = keyof typeof en

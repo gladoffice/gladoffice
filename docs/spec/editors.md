@@ -740,6 +740,26 @@ the slides` (E2E).
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
 small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
 
+### Themes (new Slides P3)
+
+- **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
+  Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
+  font pair (Office keeps PowerPoint's Calibri Light and Calibri; the others use
+  self-hosted families). The current one is marked.
+- **Applying a theme** (one undo step, `applyTheme` in `utils/theme.ts`) sets
+  `doc.theme` and, on every slide and master page: each colour equal to one of the old
+  theme's slots becomes the new theme's colour for that slot; text in the old heading
+  font, and title placeholders, take the new heading font; text in the old body font,
+  and the other placeholders, the new body font. Tables follow too. Other colours and
+  fonts stay.
+- **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
+  fonts) imports as `doc.theme`. Export writes `doc.theme` into the new deck's theme;
+  saving onto the original rewrites the masters' theme parts only when the theme
+  changed (`patchThemeXml`).
+- **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
+slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
+unless the theme changed`.
+
 ### WordArt (new Slides P3)
 
 - **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in

@@ -5,6 +5,7 @@
     FilePlus2,
     Image as ImageIcon,
     LayoutTemplate,
+    SwatchBook,
     Palette,
     Table2,
     Trash2,
@@ -23,6 +24,7 @@
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
+  import { applyTheme, THEMES, themeOf } from '../../utils/theme'
 
   /** Toolbar with nothing selected: page background, whole-design colors, pages, bulk create. */
   const pageCount = $derived(editor.doc.pages.length)
@@ -74,6 +76,54 @@
 </Popover>
 
 {#if resolveKind(editor.doc) === 'deck'}
+  <!-- Design › Themes: colours and fonts on every slide -->
+  <Popover width={300}>
+    {#snippet trigger(open)}
+      <button
+        type="button"
+        data-themes
+        title={t('Themes')}
+        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 {open
+          ? 'ring-2 ring-brand-300'
+          : ''}"
+      >
+        <Icon icon={SwatchBook} size={14} />
+        {t('Themes')}
+      </button>
+    {/snippet}
+    {#snippet children(close)}
+      <div class="grid grid-cols-2 gap-2 p-3" data-theme-gallery>
+        {#each THEMES as theme (theme.name)}
+          {@const current = themeOf(editor.doc).name === theme.name}
+          <button
+            type="button"
+            data-theme={theme.name}
+            aria-pressed={current}
+            class="flex flex-col gap-1 rounded-lg border p-2 text-left transition-colors hover:border-brand-300 {current
+              ? 'border-brand-400 bg-brand-50/60'
+              : 'border-ink-100'}"
+            onclick={() => {
+              editor.mapDocument((d) => applyTheme(d, theme))
+              close()
+            }}
+          >
+            <span class="flex items-baseline justify-between gap-1">
+              <span
+                class="truncate text-sm text-ink-900"
+                style:font-family="'{theme.fonts.major}', sans-serif">Aa</span
+              >
+              <span class="truncate text-[11px] font-medium text-ink-600">{t(theme.name!)}</span>
+            </span>
+            <span class="flex overflow-hidden rounded">
+              {#each ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const as slot (slot)}
+                <span class="h-3 flex-1" style:background={theme.colors[slot]}></span>
+              {/each}
+            </span>
+          </button>
+        {/each}
+      </div>
+    {/snippet}
+  </Popover>
   <!-- Change Layout: placeholders move by role, everything else stays -->
   <Popover width={300}>
     {#snippet trigger(open)}

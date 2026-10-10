@@ -85,6 +85,7 @@ import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
+import { readTheme } from './theme'
 
 export interface ImportReportItem {
   /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
@@ -1484,6 +1485,9 @@ export async function importPptx(
     return page ? [{ id: uid(), name: s.name, start: page.id }] : []
   })
   if (sections.length) doc.sections = sections
+  // the slide master's theme: colours and heading and body fonts
+  const theme = readTheme(archive.entries)
+  if (theme) doc.theme = theme
 
   for (const { el, mediaRef, slide } of pictures) {
     const data = archive.entries.get(mediaRef)

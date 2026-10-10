@@ -62,7 +62,8 @@ Classes used in the tables:
    The report says "flattened" (info). On export they become ordinary slide shapes; the
    master linkage is lost.
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
-   explicit values only. There is no theme round trip.
+   explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
+   round-trips as `doc.theme`, so Design › Themes and PowerPoint agree on it.
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
    shape and a text element. Export does not merge them back.

@@ -66,7 +66,7 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
   }
 }
 
-function mapPageColors(page: Page, fn: ColorFn) {
+export function mapPageColors(page: Page, fn: ColorFn) {
   page.background = mapFill(page.background, fn)
   for (const el of page.elements) mapElementColors(el, fn)
 }
