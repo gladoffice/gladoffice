@@ -47,4 +47,15 @@ describe('Ribbon', () => {
     expect(useViewStore.getState().tab).toBe('layout');
     expect(useViewStore.getState().ribbonCollapsed).toBe(false);
   });
+
+  it('PDF ribbon tab strip row paints the themed chrome background', () => {
+    render(
+      <Tooltip.Provider>
+        <Ribbon />
+      </Tooltip.Provider>,
+    );
+    // bg-slate-100 maps to a chrome token (src/web/theme.css), so the row that
+    // holds the tabs and the File and collapse controls follows light and dark.
+    expect(screen.getByRole('tablist').parentElement).toHaveClass('bg-slate-100');
+  });
 });
