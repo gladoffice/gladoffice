@@ -40,6 +40,7 @@ import {
 } from './export'
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
+import { writeTheme } from './theme'
 import { emu } from './units'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
@@ -252,6 +253,8 @@ export async function savePptxOnto(
   const shape = (d: ArtboardDocument) =>
     JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
+  // the theme only when it changed: untouched decks keep their theme parts
+  if (doc.theme && !same(doc.theme, base.snapshot.theme)) writeTheme(opened, doc.theme)
   return { bytes: await savePptx(opened), notice, source }
 }
 

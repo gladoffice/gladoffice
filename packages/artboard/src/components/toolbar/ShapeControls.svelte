@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Brush, Shapes } from 'lucide'
+  import { Brush, PaintRoller, Shapes } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement, ShapeElement } from '../../types'
   import { t } from '../../i18n'
@@ -12,14 +12,82 @@
   import Segmented from '../ui/Segmented.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import FlipButtons from './FlipButtons.svelte'
+  import PictureFillPopover from './PictureFillPopover.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { STROKE_STYLES } from './shared'
+  import { designScale } from '../actions'
+  import { fillToCss } from '../../utils/fills'
+  import { themeOf } from '../../utils/theme'
+  import {
+    applyShapeLook,
+    SHAPE_STYLES,
+    shapeStyle,
+    STYLE_SLOTS,
+    type ShapeStyleId,
+  } from '../../utils/shapeStyles'
 
   let { els, ids }: { els: ShapeElement[]; ids: string[] } = $props()
 
   const s = $derived(els[0])
   const set = (patch: Partial<ShapeElement>, transient = false) =>
     editor.updateElements(ids, patch as Partial<CanvasElement>, { transient })
+  /** PowerPoint's Compound type, Cap type and Join type (single, flat, round when absent) */
+  const OUTLINE = [
+    {
+      key: 'strokeCompound',
+      label: 'Compound type',
+      options: [
+        { value: '', label: 'Single' },
+        { value: 'dbl', label: 'Double' },
+        { value: 'thickThin', label: 'Thick thin' },
+        { value: 'thinThick', label: 'Thin thick' },
+        { value: 'tri', label: 'Triple' },
+      ],
+    },
+    {
+      key: 'strokeCap',
+      label: 'Cap type',
+      options: [
+        { value: '', label: 'Flat' },
+        { value: 'round', label: 'Round' },
+        { value: 'square', label: 'Square' },
+      ],
+    },
+    {
+      key: 'strokeJoin',
+      label: 'Join type',
+      options: [
+        { value: '', label: 'Round' },
+        { value: 'bevel', label: 'Bevel' },
+        { value: 'miter', label: 'Miter' },
+      ],
+    },
+  ] as const
+  /** PowerPoint's Shape Styles in the deck's theme colours */
+  const theme = $derived(themeOf(editor.doc))
+  const STYLE_NAMES: Record<ShapeStyleId, string> = {
+    outline: 'Colored outline',
+    fill: 'Colored fill',
+    'fill-light-outline': 'Colored fill, light outline',
+    subtle: 'Subtle effect',
+    moderate: 'Moderate effect',
+    intense: 'Intense effect',
+    dashed: 'Dashed outline',
+  }
+  function applyStyle(style: ShapeStyleId, slot: (typeof STYLE_SLOTS)[number]) {
+    const look = shapeStyle(style, slot, theme, designScale())
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'shape') applyShapeLook(el, look)
+    })
+  }
+
+  function setOutline(key: (typeof OUTLINE)[number]['key'], value: string) {
+    editor.updateElements(ids, (el) => {
+      if (el.type !== 'shape') return
+      if (value) (el as unknown as Record<string, string>)[key] = value
+      else delete el[key]
+    })
+  }
 </script>
 
 <Popover width={240}>
@@ -54,6 +122,40 @@
   value={s.fill}
   onChange={(fill) => set({ fill }, true)}
 />
+<PictureFillPopover {els} {ids} />
+<Popover width={264}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('Shape styles')} active={open}>
+      <Icon icon={PaintRoller} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="grid grid-cols-7 gap-1.5 p-3" data-shape-styles>
+      {#each SHAPE_STYLES as style (style)}
+        {#each STYLE_SLOTS as slot (slot)}
+          {@const look = shapeStyle(style, slot, theme)}
+          <button
+            type="button"
+            data-shape-style="{style}-{slot}"
+            title={t(STYLE_NAMES[style])}
+            aria-label={t(STYLE_NAMES[style])}
+            class="h-7 rounded-md transition-transform hover:scale-110"
+            style:background={fillToCss(look.fill)}
+            style:border="{Math.max(1, look.strokeWidth / 2)}px {look.strokeStyle === 'dashed'
+              ? 'dashed'
+              : 'solid'}
+            {look.strokeWidth ? look.stroke : 'transparent'}"
+            style:box-shadow={look.shadow ? `0 2px 3px ${look.shadow.color}` : undefined}
+            onclick={() => {
+              applyStyle(style, slot)
+              close()
+            }}
+          ></button>
+        {/each}
+      {/each}
+    </div>
+  {/snippet}
+</Popover>
 
 <Popover width={248}>
   {#snippet trigger(open)}
@@ -67,10 +169,24 @@
         <span class="text-xs font-medium text-ink-500">{t('Color')}</span>
         <ColorPickerPopover
           label="Border color"
-          value={s.stroke ?? '#1f232d'}
-          onChange={(fill) => {
-            if (typeof fill === 'string') set({ stroke: fill }, true)
-          }}
+          allowGradient
+          value={s.strokeGradient ?? s.stroke ?? '#1f232d'}
+          onChange={(fill) =>
+            editor.updateElements(
+              ids,
+              (el) => {
+                if (el.type !== 'shape') return
+                // a gradient line keeps its first stop as the colour
+                if (typeof fill === 'string') {
+                  el.stroke = fill
+                  delete el.strokeGradient
+                } else {
+                  el.strokeGradient = fill
+                  el.stroke = fill.stops[0]?.color ?? el.stroke
+                }
+              },
+              { transient: true },
+            )}
         />
       </div>
       <div class="flex items-center justify-between">
@@ -92,6 +208,20 @@
           onChange={(v) => set({ strokeStyle: v })}
         />
       </div>
+      {#each OUTLINE as row (row.key)}
+        <label class="flex items-center justify-between gap-2" data-outline={row.key}>
+          <span class="text-xs font-medium text-ink-500">{t(row.label)}</span>
+          <select
+            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
+            value={s[row.key] ?? ''}
+            onchange={(e) => setOutline(row.key, e.currentTarget.value)}
+          >
+            {#each row.options as o (o.value)}
+              <option value={o.value}>{t(o.label)}</option>
+            {/each}
+          </select>
+        </label>
+      {/each}
     </div>
   {/snippet}
 </Popover>

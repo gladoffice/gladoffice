@@ -19,6 +19,8 @@ export interface RenderBridge {
   /** the last selection inside the editing box, as plain-text offsets */
   readonly textSelection: { start: number; end: number } | null
   onTextHeight(id: string, height: number): void
+  /** a shrinking text box's new scale (Shrink text on overflow); not an undo step */
+  onTextFit?(id: string, fit: { fontScale: number; lnSpcReduction: number }): void
   onImageAspect(id: string, aspect: number): void
   onTextInput(id: string, paragraphs: TextParagraph[]): void
   /** Tab in the text editor: true when the host moved on (table cells) */
@@ -58,9 +60,12 @@ export function textCss(el: TextElement): string {
     el.shadow &&
       `text-shadow:${el.shadow.x}px ${el.shadow.y}px ${el.shadow.blur}px ${el.shadow.color}`,
     el.strokeWidth && el.strokeColor && `-webkit-text-stroke:${el.strokeWidth}px ${el.strokeColor}`,
-    'white-space:pre-wrap',
+    // Wrap text in shape off: each paragraph stays on one line
+    el.wrap === false ? 'white-space:pre' : 'white-space:pre-wrap',
     'word-break:break-word',
     'width:100%',
+    // internal margins pad the text inside its box (measured with it)
+    ...insetCss(el),
     // vertical text and columns fill the whole box
     ...directionCss(el),
     // a fixed-height box places its text block (which keeps its own height) top, middle or bottom
@@ -68,6 +73,13 @@ export function textCss(el: TextElement): string {
   ]
     .filter(Boolean)
     .join(';')
+}
+
+/** a text box's internal margins (docs/spec/editors.md, Text box options) */
+function insetCss(el: TextElement): string[] {
+  const i = el.insets
+  if (!i || !(i.l || i.t || i.r || i.b)) return []
+  return [`padding:${i.t}px ${i.r}px ${i.b}px ${i.l}px`, 'box-sizing:border-box']
 }
 
 /** PowerPoint's text direction and columns (docs/spec/editors.md, Text direction) */

@@ -653,6 +653,36 @@ numbering round-trip through PowerPoint`.
   compatibility mode.
 - **Acceptance:** `vertical text and columns round-trip through PowerPoint`.
 
+### Text box options (new Slides P3)
+
+PowerPoint's Format Shape › Text Options › Text Box, in the text toolbar's Text Box
+Options menu.
+
+- **Autofit:** Do not Autofit (`autoHeight: false`), Shrink text on overflow
+  (`autofit: 'shrink'`, a fixed-height box) and Resize shape to fit text (`autoHeight`).
+  A shrinking box keeps its nominal sizes and caches PowerPoint's scale: `fontScale`
+  (0–1, multiplies every font size and point spacing) and `lnSpcReduction` (0–0.2, taken
+  off the line height). `text/autofit.ts` (`fitted`) draws the box at that scale on the
+  canvas, thumbnails, print, HTML and SVG; the in-place editor shows nominal sizes.
+- **Fitting:** the canvas refits a shrinking box after its text, size or style changed
+  (never on opening, so PowerPoint's cached scale stays until the box is edited): it
+  steps through PowerPoint's shrink steps (92.5 % with no line reduction, then 85 % with
+  10 %, … down to 25 % with 20 %) until the text fits. Refitting is not an undo step.
+- **PowerPoint:** `<a:normAutofit fontScale lnSpcReduction>` imports as these (nominal run
+  sizes) and exports as the same element.
+- **Internal margins:** `TextElement.insets` (`l`, `t`, `r`, `b`, px; absent = none) pad
+  the text inside its box (CSS padding with `box-sizing: border-box`, so a growing box
+  measures them too). The menu sets them in points (2 px a point). PowerPoint's
+  `lIns`/`tIns`/`rIns`/`bIns` import as these, the box keeping PowerPoint's own size
+  (its default 0.1"/0.05" margins included), and export as these (new artboard text
+  writes 0).
+- **Wrap text in shape:** `TextElement.wrap: false` keeps each paragraph on one line
+  (`white-space: pre`; the text runs past the box). `<a:bodyPr wrap="none">` both ways.
+- **Acceptance:** `shrink autofit round-trips through PowerPoint with nominal sizes`,
+  `fitted draws a shrinking box at its scale`, `shrink text on overflow` (E2E),
+  `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
+its box and default margins`, `text box margins pad the SVG text`.
+
 ### Text highlight (new Slides P3)
 
 - A run's `highlight` (schema 3, run only like `href`) paints a colour behind its text:
@@ -705,6 +735,106 @@ the slides` (E2E).
   paste key.
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
 
+### Picture and texture fill (new Slides P3)
+
+- **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
+  (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
+  inside the shape's outline instead of `fill`.
+- **The Picture or texture menu** (shape toolbar): Insert picture (a file, stretched),
+  eight built-in textures (canvas, denim, paper, sand, marble, granite, cork, wood),
+  Stretch or Tile, Transparency, Remove. The textures are small PNGs drawn by
+  `utils/textures.ts` (seeded noise, encoded locally; no third-party assets or requests).
+- **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
+  tiled from its top left at the tile size; the SVG export the same.
+- **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
+  its scale; offsets and alignment are approx) and exports through
+  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+- **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
+small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
+
+### Themes (new Slides P3)
+
+- **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
+  Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
+  font pair (Office keeps PowerPoint's Calibri Light and Calibri; the others use
+  self-hosted families). The current one is marked.
+- **Applying a theme** (one undo step, `applyTheme` in `utils/theme.ts`) sets
+  `doc.theme` and, on every slide and master page: each colour equal to one of the old
+  theme's slots becomes the new theme's colour for that slot; text in the old heading
+  font, and title placeholders, take the new heading font; text in the old body font,
+  and the other placeholders, the new body font. Tables follow too. Other colours and
+  fonts stay.
+- **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
+  fonts) imports as `doc.theme`. Export writes `doc.theme` into the new deck's theme;
+  saving onto the original rewrites the masters' theme parts only when the theme
+  changed (`patchThemeXml`).
+- **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
+slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
+unless the theme changed`.
+
+### WordArt (new Slides P3)
+
+- **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in
+  the deck's theme colours (Dark 1, Light 1, Dark 2 and the accents, with tints and
+  shades), PowerPoint's gallery as far as text boxes draw it; the outline and shadow
+  follow the text size. Gradient text fills, bevels, glow and reflection on text are
+  not part of them.
+- **Insert › WordArt** (the Text panel) adds "Your text here" in the heading font at
+  80 px, centred, in the chosen style, ready to type over. **WordArt Styles** (the text
+  toolbar) restyles the selected boxes: the colour replaces the runs' own.
+- **PowerPoint:** the box's outline is every run's `<a:ln>` and its shadow the box's
+  `outerShdw`, both ways (an outline all runs share imports as the box's).
+- **Text warp:** `TextElement.warp` (`preset`, PowerPoint's `prstTxWarp` name, and its
+  `adj`; schema 3). Arch up, arch down, circle (and their pour forms), wave 1, wave 2,
+  wave 4 and double wave draw the text along their line, stretched over it (an SVG
+  `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
+  shows the text unwarped. The envelope presets (inflate, deflate, chevron, triangle,
+  slant, fade, cascade, can, button…) still send a deck to compatibility mode; opened
+  anyway, they draw the text unwarped (approx) and keep their preset. `<a:prstTxWarp>`
+  imports and exports both ways; a warped box keeps its size.
+- **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
+colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
+round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
+  `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
+round-trip through PowerPoint`.
+
+### Shape Styles (new Slides P3)
+
+- **Model:** `ArtboardDocument.theme` (schema 3): the deck's colour scheme (`dk1`, `lt1`,
+  `dk2`, `lt2`, `accent1`–`accent6`, `hlink`, `folHlink`) and fonts (`major` for headings,
+  `minor` for body text); absent = Office's (`utils/theme.ts`).
+- **The Shape Styles gallery** (shape toolbar): seven styles (colored outline, colored
+  fill, colored fill with a light outline, subtle, moderate (a gradient), intense (a thick
+  light outline and a shadow), dashed outline) in Dark 1 and the six accents of the
+  deck's theme. A style replaces the shape's fill, outline and shadow
+  (`utils/shapeStyles.ts`).
+- **Acceptance:** `shape styles combine theme fills and outlines, dashed included`, `a
+style replaces the fill, outline and shadow`.
+
+### Gradient variations (new Slides P3)
+
+- **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's
+  Light and Dark Variations of the colour it opened with, each in four directions (down,
+  right, up, left): a light variation runs from a 60 % tint to the colour, a dark one
+  from the colour to a 50 % shade (`gradientVariation` in `utils/fills.ts`).
+- **Acceptance:** `gradient variations run light and dark in four directions`.
+
+### Shape outline (new Slides P3)
+
+- **Model (schema 3, shapes):** `strokeGradient` (a `GradientFill`; `stroke` keeps its
+  first stop for what draws one colour), `strokeCap` (`flat`, `round`, `square`),
+  `strokeJoin` (`round`, `bevel`, `miter`; round when absent) and `strokeCompound`
+  (`dbl`, `thickThin`, `thinThick`, `tri`; single when absent).
+- **The Border popover** (shape toolbar): colour or gradient, width, dash, and
+  PowerPoint's Compound type, Cap type and Join type.
+- **Drawing:** a gradient outline paints the stroke with the gradient; caps and joins are
+  SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
+  thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).
+- **PowerPoint:** `<a:ln>` with `<a:gradFill>`, `cap`, `<a:round>`/`<a:bevel>`/`<a:miter>`
+  and `cmpd` import and export as these.
+- **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
+join round-trip through PowerPoint`.
+
 ### Shape and picture effects (new Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`
@@ -717,7 +847,21 @@ the slides` (E2E).
   show, thumbnails, print and HTML draw them; the SVG export leaves them out (approx).
 - **PowerPoint:** `<a:glow>`, `<a:softEdge>` and `<a:reflection>` in the shape's
   `effectLst` import and export as these.
-- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`.
+- **Shadow** (`Shadow`, shapes, pictures and text): the offset `x`, `y` and `blur` (px)
+  and `color`, plus PowerPoint's `inner` (cast inside the edges) and a perspective
+  silhouette: `sx`, `sy` (scale, 1 = 100 %; `sy` below 0 lays it on the ground) and `kx`,
+  `ky` (skew, degrees) around `align` (`t`, `b`, `l`, `r`, `tl`, `tr`, `bl`, `br`, `ctr`;
+  default `b`). The Effects popover's Shadow section has PowerPoint's presets (Outer 9,
+  Inner 9, Perspective 5) and Color, Size (%), Blur, Distance and Angle.
+- **Drawing shadows:** an outer shadow at full size is a CSS drop shadow (an SVG
+  `feDropShadow` in the SVG export). A scaled or skewed one is the element's silhouette
+  in the shadow colour, transformed around its anchor and blurred, under the element;
+  an inner one is the inverse of the offset silhouette, blurred and clipped to the shape
+  (a picture takes an inset box shadow). Text draws every shadow as a text shadow
+  (approx for inner and perspective, which are kept for PowerPoint).
+- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`,
+  `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
+and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
 ### Header and Footer (new Slides P3)
 
@@ -812,8 +956,14 @@ several effects on one element` (E2E).
   in the editor (PowerPoint's keys; Tab still moves between table cells).
 - **Spacing:** the line height popover adds Space before and Space after, in points
   (`spaceBefore` and `spaceAfter`, px).
+- **Direction:** the Text direction menu's Left-to-right and Right-to-left set the
+  paragraphs' own `rtl` (schema 3; CSS `direction`, so their start edge and punctuation
+  follow): PowerPoint's `<a:pPr rtl="1">`, both ways. Without it the browser's bidi
+  orders the text. The SVG export lays such paragraphs out left to right (approx).
 - **Acceptance:** `paragraph commands touch the selected paragraphs only`,
-  `align and indent paragraphs from the toolbar and the keyboard` (E2E).
+  `align and indent paragraphs from the toolbar and the keyboard` (E2E), `right-to-left
+paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
+model and the editor`.
 
 ### Format Background (new Slides P2)
 

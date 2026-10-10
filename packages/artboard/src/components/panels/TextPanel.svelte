@@ -7,6 +7,9 @@
   import { ensurePreviewFont } from '../../fonts/loader'
   import { designScale, insertElements, visibleCenter } from '../actions'
   import { dragPayload } from './dragData'
+  import WordArtGallery from '../pickers/WordArtGallery.svelte'
+  import { applyWordArt, wordArtLook } from '../../text/wordArt'
+  import { themeOf } from '../../utils/theme'
 
   /** Text presets + curated font pairings. */
   interface TextPreset {
@@ -108,6 +111,28 @@
     ])
   }
 
+  /** Insert › WordArt: a large text box in the chosen style, ready to type over */
+  const addWordArt = (index: number) => {
+    const k = designScale()
+    const theme = themeOf(editor.doc)
+    const fontSize = Math.round(80 * k)
+    const width = Math.round(Math.min(900 * k, editor.doc.width * 0.8))
+    const height = Math.round(fontSize * 1.25)
+    const el = createText({
+      text: t('Your text here'),
+      fontFamily: theme.fonts.major,
+      fontSize,
+      fontWeight: 700,
+      align: 'center',
+      width,
+      height,
+      x: Math.round((editor.doc.width - width) / 2),
+      y: Math.round(visibleCenter().y - height / 2),
+    })
+    applyWordArt(el, wordArtLook(index, theme, fontSize))
+    insertElements([el], { edit: true })
+  }
+
   const CARD =
     'rounded-xl border border-ink-200 p-3 text-left transition-colors hover:border-brand-400 hover:bg-brand-50/40'
 </script>
@@ -155,6 +180,11 @@
   <button type="button" data-open-header-footer class={CARD} onclick={() => (ui.dialog = 'footer')}>
     <span class="text-sm text-ink-700">{t('Header & Footer…')}</span>
   </button>
+
+  <div class="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+    {t('WordArt')}
+  </div>
+  <WordArtGallery onPick={addWordArt} />
 
   <div class="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
     {t('Font combinations')}

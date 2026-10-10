@@ -89,6 +89,7 @@ export function inkShape(points: Point[], pen: Pen): Partial<ShapeElement> {
     fill: 'none',
     stroke: pen.color,
     strokeWidth: pen.width,
+    strokeCap: 'round',
     opacity: pen.kind === 'highlighter' ? 0.45 : 1,
   }
 }

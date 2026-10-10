@@ -48,6 +48,15 @@ export interface Shadow {
   y: number
   blur: number
   color: string
+  /** PowerPoint's inner shadow: cast inside the edges (schema 3) */
+  inner?: boolean
+  /** a perspective silhouette (schema 3): scale (1 = 100 %; `sy` < 0 lays it on the
+   * ground) and skew (degrees) around `align` (t, b, l, r, tl, tr, bl, br, ctr; b) */
+  sx?: number
+  sy?: number
+  kx?: number
+  ky?: number
+  align?: string
 }
 
 /** where clicking an element goes: another page of this document, or a URL */
@@ -192,6 +201,8 @@ export interface ParagraphProps {
   spaceAfter?: number
   /** list indent level, 0–8 (1.4 em per level) */
   level?: number
+  /** right to left (PowerPoint's paragraph direction); left to right when absent */
+  rtl?: boolean
 }
 
 /** one line of the element's text (lists number paragraphs) */
@@ -232,6 +243,19 @@ export interface TextElement extends ElementBase {
   strokeWidth?: number
   /** when true, height follows content (the default for new text) */
   autoHeight?: boolean
+  /**
+   * PowerPoint's Shrink text on overflow (a fixed-height box, schema 3): sizes stay nominal
+   * and the box draws at `fontScale` (0–1) with `lnSpcReduction` (0–0.2) off the line height
+   */
+  autofit?: 'shrink'
+  fontScale?: number
+  lnSpcReduction?: number
+  /** WordArt's text warp (PowerPoint's `prstTxWarp` preset and its adjustments; schema 3) */
+  warp?: { preset: string; adj?: Record<string, number> }
+  /** internal margins between the box and its text, px (schema 3); none when absent */
+  insets?: { l: number; t: number; r: number; b: number }
+  /** false: paragraphs stay on one line (PowerPoint's Wrap text in shape off; schema 3) */
+  wrap?: boolean
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
   /** a bulleted list's symbol, colour and size (% of the text) (schema 3) */
@@ -386,10 +410,18 @@ export interface ShapeElement extends ElementBase, Effects {
   /** a pen or highlighter stroke from the Draw tab: the eraser removes it (utils/ink.ts) */
   ink?: boolean
   fill: Fill
+  /** a picture or texture fill (schema 3), drawn inside the outline instead of `fill` */
+  fillImage?: BackgroundImage
   stroke?: string
   strokeWidth: number
   /** dash pattern preset */
   strokeStyle?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  /** a gradient outline (schema 3); `stroke` keeps its first stop */
+  strokeGradient?: GradientFill
+  /** PowerPoint's cap, join and compound types (schema 3); flat, round and single when absent */
+  strokeCap?: 'flat' | 'round' | 'square'
+  strokeJoin?: 'round' | 'bevel' | 'miter'
+  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
@@ -603,6 +635,28 @@ export interface Page {
   layout?: string
 }
 
+/** PowerPoint's colour scheme slots */
+export type ThemeColorSlot =
+  | 'dk1'
+  | 'lt1'
+  | 'dk2'
+  | 'lt2'
+  | 'accent1'
+  | 'accent2'
+  | 'accent3'
+  | 'accent4'
+  | 'accent5'
+  | 'accent6'
+  | 'hlink'
+  | 'folHlink'
+
+/** a deck's theme: its colour scheme (#rrggbb) and its heading (major) and body (minor) fonts */
+export interface DocTheme {
+  name?: string
+  colors: Record<ThemeColorSlot, string>
+  fonts: { major: string; minor: string }
+}
+
 export interface ArtboardDocument {
   /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
    * `parseOab` migrates older ones */
@@ -619,6 +673,8 @@ export interface ArtboardDocument {
   masters?: MasterPage[]
   /** sections of the deck, in order; each starts at a slide and runs to the next one */
   sections?: Section[]
+  /** the deck's theme (schema 3); absent = Office's */
+  theme?: DocTheme
   kind?: DocKind
   createdAt: number
   updatedAt: number
