@@ -318,16 +318,26 @@ formats):
    whole application core), but a build per application (`--with-wasm-module=writer`,
    and Impress, Calc) with a trimmed `soffice.data` (fonts, templates, gallery,
    dictionaries) should be far smaller.
-   **Writer-only spike (2026-10-10, `~/build/lo-wasm/build.sh`, Emscripten 4.0.10,
+   **Writer-only spike (2026-10-10, `tools/lo-wasm/`, Emscripten 4.0.10,
    `--disable-gui --with-wasm-module=writer`, core 6dd1d8df2):** builds in 76 minutes on
-   this box. `soffice.wasm` 122.2 MB raw / 27.2 MB brotli, `soffice.data` 77.2 MB /
-   14.8 MB, about 42 MB brotli in total: only 23 % below the full build, because the
-   core (UNO, VCL, sfx, svx, i18n, the filter framework) is shared by every module. Of
-   the raw data, 50 MB is fonts (we serve our own) and 18 MB is `share/config` (UI
-   descriptions and the icon theme, which a headless converter does not show), so a
-   trimmed data file should be a few MB. The build uses pthreads, so the page that runs
-   it needs cross-origin isolation (COOP/COEP headers on our origin). Still to measure:
-   startup time and doc/odt fidelity in a browser harness; then Impress and Calc builds.
+   this box. `soffice.wasm` 122 MB raw / 27.2 MB brotli (stripping changes nothing; it
+   carries no debug info). `soffice.data` 77 MB / 14.8 MB as built, but 50 MB of it is
+   fonts (we serve our own) and the icon theme and gallery are unused: trimmed
+   (`tools/lo-wasm/trim-data.mjs`) it is 23 MB raw / **1.1 MB** brotli. So Writer costs
+   about **28 MB brotli**, downloaded once, only when such a file is opened. Removing the
+   UI descriptions (`soffice.cfg`) as well breaks loading. The build uses pthreads, so
+   the page that runs it needs cross-origin isolation (COOP/COEP); in our app that means
+   a dedicated converter page or worker origin with those headers.
+   **Measured in Chromium** (`tools/lo-wasm/harness`, served locally, a fresh page per
+   file): start plus conversion 1.3 s (trimmed data) to 2.5 s (full data); loading a
+   document 0.25–1.7 s, saving 0.05–0.6 s. **Fidelity:** 33 files (the 26 Docs
+   pagination fixtures and 7 real documents from the owner's disk, up to 830 paragraphs,
+   17 tables and 31 drawings) went docx → doc → docx: every file converted, every
+   paragraph count, table count and picture came back, and the text matched exactly in
+   30 files and at 97.6–99.97 % in the other three. sample.doc, .odt and .rtf → docx
+   kept all 17 paragraphs and the table; doc → odt works too. With the trimmed data the
+   output was identical. Next: Impress and Calc builds (running), then the converter
+   in the app (a lazy worker, our fonts mounted into its file system).
 4. **Exports:** PDF for every editor (text stays text), print for Sheets, images for
    Slides. **Later:** bento (`.bento.html`).
 

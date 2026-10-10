@@ -1,0 +1,53 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# LibreOffice for WebAssembly: build and measure
+
+The spike behind tier 3 of the file-format plan (`docs/spec/architecture.md`, File
+formats; results in `docs/HANDOVER.md` §4.11). Nothing here ships yet.
+
+## Build
+
+- `build-writer.sh` clones emsdk 4.0.10 and LibreOffice core (shallow) into
+  `~/build/lo-wasm` and builds the headless Writer module
+  (`--disable-gui --with-wasm-module=writer --with-package-format=emscripten`).
+- `build-module.sh impress|calc` builds another module out of tree, reusing that
+  checkout and its downloaded tarballs.
+- Both source `~/.local/share/gladoffice-sysdeps/lo-build-env.sh`, which puts the build
+  tools on `PATH` (flex, bison, autoconf, automake, gperf, nasm, xsltproc unpacked
+  without root, `ACLOCAL_PATH` including `/usr/share/aclocal`, and a venv with meson
+  and ninja). On a machine with those installed, drop that line.
+- A build takes about 75 minutes on 20 cores and 4 GB of `workdir`.
+
+## Trim the data file
+
+`soffice.data` holds the in-memory file system. Its fonts (we serve our own), icon
+theme, gallery and sample documents are not needed for conversion:
+
+```bash
+node trim-data.mjs ~/build/lo-wasm/core > trimmed.filelist
+python3 ~/build/lo-wasm/emsdk/upstream/emscripten/tools/file_packager.py \
+  trimmed/soffice.data --preload $(cat trimmed.filelist) \
+  --js-output=trimmed/soffice.data.js --separate-metadata
+```
+
+The UI descriptions in `share/config/soffice.cfg` must stay: a hidden document still
+builds a few widgets, and loading fails without them.
+
+## Measure in a browser
+
+```bash
+node harness/server.mjs ~/build/lo-wasm/core/instdir/program [trimmed]   # port 4177
+node harness/run.mjs out "sample.doc:MS Word 2007 XML:docx" "sample.docx:MS Word 97:doc"
+```
+
+- The server sends the cross-origin isolation headers the threaded build needs
+  (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy:
+require-corp`) and serves inputs from `harness/fixtures/`.
+- It prepends `Module.uno_scripts = ['./convert.js']` to `soffice.js`, so the
+  LibreOffice main thread (a worker, `PROXY_TO_PTHREAD`) runs the conversion once UNO is
+  up: `loadComponentFromURL('file:///tmp/input', …, Hidden)` then `storeToURL` with
+  the filter of the current job (`/job?filter=…&ext=…`).
+- The page writes the input into the file system in `preRun` and reads the output
+  back with `FS.readFile` (file system calls from the worker are proxied to the page).
+- `run.mjs` opens a fresh page per job and prints the total time and LibreOffice's
+  load and store times.
