@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { GalleryHorizontal, Keyboard, Minus, Plus } from 'lucide'
+  import { GalleryHorizontal, Keyboard, LayoutGrid, Minus, Plus } from 'lucide'
+  import { resolveKind } from '../../export/html/kind'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
@@ -32,6 +33,16 @@
   </span>
 
   <div class="ml-auto hidden items-center gap-1 sm:flex">
+    {#if resolveKind(editor.doc) === 'deck'}
+      <IconBtn
+        label={ui.sorter ? t('Normal') : t('Slide Sorter')}
+        active={ui.sorter}
+        onclick={() => (ui.sorter = !ui.sorter)}
+        class="h-7 w-7"
+      >
+        <Icon icon={LayoutGrid} size={14} />
+      </IconBtn>
+    {/if}
     <IconBtn
       label={t('Keyboard shortcuts (?)')}
       onclick={() => (ui.dialog = 'shortcuts')}

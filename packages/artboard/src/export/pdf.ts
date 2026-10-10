@@ -42,6 +42,7 @@ export async function exportPdf(
     const dataUrl = await rasterizePageToDataUrl(doc.pages[i], w, h, {
       scale: opts.scale ?? 2,
       format: 'jpeg',
+      number: i + 1,
     })
     if (done > 0) pdf.addPage([w, h], orientationOf([w, h]))
     pdf.addImage(dataUrl, 'JPEG', 0, 0, w, h)

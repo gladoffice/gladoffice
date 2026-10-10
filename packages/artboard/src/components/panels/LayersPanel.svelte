@@ -11,6 +11,7 @@
     Shapes,
     Table,
     ChartColumnBig,
+    Film,
     Type,
   } from 'lucide'
   import type { CanvasElement } from '../../types'
@@ -28,6 +29,7 @@
     group: Group,
     table: Table,
     chart: ChartColumnBig,
+    media: Film,
   }
 
   function layerLabel(el: CanvasElement): string {
@@ -42,6 +44,7 @@
     if (el.type === 'line') return t('Line')
     if (el.type === 'table') return t('Table')
     if (el.type === 'chart') return t('Chart')
+    if (el.type === 'media') return el.kind === 'video' ? t('Video') : t('Audio')
     return t('Group')
   }
 

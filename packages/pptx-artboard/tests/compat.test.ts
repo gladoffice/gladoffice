@@ -23,6 +23,29 @@ import { compatReasons, importPptx } from '../src/index'
 const repo = resolve(import.meta.dirname, '../../..')
 const box = { x: 914400, y: 914400, cx: 3657600, cy: 2743200 }
 
+/** A line chart turned stacked (the engine writes only standard lines). */
+function stackedLine(
+  o: OpenedPptx,
+  categories: string[],
+  series: Array<{ name: string; values: number[] }>,
+  y = box.y,
+) {
+  addChart(o, 0, { kind: 'line', categories, series, offset: { ...box, y } })
+  for (const [path, bytes] of o.archive.entries)
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(path))
+      o.archive.entries.set(
+        path,
+        Buffer.from(
+          Buffer.from(bytes)
+            .toString('utf8')
+            .replace(
+              '<c:lineChart><c:grouping val="standard"/>',
+              '<c:lineChart><c:grouping val="stacked"/>',
+            ),
+        ),
+      )
+}
+
 /** a fresh one-slide deck, changed by `build`, saved and opened again */
 async function deck(build: (opened: OpenedPptx) => void) {
   const opened = await openPptx(await createBlankPptx())
@@ -37,16 +60,15 @@ describe('compatibility mode', () => {
       [
         'chart',
         (o) =>
-          // a combo chart (columns and a line on a second axis) is beyond the chart model
-          addChart(o, 0, {
-            kind: 'comboBarLine',
-            categories: ['A', 'B'],
-            series: [
+          // a stacked line chart is beyond the chart model
+          stackedLine(
+            o,
+            ['A', 'B'],
+            [
               { name: 'S', values: [1, 2] },
               { name: 'T', values: [30, 40] },
             ],
-            offset: box,
-          }),
+          ),
       ],
       [
         'smartart',
@@ -65,10 +87,11 @@ describe('compatibility mode', () => {
       [
         'media',
         (o) =>
+          // a clip the browser cannot play (embedded mp4 and friends import as media)
           addMedia(o, 0, {
             kind: 'video',
             bytes: new Uint8Array(64),
-            ext: 'mp4',
+            ext: 'avi',
             poster: { bytes: png, ext: 'png' },
             offset: box,
           }),
@@ -107,7 +130,7 @@ describe('compatibility mode', () => {
   })
 
   it('the E2E chart deck needs compatibility mode', async () => {
-    // fixtures/generated/chart-deck.pptx: a title and a combo chart; UPDATE_FIXTURES=1 rebuilds it
+    // fixtures/generated/chart-deck.pptx: a title and a stacked line chart; UPDATE_FIXTURES=1 rebuilds it
     const path = resolve(repo, 'fixtures/generated/chart-deck.pptx')
     if (process.env.UPDATE_FIXTURES) {
       const opened = await openPptx(await createBlankPptx())
@@ -116,16 +139,16 @@ describe('compatibility mode', () => {
         offset: { x: 914400, y: 457200, cx: 9144000, cy: 914400 },
         paragraphs: [{ runs: [{ text: 'Quarterly numbers', fontSize: 40, fontFamily: 'Inter' }] }],
       })
-      // columns and a line on a second axis: beyond the chart model
-      addChart(opened, 0, {
-        kind: 'comboBarLine',
-        categories: ['Q1', 'Q2', 'Q3'],
-        series: [
+      // stacked lines: beyond the chart model
+      stackedLine(
+        opened,
+        ['Q1', 'Q2', 'Q3'],
+        [
           { name: 'Sales', values: [3, 5, 4] },
           { name: 'Margin', values: [12, 18, 15] },
         ],
-        offset: { ...box, y: 1828800 },
-      })
+        1828800,
+      )
       writeFileSync(path, await savePptx(opened))
     }
     const reasons = compatReasons(await openPptx(new Uint8Array(readFileSync(path))))
@@ -192,8 +215,8 @@ describe('compatibility mode', () => {
     const src = (chart as { src: string }).src
     expect(src).toMatch(/^data:image\/svg\+xml;base64,/)
     const svg = Buffer.from(src.split(',')[1]!, 'base64').toString()
-    // three bars, the category labels, nothing that could run
-    expect(svg.match(/<rect /g)!.length).toBeGreaterThanOrEqual(3)
+    // the two lines, the category labels, nothing that could run
+    expect(svg.match(/<polyline /g)!.length).toBeGreaterThanOrEqual(2)
     expect(svg).toContain('>Q2<')
     expect(svg).not.toMatch(/<script|on\w+=/i)
     expect(report.items.find((i) => i.code === 'object.chart')?.severity).toBe('approx')

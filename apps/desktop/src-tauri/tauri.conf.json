@@ -27,11 +27,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "deb",
-      "nsis",
-      "dmg"
-    ],
+    "targets": ["deb", "nsis", "dmg"],
     "publisher": "GladOffice",
     "copyright": "GladOffice contributors; based on GenOffice (Apache-2.0)",
     "category": "Productivity",
@@ -47,106 +43,109 @@
     ],
     "fileAssociations": [
       {
-        "ext": [
-          "docx"
-        ],
+        "ext": ["docx"],
         "name": "Word document",
         "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "role": "Editor"
       },
       {
-        "ext": [
-          "xlsx"
-        ],
+        "ext": ["xlsx"],
         "name": "Excel workbook",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "role": "Editor"
       },
       {
-        "ext": [
-          "xlsm"
-        ],
+        "ext": ["xlsm"],
         "name": "Excel macro-enabled workbook",
         "mimeType": "application/vnd.ms-excel.sheet.macroEnabled.12",
         "role": "Editor"
       },
       {
-        "ext": [
-          "xls"
-        ],
+        "ext": ["xltx"],
+        "name": "Excel template",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
+        "role": "Editor"
+      },
+      {
+        "ext": ["xltm"],
+        "name": "Excel macro-enabled template",
+        "mimeType": "application/vnd.ms-excel.template.macroEnabled.12",
+        "role": "Editor"
+      },
+      {
+        "ext": ["xls"],
         "name": "Excel 97-2003 workbook",
         "mimeType": "application/vnd.ms-excel",
         "role": "Editor"
       },
       {
-        "ext": [
-          "xlsb"
-        ],
+        "ext": ["xlsb"],
         "name": "Excel binary workbook",
         "mimeType": "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
         "role": "Editor"
       },
       {
-        "ext": [
-          "ods"
-        ],
+        "ext": ["ods"],
         "name": "OpenDocument spreadsheet",
         "mimeType": "application/vnd.oasis.opendocument.spreadsheet",
         "role": "Editor"
       },
       {
-        "ext": [
-          "csv"
-        ],
+        "ext": ["csv"],
         "name": "CSV file",
         "mimeType": "text/csv",
         "role": "Editor"
       },
       {
-        "ext": [
-          "tsv"
-        ],
+        "ext": ["tsv"],
         "name": "Tab-separated values",
         "mimeType": "text/tab-separated-values",
         "role": "Editor"
       },
       {
-        "ext": [
-          "pptx"
-        ],
+        "ext": ["pptx"],
         "name": "PowerPoint presentation",
         "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "role": "Editor"
       },
       {
-        "ext": [
-          "pdf"
-        ],
+        "ext": ["pptm"],
+        "name": "PowerPoint macro-enabled presentation",
+        "mimeType": "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+        "role": "Editor"
+      },
+      {
+        "ext": ["ppsx"],
+        "name": "PowerPoint show",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+        "role": "Editor"
+      },
+      {
+        "ext": ["potx"],
+        "name": "PowerPoint template",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.template",
+        "role": "Editor"
+      },
+      {
+        "ext": ["pdf"],
         "name": "PDF document",
         "mimeType": "application/pdf",
         "role": "Editor"
       },
       {
-        "ext": [
-          "oab"
-        ],
+        "ext": ["oab"],
         "name": "GladOffice design",
         "mimeType": "application/vnd.gladoffice.oab+json",
         "role": "Editor"
       },
       {
-        "ext": [
-          "md",
-          "markdown"
-        ],
+        "ext": ["md", "markdown"],
         "name": "Markdown",
         "mimeType": "text/markdown",
         "role": "Editor"
       },
       {
-        "ext": [
-          "txt"
-        ],
+        "ext": ["txt"],
         "name": "Plain text",
         "mimeType": "text/plain",
         "role": "Editor"

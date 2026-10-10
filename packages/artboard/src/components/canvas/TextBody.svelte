@@ -3,7 +3,7 @@
   import { untrack } from 'svelte'
   import type { TextElement } from '../../types'
   import { ensureFont } from '../../fonts/loader'
-  import { textFamilies, textParagraphs } from '../../text/runs'
+  import { runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import {
     readEditorDom,
     runCss,
@@ -143,11 +143,29 @@
   const TOGGLES: Record<string, TextToggle> = { b: 'bold', i: 'italic', u: 'underline' }
 
   function onKeyDown(e: KeyboardEvent) {
-    const toggle = (e.ctrlKey || e.metaKey) && !e.altKey ? TOGGLES[e.key.toLowerCase()] : undefined
+    // PowerPoint: Ctrl+Shift+= superscript, Ctrl+= subscript
+    const script =
+      e.code === 'Equal' || e.key === '=' || e.key === '+'
+        ? e.shiftKey
+          ? 'superscript'
+          : 'subscript'
+        : undefined
+    const toggle =
+      (e.ctrlKey || e.metaKey) && !e.altKey ? (TOGGLES[e.key.toLowerCase()] ?? script) : undefined
     if (toggle && !composing) {
       // styled through the model, so the browser never inserts <b>/<i>/<u>
       e.preventDefault()
       bridge?.onTextToggle(el.id, toggle)
+    }
+    if (
+      e.key === 'Enter' &&
+      (e.ctrlKey || e.metaKey) &&
+      !composing &&
+      bridge?.onTextNext?.(el.id)
+    ) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
     }
     if (e.key === 'Tab' && !composing && bridge?.onTextTab?.(el.id, e.shiftKey)) {
       e.preventDefault()
@@ -210,6 +228,8 @@
         ><span style:flex="1" style:min-width="0"
           >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
                   data-run={runData(run)}
+                  data-link-page={runLinkAttrs(el, run).page}
+                  data-link-url={runLinkAttrs(el, run).url}
                   style={runCss(el, run) || undefined}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
@@ -224,6 +244,8 @@
       >
         {#each p.runs as run, j (j)}{#if run.text}<span
               data-run={runData(run)}
+              data-link-page={runLinkAttrs(el, run).page}
+              data-link-url={runLinkAttrs(el, run).url}
               style={runCss(el, run) || undefined}>{run.text}</span
             >{/if}{/each}{#if !p.runs.some((r) => r.text)}{BLANK}{/if}
       </div>{/each}
@@ -232,6 +254,8 @@
   <div bind:this={node} style={textCss(el)}>
     {#each paragraphs as p, i (i)}{#if i > 0}{LINE_BREAK}{/if}{#each p.runs as run, j (j)}{#if run.text}<span
             data-run={runData(run)}
+            data-link-page={runLinkAttrs(el, run).page}
+            data-link-url={runLinkAttrs(el, run).url}
             style={runCss(el, run) || undefined}>{run.text}</span
           >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>

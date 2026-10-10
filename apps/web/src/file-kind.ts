@@ -24,8 +24,10 @@ export const homeCategories: {
 export const editors: Record<EditorKind, { extensions: string[] }> = {
   docs: { extensions: ['docx'] },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
-  sheets: { extensions: ['xlsx', 'xlsm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
-  slides: { extensions: ['pptx'] },
+  // templates (xltx, xltm, potx) open as new documents (templates.ts)
+  sheets: { extensions: ['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
+  // pptm keeps its macros and ppsx stays a show when saved
+  slides: { extensions: ['pptx', 'pptm', 'ppsx', 'potx'] },
   pdf: { extensions: ['pdf'] },
   design: { extensions: ['oab'] },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
@@ -86,6 +88,11 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'text/csv': 'sheets',
     'text/tab-separated-values': 'sheets',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'slides',
+    'application/vnd.ms-powerpoint.presentation.macroenabled.12': 'slides',
+    'application/vnd.openxmlformats-officedocument.presentationml.slideshow': 'slides',
+    'application/vnd.openxmlformats-officedocument.presentationml.template': 'slides',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.template': 'sheets',
+    'application/vnd.ms-excel.template.macroenabled.12': 'sheets',
     'application/pdf': 'pdf',
     'application/vnd.gladoffice.oab+json': 'design',
   }
@@ -93,40 +100,58 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
 }
 
-/** The editor for a file, looking at its bytes when the name and type do not say. */
 /**
- * Editors that open Markdown, the first being the default (docs/spec/editors.md, Docs ›
- * Markdown): Code & Text edits the source; Docs joins with phase 6b for WYSIWYG
- * editing. With more than one, the tab offers the other and the choice is remembered.
+ * Formats two editors open, the first being the default (docs/spec/editors.md, Code &
+ * Text › Editor choice). With more than one editor, the tab offers the other and the
+ * choice is remembered per format.
+ * - Markdown: Code & Text edits the source; Docs joins with phase 6b for WYSIWYG editing.
+ * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
+ *   preview.
  */
 export const markdownEditors: EditorKind[] = ['code']
-const MARKDOWN_EDITOR_KEY = 'gladoffice-markdown-editor'
+export const delimitedEditors: EditorKind[] = ['sheets', 'code']
 
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
+export const isDelimited = (name: string) => /\.(?:csv|tsv)$/i.test(name)
 
-/** the editor a Markdown file opens in: the last one chosen, else the default */
-export function markdownEditor(): EditorKind {
+export interface EditorChoice {
+  id: 'markdown' | 'delimited'
+  test: (name: string) => boolean
+  editors: EditorKind[]
+}
+export const editorChoices: EditorChoice[] = [
+  { id: 'markdown', test: isMarkdown, editors: markdownEditors },
+  { id: 'delimited', test: isDelimited, editors: delimitedEditors },
+]
+export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
+
+const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
+
+/** the editor a file of this format opens in: the last one chosen, else the default */
+export function chosenEditor(choice: EditorChoice): EditorKind {
   try {
-    const chosen = localStorage.getItem(MARKDOWN_EDITOR_KEY) as EditorKind | null
-    if (chosen && markdownEditors.includes(chosen)) return chosen
+    const chosen = localStorage.getItem(choiceKey(choice)) as EditorKind | null
+    if (chosen && choice.editors.includes(chosen)) return chosen
   } catch {
     // storage blocked: the default
   }
-  return markdownEditors[0]!
+  return choice.editors[0]!
 }
 
-export function rememberMarkdownEditor(kind: EditorKind): void {
+export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
   try {
-    localStorage.setItem(MARKDOWN_EDITOR_KEY, kind)
+    localStorage.setItem(choiceKey(choice), kind)
   } catch {
     // storage blocked: the choice lasts for this tab only
   }
 }
 
+/** The editor for a file, looking at its bytes when the name and type do not say. */
 export function kindForFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): EditorKind | undefined {
-  if (isMarkdown(file.name)) return markdownEditor()
+  const choice = editorChoiceFor(file.name)
+  if (choice) return chosenEditor(choice)
   const kind = fileKind(file.name, file.mimeType)
   if (kind) return kind
   const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''

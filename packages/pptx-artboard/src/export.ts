@@ -5,6 +5,8 @@
 // notes. Anything it cannot write is named in the notice.
 import {
   cropGeometry,
+  mediaExtension,
+  withPageNumber,
   resolveStyle,
   textParagraphs,
   type ArtboardDocument,
@@ -26,8 +28,10 @@ import {
   createBlankPptx,
   editPictureSrcRect,
   addChart,
+  addMedia,
   appendRawElements,
   elementSpid,
+  ensureRunLinkRels,
   insertBlankSlide,
   openPptx,
   savePptx,
@@ -51,7 +55,8 @@ import {
 } from '@gladoffice/pptx-engine'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
-import { chartOptions } from './chart'
+import { chartAreaXml, chartOptions } from './chart'
+import { urlBytes } from './media'
 import { emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -241,17 +246,26 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
   zoom: { effect: 'zoom' },
   wipe: { effect: 'wipe' },
   typewriter: { effect: 'wipe' },
+  play: { effect: 'mediaPlay' },
+  pause: { effect: 'mediaPause' },
+  stop: { effect: 'mediaStop' },
 }
+
+const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
+
+/** an animated element as the timing writer takes it (a clip says what it is) */
+export type Animated = { spid: number; animation: ElementAnimation; media?: 'video' | 'audio' }
+export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
+  el.animation
+    ? [{ spid, animation: el.animation, ...(el.type === 'media' ? { media: el.kind } : {}) }]
+    : []
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
  * start of the step before in the same group; PowerPoint counts from the start of the
  * click (or of the slide, for what plays on its own).
  */
-function timing(
-  animated: Array<{ spid: number; animation: ElementAnimation }>,
-  note: () => void,
-): SlideAnimation[] {
+function timing(animated: Animated[], note: () => void): SlideAnimation[] {
   const sorted = animated
     .map((item, index) => ({ ...item, index }))
     .sort(
@@ -263,7 +277,7 @@ function timing(
   const out: SlideAnimation[] = []
   let group: string | null = null
   let start = 0
-  for (const { spid, animation } of sorted) {
+  for (const { spid, animation, media } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
     group = key
@@ -275,6 +289,7 @@ function timing(
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
       delayMs: start,
+      ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     })
   }
   return out
@@ -284,7 +299,10 @@ function timing(
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
 /** Every run written in full: the blank master has no text styles to inherit. */
-export function paragraphs(el: TextElement): Paragraph[] {
+export function paragraphs(
+  el: TextElement,
+  hyperlink: (href: string) => string | undefined = () => undefined,
+): Paragraph[] {
   return textParagraphs(el).map((paragraph) => ({
     align: paragraph.align ?? el.align,
     // a paragraph's own spacing (px) and list level (schema 3)
@@ -312,16 +330,35 @@ export function paragraphs(el: TextElement): Paragraph[] {
         strike: style.strike,
         ...(hexColor(style.color) ? { color: hexColor(style.color)!.slice(0, 7) } : {}),
         ...(style.letterSpacing ? { letterSpacing: style.letterSpacing * pt } : {}),
+        // PowerPoint's own superscript and subscript offsets
+        ...(style.baseline === 'super' ? { baseline: 30 } : {}),
+        ...(style.baseline === 'sub' ? { baseline: -25 } : {}),
+        ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
     }),
   }))
 }
 
-function text(slide: Slide, el: TextElement): void {
+function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[]): void {
+  const slide = opened.deck.slides[index]!
+  // a slide number box is PowerPoint's slide number field, its cached text the number
+  const number = String(index + 1)
+  const written = el.field
+    ? paragraphs(withPageNumber(el, index + 1)).map((p) => ({
+        ...p,
+        runs: p.runs.map((r) => ({ ...r, text: number, field: 'slidenum' })),
+      }))
+    : paragraphs(el, (href) => {
+        if (!href.startsWith('page:')) return href
+        const at = pages.indexOf(href.slice(5))
+        return at >= 0 ? `slide:${at}` : undefined
+      })
+  // linked runs need their relationships before the box is written
+  ensureRunLinkRels(opened, index, written)
   const added = addElement(slide, {
     kind: 'textbox',
     offset: offset(el),
-    paragraphs: paragraphs(el),
+    paragraphs: written,
     bodyPr: {
       insetsEmu: { l: 0, t: 0, r: 0, b: 0 },
       wrap: 'square',
@@ -380,19 +417,40 @@ export async function writeElements(
   elements: CanvasElement[],
   load: LoadImage,
   notice: ExportNotice[],
+  /** the document's page ids in order, for links from text to a page */
+  pages: string[] = [],
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
     for (const el of top.type === 'group' ? flatten(top) : [top]) {
-      // hidden elements, and picture frames still waiting for a picture, have nothing to show
+      // hidden elements, picture frames still waiting for a picture and empty placeholders
+      // have nothing to show
       if (el.hidden || (el.type === 'image' && !el.src)) continue
+      if (el.type === 'text' && el.placeholder && !el.text) continue
       const slide = opened.deck.slides[index]!
       const name = el.name ?? el.id
       const count = slide.elements.length
-      if (el.type === 'text') text(slide, el)
+      if (el.type === 'text') text(opened, index, el, pages)
       else if (el.type === 'shape') shape(opened, slide, el)
       else if (el.type === 'line') line(slide, el)
-      else if (el.type === 'chart')
+      else if (el.type === 'media') {
+        const bytes = await urlBytes(el.src)
+        const ext = mediaExtension(el.mimeType)
+        const poster = el.poster ? await load(el.poster) : null
+        const added =
+          bytes &&
+          ext &&
+          addMedia(opened, index, {
+            kind: el.kind,
+            bytes,
+            ext,
+            ...(poster ? { poster } : {}),
+            offset: { x: emu(el.x), y: emu(el.y), cx: emu(el.width), cy: emu(el.height) },
+            name,
+          })
+        if (!added) notice.push({ page: index, kind: 'media', element: name })
+      } else if (el.type === 'chart') {
+        const before = new Set(opened.archive.entries.keys())
         addChart(
           opened,
           index,
@@ -403,7 +461,14 @@ export async function writeElements(
             cy: emu(el.height),
           }),
         )
-      else if (el.type === 'table') {
+        // the chart area's fill and text colour go into the new chart part
+        for (const [path, bytes] of opened.archive.entries)
+          if (!before.has(path) && /^ppt\/charts\/chart\d+\.xml$/.test(path))
+            opened.archive.entries.set(
+              path,
+              new TextEncoder().encode(chartAreaXml(new TextDecoder().decode(bytes), el.chart)),
+            )
+      } else if (el.type === 'table') {
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])
       } else if (el.type === 'image') {
@@ -437,7 +502,7 @@ export function writeLinks(
 export function writeTiming(
   opened: OpenedPptx,
   index: number,
-  animated: Array<{ spid: number; animation: ElementAnimation }>,
+  animated: Animated[],
   notice: ExportNotice[],
 ): void {
   setSlideAnimations(
@@ -476,11 +541,16 @@ export async function exportPptx(
 
   for (const [index, page] of doc.pages.entries()) {
     background(opened, opened.deck.slides[index]!, page.background)
-    const written = await writeElements(opened, index, page.elements, load, notice)
-    writeLinks(opened, index, doc, written)
-    const animated = written.flatMap(({ spid, el }) =>
-      el.animation ? [{ spid, animation: el.animation }] : [],
+    const written = await writeElements(
+      opened,
+      index,
+      page.elements,
+      load,
+      notice,
+      doc.pages.map((p) => p.id),
     )
+    writeLinks(opened, index, doc, written)
+    const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
     if (animated.length) writeTiming(opened, index, animated, notice)
     if (page.transition) writeTransition(opened, index, page.transition)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)

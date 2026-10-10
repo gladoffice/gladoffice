@@ -22,6 +22,7 @@ import {
   writeElements,
   writeLinks,
   writeTiming,
+  animatedOf,
   writeTransition,
   type ExportNotice,
   type LoadImage,
@@ -94,11 +95,10 @@ async function writeNewPage(
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
   background(opened, opened.deck.slides[index]!, page.background)
-  const written = await writeElements(opened, index, page.elements, load, notice)
+  const pages = doc.pages.map((p) => p.id)
+  const written = await writeElements(opened, index, page.elements, load, notice, pages)
   writeLinks(opened, index, doc, written)
-  const animated = written.flatMap(({ spid, el }) =>
-    el.animation ? [{ spid, animation: el.animation }] : [],
-  )
+  const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
   if (animated.length) writeTiming(opened, index, animated, notice)
   if (page.transition) writeTransition(opened, index, page.transition)
   if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
@@ -177,7 +177,14 @@ export async function savePptxOnto(
         map[el.id] = mapped!
         if (mapped === 'background' || !decorationsChanged) continue
       }
-      const written = await writeElements(opened, index, [el], load, notice)
+      const written = await writeElements(
+        opened,
+        index,
+        [el],
+        load,
+        notice,
+        doc.pages.map((p) => p.id),
+      )
       writeLinks(opened, index, doc, written)
       for (const w of written) {
         placeAbove(opened, index, w.spid, below)
@@ -194,9 +201,7 @@ export async function savePptxOnto(
     if (replaced || animationsChanged) {
       const animated = page.elements.flatMap((e) => {
         const spids = map[e.id]
-        return e.animation && Array.isArray(spids) && spids[0] != null
-          ? [{ spid: spids[0], animation: e.animation }]
-          : []
+        return Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
       })
       writeTiming(opened, index, animated, notice)
     }

@@ -11,9 +11,11 @@
   import { pagePlacement, deltaToLocal, topLevelAncestorId } from '../../utils/transform'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { importImageFile } from '../../export/images'
-  import type { CanvasElement } from '../../types'
+  import type { CanvasElement, TextElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { setRenderBridge } from './bridge'
+  import { providePrompts } from './prompts'
+  import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu } from './contextMenu'
   import CropOverlay from './CropOverlay.svelte'
@@ -43,7 +45,32 @@
   const page = $derived(editor.page)
   const currentHeight = $derived(pageHeight(editor.doc, page))
 
+  // empty placeholders show their prompt here, except the one being typed into
+  providePrompts((id) => editor.editingTextId !== id)
+
   setRenderBridge({
+    onTextNext: (id) => {
+      // PowerPoint's Ctrl+Enter: the next placeholder down the slide, else a new slide
+      const holders = editor.page.elements
+        .filter((e): e is TextElement => e.type === 'text' && !!e.placeholder && !e.locked)
+        .sort((a, b) => a.y - b.y || a.x - b.x)
+      const at = holders.findIndex((e) => e.id === id)
+      if (at < 0) return false
+      const next = holders[at + 1]
+      editor.stopTextEdit()
+      if (next) {
+        editor.select([next.id])
+        editor.startTextEdit(next.id)
+        return true
+      }
+      editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))
+      const first = editor.page.elements.find((e) => e.type === 'text' && e.placeholder)
+      if (first) {
+        editor.select([first.id])
+        editor.startTextEdit(first.id)
+      }
+      return true
+    },
     get editingTextId() {
       return editor.editingTextId
     },
@@ -410,7 +437,8 @@
     const el = findElement(editor.page, resolveTarget(raw))
     if (!el || el.locked) return
 
-    if (el.type === 'text') editor.startTextEdit(el.id)
+    // a slide number shows the page's number: it is styled, not typed into
+    if (el.type === 'text' && !el.field) editor.startTextEdit(el.id)
     else if (el.type === 'table') {
       // edit the cell under the pointer
       const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
@@ -595,7 +623,12 @@
     style:transform-origin="0 0"
   >
     <div class="oab-page-shell">
-      <PageRenderer {page} width={editor.doc.width} height={currentHeight} />
+      <PageRenderer
+        {page}
+        width={editor.doc.width}
+        height={currentHeight}
+        number={editor.pageIndex + 1}
+      />
     </div>
     {#if page.elements.length === 0}
       <div

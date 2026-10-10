@@ -2,7 +2,9 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { Link2 } from 'lucide'
-  import type { CanvasElement } from '../../types'
+  import type { CanvasElement, TextElement } from '../../types'
+  import { rangeStyle } from '../../text/runs'
+  import { selectedRange, styleText } from './textStyle'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { linkTarget, normalizeLinkUrl } from '../../utils/links'
@@ -14,7 +16,21 @@
   let { els, ids }: { els: CanvasElement[]; ids: string[] } = $props()
 
   const pages = $derived(editor.doc.pages)
-  const link = $derived(els[0].link)
+  // with text selected in a box being edited, the link is the selected text's (schema 3)
+  const range = $derived(selectedRange())
+  const ranged = $derived(range && els[0]?.type === 'text' ? (els[0] as TextElement) : null)
+  const runHref = $derived(
+    ranged && range ? rangeStyle(ranged, range.start, range.end).href : undefined,
+  )
+  const link = $derived<CanvasElement['link']>(
+    ranged
+      ? runHref?.startsWith('page:')
+        ? { page: runHref.slice(5) }
+        : runHref
+          ? { url: runHref }
+          : undefined
+      : els[0].link,
+  )
   const target = $derived(linkTarget({ pages }, link))
   const linkedUrl = $derived(link && 'url' in link ? link.url : '')
   const selectionKey = $derived(ids.join(','))
@@ -28,11 +44,26 @@
     return false
   })
 
-  const setLink = (next: CanvasElement['link']) =>
+  const setLink = (next: CanvasElement['link']) => {
+    if (ranged) {
+      // linked text looks like Office's: blue and underlined
+      styleText(
+        ids,
+        next
+          ? {
+              href: 'page' in next ? `page:${next.page}` : next.url,
+              underline: true,
+              color: '#0563c1',
+            }
+          : { href: '' },
+      )
+      return
+    }
     editor.updateElements(ids, (el) => {
       if (next) el.link = next
       else delete el.link
     })
+  }
 
   const applyUrl = () => {
     const v = normalizeLinkUrl(url)

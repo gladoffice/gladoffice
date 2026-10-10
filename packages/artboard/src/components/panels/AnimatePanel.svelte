@@ -23,6 +23,9 @@
     zoom: 'Zoom',
     wipe: 'Wipe',
     typewriter: 'Typewriter',
+    play: 'Play',
+    pause: 'Pause',
+    stop: 'Stop',
   }
 
   const DEFAULT_DURATION: Record<AnimationEffect, number> = {
@@ -34,6 +37,9 @@
     zoom: 700,
     wipe: 700,
     typewriter: 1200,
+    play: 0,
+    pause: 0,
+    stop: 0,
   }
 
   /** play a timeline on the canvas (the editor's own page view), then settle */
@@ -69,6 +75,12 @@
   }
 
   const ids = $derived(editor.selection)
+  // a video or audio clip can also be played by the show
+  const effects = $derived<AnimationEffect[]>(
+    ids.length && ids.every((id) => findElement(editor.page, id)?.type === 'media')
+      ? [...ANIMATION_EFFECTS, 'play', 'pause', 'stop']
+      : ANIMATION_EFFECTS,
+  )
   const page = $derived(editor.page)
 
   // ── selection: its entrance
@@ -137,7 +149,7 @@
 {#if ids.length}
   <div class="space-y-4 px-3 pb-4 text-xs">
     <div class="grid grid-cols-2 gap-1.5">
-      {#each ANIMATION_EFFECTS as effect (effect)}
+      {#each effects as effect (effect)}
         <button
           type="button"
           aria-pressed={anim?.effect === effect}
@@ -165,16 +177,18 @@
         />
       </div>
       <div class="flex flex-wrap gap-2">
-        <NumberField
-          width={40}
-          label={t('Duration')}
-          suffix="ms"
-          min={100}
-          max={5000}
-          step={100}
-          value={anim.duration}
-          onCommit={(duration) => patch({ duration })}
-        />
+        {#if anim.effect !== 'play' && anim.effect !== 'pause' && anim.effect !== 'stop'}
+          <NumberField
+            width={40}
+            label={t('Duration')}
+            suffix="ms"
+            min={100}
+            max={5000}
+            step={100}
+            value={anim.duration}
+            onCommit={(duration) => patch({ duration })}
+          />
+        {/if}
         <NumberField
           width={40}
           label={t('Delay')}
@@ -318,6 +332,19 @@
             })}
         />
       {/if}
+      <button
+        type="button"
+        data-transition-all
+        class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
+        onclick={() =>
+          editor.mapDocument((d) => {
+            const own = d.pages[editor.pageIndex]?.transition
+            for (const p of d.pages) {
+              if (own) p.transition = { ...own }
+              else delete p.transition
+            }
+          })}>{t('Apply to all pages')}</button
+      >
     </div>
   </div>
 {/if}

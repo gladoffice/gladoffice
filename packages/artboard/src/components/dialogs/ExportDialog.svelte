@@ -120,7 +120,7 @@
       clear ? { ...page, background: 'transparent' } : page,
       doc.width,
       pageHeight(doc, page),
-      { scale: parseInt(scale, 10), format: type },
+      { scale: parseInt(scale, 10), format: type, number: doc.pages.indexOf(page) + 1 },
     )
 
   const pickFormat = (f: Format) => {

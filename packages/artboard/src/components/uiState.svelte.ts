@@ -22,6 +22,8 @@ class UiState {
   presenting = $state(false)
   /** presenter view: notes and the next slide here, the slides in an audience window */
   presenter = $state(false)
+  /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */
+  sorter = $state(false)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 

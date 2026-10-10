@@ -5,7 +5,7 @@ import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'
 import { parseOab, serializeDoc } from '../export/oab'
 import type { ChartElement } from '../types'
-import { changeChartType, createChart, resizeChartData, sampleChart } from './data'
+import { changeChartType, createChart, resizeChartData, sampleChart, switchRowColumn } from './data'
 
 beforeEach(() => editor.loadDoc(createDocument({ width: 1920, height: 1080 })))
 
@@ -68,5 +68,22 @@ describe('oab keeps charts and drops malformed data', () => {
     // an unknown chart type is not a chart: the file is refused, as for any bad element
     raw.pages[0].elements[0].chart = { type: 'gantt', categories: [], series: [] }
     expect(() => parseOab(JSON.stringify(raw))).toThrow()
+  })
+})
+
+describe('switch row and column', () => {
+  it('transposes the data; series colours go with the old series', () => {
+    const data = sampleChart('column')
+    switchRowColumn(data)
+    expect(data.categories).toEqual(['Series 1', 'Series 2', 'Series 3'])
+    expect(data.series.map((s) => s.name)).toEqual([
+      'Category 1',
+      'Category 2',
+      'Category 3',
+      'Category 4',
+    ])
+    expect(data.series[0]!.values).toEqual([4.3, 2.4, 2])
+    switchRowColumn(data)
+    expect(data).toEqual(sampleChart('column'))
   })
 })

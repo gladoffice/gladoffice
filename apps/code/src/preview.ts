@@ -12,16 +12,19 @@ export interface PreviewExtras {
   diagrams?: Diagrams
   /** the alt text of a rendered diagram, in the reader's language */
   diagramLabel?: string
+  /** a table preview of tab-separated text */
+  tsv?: boolean
 }
 import { extensionOf } from './languages'
 
-export type PreviewKind = 'markdown' | 'html' | 'svg'
+export type PreviewKind = 'markdown' | 'html' | 'svg' | 'table'
 
 export function previewKindFor(name: string): PreviewKind | null {
   const extension = extensionOf(name)
   if (extension === 'md' || extension === 'markdown') return 'markdown'
   if (extension === 'html' || extension === 'htm') return 'html'
   if (extension === 'svg') return 'svg'
+  if (extension === 'csv' || extension === 'tsv') return 'table'
   return null
 }
 
@@ -58,13 +61,73 @@ const markdownStyle =
 // YAML (---) or TOML (+++) front matter at the very top is metadata, not text.
 const frontMatter = /^\uFEFF?(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(\r?\n|$)/
 
+/** the most rows a table preview shows (the editor holds the rest) */
+export const TABLE_PREVIEW_ROWS = 2000
+
+/**
+ * Rows of a CSV (commas, or semicolons when the first line has more of them) or TSV
+ * (tabs): quoted fields may hold the delimiter, doubled quotes and line breaks.
+ */
+export function parseDelimited(text: string, tsv = false, limit = Infinity): string[][] {
+  const first = text.slice(0, text.search(/\r?\n|$/))
+  const delimiter = tsv
+    ? '\t'
+    : (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0)
+      ? ';'
+      : ','
+  const rows: string[][] = []
+  let row: string[] = []
+  let field = ''
+  let quoted = false
+  for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length; i++) {
+    const c = text[i]!
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"'
+        i++
+      } else if (c === '"') quoted = false
+      else field += c
+    } else if (c === '"' && field === '') quoted = true
+    else if (c === delimiter) {
+      row.push(field)
+      field = ''
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++
+      row.push(field)
+      rows.push(row)
+      if (rows.length >= limit) return rows
+      row = []
+      field = ''
+    } else field += c
+  }
+  if (field !== '' || row.length) {
+    row.push(field)
+    rows.push(row)
+  }
+  return rows
+}
+
+function tableDocument(text: string, tsv: boolean): string {
+  const rows = parseDelimited(text, tsv, TABLE_PREVIEW_ROWS)
+  const cells = (row: string[], tag: string) =>
+    `<tr>${row.map((c) => `<${tag}>${escapeHtml(c)}</${tag}>`).join('')}</tr>`
+  const [first, ...body] = rows
+  const table = first
+    ? `<table><thead>${cells(first, 'th')}</thead><tbody>${body.map((r) => cells(r, 'td')).join('')}</tbody></table>`
+    : ''
+  const style =
+    '<style>body{font:13px/1.4 system-ui,sans-serif;margin:0;color:#242424;background:#fff}table{border-collapse:collapse}th,td{border:1px solid #d0d0d0;padding:3px 8px;white-space:pre;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#f3f3f3}</style>'
+  return `<!doctype html><html><head>${head}${style}</head><body>${table}</body></html>`
+}
+
 /** A complete document for the preview frame's srcdoc. */
 export function previewDocument(
-  kind: 'markdown' | 'html',
+  kind: 'markdown' | 'html' | 'table',
   text: string,
-  { math, diagrams, diagramLabel = 'Diagram' }: PreviewExtras = {},
+  { math, diagrams, diagramLabel = 'Diagram', tsv = false }: PreviewExtras = {},
 ): string {
   if (kind === 'html') return `<!doctype html>${head}${text}`
+  if (kind === 'table') return tableDocument(text, tsv)
   const parser = math || diagrams ? new Marked() : marked
   if (math) parser.use(math.extension)
   if (diagrams) parser.use(diagramRenderer(diagrams, diagramLabel))
@@ -94,7 +157,8 @@ const textStyle =
  */
 export function printDocument(name: string, text: string, extras?: PreviewExtras): string {
   const kind = previewKindFor(name)
-  if (kind === 'markdown' || kind === 'html') return previewDocument(kind, text, extras)
+  if (kind === 'markdown' || kind === 'html' || kind === 'table')
+    return previewDocument(kind, text, { ...extras, tsv: /\.tsv$/i.test(name) })
   const title = `<title>${escapeHtml(name)}</title>`
   const body =
     kind === 'svg'

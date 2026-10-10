@@ -4,7 +4,7 @@
   import { t } from '../i18n/runtime.svelte'
   import { pageEditors } from '../page-editors'
   import ImportStrip from './ImportStrip.svelte'
-  import MarkdownStrip from './MarkdownStrip.svelte'
+  import EditorChoiceStrip from './EditorChoiceStrip.svelte'
   import { workspace, retryTab, mountInPage, type Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
@@ -43,7 +43,7 @@
   {#if tab.kind === 'slides'}
     <ImportStrip {tab} />
   {/if}
-  <MarkdownStrip {tab} />
+  <EditorChoiceStrip {tab} />
   {#if load}
     <div class="editor-page" data-editor-kind={tab.kind} bind:this={page}></div>
   {:else}

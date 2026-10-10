@@ -4,6 +4,7 @@
  * `mountEditor(container, context)` opens an `.oab` file (or a blank design, or a design
  * made from a template) in the host page and returns an `EditorHandle`.
  */
+import { layoutElements, layoutsOf } from './layouts/layouts'
 import { flushSync, mount, unmount } from 'svelte'
 import './styles.css'
 import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
@@ -43,7 +44,13 @@ export class NeedsCompatibility extends Error {
   }
 }
 
-const isPptx = (file: OfficeFile) => /\.pptx$/i.test(file.name)
+/** PowerPoint files the new Slides opens: a deck, a macro-enabled deck, a show */
+const isPptx = (file: OfficeFile) => /\.(pptx|pptm|ppsx)$/i.test(file.name)
+const PPTX_TYPES: Record<string, string> = {
+  pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+  ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
+}
+const pptxType = (name: string) => PPTX_TYPES[name.split('.').pop()!.toLowerCase()] ?? PPTX_MIME
 
 export type Theme = 'light' | 'dark'
 export type HostCommand = 'save' | 'save-as' | 'open' | 'home'
@@ -101,7 +108,7 @@ async function openDocument(
 ): Promise<{ doc: ArtboardDocument; pptx?: PptxImport }> {
   if (context.file && isPptx(context.file)) {
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
-    const name = context.file.name.replace(/\.pptx$/i, '')
+    const name = context.file.name.replace(/\.(pptx|pptm|ppsx)$/i, '')
     const pptx = await context.fromPptx(context.file.bytes, name)
     if (pptx.report.compat.length && context.slidesMode !== 'new')
       throw new NeedsCompatibility(pptx.report.compat)
@@ -121,6 +128,14 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
   if (blank.kind) doc.kind = blank.kind
+  // a new presentation starts on a Title Slide, as PowerPoint's does
+  if (blank.kind === 'deck') {
+    const title = layoutsOf(doc).find((l) => l.id === 'title-slide')
+    if (title) {
+      doc.pages[0]!.elements = layoutElements(title)
+      doc.pages[0]!.layout = title.id
+    }
+  }
   return doc
 }
 
@@ -215,7 +230,8 @@ export async function mountEditor(
       if (source) {
         const bytes = await source.save(plain(editor.doc))
         editor.markSaved()
-        return { id: fileId, name: fileName!, bytes, mimeType: PPTX_MIME, lastModified: Date.now() }
+        const name = fileName!
+        return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
       const bytes = new TextEncoder().encode(serializeDoc(editor.doc))
       editor.markSaved()

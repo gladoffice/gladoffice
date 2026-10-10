@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { safeLinkUrl } from '../utils/links'
 import type { ParagraphProps, TextElement, TextParagraph, TextRun, TextRunStyle } from '../types'
 
 /**
@@ -17,6 +18,8 @@ export const RUN_STYLE_KEYS = [
   'strike',
   'color',
   'letterSpacing',
+  'baseline',
+  'href',
 ] as const satisfies readonly (keyof TextRunStyle)[]
 
 export type RunStyleKey = (typeof RUN_STYLE_KEYS)[number]
@@ -44,6 +47,9 @@ export function baseStyle(el: TextElement): ResolvedRunStyle {
     strike: el.strike,
     color: el.color,
     letterSpacing: el.letterSpacing,
+    baseline: el.baseline ?? 'none',
+    // links belong to runs; a box's own link is its element link
+    href: '',
   }
 }
 
@@ -363,6 +369,12 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
       return typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 1000 ? v : undefined
     case 'letterSpacing':
       return typeof v === 'number' && Number.isFinite(v) ? v : undefined
+    case 'baseline':
+      return v === 'super' || v === 'sub' || v === 'none' ? v : undefined
+    case 'href':
+      return typeof v === 'string' && (/^page:[\w-]+$/.test(v) || safeLinkUrl(v) === v)
+        ? v
+        : undefined
     default:
       return typeof v === 'boolean' ? v : undefined
   }
@@ -396,4 +408,13 @@ export function sanitizeParagraphs(el: TextElement): void {
   }
   if (paragraphsText(paragraphs) !== el.text) return fail()
   setParagraphs(el, paragraphs)
+}
+
+/** a run link as the page reads it: `data-link-page` or `data-link-url` (present, HTML) */
+export function runLinkAttrs(el: TextElement, run: TextRunStyle): { page?: string; url?: string } {
+  const href = resolveStyle(el, run).href
+  if (!href) return {}
+  if (href.startsWith('page:')) return { page: href.slice(5) }
+  const url = safeLinkUrl(href)
+  return url ? { url } : {}
 }

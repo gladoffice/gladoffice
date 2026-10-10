@@ -10,6 +10,8 @@
     Plus,
     RemoveFormatting,
     Strikethrough,
+    Subscript,
+    Superscript,
     TextAlignCenter,
     TextAlignEnd,
     TextAlignJustify,
@@ -137,6 +139,20 @@
   onclick={() => toggleText(ids, tx, 'strike')}
 >
   <Icon icon={Strikethrough} size={15} />
+</IconBtn>
+<IconBtn
+  label={t('Superscript')}
+  active={shown.baseline === 'super'}
+  onclick={() => toggleText(ids, tx, 'superscript')}
+>
+  <Icon icon={Superscript} size={15} />
+</IconBtn>
+<IconBtn
+  label={t('Subscript')}
+  active={shown.baseline === 'sub'}
+  onclick={() => toggleText(ids, tx, 'subscript')}
+>
+  <Icon icon={Subscript} size={15} />
 </IconBtn>
 {#if hasRuns}
   <IconBtn label={t('Clear formatting')} onclick={() => clearFormatting(ids)}>

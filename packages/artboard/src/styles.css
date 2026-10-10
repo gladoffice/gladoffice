@@ -533,6 +533,9 @@
 .gladoffice-artboard .max-h-56 {
     max-height: calc(var(--spacing) * 56);
   }
+.gladoffice-artboard .max-h-80 {
+    max-height: calc(var(--spacing) * 80);
+  }
 .gladoffice-artboard .max-h-\[60vh\] {
     max-height: 60vh;
   }
@@ -592,6 +595,9 @@
   }
 .gladoffice-artboard .w-16 {
     width: calc(var(--spacing) * 16);
+  }
+.gladoffice-artboard .w-20 {
+    width: calc(var(--spacing) * 20);
   }
 .gladoffice-artboard .w-44 {
     width: calc(var(--spacing) * 44);
@@ -1136,6 +1142,12 @@
     --tw-gradient-to: transparent;
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+.gladoffice-artboard .fill-ink-100 {
+    fill: var(--color-ink-100);
+  }
+.gladoffice-artboard .stroke-ink-300 {
+    stroke: var(--color-ink-300);
+  }
 .gladoffice-artboard .object-cover {
     object-fit: cover;
   }
@@ -1240,6 +1252,9 @@
   }
 .gladoffice-artboard .pb-2 {
     padding-bottom: calc(var(--spacing) * 2);
+  }
+.gladoffice-artboard .pb-3 {
+    padding-bottom: calc(var(--spacing) * 3);
   }
 .gladoffice-artboard .pb-4 {
     padding-bottom: calc(var(--spacing) * 4);
@@ -1516,6 +1531,9 @@
   }
 .gladoffice-artboard .ring-brand-500 {
     --tw-ring-color: var(--color-brand-500);
+  }
+.gladoffice-artboard .ring-ink-100 {
+    --tw-ring-color: var(--color-ink-100);
   }
 .gladoffice-artboard .ring-ink-200 {
     --tw-ring-color: var(--color-ink-200);
@@ -2108,6 +2126,47 @@
 .gladoffice-artboard .oab-handle:hover {
   transform: scale(1.18);
   background: var(--ab-accent-tint);
+}
+
+.gladoffice-artboard .oab-media-icon {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--color-ink-100);
+  color: var(--color-ink-600);
+}
+
+.gladoffice-artboard .oab-media-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink-900) 60%, transparent);
+  color: var(--ab-on-dark);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.gladoffice-artboard .oab-media-play:hover {
+  background: var(--ab-accent);
+}
+
+.gladoffice-artboard .oab-chart-preview {
+  width: 100%;
+}
+
+.gladoffice-artboard .oab-chart-preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .gladoffice-artboard .oab-track-border {

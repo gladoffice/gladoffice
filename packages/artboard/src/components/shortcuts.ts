@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { tick } from 'svelte'
 import { editor } from '../store/editorStore.svelte'
+import { cellId } from '../utils/table'
 import { createLine, createShape, createText } from '../utils/factory'
 import type { EditorConfig } from './config'
 import {
@@ -203,6 +205,33 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
         { transient: true },
       )
       return
+    }
+
+    // ── a selected text box or table, as PowerPoint: Enter or F2 edits it, and typing
+    // replaces a text box's text
+    const only = editor.selection.length === 1 ? editor.selectedElements[0] : undefined
+    if (only && !only.locked && ((only.type === 'text' && !only.field) || only.type === 'table')) {
+      const target =
+        only.type === 'text'
+          ? only.id
+          : cellId(
+              only.id,
+              editor.tableCell?.tableId === only.id ? editor.tableCell.row : 0,
+              editor.tableCell?.tableId === only.id ? editor.tableCell.col : 0,
+            )
+      if (!mod && !e.altKey && (e.key === 'Enter' || e.key === 'F2')) {
+        e.preventDefault()
+        editor.startTextEdit(target)
+        return
+      }
+      if (only.type === 'text' && !mod && !e.altKey && e.key.length === 1) {
+        e.preventDefault()
+        const typed = e.key
+        editor.startTextEdit(target)
+        // the edit box selects all its text as it opens: the key replaces it
+        void tick().then(() => document.execCommand('insertText', false, typed))
+        return
+      }
     }
 
     // ── quick insert (Canva muscle memory): lands on the visible part of the

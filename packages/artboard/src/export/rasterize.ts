@@ -22,6 +22,8 @@ export interface RasterizeOptions {
   format?: 'png' | 'jpeg'
   /** flatten onto this color (jpeg always gets a solid background) */
   background?: string
+  /** the page's number, for slide number fields */
+  number?: number
 }
 
 function captureOptions(opts: RasterizeOptions): Options {
@@ -41,6 +43,7 @@ async function withRenderedPage<T>(
   width: number,
   height: number,
   capture: (node: HTMLElement) => Promise<T>,
+  number?: number,
 ): Promise<T> {
   const container = document.createElement('div')
   // the editor's stylesheet applies inside its root class only
@@ -49,7 +52,7 @@ async function withRenderedPage<T>(
   container.style.left = '-100000px'
   container.style.top = '0'
   document.body.appendChild(container)
-  const app = mount(PageRenderer, { target: container, props: { page, width, height } })
+  const app = mount(PageRenderer, { target: container, props: { page, width, height, number } })
 
   try {
     // render (and start font loading) synchronously so the DOM exists before we wait on it
@@ -89,7 +92,13 @@ export async function rasterizePage(
   opts: RasterizeOptions = {},
 ): Promise<Blob> {
   const { domToBlob } = await screenshot()
-  return withRenderedPage(page, width, height, (node) => domToBlob(node, captureOptions(opts)))
+  return withRenderedPage(
+    page,
+    width,
+    height,
+    (node) => domToBlob(node, captureOptions(opts)),
+    opts.number,
+  )
 }
 
 /** Rasterize one page to a data URL (used by PDF export). */
@@ -100,5 +109,11 @@ export async function rasterizePageToDataUrl(
   opts: RasterizeOptions = {},
 ): Promise<string> {
   const { domToDataUrl } = await screenshot()
-  return withRenderedPage(page, width, height, (node) => domToDataUrl(node, captureOptions(opts)))
+  return withRenderedPage(
+    page,
+    width,
+    height,
+    (node) => domToDataUrl(node, captureOptions(opts)),
+    opts.number,
+  )
 }

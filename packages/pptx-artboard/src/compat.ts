@@ -5,12 +5,27 @@ import {
   animClassOf,
   getSlideAnimations,
   getSlideTransition,
+  elementSpid,
+  isMediaEffect,
   type OpenedPptx,
+  type Slide,
+  type SlideAnimation,
   type SlideElement,
   type TableElement,
   type TextBody,
 } from '@gladoffice/pptx-engine'
+import { MEDIA_TYPES } from '@gladoffice/artboard/model'
 import { chartRepresentable } from './chart'
+
+/** a play, pause or stop command on a clip that imports as a media element */
+function playsClip(slide: Slide, a: SlideAnimation): boolean {
+  if (!isMediaEffect(a.effect) || a.presetXml) return false
+  const target = slide.elements.find((e) => elementSpid(e) === a.spid)
+  return target?.type === 'picture' && !!target.media && playable(target.media)
+}
+
+const playable = (m: { target?: string; external?: boolean }) =>
+  !m.external && !!m.target && !!MEDIA_TYPES[m.target.split('.').pop()!.toLowerCase()]
 
 export type CompatCode =
   | 'chart'
@@ -55,7 +70,8 @@ function elementCode(el: SlideElement): CompatCode | null {
       if (el.kind === 'table') return 'complex-table'
       return el.noChip ? null : 'unknown-object'
     case 'picture':
-      return el.media ? 'media' : null
+      // embedded clips the browser plays import as media elements; linked ones cannot
+      return el.media && !playable(el.media) ? 'media' : null
     case 'table':
       return complexTable(el) ? 'complex-table' : null
     case 'text':
@@ -88,7 +104,8 @@ export function compatReasons(opened: OpenedPptx): CompatReason[] {
     if (
       getSlideAnimations(slide).some(
         (a) =>
-          animClassOf(a.effect) !== 'entrance' ||
+          // playing an embedded clip the browser plays is a Play animation
+          (animClassOf(a.effect) !== 'entrance' && !playsClip(slide, a)) ||
           a.presetXml ||
           a.paragraph != null ||
           a.effect === 'motionPath',

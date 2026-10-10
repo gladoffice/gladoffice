@@ -98,6 +98,13 @@ LibreOffice do.
 
 - **OOXML family:** the same packages with another content type (macros are kept as
   they are and never run). Each editor's engine reads and writes them directly.
+  - Done (2026-10-10): pptm and ppsx open in the new Slides and save as themselves
+    (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
+  - Templates (potx, xltx, xltm; dotx and dotm with Docs) open as new documents, as
+    Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
+    content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
+    the first save asks where. Acceptance: `templates open as new documents`, `a pptm
+keeps its macros and its type when edited`, `a potx opens as a new presentation`.
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a worker only when such a file is opened or saved. It turns doc, ppt, xls,
   odt, odp, ods and rtf into OOXML for the editors and back on Save As, and lists what

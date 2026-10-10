@@ -29,7 +29,7 @@ export function renderPageMarkup(
   const host = document.createElement('div')
   const app = mount(PageRenderer, {
     target: host,
-    props: { page, width: doc.width, height: pageHeight(doc, page) },
+    props: { page, width: doc.width, height: pageHeight(doc, page), number: pageIndex + 1 },
   })
   flushSync()
   const tpl = document.createElement('template')

@@ -22,6 +22,15 @@ test('a chart is inserted, edited and saved as pptx', async ({ page }, testInfo)
   // drawn by the PowerPoint chart layout, with the sample data
   await expect(chart.locator('[data-chart] svg')).toBeVisible()
   await expect(chart.locator('[data-chart] svg')).toContainText('Category 1')
+  // labels at the chart's text size, visible
+  expect(
+    Number(await chart.locator('[data-chart] svg text').first().getAttribute('font-size')),
+  ).toBeGreaterThan(10)
+
+  // a chart style from the gallery: a dark one
+  await frame.getByRole('button', { name: 'Chart styles', exact: true }).click()
+  await frame.locator('[data-chart-styles] [data-chart-style="5"]').click()
+  await expect(chart.locator('[data-chart] svg rect').first()).toHaveAttribute('fill', /#404040/i)
 
   // change the type
   await frame.getByRole('button', { name: 'Chart type', exact: true }).click()

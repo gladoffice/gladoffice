@@ -2,15 +2,18 @@
 // Editable charts (docs/spec/editors.md, Charts).
 import { describe, expect, it } from 'vitest'
 import {
+  applyChartStyle,
   createChart,
   createDocument,
   sampleChart,
   type ChartElement,
 } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { openPptx, parseChartExXml } from '@gladoffice/pptx-engine'
+import { buildChartNode, HeuristicMetrics } from '@gladoffice/pptx-render'
+import { chartSvg } from '../src/chart-svg'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx } from '../src/index'
-import { chartModel, chartToSvg } from '../src/chart'
+import { chartModel, chartRepresentable, chartToSvg } from '../src/chart'
 
 describe('a chart element draws through the PowerPoint chart layout', () => {
   it('a column chart has its bars, labels, legend and gridlines', () => {
@@ -30,6 +33,9 @@ describe('a chart element draws through the PowerPoint chart layout', () => {
     for (const text of ['Quarterly sales', 'Category 1', 'Series 3']) expect(svg).toContain(text)
     // the office palette's first colour
     expect(svg.toLowerCase()).toContain('#4472c4')
+    // labels at the chart's text size (10 pt = 20 px), not shrunk away
+    const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1]))
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(18)
   })
 
   it('a doughnut draws one wedge per category with a hole', () => {
@@ -94,5 +100,86 @@ describe('pptx charts import and export as charts', () => {
     expect(c!.chart.series[1]!.color).toBe('#00aa00')
     expect(d!.chart.type).toBe('doughnut')
     expect(d!.chart.series[0]!.pointColors?.[0]).toBe('#ff0000')
+  })
+})
+
+describe('combo and 3-D charts', () => {
+  it('a combo puts its last series on a secondary line; 3-D columns and pies come back', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Charts' })
+    const combo = createChart({ type: 'combo', x: 0, y: 0, width: 900, height: 500 })
+    const column3D = createChart({ type: 'column', x: 960, y: 0, width: 900, height: 500 })
+    column3D.chart.threeD = true
+    const pie3D = createChart({ type: 'pie', x: 0, y: 540, width: 600, height: 500 })
+    pie3D.chart.threeD = true
+    doc.pages[0]!.elements.push(combo, column3D, pie3D)
+
+    const model = chartModel(combo.chart)
+    expect(model.series.at(-1)).toMatchObject({ plotKind: 'line', secondaryAxis: true })
+    expect(model.valAxis2).toBeDefined()
+    expect(chartModel(column3D.chart)).toMatchObject({ pseudo3D: true, barDir: 'col' })
+    expect(chartToSvg(combo.chart, 900, 500)).toContain('<polyline')
+
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.compat).toEqual([])
+    const [c, b, p] = back.pages[0]!.elements as ChartElement[]
+    expect(c!.chart.type).toBe('combo')
+    expect(c!.chart.series).toHaveLength(3)
+    expect(b!.chart).toMatchObject({ type: 'column', threeD: true })
+    expect(p!.chart).toMatchObject({ type: 'pie', threeD: true })
+  })
+})
+
+describe('chartex charts draw through the same layout', () => {
+  const funnel = `<?xml version="1.0"?><cx:chartSpace xmlns:cx="cx" xmlns:a="a" xmlns:r="r">
+<cx:chartData><cx:data id="0">
+<cx:strDim type="cat"><cx:f>S!A</cx:f><cx:lvl ptCount="3"><cx:pt idx="0">Leads</cx:pt><cx:pt idx="1">Calls</cx:pt><cx:pt idx="2">Deals</cx:pt></cx:lvl></cx:strDim>
+<cx:numDim type="val"><cx:f>S!B</cx:f><cx:lvl ptCount="3"><cx:pt idx="0">200</cx:pt><cx:pt idx="1">100</cx:pt><cx:pt idx="2">50</cx:pt></cx:lvl></cx:numDim>
+</cx:data></cx:chartData>
+<cx:chart><cx:plotArea><cx:plotAreaRegion><cx:series layoutId="funnel"><cx:dataId val="0"/></cx:series></cx:plotAreaRegion>
+<cx:axis id="1"><cx:catScaling gapWidth="0.06"/></cx:axis></cx:plotArea></cx:chart></cx:chartSpace>`
+
+  it('a funnel is drawn with its bars and labels (as a picture: not editable)', () => {
+    const model = parseChartExXml(funnel)!
+    expect(chartRepresentable(model)).toBe(false)
+    const box = {
+      x: 0,
+      y: 0,
+      w: 600,
+      h: 400,
+      rotationDeg: 0,
+      flipH: false,
+      flipV: false,
+      centerX: 300,
+      centerY: 200,
+    }
+    const node = buildChartNode(
+      'c',
+      'c',
+      model,
+      box,
+      { widthPx: 600, heightPx: 400, scale: 1 / 6350 },
+      new HeuristicMetrics(),
+    )!
+    const svg = chartSvg(node)
+    expect(svg).toContain('Calls')
+    expect((svg.match(/<(rect|path|polygon)/g) ?? []).length).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('chart styles', () => {
+  it('a dark style keeps its background and text colour through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Styles' })
+    const chart = createChart({ type: 'column' })
+    applyChartStyle(chart.chart, 5)
+    expect(chart.chart).toMatchObject({ background: '#404040', color: '#ffffff', style: 5 })
+    expect(chart.chart.gridlines).toBeUndefined()
+    doc.pages[0]!.elements.push(chart)
+    expect(chartToSvg(chart.chart, 960, 540).toLowerCase()).toContain('#404040')
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as ChartElement
+    expect(back.chart).toMatchObject({ background: '#404040', color: '#ffffff' })
   })
 })

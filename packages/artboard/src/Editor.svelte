@@ -20,6 +20,7 @@
   import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
+  import SlideSorter from './components/canvas/SlideSorter.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
@@ -76,7 +77,7 @@
       {#if deck && !narrow.current}<PagesBar vertical />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         <div class="min-h-0 flex-1">
-          <CanvasViewport />
+          {#if deck && ui.sorter}<SlideSorter />{:else}<CanvasViewport />{/if}
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}

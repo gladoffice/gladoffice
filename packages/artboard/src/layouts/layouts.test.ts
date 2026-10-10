@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+// Layouts and placeholders (docs/spec/editors.md).
+import { describe, expect, it } from 'vitest'
+import { createPage, createText } from '../utils/factory'
+import type { TextElement } from '../types'
+import { applyLayout, builtinLayouts, layoutElements, nextLayout } from './layouts'
+
+describe('built-in layouts scale to the page', () => {
+  it("PowerPoint's set, in its positions, on a 1920 × 1080 page", () => {
+    const layouts = builtinLayouts(1920, 1080)
+    expect(layouts.map((l) => l.id)).toEqual([
+      'title-slide',
+      'title-content',
+      'section-header',
+      'two-content',
+      'comparison',
+      'title-only',
+      'blank',
+    ])
+    const title = layouts[1]!.placeholders[0]!
+    expect(title).toMatchObject({ role: 'title', x: 132, y: 58, width: 1656, fontSize: 88 })
+    // a 4:3 deck keeps the proportions
+    expect(builtinLayouts(1024, 768)[1]!.placeholders[0]!.width).toBe(883)
+  })
+})
+
+describe('change layout moves placeholders by role', () => {
+  it('keeps text and other elements; adds missing placeholders', () => {
+    const layouts = builtinLayouts(1920, 1080)
+    const page = createPage()
+    page.elements = layoutElements(layouts[1]!)
+    ;(page.elements[0] as TextElement).text = 'Quarterly review'
+    const logo = createText({ text: 'logo', x: 10, y: 10 })
+    page.elements.push(logo)
+    applyLayout(page, layouts[3]!)
+    expect(page.layout).toBe('two-content')
+    const roles = page.elements.map((e) => (e as TextElement).placeholder ?? 'none')
+    expect(roles).toEqual(['title', 'body', 'none', 'body2'])
+    expect((page.elements[0] as TextElement).text).toBe('Quarterly review')
+    expect(page.elements[1]).toMatchObject({ width: layouts[3]!.placeholders[1]!.width })
+    expect(page.elements[2]).toBe(logo)
+  })
+
+  it('a slide after a title slide is Title and Content; otherwise the same layout', () => {
+    const layouts = builtinLayouts(1920, 1080)
+    expect(nextLayout(layouts, 'title-slide').id).toBe('title-content')
+    expect(nextLayout(layouts, 'two-content').id).toBe('two-content')
+    expect(nextLayout(layouts, undefined).id).toBe('title-content')
+  })
+})

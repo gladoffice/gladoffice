@@ -435,7 +435,9 @@ the PowerPoint renderer, so a chart looks the same in the editor, in exports and
 round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
 
 - **Model** (`ChartElement.chart`): `type` (column, bar, line, area, pie, doughnut,
-  scatter, radar), `grouping` for column and bar (clustered, stacked, percent),
+  scatter, radar, combo: clustered columns with the last series as a line on a secondary
+  axis), `grouping` for column and bar (clustered, stacked, percent), `threeD` for
+  clustered columns and bars and for pies,
   `categories`, `series` (`{ name, values, color?, pointColors? }`, `null` for a blank
   value), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
   `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
@@ -448,6 +450,10 @@ round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
   - The chart toolbar: Change chart type, Edit data, chart elements (title, axis titles,
     legend position, data labels, gridlines), colours (palette; a series' or a point's
     own colour in Edit data).
+  - Chart styles: nine presets, previewed with the chart's own data; each sets the
+    chart area's fill and text colour (`background`, `color`), gridlines, data labels and
+    legend (`style` remembers which). PPTX: `c:spPr` and `c:txPr` of the chart space,
+    both ways.
   - Edit data: a grid of categories by series; add and remove rows and columns, rename
     series and categories, type numbers (blank for none). Changes are one undo step.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so
@@ -468,23 +474,87 @@ A `media` element plays a video or an audio clip embedded in the document.
 
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
-  speaker icon when there is none), `loop`, `autoplay` (starts with its slide in a
-  show), `volume` (0 to 1).
+  speaker icon when there is none), `loop`, `volume` (0 to 1). When it plays in a show
+  is an animation: Play, Pause and Stop are effects of media elements in the Animate
+  panel, with the page or on click (PowerPoint's media animations); the media toolbar's
+  "Start automatically in a show" sets a Play with the page.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
   wav, ogg). The element shows its poster with a play button: clicking the button plays it
   in place with the browser's controls; clicking elsewhere selects it. The media
   toolbar: play, loop, start automatically, volume, and set the poster from the current
   frame (video).
-- **Show and present:** media plays in the show with the browser's controls; `autoplay`
-  starts it when its slide appears, and it stops when the slide changes.
+- **Show and present:** media plays in the show with the browser's controls and its Play,
+  Pause and Stop animations; it stops when the slide changes.
 - **PPTX:** export embeds the media and its poster (`addMedia`); import turns an embedded
   `a:videoFile`/`a:audioFile` picture into a media element (bytes from the package,
-  poster from the picture). A linked (external) media file stays a picture and keeps the
-  `media` compatibility-mode reason. Media animations (Play, Pause, Stop) are a later
-  step.
+  poster from the picture); Play, Pause and Stop animations are PowerPoint's media
+  commands (`playFrom(0.0)`, `togglePause`, `stop`) both ways. A linked (external) media
+  file stays a picture and keeps the `media` compatibility-mode reason.
 - **Acceptance:** `media elements keep their bytes and options in oab`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
 saved as pptx`.
+
+### Editing additions (new Slides P2, 2026-10-10)
+
+- **Superscript and subscript:** a run's `baseline` (`super`, `sub`; schema 3), drawn at
+  two thirds of the size, raised or lowered (`text/dom.ts`, `export/svg.ts`). The text
+  toolbar toggles them; while typing, Ctrl/⌘+Shift+= and Ctrl/⌘+= (PowerPoint's keys).
+  PPTX: `baseline` 30 % and −25 % both ways.
+- **Slide number:** a text box with `field: 'slide-number'` shows the number of the page
+  it is drawn on (canvas, thumbnails, show, presenter, every export). Text › Slide number
+  adds one at the bottom right; it is styled, not typed into. PPTX: a run of
+  `<a:fld type="slidenum">` with the number as its cached text; a box holding only that
+  field imports as one.
+- **Links on text:** a run's `href` (`page:<page id>` or a safe web address; schema 3).
+  With text selected while editing, the Link popover links that text, in Office's blue
+  and underlined; otherwise the whole element as before. Run links follow in the show
+  and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
+  (a slide jump or an external address) both ways; a box linked as a whole keeps an
+  element link.
+- **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
+  with a text box selected replaces its text, as in PowerPoint.
+- **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
+  box, fill, line and text.
+- **Transitions:** Apply to all pages copies the page's transition to every page.
+- **Charts:** Switch Row/Column swaps categories and series.
+- **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes
+Enter to edit, and superscript from the toolbar`, `a slide number shows each slide's
+number`, `Change Shape keeps the shape and swaps its outline`, `switch row and column`, `links on text runs`.
+
+### Layouts and placeholders (new Slides P2)
+
+- **Model (schema 3):** `ArtboardDocument.layouts` (`{ id, name, placeholders }`, each
+  placeholder a `role` — title, subtitle, body, body2, heading, heading2 — with its box
+  and text size), `Page.layout` (a layout id) and `TextElement.placeholder` (its role).
+  A deck without `layouts` uses the built-in set, PowerPoint's: Title Slide, Title and
+  Content, Section Header, Two Content, Comparison, Title Only, Blank
+  (`layouts/layouts.ts`, scaled to the page).
+- **New slide with a layout:** the New slide button's menu shows the deck's layouts; the
+  new page gets the layout's placeholders, empty.
+- **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to
+  the new layout's box for that role, adds the ones missing (empty) and leaves every
+  other element where it is.
+- **Prompts:** an empty placeholder shows its prompt ("Click to add title") in grey on the
+  canvas only; thumbnails, the show and every export leave it out. Ctrl/⌘+Enter while
+  editing moves to the next placeholder; after the last one it adds a slide with the same
+  layout (Title and Content after a title slide).
+- **PPTX:** import keeps the deck's layouts (from `slideLayoutN.xml`, their placeholders)
+  and each slide's layout, and marks imported placeholder text boxes with their role.
+- **Acceptance:** `built-in layouts scale to the page`, `change layout moves placeholders
+by role`, `pptx layouts and placeholder roles import`, `a slide is added with a layout
+and its prompts show on the canvas only`.
+
+### Slides rail and views (new Slides P2)
+
+- **Cut, copy and paste slides:** the rail's right-click menu (Cut, Copy, Paste, Paste as
+  picture, Duplicate, Hide or Show, Delete) and Ctrl/⌘+C, X, V with the rail focused. A
+  copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
+  pastes into another deck, scaled to that deck's size with new ids (Keep Source
+  Formatting); Paste as picture puts the slide's image on the current slide.
+- **Slide Sorter:** the status bar switches the canvas to a grid of every slide; drag to
+  reorder, double-click or Enter to edit one; hidden slides are dimmed and marked.
+- **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
+slides`.
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 
@@ -558,14 +628,19 @@ Two fields PowerPoint decks need most, both optional and absent by default
 
 ## Code & Text
 
-- **Markdown editor choice (shell):** `.md` and `.markdown` open in the first editor of
-  `markdownEditors` (`apps/web/src/file-kind.ts`): Code & Text, which edits the source.
-  Docs joins the list with phase 6b for WYSIWYG editing. With two editors, a strip
-  above a Markdown tab names the current one and reopens the file in the other in the
-  same place (asking about unsaved changes first); the choice is remembered in
-  `localStorage['gladoffice-markdown-editor']` for the next Markdown file. Acceptance:
+- **Editor choice (shell):** a format two editors open goes to the first editor of its
+  list in `apps/web/src/file-kind.ts` (`editorChoices`):
+  - `.md`, `.markdown` (`markdownEditors`): Code & Text, which edits the source; Docs joins
+    the list with phase 6b for WYSIWYG editing.
+  - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
+    preview).
+
+  With two editors, a strip above the tab names the current one and reopens the file in
+  the other in the same place (asking about unsaved changes first); the choice is
+  remembered per format in `localStorage['gladoffice-<format>-editor']`. Acceptance:
   `Markdown opens in the chosen editor`, `a Markdown tab switches between source and
-document editing`.
+document editing`, `a CSV opens in Sheets and switches to text with a table preview`.
+
 - **Editor:** CodeMirror 6, with syntax modes for common languages, search, line
   numbers, soft wrap and the theme tokens.
 - **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
@@ -574,7 +649,9 @@ document editing`.
   picker for files whose name does not tell. Saving under a new name (Untitled.txt →
   notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
   encoding with its byte-order mark, and LF or CRLF.
-- **Preview:** Markdown, HTML and SVG get a split preview, which can be turned off.
+- **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.
+  CSV and TSV show a table (the first 2,000 rows; the first row as the header; quoted
+  fields, semicolon CSV).
   Previews run in a sandboxed iframe with scripts disabled and a CSP that blocks every
   load except our own fonts. SVG is sanitised before display. Markdown front matter is
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,

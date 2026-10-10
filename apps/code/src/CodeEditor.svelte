@@ -392,7 +392,10 @@
           <iframe
             title={t('previewOf', { name })}
             sandbox="allow-same-origin"
-            srcdoc={previewDocument(previewKind, previewText, extras)}
+            srcdoc={previewDocument(previewKind, previewText, {
+              ...extras,
+              tsv: /\.tsv$/i.test(name),
+            })}
           ></iframe>
         {/if}
       </div>
