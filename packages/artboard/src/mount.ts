@@ -20,7 +20,7 @@ import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate } from './utils/factory'
 import { inlineTemplateImages } from './utils/inlineImages'
-import { createArtboardAgentSurface } from './agent/surface'
+import { createLazyArtboardAgentSurface } from './agent/lazy'
 
 /** Media type of `.oab` files (a JSON snapshot of the design). */
 export const OAB_MIME = 'application/vnd.gladoffice.oab+json'
@@ -210,7 +210,7 @@ export async function mountEditor(
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId
-    ? createArtboardAgentSurface({ sessionId: context.agentSessionId })
+    ? createLazyArtboardAgentSurface(context.agentSessionId)
     : undefined
   let disposed = false
   const dispose = () => {
