@@ -274,7 +274,7 @@ it('MTX validates uncompressed auxiliary fallbacks and malformed compressed reco
   const malformedTables: Record<string, Uint8Array>[] = [
     { hdmx: hdmx.subarray(0, hdmx.length - 1) },
     { VDMX: vdmx.subarray(0, vdmx.length - 1) },
-    { 'cvt ': Uint8Array.of(0, 1, 248, 255) },
+    { 'cvt ': Uint8Array.of(0, 1, 248) },
     { hdmx: Uint8Array.of(0, 0, 0, 1, 255, 255, 255, 252) },
     { VDMX: new FontBytes().word(1, 1, 1).byte(0, 1, 1, 1).word(12, 1, 0, 0).byte(255).finish() },
   ]
@@ -372,4 +372,11 @@ it('MTX reads compact integer markers and rejects truncated values', () => {
     expect(() => new MtxReader(Uint8Array.from(bytes)).ushort255()).toThrow()
     expect(() => new MtxReader(Uint8Array.from(bytes)).short255()).toThrow()
   }
+})
+
+it('MTX accepts full-byte cvt deltas across overlapping compact ranges', () => {
+  const cvt = new FontBytes().word(3).byte(248, 255, 239, 255, 255, 255).finish()
+  const output = decodeMtx(mtx(ctf([new FontBytes().word(0).finish()], { 'cvt ': cvt })))!
+  expect(output).not.toBeNull()
+  expect(table(output, 'cvt ')).toEqual(new FontBytes().word(493, 238, 2397).finish())
 })

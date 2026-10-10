@@ -218,7 +218,6 @@ function decodeCvt(bytes: Uint8Array): Uint8Array {
     else if (code === 238) delta = input.i16()
     else {
       const low = input.u8()
-      requireMtx(low < 238)
       delta = code >= 248 ? 238 * (code - 247) + low : -(238 * (code - 239) + low)
     }
     value = (value + delta) & 0xffff
