@@ -3174,15 +3174,17 @@ th.cell-rev-del {
 
 .nav-tabs {
   display: flex;
+  /* a narrow pane moves a long label (German "Ergebnisse") to a second row */
+  flex-wrap: wrap;
   margin: 6px 10px 0;
   border-bottom: 1px solid var(--border);
 }
 
 .nav-tab {
-  flex: 1;
+  flex: 1 0 auto;
   border: none;
   background: none;
-  padding: 5px 0 6px;
+  padding: 5px 4px 6px;
   font-size: 12px;
   color: var(--text-dim);
   cursor: pointer;
