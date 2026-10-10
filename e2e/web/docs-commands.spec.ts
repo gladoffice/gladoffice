@@ -112,7 +112,9 @@ test.describe('during document hydration', () => {
   })
 })
 
-test('Docs print shortcut and preview PDF export reach browser printing', async ({ page }) => {
+test('Docs print shortcut reaches browser printing from the editor and the page preview', async ({
+  page,
+}) => {
   const frame = await openDocument(page, true)
   await frame.locator('body').evaluate(() => {
     window.print = () => {
@@ -173,7 +175,9 @@ test('Docs print shortcut and preview PDF export reach browser printing', async 
   await expect(dialog).toHaveCount(0)
   await frame.getByText('View', { exact: true }).first().click()
   await frame.getByRole('button', { name: 'Page Preview', exact: true }).click()
-  await frame.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  await expect(frame.locator('.pagination-preview .pv-page')).toHaveCount(2)
+  // the preview's Export PDF writes a PDF (docs-print.spec.ts); Print stays on the shortcut
+  await page.keyboard.press('Control+p')
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Next page', exact: true }).click()
   await dialog.getByLabel('Current page', { exact: true }).check()
@@ -184,7 +188,7 @@ test('Docs print shortcut and preview PDF export reach browser printing', async 
     'data-printed-text',
     /Document command content/,
   )
-  await frame.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  await page.keyboard.press('Control+p')
   await dialog.getByLabel('Custom range', { exact: true }).check()
   await dialog.getByPlaceholder('e.g. 1,3,5-8').fill('1')
   await dialog.getByRole('button', { name: 'Print', exact: true }).click()
@@ -197,7 +201,7 @@ test('Docs print shortcut and preview PDF export reach browser printing', async 
     'data-printed-text',
     /Second page content/,
   )
-  await frame.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  await page.keyboard.press('Control+p')
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(frame.locator('.pagination-preview')).toBeVisible()
 })
