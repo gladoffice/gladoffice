@@ -36,7 +36,8 @@
     "katex": "^0.16.47",
     "marked": "^17.0.6",
     "mermaid": "^11.17.2",
-    "svelte": "^5.57.2"
+    "svelte": "^5.57.2",
+    "zod": "^4.3.6"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "devDependencies": {

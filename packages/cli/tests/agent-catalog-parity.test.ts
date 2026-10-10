@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+// The in-app agent catalogs (Code & Text, the artboard editor) against the MCP server:
+// docs/spec/agent-editors.md, Shared catalogs.
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { textTools } from '../../../apps/code/src/agent/tools'
+import { artboardTools } from '../../artboard/src/agent/tools'
+import { defaultRegistry } from '../src/cli'
+import { designOpCatalog } from '../src/formats/design'
+import { textOpCatalog } from '../src/formats/text'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { tempDir } from './helpers'
+
+type Schema = Record<string, unknown> & {
+  properties?: Record<string, Schema>
+  items?: Schema
+  required?: string[]
+}
+
+/** What each side has that the other cannot: MCP tools write files, in-app tools need the live editor. */
+const MCP_ONLY = { design: ['design_create'], text: [] as string[] }
+const IN_APP_ONLY = {
+  design: ['write_design', 'restyle_design', 'add_slide', 'set_slide_notes'],
+  text: [] as string[],
+}
+
+describe('agent catalog parity', () => {
+  let ctx: McpContext
+  let client: Client
+  let mcp: Map<string, Schema>
+
+  beforeAll(async () => {
+    ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    client = new Client({ name: 'parity', version: '0' })
+    await client.connect(b)
+    const { tools } = await client.listTools()
+    mcp = new Map(tools.map((t) => [t.name, t.inputSchema as Schema]))
+  })
+
+  afterAll(async () => {
+    await client.close()
+    disposeContext(ctx)
+  })
+
+  it('the MCP server lists the same tools as the in-app catalog', () => {
+    const domains = {
+      text: { prefix: 'text_', tools: textTools() },
+      design: {
+        prefix: 'design_',
+        tools: [...artboardTools().common, ...artboardTools().slides],
+      },
+    }
+    for (const [domain, { prefix, tools }] of Object.entries(domains)) {
+      const key = domain as keyof typeof IN_APP_ONLY
+      const inApp = tools.map((t) => t.tool.name)
+      const shared = inApp.filter((name) => !IN_APP_ONLY[key].includes(name))
+      const mcpNames = [...mcp.keys()].filter((name) => name.startsWith(prefix))
+      // every shared in-app tool is an MCP tool, and every MCP tool of the domain is
+      // in the app unless it only makes sense on files
+      expect(shared.sort()).toEqual(mcpNames.filter((n) => !MCP_ONLY[key].includes(n)).sort())
+      for (const name of IN_APP_ONLY[key]) expect(mcp.has(name)).toBe(false)
+      for (const name of MCP_ONLY[key]) expect(mcp.has(name)).toBe(true)
+      for (const tool of tools) {
+        const own = tool.tool.inputSchema as Schema
+        const remote = mcp.get(tool.tool.name)
+        if (!remote) continue
+        // the MCP tools take the file path where the in-app tools act on the open document
+        expect(remote.properties?.file).toBeDefined()
+        expect(own.properties?.file).toBeUndefined()
+        if (own.properties?.ops) {
+          expect(own.properties.ops.items?.anyOf).toBeDefined()
+          expect(own.properties.ops.items).toEqual(remote.properties?.ops?.items)
+          expect(own.required).toContain('ops')
+          expect(remote.required).toContain('ops')
+        }
+      }
+    }
+  })
+
+  it('the in-app ops schemas list every op of the shared catalogs', () => {
+    const variants = (tools: ReturnType<typeof textTools>, name: string) => {
+      const ops = (tools.find((t) => t.tool.name === name)!.tool.inputSchema as Schema).properties!
+        .ops!
+      return (ops.items!.anyOf as Schema[]).map((v) => (v.properties!.op!.enum as string[])[0])
+    }
+    expect(variants(textTools(), 'text_apply')).toEqual(textOpCatalog().ops.map((o) => o.op))
+    expect(variants(artboardTools().common, 'design_apply')).toEqual(
+      designOpCatalog().ops.map((o) => o.op),
+    )
+  })
+})

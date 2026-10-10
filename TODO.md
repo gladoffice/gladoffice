@@ -59,7 +59,7 @@
   - [ ] Sheets 导出 PDF 改为真文字（现在是图片）
   - [ ] LibreOffice：Writer 版裁剪 ICU（含字符集表）后约 24.4 MB（brotli，35 份结果和裁剪前一致）；Impress、Calc 版已编译并实测（ppt/odp/xls/ods 往返都正确）；继续：Impress/Calc 同样裁剪、去掉 JS↔UNO 绑定、试按需加载；转换器接入应用（doc/ppt/xls/odt/odp/ods/rtf 打开时转换；二进制放哪里需要用户定）
   - [ ] .pptx 保存移到 Worker；大文件自动保存放后台
-  - [ ] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）
+  - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and the new Slides, see `docs/spec/agent-editors.md`
   - [x] 新 Slides P2 完成一批（2026-10-10）：打印和 ⌘P（经外壳转发）、设置背景格式（图片拉伸/平铺/透明度、隐藏背景图形、重置、全部应用）、段落（缩进、按段落对齐、段前段后）、强调和退出动画与“添加动画”、放映的笔/激光笔/黑白屏、演讲者视图计时暂停/时钟/缩略图条、右键菜单（PowerPoint 顺序、另存为图片、文字菜单）、SmartArt 和 OLE 按后备图形导入、chartex 图表
   - [x] 幻灯片母版视图（150）：母版和版式作为页面编辑，关闭时把占位符、背景图形、背景传到幻灯片；pptx 母版/版式部件写回背景、移动、缩放、删除（2026-10-10）
   - [ ] 新 Slides 剩余 P2：母版继承仍是“展开 + 关闭时传播”，没有渲染时链接（243）；右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式）（229）；“导出为 PDF”保持图片，带真文字的 PDF 走“打印 › 另存为 PDF”（36，原因见规范）
