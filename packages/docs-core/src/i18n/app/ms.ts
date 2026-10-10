@@ -119,8 +119,8 @@ export const ms = {
   appExportImagesProgress: 'Mengeksport {count} imej…',
   appExportImagesDone: '{count} imej dieksport ke {dir}',
   appExportImagesFailed: 'Eksport imej gagal: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'Eksport imej dibatalkan',
+  appExportImages: 'Eksport halaman sebagai imej…',
   appMixedExportOpening:
     'Saiz kertas bercampur: membuka pratonton penomboran halaman untuk eksport dengan gabungan mengikut halaman…',
   appSelectTextToComment: 'Pilih dahulu teks yang hendak dikomen',

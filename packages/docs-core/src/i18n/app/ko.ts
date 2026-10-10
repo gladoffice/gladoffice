@@ -123,8 +123,8 @@ export const ko = {
   appExportImagesProgress: '이미지 {count}장 내보내는 중…',
   appExportImagesDone: '이미지 {count}장을 {dir}에 내보냈습니다',
   appExportImagesFailed: '이미지 내보내기 실패: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: '이미지 내보내기를 취소했습니다',
+  appExportImages: '페이지를 이미지로 내보내기…',
   appMixedExportOpening:
     '용지 크기가 혼합된 문서: 페이지 미리 보기를 열어 페이지별로 병합하여 내보내는 중…',
   // Comments

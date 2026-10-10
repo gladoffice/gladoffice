@@ -114,8 +114,8 @@ export const th = {
   appExportImagesProgress: 'กำลังส่งออกรูปภาพ {count} รูป…',
   appExportImagesDone: 'ส่งออกรูปภาพ {count} รูปไปยัง {dir} แล้ว',
   appExportImagesFailed: 'ส่งออกรูปภาพไม่สำเร็จ: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'ยกเลิกการส่งออกรูปภาพแล้ว',
+  appExportImages: 'ส่งออกหน้าเป็นรูปภาพ…',
   appMixedExportOpening:
     'เอกสารมีขนาดกระดาษผสม: กำลังเปิดตัวอย่างการแบ่งหน้าเพื่อส่งออกแบบรวมทีละหน้า…',
   appSelectTextToComment: 'เลือกข้อความที่ต้องการใส่ข้อคิดเห็นก่อน',

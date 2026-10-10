@@ -114,8 +114,8 @@ export const vi = {
   appExportImagesProgress: 'Đang xuất {count} hình ảnh…',
   appExportImagesDone: 'Đã xuất {count} hình ảnh tới {dir}',
   appExportImagesFailed: 'Xuất hình ảnh thất bại: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'Đã hủy xuất hình ảnh',
+  appExportImages: 'Xuất các trang thành hình ảnh…',
   appMixedExportOpening:
     'Nhiều khổ giấy: đang mở bản xem trước phân trang để xuất các trang đã gộp…',
   appSelectTextToComment: 'Chọn đoạn văn bản cần bình luận trước',

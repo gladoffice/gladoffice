@@ -116,8 +116,8 @@ export const hi = {
   appExportImagesProgress: '{count} छवियाँ निर्यात की जा रही हैं…',
   appExportImagesDone: '{count} छवियाँ {dir} में निर्यात की गईं',
   appExportImagesFailed: 'छवि निर्यात विफल: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'छवि निर्यात रद्द किया गया',
+  appExportImages: 'पृष्ठों को छवियों के रूप में निर्यात करें…',
   appMixedExportOpening:
     'मिश्रित कागज़ आकार: पृष्ठ अनुसार मर्ज करके निर्यात के लिए पृष्ठांकन पूर्वावलोकन खोला जा रहा है…',
   appSelectTextToComment: 'पहले वह टेक्स्ट चुनें जिस पर टिप्पणी करनी है',

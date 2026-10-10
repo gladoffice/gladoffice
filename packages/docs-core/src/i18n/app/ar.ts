@@ -113,8 +113,8 @@ export const ar = {
   appExportImagesProgress: 'جارٍ تصدير {count} صورة…',
   appExportImagesDone: 'تم تصدير {count} صورة إلى {dir}',
   appExportImagesFailed: 'فشل تصدير الصور: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'تم إلغاء تصدير الصور',
+  appExportImages: 'تصدير الصفحات كصور…',
   appMixedExportOpening:
     'أحجام ورق مختلطة: جارٍ فتح معاينة ترقيم الصفحات للتصدير مع الدمج حسب الصفحات…',
   appSelectTextToComment: 'حدد النص المراد التعليق عليه أولاً',

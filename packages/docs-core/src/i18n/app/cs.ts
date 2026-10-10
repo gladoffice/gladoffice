@@ -116,8 +116,8 @@ export const cs = {
   appExportImagesProgress: 'Exportuje se {count} obrázků…',
   appExportImagesDone: 'Exportováno {count} obrázků do {dir}',
   appExportImagesFailed: 'Export obrázků se nezdařil: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'Export obrázků zrušen',
+  appExportImages: 'Exportovat stránky jako obrázky…',
   appMixedExportOpening:
     'Různé velikosti papíru: otevírá se náhled stránkování pro sloučený export stránek…',
   appSelectTextToComment: 'Nejprve vyberte text, ke kterému chcete přidat komentář',

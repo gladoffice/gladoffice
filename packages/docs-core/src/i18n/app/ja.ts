@@ -122,8 +122,8 @@ export const ja = {
   appExportImagesProgress: '{count} 枚の画像をエクスポート中…',
   appExportImagesDone: '{count} 枚の画像を {dir} にエクスポートしました',
   appExportImagesFailed: '画像のエクスポートに失敗しました：{error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: '画像のエクスポートをキャンセルしました',
+  appExportImages: 'ページを画像としてエクスポート…',
   appMixedExportOpening:
     '用紙サイズが混在する文書:ページ プレビューを開き、ページごとに結合してエクスポートしています…',
   // Comments

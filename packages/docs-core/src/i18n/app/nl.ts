@@ -119,8 +119,8 @@ export const nl = {
   appExportImagesProgress: '{count} afbeeldingen exporteren…',
   appExportImagesDone: '{count} afbeeldingen geëxporteerd naar {dir}',
   appExportImagesFailed: 'Exporteren van afbeeldingen mislukt: {error}',
-  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
-  appExportImages: 'Export Pages as Images…', // i18n: untranslated
+  appExportImagesCanceled: 'Export van afbeeldingen geannuleerd',
+  appExportImages: "Pagina's exporteren als afbeeldingen…",
   appMixedExportOpening:
     'Gemengde papierformaten: pagineringsvoorbeeld wordt geopend om per pagina samengevoegd te exporteren…',
   appSelectTextToComment: 'Selecteer eerst de tekst waarop je een opmerking wilt plaatsen',
