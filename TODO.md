@@ -33,8 +33,19 @@
 - Slides：新 Slides 完全取代 GenOffice Slides（见下条）。兼容模式最终删除，所以它的 12 个桥接方法停做（这些功能在新 Slides 里实现，不算砍）。
 - PDF 28 项缺口：全部实现。
 - Sheets：38 项测试缺口可放宽；但文件格式和打印是功能，要做：打开/另存 xlsm（宏原样保留）、xls、ods、csv/tsv，导出 CSV、PDF，打印，插入屏幕截图——由 Claude 做（Codex 忙 6b）。唯一去掉的是旧云账号登录 AI（云服务已按决定移除）。
-- **文件格式**（用户决定，同日；详见 `docs/spec/architecture.md` 的 File formats）：Docs 加 docm/dotx/dotm/txt/md/html，经转换器支持 doc/odt/rtf，导出 PDF；Slides 加 pptm/ppsx/potx，经转换器支持 ppt/odp，导出 PDF/图片，以后加 bento（.bento.html）；Sheets 加 xlsm/xltx/csv/tsv，经转换器支持 xls/ods，导出 PDF/打印。转换器方案：浏览器内的 LibreOffice（WebAssembly，自托管、按需加载），先做一次验证（大小、启动时间、保真度），不行再换单独的库。由 Claude 负责转换器和 Slides/Sheets 部分；Docs 的格式入口等 6b 收口后由 Codex 接。
+- **文件格式**（用户决定，同日；详见 `docs/spec/architecture.md` 的 File formats 和 `docs/HANDOVER.md` §4.11），分层做：
+  1. 同一家族直接用现有引擎：docm/dotx/dotm、pptm/ppsx/potx、xlsm/xltx，加 Docs 的 txt/md/html、Sheets 的 csv/tsv。
+  2. 轻量的单格式转换器：xls/xlsb/ods 用 Sheets 引擎里现成的 calamine（数值、公式、日期格式，样式会丢）——**已完成**（连同 xlsm、csv、tsv，2026-10-10）；rtf 用 rtf.js 转 HTML 再进 `html2docx`。
+  3. 浏览器内的 LibreOffice（WebAssembly，自托管、按需下载）负责 doc、ppt 和高保真的 odt/odp/ods（以及带样式的 xls/ods）。实测只做转换的完整版（npm `@matbee/libreoffice-converter`）：程序 140.6 MB/brotli 37.4 MB，数据 95.1 MB/brotli 17.4 MB，合计约 55 MB。单个格式拆不出来（格式过滤器依赖整个应用核心），但可以按应用编译（只含 Writer / Impress / Calc）并精简数据文件。**正在试编只含 Writer 的版本**：`~/build/lo-wasm/`（进度看 `progress.log`）。
+  4. 导出：所有编辑器导出 PDF（文字保持为文字），Sheets 打印，Slides 导出图片。以后：bento（.bento.html）。
+  - 原版 GenOffice 只有桌面版 Sheets 能打开 xls/csv/tsv，从不支持 doc、ppt、ODF、rtf。
 - **新 Slides 完全取代 GenOffice Slides**：待做清单见 `docs/spec/parity/slides-replacement.md`（139 项：14 完成、30 部分、95 待做，PowerPoint 都有，一项不砍）。先做 P1：以原文件为底的保存、可编辑表格、图表、视频音频；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
+
+## 下一步（2026-10-10）
+
+- **Claude：** ① 后台试编 LibreOffice Writer 精简版，量大小、启动时间、保真度，结果写进 §4.11；② 新 Slides 的 P1：以原文件为底保存 pptx（母版、版式、主题、嵌入对象保留）→ 可编辑表格 → 可编辑图表 → 视频音频；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
+- **Codex：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项全部实现；③ 9b 应用内 AI；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ 6b 之后接 Docs 的格式入口（docm/dotx、txt/md/html，转换器就绪后接 doc/odt/rtf）。Slides 兼容模式的桥接停做。
+- **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
 
 ## 功能对照（2026-10-09 审计）
 
