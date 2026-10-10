@@ -64,6 +64,54 @@
       },
       {
         "ext": [
+          "xlsm"
+        ],
+        "name": "Excel macro-enabled workbook",
+        "mimeType": "application/vnd.ms-excel.sheet.macroEnabled.12",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "xls"
+        ],
+        "name": "Excel 97-2003 workbook",
+        "mimeType": "application/vnd.ms-excel",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "xlsb"
+        ],
+        "name": "Excel binary workbook",
+        "mimeType": "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "ods"
+        ],
+        "name": "OpenDocument spreadsheet",
+        "mimeType": "application/vnd.oasis.opendocument.spreadsheet",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "csv"
+        ],
+        "name": "CSV file",
+        "mimeType": "text/csv",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "tsv"
+        ],
+        "name": "Tab-separated values",
+        "mimeType": "text/tab-separated-values",
+        "role": "Editor"
+      },
+      {
+        "ext": [
           "pptx"
         ],
         "name": "PowerPoint presentation",

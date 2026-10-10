@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import {
+  blankXlsxBuffer,
+  csvToXlsxBufferForOpen,
+  decodeCsvBuffer,
+} from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { sha256 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { Buffer } from 'buffer'
@@ -22,6 +26,42 @@ import {
 } from '../shared/desktop-api'
 
 const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+/**
+ * A file the engine cannot open as it is, as a new xlsx (docs/spec/architecture.md, File
+ * formats): xls, xlsb and ods through the engine's converter (values, formulas, date
+ * formats), csv and tsv through the text import. The copy is a new file, so its first
+ * save asks where and the original stays as it was. Anything else opens as it is.
+ */
+async function importable(file: OfficeFile, client: XlsxWorkerClient): Promise<OfficeFile> {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const stem = file.name.replace(/\.[^.]+$/, '')
+  let bytes: Uint8Array | undefined
+  if (['xls', 'xlsb', 'ods'].includes(extension)) bytes = await client.convertWorkbook(file.bytes)
+  else if (extension === 'csv' || extension === 'tsv') {
+    // Excel names the sheet after the file; a sheet name has at most 31 characters
+    const sheet =
+      stem
+        .replace(/[\\/?*[\]:]/g, ' ')
+        .slice(0, 31)
+        .trim() || 'Sheet1'
+    const { buffer } = await csvToXlsxBufferForOpen(
+      decodeCsvBuffer(file.bytes),
+      sheet,
+      extension === 'tsv' ? '\t' : undefined,
+    )
+    bytes = new Uint8Array(buffer)
+  }
+  if (!bytes) return file
+  return {
+    id: crypto.randomUUID(),
+    name: `${stem}.xlsx`,
+    bytes,
+    mimeType: MIME,
+    lastModified: Date.now(),
+  }
+}
+
 type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
 export async function createSheetsBridge(context: EditorContext) {
   const services = createBrowserServices(context)
@@ -74,7 +114,7 @@ export async function createSheetsBridge(context: EditorContext) {
     current = await open(
       (context.file && context.file.bytes.byteLength === 0
         ? { ...context.file, bytes: new Uint8Array(await blankXlsxBuffer()) }
-        : context.file) ?? {
+        : context.file && (await importable(context.file, client))) ?? {
         id: crypto.randomUUID(),
         name: 'Untitled spreadsheet.xlsx',
         bytes: new Uint8Array(await blankXlsxBuffer()),
@@ -243,7 +283,12 @@ export async function createSheetsBridge(context: EditorContext) {
       await client.close(id)
     },
     autoRenameWorkbook: async (_id: string, name: string) => {
-      current.file = { ...current.file, name: name.endsWith('.xlsx') ? name : `${name}.xlsx` }
+      // a macro-enabled workbook keeps its extension
+      const extension = /\.xlsm$/i.test(current.file.name) ? '.xlsm' : '.xlsx'
+      current.file = {
+        ...current.file,
+        name: /\.xls[xm]$/i.test(name) ? name : `${name}${extension}`,
+      }
       context.onTitle(current.file.name)
       return { renamed: true, name: current.file.name }
     },

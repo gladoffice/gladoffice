@@ -19,6 +19,12 @@
       "accept": {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+        "application/vnd.ms-excel.sheet.macroEnabled.12": [".xlsm"],
+        "application/vnd.ms-excel": [".xls"],
+        "application/vnd.ms-excel.sheet.binary.macroEnabled.12": [".xlsb"],
+        "application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+        "text/csv": [".csv"],
+        "text/tab-separated-values": [".tsv"],
         "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
         "application/pdf": [".pdf"],
         "application/vnd.gladoffice.oab+json": [".oab"],
