@@ -1,0 +1,17 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html><meta charset="utf-8"><title>LO harness</title>
+<script>
+  window.__t0 = performance.now()
+  const input = new URLSearchParams(location.search).get('in')
+  fetch('/fixtures/' + input).then((r) => r.arrayBuffer()).then((buf) => {
+    window.Module = {
+      uno_scripts: ['./convert.js'],
+      preRun: [() => FS.writeFile('/tmp/input', new Uint8Array(buf))],
+      print: (s) => console.log(s),
+      printErr: (s) => console.log(s),
+    }
+    const s = document.createElement('script')
+    s.src = '/soffice.js'
+    document.body.append(s)
+  })
+</script>
