@@ -950,12 +950,16 @@ h2 {
 }
 .save-format-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-top: 15px;
   font-size: 13px;
 }
 .save-format-field select {
   font: inherit;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
   min-height: 36px;
   padding: 6px 10px;
   border: 1px solid var(--border);
