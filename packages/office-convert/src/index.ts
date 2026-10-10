@@ -92,6 +92,13 @@ export interface Runner {
 
 let manifest: Promise<Manifest | null> | null = null
 
+/** The runner the app uses (set once the worker runner lands; none until then). */
+let defaultRunner: Runner | undefined
+
+export function setRunner(runner: Runner | undefined): void {
+  defaultRunner = runner
+}
+
 async function readManifest(base: string): Promise<Manifest | null> {
   try {
     const response = await fetch(new URL(MANIFEST_URL, base))
@@ -99,6 +106,24 @@ async function readManifest(base: string): Promise<Manifest | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * Whether `convert(from → to)` would run here: the module is deployed, the page is
+ * cross-origin isolated and a runner exists. For lists such as Save as type; opening a
+ * file still calls `convert` and shows its message.
+ */
+export async function available(
+  from: ConvertFormat,
+  to: ConvertFormat,
+  env: { base?: string; isolated?: boolean; runner?: Runner } = {},
+): Promise<boolean> {
+  const module = moduleFor(from, to)
+  if (!module || !(env.runner ?? defaultRunner)) return false
+  if (!(env.isolated ?? globalThis.crossOriginIsolated === true)) return false
+  const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
+  manifest ??= readManifest(base)
+  return !!(await manifest)?.modules[module]
 }
 
 /**
@@ -120,8 +145,9 @@ export async function convert(
   if (!listed) throw new ConverterUnavailableError('not-deployed')
   const isolated = env.isolated ?? globalThis.crossOriginIsolated === true
   if (!isolated) throw new ConverterUnavailableError('not-isolated')
-  if (!env.runner) throw new ConverterUnavailableError('not-deployed')
-  return env.runner.run(
+  const runner = env.runner ?? defaultRunner
+  if (!runner) throw new ConverterUnavailableError('not-deployed')
+  return runner.run(
     module,
     new URL(listed, base).href,
     { bytes, from, to, filter: FILTERS[to] },
