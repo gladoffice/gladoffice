@@ -6,7 +6,8 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { importPptx } from '../src/index'
+import { unzipSync } from 'fflate'
+import { importPptx, savePptxOnto } from '../src/index'
 
 const dirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
 
@@ -25,6 +26,7 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
   it('pptx corpus imports with a report and no crash', { timeout: 600_000 }, async () => {
     const files = dirs.flatMap(decks)
     const failures: string[] = []
+    const changedParts: string[] = []
     const codes = new Map<string, number>()
     const compat = new Map<string, number>()
     let slides = 0
@@ -35,7 +37,18 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
       const start = performance.now()
       try {
         const bytes = new Uint8Array(readFileSync(file))
-        const { doc, report } = await importPptx(bytes)
+        const { doc, report, source } = await importPptx(bytes)
+        // saving with no edit onto the original keeps every slide, layout, master and theme
+        const saved = await savePptxOnto(doc, { bytes, source, snapshot: structuredClone(doc) })
+        const was = unzipSync(bytes)
+        const now = unzipSync(saved.bytes)
+        for (const name of Object.keys(was)) {
+          if (!/^ppt\/(slides|slideLayouts|slideMasters|theme)\/[^/]+\.xml$/.test(name)) continue
+          const a = was[name]!
+          const b = now[name]
+          if (!b || a.length !== b.length || a.some((v, i) => v !== b[i]))
+            changedParts.push(`${file}: ${name}`)
+        }
         slides += doc.pages.length
         if (report.compat.length) compatDecks += 1
         times.push({
@@ -62,6 +75,7 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
             slowest: times.sort((a, b) => b.ms - a.ms).slice(0, 5),
             slowestMs: Math.round(slowest),
             failures,
+            changedParts,
             compat: Object.fromEntries(compat),
             codes: Object.fromEntries([...codes].sort((a, b) => b[1] - a[1])),
           },
@@ -70,5 +84,6 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
         ),
       )
     expect(failures).toEqual([])
+    expect(changedParts).toEqual([])
   })
 })

@@ -116,4 +116,11 @@ test('a pptx edited in the new Slides saves as pptx after asking where', async (
   const zip = unzipSync(new Uint8Array(await readFile(path)))
   expect(Object.keys(zip).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(5)
   expect(strFromU8(zip['ppt/slides/slide1.xml']!)).toContain('Q3 Business Review')
+  // saved onto the original: with no edit, every slide, layout, master and theme part is
+  // the same bytes
+  const original = unzipSync(new Uint8Array(await readFile(simple)))
+  for (const name of Object.keys(original).filter((n) =>
+    /^ppt\/(slides|slideLayouts|slideMasters|theme)\/[^/]+\.xml$/.test(n),
+  ))
+    expect(Buffer.from(zip[name]!).equals(Buffer.from(original[name]!)), name).toBe(true)
 })

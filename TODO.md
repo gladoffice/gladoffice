@@ -43,7 +43,7 @@
 
 ## 下一步（2026-10-10）
 
-- **Claude：** ① 后台试编 LibreOffice Writer 精简版，量大小、启动时间、保真度，结果写进 §4.11；② 新 Slides 的 P1：以原文件为底保存 pptx（母版、版式、主题、嵌入对象保留）→ 可编辑表格 → 可编辑图表 → 视频音频；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
+- **Claude：** ① 后台试编 LibreOffice Writer 精简版，量大小、启动时间、保真度，结果写进 §4.11；② 新 Slides 的 P1：~~以原文件为底保存 pptx~~（已完成：未改动的幻灯片和元素逐字节保留，语料 23 份无改动保存零差异；大文件保存要几秒，之后移到 Web Worker，并用 Codex 的 `background` 保存选项推迟自动保存）→ 可编辑表格 → 可编辑图表 → 视频音频；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
 - **Codex：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项全部实现；③ 9b 应用内 AI；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ 6b 之后接 Docs 的格式入口（docm/dotx、txt/md/html，转换器就绪后接 doc/odt/rtf）。Slides 兼容模式的桥接停做。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
 

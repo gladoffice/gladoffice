@@ -12,6 +12,7 @@ import {
   type ElementAnimation,
   type ElementLink,
   type Fill,
+  type Page,
   type ImageElement,
   type LineCap,
   type LineElement,
@@ -108,7 +109,7 @@ function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null {
   }
 }
 
-function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
+export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
   if (typeof fill === 'string') {
     const color = hexColor(fill)
     if (color) setSlideBackground(opened, slide, color)
@@ -364,6 +365,86 @@ function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
   return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
 }
 
+/** What each written element became: its pptx shape id (ids change on a reparse) and the
+ * top-level artboard element it came from (a group writes one shape per child). */
+export type Written = Array<{ spid: number; el: CanvasElement; top: string }>
+
+/** Write artboard elements onto slide `index`, appended in this order. */
+export async function writeElements(
+  opened: OpenedPptx,
+  index: number,
+  elements: CanvasElement[],
+  load: LoadImage,
+  notice: ExportNotice[],
+): Promise<Written> {
+  const written: Written = []
+  for (const top of elements) {
+    for (const el of top.type === 'group' ? flatten(top) : [top]) {
+      // hidden elements, and picture frames still waiting for a picture, have nothing to show
+      if (el.hidden || (el.type === 'image' && !el.src)) continue
+      const slide = opened.deck.slides[index]!
+      const name = el.name ?? el.id
+      const count = slide.elements.length
+      if (el.type === 'text') text(slide, el)
+      else if (el.type === 'shape') shape(opened, slide, el)
+      else if (el.type === 'line') line(slide, el)
+      else if (el.type === 'image') {
+        if (!(await picture(opened, slide, el, load)))
+          notice.push({ page: index, kind: 'image-source', element: name })
+      } else notice.push({ page: index, kind: el.type, element: name })
+      const live = opened.deck.slides[index]!
+      const added = live.elements.length > count ? live.elements.at(-1) : undefined
+      const spid = added ? elementSpid(added) : null
+      if (spid != null) written.push({ spid, el, top: top.id })
+    }
+  }
+  return written
+}
+
+/** Element links of written elements (the engine links top-level shapes only). */
+export function writeLinks(
+  opened: OpenedPptx,
+  index: number,
+  doc: ArtboardDocument,
+  written: Written,
+): void {
+  for (const { spid, el } of written) {
+    const target = linkTarget(doc, el.link)
+    const live = opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
+    if (target && live) setElementLink(opened, index, live.id, target)
+  }
+}
+
+/** The slide's main sequence from these animated shapes (an empty list clears it). */
+export function writeTiming(
+  opened: OpenedPptx,
+  index: number,
+  animated: Array<{ spid: number; animation: ElementAnimation }>,
+  notice: ExportNotice[],
+): void {
+  setSlideAnimations(
+    opened.deck.slides[index]!,
+    timing(animated, () =>
+      notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
+    ),
+  )
+}
+
+/** The page transition with its speed, or none. */
+export function writeTransition(
+  opened: OpenedPptx,
+  index: number,
+  transition: Page['transition'],
+): void {
+  const live = opened.deck.slides[index]!
+  setSlideTransition(live, transition?.effect ?? 'none')
+  if (transition)
+    live.bodySuffix = live.bodySuffix.replace(
+      /<p:transition\b(?![^>]*\bspd=)/,
+      `<p:transition spd="${speed(transition.duration)}"`,
+    )
+}
+
 export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
@@ -376,50 +457,14 @@ export async function exportPptx(
   for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
 
   for (const [index, page] of doc.pages.entries()) {
-    const slide = opened.deck.slides[index]!
-    background(opened, slide, page.background)
-    const elements = page.elements.flatMap((el) => (el.type === 'group' ? flatten(el) : [el]))
-    // what each written element became, by its pptx shape id (ids change on a reparse)
-    const written: Array<{ spid: number; el: CanvasElement }> = []
-    for (const el of elements) {
-      // hidden elements, and picture frames still waiting for a picture, have nothing to show
-      if (el.hidden || (el.type === 'image' && !el.src)) continue
-      const name = el.name ?? el.id
-      const count = slide.elements.length
-      if (el.type === 'text') text(slide, el)
-      else if (el.type === 'shape') shape(opened, slide, el)
-      else if (el.type === 'line') line(slide, el)
-      else if (el.type === 'image') {
-        if (!(await picture(opened, slide, el, load)))
-          notice.push({ page: index, kind: 'image-source', element: name })
-      } else notice.push({ page: index, kind: el.type, element: name })
-      const added = slide.elements.length > count ? slide.elements.at(-1) : undefined
-      const spid = added ? elementSpid(added) : null
-      if (spid != null) written.push({ spid, el })
-    }
-    for (const { spid, el } of written) {
-      const target = linkTarget(doc, el.link)
-      const live = opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
-      if (target && live) setElementLink(opened, index, live.id, target)
-    }
+    background(opened, opened.deck.slides[index]!, page.background)
+    const written = await writeElements(opened, index, page.elements, load, notice)
+    writeLinks(opened, index, doc, written)
     const animated = written.flatMap(({ spid, el }) =>
       el.animation ? [{ spid, animation: el.animation }] : [],
     )
-    if (animated.length)
-      setSlideAnimations(
-        opened.deck.slides[index]!,
-        timing(animated, () =>
-          notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
-        ),
-      )
-    if (page.transition) {
-      const live = opened.deck.slides[index]!
-      setSlideTransition(live, page.transition.effect)
-      live.bodySuffix = live.bodySuffix.replace(
-        /<p:transition\b(?![^>]*\bspd=)/,
-        `<p:transition spd="${speed(page.transition.duration)}"`,
-      )
-    }
+    if (animated.length) writeTiming(opened, index, animated, notice)
+    if (page.transition) writeTransition(opened, index, page.transition)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
     if (page.notes) setSlideNotes(opened, index, page.notes)
   }

@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: Apache-2.0
+// Saving a deck onto the .pptx it was opened from (docs/spec/pptx-mapping.md, Saving onto
+// the original): untouched slides and elements keep their bytes; only what changed is
+// rewritten, through the same writers as the export.
+import type { ArtboardDocument, Page } from '@gladoffice/artboard/model'
+import {
+  deleteElement,
+  deleteSlide,
+  elementSpid,
+  insertBlankSlide,
+  moveSlide,
+  openPptx,
+  reorderElement,
+  savePptx,
+  setSlideHidden,
+  setSlideNotes,
+  type OpenedPptx,
+} from '@gladoffice/pptx-engine'
+import {
+  background,
+  loadDataUrl,
+  writeElements,
+  writeLinks,
+  writeTiming,
+  writeTransition,
+  type ExportNotice,
+  type LoadImage,
+  type Written,
+} from './export'
+import type { PptxSource } from './import'
+
+/** The package a deck was opened from, what each page came from, and the deck as loaded. */
+export interface PptxBase {
+  bytes: Uint8Array
+  source: PptxSource
+  snapshot: ArtboardDocument
+}
+
+/** JSON with sorted keys and no undefined values: equal data gives equal strings. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
+            .map((k) => [k, (v as Record<string, unknown>)[k]]),
+        )
+      : v,
+  )
+}
+const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
+
+const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
+  opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
+
+/** Put slides in page order: sourced slides moved, new pages inserted on the layout of
+ * the slide before them, slides no page comes from removed. */
+function arrangeSlides(opened: OpenedPptx, doc: ArtboardDocument, base: PptxBase): void {
+  doc.pages.forEach((page, k) => {
+    const path = base.source.pages[page.id]?.slide
+    const current = path ? opened.deck.slides.findIndex((s) => s.path === path) : -1
+    if (current >= 0) {
+      if (current !== k) moveSlide(opened, current, k)
+      return
+    }
+    insertBlankSlide(opened, Math.max(0, k - 1))
+    if (k === 0) moveSlide(opened, 1, 0)
+  })
+  for (let i = opened.deck.slides.length - 1; i >= doc.pages.length; i--) deleteSlide(opened, i)
+}
+
+/** Move the shape with `spid` backwards until it sits right above `below` (or at the back). */
+function placeAbove(opened: OpenedPptx, index: number, spid: number, below: number | null) {
+  for (let guard = 0; guard < 10_000; guard++) {
+    const els = opened.deck.slides[index]!.elements
+    const at = els.findIndex((e) => elementSpid(e) === spid)
+    const target = below == null ? -1 : els.findIndex((e) => elementSpid(e) === below)
+    if (at <= target + 1 || at <= 0) return
+    if (!reorderElement(opened.deck.slides[index]!, els[at]!.id, 'backward')) return
+  }
+}
+
+/** Write a page that has no slide to keep from scratch, as the export does. */
+async function writeNewPage(
+  opened: OpenedPptx,
+  index: number,
+  doc: ArtboardDocument,
+  page: Page,
+  load: LoadImage,
+  notice: ExportNotice[],
+): Promise<Written> {
+  // a new slide may bring the shapes of the slide it was inserted after: start empty
+  for (const el of [...opened.deck.slides[index]!.elements])
+    deleteElement(opened, opened.deck.slides[index]!, el.id)
+  background(opened, opened.deck.slides[index]!, page.background)
+  const written = await writeElements(opened, index, page.elements, load, notice)
+  writeLinks(opened, index, doc, written)
+  const animated = written.flatMap(({ spid, el }) =>
+    el.animation ? [{ spid, animation: el.animation }] : [],
+  )
+  if (animated.length) writeTiming(opened, index, animated, notice)
+  if (page.transition) writeTransition(opened, index, page.transition)
+  if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
+  if (page.notes) setSlideNotes(opened, index, page.notes)
+  return written
+}
+
+export async function savePptxOnto(
+  doc: ArtboardDocument,
+  base: PptxBase,
+  options: { loadImage?: LoadImage } = {},
+): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
+  const load = options.loadImage ?? loadDataUrl
+  const notice: ExportNotice[] = []
+  const opened = await openPptx(base.bytes)
+  arrangeSlides(opened, doc, base)
+  const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
+  const source: PptxSource = { pages: {} }
+
+  for (const [index, page] of doc.pages.entries()) {
+    const from = base.source.pages[page.id]
+    const old = before.get(page.id)
+    const map: PptxSource['pages'][string]['elements'] = {}
+    source.pages[page.id] = { slide: opened.deck.slides[index]!.path, elements: map }
+
+    if (!from || !old) {
+      for (const w of await writeNewPage(opened, index, doc, page, load, notice))
+        ((map[w.top] ??= []) as number[]).push(w.spid)
+      continue
+    }
+    if (same(page, old)) {
+      Object.assign(map, from.elements)
+      continue
+    }
+
+    // which elements stay as they are, and which the user changed, added or removed
+    const oldById = new Map(old.elements.map((e) => [e.id, e]))
+    const kept = new Set<string>()
+    for (const el of page.elements) {
+      const was = oldById.get(el.id)
+      const mapped = from.elements[el.id]
+      if (was && mapped && same(el, was)) kept.add(el.id)
+    }
+    const decorationsChanged = old.elements.some(
+      (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
+    )
+    // remove what changed or went: only shapes the import brought in, never ones it skipped
+    for (const el of old.elements) {
+      const mapped = from.elements[el.id]
+      if (kept.has(el.id) || !Array.isArray(mapped)) continue
+      for (const spid of mapped) {
+        const live = findBySpid(opened, index, spid)
+        if (live) deleteElement(opened, opened.deck.slides[index]!, live.id)
+      }
+    }
+    if (decorationsChanged) {
+      // the master's shapes no longer fit: hide them and write the slide's own copies
+      const live = opened.deck.slides[index]!
+      live.bodyPrefix = live.bodyPrefix.replace(
+        /<p:sld\b(?![^>]*showMasterSp)/,
+        '<p:sld showMasterSp="0"',
+      )
+      live.structureDirty = true
+    }
+    // write the rest in page order, each right above the element before it
+    let replaced = false
+    let below: number | null = null
+    for (const el of page.elements) {
+      const mapped = from.elements[el.id]
+      if (kept.has(el.id) && Array.isArray(mapped)) {
+        map[el.id] = mapped
+        below = mapped.at(-1) ?? below
+        continue
+      }
+      if (kept.has(el.id)) {
+        map[el.id] = mapped!
+        if (mapped === 'background' || !decorationsChanged) continue
+      }
+      const written = await writeElements(opened, index, [el], load, notice)
+      writeLinks(opened, index, doc, written)
+      for (const w of written) {
+        placeAbove(opened, index, w.spid, below)
+        below = w.spid
+      }
+      map[el.id] = written.map((w) => w.spid)
+      replaced = true
+    }
+    if (!same(page.background, old.background))
+      background(opened, opened.deck.slides[index]!, page.background)
+    const animationsChanged = page.elements.some(
+      (e) => !same(e.animation, oldById.get(e.id)?.animation),
+    )
+    if (replaced || animationsChanged) {
+      const animated = page.elements.flatMap((e) => {
+        const spids = map[e.id]
+        return e.animation && Array.isArray(spids) && spids[0] != null
+          ? [{ spid: spids[0], animation: e.animation }]
+          : []
+      })
+      writeTiming(opened, index, animated, notice)
+    }
+    if (!same(page.transition, old.transition)) writeTransition(opened, index, page.transition)
+    if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
+    if ((page.notes ?? '') !== (old.notes ?? '')) setSlideNotes(opened, index, page.notes ?? '')
+  }
+  return { bytes: await savePptx(opened), notice, source }
+}

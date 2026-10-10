@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: Apache-2.0
+// Saving onto the original package (docs/spec/pptx-mapping.md, Saving onto the original).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { unzipSync, strFromU8 } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import {
+  createDocument,
+  createPage,
+  createShape,
+  type ShapeElement,
+  type TextElement,
+} from '@gladoffice/artboard/model'
+import {
+  elementSpid,
+  getSlideAnimations,
+  openPptx,
+  type TextElement as PptxShape,
+} from '@gladoffice/pptx-engine'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+
+const repo = resolve(import.meta.dirname, '../../..')
+const read = (path: string) => new Uint8Array(readFileSync(resolve(repo, path)))
+const business = () => read('packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+
+async function open(bytes: Uint8Array) {
+  const { doc, source } = await importPptx(bytes)
+  const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+  return { doc, base }
+}
+
+const parts = (bytes: Uint8Array) => unzipSync(bytes)
+const same = (a: Uint8Array | undefined, b: Uint8Array | undefined) =>
+  !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])
+/** the slide parts in presentation order */
+async function slideXml(bytes: Uint8Array): Promise<string[]> {
+  const opened = await openPptx(bytes)
+  const zip = parts(bytes)
+  return opened.deck.slides.map((s) => strFromU8(zip[s.path]!))
+}
+/** replace a text element's text (and drop its runs, which would win otherwise) */
+function setText(el: TextElement, text: string) {
+  el.text = text
+  delete el.paragraphs
+}
+const textOf = (doc: { pages: { elements: unknown[] }[] }, page: number) =>
+  (doc.pages[page]!.elements as TextElement[]).filter((e) => e.type === 'text').map((e) => e.text)
+
+describe('saving onto the original pptx', () => {
+  it('an unchanged deck saves every part unchanged', async () => {
+    const original = business()
+    const { doc, base } = await open(original)
+    const { bytes } = await savePptxOnto(doc, base)
+    const before = parts(original)
+    const after = parts(bytes)
+    const kept = Object.keys(before).filter((n) =>
+      /^ppt\/(slides|slideLayouts|slideMasters|theme|notesSlides|media)\//.test(n),
+    )
+    expect(kept.length).toBeGreaterThan(10)
+    for (const name of kept) expect(same(before[name], after[name]), name).toBe(true)
+  })
+
+  it('saving a pptx keeps untouched slides byte-identical', async () => {
+    const original = business()
+    const { doc, base } = await open(original)
+    const agenda = doc.pages[1]!.elements.find(
+      (e) => e.type === 'text' && e.text === 'Agenda',
+    ) as TextElement
+    setText(agenda, 'Plan')
+    const { bytes } = await savePptxOnto(doc, base)
+    const was = await slideXml(original)
+    const now = await slideXml(bytes)
+    expect(now).toHaveLength(5)
+    for (const i of [0, 2, 3, 4]) expect(now[i], `slide ${i + 1}`).toBe(was[i])
+    expect(now[1]).toContain('Plan')
+    expect(now[1]).not.toContain('>Agenda<')
+    // the bulleted body next to it is untouched
+    expect(now[1]).toContain('Financial results')
+    const back = (await importPptx(bytes)).doc
+    expect(textOf(back, 1)).toContain('Plan')
+  })
+
+  it('a chart survives when another element on its slide changes', async () => {
+    const original = read('fixtures/generated/chart-deck.pptx')
+    const { doc, base } = await open(original)
+    const title = doc.pages[0]!.elements.find((e) => e.type === 'text') as TextElement
+    setText(title, 'Yearly numbers')
+    const { bytes } = await savePptxOnto(doc, base)
+    const before = parts(original)
+    const after = parts(bytes)
+    const charts = Object.keys(before).filter((n) => n.startsWith('ppt/charts/'))
+    expect(charts.length).toBeGreaterThan(0)
+    for (const name of charts) expect(same(before[name], after[name]), name).toBe(true)
+    const [slide] = await slideXml(bytes)
+    expect(slide).toContain('graphicFrame')
+    expect(slide).toContain('Yearly numbers')
+  })
+
+  it('deleting and moving slides edits the original deck', async () => {
+    const original = business()
+    const { doc, base } = await open(original)
+    const was = await slideXml(original)
+    // drop slide 2, bring the last slide to the front, add a new one at the end
+    const [first, , third, fourth, last] = doc.pages
+    const added = createPage()
+    added.elements.push(createShape({ shapeId: 'rect', fill: '#ff0000', x: 10, y: 10 }))
+    doc.pages = [last!, first!, third!, fourth!, added]
+    const { bytes } = await savePptxOnto(doc, base)
+    const now = await slideXml(bytes)
+    expect(now).toHaveLength(5)
+    expect(now.slice(0, 4)).toEqual([was[4], was[0], was[2], was[3]])
+    expect(now[4]).toContain('FF0000')
+  })
+
+  it('a changed element keeps its place in the stacking order', async () => {
+    const deck = createDocument({ width: 1920, height: 1080, name: 'Stack' })
+    deck.pages[0]!.elements.push(
+      createShape({ shapeId: 'rect', fill: '#111111', x: 0, y: 0, width: 600, height: 400 }),
+      createShape({ shapeId: 'circle', fill: '#222222', x: 100, y: 100, width: 300, height: 300 }),
+      createShape({
+        shapeId: 'triangle',
+        fill: '#333333',
+        x: 200,
+        y: 200,
+        width: 300,
+        height: 300,
+      }),
+    )
+    const original = (await exportPptx(deck)).bytes
+    const { doc, base } = await open(original)
+    ;(doc.pages[0]!.elements[0] as ShapeElement).fill = '#abcdef'
+    const { bytes } = await savePptxOnto(doc, base)
+    const els = (await openPptx(bytes)).deck.slides[0]!.elements as PptxShape[]
+    expect(els.map((e) => e.presetGeometry)).toEqual(['rect', 'ellipse', 'triangle'])
+    expect(els[0]!.fill).toMatchObject({ type: 'solid', color: '#ABCDEF' })
+  })
+
+  it('animations never point at a replaced shape', async () => {
+    const deck = createDocument({ width: 1920, height: 1080, name: 'Animated' })
+    const a = createShape({ shapeId: 'rect', fill: '#111111', x: 0, y: 0 })
+    const b = createShape({ shapeId: 'circle', fill: '#222222', x: 400, y: 0 })
+    a.animation = { effect: 'fade', duration: 500, delay: 0, trigger: 'click', order: 1 }
+    b.animation = { effect: 'zoom', duration: 500, delay: 0, trigger: 'click', order: 2 }
+    deck.pages[0]!.elements.push(a, b)
+    const original = (await exportPptx(deck)).bytes
+    const { doc, base } = await open(original)
+    ;(doc.pages[0]!.elements[0] as ShapeElement).fill = '#abcdef'
+    const { bytes } = await savePptxOnto(doc, base)
+    const slide = (await openPptx(bytes)).deck.slides[0]!
+    const spids = new Set(slide.elements.map((e) => elementSpid(e)))
+    const anims = getSlideAnimations(slide)
+    expect(anims.map((x) => x.effect)).toEqual(['fade', 'zoom'])
+    for (const anim of anims) expect(spids.has(anim.spid)).toBe(true)
+  })
+
+  it('a second save starts from the first one', async () => {
+    const original = business()
+    const { doc, base } = await open(original)
+    setText(doc.pages[1]!.elements.find((e) => e.type === 'text') as TextElement, 'Plan')
+    const first = await savePptxOnto(doc, base)
+    const rebased: PptxBase = {
+      bytes: first.bytes,
+      source: first.source,
+      snapshot: structuredClone(doc),
+    }
+    const second = await savePptxOnto(doc, rebased)
+    expect(await slideXml(second.bytes)).toEqual(await slideXml(first.bytes))
+  })
+})

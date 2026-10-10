@@ -5,7 +5,7 @@
 import type { EditorContext } from '@gladoffice/platform'
 import type { SemanticRequest } from './export/semantic'
 import type { ArtboardDocument } from './types'
-import type { ArtboardEditorHandle } from './mount'
+import type { ArtboardEditorHandle, PptxImport } from './mount'
 
 export async function mountEditor(
   container: HTMLElement,
@@ -53,11 +53,19 @@ async function loadPicture(src: string): Promise<Picture> {
 }
 
 /** A .pptx as a deck; metafiles are drawn by the Docs engine's converter. */
-async function fromPptx(bytes: Uint8Array, name: string) {
-  const { importPptx } = await import('@gladoffice/pptx-artboard')
-  const { doc, report } = await importPptx(bytes, { name, rasterize: rasterizeMetafile })
+async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
+  const { importPptx, savePptxOnto } = await import('@gladoffice/pptx-artboard')
+  const { doc, report, source } = await importPptx(bytes, { name, rasterize: rasterizeMetafile })
+  // each save writes onto the previous one, so a slide changed once is not rewritten again
+  let base = { bytes, source, snapshot: doc }
   return {
     doc,
+    loaded: (loaded) => (base = { ...base, snapshot: loaded }),
+    save: async (current) => {
+      const saved = await savePptxOnto(current, base, { loadImage: loadPicture })
+      base = { bytes: saved.bytes, source: saved.source, snapshot: current }
+      return saved.bytes
+    },
     report: {
       compat: report.compat.map(({ code, slide }) => ({ code, slide })),
       items: report.items.map(({ code, severity, slide, count }) => ({
