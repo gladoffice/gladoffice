@@ -64,6 +64,7 @@ import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
+import { writeTableImages } from './table-images'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
@@ -630,23 +631,34 @@ export async function writeElements(
               ),
             )
       } else if (el.type === 'table') {
-        const styleId = writeTableStyle(el, opened.archive, slide.path)
+        let missingImage = false
+        const missing = () => {
+          missingImage = true
+        }
+        const styleId = writeTableStyle(el, opened.archive, slide.path, missing)
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [
-          tableXml(
-            styleId && styleId !== el.styleId ? { ...el, styleId } : el,
-            Math.max(1, ...ids) + 1,
-            (text) =>
-              paragraphs(text, (href) => {
-                if (!href.startsWith('page:')) return href
-                const at = pages.indexOf(href.slice(5))
-                return at >= 0 ? `slide:${at}` : undefined
-              }),
-            (runs) => {
-              ensureRunLinkRels(opened, index, runs)
-            },
+          writeTableImages(
+            tableXml(
+              styleId && styleId !== el.styleId ? { ...el, styleId } : el,
+              Math.max(1, ...ids) + 1,
+              (text) =>
+                paragraphs(text, (href) => {
+                  if (!href.startsWith('page:')) return href
+                  const at = pages.indexOf(href.slice(5))
+                  return at >= 0 ? `slide:${at}` : undefined
+                }),
+              (runs) => {
+                ensureRunLinkRels(opened, index, runs)
+              },
+            ),
+            el.pptxStyle?.images,
+            opened.archive,
+            slide.path,
+            missing,
           ),
         ])
+        if (missingImage) notice.push({ page: index, kind: 'image-source', element: name })
       } else if (el.type === 'image') {
         if (!(await picture(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })

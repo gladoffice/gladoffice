@@ -492,6 +492,11 @@ export interface PptxTableCellSource {
   }>
 }
 
+/** Image parts referenced by retained table XML; data is base64, never a fetched URL. */
+export type PptxTableImageSource =
+  | { type: string; data: string; contentType: string; extension: string }
+  | { type: string; external: true; target: string }
+
 /** Table-level storage survives .oab cell sanitization. Canvas values remain editable. */
 export interface PptxTableStyleSource {
   styleId?: string
@@ -500,6 +505,9 @@ export interface PptxTableStyleSource {
   /** Provenance is valid only while the grid dimensions and merge spans still match. */
   grid: string
   cells: Array<Array<PptxTableCellSource | null>>
+  /** Referenced images, keyed by relationship ID in the original slide/style part. */
+  images?: Record<string, PptxTableImageSource>
+  styleImages?: Record<string, PptxTableImageSource>
 }
 
 /** a grid of cells (schema 3); the box is the sum of its columns and rows */

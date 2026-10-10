@@ -97,3 +97,31 @@ Compatible built-in definitions retain their theme references in the destination
 so rewriting one table on an original-package save cannot recolor an untouched table
 that uses the same GUID under another theme. The regression also checks the untouched
 slide XML remains byte-identical.
+
+## Retained cell image resources
+
+Retained cell XML can reference images in picture fills, borders and text picture
+bullets. Import snapshots the referenced internal image bytes into serializable
+table provenance before replacement can delete the source parts. Export writes those
+bytes to the destination package and remaps relationship IDs in the retained XML.
+The original relationship IDs and media filenames are not document identities.
+Custom style image references use the style part's separate relationship scope.
+Exact image content types and relationship types are retained. External image links
+are copied as external relationships without downloading them. Untouched source
+saves remain byte-identical. Missing, corrupt or unsupported retained resources must
+not produce dangling references; export reports `image-source` and drops the broken
+reference instead.
+
+Acceptance:
+
+- `retained table picture fills resolve to their original bytes after fresh export`
+- `retained table picture fills resolve to their original bytes after patch save`
+- `retained table picture bullets resolve to their original bytes after fresh export`
+- `retained table picture bullets resolve to their original bytes after patch save`
+- `table image resources survive an oab metadata round trip`
+- `retained custom style picture fills keep their own image relationships and bytes`
+- `copied tables with colliding source image IDs retain their distinct resources`
+- `missing table image metadata reports an image-source notice without dangling refs`
+- `external table picture links are preserved without fetching their targets`
+
+These are package-level preservation checks, not new canvas image-fill rendering.

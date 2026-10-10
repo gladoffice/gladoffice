@@ -21,6 +21,7 @@ import {
 import { tableRowGridCols } from '@gladoffice/pptx-engine/table-grid'
 import { EMU_PER_PX } from './units'
 import { getBuiltinTableStyleXml } from './builtin-table-styles'
+import { readTableImages, writeTableImages } from './table-images'
 
 export const TABLE_FLAGS = [
   'firstRow',
@@ -150,6 +151,8 @@ function materialize(value: unknown, theme: Theme | undefined, phClr?: string): 
 export interface TableStyleContext {
   theme?: Theme
   styles: Map<string, string>
+  archive: PackageArchive
+  path: string
 }
 
 export function tableStyleContext(archive: PackageArchive, path: string): TableStyleContext {
@@ -168,7 +171,7 @@ export function tableStyleContext(archive: PackageArchive, path: string): TableS
     const id = style['@_styleId']
     if (typeof id === 'string') styles.set(id.toUpperCase(), xml('a:tblStyle', style))
   }
-  return { theme, styles }
+  return { theme, styles, archive, path }
 }
 
 type Borders = NonNullable<PptxTableCellSource['borders']>
@@ -541,6 +544,21 @@ export function keepTableStyle(
     definitionXml: styled.definitionXml,
     grid: tableGrid(t),
     cells,
+    images: readTableImages(
+      context.archive,
+      context.path,
+      cells
+        .flat()
+        .map((cell) =>
+          cell ? [cell.fillXml, cell.textXml, ...Object.values(cell.borderXml)].join('') : '',
+        )
+        .join(''),
+    ),
+    styleImages: readTableImages(
+      context.archive,
+      'ppt/tableStyles.xml',
+      styled.definitionXml ?? '',
+    ),
   }
 }
 
@@ -577,6 +595,7 @@ export function writeTableStyle(
   t: TableElement,
   archive: PackageArchive,
   slidePath?: string,
+  missingImage: () => void = () => {},
 ): string | undefined {
   const sourceId = tableStyleId(t.styleId)
   if (!sourceId) return undefined
@@ -590,7 +609,14 @@ export function writeTableStyle(
   const path = 'ppt/tableStyles.xml'
   const root = node(parse(archive.readText(path) ?? '')['a:tblStyleLst'])
   const styles = array(root['a:tblStyle'])
-  let added = node(parse(definition)['a:tblStyle'])
+  const rebound = writeTableImages(
+    definition,
+    t.pptxStyle?.styleImages,
+    archive,
+    path,
+    missingImage,
+  )
+  let added = node(parse(rebound)['a:tblStyle'])
   if (tableStyleId(added['@_styleId']) !== sourceId) return sourceId
   const theme = slidePath ? tableStyleContext(archive, slidePath).theme : undefined
   const key = definitionKey(added, theme)
@@ -609,6 +635,7 @@ export function writeTableStyle(
   }
   added['@_styleId'] = styleId
   root['@_xmlns:a'] ??= A
+  root['@_xmlns:r'] ??= 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
   root['@_def'] ??= styleId
   root['a:tblStyle'] = [...styles, added]
   const set = (name: string, value: string) =>
