@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Packages built LibreOffice modules for the web build (docs/HANDOVER.md §4.13): each
 // module's wasm in parts under Cloudflare Pages' 25 MiB file limit (named by content, so
-// they cache forever), its trimmed data file, the converter page and one convert script per
-// target format, LibreOffice's licence files with where its source is (MPL-2.0: the commit
+// they cache forever), its trimmed data file, the converter page and its convert script,
+// LibreOffice's licence files with where its source is (MPL-2.0: the commit
 // built and our patches), and convert/manifest.json listing the modules.
 //
 // usage: node package.mjs <out>/convert source=<LibreOffice checkout> writer=<instdir>[:<trimmed
@@ -24,11 +24,7 @@ import {
 import { join } from 'node:path'
 
 const PART = 24 * 1024 * 1024
-const FORMATS = {
-  writer: { docx: 'MS Word 2007 XML', doc: 'MS Word 97', odt: 'writer8', rtf: 'Rich Text Format' },
-  impress: { pptx: 'Impress MS PowerPoint 2007 XML', ppt: 'MS PowerPoint 97', odp: 'impress8' },
-  calc: { xlsx: 'Calc MS Excel 2007 XML', xls: 'MS Excel 97', ods: 'calc8' },
-}
+const MODULES = ['writer', 'impress', 'calc']
 const here = new URL('./runtime/', import.meta.url).pathname
 const patches = new URL('./patches/', import.meta.url).pathname
 
@@ -57,7 +53,7 @@ const manifest = { modules: {} }
 for (const spec of specs) {
   const [name, paths] = spec.split('=')
   const [instdir, trimmed] = paths.split(':')
-  if (!FORMATS[name]) throw new Error(`unknown module ${name}`)
+  if (!MODULES.includes(name)) throw new Error(`unknown module ${name}`)
   const program = join(instdir, 'program')
   // the directory carries a hash of everything in it: a page never mixes two versions
   const staging = join(out, `.${name}`)
@@ -83,13 +79,8 @@ for (const spec of specs) {
     copyFileSync(join(data, file), join(dir, file))
   if (statSize(join(dir, 'soffice.data')) > 25 * 1024 * 1024)
     throw new Error(`${name}: soffice.data is over 25 MiB; trim it (trim-data.mjs)`)
-  for (const file of ['runner.html', 'runner.js']) copyFileSync(join(here, file), join(dir, file))
-  const template = readFileSync(join(here, 'convert.template.js'), 'utf8')
-  for (const [ext, filter] of Object.entries(FORMATS[name]))
-    writeFileSync(
-      join(dir, `convert-${ext}.js`),
-      template.replaceAll('__EXT__', ext).replaceAll('__FILTER__', filter),
-    )
+  for (const file of ['runner.html', 'runner.js', 'convert.js'])
+    copyFileSync(join(here, file), join(dir, file))
   // LibreOffice's licence travels with it (MPL-2.0 and the third-party notices)
   for (const file of ['LICENSE', 'LICENSE.html', 'NOTICE', 'CREDITS.fodt'])
     if (existsSync(join(instdir, file))) copyFileSync(join(instdir, file), join(dir, file))

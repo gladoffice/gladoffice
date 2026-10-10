@@ -1,73 +1,168 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The runner the app uses: each conversion in a hidden same-origin frame
- * (`convert/<module>/runner.html`, tools/lo-wasm/runtime). The site is cross-origin
- * isolated (docs/HANDOVER.md §4.13), so the frame can run LibreOffice's threads; a fresh
- * frame per file keeps a failed conversion from leaving anything behind.
+ * The runner the app uses: one LibreOffice per module and page, in a hidden same-origin
+ * frame (`convert/<module>/runner.html`, tools/lo-wasm/runtime), converting the files of
+ * its family one at a time (docs/spec/architecture.md, The converter). The site is
+ * cross-origin isolated (docs/HANDOVER.md §4.13), so the frame can run LibreOffice's
+ * threads. An instance holds a fixed 1 GiB of shared memory that Firefox keeps after its
+ * frame is removed, so the frame stays for later files; it is dropped after an error, a
+ * job that stops reporting, a cancellation or ten idle minutes.
  */
-import type { ConvertOptions, ConvertResult, Runner } from './index'
+import type { ConvertModule, ConvertOptions, ConvertResult, Runner } from './index'
 
-type FromFrame =
+/** What the frame says: `ready` once it has loaded, the rest for one job. */
+export type FromFrame =
   | { type: 'ready' }
-  | { type: 'progress'; phase: 'download' | 'start' | 'convert'; fraction?: number }
-  | { type: 'done'; bytes: Uint8Array }
-  | { type: 'error'; message: string }
+  | { type: 'progress'; id?: string; phase: 'download' | 'start' | 'convert'; fraction?: number }
+  | { type: 'done'; id: string; bytes: Uint8Array }
+  | { type: 'error'; id?: string; message: string }
+
+/** A converter frame as the runner uses it (a hidden iframe; a fake in tests). */
+export interface ConverterFrame {
+  post(message: unknown, transfer?: Transferable[]): void
+  /** the frame's messages; returns a function that stops listening */
+  listen(handler: (message: FromFrame) => void): () => void
+  remove(): void
+}
 
 /**
- * No word from the frame in this long and it is given up. It counts from the last progress
- * report, so a slow first download (about 25 MB compressed) never runs out of time.
+ * No word from a job in this long and it is given up. It counts from the job's last
+ * progress report, so a slow first download (about 25 MB compressed) never runs out.
  */
-const QUIET_MS = 180_000
+export const QUIET_MS = 180_000
+/** A frame with no work for this long is dropped, and its memory with it. */
+export const IDLE_MS = 600_000
 
-export function frameRunner(): Runner {
-  return {
-    run(_module, base, job, options: ConvertOptions) {
-      return new Promise<ConvertResult>((resolve, reject) => {
-        const frame = document.createElement('iframe')
-        frame.hidden = true
-        frame.setAttribute('aria-hidden', 'true')
-        frame.tabIndex = -1
-        frame.src = new URL('runner.html', base).href
-        let timer = 0
-        const end = () => {
-          clearTimeout(timer)
-          removeEventListener('message', onMessage)
-          options.signal?.removeEventListener('abort', onAbort)
-          frame.remove()
-        }
-        const fail = (error: Error) => {
-          end()
-          reject(error)
-        }
-        const onAbort = () => fail(new DOMException('The conversion was cancelled.', 'AbortError'))
-        const quiet = () => {
-          clearTimeout(timer)
-          timer = window.setTimeout(
-            () => fail(new Error('The conversion stopped responding.')),
-            QUIET_MS,
-          )
-        }
+type Job = Parameters<Runner['run']>[2]
+
+interface Instance {
+  frame: ConverterFrame
+  ready: Promise<void>
+  /** the jobs, one after another */
+  queue: Promise<unknown>
+  idle: ReturnType<typeof setTimeout> | undefined
+  /** the running job's handler for the frame's messages */
+  current: ((message: FromFrame) => void) | null
+  stop(): void
+}
+
+export function frameRunner(deps: { createFrame?: (src: string) => ConverterFrame } = {}): Runner {
+  const createFrame = deps.createFrame ?? iframe
+  const instances = new Map<string, Instance>()
+
+  const drop = (base: string, instance: Instance) => {
+    clearTimeout(instance.idle)
+    instance.stop()
+    instance.frame.remove()
+    if (instances.get(base) === instance) instances.delete(base)
+  }
+
+  const start = (base: string): Instance => {
+    const frame = createFrame(new URL('runner.html', base).href)
+    let loaded!: () => void
+    const instance: Instance = {
+      frame,
+      ready: new Promise<void>((resolve) => (loaded = resolve)),
+      queue: Promise.resolve(),
+      idle: undefined,
+      current: null,
+      stop: () => undefined,
+    }
+    instance.stop = frame.listen((message) => {
+      if (message.type === 'ready') loaded()
+      else instance.current?.(message)
+    })
+    instances.set(base, instance)
+    return instance
+  }
+
+  const runJob = (
+    base: string,
+    instance: Instance,
+    job: Job,
+    options: ConvertOptions,
+  ): Promise<ConvertResult> =>
+    new Promise<ConvertResult>((resolve, reject) => {
+      const id = newId()
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const end = () => {
+        clearTimeout(timer)
+        instance.current = null
+        options.signal?.removeEventListener('abort', onAbort)
+      }
+      // a job that fails takes its LibreOffice with it: the next file starts afresh
+      const fail = (error: Error) => {
+        end()
+        drop(base, instance)
+        reject(error)
+      }
+      const onAbort = () => fail(new DOMException('The conversion was cancelled.', 'AbortError'))
+      const quiet = () => {
+        clearTimeout(timer)
+        timer = setTimeout(() => fail(new Error('The conversion stopped responding.')), QUIET_MS)
+      }
+      if (options.signal?.aborted) return onAbort()
+      options.signal?.addEventListener('abort', onAbort)
+      quiet()
+      instance.current = (message) => {
+        // another job's message is not ours; an error without a job is the frame failing
+        const about = 'id' in message ? message.id : undefined
+        if (about !== id && !(message.type === 'error' && about === undefined)) return
         quiet()
-        const onMessage = (event: MessageEvent<FromFrame>) => {
-          if (event.source !== frame.contentWindow || event.origin !== location.origin) return
-          const data = event.data
-          quiet()
-          if (data.type === 'ready') {
-            const bytes = job.bytes.slice()
-            frame.contentWindow!.postMessage({ type: 'job', bytes, to: job.to }, location.origin, [
-              bytes.buffer,
-            ])
-          } else if (data.type === 'progress') options.onProgress?.(data.phase, data.fraction)
-          else if (data.type === 'done') {
-            end()
-            resolve({ bytes: data.bytes, format: job.to, warnings: [] })
-          } else if (data.type === 'error') fail(new Error(data.message))
-        }
-        if (options.signal?.aborted) return onAbort()
-        options.signal?.addEventListener('abort', onAbort)
-        addEventListener('message', onMessage)
-        document.body.append(frame)
+        if (message.type === 'progress') options.onProgress?.(message.phase, message.fraction)
+        else if (message.type === 'done') {
+          end()
+          resolve({ bytes: message.bytes, format: job.to, warnings: [] })
+        } else if (message.type === 'error') fail(new Error(message.message))
+      }
+      instance.ready.then(() => {
+        if (instance.current === null) return
+        const bytes = job.bytes.slice()
+        instance.frame.post({ type: 'job', id, bytes, to: job.to, filter: job.filter }, [
+          bytes.buffer,
+        ])
       })
+    })
+
+  return {
+    run(_module: ConvertModule, base, job, options) {
+      const instance = instances.get(base) ?? start(base)
+      clearTimeout(instance.idle)
+      const result = instance.queue.then(() => runJob(base, instance, job, options))
+      const queue = (instance.queue = result.catch(() => undefined))
+      // the last job of a burst starts the idle clock; a new job stops it
+      void queue.then(() => {
+        if (instances.get(base) === instance && instance.queue === queue)
+          instance.idle = setTimeout(() => drop(base, instance), IDLE_MS)
+      })
+      return result
     },
+  }
+}
+
+function newId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
+}
+
+/** The hidden iframe a module runs in. */
+function iframe(src: string): ConverterFrame {
+  const frame = document.createElement('iframe')
+  frame.hidden = true
+  frame.setAttribute('aria-hidden', 'true')
+  frame.tabIndex = -1
+  frame.src = src
+  document.body.append(frame)
+  return {
+    post: (message, transfer = []) =>
+      frame.contentWindow?.postMessage(message, location.origin, transfer),
+    listen(handler) {
+      const onMessage = (event: MessageEvent<FromFrame>) => {
+        if (event.source !== frame.contentWindow || event.origin !== location.origin) return
+        handler(event.data)
+      }
+      addEventListener('message', onMessage)
+      return () => removeEventListener('message', onMessage)
+    },
+    remove: () => frame.remove(),
   }
 }
