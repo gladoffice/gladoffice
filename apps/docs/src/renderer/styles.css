@@ -11632,12 +11632,17 @@ tr > .page-gap-cut {
   background: var(--border);
 }
 
+/* minmax(0, 1fr): on a narrow viewport the clamped popup keeps three equal
+   columns and the full-width rows (levels, Define New) inside the screen
+   instead of letting the previews' nowrap text widen the grid past it */
 .list-gallery-multi {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   min-width: 320px;
 }
 
 .list-gallery-card-multi {
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 2px;
