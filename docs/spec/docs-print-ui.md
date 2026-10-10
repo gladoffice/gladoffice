@@ -24,8 +24,10 @@ jobs, and marks only selected source sheets for the existing system-print route.
 Cancellation keeps the user's range and current page. Success closes the sheet;
 reported or thrown failures show the existing translated status. Print markers
 and device-scale corrections are removed on completion and disposal. A pending
-job cannot close or update a disposed dialog. Browser PDF export keeps the
-parent's existing print command. No translations or document colors change.
+job cannot close or update a disposed dialog. The preview toolbar's Export PDF
+runs the same export as File › Export PDF in every host (in the browser, the
+real PDF of `docs-pdf-export.md`); Print stays on Ctrl/Cmd+P and File › Print. No
+translations or document colors change.
 
 Both surfaces follow all 21 languages live without replacing focused controls or
 drafts. The print sheet traps focus and restores its opener; composition Escape
@@ -59,7 +61,7 @@ match the inert print-sheet clone without matching another editor's pages.
 - Existing pagination clone, comment/revision, pinned-float, lead-leak, print range,
   print zoom and print stylesheet regression suites retain their assertions.
 - `Docs print browser preserves ranges and cancellation without changing content`
-- `Docs preview browser keeps rich page content and the PDF print route`
+- `Docs preview browser keeps rich page content, exports a PDF and prints`
 - `Docs print browser remains available in read-only mode`
 
 Browser tests are authored with this change; the coordinating agent runs them

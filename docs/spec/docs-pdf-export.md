@@ -3,7 +3,8 @@
 # Docs PDF and page-image export in the browser
 
 File › Export PDF and File › Export Pages as Images… write real files from the
-document's laid-out pages (DOCS-307, DOCS-309). A browser has no `printToPDF`, so
+document's laid-out pages (DOCS-307, DOCS-309). The page preview's Export PDF button
+runs the same PDF export from the open preview. A browser has no `printToPDF`, so
 the browser host builds the PDF bytes itself; `window.print()` stays the Print route
 and is never used for an export.
 
@@ -26,12 +27,16 @@ export waits or renders cancels it.
   markers) is hidden in the copy too;
   the sheet's on-screen page number is removed.
 - The page is a picture of everything but its text (`modern-screenshot`'s
-  foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme). The text
-  is drawn over it as real PDF text with `@gladoffice/pdf-text`: selectable, searchable and
-  sharp at any zoom, each word placed and scaled to where the browser laid it out.
-  Each face is embedded once per file, cut by hb-subset to the characters the document
-  draws. Text no embedded face can draw, rotated or vertical text and text inside SVG
-  stays in the picture.
+  foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme, by
+  `@gladoffice/pdf-text`'s `pagePicture`, shared with Sheets: the SVG is decoded in the
+  app's own document and drawn again until two drawings agree, so the picture's web
+  fonts have loaded). The text is drawn over it as real PDF text with
+  `@gladoffice/pdf-text`: selectable, searchable and sharp at any zoom, each word placed
+  and scaled to where the browser laid it out. Only words that show on the page are
+  read: text outside the sheet or cut away by an overflow clip is neither drawn as text
+  nor found by search. Each face is embedded once per file, cut by hb-subset to the
+  characters the document draws. Text no embedded face can draw, rotated or vertical
+  text and text inside SVG stays in the picture.
 - Hyperlinks (`http:`, `https:`, `mailto:`) become PDF link annotations over the
   linked words.
 
@@ -107,9 +112,18 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`
 
+Unit (`packages/pdf-text/tests/page-dom.test.ts`):
+
+- `reads only the words visible on the page and hides only those`
+- `draws the page picture in this document until two drawings match`
+
 Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
 
 - `Docs File › Export PDF writes mixed-paper pages with real text, fonts, images and links`
 - `Docs File › Export PDF cancelled at the destination writes nothing`
 - `Docs closing the document during PDF export writes nothing`
 - `Docs File › Export Pages as Images writes one 192 dpi PNG per page`
+
+Browser (`e2e/web/docs-print.spec.ts`, Chromium):
+
+- `Docs preview browser keeps rich page content, exports a PDF and prints`

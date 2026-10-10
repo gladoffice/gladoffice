@@ -416,7 +416,7 @@ Production dialogs are Svelte. Unit tests cover rich section/HF/note/markup clon
 - [svelte-print.test.ts](../../apps/docs/tests/svelte-print.test.ts): `Docs Svelte print keeps cancelled drafts and cleans successful and failed jobs`.
 - [svelte-pagination-preview.test.ts](../../apps/docs/tests/svelte-pagination-preview.test.ts): `Docs Svelte preview preserves section geometry rich header variants and page fields`.
 - [svelte-pagination-preview.test.ts](../../apps/docs/tests/svelte-pagination-preview.test.ts): `Docs Svelte preview preserves columns repeated headers notes watermarks and markup`.
-- [docs-print.spec.ts](../../e2e/web/docs-print.spec.ts): `Docs preview browser keeps rich page content and the PDF print route`.
+- [docs-print.spec.ts](../../e2e/web/docs-print.spec.ts): `Docs preview browser keeps rich page content, exports a PDF and prints`.
 
 ### CORE: Inherited document editing/rendering (C/R)
 

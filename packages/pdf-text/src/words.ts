@@ -52,8 +52,10 @@ export type FaceLoader = (face: FaceSource) => Promise<LoadedFace | null>
 export type FaceChooser = (style: CSSStyleDeclaration) => FaceSource[]
 
 /**
- * Reads the words of `page` and hides the text it read (each text node wrapped in a
- * transparent span). Returns the words in page px.
+ * Reads the words of `page` that show on it and hides the text it read (each text node
+ * wrapped in a transparent span). Words outside the page or cut away by an overflow
+ * clip are neither read nor hidden: drawn as text, search and copy would still find
+ * them. Returns the words in page px.
  */
 export async function readWords(
   page: HTMLElement,
@@ -83,7 +85,10 @@ export async function readWords(
     const size = parseFloat(style.fontSize) * (Number.isFinite(scale) && scale > 0 ? scale : 1)
     const bold = Number(style.fontWeight) >= 600
     const clip = clipOf(element, page, view, origin)
+    let shown = false
     for (const word of measureWords(node, origin)) {
+      if (!showsOnPage(word, clip, origin)) continue
+      shown = true
       const face = faces.get(word.text)!
       words.push({
         ...word,
@@ -94,7 +99,7 @@ export async function readWords(
         clip,
       })
     }
-    hide.push(node)
+    if (shown) hide.push(node)
   }
   for (const node of hide) {
     const span = doc.createElement('span')
@@ -103,6 +108,24 @@ export async function readWords(
     span.append(node)
   }
   return words
+}
+
+/** Some of the word lies inside both the page and its clip. */
+function showsOnPage(
+  word: { x: number; top: number; width: number; height: number },
+  clip: Rect | null,
+  page: DOMRect,
+): boolean {
+  const left = Math.max(clip?.left ?? 0, 0)
+  const top = Math.max(clip?.top ?? 0, 0)
+  const right = Math.min(clip?.right ?? page.width, page.width)
+  const bottom = Math.min(clip?.bottom ?? page.height, page.height)
+  return (
+    word.x < right &&
+    word.x + word.width > left &&
+    word.top < bottom &&
+    word.top + word.height > top
+  )
 }
 
 /** No rotation or skew between the element and the page (a scale is fine). */
