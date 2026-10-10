@@ -430,4 +430,5 @@ export const zhTW = {
   dlgFrResultValue: '內容',
   dlgFrResultsCount: '共找到 {count} 個儲存格',
   dlgFrResultsTruncated: '僅顯示前 {shown} 項，共 {count} 項',
+  dlgScreenshotFailed: '截圖失敗，請再試一次。',
 } satisfies Record<keyof typeof zh, string>

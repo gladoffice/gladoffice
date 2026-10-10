@@ -1,3 +1,4 @@
+// Modified by GladOffice: Ctrl/⌘P prints the workbook (gate `any`).
 /**
  * Window-level Excel key chords that map onto ribbon commands (Univer-native
  * ones live in excel-shortcuts.ts). Pure so the table can be unit-tested;
@@ -6,7 +7,8 @@
  * Gates: `grid` fires whenever a text field does not own focus (dialog
  * openers work on a selected cell); `sheet` additionally requires no in-cell
  * edit because the command writes to the range; `idle` only checks editing;
- * `formulaBar` also accepts Univer's formula bar, which `grid` skips.
+ * `formulaBar` also accepts Univer's formula bar, which `grid` skips; `any`
+ * fires wherever focus is (Print, so the browser never prints the app page).
  * Nothing fires while a modal is open: the grid keeps focus behind the
  * overlay, so the grid-target guard alone cannot see the dialog.
  */
@@ -40,7 +42,7 @@ export interface GlobalShortcutGuards {
   readonly formulaBarTarget: boolean
 }
 
-type Gate = 'grid' | 'sheet' | 'idle' | 'formulaBar'
+type Gate = 'grid' | 'sheet' | 'idle' | 'formulaBar' | 'any'
 
 interface Chord {
   /** Ctrl or Cmd (either is accepted, like the rest of the app) */
@@ -142,6 +144,7 @@ const BINDINGS: readonly Binding[] = [
     gate: 'sheet',
     action: command('autofn:SUM'),
   },
+  { code: 'KeyP', chord: { mod: true }, gate: 'any', action: command('print') },
   { code: 'F9', chord: {}, gate: 'idle', action: command('calculate-now') },
   { code: 'F9', chord: { shift: true }, gate: 'idle', action: command('calculate-sheet') },
   { code: 'PageDown', chord: {}, gate: 'grid', action: command('page-row:1') },
@@ -166,6 +169,8 @@ function gateOpen(gate: Gate, guards: GlobalShortcutGuards): boolean {
       return !guards.cellEditing
     case 'formulaBar':
       return guards.gridTarget || guards.formulaBarTarget
+    case 'any':
+      return true
   }
 }
 

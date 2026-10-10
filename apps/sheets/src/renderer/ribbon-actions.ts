@@ -101,6 +101,7 @@ import {
 import {
   handleInsertChart,
   handleInsertPicture,
+  handleInsertScreenshot,
   handleInsertPivotChart,
   handleInsertShape,
   startShapeDraw,
@@ -145,6 +146,8 @@ export interface RibbonCommandContext {
   pivotContext: () => PivotActionContext
   handlePageLayoutCommand: (rest: string) => void
   handleExportPdf: () => Promise<boolean>
+  handlePrint: () => Promise<boolean>
+  handleExportCsv: () => Promise<void>
 }
 
 /// Resolves interned style references and merges row/col/sheet styles —
@@ -1118,6 +1121,18 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
   }
   if (command === 'export-pdf') {
     void ctx.handleExportPdf()
+    return
+  }
+  if (command === 'print') {
+    void ctx.handlePrint()
+    return
+  }
+  if (command === 'export-csv') {
+    void ctx.handleExportCsv()
+    return
+  }
+  if (command === 'insert-screenshot') {
+    void handleInsertScreenshot(ctx.visualContext())
     return
   }
   if (command.startsWith('row-height:') || command.startsWith('col-width:')) {

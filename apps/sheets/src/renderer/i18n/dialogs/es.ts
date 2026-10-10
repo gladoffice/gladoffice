@@ -445,4 +445,5 @@ export const es = {
   dlgFrResultValue: 'Contenido',
   dlgFrResultsCount: '{count} celda(s) encontrada(s)',
   dlgFrResultsTruncated: 'Mostrando las primeras {shown} de {count}',
+  dlgScreenshotFailed: 'Error al capturar. Inténtalo de nuevo.',
 } satisfies Record<keyof typeof zh, string>

@@ -1292,4 +1292,8 @@ export const he = {
   appGoTo: 'עבור אל',
   appInsertCells: 'הוסף תאים…',
   appDeleteCells: 'מחק תאים…',
+  appScreenshot: 'צילום מסך',
+  appMenuPrint: 'הדפסה…',
+  appMenuExportPdf: 'ייצוא PDF…',
+  appMenuExportCsv: 'ייצוא CSV…',
 } satisfies Record<keyof typeof zh, string>

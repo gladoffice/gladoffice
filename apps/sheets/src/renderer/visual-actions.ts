@@ -799,6 +799,27 @@ export async function handleRecommendedCharts(
   return recommendations
 }
 
+/// Insert › Screenshot: the platform's screen picker (the browser's own in the web
+/// build); one frame becomes a picture at the active cell. Closing the picker does
+/// nothing.
+export async function handleInsertScreenshot(ctx: VisualActionContext): Promise<void> {
+  if (!pictureTargetReady(ctx)) return
+  try {
+    const shot = await window.desktopApi.captureScreenSource({ id: 'screen' })
+    if (!shot) return
+    insertPictureVisual(
+      ctx,
+      `data:${shot.mediaType};base64,${shot.base64}`,
+      shot.mediaType,
+      'Screenshot.png',
+      shot.width,
+      shot.height,
+    )
+  } catch {
+    ctx.setMessage(t('dlgScreenshotFailed'))
+  }
+}
+
 export function handleInsertEquation(
   ctx: VisualActionContext,
   dataUrl: string,

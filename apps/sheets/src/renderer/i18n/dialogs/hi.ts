@@ -442,4 +442,5 @@ export const hi = {
   dlgFrResultValue: 'सामग्री',
   dlgFrResultsCount: '{count} सेल मिले',
   dlgFrResultsTruncated: '{count} में से पहले {shown} दिखाए जा रहे हैं',
+  dlgScreenshotFailed: 'कैप्चर विफल रहा। पुनः प्रयास करें।',
 } satisfies Record<keyof typeof zh, string>

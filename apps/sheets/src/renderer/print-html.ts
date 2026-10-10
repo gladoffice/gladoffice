@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; paperInches for the browser print pages.
 /// Lays the active sheet out as print HTML from the live Univer model —
 /// display strings (number formats applied), cell styles, merges, and the
 /// sheet's effective page setup (print areas, repeated title rows, gridlines,
@@ -539,13 +539,7 @@ function computeScale(
   if (!setup.fitToPage) {
     return clamp(setup.scale / 100, MIN_PRINT_SCALE, MAX_PRINT_SCALE)
   }
-  const [paperWidthIn, paperHeightIn] =
-    typeof pageSize === 'string'
-      ? [PAPER_WIDTH_INCHES[pageSize] ?? 8.27, paperHeightInches(pageSize)]
-      : [pageSize.width, pageSize.height]
-  const [acrossIn, downIn] = landscape
-    ? [paperHeightIn, paperWidthIn]
-    : [paperWidthIn, paperHeightIn]
+  const { width: acrossIn, height: downIn } = paperInches(pageSize, landscape)
   return fitToPageScale({
     printableWidthPt: (acrossIn - margins.left - margins.right) * 72,
     printableHeightPt: (downIn - margins.top - margins.bottom) * 72,
@@ -554,6 +548,18 @@ function computeScale(
     contentWidthPt,
     areas,
   })
+}
+
+/// The sheet of paper as it prints, in inches (landscape turns it).
+export function paperInches(
+  pageSize: WorkbookExportPdfRequest['pageSize'],
+  landscape: boolean,
+): { width: number; height: number } {
+  const [width, height] =
+    typeof pageSize === 'string'
+      ? [PAPER_WIDTH_INCHES[pageSize] ?? 8.27, paperHeightInches(pageSize)]
+      : [pageSize.width, pageSize.height]
+  return landscape ? { width: height, height: width } : { width, height }
 }
 
 function paperHeightInches(name: string): number {

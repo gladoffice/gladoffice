@@ -1315,4 +1315,8 @@ export const ar = {
   appGoTo: 'الانتقال إلى',
   appInsertCells: 'إدراج خلايا…',
   appDeleteCells: 'حذف خلايا…',
+  appScreenshot: 'لقطة شاشة',
+  appMenuPrint: 'طباعة…',
+  appMenuExportPdf: 'تصدير PDF…',
+  appMenuExportCsv: 'تصدير CSV…',
 } satisfies Record<keyof typeof zh, string>

@@ -1315,4 +1315,8 @@ export const th = {
   appGoTo: 'ไปที่',
   appInsertCells: 'แทรกเซลล์…',
   appDeleteCells: 'ลบเซลล์…',
+  appScreenshot: 'ภาพหน้าจอ',
+  appMenuPrint: 'พิมพ์…',
+  appMenuExportPdf: 'ส่งออก PDF…',
+  appMenuExportCsv: 'ส่งออก CSV…',
 } satisfies Record<keyof typeof zh, string>

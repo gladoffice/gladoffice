@@ -445,4 +445,5 @@ export const it = {
   dlgFrResultValue: 'Contenuto',
   dlgFrResultsCount: '{count} celle trovate',
   dlgFrResultsTruncated: 'Prime {shown} di {count} visualizzate',
+  dlgScreenshotFailed: 'Acquisizione non riuscita. Riprova.',
 } satisfies Record<keyof typeof zh, string>

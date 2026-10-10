@@ -436,4 +436,5 @@ export const he = {
   dlgFrResultValue: 'תוכן',
   dlgFrResultsCount: 'נמצאו {count} תאים',
   dlgFrResultsTruncated: 'מוצגים {shown} הראשונים מתוך {count}',
+  dlgScreenshotFailed: 'הלכידה נכשלה. נסו שוב.',
 } satisfies Record<keyof typeof zh, string>

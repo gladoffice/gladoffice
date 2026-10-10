@@ -1385,4 +1385,8 @@ export const nl = {
   appGoTo: 'Ga naar',
   appInsertCells: 'Cellen invoegen…',
   appDeleteCells: 'Cellen verwijderen…',
+  appScreenshot: 'Schermopname',
+  appMenuPrint: 'Afdrukken…',
+  appMenuExportPdf: 'PDF exporteren…',
+  appMenuExportCsv: 'CSV exporteren…',
 } satisfies Record<keyof typeof zh, string>

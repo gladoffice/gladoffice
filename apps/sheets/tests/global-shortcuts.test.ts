@@ -183,6 +183,18 @@ describe('guards', () => {
   })
 })
 
+describe('print shortcut', () => {
+  it('Ctrl/⌘P prints the workbook', () => {
+    // From anywhere in the editor, so the browser never prints the app page itself
+    for (const guards of [GRID, TEXT_FIELD, FORMULA_BAR, EDITING]) {
+      expect(resolveGlobalShortcut(keyEvent('KeyP', ctrl), guards)).toEqual(cmd('print'))
+    }
+    expect(resolveGlobalShortcut(keyEvent('KeyP', meta), MAC)).toEqual(cmd('print'))
+    expect(resolveGlobalShortcut(keyEvent('KeyP', ctrlShift), GRID)).toBeNull()
+    expect(resolveGlobalShortcut(keyEvent('KeyP', ctrl), BEHIND_MODAL)).toBeNull()
+  })
+})
+
 describe('number-format and border shortcuts', () => {
   const percent = keyEvent('Digit5', ctrlShift)
   const outline = keyEvent('Digit7', metaShift)

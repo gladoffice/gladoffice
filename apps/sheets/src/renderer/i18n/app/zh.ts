@@ -1290,4 +1290,8 @@ export const zh = {
   appGoTo: '定位',
   appInsertCells: '插入单元格…',
   appDeleteCells: '删除单元格…',
+  appScreenshot: '屏幕截图',
+  appMenuPrint: '打印…',
+  appMenuExportPdf: '导出 PDF…',
+  appMenuExportCsv: '导出 CSV…',
 }

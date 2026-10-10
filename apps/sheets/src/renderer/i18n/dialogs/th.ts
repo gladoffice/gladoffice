@@ -439,4 +439,5 @@ export const th = {
   dlgFrResultValue: 'เนื้อหา',
   dlgFrResultsCount: 'พบ {count} เซลล์',
   dlgFrResultsTruncated: 'แสดง {shown} รายการแรกจาก {count}',
+  dlgScreenshotFailed: 'จับภาพไม่สำเร็จ โปรดลองอีกครั้ง',
 } satisfies Record<keyof typeof zh, string>

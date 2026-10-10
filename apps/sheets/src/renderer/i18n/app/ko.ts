@@ -1372,4 +1372,8 @@ export const ko = {
   appGoTo: '이동',
   appInsertCells: '셀 삽입…',
   appDeleteCells: '셀 삭제…',
+  appScreenshot: '스크린샷',
+  appMenuPrint: '인쇄…',
+  appMenuExportPdf: 'PDF 내보내기…',
+  appMenuExportCsv: 'CSV 내보내기…',
 } satisfies Record<keyof typeof zh, string>

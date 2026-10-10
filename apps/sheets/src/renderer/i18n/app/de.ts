@@ -1400,4 +1400,8 @@ export const de = {
   appGoTo: 'Gehe zu',
   appInsertCells: 'Zellen einfügen…',
   appDeleteCells: 'Zellen löschen…',
+  appScreenshot: 'Bildschirmfoto',
+  appMenuPrint: 'Drucken…',
+  appMenuExportPdf: 'PDF exportieren…',
+  appMenuExportCsv: 'CSV exportieren…',
 } satisfies Record<keyof typeof zh, string>

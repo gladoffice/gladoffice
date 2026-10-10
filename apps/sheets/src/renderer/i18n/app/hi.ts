@@ -1347,4 +1347,8 @@ export const hi = {
   appGoTo: 'इस पर जाएँ',
   appInsertCells: 'सेल सम्मिलित करें…',
   appDeleteCells: 'सेल हटाएँ…',
+  appScreenshot: 'स्क्रीनशॉट',
+  appMenuPrint: 'प्रिंट करें…',
+  appMenuExportPdf: 'PDF निर्यात करें…',
+  appMenuExportCsv: 'CSV निर्यात करें…',
 } satisfies Record<keyof typeof zh, string>

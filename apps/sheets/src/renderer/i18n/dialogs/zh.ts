@@ -428,4 +428,5 @@ export const zh = {
   dlgFrResultValue: '内容',
   dlgFrResultsCount: '共 {count} 个单元格',
   dlgFrResultsTruncated: '仅显示前 {shown} 项，共 {count} 项',
+  dlgScreenshotFailed: '截图失败，请重试。',
 }

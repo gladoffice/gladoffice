@@ -1353,4 +1353,8 @@ export const cs = {
   appGoTo: 'Přejít na',
   appInsertCells: 'Vložit buňky…',
   appDeleteCells: 'Odstranit buňky…',
+  appScreenshot: 'Snímek obrazovky',
+  appMenuPrint: 'Tisk…',
+  appMenuExportPdf: 'Exportovat PDF…',
+  appMenuExportCsv: 'Exportovat CSV…',
 } satisfies Record<keyof typeof zh, string>

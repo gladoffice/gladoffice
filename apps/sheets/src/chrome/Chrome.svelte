@@ -165,6 +165,15 @@
         onOpen={() => window.dispatchEvent(new CustomEvent('gladoffice-open-request'))}
         onSave={() => chrome.actions.save()}
         onSaveAs={() => chrome.actions.saveAs()}
+        extraItems={[
+          {
+            label: t('appMenuExportPdf'),
+            separatorBefore: true,
+            onSelect: () => chrome.run('export-pdf'),
+          },
+          { label: t('appMenuExportCsv'), onSelect: () => chrome.run('export-csv') },
+          { label: t('appMenuPrint'), shortcut: '⌘P', onSelect: () => chrome.run('print') },
+        ]}
       />
       <button
         type="button"

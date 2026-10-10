@@ -3708,6 +3708,8 @@ export function App({
       pivotContext,
       handlePageLayoutCommand: (rest) => handlePageLayoutCommandImpl(pageLayoutContext(), rest),
       handleExportPdf: () => handleExportPdfImpl(pageLayoutContext()),
+      handlePrint: () => handlePrintImpl(pageLayoutContext()),
+      handleExportCsv: () => handleExportCsvImpl(csvExportContext()),
     }
   }
 
