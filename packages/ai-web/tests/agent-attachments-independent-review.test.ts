@@ -162,7 +162,7 @@ describe('independent attachment authority review', () => {
     const local = bytes(limits.maxFileBytes)
     const read = vi.spyOn(local, 'slice')
     expect(() =>
-      registry.register([local, new File(['binary'], 'document.pdf', { type: 'text/plain' })]),
+      registry.register([local, new File(['binary'], 'archive.zip', { type: 'text/plain' })]),
     ).toThrow(/unsupported/)
     expect(read).not.toHaveBeenCalled()
     expect(
