@@ -1276,8 +1276,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
 
 - **Editor choice (shell):** a format two editors open goes to the first editor of its
   list in `apps/web/src/file-kind.ts` (`editorChoices`):
-  - `.md`, `.markdown` (`markdownEditors`): Code & Text, which edits the source; Docs joins
-    the list with phase 6b for WYSIWYG editing.
+  - `.md`, `.markdown` (`markdownEditors`): Code & Text, which edits the source, then
+    Docs for WYSIWYG editing (native Markdown sessions, `docs-format-entry.md`).
   - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
     preview).
 
