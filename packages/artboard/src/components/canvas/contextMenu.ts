@@ -150,7 +150,7 @@ export function openCanvasMenu(
 }
 
 /** New Comment: the comments pane, its box focused */
-function newComment() {
+export function newComment() {
   editor.activePanel = 'comments'
   ui.commentFocus = true
 }

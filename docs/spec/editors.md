@@ -583,11 +583,16 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 
 ### Slides rail and views (new Slides P2)
 
-- **Cut, copy and paste slides:** the rail's right-click menu (Cut, Copy, Paste, Paste as
-  picture, Duplicate, Hide or Show, Delete) and Ctrl/⌘+C, X, V with the rail focused. A
+- **Cut, copy and paste slides:** the rail's right-click menu, PowerPoint's: Cut, Copy,
+  the three paste options (Paste, Paste: keep source formatting, Paste as picture); New
+  Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
+  Background (the page toolbar's popover), Change Background Picture (a picture file,
+  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
-  pastes into another deck, scaled to that deck's size with new ids (Keep Source
-  Formatting); Paste as picture puts the slide's image on the current slide.
+  pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
+  uses the destination theme: the pasted slide takes the background, background picture
+  and master graphics of the slide it lands after; Keep Source Formatting keeps its own;
+  Paste as picture puts the slide's image on the current slide.
 - **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
   extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
   chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
@@ -608,7 +613,8 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   the slide's centre) along the top and the left, and a half-inch grid over the slide;
   neither prints nor exports.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
-slides`.
+slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
+was`, `the thumbnail menu follows PowerPoint's`.
 
 ### Bullets and numbering (new Slides P3)
 

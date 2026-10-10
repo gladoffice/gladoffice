@@ -171,3 +171,39 @@ describe('presenter view', () => {
     windowOpen.mockRestore()
   })
 })
+
+describe('the thumbnail menu', () => {
+  it("follows PowerPoint's: paste options, new slide, background, hide, new comment", async () => {
+    const { host } = await open(deck)
+    const thumb = () => host.querySelector<HTMLElement>('[data-slide-rail] [data-page-thumb]')!
+    const menu = () => {
+      thumb().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      flushSync()
+      return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    }
+    const labels = menu().map((el) => el.textContent?.trim() ?? '')
+    const at = (name: string) => labels.indexOf(name)
+    expect(labels.slice(0, 5)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste',
+      'Paste: keep source formatting',
+      'Paste as picture',
+    ])
+    expect(at('New slide')).toBeLessThan(at('Duplicate slide'))
+    expect(at('Delete slide')).toBeLessThan(at('Add section'))
+    expect(at('Format background…')).toBeLessThan(at('Hide slide'))
+    expect(at('New comment')).toBe(labels.length - 1)
+    menu()
+      .find((el) => el.textContent?.trim() === 'New slide')!
+      .click()
+    flushSync()
+    expect(editor.doc.pages).toHaveLength(2)
+    menu()
+      .find((el) => el.textContent?.trim() === 'New comment')!
+      .click()
+    flushSync()
+    expect(editor.activePanel).toBe('comments')
+    expect(editor.pageIndex).toBe(0)
+  })
+})

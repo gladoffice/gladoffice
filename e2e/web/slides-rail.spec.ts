@@ -17,6 +17,12 @@ test('cut, copy and paste slides', async ({ page }) => {
   await thumbs.first().click({ button: 'right' })
   await frame.getByRole('menuitem', { name: 'Paste', exact: true }).click()
   await expect(thumbs).toHaveCount(2)
+  await thumbs.first().click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Paste: keep source formatting' }).click()
+  await expect(thumbs).toHaveCount(3)
+  await thumbs.first().click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Delete slide' }).click()
+  await expect(thumbs).toHaveCount(2)
   // keys in the rail
   await thumbs.nth(1).focus()
   await page.keyboard.press('Control+v')

@@ -850,14 +850,33 @@ class EditorStore {
   }
 
   /** Paste copied slides after `i`, scaled from their deck's size (Keep Source Formatting) */
-  pastePages(i = this.pageIndex): boolean {
+  /**
+   * Paste the copied slides after slide `i`. PowerPoint's paste options: `theme` (Use
+   * Destination Theme, the default) gives them the background and master graphics of
+   * slide `i`; `source` (Keep Source Formatting) keeps their own.
+   */
+  pastePages(i = this.pageIndex, mode: 'theme' | 'source' = 'theme'): boolean {
     const slides = copiedSlides()
     if (!slides?.pages.length) return false
     const to = { width: this.doc.width, height: this.doc.height }
     this.#mutate((d) => {
+      const here = d.pages[i] ?? d.pages[0]!
       const pages = slides.pages.map((p) => {
         const copy = clonePageWithNewIds(p)
         resizePageContent(copy, slides, to)
+        if (mode === 'theme') {
+          // (JSON: the destination slide is a draft, which structuredClone refuses)
+          copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']
+          if (here.backgroundImage)
+            copy.backgroundImage = JSON.parse(JSON.stringify(here.backgroundImage)) as NonNullable<
+              Page['backgroundImage']
+            >
+          else delete copy.backgroundImage
+          copy.elements = [
+            ...here.elements.filter((e) => e.master).map((e) => cloneElement(e)),
+            ...copy.elements.filter((e) => !e.master),
+          ]
+        }
         // a layout of the other deck means nothing here
         if (!layoutsOf(d).some((l) => l.id === copy.layout)) delete copy.layout
         return copy
