@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+// Charts (docs/spec/editors.md, Charts): data edits, undo and the .oab format.
+import { beforeEach, describe, expect, it } from 'vitest'
+import { editor, findElement } from '../store/editorStore.svelte'
+import { createDocument } from '../utils/factory'
+import { parseOab, serializeDoc } from '../export/oab'
+import type { ChartElement } from '../types'
+import { changeChartType, createChart, resizeChartData, sampleChart } from './data'
+
+beforeEach(() => editor.loadDoc(createDocument({ width: 1920, height: 1080 })))
+
+describe('chart data edits are one undo step', () => {
+  it('a whole data edit undoes at once', () => {
+    const chart = createChart({ type: 'column' })
+    editor.addElements([chart])
+    const before = editor.doc
+    const next = structuredClone(chart.chart)
+    resizeChartData(next, 5, 2)
+    next.series[0]!.values[4] = 7
+    next.categories[4] = 'Q5'
+    editor.updateElements([chart.id], (e) => {
+      if (e.type === 'chart') e.chart = next
+    })
+    const now = findElement(editor.page, chart.id) as ChartElement
+    expect(now.chart.categories).toHaveLength(5)
+    expect(now.chart.series.map((s) => s.values.length)).toEqual([5, 5])
+    editor.undo()
+    expect(editor.doc).toBe(before)
+  })
+
+  it('changing the type keeps the data; pies keep the first series', () => {
+    const data = sampleChart('column')
+    data.grouping = 'stacked'
+    changeChartType(data, 'line')
+    expect(data.grouping).toBeUndefined()
+    expect(data.series).toHaveLength(3)
+    changeChartType(data, 'bar')
+    expect(data.grouping).toBe('clustered')
+    changeChartType(data, 'pie')
+    expect(data.gridlines).toBeUndefined()
+    resizeChartData(data, 4, 3)
+    expect(data.series).toHaveLength(1)
+  })
+})
+
+describe('oab keeps charts and drops malformed data', () => {
+  it('round-trips a chart and repairs a hostile one', () => {
+    const doc = createDocument({ name: 'c', width: 800, height: 600 })
+    const chart = createChart({ type: 'doughnut' })
+    chart.chart.series[0]!.pointColors = ['#ff0000', null, null, null]
+    doc.pages[0].elements.push(chart)
+    expect(parseOab(serializeDoc(doc)).pages[0].elements[0]).toEqual(chart)
+
+    const raw = JSON.parse(serializeDoc(doc))
+    const c = raw.pages[0].elements[0].chart
+    c.series[0].values = ['1', Infinity, 3]
+    c.series[0].color = 'url(javascript:alert(1))'
+    c.legend = 'sideways'
+    c.palette = 'neon'
+    c.title = { html: '<b>x</b>' }
+    const fixed = (parseOab(JSON.stringify(raw)).pages[0].elements[0] as ChartElement).chart
+    expect(fixed.series[0]!.values).toEqual([null, null, 3, null])
+    expect(fixed.series[0]!.color).toBeUndefined()
+    expect(fixed.legend).toBe('bottom')
+    expect(fixed.palette).toBeUndefined()
+    expect(fixed.title).toBe('')
+
+    // an unknown chart type is not a chart: the file is refused, as for any bad element
+    raw.pages[0].elements[0].chart = { type: 'gantt', categories: [], series: [] }
+    expect(() => parseOab(JSON.stringify(raw))).toThrow()
+  })
+})

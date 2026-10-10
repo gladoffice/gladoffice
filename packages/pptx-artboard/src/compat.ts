@@ -10,6 +10,7 @@ import {
   type TableElement,
   type TextBody,
 } from '@gladoffice/pptx-engine'
+import { chartRepresentable } from './chart'
 
 export type CompatCode =
   | 'chart'
@@ -45,7 +46,8 @@ const complexTable = (t: TableElement) =>
 function elementCode(el: SlideElement): CompatCode | null {
   switch (el.type) {
     case 'chart':
-      return 'chart'
+      // charts the artboard's model holds import as editable charts
+      return chartRepresentable(el.chart) ? null : 'chart'
     case 'passthrough':
       if (el.kind === 'chart') return 'chart'
       if (el.kind === 'smartart') return 'smartart'

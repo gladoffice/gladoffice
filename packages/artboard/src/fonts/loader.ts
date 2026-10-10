@@ -99,6 +99,7 @@ export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
       if (el.type === 'text') for (const f of textFamilies(el)) families.add(f)
       if (el.type === 'group') visit(el.children)
       if (el.type === 'table') visit(tableTexts(el))
+      if (el.type === 'chart' && el.chart.fontFamily) families.add(el.chart.fontFamily)
     }
   }
   doc.pages.forEach((p) => visit(p.elements))

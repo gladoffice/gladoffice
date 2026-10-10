@@ -26,6 +26,7 @@ const DETAIL_KEYS: Record<string, ShellKey> = {
   line: 'importLines',
   picture: 'importPictures',
   table: 'importTables',
+  chart: 'importCharts',
   animation: 'importAnimations',
   transition: 'importSlides',
   slide: 'importSlides',

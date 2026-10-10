@@ -6,7 +6,8 @@
   "type": "module",
   "description": "PPTX import and export for the artboard editor (the new Slides), through pptx-engine and pptx-render",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./chart": "./src/chart.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

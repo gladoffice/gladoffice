@@ -45,6 +45,7 @@
   import ShapeControls from './ShapeControls.svelte'
   import SliderRow from './SliderRow.svelte'
   import TableControls from './TableControls.svelte'
+  import ChartControls from './ChartControls.svelte'
   import TextControls from './TextControls.svelte'
   import { GHOST_BTN } from './shared'
 
@@ -106,6 +107,8 @@
         <ToolbarDivider />
       {/if}
       <TableControls table={first as TableElement} />
+    {:else if single && first.type === 'chart'}
+      <ChartControls el={first} />
     {:else if allOf('text')}
       <TextControls els={els as TextElement[]} {ids} />
     {:else if allOf('shape')}

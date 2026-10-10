@@ -321,7 +321,7 @@ formats):
    **Writer-only spike (2026-10-10, `tools/lo-wasm/`, Emscripten 4.0.10,
    `--disable-gui --with-wasm-module=writer`, core 6dd1d8df2):** builds in 76 minutes on
    this box. `soffice.wasm` 122 MB raw / 27.2 MB brotli (stripping changes nothing; it
-   carries no debug info). `soffice.data` 77 MB / 14.8 MB as built, but 50 MB of it is
+   carries no debug info, and `wasm-opt -Oz` gains only 0.2 MB). `soffice.data` 77 MB / 14.8 MB as built, but 50 MB of it is
    fonts (we serve our own) and the icon theme and gallery are unused: trimmed
    (`tools/lo-wasm/trim-data.mjs`) it is 23 MB raw / **1.1 MB** brotli. So Writer costs
    about **28 MB brotli**, downloaded once, only when such a file is opened. Removing the

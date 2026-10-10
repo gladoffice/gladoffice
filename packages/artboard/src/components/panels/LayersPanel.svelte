@@ -10,6 +10,7 @@
     Minus,
     Shapes,
     Table,
+    ChartColumnBig,
     Type,
   } from 'lucide'
   import type { CanvasElement } from '../../types'
@@ -26,6 +27,7 @@
     line: Minus,
     group: Group,
     table: Table,
+    chart: ChartColumnBig,
   }
 
   function layerLabel(el: CanvasElement): string {
@@ -39,6 +41,7 @@
     if (el.type === 'image') return t('Image')
     if (el.type === 'line') return t('Line')
     if (el.type === 'table') return t('Table')
+    if (el.type === 'chart') return t('Chart')
     return t('Group')
   }
 

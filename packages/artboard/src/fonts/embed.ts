@@ -47,6 +47,14 @@ export function usage(pages: Page[]): Map<string, { weights: Set<number>; chars:
       }
       if (el.type === 'group') visit(el.children)
       if (el.type === 'table') visit(tableTexts(el))
+      if (el.type === 'chart' && el.chart.fontFamily) {
+        const c = el.chart
+        const text = [c.title, c.axisTitles?.category, c.axisTitles?.value, ...c.categories]
+          .concat(c.series.map((s) => s.name))
+          .join(' ')
+        add(c.fontFamily!, 400, `${text} 0123456789.,-%`)
+        add(c.fontFamily!, 700, c.title ?? '')
+      }
     }
   }
   for (const p of pages) visit(p.elements)

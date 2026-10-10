@@ -14,6 +14,15 @@ export {
   createLine,
   docFromTemplate,
 } from './utils/factory'
+export {
+  CHART_PALETTES,
+  CHART_TYPES,
+  changeChartType,
+  createChart,
+  isPie,
+  resizeChartData,
+  sampleChart,
+} from './chart/data'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'

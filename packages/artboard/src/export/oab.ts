@@ -3,6 +3,7 @@
 import type {
   ArtboardDocument,
   CanvasElement,
+  ChartElement,
   TableCell,
   TableElement,
   TextElement,
@@ -11,6 +12,7 @@ import { sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { safeLinkUrl } from '../utils/links'
 import { TABLE_STYLES } from '../utils/table'
+import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
 /**
  * .oab project files — plain JSON snapshots of the document model. Schema 2 added text
@@ -26,7 +28,7 @@ export function serializeDoc(doc: ArtboardDocument): string {
   return JSON.stringify({ ...doc, schema: 3, updatedAt: Date.now() }, null, 0)
 }
 
-const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group', 'table'])
+const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group', 'table', 'chart'])
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -57,7 +59,73 @@ function isValidElement(el: unknown): boolean {
       e.rows.every((r) => isFiniteNumber((r as { height?: unknown })?.height))
     )
   }
+  if (e.type === 'chart') {
+    const c = e.chart as Record<string, unknown> | undefined
+    return (
+      !!c &&
+      typeof c === 'object' &&
+      CHART_TYPE_SET.has(c.type as string) &&
+      Array.isArray(c.categories) &&
+      Array.isArray(c.series) &&
+      c.series.length > 0
+    )
+  }
   return true
+}
+
+const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
+const LEGENDS = new Set(['none', 'bottom', 'top', 'right', 'left'])
+const GROUPINGS = new Set(['clustered', 'stacked', 'percent'])
+const PALETTE_NAMES = new Set(Object.keys(CHART_PALETTES))
+
+/** Keep a chart's data in shape: strings, finite numbers or null, colours, known options. */
+function sanitizeChart(el: ChartElement) {
+  const c = el.chart as unknown as Record<string, unknown>
+  const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '')
+  const color = (v: unknown) => (typeof v === 'string' && COLOR.test(v) ? v : undefined)
+  const categories = (c.categories as unknown[]).slice(0, 1000).map((v) => str(v))
+  const series = (c.series as unknown[]).slice(0, 255).flatMap((raw) => {
+    if (!raw || typeof raw !== 'object') return []
+    const s = raw as Record<string, unknown>
+    const values = categories.map((_, i) => {
+      const v = Array.isArray(s.values) ? s.values[i] : null
+      return isFiniteNumber(v) ? v : null
+    })
+    const out: ChartElement['chart']['series'][number] = { name: str(s.name), values }
+    const own = color(s.color)
+    if (own) out.color = own
+    if (Array.isArray(s.pointColors))
+      out.pointColors = categories.map((_, i) => color((s.pointColors as unknown[])[i]) ?? null)
+    return [out]
+  })
+  const axis = c.axisTitles as Record<string, unknown> | undefined
+  el.chart = {
+    type: c.type as ChartElement['chart']['type'],
+    ...(GROUPINGS.has(c.grouping as string)
+      ? { grouping: c.grouping as ChartElement['chart']['grouping'] }
+      : {}),
+    categories,
+    series: series.length ? series : [{ name: '', values: categories.map(() => null) }],
+    ...(c.title ? { title: str(c.title) } : {}),
+    legend: LEGENDS.has(c.legend as string)
+      ? (c.legend as ChartElement['chart']['legend'])
+      : 'bottom',
+    ...(c.dataLabels === true ? { dataLabels: true } : {}),
+    ...(c.gridlines === true ? { gridlines: true } : {}),
+    ...(axis && typeof axis === 'object' && (axis.category || axis.value)
+      ? {
+          axisTitles: {
+            ...(axis.category ? { category: str(axis.category) } : {}),
+            ...(axis.value ? { value: str(axis.value) } : {}),
+          },
+        }
+      : {}),
+    ...(PALETTE_NAMES.has(c.palette as string)
+      ? { palette: c.palette as ChartElement['chart']['palette'] }
+      : {}),
+    ...(c.fontFamily ? { fontFamily: str(c.fontFamily, 100) } : {}),
+    ...(color(c.color) ? { color: color(c.color) } : {}),
+  }
 }
 
 const KINDS = new Set(['deck', 'site', 'app', 'design'])
@@ -163,6 +231,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.verticalAlign
       }
       if (el.type === 'table') sanitizeTable(el)
+      if (el.type === 'chart') sanitizeChart(el)
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
