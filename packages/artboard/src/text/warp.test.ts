@@ -96,7 +96,7 @@ describe('WordArt warp', () => {
     expect(one.every((g) => g.matrix[5] < 100)).toBe(true)
   })
 
-  it('the poured button keeps each band\'s text inside the band', () => {
+  it("the poured button keeps each band's text inside the band", () => {
     const el = createText({
       text: 'AAA\nBBB\nCCC',
       paragraphs: undefined,
