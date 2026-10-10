@@ -108,6 +108,7 @@ const model = createAgentPanelModel(session, {
 })
 ```
 
-This example is not mounted in production. A complete picker adapter must handle
+The shell's agent dock (docs/spec/shell.md, Agent dock) mounts this adapter for
+the panel's file picker and paste. A complete picker adapter must handle
 image conversion separately, keep metadata needed by Retry, remove abandoned
 references, and dispose the old model/session when its source is replaced.

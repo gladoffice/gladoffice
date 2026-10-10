@@ -2,9 +2,9 @@
 
 # Shared agent panel runtime UI
 
-This provisional 9b implementation adds a new Svelte panel in `packages/ai-web`.
-It does not mount or replace any production editor or shell component. Production
-6b acceptance remains a separate blocked gate. The accepted shared agent contract
+This 9b implementation adds a new Svelte panel in `packages/ai-web`. The shell
+mounts it in its agent dock (docs/spec/shell.md, Agent dock); it does not replace
+any editor's own legacy AI component. Production 6b acceptance remains a separate gate. The accepted shared agent contract
 and `ai.md` govern execution; this panel is a view of `AgentSession`, never a second
 agent loop, provider vault, document history, file saver or exporter.
 

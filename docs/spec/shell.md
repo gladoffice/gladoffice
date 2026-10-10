@@ -14,6 +14,8 @@ From the start of the line to the end:
 - the connection state, shown only when offline;
 - the language menu;
 - the theme toggle;
+- the AI assistant toggle, shown only while a provider is configured and an editor tab
+  is active (see Agent dock);
 - AI settings;
 - the GitHub link (https://github.com/gladoffice/gladoffice).
 
@@ -91,7 +93,62 @@ Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Do
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: new document of each kind, open file, recent
-files, switch tab, theme, language, AI settings, and the active editor's commands.
+files, switch tab, theme, language, AI settings, opening or closing the AI assistant
+(while a provider is configured and an editor tab is active), and the active editor's
+commands.
+
+## Agent dock
+
+The shared agent panel (`packages/ai-web` `AgentPanel.svelte`,
+docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
+`apps/web/src/components/AgentDock.svelte`, beside the active editor.
+
+- **Gate.** The dock code loads lazily the first time a provider is configured; the
+  initial bundle carries only the header toggle. Until then no dock, toggle or palette
+  entry exists. If the provider is removed (Forget) while the dock is open, the dock
+  stays open for that tab so its transcript and receipt Undo stay reachable, the
+  composer is replaced by the panel's "configure a provider" note, and once closed the
+  toggle stays hidden until a provider is configured again.
+- **Placement.** On wide screens the dock is a fixed-width column at the inline end of
+  the editor area (mirrored in right-to-left languages); the editor keeps the rest of
+  the width. At phone width (650px and narrower) it is a bottom sheet over the editor,
+  at most 60% of the viewport height, without horizontal overflow.
+- **One model per tab session.** Each tab's editor mount owns one `AgentSession`
+  (docs/spec/workspace-agent-host.md). The dock creates one `createAgentPanelModel`
+  for it, keyed by that session, and shows the active tab's model. Switching tabs swaps
+  models, deactivates the previous model (stopping its run) and keeps every tab's draft,
+  transcript and receipts. A session that ends (tab closed, editor remounted) disposes
+  its model and launcher. Home has no dock.
+- **Editors without an agent surface** (Code, Design, Slides today) show a short note
+  in the open dock instead of a composer.
+- **Opening.** The header toggle, the palette entry and an editor's own AI action open
+  the dock and focus the composer. Nothing else moves focus: switching tabs, a session
+  becoming ready, streaming updates, language and theme changes never take focus from
+  the editor. Closing the dock (its close button, or Escape while idle) returns focus
+  where it was. Opening, closing, switching tabs and changing language or theme never
+  send a provider request.
+- **Editor launches.** An editor's `AgentHostPort.requestAgent` (compose with a
+  captured selection, or a trusted preset) is routed through one
+  `createAgentPanelLauncher` per tab session, bound to the source generation the
+  dock reads from a real `session.inspect()`. A changed generation replaces the
+  launcher. Launch requests for an inactive tab are ignored by the workspace. A failed
+  launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
+  localized PDF presets; other editors' launches without a preset compose only.
+- **Attachments.** The panel's Attach button and paste accept only files the user picks
+  or pastes. They are registered with the tab session's
+  `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); unsupported or
+  oversized files show the panel's attachment error and are not attached.
+- **Language and theme** follow the shell live: the panel's dictionaries load lazily
+  and swap with `lang` together (right-to-left through `htmlDir`), and the panel uses
+  the shell's effective theme.
+- **Settings.** The dock links to AI settings (the existing dialog keeps Remember and
+  Forget and the storage warning).
+
+Not yet available: clearing a tab's conversation ("New chat") needs a session reset
+API in `AgentSession`/`WorkspaceAgentMount`; the Docs batch edit queue needs a
+cross-frame `AgentPanelEditQueuePort`; releasing an editor's captured selection after a
+failed launch needs a shell-to-editor release message. Until then a tab's conversation
+lasts as long as its editor mount, and editors bound their own capture maps.
 
 ## Acceptance (test names)
 
@@ -110,3 +167,19 @@ files, switch tab, theme, language, AI settings, and the active editor's command
 - `an editor's own Ctrl+K wins over the command palette`
 - `an editor never pulls focus out of an open shell menu`
 - `the initial JavaScript stays under the budget`
+- `no agent dock or toggle exists until a provider is configured`
+- `the agent dock runs a mocked Docs edit and undoes the whole run`
+- `Stop cancels a slow agent stream`
+- `each tab keeps its own agent conversation and closing a tab disposes it`
+- `an editor AI action opens the dock with the captured selection`
+- `the agent dock fits a phone screen as a bottom sheet`
+
+Unit tests (`apps/web/tests/agent-dock.test.ts`, component tests in
+`apps/web/tests/components/`):
+
+- `dock creates one model per session and disposes it when the session ends`
+- `switching tabs deactivates the previous model and keeps each history`
+- `launch binds the inspected source generation and replaces a stale launcher`
+- `launch failures leave the composer untouched and are reported once`
+- `attachments register only picked files with the tab session registry`
+- `the dock never sends on mount, tab switch, language or theme change`
