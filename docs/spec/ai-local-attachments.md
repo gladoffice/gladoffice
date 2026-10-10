@@ -10,15 +10,25 @@ source's `sessionId`, calls `register(files)` only for user-picked/pasted local
 bytes, send a provider request, fetch URLs, or resolve filesystem paths.
 
 The registry supports UTF-8 text (including BOM) and BOM-marked UTF-16 text.
-Supported extensions are txt, md, markdown, csv, tsv, json, jsonl, xml, html, htm,
-css, js, jsx, ts, tsx, yaml, yml, log, ini, toml and svg, or a text/* MIME type.
-Binary Office/PDF/archive/image MIME types and extensions are rejected even if
-mislabeled as text. Invalid encoding, NUL/binary control bytes and unsupported
-formats fail explicitly; no Office/PDF extraction, OCR or desktop parser is
-implied. Raw HTML/SVG is plain untrusted text, never rendered or executed.
+Supported text extensions are txt, md, markdown, csv, tsv, json, jsonl, xml, html,
+htm, css, js, jsx, ts, tsx, yaml, yml, log, ini, toml and svg, or a text/* MIME
+type. CSV and TSV stay text: their rows already are bounded sheet text. Invalid
+encoding, NUL/binary control bytes and unsupported formats fail explicitly. Raw
+HTML/SVG is plain untrusted text, never rendered or executed.
 
-Bounds are fixed: 2 MiB per file, 16 MiB and 32 files per registry, at most one
-active capture, and 24,000 UTF-16 characters per read. The retention budget also
+It also reads documents, locally and lazily, with the parsers GladOffice already ships
+(see "Documents, PDF and OCR" below): Word (docx, docm, dotx, dotm), PowerPoint
+(pptx, pptm, ppsx, ppsm, potx, potm), Excel (xlsx, xlsm, xltx, xltm, xls, xlsb, ods)
+and PDF. Images (png, jpg, jpeg, webp, bmp) are read only through opt-in OCR.
+Other formats (legacy doc/ppt, odt, rtf, archives, media, executables) are
+rejected at registration. The type comes from the extension, then the MIME type;
+a text extension with a binary document or image MIME type is rejected as
+unsupported. The bytes must then match the type (zip, OLE2, `%PDF-` or image
+signatures); a mismatch fails at read time.
+
+Bounds are fixed: 2 MiB per text file, 16 MiB per document or image file, 16 MiB
+and 32 files per registry, at most one active capture, and 24,000 UTF-16
+characters per read. The retention budget also
 counts every unresolved native byte read, including canceled reads whose capture
 has already closed. A canceled File ID cannot be recaptured until its native read
 settles; other registered files remain usable within the aggregate limits.
@@ -51,6 +61,68 @@ names and contents are untrusted data. Read-only attachment calls neither invoke
 from the editor response verifier's executed-tool list. A colliding editor
 `read_attachment` tool rejects the send rather than gaining local-file authority.
 
+## Documents, PDF and OCR
+
+Registration stays metadata-only for every type. The first `read_attachment` call
+for a document reads its bytes once, extracts plain text, caches it for the run and
+pages it like text, so a document never enters the context as a whole: the model
+continues at the reported end offset. Extraction modules load on that first read
+only (dynamic import); the shell's initial JavaScript and the attachment registry
+chunk carry none of them.
+
+- Word: the docx-engine parser through `file-parse`'s `docxToText` (headings, list
+  items, tables as `|` rows, text boxes, footnotes and endnotes).
+- PowerPoint: `file-parse`'s `pptxToText`, one `## Slide N` section per slide in
+  presentation order, with its `### Notes`.
+- Excel: `file-parse`'s `xlsxToText`, one `# Sheet` section per sheet, cells joined
+  by `|`. xls, xlsb and ods first go through the Sheets WASM converter
+  (`XlsxWorkerClient.convertWorkbook`) in its own worker.
+- PDF: the text layer from pdf.js (the build the Docs image export already
+  loads), one `--- Page N ---` section per page.
+
+Office parsing runs in a dedicated module worker that is terminated when the read
+ends, is canceled or runs out of time; pdf.js parses in its own worker and the
+Sheets converter in its worker. Nothing is uploaded or fetched from another origin:
+pdf.js, its worker, CMaps and standard fonts, the Sheets WASM and the OCR files are
+served from the page's own origin.
+
+Extraction limits (`ATTACHMENT_LIMITS`): 1,000,000 extracted characters per
+attachment, 1,000 PDF pages, 20 OCR pages per PDF, OCR rendering at 150 dpi capped
+at 4,096 pixels per side, 60 seconds per extraction without OCR and 300 seconds
+with OCR. Text past the character or page limit is cut at that point and ends with
+an explicit `[Text extraction stopped: ...]` line. Documents are extracted one at a
+time per registry.
+
+OCR is an explicit opt-in. A host passes
+`createAgentAttachmentRegistry(sessionId, { ocr: () => settings | null })`; the
+getter returns `{ languages }` while the user has turned text recognition on and
+`null` otherwise. Languages are limited to the bundled tessdata codes (the PDF
+editor's list, eng by default); anything else is dropped. The getter is sampled at
+registration (an image registered while OCR is off is rejected with the
+`needsOcr` code) and again at capture (Send); a run never changes its setting.
+With OCR on, images are recognized as a whole and PDF pages whose text layer has
+fewer than 10 non-space characters are rendered and recognized (up to the OCR page
+limit). With OCR off, such PDF pages read as `[Page N has no text layer; text
+recognition (OCR) is off.]`. tesseract.js, its worker, its core and the language
+data load only when a recognition actually starts, always from the page origin
+(`tesseract.js/dist/worker.min.js`, `tesseract-core-simd-lstm.wasm.js` and
+`pdf/tessdata`, the files the PDF editor already ships). Stop terminates the OCR
+worker.
+
+Cancellation and the time budget end extraction by terminating its worker
+(pdf.js: destroying its loading task). The existing accounting still applies: the
+file stays charged to the registry until the byte read and the extraction have
+settled, and a late result is discarded.
+
+Read failures are explicit English tool results for the model and never carry
+parser or host exception text: content that does not match the type,
+password-protected documents, unreadable documents, time budget exceeded, OCR off
+for an image. Registration failures throw `AgentAttachmentError` with a `code`
+(`unsupported`, `needsOcr`, `fileTooLarge`, `totalTooLarge`, `tooMany`,
+`unavailable`); `agent-attachments-strings.ts` has the user-facing English text per
+code (and the OCR toggle label) with lazily loaded dictionaries for the other 20
+languages, for the panel to show instead of the generic attachment error.
+
 Existing trusted inline `AgentImage` inputs remain unchanged. Their indexed
 read result explains that the image was already sent, without trying text
 extraction. Image loading/conversion stays with the trusted host, outside this
@@ -64,6 +136,20 @@ text registry.
 - `read_attachment returns bounded pages and exact EOF ranges`
 - `invalid indexes, offsets and path or URL arguments never read bytes`
 - `UTF BOM text decodes locally while binary, malformed and unsupported files fail`
+- `Office, PDF and image attachments register by type without reading bytes`
+- `docx, pptx and xlsx attachments extract bounded text`
+- `xls and ods attachments convert locally before sheet text extraction`
+- `PDF attachments read the text layer page by page`
+- `PDF pages without a text layer are marked unless OCR was turned on`
+- `OCR runs only when opted in and only for images and pages without text`
+- `OCR and pdf.js assets come only from the page origin`
+- `extracted text stops at the character and page limits`
+- `content that does not match the file type fails explicitly`
+- `password-protected documents fail explicitly`
+- `Stop and the time budget cancel extraction and keep the charge until settled`
+- `attachment error codes have localized messages in every language`
+- E2E (`e2e/web/agent-attachments.spec.ts`): `docx and pdf attachments reach the
+  mocked provider as extracted text only`
 - `abort and disposal settle pending reads and discard late bytes`
 - `read errors never expose host exception details`
 - `explicit Send composes local attachment reads without editor effects`
@@ -75,12 +161,13 @@ text registry.
 
 ## Integration and evidence limits
 
-This is the reusable registry/reader/session implementation only. Production
-picker, paste conversion, chip cleanup, dock and active-tab wiring remain
-Claude-owned and unwired here. Docs, Sheets and PDF can all consume the same
-session port; isolated mock-provider tests are not proof of production mounting.
-Rich Office/PDF extraction remains a separate gap. No real provider, browser,
-production build or end-to-end attachment acceptance is claimed by unit checks.
+Unit tests run the real parsers on small fixtures in Node (Office parsers in-thread
+instead of the worker, the Sheets WASM converter instantiated directly, pdf.js with
+its in-process worker, tesseract.js with the repository's tessdata); the browser
+worker, pdf.js worker and own-origin asset paths are covered by the Chromium E2E,
+which attaches a docx and a PDF in the shell dock. OCR in the browser and the UI
+toggle that sets the opt-in are not covered by an E2E yet: the dock has no OCR
+toggle. No real provider is used.
 
 Additional bounded-resource acceptance:
 
