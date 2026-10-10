@@ -14,6 +14,7 @@ import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
 import { SHADOW_ALIGNS } from '../utils/shadow'
+import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
@@ -502,6 +503,23 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.type === 'group') visit(el.children)
     }
+  }
+  // the deck's theme: every colour slot and both fonts, or none
+  if (raw.theme !== undefined) {
+    const th = raw.theme as Record<string, unknown> | null
+    const colors = th?.colors as Record<string, unknown> | undefined
+    const fonts = th?.fonts as Record<string, unknown> | undefined
+    const ok =
+      !!th &&
+      (th.name === undefined || typeof th.name === 'string') &&
+      !!colors &&
+      THEME_SLOTS.every(
+        (k) => typeof colors[k] === 'string' && /^#[0-9a-f]{6}$/i.test(colors[k] as string),
+      ) &&
+      !!fonts &&
+      typeof fonts.major === 'string' &&
+      typeof fonts.minor === 'string'
+    if (!ok) delete raw.theme
   }
   if (raw.sections !== undefined) {
     const sections = Array.isArray(raw.sections) ? (raw.sections as unknown[]) : []

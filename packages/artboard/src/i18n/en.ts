@@ -977,6 +977,15 @@ export const en = {
   Granite: 'Granite',
   Cork: 'Cork',
   Wood: 'Wood',
+  // ── shape styles
+  'Shape styles': 'Shape styles',
+  'Colored outline': 'Colored outline',
+  'Colored fill': 'Colored fill',
+  'Colored fill, light outline': 'Colored fill, light outline',
+  'Subtle effect': 'Subtle effect',
+  'Moderate effect': 'Moderate effect',
+  'Intense effect': 'Intense effect',
+  'Dashed outline': 'Dashed outline',
 }
 
 export type MessageKey = keyof typeof en

@@ -740,6 +740,19 @@ the slides` (E2E).
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
 small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
 
+### Shape Styles (new Slides P3)
+
+- **Model:** `ArtboardDocument.theme` (schema 3): the deck's colour scheme (`dk1`, `lt1`,
+  `dk2`, `lt2`, `accent1`–`accent6`, `hlink`, `folHlink`) and fonts (`major` for headings,
+  `minor` for body text); absent = Office's (`utils/theme.ts`).
+- **The Shape Styles gallery** (shape toolbar): seven styles (colored outline, colored
+  fill, colored fill with a light outline, subtle, moderate (a gradient), intense (a thick
+  light outline and a shadow), dashed outline) in Dark 1 and the six accents of the
+  deck's theme. A style replaces the shape's fill, outline and shadow
+  (`utils/shapeStyles.ts`).
+- **Acceptance:** `shape styles combine theme fills and outlines, dashed included`, `a
+style replaces the fill, outline and shadow`.
+
 ### Gradient variations (new Slides P3)
 
 - **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's

@@ -606,6 +606,28 @@ export interface Page {
   layout?: string
 }
 
+/** PowerPoint's colour scheme slots */
+export type ThemeColorSlot =
+  | 'dk1'
+  | 'lt1'
+  | 'dk2'
+  | 'lt2'
+  | 'accent1'
+  | 'accent2'
+  | 'accent3'
+  | 'accent4'
+  | 'accent5'
+  | 'accent6'
+  | 'hlink'
+  | 'folHlink'
+
+/** a deck's theme: its colour scheme (#rrggbb) and its heading (major) and body (minor) fonts */
+export interface DocTheme {
+  name?: string
+  colors: Record<ThemeColorSlot, string>
+  fonts: { major: string; minor: string }
+}
+
 export interface ArtboardDocument {
   /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
    * `parseOab` migrates older ones */
@@ -622,6 +644,8 @@ export interface ArtboardDocument {
   masters?: MasterPage[]
   /** sections of the deck, in order; each starts at a slide and runs to the next one */
   sections?: Section[]
+  /** the deck's theme (schema 3); absent = Office's */
+  theme?: DocTheme
   kind?: DocKind
   createdAt: number
   updatedAt: number
