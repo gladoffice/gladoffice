@@ -377,6 +377,17 @@ opened doc, ppt, ODF or rtf.
   `SharedArrayBuffer` and an isolated page (a frame or a popup cannot get it on its
   own). The site loads nothing from other origins, and AI providers are called with
   CORS, which COEP does not block. Removing the two headers undoes it.
+- **Deploying the converter:** the modules are not built in CI (each takes about 75
+  minutes and 4 GB). On a build machine: `tools/lo-wasm/build-writer.sh`, then
+  `build-module.sh impress|calc`, `trim-icu.sh core|impress|calc`, `trim-data.mjs` and
+  `package.mjs` (`tools/lo-wasm/README.md`). Keep the packaged `convert/` folder (about
+  330 MB, content-hashed) as a release asset beside the repository, not in git, and
+  point `GLADOFFICE_CONVERT_DIR` at it for the deploy build; a deploy without it ships no
+  converter, and legacy files say so. Rebuild only for a new LibreOffice or a new patch.
+- **Source offer (MPL-2.0):** each module folder carries LibreOffice's licence files,
+  `SOURCE.txt` (the LibreOffice commit built) and `patches/`. The About and notices pages
+  should also link the LibreOffice source when the converter ships (owner: confirm the
+  wording at publish time).
 
 ### 4.12 Native speed on the desktop (decided 2026-10-10: WebAssembly; desktop on hold)
 

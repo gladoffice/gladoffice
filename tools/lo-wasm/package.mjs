@@ -2,11 +2,14 @@
 // Packages built LibreOffice modules for the web build (docs/HANDOVER.md §4.13): each
 // module's wasm in parts under Cloudflare Pages' 25 MiB file limit (named by content, so
 // they cache forever), its trimmed data file, the converter page and one convert script per
-// target format, LibreOffice's licence files, and convert/manifest.json listing the modules.
+// target format, LibreOffice's licence files with where its source is (MPL-2.0: the commit
+// built and our patches), and convert/manifest.json listing the modules.
 //
-// usage: node package.mjs <out>/convert writer=<instdir>[:<trimmed dir>] impress=… calc=…
+// usage: node package.mjs <out>/convert source=<LibreOffice checkout> writer=<instdir>[:<trimmed
+// dir>] impress=… calc=…
 // The web build copies <out>/convert into dist when GLADOFFICE_CONVERT_DIR points at it.
 // Each module lands in convert/<module>.<content hash>/; the manifest names those folders.
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
   copyFileSync,
@@ -15,6 +18,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
@@ -26,12 +30,28 @@ const FORMATS = {
   calc: { xlsx: 'Calc MS Excel 2007 XML', xls: 'MS Excel 97', ods: 'calc8' },
 }
 const here = new URL('./runtime/', import.meta.url).pathname
+const patches = new URL('./patches/', import.meta.url).pathname
 
-const [out, ...specs] = process.argv.slice(2)
-if (!out || !specs.length) {
-  console.error('usage: node package.mjs <out>/convert writer=<instdir>[:<trimmed>] …')
+const [out, ...args] = process.argv.slice(2)
+const checkout = args.find((a) => a.startsWith('source='))?.slice('source='.length)
+const specs = args.filter((a) => !a.startsWith('source='))
+if (!out || !specs.length || !checkout) {
+  console.error(
+    'usage: node package.mjs <out>/convert source=<checkout> writer=<instdir>[:<trimmed>] …',
+  )
   process.exit(1)
 }
+const commit = execFileSync('git', ['-C', checkout, 'rev-parse', 'HEAD'], {
+  encoding: 'utf8',
+}).trim()
+const source = `LibreOffice, built for WebAssembly by GladOffice, is licensed under the Mozilla Public
+License 2.0 (LICENSE, NOTICE and CREDITS.fodt in this folder name its parts and theirs).
+
+Source code: LibreOffice core at commit ${commit}
+  https://git.libreoffice.org/core/+/${commit}
+with the patches in this folder (patches/*.patch) applied, built by tools/lo-wasm in the
+GladOffice repository (--disable-gui --with-wasm-module=<module>).
+`
 
 const manifest = { modules: {} }
 for (const spec of specs) {
@@ -73,10 +93,17 @@ for (const spec of specs) {
   // LibreOffice's licence travels with it (MPL-2.0 and the third-party notices)
   for (const file of ['LICENSE', 'LICENSE.html', 'NOTICE', 'CREDITS.fodt'])
     if (existsSync(join(instdir, file))) copyFileSync(join(instdir, file), join(dir, file))
+  writeFileSync(join(dir, 'SOURCE.txt'), source)
+  mkdirSync(join(dir, 'patches'))
+  for (const file of readdirSync(patches))
+    copyFileSync(join(patches, file), join(dir, 'patches', file))
 
   const version = createHash('sha256')
-  for (const file of readdirSync(staging).sort())
-    version.update(file).update(readFileSync(join(staging, file)))
+  for (const file of readdirSync(staging, { recursive: true }).sort()) {
+    const path = join(staging, file)
+    version.update(file)
+    if (!statSync(path).isDirectory()) version.update(readFileSync(path))
+  }
   const final = `${name}.${version.digest('hex').slice(0, 12)}`
   renameSync(staging, join(out, final))
   manifest.modules[name] = `convert/${final}/`
@@ -85,5 +112,5 @@ for (const spec of specs) {
 writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 
 function statSize(path) {
-  return readFileSync(path).length
+  return statSync(path).size
 }
