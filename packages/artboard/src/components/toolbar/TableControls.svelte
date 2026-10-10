@@ -15,8 +15,7 @@
     Columns3,
     Rows3,
   } from 'lucide'
-  import { editor } from '../../store/editorStore.svelte'
-  import type { CanvasElement, TableCell, TableElement } from '../../types'
+  import type { TableCell, TableElement } from '../../types'
   import { t } from '../../i18n'
   import {
     deleteColumn,
@@ -24,9 +23,9 @@
     insertColumn,
     insertRow,
     mergeCells,
-    spanOwner,
     splitCell,
   } from '../../utils/table'
+  import { changeCell as changeCellAt, changeTable, pickedCell } from '../canvas/tableCommands'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -40,11 +39,7 @@
    */
   let { table }: { table: TableElement } = $props()
 
-  const at = $derived(
-    editor.tableCell?.tableId === table.id
-      ? spanOwner(table, editor.tableCell.row, editor.tableCell.col)
-      : { row: 0, col: 0 },
-  )
+  const at = $derived(pickedCell(table))
   const cell = $derived(table.rows[at.row]?.cells[at.col])
   const merged = $derived(((cell?.colSpan ?? 1) > 1 || (cell?.rowSpan ?? 1) > 1) as boolean)
   const VALIGN = {
@@ -55,20 +50,8 @@
   const VALIGN_ORDER = ['top', 'middle', 'bottom'] as const
   const valign = $derived(cell?.verticalAlign ?? 'top')
 
-  /** change the table and keep the picked cell inside it */
-  const change = (fn: (t: TableElement) => void) =>
-    editor.updateElements([table.id], (el: CanvasElement) => {
-      if (el.type !== 'table') return
-      fn(el)
-      const row = Math.min(at.row, el.rows.length - 1)
-      const col = Math.min(at.col, el.columns.length - 1)
-      editor.tableCell = { tableId: el.id, ...spanOwner(el, row, col) }
-    })
-  const changeCell = (fn: (c: TableCell) => void) =>
-    change((t) => {
-      const c = t.rows[at.row]?.cells[at.col]
-      if (c) fn(c)
-    })
+  const change = (fn: (t: TableElement) => void) => changeTable(table, at, fn)
+  const changeCell = (fn: (c: TableCell) => void) => changeCellAt(table, at, fn)
   const allBorders = (width: number) =>
     change((t) => {
       t.borderWidth = width

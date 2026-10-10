@@ -340,11 +340,25 @@
     return touches.size > 2
   }
 
+  /** a click in a table picks the cell its commands act on */
+  const pickCell = (e: MouseEvent, id: string | null) => {
+    const el = id ? findElement(editor.page, id) : null
+    if (el?.type !== 'table') return
+    const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
+    if (!at) return
+    const [row, col] = at.split(':').map(Number)
+    editor.tableCell = { tableId: el.id, row: row!, col: col! }
+  }
+
   const onContextMenu = (e: MouseEvent) => {
     e.preventDefault()
     if (editor.editingTextId) return
     const raw = targetOf(e)
-    openCanvasMenu(e.clientX, e.clientY, raw ? resolveTarget(raw) : null)
+    const id = raw ? resolveTarget(raw) : null
+    // select first: selecting forgets the picked cell
+    if (id && !editor.selection.includes(id)) editor.select([id])
+    pickCell(e, id)
+    openCanvasMenu(e.clientX, e.clientY, id)
   }
 
   const onPointerDown = (e: PointerEvent) => {
@@ -386,14 +400,7 @@
       editor.select([id])
       if (topLevelAncestorId(editor.page, id) === id) enteredGroup = null
     }
-    // a click in a table picks the cell its commands act on
-    if (el.type === 'table') {
-      const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
-      if (at) {
-        const [row, col] = at.split(':').map(Number)
-        editor.tableCell = { tableId: el.id, row: row!, col: col! }
-      }
-    }
+    pickCell(e, id)
     if (!el.locked && editor.editingTextId !== id) beginMove(e, id)
   }
 

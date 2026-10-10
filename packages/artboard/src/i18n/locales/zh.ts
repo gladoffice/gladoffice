@@ -645,6 +645,7 @@ export default {
   top: '顶部对齐',
   middle: '居中',
   bottom: '底部对齐',
+  'Clear cell fill': '清除单元格填充',
   'Hide slide': '隐藏幻灯片',
   'Show slide': '显示幻灯片',
   'Hidden slide': '已隐藏的幻灯片',

@@ -648,6 +648,7 @@ export default {
   top: 'למעלה',
   middle: 'אמצע',
   bottom: 'למטה',
+  'Clear cell fill': 'נקה מילוי תא',
   'Hide slide': 'הסתרת שקופית',
   'Show slide': 'הצגת שקופית',
   'Hidden slide': 'שקופית מוסתרת',

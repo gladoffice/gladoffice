@@ -651,6 +651,7 @@ export default {
   top: '위',
   middle: '가운데',
   bottom: '아래',
+  'Clear cell fill': '셀 채우기 지우기',
   'Hide slide': '슬라이드 숨기기',
   'Show slide': '슬라이드 숨기기 해제',
   'Hidden slide': '숨겨진 슬라이드',

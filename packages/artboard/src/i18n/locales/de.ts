@@ -654,6 +654,7 @@ export default {
   top: 'oben',
   middle: 'mittig',
   bottom: 'unten',
+  'Clear cell fill': 'Zellenfüllung löschen',
   'Hide slide': 'Folie ausblenden',
   'Show slide': 'Folie einblenden',
   'Hidden slide': 'Ausgeblendete Folie',

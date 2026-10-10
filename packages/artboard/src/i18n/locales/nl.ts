@@ -655,6 +655,7 @@ export default {
   top: 'boven',
   middle: 'midden',
   bottom: 'onder',
+  'Clear cell fill': 'Celvulling wissen',
   'Hide slide': 'Dia verbergen',
   'Show slide': 'Dia weergeven',
   'Hidden slide': 'Verborgen dia',

@@ -648,6 +648,7 @@ export default {
   top: 'บน',
   middle: 'กึ่งกลาง',
   bottom: 'ล่าง',
+  'Clear cell fill': 'ล้างการเติมเซลล์',
   'Hide slide': 'ซ่อนสไลด์',
   'Show slide': 'แสดงสไลด์',
   'Hidden slide': 'สไลด์ที่ซ่อนอยู่',

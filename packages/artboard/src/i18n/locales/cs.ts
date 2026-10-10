@@ -651,6 +651,7 @@ export default {
   top: 'nahoře',
   middle: 'uprostřed',
   bottom: 'dole',
+  'Clear cell fill': 'Vymazat výplň buňky',
   'Hide slide': 'Skrýt snímek',
   'Show slide': 'Zobrazit snímek',
   'Hidden slide': 'Skrytý snímek',

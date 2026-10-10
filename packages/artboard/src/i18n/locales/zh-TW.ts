@@ -645,6 +645,7 @@ export default {
   top: '頂端對齊',
   middle: '置中',
   bottom: '底端對齊',
+  'Clear cell fill': '清除儲存格填滿',
   'Hide slide': '隱藏投影片',
   'Show slide': '顯示投影片',
   'Hidden slide': '已隱藏的投影片',

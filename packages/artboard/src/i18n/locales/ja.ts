@@ -652,6 +652,7 @@ export default {
   top: '上揃え',
   middle: '上下中央揃え',
   bottom: '下揃え',
+  'Clear cell fill': 'セルの塗りつぶしをクリア',
   'Hide slide': 'スライドを非表示',
   'Show slide': 'スライドを表示',
   'Hidden slide': '非表示スライド',

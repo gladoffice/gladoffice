@@ -363,6 +363,8 @@ new Slides, and a real PowerPoint table on import and export.
     split; cell fill; borders (all, none, colour, width); cell vertical alignment.
   - Resizing the table scales its columns and rows; dragging a column or row border
     resizes one.
+  - Right-clicking a cell picks it and opens the same commands (rows, columns, merge,
+    split, vertical alignment, clear cell fill) above the element menu.
 - **PPTX:** a table imports as a table (no longer a group): column widths and row
   heights from the grid, cell text with runs, the resolved fills and borders (table
   style applied), merges and vertical alignment. Export writes a real table with "No

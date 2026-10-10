@@ -655,6 +655,7 @@ export default {
   top: 'сверху',
   middle: 'по центру',
   bottom: 'снизу',
+  'Clear cell fill': 'Очистить заливку ячейки',
   'Hide slide': 'Скрыть слайд',
   'Show slide': 'Показать слайд',
   'Hidden slide': 'Скрытый слайд',

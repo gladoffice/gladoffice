@@ -656,6 +656,7 @@ export default {
   top: 'topo',
   middle: 'meio',
   bottom: 'base',
+  'Clear cell fill': 'Limpar preenchimento da célula',
   'Hide slide': 'Ocultar slide',
   'Show slide': 'Mostrar slide',
   'Hidden slide': 'Slide oculto',

@@ -655,6 +655,7 @@ export default {
   top: 'do góry',
   middle: 'do środka',
   bottom: 'do dołu',
+  'Clear cell fill': 'Wyczyść wypełnienie komórki',
   'Hide slide': 'Ukryj slajd',
   'Show slide': 'Pokaż slajd',
   'Hidden slide': 'Ukryty slajd',

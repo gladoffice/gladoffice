@@ -649,6 +649,7 @@ export default {
   top: 'أعلى',
   middle: 'وسط',
   bottom: 'أسفل',
+  'Clear cell fill': 'مسح تعبئة الخلية',
   'Hide slide': 'إخفاء الشريحة',
   'Show slide': 'إظهار الشريحة',
   'Hidden slide': 'شريحة مخفية',

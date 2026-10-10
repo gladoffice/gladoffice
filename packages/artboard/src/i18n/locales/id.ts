@@ -652,6 +652,7 @@ export default {
   top: 'atas',
   middle: 'tengah',
   bottom: 'bawah',
+  'Clear cell fill': 'Hapus isian sel',
   'Hide slide': 'Sembunyikan slide',
   'Show slide': 'Tampilkan slide',
   'Hidden slide': 'Slide tersembunyi',

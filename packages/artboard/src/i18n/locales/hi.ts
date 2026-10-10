@@ -653,6 +653,7 @@ export default {
   top: 'ऊपर',
   middle: 'मध्य',
   bottom: 'नीचे',
+  'Clear cell fill': 'सेल भरण साफ़ करें',
   'Hide slide': 'स्लाइड छिपाएँ',
   'Show slide': 'स्लाइड दिखाएँ',
   'Hidden slide': 'छिपी हुई स्लाइड',

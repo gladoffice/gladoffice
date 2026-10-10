@@ -650,6 +650,7 @@ export default {
   top: 'trên',
   middle: 'giữa',
   bottom: 'dưới',
+  'Clear cell fill': 'Xóa màu ô',
   'Hide slide': 'Ẩn trang chiếu',
   'Show slide': 'Hiện trang chiếu',
   'Hidden slide': 'Trang chiếu bị ẩn',

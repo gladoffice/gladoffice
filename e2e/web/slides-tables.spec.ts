@@ -34,6 +34,12 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
   await frame.getByRole('button', { name: 'Insert row below', exact: true }).click()
   await expect(table.locator('[data-cell]')).toHaveCount(12)
 
+  // the right-click menu acts on the cell under the pointer
+  await table.locator('[data-cell="2:1"]').click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Merge with the cell to the right' }).click()
+  await expect(table.locator('[data-cell]')).toHaveCount(11)
+  await expect(table.locator('[data-cell="2:2"]')).toHaveCount(0)
+
   // dragging the first inner column border widens the first column only
   const first = (await table.locator('[data-cell="0:0"]').boundingBox())!
   const border = (await frame.locator('[data-column-border="0"]').boundingBox())!
@@ -53,12 +59,13 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
   expect(slide).toContain('<a:tbl>')
   expect(slide).toContain('Region')
   expect(slide.match(/<a:tr /g)).toHaveLength(4)
+  expect(slide).toContain('gridSpan="2"')
 
   await closeActive(page)
   await openFile(page, saved.path)
   const reopened = await editor(page, 'slides')
   const back = reopened.locator('[data-el-type="table"]:not([data-page-thumb] *)')
   await expect(back).toHaveCount(1)
-  await expect(back.locator('[data-cell]')).toHaveCount(12)
+  await expect(back.locator('[data-cell]')).toHaveCount(11)
   await expect(back.locator('[data-cell="0:1"]')).toContainText('Sales')
 })

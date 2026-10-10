@@ -656,6 +656,7 @@ export default {
   top: 'arriba',
   middle: 'centro',
   bottom: 'abajo',
+  'Clear cell fill': 'Borrar relleno de celda',
   'Hide slide': 'Ocultar diapositiva',
   'Show slide': 'Mostrar diapositiva',
   'Hidden slide': 'Diapositiva oculta',

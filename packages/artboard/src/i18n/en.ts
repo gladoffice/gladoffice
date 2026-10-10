@@ -653,6 +653,7 @@ export const en = {
   top: 'top',
   middle: 'middle',
   bottom: 'bottom',
+  'Clear cell fill': 'Clear cell fill',
   'Hide slide': 'Hide slide',
   'Show slide': 'Show slide',
   'Hidden slide': 'Hidden slide',

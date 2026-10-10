@@ -651,6 +651,7 @@ export default {
   top: 'atas',
   middle: 'tengah',
   bottom: 'bawah',
+  'Clear cell fill': 'Kosongkan isian sel',
   'Hide slide': 'Sembunyikan slaid',
   'Show slide': 'Tunjukkan slaid',
   'Hidden slide': 'Slaid tersembunyi',

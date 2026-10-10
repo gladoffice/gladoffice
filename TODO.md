@@ -39,11 +39,11 @@
   3. 浏览器内的 LibreOffice（WebAssembly，自托管、按需下载）负责 doc、ppt 和高保真的 odt/odp/ods（以及带样式的 xls/ods）。实测只做转换的完整版（npm `@matbee/libreoffice-converter`）：程序 140.6 MB/brotli 37.4 MB，数据 95.1 MB/brotli 17.4 MB，合计约 55 MB。单个格式拆不出来（格式过滤器依赖整个应用核心），但可以按应用编译（只含 Writer / Impress / Calc）并精简数据文件。**正在试编只含 Writer 的版本**：`~/build/lo-wasm/`（进度看 `progress.log`）。
   4. 导出：所有编辑器导出 PDF（文字保持为文字），Sheets 打印，Slides 导出图片。以后：bento（.bento.html）。
   - 原版 GenOffice 只有桌面版 Sheets 能打开 xls/csv/tsv，从不支持 doc、ppt、ODF、rtf。
-- **新 Slides 完全取代 GenOffice Slides**：待做清单见 `docs/spec/parity/slides-replacement.md`（139 项：21 完成、31 部分、87 待做，PowerPoint 都有，一项不砍）。先做 P1：以原文件为底的保存、可编辑表格、图表、视频音频；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
+- **新 Slides 完全取代 GenOffice Slides**：待做清单见 `docs/spec/parity/slides-replacement.md`（139 项：22 完成、31 部分、86 待做，PowerPoint 都有，一项不砍）。先做 P1：以原文件为底的保存、可编辑表格、图表、视频音频；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
 
 ## 下一步（2026-10-10）
 
-- **Claude：** ① LibreOffice Writer 精简版已编成（brotli 后约 42 MB，比完整版只小 23%；字体和界面配置占数据文件大半，可裁到几 MB；需要跨源隔离），还要量启动时间和保真度，见 §4.11；② 新 Slides 的 P1：~~以原文件为底保存 pptx~~（已完成：未改动的幻灯片和元素逐字节保留，语料 23 份无改动保存零差异；大文件保存要几秒，之后移到 Web Worker，并用 Codex 的 `background` 保存选项推迟自动保存）→ ~~可编辑表格~~（已完成：插入、单元格富文本、行列增删、合并拆分、填充、边框、垂直对齐、拖动边线调列宽行高；导入导出为真正的 PowerPoint 表格；表格样式库和右键菜单待做）→ 可编辑图表 → 视频音频；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
+- **Claude：** ① LibreOffice Writer 精简版已编成（brotli 后约 42 MB，比完整版只小 23%；字体和界面配置占数据文件大半，可裁到几 MB；需要跨源隔离），还要量启动时间和保真度，见 §4.11；② 新 Slides 的 P1：~~以原文件为底保存 pptx~~（已完成：未改动的幻灯片和元素逐字节保留，语料 23 份无改动保存零差异；大文件保存要几秒，之后移到 Web Worker，并用 Codex 的 `background` 保存选项推迟自动保存）→ ~~可编辑表格~~（已完成：插入、单元格富文本、行列增删、合并拆分、填充、边框、垂直对齐、拖动边线调列宽行高、右键菜单；导入导出为真正的 PowerPoint 表格；表格样式库待做）→ 可编辑图表 → 视频音频；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
 - **Codex：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项全部实现；③ 9b 应用内 AI；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ 6b 之后接 Docs 的格式入口（docm/dotx、txt/md/html，转换器就绪后接 doc/odt/rtf）。Slides 兼容模式的桥接停做。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
 
@@ -233,6 +233,7 @@
 
 - Playwright WebKit 依赖 `libmanette`：本机是解压到 `~/.local/share/gladoffice-sysdeps` 后，用 `LD_LIBRARY_PATH` 指过去。
 - Playwright WebKit 无法模拟离线导航，所以 Safari 的离线行为没有自动化覆盖。
+- 待查：本机 WebKit 上 `design.spec.ts` 的「semantic export opens the generated code in Code & Text」在 `next` 上也失败（2026-10-10，Claude 用干净的 `next` 构建复现），Chromium 和 Firefox 通过。
 - 本机负载高时，个别 CPU 密集的单元测试偶尔超时，单独重跑能过。
 - Lighthouse 和测速都是在本机回环地址上测的，不代表公网速度。
 

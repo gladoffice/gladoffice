@@ -654,6 +654,7 @@ export default {
   top: 'in alto',
   middle: 'al centro',
   bottom: 'in basso',
+  'Clear cell fill': 'Cancella riempimento cella',
   'Hide slide': 'Nascondi diapositiva',
   'Show slide': 'Mostra diapositiva',
   'Hidden slide': 'Diapositiva nascosta',
