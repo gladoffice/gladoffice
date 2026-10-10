@@ -45,6 +45,7 @@
 
 - **Claude：** ① LibreOffice Writer 精简版已编成（brotli 后约 42 MB，比完整版只小 23%；字体和界面配置占数据文件大半，可裁到几 MB；需要跨源隔离），还要量启动时间和保真度，见 §4.11；② 新 Slides 的 P1：~~以原文件为底保存 pptx~~（已完成：未改动的幻灯片和元素逐字节保留，语料 23 份无改动保存零差异；大文件保存要几秒，之后移到 Web Worker，并用 Codex 的 `background` 保存选项推迟自动保存）→ ~~可编辑表格~~（已完成：插入、单元格富文本、行列增删、合并拆分、填充、边框、垂直对齐、拖动边线调列宽行高、右键菜单；表格样式（6 种）、标题行、镶边行、从右到左；导入导出为真正的 PowerPoint 表格；PowerPoint 其余样式和首列/末列/汇总行选项待做）→ 可编辑图表 → 视频音频；③ Sheets：导出 CSV、打印和 PDF、插入屏幕截图；④ rtf；⑤ 新 Slides 的 P2、P3。
 - **Codex：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项全部实现；③ 9b 应用内 AI；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ 6b 之后接 Docs 的格式入口（docm/dotx、txt/md/html，转换器就绪后接 doc/odt/rtf）。Slides 兼容模式的桥接停做。
+- **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径（Svelte 下拉框、菜单选择、可编辑菜单选择、颜色控件、wheel-zoom、popover-dismiss、symbol-fonts、颜色和形状数据）进行中；Docs 打开和另存 `.md` 的路由与编辑器选择入口待做。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
 
 ## 功能对照（2026-10-09 审计）
