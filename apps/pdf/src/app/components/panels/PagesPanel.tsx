@@ -10,7 +10,7 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
 import { pageActions } from '@/app/document/pageActions';
-import { nearView } from '@/app/render/nearView';
+import { nearView } from '@gladoffice/ui/in-view';
 
 const THUMB_WIDTH = 120;
 const DRAG_MIME = 'application/x-gladoffice-pdf-pages';

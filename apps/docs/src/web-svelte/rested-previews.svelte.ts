@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Attachment } from 'svelte/attachments'
-import { nearView } from './near-view'
+import { nearView } from '@gladoffice/ui/in-view'
 
 /** How long a font list must stay still before its rows on screen show their faces. */
 export const PREVIEW_REST_MS = 150
