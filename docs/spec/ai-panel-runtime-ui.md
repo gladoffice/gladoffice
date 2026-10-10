@@ -320,5 +320,6 @@ The browser-only registry and Send-time `read_attachment` contract are specified
 in [Shared local text attachments](ai-local-attachments.md). A host can pass
 `createAgentAttachmentRegistry(sessionId)` as `AgentSessionOptions.attachments`
 and adapt `prepareAttachments(files)` to its `register(files)` result. The session
-owns capture cancellation and final registry disposal. Production picker/dock
-wiring and richer Office/PDF extraction remain separate integration gaps.
+owns capture cancellation and final registry disposal. The registry also extracts
+Office and PDF text lazily, with opt-in OCR for images and scanned pages (same
+spec).

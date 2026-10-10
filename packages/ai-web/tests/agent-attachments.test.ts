@@ -33,7 +33,7 @@ describe('trusted local attachment registry', () => {
     expect(read).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()
     expect(() =>
-      registry.register([file('good'), file('', 'report.pdf', 'application/pdf')]),
+      registry.register([file('good'), file('', 'archive.zip', 'application/zip')]),
     ).toThrow('unsupported')
     const rest = Array.from({ length: ATTACHMENT_LIMITS.maxFiles - 1 }, () => file(''))
     expect(registry.register(rest)).toHaveLength(rest.length)
@@ -150,7 +150,7 @@ describe('trusted local attachment registry', () => {
       ok: true,
       text: expect.stringContaining('<script>'),
     })
-    expect(() => registry.register([file('fake', 'report.pdf')])).toThrow('unsupported')
+    expect(() => registry.register([file('fake', 'report.doc')])).toThrow('unsupported')
     expect(() => registry.register([file('fake', 'report.txt', 'application/pdf')])).toThrow(
       'unsupported',
     )

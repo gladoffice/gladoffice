@@ -107,11 +107,11 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * Formats two editors open, the first being the default (docs/spec/editors.md, Code &
  * Text › Editor choice). With more than one editor, the tab offers the other and the
  * choice is remembered per format.
- * - Markdown: Code & Text edits the source; Docs joins with phase 6b for WYSIWYG editing.
+ * - Markdown: Code & Text edits the source, Docs edits it as a document (WYSIWYG).
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  */
-export const markdownEditors: EditorKind[] = ['code']
+export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const delimitedEditors: EditorKind[] = ['sheets', 'code']
 
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
