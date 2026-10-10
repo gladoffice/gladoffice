@@ -210,9 +210,17 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return records.map(copyOfficeFile)
   }
 
-  async function chooseTarget(name: string, operation: string): Promise<BrowserFileHandle> {
+  async function chooseTarget(
+    name: string,
+    operation: string,
+    extensions?: string[],
+  ): Promise<BrowserFileHandle> {
+    const types = pickerTypes(extensions?.map((extension) => `.${extension}`))
     try {
-      return await pickers().showSaveFilePicker!.call(pickers(), { suggestedName: name })
+      return await pickers().showSaveFilePicker!.call(pickers(), {
+        suggestedName: name,
+        ...(types ? { types } : {}),
+      })
     } catch (error) {
       if (isPlatformCancellation(error)) throw new PlatformCancelledError(operation, error)
       throw error
@@ -264,7 +272,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
     let handle: BrowserFileHandle | undefined
     const picker = pickers().showSaveFilePicker
-    const selectTarget = () => chooseTarget(input.name, 'Save file')
+    const selectTarget = () => chooseTarget(input.name, 'Save file', saveOptions.extensions)
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && picker) {
       handle = await selectTarget()
@@ -275,12 +283,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (!handle && picker) handle = await selectTarget()
     }
     const sourceExtension = input.name.split('.').pop()?.toLowerCase()
-    const targetExtension = handle?.name.split('.').pop()?.toLowerCase()
+    const targetExtension = handle?.name.split('.').pop()?.toLowerCase() ?? ''
+    // Renaming encoded bytes is not a conversion: the target must carry the format's extension.
     if (
       handle &&
-      sourceExtension &&
-      ['docx', 'docm', 'dotx', 'dotm'].includes(sourceExtension) &&
-      targetExtension !== sourceExtension
+      (saveOptions.extensions
+        ? !saveOptions.extensions.some((extension) => extension.toLowerCase() === targetExtension)
+        : sourceExtension &&
+          ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'].includes(sourceExtension) &&
+          targetExtension !== sourceExtension)
     )
       throw new PlatformError(
         'Choose a filename with the same document extension. Changing the extension does not convert this file.',

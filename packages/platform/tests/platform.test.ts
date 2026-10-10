@@ -112,6 +112,68 @@ describe('browser platform', () => {
     },
   )
 
+  it.each(['doc', 'odt', 'rtf'])(
+    'rejects a renamed %s output before opening a writer',
+    async (extension) => {
+      const { storage } = fixture()
+      const { handle, writer } = mockHandle('wrong.docx')
+      const platform = createPlatform({
+        storage,
+        pickers: () => ({ showSaveFilePicker: async () => handle }),
+      })
+      const input = { ...file(), name: `source.${extension}` }
+      await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+        code: 'unsupported',
+      })
+      expect(handle.createWritable).not.toHaveBeenCalled()
+      expect(writer.write).not.toHaveBeenCalled()
+    },
+  )
+
+  it('Save As with a chosen format restricts the picker and rejects another extension before writing', async () => {
+    const { storage } = fixture()
+    const wrong = mockHandle('notes.docx')
+    const right = mockHandle('Notes.MARKDOWN')
+    const picker = vi.fn().mockResolvedValueOnce(wrong.handle).mockResolvedValueOnce(right.handle)
+    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+    const input = {
+      ...file(),
+      name: 'notes.md',
+      bytes: new TextEncoder().encode('# Notes'),
+      mimeType: 'text/markdown',
+    }
+    await expect(
+      platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] }),
+    ).rejects.toMatchObject({ code: 'unsupported' })
+    expect(picker).toHaveBeenLastCalledWith({
+      suggestedName: 'notes.md',
+      types: [{ description: 'Files', accept: { 'text/markdown': ['.md', '.markdown'] } }],
+    })
+    expect(wrong.handle.createWritable).not.toHaveBeenCalled()
+    expect(await platform.files.get(input.id)).toBeUndefined()
+    // a matching extension, in any case, is written
+    const saved = await platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] })
+    expect(saved.name).toBe('Notes.MARKDOWN')
+    expect(right.writer.write).toHaveBeenCalledWith(input.bytes)
+  })
+
+  it('a chosen format applies to plain text outputs too, and the download keeps the given name', async () => {
+    const { storage, download, platform } = fixture()
+    const input = { ...file(), name: 'notes.txt', mimeType: 'text/plain' }
+    const saved = await platform.files.save(input, { saveAs: true, extensions: ['txt'] })
+    expect(saved.name).toBe('notes.txt')
+    expect(download).toHaveBeenCalledOnce()
+    const { handle } = mockHandle('notes.html')
+    const picking = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    await expect(
+      picking.files.save(input, { saveAs: true, extensions: ['txt'] }),
+    ).rejects.toMatchObject({ code: 'unsupported' })
+    expect(handle.createWritable).not.toHaveBeenCalled()
+  })
+
   it('exports a file to a chosen place without adding it to recents or recovery', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle('poster.png')
@@ -491,6 +553,9 @@ describe('boundary helpers', () => {
     expect(mimeTypeForName('MacroTemplate.DOTM')).toBe(
       'application/vnd.ms-word.template.macroEnabled.12',
     )
+    expect(mimeTypeForName('Old.DOC')).toBe('application/msword')
+    expect(mimeTypeForName('open.odt')).toBe('application/vnd.oasis.opendocument.text')
+    expect(mimeTypeForName('rich.rtf')).toBe('application/rtf')
     expect(mimeTypeForName('unknown')).toBe('application/octet-stream')
   })
   it('sanitizes download names without accepting paths', () =>
