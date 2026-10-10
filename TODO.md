@@ -287,3 +287,13 @@ branch heads. Remaining integration owned by the new Slides UI maintainer:
   embedded-font decks, custom/built-in styled tables, and looping/autoplay audio/video
   in desktop PowerPoint. Compare rendering and playback with the source. Cloud checks
   exercise adapter behavior and actual OOXML schema validation, not desktop playback.
+
+### Assigned adapter work completed
+
+The six DOT-SLIDES-PPTX worker rows are implemented and independently reviewed on
+`dot/slides-pptx`, including MTX, all 74 styles, multi-theme definition collisions,
+retained table image resources, recoloring and loop/autoplay timing. Final integrated
+validation: 215 normal PPTX passes plus the explicitly expected existing OAB failure;
+355 artboard passes; both typechecks and scoped static checks pass. Exact commits,
+new model metadata, restore commands and owner-side follow-ups are in STATUS.md.
+No remaining package-test environment blocker is being deferred to the user.

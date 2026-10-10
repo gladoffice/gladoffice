@@ -742,3 +742,8 @@ new Slides' owner.
   trigger now import/export through PowerPoint timing. Source-preserving playback
   edits retain volume/mute and other media metadata, while deleted targets are pruned.
   Desktop playback is a separate interoperability check.
+
+- Retained table image resources are snapshotted separately for slide and style
+  relationship scopes, then rebound with bytes and content types on fresh export and
+  source patch-save. Picture fills and picture bullets have package-level preservation
+  tests. This does not add canvas non-solid-fill rendering.
