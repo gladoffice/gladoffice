@@ -53,6 +53,15 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
     .poll(async () => (await table.locator('[data-cell="0:0"]').boundingBox())!.width)
     .toBeGreaterThan(first.width + 40)
 
+  // a table style colours the header row; it saves as the cells' fills
+  await frame.getByRole('button', { name: 'Table style', exact: true }).click()
+  await frame.locator('[data-table-style="banded-blue"]').click()
+  await expect(table.locator('[data-cell="0:0"]')).toHaveCSS(
+    'background-color',
+    'rgb(68, 114, 196)',
+  )
+  await page.keyboard.press('Escape')
+
   const saved = await saveDownload(page, testInfo, 'table.pptx')
   const { unzipSync, strFromU8 } = await import('fflate')
   const slide = strFromU8(unzipSync(new Uint8Array(saved.bytes))['ppt/slides/slide1.xml']!)
@@ -60,6 +69,7 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
   expect(slide).toContain('Region')
   expect(slide.match(/<a:tr /g)).toHaveLength(4)
   expect(slide).toContain('gridSpan="2"')
+  expect(slide).toContain('4472C4')
 
   await closeActive(page)
   await openFile(page, saved.path)
@@ -68,4 +78,16 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
   await expect(back).toHaveCount(1)
   await expect(back.locator('[data-cell]')).toHaveCount(11)
   await expect(back.locator('[data-cell="0:1"]')).toContainText('Sales')
+})
+
+test('the grid picker inserts a table of the picked size', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-grid-cell="2x4"]').hover()
+  await expect(frame.locator('[data-table-grid] + div')).toHaveText('2 × 4')
+  await frame.locator('[data-grid-cell="2x4"]').click()
+  const table = frame.locator('[data-el-type="table"]:not([data-page-thumb] *)')
+  await expect(table.locator('[data-cell]')).toHaveCount(8)
+  await expect(table.locator('[data-cell="1:3"]')).toHaveCount(1)
 })

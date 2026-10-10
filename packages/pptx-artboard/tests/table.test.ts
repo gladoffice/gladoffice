@@ -3,7 +3,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createDocument, createTable, mergeCells, type TableElement } from '@gladoffice/artboard/model'
+import {
+  applyTableStyle,
+  createDocument,
+  createTable,
+  mergeCells,
+  type TableElement,
+} from '@gladoffice/artboard/model'
 import { openPptx, type TableElement as PptxTable } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx } from '../src/index'
@@ -57,6 +63,29 @@ describe('pptx tables import and export as tables', () => {
     const run = header.paragraphs?.[0]?.runs[0]
     expect({ ...back, ...run }).toMatchObject({ fontWeight: 700, color: '#ffffff' })
     expect(back.fontSize).toBe(32)
+  })
+
+  it('a styled right-to-left table saves its look as cell fills', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Styled' })
+    const table = createTable({ rows: 3, cols: 2, x: 100, y: 100, width: 400, height: 150 })
+    applyTableStyle(table, 'banded-blue')
+    table.rtl = true
+    table.rows[0]!.cells[0]!.text = 'Head'
+    doc.pages[0]!.elements.push(table)
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TableElement
+    expect(back.rtl).toBe(true)
+    expect(back.rows.map((r) => r.cells.map((c) => c.fill ?? null))).toEqual([
+      ['#4472c4', '#4472c4'],
+      ['#d9e2f3', '#d9e2f3'],
+      [null, null],
+    ])
+    const head = back.rows[0]!.cells[0]!
+    expect({ ...back, ...head.paragraphs?.[0]?.runs[0] }).toMatchObject({
+      color: '#ffffff',
+      fontWeight: 700,
+    })
   })
 
   it('a deck table imports as a table', async () => {

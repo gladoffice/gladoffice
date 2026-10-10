@@ -10,6 +10,7 @@ import type {
 import { sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { safeLinkUrl } from '../utils/links'
+import { TABLE_STYLES } from '../utils/table'
 
 /**
  * .oab project files — plain JSON snapshots of the document model. Schema 2 added text
@@ -80,10 +81,19 @@ const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i
 const BORDER_SIDES = ['top', 'right', 'bottom', 'left'] as const
 
 /** A table's cells, repaired rather than rejected: bad values go, a short row is filled. */
+const TABLE_STYLE_IDS = new Set(Object.keys(TABLE_STYLES))
+
 function sanitizeTable(t: TableElement) {
   if (!isFiniteNumber(t.padding) || t.padding < 0) t.padding = 10
   if (typeof t.borderColor !== 'string' || !COLOR.test(t.borderColor)) t.borderColor = '#9aa1ad'
   if (!isFiniteNumber(t.borderWidth) || t.borderWidth < 0) t.borderWidth = 1
+  const look = t.look as Partial<TableElement['look'] & object> | undefined
+  if (look !== undefined) {
+    if (look && typeof look === 'object' && TABLE_STYLE_IDS.has(look.style as string))
+      t.look = { style: look.style!, header: look.header === true, banded: look.banded === true }
+    else delete t.look
+  }
+  if (t.rtl !== undefined && t.rtl !== true) delete t.rtl
   const cols = t.columns.length
   for (const row of t.rows) {
     const raw = Array.isArray(row.cells) ? (row.cells as unknown[]) : []

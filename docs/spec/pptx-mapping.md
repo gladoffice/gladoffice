@@ -265,7 +265,8 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
 - Export writes a `p:graphicFrame` with an `a:tbl` built in `src/table.ts` (the engine's
   table edits set borders only all-or-none): "No Style, No Grid", each cell's `a:tcPr`
   with its insets, anchor, four `a:ln*` and fill, `gridSpan`/`rowSpan`/`hMerge`/`vMerge`,
-  and paragraphs from the same writer as text boxes.
+  and paragraphs from the same writer as text boxes. A table style's header and band fills
+  are written as the cells' fills; `rtl` as `a:tblPr rtl="1"` (and read back).
 - A complex table (see the rules) is a hard trigger.
 
 ### Charts, SmartArt, OLE, media, unknown objects
@@ -530,7 +531,7 @@ non-empty result means **hard**: the file opens in GenOffice Slides, and a banne
 | `ole`            | passthrough with `kind === 'ole'`                                                                                                                                     |
 | `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                        |
 | `media`          | `el.type === 'picture' && el.media`                                                                                                                                   |
-| `complex-table`  | `el.type === 'table'` and any of: `el.rtl`; a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as tables                      |
+| `complex-table`  | `el.type === 'table'` and any of: a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as tables                                |
 | `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                              |
 | `animation`      | `getSlideAnimations(slide)` has an item with `animClassOf(effect) !== 'entrance'` (E/animation.ts:99), `presetXml`, `paragraph != null`, or `effect === 'motionPath'` |
 | `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                               |

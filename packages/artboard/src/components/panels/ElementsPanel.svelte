@@ -40,19 +40,17 @@
     ])
   }
 
-  const addTable = () => {
+  const addTable = (rows = 3, cols = 3) => {
     const { doc } = editor
-    const width = Math.round(Math.min(720 * designScale(), doc.width * 0.7))
-    insertElements([
-      createTable({
-        rows: 3,
-        cols: 3,
-        width,
-        height: Math.round(width / 4),
-        fontSize: Math.round(24 * designScale()),
-      }),
-    ])
+    const k = designScale()
+    const width = Math.round(Math.min(240 * k * cols, doc.width * 0.8))
+    const height = Math.round(Math.min(64 * k * rows, doc.height * 0.8))
+    insertElements([createTable({ rows, cols, width, height, fontSize: Math.round(24 * k) })])
   }
+
+  /** the grid picker, as PowerPoint's: hover to size the table, click to insert it */
+  const GRID = { rows: 6, cols: 8 }
+  let hovered = $state<{ rows: number; cols: number } | null>(null)
 
   const addShape = (shapeId: string) => {
     const { doc } = editor
@@ -74,12 +72,40 @@
     <button
       type="button"
       data-insert-table
-      onclick={addTable}
+      onclick={() => addTable()}
       class="flex w-full items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
     >
       <Icon icon={Table} size={16} />
       {t('Insert table')}
     </button>
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="mt-2 grid gap-0.5"
+      style:grid-template-columns="repeat({GRID.cols}, 1fr)"
+      data-table-grid
+      onpointerleave={() => (hovered = null)}
+    >
+      {#each Array.from({ length: GRID.rows * GRID.cols }, (_, i) => i) as i (i)}
+        {@const row = Math.floor(i / GRID.cols) + 1}
+        {@const col = (i % GRID.cols) + 1}
+        <button
+          type="button"
+          data-grid-cell="{row}x{col}"
+          aria-label="{t('Insert table')}: {row} × {col}"
+          onpointerenter={() => (hovered = { rows: row, cols: col })}
+          onfocus={() => (hovered = { rows: row, cols: col })}
+          onclick={() => addTable(row, col)}
+          class="aspect-square rounded-[3px] border transition-colors {hovered &&
+          row <= hovered.rows &&
+          col <= hovered.cols
+            ? 'border-brand-400 bg-brand-100'
+            : 'border-ink-200'}"
+        ></button>
+      {/each}
+    </div>
+    <div class="mt-1 h-4 text-center text-[11px] tabular-nums text-ink-500">
+      {hovered ? `${hovered.rows} × ${hovered.cols}` : ''}
+    </div>
   </div>
   {@render sectionLabel(t('Lines'))}
   <div class="grid grid-cols-4 gap-1 px-3">

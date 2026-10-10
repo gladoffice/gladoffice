@@ -5,6 +5,7 @@ import { parseOab, serializeDoc } from '../export/oab'
 import type { TableElement } from '../types'
 import { createDocument } from './factory'
 import {
+  applyTableStyle,
   cellBoxes,
   cellText,
   createTable,
@@ -141,6 +142,55 @@ describe('table rows and columns insert, delete, merge and split', () => {
       autoHeight: false,
       verticalAlign: 'middle',
     })
+  })
+})
+
+describe('table styles colour the header and bands under the cells own fills', () => {
+  it('header, bands and the cell fill on top', () => {
+    const t = createTable({ rows: 4, cols: 2, width: 200, height: 200 })
+    t.rows[3]!.cells[1]!.fill = '#00ff00'
+    applyTableStyle(t, 'banded-blue')
+    expect(t.look).toEqual({ style: 'banded-blue', header: true, banded: true })
+    expect([t.borderColor, t.borderWidth]).toEqual(['#ffffff', 2])
+    const fills = () => cellBoxes(t).map((b) => b.fill ?? null)
+    expect(fills()).toEqual([
+      '#4472c4',
+      '#4472c4',
+      '#d9e2f3',
+      '#d9e2f3',
+      null,
+      null,
+      '#d9e2f3',
+      '#00ff00',
+    ])
+    // the header's text is white and bold; body text keeps the table's
+    expect(cellText(t, cellBoxes(t)[0]!)).toMatchObject({ color: '#ffffff', fontWeight: 700 })
+    expect(cellText(t, cellBoxes(t)[2]!)).toMatchObject({ color: t.color, fontWeight: 400 })
+    // without a header row, banding starts at the first row
+    t.look!.header = false
+    expect(fills().slice(0, 4)).toEqual(['#d9e2f3', '#d9e2f3', null, null])
+    t.look!.banded = false
+    expect(fills()).toEqual([null, null, null, null, null, null, null, '#00ff00'])
+  })
+
+  it('editing a header cell keeps no style the header already gives', () => {
+    const t = createTable({ rows: 2, cols: 1, width: 100, height: 100 })
+    applyTableStyle(t, 'dark-blue-header')
+    const text = cellText(t, cellBoxes(t)[0]!)
+    text.text = 'Name'
+    setCellText(t, 0, 0, text)
+    expect(t.rows[0]!.cells[0]).toEqual({ text: 'Name' })
+  })
+
+  it('a right-to-left table puts the first column on the right', () => {
+    const t = createTable({ rows: 1, cols: 3, width: 300, height: 50 })
+    t.columns = [50, 100, 150]
+    t.rtl = true
+    expect(cellBoxes(t).map((b) => [b.col, b.x, b.w])).toEqual([
+      [0, 250, 50],
+      [1, 150, 100],
+      [2, 0, 150],
+    ])
   })
 })
 

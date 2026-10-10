@@ -731,6 +731,7 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
   const steps = (grid: number[]) => grid.slice(1).map((g, i) => round(g - grid[i]!))
   const table = tableFrom(node.box, steps(node.gridX), steps(node.gridY), cells)
   table.rotation = round(node.box.rotationDeg)
+  if (src.rtl) table.rtl = true
   if (src.name) table.name = src.name
   return table
 }

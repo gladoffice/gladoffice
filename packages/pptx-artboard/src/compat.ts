@@ -38,9 +38,9 @@ const textLayout = (body: TextBody | undefined) =>
     !!body.extrusion3d ||
     body.paragraphs.some((p) => p.runs.some((r) => r.rawXml)))
 
-/** merged cells and large tables import as positioned groups; these cannot */
+/** tables import as tables (merges and right to left too); bevels and vertical text cannot */
 const complexTable = (t: TableElement) =>
-  !!t.rtl || t.rows.some((row) => row.some((c) => !!c.bevel || !!c.text?.vert))
+  t.rows.some((row) => row.some((c) => !!c.bevel || !!c.text?.vert))
 
 function elementCode(el: SlideElement): CompatCode | null {
   switch (el.type) {

@@ -67,7 +67,7 @@ export function tableXml(
             line('lnR', sides.right ?? fallback) +
             line('lnT', sides.top ?? fallback) +
             line('lnB', sides.bottom ?? fallback) +
-            (cell.fill ? solid(cell.fill) : '<a:noFill/>') +
+            (box.fill ? solid(box.fill) : '<a:noFill/>') +
             '</a:tcPr>'
           return `<a:tc${span}><a:txBody><a:bodyPr/><a:lstStyle/>${body}</a:txBody>${tcPr}</a:tc>`
         })
@@ -81,7 +81,7 @@ export function tableXml(
     '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>' +
     `<p:xfrm${t.rotation ? ` rot="${Math.round(t.rotation * 60000)}"` : ''}><a:off x="${emu(t.x)}" y="${emu(t.y)}"/><a:ext cx="${emu(t.width)}" cy="${emu(t.height)}"/></p:xfrm>` +
     '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">' +
-    `<a:tbl><a:tblPr><a:tableStyleId>${NO_STYLE}</a:tableStyleId></a:tblPr><a:tblGrid>${grid}</a:tblGrid>${rows}</a:tbl>` +
+    `<a:tbl><a:tblPr${t.rtl ? ' rtl="1"' : ''}><a:tableStyleId>${NO_STYLE}</a:tableStyleId></a:tblPr><a:tblGrid>${grid}</a:tblGrid>${rows}</a:tbl>` +
     '</a:graphicData></a:graphic></p:graphicFrame>'
   )
 }

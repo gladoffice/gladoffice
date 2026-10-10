@@ -293,6 +293,19 @@ export type TableTextStyle = Pick<
   | 'letterSpacing'
 >
 
+/** PowerPoint-like table styles (the built-in gallery's common looks) */
+export type TableStyleId =
+  'none' | 'light-grid' | 'banded-blue' | 'banded-gray' | 'dark-blue-header' | 'orange-header'
+
+/** a table style with its options; the cells' own fills draw over it */
+export interface TableLook {
+  style: TableStyleId
+  /** the first row is a header: the style's header fill, colour and bold */
+  header: boolean
+  /** body rows alternate the style's band fill */
+  banded: boolean
+}
+
 /** a grid of cells (schema 3); the box is the sum of its columns and rows */
 export interface TableElement extends ElementBase, TableTextStyle {
   type: 'table'
@@ -304,6 +317,9 @@ export interface TableElement extends ElementBase, TableTextStyle {
   /** the default cell border */
   borderColor: string
   borderWidth: number
+  look?: TableLook
+  /** columns run right to left (the first column is the rightmost) */
+  rtl?: boolean
 }
 
 export type CanvasElement =
