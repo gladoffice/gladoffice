@@ -751,4 +751,24 @@ export default {
   'Cell fill': 'تعبئة الخلية',
   'All borders': 'جميع الإطارات',
   'No borders': 'بلا إطارات',
+  // ── print
+  Print: 'طباعة',
+  'Print…': 'طباعة…',
+  'Nothing to print': 'لا شيء للطباعة',
+  'Page {n} of {count}': 'الصفحة {n} من {count}',
+  'Full page': 'صفحة كاملة',
+  'Notes pages': 'صفحات الملاحظات',
+  Handouts: 'النشرات',
+  'Slides per page': 'شرائح لكل صفحة',
+  Current: 'الشريحة الحالية',
+  'Page range': 'نطاق الصفحات',
+  Paper: 'الورق',
+  Letter: 'Letter',
+  'Black and white': 'أبيض وأسود',
+  'Print hidden slides': 'طباعة الشرائح المخفية',
+  'Frame slides': 'إضافة إطار للشرائح',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'لحفظ ملف PDF بنص حقيقي، اختر “حفظ بتنسيق PDF” كطابعة.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'الصفحات عبارة عن صور. للحصول على PDF بنص حقيقي، استخدم ملف › طباعة.',
 } satisfies Record<MessageKey, string>

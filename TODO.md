@@ -56,7 +56,8 @@
   - [ ] 新 Slides P2（30 项）、P3（71 项），见 `docs/spec/parity/slides-replacement.md`
   - [ ] 待用户决定（2026-10-10 讨论）：桌面版目前与网页版是同一份 WASM 代码跑在系统 WebView 里（Rust 只有窗口和文件对话框）。候选的原生加速：本机装了 LibreOffice 时桌面版直接用它转换；Sheets 大表重算用原生 IronCalc；PDF 渲染用原生 PDFium。Linux 的 WebKitGTK 比 Chrome 慢，需要实测
   - [ ] 兼容模式退役：语料不再需要兼容模式后，经用户同意删除 `apps/slides`
-- **Codex：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项全部实现；③ 9b 应用内 AI；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ 6b 之后接 Docs 的格式入口（docm/dotx、txt/md/html，转换器就绪后接 doc/odt/rtf）。Slides 兼容模式的桥接停做。
+  - [ ] 手机窄屏（用户要求 2026-10-10，后半段做）：所有界面在 390×844 下可用。现状：外壳首页有窄屏 E2E（`shell.spec.ts`、`layout.spec.ts`）；Design/新 Slides 有手机布局（底部标签加面板抽屉），但 2026-10 新加的表格、图表、媒体、版式、幻灯片浏览、打印等对话框和工具栏没有在窄屏下测过；Sheets、Code & Text 未系统检查；Docs 和 PDF 归 Codex（见下方 Codex ⑥）；兼容模式 Slides 要退役，不做窄屏。Claude 负责外壳、新 Slides、Design、Web & App、Sheets、Code & Text。做法：每个编辑器加一条 390×844 的 E2E（打开、主要工具栏可达、对话框不超出屏幕、无横向滚动），逐个修
+- **Codex：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项全部实现；③ 9b 应用内 AI；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ 6b 之后接 Docs 的格式入口（docm/dotx、txt/md/html，转换器就绪后接 doc/odt/rtf）。⑥ 手机窄屏（用户要求 2026-10-10，后半段做）：Docs 和 PDF 的界面在 390×844 下可用，各加一条窄屏 E2E；Docs 在 6b 新界面上做，不改旧界面。Slides 兼容模式的桥接停做。
 - **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径已完成（`@gladoffice/ui/svelte/{Dropdown,MenuSelect,EditableMenuSelect,ColorPicker,ColorDropdown}.svelte`、`svelte/menu`、`popover-dismiss`、`wheel-zoom`、`symbol-fonts`、`color-palette`、`shape-library`；见 `docs/spec/architecture.md`。Docs 字体框用 `EditableMenuSelect commitOn="enter"`：失焦丢弃草稿但不关列表，Enter/Escape 不阻止冒泡，用 `onDone` 把焦点还给编辑器；颜色控件需传 `themeColors`/`standardColors`；`menu-select*`、`color-tool*` 的样式目前只在 Sheets，Docs 需自带）；Docs 打开和另存 `.md` 的路由与编辑器选择入口外壳侧已完成：Codex 合并 6b 时在 `apps/web/src/file-kind.ts` 的 `markdownEditors` 里加上 `'docs'`，`e2e/web/shell-markdown.spec.ts` 的切换测试就会启用（现在跳过）。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
 

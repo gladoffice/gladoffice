@@ -757,4 +757,24 @@ export default {
   'Cell fill': 'Celvulling',
   'All borders': 'Alle randen',
   'No borders': 'Geen randen',
+  // ── print
+  Print: 'Afdrukken',
+  'Print…': 'Afdrukken…',
+  'Nothing to print': 'Niets om af te drukken',
+  'Page {n} of {count}': 'Pagina {n} van {count}',
+  'Full page': 'Volledige pagina',
+  'Notes pages': 'Notitiepagina’s',
+  Handouts: 'Handouts',
+  'Slides per page': 'Dia’s per pagina',
+  Current: 'Huidige dia',
+  'Page range': 'Paginabereik',
+  Paper: 'Papier',
+  Letter: 'Letter',
+  'Black and white': 'Zwart-wit',
+  'Print hidden slides': 'Verborgen dia’s afdrukken',
+  'Frame slides': 'Dia’s omlijnen',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Kies “Opslaan als PDF” als printer om een PDF met echte tekst op te slaan.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Pagina’s zijn afbeeldingen. Gebruik Bestand › Afdrukken voor een PDF met echte tekst.',
 } satisfies Record<MessageKey, string>

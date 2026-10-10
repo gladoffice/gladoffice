@@ -100,6 +100,12 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
       return
     }
 
+    if (mod && !e.shiftKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault()
+      ui.dialog = 'print'
+      return
+    }
+
     // ── history
     if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') {
       e.preventDefault()

@@ -747,4 +747,24 @@ export default {
   'Cell fill': '单元格填充',
   'All borders': '所有边框',
   'No borders': '无边框',
+  // ── print
+  Print: '打印',
+  'Print…': '打印…',
+  'Nothing to print': '没有可打印的内容',
+  'Page {n} of {count}': '第 {n} / {count} 页',
+  'Full page': '整页',
+  'Notes pages': '备注页',
+  Handouts: '讲义',
+  'Slides per page': '每页幻灯片数',
+  Current: '当前幻灯片',
+  'Page range': '页面范围',
+  Paper: '纸张',
+  Letter: 'Letter',
+  'Black and white': '黑白',
+  'Print hidden slides': '打印隐藏的幻灯片',
+  'Frame slides': '幻灯片加框',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    '要保存带真实文本的 PDF，请选择“另存为 PDF”作为打印机。',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    '页面是图片。如需带真实文本的 PDF，请使用 文件 › 打印。',
 } satisfies Record<MessageKey, string>

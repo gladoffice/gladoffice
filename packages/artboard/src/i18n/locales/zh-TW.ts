@@ -747,4 +747,24 @@ export default {
   'Cell fill': '儲存格填滿',
   'All borders': '所有框線',
   'No borders': '無框線',
+  // ── print
+  Print: '列印',
+  'Print…': '列印…',
+  'Nothing to print': '沒有可列印的內容',
+  'Page {n} of {count}': '第 {n} / {count} 頁',
+  'Full page': '整頁',
+  'Notes pages': '備忘稿頁面',
+  Handouts: '講義',
+  'Slides per page': '每頁投影片數',
+  Current: '目前投影片',
+  'Page range': '頁面範圍',
+  Paper: '紙張',
+  Letter: 'Letter',
+  'Black and white': '黑白',
+  'Print hidden slides': '列印隱藏的投影片',
+  'Frame slides': '投影片加框',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    '若要儲存含真實文字的 PDF，請選擇「儲存為 PDF」作為印表機。',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    '頁面是圖片。如需含真實文字的 PDF，請使用 檔案 › 列印。',
 } satisfies Record<MessageKey, string>

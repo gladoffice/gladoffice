@@ -310,6 +310,17 @@
     </div>
   {/if}
 
+  {#if format === 'pdf'}
+    <p class="mt-3 text-[11px] leading-relaxed text-ink-400" data-pdf-print-hint>
+      {t('Pages are pictures. For a PDF with real text, use File › Print.')}
+      <button
+        type="button"
+        class="font-semibold text-brand-700 hover:underline"
+        onclick={() => (ui.dialog = 'print')}>{t('Print…')}</button
+      >
+    </p>
+  {/if}
+
   {#if format === 'png'}
     <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
       <span class={LABEL}>{t('Transparent background')}</span>

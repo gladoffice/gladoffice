@@ -753,4 +753,24 @@ export default {
   'Cell fill': 'Isian sel',
   'All borders': 'Semua sempadan',
   'No borders': 'Tiada sempadan',
+  // ── print
+  Print: 'Cetak',
+  'Print…': 'Cetak…',
+  'Nothing to print': 'Tiada apa-apa untuk dicetak',
+  'Page {n} of {count}': 'Halaman {n} daripada {count}',
+  'Full page': 'Halaman penuh',
+  'Notes pages': 'Halaman nota',
+  Handouts: 'Edaran',
+  'Slides per page': 'Slaid setiap halaman',
+  Current: 'Slaid semasa',
+  'Page range': 'Julat halaman',
+  Paper: 'Kertas',
+  Letter: 'Letter',
+  'Black and white': 'Hitam putih',
+  'Print hidden slides': 'Cetak slaid tersembunyi',
+  'Frame slides': 'Bingkaikan slaid',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Untuk menyimpan PDF dengan teks sebenar, pilih “Simpan sebagai PDF” sebagai pencetak.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Halaman ialah gambar. Untuk PDF dengan teks sebenar, gunakan Fail › Cetak.',
 } satisfies Record<MessageKey, string>

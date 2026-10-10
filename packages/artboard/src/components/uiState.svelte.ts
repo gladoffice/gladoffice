@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
-type EditorDialog = 'export' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | null
+type EditorDialog = 'export' | 'print' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | null
 
 const PAGES_KEY = 'oab:pages-collapsed'
 

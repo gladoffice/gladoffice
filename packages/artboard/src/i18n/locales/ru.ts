@@ -757,4 +757,24 @@ export default {
   'Cell fill': 'Заливка ячейки',
   'All borders': 'Все границы',
   'No borders': 'Без границ',
+  // ── print
+  Print: 'Печать',
+  'Print…': 'Печать…',
+  'Nothing to print': 'Нечего печатать',
+  'Page {n} of {count}': 'Страница {n} из {count}',
+  'Full page': 'Страница целиком',
+  'Notes pages': 'Страницы заметок',
+  Handouts: 'Раздаточные материалы',
+  'Slides per page': 'Слайдов на странице',
+  Current: 'Текущий слайд',
+  'Page range': 'Диапазон страниц',
+  Paper: 'Бумага',
+  Letter: 'Letter',
+  'Black and white': 'Чёрно-белый',
+  'Print hidden slides': 'Печатать скрытые слайды',
+  'Frame slides': 'Рамка вокруг слайдов',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Чтобы сохранить PDF с настоящим текстом, выберите «Сохранить как PDF» в качестве принтера.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Страницы — это изображения. Для PDF с настоящим текстом используйте Файл › Печать.',
 } satisfies Record<MessageKey, string>

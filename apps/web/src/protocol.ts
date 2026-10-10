@@ -32,6 +32,8 @@ export type ShellToEditor =
       message?: string
     }
   | { type: 'focus' }
+  /** Ctrl/⌘+P pressed in the shell: the editor prints (docs/spec/editors.md, Print) */
+  | { type: 'print' }
   | { type: 'theme'; theme: string }
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean }

@@ -750,4 +750,24 @@ export default {
   'Cell fill': 'מילוי תא',
   'All borders': 'כל המסגרות',
   'No borders': 'ללא מסגרות',
+  // ── print
+  Print: 'הדפסה',
+  'Print…': 'הדפסה…',
+  'Nothing to print': 'אין מה להדפיס',
+  'Page {n} of {count}': 'עמוד {n} מתוך {count}',
+  'Full page': 'עמוד מלא',
+  'Notes pages': 'עמודי הערות',
+  Handouts: 'עלונים',
+  'Slides per page': 'שקופיות בעמוד',
+  Current: 'שקופית נוכחית',
+  'Page range': 'טווח עמודים',
+  Paper: 'נייר',
+  Letter: 'Letter',
+  'Black and white': 'שחור-לבן',
+  'Print hidden slides': 'הדפסת שקופיות מוסתרות',
+  'Frame slides': 'מסגרת לשקופיות',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'כדי לשמור PDF עם טקסט אמיתי, בחרו “שמירה כ-PDF” כמדפסת.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'העמודים הם תמונות. כדי לקבל PDF עם טקסט אמיתי, השתמשו בקובץ › הדפסה.',
 } satisfies Record<MessageKey, string>

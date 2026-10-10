@@ -35,7 +35,7 @@ test('the slide sorter reorders and opens slides', async ({ page }) => {
   await grid.locator('[data-sorter-slide="1"]').dblclick()
   await expect(grid).toHaveCount(0)
   // the title slide, now second, is the one being edited
-  await expect(frame.getByText('Page 2 / 2')).toBeVisible()
+  await expect(frame.getByRole('button', { name: 'Page 2 / 2' })).toBeVisible()
   await expect(frame.locator('[data-oab-page]:not([data-page-thumb] *) [data-prompt]')).toHaveCount(
     2,
   )

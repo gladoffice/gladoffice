@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: Apache-2.0
+// Print (docs/spec/editors.md, Print): what goes on which sheet, and how big a sheet is.
+import { textParagraphs, paragraphsText } from '../text/runs'
+import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
+import { pageHeight } from '../utils/pages'
+
+export type PrintLayout = 'slides' | 'notes' | 'outline' | 'handouts'
+export type PerSheet = 1 | 2 | 3 | 4 | 6 | 9
+export type Paper = 'a4' | 'letter'
+export type Orientation = 'portrait' | 'landscape'
+
+export interface PrintOptions {
+  layout: PrintLayout
+  /** handouts: slides a sheet */
+  perSheet: PerSheet
+  range: 'all' | 'current' | 'custom'
+  /** the custom range as typed (`1-3, 5`) */
+  custom: string
+  /** print hidden slides too */
+  hidden: boolean
+  frame: boolean
+  color: 'color' | 'grayscale' | 'bw'
+  /** notes, outline and handouts */
+  paper: Paper
+  orientation: Orientation
+}
+
+export const PRINT_DEFAULTS: PrintOptions = {
+  layout: 'slides',
+  perSheet: 6,
+  range: 'all',
+  custom: '',
+  hidden: false,
+  frame: false,
+  color: 'color',
+  paper: 'a4',
+  orientation: 'portrait',
+}
+
+export const PER_SHEET: PerSheet[] = [1, 2, 3, 4, 6, 9]
+
+/** a slide's pixels in inches: 6350 EMU a px, 914400 EMU an inch */
+const PX_PER_INCH = 144
+const PAPER: Record<Paper, [number, number]> = { a4: [8.268, 11.693], letter: [8.5, 11] }
+/** regions that print on Letter */
+const LETTER = new Set([
+  'US',
+  'CA',
+  'MX',
+  'PH',
+  'CL',
+  'CO',
+  'VE',
+  'PR',
+  'GT',
+  'CR',
+  'PA',
+  'DO',
+  'SV',
+  'NI',
+  'HN',
+  'BO',
+])
+
+/** Letter in the Americas (and for a bare `en`), A4 elsewhere. */
+export function defaultPaper(language: string): Paper {
+  let region: string | undefined
+  try {
+    region = new Intl.Locale(language).maximize().region
+  } catch {
+    region = undefined
+  }
+  return region && LETTER.has(region) ? 'letter' : 'a4'
+}
+
+/**
+ * The 0-based page indexes of a range like `1-3, 5` (1-based, in order, no repeats),
+ * clamped to the last page; null when the text is not a range.
+ */
+export function parseRange(text: string, count: number): number[] | null {
+  const parts = text.split(',').map((p) => p.trim())
+  const out = new Set<number>()
+  for (const part of parts) {
+    const m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part)
+    if (!m) return null
+    const a = Number(m[1])
+    const b = m[2] === undefined ? a : Number(m[2])
+    const lo = Math.min(a, b)
+    const hi = Math.min(Math.max(a, b), count)
+    if (lo < 1 || lo > count) return null
+    for (let i = lo; i <= hi; i++) out.add(i - 1)
+  }
+  return [...out].sort((x, y) => x - y)
+}
+
+/** The pages that print, in order. */
+export function printedPages(doc: ArtboardDocument, o: PrintOptions, current: number): number[] {
+  if (o.range === 'current') return doc.pages[current] ? [current] : []
+  const all = doc.pages.map((_, i) => i)
+  const picked = o.range === 'custom' ? (parseRange(o.custom, doc.pages.length) ?? []) : all
+  return o.hidden ? picked : picked.filter((i) => !doc.pages[i]!.hidden)
+}
+
+/** The pages on each sheet. */
+export function sheetsOf(pages: number[], o: PrintOptions): number[][] {
+  if (o.layout === 'outline') return pages.length ? [pages] : []
+  const per = o.layout === 'handouts' ? o.perSheet : 1
+  const out: number[][] = []
+  for (let i = 0; i < pages.length; i += per) out.push(pages.slice(i, i + per))
+  return out
+}
+
+/** Columns and rows of a handout sheet. */
+export function handoutGrid(
+  per: PerSheet,
+  orientation: Orientation,
+): { cols: number; rows: number } {
+  const portrait: Record<PerSheet, [number, number]> = {
+    1: [1, 1],
+    2: [1, 2],
+    3: [1, 3],
+    4: [2, 2],
+    6: [2, 3],
+    9: [3, 3],
+  }
+  const [c, r] = portrait[per]
+  return orientation === 'portrait' || per === 3 ? { cols: c, rows: r } : { cols: r, rows: c }
+}
+
+/** A sheet's size in inches: the slide itself, or the paper in its orientation. */
+export function sheetSize(
+  doc: ArtboardDocument,
+  o: PrintOptions,
+  page?: Page,
+): { width: number; height: number } {
+  const round = (n: number) => Math.round(n * 1000) / 1000
+  if (o.layout === 'slides')
+    return {
+      width: round(doc.width / PX_PER_INCH),
+      height: round(pageHeight(doc, page) / PX_PER_INCH),
+    }
+  const [w, h] = PAPER[o.paper]
+  return o.orientation === 'portrait' ? { width: w, height: h } : { width: h, height: w }
+}
+
+/** A slide's text for the outline: its title, then every other text top to bottom. */
+export function outlineOf(page: Page): { title: string; lines: string[] } {
+  const texts: TextElement[] = []
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'text') texts.push(el)
+      else if (el.type === 'group') visit(el.children)
+    }
+  }
+  visit(page.elements)
+  const text = (el: TextElement) => paragraphsText(textParagraphs(el)).trim()
+  const title = texts.find((el) => el.placeholder === 'title' && text(el))
+  const rest = texts
+    .filter((el) => el !== title)
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+    .flatMap((el) => text(el).split('\n'))
+    .map((l) => l.trim())
+    .filter(Boolean)
+  return { title: title ? text(title).replace(/\n/g, ' ') : '', lines: rest }
+}

@@ -752,4 +752,24 @@ export default {
   'Cell fill': 'Tô màu ô',
   'All borders': 'Tất cả đường viền',
   'No borders': 'Không có đường viền',
+  // ── print
+  Print: 'In',
+  'Print…': 'In…',
+  'Nothing to print': 'Không có gì để in',
+  'Page {n} of {count}': 'Trang {n} trên {count}',
+  'Full page': 'Toàn trang',
+  'Notes pages': 'Trang ghi chú',
+  Handouts: 'Tài liệu phát tay',
+  'Slides per page': 'Trang chiếu mỗi trang',
+  Current: 'Trang chiếu hiện tại',
+  'Page range': 'Phạm vi trang',
+  Paper: 'Giấy',
+  Letter: 'Letter',
+  'Black and white': 'Đen trắng',
+  'Print hidden slides': 'In trang chiếu bị ẩn',
+  'Frame slides': 'Thêm khung cho trang chiếu',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Để lưu PDF có văn bản thật, hãy chọn “Lưu dưới dạng PDF” làm máy in.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Các trang là hình ảnh. Để có PDF với văn bản thật, hãy dùng Tệp › In.',
 } satisfies Record<MessageKey, string>

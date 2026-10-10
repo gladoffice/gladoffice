@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// Print (docs/spec/editors.md, Print): the sheets go into this document and the browser
+// prints them, so slides keep their vectors and text.
+import { flushSync, mount, unmount } from 'svelte'
+import { hasChart, loadChartRenderer } from '../../chart/render'
+import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
+import { sheetSize, type PrintOptions } from '../../export/print'
+import type { ArtboardDocument } from '../../types'
+import PrintSheets from './PrintSheets.svelte'
+
+let active: (() => void) | null = null
+
+/** Render the sheets into a print root, wait for fonts, pictures and charts, print. */
+export async function printSheets(
+  doc: ArtboardDocument,
+  options: PrintOptions,
+  sheets: number[][],
+): Promise<void> {
+  active?.()
+  if (doc.pages.some((p) => hasChart(p.elements))) await loadChartRenderer()
+  await ensureDocumentFonts(doc)
+
+  const root = document.createElement('div')
+  // the editor's stylesheet applies inside its root class only
+  root.className = 'gladoffice-artboard'
+  root.dataset.printRoot = ''
+  const size = sheetSize(doc, options)
+  const style = document.createElement('style')
+  style.textContent = `
+@page { size: ${size.width}in ${size.height}in; margin: 0 }
+@media screen { [data-print-root] { position: fixed; left: -100000px; top: 0 } }
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important }
+  body > :not([data-print-root]) { display: none !important }
+  [data-print-root] .print-sheets { gap: 0 !important; filter: none }
+  [data-print-root] .print-sheet { break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  [data-print-root] .print-sheet:last-child { break-after: auto }
+}`
+  root.append(style)
+  document.body.append(root)
+  const app = mount(PrintSheets, { target: root, props: { doc, options, sheets } })
+  const cleanup = () => {
+    if (active !== cleanup) return
+    active = null
+    void unmount(app)
+    root.remove()
+    window.removeEventListener('afterprint', cleanup)
+  }
+  active = cleanup
+
+  flushSync()
+  await fontsSettled()
+  await Promise.all(
+    Array.from(root.querySelectorAll('img')).map((img) =>
+      img.complete
+        ? undefined
+        : new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true })
+            img.addEventListener('error', () => resolve(), { once: true })
+          }),
+    ),
+  )
+  // charts draw on the next tick once their renderer is there
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)))
+  if (active !== cleanup) return
+  window.addEventListener('afterprint', cleanup)
+  window.print()
+}

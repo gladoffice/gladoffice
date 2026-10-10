@@ -14,6 +14,7 @@
   import BulkCreateDialog from './components/dialogs/BulkCreateDialog.svelte'
   import CommandPalette from './components/dialogs/CommandPalette.svelte'
   import ExportDialog from './components/dialogs/ExportDialog.svelte'
+  import PrintDialog from './components/print/PrintDialog.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
@@ -58,6 +59,16 @@
     if (root) return bindShortcuts(config, root)
   })
 
+  // Ctrl/⌘+P from the host (the shell, or a key outside the editor): our Print dialog
+  $effect(() => {
+    const print = (e: Event) => {
+      e.preventDefault()
+      ui.dialog = 'print'
+    }
+    window.addEventListener('gladoffice-print-request', print)
+    return () => window.removeEventListener('gladoffice-print-request', print)
+  })
+
   // report the title and the unsaved state to the host as they change
   $effect(() => {
     config.onTitle?.(editor.doc.name)
@@ -90,6 +101,7 @@
     {#if narrow.current}<PanelTabs />{/if}
 
     <ExportDialog />
+    <PrintDialog />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}

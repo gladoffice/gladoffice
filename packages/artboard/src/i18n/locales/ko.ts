@@ -753,4 +753,24 @@ export default {
   'Cell fill': '셀 채우기',
   'All borders': '모든 테두리',
   'No borders': '테두리 없음',
+  // ── print
+  Print: '인쇄',
+  'Print…': '인쇄…',
+  'Nothing to print': '인쇄할 내용이 없습니다',
+  'Page {n} of {count}': '페이지 {n} / {count}',
+  'Full page': '전체 페이지',
+  'Notes pages': '메모 페이지',
+  Handouts: '유인물',
+  'Slides per page': '페이지당 슬라이드 수',
+  Current: '현재 슬라이드',
+  'Page range': '페이지 범위',
+  Paper: '용지',
+  Letter: '레터',
+  'Black and white': '흑백',
+  'Print hidden slides': '숨겨진 슬라이드 인쇄',
+  'Frame slides': '슬라이드 테두리',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    '실제 텍스트가 포함된 PDF로 저장하려면 프린터로 “PDF로 저장”을 선택하세요.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    '페이지는 이미지입니다. 실제 텍스트가 포함된 PDF가 필요하면 파일 › 인쇄를 사용하세요.',
 } satisfies Record<MessageKey, string>

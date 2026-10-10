@@ -756,4 +756,24 @@ export default {
   'Cell fill': 'Zellenfüllung',
   'All borders': 'Alle Rahmenlinien',
   'No borders': 'Keine Rahmenlinien',
+  // ── print
+  Print: 'Drucken',
+  'Print…': 'Drucken…',
+  'Nothing to print': 'Nichts zu drucken',
+  'Page {n} of {count}': 'Seite {n} von {count}',
+  'Full page': 'Ganzseitige Folien',
+  'Notes pages': 'Notizseiten',
+  Handouts: 'Handzettel',
+  'Slides per page': 'Folien pro Seite',
+  Current: 'Aktuelle Folie',
+  'Page range': 'Seitenbereich',
+  Paper: 'Papier',
+  Letter: 'Letter',
+  'Black and white': 'Schwarzweiß',
+  'Print hidden slides': 'Ausgeblendete Folien drucken',
+  'Frame slides': 'Folien mit Rahmen',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Um ein PDF mit echtem Text zu speichern, wählen Sie „Als PDF speichern“ als Drucker.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Seiten sind Bilder. Für ein PDF mit echtem Text verwenden Sie Datei › Drucken.',
 } satisfies Record<MessageKey, string>

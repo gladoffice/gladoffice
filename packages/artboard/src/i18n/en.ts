@@ -755,6 +755,26 @@ export const en = {
   'Cell fill': 'Cell fill',
   'All borders': 'All borders',
   'No borders': 'No borders',
+  // ── print
+  Print: 'Print',
+  'Print…': 'Print…',
+  'Nothing to print': 'Nothing to print',
+  'Page {n} of {count}': 'Page {n} of {count}',
+  'Full page': 'Full page',
+  'Notes pages': 'Notes pages',
+  Handouts: 'Handouts',
+  'Slides per page': 'Slides per page',
+  Current: 'Current',
+  'Page range': 'Page range',
+  Paper: 'Paper',
+  Letter: 'Letter',
+  'Black and white': 'Black and white',
+  'Print hidden slides': 'Print hidden slides',
+  'Frame slides': 'Frame slides',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'To save a PDF with real text, choose “Save as PDF” as the printer.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Pages are pictures. For a PDF with real text, use File › Print.',
 }
 
 export type MessageKey = keyof typeof en

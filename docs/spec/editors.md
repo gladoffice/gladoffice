@@ -556,6 +556,54 @@ and its prompts show on the canvas only`.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`.
 
+### Format Background (new Slides P2)
+
+- **The pane:** with nothing selected, the toolbar's Background button opens Format
+  Background: a solid colour or a gradient (the colour picker), or a picture (upload;
+  stretch or tile; transparency); Hide background graphics; Reset background; Apply to
+  all.
+- **Model:** `Page.backgroundImage` (`src`, `mode` stretch or tile, `tile` the size of
+  one tile in page px, `transparency` 0–1) draws over `Page.background`. Shapes a
+  PowerPoint master or layout draws on the slide import as locked elements marked
+  `master`; Hide background graphics hides them (`hidden`), and showing them again
+  unhides them.
+- **Reset background:** white, no picture, background graphics shown. PowerPoint resets
+  to the layout's background; layouts in the editor carry no background yet (Slide
+  Master view, parity row 150), so white stands in.
+- **Apply to all:** every slide gets this slide's colour, picture and background
+  graphics setting, as one undo step.
+- **PowerPoint:** a picture background is `<p:bg><p:bgPr><a:blipFill>` with `a:stretch`
+  or `a:tile`, read back as a picture background (no longer a locked picture).
+  Hidden background graphics save as `showMasterSp="0"`.
+- **Acceptance:** `a picture background round-trips through PowerPoint, stretched and
+  tiled`, `hide background graphics hides the master shapes and saves showMasterSp`,
+  `format background applies a picture to all slides` (E2E).
+
+### Print (new Slides P2)
+
+- **File › Print and Ctrl/⌘+P** open the Print dialog (every artboard kind). It previews
+  the sheets with the same renderer the canvas uses, one sheet at a time.
+- **What to print:** full page slides (each sheet the slide's own size), notes pages (the
+  slide above its speaker notes), outline (each slide's text in order) and handouts with
+  1, 2, 3, 4, 6 or 9 slides a sheet (3 a sheet adds ruled lines for notes).
+- **Options:** all slides, the current slide or a custom range (`1-3, 5`); print hidden
+  slides (off by default); frame slides; colour, grayscale or pure black and white; for
+  notes, outline and handouts the paper (A4 or Letter, the default from the language's
+  region) and the orientation. Handouts, notes and outline sheets carry a page number.
+- **How:** Print renders the sheets into the editor's own document, sets `@page` to the
+  sheet size and calls the browser's print. Slides, text and links stay vectors and text,
+  so the browser's "Save as PDF" is the vector PDF export. The sheets are document
+  content: paper white and black text in both themes.
+- **The shell:** Ctrl/⌘+P anywhere in the app goes to the active editor. An editor that
+  takes the key itself wins; otherwise the editor frame prints, never the shell.
+- **Export as PDF** in the Export dialog stays a picture of each page (exact, and fonts
+  never go missing) until a text-capable PDF writer shared with Sheets lands: the hosted
+  fonts are WOFF2 subsets that jsPDF cannot embed. The dialog points to Print for a PDF
+  with real text.
+- **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
+  `print shows handouts, notes and ranges` (E2E: the sheets in the print root, with
+  `window.print` stubbed).
+
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 
 Two fields PowerPoint decks need most, both optional and absent by default

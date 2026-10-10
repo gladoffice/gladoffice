@@ -755,4 +755,24 @@ export default {
   'Cell fill': 'सेल भरण',
   'All borders': 'सभी बॉर्डर',
   'No borders': 'कोई बॉर्डर नहीं',
+  // ── print
+  Print: 'प्रिंट करें',
+  'Print…': 'प्रिंट करें…',
+  'Nothing to print': 'प्रिंट करने के लिए कुछ नहीं है',
+  'Page {n} of {count}': 'पेज {count} में से {n}',
+  'Full page': 'पूरा पेज',
+  'Notes pages': 'नोट्स पेज',
+  Handouts: 'हैंडआउट',
+  'Slides per page': 'प्रति पेज स्लाइड',
+  Current: 'वर्तमान स्लाइड',
+  'Page range': 'पेज रेंज',
+  Paper: 'कागज़',
+  Letter: 'Letter',
+  'Black and white': 'काला और सफ़ेद',
+  'Print hidden slides': 'छिपी हुई स्लाइड प्रिंट करें',
+  'Frame slides': 'स्लाइड पर फ़्रेम लगाएँ',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'असली टेक्स्ट वाला PDF सहेजने के लिए, प्रिंटर के रूप में “PDF के रूप में सहेजें” चुनें।',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'पेज चित्र होते हैं। असली टेक्स्ट वाले PDF के लिए फ़ाइल › प्रिंट करें का उपयोग करें।',
 } satisfies Record<MessageKey, string>

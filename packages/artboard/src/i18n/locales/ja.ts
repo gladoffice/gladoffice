@@ -754,4 +754,24 @@ export default {
   'Cell fill': 'セルの塗りつぶし',
   'All borders': 'すべての枠線',
   'No borders': '枠線なし',
+  // ── print
+  Print: '印刷',
+  'Print…': '印刷…',
+  'Nothing to print': '印刷する内容がありません',
+  'Page {n} of {count}': 'ページ {n} / {count}',
+  'Full page': 'フルページ',
+  'Notes pages': 'ノートページ',
+  Handouts: '配布資料',
+  'Slides per page': '1 ページあたりのスライド数',
+  Current: '現在のスライド',
+  'Page range': 'ページ範囲',
+  Paper: '用紙',
+  Letter: 'レター',
+  'Black and white': '白黒',
+  'Print hidden slides': '非表示スライドを印刷',
+  'Frame slides': 'スライドを枠で囲む',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'テキスト付きの PDF として保存するには、プリンターとして「PDF に保存」を選択してください。',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'ページは画像です。テキスト付きの PDF にするには、ファイル › 印刷 を使用してください。',
 } satisfies Record<MessageKey, string>

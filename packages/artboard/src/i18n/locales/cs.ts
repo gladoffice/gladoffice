@@ -753,4 +753,24 @@ export default {
   'Cell fill': 'Výplň buňky',
   'All borders': 'Všechna ohraničení',
   'No borders': 'Bez ohraničení',
+  // ── print
+  Print: 'Tisk',
+  'Print…': 'Tisk…',
+  'Nothing to print': 'Není co tisknout',
+  'Page {n} of {count}': 'Stránka {n} z {count}',
+  'Full page': 'Celá stránka',
+  'Notes pages': 'Stránky poznámek',
+  Handouts: 'Podklady',
+  'Slides per page': 'Snímků na stránku',
+  Current: 'Aktuální snímek',
+  'Page range': 'Rozsah stránek',
+  Paper: 'Papír',
+  Letter: 'Letter',
+  'Black and white': 'Černobíle',
+  'Print hidden slides': 'Tisknout skryté snímky',
+  'Frame slides': 'Orámovat snímky',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Chcete-li uložit PDF se skutečným textem, zvolte jako tiskárnu „Uložit jako PDF“.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Stránky jsou obrázky. Pro PDF se skutečným textem použijte Soubor › Tisk.',
 } satisfies Record<MessageKey, string>

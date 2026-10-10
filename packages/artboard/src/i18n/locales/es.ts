@@ -758,4 +758,24 @@ export default {
   'Cell fill': 'Relleno de celda',
   'All borders': 'Todos los bordes',
   'No borders': 'Sin bordes',
+  // ── print
+  Print: 'Imprimir',
+  'Print…': 'Imprimir…',
+  'Nothing to print': 'Nada que imprimir',
+  'Page {n} of {count}': 'Página {n} de {count}',
+  'Full page': 'Página completa',
+  'Notes pages': 'Páginas de notas',
+  Handouts: 'Documentos',
+  'Slides per page': 'Diapositivas por página',
+  Current: 'Diapositiva actual',
+  'Page range': 'Intervalo de páginas',
+  Paper: 'Papel',
+  Letter: 'Carta',
+  'Black and white': 'Blanco y negro',
+  'Print hidden slides': 'Imprimir diapositivas ocultas',
+  'Frame slides': 'Enmarcar diapositivas',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'Para guardar un PDF con texto real, elija “Guardar como PDF” como impresora.',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'Las páginas son imágenes. Para un PDF con texto real, use Archivo › Imprimir.',
 } satisfies Record<MessageKey, string>

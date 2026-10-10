@@ -750,4 +750,24 @@ export default {
   'Cell fill': 'การเติมเซลล์',
   'All borders': 'ขอบทั้งหมด',
   'No borders': 'ไม่มีขอบ',
+  // ── print
+  Print: 'พิมพ์',
+  'Print…': 'พิมพ์…',
+  'Nothing to print': 'ไม่มีอะไรให้พิมพ์',
+  'Page {n} of {count}': 'หน้า {n} จาก {count}',
+  'Full page': 'เต็มหน้า',
+  'Notes pages': 'หน้าบันทึกย่อ',
+  Handouts: 'เอกสารแจก',
+  'Slides per page': 'สไลด์ต่อหน้า',
+  Current: 'สไลด์ปัจจุบัน',
+  'Page range': 'ช่วงหน้า',
+  Paper: 'กระดาษ',
+  Letter: 'Letter',
+  'Black and white': 'ขาวดำ',
+  'Print hidden slides': 'พิมพ์สไลด์ที่ซ่อนอยู่',
+  'Frame slides': 'ใส่กรอบสไลด์',
+  'To save a PDF with real text, choose “Save as PDF” as the printer.':
+    'หากต้องการบันทึก PDF ที่มีข้อความจริง ให้เลือก “บันทึกเป็น PDF” เป็นเครื่องพิมพ์',
+  'Pages are pictures. For a PDF with real text, use File › Print.':
+    'หน้าเป็นรูปภาพ หากต้องการ PDF ที่มีข้อความจริง ให้ใช้ ไฟล์ › พิมพ์',
 } satisfies Record<MessageKey, string>
