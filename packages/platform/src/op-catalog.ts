@@ -207,7 +207,8 @@ export function compactSchema(schema: JsonSchema, depth = 0): JsonSchema {
       )
       return split.length === 1 ? split[0]! : { anyOf: split }
     }
-    return compactSchema({ ...schema, type: schema.type[0] }, depth)
+    const { type: _types, ...rest } = schema
+    return compactSchema({ ...rest, type: schema.type[0]! }, depth)
   }
   const out: JsonSchema = {}
   for (const [key, value] of Object.entries(schema)) {
