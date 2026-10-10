@@ -412,9 +412,11 @@ export async function mountEditor(
       lang: currentLanguage,
       markdown: markdownFile,
       aiAvailable: document.documentElement.dataset.gladofficeAi === 'on',
+      agentWriter: undefined,
       onReady: (value) => {
         controller = value
         agent = createDocsAgentMount(value, context)
+        if (agent?.writer) props.agentWriter = agent.writer
       },
     })
     live.props = props
