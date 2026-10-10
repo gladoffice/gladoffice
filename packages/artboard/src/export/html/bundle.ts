@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { tableTexts } from '../../utils/table'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { buildTimeline } from '../../animation/timeline'
@@ -32,6 +33,7 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
         byFamily.set(el.fontFamily, set)
       }
       if (el.type === 'group') visit(el.children)
+      if (el.type === 'table') visit(tableTexts(el))
     }
   }
   for (const p of doc.pages) visit(p.elements)

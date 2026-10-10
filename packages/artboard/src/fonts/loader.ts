@@ -3,6 +3,7 @@
 import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { textFamilies } from '../text/runs'
+import { tableTexts } from '../utils/table'
 
 /**
  * Lazy font loading from our own origin. The first use of a family fetches its face list
@@ -97,6 +98,7 @@ export function ensureDocumentFonts(doc: { pages: Page[] }): Promise<void> {
     for (const el of els) {
       if (el.type === 'text') for (const f of textFamilies(el)) families.add(f)
       if (el.type === 'group') visit(el.children)
+      if (el.type === 'table') visit(tableTexts(el))
     }
   }
   doc.pages.forEach((p) => visit(p.elements))

@@ -95,13 +95,20 @@
       untrack(() => el),
     )
     const id = untrack(() => el.id)
-    const frame = requestAnimationFrame(() => {
+    const selectAll = () => {
       box.focus()
       const range = document.createRange()
       range.selectNodeContents(box)
       const sel = window.getSelection()
       sel?.removeAllRanges()
       sel?.addRange(range)
+    }
+    // focus at once, so keys typed right after Tab into the next table cell land there;
+    // again after the frame, once the double-click that started the edit is over
+    selectAll()
+    const before = box.textContent
+    const frame = requestAnimationFrame(() => {
+      if (box.textContent === before) selectAll()
     })
     // the toolbar styles what is selected here, so keep the selection in the store
     const onSelection = () => {
@@ -141,6 +148,11 @@
       // styled through the model, so the browser never inserts <b>/<i>/<u>
       e.preventDefault()
       bridge?.onTextToggle(el.id, toggle)
+    }
+    if (e.key === 'Tab' && !composing && bridge?.onTextTab?.(el.id, e.shiftKey)) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
     }
     // keep canvas shortcuts (delete, ctrl+d…) out of the edit session —
     // except Escape, which must reach the editor to end the session

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { cellBoxes, cellText, editCellText, parseCellId } from '../utils/table'
 import { produce } from 'immer'
 import type {
   ArtboardDocument,
@@ -7,6 +8,7 @@ import type {
   Fill,
   GroupElement,
   Page,
+  TextElement,
   TextParagraph,
 } from '../types'
 import { setParagraphs } from '../text/runs'
@@ -93,6 +95,17 @@ class EditorStore {
   pageIndex = $state(0)
   selection = $state.raw<string[]>([])
   editingTextId = $state<string | null>(null)
+  /** the table cell the table commands act on */
+  tableCell = $state<{ tableId: string; row: number; col: number } | null>(null)
+
+  /** a cell's text box as a text element (null when the id is not a cell) */
+  cellTextOf(id: string): TextElement | null {
+    const cell = parseCellId(id)
+    const table = cell && findElement(this.page, cell.tableId)
+    if (!cell || table?.type !== 'table') return null
+    const box = cellBoxes(table).find((b) => b.row === cell.row && b.col === cell.col)
+    return box ? cellText(table, box) : null
+  }
   /** the in-place editor's selection as plain-text offsets; kept while the toolbar has focus */
   textSelection = $state.raw<{ id: string; start: number; end: number } | null>(null)
   /** bumps when the text being edited changes from outside its editing box (a style
@@ -238,6 +251,7 @@ class EditorStore {
     } else {
       this.selection = ids
     }
+    if (this.tableCell && !this.selection.includes(this.tableCell.tableId)) this.tableCell = null
     this.#clearModes()
   }
 
@@ -268,9 +282,19 @@ class EditorStore {
       const page = d.pages[this.pageIndex]
       for (const id of ids) {
         const el = findElement(page, id)
-        if (!el) continue
-        if (typeof patch === 'function') patch(el)
-        else Object.assign(el, patch)
+        if (el) {
+          if (typeof patch === 'function') patch(el)
+          else Object.assign(el, patch)
+          continue
+        }
+        // a table cell's text box: the text commands work on cells too
+        const cell = parseCellId(id)
+        const table = cell && findElement(page, cell.tableId)
+        if (cell && table?.type === 'table')
+          editCellText(table, cell.row, cell.col, (text) => {
+            if (typeof patch === 'function') patch(text)
+            else Object.assign(text, patch)
+          })
       }
     }, opts)
     if (!opts.noHistory && this.editingTextId && ids.includes(this.editingTextId))
@@ -283,6 +307,10 @@ class EditorStore {
       (d) => {
         const el = findElement(d.pages[this.pageIndex], id)
         if (el?.type === 'text') setParagraphs(el, paragraphs)
+        const cell = el ? null : parseCellId(id)
+        const table = cell ? findElement(d.pages[this.pageIndex], cell.tableId) : undefined
+        if (cell && table?.type === 'table')
+          editCellText(table, cell.row, cell.col, (text) => setParagraphs(text, paragraphs))
       },
       { transient: true },
     )
@@ -660,7 +688,10 @@ class EditorStore {
   /** text edit session = one undo step; empty text deletes the element */
   startTextEdit(id: string) {
     this.beginGesture()
-    this.selection = [id]
+    // a table cell edits inside its table, which stays the selection
+    const cell = parseCellId(id)
+    this.selection = [cell ? cell.tableId : id]
+    if (cell) this.tableCell = cell
     this.croppingId = null
     this.textSelection = null
     this.editingTextId = id

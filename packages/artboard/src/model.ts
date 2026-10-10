@@ -18,3 +18,11 @@ export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
 export { SHAPES, shapeById, shapeGeometry } from './data/shapes'
+export {
+  cellBoxes,
+  cellText,
+  createTable,
+  mergeCells,
+  setCellText,
+  type CellBox,
+} from './utils/table'

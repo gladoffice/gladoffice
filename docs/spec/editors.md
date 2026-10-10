@@ -339,6 +339,40 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `templates stay plain and validate`
   - `a text edit session with style commands is one undo step`
 
+### Tables (new Slides P1, schema 3)
+
+A `table` element: a grid of cells with rich text, shared by Design, Web & App and the
+new Slides, and a real PowerPoint table on import and export.
+
+- **Model** (`TableElement`): `columns` (widths, px) and `rows` (`{ height, cells }`),
+  so the box is their sum. A cell has `text` and optional `paragraphs` (the rich-text
+  model of text boxes: runs and paragraph properties), `fill`, `verticalAlign`,
+  `colSpan`/`rowSpan` on the top-left cell of a merge and `merged: true` on the cells it
+  covers, and `borders` per side (`{ color, width }`, width 0 for none). The table holds
+  the base text style of its cells (the text-box style fields), `padding` (px) and a
+  default `borderColor`/`borderWidth`.
+- **Drawing:** each visible cell is a text box (`cellText`) inside its box: canvas,
+  SVG, HTML, PNG and PDF exports draw tables through the same code as text.
+- **Editing:**
+  - Insert › Table adds a 3 × 3 table.
+  - Click selects a cell; double-click, Enter or typing edits its text in place (the
+    rich-text editor, so bold, italic and runs work); Tab and Shift+Tab move between
+    cells.
+  - The table toolbar: insert a row above or below, a column left or right; delete a
+    row or column; merge cells (the selected cell with its right or lower neighbour) and
+    split; cell fill; borders (all, none, colour, width); cell vertical alignment.
+  - Resizing the table scales its columns and rows; dragging a column or row border
+    resizes one.
+- **PPTX:** a table imports as a table (no longer a group): column widths and row
+  heights from the grid, cell text with runs, the resolved fills and borders (table
+  style applied), merges and vertical alignment. Export writes a real table with "No
+  Style, No Grid" and the cells' own fills and borders. Right-to-left tables, cell bevels
+  and vertical cell text still send a deck to compatibility mode.
+- **Acceptance:** `a table draws its cells with their text, fills and borders`,
+  `table rows and columns insert, delete, merge and split`, `editing a cell keeps its
+runs`, `oab keeps tables and drops malformed cells`, `pptx tables import and export as
+tables`, `a table is inserted, edited, saved as pptx and reopened`.
+
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 
 Two fields PowerPoint decks need most, both optional and absent by default

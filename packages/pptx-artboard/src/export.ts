@@ -25,6 +25,7 @@ import {
   addPicture,
   createBlankPptx,
   editPictureSrcRect,
+  appendRawElements,
   elementSpid,
   insertBlankSlide,
   openPptx,
@@ -48,6 +49,7 @@ import {
   type TextRun,
 } from '@gladoffice/pptx-engine'
 import { pathToCustGeom } from './svg-path'
+import { tableXml } from './table'
 import { emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -280,7 +282,7 @@ function timing(
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
 /** Every run written in full: the blank master has no text styles to inherit. */
-function paragraphs(el: TextElement): Paragraph[] {
+export function paragraphs(el: TextElement): Paragraph[] {
   return textParagraphs(el).map((paragraph) => ({
     align: paragraph.align ?? el.align,
     // a paragraph's own spacing (px) and list level (schema 3)
@@ -388,7 +390,10 @@ export async function writeElements(
       if (el.type === 'text') text(slide, el)
       else if (el.type === 'shape') shape(opened, slide, el)
       else if (el.type === 'line') line(slide, el)
-      else if (el.type === 'image') {
+      else if (el.type === 'table') {
+        const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
+        appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])
+      } else if (el.type === 'image') {
         if (!(await picture(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
       } else notice.push({ page: index, kind: el.type, element: name })

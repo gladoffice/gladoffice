@@ -657,6 +657,20 @@ export const en = {
   'Show slide': 'Show slide',
   'Hidden slide': 'Hidden slide',
   Split: 'Split',
+  Table: 'Table',
+  'Insert table': 'Insert table',
+  'Insert row above': 'Insert row above',
+  'Insert row below': 'Insert row below',
+  'Insert column left': 'Insert column left',
+  'Insert column right': 'Insert column right',
+  'Delete row': 'Delete row',
+  'Delete column': 'Delete column',
+  'Merge with the cell to the right': 'Merge with the cell to the right',
+  'Merge with the cell below': 'Merge with the cell below',
+  'Split cell': 'Split cell',
+  'Cell fill': 'Cell fill',
+  'All borders': 'All borders',
+  'No borders': 'No borders',
 }
 
 export type MessageKey = keyof typeof en

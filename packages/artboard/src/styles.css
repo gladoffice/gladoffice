@@ -660,6 +660,9 @@
     --tw-scale-z: 110%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
   }
+.gladoffice-artboard .rotate-90 {
+    rotate: 90deg;
+  }
 .gladoffice-artboard .transform {
     transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
   }
@@ -2072,6 +2075,16 @@
 .gladoffice-artboard .oab-handle:hover {
   transform: scale(1.18);
   background: var(--ab-accent-tint);
+}
+
+.gladoffice-artboard .oab-track-border {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.gladoffice-artboard .oab-track-border:hover {
+  background: color-mix(in srgb, var(--ab-accent) 35%, transparent);
 }
 
 .gladoffice-artboard .oab-rotate-handle {

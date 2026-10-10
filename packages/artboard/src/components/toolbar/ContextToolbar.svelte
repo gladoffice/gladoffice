@@ -24,7 +24,13 @@
     Ungroup,
   } from 'lucide'
   import { editor, type AlignOp, type ReorderOp } from '../../store/editorStore.svelte'
-  import type { ImageElement, LineElement, ShapeElement, TextElement } from '../../types'
+  import type {
+    ImageElement,
+    LineElement,
+    ShapeElement,
+    TableElement,
+    TextElement,
+  } from '../../types'
   import { t } from '../../i18n'
   import { copyStyleAction, deleteWithUndo, pasteStyleAction } from '../actions'
   import Icon from '../ui/Icon.svelte'
@@ -38,6 +44,7 @@
   import PageControls from './PageControls.svelte'
   import ShapeControls from './ShapeControls.svelte'
   import SliderRow from './SliderRow.svelte'
+  import TableControls from './TableControls.svelte'
   import TextControls from './TextControls.svelte'
   import { GHOST_BTN } from './shared'
 
@@ -91,7 +98,15 @@
       </IconBtn>
     </div>
   {:else}
-    {#if allOf('text')}
+    {#if single && first.type === 'table'}
+      <!-- a cell being edited takes the text controls; the table its own -->
+      {@const cellText = editor.editingTextId ? editor.cellTextOf(editor.editingTextId) : null}
+      {#if cellText && editor.editingTextId}
+        <TextControls els={[cellText]} ids={[editor.editingTextId]} />
+        <ToolbarDivider />
+      {/if}
+      <TableControls table={first as TableElement} />
+    {:else if allOf('text')}
       <TextControls els={els as TextElement[]} {ids} />
     {:else if allOf('shape')}
       <ShapeControls els={els as ShapeElement[]} {ids} />

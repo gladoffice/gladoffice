@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { ArtboardDocument, CanvasElement } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  TableCell,
+  TableElement,
+  TextElement,
+} from '../types'
 import { sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { safeLinkUrl } from '../utils/links'
@@ -19,7 +25,7 @@ export function serializeDoc(doc: ArtboardDocument): string {
   return JSON.stringify({ ...doc, schema: 3, updatedAt: Date.now() }, null, 0)
 }
 
-const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group'])
+const ELEMENT_TYPES = new Set(['text', 'image', 'shape', 'line', 'group', 'table'])
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -40,6 +46,16 @@ function isValidElement(el: unknown): boolean {
   if (e.type === 'group') {
     return Array.isArray(e.children) && e.children.every(isValidElement)
   }
+  if (e.type === 'table') {
+    return (
+      Array.isArray(e.columns) &&
+      e.columns.length > 0 &&
+      e.columns.every((w) => isFiniteNumber(w) && w > 0) &&
+      Array.isArray(e.rows) &&
+      e.rows.length > 0 &&
+      e.rows.every((r) => isFiniteNumber((r as { height?: unknown })?.height))
+    )
+  }
   return true
 }
 
@@ -58,6 +74,51 @@ const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 /** a shape path: SVG path commands and numbers only, and not too long */
 const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
+
+/** a plain CSS colour from a file: hex, rgb()/rgba() or a name, nothing that could load */
+const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i
+const BORDER_SIDES = ['top', 'right', 'bottom', 'left'] as const
+
+/** A table's cells, repaired rather than rejected: bad values go, a short row is filled. */
+function sanitizeTable(t: TableElement) {
+  if (!isFiniteNumber(t.padding) || t.padding < 0) t.padding = 10
+  if (typeof t.borderColor !== 'string' || !COLOR.test(t.borderColor)) t.borderColor = '#9aa1ad'
+  if (!isFiniteNumber(t.borderWidth) || t.borderWidth < 0) t.borderWidth = 1
+  const cols = t.columns.length
+  for (const row of t.rows) {
+    const raw = Array.isArray(row.cells) ? (row.cells as unknown[]) : []
+    row.cells = Array.from({ length: cols }, (_, i) => {
+      const c = raw[i] as Record<string, unknown> | undefined
+      const cell: TableCell = { text: typeof c?.text === 'string' ? c.text : '' }
+      if (!c || typeof c !== 'object') return cell
+      if (c.paragraphs !== undefined) {
+        const holder = { text: cell.text, paragraphs: c.paragraphs } as unknown as TextElement
+        sanitizeParagraphs(holder)
+        if (holder.paragraphs) cell.paragraphs = holder.paragraphs
+      }
+      if (typeof c.fill === 'string' && COLOR.test(c.fill)) cell.fill = c.fill
+      if (VERTICAL_ALIGN.has(c.verticalAlign as string))
+        cell.verticalAlign = c.verticalAlign as TableCell['verticalAlign']
+      for (const k of ['colSpan', 'rowSpan'] as const)
+        if (Number.isInteger(c[k]) && (c[k] as number) > 1) cell[k] = c[k] as number
+      if (c.merged === true) cell.merged = true
+      const borders = c.borders as Record<string, { color?: unknown; width?: unknown }> | undefined
+      if (borders && typeof borders === 'object')
+        for (const side of BORDER_SIDES) {
+          const b = borders[side]
+          if (
+            b &&
+            typeof b.color === 'string' &&
+            COLOR.test(b.color) &&
+            isFiniteNumber(b.width) &&
+            b.width >= 0
+          )
+            (cell.borders ??= {})[side] = { color: b.color, width: b.width }
+        }
+      return cell
+    })
+  }
+}
 
 /** Optional fields (links, animations, long pages, text runs) are dropped when malformed or unsafe,
  * so a hand-edited or hostile file still opens but cannot smuggle in a script link. */
@@ -91,6 +152,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
       }
+      if (el.type === 'table') sanitizeTable(el)
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
