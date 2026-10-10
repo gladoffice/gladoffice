@@ -85,6 +85,29 @@ interface EditorHandle {
 - An island is deleted as soon as its Svelte replacement passes the same acceptance
   tests.
 
+## File formats (to do; parity with Microsoft Office and LibreOffice)
+
+User decision, 2026-10-10: each editor opens and saves as many formats as Office and
+LibreOffice do.
+
+| Editor | Now  | OOXML family (same engine)      | Through the converter | Export                        |
+| ------ | ---- | ------------------------------- | --------------------- | ----------------------------- |
+| Docs   | docx | docm, dotx, dotm; txt, md, html | doc, odt, rtf         | PDF                           |
+| Slides | pptx | pptm, ppsx, potx                | ppt, odp              | PDF (text stays text), images |
+| Sheets | xlsx | xlsm, xltx; csv, tsv            | xls, ods              | PDF, print                    |
+
+- **OOXML family:** the same packages with another content type (macros are kept as
+  they are and never run). Each editor's engine reads and writes them directly.
+- **The converter:** LibreOffice built for WebAssembly, served from our own origin,
+  loaded in a worker only when such a file is opened or saved. It turns doc, ppt, xls,
+  odt, odp, ods and rtf into OOXML for the editors and back on Save As, and lists what
+  did not carry over, as the PPTX import report does. LibreOffice is MPL-2.0; record it
+  in NOTICE. First step: a spike that measures download size, start time and fidelity
+  on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
+  xls and ods).
+- **Later:** bento (`.bento.html`, github.com/nyblnet/bento, MIT): an HTML file with
+  the deck as a JSON block; import and export through the new Slides model.
+
 ## Build and hosting
 
 - **Vite 7 builds one static site.** The shell's initial JavaScript stays under

@@ -33,6 +33,7 @@
 - Slides：新 Slides 完全取代 GenOffice Slides（见下条）。兼容模式最终删除，所以它的 12 个桥接方法停做（这些功能在新 Slides 里实现，不算砍）。
 - PDF 28 项缺口：全部实现。
 - Sheets：38 项测试缺口可放宽；但文件格式和打印是功能，要做：打开/另存 xlsm（宏原样保留）、xls、ods、csv/tsv，导出 CSV、PDF，打印，插入屏幕截图——由 Claude 做（Codex 忙 6b）。唯一去掉的是旧云账号登录 AI（云服务已按决定移除）。
+- **文件格式**（用户决定，同日；详见 `docs/spec/architecture.md` 的 File formats）：Docs 加 docm/dotx/dotm/txt/md/html，经转换器支持 doc/odt/rtf，导出 PDF；Slides 加 pptm/ppsx/potx，经转换器支持 ppt/odp，导出 PDF/图片，以后加 bento（.bento.html）；Sheets 加 xlsm/xltx/csv/tsv，经转换器支持 xls/ods，导出 PDF/打印。转换器方案：浏览器内的 LibreOffice（WebAssembly，自托管、按需加载），先做一次验证（大小、启动时间、保真度），不行再换单独的库。由 Claude 负责转换器和 Slides/Sheets 部分；Docs 的格式入口等 6b 收口后由 Codex 接。
 - **新 Slides 完全取代 GenOffice Slides**：待做清单见 `docs/spec/parity/slides-replacement.md`（139 项：14 完成、30 部分、95 待做，PowerPoint 都有，一项不砍）。先做 P1：以原文件为底的保存、可编辑表格、图表、视频音频；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
 
 ## 功能对照（2026-10-09 审计）
