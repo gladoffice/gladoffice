@@ -178,11 +178,11 @@ export default {
   compat_text: 'טקסט אנכי או עמודות טקסט',
   compat_animation: 'הנפשות הדגשה, יציאה ונתיב תנועה',
   compat_morph: 'מעבר Morph',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'עוזר AI',
+  agentDockOpen: 'פתיחת עוזר ה-AI',
+  agentDockClose: 'סגירת עוזר ה-AI',
+  agentDockUnsupported: 'עוזר ה-AI עדיין אינו זמין בעורך זה.',
+  agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
+  agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
+  agentNewChat: 'שיחה חדשה',
 } satisfies ShellStrings

@@ -3,11 +3,12 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint or PDF files.', // i18n: untranslated
-  needsOcr: 'Turn on text recognition (OCR) to attach images.', // i18n: untranslated
-  fileTooLarge: 'This file is too large to attach.', // i18n: untranslated
-  totalTooLarge: 'The attached files are too large in total. Remove one and try again.', // i18n: untranslated
-  tooMany: 'Too many files are attached. Remove one and try again.', // i18n: untranslated
-  unavailable: 'Attachments are not available right now.', // i18n: untranslated
-  ocrToggle: 'Recognize text in images and scanned pages (OCR, on this device)', // i18n: untranslated
+    'この種類のファイルは添付できません。テキスト、Word、Excel、PowerPoint、PDF のファイルを添付してください。',
+  needsOcr: '画像を添付するには、テキスト認識 (OCR) をオンにしてください。',
+  fileTooLarge: 'このファイルは大きすぎて添付できません。',
+  totalTooLarge:
+    '添付したファイルの合計サイズが大きすぎます。1 つ削除してから、もう一度お試しください。',
+  tooMany: '添付しているファイルが多すぎます。1 つ削除してから、もう一度お試しください。',
+  unavailable: '現在、添付ファイルは利用できません。',
+  ocrToggle: '画像やスキャンしたページ内のテキストを認識する (OCR、このデバイス上)',
 } satisfies AgentAttachmentStrings

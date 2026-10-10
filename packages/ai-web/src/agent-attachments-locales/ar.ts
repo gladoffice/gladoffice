@@ -3,11 +3,11 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint or PDF files.', // i18n: untranslated
-  needsOcr: 'Turn on text recognition (OCR) to attach images.', // i18n: untranslated
-  fileTooLarge: 'This file is too large to attach.', // i18n: untranslated
-  totalTooLarge: 'The attached files are too large in total. Remove one and try again.', // i18n: untranslated
-  tooMany: 'Too many files are attached. Remove one and try again.', // i18n: untranslated
-  unavailable: 'Attachments are not available right now.', // i18n: untranslated
-  ocrToggle: 'Recognize text in images and scanned pages (OCR, on this device)', // i18n: untranslated
+    'لا يمكن إرفاق هذا النوع من الملفات. أرفق ملفات نصية أو Word أو Excel أو PowerPoint أو PDF.',
+  needsOcr: 'فعّل التعرّف على النص (OCR) لإرفاق الصور.',
+  fileTooLarge: 'هذا الملف أكبر من أن يُرفق.',
+  totalTooLarge: 'حجم الملفات المرفقة كبير جدًا في المجموع. أزل أحدها وحاول مرة أخرى.',
+  tooMany: 'عدد الملفات المرفقة كبير جدًا. أزل أحدها وحاول مرة أخرى.',
+  unavailable: 'المرفقات غير متاحة حاليًا.',
+  ocrToggle: 'التعرّف على النص في الصور والصفحات الممسوحة ضوئيًا (OCR، على هذا الجهاز)',
 } satisfies AgentAttachmentStrings

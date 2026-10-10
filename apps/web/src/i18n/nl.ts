@@ -186,11 +186,11 @@ export default {
   compat_text: 'verticale tekst of tekstkolommen',
   compat_animation: 'animaties voor nadruk, uitgang en bewegingspad',
   compat_morph: 'de Morph-overgang',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'AI-assistent',
+  agentDockOpen: 'AI-assistent openen',
+  agentDockClose: 'AI-assistent sluiten',
+  agentDockUnsupported: 'De AI-assistent is in deze editor nog niet beschikbaar.',
+  agentDockLoadFailed: 'De AI-assistent kon niet worden geladen: {error}',
+  agentLaunchFailed: 'De AI-assistent kon deze actie niet starten. Probeer het opnieuw.',
+  agentNewChat: 'Nieuwe chat',
 } satisfies ShellStrings

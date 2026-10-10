@@ -2,12 +2,11 @@
 import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
-  unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint or PDF files.', // i18n: untranslated
-  needsOcr: 'Turn on text recognition (OCR) to attach images.', // i18n: untranslated
-  fileTooLarge: 'This file is too large to attach.', // i18n: untranslated
-  totalTooLarge: 'The attached files are too large in total. Remove one and try again.', // i18n: untranslated
-  tooMany: 'Too many files are attached. Remove one and try again.', // i18n: untranslated
-  unavailable: 'Attachments are not available right now.', // i18n: untranslated
-  ocrToggle: 'Recognize text in images and scanned pages (OCR, on this device)', // i18n: untranslated
+  unsupported: 'ไม่สามารถแนบไฟล์ประเภทนี้ได้ แนบไฟล์ข้อความ Word Excel PowerPoint หรือ PDF',
+  needsOcr: 'เปิดการรู้จำข้อความ (OCR) เพื่อแนบรูปภาพ',
+  fileTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะแนบได้',
+  totalTooLarge: 'ไฟล์ที่แนบมีขนาดรวมใหญ่เกินไป ลบออกหนึ่งไฟล์แล้วลองอีกครั้ง',
+  tooMany: 'แนบไฟล์มากเกินไป ลบออกหนึ่งไฟล์แล้วลองอีกครั้ง',
+  unavailable: 'ขณะนี้ไม่สามารถใช้การแนบไฟล์ได้',
+  ocrToggle: 'รู้จำข้อความในรูปภาพและหน้าที่สแกน (OCR, ในอุปกรณ์นี้)',
 } satisfies AgentAttachmentStrings

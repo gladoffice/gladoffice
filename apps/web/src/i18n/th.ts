@@ -181,11 +181,11 @@ export default {
   compat_text: 'ข้อความแนวตั้งหรือคอลัมน์ข้อความ',
   compat_animation: 'ภาพเคลื่อนไหวเน้น ออก และเส้นทางการเคลื่อนที่',
   compat_morph: 'การเปลี่ยนสไลด์แบบ Morph',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'ผู้ช่วย AI',
+  agentDockOpen: 'เปิดผู้ช่วย AI',
+  agentDockClose: 'ปิดผู้ช่วย AI',
+  agentDockUnsupported: 'ผู้ช่วย AI ยังไม่พร้อมใช้งานในตัวแก้ไขนี้',
+  agentDockLoadFailed: 'โหลดผู้ช่วย AI ไม่ได้: {error}',
+  agentLaunchFailed: 'ผู้ช่วย AI เริ่มการทำงานนี้ไม่ได้ ลองอีกครั้ง',
+  agentNewChat: 'แชตใหม่',
 } satisfies ShellStrings

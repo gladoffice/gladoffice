@@ -185,11 +185,11 @@ export default {
   compat_text: '縦書きテキストまたはテキストの段組み',
   compat_animation: '強調・終了・モーションパスのアニメーション',
   compat_morph: 'Morph 画面切り替え',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'AI アシスタント',
+  agentDockOpen: 'AI アシスタントを開く',
+  agentDockClose: 'AI アシスタントを閉じる',
+  agentDockUnsupported: 'AI アシスタントは、このエディターではまだ利用できません。',
+  agentDockLoadFailed: 'AI アシスタントを読み込めませんでした: {error}',
+  agentLaunchFailed: 'AI アシスタントがこの操作を開始できませんでした。もう一度お試しください。',
+  agentNewChat: '新しいチャット',
 } satisfies ShellStrings

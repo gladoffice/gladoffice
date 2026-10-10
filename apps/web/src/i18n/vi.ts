@@ -183,11 +183,11 @@ export default {
   compat_text: 'văn bản dọc hoặc cột văn bản',
   compat_animation: 'hoạt ảnh nhấn mạnh, thoát và đường di chuyển',
   compat_morph: 'hiệu ứng chuyển tiếp Morph',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'Trợ lý AI',
+  agentDockOpen: 'Mở trợ lý AI',
+  agentDockClose: 'Đóng trợ lý AI',
+  agentDockUnsupported: 'Trợ lý AI chưa dùng được trong trình chỉnh sửa này.',
+  agentDockLoadFailed: 'Không tải được trợ lý AI: {error}',
+  agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
+  agentNewChat: 'Cuộc trò chuyện mới',
 } satisfies ShellStrings

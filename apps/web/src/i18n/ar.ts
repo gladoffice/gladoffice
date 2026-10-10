@@ -179,11 +179,11 @@ export default {
   compat_text: 'النص العمودي أو أعمدة النص',
   compat_animation: 'رسوم التأكيد والخروج ومسار الحركة المتحركة',
   compat_morph: 'انتقال Morph',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'مساعد الذكاء الاصطناعي',
+  agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
+  agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
+  agentDockUnsupported: 'مساعد الذكاء الاصطناعي غير متاح في هذا المحرر بعد.',
+  agentDockLoadFailed: 'تعذّر تحميل مساعد الذكاء الاصطناعي: {error}',
+  agentLaunchFailed: 'تعذّر على مساعد الذكاء الاصطناعي بدء هذا الإجراء. حاول مرة أخرى.',
+  agentNewChat: 'محادثة جديدة',
 } satisfies ShellStrings

@@ -174,11 +174,11 @@ export default {
   compat_text: '垂直文字或文字欄',
   compat_animation: '強調、結束與移動路徑動畫',
   compat_morph: 'Morph 轉場',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'AI 助理',
+  agentDockOpen: '開啟 AI 助理',
+  agentDockClose: '關閉 AI 助理',
+  agentDockUnsupported: 'AI 助理暫時還無法在此編輯器中使用。',
+  agentDockLoadFailed: '無法載入 AI 助理：{error}',
+  agentLaunchFailed: 'AI 助理無法啟動此操作。請再試一次。',
+  agentNewChat: '新對話',
 } satisfies ShellStrings

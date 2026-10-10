@@ -3,11 +3,11 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint or PDF files.', // i18n: untranslated
-  needsOcr: 'Turn on text recognition (OCR) to attach images.', // i18n: untranslated
-  fileTooLarge: 'This file is too large to attach.', // i18n: untranslated
-  totalTooLarge: 'The attached files are too large in total. Remove one and try again.', // i18n: untranslated
-  tooMany: 'Too many files are attached. Remove one and try again.', // i18n: untranslated
-  unavailable: 'Attachments are not available right now.', // i18n: untranslated
-  ocrToggle: 'Recognize text in images and scanned pages (OCR, on this device)', // i18n: untranslated
+    'Không thể đính kèm loại tệp này. Hãy đính kèm tệp văn bản, Word, Excel, PowerPoint hoặc PDF.',
+  needsOcr: 'Bật nhận dạng văn bản (OCR) để đính kèm hình ảnh.',
+  fileTooLarge: 'Tệp này quá lớn để đính kèm.',
+  totalTooLarge: 'Tổng dung lượng các tệp đính kèm quá lớn. Hãy xóa bớt một tệp rồi thử lại.',
+  tooMany: 'Đã đính kèm quá nhiều tệp. Hãy xóa bớt một tệp rồi thử lại.',
+  unavailable: 'Hiện chưa thể dùng tệp đính kèm.',
+  ocrToggle: 'Nhận dạng văn bản trong hình ảnh và trang đã quét (OCR, trên thiết bị này)',
 } satisfies AgentAttachmentStrings

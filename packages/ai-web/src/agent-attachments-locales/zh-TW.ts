@@ -2,12 +2,11 @@
 import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
-  unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint or PDF files.', // i18n: untranslated
-  needsOcr: 'Turn on text recognition (OCR) to attach images.', // i18n: untranslated
-  fileTooLarge: 'This file is too large to attach.', // i18n: untranslated
-  totalTooLarge: 'The attached files are too large in total. Remove one and try again.', // i18n: untranslated
-  tooMany: 'Too many files are attached. Remove one and try again.', // i18n: untranslated
-  unavailable: 'Attachments are not available right now.', // i18n: untranslated
-  ocrToggle: 'Recognize text in images and scanned pages (OCR, on this device)', // i18n: untranslated
+  unsupported: '無法附加此類檔案。請附加文字、Word、Excel、PowerPoint 或 PDF 檔案。',
+  needsOcr: '開啟文字辨識（OCR）後才能附加圖片。',
+  fileTooLarge: '此檔案太大，無法附加。',
+  totalTooLarge: '所附檔案總大小過大。請移除一個後再試一次。',
+  tooMany: '附加的檔案過多。請移除一個後再試一次。',
+  unavailable: '目前無法使用附件功能。',
+  ocrToggle: '辨識圖片和掃描頁面中的文字（OCR，在此裝置上）',
 } satisfies AgentAttachmentStrings

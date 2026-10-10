@@ -3,11 +3,11 @@ import type { AgentAttachmentStrings } from '../agent-attachments-strings'
 
 export default {
   unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint or PDF files.', // i18n: untranslated
-  needsOcr: 'Turn on text recognition (OCR) to attach images.', // i18n: untranslated
-  fileTooLarge: 'This file is too large to attach.', // i18n: untranslated
-  totalTooLarge: 'The attached files are too large in total. Remove one and try again.', // i18n: untranslated
-  tooMany: 'Too many files are attached. Remove one and try again.', // i18n: untranslated
-  unavailable: 'Attachments are not available right now.', // i18n: untranslated
-  ocrToggle: 'Recognize text in images and scanned pages (OCR, on this device)', // i18n: untranslated
+    '이 파일 형식은 첨부할 수 없습니다. 텍스트, Word, Excel, PowerPoint 또는 PDF 파일을 첨부하세요.',
+  needsOcr: '이미지를 첨부하려면 텍스트 인식(OCR)을 켜세요.',
+  fileTooLarge: '이 파일은 너무 커서 첨부할 수 없습니다.',
+  totalTooLarge: '첨부한 파일의 전체 크기가 너무 큽니다. 하나를 제거한 뒤 다시 시도하세요.',
+  tooMany: '첨부한 파일이 너무 많습니다. 하나를 제거한 뒤 다시 시도하세요.',
+  unavailable: '지금은 첨부 기능을 사용할 수 없습니다.',
+  ocrToggle: '이미지와 스캔한 페이지의 텍스트 인식(OCR, 이 기기에서 처리)',
 } satisfies AgentAttachmentStrings

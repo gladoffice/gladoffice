@@ -174,11 +174,11 @@ export default {
   compat_text: '竖排文本或文本分栏',
   compat_animation: '强调、退出和动作路径动画',
   compat_morph: 'Morph 切换',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'AI 助手',
+  agentDockOpen: '打开 AI 助手',
+  agentDockClose: '关闭 AI 助手',
+  agentDockUnsupported: 'AI 助手暂时还不能在此编辑器中使用。',
+  agentDockLoadFailed: '无法加载 AI 助手：{error}',
+  agentLaunchFailed: 'AI 助手无法启动此操作。请重试。',
+  agentNewChat: '新对话',
 } satisfies ShellStrings

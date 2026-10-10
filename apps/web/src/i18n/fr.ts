@@ -189,11 +189,11 @@ export default {
   compat_text: 'texte vertical ou colonnes de texte',
   compat_animation: 'animations d’emphase, de sortie et de trajectoire',
   compat_morph: 'la transition Morph',
-  agentDock: 'AI assistant', // i18n: untranslated
-  agentDockOpen: 'Open AI assistant', // i18n: untranslated
-  agentDockClose: 'Close AI assistant', // i18n: untranslated
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
-  agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
-  agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
-  agentNewChat: 'New chat', // i18n: untranslated
+  agentDock: 'Assistant IA',
+  agentDockOpen: 'Ouvrir l’assistant IA',
+  agentDockClose: 'Fermer l’assistant IA',
+  agentDockUnsupported: 'L’assistant IA n’est pas encore disponible dans cet éditeur.',
+  agentDockLoadFailed: 'Impossible de charger l’assistant IA : {error}',
+  agentLaunchFailed: 'L’assistant IA n’a pas pu lancer cette action. Réessayez.',
+  agentNewChat: 'Nouvelle conversation',
 } satisfies ShellStrings
