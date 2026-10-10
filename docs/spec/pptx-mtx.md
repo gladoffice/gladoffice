@@ -27,7 +27,8 @@ specifications define the reconstructed output.
   and composite glyphs, all 128 coordinate triplets, initial PUSH values, Hop3/Hop4
   values and the separate instruction stream. A zero-contour record with an
   explicit bounding box retains its ten-byte TrueType glyph header; only a bare
-  zero-contour record becomes an empty `loca` interval.
+  zero-contour record becomes an empty `loca` interval. The actual contour count
+  after the explicit-box marker supports the full nonnegative signed-16-bit range.
 - Decode the transformed `cvt `, `hdmx` and `VDMX` tables rather than passing their
   compressed representation into the output font.
 - Preserve other table contents, rebuild aligned sfnt directory offsets, table
@@ -64,7 +65,7 @@ Fixtures are built in tests from byte arrays and a test-only LZCOMP encoder.
 
 ## Verification status
 
-The version-3 decoder is implemented. Twenty generated-fixture tests cover the
+The version-3 decoder is implemented. Twenty-one generated-fixture tests cover the
 acceptance cases, all 128 triplet flags, signed push values, composite transforms,
 malformed hop references, all truncated MTX prefixes, invalid block offsets,
 auxiliary-table fallbacks, overlapping compact CVT encodings, cyclic composites

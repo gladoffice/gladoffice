@@ -390,3 +390,19 @@ it('MTX preserves explicit bounding boxes on zero-contour glyphs', () => {
   expect(table(output, 'loca')).toEqual(new FontBytes().long(0).long(0).long(10).long(10).finish())
   expect(sum32(output)).toBe(0xb1b0afba)
 })
+
+it('MTX accepts the maximum actual contour count after an explicit-box marker', () => {
+  const contours = 32767
+  const glyph = new FontBytes().word(0x7fff, contours, 0, 0, 0, 0).compact(0)
+  glyph.append(new Uint8Array(contours - 1).fill(1))
+  glyph.append(new Uint8Array(contours).fill(1))
+  glyph.append(new Uint8Array(contours))
+  glyph.compact(0).compact(0)
+  const output = decodeMtx(mtx(ctf([glyph.finish()])))!
+  expect(output).not.toBeNull()
+  const glyf = table(output, 'glyf')
+  const view = new DataView(glyf.buffer, glyf.byteOffset)
+  expect(view.getInt16(0)).toBe(contours)
+  expect(view.getUint16(10 + (contours - 1) * 2)).toBe(contours - 1)
+  expect(sum32(output)).toBe(0xb1b0afba)
+})

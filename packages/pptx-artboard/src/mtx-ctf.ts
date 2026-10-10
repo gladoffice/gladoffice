@@ -122,7 +122,7 @@ function decodeGlyphs(
     let bbox: number[] | undefined
     if (contours === 0x7fff) {
       contours = input.i16()
-      requireMtx(contours >= 0 && contours < 0x7fff)
+      requireMtx(contours >= 0)
       bbox = Array.from({ length: 4 }, () => input.i16())
     } else if (contours < 0) {
       requireMtx(contours === -1)
