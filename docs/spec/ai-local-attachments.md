@@ -23,7 +23,8 @@ and PDF. Images (png, jpg, jpeg, webp, bmp) are read only through opt-in OCR.
 Other formats (legacy doc/ppt, odt, rtf, archives, media, executables) are
 rejected at registration. The type comes from the extension, then the MIME type;
 a text extension with a binary document or image MIME type is rejected as
-unsupported. The bytes must then match the type (zip, OLE2, `%PDF-` or image
+unsupported, except csv and tsv reported as an Excel MIME type (as Windows
+browsers do), which stay text. The bytes must then match the type (zip, OLE2, `%PDF-` or image
 signatures); a mismatch fails at read time.
 
 Bounds are fixed: 2 MiB per text file, 16 MiB per document or image file, 16 MiB
@@ -149,7 +150,8 @@ text registry.
 - `Stop and the time budget cancel extraction and keep the charge until settled`
 - `attachment error codes have localized messages in every language`
 - E2E (`e2e/web/agent-attachments.spec.ts`): `docx and pdf attachments reach the
-mocked provider as extracted text only`
+mocked provider as extracted text only`, `pptx and ods attachments are read in
+workers without leaving the page`
 - `abort and disposal settle pending reads and discard late bytes`
 - `read errors never expose host exception details`
 - `explicit Send composes local attachment reads without editor effects`

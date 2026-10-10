@@ -138,8 +138,12 @@ function classify(file: File): AttachmentKind | null {
   if (byExtension) return byExtension
   const byMime = documentMimes[mime]
   if (binaryExtensions.has(extension)) return null
-  // A text name with a document MIME type is ambiguous: reject rather than guess.
-  if (byMime) return textExtensions.has(extension) ? null : byMime
+  // A text name with a document MIME type is ambiguous: reject rather than guess,
+  // except CSV/TSV, which Windows browsers report as an Excel type.
+  if (byMime) {
+    if (!textExtensions.has(extension)) return byMime
+    return byMime === 'workbook' && (extension === 'csv' || extension === 'tsv') ? 'text' : null
+  }
   if (mime.startsWith('text/') || textMimes.has(mime)) return 'text'
   return (!mime || mime === 'application/octet-stream') && textExtensions.has(extension)
     ? 'text'

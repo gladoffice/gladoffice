@@ -56,16 +56,17 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-/** Collects every request that leaves the page origin, other than the mocked provider. */
-function watchOutside(page: Page): string[] {
+/** Collects requests outside the page origin (other than the mocked provider) and,
+ *  as a check that the listener sees extraction traffic, same-origin ones. */
+function watchRequests(page: Page): { outside: string[]; local: string[] } {
   const origin = new URL(page.url()).origin
-  const outside: string[] = []
+  const seen = { outside: [] as string[], local: [] as string[] }
   page.context().on('request', (request) => {
     const url = request.url()
     if (/^(data|blob):/.test(url) || url.startsWith(provider)) return
-    if (new URL(url).origin !== origin) outside.push(url)
+    ;(new URL(url).origin === origin ? seen.local : seen.outside).push(url)
   })
-  return outside
+  return seen
 }
 
 /** Attaches the files in a new Doc's dock, sends, and waits for the final answer. */
@@ -91,7 +92,7 @@ async function attachAndSend(page: Page, paths: string[]): Promise<void> {
 test('docx and pdf attachments reach the mocked provider as extracted text only', async ({
   page,
 }) => {
-  const outside = watchOutside(page)
+  const seen = watchRequests(page)
   const requests = await mockProvider(page, [read(0), read(1)])
   await attachAndSend(page, ['fixtures/generated/simple.docx', 'e2e/web/fixtures/pdf/sample.pdf'])
 
@@ -107,11 +108,13 @@ test('docx and pdf attachments reach the mocked provider as extracted text only'
   expect(requests[2]).toContain('--- Page 2 ---\\nSample page 2')
   // No raw document bytes are sent.
   for (const body of requests) expect(body).not.toMatch(/%PDF-|word\/document\.xml/)
-  expect(outside).toEqual([])
+  // The pdf.js worker loaded during extraction, from the page origin only.
+  expect(seen.local.some((url) => url.includes('pdf.worker'))).toBe(true)
+  expect(seen.outside).toEqual([])
 })
 
 test('pptx and ods attachments are read in workers without leaving the page', async ({ page }) => {
-  const outside = watchOutside(page)
+  const seen = watchRequests(page)
   const requests = await mockProvider(page, [read(0), read(1)])
   await attachAndSend(page, [
     'fixtures/generated/chart-deck.pptx',
@@ -120,5 +123,7 @@ test('pptx and ods attachments are read in workers without leaving the page', as
   expect(requests).toHaveLength(3)
   expect(requests[1]).toContain('## Slide 1\\nQuarterly numbers')
   expect(requests[2]).toContain('# Sheet1\\nOld | 10')
-  expect(outside).toEqual([])
+  // The Sheets converter's WASM is fetched from inside its worker; the listener sees it.
+  expect(seen.local.some((url) => url.includes('gladoffice_xlsx_wasm_bg'))).toBe(true)
+  expect(seen.outside).toEqual([])
 })

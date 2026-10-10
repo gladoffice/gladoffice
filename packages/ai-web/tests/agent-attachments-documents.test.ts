@@ -113,7 +113,7 @@ afterEach(() => {
 })
 
 describe('document attachments', () => {
-  it('Office, PDF and image attachments register by type without reading bytes', () => {
+  it('Office, PDF and image attachments register by type without reading bytes', async () => {
     const registry = createAgentAttachmentRegistry('session')
     const files = [
       fixture('fixtures/generated/simple.docx'),
@@ -145,6 +145,12 @@ describe('document attachments', () => {
     expect(
       codeOf(() => registry.register([new File(['x'], 'notes.txt', { type: 'application/pdf' })])),
     ).toBe('unsupported')
+    // Windows browsers report CSV as an Excel type; it stays a text attachment.
+    const csv = new File(['a,b\n1,2'], 'data.csv', { type: 'application/vnd.ms-excel' })
+    const [csvRef] = registry.register([csv])
+    const csvRun = registry.capture('session', [csvRef!.id])
+    expect(await csvRun.read(csvRef!.id, 0)).toMatchObject({ ok: true, text: 'a,b\n1,2' })
+    csvRun.dispose()
     expect(
       codeOf(() =>
         registry.register([
