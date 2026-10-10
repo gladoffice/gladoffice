@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import { editor } from '../../store/editorStore.svelte'
+import { editor, findElement } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
-import { showContextMenu, type MenuItem } from '../overlays.svelte'
+import { showContextMenu, toast, type MenuItem } from '../overlays.svelte'
+import { toggleText } from '../toolbar/textStyle'
 import { copyStyleAction, deletePageWithUndo, deleteWithUndo, pasteStyleAction } from '../actions'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
+import { downloadBlob, safeFileName } from '../../export/oab'
+import { elementAabb, unionRects } from '../../utils/geometry'
+import type { CanvasElement, Page } from '../../types'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -14,7 +18,12 @@ const ALT = isMac ? '⌥' : 'Alt+'
 const SHIFT = isMac ? '⇧' : 'Shift+'
 
 /** Right-click menu for the canvas: element actions, or page actions on empty space. */
-export function openCanvasMenu(x: number, y: number, targetId: string | null) {
+export function openCanvasMenu(
+  x: number,
+  y: number,
+  targetId: string | null,
+  opts: { save?: (blob: Blob, filename: string) => Promise<boolean> } = {},
+) {
   if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
   const ids = targetId ? editor.selection : []
   const els = targetId ? editor.selectedElements : []
@@ -26,10 +35,24 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
 
   const single = els.length === 1 ? els[0] : null
   const locked = els.some((e) => e.locked)
-  const items: MenuItem[] = []
-  if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single))
+  // PowerPoint's order: clipboard, the element's own commands, arrange, link and picture,
+  // format, delete
+  const items: MenuItem[] = [
+    {
+      label: t('Cut'),
+      shortcut: `${MOD}X`,
+      disabled: locked,
+      onClick: () => editor.cutSelection(),
+    },
+    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => editor.copySelection() },
+    { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
+    'divider',
+  ]
+  if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single), 'divider')
   if (single?.type === 'text' && !locked)
     items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
+  if (single?.type === 'shape' && !locked)
+    items.push({ label: t('Change shape'), onClick: () => clickToolbar('change-shape') })
   if (single?.type === 'image' && !locked) {
     if (single.src && !single.generated)
       items.push({ label: t('Crop image'), onClick: () => editor.startCrop(single.id) })
@@ -39,30 +62,15 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
         onClick: () => void pickAndFillImage(single.id),
       })
   }
+  if (els.length > 1)
+    items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
+  if (single?.type === 'group')
+    items.push({
+      label: t('Ungroup'),
+      shortcut: `${MOD}${SHIFT}G`,
+      onClick: () => editor.ungroupSelection(),
+    })
   items.push(
-    'divider',
-    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => editor.copySelection() },
-    {
-      label: t('Cut'),
-      shortcut: `${MOD}X`,
-      disabled: locked,
-      onClick: () => editor.cutSelection(),
-    },
-    { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
-    {
-      label: t('Duplicate'),
-      shortcut: `${MOD}D`,
-      onClick: () => editor.duplicateSelection(),
-    },
-    'divider',
-    { label: t('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
-    {
-      label: t('Paste style'),
-      shortcut: `${MOD}${ALT}V`,
-      disabled: !editor.copiedStyle || locked,
-      onClick: pasteStyleAction,
-    },
-    'divider',
     {
       label: t('Bring to front'),
       shortcut: `${MOD}${SHIFT}]`,
@@ -85,6 +93,13 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
     },
     'divider',
   )
+  if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
+  items.push({ label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) })
+  if (!locked && els.every((e) => e.type === 'shape' || e.type === 'image'))
+    items.push(
+      { label: t('Flip horizontally'), onClick: () => flip(ids, 'flipH') },
+      { label: t('Flip vertically'), onClick: () => flip(ids, 'flipV') },
+    )
   if (!locked) {
     items.push({
       label: single ? t('Center on page') : t('Align centers'),
@@ -94,15 +109,20 @@ export function openCanvasMenu(x: number, y: number, targetId: string | null) {
       },
     })
   }
-  if (els.length > 1)
-    items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
-  if (single?.type === 'group')
-    items.push({
-      label: t('Ungroup'),
-      shortcut: `${MOD}${SHIFT}G`,
-      onClick: () => editor.ungroupSelection(),
-    })
   items.push(
+    'divider',
+    { label: t('Copy style'), shortcut: `${MOD}${ALT}C`, onClick: copyStyleAction },
+    {
+      label: t('Paste style'),
+      shortcut: `${MOD}${ALT}V`,
+      disabled: !editor.copiedStyle || locked,
+      onClick: pasteStyleAction,
+    },
+    {
+      label: t('Duplicate'),
+      shortcut: `${MOD}D`,
+      onClick: () => editor.duplicateSelection(),
+    },
     locked
       ? { label: t('Unlock'), onClick: () => editor.updateElements(ids, { locked: false }) }
       : { label: t('Lock'), onClick: () => editor.updateElements(ids, { locked: true }) },
@@ -136,4 +156,85 @@ function pageItems(): MenuItem[] {
     { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
   ]
+}
+
+/** open one of the toolbar's own popovers (Change Shape, Link) for the selection */
+function clickToolbar(name: 'change-shape' | 'link') {
+  // after the menu has closed, so its outside click does not close the popover again
+  setTimeout(() => document.querySelector<HTMLElement>(`[data-toolbar-${name}] button`)?.click())
+}
+
+function flip(ids: string[], axis: 'flipH' | 'flipV') {
+  editor.updateElements(ids, (el) => {
+    if (el.type === 'shape' || el.type === 'image') el[axis] = !el[axis]
+  })
+}
+
+/** Save as Picture: the selection alone, cropped to its bounds, as a PNG */
+async function saveAsPicture(
+  els: CanvasElement[],
+  save?: (blob: Blob, filename: string) => Promise<boolean>,
+) {
+  const box = unionRects(els.map(elementAabb))
+  const page: Page = {
+    id: 'picture',
+    background: 'transparent',
+    elements: els.map((el) => ({
+      ...(JSON.parse(JSON.stringify(el)) as CanvasElement),
+      x: el.x - box.x,
+      y: el.y - box.y,
+    })),
+  }
+  const { rasterizePage } = await import('../../export/rasterize')
+  const blob = await rasterizePage(page, Math.ceil(box.width), Math.ceil(box.height), {
+    scale: 2,
+    number: editor.pageIndex + 1,
+  })
+  const name = `${safeFileName(els.length === 1 ? (els[0]!.name ?? t('Picture')) : t('Picture'))}.png`
+  if (save) await save(blob, name)
+  else downloadBlob(blob, name)
+}
+
+/**
+ * Right-click inside the text being edited: PowerPoint's text menu. The menu keeps the
+ * text's focus and selection (its items never take focus).
+ */
+export function openTextMenu(x: number, y: number, id: string) {
+  const el = findElement(editor.page, id) ?? editor.cellTextOf(id)
+  if (el?.type !== 'text') return
+  const list = (style: 'bullet' | 'number') =>
+    editor.updateElements([id], (e) => {
+      if (e.type === 'text') e.listStyle = e.listStyle === style ? 'none' : style
+    })
+  showContextMenu(x, y, [
+    { label: t('Cut'), shortcut: `${MOD}X`, onClick: () => document.execCommand('cut') },
+    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => document.execCommand('copy') },
+    {
+      label: t('Paste'),
+      shortcut: `${MOD}V`,
+      onClick: () =>
+        void navigator.clipboard
+          ?.readText()
+          .then((text) => document.execCommand('insertText', false, text))
+          .catch(() => toast(t('Press {key} to paste', { key: `${MOD}V` }))),
+    },
+    'divider',
+    { label: t('Bold'), shortcut: `${MOD}B`, onClick: () => toggleText([id], el, 'bold') },
+    { label: t('Italic'), shortcut: `${MOD}I`, onClick: () => toggleText([id], el, 'italic') },
+    {
+      label: t('Underline'),
+      shortcut: `${MOD}U`,
+      onClick: () => toggleText([id], el, 'underline'),
+    },
+    'divider',
+    { label: t('Bulleted list'), onClick: () => list('bullet') },
+    { label: t('Numbered list'), onClick: () => list('number') },
+    { label: t('Link'), shortcut: `${MOD}K`, onClick: () => clickToolbar('link') },
+    'divider',
+    {
+      label: t('Select all'),
+      shortcut: `${MOD}A`,
+      onClick: () => document.execCommand('selectAll'),
+    },
+  ])
 }

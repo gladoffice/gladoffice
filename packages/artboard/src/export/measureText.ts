@@ -45,12 +45,7 @@ export function groupGlyphs(
     }
     const seg = row.segs[row.segs.length - 1]
     const gap = seg ? Math.max(g.left - seg.right, seg.left - g.right) : 0
-    if (
-      !seg ||
-      gap > fontSize * 0.6 ||
-      (seg.source !== g.source && gap > 1) ||
-      seg.run !== g.run
-    ) {
+    if (!seg || gap > fontSize * 0.6 || (seg.source !== g.source && gap > 1) || seg.run !== g.run) {
       row.segs.push({ left: g.left, right: g.right, text: g.ch, source: g.source, run: g.run })
     } else {
       seg.text += g.ch

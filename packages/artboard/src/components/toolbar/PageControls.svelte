@@ -1,6 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Copy, FilePlus2, LayoutTemplate, Palette, Table2, Trash2 } from 'lucide'
+  import {
+    Copy,
+    FilePlus2,
+    Image as ImageIcon,
+    LayoutTemplate,
+    Palette,
+    Table2,
+    Trash2,
+  } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { deletePageWithUndo } from '../actions'
@@ -11,6 +19,7 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import { ui } from '../uiState.svelte'
   import RecolorPanel from './RecolorPanel.svelte'
+  import BackgroundPanel from './BackgroundPanel.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
@@ -26,6 +35,25 @@
   value={editor.page.background}
   onChange={(fill) => editor.setPageBackground(fill, { transient: true })}
 />
+<!-- Format Background: a picture, background graphics, reset, apply to all -->
+<Popover width={264}>
+  {#snippet trigger(open)}
+    <button
+      type="button"
+      data-format-background
+      title={t('Format background')}
+      aria-label={t('Format background')}
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-700 transition-colors hover:bg-ink-50 {open
+        ? 'ring-2 ring-brand-300'
+        : ''}"
+    >
+      <Icon icon={ImageIcon} size={14} />
+    </button>
+  {/snippet}
+  {#snippet children()}
+    <BackgroundPanel />
+  {/snippet}
+</Popover>
 <!-- every color of the design in one place: edit one everywhere, or swap the whole palette -->
 <Popover width={288}>
   {#snippet trigger(open)}

@@ -5,6 +5,7 @@ import { produce } from 'immer'
 import type {
   SlideLayout,
   ArtboardDocument,
+  BackgroundImage,
   CanvasElement,
   Fill,
   GroupElement,
@@ -671,6 +672,48 @@ class EditorStore {
     this.#mutate((d) => {
       d.pages[this.pageIndex].background = fill
     }, opts)
+  }
+
+  /** the page's background picture, or none (Format Background) */
+  setPageBackgroundImage(image: BackgroundImage | undefined, opts?: UpdateOpts) {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      if (image) page.backgroundImage = image
+      else delete page.backgroundImage
+    }, opts)
+  }
+
+  /** Hide background graphics: the shapes a PowerPoint master or layout drew */
+  setBackgroundGraphicsHidden(hidden: boolean) {
+    this.#mutate((d) => {
+      for (const el of d.pages[this.pageIndex].elements) if (el.master) el.hidden = hidden
+    })
+  }
+
+  /** Reset background: white, no picture, background graphics shown */
+  resetPageBackground() {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]
+      page.background = '#ffffff'
+      delete page.backgroundImage
+      for (const el of page.elements) if (el.master) el.hidden = false
+    })
+  }
+
+  /** Apply to all: every page gets this page's background, picture and graphics setting */
+  applyBackgroundToAll() {
+    this.#mutate((d) => {
+      const from = d.pages[this.pageIndex]
+      const hide = from.elements.some((el) => el.master && el.hidden)
+      for (const page of d.pages) {
+        if (page === from) continue
+        // a plain copy: the draft is a proxy
+        page.background = JSON.parse(JSON.stringify(from.background)) as Fill
+        if (from.backgroundImage) page.backgroundImage = { ...from.backgroundImage }
+        else delete page.backgroundImage
+        for (const el of page.elements) if (el.master) el.hidden = hide
+      }
+    })
   }
 
   /** explicit top-level z-order (topmost last), for the layers panel */

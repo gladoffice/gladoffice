@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { TextElement } from '../../types'
+  import type { TextAlign, TextElement } from '../../types'
   import { ensureFont } from '../../fonts/loader'
   import { runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import {
@@ -141,6 +141,18 @@
   })
 
   const TOGGLES: Record<string, TextToggle> = { b: 'bold', i: 'italic', u: 'underline' }
+  const PARAGRAPH_ALIGN: Record<string, TextAlign> = {
+    l: 'left',
+    e: 'center',
+    r: 'right',
+    j: 'justify',
+  }
+
+  /** report the selection as it is now: selectionchange may not have told a quick move yet */
+  function syncSelection() {
+    const range = editBox && selectionOffsets(editBox, document.getSelection())
+    if (range) bridge?.onTextSelection(el.id, range)
+  }
 
   function onKeyDown(e: KeyboardEvent) {
     // PowerPoint: Ctrl+Shift+= superscript, Ctrl+= subscript
@@ -152,9 +164,30 @@
         : undefined
     const toggle =
       (e.ctrlKey || e.metaKey) && !e.altKey ? (TOGGLES[e.key.toLowerCase()] ?? script) : undefined
+    // PowerPoint's paragraph keys: align (Ctrl/⌘+L/E/R/J), list level (Alt+Shift+arrows)
+    const align =
+      (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
+        ? PARAGRAPH_ALIGN[e.key.toLowerCase()]
+        : undefined
+    const indent =
+      e.altKey && e.shiftKey && !(e.ctrlKey || e.metaKey)
+        ? e.key === 'ArrowRight'
+          ? 1
+          : e.key === 'ArrowLeft'
+            ? -1
+            : undefined
+        : undefined
+    if ((align || indent) && !composing && bridge?.onTextParagraph) {
+      e.preventDefault()
+      e.stopPropagation()
+      syncSelection()
+      bridge.onTextParagraph(el.id, align ? { align } : { indent: indent! })
+      return
+    }
     if (toggle && !composing) {
       // styled through the model, so the browser never inserts <b>/<i>/<u>
       e.preventDefault()
+      syncSelection()
       bridge?.onTextToggle(el.id, toggle)
     }
     if (

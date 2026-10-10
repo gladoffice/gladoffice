@@ -18,6 +18,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import {
   background,
+  backgroundImage,
   loadDataUrl,
   writeElements,
   writeLinks,
@@ -95,6 +96,8 @@ async function writeNewPage(
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
   background(opened, opened.deck.slides[index]!, page.background)
+  if (page.backgroundImage)
+    await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
   const pages = doc.pages.map((p) => p.id)
   const written = await writeElements(opened, index, page.elements, load, notice, pages)
   writeLinks(opened, index, doc, written)
@@ -175,7 +178,7 @@ export async function savePptxOnto(
       }
       if (kept.has(el.id)) {
         map[el.id] = mapped!
-        if (mapped === 'background' || !decorationsChanged) continue
+        if (!decorationsChanged) continue
       }
       const written = await writeElements(
         opened,
@@ -193,10 +196,18 @@ export async function savePptxOnto(
       map[el.id] = written.map((w) => w.spid)
       replaced = true
     }
-    if (!same(page.background, old.background))
+    if (
+      !same(page.background, old.background) ||
+      !same(page.backgroundImage, old.backgroundImage)
+    ) {
       background(opened, opened.deck.slides[index]!, page.background)
+      if (page.backgroundImage)
+        await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
+    }
     const animationsChanged = page.elements.some(
-      (e) => !same(e.animation, oldById.get(e.id)?.animation),
+      (e) =>
+        !same(e.animation, oldById.get(e.id)?.animation) ||
+        !same(e.animations, oldById.get(e.id)?.animations),
     )
     if (replaced || animationsChanged) {
       const animated = page.elements.flatMap((e) => {

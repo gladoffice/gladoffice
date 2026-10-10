@@ -65,8 +65,10 @@ function elementCode(el: SlideElement): CompatCode | null {
       return chartRepresentable(el.chart) ? null : 'chart'
     case 'passthrough':
       if (el.kind === 'chart') return 'chart'
-      if (el.kind === 'smartart') return 'smartart'
-      if (el.kind === 'ole') return 'ole'
+      // a diagram with its drawing imports as a group of shapes (import report)
+      if (el.kind === 'smartart') return el.previewShapes?.length ? null : 'smartart'
+      // an OLE object with its preview picture shows that picture (import report)
+      if (el.kind === 'ole') return el.previewPicture ? null : 'ole'
       if (el.kind === 'table') return 'complex-table'
       return el.noChip ? null : 'unknown-object'
     case 'picture':
@@ -104,8 +106,9 @@ export function compatReasons(opened: OpenedPptx): CompatReason[] {
     if (
       getSlideAnimations(slide).some(
         (a) =>
-          // playing an embedded clip the browser plays is a Play animation
-          (animClassOf(a.effect) !== 'entrance' && !playsClip(slide, a)) ||
+          // entrance, emphasis and exit effects are the new Slides' own; playing an
+          // embedded clip the browser plays is a Play animation
+          (animClassOf(a.effect) === 'media' && !playsClip(slide, a)) ||
           a.presetXml ||
           a.paragraph != null ||
           a.effect === 'motionPath',

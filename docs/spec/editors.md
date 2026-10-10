@@ -556,6 +556,71 @@ and its prompts show on the canvas only`.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`.
 
+### Context menus (new Slides P2)
+
+- **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
+  Text, Change Shape, Crop and Replace Picture, table commands); Group or Ungroup; the
+  four order commands; Link; Save as Picture (the selection alone, cropped, as a PNG
+  through the host's save); Flip; Center; then Copy and Paste Style, Duplicate, Lock and
+  Delete.
+- **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
+  Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
+  selection. Paste reads the clipboard; where the browser refuses, a toast names the
+  paste key.
+- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
+
+### Slide show tools (new Slides P2)
+
+- **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's
+  ink; Ctrl/⌘+A or Esc puts the pen down. Ink stays on its slide for the show and is
+  not saved into the deck (PowerPoint asks to keep it; keeping ink is P3).
+- **Laser pointer:** Ctrl/⌘+L or the toolbar; a red dot follows the pointer.
+- **Black or white screen:** B or `.`, W or `,`; any key or a click brings the slide back.
+- With the pen or the laser a click does not turn the page.
+- **Presenter view:** the same tools on the presenter's slide; the audience window shows
+  the ink, the laser and the blank screen. The timer pauses, resumes and restarts; the
+  time of day shows next to it; a filmstrip of every slide jumps to one.
+- **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
+  `the pen draws in the show and B blanks the screen` (E2E).
+
+### Emphasis and exit animations (new Slides P2)
+
+- **Effects:** entrance (fade, fly in from four sides, zoom, wipe, typewriter), emphasis
+  (`pulse`, `spin`, `grow` (Grow/Shrink), `teeter`) and exit (`disappear`, `fade-out`,
+  `fly-out-down`, `fly-out-up`, `fly-out-left`, `fly-out-right`, `wipe-out`,
+  `zoom-out`, `shrink-turn`), plus play, pause and stop for media. The effect's name says
+  its kind (`animationKind`).
+- **Several effects on one element (Add Animation):** `animation` is the first effect;
+  `animations` holds the others, each with its own trigger, order, delay and duration.
+  `effectsOf(el)` lists them all; every consumer (timeline, PowerPoint, HTML) uses it.
+- **Playing:** an element starts hidden when its first effect in play order is an
+  entrance. An emphasis plays and returns to the element as it is; an exit plays and
+  leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
+  keeps the grown size; approx).
+- **Animate panel:** the selected element's effects as a list (kind, effect, trigger,
+  duration, delay; remove); Add Animation appends an effect of any kind.
+- **PowerPoint:** emphasis and exit effects map to the engine presets (pulse 26, spin 8,
+  grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
+  30, zoom out 23) and come back as the same effects.
+- **Acceptance:** `an element's effects play in order: entrance, emphasis, exit`,
+  `emphasis and exit effects round-trip through PowerPoint`, `add animation lists
+several effects on one element` (E2E).
+
+### Paragraph controls (new Slides P2)
+
+- **Which paragraphs:** while a box is being edited, a paragraph command applies to the
+  paragraphs the selection touches (the caret's paragraph when it is collapsed);
+  otherwise to every paragraph of every selected box.
+- **Alignment:** the align button and Ctrl/⌘+L, E, R, J set left, centre, right and
+  justify. On whole boxes they set the box's alignment (`alignBox`); in the editor, the
+  paragraphs' own `align`.
+- **Indent:** Decrease and Increase List Level (`level` 0–8), also Alt+Shift+Left/Right
+  in the editor (PowerPoint's keys; Tab still moves between table cells).
+- **Spacing:** the line height popover adds Space before and Space after, in points
+  (`spaceBefore` and `spaceAfter`, px).
+- **Acceptance:** `paragraph commands touch the selected paragraphs only`,
+  `align and indent paragraphs from the toolbar and the keyboard` (E2E).
+
 ### Format Background (new Slides P2)
 
 - **The pane:** with nothing selected, the toolbar's Background button opens Format
@@ -576,7 +641,7 @@ slides`.
   or `a:tile`, read back as a picture background (no longer a locked picture).
   Hidden background graphics save as `showMasterSp="0"`.
 - **Acceptance:** `a picture background round-trips through PowerPoint, stretched and
-  tiled`, `hide background graphics hides the master shapes and saves showMasterSp`,
+tiled`, `hide background graphics hides the master shapes and saves showMasterSp`,
   `format background applies a picture to all slides` (E2E).
 
 ### Print (new Slides P2)

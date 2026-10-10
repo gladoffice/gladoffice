@@ -3,6 +3,8 @@
   import {
     Bold,
     CaseUpper,
+    IndentDecrease,
+    IndentIncrease,
     Italic,
     List,
     ListOrdered,
@@ -34,8 +36,16 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import SliderRow from './SliderRow.svelte'
-  import { alignBox } from '../../text/runs'
-  import { clearFormatting, shownStyle, styleText, toggleText } from './textStyle'
+  import {
+    alignText,
+    clearFormatting,
+    formatText,
+    indentText,
+    shownParagraph,
+    shownStyle,
+    styleText,
+    toggleText,
+  } from './textStyle'
 
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
 
@@ -61,6 +71,8 @@
   const valign = $derived(tx.verticalAlign ?? 'top')
   /** what the controls show: the selected text's common style while editing, else the box */
   const shown = $derived(shownStyle(tx))
+  /** the paragraph at the selection while editing, else the box's first */
+  const para = $derived(shownParagraph(tx))
   const bold = $derived((shown.fontWeight ?? 0) >= 600)
   const uppercase = $derived(tx.textTransform === 'uppercase')
   const hasRuns = $derived(els.some((el) => !!el.paragraphs))
@@ -161,13 +173,25 @@
 {/if}
 
 <IconBtn
-  label="{t('Text align')}: {t(tx.align)} {t('(click to cycle)')}"
+  label="{t('Text align')}: {t(para.align)} {t('(click to cycle)')}"
   onclick={() =>
-    update((el) =>
-      alignBox(el, ALIGN_ORDER[(ALIGN_ORDER.indexOf(tx.align) + 1) % ALIGN_ORDER.length]),
-    )}
+    alignText(ids, ALIGN_ORDER[(ALIGN_ORDER.indexOf(para.align) + 1) % ALIGN_ORDER.length]!)}
 >
-  <Icon icon={ALIGN_ICONS[tx.align]} size={15} />
+  <Icon icon={ALIGN_ICONS[para.align]} size={15} />
+</IconBtn>
+<IconBtn
+  label={t('Decrease list level')}
+  disabled={!para.level}
+  onclick={() => indentText(ids, -1)}
+>
+  <Icon icon={IndentDecrease} size={15} />
+</IconBtn>
+<IconBtn
+  label={t('Increase list level')}
+  disabled={(para.level ?? 0) >= 8}
+  onclick={() => indentText(ids, 1)}
+>
+  <Icon icon={IndentIncrease} size={15} />
 </IconBtn>
 
 {#if fixedHeight}
@@ -207,6 +231,24 @@
         max={0.5}
         step={0.005}
         onChange={(v) => styleText(ids, { letterSpacing: v }, { transient: true })}
+      />
+      <!-- PowerPoint's paragraph spacing, in points (2 px a point) -->
+      <SliderRow
+        label={t('Space before')}
+        display="{Math.round((para.spaceBefore ?? 0) / 2)} pt"
+        value={Math.round((para.spaceBefore ?? 0) / 2)}
+        min={0}
+        max={72}
+        onChange={(v) =>
+          formatText(ids, (p) => ({ ...p, spaceBefore: v * 2 }), { transient: true })}
+      />
+      <SliderRow
+        label={t('Space after')}
+        display="{Math.round((para.spaceAfter ?? 0) / 2)} pt"
+        value={Math.round((para.spaceAfter ?? 0) / 2)}
+        min={0}
+        max={72}
+        onChange={(v) => formatText(ids, (p) => ({ ...p, spaceAfter: v * 2 }), { transient: true })}
       />
     </div>
   {/snippet}

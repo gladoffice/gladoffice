@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { editor } from '../../store/editorStore.svelte'
 import {
+  alignBox,
   baseStyle,
   clearRunStyles,
+  formatParagraphs,
+  paragraphsIn,
+  textParagraphs,
   rangeStyle,
   styleRange,
   styleWhole,
   type ResolvedRunStyle,
 } from '../../text/runs'
-import type { TextElement, TextRunStyle } from '../../types'
+import type { ParagraphProps, TextAlign, TextElement, TextRunStyle } from '../../types'
 import type { TextToggle } from '../canvas/bridge'
 
 /**
@@ -64,4 +68,48 @@ export function clearFormatting(ids: string[]): void {
     if (range) styleRange(el, range.start, range.end, () => baseStyle(el))
     else clearRunStyles(el)
   })
+}
+
+/** the box being edited and its selection or caret: paragraph commands work there */
+function paragraphRange(): { id: string; start: number; end: number } | null {
+  const s = editor.textSelection
+  return s && editor.editingTextId === s.id ? s : null
+}
+
+/** the paragraph the toolbar shows: the first one the selection touches, else the first */
+export function shownParagraph(el: TextElement): ParagraphProps & { align: TextAlign } {
+  const range = paragraphRange()
+  const at = range?.id === el.id ? (paragraphsIn(el, range.start, range.end)[0] ?? 0) : 0
+  const { runs: _runs, ...props } = textParagraphs(el)[at] ?? { runs: [] }
+  return { ...props, align: range?.id === el.id ? (props.align ?? el.align) : el.align }
+}
+
+/** change the paragraphs at the selection in the editor, else every paragraph of the boxes */
+export function formatText(
+  ids: string[],
+  fn: (p: ParagraphProps) => ParagraphProps,
+  opts: { transient?: boolean } = {},
+): void {
+  const range = paragraphRange()
+  editor.updateElements(
+    range ? [range.id] : ids,
+    (el) => {
+      if (el.type === 'text') formatParagraphs(el, range, fn)
+    },
+    opts,
+  )
+}
+
+/** align: in the editor the paragraphs at the selection, else the whole boxes */
+export function alignText(ids: string[], align: TextAlign): void {
+  if (paragraphRange()) formatText(ids, (p) => ({ ...p, align }))
+  else
+    editor.updateElements(ids, (el) => {
+      if (el.type === 'text') alignBox(el, align)
+    })
+}
+
+/** Increase or Decrease List Level (0–8) */
+export function indentText(ids: string[], by: 1 | -1): void {
+  formatText(ids, (p) => ({ ...p, level: Math.min(8, Math.max(0, (p.level ?? 0) + by)) }))
 }

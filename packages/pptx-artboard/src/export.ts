@@ -5,11 +5,13 @@
 // notes. Anything it cannot write is named in the notice.
 import {
   cropGeometry,
+  effectsOf,
   mediaExtension,
   withPageNumber,
   resolveStyle,
   textParagraphs,
   type ArtboardDocument,
+  type BackgroundImage,
   type CanvasElement,
   type ElementAnimation,
   type ElementLink,
@@ -41,6 +43,7 @@ import {
   setShapeCustomGeometry,
   setSlideAnimations,
   setSlideBackground,
+  setSlideBackgroundImage,
   setSlideHidden,
   setSlideNotes,
   setSlideSize,
@@ -53,6 +56,7 @@ import {
   type SlideElement,
   type TextRun,
 } from '@gladoffice/pptx-engine'
+import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
 import { chartAreaXml, chartOptions } from './chart'
@@ -116,6 +120,43 @@ function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null {
     stops,
     ...(fill.type === 'radial' ? { radial: true } : { angle: ooxmlAngle(fill.angle) }),
   }
+}
+
+/**
+ * The page's background picture over its fill: `<a:blipFill>` with `a:stretch` or
+ * `a:tile` at the tile's size, translucent through `alphaModFix`.
+ */
+export async function backgroundImage(
+  opened: OpenedPptx,
+  slide: Slide,
+  image: BackgroundImage,
+  load: LoadImage,
+): Promise<boolean> {
+  const picture = await load(image.src).catch(() => null)
+  if (!picture || !EXTENSIONS.has(picture.ext)) return false
+  const tile = image.mode === 'tile'
+  if (!setSlideBackgroundImage(opened, slide, picture, tile)) return false
+  let bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(slide.bodyPrefix)?.[0]
+  if (!bg) return true
+  const before = bg
+  if (image.transparency)
+    bg = bg.replace(
+      /<a:blip ([^>]*?)\/>/,
+      `<a:blip $1><a:alphaModFix amt="${Math.round((1 - image.transparency) * 100000)}"/></a:blip>`,
+    )
+  const size = tile && image.tile ? imageSizeFromBytes(picture.bytes) : undefined
+  if (size && image.tile) {
+    // one picture px is 144/dpi page px (PowerPoint lays dpi-less bitmaps out at 144 dpi)
+    const dpi = imageDpiFromBytes(picture.bytes)
+    const sx = image.tile.width / (size.w * (144 / (dpi?.x ?? 144)))
+    const sy = image.tile.height / (size.h * (144 / (dpi?.y ?? 144)))
+    bg = bg.replace(
+      'sx="100000" sy="100000"',
+      `sx="${Math.round(sx * 100000)}" sy="${Math.round(sy * 100000)}"`,
+    )
+  }
+  if (bg !== before) slide.bodyPrefix = slide.bodyPrefix.replace(before, bg)
+  return true
 }
 
 export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
@@ -228,15 +269,16 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
       y: py - child.height / 2,
       rotation: child.rotation + group.rotation,
       opacity: child.opacity * group.opacity,
-      // the group's link and entrance animation apply to each of its children
+      // the group's link and animations apply to each of its children
       ...(child.link || !group.link ? {} : { link: group.link }),
       ...(child.animation || !group.animation ? {} : { animation: group.animation }),
+      ...(child.animation || !group.animations ? {} : { animations: group.animations }),
     } as CanvasElement
     return placed.type === 'group' ? flatten(placed) : [placed]
   })
 }
 
-/** artboard entrance effects as PowerPoint presets */
+/** artboard effects as PowerPoint presets */
 const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
   fade: { effect: 'fade' },
   'fly-left': { effect: 'flyIn', direction: 'left' },
@@ -249,6 +291,19 @@ const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' 
   play: { effect: 'mediaPlay' },
   pause: { effect: 'mediaPause' },
   stop: { effect: 'mediaStop' },
+  pulse: { effect: 'pulse' },
+  spin: { effect: 'spin' },
+  grow: { effect: 'grow' },
+  teeter: { effect: 'teeter' },
+  disappear: { effect: 'disappear' },
+  'fade-out': { effect: 'fadeOut' },
+  'fly-out-down': { effect: 'flyOut', direction: 'bottom' },
+  'fly-out-up': { effect: 'flyOut', direction: 'top' },
+  'fly-out-left': { effect: 'flyOut', direction: 'left' },
+  'fly-out-right': { effect: 'flyOut', direction: 'right' },
+  'wipe-out': { effect: 'wipeOut', direction: 'left' },
+  'zoom-out': { effect: 'zoomOut' },
+  'shrink-turn': { effect: 'shrink' },
 }
 
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
@@ -256,9 +311,11 @@ const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 /** an animated element as the timing writer takes it (a clip says what it is) */
 export type Animated = { spid: number; animation: ElementAnimation; media?: 'video' | 'audio' }
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
-  el.animation
-    ? [{ spid, animation: el.animation, ...(el.type === 'media' ? { media: el.kind } : {}) }]
-    : []
+  effectsOf(el).map((animation) => ({
+    spid,
+    animation,
+    ...(el.type === 'media' ? { media: el.kind } : {}),
+  }))
 
 /**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
@@ -541,6 +598,8 @@ export async function exportPptx(
 
   for (const [index, page] of doc.pages.entries()) {
     background(opened, opened.deck.slides[index]!, page.background)
+    if (page.backgroundImage)
+      await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
     const written = await writeElements(
       opened,
       index,

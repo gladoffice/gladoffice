@@ -3,6 +3,7 @@
 import { tableTexts } from '../../utils/table'
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { pageHeight } from '../../utils/pages'
+import { effectsOf } from '../../animation/effects'
 
 const KIND_LABEL: Record<DocKind, string> = {
   deck: 'a presentation (one self-playing HTML file)',
@@ -71,10 +72,8 @@ export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: Rea
         const f = fileOf.get(el.link.page)
         if (f) links.add(kind === 'deck' ? `slide ${pageFiles.indexOf(f) + 1}` : `\`${f}\``)
       } else if (el.link && 'url' in el.link) links.add(el.link.url)
-      if (el.animation)
-        animated.push(
-          `${el.animation.effect}${el.animation.trigger === 'click' ? ' (on click)' : ''}`,
-        )
+      for (const a of effectsOf(el))
+        animated.push(`${a.effect}${a.trigger === 'click' ? ' (on click)' : ''}`)
     })
     const words = texts(p.elements)
     lines.push(`### Page ${i + 1}${p.name ? ` · ${p.name}` : ''}`, '')

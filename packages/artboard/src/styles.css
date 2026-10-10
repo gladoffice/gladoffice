@@ -1039,6 +1039,9 @@
 .gladoffice-artboard .bg-ink-200 {
     background-color: var(--color-ink-200);
   }
+.gladoffice-artboard .bg-ink-700 {
+    background-color: var(--color-ink-700);
+  }
 .gladoffice-artboard .bg-ink-800 {
     background-color: var(--color-ink-800);
   }
@@ -1116,6 +1119,9 @@
   }
 .gladoffice-artboard .bg-transparent {
     background-color: transparent;
+  }
+.gladoffice-artboard .bg-white {
+    background-color: var(--color-white);
   }
 .gladoffice-artboard .bg-white\/15 {
     background-color: color-mix(in srgb, #fff 15%, transparent);
@@ -1476,6 +1482,9 @@
 .gladoffice-artboard .opacity-70 {
     opacity: 70%;
   }
+.gladoffice-artboard .opacity-80 {
+    opacity: 80%;
+  }
 .gladoffice-artboard .opacity-100 {
     opacity: 100%;
   }
@@ -1552,6 +1561,16 @@
 .gladoffice-artboard .outline {
     outline-style: var(--tw-outline-style);
     outline-width: 1px;
+  }
+.gladoffice-artboard .outline-2 {
+    outline-style: var(--tw-outline-style);
+    outline-width: 2px;
+  }
+.gladoffice-artboard .outline-offset-2 {
+    outline-offset: 2px;
+  }
+.gladoffice-artboard .outline-brand-400 {
+    outline-color: var(--color-brand-400);
   }
 .gladoffice-artboard .blur {
     --tw-blur: blur(8px);

@@ -85,6 +85,34 @@ function run(make: typeof oabPlayer) {
     vi.useRealTimers()
   })
 
+  it('an emphasis plays on a shown element; an exit leaves it hidden', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="e">e</div>'
+    const e = root.firstElementChild as HTMLElement
+    const player = make(root, {
+      auto: [],
+      clicks: [
+        [{ id: 'e', effect: 'pulse', duration: 300, delay: 0 }],
+        [{ id: 'e', effect: 'fade-out', duration: 300, delay: 0 }],
+      ],
+    })
+    // it starts with an emphasis: it is on the slide from the start
+    player.reset()
+    expect(e.classList.contains('oab-anim-hidden')).toBe(false)
+    player.next()
+    expect(e.style.animation).toContain('oab-pulse')
+    e.dispatchEvent(new Event('animationend'))
+    expect(e.classList.contains('oab-anim-hidden')).toBe(false)
+    player.next()
+    expect(e.style.animation).toContain('oab-fade-out')
+    e.dispatchEvent(new Event('animationend'))
+    expect(e.classList.contains('oab-anim-hidden')).toBe(true)
+    // the end state after an exit: gone
+    player.reset()
+    player.finish()
+    expect(e.classList.contains('oab-anim-hidden')).toBe(true)
+  })
+
   it('finish shows the end state immediately', () => {
     const { root, timeline, el } = setup()
     const p = make(root, timeline)

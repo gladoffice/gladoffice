@@ -23,6 +23,16 @@ export interface GradientFill {
   stops: GradientStop[]
 }
 
+/** a page's background picture (Format Background) */
+export interface BackgroundImage {
+  src: string
+  mode: 'stretch' | 'tile'
+  /** tile: one tile's size in page px (default: the picture's own size) */
+  tile?: { width: number; height: number }
+  /** 0 (opaque) to 1 */
+  transparency?: number
+}
+
 export interface Shadow {
   x: number
   y: number
@@ -46,8 +56,23 @@ export type AnimationEffect =
   | 'play'
   | 'pause'
   | 'stop'
+  /** emphasis: plays and returns to the element as it is */
+  | 'pulse'
+  | 'spin'
+  | 'grow'
+  | 'teeter'
+  /** exit: plays and leaves the element hidden */
+  | 'disappear'
+  | 'fade-out'
+  | 'fly-out-down'
+  | 'fly-out-up'
+  | 'fly-out-left'
+  | 'fly-out-right'
+  | 'wipe-out'
+  | 'zoom-out'
+  | 'shrink-turn'
 
-/** entrance animation, played in present mode and exported HTML */
+/** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
   effect: AnimationEffect
   /** ms */
@@ -81,9 +106,14 @@ interface ElementBase {
   opacity: number
   locked?: boolean
   hidden?: boolean
+  /** drawn by a PowerPoint slide master or layout: Hide background graphics hides it */
+  master?: boolean
   name?: string
   link?: ElementLink
+  /** the first animation effect */
   animation?: ElementAnimation
+  /** further effects on the same element (Add Animation), each with its own timing */
+  animations?: ElementAnimation[]
 }
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
@@ -442,6 +472,8 @@ export interface Page {
   /** page name (web page / app screen), used for navigation and export file names */
   name?: string
   transition?: PageTransition
+  /** a picture over `background` (docs/spec/editors.md, Format Background) */
+  backgroundImage?: BackgroundImage
   /** speaker notes of a slide (plain text) */
   notes?: string
   /** a slide skipped when presenting (schema 3) */

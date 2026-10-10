@@ -6,6 +6,7 @@ import { shapeGeometry } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import type {
   ArtboardDocument,
+  BackgroundImage,
   CanvasElement,
   Fill,
   GradientFill,
@@ -430,12 +431,34 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`
 }
 
+/** the page's background picture: stretched, or a pattern of tiles */
+function backgroundImageSvg(
+  defs: Defs,
+  image: BackgroundImage | undefined,
+  w: number,
+  h: number,
+): string {
+  if (!image) return ''
+  const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
+  const href = esc(image.src)
+  if (image.mode === 'stretch' || !image.tile)
+    return `<image href="${href}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none"${opacity}/>`
+  const id = defs.id()
+  const { width: tw, height: th } = image.tile
+  defs.add(
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${n(tw)}" height="${n(th)}"><image href="${href}" width="${n(tw)}" height="${n(th)}" preserveAspectRatio="none"/></pattern>`,
+  )
+  return `<rect width="${n(w)}" height="${n(h)}" fill="url(#${id})"${opacity}/>`
+}
+
 export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOptions = {}): string {
   const page = doc.pages[pageIndex]
   const w = doc.width
   const h = pageHeight(doc, page)
   const defs = new Defs(`p${pageIndex + 1}-`)
-  const background = `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>`
+  const background =
+    `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>` +
+    backgroundImageSvg(defs, page.backgroundImage, w, h)
   const numbered = { ...opts, pageNumber: pageIndex + 1 }
   const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n')
   const style = opts.fonts?.length

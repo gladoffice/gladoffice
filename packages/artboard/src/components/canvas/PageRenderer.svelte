@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Page } from '../../types'
   import { fillToCss } from '../../utils/fills'
+  import BackgroundImageLayer from './BackgroundImageLayer.svelte'
   import ElementNode from './ElementNode.svelte'
   import { providePageNumber } from './pageNumber'
 
@@ -37,6 +38,7 @@
   style:background={fillToCss(page.background)}
   style:overflow="hidden"
 >
+  {#if page.backgroundImage}<BackgroundImageLayer image={page.backgroundImage} />{/if}
   {#each page.elements as el (el.id)}
     <ElementNode {el} />
   {/each}

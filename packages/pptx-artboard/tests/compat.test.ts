@@ -18,7 +18,15 @@ import {
   type OpenedPptx,
   type TableElement,
 } from '@gladoffice/pptx-engine'
-import { compatReasons, importPptx } from '../src/index'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import {
+  createDocument,
+  createImage,
+  createShape,
+  type ImageElement,
+} from '@gladoffice/artboard/model'
+import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { compatReasons, exportPptx, importPptx } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const box = { x: 914400, y: 914400, cx: 3657600, cy: 2743200 }
@@ -103,7 +111,15 @@ describe('compatibility mode', () => {
           const slide = o.deck.slides[0]!
           const spid = elementSpid(slide.elements[slide.elements.length - 1]!)!
           setSlideAnimations(slide, [
-            { spid, effect: 'spin', trigger: 'onClick', durationMs: 500, delayMs: 0 },
+            // a motion path: entrance, emphasis and exit effects import
+            {
+              spid,
+              effect: 'motionPath',
+              motionPath: 'M 0 0 L 0.25 0.1',
+              trigger: 'onClick',
+              durationMs: 500,
+              delayMs: 0,
+            },
           ])
         },
       ],
@@ -165,7 +181,7 @@ describe('compatibility mode', () => {
     expect(report.compat).toEqual([])
   })
 
-  it('entrance animations import; the rest is a reason', async () => {
+  it('entrance animations import; motion paths are a reason', async () => {
     const opened = await deck((o) => {
       addElement(o.deck.slides[0]!, { kind: 'rect', offset: box, fillColor: '#FF0000' })
       addElement(o.deck.slides[0]!, {
@@ -220,5 +236,64 @@ describe('compatibility mode', () => {
     expect(svg).toContain('>Q2<')
     expect(svg).not.toMatch(/<script|on\w+=/i)
     expect(report.items.find((i) => i.code === 'object.chart')?.severity).toBe('approx')
+  })
+})
+
+describe('emphasis and exit effects', () => {
+  it('emphasis and exit effects round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Effects' })
+    const box = createShape({ x: 100, y: 100, width: 300, height: 200 })
+    box.animation = { effect: 'fade', duration: 500, delay: 0, trigger: 'auto', order: 0 }
+    box.animations = [
+      { effect: 'pulse', duration: 500, delay: 0, trigger: 'click', order: 1 },
+      { effect: 'fly-out-left', duration: 500, delay: 0, trigger: 'click', order: 2 },
+      { effect: 'shrink-turn', duration: 500, delay: 0, trigger: 'click', order: 3 },
+    ]
+    doc.pages[0]!.elements.push(box)
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const opened = await openPptx(bytes)
+    expect(compatReasons(opened)).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    const el = back.pages[0]!.elements.at(-1)!
+    expect([el.animation, ...(el.animations ?? [])].map((a) => a!.effect)).toEqual([
+      'fade',
+      'pulse',
+      'fly-out-left',
+      'shrink-turn',
+    ])
+    expect(el.animations!.map((a) => [a.trigger, a.order])).toEqual([
+      ['click', 1],
+      ['click', 2],
+      ['click', 3],
+    ])
+  })
+})
+
+describe('OLE objects', () => {
+  it('an OLE object shows its preview picture in the new Slides', async () => {
+    const png = `data:image/png;base64,${readFileSync(resolve(repo, 'apps/web/public/icon-192.png')).toString('base64')}`
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Objects' })
+    doc.pages[0]!.elements.push(createImage({ src: png, x: 100, y: 100, width: 400, height: 400 }))
+    const zip = unzipSync((await exportPptx(doc)).bytes)
+    const name = 'ppt/slides/slide1.xml'
+    const xml = strFromU8(zip[name]!)
+    const rid = /r:embed="(rId\d+)"/.exec(xml)![1]
+    const frame =
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="40" name="Worksheet"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
+      '<p:xfrm><a:off x="635000" y="635000"/><a:ext cx="2540000" cy="2540000"/></p:xfrm>' +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/presentationml/2006/ole">' +
+      '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+      '<mc:Choice xmlns:v="urn:schemas-microsoft-com:vml" Requires="v"><p:oleObj spid="_x0000_s1026" name="Worksheet" r:id="rId99" imgW="914400" imgH="914400" progId="Excel.Sheet.12"><p:embed/></p:oleObj></mc:Choice>' +
+      `<mc:Fallback><p:oleObj name="Worksheet" r:id="rId99" imgW="914400" imgH="914400" progId="Excel.Sheet.12"><p:embed/><p:pic><p:nvPicPr><p:cNvPr id="0" name=""/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+      '<p:spPr><a:xfrm><a:off x="635000" y="635000"/><a:ext cx="2540000" cy="2540000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:oleObj></mc:Fallback>' +
+      '</mc:AlternateContent></a:graphicData></a:graphic></p:graphicFrame>'
+    zip[name] = strToU8(xml.replace(/<p:pic>[\s\S]*?<\/p:pic>/, frame))
+    const bytes = zipSync(zip)
+    expect(compatReasons(await openPptx(bytes))).toEqual([])
+    const { doc: back, report } = await importPptx(bytes)
+    const pic = back.pages[0]!.elements.find((e) => e.type === 'image') as ImageElement
+    expect(pic.src).toBe(png)
+    expect(report.items.map((i) => i.code)).toContain('object.ole')
   })
 })

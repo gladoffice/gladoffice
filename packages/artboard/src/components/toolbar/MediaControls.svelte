@@ -2,6 +2,7 @@
 <script lang="ts">
   import { ImagePlus, Play, Repeat, Square, Volume2, Zap } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
+  import { effectsOf, nextOrder, setEffects } from '../../animation/effects'
   import type { MediaElement } from '../../types'
   import { t } from '../../i18n'
   import { currentFrame, mediaUi } from '../../media/playing.svelte'
@@ -30,10 +31,11 @@
   const autoplay = $derived(el.animation?.effect === 'play' && el.animation.trigger === 'auto')
   const toggleAutoplay = () =>
     change((m) => {
-      if (autoplay) delete m.animation
+      if (autoplay) setEffects(m, effectsOf(m).slice(1))
       else {
-        const order = Math.max(-1, ...editor.page.elements.map((e) => e.animation?.order ?? -1)) + 1
-        m.animation = { effect: 'play', trigger: 'auto', duration: 0, delay: 0, order }
+        const order = nextOrder(editor.page.elements)
+        const play = { effect: 'play', trigger: 'auto', duration: 0, delay: 0, order } as const
+        setEffects(m, [play, ...effectsOf(m)])
       }
     })
 </script>
