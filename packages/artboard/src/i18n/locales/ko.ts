@@ -822,4 +822,9 @@ export default {
   // ── context menus
   'Save as picture…': '그림으로 저장…',
   'Press {key} to paste': '붙여넣으려면 {key} 키를 누르세요',
+  // ── slide master
+  'Slide Master': '슬라이드 마스터',
+  'Close Master View': '마스터 보기 닫기',
+  'Changes reach the slides when you close the view.':
+    '보기를 닫으면 변경 내용이 슬라이드에 적용됩니다.',
 } satisfies Record<MessageKey, string>

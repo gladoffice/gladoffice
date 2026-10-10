@@ -816,4 +816,8 @@ export default {
   // ── context menus
   'Save as picture…': '另存為圖片…',
   'Press {key} to paste': '按 {key} 貼上',
+  // ── slide master
+  'Slide Master': '投影片母片',
+  'Close Master View': '關閉母片檢視',
+  'Changes reach the slides when you close the view.': '關閉檢視後，變更會套用到各張投影片。',
 } satisfies Record<MessageKey, string>

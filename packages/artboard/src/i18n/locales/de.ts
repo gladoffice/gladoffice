@@ -825,4 +825,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Als Grafik speichern…',
   'Press {key} to paste': 'Zum Einfügen {key} drücken',
+  // ── slide master
+  'Slide Master': 'Folienmaster',
+  'Close Master View': 'Masteransicht schließen',
+  'Changes reach the slides when you close the view.':
+    'Änderungen wirken sich auf die Folien aus, sobald Sie die Ansicht schließen.',
 } satisfies Record<MessageKey, string>

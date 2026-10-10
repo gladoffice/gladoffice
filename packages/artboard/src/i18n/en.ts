@@ -824,6 +824,11 @@ export const en = {
   // ── context menus
   'Save as picture…': 'Save as picture…',
   'Press {key} to paste': 'Press {key} to paste',
+  // ── slide master
+  'Slide Master': 'Slide Master',
+  'Close Master View': 'Close Master View',
+  'Changes reach the slides when you close the view.':
+    'Changes reach the slides when you close the view.',
 }
 
 export type MessageKey = keyof typeof en

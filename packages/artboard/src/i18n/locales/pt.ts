@@ -827,4 +827,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Salvar como Imagem…',
   'Press {key} to paste': 'Pressione {key} para colar',
+  // ── slide master
+  'Slide Master': 'Slide Mestre',
+  'Close Master View': 'Fechar Modo de Exibição Mestre',
+  'Changes reach the slides when you close the view.':
+    'As alterações são aplicadas aos slides ao fechar o modo de exibição.',
 } satisfies Record<MessageKey, string>

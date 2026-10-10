@@ -221,6 +221,19 @@ export interface SlideLayout {
   }[]
 }
 
+/** a slide master or one of its layouts, edited in Slide Master view */
+export interface MasterPage {
+  id: string
+  name: string
+  kind: 'master' | 'layout'
+  /** a layout page: the `SlideLayout` it stands for */
+  layout?: string
+  /** a layout with a background of its own (else it shows the master's) */
+  ownBackground?: boolean
+  /** its background, its own shapes and its placeholder boxes (role and prompt) */
+  page: Page
+}
+
 export interface ImageFilters {
   brightness: number // 100 = neutral
   contrast: number // 100
@@ -494,6 +507,8 @@ export interface ArtboardDocument {
   pages: Page[]
   /** the deck's slide layouts; absent = the built-in set (schema 3) */
   layouts?: SlideLayout[]
+  /** the slide master and its layouts as pages (Slide Master view) */
+  masters?: MasterPage[]
   kind?: DocKind
   createdAt: number
   updatedAt: number

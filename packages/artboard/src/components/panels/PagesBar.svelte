@@ -103,6 +103,8 @@
     const mod = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
     if (mod && !e.altKey && (key === 'c' || key === 'x' || key === 'v')) {
+      // the master and its layouts are not copied, cut or pasted
+      if (editor.masterView) return
       if ((e.target as HTMLElement).closest('input, textarea')) return
       e.preventDefault()
       e.stopPropagation()
@@ -163,10 +165,12 @@
         tabindex="0"
         data-page-thumb
         data-hidden-slide={page.hidden || undefined}
-        title={page.hidden
-          ? `${label('item', i + 1)} · ${t('Hidden slide')}`
-          : label('item', i + 1)}
-        draggable="true"
+        title={editor.masterView
+          ? page.name
+          : page.hidden
+            ? `${label('item', i + 1)} · ${t('Hidden slide')}`
+            : label('item', i + 1)}
+        draggable={!editor.masterView}
         ondragstart={(e) => {
           dragFrom = i
           e.dataTransfer?.setData('text/plain', String(i))
@@ -190,7 +194,7 @@
         oncontextmenu={(e) => {
           e.preventDefault()
           editor.setPageIndex(i)
-          slideMenu(e.clientX, e.clientY, i)
+          if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
         }}
         onkeydown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
@@ -216,7 +220,9 @@
           />
         </div>
         <div
-          class="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100"
+          class="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 {editor.masterView
+            ? 'hidden'
+            : ''}"
         >
           <button
             type="button"
@@ -274,7 +280,9 @@
     </div>
   {/each}
 
-  {#if vertical}
+  {#if editor.masterView}
+    <!-- the master and its layouts: no slides to add here -->
+  {:else if vertical}
     <!-- a new slide takes the current slide's layout (Title and Content after a title);
          the menu picks another, as PowerPoint's New Slide gallery -->
     <div class="ms-[22px] flex shrink-0 gap-1">

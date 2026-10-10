@@ -819,4 +819,9 @@ export default {
   // ── context menus
   'Save as picture…': 'บันทึกเป็นรูปภาพ…',
   'Press {key} to paste': 'กด {key} เพื่อวาง',
+  // ── slide master
+  'Slide Master': 'ต้นแบบสไลด์',
+  'Close Master View': 'ปิดมุมมองต้นแบบ',
+  'Changes reach the slides when you close the view.':
+    'การเปลี่ยนแปลงจะมีผลกับสไลด์เมื่อคุณปิดมุมมองนี้',
 } satisfies Record<MessageKey, string>

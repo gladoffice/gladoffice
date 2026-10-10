@@ -2,7 +2,7 @@
 // Saving a deck onto the .pptx it was opened from (docs/spec/pptx-mapping.md, Saving onto
 // the original): untouched slides and elements keep their bytes; only what changed is
 // rewritten, through the same writers as the export.
-import type { ArtboardDocument, Page } from '@gladoffice/artboard/model'
+import type { ArtboardDocument, CanvasElement, Page } from '@gladoffice/artboard/model'
 import {
   deleteElement,
   deleteSlide,
@@ -10,6 +10,8 @@ import {
   insertBlankSlide,
   moveSlide,
   openPptx,
+  parseMasterPart,
+  patchSlideXml,
   reorderElement,
   savePptx,
   setSlideHidden,
@@ -30,6 +32,7 @@ import {
   type Written,
 } from './export'
 import type { PptxSource } from './import'
+import { emu } from './units'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -220,5 +223,74 @@ export async function savePptxOnto(
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
     if ((page.notes ?? '') !== (old.notes ?? '')) setSlideNotes(opened, index, page.notes ?? '')
   }
+  await writeMasters(opened, doc, base, load, source)
   return { bytes: await savePptx(opened), notice, source }
 }
+
+/**
+ * Slide Master view's edits that PowerPoint's master and layout parts take back: the
+ * background, and the moves, resizes and deletions of their own shapes. The rest reaches
+ * PowerPoint through the slides (docs/spec/editors.md, Slide Master view).
+ */
+async function writeMasters(
+  opened: OpenedPptx,
+  doc: ArtboardDocument,
+  base: PptxBase,
+  load: LoadImage,
+  source: PptxSource,
+): Promise<void> {
+  if (!base.source.masters) return
+  source.masters = {}
+  const before = new Map((base.snapshot.masters ?? []).map((m) => [m.id, m]))
+  for (const mp of doc.masters ?? []) {
+    const from = base.source.masters[mp.id]
+    const old = before.get(mp.id)
+    if (!from || !old) continue
+    const map: Record<string, number[]> = {}
+    source.masters[mp.id] = { part: from.part, elements: map }
+    if (same(mp.page, old.page)) {
+      Object.assign(map, from.elements)
+      continue
+    }
+    const part = parseMasterPart(opened.archive, from.part)
+    if (!part) continue
+    const now = new Map(mp.page.elements.map((e) => [e.id, e]))
+    for (const was of old.page.elements) {
+      const spids = from.elements[was.id] ?? []
+      const live = part.elements.find((e) => spids.includes(elementSpid(e) ?? -1))
+      const el = now.get(was.id)
+      if (!live) continue
+      if (!el) {
+        deleteElement(opened, part, live.id)
+        continue
+      }
+      map[el.id] = spids
+      if (!same(placementOf(el), placementOf(was))) {
+        // by the change, so whatever the part's own box adds stays as it was
+        const o = live.transform.offset
+        live.transform = {
+          ...live.transform,
+          offset: {
+            x: o.x + emu(el.x - was.x),
+            y: o.y + emu(el.y - was.y),
+            cx: Math.max(1, o.cx + emu(el.width - was.width)),
+            cy: Math.max(1, o.cy + emu(el.height - was.height)),
+          },
+          rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
+        }
+        live.dirtyTransform = true
+      }
+    }
+    if (
+      !same(mp.page.background, old.page.background) ||
+      !same(mp.page.backgroundImage, old.page.backgroundImage)
+    ) {
+      background(opened, part, mp.page.background)
+      if (mp.page.backgroundImage)
+        await backgroundImage(opened, part, mp.page.backgroundImage, load)
+    }
+    opened.archive.entries.set(from.part, new TextEncoder().encode(patchSlideXml(part)))
+  }
+}
+
+const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]

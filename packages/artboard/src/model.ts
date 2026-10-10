@@ -27,6 +27,7 @@ export {
 } from './chart/data'
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
+export { layoutOfPage, mastersOf, propagateMasters } from './masters/masters'
 export { animationKind, effectsOf, setEffects } from './animation/effects'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'

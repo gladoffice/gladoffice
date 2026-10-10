@@ -823,4 +823,9 @@ export default {
   // ── context menus
   'Save as picture…': '図として保存…',
   'Press {key} to paste': '貼り付けるには {key} を押してください',
+  // ── slide master
+  'Slide Master': 'スライド マスター',
+  'Close Master View': 'マスター表示を閉じる',
+  'Changes reach the slides when you close the view.':
+    '変更内容は、表示を閉じるとスライドに反映されます。',
 } satisfies Record<MessageKey, string>

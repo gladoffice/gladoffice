@@ -826,4 +826,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Opslaan als afbeelding…',
   'Press {key} to paste': 'Druk op {key} om te plakken',
+  // ── slide master
+  'Slide Master': 'Diamodel',
+  'Close Master View': 'Modelweergave sluiten',
+  'Changes reach the slides when you close the view.':
+    'Wijzigingen worden op de dia’s toegepast zodra u de weergave sluit.',
 } satisfies Record<MessageKey, string>

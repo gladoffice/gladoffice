@@ -12,6 +12,7 @@ import {
   uid,
   type ArtboardDocument,
   type BackgroundImage,
+  type MasterPage,
   type CanvasElement,
   type AnimationEffect,
   type ElementAnimation,
@@ -31,7 +32,9 @@ import {
   elementSpid,
   getElementLink,
   getSlideAnimations,
+  listMasterParts,
   listSlideLayouts,
+  parseMasterPart,
   type SlideLayoutInfo,
   isMediaEffect,
   getSlideHidden,
@@ -99,6 +102,8 @@ export interface ImportReport {
  */
 export interface PptxSource {
   pages: Record<string, { slide: string; elements: Record<string, number[] | 'decoration'> }>
+  /** master pages by id: the master or layout part, and each element's shape ids there */
+  masters?: Record<string, { part: string; elements: Record<string, number[]> }>
 }
 
 export interface ImportOptions {
@@ -1259,6 +1264,65 @@ export async function importPptx(
     return page
   })
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
+
+  // the first slide master and its layouts, for Slide Master view
+  const parts = listMasterParts(archive)
+  const start = parts.findIndex((p) => p.kind === 'master')
+  const group = start < 0 ? [] : [parts[start]!]
+  for (const part of parts.slice(start + 1)) {
+    if (part.kind === 'master') break
+    group.push(part)
+  }
+  const masterReport = new Map<string, ImportReportItem>()
+  source.masters = {}
+  const masters = group.flatMap((part): MasterPage[] => {
+    const partSlide = parseMasterPart(archive, part.partPath)
+    if (!partSlide) return []
+    const byId = new Map<string, SlideElement>()
+    indexElements(partSlide.elements, byId)
+    const ctx: SlideContext = {
+      index: 0,
+      byId,
+      pageIds,
+      report: masterReport,
+      pictures: [],
+      media: archive.entries,
+      bySpid: new Map(),
+      links: new Map(),
+      palette,
+    }
+    const render = buildRenderSlide(partSlide, deck.size, {
+      fitWidthPx: width,
+      media,
+      ...(opts.metrics ? { metrics: opts.metrics } : {}),
+    })
+    const elements: CanvasElement[] = []
+    const map: Record<string, number[]> = {}
+    for (const node of render.nodes) {
+      // a layout shows its master's shapes: they belong to the master page
+      if (node.decoration) continue
+      const el = nodeElement(node, ctx)
+      if (!el) continue
+      const engine = ctx.byId.get(node.sourceId)
+      const spid = engine ? elementSpid(engine) : null
+      map[el.id] = spid != null ? [spid] : []
+      elements.push(el)
+    }
+    markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
+    const page: Page = { id: uid(), background: '#ffffff', elements }
+    if (render.background.kind === 'image') {
+      const image = pictureBackground(render.background, partSlide, ctx)
+      if (image) page.backgroundImage = image
+    } else if (render.background.kind !== 'none') page.background = fill(render.background, ctx)
+    const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }
+    if (part.kind === 'layout') {
+      mp.layout = part.partPath
+      if (/<p:bg>/.test(archive.readText(part.partPath) ?? '')) mp.ownBackground = true
+    }
+    source.masters![mp.id] = { part: part.partPath, elements: map }
+    return [mp]
+  })
+  if (masters.some((m) => m.kind === 'master')) doc.masters = masters
 
   for (const { el, mediaRef, slide } of pictures) {
     const data = archive.entries.get(mediaRef)

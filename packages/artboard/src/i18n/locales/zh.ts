@@ -816,4 +816,8 @@ export default {
   // ── context menus
   'Save as picture…': '另存为图片…',
   'Press {key} to paste': '按 {key} 粘贴',
+  // ── slide master
+  'Slide Master': '幻灯片母版',
+  'Close Master View': '关闭母版视图',
+  'Changes reach the slides when you close the view.': '关闭视图后，改动会应用到各张幻灯片。',
 } satisfies Record<MessageKey, string>

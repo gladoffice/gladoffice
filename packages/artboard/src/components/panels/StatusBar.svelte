@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { GalleryHorizontal, Keyboard, LayoutGrid, Minus, Plus } from 'lucide'
+  import { GalleryHorizontal, Keyboard, LayoutGrid, Minus, PanelsTopLeft, Plus } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -34,6 +34,20 @@
 
   <div class="ml-auto hidden items-center gap-1 sm:flex">
     {#if resolveKind(editor.doc) === 'deck'}
+      <IconBtn
+        label={editor.masterView ? t('Close Master View') : t('Slide Master')}
+        active={!!editor.masterView}
+        onclick={() => {
+          ui.sorter = false
+          if (editor.masterView) editor.closeMasterView()
+          else editor.enterMasterView()
+        }}
+        class="h-7 w-7"
+      >
+        <span data-slide-master-toggle class="contents"
+          ><Icon icon={PanelsTopLeft} size={14} /></span
+        >
+      </IconBtn>
       <IconBtn
         label={ui.sorter ? t('Normal') : t('Slide Sorter')}
         active={ui.sorter}

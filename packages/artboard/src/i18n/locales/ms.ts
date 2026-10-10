@@ -822,4 +822,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Simpan sebagai Gambar…',
   'Press {key} to paste': 'Tekan {key} untuk menampal',
+  // ── slide master
+  'Slide Master': 'Induk Slaid',
+  'Close Master View': 'Tutup Pandangan Induk',
+  'Changes reach the slides when you close the view.':
+    'Perubahan dikenakan pada slaid apabila anda menutup pandangan ini.',
 } satisfies Record<MessageKey, string>

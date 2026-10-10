@@ -825,4 +825,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Salva come immagine…',
   'Press {key} to paste': 'Premi {key} per incollare',
+  // ── slide master
+  'Slide Master': 'Schema diapositiva',
+  'Close Master View': 'Chiudi visualizzazione schema',
+  'Changes reach the slides when you close the view.':
+    'Le modifiche vengono applicate alle diapositive alla chiusura della visualizzazione.',
 } satisfies Record<MessageKey, string>

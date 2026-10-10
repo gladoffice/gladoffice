@@ -821,4 +821,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Lưu dưới dạng Hình ảnh…',
   'Press {key} to paste': 'Nhấn {key} để dán',
+  // ── slide master
+  'Slide Master': 'Trang chiếu cái',
+  'Close Master View': 'Đóng chế độ xem trang cái',
+  'Changes reach the slides when you close the view.':
+    'Các thay đổi sẽ được áp dụng cho các trang chiếu khi bạn đóng chế độ xem.',
 } satisfies Record<MessageKey, string>

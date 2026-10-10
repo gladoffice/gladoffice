@@ -819,4 +819,9 @@ export default {
   // ── context menus
   'Save as picture…': 'שמירה כתמונה…',
   'Press {key} to paste': 'לחץ על {key} כדי להדביק',
+  // ── slide master
+  'Slide Master': 'תבנית בסיס לשקופיות',
+  'Close Master View': 'סגור את תצוגת תבנית הבסיס',
+  'Changes reach the slides when you close the view.':
+    'השינויים יחולו על השקופיות עם סגירת התצוגה.',
 } satisfies Record<MessageKey, string>

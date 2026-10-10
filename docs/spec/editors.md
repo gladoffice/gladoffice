@@ -544,6 +544,41 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
 by role`, `pptx layouts and placeholder roles import`, `a slide is added with a layout
 and its prompts show on the canvas only`.
 
+### Slide Master view (new Slides P2)
+
+- **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages
+  (`MasterPage`: `id`, `name`, `kind` master or layout, `layout` the `SlideLayout` id a
+  layout page stands for, `page`). A master or layout page holds its background, its
+  own shapes (PowerPoint's background graphics) and its placeholder text boxes
+  (`placeholder` role, the prompt as text). A deck without `masters` gets them on first
+  use: a blank master and one page per layout, from `layouts`.
+- **The view:** View › Slide Master (the status bar) shows the master and its layouts in
+  the rail instead of the slides; the canvas edits the chosen one with every tool (text,
+  move and resize, fill, outline, add, delete). Close Master View returns to the slides.
+  The whole visit is one undo step.
+- **What the slides get (flattened, then propagated):** slides keep their own copies of
+  the master's and their layout's shapes (`master: true`, locked). Closing the view
+  replaces those copies on every slide with the current shapes of the master and of the
+  slide's layout (a slide that hid its background graphics keeps them hidden), moves and
+  restyles each placeholder text box to its layout's placeholder of the same role
+  (position, size, text size, alignment; the text stays), and gives slides that never
+  set their own background the layout's or the master's. `layouts` are rebuilt from the
+  layout pages. Render-time linkage (a slide drawing its master live) is not done: the
+  canvas, thumbnails, show, print and every export draw slides as they are.
+- **PowerPoint:** import reads the first slide master and its layouts as master pages
+  (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
+  shapes a layout shows belong to the master page only). Saving onto the original writes
+  back to a changed master or layout part its background and the moves, resizes and
+  deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
+  kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
+  whose background graphics changed carries its own copies (`showMasterSp="0"`), and
+  placeholders sit where the slide has them. A new deck writes its slides the same way;
+  its master part stays the blank one.
+- **Acceptance:** `closing master view moves placeholders and replaces background
+graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untouched
+slides stay byte-identical`, `slide master view edits a layout and the slides follow`
+  (E2E).
+
 ### Slides rail and views (new Slides P2)
 
 - **Cut, copy and paste slides:** the rail's right-click menu (Cut, Copy, Paste, Paste as

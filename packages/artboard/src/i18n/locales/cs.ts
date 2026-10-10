@@ -822,4 +822,9 @@ export default {
   // ── context menus
   'Save as picture…': 'Uložit jako obrázek…',
   'Press {key} to paste': 'Vložte stisknutím {key}',
+  // ── slide master
+  'Slide Master': 'Předloha snímků',
+  'Close Master View': 'Zavřít zobrazení předlohy',
+  'Changes reach the slides when you close the view.':
+    'Změny se do snímků promítnou po zavření zobrazení.',
 } satisfies Record<MessageKey, string>

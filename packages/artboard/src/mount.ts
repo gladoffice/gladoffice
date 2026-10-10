@@ -228,12 +228,13 @@ export async function mountEditor(
   return {
     async save(): Promise<OfficeFile> {
       if (source) {
-        const bytes = await source.save(plain(editor.doc))
+        // with the slides, also while Slide Master view is open
+        const bytes = await source.save(plain(editor.documentNow))
         editor.markSaved()
         const name = fileName!
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
-      const bytes = new TextEncoder().encode(serializeDoc(editor.doc))
+      const bytes = new TextEncoder().encode(serializeDoc(editor.documentNow))
       editor.markSaved()
       return {
         id: fileId,
