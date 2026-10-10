@@ -329,6 +329,13 @@ export const NEUTRAL_FILTERS: ImageFilters = {
   hueRotate: 0,
 }
 
+/** PowerPoint picture colour effects; colours are resolved #RRGGBB or #RRGGBBAA. */
+export type ImageRecolor =
+  | { kind: 'grayscale' }
+  | { kind: 'duotone'; colors: [string, string] }
+  | { kind: 'biLevel'; threshold: number }
+  | { kind: 'clrChange'; from: string; to: string; useA: boolean }
+
 export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
@@ -348,6 +355,8 @@ export interface ImageElement extends ElementBase, Effects {
   flipH: boolean
   flipV: boolean
   filters: ImageFilters
+  /** A blip recolour effect, independent of the editor's adjustable image filters. */
+  recolor?: ImageRecolor
   shadow?: Shadow
   borderColor?: string
   borderWidth?: number

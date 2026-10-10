@@ -66,6 +66,7 @@ import { tableXml } from './table'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { writeComments } from './comments'
+import { recolorXml } from './recolor'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -546,6 +547,12 @@ async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load:
   }
   rotate(added, el.rotation)
   addEffects(slide, added.id, el)
+  const effect = recolorXml(el.recolor)
+  if (effect)
+    added.anchor.originalXml = added.anchor.originalXml.replace(
+      /<a:blip\b([^>]*?)\/>/,
+      `<a:blip$1>${effect}</a:blip>`,
+    )
   return true
 }
 

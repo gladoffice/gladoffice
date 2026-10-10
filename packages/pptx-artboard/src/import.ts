@@ -83,6 +83,7 @@ import { tableFrom, type ImportedCell } from './table'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
+import { pictureRecolor } from './recolor'
 
 export interface ImportReportItem {
   /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
@@ -780,7 +781,8 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     if (el) return el
   }
   if (node.media) note(ctx, 'picture.media', 'lost', name)
-  if (node.duotone || node.clrChange || node.biLevel != null)
+  const recolor = pictureRecolor(src)
+  if (recolor || node.duotone || node.clrChange || node.biLevel != null)
     note(ctx, 'picture.recolor', 'approx', name)
   const { x, y, w, h } = node.box
   const bytes = src?.mediaRef ? ctx.media.get(src.mediaRef) : undefined
@@ -799,6 +801,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     flipH: node.box.flipH,
     flipV: node.box.flipV,
     opacity: node.opacity ?? 1,
+    ...(recolor ? { recolor } : {}),
     ...(name ? { name } : {}),
   })
   if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
