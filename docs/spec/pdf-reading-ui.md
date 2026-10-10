@@ -118,6 +118,19 @@ replace the last captured visible position.
 - `PDF reading position survives save and clamps page changes with bounded storage`
 - `PDF Save As reading restore preserves custom zoom and fractional scroll from fresh frame defaults`
 
+## Long documents: page thumbnails
+
+A page thumbnail holds a live render only while it is within 300 CSS pixels of
+the visible part of the Pages panel. When it scrolls farther away its pending
+render is cancelled and its canvas is released back to an empty, correctly sized
+placeholder; scrolling back renders it again through the shared render queue.
+The panel's height, order, selection, drag and context-menu behaviour do not
+change. Before this, every thumbnail passed kept its bitmap: 186 live canvases
+(61 MB) after 75 screens of a 320-page document at 2x; now 3 (1 MB).
+
+- `PDF thumbnail releases its render when it leaves the viewport and renders again on return`
+- `PDF page thumbnails keep live renders near the viewport on a 320-page document`
+
 ## Canceled stage pointer gestures
 
 A `pointercancel` abandons the stage's active rectangle or hand-pan gesture. It
