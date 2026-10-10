@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and atomic style/merge undo.
 /**
  * The ribbon command dispatcher. Extracted from App.tsx; the App component
  * passes a RibbonCommandContext built fresh per call so refs and state never
@@ -21,7 +21,7 @@ import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.type
 import { SET_ROW_IS_AUTO_HEIGHT_COMMAND } from './autofit-multi-row'
 import { fullColumnSpans, fullRowSpans } from './autofit-selection'
 import { applyFormatPainterClick } from './format-painter'
-import { nextSheetName } from './op-executor'
+import { beginUndoBatch, nextSheetName } from './op-executor'
 import {
   transposeChartSeries,
   type ChartSeriesVisualState,
@@ -1077,7 +1077,12 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       ctx.setMessage(t('appSelectCellsFirst'))
       return
     }
-    for (const patch of presets) applyFormatPatchToRange(range, patch)
+    const undoBatch = beginUndoBatch(runtime, { userAction: true })
+    try {
+      for (const patch of presets) applyFormatPatchToRange(range, patch)
+    } finally {
+      undoBatch.settle()
+    }
     ctx.setMessage(t('appCellStyleApplied'))
     return
   }
@@ -1430,13 +1435,18 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
           void ctx.runOps(ops, t('appAppliedToSelection'))
           return
         }
-        if (argument === 'unmerge') {
-          range.breakApart()
-        } else if (argument === 'across') {
-          range.mergeAcross()
-        } else {
-          range.merge()
-          if (argument === 'center') range.setHorizontalAlignment('center')
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          if (argument === 'unmerge') {
+            range.breakApart()
+          } else if (argument === 'across') {
+            range.mergeAcross()
+          } else {
+            range.merge()
+            if (argument === 'center') range.setHorizontalAlignment('center')
+          }
+        } finally {
+          undoBatch.settle()
         }
         break
       }

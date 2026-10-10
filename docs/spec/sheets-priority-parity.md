@@ -41,6 +41,32 @@ Acceptance criteria:
 - Merge and Center, Merge Across, Merge Cells, and Unmerge use actual workbook
   merges, preserve their documented alignment, persist ranges, and undo in one
   step.
+- Style presets and Merge and Center preserve existing formulas through Undo,
+  Redo, recalculation, and save/reopen.
 
 The Total style retains the existing single top-border approximation recorded
 in the parity inventory; these tests do not claim a double-bottom border.
+
+Evidence: the initial 40 cases produced 21 failures and 19 passes against the
+unchanged actions, both on the original branch and again when ported onto the
+current tree. Two additional formula-preservation cases failed on Redo. The
+completed suite has 42 passing real-workbook cases.
+
+The fixes run through `beginUndoBatch(runtime, { userAction: true })`
+(`op-executor.ts`). A user-action batch keeps command groups in reverse order for
+Undo, preserves each group's internal mutation order, and retains forward order
+for Redo. Subtotal writes its formula and bold style together. Style-only history
+payloads of a user-action batch replay through the existing cell mutation with
+formula interpretation suppressed (`style-replay-undo.ts`); the mutation still
+reaches the journal listener, and undo carried across Save registers the replay
+mutation before installing that history. Outline records the metadata and
+structural journal changes in the same history entry as its native visibility
+change.
+
+User-action batches are opt-in and stay outside the AI undo cell budget, so a
+large user action keeps its Undo as its separate commands did. AI plans and the
+shared agent keep the default batch: the agent orders its own native inverse
+groups (`recordNativeHistoryGroup` in `ai/shared-agent-host.ts`), and a second
+reordering would scramble them. The four merge cases here exercise the native
+facade branch; the imported-file DSL route and complete App journal/save
+lifecycle require their own integration validation.

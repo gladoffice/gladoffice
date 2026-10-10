@@ -61,6 +61,7 @@ import {
   type StreamedRefSheet,
 } from './plan-operations'
 import { aiBulkUndoGate, journalSuppression } from './univer-state'
+import { preserveStyleReplay } from './style-replay-undo'
 import type {
   ActiveWorkbook,
   LazyWorkbookState,
@@ -288,8 +289,9 @@ export async function precheckStructuralDeletes(
  *
  * `userAction` is for ribbon and dialog actions that issue several native
  * commands (Goal Seek, Subtotal, Outline, Cell Styles, Merge). It makes Undo
- * run newer commands first and leaves the AI undo cell budget out of it, so
- * the user's own action stays undoable exactly as its separate commands were.
+ * run newer commands first, keeps formulas under style-only history intact on
+ * Undo/Redo (`style-replay-undo.ts`), and leaves the AI undo cell budget out
+ * of it, so the user's own action stays undoable as its separate commands were.
  * The AI paths keep the default: the shared agent orders its own native
  * inverse groups inside the batch (`recordNativeHistoryGroup`), so a second
  * reordering here would scramble them.
@@ -334,6 +336,13 @@ export function beginUndoBatch(
       settled = true
       try {
         subscription?.unsubscribe()
+        // `entry` is only tracked for user actions: their style-only history
+        // replays without clearing the formulas underneath.
+        const top = service?.pitchTopUndoElement()
+        if (top && top === entry) {
+          preserveStyleReplay(runtime, top.undoMutations)
+          preserveStyleReplay(runtime, top.redoMutations)
+        }
       } finally {
         try {
           undoBatching?.dispose()

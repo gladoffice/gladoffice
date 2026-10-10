@@ -200,3 +200,22 @@ describe('Merge workbook parity', () => {
     },
   )
 })
+
+describe('Formatting history preserves formulas', () => {
+  it.each(['cell-style:good', 'merge:center'])(
+    '%s retains formula contents after Undo and Redo',
+    async (command) => {
+      const b = boot({ 0: { 0: { f: '=1+2' } } }, true)
+      await vi.waitFor(() => expect(b.sheet.getRange('A1').getValue()).toBe(3))
+      b.select('A1:B1')
+      handleRibbonCommand(b.ribbon, command)
+      expect(b.sheet.getRange('A1').getFormula()).toBe('=1+2')
+      await b.univerAPI.undo()
+      expect(b.sheet.getRange('A1').getFormula()).toBe('=1+2')
+      await b.univerAPI.redo()
+      expect(b.sheet.getRange('A1').getFormula()).toBe('=1+2')
+      await vi.waitFor(() => expect(b.sheet.getRange('A1').getValue()).toBe(3))
+      expect((await b.save()).cells.A1?.formula).toBe('=1+2')
+    },
+  )
+})
