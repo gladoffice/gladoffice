@@ -6,12 +6,14 @@
 import {
   cropGeometry,
   effectsOf,
+  sectionRanges,
   mediaExtension,
   withPageNumber,
   resolveStyle,
   textParagraphs,
   type ArtboardDocument,
   type BackgroundImage,
+  type Effects,
   type CanvasElement,
   type ElementAnimation,
   type ElementLink,
@@ -42,6 +44,8 @@ import {
   setElementTextBodyProps,
   setShapeCustomGeometry,
   setSlideAnimations,
+  setSections,
+  setSlideAdvanceTime,
   setSlideBackground,
   setSlideBackgroundImage,
   setSlideHidden,
@@ -61,6 +65,7 @@ import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
+import { writeComments } from './comments'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
 /** Image bytes for a `src`; null leaves the picture out (and names it in the notice). */
@@ -187,6 +192,36 @@ const PRESETS: Record<
   pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
 }
 
+/** PowerPoint's glow, reflection and soft edges for a written shape or picture */
+function addEffects(slide: Slide, id: string, el: Effects): void {
+  const parts: string[] = []
+  if (el.glow) {
+    const c = hexColor(el.glow.color)
+    if (c) {
+      const alpha = c.length === 9 ? Math.round((parseInt(c.slice(7), 16) / 255) * 100000) : 100000
+      parts.push(
+        `<a:glow rad="${emu(el.glow.size)}"><a:srgbClr val="${c.slice(1, 7)}">${alpha < 100000 ? `<a:alpha val="${alpha}"/>` : ''}</a:srgbClr></a:glow>`,
+      )
+    }
+  }
+  if (el.reflection) {
+    const r = el.reflection
+    parts.push(
+      `<a:reflection blurRad="6350" stA="${Math.round((1 - r.transparency) * 100000)}" endA="300" endPos="${Math.round(r.size * 100000)}" dist="${emu(r.distance)}" dir="5400000" sy="-100000" algn="bl" rotWithShape="0"/>`,
+    )
+  }
+  if (el.softEdge) parts.push(`<a:softEdge rad="${emu(el.softEdge)}"/>`)
+  if (!parts.length) return
+  const live = slide.elements.find((e) => e.id === id)
+  if (!live) return
+  const xml = live.anchor.originalXml
+  live.anchor.originalXml = /<a:effectLst\/>/.test(xml)
+    ? xml.replace(/<a:effectLst\/>/, `<a:effectLst>${parts.join('')}</a:effectLst>`)
+    : xml.includes('<a:effectLst>')
+      ? xml.replace('</a:effectLst>', `${parts.join('')}</a:effectLst>`)
+      : xml.replace('</p:spPr>', `<a:effectLst>${parts.join('')}</a:effectLst></p:spPr>`)
+}
+
 function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
   // a shape with its own path is always a freeform
   const preset = el.path ? undefined : PRESETS[el.shapeId]
@@ -215,6 +250,7 @@ function shape(opened: OpenedPptx, slide: Slide, el: ShapeElement): void {
     added.dirtyStroke = true
   }
   rotate(added, el.rotation)
+  addEffects(slide, added.id, el)
   if (typeof el.fill !== 'string') {
     const patch = gradient(el.fill)
     if (patch) setElementFill(opened, slide, added.id, patch)
@@ -372,6 +408,14 @@ function timing(
 /** PowerPoint's three transition speeds, nearest to the duration */
 const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
 
+/** a list marker's own colour and size (% of the text) */
+const markerLook = (el: TextElement) => ({
+  ...(el.bulletColor && hexColor(el.bulletColor)
+    ? { color: hexColor(el.bulletColor)!.slice(0, 7) }
+    : {}),
+  ...(el.bulletSize && el.bulletSize !== 100 ? { sizePct: el.bulletSize } : {}),
+})
+
 /** Every run written in full: the blank master has no text styles to inherit. */
 export function paragraphs(
   el: TextElement,
@@ -389,8 +433,19 @@ export function paragraphs(
         }
       : {}),
     lineHeight: Math.round((el.lineHeight / 1.2) * 100),
-    ...(el.listStyle === 'bullet' ? { bullet: { type: 'char' as const, char: '•' } } : {}),
-    ...(el.listStyle === 'number' ? { bullet: { type: 'number' as const } } : {}),
+    ...(el.listStyle === 'bullet'
+      ? { bullet: { type: 'char' as const, char: el.bulletChar ?? '•', ...markerLook(el) } }
+      : {}),
+    ...(el.listStyle === 'number'
+      ? {
+          bullet: {
+            type: 'number' as const,
+            numType: el.numberStyle ?? 'arabicPeriod',
+            ...(el.numberStart && el.numberStart > 1 ? { startAt: el.numberStart } : {}),
+            ...markerLook(el),
+          },
+        }
+      : {}),
     runs: paragraph.runs.map((run): TextRun => {
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
@@ -418,12 +473,16 @@ export function paragraphs(
 
 function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[]): void {
   const slide = opened.deck.slides[index]!
-  // a slide number box is PowerPoint's slide number field, its cached text the number
-  const number = String(index + 1)
+  // a slide number or date box is PowerPoint's field, its cached text the number or date
+  const shown = withPageNumber(el, index + 1)
   const written = el.field
-    ? paragraphs(withPageNumber(el, index + 1)).map((p) => ({
+    ? paragraphs(shown).map((p) => ({
         ...p,
-        runs: p.runs.map((r) => ({ ...r, text: number, field: 'slidenum' })),
+        runs: p.runs.map((r) => ({
+          ...r,
+          text: shown.text,
+          field: el.field === 'date' ? 'datetime1' : 'slidenum',
+        })),
       }))
     : paragraphs(el, (href) => {
         if (!href.startsWith('page:')) return href
@@ -486,6 +545,7 @@ async function picture(opened: OpenedPptx, slide: Slide, el: ImageElement, load:
     added.dirtyTransform = true
   }
   rotate(added, el.rotation)
+  addEffects(slide, added.id, el)
   return true
 }
 
@@ -653,8 +713,20 @@ export async function exportPptx(
     const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
     if (animated.length) writeTiming(opened, index, animated, notice)
     if (page.transition) writeTransition(opened, index, page.transition)
+    if (page.advanceAfter !== undefined)
+      setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
     if (page.notes) setSlideNotes(opened, index, page.notes)
+    if (page.comments) writeComments(opened, index, page.comments)
   }
+  writeSections(opened, doc)
   return { bytes: await savePptx(opened), notice }
+}
+
+/** the deck's sections as PowerPoint's (p14:sectionLst) */
+export function writeSections(opened: OpenedPptx, doc: ArtboardDocument): void {
+  setSections(
+    opened,
+    sectionRanges(doc).map((r) => ({ id: '', name: r.section.name, slideIndices: r.pages })),
+  )
 }

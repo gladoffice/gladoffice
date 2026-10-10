@@ -25,6 +25,11 @@ import { copiedSlides, copySlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
 import { mastersOf, propagateMasters } from '../masters/masters'
+import {
+  addSection as addSectionTo,
+  moveSection as moveSectionIn,
+  removeSection as removeSectionFrom,
+} from '../sections/sections'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
@@ -32,7 +37,8 @@ export const FIT_MARGIN = 56
 
 export type AlignOp = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
 export type ReorderOp = 'front' | 'back' | 'forward' | 'backward'
-export type PanelId = 'templates' | 'elements' | 'text' | 'uploads' | 'animate' | 'layers'
+export type PanelId =
+  'templates' | 'elements' | 'text' | 'uploads' | 'animate' | 'layers' | 'comments'
 
 interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
@@ -639,7 +645,49 @@ class EditorStore {
 
   setPageIndex(i: number) {
     this.pageIndex = clamp(i, 0, this.doc.pages.length - 1)
+    this.pageRange = []
     this.select([])
+  }
+
+  /**
+   * Slides chosen together in the rail (Shift- and Ctrl/⌘-click, Ctrl/⌘+A), by page id;
+   * empty when only the current slide is chosen.
+   */
+  pageRange = $state.raw<string[]>([])
+
+  /** the chosen slides' indexes in order: the range, else the current slide */
+  get chosenPages(): number[] {
+    const ids = new Set(this.pageRange)
+    const picked = this.doc.pages.flatMap((p, i) => (ids.has(p.id) ? [i] : []))
+    return picked.length ? picked : [this.pageIndex]
+  }
+
+  /** choose slides in the rail: Shift extends from the current one, Ctrl/⌘ toggles one */
+  choosePage(i: number, how: 'only' | 'extend' | 'toggle' = 'only') {
+    const pages = this.doc.pages
+    if (how === 'only' || !pages[i]) return this.setPageIndex(i)
+    if (how === 'extend') {
+      const [a, b] = [Math.min(this.pageIndex, i), Math.max(this.pageIndex, i)]
+      const anchor = this.pageIndex
+      this.pageRange = pages.slice(a, b + 1).map((p) => p.id)
+      // the slide clicked is shown; the range keeps its anchor
+      this.pageIndex = i
+      if (!this.pageRange.length) this.pageIndex = anchor
+    } else {
+      const now = new Set(this.chosenPages.map((k) => pages[k]!.id))
+      const id = pages[i]!.id
+      if (now.has(id) && now.size > 1) now.delete(id)
+      else now.add(id)
+      this.pageRange = pages.filter((p) => now.has(p.id)).map((p) => p.id)
+      if (now.has(id)) this.pageIndex = i
+      else this.pageIndex = pages.findIndex((p) => now.has(p.id))
+    }
+    this.select([])
+  }
+
+  /** Ctrl/⌘+A in the rail: every slide */
+  chooseAllPages() {
+    this.pageRange = this.doc.pages.map((p) => p.id)
   }
 
   /** add a page after `afterIndex`; a deck's new slide takes a layout's placeholders */
@@ -666,6 +714,85 @@ class EditorStore {
     this.#mutate((d) => applyLayout(d.pages[at]!, layout))
   }
 
+  // ───────────────────────── comments
+
+  /** post a comment on the current page (at the selection's corner, else staggered) */
+  addComment(author: string, text: string) {
+    const sel = this.selectedElements[0]
+    const n = this.page?.comments?.length ?? 0
+    const at = sel
+      ? { x: sel.x + sel.width, y: sel.y }
+      : { x: 20 + (n % 8) * 24, y: 20 + (n % 8) * 24 }
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]!
+      page.comments = [
+        ...(page.comments ?? []),
+        { id: uid(), author, text, at: new Date().toISOString(), ...at },
+      ]
+    })
+  }
+  deleteComment(id: string) {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]!
+      const rest = (page.comments ?? []).filter((c) => c.id !== id)
+      if (rest.length) page.comments = rest
+      else delete page.comments
+    })
+  }
+
+  // ───────────────────────── sections
+
+  /** Add Section before the current slide; returns its id */
+  addSection(name: string): string {
+    let id = ''
+    this.#mutate((d) => (id = addSectionTo(d, this.pageIndex, name).id))
+    return id
+  }
+  renameSection(id: string, name: string) {
+    this.#mutate((d) => {
+      const s = d.sections?.find((x) => x.id === id)
+      if (s && name.trim()) s.name = name.trim()
+    })
+  }
+  removeSection(id: string, withSlides = false) {
+    this.#mutate((d) => removeSectionFrom(d, id, withSlides))
+    this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
+    this.pageRange = []
+  }
+  removeAllSections() {
+    this.#mutate((d) => {
+      delete d.sections
+    })
+  }
+  moveSection(id: string, by: -1 | 1) {
+    const current = this.page?.id
+    this.#mutate((d) => moveSectionIn(d, id, by))
+    this.pageIndex = Math.max(
+      0,
+      this.doc.pages.findIndex((p) => p.id === current),
+    )
+  }
+  /** fold or unfold one section (`id`) or every section in the rail */
+  collapseSections(collapsed: boolean, id?: string) {
+    this.#mutate(
+      (d) => {
+        for (const s of d.sections ?? [])
+          if (!id || s.id === id) s.collapsed = collapsed || undefined
+      },
+      { noHistory: true },
+    )
+  }
+
+  /** Rehearse Timings kept: each page's time (ms), by page id; one undo step */
+  setPageTimings(times: Map<string, number>) {
+    this.#mutate((d) => {
+      for (const page of d.pages) {
+        const ms = times.get(page.id)
+        if (ms !== undefined) page.advanceAfter = ms
+      }
+    })
+  }
+
   /** Reset Slide: the placeholders of slide `i` back to its layout's */
   resetSlide(i = this.pageIndex) {
     const page = this.doc.pages[i]
@@ -675,10 +802,46 @@ class EditorStore {
     return true
   }
 
-  /** Copy slide `i` (PowerPoint's slide-rail Copy) */
-  copyPage(i = this.pageIndex) {
-    const page = this.doc.pages[i]
-    if (page) copySlides({ pages: [page], width: this.doc.width, height: this.doc.height })
+  /** Copy slide `i`, or the chosen slides (PowerPoint's slide-rail Copy) */
+  copyPage(i?: number) {
+    const pages = (i === undefined ? this.chosenPages : [i]).map((k) => this.doc.pages[k]!)
+    if (pages.length) copySlides({ pages, width: this.doc.width, height: this.doc.height })
+  }
+
+  /** delete the chosen slides (one undo step); the deck keeps at least one */
+  deletePages(indexes = this.chosenPages) {
+    const gone = new Set(indexes.map((k) => this.doc.pages[k]?.id))
+    if (gone.size >= this.doc.pages.length) return
+    this.#mutate((d) => {
+      d.pages = d.pages.filter((p) => !gone.has(p.id))
+    })
+    this.pageIndex = clamp(Math.min(...indexes), 0, this.doc.pages.length - 1)
+    this.pageRange = []
+    this.selection = []
+  }
+
+  /** Duplicate the chosen slides, each right after the last of them */
+  duplicatePages(indexes = this.chosenPages) {
+    const last = Math.max(...indexes)
+    this.#mutate((d) => {
+      const copies = indexes.map((k) => clonePageWithNewIds(d.pages[k]!))
+      d.pages.splice(last + 1, 0, ...copies)
+    })
+    this.pageIndex = last + 1
+    this.pageRange = []
+    this.selection = []
+  }
+
+  /** Hide or show the chosen slides */
+  setPagesHidden(hidden: boolean, indexes = this.chosenPages) {
+    this.#mutate((d) => {
+      for (const k of indexes) {
+        const page = d.pages[k]
+        if (!page) continue
+        if (hidden) page.hidden = true
+        else delete page.hidden
+      }
+    })
   }
 
   /** Paste copied slides after `i`, scaled from their deck's size (Keep Source Formatting) */

@@ -877,4 +877,61 @@ export default {
   'Line down': '直線 (下)',
   'Diagonal down right': '斜め (右下)',
   Zigzag: 'ジグザグ',
+  // ── slide timings
+  'Advance after (seconds)': '次の時間経過後に切り替え (秒)',
+  'Rehearse timings': 'リハーサル',
+  'Keep the new slide timings?': '新しいスライドのタイミングを保持しますか?',
+  Keep: '保持',
+  "Don't keep": '保持しない',
+  // ── header and footer
+  'Header & Footer': 'ヘッダーとフッター',
+  'Header & Footer…': 'ヘッダーとフッター…',
+  'Date and time': '日付と時刻',
+  'Update automatically': '自動更新',
+  Fixed: '固定',
+  Footer: 'フッター',
+  "Don't show on title slide": 'タイトルスライドには表示しない',
+  'Apply to All': 'すべてに適用',
+  // ── views
+  'Outline view': 'アウトライン表示',
+  'Reading View': '閲覧表示',
+  'Untitled slide': 'タイトルなしのスライド',
+  // ── ruler and gridlines
+  'Show ruler': 'ルーラーを表示',
+  'Hide ruler': 'ルーラーを非表示',
+  'Show gridlines': '目盛線を表示',
+  'Hide gridlines': '目盛線を非表示',
+  // ── effects
+  Distance: '距離',
+  Glow: '光彩',
+  'Soft edges': 'ぼかし',
+  Reflection: '反射',
+
+  // ── slide selection
+  'Slides deleted': 'スライドを削除しました',
+  // ── bullets and numbering
+  'Bullets and numbering': '箇条書きと段落番号',
+  'Start at': '開始番号',
+  // ── sections
+  'Add section': 'セクションの追加',
+  'Untitled section': '名前のないセクション',
+  'Section name': 'セクション名',
+  'Rename section': 'セクション名の変更',
+  'Remove section': 'セクションの削除',
+  'Remove section and slides': 'セクションとスライドの削除',
+  'Remove all sections': 'すべてのセクションの削除',
+  'Move section up': 'セクションを上へ移動',
+  'Move section down': 'セクションを下へ移動',
+  'Collapse all': 'すべて折りたたみ',
+  'Expand all': 'すべて展開',
+  'Collapse section': 'セクションを折りたたむ',
+  'Expand section': 'セクションを展開',
+  // Comments
+  Comments: 'コメント',
+  'New comment': '新しいコメント',
+  'No comments on this slide.': 'このスライドにコメントはありません。',
+  'Delete comment': 'コメントを削除',
+  'Your name': 'あなたの名前',
+  'Start a conversation': '会話を開始',
+  Post: '投稿',
 } satisfies Record<MessageKey, string>

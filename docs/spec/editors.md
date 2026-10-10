@@ -588,10 +588,42 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
   pastes into another deck, scaled to that deck's size with new ids (Keep Source
   Formatting); Paste as picture puts the slide's image on the current slide.
+- **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
+  extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
+  chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
+  chosen slide, one undo step each. The deck always keeps one slide.
+- **Sections:** `ArtboardDocument.sections` (`id`, `name`, `start` the first slide's page
+  id, `collapsed`); a section runs to the next one's start, and once a deck has sections
+  the first starts at slide 1. The rail shows each section's header (click to collapse or
+  expand, double-click to rename) and its menu: Add Section (before the current slide),
+  Rename, Remove Section (its slides join the one before), Remove Section and Slides,
+  Remove All Sections, Move Section Up and Down, Collapse All and Expand All. PowerPoint's
+  `p14:sectionLst` imports and exports as these.
 - **Slide Sorter:** the status bar switches the canvas to a grid of every slide; drag to
   reorder, double-click or Enter to edit one; hidden slides are dimmed and marked.
+- **Outline view:** the status bar lists every slide's title and text in place of the
+  canvas; a click opens that slide. **Reading View** plays the show in the window (not
+  full screen), with the same buttons and keys.
+- **Ruler and Gridlines:** from the slide background's menu: rulers in inches (zero at
+  the slide's centre) along the top and the left, and a half-inch grid over the slide;
+  neither prints nor exports.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`.
+
+### Bullets and numbering (new Slides P3)
+
+- **Model (schema 3, per text box):** `bulletChar` (the symbol, default •), `bulletColor`,
+  `bulletSize` (% of the text, 25–400), `numberStyle` (`arabicPeriod` 1., `arabicParenR`
+  1), `alphaLcPeriod` a., `alphaUcPeriod` A., `alphaLcParenR` a), `romanLcPeriod` i.,
+  `romanUcPeriod` I.) and `numberStart`.
+- **Toolbar:** the list buttons' menu (PowerPoint's Bullets and Numbering gallery): eight
+  symbols, seven numbering styles, Start at, colour and size.
+- **Drawing:** the marker column shows the symbol or the number in its style, colour and
+  size; blank lines take no number. The SVG export writes the same markers.
+- **PowerPoint:** `buChar`, `buAutoNum type startAt`, `buClr`, `buSzPct` import and export
+  as these (picture bullets import as •, approx).
+- **Acceptance:** `list markers follow the numbering style and start`, `bullets and
+numbering round-trip through PowerPoint`.
 
 ### Text direction and columns (new Slides P3)
 
@@ -617,6 +649,25 @@ slides`.
   `<a:rPr><a:highlight>` imports and exports as it.
 - **Acceptance:** `a highlighted run round-trips as <a:highlight>`.
 
+### Comments (new Slides P3)
+
+- **Model (schema 3):** `Page.comments` — `id`, `author`, `text`, `at` (ISO time), `x`
+  and `y` (page px, where its badge sits). Which comment of the file each one is
+  (PowerPoint's author id and index) stays in the import's source map, not the document.
+- **Comments pane** (a panel tab, with the slide's count): the slide's comments, oldest
+  first, with author and time; a box to post a new one (Ctrl/⌘+Enter or Post), and
+  Delete on each. The author name is asked once and kept in this browser. New Comment in
+  the element and slide menus opens the pane with the box focused; a comment made with an
+  element selected sits at the element's corner.
+- **Canvas:** a small badge per comment at its place, on the canvas only (thumbnails,
+  the show, print and exports leave them out); clicking it opens the pane.
+- **PowerPoint:** classic comments (`ppt/comments/commentN.xml` and
+  `ppt/commentAuthors.xml`) import and export; saving onto the original adds new comments
+  and deletes removed ones, and leaves the others as they are. A comment's position
+  (`p:pos`, 1/576 inch) maps to page px both ways.
+- **Acceptance:** `comments round-trip through PowerPoint`, `a comment is posted and
+deleted in the pane` (E2E).
+
 ### Find and Replace (new Slides P3)
 
 - **Ctrl/⌘+F** opens Find, **Ctrl/⌘+H** Find and Replace (PowerPoint's keys): a bar over
@@ -641,6 +692,48 @@ the slides` (E2E).
   selection. Paste reads the clipboard; where the browser refuses, a toast names the
   paste key.
 - **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E).
+
+### Shape and picture effects (new Slides P3)
+
+- **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`
+  (px) and `reflection` (`size` 0–1 of the height, `distance` px, `transparency` 0–1),
+  beside the existing `shadow`.
+- **The Effects popover** (shape and picture toolbars) switches each on and sets it:
+  Glow (colour, size), Soft Edges (width), Reflection (size, distance, transparency).
+- **Drawing:** glow is a coloured drop shadow around the element, soft edges a feathered
+  mask, reflection a mirrored copy below the element that fades out. The canvas, the
+  show, thumbnails, print and HTML draw them; the SVG export leaves them out (approx).
+- **PowerPoint:** `<a:glow>`, `<a:softEdge>` and `<a:reflection>` in the shape's
+  `effectLst` import and export as these.
+- **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`.
+
+### Header and Footer (new Slides P3)
+
+- **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
+  (today, in the reader's format) or fixed (text as typed); Slide number; Footer (text);
+  Don't show on title slide. **Apply** sets the current slide, **Apply to All** every
+  slide; a box switched off is removed.
+- **Model:** the three boxes are text elements with `footer` (date, text, number) at
+  PowerPoint's bottom row (date left, footer centre, number right). An updating date is
+  `field: 'date'` (schema 3), drawn as today's date wherever the slide shows.
+- **PowerPoint:** an updating date writes `<a:fld type="datetime1">`; datetime fields
+  import as `field: 'date'`.
+- **Acceptance:** `header and footer boxes go on every slide but the title`, `a date field
+round-trips through PowerPoint`.
+
+### Slide timings (new Slides P3)
+
+- **Model:** `Page.advanceAfter` (ms): PowerPoint's Advance Slide › After. The Animate
+  panel's transition section sets it (empty: on click only).
+- **The show:** a slide with a time moves on by itself once its own animations have
+  played and the time has passed (to its next click build, else the next slide); a click
+  or a key still moves on at once.
+- **Rehearse Timings:** the Animate panel starts a show with a timer in the corner; each
+  slide's time is how long it stayed; at the end "Keep the new slide timings?" saves
+  them on every slide shown (one undo step).
+- **PowerPoint:** `<p:transition advTm>` imports and exports as `advanceAfter`.
+- **Acceptance:** `slide timings round-trip through PowerPoint`, `a timed slide advances
+on its own`.
 
 ### Motion paths (new Slides P3)
 

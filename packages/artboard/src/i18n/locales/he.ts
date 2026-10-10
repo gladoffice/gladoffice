@@ -873,4 +873,61 @@ export default {
   'Line down': 'קו למטה',
   'Diagonal down right': 'אלכסון למטה ימינה',
   Zigzag: 'זיגזג',
+  // ── slide timings
+  'Advance after (seconds)': 'קדם לאחר (שניות)',
+  'Rehearse timings': 'תרגול תזמונים',
+  'Keep the new slide timings?': 'האם לשמור את תזמוני השקופיות החדשים?',
+  Keep: 'שמור',
+  "Don't keep": 'אל תשמור',
+  // ── header and footer
+  'Header & Footer': 'כותרת עליונה ותחתונה',
+  'Header & Footer…': 'כותרת עליונה ותחתונה…',
+  'Date and time': 'תאריך ושעה',
+  'Update automatically': 'עדכן אוטומטית',
+  Fixed: 'קבוע',
+  Footer: 'כותרת תחתונה',
+  "Don't show on title slide": 'אל תציג בשקופית כותרת',
+  'Apply to All': 'החל על הכול',
+  // ── views
+  'Outline view': 'תצוגת מתאר',
+  'Reading View': 'תצוגת קריאה',
+  'Untitled slide': 'שקופית ללא כותרת',
+  // ── ruler and gridlines
+  'Show ruler': 'הצגת סרגל',
+  'Hide ruler': 'הסתרת סרגל',
+  'Show gridlines': 'הצגת קווי רשת',
+  'Hide gridlines': 'הסתרת קווי רשת',
+  // ── effects
+  Distance: 'מרחק',
+  Glow: 'זוהר',
+  'Soft edges': 'קצוות רכים',
+  Reflection: 'השתקפות',
+
+  // ── slide selection
+  'Slides deleted': 'השקופיות נמחקו',
+  // ── bullets and numbering
+  'Bullets and numbering': 'תבליטים ומספור',
+  'Start at': 'התחל ב-',
+  // ── sections
+  'Add section': 'הוספת מקטע',
+  'Untitled section': 'מקטע ללא כותרת',
+  'Section name': 'שם המקטע',
+  'Rename section': 'שינוי שם מקטע',
+  'Remove section': 'הסרת מקטע',
+  'Remove section and slides': 'הסרת מקטע ושקופיות',
+  'Remove all sections': 'הסרת כל המקטעים',
+  'Move section up': 'הזזת מקטע למעלה',
+  'Move section down': 'הזזת מקטע למטה',
+  'Collapse all': 'כיווץ הכול',
+  'Expand all': 'הרחבת הכול',
+  'Collapse section': 'כיווץ מקטע',
+  'Expand section': 'הרחבת מקטע',
+  // Comments
+  Comments: 'הערות',
+  'New comment': 'הערה חדשה',
+  'No comments on this slide.': 'אין הערות בשקופית זו.',
+  'Delete comment': 'מחיקת הערה',
+  'Your name': 'השם שלך',
+  'Start a conversation': 'התחלת שיחה',
+  Post: 'פרסום',
 } satisfies Record<MessageKey, string>

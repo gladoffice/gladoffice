@@ -876,4 +876,61 @@ export default {
   'Line down': 'Přímka dolů',
   'Diagonal down right': 'Úhlopříčka vpravo dolů',
   Zigzag: 'Cikcak',
+  // ── slide timings
+  'Advance after (seconds)': 'Přejít po (sekundách)',
+  'Rehearse timings': 'Zkouška časování',
+  'Keep the new slide timings?': 'Zachovat nové časování snímků?',
+  Keep: 'Zachovat',
+  "Don't keep": 'Nezachovávat',
+  // ── header and footer
+  'Header & Footer': 'Záhlaví a zápatí',
+  'Header & Footer…': 'Záhlaví a zápatí…',
+  'Date and time': 'Datum a čas',
+  'Update automatically': 'Aktualizovat automaticky',
+  Fixed: 'Pevné',
+  Footer: 'Zápatí',
+  "Don't show on title slide": 'Nezobrazovat na úvodním snímku',
+  'Apply to All': 'Použít u všech',
+  // ── views
+  'Outline view': 'Zobrazení osnovy',
+  'Reading View': 'Zobrazení pro čtení',
+  'Untitled slide': 'Snímek bez názvu',
+  // ── ruler and gridlines
+  'Show ruler': 'Zobrazit pravítko',
+  'Hide ruler': 'Skrýt pravítko',
+  'Show gridlines': 'Zobrazit mřížku',
+  'Hide gridlines': 'Skrýt mřížku',
+  // ── effects
+  Distance: 'Vzdálenost',
+  Glow: 'Záře',
+  'Soft edges': 'Měkké okraje',
+  Reflection: 'Odraz',
+
+  // ── slide selection
+  'Slides deleted': 'Snímky odstraněny',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Odrážky a číslování',
+  'Start at': 'Začít od',
+  // ── sections
+  'Add section': 'Přidat oddíl',
+  'Untitled section': 'Oddíl bez názvu',
+  'Section name': 'Název oddílu',
+  'Rename section': 'Přejmenovat oddíl',
+  'Remove section': 'Odebrat oddíl',
+  'Remove section and slides': 'Odebrat oddíl a snímky',
+  'Remove all sections': 'Odebrat všechny oddíly',
+  'Move section up': 'Přesunout oddíl nahoru',
+  'Move section down': 'Přesunout oddíl dolů',
+  'Collapse all': 'Sbalit vše',
+  'Expand all': 'Rozbalit vše',
+  'Collapse section': 'Sbalit oddíl',
+  'Expand section': 'Rozbalit oddíl',
+  // Comments
+  Comments: 'Komentáře',
+  'New comment': 'Nový komentář',
+  'No comments on this slide.': 'Na tomto snímku nejsou žádné komentáře.',
+  'Delete comment': 'Odstranit komentář',
+  'Your name': 'Vaše jméno',
+  'Start a conversation': 'Zahájit konverzaci',
+  Post: 'Odeslat',
 } satisfies Record<MessageKey, string>

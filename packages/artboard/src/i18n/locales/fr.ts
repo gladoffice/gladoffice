@@ -879,4 +879,61 @@ export default {
   'Line down': 'Ligne vers le bas',
   'Diagonal down right': 'Diagonale vers le bas à droite',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Avancer après (secondes)',
+  'Rehearse timings': 'Vérifier le minutage',
+  'Keep the new slide timings?': 'Conserver le nouveau minutage des diapositives ?',
+  Keep: 'Conserver',
+  "Don't keep": 'Ne pas conserver',
+  // ── header and footer
+  'Header & Footer': 'En-tête et pied de page',
+  'Header & Footer…': 'En-tête et pied de page…',
+  'Date and time': 'Date et heure',
+  'Update automatically': 'Mise à jour automatique',
+  Fixed: 'Fixe',
+  Footer: 'Pied de page',
+  "Don't show on title slide": 'Ne pas afficher sur la diapositive de titre',
+  'Apply to All': 'Appliquer partout',
+  // ── views
+  'Outline view': 'Mode Plan',
+  'Reading View': 'Mode Lecture',
+  'Untitled slide': 'Diapositive sans titre',
+  // ── ruler and gridlines
+  'Show ruler': 'Afficher la règle',
+  'Hide ruler': 'Masquer la règle',
+  'Show gridlines': 'Afficher le quadrillage',
+  'Hide gridlines': 'Masquer le quadrillage',
+  // ── effects
+  Distance: 'Distance',
+  Glow: 'Lueur',
+  'Soft edges': 'Bords progressifs',
+  Reflection: 'Réflexion',
+
+  // ── slide selection
+  'Slides deleted': 'Diapositives supprimées',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Puces et numérotation',
+  'Start at': 'Commencer à',
+  // ── sections
+  'Add section': 'Ajouter une section',
+  'Untitled section': 'Section sans titre',
+  'Section name': 'Nom de la section',
+  'Rename section': 'Renommer la section',
+  'Remove section': 'Supprimer la section',
+  'Remove section and slides': 'Supprimer la section et les diapositives',
+  'Remove all sections': 'Supprimer toutes les sections',
+  'Move section up': 'Déplacer la section vers le haut',
+  'Move section down': 'Déplacer la section vers le bas',
+  'Collapse all': 'Réduire tout',
+  'Expand all': 'Développer tout',
+  'Collapse section': 'Réduire la section',
+  'Expand section': 'Développer la section',
+  // Comments
+  Comments: 'Commentaires',
+  'New comment': 'Nouveau commentaire',
+  'No comments on this slide.': 'Aucun commentaire sur cette diapositive.',
+  'Delete comment': 'Supprimer le commentaire',
+  'Your name': 'Votre nom',
+  'Start a conversation': 'Démarrer une conversation',
+  Post: 'Publier',
 } satisfies Record<MessageKey, string>

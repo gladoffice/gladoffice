@@ -160,4 +160,18 @@ describe('persistent storage', () => {
     // Browsers without the API are fine.
     await expect(persistentStorageRequest(undefined)()).resolves.toBeUndefined()
   })
+
+  it('waits while a slide show is full screen (Firefox would leave full screen)', async () => {
+    const persist = vi.fn(async () => true)
+    let fullScreen = true
+    const ask = persistentStorageRequest(
+      { persisted: async () => false, persist },
+      () => fullScreen,
+    )
+    await ask()
+    expect(persist).not.toHaveBeenCalled()
+    fullScreen = false
+    await ask()
+    expect(persist).toHaveBeenCalledTimes(1)
+  })
 })

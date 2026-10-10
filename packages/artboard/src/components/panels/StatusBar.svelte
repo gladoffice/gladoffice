@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { GalleryHorizontal, Keyboard, LayoutGrid, Minus, PanelsTopLeft, Plus } from 'lucide'
+  import {
+    BookOpen,
+    GalleryHorizontal,
+    Keyboard,
+    LayoutGrid,
+    ListTree,
+    Minus,
+    PanelsTopLeft,
+    Plus,
+  } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -49,9 +58,33 @@
         >
       </IconBtn>
       <IconBtn
+        label={ui.outline ? t('Normal') : t('Outline view')}
+        active={ui.outline}
+        onclick={() => {
+          ui.sorter = false
+          ui.outline = !ui.outline
+        }}
+        class="h-7 w-7"
+      >
+        <span data-outline-toggle class="contents"><Icon icon={ListTree} size={14} /></span>
+      </IconBtn>
+      <IconBtn
+        label={t('Reading View')}
+        onclick={() => {
+          ui.reading = true
+          ui.presenting = true
+        }}
+        class="h-7 w-7"
+      >
+        <span data-reading-view class="contents"><Icon icon={BookOpen} size={14} /></span>
+      </IconBtn>
+      <IconBtn
         label={ui.sorter ? t('Normal') : t('Slide Sorter')}
         active={ui.sorter}
-        onclick={() => (ui.sorter = !ui.sorter)}
+        onclick={() => {
+          ui.outline = false
+          ui.sorter = !ui.sorter
+        }}
         class="h-7 w-7"
       >
         <Icon icon={LayoutGrid} size={14} />

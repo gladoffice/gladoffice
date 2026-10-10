@@ -4,6 +4,7 @@ import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
 import { shapeGeometry } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
+import { listMarker } from '../text/list'
 import type {
   ArtboardDocument,
   BackgroundImage,
@@ -301,8 +302,8 @@ function simpleLines(el: TextElement): TextLine[] {
     top += lh + (p.spaceAfter ?? 0)
     const line = p.runs.map((r) => r.text).join('')
     let marker = ''
-    if (el.listStyle === 'bullet' && line.trim()) marker = '• '
-    if (el.listStyle === 'number' && line.trim()) marker = `${++item}. `
+    if (el.listStyle === 'bullet' && line.trim()) marker = `${listMarker(el, 1)} `
+    if (el.listStyle === 'number' && line.trim()) marker = `${listMarker(el, ++item)} `
     const y = lineTop + (lh - el.fontSize) / 2 + el.fontSize * 0.8
     if (!el.paragraphs) return { y, segments: [{ x, text: marker + line }] }
     // runs flow one after another from the line's start

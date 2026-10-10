@@ -878,6 +878,62 @@ export const en = {
   'Line down': 'Line down',
   'Diagonal down right': 'Diagonal down right',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Advance after (seconds)',
+  'Rehearse timings': 'Rehearse timings',
+  'Keep the new slide timings?': 'Keep the new slide timings?',
+  Keep: 'Keep',
+  "Don't keep": "Don't keep",
+  // ── header and footer
+  'Header & Footer': 'Header & Footer',
+  'Header & Footer…': 'Header & Footer…',
+  'Date and time': 'Date and time',
+  'Update automatically': 'Update automatically',
+  Fixed: 'Fixed',
+  Footer: 'Footer',
+  "Don't show on title slide": "Don't show on title slide",
+  'Apply to All': 'Apply to All',
+  // ── views
+  'Outline view': 'Outline view',
+  'Reading View': 'Reading View',
+  'Untitled slide': 'Untitled slide',
+  // ── ruler and gridlines
+  'Show ruler': 'Show ruler',
+  'Hide ruler': 'Hide ruler',
+  'Show gridlines': 'Show gridlines',
+  'Hide gridlines': 'Hide gridlines',
+  // ── effects
+  Distance: 'Distance',
+  Glow: 'Glow',
+  'Soft edges': 'Soft edges',
+  Reflection: 'Reflection',
+  // ── slide selection
+  'Slides deleted': 'Slides deleted',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Bullets and numbering',
+  'Start at': 'Start at',
+  // ── sections
+  'Add section': 'Add section',
+  'Untitled section': 'Untitled section',
+  'Section name': 'Section name',
+  'Rename section': 'Rename section',
+  'Remove section': 'Remove section',
+  'Remove section and slides': 'Remove section and slides',
+  'Remove all sections': 'Remove all sections',
+  'Move section up': 'Move section up',
+  'Move section down': 'Move section down',
+  'Collapse all': 'Collapse all',
+  'Expand all': 'Expand all',
+  'Collapse section': 'Collapse section',
+  'Expand section': 'Expand section',
+  // Comments
+  Comments: 'Comments',
+  'New comment': 'New comment',
+  'No comments on this slide.': 'No comments on this slide.',
+  'Delete comment': 'Delete comment',
+  'Your name': 'Your name',
+  'Start a conversation': 'Start a conversation',
+  Post: 'Post',
 }
 
 export type MessageKey = keyof typeof en

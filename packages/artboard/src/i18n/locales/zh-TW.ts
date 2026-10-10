@@ -869,4 +869,61 @@ export default {
   'Line down': '向下直線',
   'Diagonal down right': '右下對角線',
   Zigzag: '鋸齒形',
+  // ── slide timings
+  'Advance after (seconds)': '自動換頁時間 (秒)',
+  'Rehearse timings': '彩排計時',
+  'Keep the new slide timings?': '要保留新的投影片時間嗎?',
+  Keep: '保留',
+  "Don't keep": '不保留',
+  // ── header and footer
+  'Header & Footer': '頁首及頁尾',
+  'Header & Footer…': '頁首及頁尾…',
+  'Date and time': '日期及時間',
+  'Update automatically': '自動更新',
+  Fixed: '固定',
+  Footer: '頁尾',
+  "Don't show on title slide": '標題投影片中不顯示',
+  'Apply to All': '全部套用',
+  // ── views
+  'Outline view': '大綱檢視',
+  'Reading View': '閱讀檢視',
+  'Untitled slide': '無標題投影片',
+  // ── ruler and gridlines
+  'Show ruler': '顯示尺規',
+  'Hide ruler': '隱藏尺規',
+  'Show gridlines': '顯示格線',
+  'Hide gridlines': '隱藏格線',
+  // ── effects
+  Distance: '距離',
+  Glow: '光暈',
+  'Soft edges': '柔邊',
+  Reflection: '反射',
+
+  // ── slide selection
+  'Slides deleted': '已刪除投影片',
+  // ── bullets and numbering
+  'Bullets and numbering': '項目符號及編號',
+  'Start at': '開始於',
+  // ── sections
+  'Add section': '新增章節',
+  'Untitled section': '無標題章節',
+  'Section name': '章節名稱',
+  'Rename section': '重新命名章節',
+  'Remove section': '移除章節',
+  'Remove section and slides': '移除章節和投影片',
+  'Remove all sections': '移除所有章節',
+  'Move section up': '上移章節',
+  'Move section down': '下移章節',
+  'Collapse all': '全部摺疊',
+  'Expand all': '全部展開',
+  'Collapse section': '摺疊章節',
+  'Expand section': '展開章節',
+  // Comments
+  Comments: '註解',
+  'New comment': '新增註解',
+  'No comments on this slide.': '此投影片上沒有註解。',
+  'Delete comment': '刪除註解',
+  'Your name': '你的姓名',
+  'Start a conversation': '開始交談',
+  Post: '張貼',
 } satisfies Record<MessageKey, string>

@@ -21,7 +21,16 @@
         ? 'text-brand-600'
         : 'text-ink-500'}"
     >
-      <Icon icon={tab.icon} size={18} />
+      <span class="relative">
+        <Icon icon={tab.icon} size={18} />
+        {#if tab.id === 'comments' && editor.page?.comments?.length}
+          <span
+            data-comment-count
+            class="absolute -right-2.5 -top-1.5 rounded-full bg-brand-600 px-1 text-[9px] leading-tight text-white"
+            >{editor.page.comments.length}</span
+          >
+        {/if}
+      </span>
       {t(tab.label)}
     </button>
   {/each}

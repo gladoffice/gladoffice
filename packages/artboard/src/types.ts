@@ -33,6 +33,16 @@ export interface BackgroundImage {
   transparency?: number
 }
 
+/** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3) */
+export interface Effects {
+  /** a coloured halo `size` px wide around the element */
+  glow?: { color: string; size: number }
+  /** px the edges fade over */
+  softEdge?: number
+  /** a mirrored copy below: `size` 0–1 of the height, `distance` px, `transparency` 0–1 */
+  reflection?: { size: number; distance: number; transparency: number }
+}
+
 export interface Shadow {
   x: number
   y: number
@@ -137,6 +147,16 @@ export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 type TextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
 type ListStyle = 'none' | 'bullet' | 'number'
 
+/** PowerPoint's numbering styles (`buAutoNum type`) */
+export type NumberStyle =
+  | 'arabicPeriod'
+  | 'arabicParenR'
+  | 'alphaLcPeriod'
+  | 'alphaUcPeriod'
+  | 'alphaLcParenR'
+  | 'romanLcPeriod'
+  | 'romanUcPeriod'
+
 /** the base-style fields a run may override */
 export type TextRunStyle = Partial<
   Pick<
@@ -214,13 +234,22 @@ export interface TextElement extends ElementBase {
   autoHeight?: boolean
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
+  /** a bulleted list's symbol, colour and size (% of the text) (schema 3) */
+  bulletChar?: string
+  bulletColor?: string
+  bulletSize?: number
+  /** a numbered list's style and first number (schema 3) */
+  numberStyle?: NumberStyle
+  numberStart?: number
   /** text direction (schema 3): rotated 90°, 270°, or letters stacked upright */
   vertical?: 'vert' | 'vert270' | 'stacked'
   /** text in columns (schema 3), 2–16, filled one after the other; `columnGap` in px */
   columns?: number
   columnGap?: number
-  /** the box shows a field instead of its text: the page's number (schema 3) */
-  field?: 'slide-number'
+  /** the box shows a field instead of its text: the page's number, or today's date */
+  field?: 'slide-number' | 'date'
+  /** one of the Header and Footer boxes */
+  footer?: 'date' | 'text' | 'number'
   /** a layout placeholder: its prompt shows on the canvas while it is empty (schema 3) */
   placeholder?: PlaceholderRole
 }
@@ -243,6 +272,28 @@ export interface SlideLayout {
     align?: TextAlign
     verticalAlign?: 'top' | 'middle' | 'bottom'
   }[]
+}
+
+/** a review comment on a page (docs/spec/editors.md, Comments) */
+export interface PageComment {
+  id: string
+  author: string
+  text: string
+  /** ISO time */
+  at: string
+  /** where its badge sits, page px */
+  x: number
+  y: number
+}
+
+/** a section of a deck (PowerPoint's Sections) */
+export interface Section {
+  id: string
+  name: string
+  /** the page id of its first slide */
+  start: string
+  /** its slides are folded away in the rail */
+  collapsed?: boolean
 }
 
 /** a slide master or one of its layouts, edited in Slide Master view */
@@ -278,7 +329,7 @@ export const NEUTRAL_FILTERS: ImageFilters = {
   hueRotate: 0,
 }
 
-export interface ImageElement extends ElementBase {
+export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
@@ -324,7 +375,7 @@ export interface GeneratedQr {
 
 export type GeneratedImage = GeneratedIcon | GeneratedQr
 
-export interface ShapeElement extends ElementBase {
+export interface ShapeElement extends ElementBase, Effects {
   type: 'shape'
   /** id into the shape library */
   shapeId: string
@@ -513,6 +564,10 @@ export interface Page {
   /** page name (web page / app screen), used for navigation and export file names */
   name?: string
   transition?: PageTransition
+  /** Advance Slide › After: ms the show stays before moving on by itself */
+  advanceAfter?: number
+  /** review comments on the page (schema 3) */
+  comments?: PageComment[]
   /** a picture over `background` (docs/spec/editors.md, Format Background) */
   backgroundImage?: BackgroundImage
   /** speaker notes of a slide (plain text) */
@@ -537,6 +592,8 @@ export interface ArtboardDocument {
   layouts?: SlideLayout[]
   /** the slide master and its layouts as pages (Slide Master view) */
   masters?: MasterPage[]
+  /** sections of the deck, in order; each starts at a slide and runs to the next one */
+  sections?: Section[]
   kind?: DocKind
   createdAt: number
   updatedAt: number

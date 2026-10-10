@@ -2,7 +2,8 @@
 // From artboard (same author as GladOffice); see NOTICE.
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
-type EditorDialog = 'export' | 'print' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | null
+type EditorDialog =
+  'export' | 'print' | 'resize' | 'commands' | 'shortcuts' | 'bulk' | 'footer' | null
 
 const PAGES_KEY = 'oab:pages-collapsed'
 
@@ -20,10 +21,21 @@ function readPagesCollapsed(): boolean {
 class UiState {
   dialog = $state<EditorDialog>(null)
   presenting = $state(false)
+  /** the show that is running records each slide's time (Rehearse Timings) */
+  rehearse = $state(false)
   /** presenter view: notes and the next slide here, the slides in an audience window */
   presenter = $state(false)
   /** PowerPoint's Slide Sorter: every slide as a grid in place of the canvas */
   sorter = $state(false)
+  /** Outline view: every slide's text in place of the canvas */
+  outline = $state(false)
+  /** Reading View: the show in the window, not full screen */
+  reading = $state(false)
+  /** New Comment asked the comments pane to focus its box */
+  commentFocus = $state(false)
+  /** View › Ruler and Gridlines on the canvas */
+  ruler = $state(false)
+  gridlines = $state(false)
   /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
   find = $state<'find' | 'replace' | null>(null)
   /** Format Painter: the next click (`once`) or every click (`sticky`) takes the copied style */

@@ -10,6 +10,7 @@
   import TemplatesPanel from './TemplatesPanel.svelte'
   import TextPanel from './TextPanel.svelte'
   import UploadsPanel from './UploadsPanel.svelte'
+  import CommentsPanel from './CommentsPanel.svelte'
   import { TABS } from './tabs'
 
   /** The open panel with its header (the rail's drawer, or the phone's sheet). */
@@ -22,6 +23,7 @@
     uploads: UploadsPanel,
     animate: AnimatePanel,
     layers: LayersPanel,
+    comments: CommentsPanel,
   }
   const Panel = $derived(PANELS[id])
 </script>

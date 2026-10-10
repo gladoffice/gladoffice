@@ -880,4 +880,61 @@ export default {
   'Line down': 'Linia w dół',
   'Diagonal down right': 'Po przekątnej w prawo w dół',
   Zigzag: 'Zygzak',
+  // ── slide timings
+  'Advance after (seconds)': 'Przejdź po (sekundach)',
+  'Rehearse timings': 'Próba czasowa',
+  'Keep the new slide timings?': 'Zachować nowe czasy slajdów?',
+  Keep: 'Zachowaj',
+  "Don't keep": 'Nie zachowuj',
+  // ── header and footer
+  'Header & Footer': 'Nagłówek i stopka',
+  'Header & Footer…': 'Nagłówek i stopka…',
+  'Date and time': 'Data i godzina',
+  'Update automatically': 'Aktualizuj automatycznie',
+  Fixed: 'Stała',
+  Footer: 'Stopka',
+  "Don't show on title slide": 'Nie pokazuj na slajdzie tytułowym',
+  'Apply to All': 'Zastosuj do wszystkich',
+  // ── views
+  'Outline view': 'Widok konspektu',
+  'Reading View': 'Widok czytania',
+  'Untitled slide': 'Slajd bez tytułu',
+  // ── ruler and gridlines
+  'Show ruler': 'Pokaż linijkę',
+  'Hide ruler': 'Ukryj linijkę',
+  'Show gridlines': 'Pokaż linie siatki',
+  'Hide gridlines': 'Ukryj linie siatki',
+  // ── effects
+  Distance: 'Odległość',
+  Glow: 'Poświata',
+  'Soft edges': 'Miękkie krawędzie',
+  Reflection: 'Odbicie',
+
+  // ── slide selection
+  'Slides deleted': 'Usunięto slajdy',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Punktory i numeracja',
+  'Start at': 'Rozpocznij od',
+  // ── sections
+  'Add section': 'Dodaj sekcję',
+  'Untitled section': 'Sekcja bez tytułu',
+  'Section name': 'Nazwa sekcji',
+  'Rename section': 'Zmień nazwę sekcji',
+  'Remove section': 'Usuń sekcję',
+  'Remove section and slides': 'Usuń sekcję i slajdy',
+  'Remove all sections': 'Usuń wszystkie sekcje',
+  'Move section up': 'Przenieś sekcję w górę',
+  'Move section down': 'Przenieś sekcję w dół',
+  'Collapse all': 'Zwiń wszystko',
+  'Expand all': 'Rozwiń wszystko',
+  'Collapse section': 'Zwiń sekcję',
+  'Expand section': 'Rozwiń sekcję',
+  // Comments
+  Comments: 'Komentarze',
+  'New comment': 'Nowy komentarz',
+  'No comments on this slide.': 'Brak komentarzy na tym slajdzie.',
+  'Delete comment': 'Usuń komentarz',
+  'Your name': 'Twoje imię',
+  'Start a conversation': 'Rozpocznij konwersację',
+  Post: 'Opublikuj',
 } satisfies Record<MessageKey, string>

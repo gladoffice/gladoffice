@@ -873,4 +873,61 @@ export default {
   'Line down': 'خط للأسفل',
   'Diagonal down right': 'قطري لأسفل اليمين',
   Zigzag: 'متعرج',
+  // ── slide timings
+  'Advance after (seconds)': 'الانتقال بعد (ثوانٍ)',
+  'Rehearse timings': 'التدريب على التوقيت',
+  'Keep the new slide timings?': 'هل تريد الاحتفاظ بتوقيتات الشرائح الجديدة؟',
+  Keep: 'احتفاظ',
+  "Don't keep": 'عدم الاحتفاظ',
+  // ── header and footer
+  'Header & Footer': 'الرأس والتذييل',
+  'Header & Footer…': 'الرأس والتذييل…',
+  'Date and time': 'التاريخ والوقت',
+  'Update automatically': 'تحديث تلقائي',
+  Fixed: 'ثابت',
+  Footer: 'التذييل',
+  "Don't show on title slide": 'عدم الإظهار في شريحة العنوان',
+  'Apply to All': 'تطبيق على الكل',
+  // ── views
+  'Outline view': 'عرض المخطط التفصيلي',
+  'Reading View': 'عرض القراءة',
+  'Untitled slide': 'شريحة بلا عنوان',
+  // ── ruler and gridlines
+  'Show ruler': 'إظهار المسطرة',
+  'Hide ruler': 'إخفاء المسطرة',
+  'Show gridlines': 'إظهار خطوط الشبكة',
+  'Hide gridlines': 'إخفاء خطوط الشبكة',
+  // ── effects
+  Distance: 'المسافة',
+  Glow: 'توهج',
+  'Soft edges': 'حواف ناعمة',
+  Reflection: 'انعكاس',
+
+  // ── slide selection
+  'Slides deleted': 'تم حذف الشرائح',
+  // ── bullets and numbering
+  'Bullets and numbering': 'التعداد النقطي والترقيم',
+  'Start at': 'ابدأ عند',
+  // ── sections
+  'Add section': 'إضافة قسم',
+  'Untitled section': 'قسم بلا عنوان',
+  'Section name': 'اسم القسم',
+  'Rename section': 'إعادة تسمية القسم',
+  'Remove section': 'إزالة القسم',
+  'Remove section and slides': 'إزالة القسم والشرائح',
+  'Remove all sections': 'إزالة كافة الأقسام',
+  'Move section up': 'تحريك القسم لأعلى',
+  'Move section down': 'تحريك القسم لأسفل',
+  'Collapse all': 'طي الكل',
+  'Expand all': 'توسيع الكل',
+  'Collapse section': 'طي القسم',
+  'Expand section': 'توسيع القسم',
+  // Comments
+  Comments: 'التعليقات',
+  'New comment': 'تعليق جديد',
+  'No comments on this slide.': 'لا توجد تعليقات على هذه الشريحة.',
+  'Delete comment': 'حذف التعليق',
+  'Your name': 'اسمك',
+  'Start a conversation': 'ابدأ محادثة',
+  Post: 'نشر',
 } satisfies Record<MessageKey, string>

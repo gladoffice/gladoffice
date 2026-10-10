@@ -22,3 +22,38 @@ describe('transitions round-trip through PowerPoint', () => {
     expect(back.pages.map((p) => p.transition?.effect)).toEqual(effects)
   })
 })
+
+describe('slide timings', () => {
+  it('slide timings round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Timings' })
+    doc.pages = [
+      { ...createPage(), advanceAfter: 3000, transition: { effect: 'fade', duration: 500 } },
+      { ...createPage(), advanceAfter: 1500 },
+      createPage(),
+    ]
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    expect(back.pages.map((p) => p.advanceAfter)).toEqual([3000, 1500, undefined])
+  })
+})
+
+describe('sections', () => {
+  it('sections round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Sections' })
+    doc.pages = [createPage(), createPage(), createPage()]
+    doc.sections = [
+      { id: 'a', name: 'Intro', start: doc.pages[0]!.id },
+      { id: 'b', name: 'Results', start: doc.pages[1]!.id },
+    ]
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const { doc: back } = await importPptx(bytes)
+    expect(
+      back.sections!.map((s) => [s.name, back.pages.findIndex((p) => p.id === s.start)]),
+    ).toEqual([
+      ['Intro', 0],
+      ['Results', 1],
+    ])
+  })
+})

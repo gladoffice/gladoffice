@@ -25,8 +25,26 @@
   const shadow = $derived(first.shadow)
   const text = $derived(first.type === 'text' ? first : null)
   const image = $derived(first.type === 'image' ? first : null)
+  /** shapes and pictures take PowerPoint's glow, soft edges and reflection */
+  const fx = $derived(first.type === 'shape' || first.type === 'image' ? first : null)
+  const patchFx = (fn: (el: ShapeElement | ImageElement) => void, transient = false) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type === 'shape' || el.type === 'image') fn(el)
+      },
+      { transient },
+    )
   const active = $derived(
-    !!(shadow || text?.strokeWidth || text?.backgroundColor || image?.borderWidth),
+    !!(
+      shadow ||
+      text?.strokeWidth ||
+      text?.backgroundColor ||
+      image?.borderWidth ||
+      fx?.glow ||
+      fx?.softEdge ||
+      fx?.reflection
+    ),
   )
 
   function defaultShadow(): Shadow {
@@ -130,6 +148,43 @@
   {/if}
 {/snippet}
 
+{#snippet glowBody()}
+  {#if fx?.glow}
+    {@render colorRow(t('Color'), fx.glow.color, (color) =>
+      patchFx((el) => (el.glow = { ...el.glow!, color }), true),
+    )}
+    {@render sliderRow(t('Size'), fx.glow.size, 1, 80, (size) =>
+      patchFx((el) => (el.glow = { ...el.glow!, size }), true),
+    )}
+  {/if}
+{/snippet}
+
+{#snippet softEdgeBody()}
+  {#if fx?.softEdge}
+    {@render sliderRow(t('Size'), fx.softEdge, 1, 100, (v) =>
+      patchFx((el) => (el.softEdge = v), true),
+    )}
+  {/if}
+{/snippet}
+
+{#snippet reflectionBody()}
+  {#if fx?.reflection}
+    {@render sliderRow(t('Size'), Math.round(fx.reflection.size * 100), 10, 100, (v) =>
+      patchFx((el) => (el.reflection = { ...el.reflection!, size: v / 100 }), true),
+    )}
+    {@render sliderRow(t('Distance'), fx.reflection.distance, 0, 100, (distance) =>
+      patchFx((el) => (el.reflection = { ...el.reflection!, distance }), true),
+    )}
+    {@render sliderRow(
+      t('Transparency'),
+      Math.round(fx.reflection.transparency * 100),
+      0,
+      100,
+      (v) => patchFx((el) => (el.reflection = { ...el.reflection!, transparency: v / 100 }), true),
+    )}
+  {/if}
+{/snippet}
+
 {#snippet borderBody()}
   {#if image?.borderWidth}
     {@render colorRow(t('Color'), image.borderColor ?? '#ffffff', (c) =>
@@ -179,6 +234,38 @@
           (on) =>
             patch<TextElement>('text', (el) => (el.backgroundColor = on ? '#ffde59' : undefined)),
           highlightBody,
+        )}
+      {/if}
+      {#if fx}
+        {@render section(
+          t('Glow'),
+          !!fx.glow,
+          (on) =>
+            patchFx((el) => {
+              if (on) el.glow = { color: '#4472c499', size: Math.round(10 * designScale()) }
+              else delete el.glow
+            }),
+          glowBody,
+        )}
+        {@render section(
+          t('Soft edges'),
+          !!fx.softEdge,
+          (on) =>
+            patchFx((el) => {
+              if (on) el.softEdge = Math.round(10 * designScale())
+              else delete el.softEdge
+            }),
+          softEdgeBody,
+        )}
+        {@render section(
+          t('Reflection'),
+          !!fx.reflection,
+          (on) =>
+            patchFx((el) => {
+              if (on) el.reflection = { size: 0.5, distance: 0, transparency: 0.5 }
+              else delete el.reflection
+            }),
+          reflectionBody,
         )}
       {/if}
       {#if image}

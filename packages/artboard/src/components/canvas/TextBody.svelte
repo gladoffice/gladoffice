@@ -15,6 +15,7 @@
     paragraphData,
   } from '../../text/dom'
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
+  import { listMarker, markerCss } from '../../text/list'
 
   let { el }: { el: TextElement } = $props()
 
@@ -34,7 +35,7 @@
         line,
         runs: p.runs,
         para: paragraphCss(p) || undefined,
-        marker: blank ? '' : list === 'bullet' ? '•' : `${n}.`,
+        marker: blank ? '' : listMarker(el, n),
       }
     })
   })
@@ -256,8 +257,11 @@
 {:else if list}
   <div bind:this={node} style={textCss(el)}>
     {#each rows as row, i (i)}<div style={row.para} style:display="flex">
-        <span style:width={LIST_INDENT} style:flex-shrink="0" style:text-align="left"
-          >{row.marker}</span
+        <span
+          style:width={LIST_INDENT}
+          style:flex-shrink="0"
+          style:text-align="left"
+          style={markerCss(el) || undefined}>{row.marker}</span
         ><span style:flex="1" style:min-width="0"
           >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
                   data-run={runData(run)}

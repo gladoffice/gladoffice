@@ -86,6 +86,20 @@ describe('parseOab drops unsafe or malformed new fields', () => {
   })
 })
 
+describe('page comments in .oab', () => {
+  it('keeps well-formed comments and drops malformed or far-off ones', () => {
+    const doc = createDocument({ name: 'c', width: 100, height: 100 })
+    const ok = { id: 'a', author: 'Ada', text: 'hi', at: '2026-10-01T00:00:00Z', x: 10, y: 20 }
+    doc.pages[0].comments = [ok]
+    expect(parseOab(serializeDoc(doc)).pages[0].comments).toEqual([ok])
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].comments = [ok, { ...ok, id: 'b', x: 1e9 }, { ...ok, id: 'c', text: 5 }]
+    expect(parseOab(JSON.stringify(raw)).pages[0].comments).toEqual([ok])
+    raw.pages[0].comments = 'nope'
+    expect(parseOab(JSON.stringify(raw)).pages[0].comments).toBeUndefined()
+  })
+})
+
 describe('.oab schema 2 (text runs)', () => {
   const v1 = (text: string, extra: Record<string, unknown> = {}) =>
     JSON.stringify({

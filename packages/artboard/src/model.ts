@@ -29,6 +29,8 @@ export {
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { layoutOfPage, mastersOf, propagateMasters } from './masters/masters'
+export { sectionRanges } from './sections/sections'
+export { BULLETS, NUMBER_STYLES, formatNumber, listMarker } from './text/list'
 export { animationKind, effectsOf, setEffects } from './animation/effects'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'

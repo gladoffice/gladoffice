@@ -876,4 +876,61 @@ export default {
   'Line down': 'Garis ke Bawah',
   'Diagonal down right': 'Pepenjuru Kanan Bawah',
   Zigzag: 'Zigzag',
+  // ── slide timings
+  'Advance after (seconds)': 'Maju selepas (saat)',
+  'Rehearse timings': 'Latih masa',
+  'Keep the new slide timings?': 'Kekalkan masa slaid baharu?',
+  Keep: 'Kekalkan',
+  "Don't keep": 'Jangan kekalkan',
+  // ── header and footer
+  'Header & Footer': 'Pengepala dan Pengaki',
+  'Header & Footer…': 'Pengepala dan Pengaki…',
+  'Date and time': 'Tarikh dan masa',
+  'Update automatically': 'Kemas kini secara automatik',
+  Fixed: 'Tetap',
+  Footer: 'Pengaki',
+  "Don't show on title slide": 'Jangan tunjukkan pada slaid tajuk',
+  'Apply to All': 'Gunakan untuk Semua',
+  // ── views
+  'Outline view': 'Paparan Rangka',
+  'Reading View': 'Paparan Pembacaan',
+  'Untitled slide': 'Slaid tanpa tajuk',
+  // ── ruler and gridlines
+  'Show ruler': 'Tunjukkan pembaris',
+  'Hide ruler': 'Sembunyikan pembaris',
+  'Show gridlines': 'Tunjukkan garis grid',
+  'Hide gridlines': 'Sembunyikan garis grid',
+  // ── effects
+  Distance: 'Jarak',
+  Glow: 'Pendar',
+  'Soft edges': 'Tepi lembut',
+  Reflection: 'Pantulan',
+
+  // ── slide selection
+  'Slides deleted': 'Slaid dipadam',
+  // ── bullets and numbering
+  'Bullets and numbering': 'Peluru dan Penomboran',
+  'Start at': 'Mula pada',
+  // ── sections
+  'Add section': 'Tambah seksyen',
+  'Untitled section': 'Seksyen tanpa tajuk',
+  'Section name': 'Nama seksyen',
+  'Rename section': 'Namakan semula seksyen',
+  'Remove section': 'Alih keluar seksyen',
+  'Remove section and slides': 'Alih keluar seksyen dan slaid',
+  'Remove all sections': 'Alih keluar semua seksyen',
+  'Move section up': 'Alih seksyen ke atas',
+  'Move section down': 'Alih seksyen ke bawah',
+  'Collapse all': 'Runtuhkan semua',
+  'Expand all': 'Kembangkan semua',
+  'Collapse section': 'Runtuhkan seksyen',
+  'Expand section': 'Kembangkan seksyen',
+  // Comments
+  Comments: 'Ulasan',
+  'New comment': 'Ulasan baharu',
+  'No comments on this slide.': 'Tiada ulasan pada slaid ini.',
+  'Delete comment': 'Padam ulasan',
+  'Your name': 'Nama anda',
+  'Start a conversation': 'Mulakan perbualan',
+  Post: 'Siar',
 } satisfies Record<MessageKey, string>

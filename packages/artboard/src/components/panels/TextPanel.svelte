@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
+  import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
   import { createText } from '../../utils/factory'
   import { ensurePreviewFont } from '../../fonts/loader'
@@ -150,6 +151,9 @@
     }}
   >
     <span class="text-sm text-ink-700">{t('Slide number')}</span>
+  </button>
+  <button type="button" data-open-header-footer class={CARD} onclick={() => (ui.dialog = 'footer')}>
+    <span class="text-sm text-ink-700">{t('Header & Footer…')}</span>
   </button>
 
   <div class="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">

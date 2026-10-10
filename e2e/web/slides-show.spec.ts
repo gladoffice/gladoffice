@@ -63,3 +63,17 @@ test('a slide number and Enter jump; the show menu and its end', async ({ page }
   await page.keyboard.press('ArrowRight')
   await expect(frame.locator('[data-show-ink]')).toHaveCount(0)
 })
+
+test('a timed slide advances on its own', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.locator('[data-add-slide]').click()
+  await frame.locator('[data-slide-rail] [data-page-thumb]').first().click()
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
+  await frame.locator('[data-advance-after] input').fill('0.5')
+  await frame.locator('[data-advance-after] input').press('Enter')
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 2/)
+  await expect(counter).toHaveText('1 / 2')
+  await expect(counter).toHaveText('2 / 2', { timeout: 5000 })
+})

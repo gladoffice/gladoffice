@@ -176,3 +176,25 @@ test('find and replace across the slides', async ({ page }) => {
   await bar.locator('[data-find-query]').press('Escape')
   await expect(bar).toHaveCount(0)
 })
+
+test('header and footer on every slide', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.locator('[data-add-slide]').click()
+  await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
+  await frame.locator('[data-open-header-footer]').click()
+  const dialog = frame.locator('[data-header-footer]')
+  await dialog.getByRole('switch', { name: 'Slide number' }).click()
+  await dialog.getByRole('switch', { name: 'Footer' }).click()
+  await dialog.locator('[data-footer-text]').fill('Quarterly review')
+  await dialog.locator('[data-footer-apply-all]').click()
+  const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
+  for (const i of [0, 1]) {
+    await thumbs.nth(i).click()
+    await expect(
+      frame.locator(`${canvas} [data-el-type="text"]`, { hasText: 'Quarterly review' }),
+    ).toHaveCount(1)
+    await expect(
+      frame.locator(`${canvas} [data-el-type="text"]`, { hasText: String(i + 1) }),
+    ).not.toHaveCount(0)
+  }
+})

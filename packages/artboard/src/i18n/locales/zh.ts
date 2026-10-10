@@ -869,4 +869,61 @@ export default {
   'Line down': '向下直线',
   'Diagonal down right': '对角线向右下',
   Zigzag: '锯齿形',
+  // ── slide timings
+  'Advance after (seconds)': '自动换片时间 (秒)',
+  'Rehearse timings': '排练计时',
+  'Keep the new slide timings?': '是否保留新的幻灯片计时?',
+  Keep: '保留',
+  "Don't keep": '不保留',
+  // ── header and footer
+  'Header & Footer': '页眉和页脚',
+  'Header & Footer…': '页眉和页脚…',
+  'Date and time': '日期和时间',
+  'Update automatically': '自动更新',
+  Fixed: '固定',
+  Footer: '页脚',
+  "Don't show on title slide": '标题幻灯片中不显示',
+  'Apply to All': '全部应用',
+  // ── views
+  'Outline view': '大纲视图',
+  'Reading View': '阅读视图',
+  'Untitled slide': '无标题幻灯片',
+  // ── ruler and gridlines
+  'Show ruler': '显示标尺',
+  'Hide ruler': '隐藏标尺',
+  'Show gridlines': '显示网格线',
+  'Hide gridlines': '隐藏网格线',
+  // ── effects
+  Distance: '距离',
+  Glow: '发光',
+  'Soft edges': '柔化边缘',
+  Reflection: '映像',
+
+  // ── slide selection
+  'Slides deleted': '已删除幻灯片',
+  // ── bullets and numbering
+  'Bullets and numbering': '项目符号和编号',
+  'Start at': '起始编号',
+  // ── sections
+  'Add section': '新增节',
+  'Untitled section': '无标题节',
+  'Section name': '节名称',
+  'Rename section': '重命名节',
+  'Remove section': '删除节',
+  'Remove section and slides': '删除节和幻灯片',
+  'Remove all sections': '删除所有节',
+  'Move section up': '向上移动节',
+  'Move section down': '向下移动节',
+  'Collapse all': '全部折叠',
+  'Expand all': '全部展开',
+  'Collapse section': '折叠节',
+  'Expand section': '展开节',
+  // Comments
+  Comments: '批注',
+  'New comment': '新建批注',
+  'No comments on this slide.': '此幻灯片上没有批注。',
+  'Delete comment': '删除批注',
+  'Your name': '你的姓名',
+  'Start a conversation': '开始对话',
+  Post: '发布',
 } satisfies Record<MessageKey, string>

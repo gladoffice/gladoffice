@@ -11,6 +11,7 @@ import type {
 } from '../types'
 import { sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
+import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
@@ -345,6 +346,28 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.type === 'text') {
         sanitizeParagraphs(el)
+        if (
+          el.bulletChar !== undefined &&
+          !(typeof el.bulletChar === 'string' && [...el.bulletChar].length === 1)
+        )
+          delete el.bulletChar
+        if (
+          el.bulletColor !== undefined &&
+          !(typeof el.bulletColor === 'string' && COLOR.test(el.bulletColor))
+        )
+          delete el.bulletColor
+        if (
+          el.bulletSize !== undefined &&
+          !(isFiniteNumber(el.bulletSize) && el.bulletSize >= 25 && el.bulletSize <= 400)
+        )
+          delete el.bulletSize
+        if (el.numberStyle !== undefined && !NUMBER_STYLES.includes(el.numberStyle))
+          delete el.numberStyle
+        if (
+          el.numberStart !== undefined &&
+          !(Number.isInteger(el.numberStart) && el.numberStart >= 1 && el.numberStart <= 32767)
+        )
+          delete el.numberStart
         if (el.vertical !== undefined && !['vert', 'vert270', 'stacked'].includes(el.vertical))
           delete el.vertical
         if (
@@ -359,7 +382,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
           delete el.columnGap
         if (el.verticalAlign !== undefined && !VERTICAL_ALIGN.has(el.verticalAlign))
           delete el.verticalAlign
-        if (el.field !== undefined && el.field !== 'slide-number') delete el.field
+        if (el.field !== undefined && el.field !== 'slide-number' && el.field !== 'date')
+          delete el.field
+        if (el.footer !== undefined && !['date', 'text', 'number'].includes(el.footer))
+          delete el.footer
         if (el.placeholder !== undefined && !ROLES.has(el.placeholder)) delete el.placeholder
         if (el.baseline !== undefined && !['none', 'super', 'sub'].includes(el.baseline))
           delete el.baseline
@@ -369,6 +395,37 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
+      // glow, soft edges and reflection: well-formed or gone
+      const g = e.glow as Record<string, unknown> | undefined
+      if (
+        g !== undefined &&
+        !(
+          g &&
+          typeof g.color === 'string' &&
+          COLOR.test(g.color) &&
+          isFiniteNumber(g.size) &&
+          g.size > 0 &&
+          g.size <= 500
+        )
+      )
+        delete e.glow
+      if (
+        e.softEdge !== undefined &&
+        !(isFiniteNumber(e.softEdge) && e.softEdge > 0 && e.softEdge <= 500)
+      )
+        delete e.softEdge
+      const r = e.reflection as Record<string, unknown> | undefined
+      if (
+        r !== undefined &&
+        !(
+          r &&
+          [r.size, r.transparency].every((n) => isFiniteNumber(n) && n >= 0 && n <= 1) &&
+          isFiniteNumber(r.distance) &&
+          r.distance >= 0 &&
+          r.distance <= 2000
+        )
+      )
+        delete e.reflection
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
@@ -378,6 +435,22 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.type === 'group') visit(el.children)
     }
+  }
+  if (raw.sections !== undefined) {
+    const sections = Array.isArray(raw.sections) ? (raw.sections as unknown[]) : []
+    const ok = sections.filter((x) => {
+      const r = x as Record<string, unknown> | null
+      return (
+        !!r &&
+        typeof r.id === 'string' &&
+        typeof r.name === 'string' &&
+        r.name.length <= 500 &&
+        typeof r.start === 'string' &&
+        (r.collapsed === undefined || typeof r.collapsed === 'boolean')
+      )
+    })
+    if (ok.length) raw.sections = ok
+    else delete raw.sections
   }
   if (raw.masters !== undefined) {
     const masters = Array.isArray(raw.masters) ? (raw.masters as unknown[]) : []
@@ -412,8 +485,30 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
+    if (
+      p.advanceAfter !== undefined &&
+      !(isFiniteNumber(p.advanceAfter) && p.advanceAfter >= 0 && p.advanceAfter <= 86400000)
+    )
+      delete p.advanceAfter
     if (p.backgroundImage !== undefined && !validBackgroundImage(p.backgroundImage))
       delete p.backgroundImage
+    if (p.comments !== undefined) {
+      const ok = (c: Record<string, unknown>) =>
+        !!c &&
+        typeof c.id === 'string' &&
+        typeof c.author === 'string' &&
+        typeof c.text === 'string' &&
+        typeof c.at === 'string' &&
+        isFiniteNumber(c.x) &&
+        isFiniteNumber(c.y) &&
+        Math.abs(c.x) <= 50000 &&
+        Math.abs(c.y) <= 50000
+      if (!Array.isArray(p.comments)) delete p.comments
+      else {
+        p.comments = (p.comments as Record<string, unknown>[]).filter(ok)
+        if (!(p.comments as unknown[]).length) delete p.comments
+      }
+    }
     const tr = p.transition as Record<string, unknown> | undefined
     if (
       tr !== undefined &&

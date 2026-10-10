@@ -17,6 +17,7 @@
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline, type Timeline } from '../../animation/timeline'
   import { editor, findElement } from '../../store/editorStore.svelte'
+  import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
   import type {
     AnimationEffect,
@@ -515,18 +516,47 @@
             })}
         />
       {/if}
+      <!-- Advance Slide: on a click, and after a time (seconds) when one is set -->
+      <label class="flex items-center justify-between gap-2" data-advance-after>
+        <span class="text-ink-600">{t('Advance after (seconds)')}</span>
+        <input
+          type="number"
+          min="0"
+          step="0.5"
+          class="h-7 w-20 rounded-md border border-ink-200 bg-surface px-1.5 text-right tabular-nums"
+          value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
+          onchange={(e) => {
+            const v = e.currentTarget.value.trim()
+            editPage((p) => {
+              if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
+              else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
+            })
+          }}
+        />
+      </label>
       <button
         type="button"
         data-transition-all
         class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
         onclick={() =>
           editor.mapDocument((d) => {
-            const own = d.pages[editor.pageIndex]?.transition
+            const own = d.pages[editor.pageIndex]
             for (const p of d.pages) {
-              if (own) p.transition = { ...own }
+              if (own?.transition) p.transition = { ...own.transition }
               else delete p.transition
+              if (own?.advanceAfter !== undefined) p.advanceAfter = own.advanceAfter
+              else delete p.advanceAfter
             }
           })}>{t('Apply to all pages')}</button
+      >
+      <button
+        type="button"
+        data-rehearse
+        class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
+        onclick={() => {
+          ui.rehearse = true
+          ui.presenting = true
+        }}>{t('Rehearse timings')}</button
       >
     </div>
   </div>
