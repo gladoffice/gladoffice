@@ -322,6 +322,42 @@ and the editor all have to honour them. They are listed by visible impact.
 6. `TextRun` `baseline?: number` (%) and `link?: ElementLink`.
 7. `ImageElement.stretch?: { l, t, r, b }`: PowerPoint's crop, stretched over the box (done).
 
+## Saving onto the original
+
+A deck opened from a `.pptx` saves onto that package instead of a blank one, so
+everything the new Slides does not change keeps its bytes.
+
+- **Source map.** `importPptx` also returns, per page, the slide part it came from
+  (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
+  engine element, or `decoration` for master and layout shapes, or `background` for a
+  background picture. One engine element is one top-level artboard element (a shape with
+  text is one group; a table is one group; a chart is one picture).
+- **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
+  and compares pages and top-level elements with a canonical deep equality (key order
+  and undefined keys do not matter), so an edit that is undone counts as unchanged.
+- **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
+  1. Slides no page comes from are deleted; slides are moved into page order
+     (`deleteSlide`, `moveSlide`). A page without a source (new or duplicated) becomes a
+     new slide after the previous one, on its layout (`insertBlankSlide`).
+  2. An unchanged page leaves its slide untouched.
+  3. On a changed page, unchanged elements stay; changed and deleted ones are removed
+     (`deleteElement`); changed and new ones are written as in Export and moved back to
+     their stacking position (`reorderElement`). Background, notes, transition and
+     hidden are written only when they differ from the snapshot.
+  4. Decorations are never written while unchanged (the master draws them). If one is
+     changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
+     are written as ordinary shapes.
+  5. If any element of a slide was replaced or its animations changed, the slide's
+     timing is rewritten from the model (`setSlideAnimations`), so no animation points
+     at a shape that is gone; otherwise the timing is left as it was.
+- **Rebase.** Each save returns the new bytes and source map; they become the base and
+  the snapshot becomes the saved document, so a slide changed once is not rewritten
+  again by later saves.
+- A deck without a source (blank, template, `.oab`) exports from a blank package as
+  before.
+- The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
+  with no edit, keeps every slide, layout, master and theme part byte-identical.
+
 ## Export (artboard → pptx)
 
 ### API path

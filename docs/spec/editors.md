@@ -148,12 +148,17 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       numbers), **Open in compatibility mode** and a close button.
     - Switching reopens the file from its bytes in the same place in the tab bar;
       unsaved changes are confirmed first.
-  - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx`, rebuilt through
-    `exportPptx` (user decision, 2026-10-09). The first save asks where, suggesting
-    the original name, so the original file is never overwritten unless the user picks
-    it; later saves write there. Export still offers `.oab`, the lossless format.
-    Compatibility mode saves as it always has: GenOffice keeps the parts it does not
-    edit byte for byte.
+  - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx` **onto the original
+    file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
+    keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and
+    embedded objects survive; only what the user changed is rewritten. The first save
+    asks where, suggesting the original name, so the original file is never overwritten
+    unless the user picks it; later saves write there (user decision, 2026-10-09).
+    Export still offers `.oab`, the lossless format. Compatibility mode saves as it
+    always has: GenOffice keeps the parts it does not edit byte for byte.
+  - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
+    `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
+original deck`, `a changed element keeps its place in the stacking order`.
   - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
     (split alone covered 304 of 776 slides in the local corpus); other kinds import as
     fade.

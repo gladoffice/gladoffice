@@ -81,6 +81,19 @@ export interface ImportReport {
   items: ImportReportItem[]
 }
 
+/**
+ * Where each page and top-level element came from, for saving onto the original
+ * (docs/spec/pptx-mapping.md, Saving onto the original): the slide part of a page, and
+ * per element the shape ids (`p:cNvPr id`) it was written as, or `decoration` (drawn by
+ * the master or layout) or `background` (the slide's background picture).
+ */
+export interface PptxSource {
+  pages: Record<
+    string,
+    { slide: string; elements: Record<string, number[] | 'decoration' | 'background'> }
+  >
+}
+
 export interface ImportOptions {
   /** document name, usually the file name without its extension */
   name?: string
@@ -881,8 +894,9 @@ function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undef
 export async function importPptx(
   bytes: Uint8Array,
   opts: ImportOptions = {},
-): Promise<{ doc: ArtboardDocument; report: ImportReport }> {
+): Promise<{ doc: ArtboardDocument; report: ImportReport; source: PptxSource }> {
   const opened = await openPptx(bytes)
+  const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
   const width = Math.round(deck.size.cx / EMU_PER_PX)
   const height = Math.round(deck.size.cy / EMU_PER_PX)
@@ -927,6 +941,8 @@ export async function importPptx(
     })
     const elements: CanvasElement[] = []
     let background: Fill = '#ffffff'
+    const from: PptxSource['pages'][string] = { slide: slide.path, elements: {} }
+    source.pages[pageIds[index]!] = from
     if (render.background.kind === 'image') {
       if (render.background.mode === 'tile') note(ctx, 'background.tile', 'approx')
       if (render.background.dataUrl)
@@ -939,16 +955,21 @@ export async function importPptx(
             height,
             locked: true,
             name: 'Background',
+            id: `bg-${pageIds[index]}`,
           }),
         )
     } else if (render.background.kind !== 'none') {
       background = fill(render.background, ctx)
     }
     if (slide.decorations?.length) note(ctx, 'master.decorations', 'info')
+    if (elements[0]) from.elements[elements[0].id] = 'background'
     for (const node of render.nodes) {
       const el = nodeElement(node, ctx)
       if (!el) continue
       if (node.decoration) el.locked = true
+      const engine = ctx.byId.get(node.sourceId)
+      const spid = engine ? elementSpid(engine) : null
+      from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
       elements.push(el)
     }
     importAnimations(slide, ctx)
@@ -968,5 +989,9 @@ export async function importPptx(
     if (url) el.src = url
     else note({ index: slide, report } as SlideContext, 'picture.metafile', 'lost', el.name)
   }
-  return { doc, report: { compat: compatReasons(opened), items: [...report.values()] } }
+  return {
+    doc,
+    report: { compat: compatReasons(opened), items: [...report.values()] },
+    source,
+  }
 }

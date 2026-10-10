@@ -24,10 +24,15 @@ import { inlineTemplateImages } from './utils/inlineImages'
 export const OAB_MIME = 'application/vnd.gladoffice.oab+json'
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 
-/** What `fromPptx` returns: the deck and what its import found. */
+/** What `fromPptx` returns: the deck, what its import found, and how to save it onto
+ * the file it came from (pptx-mapping.md, Saving onto the original). */
 export interface PptxImport {
   doc: ArtboardDocument
   report: Omit<ImportSummary, 'mode'>
+  /** the deck as the editor loaded it: what later saves compare with */
+  loaded(doc: ArtboardDocument): void
+  /** the deck as .pptx bytes, written onto the last saved package */
+  save(doc: ArtboardDocument): Promise<Uint8Array>
 }
 
 /** Thrown when a `.pptx` needs compatibility mode; the host mounts that editor instead. */
@@ -88,16 +93,25 @@ export function oabFileName(title: string): string {
   return /\.oab$/i.test(cleaned) ? cleaned : `${cleaned}.oab`
 }
 
-async function openDocument(context: ArtboardEditorContext): Promise<ArtboardDocument> {
+/** a plain copy of the store's document (no state proxies) */
+const plain = (doc: ArtboardDocument): ArtboardDocument => JSON.parse(JSON.stringify(doc))
+
+async function openDocument(
+  context: ArtboardEditorContext,
+): Promise<{ doc: ArtboardDocument; pptx?: PptxImport }> {
   if (context.file && isPptx(context.file)) {
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = context.file.name.replace(/\.pptx$/i, '')
-    const { doc, report } = await context.fromPptx(context.file.bytes, name)
-    if (report.compat.length && context.slidesMode !== 'new')
-      throw new NeedsCompatibility(report.compat)
-    context.onImportReport?.({ mode: 'new', ...report })
-    return doc
+    const pptx = await context.fromPptx(context.file.bytes, name)
+    if (pptx.report.compat.length && context.slidesMode !== 'new')
+      throw new NeedsCompatibility(pptx.report.compat)
+    context.onImportReport?.({ mode: 'new', ...pptx.report })
+    return { doc: pptx.doc, pptx }
   }
+  return { doc: await openDesign(context) }
+}
+
+async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocument> {
   if (context.file) return parseOab(new TextDecoder().decode(context.file.bytes))
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
@@ -119,13 +133,13 @@ export async function mountEditor(
   context: ArtboardEditorContext,
 ): Promise<ArtboardEditorHandle> {
   setTheme(context.theme ?? 'light')
-  const [doc] = await Promise.all([openDocument(context), setLang(context.lang)])
+  const [{ doc, pptx: source }] = await Promise.all([openDocument(context), setLang(context.lang)])
 
   active?.dispose()
 
   // report the title and the unsaved state when they change (the editor reports often)
-  // a PowerPoint file saves as PowerPoint, rebuilt from the deck (spec: Saving)
-  const pptx = !!context.file && isPptx(context.file)
+  // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
+  const pptx = !!source
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   const config: EditorConfig = {
@@ -175,6 +189,8 @@ export async function mountEditor(
   }
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
+  // compare later saves with the deck as the store holds it, not as the import made it
+  source?.loaded(plain(editor.doc))
 
   let disposed = false
   const dispose = () => {
@@ -196,9 +212,8 @@ export async function mountEditor(
   let fileName = context.file?.name
   return {
     async save(): Promise<OfficeFile> {
-      if (pptx) {
-        if (!context.toPptx) throw new Error('PowerPoint export is not available here.')
-        const { bytes } = await context.toPptx(editor.doc)
+      if (source) {
+        const bytes = await source.save(plain(editor.doc))
         editor.markSaved()
         return { id: fileId, name: fileName!, bytes, mimeType: PPTX_MIME, lastModified: Date.now() }
       }
