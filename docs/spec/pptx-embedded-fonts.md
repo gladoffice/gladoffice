@@ -46,11 +46,24 @@ types qualify; an unrelated vocabulary with a `/font` suffix does not. Font fami
 names decode XML numeric character references as well as named XML entities.
 Read-only extraction does not edit archive bytes. Returning
 faces does not add them to the artboard model or embed them in a fresh export.
-Rendering registration and temporary-font lifetime remain UI work; parity row 48
-is partial until that wiring is complete. MTX support has the version and resource
-boundaries documented in its own specification.
+MTX support has the version and resource boundaries documented in its own
+specification.
+
+**Drawing with them** (`packages/artboard/src/fonts/deck-fonts.ts`): when the new
+Slides opens a deck, each returned face is registered from its bytes with the
+browser's `FontFace` API under the deck's family name, bold and italic as their own
+faces; nothing is fetched or installed. A face the browser rejects is skipped. An
+embedded family wins over the app's own faces: it is not loaded as a hosted or
+metric-compatible font, and the missing-font notice does not list it. Each document
+runs in its own frame, so its faces end with it. The PDF export draws text in an
+embedded face as part of the page picture, not as PDF text.
 
 ## Acceptance tests
+
+- `deck fonts register as faces of their families, bold and italic apart`
+- `a deck font the browser rejects is skipped`
+- `an embedded family is neither loaded nor listed as missing`
+- `a deck's embedded font draws its text` (E2E)
 
 - `an EOT built from the repository TTF decodes back to the same bytes`
 - `all supported EOT versions locate the font after variable metadata`

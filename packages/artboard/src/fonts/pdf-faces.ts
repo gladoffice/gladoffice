@@ -9,6 +9,7 @@ import type { FaceChooser, FaceSource } from '@gladoffice/pdf-text'
 import notoSC from '@gladoffice/pdf/assets/fonts/NotoSansSC-Regular.ttf?url'
 import { OFFICE_FACES } from './office-files'
 import { officeFamily } from './office'
+import { isDeckFont } from './deck-fonts'
 
 export const pdfFaces: FaceChooser = (style) => {
   const bold = Number(style.fontWeight) >= 600
@@ -17,7 +18,8 @@ export const pdfFaces: FaceChooser = (style) => {
     .split(',')[0]!
     .trim()
     .replace(/^["']|["']$/g, '')
-  const key = officeFamily(first)
+  // a deck's own face is drawn in the page picture, never swapped for a substitute
+  const key = !isDeckFont(first) && officeFamily(first)
   if (!key) return []
   const face = OFFICE_FACES[key].find(
     ([weight, s]) => weight >= 600 === bold && (s === 'italic') === italic,

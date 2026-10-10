@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { isDeckFont } from './deck-fonts'
 import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { textFamilies } from '../text/runs'
@@ -100,7 +101,9 @@ function addRules(rules: string): Promise<void> {
  * (other names are left to the system).
  */
 export function ensureFont(family: string): Promise<void> {
-  if (!family || (!HOSTED[family] && !hasOfficeFace(family))) return Promise.resolve()
+  // a deck's own face wins over the app's
+  if (!family || isDeckFont(family) || (!HOSTED[family] && !hasOfficeFace(family)))
+    return Promise.resolve()
   let pending = requested.get(family)
   if (!pending) {
     pending = load(family).catch(() => {
@@ -149,7 +152,10 @@ const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy
  */
 export function unavailableFamilies(doc: { pages: Page[] }): string[] {
   return [...documentFamilies(doc)]
-    .filter((f) => f && !HOSTED[f] && !hasOfficeFace(f) && !GENERIC.has(f.toLowerCase()))
+    .filter(
+      (f) =>
+        f && !isDeckFont(f) && !HOSTED[f] && !hasOfficeFace(f) && !GENERIC.has(f.toLowerCase()),
+    )
     .sort((a, b) => a.localeCompare(b))
 }
 
